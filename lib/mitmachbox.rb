@@ -1,4 +1,8 @@
 module Mitmachbox
+  # The most characters of a free-text answer (OpenAnswer::TEXT_MAX on the
+  # platform).
+  OPEN_ANSWER_TEXT_MAX = 500
+
   def self.config
     Rails.application.secrets.mitmachbox || {}
   end

@@ -11,9 +11,9 @@ describe Mitmachbox::SubmitWebResponseService do
     allow(Mitmachbox::Client).to receive(:new).with(anonymous: true).and_return(client)
   end
 
-  def submit(version_id: 42)
+  def submit(version_id: 42, access_code: nil)
     Mitmachbox::SubmitWebResponseService.call(projekt_phase: projekt_phase, user: user,
-                         survey_version_id: version_id, answers: answers)
+                         survey_version_id: version_id, answers: answers, access_code: access_code)
   end
 
   it "submits an anonymous participant key derived from the user and version" do
@@ -23,10 +23,58 @@ describe Mitmachbox::SubmitWebResponseService do
       projekt_phase.mitmachbox_survey_id,
       participant_key: expected_key,
       survey_version_id: 42,
-      answers: answers
+      answers: answers,
+      confirmation: "consul_account",
+      access_code: nil
     ).and_return("status" => "created", "id" => 9)
 
     expect(submit).to eq("created")
+  end
+
+  context "with a free-text answer" do
+    let(:answers) { [{ question_id: 1, option_id: 2, text: "Mehr Sitzplätze" }] }
+
+    it "sends the text with its option" do
+      expect(responses).to receive(:create)
+        .with(anything, hash_including(answers: [{ question_id: 1, option_id: 2, text: "Mehr Sitzplätze" }]))
+        .and_return("status" => "created")
+
+      submit
+    end
+  end
+
+  it "vouches for a verified user as consul_verified" do
+    user.update!(verified_at: Time.current)
+    expect(responses).to receive(:create)
+      .with(anything, hash_including(confirmation: "consul_verified"))
+      .and_return("status" => "created")
+
+    submit
+  end
+
+  it "sends no confirmation for a guest" do
+    user.update!(guest: true)
+    expect(responses).to receive(:create)
+      .with(anything, hash_including(confirmation: nil))
+      .and_return("status" => "created")
+
+    submit
+  end
+
+  it "passes the access code on" do
+    expect(responses).to receive(:create)
+      .with(anything, hash_including(access_code: "12345123"))
+      .and_return("status" => "created")
+
+    submit(access_code: "12345123")
+  end
+
+  it "records nothing locally when the platform refuses the access code" do
+    allow(responses).to receive(:create)
+      .and_raise(Mitmachbox::ValidationError.new(http_status: 422, api_code: "access_code_invalid"))
+
+    expect { submit(access_code: "11111111") }.to raise_error(Mitmachbox::ValidationError)
+    expect(MitmachboxParticipation.count).to eq(0)
   end
 
   it "records the participation locally" do

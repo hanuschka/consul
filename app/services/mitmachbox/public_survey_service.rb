@@ -43,6 +43,9 @@ class Mitmachbox::PublicSurveyService
         "state" => survey["state"],
         "survey_id" => survey["id"],
         "version_id" => version_ref["id"],
+        # "open", "confirmation" or "codes": what the form asks for besides the
+        # answers. Questions keep random_position/random_options for VisitOrder.
+        "duplicate_protection" => survey.dig("project", "duplicate_protection"),
         "questions" => sorted_questions(detail)
       }
     end

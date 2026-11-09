@@ -4,6 +4,11 @@
   // One question per screen, mirroring how the Mitmachbox itself asks. The
   // whole survey is in the DOM; without JavaScript it stays a plain long form
   // and the platform drops the answers that lie off the run's path.
+  //
+  // A random order (random_position / random_options) is dealt on the server
+  // (Mitmachbox::VisitOrder, a port of the platform's visitOrder.ts) and
+  // arrives as the DOM order, which everything here walks; nothing is
+  // shuffled in the browser, so the path below and the server's agree.
   App.MitmachboxSurvey = {
     initialize: function() {
       var $forms = $(".js-mitmachbox-survey-form");
@@ -36,6 +41,7 @@
 
       $form.on("change", "input", function() {
         self.clearError($form);
+        self.toggleOpenAnswers($form);
         self.updateControls($form, state);
       });
 
@@ -48,9 +54,24 @@
         self.disableOffPath($form);
       });
 
+      this.toggleOpenAnswers($form);
+
       var first = this.indexOfQuestion(this.questions($form), this.reachedIds(this.questions($form))[0]);
 
       this.showQuestion($form, state, Math.max(first, 0), { focus: false });
+    },
+
+    // The text field of an open-answer option is shown and sent only while
+    // that option is chosen. Without JavaScript it stays open; the server
+    // drops a text whose option was not chosen.
+    toggleOpenAnswers: function($form) {
+      $form.find(".js-mitmachbox-open-answer").each(function() {
+        var $text = $(this);
+        var chosen = $("#" + $text.data("input-id")).is(":checked");
+
+        $text.prop("disabled", !chosen);
+        $text.closest(".js-mitmachbox-open-answer-field").prop("hidden", !chosen);
+      });
     },
 
     questions: function($form) {
@@ -101,6 +122,7 @@
       $form.find(".js-mitmachbox-prev").prop("hidden", !state.visited.length);
       $form.find(".js-mitmachbox-next").prop("hidden", last);
       $form.find(".js-mitmachbox-submit").prop("hidden", !last);
+      $form.find(".js-mitmachbox-access-code").prop("hidden", !last);
 
       this.updateProgress($form, state);
     },
@@ -272,6 +294,7 @@
         var onPath = reached.indexOf($question.data("question-id")) !== -1;
 
         $question.find("input").prop("disabled", !onPath);
+        if (!onPath) $question.find(".js-mitmachbox-open-answer").prop("disabled", true);
       });
     },
 

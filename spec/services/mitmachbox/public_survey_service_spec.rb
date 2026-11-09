@@ -7,7 +7,8 @@ describe Mitmachbox::PublicSurveyService do
   let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, versions: versions) }
 
   let(:survey) do
-    { "id" => 7, "state" => "open", "current_version" => { "id" => 42, "version_number" => 3 }}
+    { "id" => 7, "state" => "open", "current_version" => { "id" => 42, "version_number" => 3 },
+      "project" => { "id" => 3, "duplicate_protection" => "codes", "count_unconfirmed" => false }}
   end
   let(:version_detail) do
     {
@@ -38,6 +39,17 @@ describe Mitmachbox::PublicSurveyService do
     expect(result["version_id"]).to eq(42)
     expect(result["questions"].map { |question| question["id"] }).to eq([1, 2])
     expect(result["questions"].first["options"].map { |option| option["id"] }).to eq([10, 20])
+  end
+
+  it "keeps the duplicate protection and the random order flags" do
+    version_detail["questions"][0].merge!("random_position" => true, "random_options" => true)
+
+    result = Mitmachbox::PublicSurveyService.call(projekt_phase)
+
+    expect(result["duplicate_protection"]).to eq("codes")
+    second = result["questions"].find { |question| question["id"] == 2 }
+    expect(second.slice("random_position", "random_options"))
+      .to eq("random_position" => true, "random_options" => true)
   end
 
   it "caches the payload so a second call performs no further requests" do

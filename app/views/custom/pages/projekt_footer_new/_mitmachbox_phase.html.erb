@@ -46,6 +46,18 @@
 
         <p><%= t("custom.projekt_phases.mitmachbox_phase.online_intro") %></p>
 
+        <% if @mitmachbox_confirmation_hint %>
+          <div class="callout primary js-mitmachbox-confirmation-hint" role="note">
+            <%= t("custom.projekt_phases.mitmachbox_phase.confirmation_hint.#{@mitmachbox_confirmation_hint}") %>
+            <% if @mitmachbox_confirmation_hint == "verify" %>
+              <%= link_to t("custom.projekt_phases.mitmachbox_phase.verify_link"), verification_path %>
+            <% end %>
+          </div>
+        <% end %>
+
+        <% draft_answers = @mitmachbox_draft&.dig("answers") || {} %>
+        <% draft_texts = @mitmachbox_draft&.dig("texts") || {} %>
+
         <%= form_with url: mitmachbox_response_projekt_phase_path(@projekt_phase),
                       method: :post, local: true,
                       class: "mitmachbox-survey-form js-mitmachbox-survey-form" do %>
@@ -87,11 +99,12 @@
 
               <% question["options"].each do |option| %>
                 <% input_id = "mitmachbox_question_#{question["id"]}_option_#{option["id"]}" %>
+                <% checked = Array(draft_answers[question["id"].to_s]).include?(option["id"]) %>
                 <div class="mitmachbox-survey-option">
                   <% if multiple %>
-                    <%= check_box_tag field_name, option["id"], false, id: input_id %>
+                    <%= check_box_tag field_name, option["id"], checked, id: input_id %>
                   <% else %>
-                    <%= radio_button_tag field_name, option["id"], false,
+                    <%= radio_button_tag field_name, option["id"], checked,
                           id: input_id, required: question["required"],
                           data: { next_question_id: option["next_question_id"],
                                   ends_survey: option["ends_survey"].presence } %>
@@ -99,8 +112,30 @@
                   <%= label_tag input_id, option["label"],
                         class: "button hollow expanded mitmachbox-survey-option-label" %>
                 </div>
+                <% if option["open_answer"] %>
+                  <% text_id = "#{input_id}_text" %>
+                  <div class="mitmachbox-survey-open-answer js-mitmachbox-open-answer-field">
+                    <%= label_tag text_id, t("custom.projekt_phases.mitmachbox_phase.open_answer_label") %>
+                    <%= text_area_tag "mitmachbox_open_answers[#{option["id"]}]", draft_texts[option["id"].to_s],
+                          id: text_id, rows: 3, maxlength: Mitmachbox::OPEN_ANSWER_TEXT_MAX,
+                          class: "js-mitmachbox-open-answer",
+                          data: { option_id: option["id"], input_id: input_id },
+                          aria: { describedby: "#{text_id}_hint" } %>
+                    <p class="help-text" id="<%= text_id %>_hint">
+                      <%= t("custom.projekt_phases.mitmachbox_phase.open_answer_hint") %>
+                    </p>
+                  </div>
+                <% end %>
               <% end %>
             <% end %>
+          <% end %>
+
+          <% if @mitmachbox_survey["duplicate_protection"] == "codes" %>
+            <div class="mitmachbox-survey-access-code js-mitmachbox-access-code">
+              <%= label_tag "mitmachbox_access_code", t("custom.projekt_phases.mitmachbox_phase.access_code_label") %>
+              <%= text_field_tag :access_code, nil, id: "mitmachbox_access_code",
+                    autocomplete: "off", inputmode: "numeric", maxlength: 16 %>
+            </div>
           <% end %>
 
           <p class="mitmachbox-survey-error js-mitmachbox-error" role="alert" hidden

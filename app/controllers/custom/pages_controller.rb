@@ -501,11 +501,39 @@ class PagesController < ApplicationController
     end
 
     def set_mitmachbox_phase_footer_tab_variables
-      @mitmachbox_survey = Mitmachbox::PublicSurveyService.call(@projekt_phase)
+      @mitmachbox_survey = Mitmachbox::VisitOrder.apply(
+        Mitmachbox::PublicSurveyService.call(@projekt_phase), session
+      )
       return if @mitmachbox_survey.blank?
 
       @mitmachbox_already_answered =
         @projekt_phase.answered_by?(current_user, @mitmachbox_survey["version_id"])
+      @mitmachbox_draft = take_mitmachbox_draft
+      @mitmachbox_confirmation_hint = mitmachbox_confirmation_hint
+    end
+
+    # The answers of a submission refused over its Teilnahmecode
+    # (MitmachboxResponsesController#refuse_code), shown once.
+    def take_mitmachbox_draft
+      draft = session[:mitmachbox_draft]
+      return unless draft.is_a?(Hash) && draft["phase_id"] == @projekt_phase.id
+
+      session.delete(:mitmachbox_draft)
+      draft
+    end
+
+    # Under "Bestätigung" an answer counts only if Consul vouches for it
+    # (Mitmachbox::ConfirmationFor); it is accepted either way, so the form
+    # says beforehand what would make it count.
+    def mitmachbox_confirmation_hint
+      return unless @mitmachbox_survey["duplicate_protection"] == "confirmation"
+      return if Mitmachbox::ConfirmationFor.call(user: current_user, phase: @projekt_phase)
+
+      if current_user.blank? || current_user.guest?
+        "sign_in"
+      elsif @projekt_phase.confirmation_level == "verified"
+        "verify"
+      end
     end
 
     def set_iframe_phase_footer_tab_variables

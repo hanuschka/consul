@@ -59,7 +59,8 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
           { question_id: 1, option_id: 10 },
           { question_id: 2, option_id: 20 },
           { question_id: 2, option_id: 21 }
-        ]
+        ],
+        access_code: nil
       )
 
       submit("1" => "10", "2" => %w[20 21])
@@ -364,5 +365,322 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
     expect { submit("1" => "10") }.to change { User.where(guest: true).count }.by(1)
 
     expect(flash_notice).to eq(I18n.t("custom.projekt_phases.mitmachbox_phase.thank_you"))
+  end
+
+  def footer_page
+    get page_path(projekt.page.slug, projekt_phase_id: projekt_phase.id)
+    Nokogiri::HTML(response.body)
+  end
+
+  def phase_t(key)
+    I18n.t("custom.projekt_phases.mitmachbox_phase.#{key}")
+  end
+
+  context "with a free-text option" do
+    before do
+      survey["questions"][0]["options"] << { "id" => 12, "label" => "Etwas anderes", "open_answer" => true }
+      login_as(user)
+    end
+
+    def submit_with_texts(answers, texts)
+      post mitmachbox_response_projekt_phase_path(projekt_phase),
+           params: { mitmachbox_answers: answers, mitmachbox_open_answers: texts }
+    end
+
+    it "sends the text with the open-answer option" do
+      expect(Mitmachbox::SubmitWebResponseService).to receive(:call)
+        .with(hash_including(answers: [{ question_id: 1, option_id: 12, text: "Mehr Sitzplätze" }]))
+
+      submit_with_texts({ "1" => "12" }, { "12" => "  Mehr Sitzplätze " })
+    end
+
+    it "cuts a text over 500 characters to 500" do
+      expect(Mitmachbox::SubmitWebResponseService).to receive(:call) do |**kwargs|
+        expect(kwargs[:answers].first[:text]).to eq("a" * 500)
+        "created"
+      end
+
+      submit_with_texts({ "1" => "12" }, { "12" => "a" * 600 })
+    end
+
+    it "drops a text on an option that takes none, and an empty one" do
+      expect(Mitmachbox::SubmitWebResponseService).to receive(:call)
+        .with(hash_including(answers: [{ question_id: 1, option_id: 10 }]))
+
+      submit_with_texts({ "1" => "10" }, { "10" => "Nicht erlaubt", "12" => "Nicht gewählt" })
+    end
+
+    it "sends no text key for an open-answer option chosen without text" do
+      expect(Mitmachbox::SubmitWebResponseService).to receive(:call)
+        .with(hash_including(answers: [{ question_id: 1, option_id: 12 }]))
+
+      submit_with_texts({ "1" => "12" }, { "12" => "   " })
+    end
+
+    it "renders a textarea limited to 500 characters under the open-answer option only" do
+      page = footer_page
+
+      textareas = page.css("textarea.js-mitmachbox-open-answer")
+      expect(textareas.size).to eq(1)
+      expect(textareas.first["name"]).to eq("mitmachbox_open_answers[12]")
+      expect(textareas.first["maxlength"]).to eq("500")
+      expect(textareas.first["data-option-id"]).to eq("12")
+    end
+  end
+
+  context "with Teilnahmecodes" do
+    before do
+      survey["duplicate_protection"] = "codes"
+      survey["questions"][0]["options"] << { "id" => 12, "label" => "Etwas anderes", "open_answer" => true }
+      login_as(user)
+    end
+
+    def submit_with_code(answers, code, texts = {})
+      post mitmachbox_response_projekt_phase_path(projekt_phase),
+           params: { mitmachbox_answers: answers, mitmachbox_open_answers: texts, access_code: code }
+    end
+
+    it "renders the code field" do
+      expect(footer_page.at_css("input[name='access_code']")).to be_present
+    end
+
+    it "asks for the code without calling the platform" do
+      expect(Mitmachbox::SubmitWebResponseService).not_to receive(:call)
+
+      submit_with_code({ "1" => "10" }, " ")
+
+      expect(flash_alert).to eq(phase_t("access_code_required"))
+    end
+
+    it "passes the code on without spaces" do
+      expect(Mitmachbox::SubmitWebResponseService).to receive(:call)
+        .with(hash_including(access_code: "12345123"))
+
+      submit_with_code({ "1" => "10" }, "1234 5123")
+
+      expect(flash_notice).to eq(phase_t("thank_you"))
+    end
+
+    %w[access_code_invalid access_code_used].each do |code|
+      it "keeps the answers when the platform answers #{code}" do
+        allow(Mitmachbox::SubmitWebResponseService).to receive(:call)
+          .and_raise(Mitmachbox::ValidationError.new(http_status: 422, api_code: code))
+
+        submit_with_code({ "1" => "12", "2" => %w[20 21] }, "11111111", { "12" => "Mehr Sitzplätze" })
+
+        expect(flash_alert).to eq(phase_t("access_code_invalid"))
+        expect(MitmachboxParticipation.count).to eq(0)
+
+        follow_redirect!
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css("#mitmachbox_question_1_option_12")["checked"]).to be_present
+        expect(page.at_css("#mitmachbox_question_1_option_10")["checked"]).to be_nil
+        expect(page.at_css("#mitmachbox_question_2_option_20")["checked"]).to be_present
+        expect(page.at_css("#mitmachbox_question_2_option_21")["checked"]).to be_present
+        expect(page.at_css("textarea[name='mitmachbox_open_answers[12]']").text.strip).to eq("Mehr Sitzplätze")
+      end
+    end
+
+    context "when someone keeps guessing codes" do
+      let(:cache) { ActiveSupport::Cache::MemoryStore.new }
+      let(:too_many) { phase_t("access_code_throttled") }
+
+      before do
+        allow(Rails).to receive(:cache).and_return(cache)
+        allow(Mitmachbox::SubmitWebResponseService).to receive(:call)
+          .and_raise(Mitmachbox::ValidationError.new(http_status: 422, api_code: "access_code_invalid"))
+      end
+
+      def guess(remote_addr: "127.0.0.1")
+        post mitmachbox_response_projekt_phase_path(projekt_phase),
+             params: { mitmachbox_answers: { "1" => "10" }, access_code: "11111111" },
+             env: { "REMOTE_ADDR" => remote_addr }
+      end
+
+      def fail_ten_times(**args)
+        10.times { guess(**args) }
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(10).times
+      end
+
+      it "refuses the eleventh attempt without calling the platform and keeps the answers" do
+        fail_ten_times
+
+        guess
+
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(10).times
+        expect(flash_alert).to eq(too_many)
+        follow_redirect!
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css("#mitmachbox_question_1_option_10")["checked"]).to be_present
+      end
+
+      it "counts failures per IP, across sessions" do
+        fail_ten_times
+
+        reset!
+        login_as(create(:user))
+        guess
+
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(10).times
+        expect(flash_alert).to eq(too_many)
+      end
+
+      it "counts failures per session, across IPs" do
+        fail_ten_times
+
+        guess(remote_addr: "10.0.0.2")
+
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(10).times
+        expect(flash_alert).to eq(too_many)
+      end
+
+      it "lets the visitor try again after ten minutes" do
+        fail_ten_times
+
+        travel_to(11.minutes.from_now) { guess }
+
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(11).times
+      end
+
+      it "does not count a missing code as a failure" do
+        11.times do
+          post mitmachbox_response_projekt_phase_path(projekt_phase),
+               params: { mitmachbox_answers: { "1" => "10" }, access_code: "" }
+        end
+
+        guess
+
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).once
+      end
+    end
+
+    it "also keeps the answers when the code is missing" do
+      submit_with_code({ "1" => "10" }, "")
+
+      follow_redirect!
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("#mitmachbox_question_1_option_10")["checked"]).to be_present
+    end
+  end
+
+  it "shows no code field and no hint under open protection" do
+    survey["duplicate_protection"] = "open"
+
+    page = footer_page
+
+    expect(page.at_css("input[name='access_code']")).to be_nil
+    expect(page.at_css(".js-mitmachbox-confirmation-hint")).to be_nil
+  end
+
+  context "with confirmation as duplicate protection" do
+    before { survey["duplicate_protection"] = "confirmation" }
+
+    def set_level(level)
+      projekt_phase.settings
+                   .find_by!(key: ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVEL_KEY)
+                   .update!(value: level)
+    end
+
+    def hint
+      footer_page.at_css(".js-mitmachbox-confirmation-hint")
+    end
+
+    it "tells an unverified user in verified mode to verify, with a link" do
+      set_level("verified")
+      login_as(user)
+
+      note = hint
+      expect(note.text).to include(phase_t("confirmation_hint.verify"))
+      expect(note.at_css("a[href='#{verification_path}']")).to be_present
+    end
+
+    it "accepts the answer of an unverified user in verified mode, unconfirmed" do
+      set_level("verified")
+      login_as(user)
+      expect(Mitmachbox::SubmitWebResponseService).to receive(:call)
+
+      submit("1" => "10")
+
+      expect(flash_notice).to eq(phase_t("thank_you"))
+    end
+
+    it "shows a verified user no hint" do
+      set_level("verified")
+      login_as(create(:user, :verified))
+
+      expect(hint).to be_nil
+    end
+
+    it "shows a registered user in registered mode no hint" do
+      login_as(user)
+
+      expect(hint).to be_nil
+    end
+
+    it "asks an anonymous visitor to sign in" do
+      expect(hint.text).to include(phase_t("confirmation_hint.sign_in"))
+    end
+
+    it "asks a guest to sign in" do
+      login_as(create(:user, guest: true))
+
+      expect(hint.text).to include(phase_t("confirmation_hint.sign_in"))
+    end
+  end
+
+  it "uses the German copy verbatim" do
+    I18n.with_locale(:de) do
+      expect(phase_t("access_code_required")).to eq("Bitte geben Sie Ihren Teilnahmecode ein.")
+      expect(phase_t("access_code_invalid")).to eq("Dieser Teilnahmecode ist ungültig oder wurde schon verwendet.")
+      expect(phase_t("access_code_throttled"))
+        .to eq("Zu viele falsche Teilnahmecodes. Bitte versuchen Sie es in einigen Minuten erneut.")
+      expect(phase_t("confirmation_hint.verify")).to eq("Ihre Antwort zählt erst, wenn Ihr Konto verifiziert ist.")
+      expect(phase_t("confirmation_hint.sign_in")).to eq("Melden Sie sich an, damit Ihre Antwort gezählt wird.")
+    end
+  end
+
+  context "with questions in random order" do
+    before do
+      survey["questions"] = [
+        { "id" => 1, "position" => 1, "prompt" => "Eins", "question_type" => "single_choice",
+          "random_options" => true,
+          "options" => [{ "id" => 10, "position" => 1, "label" => "A" },
+                        { "id" => 11, "position" => 2, "label" => "B" },
+                        { "id" => 12, "position" => 3, "label" => "C" },
+                        { "id" => 13, "position" => 4, "label" => "Eigene", "open_answer" => true }] },
+        { "id" => 2, "position" => 2, "prompt" => "Zwei", "question_type" => "single_choice",
+          "random_position" => true, "options" => [{ "id" => 20, "position" => 1, "label" => "X" }] },
+        { "id" => 3, "position" => 3, "prompt" => "Drei", "question_type" => "single_choice",
+          "random_position" => true, "options" => [{ "id" => 30, "position" => 1, "label" => "Y" }] },
+        { "id" => 4, "position" => 4, "prompt" => "Vier", "question_type" => "single_choice",
+          "random_position" => true, "options" => [{ "id" => 40, "position" => 1, "label" => "Z" }] }
+      ]
+      allow(Mitmachbox::VisitOrder).to receive(:new_seed).and_return(12345)
+      login_as(user)
+    end
+
+    it "renders the order the server path assumes, for a fixed seed" do
+      expected = Mitmachbox::VisitOrder.call(survey["questions"], 12345)
+      expected_ids = expected.map { |question| question["id"] }
+      expect(expected_ids).not_to eq([1, 2, 3, 4])
+
+      page = footer_page
+      rendered_ids = page.css(".js-mitmachbox-question").map { |node| node["data-question-id"].to_i }
+      rendered_options = page.css("[data-question-id='1'] input[type=radio]").map { |node| node["value"].to_i }
+      expect(rendered_ids).to eq(expected_ids)
+      expect(rendered_options).to eq(expected.first["options"].map { |option| option["id"] })
+      expect(rendered_options.last).to eq(13)
+
+      walked = nil
+      allow(Mitmachbox::SurveyPath).to receive(:new).and_wrap_original do |original, questions|
+        walked = questions.sort_by { |question| question["position"] }.map { |question| question["id"] }
+        original.call(questions)
+      end
+
+      submit("1" => "10", "2" => "20", "3" => "30", "4" => "40")
+
+      expect(walked).to eq(rendered_ids)
+      expect(flash_notice).to eq(phase_t("thank_you"))
+    end
   end
 end

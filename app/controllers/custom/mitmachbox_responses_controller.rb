@@ -7,7 +7,8 @@ class MitmachboxResponsesController < ApplicationController
   # concurrent request in the same moment. Both read the same to the citizen.
   ACCESS_CODE_REFUSALS = %w[access_code_invalid access_code_used].freeze
   # What a refused submission keeps of the free texts in the session cookie,
-  # so it never outgrows the cookie; choices are always kept.
+  # measured as serialized JSON (escaping of & < > " inflates a text up to
+  # sixfold), so the cookie never overflows; choices are always kept.
   DRAFT_TEXT_BYTES = 1500
 
   def create
@@ -62,7 +63,8 @@ class MitmachboxResponsesController < ApplicationController
         user: current_user,
         survey_version_id: survey["version_id"],
         answers: answers,
-        access_code: access_code
+        access_code: access_code,
+        duplicate_protection: survey["duplicate_protection"]
       )
 
       redirect_to footer_path, notice: mitmachbox_t("thank_you")
@@ -90,9 +92,12 @@ class MitmachboxResponsesController < ApplicationController
       budget = DRAFT_TEXT_BYTES
       texts = {}
       answers.each do |answer|
-        next if answer[:text].blank? || answer[:text].bytesize > budget
+        next if answer[:text].blank?
 
-        budget -= answer[:text].bytesize
+        size = answer[:text].to_json.bytesize
+        next if size > budget
+
+        budget -= size
         texts[answer[:option_id].to_s] = answer[:text]
       end
 

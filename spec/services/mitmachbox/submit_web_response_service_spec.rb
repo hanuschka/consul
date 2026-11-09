@@ -11,9 +11,14 @@ describe Mitmachbox::SubmitWebResponseService do
     allow(Mitmachbox::Client).to receive(:new).with(anonymous: true).and_return(client)
   end
 
-  def submit(version_id: 42, access_code: nil)
+  def submit(version_id: 42, access_code: nil, protection: "confirmation")
     Mitmachbox::SubmitWebResponseService.call(projekt_phase: projekt_phase, user: user,
-                         survey_version_id: version_id, answers: answers, access_code: access_code)
+                         survey_version_id: version_id, answers: answers, access_code: access_code,
+                         duplicate_protection: protection)
+  end
+
+  def foreign_project
+    Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project")
   end
 
   it "submits an anonymous participant key derived from the user and version" do
@@ -40,6 +45,58 @@ describe Mitmachbox::SubmitWebResponseService do
         .and_return("status" => "created")
 
       submit
+    end
+  end
+
+  %w[open codes].each do |protection|
+    it "sends no confirmation under #{protection} protection" do
+      expect(responses).to receive(:create)
+        .with(anything, hash_including(confirmation: nil))
+        .and_return("status" => "created")
+
+      submit(protection: protection)
+    end
+  end
+
+  it "sends no confirmation when the protection is unknown" do
+    expect(responses).to receive(:create)
+      .with(anything, hash_including(confirmation: nil))
+      .and_return("status" => "created")
+
+    submit(protection: nil)
+  end
+
+  context "when the platform refuses the confirmation as foreign_project" do
+    it "retries once without the confirmation and records the participation" do
+      expect(responses).to receive(:create)
+        .with(anything, hash_including(confirmation: "consul_account")).ordered.and_raise(foreign_project)
+      expect(responses).to receive(:create)
+        .with(anything, hash_including(confirmation: nil)).ordered.and_return("status" => "created")
+
+      expect(submit).to eq("created")
+      expect(MitmachboxParticipation.count).to eq(1)
+    end
+
+    it "gives up when the retry is refused as well" do
+      allow(responses).to receive(:create).and_raise(foreign_project)
+
+      expect { submit }.to raise_error(Mitmachbox::ForbiddenError)
+      expect(responses).to have_received(:create).twice
+      expect(MitmachboxParticipation.count).to eq(0)
+    end
+
+    it "does not retry when an access code was sent" do
+      allow(responses).to receive(:create).and_raise(foreign_project)
+
+      expect { submit(access_code: "12345123") }.to raise_error(Mitmachbox::ForbiddenError)
+      expect(responses).to have_received(:create).once
+    end
+
+    it "does not retry when no confirmation was sent" do
+      allow(responses).to receive(:create).and_raise(foreign_project)
+
+      expect { submit(protection: "open") }.to raise_error(Mitmachbox::ForbiddenError)
+      expect(responses).to have_received(:create).once
     end
   end
 

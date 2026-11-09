@@ -60,7 +60,8 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
           { question_id: 2, option_id: 20 },
           { question_id: 2, option_id: 21 }
         ],
-        access_code: nil
+        access_code: nil,
+        duplicate_protection: nil
       )
 
       submit("1" => "10", "2" => %w[20 21])
@@ -514,14 +515,27 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
         expect(page.at_css("#mitmachbox_question_1_option_10")["checked"]).to be_present
       end
 
-      it "counts failures per IP, across sessions" do
+      it "lets another session on the same IP go on after ten failures" do
         fail_ten_times
 
         reset!
-        login_as(create(:user))
         guess
 
-        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(10).times
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(11).times
+        expect(flash_alert).to eq(phase_t("access_code_invalid"))
+      end
+
+      it "blocks the IP after fifty failures, across sessions" do
+        5.times do
+          reset!
+          10.times { guess }
+        end
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(50).times
+
+        reset!
+        guess
+
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(50).times
         expect(flash_alert).to eq(too_many)
       end
 
@@ -552,6 +566,37 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
 
         expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).once
       end
+    end
+
+    it "never overflows the session cookie with kept free text" do
+      survey["questions"][1]["options"] << { "id" => 22, "label" => "Sonstiges", "open_answer" => true }
+      allow(Mitmachbox::SubmitWebResponseService).to receive(:call)
+        .and_raise(Mitmachbox::ValidationError.new(http_status: 422, api_code: "access_code_invalid"))
+
+      expect do
+        submit_with_code({ "1" => "12", "2" => %w[20 22] }, "11111111",
+                         { "12" => "&<>\"" * 125, "22" => "&" * 500 })
+      end.not_to raise_error
+
+      expect(response).to have_http_status(:found)
+      expect(flash_alert).to eq(phase_t("access_code_invalid"))
+      follow_redirect!
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("#mitmachbox_question_1_option_12")["checked"]).to be_present
+      expect(page.at_css("#mitmachbox_question_2_option_22")["checked"]).to be_present
+    end
+
+    it "keeps a short text next to one too long for the cookie" do
+      allow(Mitmachbox::SubmitWebResponseService).to receive(:call)
+        .and_raise(Mitmachbox::ValidationError.new(http_status: 422, api_code: "access_code_invalid"))
+      survey["questions"][1]["options"] << { "id" => 22, "label" => "Sonstiges", "open_answer" => true }
+
+      submit_with_code({ "1" => "12", "2" => "22" }, "11111111", { "12" => "&" * 500, "22" => "Bänke" })
+
+      follow_redirect!
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("textarea[name='mitmachbox_open_answers[12]']").text.strip).to eq("")
+      expect(page.at_css("textarea[name='mitmachbox_open_answers[22]']").text.strip).to eq("Bänke")
     end
 
     it "also keeps the answers when the code is missing" do
@@ -636,6 +681,42 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
         .to eq("Zu viele falsche Teilnahmecodes. Bitte versuchen Sie es in einigen Minuten erneut.")
       expect(phase_t("confirmation_hint.verify")).to eq("Ihre Antwort zählt erst, wenn Ihr Konto verifiziert ist.")
       expect(phase_t("confirmation_hint.sign_in")).to eq("Melden Sie sich an, damit Ihre Antwort gezählt wird.")
+    end
+  end
+
+  context "when a signed-in citizen answers a survey moved into a foreign project" do
+    let(:responses) { instance_double(Mitmachbox::Resources::Responses) }
+
+    before do
+      survey["duplicate_protection"] = "confirmation"
+      allow(Mitmachbox::SubmitWebResponseService).to receive(:call).and_call_original
+      allow(Mitmachbox::Client).to receive(:new).with(anonymous: true)
+        .and_return(instance_double(Mitmachbox::Client, responses: responses))
+      login_as(user)
+    end
+
+    it "retries without the confirmation and thanks the participant" do
+      expect(responses).to receive(:create)
+        .with(projekt_phase.mitmachbox_survey_id, hash_including(confirmation: "consul_account")).ordered
+        .and_raise(Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project"))
+      expect(responses).to receive(:create)
+        .with(projekt_phase.mitmachbox_survey_id, hash_including(confirmation: nil)).ordered
+        .and_return("status" => "created")
+
+      submit("1" => "10")
+
+      expect(flash_notice).to eq(phase_t("thank_you"))
+      expect(MitmachboxParticipation.where(user: user).count).to eq(1)
+    end
+
+    it "sends no confirmation at all on an open survey" do
+      survey["duplicate_protection"] = "open"
+      expect(responses).to receive(:create).once
+        .with(projekt_phase.mitmachbox_survey_id, hash_including(confirmation: nil)).and_return("status" => "created")
+
+      submit("1" => "10")
+
+      expect(flash_notice).to eq(phase_t("thank_you"))
     end
   end
 

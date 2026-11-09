@@ -1,35 +1,62 @@
 class Mitmachbox::SubmitWebResponseService
-  def self.call(projekt_phase:, user:, survey_version_id:, answers:, access_code: nil)
+  def self.call(projekt_phase:, user:, survey_version_id:, answers:, access_code: nil,
+                duplicate_protection: nil)
     new(projekt_phase: projekt_phase, user: user, survey_version_id: survey_version_id,
-        answers: answers, access_code: access_code).call
+        answers: answers, access_code: access_code, duplicate_protection: duplicate_protection).call
   end
 
-  def initialize(projekt_phase:, user:, survey_version_id:, answers:, access_code: nil)
+  def initialize(projekt_phase:, user:, survey_version_id:, answers:, access_code: nil,
+                 duplicate_protection: nil)
     @projekt_phase = projekt_phase
     @user = user
     @survey_version_id = survey_version_id
     @answers = answers
     @access_code = access_code
+    @duplicate_protection = duplicate_protection
   end
 
   # On a project with Teilnahmecodes the platform takes the code as the
   # participant and ignores participant_key. A refused code raises
   # Mitmachbox::ValidationError before anything is recorded here.
+  #
+  # A confirmation makes the platform check that the survey's project is the
+  # integration's own. A survey moved into a team project fails that with
+  # 403 foreign_project; the answer is then sent once more without the
+  # confirmation and arrives unconfirmed, so plain answers keep working.
   def call
-    receipt = client.responses.create(
-      @projekt_phase.mitmachbox_survey_id,
-      participant_key: participant_key,
-      survey_version_id: @survey_version_id,
-      answers: @answers,
-      confirmation: Mitmachbox::ConfirmationFor.call(user: @user, phase: @projekt_phase),
-      access_code: @access_code
-    )
+    vouched = confirmation
+    receipt =
+      begin
+        create_response(vouched)
+      rescue Mitmachbox::ForbiddenError => e
+        raise unless e.api_code == "foreign_project" && vouched && @access_code.blank?
+
+        create_response(nil)
+      end
     record_participation!
 
     receipt["status"]
   end
 
   private
+
+    # Only under "Bestätigung" does a confirmation change what counts.
+    def confirmation
+      return unless @duplicate_protection == "confirmation"
+
+      Mitmachbox::ConfirmationFor.call(user: @user, phase: @projekt_phase)
+    end
+
+    def create_response(confirmation)
+      client.responses.create(
+        @projekt_phase.mitmachbox_survey_id,
+        participant_key: participant_key,
+        survey_version_id: @survey_version_id,
+        answers: @answers,
+        confirmation: confirmation,
+        access_code: @access_code
+      )
+    end
 
     def participant_key
       Mitmachbox.participant_key(user_id: @user.id, survey_version_id: @survey_version_id)

@@ -4,7 +4,12 @@ module Adm::Projekts::MitmachboxErrorHandling
   API_ERROR_MESSAGE_KEYS = {
     "branch_order_violation" => "branch_order",
     "condition_order_violation" => "condition_order",
-    "condition_dependency" => "condition_dependency"
+    "condition_dependency" => "condition_dependency",
+    "survey_not_started" => "survey_not_started",
+    "translations_incomplete" => "translations_incomplete",
+    "project_archived" => "project_archived",
+    "invalid_project" => "invalid_project",
+    "foreign_project" => "foreign_project"
   }.freeze
 
   included do

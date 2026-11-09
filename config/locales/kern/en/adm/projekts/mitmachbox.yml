@@ -227,6 +227,11 @@ en:
           stale_order: "The order was not saved because the question list has changed in the meantime. Please reorder the questions again."
           max_options_reached: A maximum of 5 options per question is possible – the Mitmachbox has 5 selection buttons.
           max_questions_reached: A maximum of 20 questions per version is possible – the Mitmachbox cannot load more.
+          survey_not_started: The survey only starts on the start date set in the "Duration" tab. Until then it is scheduled.
+          translations_incomplete: Translations are still missing for at least one language.
+          project_archived: The project is archived on the Mitmachbox platform.
+          invalid_project: The project data was rejected by the Mitmachbox platform.
+          foreign_project: The survey belongs to a different project on the Mitmachbox platform and cannot be linked.
           not_configured: The Mitmachbox integration is not configured on this instance.
       mitmachbox_questions:
         new:

@@ -99,6 +99,8 @@ module Adm::Projekts::MitmachboxPhaseActions
     mitmachbox_client.surveys.update_protection(@projekt_phase.mitmachbox_survey_id,
                                                 duplicate_protection: level,
                                                 count_unconfirmed: params[:count_unconfirmed] == "1")
+    # The citizen form reads the protection from the cached survey.
+    Mitmachbox::PublicSurveyService.expire!(@projekt_phase.mitmachbox_survey_id)
 
     redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.settings_saved")
@@ -140,8 +142,9 @@ module Adm::Projekts::MitmachboxPhaseActions
 
   def mitmachbox_access_code_batch
     authorize_phase(:update?)
+    batch = mitmachbox_access_code_batch_param or return
 
-    mitmachbox_client.access_codes.destroy(@projekt_phase.mitmachbox_survey_id, params.require(:batch))
+    mitmachbox_client.access_codes.destroy(@projekt_phase.mitmachbox_survey_id, batch)
 
     redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.access_code_batch_deleted")
@@ -149,11 +152,11 @@ module Adm::Projekts::MitmachboxPhaseActions
 
   def mitmachbox_access_code_pdf
     authorize_phase(:update?)
-    batch = params.require(:batch)
+    batch = mitmachbox_access_code_batch_param or return
     pdf = mitmachbox_client.access_codes.pdf(@projekt_phase.mitmachbox_survey_id, batch)
 
     send_data pdf,
-      filename: "teilnahmecodes-#{@projekt_phase.id}-#{batch.to_s.parameterize}.pdf",
+      filename: "teilnahmecodes-#{@projekt_phase.id}-#{batch}.pdf",
       type: "application/pdf"
   end
 
@@ -267,6 +270,17 @@ module Adm::Projekts::MitmachboxPhaseActions
       @access_codes = mitmachbox_client.access_codes.list(@projekt_phase.mitmachbox_survey_id)
     rescue Mitmachbox::Error => e
       @access_codes_error = e
+    end
+
+    # Batches are numbered on the platform; anything else is not one and is
+    # answered on the overview as not found, without a request.
+    def mitmachbox_access_code_batch_param
+      batch = params[:batch].to_s
+      return batch if batch.match?(/\A\d+\z/)
+
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+        alert: t("adm.projekts.mitmachbox.errors.not_found")
+      nil
     end
 
     def test_run_answers

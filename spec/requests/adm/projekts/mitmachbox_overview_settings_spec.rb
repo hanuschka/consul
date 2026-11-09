@@ -19,8 +19,8 @@ describe "Adm Mitmachbox overview settings", type: :request do
   let(:codes_summary) do
     { "max" => 2000, "total" => 150, "used" => 12, "used_device" => 5, "used_web" => 7,
       "batches" => [
-        { "batch" => "b-used", "count" => 100, "used" => 12, "created_at" => "2026-11-01T10:00:00Z" },
-        { "batch" => "b-free", "count" => 50, "used" => 0, "created_at" => "2026-11-02T10:00:00Z" }
+        { "batch" => 1, "count" => 100, "used" => 12, "created_at" => "2026-11-01T10:00:00Z" },
+        { "batch" => 2, "count" => 50, "used" => 0, "created_at" => "2026-11-02T10:00:00Z" }
       ] }
   end
 
@@ -139,6 +139,15 @@ describe "Adm Mitmachbox overview settings", type: :request do
       expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
     end
 
+    it "drops the cached citizen form so it asks for the new protection at once" do
+      allow(Mitmachbox::PublicSurveyService).to receive(:expire!)
+
+      patch mitmachbox_protection_adm_projekts_phase_path(projekt_phase),
+            params: { duplicate_protection: "codes", count_unconfirmed: "0" }
+
+      expect(Mitmachbox::PublicSurveyService).to have_received(:expire!).with(survey_id)
+    end
+
     it "sends the checkbox as false when it is off" do
       patch mitmachbox_protection_adm_projekts_phase_path(projekt_phase),
             params: { duplicate_protection: "confirmation", count_unconfirmed: "0" }
@@ -176,8 +185,12 @@ describe "Adm Mitmachbox overview settings", type: :request do
       end
 
       it "shows the message and does not fail" do
+        allow(Mitmachbox::PublicSurveyService).to receive(:expire!)
+
         patch mitmachbox_protection_adm_projekts_phase_path(projekt_phase),
               params: { duplicate_protection: "codes", count_unconfirmed: "0" }
+
+        expect(Mitmachbox::PublicSurveyService).not_to have_received(:expire!)
 
         expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
         follow_redirect!
@@ -272,7 +285,7 @@ describe "Adm Mitmachbox overview settings", type: :request do
         expect(page).to have_field("count", type: "number")
         expect(page).to have_text("150")
         expect(page).to have_text("12")
-        %w[b-used b-free].each do |batch|
+        [1, 2].each do |batch|
           expect(page).to have_css("a[href='#{mitmachbox_access_code_pdf_adm_projekts_phase_path(projekt_phase, batch: batch)}']",
                                    text: "PDF herunterladen")
         end
@@ -281,8 +294,8 @@ describe "Adm Mitmachbox overview settings", type: :request do
       it "offers deleting only for unused batches" do
         page = tab
 
-        expect(page).to have_css("form[action='#{mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: "b-free")}']")
-        expect(page).not_to have_css("form[action='#{mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: "b-used")}']")
+        expect(page).to have_css("form[action='#{mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: 2)}']")
+        expect(page).not_to have_css("form[action='#{mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: 1)}']")
       end
 
       it "shows a platform error on the codes list instead of failing" do
@@ -317,25 +330,42 @@ describe "Adm Mitmachbox overview settings", type: :request do
       end
 
       it "downloads a batch as a PDF" do
-        get mitmachbox_access_code_pdf_adm_projekts_phase_path(projekt_phase, batch: "b-free")
+        get mitmachbox_access_code_pdf_adm_projekts_phase_path(projekt_phase, batch: 2)
 
-        expect(access_codes).to have_received(:pdf).with(survey_id, "b-free")
+        expect(access_codes).to have_received(:pdf).with(survey_id, "2")
         expect(response.media_type).to eq "application/pdf"
         expect(response.headers["Content-Disposition"]).to include("attachment")
         expect(response.body).to eq "%PDF-1.4 fake"
       end
 
       it "deletes an unused batch" do
-        delete mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: "b-free")
+        delete mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: 2)
 
-        expect(access_codes).to have_received(:destroy).with(survey_id, "b-free")
+        expect(access_codes).to have_received(:destroy).with(survey_id, "2")
         expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+      end
+
+      it "does not pass on a batch that is not a number" do
+        ["..", ".", "1/2", "abc", ""].each do |batch|
+          delete mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: batch)
+
+          expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+          expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.not_found", locale: :de)
+
+          get mitmachbox_access_code_pdf_adm_projekts_phase_path(projekt_phase, batch: batch)
+
+          expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+          expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.not_found", locale: :de)
+        end
+
+        expect(access_codes).not_to have_received(:destroy)
+        expect(access_codes).not_to have_received(:pdf)
       end
 
       it "keeps a used batch and says so" do
         allow(access_codes).to receive(:destroy).and_raise(platform_error("batch_used"))
 
-        delete mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: "b-used")
+        delete mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: 1)
 
         expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
         expect(flash[:alert]).to eq "Dieser Stapel wurde schon verwendet und bleibt erhalten."

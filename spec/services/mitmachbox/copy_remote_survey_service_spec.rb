@@ -27,12 +27,32 @@ describe Mitmachbox::CopyRemoteSurveyService do
     expect(surveys).to receive(:copy)
       .with("7", project: attributes.project, title: attributes.title)
       .and_return("id" => 56)
+    allow(surveys).to receive(:update)
 
     expect(call).to eq("id" => 56)
 
     expect(copy_phase.reload.mitmachbox_survey_id).to eq "56"
     expect(attributes.project).to include(external_id: copy_projekt.id.to_s)
     expect(attributes.title).to eq "Bibliothek (Kopie) – Umfrage (##{copy_phase.id})"
+  end
+
+  it "gives the copy the copied phase's run dates, as a newly created survey gets them" do
+    copy_phase.update!(start_date: Date.new(2026, 12, 1), end_date: Date.new(2026, 12, 31))
+    allow(surveys).to receive(:copy).and_return("id" => 56)
+    expect(surveys).to receive(:update).with("56", { starts_on: "2026-12-01", ends_on: "2026-12-31" })
+
+    call
+  end
+
+  it "keeps the copy when setting the run dates fails, and logs it" do
+    allow(surveys).to receive(:copy).and_return("id" => 56)
+    allow(surveys).to receive(:update).and_raise(Mitmachbox::ApiError.new(http_status: 500))
+    allow(Rails.logger).to receive(:warn)
+
+    expect(call).to eq("id" => 56)
+
+    expect(copy_phase.reload.mitmachbox_survey_id).to eq "56"
+    expect(Rails.logger).to have_received(:warn).with(/run dates/)
   end
 
   it "leaves the copied phase untouched when the platform refuses" do

@@ -482,6 +482,48 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       end
     end
 
+    context "when the platform answers the code with a duplicate" do
+      let(:cache) { ActiveSupport::Cache::MemoryStore.new }
+      let(:responses) { instance_double(Mitmachbox::Resources::Responses) }
+
+      before do
+        allow(Rails).to receive(:cache).and_return(cache)
+        allow(Mitmachbox::SubmitWebResponseService).to receive(:call).and_call_original
+        allow(Mitmachbox::Client).to receive(:new).with(anonymous: true)
+          .and_return(instance_double(Mitmachbox::Client, responses: responses))
+        allow(responses).to receive(:create).and_return("status" => "duplicate", "id" => 9)
+      end
+
+      it "refuses the code instead of thanking, keeps the answers and records nothing" do
+        submit_with_code({ "1" => "10" }, "12345123")
+
+        expect(flash_notice).to be_nil
+        expect(flash_alert).to eq(phase_t("access_code_invalid"))
+        expect(MitmachboxParticipation.count).to eq(0)
+        follow_redirect!
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css("#mitmachbox_question_1_option_10")["checked"]).to be_present
+      end
+
+      it "counts it as a failed code" do
+        10.times { submit_with_code({ "1" => "10" }, "12345123") }
+
+        submit_with_code({ "1" => "10" }, "12345123")
+
+        expect(responses).to have_received(:create).exactly(10).times
+        expect(flash_alert).to eq(phase_t("access_code_throttled"))
+      end
+    end
+
+    it "tells a participant who already answered so, without spending the code again" do
+      MitmachboxParticipation.create!(projekt_phase: projekt_phase, user: user, survey_version_id: 42)
+      expect(Mitmachbox::SubmitWebResponseService).not_to receive(:call)
+
+      submit_with_code({ "1" => "10" }, "12345123")
+
+      expect(flash_notice).to eq(phase_t("already_answered"))
+    end
+
     context "when someone keeps guessing codes" do
       let(:cache) { ActiveSupport::Cache::MemoryStore.new }
       let(:too_many) { phase_t("access_code_throttled") }
@@ -554,6 +596,22 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
         travel_to(11.minutes.from_now) { guess }
 
         expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(11).times
+      end
+
+      it "keeps the IP blocked for an hour" do
+        5.times do
+          reset!
+          10.times { guess }
+        end
+
+        reset!
+        travel_to(30.minutes.from_now) { guess }
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(50).times
+        expect(flash_alert).to eq(too_many)
+
+        reset!
+        travel_to(61.minutes.from_now) { guess }
+        expect(Mitmachbox::SubmitWebResponseService).to have_received(:call).exactly(51).times
       end
 
       it "does not count a missing code as a failure" do

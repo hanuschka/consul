@@ -15,9 +15,11 @@ class Mitmachbox::SubmitWebResponseService
     @duplicate_protection = duplicate_protection
   end
 
-  # On a project with Teilnahmecodes the platform takes the code as the
-  # participant and ignores participant_key. A refused code raises
-  # Mitmachbox::ValidationError before anything is recorded here.
+  # On a project with Teilnahmecodes the platform takes the code together
+  # with participant_key as the participant. A refused code raises
+  # Mitmachbox::ValidationError before anything is recorded here; so does a
+  # code answered as a duplicate (access_code_used): the code was spent
+  # before and this answer was not stored.
   #
   # A confirmation makes the platform check that the survey's project is the
   # integration's own. A survey moved into a team project fails that with
@@ -33,6 +35,7 @@ class Mitmachbox::SubmitWebResponseService
 
         create_response(nil)
       end
+    refuse_spent_code! if @access_code.present? && receipt["status"] == "duplicate"
     record_participation!
 
     receipt["status"]
@@ -56,6 +59,10 @@ class Mitmachbox::SubmitWebResponseService
         confirmation: confirmation,
         access_code: @access_code
       )
+    end
+
+    def refuse_spent_code!
+      raise Mitmachbox::ValidationError.new(http_status: 422, api_code: "access_code_used")
     end
 
     def participant_key

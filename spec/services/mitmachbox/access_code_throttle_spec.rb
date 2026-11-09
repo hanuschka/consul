@@ -24,6 +24,26 @@ describe Mitmachbox::AccessCodeThrottle do
     expect(throttle("192.0.2.2", {})).not_to be_blocked
   end
 
+  it "forgets a session's failures after ten minutes" do
+    session = {}
+    10.times { throttle("192.0.2.1", session).record_failure! }
+
+    travel_to(11.minutes.from_now) do
+      expect(throttle("192.0.2.1", session)).not_to be_blocked
+    end
+  end
+
+  it "keeps an IP blocked for an hour, then forgets it" do
+    50.times { throttle("192.0.2.1", {}).record_failure! }
+
+    travel_to(59.minutes.from_now) do
+      expect(throttle("192.0.2.1", {})).to be_blocked
+    end
+    travel_to(61.minutes.from_now) do
+      expect(throttle("192.0.2.1", {})).not_to be_blocked
+    end
+  end
+
   it "counts IPv6 addresses per /64" do
     50.times { |n| throttle("2001:db8:1:2::#{n.to_s(16)}", {}).record_failure! }
 

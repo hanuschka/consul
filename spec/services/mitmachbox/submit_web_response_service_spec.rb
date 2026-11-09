@@ -134,6 +134,23 @@ describe Mitmachbox::SubmitWebResponseService do
     expect(MitmachboxParticipation.count).to eq(0)
   end
 
+  context "when the platform answers a code with a duplicate" do
+    before { allow(responses).to receive(:create).and_return("status" => "duplicate", "id" => 9) }
+
+    it "treats the code as spent: raises access_code_used and records nothing" do
+      expect { submit(access_code: "12345123", protection: "codes") }
+        .to raise_error(Mitmachbox::ValidationError) { |error| expect(error.api_code).to eq("access_code_used") }
+      expect(MitmachboxParticipation.count).to eq(0)
+    end
+  end
+
+  it "still records a duplicate without a code as the participant's earlier answer" do
+    allow(responses).to receive(:create).and_return("status" => "duplicate", "id" => 9)
+
+    expect(submit(protection: "open")).to eq("duplicate")
+    expect(MitmachboxParticipation.count).to eq(1)
+  end
+
   it "records the participation locally" do
     allow(responses).to receive(:create).and_return("status" => "created", "id" => 9)
 

@@ -5,12 +5,16 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
   QUESTION_TYPES = %w[single_choice multiple_choice rating].freeze
   # Mirrors the platform's own cap, which mirrors the box's fixed survey size.
   MAX_QUESTIONS_PER_VERSION = 20
+  # The platform's demographic building blocks and the two forms of address.
+  BUILDING_BLOCKS = %w[age gender occupation].freeze
+  BLOCK_ADDRESSES = %w[sie du].freeze
 
   before_action :set_projekt_phase
   before_action :authorize_phase
   before_action :require_remote_survey
   before_action :load_working_version
-  before_action :ensure_draft!, only: %i[create update destroy move_up move_down]
+  before_action :validate_block_request, only: :insert_block
+  before_action :ensure_draft!, only: %i[create update destroy move_up move_down insert_block]
   before_action :set_question, only: %i[edit update destroy move_up move_down]
   before_action :set_condition_sources, only: %i[new edit]
 
@@ -27,6 +31,14 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
     mitmachbox_client.questions.create(survey_id, draft_id, **question_params)
 
     redirect_to questions_tab_path, notice: t("adm.projekts.mitmachbox.questions.created")
+  end
+
+  def insert_block
+    mitmachbox_client.questions.insert_block(survey_id, draft_id,
+                                             building_block: params[:building_block],
+                                             address: params[:address])
+
+    redirect_to questions_tab_path, notice: t("adm.projekts.mitmachbox.questions.block_inserted")
   end
 
   def edit
@@ -85,6 +97,18 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
     def require_remote_survey
       unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
         redirect_to questions_tab_path
+      end
+    end
+
+    # Runs before the draft fork, so a bad request neither forks nor calls
+    # the platform.
+    def validate_block_request
+      unless params[:building_block].to_s.in?(BUILDING_BLOCKS) && params[:address].to_s.in?(BLOCK_ADDRESSES)
+        redirect_to questions_tab_path, alert: t("adm.projekts.mitmachbox.errors.invalid_block") and return
+      end
+
+      if version_questions(@working_detail).size >= MAX_QUESTIONS_PER_VERSION
+        redirect_to questions_tab_path, alert: t("adm.projekts.mitmachbox.errors.max_questions_reached")
       end
     end
 

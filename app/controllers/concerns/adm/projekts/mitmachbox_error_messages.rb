@@ -12,7 +12,8 @@ module Adm::Projekts::MitmachboxErrorMessages
     "translations_incomplete" => "translations_incomplete",
     "project_archived" => "project_archived",
     "invalid_project" => "invalid_project",
-    "foreign_project" => "foreign_project"
+    "foreign_project" => "foreign_project",
+    "building_block_exists" => "building_block_exists"
   }.freeze
 
   private

@@ -301,6 +301,9 @@ application.register("adm--mitmachbox-check", AdmMitmachboxCheckController)
 import MitmachboxDialogController from "./adm/mitmachbox_dialog_controller"
 application.register("mitmachbox-dialog", MitmachboxDialogController)
 
+import MitmachboxBlockDialogController from "./adm/mitmachbox_block_dialog_controller"
+application.register("mitmachbox-block-dialog", MitmachboxBlockDialogController)
+
 import AdmHandbookEmbedController from "./adm/handbook_embed_controller"
 application.register("adm--handbook-embed", AdmHandbookEmbedController)
 

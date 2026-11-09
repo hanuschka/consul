@@ -157,6 +157,21 @@ de:
           created: Die Frage wurde hinzugefügt.
           updated: Die Frage wurde aktualisiert.
           destroyed: Die Frage wurde gelöscht.
+          block_inserted: Der Baustein wurde eingefügt.
+          block_button: Baustein einfügen
+          block_dialog_title: Baustein einfügen
+          block_hint: Fügt eine fertige Frage zur Person mit passenden Antworten ein.
+          block_label: Baustein
+          address_label: Anrede
+          block_submit_button: Einfügen
+          block_cancel_button: Abbrechen
+          building_blocks:
+            age: Alter
+            gender: Geschlecht
+            occupation: Lebenssituation
+          block_addresses:
+            sie: Sie
+            du: du
           prompt_label: Fragetext
           prompt_hint: Wird auf dem Display der Mitmachbox angezeigt. Formulieren Sie die Frage kurz und verständlich.
           question_type_label: Fragetyp
@@ -243,6 +258,8 @@ de:
           condition_dependency: "Das ist nicht möglich, weil die Anzeigebedingung einer anderen Frage davon abhängt. Entfernen oder ändern Sie zuerst diese Bedingung."
           random_position_conflict: "Die zufällige Reihenfolge verträgt sich nicht mit den Verzweigungen dieser Frage."
           single_open_answer: "Pro Frage ist nur eine Freitext-Antwort möglich."
+          building_block_exists: Dieser Baustein ist schon in der Umfrage.
+          invalid_block: Bitte wählen Sie einen Baustein und eine Anrede aus der Liste.
           stale_order: "Die Reihenfolge wurde nicht gespeichert, weil sich die Fragenliste inzwischen geändert hat. Bitte ordnen Sie die Fragen erneut."
           max_options_reached: Es sind maximal 5 Antwortoptionen pro Frage möglich – die Mitmachbox hat 5 Auswahltasten.
           max_questions_reached: Es sind maximal 20 Fragen möglich – mehr kann die Mitmachbox nicht laden.

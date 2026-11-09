@@ -8,6 +8,12 @@ class Mitmachbox::Resources::Questions < Mitmachbox::Resources::Base
     )
   end
 
+  # Adds one of the platform's ready-made demographic questions with its
+  # answer options (building_block: age, gender or occupation; address: sie or du).
+  def insert_block(survey_id, version_id, building_block:, address:)
+    client.post(base_path(survey_id, version_id), body: { building_block:, address: })
+  end
+
   def update(survey_id, version_id, question_id, attributes)
     client.patch("#{base_path(survey_id, version_id)}/#{segment(question_id)}", body: attributes)
   end

@@ -155,6 +155,21 @@ en:
           created: The question has been added.
           updated: The question has been updated.
           destroyed: The question has been deleted.
+          block_inserted: The building block has been inserted.
+          block_button: Insert building block
+          block_dialog_title: Insert building block
+          block_hint: Inserts a ready-made question about the person, with matching answers.
+          block_label: Building block
+          address_label: Form of address
+          block_submit_button: Insert
+          block_cancel_button: Cancel
+          building_blocks:
+            age: Age
+            gender: Gender
+            occupation: Living situation
+          block_addresses:
+            sie: Formal (Sie)
+            du: Informal (du)
           prompt_label: Question text
           prompt_hint: Shown on the Mitmachbox display. Keep the question short and easy to understand.
           question_type_label: Question type
@@ -232,6 +247,8 @@ en:
           condition_dependency: "This is not possible because another question's display condition depends on it. Remove or change that condition first."
           random_position_conflict: "The random order does not fit the branching of this question."
           single_open_answer: "Only one free-text answer is possible per question."
+          building_block_exists: This building block is already in the survey.
+          invalid_block: Please choose a building block and a form of address from the list.
           stale_order: "The order was not saved because the question list has changed in the meantime. Please reorder the questions again."
           max_options_reached: A maximum of 5 options per question is possible – the Mitmachbox has 5 selection buttons.
           max_questions_reached: A maximum of 20 questions is possible – the Mitmachbox cannot load more.

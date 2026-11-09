@@ -155,6 +155,7 @@ namespace :adm do
       resources :mitmachbox_questions, only: %i[new create edit update destroy] do
         collection do
           patch :reorder
+          post :insert_block
         end
         member do
           patch :move_up

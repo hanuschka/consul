@@ -23,6 +23,8 @@
     <% editable = @survey["state"].to_s != "archived" %>
     <% max_questions = Adm::Projekts::MitmachboxQuestionsController::MAX_QUESTIONS_PER_VERSION %>
     <% test_run_dialog_id = "mitmachbox-test-run-dialog" %>
+    <% block_dialog_id = "mitmachbox-insert-block-dialog" %>
+    <% can_add_question = editable && questions.size < max_questions %>
 
     <% if editable && @working_is_draft %>
       <% publish_confirm = [
@@ -50,11 +52,17 @@
 
     <div class="d-flex flex-column align-items-start gap-2 mt-5 mb-4">
       <div class="d-flex flex-wrap gap-2">
-        <% if editable && questions.size < max_questions %>
+        <% if can_add_question %>
           <%= kern_link_button new_adm_projekts_phase_mitmachbox_question_path(@projekt_phase),
                 text: t("adm.projekts.phases.mitmachbox_survey.add_question_button"),
                 icon: "add",
                 style: :secondary %>
+
+          <%= kern_button text: t("adm.projekts.mitmachbox.questions.block_button"),
+                icon: "person_add",
+                style: :secondary,
+                "aria-haspopup": "dialog",
+                "aria-controls": block_dialog_id %>
         <% end %>
 
         <% if questions.any? %>
@@ -77,6 +85,51 @@
       <%= render "adm/projekts/phases/mitmachbox_survey/questions_table", questions: questions, editable: editable %>
     <% else %>
       <%= empty_state(title: t("adm.projekts.phases.mitmachbox_survey.no_questions"), icon: "quiz") %>
+    <% end %>
+
+    <% if can_add_question %>
+      <dialog id="<%= block_dialog_id %>"
+              class="adm-mitmachbox-dialog adm-mitmachbox-dialog--small"
+              data-controller="mitmachbox-block-dialog"
+              data-action="click->mitmachbox-block-dialog#backdrop"
+              aria-label="<%= t("adm.projekts.mitmachbox.questions.block_dialog_title") %>">
+        <div class="adm-mitmachbox-dialog__body">
+          <%= form_with url: insert_block_adm_projekts_phase_mitmachbox_questions_path(@projekt_phase) do |f| %>
+            <p class="kern-body mb-4"><%= t("adm.projekts.mitmachbox.questions.block_hint") %></p>
+
+            <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.questions.block_label")) do %>
+              <%= f.select :building_block,
+                    options_for_select(
+                      Adm::Projekts::MitmachboxQuestionsController::BUILDING_BLOCKS.map do |block|
+                        [t("adm.projekts.mitmachbox.questions.building_blocks.#{block}"), block]
+                      end
+                    ),
+                    {},
+                    { label: false } %>
+            <% end %>
+
+            <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.questions.address_label")) do %>
+              <%= f.select :address,
+                    options_for_select(
+                      Adm::Projekts::MitmachboxQuestionsController::BLOCK_ADDRESSES.map do |address|
+                        [t("adm.projekts.mitmachbox.questions.block_addresses.#{address}"), address]
+                      end
+                    ),
+                    {},
+                    { label: false } %>
+            <% end %>
+
+            <div class="adm-mitmachbox-dialog__actions gap-2">
+              <%= kern_button text: t("adm.projekts.mitmachbox.questions.block_cancel_button"),
+                    style: :secondary,
+                    data: { action: "mitmachbox-block-dialog#close" } %>
+              <%= kern_button type: :submit,
+                    text: t("adm.projekts.mitmachbox.questions.block_submit_button"),
+                    icon: "add" %>
+            </div>
+          <% end %>
+        </div>
+      </dialog>
     <% end %>
 
     <% if questions.any? %>

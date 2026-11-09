@@ -143,6 +143,10 @@ dialog.adm-mitmachbox-dialog {
   }
 }
 
+dialog.adm-mitmachbox-dialog--small {
+  width: min(28rem, calc(100vw - 2rem));
+}
+
 .adm-mitmachbox-dialog__body {
   padding: 1.5rem;
 }

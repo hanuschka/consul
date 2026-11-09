@@ -52,5 +52,14 @@
     <% end %>
   <% end %>
 
+  <% unless @question["question_type"] == "rating" %>
+    <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.options.open_answer_label"),
+                                            hint: t("adm.projekts.mitmachbox.options.open_answer_hint")) do %>
+      <%= f.check_box :open_answer,
+            label: t("adm.projekts.mitmachbox.options.open_answer_checkbox_label"),
+            checked: @option["open_answer"] == true %>
+    <% end %>
+  <% end %>
+
   <%= form_submit_button(text: t("adm.projekts.mitmachbox.options.save_button")) %>
 <% end %>

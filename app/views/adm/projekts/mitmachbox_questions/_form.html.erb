@@ -40,6 +40,26 @@
           checked: @question["required"] == true %>
   <% end %>
 
+  <%# A rating scale is never shuffled; the platform refuses a random position on a demographic question. %>
+  <% show_random_options = @question["question_type"] != "rating" %>
+  <% show_random_position = !@question["demographic"] %>
+
+  <% if show_random_options || show_random_position %>
+    <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.questions.random_title"),
+                                            hint: t("adm.projekts.mitmachbox.questions.random_hint")) do %>
+      <% if show_random_position %>
+        <%= f.check_box :random_position,
+              label: t("adm.projekts.mitmachbox.questions.random_position_checkbox_label"),
+              checked: @question["random_position"] == true %>
+      <% end %>
+      <% if show_random_options %>
+        <%= f.check_box :random_options,
+              label: t("adm.projekts.mitmachbox.questions.random_options_checkbox_label"),
+              checked: @question["random_options"] == true %>
+      <% end %>
+    <% end %>
+  <% end %>
+
   <% condition_sources = @condition_sources.select { |source| source["options"].present? } %>
 
   <% if condition_sources.any? %>

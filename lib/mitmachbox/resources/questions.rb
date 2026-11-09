@@ -1,9 +1,10 @@
 class Mitmachbox::Resources::Questions < Mitmachbox::Resources::Base
   def create(survey_id, version_id, prompt:, question_type:, required:,
-             position: nil, condition_option_ids: nil)
+             position: nil, condition_option_ids: nil, random_position: nil, random_options: nil)
     client.post(
       base_path(survey_id, version_id),
-      body: { prompt:, question_type:, required:, position:, condition_option_ids: }.compact
+      body: { prompt:, question_type:, required:, position:, condition_option_ids:,
+              random_position:, random_options: }.compact
     )
   end
 

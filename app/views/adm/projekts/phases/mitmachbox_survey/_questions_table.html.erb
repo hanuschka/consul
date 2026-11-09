@@ -34,6 +34,10 @@
                                   .map { |option| option["label"] } %>
           <th scope="row" class="kern-table__header">
             <%= question["prompt"] %>
+            <% if question["random_position"] %>
+              <span class="kern-badge kern-badge--info"
+                    title="<%= t("adm.projekts.mitmachbox.questions.random_position_checkbox_label") %>"><%= t("adm.projekts.mitmachbox.questions.random_badge") %></span>
+            <% end %>
             <% if condition_labels.any? %>
               <span class="d-block kern-body kern-body--small">
                 <%= t("adm.projekts.phases.mitmachbox_survey.table.condition_summary",
@@ -46,7 +50,16 @@
             <%= t("adm.projekts.mitmachbox.questions.question_types.#{question["question_type"]}") %>
           </td>
           <td class="kern-table__cell"><%= human_boolean(question["required"]) %></td>
-          <td class="kern-table__cell"><%= (question["options"] || []).size %></td>
+          <td class="kern-table__cell">
+            <%= (question["options"] || []).size %>
+            <% if Array(question["options"]).any? { |option| option["open_answer"] } %>
+              <span class="kern-badge kern-badge--info"><%= t("adm.projekts.mitmachbox.questions.open_answer_badge") %></span>
+            <% end %>
+            <% if question["random_options"] %>
+              <span class="kern-badge kern-badge--info"
+                    title="<%= t("adm.projekts.mitmachbox.questions.random_options_checkbox_label") %>"><%= t("adm.projekts.mitmachbox.questions.random_badge") %></span>
+            <% end %>
+          </td>
           <% if editable %>
             <td class="kern-table__cell">
               <%= render Kern::Table::ActionsComponent.new do |actions| %>

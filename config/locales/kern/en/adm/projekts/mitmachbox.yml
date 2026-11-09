@@ -166,6 +166,12 @@ en:
           required_label: Required question
           required_hint: Required questions must be answered on the device before the next question is shown.
           required_checkbox_label: Answer required
+          random_title: Random order
+          random_hint: The Mitmachbox shuffles the order anew on every run. A question in random position cannot have a display condition or a follow-up question.
+          random_position_checkbox_label: Question position random
+          random_options_checkbox_label: Answers in random order
+          random_badge: random
+          open_answer_badge: Free text
           save_button: Save
           options_title: Options
           options_hint: A maximum of 5 options – the Mitmachbox has 5 selection buttons.
@@ -191,6 +197,9 @@ en:
           follow_up_next: Next question in the order
           follow_up_end: End the survey
           follow_up_last_question: This question is last in the order, so there is no follow-up to choose.
+          open_answer_label: Free text
+          open_answer_hint: People can enter their own text here (max. 500 characters).
+          open_answer_checkbox_label: Own answer (free text)
           save_button: Save
           delete_confirm: Really delete this option?
           table:
@@ -221,6 +230,8 @@ en:
           branch_order: "This order cannot be saved: a follow-up question must come after the question that branches to it."
           condition_order: "This order cannot be saved: a question with a display condition must come after the question it depends on."
           condition_dependency: "This is not possible because another question's display condition depends on it. Remove or change that condition first."
+          random_position_conflict: "The random order does not fit the branching of this question."
+          single_open_answer: "Only one free-text answer is possible per question."
           stale_order: "The order was not saved because the question list has changed in the meantime. Please reorder the questions again."
           max_options_reached: A maximum of 5 options per question is possible – the Mitmachbox has 5 selection buttons.
           max_questions_reached: A maximum of 20 questions is possible – the Mitmachbox cannot load more.

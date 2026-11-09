@@ -77,12 +77,23 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
     end
 
     def option_params
-      permitted = params.require(:option).permit(:label, :value, :follow_up)
+      permitted = params.require(:option).permit(:label, :value, :follow_up, :open_answer)
 
       {
         label: permitted[:label].to_s,
         value: permitted[:value].presence&.to_i
-      }.merge(branch_params(permitted[:follow_up]))
+      }.merge(branch_params(permitted[:follow_up])).merge(open_answer_params(permitted[:open_answer]))
+    end
+
+    # A rating is a scale of fixed points; there is no "something else" on it.
+    def open_answer_params(open_answer)
+      return {} if @question["question_type"] == "rating"
+
+      { open_answer: open_answer == "1" }
+    end
+
+    def mitmachbox_error_redirect_path
+      questions_tab_path
     end
 
     # Only single_choice picks exactly one option, so only there is the

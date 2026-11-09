@@ -95,6 +95,7 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
 
     def question_params
       permitted = params.require(:question).permit(:prompt, :question_type, :required,
+                                                   :random_position, :random_options,
                                                    :condition_question_id, condition_option_ids: [])
       question_type = permitted[:question_type].presence_in(QUESTION_TYPES) || "single_choice"
 
@@ -103,7 +104,21 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
         question_type: question_type,
         required: permitted[:required] == "1",
         condition_option_ids: condition_option_ids(permitted)
-      }
+      }.merge(random_order_params(permitted, question_type))
+    end
+
+    # A rating is a fixed scale, so its points are never shuffled. A
+    # demographic question has no random position (the platform refuses it),
+    # and its form has no such checkbox, so the stored value stays as it is.
+    def random_order_params(permitted, question_type)
+      flags = { random_options: question_type != "rating" && permitted[:random_options] == "1" }
+      return flags if @question&.dig("demographic")
+
+      flags.merge(random_position: permitted[:random_position] == "1")
+    end
+
+    def mitmachbox_error_redirect_path
+      questions_tab_path
     end
 
     # Only options of the chosen question pass; ids of the version the form

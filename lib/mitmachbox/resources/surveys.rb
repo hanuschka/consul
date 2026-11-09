@@ -1,8 +1,8 @@
 class Mitmachbox::Resources::Surveys < Mitmachbox::Resources::Base
   BASE_PATH = "/surveys".freeze
 
-  def create(title:, description: nil)
-    client.post(BASE_PATH, body: { title:, description: }.compact)
+  def create(title:, description: nil, project: nil, starts_on: nil, ends_on: nil)
+    client.post(BASE_PATH, body: { title:, description:, project:, starts_on:, ends_on: }.compact)
   end
 
   def find(survey_id)

@@ -43,7 +43,7 @@
   <% condition_sources = @condition_sources.select { |source| source["options"].present? } %>
 
   <% if condition_sources.any? %>
-    <% question_numbers = @draft_detail["questions"].sort_by { |question| question["position"].to_i }
+    <% question_numbers = @working_detail["questions"].sort_by { |question| question["position"].to_i }
                                                     .each_with_index.to_h { |question, index| [question["id"], index + 1] } %>
     <% condition_option_ids = Array(@question.dig("condition", "option_ids")) %>
 

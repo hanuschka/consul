@@ -99,14 +99,6 @@ describe "Adm Mitmachbox overview tab", type: :request do
       expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
     end
 
-    it "sends a new draft to the questions tab" do
-      allow(versions).to receive(:create)
-
-      post mitmachbox_create_draft_adm_projekts_phase_path(projekt_phase)
-
-      expect(response).to redirect_to(mitmachbox_questions_adm_projekts_phase_path(projekt_phase))
-    end
-
     it "sends a published draft to the questions tab" do
       allow(versions).to receive(:publish)
 
@@ -130,12 +122,11 @@ describe "Adm Mitmachbox overview tab", type: :request do
     expect(page).to have_text(t_tab("archive_row_text"))
   end
 
-  it "does not show the question versions any more" do
+  it "leaves the questions and publishing to the questions tab" do
     page = tab
 
-    expect(page).not_to have_text(t_tab("current_row_text"))
-    expect(page).not_to have_text(t_tab("draft_row_text"))
-    expect(page).not_to have_text(t_tab("publish_row_text"))
+    expect(page).not_to have_text(I18n.t("adm.projekts.phases.mitmachbox_questions.publish_bar_text"))
+    expect(page).not_to have_css("form[action='#{mitmachbox_publish_draft_adm_projekts_phase_path(projekt_phase)}']")
   end
 
   it "separates archiving from closing and says it cannot be undone" do

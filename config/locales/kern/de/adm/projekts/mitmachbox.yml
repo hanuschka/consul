@@ -18,9 +18,8 @@ de:
           schedule_change: Ändern
         mitmachbox_questions:
           title: Fragen
-          hint_text: >
-            Hier erstellen und verwalten Sie die Umfrage, die auf den Mitmachbox-Geräten ausgespielt wird.
-            Änderungen erfolgen an einem Entwurf und werden erst mit der Veröffentlichung auf die Geräte übertragen.
+          hint_text: Hier legen Sie die Fragen der Umfrage und ihre Reihenfolge fest.
+          publish_bar_text: Änderungen gelten auf den Boxen erst nach dem Veröffentlichen.
         mitmachbox_survey:
           unconfigured_title: Mitmachbox nicht konfiguriert
           unconfigured_text: Die Verbindung zur Mitmachbox-Plattform ist auf dieser Instanz nicht eingerichtet. Bitte wenden Sie sich an Ihren Administrator.
@@ -49,31 +48,15 @@ de:
           archive_confirm: Die Umfrage wird beendet und aus den aktiven Listen ausgeblendet. Sie lässt sich in der Verwaltung nicht wieder öffnen.
           open_requires_published_hint: Die Umfrage kann erst geöffnet werden, wenn eine Version veröffentlicht wurde.
           responses_total: "Antworten insgesamt: %{count}"
-          current_section_title: Laufende Version (Version %{number})
-          current_scope_pill: Das sehen die Teilnehmenden gerade
-          current_row_title: Fragen der laufenden Version
-          current_row_text: Diese Fragen sehen die Teilnehmenden gerade an den Geräten und online. Eine veröffentlichte Version lässt sich nicht mehr bearbeiten. Erstellen Sie einen Entwurf, um Fragen zu ändern.
-          current_questions_toggle:
-            one: "%{count} Frage anzeigen"
-            other: "%{count} Fragen anzeigen"
-          new_draft_button: Neuen Entwurf erstellen
-          new_draft_confirm: Die laufende Version wird in einen bearbeitbaren Entwurf kopiert. Geräte und Online-Umfrage zeigen weiterhin die laufende Version, bis Sie den Entwurf veröffentlichen.
           test_run_button: Probedurchlauf
-          draft_section_title: Entwurf (Version %{number})
-          draft_scope_pill: Für Teilnehmende nicht sichtbar
-          draft_row_title: Fragen bearbeiten
-          draft_row_text: Hier bereiten Sie Änderungen an den Fragen vor. Geräte und Online-Umfrage zeigen weiterhin die laufende Version, bis Sie den Entwurf veröffentlichen. Prüfen Sie den Entwurf vorher mit dem Probedurchlauf.
           add_question_button: Frage hinzufügen
           max_questions_hint: Diese Version hat die maximale Anzahl von 20 Fragen erreicht – mehr kann die Mitmachbox nicht laden.
-          publish_row_title: Entwurf veröffentlichen
-          publish_row_text: Ersetzt die laufende Version auf allen Geräten und in der Online-Umfrage durch diesen Entwurf, auch während die Umfrage geöffnet ist. Danach lässt sich die Version nicht mehr bearbeiten.
           publish_button: Entwurf veröffentlichen
           publish_confirm_replace: Version %{draft} ersetzt die laufende Version %{current} auf allen Geräten und in der Online-Umfrage.
           publish_confirm_first: Version %{draft} wird auf allen Geräten und in der Online-Umfrage ausgespielt, sobald die Umfrage geöffnet ist.
           publish_confirm_while_open: Die Umfrage ist geöffnet, der Wechsel passiert also während der laufenden Erfassung.
           publish_confirm_locked: Danach lässt sich Version %{draft} nicht mehr bearbeiten.
           no_questions: Noch keine Fragen vorhanden.
-          no_published_version: Noch keine Version veröffentlicht.
           end_section_title: Umfrage beenden
           end_scope_pill: Lässt sich nicht rückgängig machen
           archive_row_title: Umfrage archivieren
@@ -163,7 +146,6 @@ de:
         survey:
           created: Die Umfrage wurde angelegt.
           state_changed: "Der Status der Umfrage wurde geändert: %{state}."
-          draft_created: Ein neuer Entwurf wurde erstellt.
           published: Der Entwurf wurde veröffentlicht.
           states:
             draft: Entwurf
@@ -246,7 +228,6 @@ de:
           conflict: "Die Aktion ist derzeit nicht möglich: %{message}"
           validation: "Die Eingaben wurden von der Mitmachbox-Plattform nicht akzeptiert: %{message}"
           generic: Bei der Kommunikation mit der Mitmachbox-Plattform ist ein Fehler aufgetreten.
-          no_draft: Es ist kein bearbeitbarer Entwurf vorhanden. Erstellen Sie zuerst einen neuen Entwurf.
           branch_order: "Die Reihenfolge kann so nicht gespeichert werden: Eine Folgefrage muss hinter der Frage liegen, die auf sie verzweigt."
           condition_order: "Die Reihenfolge kann so nicht gespeichert werden: Eine Frage mit Anzeigebedingung muss hinter der Frage liegen, von der sie abhängt."
           condition_dependency: "Das ist nicht möglich, weil die Anzeigebedingung einer anderen Frage davon abhängt. Entfernen oder ändern Sie zuerst diese Bedingung."

@@ -14,7 +14,7 @@
 
   <% question_options = (@question["options"] || []).sort_by { |option| option["position"].to_i } %>
   <% branchable = @question["question_type"] == "single_choice" %>
-  <% prompts_by_question_id = @draft_detail["questions"].to_h { |question| [question["id"], question["prompt"]] } %>
+  <% prompts_by_question_id = @working_detail["questions"].to_h { |question| [question["id"], question["prompt"]] } %>
 
   <% if question_options.size < Adm::Projekts::MitmachboxOptionsController::MAX_OPTIONS_PER_QUESTION %>
     <%= new_resource_link(new_adm_projekts_phase_mitmachbox_question_mitmachbox_option_path(@projekt_phase, @question["id"]),

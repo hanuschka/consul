@@ -1,17 +1,16 @@
 require "rails_helper"
 
-# Interim coverage: until the questions tab is rebuilt it carries the version
-# handling the survey tab used to have (published version, draft, publish,
-# test runs).
+# One question list without visible versions: the tab shows the draft when one
+# exists, otherwise the published version, and edits fork a draft silently.
 describe "Adm Mitmachbox questions tab", type: :request do
   let(:admin) { create(:administrator).user }
   let(:projekt_phase) { create(:mitmachbox_phase) }
   let(:current_questions) do
-    [{ "id" => 1, "position" => 1, "prompt" => "Nutzen Sie die Bibliothek?",
+    [{ "id" => 1, "lineage_key" => "L1", "position" => 1, "prompt" => "Nutzen Sie die Bibliothek?",
        "question_type" => "single_choice", "required" => true, "options" => [] }]
   end
   let(:draft_questions) do
-    [{ "id" => 2, "position" => 1, "prompt" => "Wie oft kommen Sie hierher?",
+    [{ "id" => 2, "lineage_key" => "L1", "position" => 1, "prompt" => "Wie oft kommen Sie hierher?",
        "question_type" => "single_choice", "required" => false, "options" => [] }]
   end
   let(:current_version) { { "id" => 29, "version_number" => 3 } }
@@ -25,6 +24,8 @@ describe "Adm Mitmachbox questions tab", type: :request do
   let(:surveys) { instance_double(Mitmachbox::Resources::Surveys, find: survey) }
   let(:versions) { instance_double(Mitmachbox::Resources::Versions) }
   let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, versions: versions) }
+  let(:publish_path) { mitmachbox_publish_draft_adm_projekts_phase_path(projekt_phase) }
+  let(:publish_bar_text) { I18n.t("adm.projekts.phases.mitmachbox_questions.publish_bar_text") }
 
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
@@ -49,6 +50,14 @@ describe "Adm Mitmachbox questions tab", type: :request do
     mitmachbox_test_run_adm_projekts_phase_path(projekt_phase, version: version)
   end
 
+  def edit_path(question_id)
+    edit_adm_projekts_phase_mitmachbox_question_path(projekt_phase, question_id)
+  end
+
+  def new_question_path
+    new_adm_projekts_phase_mitmachbox_question_path(projekt_phase)
+  end
+
   it "does not show the lifecycle or the end section, which live on the overview" do
     page = tab
 
@@ -56,62 +65,76 @@ describe "Adm Mitmachbox questions tab", type: :request do
     expect(page).not_to have_text(t_tab("archive_row_text"))
   end
 
-  context "while a draft exists next to the published version" do
-    it "keeps the published version, its questions and its test run on the tab" do
+  it "does not repeat the publish message in the header hint" do
+    expect(tab).not_to have_css(".adm-hint__text", text: publish_bar_text)
+  end
+
+  context "with only a published version" do
+    let(:draft_version) { nil }
+
+    it "lists its questions as editable, without a publish bar" do
       page = tab
 
-      expect(page).to have_text(t_tab("current_section_title", number: 3))
-      expect(page).to have_css("details", text: "Nutzen Sie die Bibliothek?", visible: :all)
-      expect(page).to have_link(href: test_run_path("current"))
+      expect(page).to have_text("Nutzen Sie die Bibliothek?")
+      expect(page).to have_link(href: edit_path(1))
+      expect(page).to have_link(href: new_question_path)
+      expect(page).not_to have_text(publish_bar_text)
+      expect(page).not_to have_css("form[action='#{publish_path}']")
+    end
 
-      expect(page).to have_text(t_tab("draft_section_title", number: 4))
+    it "shows no version numbers" do
+      expect(tab).not_to have_text("Version 3")
+    end
+
+    it "runs the test run on the published version" do
+      expect(tab).to have_link(href: test_run_path("current"))
+    end
+
+    it "never creates a draft just by showing the tab" do
+      allow(versions).to receive(:create)
+
+      tab
+
+      expect(versions).not_to have_received(:create)
+    end
+  end
+
+  context "with a draft next to the published version" do
+    it "lists only the draft's questions" do
+      page = tab
+
       expect(page).to have_text("Wie oft kommen Sie hierher?")
-      expect(page).to have_link(href: test_run_path("draft"))
+      expect(page).not_to have_text("Nutzen Sie die Bibliothek?")
+      expect(page).to have_link(href: edit_path(2))
     end
 
-    it "explains every action without a click and says which level it affects" do
+    it "shows the publish bar with the publish form" do
       page = tab
 
-      expect(page).to have_text(t_tab("current_row_text"))
-      expect(page).to have_text(t_tab("draft_scope_pill"))
-      expect(page).to have_text(t_tab("draft_row_text"))
-      expect(page).to have_text(t_tab("publish_row_text"))
-    end
-
-    it "does not offer a new draft while one exists" do
-      expect(tab).not_to have_css("button", text: t_tab("new_draft_button"))
+      expect(page).to have_text(publish_bar_text)
+      expect(page).to have_css("form[action='#{publish_path}'] button", text: t_tab("publish_button"))
     end
 
     it "warns before publishing that the running version is replaced during collection" do
-      page = tab
-      publish_path = mitmachbox_publish_draft_adm_projekts_phase_path(projekt_phase)
-      confirm = page.find("form[action='#{publish_path}']")["data-turbo-confirm"]
+      confirm = tab.find("form[action='#{publish_path}']")["data-turbo-confirm"]
 
       expect(confirm).to include(t_tab("publish_confirm_replace", draft: 4, current: 3))
       expect(confirm).to include(t_tab("publish_confirm_while_open"))
+    end
+
+    it "runs the test run on the draft" do
+      expect(tab).to have_link(href: test_run_path("draft"))
     end
   end
 
   context "with an empty draft" do
     let(:draft_questions) { [] }
 
-    it "does not offer to publish it" do
+    it "offers neither publishing nor a test run" do
       page = tab
-      publish_path = mitmachbox_publish_draft_adm_projekts_phase_path(projekt_phase)
 
-      expect(page).not_to have_text(t_tab("publish_row_text"))
+      expect(page).to have_text(t_tab("no_questions"))
       expect(page).not_to have_css("form[action='#{publish_path}']")
-    end
-  end
-
-  context "without a draft" do
-    let(:draft_version) { nil }
-
-    it "offers a new draft from the published version" do
-      page = tab
-
-      expect(page).to have_css("button", text: t_tab("new_draft_button"))
-      expect(page).to have_link(href: test_run_path("current"))
       expect(page).not_to have_link(href: test_run_path("draft"))
     end
   end
@@ -120,18 +143,42 @@ describe "Adm Mitmachbox questions tab", type: :request do
     let(:state) { "draft" }
     let(:current_version) { nil }
 
-    it "gives the test run the visibility icon" do
-      icon = tab.find("a[href='#{test_run_path("draft")}'] .material-symbols-outlined").text
-
-      expect(icon).to eq "visibility"
-    end
-
     it "warns that the first version goes live once the survey is opened" do
-      publish_path = mitmachbox_publish_draft_adm_projekts_phase_path(projekt_phase)
       confirm = tab.find("form[action='#{publish_path}']")["data-turbo-confirm"]
 
       expect(confirm).to include(t_tab("publish_confirm_first", draft: 4))
       expect(confirm).not_to include(t_tab("publish_confirm_while_open"))
+    end
+  end
+
+  context "with 20 questions" do
+    let(:draft_questions) do
+      (1..20).map do |number|
+        { "id" => 100 + number, "lineage_key" => "L#{number}", "position" => number,
+          "prompt" => "Frage #{number}", "question_type" => "single_choice", "required" => false,
+          "options" => [] }
+      end
+    end
+
+    it "hides adding a question and says why" do
+      page = tab
+
+      expect(page).not_to have_link(href: new_question_path)
+      expect(page).to have_text(t_tab("max_questions_hint"))
+    end
+  end
+
+  context "when the survey is archived" do
+    let(:state) { "archived" }
+
+    it "shows the questions without any edit controls" do
+      page = tab
+
+      expect(page).to have_text("Wie oft kommen Sie hierher?")
+      expect(page).not_to have_link(href: edit_path(2))
+      expect(page).not_to have_link(href: new_question_path)
+      expect(page).not_to have_css("[data-sortable-handle]")
+      expect(page).not_to have_css("form[action='#{publish_path}']")
     end
   end
 

@@ -60,7 +60,6 @@ namespace :adm do
         get :mitmachbox_survey
         post :mitmachbox_create_survey
         patch :mitmachbox_survey_state
-        post :mitmachbox_create_draft
         post :mitmachbox_publish_draft
         get :mitmachbox_test_run
         get :mitmachbox_deployments

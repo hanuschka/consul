@@ -4,6 +4,7 @@
 module Adm::Projekts::MitmachboxPhaseActions
   extend ActiveSupport::Concern
   include Adm::Projekts::MitmachboxErrorHandling
+  include Adm::Projekts::MitmachboxWorkingVersion
 
   def mitmachbox_overview
     authorize_phase(:update?)
@@ -16,7 +17,15 @@ module Adm::Projekts::MitmachboxPhaseActions
     authorize_phase(:update?)
     @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
 
-    load_mitmachbox_survey(with_versions: true)
+    return unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+
+    begin
+      load_working_version
+    rescue Mitmachbox::NotFoundError
+      @survey_lost = true
+    rescue Mitmachbox::Error => e
+      @mitmachbox_error = e
+    end
   end
 
   # Old bookmarks, mails and handbook links point here.
@@ -51,14 +60,6 @@ module Adm::Projekts::MitmachboxPhaseActions
       notice: t("adm.projekts.mitmachbox.survey.state_changed", state: t("adm.projekts.mitmachbox.survey.states.#{state}"))
   end
 
-  def mitmachbox_create_draft
-    authorize_phase(:update?)
-    mitmachbox_client.versions.create(@projekt_phase.mitmachbox_survey_id)
-
-    redirect_to mitmachbox_questions_adm_projekts_phase_path(@projekt_phase),
-      notice: t("adm.projekts.mitmachbox.survey.draft_created")
-  end
-
   def mitmachbox_publish_draft
     authorize_phase(:update?)
     survey = mitmachbox_client.surveys.find(@projekt_phase.mitmachbox_survey_id)
@@ -66,7 +67,7 @@ module Adm::Projekts::MitmachboxPhaseActions
 
     if draft.blank?
       redirect_to mitmachbox_questions_adm_projekts_phase_path(@projekt_phase),
-        alert: t("adm.projekts.mitmachbox.errors.no_draft") and return
+        alert: t("adm.projekts.mitmachbox.errors.not_found") and return
     end
 
     mitmachbox_client.versions.publish(survey["id"], draft["id"])
@@ -147,25 +148,16 @@ module Adm::Projekts::MitmachboxPhaseActions
 
   private
 
-    def load_mitmachbox_survey(with_versions: false)
+    def load_mitmachbox_survey
       return unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
 
       begin
         @survey = mitmachbox_client.surveys.find(@projekt_phase.mitmachbox_survey_id)
-
-        if with_versions
-          @draft_detail = find_version_detail(@survey["draft_version"])
-          @current_detail = find_version_detail(@survey["current_version"])
-        end
       rescue Mitmachbox::NotFoundError
         @survey_lost = true
       rescue Mitmachbox::Error => e
         @mitmachbox_error = e
       end
-    end
-
-    def find_version_detail(version_ref)
-      version_ref && mitmachbox_client.versions.find(@survey["id"], version_ref["id"])
     end
 
     def test_run_answers

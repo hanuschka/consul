@@ -1,5 +1,6 @@
 class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseController
   include Adm::Projekts::MitmachboxErrorHandling
+  include Adm::Projekts::MitmachboxWorkingVersion
 
   QUESTION_TYPES = %w[single_choice multiple_choice rating].freeze
   # Mirrors the platform's own cap, which mirrors the box's fixed survey size.
@@ -7,7 +8,9 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
 
   before_action :set_projekt_phase
   before_action :authorize_phase
-  before_action :set_survey_and_draft
+  before_action :require_remote_survey
+  before_action :load_working_version
+  before_action :ensure_draft!, only: %i[create update destroy move_up move_down]
   before_action :set_question, only: %i[edit update destroy move_up move_down]
   before_action :set_condition_sources, only: %i[new edit]
 
@@ -17,13 +20,13 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
   end
 
   def create
-    if @draft_detail["questions"].size >= MAX_QUESTIONS_PER_VERSION
-      redirect_to survey_tab_path, alert: t("adm.projekts.mitmachbox.errors.max_questions_reached") and return
+    if version_questions(@working_detail).size >= MAX_QUESTIONS_PER_VERSION
+      redirect_to questions_tab_path, alert: t("adm.projekts.mitmachbox.errors.max_questions_reached") and return
     end
 
     mitmachbox_client.questions.create(survey_id, draft_id, **question_params)
 
-    redirect_to survey_tab_path, notice: t("adm.projekts.mitmachbox.questions.created")
+    redirect_to questions_tab_path, notice: t("adm.projekts.mitmachbox.questions.created")
   end
 
   def edit
@@ -33,13 +36,13 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
   def update
     mitmachbox_client.questions.update(survey_id, draft_id, @question["id"], question_params)
 
-    redirect_to survey_tab_path, notice: t("adm.projekts.mitmachbox.questions.updated")
+    redirect_to questions_tab_path, notice: t("adm.projekts.mitmachbox.questions.updated")
   end
 
   def destroy
     mitmachbox_client.questions.delete(survey_id, draft_id, @question["id"])
 
-    redirect_to survey_tab_path, notice: t("adm.projekts.mitmachbox.questions.destroyed")
+    redirect_to questions_tab_path, notice: t("adm.projekts.mitmachbox.questions.destroyed")
   end
 
   def move_up
@@ -50,11 +53,14 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
     reorder_question(1)
   end
 
+  # The tree carries the ids of the version the page showed; after a fork they
+  # are translated into the draft's ids before the comparison.
   def reorder
-    question_ids = Array(params[:tree]).map { |item| item[:id].to_s }
-    draft_question_ids = @draft_detail["questions"].map { |question| question["id"].to_s }
+    ensure_draft!
+    question_ids = Array(params[:tree]).map { |item| remap_question_id(item[:id]) }
+    draft_question_ids = version_questions(@working_detail).map { |question| question["id"] }
 
-    if question_ids.sort != draft_question_ids.sort
+    if question_ids.include?(nil) || question_ids.map(&:to_s).sort != draft_question_ids.map(&:to_s).sort
       flash[:alert] = t("adm.projekts.mitmachbox.errors.stale_order")
       head :unprocessable_entity and return
     end
@@ -76,38 +82,15 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
       authorize @projekt_phase, :update?, policy_class: Adm::Projekts::ProjektPhasePolicy
     end
 
-    def set_survey_and_draft
+    def require_remote_survey
       unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
-        redirect_to survey_tab_path and return
+        redirect_to questions_tab_path
       end
-
-      @survey = mitmachbox_client.surveys.find(@projekt_phase.mitmachbox_survey_id)
-
-      if @survey["draft_version"].blank?
-        redirect_to survey_tab_path, alert: t("adm.projekts.mitmachbox.errors.no_draft") and return
-      end
-
-      @draft_detail = mitmachbox_client.versions.find(survey_id, draft_id)
     end
 
     def set_question
-      @question = @draft_detail["questions"].find { |question| question["id"].to_s == params[:id].to_s }
-
-      if @question.blank?
-        redirect_to survey_tab_path, alert: t("adm.projekts.mitmachbox.errors.not_found")
-      end
-    end
-
-    def survey_id
-      @survey["id"]
-    end
-
-    def draft_id
-      @survey["draft_version"]["id"]
-    end
-
-    def survey_tab_path
-      mitmachbox_questions_adm_projekts_phase_path(@projekt_phase)
+      @question = resolve_question(params[:id])
+      redirect_stale_reference if @question.blank?
     end
 
     def question_params
@@ -123,27 +106,28 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
       }
     end
 
+    # Only options of the chosen question pass; ids of the version the form
+    # was built from are translated into the working version's.
     def condition_option_ids(permitted)
-      source = @draft_detail["questions"].find do |question|
-        question["id"].to_s == permitted[:condition_question_id].to_s
-      end
-      return [] if source.nil?
+      source_id = permitted[:condition_question_id]
+      return [] if source_id.blank?
 
-      allowed_ids = (source["options"] || []).map { |option| option["id"].to_s }
-      Array(permitted[:condition_option_ids]).select { |id| allowed_ids.include?(id.to_s) }.map(&:to_i)
+      remap_question_id!(source_id)
+      Array(permitted[:condition_option_ids]).filter_map { |id| remap_option_id(source_id, id) }
     end
 
     def set_condition_sources
       position = @question&.dig("position")
 
-      @condition_sources = @draft_detail["questions"]
+      @condition_sources = version_questions(@working_detail)
         .select { |question| question["question_type"] == "single_choice" }
         .select { |question| position.nil? || question["position"].to_i < position.to_i }
         .sort_by { |question| question["position"].to_i }
     end
 
     def reorder_question(offset)
-      ordered_ids = @draft_detail["questions"].sort_by { |question| question["position"] }.map { |question| question["id"] }
+      ordered_ids = version_questions(@working_detail).sort_by { |question| question["position"] }
+                                                      .map { |question| question["id"] }
       index = ordered_ids.index(@question["id"])
       target_index = index + offset
 
@@ -152,14 +136,14 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
         mitmachbox_client.questions.reorder(survey_id, draft_id, question_ids: ordered_ids)
       end
 
-      redirect_to survey_tab_path
+      redirect_to questions_tab_path
     end
 
     def breadcrumbs_for_action(action_title)
       [
         { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
         { name: @projekt_phase.title },
-        { name: t("adm.projekts.phases.mitmachbox_questions.title"), url: survey_tab_path },
+        { name: t("adm.projekts.phases.mitmachbox_questions.title"), url: questions_tab_path },
         { name: action_title }
       ]
     end

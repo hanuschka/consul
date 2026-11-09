@@ -69,7 +69,7 @@ describe "Adm Mitmachbox question reordering", type: :request do
     expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.stale_order")
   end
 
-  describe "the survey tab" do
+  describe "the questions tab" do
     let(:handle) { "tbody[data-controller='sortable'] tr[data-sortable-id] [data-sortable-handle]" }
     let(:reorder_path) { reorder_adm_projekts_phase_mitmachbox_questions_path(projekt_phase) }
     let(:sortable_list) { "tbody[data-sortable-url-value='#{reorder_path}']" }
@@ -96,9 +96,18 @@ describe "Adm Mitmachbox question reordering", type: :request do
       expect(page).to have_link(href: move_last_up)
     end
 
-    it "shows a published version without drag handles" do
+    it "lets the questions of a published version be dragged too, since editing forks a draft" do
       survey.merge!("state" => "open", "draft_version" => nil,
                     "current_version" => { "id" => 29, "version_number" => 1 }, "current_version_id" => 29)
+
+      page = survey_tab
+
+      expect(page).to have_css(handle, count: 12)
+      expect(page).to have_css(sortable_list)
+    end
+
+    it "shows an archived survey without drag handles" do
+      survey.merge!("state" => "archived")
 
       page = survey_tab
 

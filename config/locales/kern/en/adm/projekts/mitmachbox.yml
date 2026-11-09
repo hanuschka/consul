@@ -18,9 +18,8 @@ en:
           schedule_change: Change
         mitmachbox_questions:
           title: Questions
-          hint_text: >
-            Create and manage the survey that runs on the Mitmachbox devices.
-            Changes are made on a draft and only reach the devices once published.
+          hint_text: Set the survey's questions and their order here.
+          publish_bar_text: Changes only reach the boxes once you publish them.
         mitmachbox_survey:
           unconfigured_title: Mitmachbox not configured
           unconfigured_text: The connection to the Mitmachbox platform is not set up on this instance. Please contact your administrator.
@@ -49,31 +48,15 @@ en:
           archive_confirm: The survey will be ended and hidden from active lists. It cannot be reopened in the administration.
           open_requires_published_hint: The survey can only be opened once a version has been published.
           responses_total: "Total responses: %{count}"
-          current_section_title: Current version (version %{number})
-          current_scope_pill: What participants see right now
-          current_row_title: Questions in the current version
-          current_row_text: Participants currently see these questions on the devices and online. A published version can no longer be edited. Create a draft to change questions.
-          current_questions_toggle:
-            one: "Show %{count} question"
-            other: "Show %{count} questions"
-          new_draft_button: Create new draft
-          new_draft_confirm: The current version will be copied into an editable draft. Devices and the online survey keep showing the current version until you publish the draft.
           test_run_button: Test run
-          draft_section_title: Draft (version %{number})
-          draft_scope_pill: Not visible to participants
-          draft_row_title: Edit questions
-          draft_row_text: Prepare changes to the questions here. Devices and the online survey keep showing the current version until you publish the draft. Check the draft with a test run first.
           add_question_button: Add question
           max_questions_hint: This version has reached the maximum of 20 questions – the Mitmachbox cannot load more.
-          publish_row_title: Publish draft
-          publish_row_text: Replaces the current version on all devices and in the online survey with this draft, even while the survey is open. The version can no longer be edited afterwards.
           publish_button: Publish draft
           publish_confirm_replace: Version %{draft} replaces the current version %{current} on all devices and in the online survey.
           publish_confirm_first: Version %{draft} will run on all devices and in the online survey as soon as the survey is opened.
           publish_confirm_while_open: The survey is open, so the switch happens during data collection.
           publish_confirm_locked: Version %{draft} can no longer be edited afterwards.
           no_questions: No questions yet.
-          no_published_version: No version published yet.
           end_section_title: End survey
           end_scope_pill: Cannot be undone
           archive_row_title: Archive survey
@@ -161,7 +144,6 @@ en:
         survey:
           created: The survey has been created.
           state_changed: "The survey status has been changed: %{state}."
-          draft_created: A new draft has been created.
           published: The draft has been published.
           states:
             draft: Draft
@@ -235,7 +217,6 @@ en:
           conflict: "This action is currently not possible: %{message}"
           validation: "The input was not accepted by the Mitmachbox platform: %{message}"
           generic: An error occurred while communicating with the Mitmachbox platform.
-          no_draft: There is no editable draft. Create a new draft first.
           branch_order: "This order cannot be saved: a follow-up question must come after the question that branches to it."
           condition_order: "This order cannot be saved: a question with a display condition must come after the question it depends on."
           condition_dependency: "This is not possible because another question's display condition depends on it. Remove or change that condition first."

@@ -1,12 +1,15 @@
 class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
   include Adm::Projekts::MitmachboxErrorHandling
+  include Adm::Projekts::MitmachboxWorkingVersion
 
   MAX_OPTIONS_PER_QUESTION = 5
   END_OF_SURVEY = "end".freeze
 
   before_action :set_projekt_phase
   before_action :authorize_phase
-  before_action :set_survey_and_draft
+  before_action :require_remote_survey
+  before_action :load_working_version
+  before_action :ensure_draft!, only: %i[create update destroy]
   before_action :set_question
   before_action :set_option, only: %i[edit update destroy]
 
@@ -53,46 +56,20 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
       authorize @projekt_phase, :update?, policy_class: Adm::Projekts::ProjektPhasePolicy
     end
 
-    def set_survey_and_draft
+    def require_remote_survey
       unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
-        redirect_to survey_tab_path and return
+        redirect_to questions_tab_path
       end
-
-      @survey = mitmachbox_client.surveys.find(@projekt_phase.mitmachbox_survey_id)
-
-      if @survey["draft_version"].blank?
-        redirect_to survey_tab_path, alert: t("adm.projekts.mitmachbox.errors.no_draft") and return
-      end
-
-      @draft_detail = mitmachbox_client.versions.find(survey_id, draft_id)
     end
 
     def set_question
-      @question = @draft_detail["questions"].find { |question| question["id"].to_s == params[:mitmachbox_question_id].to_s }
-
-      if @question.blank?
-        redirect_to survey_tab_path, alert: t("adm.projekts.mitmachbox.errors.not_found")
-      end
+      @question = resolve_question(params[:mitmachbox_question_id])
+      redirect_stale_reference if @question.blank?
     end
 
     def set_option
-      @option = @question["options"].find { |option| option["id"].to_s == params[:id].to_s }
-
-      if @option.blank?
-        redirect_to question_path, alert: t("adm.projekts.mitmachbox.errors.not_found")
-      end
-    end
-
-    def survey_id
-      @survey["id"]
-    end
-
-    def draft_id
-      @survey["draft_version"]["id"]
-    end
-
-    def survey_tab_path
-      mitmachbox_questions_adm_projekts_phase_path(@projekt_phase)
+      @option = resolve_option(params[:mitmachbox_question_id], params[:id])
+      redirect_stale_reference if @option.blank?
     end
 
     def question_path
@@ -116,7 +93,7 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
       case follow_up.to_s
       when "" then { next_question_id: nil, ends_survey: false }
       when END_OF_SURVEY then { next_question_id: nil, ends_survey: true }
-      else { next_question_id: follow_up.to_i, ends_survey: false }
+      else { next_question_id: remap_question_id!(follow_up), ends_survey: false }
       end
     end
 
@@ -126,7 +103,7 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
 
     # A follow-up always lies later in the order, so the run cannot loop back.
     def follow_up_choices
-      @draft_detail["questions"]
+      version_questions(@working_detail)
         .select { |question| question["position"].to_i > @question["position"].to_i }
         .sort_by { |question| question["position"].to_i }
         .map { |question| [question["prompt"], question["id"]] }
@@ -142,7 +119,7 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
       [
         { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
         { name: @projekt_phase.title },
-        { name: t("adm.projekts.phases.mitmachbox_questions.title"), url: survey_tab_path },
+        { name: t("adm.projekts.phases.mitmachbox_questions.title"), url: questions_tab_path },
         { name: @question["prompt"], url: question_path },
         { name: action_title }
       ]

@@ -5,21 +5,25 @@ module Adm::Projekts::MitmachboxPhaseActions
   extend ActiveSupport::Concern
   include Adm::Projekts::MitmachboxErrorHandling
 
-  def mitmachbox_survey
+  def mitmachbox_overview
     authorize_phase(:update?)
     @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
 
-    return unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+    load_mitmachbox_survey
+  end
 
-    begin
-      @survey = mitmachbox_client.surveys.find(@projekt_phase.mitmachbox_survey_id)
-      @draft_detail = find_version_detail(@survey["draft_version"])
-      @current_detail = find_version_detail(@survey["current_version"])
-    rescue Mitmachbox::NotFoundError
-      @survey_lost = true
-    rescue Mitmachbox::Error => e
-      @mitmachbox_error = e
-    end
+  def mitmachbox_questions
+    authorize_phase(:update?)
+    @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
+
+    load_mitmachbox_survey(with_versions: true)
+  end
+
+  # Old bookmarks, mails and handbook links point here.
+  def mitmachbox_survey
+    authorize_phase(:update?)
+
+    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase), status: :moved_permanently
   end
 
   def mitmachbox_create_survey
@@ -27,7 +31,7 @@ module Adm::Projekts::MitmachboxPhaseActions
     @projekt_phase.update_columns(mitmachbox_survey_id: nil) if params[:reset].present?
     Mitmachbox::CreateRemoteSurveyService.call(projekt_phase: @projekt_phase, acting_user: current_user)
 
-    redirect_to mitmachbox_survey_adm_projekts_phase_path(@projekt_phase),
+    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.created")
   end
 
@@ -36,14 +40,14 @@ module Adm::Projekts::MitmachboxPhaseActions
     state = params[:state]
 
     unless %w[draft open closed archived].include?(state)
-      redirect_to mitmachbox_survey_adm_projekts_phase_path(@projekt_phase),
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
         alert: t("adm.projekts.mitmachbox.errors.generic") and return
     end
 
     mitmachbox_client.surveys.update_state(@projekt_phase.mitmachbox_survey_id, state)
     Mitmachbox::PublicSurveyService.expire!(@projekt_phase.mitmachbox_survey_id)
 
-    redirect_to mitmachbox_survey_adm_projekts_phase_path(@projekt_phase),
+    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.state_changed", state: t("adm.projekts.mitmachbox.survey.states.#{state}"))
   end
 
@@ -51,7 +55,7 @@ module Adm::Projekts::MitmachboxPhaseActions
     authorize_phase(:update?)
     mitmachbox_client.versions.create(@projekt_phase.mitmachbox_survey_id)
 
-    redirect_to mitmachbox_survey_adm_projekts_phase_path(@projekt_phase),
+    redirect_to mitmachbox_questions_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.draft_created")
   end
 
@@ -61,23 +65,23 @@ module Adm::Projekts::MitmachboxPhaseActions
     draft = survey["draft_version"]
 
     if draft.blank?
-      redirect_to mitmachbox_survey_adm_projekts_phase_path(@projekt_phase),
+      redirect_to mitmachbox_questions_adm_projekts_phase_path(@projekt_phase),
         alert: t("adm.projekts.mitmachbox.errors.no_draft") and return
     end
 
     mitmachbox_client.versions.publish(survey["id"], draft["id"])
     Mitmachbox::PublicSurveyService.expire!(@projekt_phase.mitmachbox_survey_id)
 
-    redirect_to mitmachbox_survey_adm_projekts_phase_path(@projekt_phase),
+    redirect_to mitmachbox_questions_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.published")
   end
 
   def mitmachbox_test_run
     authorize_phase(:update?)
-    survey_tab_path = mitmachbox_survey_adm_projekts_phase_path(@projekt_phase)
+    questions_tab_path = mitmachbox_questions_adm_projekts_phase_path(@projekt_phase)
 
     unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
-      redirect_to survey_tab_path and return
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase) and return
     end
 
     survey = mitmachbox_client.surveys.find(@projekt_phase.mitmachbox_survey_id)
@@ -85,7 +89,7 @@ module Adm::Projekts::MitmachboxPhaseActions
     @test_run_version_ref = survey["#{@test_run_version}_version"]
 
     if @test_run_version_ref.blank?
-      redirect_to survey_tab_path, alert: t("adm.projekts.mitmachbox.errors.not_found") and return
+      redirect_to questions_tab_path, alert: t("adm.projekts.mitmachbox.errors.not_found") and return
     end
 
     version = mitmachbox_client.versions.find(survey["id"], @test_run_version_ref["id"])
@@ -93,9 +97,9 @@ module Adm::Projekts::MitmachboxPhaseActions
                                         answers: test_run_answers,
                                         answered_question_id: params[:answered])
 
-    @back_button_url = survey_tab_path
-    survey_crumb = { name: t("adm.projekts.phases.mitmachbox_survey.title"), url: survey_tab_path }
-    @breadcrumbs = mitmachbox_breadcrumbs(t(".title")).insert(2, survey_crumb)
+    @back_button_url = questions_tab_path
+    questions_crumb = { name: t("adm.projekts.phases.mitmachbox_questions.title"), url: questions_tab_path }
+    @breadcrumbs = mitmachbox_breadcrumbs(t(".title")).insert(2, questions_crumb)
   end
 
   def mitmachbox_deployments
@@ -142,6 +146,23 @@ module Adm::Projekts::MitmachboxPhaseActions
   end
 
   private
+
+    def load_mitmachbox_survey(with_versions: false)
+      return unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+
+      begin
+        @survey = mitmachbox_client.surveys.find(@projekt_phase.mitmachbox_survey_id)
+
+        if with_versions
+          @draft_detail = find_version_detail(@survey["draft_version"])
+          @current_detail = find_version_detail(@survey["current_version"])
+        end
+      rescue Mitmachbox::NotFoundError
+        @survey_lost = true
+      rescue Mitmachbox::Error => e
+        @mitmachbox_error = e
+      end
+    end
 
     def find_version_detail(version_ref)
       version_ref && mitmachbox_client.versions.find(@survey["id"], version_ref["id"])

@@ -53,7 +53,7 @@ class Adm::Projekts::MitmachboxDeploymentsController < Adm::Projekts::BaseContro
 
     def ensure_remote_survey
       unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
-        redirect_to mitmachbox_survey_adm_projekts_phase_path(@projekt_phase)
+        redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase)
       end
     end
 

@@ -595,6 +595,7 @@ en:
           user_resource_criteria: AI evaluation criteria
           comments: Comments
           email_templates: System emails
-          mitmachbox_survey: Survey
-          mitmachbox_deployments: Devices
+          mitmachbox_overview: Overview
+          mitmachbox_questions: Questions
+          mitmachbox_deployments: Boxes & schedule
           mitmachbox_results: Results

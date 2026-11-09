@@ -55,6 +55,8 @@ namespace :adm do
         get :formular_follow_up_emails
 
         # Mitmachbox
+        get :mitmachbox_overview
+        get :mitmachbox_questions
         get :mitmachbox_survey
         post :mitmachbox_create_survey
         patch :mitmachbox_survey_state

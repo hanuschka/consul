@@ -2,11 +2,26 @@ de:
   adm:
     projekts:
       phases:
-        mitmachbox_survey:
-          title: Umfrage
+        mitmachbox_overview:
+          title: Überblick
+          hint_text: >
+            Hier richten Sie die Umfrage ein, öffnen und schließen sie und sehen ihre Laufzeit.
+            Die Fragen bearbeiten Sie im Tab Fragen, die Boxen im Tab Boxen & Zeitplan.
+          setup_first: Zuerst die Umfrage im Tab Überblick einrichten.
+          go_to_overview: Zum Überblick
+          planned_badge: Geplant ab %{date}
+          schedule_row_title: Laufzeit
+          schedule_row_text: Die Laufzeit stammt aus dem Tab Dauer. Zu diesen Terminen öffnet und schließt sich die Umfrage von selbst.
+          schedule_not_set: nicht festgelegt
+          schedule_from: ab %{date}
+          schedule_until: bis %{date}
+          schedule_change: Ändern
+        mitmachbox_questions:
+          title: Fragen
           hint_text: >
             Hier erstellen und verwalten Sie die Umfrage, die auf den Mitmachbox-Geräten ausgespielt wird.
             Änderungen erfolgen an einem Entwurf und werden erst mit der Veröffentlichung auf die Geräte übertragen.
+        mitmachbox_survey:
           unconfigured_title: Mitmachbox nicht konfiguriert
           unconfigured_text: Die Verbindung zur Mitmachbox-Plattform ist auf dieser Instanz nicht eingerichtet. Bitte wenden Sie sich an Ihren Administrator.
           missing_title: Noch keine Umfrage angelegt
@@ -92,7 +107,7 @@ de:
           restart: Erneut starten
           no_questions: Diese Version enthält noch keine Fragen.
         mitmachbox_deployments:
-          title: Geräte
+          title: Boxen & Zeitplan
           hint_text: >
             Hier sehen Sie die Ihrer Kommune zugewiesenen Mitmachbox-Geräte und steuern,
             in welchem Zeitraum die Umfrage dieser Phase darauf ausgespielt wird.
@@ -145,7 +160,6 @@ de:
           empty_text: Es wurde noch keine Version veröffentlicht oder es liegen noch keine Antworten vor.
       mitmachbox:
         sync_failed: "Gespeichert. Die Mitmachbox-Plattform wurde nicht aktualisiert: %{message}"
-        go_to_survey_tab: Zur Umfrage wechseln
         survey:
           created: Die Umfrage wurde angelegt.
           state_changed: "Der Status der Umfrage wurde geändert: %{state}."

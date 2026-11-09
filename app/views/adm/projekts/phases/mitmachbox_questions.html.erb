@@ -14,17 +14,11 @@
 <%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase)) %>
 
 <div class="kern-container mb-5">
-  <% if !Mitmachbox.configured? %>
-    <%= render "adm/projekts/phases/mitmachbox_survey/unconfigured" %>
-  <% elsif @survey_lost %>
-    <%= render "adm/projekts/phases/mitmachbox_survey/missing_survey", lost: true %>
-  <% elsif @mitmachbox_error.present? %>
+  <% if @mitmachbox_error.present? %>
     <%= kern_alert(title: mitmachbox_error_message(@mitmachbox_error), style: :danger) %>
-  <% elsif @survey.nil? %>
-    <%= render "adm/projekts/phases/mitmachbox_survey/missing_survey", lost: false %>
+  <% elsif !survey_ready %>
+    <%= render "adm/projekts/phases/mitmachbox_survey/setup_first" %>
   <% else %>
-    <%= render "adm/projekts/phases/mitmachbox_survey/lifecycle" %>
     <%= render "adm/projekts/phases/mitmachbox_survey/versions_panel" %>
-    <%= render "adm/projekts/phases/mitmachbox_survey/end_section" %>
   <% end %>
 </div>

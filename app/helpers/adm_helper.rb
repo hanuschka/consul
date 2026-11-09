@@ -72,7 +72,8 @@ module AdmHelper
     "legislation_process_draft_versions" => "description",
     "age_ranges_for_stats" => "pie_chart",
     "email_templates" => "mail",
-    "mitmachbox_survey" => "ballot",
+    "mitmachbox_overview" => "ballot",
+    "mitmachbox_questions" => "quiz",
     "mitmachbox_deployments" => "devices",
     "mitmachbox_results" => "bar_chart"
   }.freeze

@@ -1,6 +1,9 @@
 require "rails_helper"
 
-describe "Adm Mitmachbox survey tab", type: :request do
+# Interim coverage: until the questions tab is rebuilt it carries the version
+# handling the survey tab used to have (published version, draft, publish,
+# test runs).
+describe "Adm Mitmachbox questions tab", type: :request do
   let(:admin) { create(:administrator).user }
   let(:projekt_phase) { create(:mitmachbox_phase) }
   let(:current_questions) do
@@ -34,7 +37,7 @@ describe "Adm Mitmachbox survey tab", type: :request do
   end
 
   def tab
-    get mitmachbox_survey_adm_projekts_phase_path(projekt_phase)
+    get mitmachbox_questions_adm_projekts_phase_path(projekt_phase)
     Capybara.string(response.body)
   end
 
@@ -44,6 +47,13 @@ describe "Adm Mitmachbox survey tab", type: :request do
 
   def test_run_path(version)
     mitmachbox_test_run_adm_projekts_phase_path(projekt_phase, version: version)
+  end
+
+  it "does not show the lifecycle or the end section, which live on the overview" do
+    page = tab
+
+    expect(page).not_to have_text(t_tab("status_row_text"))
+    expect(page).not_to have_text(t_tab("archive_row_text"))
   end
 
   context "while a draft exists next to the published version" do
@@ -62,13 +72,10 @@ describe "Adm Mitmachbox survey tab", type: :request do
     it "explains every action without a click and says which level it affects" do
       page = tab
 
-      expect(page).to have_text(t_tab("survey_scope_pill"))
-      expect(page).to have_text(t_tab("status_row_text"))
       expect(page).to have_text(t_tab("current_row_text"))
       expect(page).to have_text(t_tab("draft_scope_pill"))
       expect(page).to have_text(t_tab("draft_row_text"))
       expect(page).to have_text(t_tab("publish_row_text"))
-      expect(page).to have_text(t_tab("archive_row_text"))
     end
 
     it "does not offer a new draft while one exists" do
@@ -90,7 +97,6 @@ describe "Adm Mitmachbox survey tab", type: :request do
 
     it "does not offer to publish it" do
       page = tab
-
       publish_path = mitmachbox_publish_draft_adm_projekts_phase_path(projekt_phase)
 
       expect(page).not_to have_text(t_tab("publish_row_text"))
@@ -110,59 +116,14 @@ describe "Adm Mitmachbox survey tab", type: :request do
     end
   end
 
-  it "separates archiving from closing and says it cannot be undone" do
-    page = tab
-
-    expect(page).to have_text(t_tab("end_section_title"))
-    expect(page).to have_text(t_tab("end_scope_pill"))
-    expect(page).to have_text(t_tab("archive_row_text"))
-    expect(page).to have_css("button", text: t_tab("close_button"))
-    expect(page).to have_css("button", text: t_tab("archive_button"))
-  end
-
-  context "when the survey is closed" do
-    let(:state) { "closed" }
-
-    it "offers to reopen with an icon other than the test run's" do
-      page = tab
-      reopen_icon = page.find("button", text: t_tab("reopen_button")).find(".material-symbols-outlined").text
-
-      expect(page).to have_text(t_tab("status_badges.closed"))
-      expect(reopen_icon).not_to eq "visibility"
-    end
-
-    context "without a published version" do
-      let(:current_version) { nil }
-
-      it "disables reopening and explains why" do
-        page = tab
-
-        expect(page).to have_css("button[disabled]", text: t_tab("reopen_button"))
-        expect(page).to have_text(t_tab("open_requires_published_hint"))
-      end
-    end
-  end
-
   context "before the first version is published" do
     let(:state) { "draft" }
     let(:current_version) { nil }
 
-    it "gives the test run a different icon than opening the survey" do
-      page = tab
-      test_run_icon = page.find("a[href='#{test_run_path("draft")}'] .material-symbols-outlined").text
-      open_icon = page.find("button", text: t_tab("open_button")).find(".material-symbols-outlined").text
+    it "gives the test run the visibility icon" do
+      icon = tab.find("a[href='#{test_run_path("draft")}'] .material-symbols-outlined").text
 
-      expect(test_run_icon).to eq "visibility"
-      expect(open_icon).not_to eq test_run_icon
-    end
-
-    it "shows the survey as not yet opened and explains why it cannot be opened" do
-      page = tab
-
-      expect(page).to have_text(t_tab("status_badges.draft"))
-      expect(page).to have_css("button[disabled]", text: t_tab("open_button"))
-      expect(page).to have_text(t_tab("open_requires_published_hint"))
-      expect(page).not_to have_text(t_tab("current_row_title"))
+      expect(icon).to eq "visibility"
     end
 
     it "warns that the first version goes live once the survey is opened" do
@@ -174,15 +135,14 @@ describe "Adm Mitmachbox survey tab", type: :request do
     end
   end
 
-  context "when the survey is archived" do
-    let(:state) { "archived" }
+  context "when Mitmachbox is not configured" do
+    before { allow(Mitmachbox).to receive(:configured?).and_return(false) }
 
-    it "shows the archived status and no further archive action" do
+    it "points back to the overview with one line and a link" do
       page = tab
 
-      expect(page).to have_text(t_tab("status_badges.archived"))
-      expect(page).not_to have_css("button", text: t_tab("archive_button"))
-      expect(page).not_to have_text(t_tab("end_section_title"))
+      expect(page).to have_text(I18n.t("adm.projekts.phases.mitmachbox_overview.setup_first"))
+      expect(page).to have_link(href: mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
     end
   end
 end

@@ -80,7 +80,7 @@ describe "Adm Mitmachbox question reordering", type: :request do
     end
 
     def survey_tab
-      get mitmachbox_survey_adm_projekts_phase_path(projekt_phase)
+      get mitmachbox_questions_adm_projekts_phase_path(projekt_phase)
       Capybara.string(response.body)
     end
 

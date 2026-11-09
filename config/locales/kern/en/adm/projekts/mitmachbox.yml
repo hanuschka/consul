@@ -2,11 +2,26 @@ en:
   adm:
     projekts:
       phases:
-        mitmachbox_survey:
-          title: Survey
+        mitmachbox_overview:
+          title: Overview
+          hint_text: >
+            Set up the survey here, open and close it, and see its run dates.
+            Edit the questions in the Questions tab and the boxes in the Boxes & schedule tab.
+          setup_first: Set up the survey in the Overview tab first.
+          go_to_overview: Go to overview
+          planned_badge: Planned from %{date}
+          schedule_row_title: Run dates
+          schedule_row_text: The run dates come from the Duration tab. The survey opens and closes by itself on these dates.
+          schedule_not_set: not set
+          schedule_from: from %{date}
+          schedule_until: until %{date}
+          schedule_change: Change
+        mitmachbox_questions:
+          title: Questions
           hint_text: >
             Create and manage the survey that runs on the Mitmachbox devices.
             Changes are made on a draft and only reach the devices once published.
+        mitmachbox_survey:
           unconfigured_title: Mitmachbox not configured
           unconfigured_text: The connection to the Mitmachbox platform is not set up on this instance. Please contact your administrator.
           missing_title: No survey created yet
@@ -90,7 +105,7 @@ en:
           restart: Start again
           no_questions: This version has no questions yet.
         mitmachbox_deployments:
-          title: Devices
+          title: Boxes & schedule
           hint_text: >
             See the Mitmachbox devices assigned to your municipality and control
             during which period this phase's survey runs on them.
@@ -143,7 +158,6 @@ en:
           empty_text: No version has been published yet or no responses have been received.
       mitmachbox:
         sync_failed: "Saved. The Mitmachbox platform was not updated: %{message}"
-        go_to_survey_tab: Go to survey
         survey:
           created: The survey has been created.
           state_changed: "The survey status has been changed: %{state}."

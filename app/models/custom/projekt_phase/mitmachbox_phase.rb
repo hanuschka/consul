@@ -15,8 +15,8 @@ class ProjektPhase::MitmachboxPhase < ProjektPhase
   end
 
   def admin_nav_bar_items
-    %w[duration naming general_settings
-       mitmachbox_survey mitmachbox_deployments mitmachbox_results]
+    %w[duration naming mitmachbox_overview mitmachbox_questions
+       mitmachbox_deployments mitmachbox_results]
   end
 
   def customizable_email_templates

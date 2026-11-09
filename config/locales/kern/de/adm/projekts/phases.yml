@@ -595,6 +595,7 @@ de:
           user_resource_criteria: KI Bewertungskriterien
           comments: Kommentare
           email_templates: System-E-Mails
-          mitmachbox_survey: Umfrage
-          mitmachbox_deployments: Geräte
+          mitmachbox_overview: Überblick
+          mitmachbox_questions: Fragen
+          mitmachbox_deployments: Boxen & Zeitplan
           mitmachbox_results: Ergebnisse

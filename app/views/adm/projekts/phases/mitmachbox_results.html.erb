@@ -5,14 +5,8 @@
 <%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase)) %>
 
 <div class="kern-container mb-5">
-  <% if !Mitmachbox.configured? %>
-    <%= render "adm/projekts/phases/mitmachbox_survey/unconfigured" %>
-  <% elsif !@projekt_phase.remote_survey_created? %>
-    <%= empty_state(title: t("adm.projekts.phases.mitmachbox_survey.missing_title"),
-                    description: t("adm.projekts.phases.mitmachbox_survey.missing_text"),
-                    icon: "ballot",
-                    link_url: mitmachbox_survey_adm_projekts_phase_path(@projekt_phase),
-                    link_text: t("adm.projekts.mitmachbox.go_to_survey_tab")) %>
+  <% if !Mitmachbox.configured? || !@projekt_phase.remote_survey_created? %>
+    <%= render "adm/projekts/phases/mitmachbox_survey/setup_first" %>
   <% elsif @mitmachbox_error.present? || @results.nil? %>
     <%= kern_alert(title: @mitmachbox_error.present? ? mitmachbox_error_message(@mitmachbox_error) : t("adm.projekts.mitmachbox.errors.generic"),
                    style: :danger) %>

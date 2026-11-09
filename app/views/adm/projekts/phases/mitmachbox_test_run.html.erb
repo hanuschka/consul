@@ -11,7 +11,7 @@
 
 <%= render Adm::HeaderComponent.new(title: @projekt_phase.title, breadcrumbs: @breadcrumbs) %>
 
-<%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase, current_action: "mitmachbox_survey")) %>
+<%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase, current_action: "mitmachbox_questions")) %>
 
 <div class="kern-container mb-5">
   <h3 class="kern-title kern-title--small mb-2">

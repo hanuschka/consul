@@ -37,9 +37,9 @@ module Adm::Projekts::MitmachboxErrorHandling
       redirect_to mitmachbox_error_redirect_path, alert: mitmachbox_error_message(error)
     end
 
-    # Overridable per controller; defaults to the survey tab (its GET action
+    # Overridable per controller; defaults to the overview tab (its GET action
     # rescues Mitmachbox::Error inline, so it renders rather than re-raises).
     def mitmachbox_error_redirect_path
-      mitmachbox_survey_adm_projekts_phase_path(@projekt_phase)
+      mitmachbox_overview_adm_projekts_phase_path(@projekt_phase)
     end
 end

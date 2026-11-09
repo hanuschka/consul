@@ -107,7 +107,7 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
     end
 
     def survey_tab_path
-      mitmachbox_survey_adm_projekts_phase_path(@projekt_phase)
+      mitmachbox_questions_adm_projekts_phase_path(@projekt_phase)
     end
 
     def question_params
@@ -159,7 +159,7 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
       [
         { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
         { name: @projekt_phase.title },
-        { name: t("adm.projekts.phases.mitmachbox_survey.title"), url: survey_tab_path },
+        { name: t("adm.projekts.phases.mitmachbox_questions.title"), url: survey_tab_path },
         { name: action_title }
       ]
     end

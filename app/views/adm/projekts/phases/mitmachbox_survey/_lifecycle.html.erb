@@ -1,4 +1,5 @@
 <% state = @survey["state"].to_s %>
+<% planned = @survey["planned"] == true && @survey["starts_on"].present? %>
 <% open_disabled = @survey["current_version_id"].nil? %>
 <% badge_variants = { "open" => "kern-badge--success", "closed" => "kern-badge--warning", "draft" => "kern-badge--info" } %>
 <% badge_icons = { "open" => "radio_button_checked", "closed" => "pause_circle", "draft" => "radio_button_unchecked", "archived" => "inventory_2" } %>
@@ -14,10 +15,17 @@
         locals: { title: t("adm.projekts.phases.mitmachbox_survey.status_row_title"),
                   text: t("adm.projekts.phases.mitmachbox_survey.status_row_text") } do %>
     <div class="d-flex flex-column align-items-start gap-2">
-      <span class="kern-badge <%= badge_variants[state] %>">
-        <span class="material-symbols-outlined" aria-hidden="true"><%= badge_icons[state] %></span>
-        <span class="kern-label"><%= t("adm.projekts.phases.mitmachbox_survey.status_badges.#{state}") %></span>
-      </span>
+      <% if planned %>
+        <span class="kern-badge kern-badge--info">
+          <span class="material-symbols-outlined" aria-hidden="true">event</span>
+          <span class="kern-label"><%= t("adm.projekts.phases.mitmachbox_overview.planned_badge", date: l(Date.parse(@survey["starts_on"]))) %></span>
+        </span>
+      <% else %>
+        <span class="kern-badge <%= badge_variants[state] %>">
+          <span class="material-symbols-outlined" aria-hidden="true"><%= badge_icons[state] %></span>
+          <span class="kern-label"><%= t("adm.projekts.phases.mitmachbox_survey.status_badges.#{state}") %></span>
+        </span>
+      <% end %>
 
       <p class="kern-body kern-body--small text-muted mb-0">
         <%= t("adm.projekts.phases.mitmachbox_survey.responses_total", count: @survey["responses_count"]) %>
@@ -31,7 +39,7 @@
                 text: t("adm.projekts.phases.mitmachbox_survey.close_button"),
                 icon: "stop_circle" %>
         <% end %>
-      <% elsif state.in?(%w[draft closed]) %>
+      <% elsif state.in?(%w[draft closed]) && !planned %>
         <% reopen = state == "closed" %>
         <%= form_with url: mitmachbox_survey_state_adm_projekts_phase_path(@projekt_phase, state: "open"),
               method: :patch,

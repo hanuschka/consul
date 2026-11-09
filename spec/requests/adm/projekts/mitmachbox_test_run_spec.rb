@@ -115,7 +115,7 @@ current: 1))
   end
 
   it "offers the test run on the survey tab" do
-    get mitmachbox_survey_adm_projekts_phase_path(projekt_phase)
+    get mitmachbox_questions_adm_projekts_phase_path(projekt_phase)
 
     expect(Capybara.string(response.body))
       .to have_link(href: mitmachbox_test_run_adm_projekts_phase_path(projekt_phase, version: "draft"))

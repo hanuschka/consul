@@ -144,6 +144,7 @@ de:
           empty_title: Noch keine Ergebnisse
           empty_text: Es wurde noch keine Version veröffentlicht oder es liegen noch keine Antworten vor.
       mitmachbox:
+        sync_failed: "Gespeichert. Die Mitmachbox-Plattform wurde nicht aktualisiert: %{message}"
         go_to_survey_tab: Zur Umfrage wechseln
         survey:
           created: Die Umfrage wurde angelegt.

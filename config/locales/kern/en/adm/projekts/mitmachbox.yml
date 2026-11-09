@@ -142,6 +142,7 @@ en:
           empty_title: No results yet
           empty_text: No version has been published yet or no responses have been received.
       mitmachbox:
+        sync_failed: "Saved. The Mitmachbox platform was not updated: %{message}"
         go_to_survey_tab: Go to survey
         survey:
           created: The survey has been created.

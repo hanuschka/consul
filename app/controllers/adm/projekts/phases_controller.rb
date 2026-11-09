@@ -1,5 +1,6 @@
 class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
   include Adm::Projekts::MitmachboxPhaseActions
+  include Adm::Projekts::MitmachboxSurveySync
 
   before_action :find_projekt, only: [:new, :create, :reorder]
   before_action :find_projekt_phase, except: [:new, :create, :reorder]
@@ -39,15 +40,21 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def update
     authorize_phase
-    if @projekt_phase.update(projekt_phase_params)
+    attributes = projekt_phase_params
+
+    if @projekt_phase.update(attributes)
       flash.now[:success] = t("adm.attribute.update.success")
+      sync_alert = sync_mitmachbox_survey(@projekt_phase) if attributes.key?(:start_date) || attributes.key?(:end_date)
     end
 
-    render turbo_stream: turbo_stream.replace(
-      turbo_frame_request_id,
-      partial: "adm/projekts/phases/#{frame_partial_path}",
-      locals: { projekt_phase: @projekt_phase }
-    )
+    render turbo_stream: [
+      turbo_stream.replace(
+        turbo_frame_request_id,
+        partial: "adm/projekts/phases/#{frame_partial_path}",
+        locals: { projekt_phase: @projekt_phase }
+      ),
+      sync_alert
+    ].compact
   end
 
   def duration

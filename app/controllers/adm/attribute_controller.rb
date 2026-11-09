@@ -1,6 +1,7 @@
 module Adm
   class AttributeController < Adm::BaseController
     include Translatable
+    include Adm::Projekts::MitmachboxSurveySync
 
     RECORD_CLASS_NAMES =
       Adm::PolicyLookup::POLICY_CLASS_NAMES
@@ -32,6 +33,7 @@ module Adm
       elsif @record.update(permitted_params)
         flash.now[:success] = t(".success")
         register_whatsapp_webhook_if_enabled
+        @mitmachbox_sync_alert = sync_mitmachbox_survey(@record) if params[:attribute] == "phase_tab_name"
       else
         flash.now[:error] = @record.errors.full_messages.to_sentence
       end
@@ -41,7 +43,8 @@ module Adm
           helpers.dom_id(@record, params[:attribute]),
           Adm::AttributeEditorComponent.new(@record, params[:attribute], params[:kind], **component_options)
         ),
-        @whatsapp_webhook_alert
+        @whatsapp_webhook_alert,
+        @mitmachbox_sync_alert
       ].compact
     end
 

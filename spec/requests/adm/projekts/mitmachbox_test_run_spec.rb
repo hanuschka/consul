@@ -114,10 +114,32 @@ current: 1))
     expect(versions).not_to have_received(:find)
   end
 
-  it "offers the test run on the survey tab" do
+  it "offers the test run on the questions tab as a dialog around a lazy frame" do
     get mitmachbox_questions_adm_projekts_phase_path(projekt_phase)
 
-    expect(Capybara.string(response.body))
-      .to have_link(href: mitmachbox_test_run_adm_projekts_phase_path(projekt_phase, version: "draft"))
+    frame = Capybara.string(response.body)
+      .find("dialog[data-controller='mitmachbox-dialog'] turbo-frame#mitmachbox_test_run", visible: :all)
+
+    expect(frame["src"]).to eq mitmachbox_test_run_adm_projekts_phase_path(projekt_phase, version: "draft")
+    expect(frame["loading"]).to eq "lazy"
+  end
+
+  it "wraps the stepper in the frame the dialog loads" do
+    page = Capybara.string(test_run(started: 1))
+
+    expect(page).to have_css("turbo-frame#mitmachbox_test_run .adm-mitmachbox-box")
+    expect(page).to have_css("turbo-frame#mitmachbox_test_run form")
+  end
+
+  it "keeps stepping inside the frame, so the browser URL stays on the questions tab" do
+    page = Capybara.string(test_run(started: 1))
+
+    expect(page).not_to have_css("turbo-frame#mitmachbox_test_run [data-turbo-action]")
+  end
+
+  it "links back to the questions tab" do
+    page = Capybara.string(test_run)
+
+    expect(page).to have_link(href: mitmachbox_questions_adm_projekts_phase_path(projekt_phase))
   end
 end

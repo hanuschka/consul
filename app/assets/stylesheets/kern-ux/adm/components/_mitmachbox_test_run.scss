@@ -126,3 +126,29 @@ button.adm-mitmachbox-box__key:active,
   top: 40.873%;
   left: 87.664%;
 }
+
+// Test run on the questions tab: a native <dialog> around a Turbo Frame. The
+// body carries the padding so that clicks on the dialog element itself are
+// always clicks on the backdrop.
+dialog.adm-mitmachbox-dialog {
+  width: min(64rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 18%);
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 50%);
+  }
+}
+
+.adm-mitmachbox-dialog__body {
+  padding: 1.5rem;
+}
+
+.adm-mitmachbox-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}

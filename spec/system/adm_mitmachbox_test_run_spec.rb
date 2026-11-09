@@ -75,9 +75,15 @@ describe "Mitmachbox test run on the drawn box", type: :system do
     settled_ink(126, 158, 470, 800)
   end
 
+  def questions_tab_path
+    mitmachbox_questions_adm_projekts_phase_path(projekt_phase)
+  end
+
   def visit_test_run
-    visit mitmachbox_test_run_adm_projekts_phase_path(projekt_phase, version: "draft")
-    expect(page).to have_css(".adm-mitmachbox-box__screen")
+    visit questions_tab_path
+    expect(page).not_to have_css("dialog[open]")
+    click_button I18n.t("adm.projekts.phases.mitmachbox_survey.test_run_button")
+    expect(page).to have_css("dialog[open] .adm-mitmachbox-box__screen")
   end
 
   def start_run
@@ -99,6 +105,36 @@ describe "Mitmachbox test run on the drawn box", type: :system do
     find(".adm-mitmachbox-box__key--6").click
 
     expect(page).to have_css("legend", text: "Nutzen Sie die Bibliothek?", visible: :all)
+  end
+
+  it "runs inside the dialog on the questions tab and keeps the URL there" do
+    start_run
+
+    expect(page).to have_css("dialog[open] legend", text: "Nutzen Sie die Bibliothek?", visible: :all)
+    find(".adm-mitmachbox-box__key--1").click
+    find(".adm-mitmachbox-box__key--6").click
+    expect(page).to have_css("dialog[open] legend", text: "Was lesen Sie?", visible: :all)
+
+    expect(page).to have_current_path(questions_tab_path)
+  end
+
+  it "closes with the close button and starts from the welcome screen when reopened" do
+    start_run
+
+    click_button I18n.t("adm.projekts.phases.mitmachbox_survey.test_run_close_button")
+    expect(page).not_to have_css("dialog[open]")
+
+    click_button I18n.t("adm.projekts.phases.mitmachbox_survey.test_run_button")
+    expect(page).to have_css("dialog[open] .adm-mitmachbox-box__screen")
+    expect(page).not_to have_css("dialog[open] legend", visible: :all)
+  end
+
+  it "closes on a click on the backdrop" do
+    visit_test_run
+
+    page.execute_script("document.querySelector('dialog[open]').click()")
+
+    expect(page).not_to have_css("dialog[open]")
   end
 
   it "fills the chosen answer card and presses its key down" do

@@ -50,6 +50,10 @@ describe "Adm Mitmachbox questions tab", type: :request do
     mitmachbox_test_run_adm_projekts_phase_path(projekt_phase, version: version)
   end
 
+  def test_run_dialog(page)
+    page.find("dialog[data-controller='mitmachbox-dialog']", visible: :all)
+  end
+
   def edit_path(question_id)
     edit_adm_projekts_phase_mitmachbox_question_path(projekt_phase, question_id)
   end
@@ -87,7 +91,9 @@ describe "Adm Mitmachbox questions tab", type: :request do
     end
 
     it "runs the test run on the published version" do
-      expect(tab).to have_link(href: test_run_path("current"))
+      frame = test_run_dialog(tab).find("turbo-frame#mitmachbox_test_run", visible: :all)
+
+      expect(frame["src"]).to eq test_run_path("current")
     end
 
     it "never creates a draft just by showing the tab" do
@@ -115,15 +121,29 @@ describe "Adm Mitmachbox questions tab", type: :request do
       expect(page).to have_css("form[action='#{publish_path}'] button", text: t_tab("publish_button"))
     end
 
-    it "warns before publishing that the running version is replaced during collection" do
+    it "warns before publishing that the answers to changed questions are counted separately" do
       confirm = tab.find("form[action='#{publish_path}']")["data-turbo-confirm"]
 
-      expect(confirm).to include(t_tab("publish_confirm_replace", draft: 4, current: 3))
+      expect(confirm).to include(t_tab("publish_confirm_replace"))
       expect(confirm).to include(t_tab("publish_confirm_while_open"))
+      expect(confirm).not_to match(/Version|version/)
     end
 
     it "runs the test run on the draft" do
-      expect(tab).to have_link(href: test_run_path("draft"))
+      frame = test_run_dialog(tab).find("turbo-frame#mitmachbox_test_run", visible: :all)
+
+      expect(frame["src"]).to eq test_run_path("draft")
+      expect(frame["loading"]).to eq "lazy"
+    end
+
+    it "opens the test run from a button instead of a link to a separate page" do
+      page = tab
+      dialog = test_run_dialog(page)
+      trigger = page.find("button[aria-controls='#{dialog["id"]}']", text: t_tab("test_run_button"))
+
+      expect(trigger).to be_present
+      expect(page).not_to have_link(href: test_run_path("draft"))
+      expect(dialog).to have_button(t_tab("test_run_close_button"), visible: :all)
     end
   end
 
@@ -135,7 +155,7 @@ describe "Adm Mitmachbox questions tab", type: :request do
 
       expect(page).to have_text(t_tab("no_questions"))
       expect(page).not_to have_css("form[action='#{publish_path}']")
-      expect(page).not_to have_link(href: test_run_path("draft"))
+      expect(page).not_to have_css("dialog[data-controller='mitmachbox-dialog']", visible: :all)
     end
   end
 
@@ -143,11 +163,12 @@ describe "Adm Mitmachbox questions tab", type: :request do
     let(:state) { "draft" }
     let(:current_version) { nil }
 
-    it "warns that the first version goes live once the survey is opened" do
+    it "warns that the questions are transferred to the boxes, without mentioning versions" do
       confirm = tab.find("form[action='#{publish_path}']")["data-turbo-confirm"]
 
-      expect(confirm).to include(t_tab("publish_confirm_first", draft: 4))
+      expect(confirm).to include(t_tab("publish_confirm_first"))
       expect(confirm).not_to include(t_tab("publish_confirm_while_open"))
+      expect(confirm).not_to match(/Version|version/)
     end
   end
 
@@ -165,6 +186,7 @@ describe "Adm Mitmachbox questions tab", type: :request do
 
       expect(page).not_to have_link(href: new_question_path)
       expect(page).to have_text(t_tab("max_questions_hint"))
+      expect(t_tab("max_questions_hint")).not_to match(/Version|version/)
     end
   end
 

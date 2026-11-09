@@ -49,13 +49,13 @@ en:
           open_requires_published_hint: The survey can only be opened once a version has been published.
           responses_total: "Total responses: %{count}"
           test_run_button: Test run
+          test_run_close_button: Close
           add_question_button: Add question
-          max_questions_hint: This version has reached the maximum of 20 questions – the Mitmachbox cannot load more.
+          max_questions_hint: A maximum of 20 questions is possible.
           publish_button: Publish draft
-          publish_confirm_replace: Version %{draft} replaces the current version %{current} on all devices and in the online survey.
-          publish_confirm_first: Version %{draft} will run on all devices and in the online survey as soon as the survey is opened.
-          publish_confirm_while_open: The survey is open, so the switch happens during data collection.
-          publish_confirm_locked: Version %{draft} can no longer be edited afterwards.
+          publish_confirm_replace: The changes are transferred to the boxes and replace the previous questions.
+          publish_confirm_first: The questions are transferred to the boxes. Afterwards you change them again via this tab.
+          publish_confirm_while_open: The survey is currently running; answers to changed questions are counted separately.
           no_questions: No questions yet.
           end_section_title: End survey
           end_scope_pill: Cannot be undone
@@ -222,7 +222,7 @@ en:
           condition_dependency: "This is not possible because another question's display condition depends on it. Remove or change that condition first."
           stale_order: "The order was not saved because the question list has changed in the meantime. Please reorder the questions again."
           max_options_reached: A maximum of 5 options per question is possible – the Mitmachbox has 5 selection buttons.
-          max_questions_reached: A maximum of 20 questions per version is possible – the Mitmachbox cannot load more.
+          max_questions_reached: A maximum of 20 questions is possible – the Mitmachbox cannot load more.
           survey_not_started: The survey only starts on the start date set in the "Duration" tab. Until then it is scheduled.
           translations_incomplete: Translations are still missing for at least one language.
           project_archived: The project is archived on the Mitmachbox platform.

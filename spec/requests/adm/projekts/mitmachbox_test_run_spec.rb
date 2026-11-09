@@ -114,6 +114,28 @@ current: 1))
     expect(versions).not_to have_received(:find)
   end
 
+  it "names what is tested without mentioning versions" do
+    survey.merge!("current_version" => { "id" => 29, "version_number" => 3 })
+    allow(versions).to receive(:find).with(7, 29).and_return("id" => 29, "questions" => questions)
+
+    { "draft" => :version_draft, "current" => :version_current }.each do |version, key|
+      get mitmachbox_test_run_adm_projekts_phase_path(projekt_phase, version: version, started: 1)
+      frame = Capybara.string(response.body).find("turbo-frame#mitmachbox_test_run")
+
+      expect(frame).to have_css("h3", text: t_run(key))
+      expect(frame.text(:all)).not_to match(/Version|version/)
+    end
+  end
+
+  it "says there are no questions without mentioning versions" do
+    allow(versions).to receive(:find).and_return("id" => 30, "questions" => [])
+
+    frame = Capybara.string(test_run).find("turbo-frame#mitmachbox_test_run")
+
+    expect(frame).to have_text(t_run(:no_questions))
+    expect(frame.text(:all)).not_to match(/Version|version/)
+  end
+
   it "offers the test run on the questions tab as a dialog around a lazy frame" do
     get mitmachbox_questions_adm_projekts_phase_path(projekt_phase)
 

@@ -78,15 +78,15 @@ en:
         mitmachbox_test_run:
           title: Test run
           hint: Click through the survey the way a respondent at the Mitmachbox would. Your answers are not saved.
-          version_draft: "Draft (version %{number})"
-          version_current: "Published version %{number}"
+          version_draft: "Test run with the unpublished changes"
+          version_current: "Test run with the questions on the boxes"
           step: "Question %{current} of %{total}"
           step_open: "Question %{current}"
           next: Next
           required: Please choose an answer.
           finished: Thank you for taking part!
           restart: Start again
-          no_questions: This version has no questions yet.
+          no_questions: There are no questions yet.
         mitmachbox_deployments:
           title: Boxes & schedule
           hint_text: >

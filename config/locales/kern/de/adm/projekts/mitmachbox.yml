@@ -78,8 +78,8 @@ de:
         mitmachbox_test_run:
           title: Probedurchlauf
           hint: Klicken Sie sich durch die Umfrage wie an der Mitmachbox. Ihre Antworten werden nicht gespeichert.
-          version_draft: "Entwurf (Version %{number})"
-          version_current: "Veröffentlichte Version %{number}"
+          version_draft: "Probedurchlauf mit den unveröffentlichten Änderungen"
+          version_current: "Probedurchlauf mit den Fragen auf den Boxen"
           step: "Frage %{current} von %{total}"
           step_open: "Frage %{current}"
           start: Start
@@ -88,7 +88,7 @@ de:
           required: Bitte wählen Sie eine Antwort.
           finished: Vielen Dank für Ihre Teilnahme!
           restart: Erneut starten
-          no_questions: Diese Version enthält noch keine Fragen.
+          no_questions: Es gibt noch keine Fragen.
         mitmachbox_deployments:
           title: Boxen & Zeitplan
           hint_text: >

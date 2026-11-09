@@ -16,7 +16,7 @@
 <div class="kern-container mb-5">
   <%= turbo_frame_tag "mitmachbox_test_run" do %>
     <h3 class="kern-title kern-title--small mb-2">
-      <%= t(".version_#{@test_run_version}", number: @test_run_version_ref["version_number"]) %>
+      <%= t(".version_#{@test_run_version}") %>
     </h3>
 
     <p class="kern-body kern-body--small mb-4"><%= t(".hint") %></p>

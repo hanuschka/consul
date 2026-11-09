@@ -9,6 +9,13 @@ class Mitmachbox::Resources::Surveys < Mitmachbox::Resources::Base
     client.get("#{BASE_PATH}/#{segment(survey_id)}")
   end
 
+  # A platform copy of the survey with its questions, filed under the given
+  # project. Refused with 403 foreign_project unless the source belongs to this
+  # integration.
+  def copy(survey_id, project:, title: nil)
+    client.post("#{BASE_PATH}/#{segment(survey_id)}/copy", body: { project:, title: }.compact)
+  end
+
   def update(survey_id, attributes)
     client.patch("#{BASE_PATH}/#{segment(survey_id)}", body: attributes)
   end

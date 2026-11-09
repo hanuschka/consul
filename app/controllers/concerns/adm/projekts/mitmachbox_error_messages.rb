@@ -13,7 +13,13 @@ module Adm::Projekts::MitmachboxErrorMessages
     "project_archived" => "project_archived",
     "invalid_project" => "invalid_project",
     "foreign_project" => "foreign_project",
-    "building_block_exists" => "building_block_exists"
+    "building_block_exists" => "building_block_exists",
+    "duplicate_protection_locked" => "duplicate_protection_locked",
+    "invalid_duplicate_protection" => "invalid_duplicate_protection",
+    "codes_off" => "codes_off",
+    "batch_used" => "batch_used",
+    "invalid_count" => "invalid_count",
+    "too_many" => "too_many"
   }.freeze
 
   private

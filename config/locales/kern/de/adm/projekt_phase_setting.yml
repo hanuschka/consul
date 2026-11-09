@@ -254,4 +254,7 @@ de:
       feature:
         general:
           answer_survey_online: Umfrage zusätzlich online beantwortbar
-          answer_survey_online_description: "Ermöglicht, die Umfrage zusätzlich online auf der Projektseite zu beantworten. Dort erscheint sie als Fragen-Assistent ohne Anmeldung; die Antworten fließen mit denen der Geräte in eine gemeinsame Auswertung."
+          answer_survey_online_description: "Ermöglicht, die Umfrage zusätzlich online auf der Projektseite zu beantworten; wer teilnehmen darf, regelt der Schutz vor Mehrfachstimmen."
+        mitmachbox:
+          confirmation_level: Wer gilt als bestätigt
+          confirmation_level_description: "Bei der Stufe Bestätigung zählen Antworten von registrierten oder nur von verifizierten Konten. Leer bedeutet registriert."

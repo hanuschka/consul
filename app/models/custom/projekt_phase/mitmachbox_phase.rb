@@ -35,6 +35,17 @@ class ProjektPhase::MitmachboxPhase < ProjektPhase
     mitmachbox_survey_id.present?
   end
 
+  CONFIRMATION_LEVEL_KEY = "feature.mitmachbox.confirmation_level".freeze
+  CONFIRMATION_LEVELS = %w[registered verified].freeze
+
+  # Which Consul accounts count as confirmed under the "confirmation" duplicate
+  # protection: any registered user, or only level-three verified ones. A phase
+  # that predates the setting, or an empty value, means "registered".
+  def confirmation_level
+    level = settings_by_key[CONFIRMATION_LEVEL_KEY]
+    level.in?(CONFIRMATION_LEVELS) ? level : "registered"
+  end
+
   def online_answering_enabled?
     feature?("general.answer_survey_online")
   end

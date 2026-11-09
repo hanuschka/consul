@@ -16,6 +16,37 @@ de:
           schedule_from: ab %{date}
           schedule_until: bis %{date}
           schedule_change: Ändern
+          save_button: Speichern
+          box_participation_title: Teilnahmezahlen auf der Box
+          box_participation_text: Die Box zeigt nach dem Danke, wie viele Personen schon mitgemacht haben.
+          box_participation_label: Teilnahmezahlen auf der Box nach dem Danke zeigen
+          preview_title: Vorschau
+          preview_text: Öffnet die Umfrage in einem neuen Tab, bevor sie läuft.
+          preview_button: Vorschau öffnen
+          protection_title: Schutz vor Mehrfachstimmen
+          protection_text: Legt fest, wer mitzählt und wie verhindert wird, dass jemand mehrfach abstimmt.
+          protection_levels:
+            open: Offen
+            confirmation: Bestätigung
+            codes: Teilnahmecodes
+          protection_confirmation_hint: Gezählt werden Antworten von angemeldeten Personen; je nach Einstellung nur verifizierte.
+          protection_count_unconfirmed: Unbestätigte Antworten mitzählen
+          confirmation_title: Wer gilt als bestätigt
+          confirmation_text: Bestimmt, welche Konten bei der Stufe Bestätigung zählen.
+          confirmation_levels:
+            registered: registriert
+            verified: verifiziert
+          codes_title: Teilnahmecodes
+          codes_text: Mit einem Code kann eine Person einmal teilnehmen. Laden Sie die Codes als PDF herunter und geben Sie sie aus.
+          codes_total: "Codes insgesamt: %{total}"
+          codes_used: "Verwendet: %{used} (Box: %{device}, online: %{web})"
+          codes_count_label: "Anzahl (1 bis %{max})"
+          codes_create_button: Codes erzeugen
+          codes_no_batches: Noch keine Codes erzeugt.
+          codes_batch: "%{date}: %{count} Codes, %{used} verwendet"
+          codes_pdf_button: PDF herunterladen
+          codes_delete_button: Löschen
+          codes_delete_confirm: Stapel mit %{count} Codes wirklich löschen?
         mitmachbox_questions:
           title: Fragen
           hint_text: Hier legen Sie die Fragen der Umfrage und ihre Reihenfolge fest.
@@ -148,6 +179,9 @@ de:
           created: Die Umfrage wurde angelegt.
           state_changed: "Der Status der Umfrage wurde geändert: %{state}."
           published: Der Entwurf wurde veröffentlicht.
+          settings_saved: Gespeichert.
+          access_codes_created: Die Teilnahmecodes wurden erzeugt.
+          access_code_batch_deleted: Der Stapel wurde gelöscht.
           states:
             draft: Entwurf
             open: Geöffnet
@@ -268,6 +302,12 @@ de:
           project_archived: Das Projekt ist auf der Mitmachbox-Plattform archiviert.
           invalid_project: Die Projektdaten wurden von der Mitmachbox-Plattform abgelehnt.
           foreign_project: Die Umfrage gehört auf der Mitmachbox-Plattform zu einem fremden Projekt und kann nicht verknüpft werden.
+          duplicate_protection_locked: Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.
+          invalid_duplicate_protection: Diese Schutzstufe gibt es nicht.
+          codes_off: Teilnahmecodes sind nur bei der Stufe Teilnahmecodes möglich.
+          batch_used: Dieser Stapel wurde schon verwendet und bleibt erhalten.
+          invalid_count: Bitte geben Sie eine Anzahl von 1 bis 2000 an.
+          too_many: Mehr Teilnahmecodes sind nicht möglich, die Obergrenze ist erreicht.
           not_configured: Die Mitmachbox-Integration ist auf dieser Instanz nicht konfiguriert.
       mitmachbox_questions:
         new:

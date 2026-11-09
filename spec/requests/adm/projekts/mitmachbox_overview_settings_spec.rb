@@ -1,0 +1,364 @@
+require "rails_helper"
+
+# Überblick controls beyond the lifecycle: box participation numbers, preview
+# link, duplicate protection, the Consul confirmation basis and access codes.
+describe "Adm Mitmachbox overview settings", type: :request do
+  let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
+  let(:projekt_phase) { create(:mitmachbox_phase) }
+  let(:survey_id) { projekt_phase.mitmachbox_survey_id }
+  let(:protection) { "open" }
+  let(:locked) { false }
+  let(:project) do
+    { "id" => 3, "duplicate_protection" => protection, "count_unconfirmed" => false,
+      "duplicate_protection_locked" => locked }
+  end
+  let(:survey) do
+    { "id" => 7, "title" => "Umfrage", "state" => "draft", "responses_count" => 0,
+      "box_participation" => false, "current_version_id" => nil, "project" => project }
+  end
+  let(:codes_summary) do
+    { "max" => 2000, "total" => 150, "used" => 12, "used_device" => 5, "used_web" => 7,
+      "batches" => [
+        { "batch" => "b-used", "count" => 100, "used" => 12, "created_at" => "2026-11-01T10:00:00Z" },
+        { "batch" => "b-free", "count" => 50, "used" => 0, "created_at" => "2026-11-02T10:00:00Z" }
+      ] }
+  end
+
+  let(:surveys) do
+    instance_double(Mitmachbox::Resources::Surveys, find: survey, update: survey, update_protection: survey)
+  end
+  let(:preview_links) do
+    instance_double(Mitmachbox::Resources::PreviewLinks, find: { "url" => "https://app.mitmachboxen.de/p/abc" })
+  end
+  let(:access_codes) do
+    instance_double(Mitmachbox::Resources::AccessCodes,
+                    list: codes_summary, create: codes_summary, destroy: nil, pdf: "%PDF-1.4 fake")
+  end
+  let(:client) do
+    instance_double(Mitmachbox::Client, surveys: surveys, preview_links: preview_links, access_codes: access_codes)
+  end
+
+  before do
+    allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
+    allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
+    allow(Mitmachbox).to receive(:configured?).and_return(true)
+    allow(Mitmachbox::Client).to receive(:new).and_return(client)
+    login_as(admin)
+  end
+
+  def tab
+    get mitmachbox_overview_adm_projekts_phase_path(projekt_phase)
+    Capybara.string(response.body)
+  end
+
+  def t_overview(key, **options)
+    I18n.t("adm.projekts.phases.mitmachbox_overview.#{key}", locale: :de, **options)
+  end
+
+  def platform_error(code, klass: Mitmachbox::ValidationError)
+    klass.new(api_code: code, api_message: "platform text", http_status: 422)
+  end
+
+  def confirmation_value
+    projekt_phase.reload.settings.find_by!(key: "feature.mitmachbox.confirmation_level").value
+  end
+
+  describe "box participation numbers" do
+    it "offers the toggle with its German label" do
+      expect(tab).to have_text("Teilnahmezahlen auf der Box nach dem Danke zeigen")
+    end
+
+    it "sends box_participation to the platform and returns to the overview" do
+      patch mitmachbox_box_participation_adm_projekts_phase_path(projekt_phase), params: { box_participation: "true" }
+
+      expect(surveys).to have_received(:update).with(survey_id, box_participation: true)
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+    end
+
+    it "sends false when switched off" do
+      patch mitmachbox_box_participation_adm_projekts_phase_path(projekt_phase), params: { box_participation: "false" }
+
+      expect(surveys).to have_received(:update).with(survey_id, box_participation: false)
+    end
+  end
+
+  describe "preview link" do
+    it "offers a button that opens in a new tab" do
+      page = tab
+
+      expect(page).to have_css("a[href='#{mitmachbox_preview_adm_projekts_phase_path(projekt_phase)}'][target='_blank']",
+                               text: "Vorschau öffnen")
+    end
+
+    it "redirects to the url the platform returns" do
+      get mitmachbox_preview_adm_projekts_phase_path(projekt_phase)
+
+      expect(preview_links).to have_received(:find).with(survey_id)
+      expect(response).to redirect_to("https://app.mitmachboxen.de/p/abc")
+    end
+
+    it "does not follow a url that is not http(s)" do
+      allow(preview_links).to receive(:find).and_return({ "url" => "javascript:alert(1)" })
+
+      get mitmachbox_preview_adm_projekts_phase_path(projekt_phase)
+
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+    end
+
+    it "shows a platform error on the overview" do
+      allow(preview_links).to receive(:find).and_raise(platform_error("foreign_project", klass: Mitmachbox::ForbiddenError))
+
+      get mitmachbox_preview_adm_projekts_phase_path(projekt_phase)
+
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+      expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.foreign_project", locale: :de)
+    end
+  end
+
+  describe "duplicate protection" do
+    it "offers the three levels with their labels and hint" do
+      page = tab
+
+      expect(page).to have_field("Offen", type: "radio")
+      expect(page).to have_field("Bestätigung", type: "radio")
+      expect(page).to have_field("Teilnahmecodes", type: "radio")
+      expect(page).to have_field("Unbestätigte Antworten mitzählen", type: "checkbox")
+      expect(page).to have_text("Gezählt werden Antworten von angemeldeten Personen; je nach Einstellung nur verifizierte.")
+    end
+
+    it "checks the current level" do
+      expect(tab).to have_checked_field("Offen")
+    end
+
+    it "sends the right body" do
+      patch mitmachbox_protection_adm_projekts_phase_path(projekt_phase),
+            params: { duplicate_protection: "codes", count_unconfirmed: "1" }
+
+      expect(surveys).to have_received(:update_protection)
+        .with(survey_id, duplicate_protection: "codes", count_unconfirmed: true)
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+    end
+
+    it "sends the checkbox as false when it is off" do
+      patch mitmachbox_protection_adm_projekts_phase_path(projekt_phase),
+            params: { duplicate_protection: "confirmation", count_unconfirmed: "0" }
+
+      expect(surveys).to have_received(:update_protection)
+        .with(survey_id, duplicate_protection: "confirmation", count_unconfirmed: false)
+    end
+
+    it "does not send an unknown level" do
+      patch mitmachbox_protection_adm_projekts_phase_path(projekt_phase),
+            params: { duplicate_protection: "bogus", count_unconfirmed: "0" }
+
+      expect(surveys).not_to have_received(:update_protection)
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+    end
+
+    context "when the survey is running" do
+      let(:locked) { true }
+      let(:protection) { "confirmation" }
+
+      it "disables the inputs and says why" do
+        page = tab
+
+        expect(page).to have_field("Offen", type: "radio", disabled: true)
+        expect(page).to have_field("Bestätigung", type: "radio", disabled: true)
+        expect(page).to have_field("Teilnahmecodes", type: "radio", disabled: true)
+        expect(page).to have_field("Unbestätigte Antworten mitzählen", type: "checkbox", disabled: true)
+        expect(page).to have_text("Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.")
+      end
+    end
+
+    context "when the platform refuses the change as locked" do
+      before do
+        allow(surveys).to receive(:update_protection).and_raise(platform_error("duplicate_protection_locked"))
+      end
+
+      it "shows the message and does not fail" do
+        patch mitmachbox_protection_adm_projekts_phase_path(projekt_phase),
+              params: { duplicate_protection: "codes", count_unconfirmed: "0" }
+
+        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+        follow_redirect!
+        expect(response.body).to include("Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.")
+      end
+    end
+  end
+
+  describe "confirmation basis" do
+    context "with the protection on confirmation" do
+      let(:protection) { "confirmation" }
+
+      it "offers registered and verified, registered by default" do
+        page = tab
+
+        expect(page).to have_checked_field("registriert")
+        expect(page).to have_field("verifiziert", type: "radio")
+      end
+
+      it "persists the choice in the phase setting" do
+        patch mitmachbox_confirmation_level_adm_projekts_phase_path(projekt_phase), params: { confirmation_level: "verified" }
+
+        expect(confirmation_value).to eq "verified"
+        expect(projekt_phase.reload.confirmation_level).to eq "verified"
+        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+      end
+
+      it "shows the saved choice" do
+        projekt_phase.settings.find_by!(key: "feature.mitmachbox.confirmation_level").update!(value: "verified")
+
+        expect(tab).to have_checked_field("verifiziert")
+      end
+
+      it "ignores an unknown value" do
+        patch mitmachbox_confirmation_level_adm_projekts_phase_path(projekt_phase), params: { confirmation_level: "bogus" }
+
+        expect(confirmation_value).not_to eq "bogus"
+        expect(projekt_phase.reload.confirmation_level).to eq "registered"
+      end
+
+      it "creates the setting for a phase that predates it" do
+        projekt_phase.settings.where(key: "feature.mitmachbox.confirmation_level").delete_all
+
+        expect(tab).to have_checked_field("registriert")
+        patch mitmachbox_confirmation_level_adm_projekts_phase_path(projekt_phase), params: { confirmation_level: "verified" }
+
+        expect(confirmation_value).to eq "verified"
+      end
+    end
+
+    %w[open codes].each do |level|
+      context "with the protection on #{level}" do
+        let(:protection) { level }
+
+        it "hides the choice" do
+          expect(tab).not_to have_field("verifiziert")
+        end
+      end
+    end
+
+    it "treats an empty value as registered" do
+      projekt_phase.settings.find_by!(key: "feature.mitmachbox.confirmation_level").update!(value: "")
+
+      expect(projekt_phase.reload.confirmation_level).to eq "registered"
+    end
+
+    it "is part of the settings new phases and existing phases receive" do
+      expect(ProjektPhaseSetting.defaults["ProjektPhase::MitmachboxPhase"])
+        .to include("feature.mitmachbox.confirmation_level": "registered")
+    end
+  end
+
+  describe "access codes" do
+    context "with the protection not on codes" do
+      let(:protection) { "confirmation" }
+
+      it "hides the block and does not load the codes" do
+        page = tab
+
+        expect(page).not_to have_text("Codes erzeugen")
+        expect(access_codes).not_to have_received(:list)
+      end
+    end
+
+    context "with the protection on codes" do
+      let(:protection) { "codes" }
+
+      it "shows the summary, the form and the batches" do
+        page = tab
+
+        expect(page).to have_css("button", text: "Codes erzeugen")
+        expect(page).to have_field("count", type: "number")
+        expect(page).to have_text("150")
+        expect(page).to have_text("12")
+        %w[b-used b-free].each do |batch|
+          expect(page).to have_css("a[href='#{mitmachbox_access_code_pdf_adm_projekts_phase_path(projekt_phase, batch: batch)}']",
+                                   text: "PDF herunterladen")
+        end
+      end
+
+      it "offers deleting only for unused batches" do
+        page = tab
+
+        expect(page).to have_css("form[action='#{mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: "b-free")}']")
+        expect(page).not_to have_css("form[action='#{mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: "b-used")}']")
+      end
+
+      it "shows a platform error on the codes list instead of failing" do
+        allow(access_codes).to receive(:list).and_raise(platform_error("codes_off"))
+
+        expect(tab).to have_text(I18n.t("adm.projekts.mitmachbox.errors.codes_off", locale: :de))
+      end
+
+      it "creates codes" do
+        post mitmachbox_access_codes_adm_projekts_phase_path(projekt_phase), params: { count: "40" }
+
+        expect(access_codes).to have_received(:create).with(survey_id, count: 40)
+        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+      end
+
+      it "does not send a count outside 1..2000" do
+        ["0", "2001", "", "abc"].each do |count|
+          post mitmachbox_access_codes_adm_projekts_phase_path(projekt_phase), params: { count: count }
+
+          expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+        end
+
+        expect(access_codes).not_to have_received(:create)
+      end
+
+      it "maps the platform's too_many and codes_off refusals" do
+        allow(access_codes).to receive(:create).and_raise(platform_error("codes_off"))
+
+        post mitmachbox_access_codes_adm_projekts_phase_path(projekt_phase), params: { count: "5" }
+
+        expect(flash[:alert]).to eq "Teilnahmecodes sind nur bei der Stufe Teilnahmecodes möglich."
+      end
+
+      it "downloads a batch as a PDF" do
+        get mitmachbox_access_code_pdf_adm_projekts_phase_path(projekt_phase, batch: "b-free")
+
+        expect(access_codes).to have_received(:pdf).with(survey_id, "b-free")
+        expect(response.media_type).to eq "application/pdf"
+        expect(response.headers["Content-Disposition"]).to include("attachment")
+        expect(response.body).to eq "%PDF-1.4 fake"
+      end
+
+      it "deletes an unused batch" do
+        delete mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: "b-free")
+
+        expect(access_codes).to have_received(:destroy).with(survey_id, "b-free")
+        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+      end
+
+      it "keeps a used batch and says so" do
+        allow(access_codes).to receive(:destroy).and_raise(platform_error("batch_used"))
+
+        delete mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: "b-used")
+
+        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+        expect(flash[:alert]).to eq "Dieser Stapel wurde schon verwendet und bleibt erhalten."
+      end
+    end
+  end
+
+  describe "online answering text" do
+    it "no longer promises answering without sign-in" do
+      text = I18n.t("projekt_phase_setting.mitmachbox_phase.feature.general.answer_survey_online_description", locale: :de)
+
+      expect(text).to eq "Ermöglicht, die Umfrage zusätzlich online auf der Projektseite zu beantworten; " \
+                         "wer teilnehmen darf, regelt der Schutz vor Mehrfachstimmen."
+    end
+  end
+
+  describe "error texts" do
+    it "has an English text for every new code" do
+      I18n.with_locale(:en) do
+        %w[duplicate_protection_locked invalid_duplicate_protection codes_off batch_used invalid_count too_many].each do |key|
+          expect(I18n.t("adm.projekts.mitmachbox.errors.#{key}", raise: true)).to be_present
+        end
+      end
+    end
+  end
+end

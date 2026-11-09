@@ -6,6 +6,9 @@ module Adm::Projekts::MitmachboxPhaseActions
   include Adm::Projekts::MitmachboxErrorHandling
   include Adm::Projekts::MitmachboxWorkingVersion
 
+  MITMACHBOX_DUPLICATE_PROTECTION_LEVELS = %w[open confirmation codes].freeze
+  MITMACHBOX_ACCESS_CODES_MAX = 2000
+
   def mitmachbox_overview
     authorize_phase(:update?)
     @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
@@ -58,6 +61,100 @@ module Adm::Projekts::MitmachboxPhaseActions
 
     redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.state_changed", state: t("adm.projekts.mitmachbox.survey.states.#{state}"))
+  end
+
+  def mitmachbox_box_participation
+    authorize_phase(:update?)
+
+    mitmachbox_client.surveys.update(@projekt_phase.mitmachbox_survey_id,
+                                     box_participation: params[:box_participation] == "true")
+
+    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+      notice: t("adm.projekts.mitmachbox.survey.settings_saved")
+  end
+
+  # Opens in a new tab: the platform answers with a link only it can build, so
+  # the button points here and this redirects there.
+  def mitmachbox_preview
+    authorize_phase(:update?)
+    url = mitmachbox_client.preview_links.find(@projekt_phase.mitmachbox_survey_id)["url"].to_s
+
+    if url.match?(%r{\Ahttps?://}i)
+      redirect_to url, allow_other_host: true
+    else
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+        alert: t("adm.projekts.mitmachbox.errors.generic")
+    end
+  end
+
+  def mitmachbox_protection
+    authorize_phase(:update?)
+    level = params[:duplicate_protection]
+
+    unless MITMACHBOX_DUPLICATE_PROTECTION_LEVELS.include?(level)
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+        alert: t("adm.projekts.mitmachbox.errors.invalid_duplicate_protection") and return
+    end
+
+    mitmachbox_client.surveys.update_protection(@projekt_phase.mitmachbox_survey_id,
+                                                duplicate_protection: level,
+                                                count_unconfirmed: params[:count_unconfirmed] == "1")
+
+    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+      notice: t("adm.projekts.mitmachbox.survey.settings_saved")
+  end
+
+  # Consul-side only: which accounts the "confirmation" protection treats as
+  # confirmed. Lives in a phase setting, not on the platform.
+  def mitmachbox_confirmation_level
+    authorize_phase(:update?)
+    level = params[:confirmation_level]
+
+    unless ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVELS.include?(level)
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+        alert: t("adm.projekts.mitmachbox.errors.generic") and return
+    end
+
+    @projekt_phase.settings
+      .find_or_initialize_by(key: ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVEL_KEY)
+      .update!(value: level)
+
+    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+      notice: t("adm.projekts.mitmachbox.survey.settings_saved")
+  end
+
+  def mitmachbox_access_codes
+    authorize_phase(:update?)
+    count = Integer(params[:count].to_s, 10, exception: false)
+
+    unless count&.between?(1, MITMACHBOX_ACCESS_CODES_MAX)
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+        alert: t("adm.projekts.mitmachbox.errors.invalid_count") and return
+    end
+
+    mitmachbox_client.access_codes.create(@projekt_phase.mitmachbox_survey_id, count: count)
+
+    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+      notice: t("adm.projekts.mitmachbox.survey.access_codes_created")
+  end
+
+  def mitmachbox_access_code_batch
+    authorize_phase(:update?)
+
+    mitmachbox_client.access_codes.destroy(@projekt_phase.mitmachbox_survey_id, params.require(:batch))
+
+    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+      notice: t("adm.projekts.mitmachbox.survey.access_code_batch_deleted")
+  end
+
+  def mitmachbox_access_code_pdf
+    authorize_phase(:update?)
+    batch = params.require(:batch)
+    pdf = mitmachbox_client.access_codes.pdf(@projekt_phase.mitmachbox_survey_id, batch)
+
+    send_data pdf,
+      filename: "teilnahmecodes-#{@projekt_phase.id}-#{batch.to_s.parameterize}.pdf",
+      type: "application/pdf"
   end
 
   def mitmachbox_publish_draft
@@ -157,7 +254,19 @@ module Adm::Projekts::MitmachboxPhaseActions
         @survey_lost = true
       rescue Mitmachbox::Error => e
         @mitmachbox_error = e
+      else
+        load_mitmachbox_access_codes
       end
+    end
+
+    # Only the codes level shows the block. A failure here stays inside the
+    # block so the rest of the Überblick still renders.
+    def load_mitmachbox_access_codes
+      return unless @survey.dig("project", "duplicate_protection") == "codes"
+
+      @access_codes = mitmachbox_client.access_codes.list(@projekt_phase.mitmachbox_survey_id)
+    rescue Mitmachbox::Error => e
+      @access_codes_error = e
     end
 
     def test_run_answers

@@ -1,0 +1,9 @@
+<%= render layout: "adm/projekts/phases/mitmachbox_survey/setting_row",
+      locals: { title: t("adm.projekts.phases.mitmachbox_overview.preview_title"),
+                text: t("adm.projekts.phases.mitmachbox_overview.preview_text") } do %>
+  <%= kern_link_button mitmachbox_preview_adm_projekts_phase_path(@projekt_phase),
+        text: t("adm.projekts.phases.mitmachbox_overview.preview_button"),
+        icon: "open_in_new",
+        target: "_blank",
+        rel: "noopener" %>
+<% end %>

@@ -34,7 +34,15 @@ module Adm::Projekts::MitmachboxErrorHandling
       # tab, and the browser carries it across the 302 — an API outage would
       # loop until ERR_TOO_MANY_REDIRECTS. Redirect to a tab whose action
       # rescues API errors inline and renders them.
-      redirect_to mitmachbox_error_redirect_path, alert: mitmachbox_error_message(error)
+      redirect_to mitmachbox_error_redirect_path, alert: localized_mitmachbox_error_message(error)
+    end
+
+    # rescue_from runs outside the controller's around_action, so the request
+    # locale (user, session, browser) is already reset to the default by now.
+    def localized_mitmachbox_error_message(error)
+      return mitmachbox_error_message(error) unless respond_to?(:current_locale, true)
+
+      I18n.with_locale(current_locale) { mitmachbox_error_message(error) }
     end
 
     # Overridable per controller; defaults to the overview tab (its GET action

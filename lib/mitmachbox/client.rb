@@ -55,6 +55,14 @@ class Mitmachbox::Client
     @results ||= Mitmachbox::Resources::Results.new(self)
   end
 
+  def preview_links
+    @preview_links ||= Mitmachbox::Resources::PreviewLinks.new(self)
+  end
+
+  def access_codes
+    @access_codes ||= Mitmachbox::Resources::AccessCodes.new(self)
+  end
+
   def get(path, query: nil)
     perform(:get, path, query:)
   end

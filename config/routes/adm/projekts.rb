@@ -60,6 +60,13 @@ namespace :adm do
         get :mitmachbox_survey
         post :mitmachbox_create_survey
         patch :mitmachbox_survey_state
+        patch :mitmachbox_box_participation
+        get :mitmachbox_preview
+        patch :mitmachbox_protection
+        patch :mitmachbox_confirmation_level
+        post :mitmachbox_access_codes
+        delete :mitmachbox_access_code_batch
+        get :mitmachbox_access_code_pdf
         post :mitmachbox_publish_draft
         get :mitmachbox_test_run
         get :mitmachbox_deployments

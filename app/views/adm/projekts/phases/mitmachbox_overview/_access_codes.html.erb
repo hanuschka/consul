@@ -1,0 +1,56 @@
+<%= render layout: "adm/projekts/phases/mitmachbox_survey/setting_row",
+      locals: { title: t("adm.projekts.phases.mitmachbox_overview.codes_title"),
+                text: t("adm.projekts.phases.mitmachbox_overview.codes_text") } do %>
+  <% if @access_codes_error.present? %>
+    <%= kern_alert(title: mitmachbox_error_message(@access_codes_error), style: :danger) %>
+  <% elsif @access_codes.present? %>
+    <% max = @access_codes["max"] || Adm::Projekts::MitmachboxPhaseActions::MITMACHBOX_ACCESS_CODES_MAX %>
+    <p class="kern-body mb-1">
+      <%= t("adm.projekts.phases.mitmachbox_overview.codes_total", total: @access_codes["total"].to_i) %>
+    </p>
+    <p class="kern-body mb-3">
+      <%= t("adm.projekts.phases.mitmachbox_overview.codes_used",
+            used: @access_codes["used"].to_i,
+            device: @access_codes["used_device"].to_i,
+            web: @access_codes["used_web"].to_i) %>
+    </p>
+
+    <%= form_with url: mitmachbox_access_codes_adm_projekts_phase_path(@projekt_phase), method: :post,
+          class: "d-flex flex-wrap align-items-end gap-3 mb-4" do %>
+      <div>
+        <%= label_tag :count, t("adm.projekts.phases.mitmachbox_overview.codes_count_label", max: max), class: "kern-label" %>
+        <%= number_field_tag :count, nil, min: 1, max: max, step: 1, required: true, class: "kern-form-input__input" %>
+      </div>
+      <%= kern_button type: :submit, text: t("adm.projekts.phases.mitmachbox_overview.codes_create_button"), icon: "add" %>
+    <% end %>
+
+    <% batches = Array(@access_codes["batches"]) %>
+    <% if batches.empty? %>
+      <p class="kern-body kern-body--small text-muted mb-0">
+        <%= t("adm.projekts.phases.mitmachbox_overview.codes_no_batches") %>
+      </p>
+    <% else %>
+      <ul class="list-unstyled mb-0">
+        <% batches.each do |batch| %>
+          <% created = batch["created_at"].present? ? l(Time.zone.parse(batch["created_at"]).to_date) : "" %>
+          <li class="d-flex flex-wrap align-items-center gap-3 mb-3">
+            <span class="kern-body">
+              <%= t("adm.projekts.phases.mitmachbox_overview.codes_batch",
+                    date: created, count: batch["count"].to_i, used: batch["used"].to_i) %>
+            </span>
+            <%= kern_link_button mitmachbox_access_code_pdf_adm_projekts_phase_path(@projekt_phase, batch: batch["batch"]),
+                  text: t("adm.projekts.phases.mitmachbox_overview.codes_pdf_button"), icon: "download" %>
+            <% if batch["used"].to_i.zero? %>
+              <%= form_with url: mitmachbox_access_code_batch_adm_projekts_phase_path(@projekt_phase, batch: batch["batch"]),
+                    method: :delete,
+                    data: { turbo_confirm: t("adm.projekts.phases.mitmachbox_overview.codes_delete_confirm", count: batch["count"].to_i) } do %>
+                <%= kern_button type: :submit, text: t("adm.projekts.phases.mitmachbox_overview.codes_delete_button"),
+                      icon: "delete", style: :secondary %>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+<% end %>

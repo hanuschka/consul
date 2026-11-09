@@ -13,6 +13,13 @@ class Mitmachbox::Resources::Surveys < Mitmachbox::Resources::Base
     client.patch("#{BASE_PATH}/#{segment(survey_id)}", body: attributes)
   end
 
+  # Duplicate protection lives on the survey's project; only the given values
+  # are sent. Refused with 422 duplicate_protection_locked while the survey runs.
+  def update_protection(survey_id, duplicate_protection: nil, count_unconfirmed: nil)
+    client.put("#{BASE_PATH}/#{segment(survey_id)}/protection",
+               body: { duplicate_protection:, count_unconfirmed: }.compact)
+  end
+
   def update_state(survey_id, state)
     client.put("#{BASE_PATH}/#{segment(survey_id)}/state", body: { state: })
   end

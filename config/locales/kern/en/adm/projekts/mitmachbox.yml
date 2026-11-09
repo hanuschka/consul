@@ -16,6 +16,37 @@ en:
           schedule_from: from %{date}
           schedule_until: until %{date}
           schedule_change: Change
+          save_button: Save
+          box_participation_title: Participation numbers on the box
+          box_participation_text: After the thank-you, the box shows how many people have already taken part.
+          box_participation_label: Show participation numbers on the box after the thank-you
+          preview_title: Preview
+          preview_text: Opens the survey in a new tab before it runs.
+          preview_button: Open preview
+          protection_title: Protection against repeat votes
+          protection_text: Sets who counts and how the survey prevents someone from voting more than once.
+          protection_levels:
+            open: Open
+            confirmation: Confirmation
+            codes: Participation codes
+          protection_confirmation_hint: Answers from signed-in people are counted; depending on the setting, only verified ones.
+          protection_count_unconfirmed: Also count unconfirmed answers
+          confirmation_title: Who counts as confirmed
+          confirmation_text: Sets which accounts count at the Confirmation level.
+          confirmation_levels:
+            registered: registered
+            verified: verified
+          codes_title: Participation codes
+          codes_text: With a code, one person can take part once. Download the codes as a PDF and hand them out.
+          codes_total: "Codes in total: %{total}"
+          codes_used: "Used: %{used} (box: %{device}, online: %{web})"
+          codes_count_label: "Number (1 to %{max})"
+          codes_create_button: Create codes
+          codes_no_batches: No codes created yet.
+          codes_batch: "%{date}: %{count} codes, %{used} used"
+          codes_pdf_button: Download PDF
+          codes_delete_button: Delete
+          codes_delete_confirm: Really delete the batch of %{count} codes?
         mitmachbox_questions:
           title: Questions
           hint_text: Set the survey's questions and their order here.
@@ -146,6 +177,9 @@ en:
           created: The survey has been created.
           state_changed: "The survey status has been changed: %{state}."
           published: The draft has been published.
+          settings_saved: Saved.
+          access_codes_created: The participation codes have been created.
+          access_code_batch_deleted: The batch has been deleted.
           states:
             draft: Draft
             open: Open
@@ -257,6 +291,12 @@ en:
           project_archived: The project is archived on the Mitmachbox platform.
           invalid_project: The project data was rejected by the Mitmachbox platform.
           foreign_project: The survey belongs to a different project on the Mitmachbox platform and cannot be linked.
+          duplicate_protection_locked: The protection can only be changed while the survey is not running.
+          invalid_duplicate_protection: That protection level does not exist.
+          codes_off: Participation codes are only possible at the Participation codes level.
+          batch_used: This batch has already been used and is kept.
+          invalid_count: Please enter a number from 1 to 2000.
+          too_many: No more participation codes are possible, the limit has been reached.
           not_configured: The Mitmachbox integration is not configured on this instance.
       mitmachbox_questions:
         new:

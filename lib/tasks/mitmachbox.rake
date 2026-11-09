@@ -6,6 +6,8 @@ namespace :mitmachbox do
     acting_user = User.find_by(id: acting_user_id)
     abort("User #{acting_user_id} is not an administrator") unless acting_user&.administrator?
 
+    abort("Mitmachbox is not configured") unless Mitmachbox.configured?
+
     dry_run = ActiveModel::Type::Boolean.new.cast(ENV["DRY_RUN"]) || false
     linked = 0
     failed = 0

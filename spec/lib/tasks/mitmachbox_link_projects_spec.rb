@@ -9,6 +9,7 @@ describe "mitmachbox:link_projects" do
 
   before do
     Mitmachbox::Error # error subclasses live in error.rb and only autoload through their base class
+    allow(Mitmachbox).to receive(:configured?).and_return(true)
     task.reenable
     allow(ENV).to receive(:[]).and_call_original
     allow(ENV).to receive(:[]).with("ACTING_USER_ID").and_return(admin.id.to_s)
@@ -59,5 +60,14 @@ describe "mitmachbox:link_projects" do
     allow(ENV).to receive(:[]).with("ACTING_USER_ID").and_return(create(:user).id.to_s)
 
     expect { task.invoke }.to raise_error(SystemExit).and output(/not an administrator/).to_stderr
+  end
+
+  it "aborts when Mitmachbox is not configured, also on a dry run, and never calls the service" do
+    allow(Mitmachbox).to receive(:configured?).and_return(false)
+    allow(ENV).to receive(:[]).with("DRY_RUN").and_return("1")
+    allow(Mitmachbox::SyncRemoteSurveyService).to receive(:call)
+
+    expect { task.invoke }.to raise_error(SystemExit).and output(/Mitmachbox is not configured/).to_stderr
+    expect(Mitmachbox::SyncRemoteSurveyService).not_to have_received(:call)
   end
 end

@@ -44,7 +44,9 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
     if @projekt_phase.update(attributes)
       flash.now[:success] = t("adm.attribute.update.success")
-      sync_alert = sync_mitmachbox_survey(@projekt_phase) if attributes.key?(:start_date) || attributes.key?(:end_date)
+      if attributes.key?(:start_date) || attributes.key?(:end_date)
+        sync_alert = sync_mitmachbox_survey(@projekt_phase, include_schedule: true)
+      end
     end
 
     render turbo_stream: [
@@ -160,6 +162,12 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def general_settings
     authorize_phase(:update?)
+    # A Mitmachbox phase has no Funktionen tab (its settings live on the
+    # Mitmachbox tabs); old links land on the overview.
+    if @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
+      return redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase), status: :moved_permanently
+    end
+
     @breadcrumbs = [
       { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
       { name: @projekt_phase.title },

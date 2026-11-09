@@ -12,7 +12,7 @@ describe "Adm Mitmachbox error messages", type: :request do
   end
 
   {
-    "survey_not_started" => "Die Umfrage beginnt erst am Starttermin aus dem Tab „Dauer“. Bis dahin ist sie geplant.",
+    "survey_not_started" => "Die Umfrage beginnt erst am Starttermin aus dem Tab „Laufzeit“. Bis dahin ist sie geplant.",
     "translations_incomplete" => "Für mindestens eine Sprache fehlen noch Übersetzungen.",
     "project_archived" => "Das Projekt ist auf der Mitmachbox-Plattform archiviert.",
     "invalid_project" => "Die Projektdaten wurden von der Mitmachbox-Plattform abgelehnt.",

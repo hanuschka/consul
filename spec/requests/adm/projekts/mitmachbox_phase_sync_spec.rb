@@ -1,6 +1,11 @@
 require "rails_helper"
 
 describe "Adm Mitmachbox phase sync", type: :request do
+  let(:foreign_project_notice) do
+    "Gespeichert. Die Umfrage gehört auf der Mitmachbox-Plattform zu einem anderen " \
+      "Projekt; nur Titel und Laufzeit wurden übernommen."
+  end
+
   let(:admin) { create(:administrator).user }
   let(:phase) { create(:mitmachbox_phase) }
 
@@ -16,9 +21,9 @@ describe "Adm Mitmachbox phase sync", type: :request do
             headers: { "Turbo-Frame" => "duration__dates", "Accept" => "text/vnd.turbo-stream.html" }
     end
 
-    it "persists the date and syncs the survey as the acting admin" do
+    it "persists the date and syncs the survey with its run dates as the acting admin" do
       expect(Mitmachbox::SyncRemoteSurveyService).to receive(:call)
-        .with(projekt_phase: phase, acting_user: admin).and_return(ServiceResult.success)
+        .with(projekt_phase: phase, acting_user: admin, include_schedule: true).and_return(ServiceResult.success)
 
       save_duration
 
@@ -45,6 +50,17 @@ describe "Adm Mitmachbox phase sync", type: :request do
       expect(response.body).to include(%(target="flash-messages"))
     end
 
+    it "says that only title and run dates were taken over when the project belongs elsewhere" do
+      allow(Mitmachbox::SyncRemoteSurveyService).to receive(:call)
+        .and_return(ServiceResult.new(success: true, note: :foreign_project))
+
+      save_duration
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(foreign_project_notice)
+      expect(response.body).not_to include("nicht aktualisiert")
+    end
+
     it "does not sync when the phase could not be saved" do
       allow_any_instance_of(ProjektPhase::MitmachboxPhase).to receive(:update).and_return(false)
       expect(Mitmachbox::SyncRemoteSurveyService).not_to receive(:call)
@@ -64,6 +80,15 @@ describe "Adm Mitmachbox phase sync", type: :request do
     end
   end
 
+  describe "the general settings of a Mitmachbox phase" do
+    it "redirects permanently to the overview tab" do
+      get general_settings_adm_projekts_phase_path(phase)
+
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(phase))
+    end
+  end
+
   describe "saving the naming through the attribute endpoint" do
     def rename(record, name)
       patch adm_attribute_path(record_type: "projekt_phase", id: record.id),
@@ -76,9 +101,9 @@ describe "Adm Mitmachbox phase sync", type: :request do
             }
     end
 
-    it "syncs the survey of a Mitmachbox phase" do
+    it "syncs title and project of a Mitmachbox phase, without the run dates" do
       expect(Mitmachbox::SyncRemoteSurveyService).to receive(:call)
-        .with(projekt_phase: phase, acting_user: admin).and_return(ServiceResult.success)
+        .with(projekt_phase: phase, acting_user: admin, include_schedule: false).and_return(ServiceResult.success)
 
       rename(phase, "Neuer Name")
 
@@ -95,6 +120,16 @@ describe "Adm Mitmachbox phase sync", type: :request do
       expect(response).to have_http_status(:ok)
       expect(phase.reload.phase_tab_name).to eq "Neuer Name"
       expect(response.body).to include("Die Mitmachbox-Plattform wurde nicht aktualisiert")
+    end
+
+    it "shows the foreign project notice instead of a warning" do
+      allow(Mitmachbox::SyncRemoteSurveyService).to receive(:call)
+        .and_return(ServiceResult.new(success: true, note: :foreign_project))
+
+      rename(phase, "Neuer Name")
+
+      expect(response.body).to include(foreign_project_notice)
+      expect(response.body).not_to include("nicht aktualisiert")
     end
 
     it "does not sync a proposal phase" do

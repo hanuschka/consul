@@ -33,7 +33,9 @@ module Adm
       elsif @record.update(permitted_params)
         flash.now[:success] = t(".success")
         register_whatsapp_webhook_if_enabled
-        @mitmachbox_sync_alert = sync_mitmachbox_survey(@record) if params[:attribute] == "phase_tab_name"
+        if params[:attribute] == "phase_tab_name"
+          @mitmachbox_sync_alert = sync_mitmachbox_survey(@record, include_schedule: false)
+        end
       else
         flash.now[:error] = @record.errors.full_messages.to_sentence
       end

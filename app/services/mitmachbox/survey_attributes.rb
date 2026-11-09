@@ -31,8 +31,10 @@ class Mitmachbox::SurveyAttributes
     }
   end
 
-  def to_h
-    { title: title, project: project }.merge(schedule)
+  # include_schedule: false leaves the run dates out (title and project only).
+  def to_h(include_schedule: true)
+    attributes = { title: title, project: project }
+    include_schedule ? attributes.merge(schedule) : attributes
   end
 
   private

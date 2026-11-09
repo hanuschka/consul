@@ -97,5 +97,11 @@ describe Mitmachbox::SurveyAttributes do
         ends_on: "2026-12-31"
       )
     end
+
+    it "leaves the schedule out with include_schedule: false" do
+      phase.update_columns(start_date: Date.new(2026, 12, 1), end_date: Date.new(2026, 12, 31))
+
+      expect(attributes.to_h(include_schedule: false)).to eq(title: attributes.title, project: attributes.project)
+    end
   end
 end

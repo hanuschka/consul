@@ -44,9 +44,9 @@ en:
           archive_button: Archive survey
           open_confirm: The survey will be opened for data collection on all devices and in the online survey.
           close_confirm: Data collection will stop on all devices and in the online survey. Responses collected so far are kept. You can reopen the survey later.
-          reopen_confirm: The survey will accept responses again, on all devices and in the online survey. The current version applies.
+          reopen_confirm: The survey will be opened again. The boxes then show the published questions again.
           archive_confirm: The survey will be ended and hidden from active lists. It cannot be reopened in the administration.
-          open_requires_published_hint: The survey can only be opened once a version has been published.
+          open_requires_published_hint: To open the survey, first publish the questions in the Questions tab.
           responses_total: "Total responses: %{count}"
           test_run_button: Test run
           test_run_close_button: Close
@@ -124,7 +124,7 @@ en:
           title: Results
           latency_hint: Results are transferred from the devices in batches and may appear with a delay of up to one day.
           responses_total: Total responses
-          version_label: Published version %{number}
+          version_label: Current questions
           published_at_label: published on %{date}
           answered_label:
             one: "%{count} participant answered this question"
@@ -138,9 +138,10 @@ en:
           source_web_label: Online
           export_button: Download as CSV
           empty_title: No results yet
-          empty_text: No version has been published yet or no responses have been received.
+          empty_text: No responses to the published questions yet.
       mitmachbox:
         sync_failed: "Saved. The Mitmachbox platform was not updated: %{message}"
+        sync_foreign_project: "Saved. On the Mitmachbox platform the survey belongs to another project; only the title and run dates were taken over."
         survey:
           created: The survey has been created.
           state_changed: "The survey status has been changed: %{state}."

@@ -1,5 +1,6 @@
 class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
   include Adm::Projekts::MitmachboxPhaseActions
+  include Adm::Projekts::MitmachboxTafelActions
   include Adm::Projekts::MitmachboxSurveySync
 
   before_action :find_projekt, only: [:new, :create, :reorder]

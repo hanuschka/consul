@@ -70,6 +70,14 @@ namespace :adm do
         post :mitmachbox_publish_draft
         get :mitmachbox_test_run
         get :mitmachbox_deployments
+        get :mitmachbox_tafel
+        patch :mitmachbox_tafel_design
+        get :mitmachbox_tafel_preview
+        get :mitmachbox_tafel_pdf
+        get :mitmachbox_tafel_template
+        patch :mitmachbox_tafel_source
+        post :mitmachbox_tafel_asset
+        delete :mitmachbox_tafel_asset
         get :mitmachbox_results
         get :mitmachbox_results_export
         get :milestones

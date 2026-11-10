@@ -68,9 +68,9 @@ describe Mitmachbox::Resources::Projects do
       tafel_png: "tafel.png",
       foil_png: "folie.png"
     }.each do |method_name, file|
-      it "#{method_name} returns the raw bytes of #{file}" do
+      it "#{method_name} returns the raw bytes of #{file}, waiting up to 90 seconds" do
         expect(projects.public_send(method_name, 7)).to eq("BYTES")
-        expect(client).to have_received(:get_raw).with("/projects/7/#{file}")
+        expect(client).to have_received(:get_raw).with("/projects/7/#{file}", read_timeout: 90)
       end
     end
   end

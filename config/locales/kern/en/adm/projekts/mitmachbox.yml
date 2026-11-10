@@ -171,6 +171,56 @@ en:
           export_button: Download as CSV
           empty_title: No results yet
           empty_text: No responses to the published questions yet.
+        mitmachbox_tafel:
+          title: Board
+          saved: Saved.
+          source:
+            title: Board
+            design: Design the board
+            upload: Upload a finished board
+            foil: Foil for the permanent board
+          fields:
+            title: Texts
+            platform_header: Header line
+            headline: Headline
+            thema: What it is about
+            leitfragen: Guiding questions (at most 2)
+            online_hinweis: Note on taking part online
+            printed_url: Address on the board
+            dauer_minuten: Duration in minutes
+            counter: "%{count} of %{max} characters"
+          style:
+            title: Style
+          colors:
+            title: Colours
+            primary: Main colour
+            secondary: Second colour (optional)
+          assets:
+            title: Logo and picture
+            logo: Logo
+            image: Picture
+            upload: Upload a picture
+            remove: Remove
+            none: No picture
+            no_image_slot: This style has no room for a picture.
+            file_label: File (PNG, JPEG or SVG, at most 10 MB)
+            uploaded: The picture has been uploaded.
+            removed: The picture has been removed.
+            too_large: The file is larger than 10 MB.
+            wrong_type: Please choose a PNG, JPEG or SVG file.
+          save: Save
+          preview:
+            title: Preview
+            unavailable: The preview is not available right now.
+          problems:
+            title: "To sort out before printing:"
+          download:
+            pdf: Download the board as PDF
+            template: Download the template for agencies
+            foil_pdf: Download the foil as PDF
+            foil_template: Download the template for agencies
+          shared_hint: Applies to all Mitmachbox phases of this project.
+          defaults_applied: The board is pre-filled with the colour, pictures and texts of the project page.
       mitmachbox:
         sync_failed: "Saved. The Mitmachbox platform was not updated: %{message}"
         sync_foreign_project: "Saved. On the Mitmachbox platform the survey belongs to another project; only the title and run dates were taken over."
@@ -347,6 +397,7 @@ en:
           print_orders_disabled: Orders are not possible at the moment.
           email_required: An email address is missing in your Consul account for the order confirmation.
           file_unavailable: The file cannot be generated right now. Please try again later.
+          tafel_foreign_project: On the Mitmachbox platform this board belongs to another project.
           not_configured: The Mitmachbox integration is not configured on this instance.
       mitmachbox_questions:
         new:

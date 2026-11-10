@@ -1,0 +1,349 @@
+# The Tafel tab of a Mitmachbox phase: the printed project board (texts, style,
+# colours, logo, picture), its preview and its print PDFs. The platform renders
+# and checks; Consul edits the settings and proxies the files. One platform
+# project per Consul project, so every Mitmachbox phase of a project shows the
+# same board; its id is the project id of the phase's survey.
+#
+# Included by PhasesController next to MitmachboxPhaseActions, whose
+# mitmachbox_breadcrumbs and authorize_phase it uses.
+module Adm::Projekts::MitmachboxTafelActions
+  extend ActiveSupport::Concern
+  include Adm::Projekts::MitmachboxErrorHandling
+
+  TAFEL_SOURCES = %w[design upload foil].freeze
+  TAFEL_TEXT_KEYS = %w[platform_header headline thema online_hinweis printed_url].freeze
+  TAFEL_LEITFRAGEN_DEFAULT = 2
+  # Only these styles have room for a picture (platform rule).
+  TAFEL_PICTURE_STYLES = %w[elegant amtlich foto freundlich verspielt hintergrundbild].freeze
+  TAFEL_ASSET_MAX_BYTES = 10.megabytes
+  TAFEL_ASSET_TYPES = {
+    ".png" => "image/png", ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".svg" => "image/svg+xml"
+  }.freeze
+
+  included do
+    helper_method :mitmachbox_tafel_error_message, :tafel_picture_style?
+  end
+
+  def mitmachbox_tafel
+    authorize_phase(:update?)
+    @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
+
+    return unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+
+    begin
+      client = mitmachbox_client
+      project = client.projects.find(tafel_project_id(client))
+      project, @tafel_defaults_applied = apply_tafel_defaults(client, project)
+
+      prepare_tafel(project)
+    rescue Mitmachbox::Error => e
+      @mitmachbox_error = e
+    end
+  end
+
+  # Saves texts, style, colours, logo and picture in one update. A platform
+  # refusal (422) renders the tab again with the typed values and the
+  # platform's reasons; any other failure goes back to the tab as a flash.
+  def mitmachbox_tafel_design
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    client = mitmachbox_client
+    project = client.projects.find(tafel_project_id(client))
+    style = params[:style_direction].to_s
+
+    unless tafel_style_keys(project).include?(style)
+      redirect_to tafel_tab_path, alert: t("adm.projekts.mitmachbox.errors.generic") and return
+    end
+
+    begin
+      client.projects.update(project["id"], tafel_design_attributes(project, style))
+    rescue Mitmachbox::ValidationError => e
+      @breadcrumbs = mitmachbox_breadcrumbs(t("adm.projekts.phases.mitmachbox_tafel.title"))
+      prepare_tafel(project, form: tafel_form_from_params(style), failure: tafel_failure_lines(e))
+      render :mitmachbox_tafel and return
+    end
+
+    redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.saved")
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: tafel_error_alert(e)
+  end
+
+  def mitmachbox_tafel_source
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    source = params[:tafel_source].to_s
+    unless TAFEL_SOURCES.include?(source)
+      redirect_to tafel_tab_path, alert: t("adm.projekts.mitmachbox.errors.generic") and return
+    end
+
+    client = mitmachbox_client
+    client.projects.update(tafel_project_id(client), tafel_source: source)
+
+    redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.saved")
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: tafel_error_alert(e)
+  end
+
+  # The picture the <img> of the tab loads. Whatever the platform answers
+  # other than the image (no design yet, no Chrome, a foreign project) is a
+  # 503 without a body, so the <img> fails and the tab shows its fallback text.
+  def mitmachbox_tafel_preview
+    authorize_phase(:update?)
+    return head :service_unavailable unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+
+    client = mitmachbox_client
+    png = tafel_foil? ? client.projects.foil_png(tafel_project_id(client)) : client.projects.tafel_png(tafel_project_id(client))
+
+    send_data png, type: "image/png", disposition: "inline"
+  rescue Mitmachbox::Error
+    head :service_unavailable
+  end
+
+  def mitmachbox_tafel_pdf
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    client = mitmachbox_client
+    id = tafel_project_id(client)
+    pdf = tafel_foil? ? client.projects.foil_pdf(id) : client.projects.tafel_pdf(id)
+
+    send_data pdf, filename: "#{tafel_foil? ? 'folie' : 'tafel'}-#{@projekt_phase.id}.pdf", type: "application/pdf"
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: tafel_error_alert(e)
+  end
+
+  def mitmachbox_tafel_template
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    client = mitmachbox_client
+    id = tafel_project_id(client)
+    pdf = tafel_foil? ? client.projects.foil_template_pdf(id) : client.projects.tafel_template_pdf(id)
+
+    send_data pdf, filename: "#{tafel_foil? ? 'folien-vorlage' : 'vorlage'}-#{@projekt_phase.id}.pdf",
+                   type: "application/pdf"
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: tafel_error_alert(e)
+  end
+
+  # POST uploads a logo or picture, DELETE removes one.
+  def mitmachbox_tafel_asset
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    request.delete? ? remove_tafel_asset : add_tafel_asset
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: tafel_error_alert(e)
+  end
+
+  private
+
+    def tafel_tab_path
+      mitmachbox_tafel_adm_projekts_phase_path(@projekt_phase)
+    end
+
+    # Redirects to the overview, where the survey is set up, and answers false.
+    def tafel_available_or_redirect
+      return true if Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase)
+      false
+    end
+
+    # The files of a foil project are the foil's, not the A2 board's.
+    def tafel_foil?
+      params[:kind] == "foil"
+    end
+
+    def tafel_project_id(client)
+      survey = client.surveys.find(@projekt_phase.mitmachbox_survey_id)
+      id = survey.dig("project", "id")
+      raise Mitmachbox::NotFoundError, "Survey without a project" if id.blank?
+
+      id
+    end
+
+    # [project, applied]: after :applied the form must show the new state.
+    # A platform refusal of the defaults leaves the tab usable, an admin can
+    # fill the board by hand.
+    def apply_tafel_defaults(client, project)
+      result = Mitmachbox::TafelDefaults.call(projekt_phase: @projekt_phase, project: project, client: client)
+      return [project, false] unless result == :applied
+
+      [client.projects.find(project["id"]), true]
+    rescue Mitmachbox::ValidationError => e
+      Rails.logger.warn("[Mitmachbox] Board defaults refused for phase #{@projekt_phase.id}: #{e.api_code}")
+
+      [client.projects.find(project["id"]), false]
+    end
+
+    def prepare_tafel(project, form: nil, failure: nil)
+      @tafel_project = project
+      @tafel_form = form || tafel_form_from_project(project)
+      @tafel_failure = failure
+      @tafel_shared = ProjektPhase::MitmachboxPhase.where(projekt_id: @projekt_phase.projekt_id).count > 1
+    end
+
+    def tafel_form_from_project(project)
+      content = project["content"].to_h
+      design = project["design"].to_h
+      leitfragen = Array(content["leitfragen"]).map(&:to_s)
+      count = tafel_limits(project).fetch("leitfragen", TAFEL_LEITFRAGEN_DEFAULT).to_i
+
+      {
+        content: content.slice(*TAFEL_TEXT_KEYS).transform_values(&:to_s).merge("dauer_minuten" => content["dauer_minuten"].to_s),
+        leitfragen: leitfragen.first(count).fill("", leitfragen.size...count),
+        style: project["style_direction"].presence || design["template"].to_s,
+        primary: project.dig("brand_colors", "primary").to_s,
+        secondary: project.dig("brand_colors", "secondary").to_s,
+        logo_asset_id: design["logo_asset_id"].to_s,
+        image_asset_id: design["image_asset_id"].to_s
+      }
+    end
+
+    def tafel_form_from_params(style)
+      content = params[:content].respond_to?(:permit) ? params[:content] : ActionController::Parameters.new
+
+      {
+        content: TAFEL_TEXT_KEYS.index_with { |key| content[key].to_s }.merge("dauer_minuten" => content[:dauer_minuten].to_s),
+        leitfragen: Array(content[:leitfragen]).map(&:to_s),
+        style: style,
+        primary: brand_color_param(:primary),
+        secondary: brand_color_param(:secondary),
+        logo_asset_id: design_param(:logo_asset_id),
+        image_asset_id: design_param(:image_asset_id)
+      }
+    end
+
+    def tafel_limits(project)
+      project["content_limits"].to_h
+    end
+
+    def tafel_style_keys(project)
+      Array(project["style_directions"]).filter_map { |direction| direction["key"] }
+    end
+
+    def tafel_picture_style?(key)
+      key.to_s.in?(TAFEL_PICTURE_STYLES)
+    end
+
+    # Blank texts go as empty strings: the platform clears the field then.
+    # The design is replaced as a whole on the platform, so what Consul does
+    # not manage (the logo strip) is carried over from the loaded project.
+    def tafel_design_attributes(project, style)
+      attributes = {
+        content: tafel_content_attributes,
+        design: tafel_design_hash(project, style),
+        style_direction: style
+      }
+
+      primary = brand_color_param(:primary)
+      return attributes if primary.blank?
+
+      secondary = brand_color_param(:secondary)
+      attributes[:brand_colors] = secondary.present? ? { primary: primary, secondary: secondary } : { primary: primary }
+      attributes
+    end
+
+    def tafel_content_attributes
+      content = params[:content].respond_to?(:permit) ? params[:content] : ActionController::Parameters.new
+      attributes = TAFEL_TEXT_KEYS.index_with { |key| content[key].to_s.strip }
+      attributes[:leitfragen] = Array(content[:leitfragen]).map { |text| text.to_s.strip }.compact_blank
+      attributes[:dauer_minuten] = tafel_duration(content[:dauer_minuten])
+      attributes.symbolize_keys
+    end
+
+    # An integer, nil for none; anything else goes as typed for the platform
+    # to refuse with its own reason.
+    def tafel_duration(value)
+      value = value.to_s.strip
+      return if value.blank?
+
+      Integer(value, 10, exception: false) || value
+    end
+
+    def tafel_design_hash(project, style)
+      design = { template: style }
+
+      logo = Integer(design_param(:logo_asset_id), 10, exception: false)
+      design[:logo_asset_id] = logo if logo
+
+      image = Integer(design_param(:image_asset_id), 10, exception: false)
+      design[:image_asset_id] = image if image && tafel_picture_style?(style)
+
+      strip = Array(project["design"].to_h["strip_logo_asset_ids"])
+      design[:strip_logo_asset_ids] = strip if strip.any?
+      design
+    end
+
+    def brand_color_param(key)
+      colors = params[:brand_colors]
+      colors.respond_to?(:permit) ? colors[key].to_s.strip : ""
+    end
+
+    def design_param(key)
+      design = params[:design]
+      design.respond_to?(:permit) ? design[key].to_s.strip : ""
+    end
+
+    def add_tafel_asset
+      file = params[:file]
+      messages = "adm.projekts.phases.mitmachbox_tafel.assets"
+      content_type = file.respond_to?(:original_filename) && TAFEL_ASSET_TYPES[File.extname(file.original_filename.to_s).downcase]
+
+      if content_type.blank?
+        redirect_to tafel_tab_path, alert: t("#{messages}.wrong_type") and return
+      elsif file.size > TAFEL_ASSET_MAX_BYTES
+        redirect_to tafel_tab_path, alert: t("#{messages}.too_large") and return
+      end
+
+      client = mitmachbox_client
+      file.tempfile.rewind
+      client.projects.upload_asset(tafel_project_id(client), io: file.tempfile,
+                                                              filename: file.original_filename, content_type: content_type)
+
+      redirect_to tafel_tab_path, notice: t("#{messages}.uploaded")
+    end
+
+    def remove_tafel_asset
+      asset_id = params[:asset_id].to_s
+      unless asset_id.match?(/\A\d+\z/)
+        redirect_to tafel_tab_path, alert: t("adm.projekts.mitmachbox.errors.not_found") and return
+      end
+
+      client = mitmachbox_client
+      client.projects.delete_asset(tafel_project_id(client), asset_id)
+
+      redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.assets.removed")
+    end
+
+    # A String for one line, an Array (heading plus list) when the platform
+    # names reasons; Kern::FlashComponent renders both.
+    def tafel_error_alert(error)
+      lines = tafel_failure_lines(error)
+
+      lines.one? ? lines.first : lines
+    end
+
+    def tafel_failure_lines(error)
+      reasons = error.details.is_a?(Hash) ? Array(error.details["errors"]).map(&:to_s).compact_blank : []
+
+      [mitmachbox_tafel_error_message(error), *reasons]
+    end
+
+    # The text of a known code (the board-specific one for a foreign project),
+    # else the German message the platform sends for a 422, else the generic
+    # text of the error class.
+    def mitmachbox_tafel_error_message(error)
+      return t("adm.projekts.mitmachbox.errors.tafel_foreign_project") if error.api_code == "foreign_project"
+
+      if error.is_a?(Mitmachbox::ValidationError) && error.api_message.present? &&
+         Adm::Projekts::MitmachboxErrorMessages::API_ERROR_MESSAGE_KEYS.exclude?(error.api_code)
+        return error.api_message
+      end
+
+      mitmachbox_error_message(error)
+    end
+end

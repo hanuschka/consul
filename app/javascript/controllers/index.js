@@ -298,6 +298,15 @@ application.register("adm--mitmachbox-box", AdmMitmachboxBoxController)
 import AdmMitmachboxCheckController from "./adm/mitmachbox_check_controller"
 application.register("adm--mitmachbox-check", AdmMitmachboxCheckController)
 
+import AdmMitmachboxCounterController from "./adm/mitmachbox_counter_controller"
+application.register("adm--mitmachbox-counter", AdmMitmachboxCounterController)
+
+import AdmMitmachboxTafelController from "./adm/mitmachbox_tafel_controller"
+application.register("adm--mitmachbox-tafel", AdmMitmachboxTafelController)
+
+import AdmMitmachboxColorController from "./adm/mitmachbox_color_controller"
+application.register("adm--mitmachbox-color", AdmMitmachboxColorController)
+
 import MitmachboxDialogController from "./adm/mitmachbox_dialog_controller"
 application.register("mitmachbox-dialog", MitmachboxDialogController)
 

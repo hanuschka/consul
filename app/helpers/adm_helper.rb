@@ -75,6 +75,7 @@ module AdmHelper
     "mitmachbox_overview" => "ballot",
     "mitmachbox_questions" => "quiz",
     "mitmachbox_deployments" => "devices",
+    "mitmachbox_tafel" => "print",
     "mitmachbox_results" => "bar_chart"
   }.freeze
 

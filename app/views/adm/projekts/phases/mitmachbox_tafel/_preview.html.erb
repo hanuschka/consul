@@ -1,0 +1,32 @@
+<%# The platform renders the picture on request; it is loaded once per page view and never polled. The saved state is the cache buster. %>
+<% file_params = foil ? { kind: "foil" } : {} %>
+<% problems = Array(@tafel_project["design_errors"]) + Array(@tafel_project["print_warnings"]) %>
+
+<section aria-labelledby="tafel-preview-title">
+  <h3 id="tafel-preview-title" class="kern-title kern-title--small mb-3"><%= t("#{scope}.preview.title") %></h3>
+
+  <div class="mb-4">
+    <img src="<%= mitmachbox_tafel_preview_adm_projekts_phase_path(@projekt_phase, **file_params, v: @tafel_project["updated_at"]) %>"
+         alt="<%= t("#{scope}.preview.title") %>" style="max-width: 100%; height: auto; display: block;"
+         onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
+    <p class="kern-body" hidden><%= t("#{scope}.preview.unavailable") %></p>
+  </div>
+
+  <% if problems.any? %>
+    <div class="mb-4">
+      <p class="kern-label mb-2"><%= t("#{scope}.problems.title") %></p>
+      <ul class="kern-list">
+        <% problems.each do |problem| %>
+          <li class="kern-body"><%= problem %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="d-flex flex-column align-items-start gap-2">
+    <%= kern_link_button mitmachbox_tafel_pdf_adm_projekts_phase_path(@projekt_phase, **file_params),
+          text: t("#{scope}.download.#{foil ? 'foil_pdf' : 'pdf'}"), icon: "download", style: :primary %>
+    <%= kern_link_button mitmachbox_tafel_template_adm_projekts_phase_path(@projekt_phase, **file_params),
+          text: t("#{scope}.download.#{foil ? 'foil_template' : 'template'}"), icon: "download", style: :secondary %>
+  </div>
+</section>

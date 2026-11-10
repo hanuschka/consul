@@ -17,7 +17,8 @@ class Mitmachbox::Resources::Projects < Mitmachbox::Resources::Base
     client.put(project_path(project_id), body: attributes)
   end
 
-  # Raw PDF / PNG bytes.
+  # Raw PDF / PNG bytes. The platform renders them on request, so they wait
+  # longer for the answer than the other calls.
   def tafel_pdf(project_id) = download(project_id, "tafel.pdf")
 
   def foil_pdf(project_id) = download(project_id, "folie.pdf")
@@ -73,6 +74,6 @@ class Mitmachbox::Resources::Projects < Mitmachbox::Resources::Base
     end
 
     def download(project_id, file)
-      client.get_raw("#{project_path(project_id)}/#{file}")
+      client.get_raw("#{project_path(project_id)}/#{file}", read_timeout: Mitmachbox::Client::DOWNLOAD_READ_TIMEOUT)
     end
 end

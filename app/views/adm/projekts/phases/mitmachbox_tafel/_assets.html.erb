@@ -1,0 +1,36 @@
+<%# Outside the design form (no nested forms); a reload after an upload or a removal drops unsaved edits of the form. %>
+<% assets = Array(@tafel_project["assets"]) %>
+
+<section class="mb-5" aria-labelledby="tafel-assets-title">
+  <h3 id="tafel-assets-title" class="kern-title kern-title--small mb-3"><%= t("#{scope}.assets.upload") %></h3>
+
+  <%= form_with url: mitmachbox_tafel_asset_adm_projekts_phase_path(@projekt_phase), method: :post,
+        multipart: true, class: "mb-4" do %>
+    <%= label_tag :file, t("#{scope}.assets.file_label"), class: "kern-label" %>
+    <%= file_field_tag :file, accept: ".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml",
+          class: "kern-form-input__input", required: true %>
+    <div class="mt-3">
+      <%= kern_button type: :submit, text: t("#{scope}.assets.upload"), icon: "upload", style: :secondary %>
+    </div>
+  <% end %>
+
+  <% if assets.any? %>
+    <ul class="kern-list d-flex flex-column gap-2">
+      <% assets.each do |asset| %>
+        <li class="d-flex flex-wrap align-items-center gap-3">
+          <span class="kern-body">
+            <%= asset["filename"] %>
+            <% if asset["width"].present? && asset["height"].present? %>
+              <span class="kern-body--small">(<%= asset["width"] %> × <%= asset["height"] %>)</span>
+            <% end %>
+          </span>
+          <%= form_with url: mitmachbox_tafel_asset_adm_projekts_phase_path(@projekt_phase), method: :delete do %>
+            <%= hidden_field_tag :asset_id, asset["id"], id: nil %>
+            <%= kern_button type: :submit, text: t("#{scope}.assets.remove"), icon: "delete", style: :secondary,
+                  aria: { label: "#{t("#{scope}.assets.remove")}: #{asset["filename"]}" } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

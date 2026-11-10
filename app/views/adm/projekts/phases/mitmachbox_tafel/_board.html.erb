@@ -1,0 +1,40 @@
+<% scope = "adm.projekts.phases.mitmachbox_tafel" %>
+<% source = @tafel_project["tafel_source"].to_s %>
+<% foil = source == "foil" %>
+
+<div class="d-flex flex-column gap-3 mb-4">
+  <% if @tafel_shared %>
+    <%= kern_alert(title: t("#{scope}.shared_hint"), style: :info) %>
+  <% end %>
+
+  <% if @tafel_defaults_applied %>
+    <%= kern_alert(title: t("#{scope}.defaults_applied"), style: :success) %>
+  <% end %>
+
+  <% if @tafel_failure.present? %>
+    <%= kern_alert(title: @tafel_failure.first, style: :danger) do %>
+      <% if @tafel_failure.size > 1 %>
+        <ul class="kern-list">
+          <% @tafel_failure.drop(1).each do |reason| %>
+            <li class="kern-body"><%= reason %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
+
+<%= render "adm/projekts/phases/mitmachbox_tafel/source", scope: scope, source: source %>
+
+<div class="kern-row mt-5">
+  <div class="kern-col-12 kern-col-md-7 mb-5">
+    <% if source == "design" %>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/design_form", scope: scope %>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/assets", scope: scope %>
+    <% end %>
+  </div>
+
+  <div class="kern-col-12 kern-col-md-5 mb-5">
+    <%= render "adm/projekts/phases/mitmachbox_tafel/preview", scope: scope, foil: foil %>
+  </div>
+</div>

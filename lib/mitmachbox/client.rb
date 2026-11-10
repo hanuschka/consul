@@ -9,6 +9,9 @@ class Mitmachbox::Client
   # The platform checks an uploaded PDF before it answers, which can take up to
   # 110 seconds.
   UPLOAD_READ_TIMEOUT = 120
+  # The platform waits up to 45 seconds for Chrome and then runs Ghostscript
+  # before it answers a board or foil file.
+  DOWNLOAD_READ_TIMEOUT = 90
   MUTATING_VERBS = [:post, :patch, :put, :delete].freeze
   NETWORK_ERRORS = [
     Timeout::Error,
@@ -82,8 +85,9 @@ class Mitmachbox::Client
     perform(:get, path, query:)
   end
 
-  def get_raw(path, query: nil)
-    perform(:get, path, query:, raw: true)
+  # read_timeout overrides the default for a file the platform renders first.
+  def get_raw(path, query: nil, read_timeout: nil)
+    perform(:get, path, query:, raw: true, read_timeout:)
   end
 
   def post(path, body: nil)
@@ -117,14 +121,14 @@ class Mitmachbox::Client
 
   private
 
-    def perform(verb, path, query: nil, body: nil, raw: false, multipart: nil)
+    def perform(verb, path, query: nil, body: nil, raw: false, multipart: nil, read_timeout: nil)
       ensure_acting_user!(verb, path)
 
-      response = execute(verb, path, query:, body:, multipart:)
+      response = execute(verb, path, query:, body:, multipart:, read_timeout:)
 
       if response.code == 401
         Mitmachbox::TokenProvider.invalidate!
-        response = execute(verb, path, query:, body:, multipart:)
+        response = execute(verb, path, query:, body:, multipart:, read_timeout:)
       end
 
       handle_response(response, context: path, raw:)
@@ -134,10 +138,11 @@ class Mitmachbox::Client
       raise Mitmachbox::ConnectionError, "Mitmachbox request failed: #{e.class}"
     end
 
-    def execute(verb, path, query:, body:, multipart: nil)
+    def execute(verb, path, query:, body:, multipart: nil, read_timeout: nil)
       request_options = { headers: headers_for(verb, json: multipart.nil?) }
       request_options[:query] = query if query.present?
       request_options[:body] = body.to_json unless body.nil?
+      request_options[:read_timeout] = read_timeout if read_timeout
 
       if multipart
         # HTTParty writes the multipart boundary only when Content-Type is left

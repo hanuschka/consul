@@ -1,0 +1,127 @@
+<% form_values = @tafel_form %>
+<% limits = @tafel_project["content_limits"].to_h %>
+<% content = form_values[:content] %>
+<% counter_template = t("#{scope}.fields.counter", count: "%{count}", max: "%{max}") %>
+<% assets = Array(@tafel_project["assets"]) %>
+<% picture_allowed = tafel_picture_style?(form_values[:style]) %>
+
+<%# Without Turbo: a platform refusal comes back as the rendered page (200), which Turbo Drive drops for a form. %>
+<%= form_with url: mitmachbox_tafel_design_adm_projekts_phase_path(@projekt_phase), method: :patch,
+      id: "mitmachbox_tafel_design", data: { turbo: false, controller: "adm--mitmachbox-tafel" } do %>
+  <h3 class="kern-title kern-title--small mb-3"><%= t("#{scope}.fields.title") %></h3>
+
+  <% { "platform_header" => :text, "headline" => :text, "thema" => :area }.each do |key, kind| %>
+    <% value = content[key].to_s %>
+    <% max = limits[key] %>
+    <div class="mb-4" data-controller="adm--mitmachbox-counter"
+         data-adm--mitmachbox-counter-max-value="<%= max %>"
+         data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
+      <%= label_tag "content_#{key}", t("#{scope}.fields.#{key}"), class: "kern-label" %>
+      <% if kind == :area %>
+        <%= text_area_tag "content[#{key}]", value, rows: 4, class: "kern-form-input__input",
+              data: { "adm--mitmachbox-counter-target": "input", action: "input->adm--mitmachbox-counter#update" } %>
+      <% else %>
+        <%= text_field_tag "content[#{key}]", value, class: "kern-form-input__input",
+              data: { "adm--mitmachbox-counter-target": "input", action: "input->adm--mitmachbox-counter#update" } %>
+      <% end %>
+      <% if max %>
+        <p class="kern-body kern-body--small mt-1 mb-0" data-adm--mitmachbox-counter-target="output"><%= t("#{scope}.fields.counter", count: value.length, max: max) %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <fieldset class="kern-fieldset mb-4">
+    <legend class="kern-label mb-2"><%= t("#{scope}.fields.leitfragen") %></legend>
+    <% leitfrage_max = limits["leitfrage"] %>
+    <% form_values[:leitfragen].each_with_index do |question, index| %>
+      <div class="mb-3" data-controller="adm--mitmachbox-counter"
+           data-adm--mitmachbox-counter-max-value="<%= leitfrage_max %>"
+           data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
+        <%= text_field_tag "content[leitfragen][]", question, id: "content_leitfragen_#{index}", class: "kern-form-input__input",
+              aria: { label: "#{t("#{scope}.fields.leitfragen")} #{index + 1}" },
+              data: { "adm--mitmachbox-counter-target": "input", action: "input->adm--mitmachbox-counter#update" } %>
+        <% if leitfrage_max %>
+          <p class="kern-body kern-body--small mt-1 mb-0" data-adm--mitmachbox-counter-target="output"><%= t("#{scope}.fields.counter", count: question.length, max: leitfrage_max) %></p>
+        <% end %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <% { "online_hinweis" => :text, "printed_url" => :text }.each do |key, _kind| %>
+    <% value = content[key].to_s %>
+    <% max = limits[key] %>
+    <div class="mb-4" data-controller="adm--mitmachbox-counter"
+         data-adm--mitmachbox-counter-max-value="<%= max %>"
+         data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
+      <%= label_tag "content_#{key}", t("#{scope}.fields.#{key}"), class: "kern-label" %>
+      <%= text_field_tag "content[#{key}]", value, class: "kern-form-input__input",
+            data: { "adm--mitmachbox-counter-target": "input", action: "input->adm--mitmachbox-counter#update" } %>
+      <% if max %>
+        <p class="kern-body kern-body--small mt-1 mb-0" data-adm--mitmachbox-counter-target="output"><%= t("#{scope}.fields.counter", count: value.length, max: max) %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="mb-5">
+    <%= label_tag "content_dauer_minuten", t("#{scope}.fields.dauer_minuten"), class: "kern-label" %>
+    <%= number_field_tag "content[dauer_minuten]", content["dauer_minuten"].to_s, min: 1, max: 20, step: 1,
+          class: "kern-form-input__input", style: "max-width: 8rem;" %>
+  </div>
+
+  <fieldset class="kern-fieldset mb-5">
+    <legend class="kern-title kern-title--small mb-3"><%= t("#{scope}.style.title") %></legend>
+    <div class="kern-fieldset__body" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem;">
+      <% Array(@tafel_project["style_directions"]).each do |direction| %>
+        <% key = direction["key"].to_s %>
+        <div class="kern-form-check">
+          <%= radio_button_tag :style_direction, key, form_values[:style] == key, class: "kern-form-check__radio",
+                aria: { describedby: "style_direction_#{key}_description" },
+                data: { picture: tafel_picture_style?(key).to_s,
+                        "adm--mitmachbox-tafel-target": "style", action: "change->adm--mitmachbox-tafel#togglePicture" } %>
+          <%= label_tag "style_direction_#{key}", direction["label"], class: "kern-label" %>
+          <p id="style_direction_<%= key %>_description" class="kern-body kern-body--small mb-2"><%= direction["description"] %></p>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <fieldset class="kern-fieldset mb-5">
+    <legend class="kern-title kern-title--small mb-3"><%= t("#{scope}.colors.title") %></legend>
+    <% { primary: "primary", secondary: "secondary" }.each do |key, name| %>
+      <div class="mb-3" data-controller="adm--mitmachbox-color">
+        <%= label_tag "brand_colors_#{name}", t("#{scope}.colors.#{name}"), class: "kern-label" %>
+        <div class="d-flex align-items-center gap-2">
+          <input type="color" value="<%= form_values[key].match?(/\A#\h{6}\z/) ? form_values[key] : '#000000' %>"
+                 aria-hidden="true" tabindex="-1"
+                 data-adm--mitmachbox-color-target="picker" data-action="input->adm--mitmachbox-color#pick">
+          <%= text_field_tag "brand_colors[#{name}]", form_values[key], placeholder: "#rrggbb", maxlength: 7,
+                class: "kern-form-input__input", style: "max-width: 10rem;",
+                data: { "adm--mitmachbox-color-target": "text", action: "input->adm--mitmachbox-color#type" } %>
+        </div>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="kern-fieldset mb-5">
+    <legend class="kern-title kern-title--small mb-3"><%= t("#{scope}.assets.title") %></legend>
+
+    <% { "logo" => "logo_asset_id", "image" => "image_asset_id" }.each do |name, field| %>
+      <% image = name == "image" %>
+      <div class="mb-3" <% if image %>data-adm--mitmachbox-tafel-target="pictureField"<% end %> <%= "hidden" if image && !picture_allowed %>>
+        <%= label_tag "design_#{field}", t("#{scope}.assets.#{name}"), class: "kern-label" %>
+        <div class="kern-form-input__select-wrapper">
+          <%= select_tag "design[#{field}]",
+                options_for_select([[t("#{scope}.assets.none"), ""]] + assets.map { |asset| [asset["filename"], asset["id"].to_s] },
+                                   form_values[field.to_sym]),
+                class: "kern-form-input__select" %>
+        </div>
+      </div>
+    <% end %>
+
+    <p class="kern-body kern-body--small mb-0" data-adm--mitmachbox-tafel-target="noPicture" <%= "hidden" if picture_allowed %>>
+      <%= t("#{scope}.assets.no_image_slot") %>
+    </p>
+  </fieldset>
+
+  <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save" %>
+<% end %>

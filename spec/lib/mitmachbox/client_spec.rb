@@ -23,6 +23,29 @@ describe Mitmachbox::Client do
     end
   end
 
+  describe "#get_raw" do
+    let(:raw_response) { instance_double(HTTParty::Response, code: 200, success?: true, body: "PNGBYTES") }
+
+    before { allow(described_class).to receive(:get).and_return(raw_response) }
+
+    it "returns the body without a read timeout of its own by default" do
+      expect(client.get_raw("/projects/7/tafel.png")).to eq("PNGBYTES")
+
+      expect(described_class).to have_received(:get) do |url, **options|
+        expect(url).to eq("https://box.test/api/manage/v1/orgs/4/projects/7/tafel.png")
+        expect(options).not_to have_key(:read_timeout)
+      end
+    end
+
+    it "waits as long as the caller asks for the answer" do
+      client.get_raw("/projects/7/tafel.png", read_timeout: Mitmachbox::Client::DOWNLOAD_READ_TIMEOUT)
+
+      expect(described_class).to have_received(:get) do |_url, **options|
+        expect(options[:read_timeout]).to eq(90)
+      end
+    end
+  end
+
   describe "#post_multipart" do
     let(:sent) { [] }
 

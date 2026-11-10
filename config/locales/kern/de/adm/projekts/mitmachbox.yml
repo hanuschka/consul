@@ -173,6 +173,56 @@ de:
           export_button: Als CSV herunterladen
           empty_title: Noch keine Ergebnisse
           empty_text: Noch keine Antworten zu den veröffentlichten Fragen.
+        mitmachbox_tafel:
+          title: Tafel
+          saved: Gespeichert.
+          source:
+            title: Tafel
+            design: Tafel gestalten
+            upload: Fertige Tafel hochladen
+            foil: Folie für die Dauertafel
+          fields:
+            title: Texte
+            platform_header: Kopfzeile
+            headline: Überschrift
+            thema: Worum es geht
+            leitfragen: Leitfragen (höchstens 2)
+            online_hinweis: Hinweis zur Online-Teilnahme
+            printed_url: Adresse auf der Tafel
+            dauer_minuten: Dauer in Minuten
+            counter: "%{count} von %{max} Zeichen"
+          style:
+            title: Stil
+          colors:
+            title: Farben
+            primary: Hauptfarbe
+            secondary: Zweitfarbe (optional)
+          assets:
+            title: Logo und Bild
+            logo: Logo
+            image: Bild
+            upload: Bild hochladen
+            remove: Entfernen
+            none: Kein Bild
+            no_image_slot: Dieser Stil hat keinen Platz für ein Bild.
+            file_label: Datei (PNG, JPEG oder SVG, höchstens 10 MB)
+            uploaded: Das Bild wurde hochgeladen.
+            removed: Das Bild wurde entfernt.
+            too_large: Die Datei ist größer als 10 MB.
+            wrong_type: Bitte eine Datei im Format PNG, JPEG oder SVG auswählen.
+          save: Speichern
+          preview:
+            title: Vorschau
+            unavailable: Die Vorschau ist gerade nicht verfügbar.
+          problems:
+            title: "Vor dem Druck noch klären:"
+          download:
+            pdf: Tafel als PDF herunterladen
+            template: Vorlage für Agenturen herunterladen
+            foil_pdf: Folie als PDF herunterladen
+            foil_template: Vorlage für Agenturen herunterladen
+          shared_hint: Gilt für alle Mitmachbox-Phasen dieses Projekts.
+          defaults_applied: Die Tafel ist mit Farbe, Bildern und Texten der Projektseite vorbelegt.
       mitmachbox:
         sync_failed: "Gespeichert. Die Mitmachbox-Plattform wurde nicht aktualisiert: %{message}"
         sync_foreign_project: "Gespeichert. Die Umfrage gehört auf der Mitmachbox-Plattform zu einem anderen Projekt; nur Titel und Laufzeit wurden übernommen."
@@ -358,6 +408,7 @@ de:
           print_orders_disabled: Bestellungen sind gerade nicht möglich.
           email_required: Für die Bestellbestätigung fehlt eine E-Mail-Adresse in Ihrem Consul-Konto.
           file_unavailable: Die Datei lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.
+          tafel_foreign_project: Die Tafel gehört auf der Mitmachbox-Plattform zu einem anderen Projekt.
           not_configured: Die Mitmachbox-Integration ist auf dieser Instanz nicht konfiguriert.
       mitmachbox_questions:
         new:

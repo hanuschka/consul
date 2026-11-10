@@ -1,0 +1,17 @@
+<%= content_for :title, [@projekt_phase.title, t(".title")].join(" | ") %>
+
+<%= render Adm::HeaderComponent.new(title: @projekt_phase.title, breadcrumbs: @breadcrumbs) %>
+
+<%# current_action: the design save renders this page from its own action. %>
+<%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase, current_action: "mitmachbox_tafel")) %>
+
+<div class="kern-container mb-5">
+  <% if !Mitmachbox.configured? || !@projekt_phase.remote_survey_created? %>
+    <%= render "adm/projekts/phases/mitmachbox_survey/setup_first" %>
+  <% elsif @mitmachbox_error.present? || @tafel_project.nil? %>
+    <%= kern_alert(title: @mitmachbox_error.present? ? mitmachbox_tafel_error_message(@mitmachbox_error) : t("adm.projekts.mitmachbox.errors.generic"),
+                   style: :danger) %>
+  <% else %>
+    <%= render "adm/projekts/phases/mitmachbox_tafel/board" %>
+  <% end %>
+</div>

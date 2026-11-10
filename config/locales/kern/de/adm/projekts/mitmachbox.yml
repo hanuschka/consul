@@ -299,6 +299,10 @@ de:
           max_questions_reached: Es sind maximal 20 Fragen möglich – mehr kann die Mitmachbox nicht laden.
           survey_not_started: Die Umfrage beginnt erst am Starttermin aus dem Tab „Laufzeit“. Bis dahin ist sie geplant.
           translations_incomplete: Für mindestens eine Sprache fehlen noch Übersetzungen.
+          easy_language_unreviewed: Die Texte in Leichter Sprache sind noch nicht als geprüft markiert.
+          version_immutable: Diese Fassung ist veröffentlicht. Sprachen lassen sich nur an einem Entwurf ändern.
+          translation_running: Gerade läuft eine Übersetzung. Bitte gleich noch einmal versuchen.
+          unknown_language: Diese Sprache gehört nicht (mehr) zur Umfrage.
           project_archived: Das Projekt ist auf der Mitmachbox-Plattform archiviert.
           invalid_project: Die Projektdaten wurden von der Mitmachbox-Plattform abgelehnt.
           foreign_project: Die Umfrage gehört auf der Mitmachbox-Plattform zu einem fremden Projekt und kann nicht verknüpft werden.

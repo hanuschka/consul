@@ -288,6 +288,10 @@ en:
           max_questions_reached: A maximum of 20 questions is possible – the Mitmachbox cannot load more.
           survey_not_started: The survey only starts on the start date set in the "Duration" tab. Until then it is scheduled.
           translations_incomplete: Translations are still missing for at least one language.
+          easy_language_unreviewed: The Easy Language texts have not been marked as checked yet.
+          version_immutable: This version is published. Languages can only be changed on a draft.
+          translation_running: A translation is running right now. Please try again in a moment.
+          unknown_language: This language is not (or no longer) part of the survey.
           project_archived: The project is archived on the Mitmachbox platform.
           invalid_project: The project data was rejected by the Mitmachbox platform.
           foreign_project: The survey belongs to a different project on the Mitmachbox platform and cannot be linked.

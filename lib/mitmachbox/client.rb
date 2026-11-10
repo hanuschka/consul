@@ -31,6 +31,10 @@ class Mitmachbox::Client
     @versions ||= Mitmachbox::Resources::Versions.new(self)
   end
 
+  def translations
+    @translations ||= Mitmachbox::Resources::Translations.new(self)
+  end
+
   def questions
     @questions ||= Mitmachbox::Resources::Questions.new(self)
   end

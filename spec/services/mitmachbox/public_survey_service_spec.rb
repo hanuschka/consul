@@ -52,6 +52,31 @@ describe Mitmachbox::PublicSurveyService do
       .to eq("random_position" => true, "random_options" => true)
   end
 
+  it "passes on the languages, their names and the machine notes" do
+    version_detail.merge!(
+      "languages" => %w[tr ls],
+      "language_names" => { "de" => "Deutsch", "tr" => "Türkçe", "ls" => "Leichte Sprache" },
+      "ui_texts" => { "tr" => { "machine_translated" => "Makine çevirisi", "submit" => "Gönder" },
+                      "ls" => { "machine_translated" => "" } }
+    )
+    version_detail["questions"][0]["prompt_i18n"] = { "tr" => { "text" => "Ikinci", "state" => "current" } }
+
+    result = Mitmachbox::PublicSurveyService.call(projekt_phase)
+
+    expect(result["languages"]).to eq(%w[tr ls])
+    expect(result["language_names"]).to eq("de" => "Deutsch", "tr" => "Türkçe", "ls" => "Leichte Sprache")
+    expect(result["machine_notes"]).to eq("tr" => "Makine çevirisi", "ls" => "")
+    expect(result["questions"].last["prompt_i18n"]).to eq("tr" => { "text" => "Ikinci", "state" => "current" })
+  end
+
+  it "has no languages for a survey without translations" do
+    result = Mitmachbox::PublicSurveyService.call(projekt_phase)
+
+    expect(result["languages"]).to eq([])
+    expect(result["language_names"]).to eq({})
+    expect(result["machine_notes"]).to eq({})
+  end
+
   it "caches the payload so a second call performs no further requests" do
     Mitmachbox::PublicSurveyService.call(projekt_phase)
 

@@ -506,6 +506,9 @@ class PagesController < ApplicationController
       )
       return if @mitmachbox_survey.blank?
 
+      @mitmachbox_language = Mitmachbox::FormLanguage.resolve(
+        requested: params[:mitmachbox_lang], locale: I18n.locale, languages: @mitmachbox_survey["languages"]
+      )
       @mitmachbox_already_answered =
         @projekt_phase.answered_by?(current_user, @mitmachbox_survey["version_id"])
       @mitmachbox_draft = take_mitmachbox_draft

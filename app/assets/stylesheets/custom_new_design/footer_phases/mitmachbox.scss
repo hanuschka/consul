@@ -5,6 +5,41 @@ $mitmachbox-answered-color: #207868;
     display: none;
   }
 
+  .mitmachbox-survey-languages {
+    margin-bottom: 1.5rem;
+
+    .help-text {
+      margin: 0.5rem 0 0;
+    }
+  }
+
+  .mitmachbox-survey-languages-label {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .mitmachbox-survey-languages-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+
+    li {
+      margin: 0;
+    }
+
+    .mitmachbox-survey-language {
+      margin: 0;
+
+      &[aria-current="true"] {
+        border-color: $mitmachbox-answered-color;
+        background-color: $mitmachbox-answered-color;
+        color: #fff;
+      }
+    }
+  }
+
   .mitmachbox-survey-progress {
     margin-bottom: 1.5rem;
   }

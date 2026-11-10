@@ -29,6 +29,13 @@ class MitmachboxResponsesController < ApplicationController
       return redirect_to(footer_path, alert: mitmachbox_t("closed"))
     end
 
+    # Resolved again, never taken raw: the form posts the language it showed,
+    # but a stale form or a tampered value must not reach the platform.
+    @form_language = Mitmachbox::FormLanguage.resolve(
+      requested: params[:language], locale: I18n.locale, languages: survey["languages"]
+    )
+    @keep_form_language = survey["languages"].present?
+
     if @projekt_phase.answered_by?(current_user, survey["version_id"])
       return redirect_to(footer_path, notice: mitmachbox_t("already_answered"))
     end
@@ -64,7 +71,8 @@ class MitmachboxResponsesController < ApplicationController
         survey_version_id: survey["version_id"],
         answers: answers,
         access_code: access_code,
-        duplicate_protection: survey["duplicate_protection"]
+        duplicate_protection: survey["duplicate_protection"],
+        language: @form_language
       )
 
       redirect_to footer_path, notice: mitmachbox_t("thank_you")
@@ -122,9 +130,13 @@ class MitmachboxResponsesController < ApplicationController
       @guest_user = guest
     end
 
+    # Back to the form, in the language it was answered in (only when the
+    # survey has extra languages, so a plain form keeps its plain link).
     def footer_path
-      page_path(@projekt_phase.projekt.page.slug,
-        projekt_phase_id: @projekt_phase.id, anchor: "projekt-footer")
+      extras = { projekt_phase_id: @projekt_phase.id, anchor: "projekt-footer" }
+      extras[:mitmachbox_lang] = @form_language if @keep_form_language
+
+      page_path(@projekt_phase.projekt.page.slug, **extras)
     end
 
     def mitmachbox_t(key)

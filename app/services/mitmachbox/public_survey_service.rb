@@ -46,8 +46,28 @@ class Mitmachbox::PublicSurveyService
         # "open", "confirmation" or "codes": what the form asks for besides the
         # answers. Questions keep random_position/random_options for VisitOrder.
         "duplicate_protection" => survey.dig("project", "duplicate_protection"),
+        # The extra language codes of the version (German is always there),
+        # their names and the platform's machine-translation note per language;
+        # the texts sit in each question's prompt_i18n and option's label_i18n
+        # (Mitmachbox::FormLanguage picks the current one).
+        "languages" => languages(detail),
+        "language_names" => detail["language_names"] || {},
+        "machine_notes" => machine_notes(detail),
         "questions" => sorted_questions(detail)
       }
+    end
+
+    def languages(detail)
+      Array(detail["languages"]).map(&:to_s)
+    end
+
+    def machine_notes(detail)
+      ui_texts = detail["ui_texts"] || {}
+
+      languages(detail).each_with_object({}) do |lang, notes|
+        note = ui_texts.dig(lang, "machine_translated")
+        notes[lang] = note unless note.nil?
+      end
     end
 
     def sorted_questions(detail)

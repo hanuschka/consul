@@ -1,18 +1,20 @@
 class Mitmachbox::SubmitWebResponseService
   def self.call(projekt_phase:, user:, survey_version_id:, answers:, access_code: nil,
-                duplicate_protection: nil)
+                duplicate_protection: nil, language: nil)
     new(projekt_phase: projekt_phase, user: user, survey_version_id: survey_version_id,
-        answers: answers, access_code: access_code, duplicate_protection: duplicate_protection).call
+        answers: answers, access_code: access_code, duplicate_protection: duplicate_protection,
+        language: language).call
   end
 
   def initialize(projekt_phase:, user:, survey_version_id:, answers:, access_code: nil,
-                 duplicate_protection: nil)
+                 duplicate_protection: nil, language: nil)
     @projekt_phase = projekt_phase
     @user = user
     @survey_version_id = survey_version_id
     @answers = answers
     @access_code = access_code
     @duplicate_protection = duplicate_protection
+    @language = language
   end
 
   # On a project with Teilnahmecodes the platform takes the code together
@@ -57,7 +59,8 @@ class Mitmachbox::SubmitWebResponseService
         survey_version_id: @survey_version_id,
         answers: @answers,
         confirmation: confirmation,
-        access_code: @access_code
+        access_code: @access_code,
+        language: @language
       )
     end
 

@@ -11,10 +11,10 @@ describe Mitmachbox::SubmitWebResponseService do
     allow(Mitmachbox::Client).to receive(:new).with(anonymous: true).and_return(client)
   end
 
-  def submit(version_id: 42, access_code: nil, protection: "confirmation")
+  def submit(version_id: 42, access_code: nil, protection: "confirmation", language: nil)
     Mitmachbox::SubmitWebResponseService.call(projekt_phase: projekt_phase, user: user,
                          survey_version_id: version_id, answers: answers, access_code: access_code,
-                         duplicate_protection: protection)
+                         duplicate_protection: protection, language: language)
   end
 
   def foreign_project
@@ -30,10 +30,19 @@ describe Mitmachbox::SubmitWebResponseService do
       survey_version_id: 42,
       answers: answers,
       confirmation: "consul_account",
-      access_code: nil
+      access_code: nil,
+      language: nil
     ).and_return("status" => "created", "id" => 9)
 
     expect(submit).to eq("created")
+  end
+
+  it "sends the language the form was shown in" do
+    expect(responses).to receive(:create)
+      .with(anything, hash_including(language: "tr"))
+      .and_return("status" => "created")
+
+    submit(language: "tr")
   end
 
   context "with a free-text answer" do

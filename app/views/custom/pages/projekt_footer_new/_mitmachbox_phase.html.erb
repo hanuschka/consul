@@ -58,9 +58,38 @@
         <% draft_answers = @mitmachbox_draft&.dig("answers") || {} %>
         <% draft_texts = @mitmachbox_draft&.dig("texts") || {} %>
 
+        <% form_language = @mitmachbox_language || Mitmachbox::FormLanguage::GERMAN %>
+        <% extra_languages = @mitmachbox_survey["languages"] || [] %>
+        <% if extra_languages.any? %>
+          <% language_names = @mitmachbox_survey["language_names"] || {} %>
+          <div class="mitmachbox-survey-languages">
+            <p class="mitmachbox-survey-languages-label" id="mitmachbox_languages_label">
+              <%= t("custom.projekt_phases.mitmachbox_phase.language_label") %>
+            </p>
+            <ul class="no-bullet mitmachbox-survey-languages-list" aria-labelledby="mitmachbox_languages_label">
+              <% [Mitmachbox::FormLanguage::GERMAN, *extra_languages].each do |code| %>
+                <li>
+                  <%= link_to language_names[code].presence || code,
+                        page_path(@projekt_phase.projekt.page.slug, projekt_phase_id: @projekt_phase.id,
+                                  mitmachbox_lang: code, anchor: "projekt-footer"),
+                        class: "button hollow small mitmachbox-survey-language",
+                        aria: { current: ("true" if code == form_language) } %>
+                </li>
+              <% end %>
+            </ul>
+            <% if Mitmachbox::FormLanguage.machine_note?(form_language) %>
+              <p class="help-text js-mitmachbox-machine-note">
+                <%= @mitmachbox_survey.dig("machine_notes", form_language).presence ||
+                      t("custom.projekt_phases.mitmachbox_phase.machine_note") %>
+              </p>
+            <% end %>
+          </div>
+        <% end %>
+
         <%= form_with url: mitmachbox_response_projekt_phase_path(@projekt_phase),
                       method: :post, local: true,
                       class: "mitmachbox-survey-form js-mitmachbox-survey-form" do %>
+          <%= hidden_field_tag :language, form_language, id: nil %>
           <div class="mitmachbox-survey-progress js-mitmachbox-progress" hidden>
             <p class="mitmachbox-survey-progress-label js-mitmachbox-progress-label" aria-live="polite"
                data-template="<%= t("custom.projekt_phases.mitmachbox_phase.progress") %>"
@@ -82,7 +111,7 @@
                              aria: { describedby: hint_id } do %>
               <legend class="mitmachbox-survey-question-legend">
                 <h3 class="mitmachbox-survey-question-prompt js-mitmachbox-question-prompt" tabindex="-1">
-                  <%= question["prompt"] %>
+                  <%= Mitmachbox::FormLanguage.text(question, form_language) %>
                 </h3>
                 <% if question["required"] %>
                   <span class="mitmachbox-survey-question-required">
@@ -109,7 +138,7 @@
                           data: { next_question_id: option["next_question_id"],
                                   ends_survey: option["ends_survey"].presence } %>
                   <% end %>
-                  <%= label_tag input_id, option["label"],
+                  <%= label_tag input_id, Mitmachbox::FormLanguage.text(option, form_language),
                         class: "button hollow expanded mitmachbox-survey-option-label" %>
                 </div>
                 <% if option["open_answer"] %>

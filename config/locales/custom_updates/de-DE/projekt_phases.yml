@@ -108,6 +108,8 @@ de:
           verify: Ihre Antwort zählt erst, wenn Ihr Konto verifiziert ist.
           sign_in: Melden Sie sich an, damit Ihre Antwort gezählt wird.
         verify_link: Mein Konto verifizieren
+        language_label: Sprache
+        machine_note: Maschinell übersetzt
       permission_problem:
         new_button_component:
           shared:

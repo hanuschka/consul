@@ -61,7 +61,8 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
           { question_id: 2, option_id: 21 }
         ],
         access_code: nil,
-        duplicate_protection: nil
+        duplicate_protection: nil,
+        language: "de"
       )
 
       submit("1" => "10", "2" => %w[20 21])
@@ -368,8 +369,8 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
     expect(flash_notice).to eq(I18n.t("custom.projekt_phases.mitmachbox_phase.thank_you"))
   end
 
-  def footer_page
-    get page_path(projekt.page.slug, projekt_phase_id: projekt_phase.id)
+  def footer_page(**extra)
+    get page_path(projekt.page.slug, projekt_phase_id: projekt_phase.id, **extra)
     Nokogiri::HTML(response.body)
   end
 
@@ -820,6 +821,187 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
 
       expect(walked).to eq(rendered_ids)
       expect(flash_notice).to eq(phase_t("thank_you"))
+    end
+  end
+
+  context "in the survey's languages" do
+    let(:tr_prompt) { { "text" => "Kütüphaneyi kullanıyor musunuz?", "by" => "edit", "state" => "current" } }
+
+    before do
+      survey["languages"] = %w[tr en ls]
+      survey["language_names"] = { "de" => "Deutsch", "tr" => "Türkçe", "en" => "English",
+                                   "ls" => "Leichte Sprache" }
+      survey["machine_notes"] = { "tr" => "Makine çevirisi", "en" => "Machine translated", "ls" => "" }
+      survey["questions"][0]["prompt_i18n"] = {
+        "tr" => tr_prompt,
+        "en" => { "text" => "Old English", "by" => "edit", "state" => "stale" }
+      }
+      survey["questions"][0]["options"][0]["label_i18n"] = {
+        "tr" => { "text" => "Evet", "by" => "edit", "state" => "current" }
+      }
+      login_as(user)
+    end
+
+    def language_links(page)
+      page.css(".mitmachbox-survey-languages a")
+    end
+
+    def current_language(page)
+      language_links(page).select { |link| link["aria-current"] == "true" }.map { |link| link.text.strip }
+    end
+
+    def machine_note(page)
+      page.at_css(".js-mitmachbox-machine-note")
+    end
+
+    it "shows no language row when the survey has no extra languages" do
+      survey.delete("languages")
+
+      page = footer_page
+
+      expect(page.at_css(".mitmachbox-survey-languages")).to be_nil
+      expect(page.at_css("input[name='language']")["value"]).to eq("de")
+      expect(machine_note(page)).to be_nil
+    end
+
+    it "shows a row of links with the current language marked" do
+      page = footer_page(mitmachbox_lang: "tr")
+
+      expect(language_links(page).map { |link| link.text.strip })
+        .to eq(["Deutsch", "Türkçe", "English", "Leichte Sprache"])
+      expect(current_language(page)).to eq(["Türkçe"])
+      expect(page.at_css(".mitmachbox-survey-languages").text).to include(phase_t("language_label"))
+    end
+
+    it "links to the same page and phase for each language, keeping the form anchor" do
+      page = footer_page(mitmachbox_lang: "tr")
+
+      expect(language_links(page).map { |link| link["href"] }).to eq(
+        %w[de tr en ls].map do |lang|
+          page_path(projekt.page.slug, projekt_phase_id: projekt_phase.id, mitmachbox_lang: lang,
+                    anchor: "projekt-footer")
+        end
+      )
+    end
+
+    it "starts with the Consul language when the survey has it" do
+      page = footer_page
+
+      expect(current_language(page)).to eq(["English"])
+      expect(page.at_css("input[name='language']")["value"]).to eq("en")
+    end
+
+    it "renders the Turkish prompt, labels and machine note" do
+      page = footer_page(mitmachbox_lang: "tr")
+
+      expect(page.at_css(".js-mitmachbox-question-prompt").text.strip).to eq("Kütüphaneyi kullanıyor musunuz?")
+      expect(page.at_css("label[for='mitmachbox_question_1_option_10']").text.strip).to eq("Evet")
+      expect(page.at_css("label[for='mitmachbox_question_1_option_11']").text.strip).to eq("B")
+      expect(page.css(".js-mitmachbox-question-prompt").last.text.strip).to eq("Multi")
+      expect(machine_note(page).text.strip).to eq("Makine çevirisi")
+      expect(page.at_css("input[name='language']")["value"]).to eq("tr")
+    end
+
+    it "shows German for a stale translation" do
+      page = footer_page(mitmachbox_lang: "en")
+
+      expect(page.at_css(".js-mitmachbox-question-prompt").text.strip).to eq("Single")
+    end
+
+    it "falls back to the generic machine note when the platform sent none" do
+      survey["machine_notes"].delete("tr")
+
+      expect(machine_note(footer_page(mitmachbox_lang: "tr")).text.strip).to eq(phase_t("machine_note"))
+    end
+
+    it "shows no machine note in Leichte Sprache or German" do
+      expect(machine_note(footer_page(mitmachbox_lang: "ls"))).to be_nil
+      expect(machine_note(footer_page(mitmachbox_lang: "de"))).to be_nil
+    end
+
+    it "shows the Consul language for a language the survey does not have" do
+      page = footer_page(mitmachbox_lang: "xx")
+
+      expect(current_language(page)).to eq(["English"])
+      expect(page.at_css("input[name='language']")["value"]).to eq("en")
+    end
+
+    it "sends the language the form was shown in" do
+      expect(Mitmachbox::SubmitWebResponseService).to receive(:call).with(hash_including(language: "tr"))
+
+      post mitmachbox_response_projekt_phase_path(projekt_phase),
+           params: { mitmachbox_answers: { "1" => "10" }, language: "tr" }
+
+      expect(flash_notice).to eq(phase_t("thank_you"))
+    end
+
+    it "sends the language it resolves, never the raw parameter" do
+      expect(Mitmachbox::SubmitWebResponseService).to receive(:call).with(hash_including(language: "en"))
+
+      post mitmachbox_response_projekt_phase_path(projekt_phase),
+           params: { mitmachbox_answers: { "1" => "10" }, language: "xx" }
+    end
+
+    it "sends German for an unknown language when the Consul language is not in the survey" do
+      survey["languages"] = %w[tr]
+      expect(Mitmachbox::SubmitWebResponseService).to receive(:call).with(hash_including(language: "de"))
+
+      post mitmachbox_response_projekt_phase_path(projekt_phase),
+           params: { mitmachbox_answers: { "1" => "10" }, language: "xx" }
+    end
+
+    it "keeps the language on the way back after a refused code" do
+      survey["duplicate_protection"] = "codes"
+      allow(Mitmachbox::SubmitWebResponseService).to receive(:call)
+        .and_raise(Mitmachbox::ValidationError.new(http_status: 422, api_code: "access_code_invalid"))
+
+      post mitmachbox_response_projekt_phase_path(projekt_phase),
+           params: { mitmachbox_answers: { "1" => "10" }, access_code: "11111111", language: "tr" }
+
+      expect(response).to redirect_to(
+        page_path(projekt.page.slug, projekt_phase_id: projekt_phase.id, mitmachbox_lang: "tr",
+                  anchor: "projekt-footer")
+      )
+    end
+
+    it "keeps the language on every other way back to the form" do
+      post mitmachbox_response_projekt_phase_path(projekt_phase), params: { mitmachbox_answers: {}, language: "tr" }
+
+      expect(flash_alert).to eq(phase_t("missing_required"))
+      expect(response.location).to include("mitmachbox_lang=tr")
+    end
+
+    it "keeps the language on the thank-you redirect" do
+      post mitmachbox_response_projekt_phase_path(projekt_phase),
+           params: { mitmachbox_answers: { "1" => "10" }, language: "tr" }
+
+      expect(response.location).to include("mitmachbox_lang=tr")
+    end
+
+    it "deals the random order independently of the language" do
+      survey["questions"] = [
+        { "id" => 1, "position" => 1, "prompt" => "Eins", "question_type" => "single_choice",
+          "random_options" => true,
+          "options" => [{ "id" => 10, "position" => 1, "label" => "A" },
+                        { "id" => 11, "position" => 2, "label" => "B" },
+                        { "id" => 12, "position" => 3, "label" => "C" }] },
+        { "id" => 2, "position" => 2, "prompt" => "Zwei", "question_type" => "single_choice",
+          "random_position" => true, "options" => [{ "id" => 20, "position" => 1, "label" => "X" }] },
+        { "id" => 3, "position" => 3, "prompt" => "Drei", "question_type" => "single_choice",
+          "random_position" => true, "options" => [{ "id" => 30, "position" => 1, "label" => "Y" }] },
+        { "id" => 4, "position" => 4, "prompt" => "Vier", "question_type" => "single_choice",
+          "random_position" => true, "options" => [{ "id" => 40, "position" => 1, "label" => "Z" }] }
+      ]
+      allow(Mitmachbox::VisitOrder).to receive(:new_seed).and_return(12345)
+
+      orders = %w[de tr en].map do |lang|
+        page = footer_page(mitmachbox_lang: lang)
+        [page.css(".js-mitmachbox-question").map { |node| node["data-question-id"].to_i },
+         page.css("[data-question-id='1'] input[type=radio]").map { |node| node["value"].to_i }]
+      end
+
+      expect(orders.uniq.size).to eq(1)
+      expect(orders.first.first).not_to eq([1, 2, 3, 4])
     end
   end
 end

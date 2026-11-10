@@ -108,6 +108,8 @@ en:
           verify: Your answer only counts once your account is verified.
           sign_in: Sign in so that your answer is counted.
         verify_link: Verify my account
+        language_label: Language
+        machine_note: Machine translated
       permission_problem:
         new_button_component:
           shared:

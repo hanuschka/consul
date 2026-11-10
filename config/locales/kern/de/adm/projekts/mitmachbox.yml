@@ -221,6 +221,21 @@ de:
             template: Vorlage für Agenturen herunterladen
             foil_pdf: Folie als PDF herunterladen
             foil_template: Vorlage für Agenturen herunterladen
+          upload:
+            file: PDF-Datei
+            submit: Hochladen und prüfen
+            remove: Entfernen
+            report_title: Prüfbericht
+            bleed_yes: Beschnitt vorhanden
+            bleed_no: Ohne Beschnitt
+            converted: In CMYK umgewandelt
+            qr: "QR-Code führt zu: %{targets}"
+            no_qr: Kein QR-Code gefunden.
+            too_big: Die Datei ist größer als 50 MB.
+            wrong_type: Bitte eine PDF-Datei auswählen.
+          foil:
+            generated: Folie erzeugen
+            upload: Eigene Folie hochladen
           shared_hint: Gilt für alle Mitmachbox-Phasen dieses Projekts.
           defaults_applied: Die Tafel ist mit Farbe, Bildern und Texten der Projektseite vorbelegt.
       mitmachbox:

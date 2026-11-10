@@ -78,6 +78,8 @@ namespace :adm do
         patch :mitmachbox_tafel_source
         post :mitmachbox_tafel_asset
         delete :mitmachbox_tafel_asset
+        post :mitmachbox_tafel_upload
+        delete :mitmachbox_tafel_upload
         get :mitmachbox_results
         get :mitmachbox_results_export
         get :milestones

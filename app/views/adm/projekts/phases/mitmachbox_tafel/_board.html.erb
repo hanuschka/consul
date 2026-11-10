@@ -28,9 +28,16 @@
 
 <div class="kern-row mt-5">
   <div class="kern-col-12 kern-col-md-7 mb-5">
+    <%# The platform switches to an upload only with a stored file, so the form is offered next to the design and the foil as well. %>
     <% if source == "design" %>
       <%= render "adm/projekts/phases/mitmachbox_tafel/design_form", scope: scope %>
       <%= render "adm/projekts/phases/mitmachbox_tafel/assets", scope: scope %>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/upload", scope: scope, kind: "tafel", upload: @tafel_project["tafel_upload"] %>
+    <% elsif foil %>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/foil_source", scope: scope %>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/upload", scope: scope, kind: "foil", upload: @tafel_project["foil_upload"] %>
+    <% else %>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/upload", scope: scope, kind: "tafel", upload: @tafel_project["tafel_upload"] %>
     <% end %>
   </div>
 

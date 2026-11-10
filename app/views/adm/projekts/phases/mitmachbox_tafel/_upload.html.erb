@@ -1,0 +1,46 @@
+<%# A finished PDF for the board (kind "tafel") or the foil (kind "foil"). The platform checks it and keeps the previous upload when it refuses a new one. %>
+<% foil = kind == "foil" %>
+<% field_id = "tafel_upload_file_#{kind}" %>
+<% title_id = "tafel-upload-title-#{kind}" %>
+
+<section class="mb-5" aria-labelledby="<%= title_id %>">
+  <h3 id="<%= title_id %>" class="kern-title kern-title--small mb-3"><%= t(foil ? "#{scope}.source.foil" : "#{scope}.source.upload") %></h3>
+
+  <%= form_with url: mitmachbox_tafel_upload_adm_projekts_phase_path(@projekt_phase), method: :post,
+        multipart: true, class: "mb-4" do %>
+    <%= hidden_field_tag :kind, "foil", id: nil if foil %>
+    <%= label_tag field_id, t("#{scope}.upload.file"), class: "kern-label" %>
+    <%= file_field_tag :file, id: field_id, accept: ".pdf,application/pdf", class: "kern-form-input__input", required: true %>
+    <div class="mt-3">
+      <%= kern_button type: :submit, text: t("#{scope}.upload.submit"), icon: "upload", style: :secondary %>
+    </div>
+  <% end %>
+
+  <% if upload.present? %>
+    <div class="mb-4">
+      <h4 class="kern-label mb-2"><%= t("#{scope}.upload.report_title") %></h4>
+      <p class="kern-body mb-2">
+        <%= upload["filename"] %>
+        <span class="kern-body--small">(<%= number_to_human_size(upload["byte_size"].to_i) %>)</span>
+      </p>
+      <ul class="kern-list">
+        <li class="kern-body"><%= t("#{scope}.upload.#{upload["bleed"] == false ? "bleed_no" : "bleed_yes"}") %></li>
+        <% if upload["converted"] %>
+          <li class="kern-body"><%= t("#{scope}.upload.converted") %></li>
+        <% end %>
+        <% targets = Array(upload["qr_targets"]) %>
+        <li class="kern-body">
+          <%= targets.any? ? t("#{scope}.upload.qr", targets: targets.join(", ")) : t("#{scope}.upload.no_qr") %>
+        </li>
+        <% Array(upload["warnings"]).each do |warning| %>
+          <li class="kern-body"><%= warning %></li>
+        <% end %>
+      </ul>
+
+      <%= form_with url: mitmachbox_tafel_upload_adm_projekts_phase_path(@projekt_phase), method: :delete, class: "mt-3" do %>
+        <%= hidden_field_tag :kind, "foil", id: nil if foil %>
+        <%= kern_button type: :submit, text: t("#{scope}.upload.remove"), icon: "delete", style: :secondary %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

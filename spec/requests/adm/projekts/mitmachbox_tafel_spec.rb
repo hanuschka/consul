@@ -604,6 +604,290 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     end
   end
 
+  describe "finished board or foil" do
+    let(:upload_path) { mitmachbox_tafel_upload_adm_projekts_phase_path(projekt_phase) }
+    let(:report) do
+      { "filename" => "agentur-tafel.pdf", "byte_size" => 2_411_520, "warnings" => ["Keine Schnittmarken gefunden."],
+        "converted" => true, "bleed" => true, "qr_targets" => ["https://mmb.example/abc", "https://beispiel.de/markt"],
+        "preview_url" => "/media/99", "checked_at" => "2026-11-10T09:00:00Z" }
+    end
+    let(:tafel_upload) { report }
+    let(:project_extras) { { "tafel_upload" => tafel_upload } }
+
+    def pdf_upload(content = "%PDF-1.4 data", name: "tafel.pdf", type: "application/pdf")
+      file = Tempfile.new(["upload", File.extname(name)])
+      file.binmode
+      file.write(content)
+      file.rewind
+      Rack::Test::UploadedFile.new(file.path, type, true, original_filename: name)
+    end
+
+    context "when the board is an upload" do
+      let(:tafel_source) { "upload" }
+
+      it "shows the check report with file, size, bleed, CMYK, QR targets and warnings as a list" do
+        page = tab
+
+        expect(page).to have_text(t_tafel("upload.report_title"))
+        expect(page).to have_text("agentur-tafel.pdf")
+        expect(page).to have_text(ActiveSupport::NumberHelper.number_to_human_size(2_411_520, locale: :de))
+        expect(page).to have_text(t_tafel("upload.bleed_yes"))
+        expect(page).not_to have_text(t_tafel("upload.bleed_no"))
+        expect(page).to have_text(t_tafel("upload.converted"))
+        expect(page).to have_text(t_tafel("upload.qr", targets: "https://mmb.example/abc, https://beispiel.de/markt"))
+        expect(page).to have_css("li", text: "Keine Schnittmarken gefunden.")
+      end
+
+      it "offers the file field, the check button, the removal and the agency template" do
+        page = tab
+
+        expect(page).to have_field(t_tafel("upload.file"), type: "file")
+        expect(page).to have_css("input[type=file][accept*='pdf']")
+        expect(page).to have_css("form[action='#{upload_path}'] button", text: t_tafel("upload.submit"))
+        expect(page).to have_css("form[action='#{upload_path}'] button", text: t_tafel("upload.remove"))
+        expect(page).to have_css("a", text: t_tafel("download.template"))
+        expect(page).to have_css("img[src*='mitmachbox_tafel_preview']")
+      end
+
+      context "with a result without bleed, CMYK conversion, QR code and warnings" do
+        let(:tafel_upload) { report.merge("bleed" => false, "converted" => false, "qr_targets" => [], "warnings" => []) }
+
+        it "shows the report, not an error" do
+          page = tab
+
+          expect(page).to have_text(t_tafel("upload.bleed_no"))
+          expect(page).not_to have_text(t_tafel("upload.bleed_yes"))
+          expect(page).not_to have_text(t_tafel("upload.converted"))
+          expect(page).to have_text(t_tafel("upload.no_qr"))
+          expect(page).not_to have_css("[role=alert]")
+        end
+      end
+
+      context "without a stored file" do
+        let(:tafel_upload) { nil }
+
+        it "shows no report" do
+          page = tab
+
+          expect(page).not_to have_text(t_tafel("upload.report_title"))
+          expect(page).to have_field(t_tafel("upload.file"), type: "file")
+        end
+      end
+    end
+
+    context "when the board is designed" do
+      let(:tafel_upload) { nil }
+
+      it "still offers the upload, since the platform only switches to it with a file" do
+        page = tab
+
+        expect(page).to have_field(t_tafel("upload.file"), type: "file")
+        expect(page).to have_field("content[headline]")
+      end
+    end
+
+    it "forwards the PDF through upload_tafel" do
+      sent = nil
+      allow(projects).to receive(:upload_tafel) do |id, io:, filename:|
+        sent = { id: id, bytes: io.read, filename: filename }
+        project
+      end
+
+      post upload_path, params: { file: pdf_upload("%PDF-1.4 tafel", name: "agentur.pdf") }
+
+      expect(sent).to eq(id: 3, bytes: "%PDF-1.4 tafel", filename: "agentur.pdf")
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to be_blank
+    end
+
+    context "when the platform refuses the format" do
+      let(:tafel_source) { "upload" }
+
+      it "shows the message and leaves the previous report on the tab" do
+        allow(projects).to receive(:upload_tafel).and_raise(platform_error("tafel_format"))
+
+        post upload_path, params: { file: pdf_upload }
+
+        expect(response).to redirect_to(tab_path)
+        expect(flash[:alert]).to eq t_err("tafel_format")
+
+        follow_redirect!
+        page = Capybara.string(response.body)
+        expect(page).to have_text(t_err("tafel_format"))
+        expect(page).to have_text("agentur-tafel.pdf")
+        expect(page).to have_text(t_tafel("upload.report_title"))
+      end
+    end
+
+    it "shows the platform's reason for an invalid file" do
+      allow(projects).to receive(:upload_tafel).and_raise(platform_error("invalid_file", "Die PDF ist beschädigt."))
+
+      post upload_path, params: { file: pdf_upload }
+
+      expect(flash[:alert]).to eq "Die PDF ist beschädigt."
+    end
+
+    it "asks to try again while the platform checks another file" do
+      allow(projects).to receive(:upload_tafel)
+        .and_raise(platform_error("upload_busy", "busy", klass: Mitmachbox::ApiError))
+
+      post upload_path, params: { file: pdf_upload }
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq t_err("upload_busy")
+    end
+
+    it "refuses a file over 50 MB without a request" do
+      allow(projects).to receive(:upload_tafel)
+
+      post upload_path, params: { file: pdf_upload("x" * (50.megabytes + 1)) }
+
+      expect(projects).not_to have_received(:upload_tafel)
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq t_tafel("upload.too_big")
+    end
+
+    it "accepts a file of exactly 50 MB" do
+      allow(projects).to receive(:upload_tafel).and_return(project)
+
+      post upload_path, params: { file: pdf_upload("x" * 50.megabytes) }
+
+      expect(projects).to have_received(:upload_tafel)
+    end
+
+    it "refuses another file type without a request" do
+      allow(projects).to receive(:upload_tafel)
+
+      post upload_path, params: { file: pdf_upload("PNG", name: "tafel.png", type: "image/png") }
+
+      expect(projects).not_to have_received(:upload_tafel)
+      expect(flash[:alert]).to eq t_tafel("upload.wrong_type")
+    end
+
+    it "asks for a file when none was sent" do
+      allow(projects).to receive(:upload_tafel)
+
+      post upload_path
+
+      expect(projects).not_to have_received(:upload_tafel)
+      expect(flash[:alert]).to eq t_tafel("upload.wrong_type")
+    end
+
+    it "removes the upload, which puts the board back to the design" do
+      allow(projects).to receive(:delete_tafel_upload).and_return(project)
+
+      delete upload_path
+
+      expect(projects).to have_received(:delete_tafel_upload).with(3)
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:notice]).to eq "Gespeichert."
+    end
+
+    it "shows the platform's refusal of the removal" do
+      allow(projects).to receive(:delete_tafel_upload).and_raise(platform_error("project_archived"))
+
+      delete upload_path
+
+      expect(flash[:alert]).to eq t_err("project_archived")
+    end
+
+    it "redirects an upload without a survey to the overview" do
+      allow(projects).to receive(:upload_tafel)
+      projekt_phase.update_columns(mitmachbox_survey_id: nil)
+
+      post upload_path, params: { file: pdf_upload }
+
+      expect(projects).not_to have_received(:upload_tafel)
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+    end
+
+    describe "foil" do
+      let(:tafel_source) { "foil" }
+      let(:foil_source) { "generated" }
+      let(:project_extras) do
+        { "foil_source" => foil_source, "foil_upload" => report.merge("filename" => "folie.pdf", "warnings" => []) }
+      end
+
+      it "offers to generate the foil or to upload an own one, the current one checked" do
+        page = tab
+
+        expect(page).to have_checked_field(t_tafel("foil.generated"))
+        expect(page).to have_field(t_tafel("foil.upload"), checked: false)
+        expect(page).to have_css("a", text: t_tafel("download.foil_pdf"))
+      end
+
+      it "offers the foil upload with a kind marker" do
+        page = tab
+
+        expect(page).to have_css("form[action='#{upload_path}'] input[name=kind][value=foil]", visible: :all)
+        expect(page).to have_field(t_tafel("upload.file"), type: "file")
+      end
+
+      context "when the foil is an upload" do
+        let(:foil_source) { "upload" }
+
+        it "shows the foil's report and the foil preview" do
+          page = tab
+
+          expect(page).to have_checked_field(t_tafel("foil.upload"))
+          expect(page).to have_text(t_tafel("upload.report_title"))
+          expect(page).to have_text("folie.pdf")
+          expect(page).to have_css("img[src*='kind=foil']")
+        end
+      end
+
+      it "switches between the generated and the uploaded foil" do
+        patch mitmachbox_tafel_source_adm_projekts_phase_path(projekt_phase), params: { foil_source: "upload" }
+
+        expect(projects).to have_received(:update).with(3, foil_source: "upload")
+        expect(response).to redirect_to(tab_path)
+        expect(flash[:notice]).to eq "Gespeichert."
+      end
+
+      it "refuses another foil source without a request" do
+        patch mitmachbox_tafel_source_adm_projekts_phase_path(projekt_phase), params: { foil_source: "print" }
+
+        expect(projects).not_to have_received(:update)
+        expect(flash[:alert]).to eq t_err("generic")
+      end
+
+      it "uploads the foil through upload_foil" do
+        sent = nil
+        allow(projects).to receive(:upload_foil) do |id, io:, filename:|
+          sent = { id: id, bytes: io.read, filename: filename }
+          project
+        end
+        allow(projects).to receive(:upload_tafel)
+
+        post upload_path, params: { kind: "foil", file: pdf_upload("%PDF-1.4 folie", name: "folie.pdf") }
+
+        expect(sent).to eq(id: 3, bytes: "%PDF-1.4 folie", filename: "folie.pdf")
+        expect(projects).not_to have_received(:upload_tafel)
+        expect(response).to redirect_to(tab_path)
+      end
+
+      it "refuses an oversized foil without a request" do
+        allow(projects).to receive(:upload_foil)
+
+        post upload_path, params: { kind: "foil", file: pdf_upload("x" * (50.megabytes + 1)) }
+
+        expect(projects).not_to have_received(:upload_foil)
+        expect(flash[:alert]).to eq t_tafel("upload.too_big")
+      end
+
+      it "removes the foil upload through delete_foil_upload" do
+        allow(projects).to receive(:delete_foil_upload).and_return(project)
+        allow(projects).to receive(:delete_tafel_upload)
+
+        delete upload_path, params: { kind: "foil" }
+
+        expect(projects).to have_received(:delete_foil_upload).with(3)
+        expect(projects).not_to have_received(:delete_tafel_upload)
+        expect(flash[:notice]).to eq "Gespeichert."
+      end
+    end
+  end
+
   describe "shared hint" do
     it "shows with two Mitmachbox phases in the project" do
       create(:mitmachbox_phase, projekt: projekt_phase.projekt)
@@ -631,6 +915,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       patch mitmachbox_tafel_source_adm_projekts_phase_path(projekt_phase), params: { tafel_source: "upload" }
       get mitmachbox_tafel_pdf_adm_projekts_phase_path(projekt_phase, kind: "foil")
       delete mitmachbox_tafel_asset_adm_projekts_phase_path(projekt_phase), params: { asset_id: "11" }
+      post mitmachbox_tafel_upload_adm_projekts_phase_path(projekt_phase)
+      delete mitmachbox_tafel_upload_adm_projekts_phase_path(projekt_phase), params: { kind: "foil" }
 
       expect(response).to have_http_status(:redirect)
       expect(Mitmachbox::Client).not_to have_received(:new)

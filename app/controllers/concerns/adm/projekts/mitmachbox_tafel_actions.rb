@@ -11,11 +11,13 @@ module Adm::Projekts::MitmachboxTafelActions
   include Adm::Projekts::MitmachboxErrorHandling
 
   TAFEL_SOURCES = %w[design upload foil].freeze
+  TAFEL_FOIL_SOURCES = %w[generated upload].freeze
   TAFEL_TEXT_KEYS = %w[platform_header headline thema online_hinweis printed_url].freeze
   TAFEL_LEITFRAGEN_DEFAULT = 2
   # Only these styles have room for a picture (platform rule).
   TAFEL_PICTURE_STYLES = %w[elegant amtlich foto freundlich verspielt hintergrundbild].freeze
   TAFEL_ASSET_MAX_BYTES = 10.megabytes
+  TAFEL_UPLOAD_MAX_BYTES = 50.megabytes
   TAFEL_ASSET_TYPES = {
     ".png" => "image/png", ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".svg" => "image/svg+xml"
   }.freeze
@@ -69,17 +71,20 @@ module Adm::Projekts::MitmachboxTafelActions
     redirect_to tafel_tab_path, alert: tafel_error_alert(e)
   end
 
+  # Chooses what the board prints (tafel_source) or, for the foil project,
+  # whether it prints the generated or an uploaded foil (foil_source). The
+  # platform refuses an upload source without a stored file.
   def mitmachbox_tafel_source
     authorize_phase(:update?)
     return unless tafel_available_or_redirect
 
-    source = params[:tafel_source].to_s
-    unless TAFEL_SOURCES.include?(source)
+    attributes = tafel_source_attributes
+    if attributes.nil?
       redirect_to tafel_tab_path, alert: t("adm.projekts.mitmachbox.errors.generic") and return
     end
 
     client = mitmachbox_client
-    client.projects.update(tafel_project_id(client), tafel_source: source)
+    client.projects.update(tafel_project_id(client), attributes)
 
     redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.saved")
   rescue Mitmachbox::Error => e
@@ -134,6 +139,19 @@ module Adm::Projekts::MitmachboxTafelActions
     return unless tafel_available_or_redirect
 
     request.delete? ? remove_tafel_asset : add_tafel_asset
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: tafel_error_alert(e)
+  end
+
+  # POST sends a finished PDF (board, or foil with kind=foil) to the platform's
+  # check, DELETE drops the stored one; the platform then prints the design
+  # (or the generated foil) again. A refused file leaves the previous upload
+  # and its report on the tab.
+  def mitmachbox_tafel_upload
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    request.delete? ? remove_tafel_upload : add_tafel_upload
   rescue Mitmachbox::Error => e
     redirect_to tafel_tab_path, alert: tafel_error_alert(e)
   end
@@ -305,6 +323,48 @@ module Adm::Projekts::MitmachboxTafelActions
                                                               filename: file.original_filename, content_type: content_type)
 
       redirect_to tafel_tab_path, notice: t("#{messages}.uploaded")
+    end
+
+    # nil for a value the platform has no such source for.
+    def tafel_source_attributes
+      if params.key?(:foil_source)
+        source = params[:foil_source].to_s
+        { foil_source: source } if TAFEL_FOIL_SOURCES.include?(source)
+      else
+        source = params[:tafel_source].to_s
+        { tafel_source: source } if TAFEL_SOURCES.include?(source)
+      end
+    end
+
+    def add_tafel_upload
+      file = params[:file]
+      messages = "adm.projekts.phases.mitmachbox_tafel.upload"
+      pdf = file.respond_to?(:original_filename) && File.extname(file.original_filename.to_s).casecmp?(".pdf")
+
+      if !pdf
+        redirect_to tafel_tab_path, alert: t("#{messages}.wrong_type") and return
+      elsif file.size > TAFEL_UPLOAD_MAX_BYTES
+        redirect_to tafel_tab_path, alert: t("#{messages}.too_big") and return
+      end
+
+      client = mitmachbox_client
+      id = tafel_project_id(client)
+      file.tempfile.rewind
+      if tafel_foil?
+        client.projects.upload_foil(id, io: file.tempfile, filename: file.original_filename)
+      else
+        client.projects.upload_tafel(id, io: file.tempfile, filename: file.original_filename)
+      end
+
+      redirect_to tafel_tab_path
+    end
+
+    def remove_tafel_upload
+      client = mitmachbox_client
+      id = tafel_project_id(client)
+      tafel_foil? ? client.projects.delete_foil_upload(id) : client.projects.delete_tafel_upload(id)
+
+      redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.saved")
     end
 
     def remove_tafel_asset

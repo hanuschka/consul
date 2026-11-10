@@ -219,6 +219,21 @@ en:
             template: Download the template for agencies
             foil_pdf: Download the foil as PDF
             foil_template: Download the template for agencies
+          upload:
+            file: PDF file
+            submit: Upload and check
+            remove: Remove
+            report_title: Check report
+            bleed_yes: Bleed present
+            bleed_no: No bleed
+            converted: Converted to CMYK
+            qr: "QR code leads to: %{targets}"
+            no_qr: No QR code found.
+            too_big: The file is larger than 50 MB.
+            wrong_type: Please choose a PDF file.
+          foil:
+            generated: Generate the foil
+            upload: Upload an own foil
           shared_hint: Applies to all Mitmachbox phases of this project.
           defaults_applied: The board is pre-filled with the colour, pictures and texts of the project page.
       mitmachbox:

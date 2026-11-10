@@ -1,0 +1,20 @@
+<%# Whether the foil project prints the generated foil or the uploaded one; the platform refuses the upload without a stored file. %>
+<% foil_source = @tafel_project["foil_source"].to_s %>
+
+<%= form_with url: mitmachbox_tafel_source_adm_projekts_phase_path(@projekt_phase), method: :patch, class: "mb-5" do %>
+  <fieldset class="kern-fieldset">
+    <legend class="kern-label mb-3"><%= t("#{scope}.source.foil") %></legend>
+    <div class="kern-fieldset__body">
+      <% Adm::Projekts::MitmachboxTafelActions::TAFEL_FOIL_SOURCES.each do |key| %>
+        <div class="kern-form-check">
+          <%= radio_button_tag :foil_source, key, foil_source == key, class: "kern-form-check__radio" %>
+          <%= label_tag "foil_source_#{key}", t("#{scope}.foil.#{key}"), class: "kern-label" %>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="mt-3">
+    <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save", style: :secondary %>
+  </div>
+<% end %>

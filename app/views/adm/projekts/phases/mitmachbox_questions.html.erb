@@ -87,6 +87,10 @@
       <%= empty_state(title: t("adm.projekts.phases.mitmachbox_survey.no_questions"), icon: "quiz") %>
     <% end %>
 
+    <% if @working_detail.present? %>
+      <%= render "adm/projekts/phases/mitmachbox_questions/languages", detail: @working_detail, editable: editable %>
+    <% end %>
+
     <% if can_add_question %>
       <dialog id="<%= block_dialog_id %>"
               class="adm-mitmachbox-dialog adm-mitmachbox-dialog--small"

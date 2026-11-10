@@ -1,0 +1,120 @@
+<% language = language_name(@lang) %>
+<% title = t("adm.projekts.mitmachbox.translations.title", language: language) %>
+<% engine = translation_engine %>
+<% easy = @lang == Mitmachbox::TranslationEngine::EASY_LANGUAGE %>
+<% review = @working_detail["easy_language_review"] %>
+<% state_badges = { "current" => "kern-badge--success", "stale" => "kern-badge--warning", "missing" => "kern-badge--danger" } %>
+<%= content_for :title, [@projekt_phase.title, title].join(" | ") %>
+
+<%= render Adm::HeaderComponent.new(title: @projekt_phase.title,
+                                    breadcrumbs: @breadcrumbs,
+                                    back_button_url: mitmachbox_questions_adm_projekts_phase_path(@projekt_phase)) %>
+
+<%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase, current_action: "mitmachbox_questions")) %>
+
+<div class="kern-container mb-5">
+  <h2 class="kern-title kern-title--medium mt-5 mb-4"><%= title %></h2>
+
+  <div class="d-flex flex-column align-items-start gap-2 mb-4">
+    <% if engine %>
+      <%= form_with url: machine_adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, @lang), method: :post do %>
+        <%= kern_button type: :submit,
+              text: t("adm.projekts.mitmachbox.translations.#{easy ? 'machine_easy' : (engine == :deepl ? 'machine_deepl' : 'machine_ai')}"),
+              icon: "translate",
+              style: :secondary %>
+      <% end %>
+    <% else %>
+      <p class="kern-body kern-body--small mb-0"><%= t("adm.projekts.mitmachbox.translations.manual_only") %></p>
+    <% end %>
+  </div>
+
+  <% if easy && review %>
+    <div class="mb-5">
+      <%= kern_alert(title: t("adm.projekts.mitmachbox.translations.easy_hint"), style: :info) do %>
+        <% if review["outdated"] %>
+          <p class="kern-body mb-3"><%= t("adm.projekts.mitmachbox.translations.easy_outdated") %></p>
+        <% end %>
+
+        <% review_path = easy_language_review_adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, @lang) %>
+        <% if review["reviewed"] %>
+          <p class="kern-body mb-3">
+            <span class="kern-badge kern-badge--success"><%= t("adm.projekts.mitmachbox.translations.easy_reviewed") %></span>
+            <% if review["reviewed_at"].present? %>
+              <%= l(Time.zone.parse(review["reviewed_at"]), format: "%d.%m.%Y") %>
+            <% end %>
+          </p>
+          <%= form_with url: review_path, method: :delete do %>
+            <%= kern_button type: :submit,
+                  text: t("adm.projekts.mitmachbox.translations.easy_withdraw"),
+                  style: :secondary %>
+          <% end %>
+        <% else %>
+          <%= form_with url: review_path, method: :post do %>
+            <%= kern_button type: :submit,
+                  text: t("adm.projekts.mitmachbox.translations.easy_review"),
+                  icon: "check" %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="kern-table-responsive mb-5" tabindex="0">
+    <table class="kern-table">
+      <thead class="kern-table__head">
+        <tr class="kern-table__row">
+          <th scope="col" class="kern-table__header"><%= t("adm.projekts.mitmachbox.translations.col_german") %></th>
+          <th scope="col" class="kern-table__header"><%= language %></th>
+          <th scope="col" class="kern-table__header"><%= t("adm.projekts.mitmachbox.translations.col_state") %></th>
+        </tr>
+      </thead>
+
+      <tbody class="kern-table__body">
+        <% translation_rows.each do |row| %>
+          <% question = row[:kind] == "question" %>
+          <% field_id = "translation_text_#{row[:key].tr(':', '_')}" %>
+          <tr class="kern-table__row" data-translation-key="<%= row[:key] %>">
+            <th scope="row" class="kern-table__header" style="<%= 'padding-left: 2rem;' unless question %>">
+              <%= row[:german] %>
+            </th>
+
+            <td class="kern-table__cell">
+              <%= form_with url: adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, @lang),
+                    method: :patch, class: "d-flex flex-wrap gap-2 align-items-center" do %>
+                <%= hidden_field_tag :question_id, row[:question_id], id: nil %>
+                <%= hidden_field_tag :option_id, row[:option_id], id: nil if row[:option_id] %>
+                <%= text_field_tag :text, row[:text],
+                      id: field_id,
+                      class: "kern-form-input__input",
+                      maxlength: Mitmachbox::TextLimits::MAX.fetch(row[:kind]),
+                      lang: @lang,
+                      aria: { label: row[:german] } %>
+                <%= kern_button type: :submit,
+                      text: t("adm.projekts.mitmachbox.translations.save"),
+                      icon: "save",
+                      style: :secondary %>
+              <% end %>
+            </td>
+
+            <td class="kern-table__cell">
+              <span class="kern-badge <%= state_badges.fetch(row[:state]) %>">
+                <%= t("adm.projekts.mitmachbox.translations.states.#{row[:state]}") %>
+              </span>
+              <% if row[:state] == "stale" %>
+                <%= form_with url: confirm_adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, @lang),
+                      method: :patch, class: "mt-2" do %>
+                  <%= hidden_field_tag :question_id, row[:question_id], id: nil %>
+                  <%= hidden_field_tag :option_id, row[:option_id], id: nil if row[:option_id] %>
+                  <%= kern_button type: :submit,
+                        text: t("adm.projekts.mitmachbox.translations.confirm"),
+                        icon: "check",
+                        style: :secondary %>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

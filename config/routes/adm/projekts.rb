@@ -170,6 +170,17 @@ namespace :adm do
         end
         resources :mitmachbox_options, only: %i[new create edit update destroy]
       end
+      resources :mitmachbox_translations, only: %i[show update], param: :lang do
+        collection do
+          patch :languages
+        end
+        member do
+          post :machine
+          patch :confirm
+          post :easy_language_review
+          delete :easy_language_review
+        end
+      end
       resources :mitmachbox_deployments, only: %i[new create edit update destroy]
       resources :projekt_events, except: %i[index] do
         member do

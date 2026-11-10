@@ -1,0 +1,585 @@
+require "rails_helper"
+
+# Languages of a Mitmachbox survey: the choice on the questions tab, the
+# translation subpage per language (by hand, DeepL or the Consul AI), the
+# Leichte Sprache review and the list of what is missing when publishing fails.
+describe "Adm Mitmachbox translations", type: :request do
+  let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
+  let(:projekt_phase) { create(:mitmachbox_phase) }
+
+  let(:available_languages) do
+    [{ "code" => "ls", "name" => "Leichte Sprache" }, { "code" => "en", "name" => "Englisch" },
+     { "code" => "tr", "name" => "Türkisch" }, { "code" => "uk", "name" => "Ukrainisch" },
+     { "code" => "ru", "name" => "Russisch" }]
+  end
+  let(:languages) { %w[ls en] }
+  let(:language_names) { { "de" => "Deutsch", "ls" => "Leichte Sprache", "en" => "Englisch" } }
+  let(:easy_language_review) { { "reviewed" => false, "outdated" => false } }
+  let(:translation_status) do
+    { "ls" => { "current" => 0, "stale" => 0, "missing" => 3 },
+      "en" => { "current" => 1, "stale" => 1, "missing" => 1 } }
+  end
+
+  # Question 1 (en current), option 11 (en stale), option 13 (en missing).
+  def detail_with(ids, id:, languages: self.languages)
+    question_id, yes_id, no_id = ids
+    { "id" => id, "version_number" => 3, "languages" => languages, "language_names" => language_names,
+      "available_languages" => available_languages, "translation_status" => translation_status,
+      "easy_language_review" => (languages.include?("ls") ? easy_language_review : nil),
+      "questions" => [
+        { "id" => question_id, "lineage_key" => "L1", "position" => 1, "prompt" => "Nutzen Sie die Bibliothek?",
+          "question_type" => "single_choice", "required" => false,
+          "prompt_i18n" => { "en" => { "text" => "Do you use the library?", "by" => "edit", "state" => "current" } },
+          "options" => [
+            { "id" => yes_id, "lineage_key" => "O11", "position" => 1, "label" => "Ja",
+              "label_i18n" => { "en" => { "text" => "Yeah", "by" => "edit", "state" => "stale" } } },
+            { "id" => no_id, "lineage_key" => "O13", "position" => 2, "label" => "Nein", "label_i18n" => {} }
+          ] }
+      ] }
+  end
+
+  let(:published_detail) { detail_with([1, 11, 13], id: 29) }
+  let(:draft_detail) { detail_with([2, 21, 23], id: 30) }
+  let(:published_survey) do
+    { "id" => 7, "title" => "Umfrage", "state" => "open", "responses_count" => 3,
+      "draft_version" => nil, "current_version" => { "id" => 29, "version_number" => 3 },
+      "current_version_id" => 29 }
+  end
+  let(:survey_with_draft) { published_survey.merge("draft_version" => { "id" => 30, "version_number" => 4 }) }
+  let(:survey) { published_survey }
+
+  let(:surveys) { instance_double(Mitmachbox::Resources::Surveys) }
+  let(:versions) do
+    instance_double(Mitmachbox::Resources::Versions,
+                    update_languages: {}, review_easy_language: {}, withdraw_easy_language_review: {})
+  end
+  let(:translations) { instance_double(Mitmachbox::Resources::Translations, update: {}, bulk_update: {}) }
+  let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, versions: versions, translations: translations) }
+
+  let(:questions_tab) { mitmachbox_questions_adm_projekts_phase_path(projekt_phase) }
+  let(:engine) { nil }
+
+  before do
+    allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
+    allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
+    allow(Mitmachbox).to receive(:configured?).and_return(true)
+    allow(Mitmachbox::Client).to receive(:new).and_return(client)
+    allow(Mitmachbox::PublicSurveyService).to receive(:expire!)
+    allow(Mitmachbox::TranslationEngine).to receive(:for).and_return(engine)
+    allow(surveys).to receive(:find).and_return(survey)
+    allow(versions).to receive(:find).with(7, 29) { published_detail }
+    allow(versions).to receive(:find).with(7, 30) { draft_detail }
+    allow(versions).to receive(:create).with(7) { draft_detail }
+    login_as(admin)
+  end
+
+  def t_lang(key, **options)
+    I18n.t("adm.projekts.mitmachbox.languages.#{key}", locale: :de, **options)
+  end
+
+  def t_tr(key, **options)
+    I18n.t("adm.projekts.mitmachbox.translations.#{key}", locale: :de, **options)
+  end
+
+  def t_err(key)
+    I18n.t("adm.projekts.mitmachbox.errors.#{key}", locale: :de)
+  end
+
+  def page
+    Capybara.string(response.body)
+  end
+
+  def translation_path(lang)
+    adm_projekts_phase_mitmachbox_translation_path(projekt_phase, lang)
+  end
+
+  def row(key)
+    page.find("tr[data-translation-key='#{key}']")
+  end
+
+  def platform_error(code, klass: Mitmachbox::ValidationError, message: "platform text", **extra)
+    klass.new(api_code: code, api_message: message, http_status: 422, **extra)
+  end
+
+  describe "languages section on the questions tab" do
+    before { get questions_tab }
+
+    it "shows the title, hint and the choice with the chosen languages checked" do
+      expect(page).to have_css("h2, h3", text: t_lang("title"))
+      expect(page).to have_text(t_lang("hint"))
+      expect(page).to have_text(t_lang("choice_label"))
+      expect(page).to have_checked_field("Leichte Sprache")
+      expect(page).to have_checked_field("Englisch")
+      expect(page).to have_unchecked_field("Türkisch")
+      expect(page).to have_css("form[action='#{languages_adm_projekts_phase_mitmachbox_translations_path(projekt_phase)}']")
+      expect(page).to have_css("button", text: t_lang("save"))
+    end
+
+    it "shows one status line per chosen language with a link to its subpage" do
+      expect(page).to have_text(t_lang("status", language: "Englisch", current: 1, total: 3))
+      expect(page).to have_text(t_lang("status", language: "Leichte Sprache", current: 0, total: 3))
+      expect(page).to have_link(t_lang("edit"), href: translation_path("en"))
+      expect(page).to have_link(t_lang("edit"), href: translation_path("ls"))
+      expect(page).not_to have_link(t_lang("edit"), href: translation_path("tr"))
+    end
+  end
+
+  describe "PATCH languages" do
+    def choose_languages(*codes)
+      patch languages_adm_projekts_phase_mitmachbox_translations_path(projekt_phase), params: { languages: codes }
+    end
+
+    it "forks a draft when only a published version exists, then sets the languages on the draft" do
+      choose_languages("ls", "en")
+
+      expect(versions).to have_received(:create).with(7)
+      expect(versions).to have_received(:update_languages).with(7, 30, %w[ls en])
+      expect(Mitmachbox::PublicSurveyService).to have_received(:expire!).with(projekt_phase.mitmachbox_survey_id)
+      expect(response).to redirect_to(questions_tab)
+    end
+
+    it "reuses an existing draft" do
+      allow(surveys).to receive(:find).and_return(survey_with_draft)
+
+      choose_languages("en")
+
+      expect(versions).not_to have_received(:create)
+      expect(versions).to have_received(:update_languages).with(7, 30, %w[en])
+    end
+
+    it "ignores blanks, so that nothing chosen removes all languages" do
+      choose_languages("")
+
+      expect(versions).to have_received(:update_languages).with(7, 30, [])
+    end
+
+    it "refuses more than four languages without any API call" do
+      choose_languages("ls", "en", "tr", "uk", "ru")
+
+      expect(versions).not_to have_received(:create)
+      expect(versions).not_to have_received(:update_languages)
+      expect(response).to redirect_to(questions_tab)
+      expect(flash[:alert]).to eq t_lang("too_many")
+    end
+
+    it "shows the platform's text when the platform refuses" do
+      allow(versions).to receive(:update_languages).and_raise(platform_error("translation_running"))
+
+      choose_languages("en")
+
+      expect(response).to redirect_to(questions_tab)
+      expect(flash[:alert]).to eq t_err("translation_running")
+    end
+  end
+
+  describe "GET show" do
+    it "lists every question and option with the German text, an input and the state" do
+      get translation_path("en")
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text(t_tr("title", language: "Englisch"))
+      expect(page).to have_text(t_tr("col_german"))
+      expect(page).to have_text(t_tr("col_state"))
+
+      expect(row("q:1")).to have_text("Nutzen Sie die Bibliothek?")
+      expect(row("q:1")).to have_field("text", with: "Do you use the library?")
+      expect(row("q:1")).to have_text(t_tr("states.current"))
+      expect(row("o:11")).to have_text("Ja")
+      expect(row("o:11")).to have_field("text", with: "Yeah")
+      expect(row("o:11")).to have_text(t_tr("states.stale"))
+      expect(row("o:13")).to have_text("Nein")
+      expect(row("o:13")).to have_field("text", with: "")
+      expect(row("o:13")).to have_text(t_tr("states.missing"))
+    end
+
+    it "offers the confirm button on a stale row only" do
+      get translation_path("en")
+
+      expect(row("o:11")).to have_css("button", text: t_tr("confirm"))
+      expect(row("q:1")).not_to have_css("button", text: t_tr("confirm"))
+      expect(row("o:13")).not_to have_css("button", text: t_tr("confirm"))
+      expect(row("o:11")).to have_css("button", text: t_tr("save"))
+    end
+
+    it "redirects to the questions tab for a language the version does not have" do
+      get translation_path("tr")
+
+      expect(response).to redirect_to(questions_tab)
+      expect(flash[:alert]).to eq t_tr("language_not_in_survey")
+    end
+
+    it "redirects when the survey has no version at all" do
+      allow(surveys).to receive(:find).and_return(published_survey.merge("current_version" => nil))
+
+      get translation_path("en")
+
+      expect(response).to redirect_to(questions_tab)
+      expect(flash[:alert]).to eq t_tr("language_not_in_survey")
+    end
+
+    it "shows the draft's texts when a draft exists" do
+      allow(surveys).to receive(:find).and_return(survey_with_draft)
+
+      get translation_path("en")
+
+      expect(page).to have_css("tr[data-translation-key='q:2']")
+    end
+
+    it "redirects to the questions tab, not to itself, when the platform is down" do
+      allow(surveys).to receive(:find).and_raise(Mitmachbox::ConnectionError.new)
+
+      get translation_path("en")
+
+      expect(response).to redirect_to(questions_tab)
+      expect(flash[:alert]).to eq t_err("connection")
+    end
+  end
+
+  describe "PATCH update" do
+    it "stores the text of a question on the working version without forking" do
+      patch translation_path("en"), params: { question_id: 1, text: "Do you visit the library?" }
+
+      expect(versions).not_to have_received(:create)
+      expect(translations).to have_received(:update)
+        .with(7, 29, question_id: 1, lang: "en", text: "Do you visit the library?", option_id: nil)
+      expect(Mitmachbox::PublicSurveyService).to have_received(:expire!).with(projekt_phase.mitmachbox_survey_id)
+      expect(response).to redirect_to(translation_path("en"))
+    end
+
+    it "stores the text of an option" do
+      patch translation_path("en"), params: { question_id: 1, option_id: 13, text: "No" }
+
+      expect(translations).to have_received(:update)
+        .with(7, 29, question_id: 1, lang: "en", text: "No", option_id: 13)
+    end
+
+    context "when a colleague forked a draft after the page was loaded" do
+      let(:survey) { survey_with_draft }
+
+      it "sends the ids of the working version's question and option" do
+        patch translation_path("en"), params: { question_id: 1, option_id: 11, text: "Yes" }
+
+        expect(versions).not_to have_received(:create)
+        expect(translations).to have_received(:update)
+          .with(7, 30, question_id: 2, lang: "en", text: "Yes", option_id: 21)
+      end
+
+      it "sends the user back to the questions tab when the question is gone" do
+        draft_detail["questions"].first["lineage_key"] = "L9"
+
+        patch translation_path("en"), params: { question_id: 1, text: "Yes" }
+
+        expect(translations).not_to have_received(:update)
+        expect(response).to redirect_to(questions_tab)
+        expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.not_found")
+      end
+    end
+
+    it "redirects for a language the version does not have, without an API call" do
+      patch translation_path("tr"), params: { question_id: 1, text: "Evet" }
+
+      expect(translations).not_to have_received(:update)
+      expect(response).to redirect_to(questions_tab)
+      expect(flash[:alert]).to eq t_tr("language_not_in_survey")
+    end
+
+    it "shows the platform's message when it refuses the text" do
+      allow(translations).to receive(:update).and_raise(platform_error("too_long", message: "Text ist zu lang."))
+
+      patch translation_path("en"), params: { question_id: 1, text: "x" * 300 }
+
+      expect(response).to redirect_to(translation_path("en"))
+      expect(flash[:alert]).to include("Text ist zu lang.")
+    end
+  end
+
+  describe "PATCH confirm" do
+    it "marks the text as current" do
+      patch confirm_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, "en"),
+            params: { question_id: 1, option_id: 11 }
+
+      expect(versions).not_to have_received(:create)
+      expect(translations).to have_received(:update)
+        .with(7, 29, question_id: 1, lang: "en", confirm: true, option_id: 11)
+      expect(Mitmachbox::PublicSurveyService).to have_received(:expire!).with(projekt_phase.mitmachbox_survey_id)
+      expect(response).to redirect_to(translation_path("en"))
+    end
+  end
+
+  describe "POST machine" do
+    let(:engine) { :deepl }
+    let(:result) do
+      Mitmachbox::TranslateVersionTexts::Result.new(
+        { "o:11" => "Yes", "o:13" => "No" }, { "q:1" => "Do you visit the library regularly" },
+        { "q:1" => "Zu lang für die Box, bitte kürzen." }
+      )
+    end
+    let(:updated_detail) do
+      detail_with([1, 11, 13], id: 29).tap do |detail|
+        detail["questions"][0]["options"][0]["label_i18n"] = { "en" => { "text" => "Yes", "by" => "edit", "state" => "current" } }
+      end
+    end
+    let(:bulk_answer) do
+      { "stored" => %w[o:11], "version" => updated_detail,
+        "errors" => { "o:13" => { "code" => "invalid_character", "message" => "Enthält ein Zeichen, das die Box nicht zeigt." } } }
+    end
+
+    before do
+      allow(Mitmachbox::TranslateVersionTexts).to receive(:call).and_return(result)
+      allow(translations).to receive(:bulk_update).and_return(bulk_answer)
+    end
+
+    def run_machine(lang = "en")
+      post machine_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, lang)
+    end
+
+    it "sends all texts in one bulk call on the working version, without forking" do
+      run_machine
+
+      expect(Mitmachbox::TranslateVersionTexts).to have_received(:call).with(detail: published_detail, lang: "en")
+      expect(translations).to have_received(:bulk_update).once
+        .with(7, 29, "en", { "o:11" => "Yes", "o:13" => "No" })
+      expect(versions).not_to have_received(:create)
+      expect(Mitmachbox::PublicSurveyService).to have_received(:expire!).with(projekt_phase.mitmachbox_survey_id)
+    end
+
+    it "renders the page itself with the done count and every failure" do
+      run_machine
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text(t_tr("machine_done", count: 1))
+      expect(page).to have_text(t_tr("machine_failed", count: 2))
+      expect(page).to have_text("Nein: Enthält ein Zeichen, das die Box nicht zeigt.")
+      expect(page).to have_text("Nutzen Sie die Bibliothek?: Zu lang für die Box, bitte kürzen.")
+    end
+
+    it "shows the stored texts with the platform's new state" do
+      run_machine
+
+      expect(row("o:11")).to have_field("text", with: "Yes")
+      expect(row("o:11")).to have_text(t_tr("states.current"))
+    end
+
+    it "prefills the fields of failed texts with the suggestion or the refused text" do
+      run_machine
+
+      expect(row("q:1")).to have_field("text", with: "Do you visit the library regularly")
+      expect(row("o:13")).to have_field("text", with: "No")
+    end
+
+    it "does not call the platform when there is nothing to store" do
+      allow(Mitmachbox::TranslateVersionTexts).to receive(:call)
+        .and_return(Mitmachbox::TranslateVersionTexts::Result.new({}, {}, {}))
+
+      run_machine
+
+      expect(translations).not_to have_received(:bulk_update)
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text(t_tr("machine_done", count: 0))
+    end
+
+    it "says the engine is unavailable and still renders the page" do
+      allow(Mitmachbox::TranslateVersionTexts).to receive(:call)
+        .and_raise(Mitmachbox::TranslateVersionTexts::Unavailable)
+
+      run_machine
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text(t_tr("machine_unavailable"))
+      expect(translations).not_to have_received(:bulk_update)
+    end
+
+    it "shows the foreign_project text when the platform refuses the bulk call" do
+      allow(translations).to receive(:bulk_update)
+        .and_raise(platform_error("foreign_project", klass: Mitmachbox::ForbiddenError))
+
+      run_machine
+
+      expect(response).to redirect_to(translation_path("en"))
+      expect(flash[:alert]).to eq t_err("foreign_project")
+    end
+
+    context "without any engine" do
+      let(:engine) { nil }
+
+      it "offers no machine button but says to enter the texts by hand" do
+        get translation_path("en")
+
+        expect(page).not_to have_css("button", text: t_tr("machine_deepl"))
+        expect(page).not_to have_css("button", text: t_tr("machine_ai"))
+        expect(page).not_to have_css("button", text: t_tr("machine_easy"))
+        expect(page).to have_text(t_tr("manual_only"))
+      end
+
+      it "refuses a machine run" do
+        run_machine
+
+        expect(Mitmachbox::TranslateVersionTexts).not_to have_received(:call)
+        expect(response).to redirect_to(translation_path("en"))
+        expect(flash[:alert]).to eq t_tr("manual_only")
+      end
+    end
+
+    it "offers the DeepL button when DeepL translates" do
+      get translation_path("en")
+
+      expect(page).to have_css("button", text: t_tr("machine_deepl"))
+    end
+
+    context "with the Consul AI" do
+      let(:engine) { :ai }
+
+      it "offers the AI button" do
+        get translation_path("en")
+
+        expect(page).to have_css("button", text: t_tr("machine_ai"))
+        expect(page).not_to have_css("button", text: t_tr("machine_deepl"))
+      end
+
+      it "offers the Leichte Sprache button on that language" do
+        get translation_path("ls")
+
+        expect(page).to have_css("button", text: t_tr("machine_easy"))
+        expect(page).not_to have_css("button", text: t_tr("machine_ai"))
+      end
+    end
+  end
+
+  describe "Leichte Sprache review" do
+    let(:review_path) { easy_language_review_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, "ls") }
+
+    it "shows the review section with its hint on the Leichte Sprache page" do
+      get translation_path("ls")
+
+      expect(page).to have_text(t_tr("easy_hint"))
+      expect(page).to have_css("form[action='#{review_path}']")
+      expect(page).not_to have_text(t_tr("easy_outdated"))
+    end
+
+    it "does not show the review section on other languages" do
+      get translation_path("en")
+
+      expect(page).not_to have_text(t_tr("easy_hint"))
+    end
+
+    it "says the review no longer holds when the platform reports it outdated" do
+      easy_language_review["outdated"] = true
+
+      get translation_path("ls")
+
+      expect(page).to have_text(t_tr("easy_outdated"))
+    end
+
+    it "shows that the texts are reviewed" do
+      easy_language_review.merge!("reviewed" => true, "reviewed_at" => "2026-11-09T10:00:00Z")
+
+      get translation_path("ls")
+
+      expect(page).to have_text(t_tr("easy_reviewed"))
+    end
+
+    it "marks the texts as reviewed on the working version" do
+      post review_path
+
+      expect(versions).to have_received(:review_easy_language).with(7, 29)
+      expect(Mitmachbox::PublicSurveyService).to have_received(:expire!).with(projekt_phase.mitmachbox_survey_id)
+      expect(response).to redirect_to(translation_path("ls"))
+    end
+
+    it "withdraws the review" do
+      delete review_path
+
+      expect(versions).to have_received(:withdraw_easy_language_review).with(7, 29)
+      expect(response).to redirect_to(translation_path("ls"))
+    end
+
+    it "shows the platform's message when the review is refused" do
+      allow(versions).to receive(:review_easy_language)
+        .and_raise(platform_error("easy_language_incomplete", message: "Es fehlen noch Texte."))
+
+      post review_path
+
+      expect(response).to redirect_to(translation_path("ls"))
+      expect(flash[:alert]).to include("Es fehlen noch Texte.")
+    end
+  end
+
+  describe "publishing with missing translations" do
+    let(:survey) { survey_with_draft }
+    let(:publish_path) { mitmachbox_publish_draft_adm_projekts_phase_path(projekt_phase) }
+
+    it "lists what is missing by language and German text" do
+      allow(versions).to receive(:publish).with(7, 30).and_raise(
+        platform_error("translations_incomplete",
+                       details: { "missing" => [{ "lang" => "en", "kind" => "option", "id" => 23 },
+                                                { "lang" => "ls", "kind" => "question", "id" => 2 }] })
+      )
+
+      post publish_path
+
+      expect(response).to redirect_to(questions_tab)
+      expect(flash[:alert]).to start_with(I18n.t("adm.projekts.mitmachbox.survey.publish_missing", locale: :de))
+      expect(flash[:alert]).to include(I18n.t("adm.projekts.mitmachbox.survey.publish_missing_item",
+                                              language: "Englisch", text: "Nein", locale: :de))
+      expect(flash[:alert]).to include(I18n.t("adm.projekts.mitmachbox.survey.publish_missing_item",
+                                              language: "Leichte Sprache", text: "Nutzen Sie die Bibliothek?",
+                                              locale: :de))
+    end
+
+    it "falls back to the plain text when no entry can be named" do
+      allow(versions).to receive(:publish).and_raise(
+        platform_error("translations_incomplete", details: { "missing" => [{ "lang" => "en", "kind" => "option", "id" => 999 }] })
+      )
+
+      post publish_path
+
+      expect(response).to redirect_to(questions_tab)
+      expect(flash[:alert]).to eq t_err("translations_incomplete")
+    end
+
+    it "shows the Leichte Sprache text when the review is missing" do
+      allow(versions).to receive(:publish).and_raise(platform_error("easy_language_unreviewed"))
+
+      post publish_path
+
+      expect(response).to redirect_to(questions_tab)
+      expect(flash[:alert]).to eq t_err("easy_language_unreviewed")
+    end
+  end
+
+  describe "without the right to update the phase" do
+    let(:user) { create(:user) }
+
+    before { login_as(user) }
+
+    {
+      "show" => -> { get translation_path("en") },
+      "update" => -> { patch translation_path("en"), params: { question_id: 1, text: "x" } },
+      "confirm" => lambda {
+        patch confirm_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, "en"), params: { question_id: 1 }
+      },
+      "machine" => -> { post machine_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, "en") },
+      "review" => lambda {
+        post easy_language_review_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, "ls")
+      },
+      "withdraw" => lambda {
+        delete easy_language_review_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, "ls")
+      },
+      "languages" => lambda {
+        patch languages_adm_projekts_phase_mitmachbox_translations_path(projekt_phase), params: { languages: ["en"] }
+      }
+    }.each do |name, request|
+      it "refuses #{name} the way the other phase actions do" do
+        instance_exec(&request)
+
+        expect(response).to redirect_to(root_path)
+        expect(flash[:alert]).to eq I18n.t("adm.not_authorized")
+        expect(translations).not_to have_received(:update)
+        expect(translations).not_to have_received(:bulk_update)
+        expect(versions).not_to have_received(:update_languages)
+        expect(versions).not_to have_received(:review_easy_language)
+        expect(versions).not_to have_received(:withdraw_easy_language_review)
+      end
+    end
+  end
+end

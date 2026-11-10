@@ -179,6 +179,9 @@ de:
           created: Die Umfrage wurde angelegt.
           state_changed: "Der Status der Umfrage wurde geändert: %{state}."
           published: Die Änderungen sind jetzt auf den Boxen.
+          publish_missing: "Für das Veröffentlichen fehlen noch Übersetzungen:"
+          publish_missing_item: "%{language}: %{text}"
+          publish_missing_more: "… und %{count} weitere."
           settings_saved: Gespeichert.
           access_codes_created: Die Teilnahmecodes wurden erzeugt.
           access_code_batch_deleted: Der Stapel wurde gelöscht.
@@ -187,6 +190,37 @@ de:
             open: Geöffnet
             closed: Geschlossen
             archived: Archiviert
+        languages:
+          title: Sprachen
+          hint: Die Box kann neben Deutsch bis zu 4 weitere Sprachen zeigen. Veröffentlichen geht erst, wenn alle Texte übersetzt sind.
+          choice_label: Zusatzsprachen (höchstens 4)
+          save: Sprachen speichern
+          status: "%{language}: %{current} von %{total} Texten aktuell"
+          edit: Übersetzung bearbeiten
+          too_many: Bitte höchstens 4 Sprachen wählen.
+        translations:
+          title: "Übersetzung: %{language}"
+          col_german: Deutsch
+          col_state: Stand
+          states:
+            current: aktuell
+            stale: veraltet (Deutsch geändert)
+            missing: fehlt
+          save: Speichern
+          confirm: Als aktuell bestätigen
+          machine_deepl: Fehlende und veraltete Texte mit DeepL übersetzen
+          machine_ai: Fehlende und veraltete Texte mit KI übersetzen
+          machine_easy: Fehlende und veraltete Texte mit KI in Leichte Sprache übertragen
+          manual_only: Für diese Sprache gibt es hier keine maschinelle Übersetzung. Bitte die Texte von Hand eintragen.
+          machine_done: "%{count} Texte übersetzt."
+          machine_failed: "%{count} Texte konnten nicht übernommen werden:"
+          machine_unavailable: Die maschinelle Übersetzung ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
+          easy_reviewed: Leichte Sprache geprüft
+          easy_review: Als geprüft markieren
+          easy_withdraw: Prüfung zurücknehmen
+          easy_hint: Texte in Leichter Sprache prüft vor dem Veröffentlichen eine Person, am besten jemand aus der Zielgruppe.
+          easy_outdated: Die Prüfung gilt nicht mehr, weil sich Texte geändert haben.
+          language_not_in_survey: Diese Sprache gehört nicht (mehr) zur Umfrage.
         questions:
           created: Die Frage wurde hinzugefügt.
           updated: Die Frage wurde aktualisiert.

@@ -177,6 +177,9 @@ en:
           created: The survey has been created.
           state_changed: "The survey status has been changed: %{state}."
           published: The changes are now on the boxes.
+          publish_missing: "Translations are still missing before publishing:"
+          publish_missing_item: "%{language}: %{text}"
+          publish_missing_more: "… and %{count} more."
           settings_saved: Saved.
           access_codes_created: The participation codes have been created.
           access_code_batch_deleted: The batch has been deleted.
@@ -185,6 +188,37 @@ en:
             open: Open
             closed: Closed
             archived: Archived
+        languages:
+          title: Languages
+          hint: Besides German, the box can show up to 4 more languages. Publishing is only possible once all texts are translated.
+          choice_label: Additional languages (at most 4)
+          save: Save languages
+          status: "%{language}: %{current} of %{total} texts up to date"
+          edit: Edit translation
+          too_many: Please choose at most 4 languages.
+        translations:
+          title: "Translation: %{language}"
+          col_german: German
+          col_state: Status
+          states:
+            current: up to date
+            stale: outdated (German changed)
+            missing: missing
+          save: Save
+          confirm: Confirm as up to date
+          machine_deepl: Translate missing and outdated texts with DeepL
+          machine_ai: Translate missing and outdated texts with AI
+          machine_easy: Convert missing and outdated texts into Leichte Sprache with AI
+          manual_only: There is no machine translation for this language here. Please enter the texts by hand.
+          machine_done: "%{count} texts translated."
+          machine_failed: "%{count} texts could not be saved:"
+          machine_unavailable: Machine translation is not available right now. Please try again later.
+          easy_reviewed: Leichte Sprache checked
+          easy_review: Mark as checked
+          easy_withdraw: Withdraw the check
+          easy_hint: Before publishing, a person checks the texts in Leichte Sprache, ideally someone from the target group.
+          easy_outdated: The check no longer applies because texts have changed.
+          language_not_in_survey: This language does not (or no longer) belong to the survey.
         questions:
           created: The question has been added.
           updated: The question has been updated.

@@ -1,0 +1,53 @@
+<%# locals: detail (the working version), editable %>
+<% chosen = Array(detail["languages"]) %>
+<% available = Array(detail["available_languages"]) %>
+<% names = detail["language_names"] || {} %>
+<% name_for = ->(code) { names[code].presence || available.find { |language| language["code"] == code }&.dig("name") || code } %>
+
+<% if available.any? %>
+  <hr class="kern-divider my-5" aria-hidden="true">
+
+  <section aria-labelledby="mitmachbox-languages-title">
+    <h2 id="mitmachbox-languages-title" class="kern-title kern-title--medium mb-2"><%= t("adm.projekts.mitmachbox.languages.title") %></h2>
+    <p class="kern-body kern-body--small mb-4"><%= t("adm.projekts.mitmachbox.languages.hint") %></p>
+
+    <%= form_with url: languages_adm_projekts_phase_mitmachbox_translations_path(@projekt_phase), method: :patch do %>
+      <fieldset class="kern-fieldset">
+        <legend class="kern-label mb-3"><%= t("adm.projekts.mitmachbox.languages.choice_label") %></legend>
+        <div class="kern-fieldset__body">
+          <%= hidden_field_tag "languages[]", "", id: nil %>
+          <% available.each do |language| %>
+            <% field_id = "languages_#{language['code']}" %>
+            <div class="kern-form-check">
+              <%= check_box_tag "languages[]", language["code"], chosen.include?(language["code"]),
+                    id: field_id, class: "kern-form-check__checkbox", disabled: !editable %>
+              <%= label_tag field_id, language["name"], class: "kern-label" %>
+            </div>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <% if editable %>
+        <div class="mt-3">
+          <%= kern_button type: :submit, text: t("adm.projekts.mitmachbox.languages.save"), icon: "save" %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if chosen.any? %>
+      <ul class="kern-list mt-4 mb-0">
+        <% chosen.each do |code| %>
+          <% counts = detail.dig("translation_status", code) || {} %>
+          <% total = %w[current stale missing].sum { |state| counts[state].to_i } %>
+          <li class="d-flex flex-wrap gap-3 align-items-center mb-2">
+            <span><%= t("adm.projekts.mitmachbox.languages.status",
+                        language: name_for.call(code), current: counts["current"].to_i, total: total) %></span>
+            <%= link_to t("adm.projekts.mitmachbox.languages.edit"),
+                  adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, code),
+                  class: "kern-link" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+<% end %>

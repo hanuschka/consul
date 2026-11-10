@@ -8,6 +8,12 @@ module Adm::Projekts::MitmachboxPhaseActions
 
   MITMACHBOX_DUPLICATE_PROTECTION_LEVELS = %w[open confirmation codes].freeze
   MITMACHBOX_ACCESS_CODES_MAX = 2000
+  # Publishing refusals that are explained on the questions tab, where the
+  # languages and the Leichte Sprache review are.
+  MITMACHBOX_PUBLISH_REFUSALS = %w[translations_incomplete easy_language_unreviewed].freeze
+  # A flash lives in the session cookie, so it names only so many entries.
+  MITMACHBOX_PUBLISH_MISSING_LIMIT = 10
+  MITMACHBOX_PUBLISH_MISSING_TEXT_LENGTH = 60
 
   def mitmachbox_overview
     authorize_phase(:update?)
@@ -170,7 +176,14 @@ module Adm::Projekts::MitmachboxPhaseActions
         alert: t("adm.projekts.mitmachbox.errors.not_found") and return
     end
 
-    mitmachbox_client.versions.publish(survey["id"], draft["id"])
+    begin
+      mitmachbox_client.versions.publish(survey["id"], draft["id"])
+    rescue Mitmachbox::ValidationError => e
+      raise unless MITMACHBOX_PUBLISH_REFUSALS.include?(e.api_code)
+
+      redirect_to mitmachbox_questions_adm_projekts_phase_path(@projekt_phase),
+        alert: mitmachbox_publish_refusal_message(e, survey["id"], draft["id"]) and return
+    end
     Mitmachbox::PublicSurveyService.expire!(@projekt_phase.mitmachbox_survey_id)
 
     redirect_to mitmachbox_questions_adm_projekts_phase_path(@projekt_phase),
@@ -281,6 +294,46 @@ module Adm::Projekts::MitmachboxPhaseActions
       redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
         alert: t("adm.projekts.mitmachbox.errors.not_found")
       nil
+    end
+
+    # translations_incomplete lists what is missing by language and German
+    # text, looked up in the draft by kind and id; without anything to name
+    # the plain text stands.
+    def mitmachbox_publish_refusal_message(error, survey_id, draft_id)
+      plain = mitmachbox_error_message(error)
+      return plain unless error.api_code == "translations_incomplete"
+
+      items = mitmachbox_missing_translation_items(error, survey_id, draft_id)
+      return plain if items.empty?
+
+      shown = items.first(MITMACHBOX_PUBLISH_MISSING_LIMIT)
+      rest = items.size - shown.size
+      shown << t("adm.projekts.mitmachbox.survey.publish_missing_more", count: rest) if rest.positive?
+
+      [t("adm.projekts.mitmachbox.survey.publish_missing"), *shown].join(" ")
+    rescue Mitmachbox::Error
+      plain
+    end
+
+    def mitmachbox_missing_translation_items(error, survey_id, draft_id)
+      missing = error.details.is_a?(Hash) ? Array(error.details["missing"]) : []
+      return [] if missing.empty?
+
+      detail = mitmachbox_client.versions.find(survey_id, draft_id)
+      texts = {}
+      Array(detail["questions"]).each do |question|
+        texts[["question", question["id"].to_s]] = question["prompt"]
+        Array(question["options"]).each { |option| texts[["option", option["id"].to_s]] = option["label"] }
+      end
+
+      missing.filter_map do |entry|
+        text = texts[[entry["kind"].to_s, entry["id"].to_s]].to_s
+        next if text.blank?
+
+        language = detail.dig("language_names", entry["lang"]).presence || entry["lang"].to_s
+        t("adm.projekts.mitmachbox.survey.publish_missing_item",
+          language: language, text: text.truncate(MITMACHBOX_PUBLISH_MISSING_TEXT_LENGTH))
+      end
     end
 
     def test_run_answers

@@ -23,7 +23,15 @@ module Adm::Projekts::MitmachboxErrorMessages
     "codes_off" => "codes_off",
     "batch_used" => "batch_used",
     "invalid_count" => "invalid_count",
-    "too_many" => "too_many"
+    "too_many" => "too_many",
+    "field_not_allowed" => "field_not_allowed",
+    "tafel_format" => "tafel_format",
+    "upload_busy" => "upload_busy",
+    "dauertafel_missing" => "dauertafel_missing",
+    "print_orders_disabled" => "print_orders_disabled",
+    "email_required" => "email_required",
+    "image_unavailable" => "file_unavailable",
+    "pdf_unavailable" => "file_unavailable"
   }.freeze
 
   private

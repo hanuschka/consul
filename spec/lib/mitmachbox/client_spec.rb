@@ -1,0 +1,125 @@
+require "rails_helper"
+
+describe Mitmachbox::Client do
+  let(:user) { instance_double(User, id: 5, name: "Ina Beispiel", email: "ina@example.org") }
+  let(:client) { described_class.new(acting_user: user) }
+  let(:ok_response) do
+    instance_double(HTTParty::Response, code: 200, success?: true, parsed_response: { "ok" => true }, body: "{}")
+  end
+  let(:unauthorized) do
+    instance_double(HTTParty::Response, code: 401, success?: false, parsed_response: {}, body: "")
+  end
+
+  before do
+    allow(Mitmachbox).to receive_messages(base_url: "https://box.test", org_id: 4)
+    allow(Mitmachbox::TokenProvider).to receive(:access_token).and_return("tok")
+    allow(Mitmachbox::TokenProvider).to receive(:invalidate!)
+  end
+
+  describe "resource accessors" do
+    it "exposes projects and print orders" do
+      expect(client.projects).to be_a(Mitmachbox::Resources::Projects)
+      expect(client.print_orders).to be_a(Mitmachbox::Resources::PrintOrders)
+    end
+  end
+
+  describe "#post_multipart" do
+    let(:sent) { [] }
+
+    def stub_post(*responses)
+      queue = responses.dup
+
+      allow(described_class).to receive(:post) do |url, **options|
+        file = options[:body][:file]
+        sent << {
+          url: url, options: options, content: file.read,
+          path: file.path, filename: file.original_filename, type: file.content_type
+        }
+        queue.shift
+      end
+    end
+
+    def upload(io = StringIO.new("PDFDATA"), **extra)
+      client.post_multipart("/projects/7/files", file: io, filename: "Mein Logo.png", content_type: "image/png", **extra)
+    end
+
+    it "posts the file as multipart with the acting headers and no Content-Type" do
+      stub_post(ok_response)
+
+      expect(upload(fields: { role: "asset" })).to eq({ "ok" => true })
+
+      request = sent.first
+      expect(request[:url]).to eq("https://box.test/api/manage/v1/orgs/4/projects/7/files")
+      expect(request[:options][:multipart]).to be(true)
+      expect(request[:options][:body][:role]).to eq("asset")
+      expect(request[:content]).to eq("PDFDATA")
+      expect(request[:filename]).to eq("Mein Logo.png")
+      expect(request[:path]).to end_with(".png")
+      expect(request[:type]).to eq("image/png")
+
+      headers = request[:options][:headers]
+      expect(headers).not_to have_key("Content-Type")
+      expect(headers).to include(
+        "Authorization" => "Bearer tok",
+        "X-Acting-External-Id" => "5",
+        "X-Acting-External-Name" => "Ina Beispiel",
+        "X-Acting-External-Email" => "ina@example.org"
+      )
+    end
+
+    it "waits up to 120 seconds for the answer" do
+      stub_post(ok_response)
+
+      upload
+
+      expect(sent.first[:options][:read_timeout]).to eq(120)
+    end
+
+    it "retries once after a 401 with the file rewound" do
+      stub_post(unauthorized, ok_response)
+
+      upload
+
+      expect(sent.size).to eq(2)
+      expect(sent.pluck(:content)).to eq(%w[PDFDATA PDFDATA])
+      expect(Mitmachbox::TokenProvider).to have_received(:invalidate!).once
+    end
+
+    it "raises the platform error on a failure" do
+      failure = instance_double(
+        HTTParty::Response, code: 422, success?: false, body: "{}", headers: {},
+        parsed_response: { "code" => "tafel_format", "message" => "Format" }
+      )
+      stub_post(failure)
+      allow(Mitmachbox::ErrorReporter).to receive(:report_error)
+
+      expect { upload }.to raise_error(Mitmachbox::ValidationError) { |error|
+        expect(error.api_code).to eq("tafel_format")
+      }
+    end
+
+    it "needs an acting user" do
+      expect do
+        described_class.new.post_multipart(
+          "/x", file: StringIO.new("a"), filename: "a.pdf", content_type: "application/pdf"
+        )
+      end.to raise_error(Mitmachbox::Error, /acting_user/)
+    end
+
+    it "wraps network errors" do
+      allow(described_class).to receive(:post).and_raise(Net::ReadTimeout)
+      allow(Mitmachbox::ErrorReporter).to receive(:report_exception)
+
+      expect { upload }.to raise_error(Mitmachbox::ConnectionError)
+    end
+
+    it "drops path segments from the filename" do
+      stub_post(ok_response)
+
+      client.post_multipart("/x", file: StringIO.new("a"), filename: "../../evil.pdf", content_type: "application/pdf")
+
+      expect(sent.first[:filename]).to eq("evil.pdf")
+      expect(sent.first[:path]).to end_with(".pdf")
+    end
+  end
+end

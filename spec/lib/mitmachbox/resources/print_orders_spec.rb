@@ -1,0 +1,30 @@
+require "rails_helper"
+
+describe Mitmachbox::Resources::PrintOrders do
+  let(:client) { instance_double(Mitmachbox::Client) }
+  let(:print_orders) { described_class.new(client) }
+
+  it "lists the orders with the options" do
+    answer = { "data" => [], "options" => { "kinds" => [] } }
+    allow(client).to receive(:get).and_return(answer)
+
+    expect(print_orders.list(7)).to eq(answer)
+    expect(client).to have_received(:get).with("/projects/7/print-orders")
+  end
+
+  it "creates an order" do
+    attributes = { kind: "tafel", quantity: 2, delivery_address: "Weg 1", contact_name: "Ina" }
+    allow(client).to receive(:post).and_return({ "id" => 9 })
+
+    expect(print_orders.create(7, attributes)).to eq({ "id" => 9 })
+    expect(client).to have_received(:post).with("/projects/7/print-orders", body: attributes)
+  end
+
+  it "percent-encodes the project id" do
+    allow(client).to receive(:get).and_return({})
+
+    print_orders.list("a/b")
+
+    expect(client).to have_received(:get).with("/projects/a%2Fb/print-orders")
+  end
+end

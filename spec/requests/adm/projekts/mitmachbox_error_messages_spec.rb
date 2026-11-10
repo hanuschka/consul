@@ -20,7 +20,15 @@ describe "Adm Mitmachbox error messages", type: :request do
     "unknown_language" => "Diese Sprache gehört nicht (mehr) zur Umfrage.",
     "project_archived" => "Das Projekt ist auf der Mitmachbox-Plattform archiviert.",
     "invalid_project" => "Die Projektdaten wurden von der Mitmachbox-Plattform abgelehnt.",
-    "foreign_project" => "Die Umfrage gehört auf der Mitmachbox-Plattform zu einem fremden Projekt und kann nicht verknüpft werden."
+    "foreign_project" => "Die Umfrage gehört auf der Mitmachbox-Plattform zu einem fremden Projekt und kann nicht verknüpft werden.",
+    "field_not_allowed" => "Dieses Feld lässt sich aus Consul nicht ändern.",
+    "tafel_format" => "Die PDF hat nicht das Tafelformat (eine Seite, 420 × 594 mm, für die Folie 380 × 280 mm, jeweils mit oder ohne 3 mm Beschnitt).",
+    "upload_busy" => "Gerade wird eine andere Datei geprüft. Bitte gleich noch einmal versuchen.",
+    "dauertafel_missing" => "Für die Folie braucht die Organisation zuerst eine Dauertafel.",
+    "print_orders_disabled" => "Bestellungen sind gerade nicht möglich.",
+    "email_required" => "Für die Bestellbestätigung fehlt eine E-Mail-Adresse in Ihrem Consul-Konto.",
+    "image_unavailable" => "Die Datei lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.",
+    "pdf_unavailable" => "Die Datei lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen."
   }.each do |api_code, text|
     it "maps #{api_code} to its text" do
       expect(message_for(api_code)).to eq(text)

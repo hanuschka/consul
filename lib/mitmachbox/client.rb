@@ -6,6 +6,9 @@ class Mitmachbox::Client
   open_timeout 5
   read_timeout 15
 
+  # The platform checks an uploaded PDF before it answers, which can take up to
+  # 110 seconds.
+  UPLOAD_READ_TIMEOUT = 120
   MUTATING_VERBS = [:post, :patch, :put, :delete].freeze
   NETWORK_ERRORS = [
     Timeout::Error,
@@ -67,6 +70,14 @@ class Mitmachbox::Client
     @access_codes ||= Mitmachbox::Resources::AccessCodes.new(self)
   end
 
+  def projects
+    @projects ||= Mitmachbox::Resources::Projects.new(self)
+  end
+
+  def print_orders
+    @print_orders ||= Mitmachbox::Resources::PrintOrders.new(self)
+  end
+
   def get(path, query: nil)
     perform(:get, path, query:)
   end
@@ -91,16 +102,29 @@ class Mitmachbox::Client
     perform(:delete, path)
   end
 
+  # Posts a file (plus optional plain fields) as multipart/form-data. `file` is
+  # any readable IO; it is copied to a tempfile because HTTParty names the part
+  # after the file's path and needs the extension for the type.
+  def post_multipart(path, file:, filename:, content_type:, fields: {})
+    upload = build_upload(file, filename:, content_type:)
+
+    begin
+      perform(:post, path, multipart: fields.merge(file: upload))
+    ensure
+      upload.close!
+    end
+  end
+
   private
 
-    def perform(verb, path, query: nil, body: nil, raw: false)
+    def perform(verb, path, query: nil, body: nil, raw: false, multipart: nil)
       ensure_acting_user!(verb, path)
 
-      response = execute(verb, path, query:, body:)
+      response = execute(verb, path, query:, body:, multipart:)
 
       if response.code == 401
         Mitmachbox::TokenProvider.invalidate!
-        response = execute(verb, path, query:, body:)
+        response = execute(verb, path, query:, body:, multipart:)
       end
 
       handle_response(response, context: path, raw:)
@@ -110,10 +134,21 @@ class Mitmachbox::Client
       raise Mitmachbox::ConnectionError, "Mitmachbox request failed: #{e.class}"
     end
 
-    def execute(verb, path, query:, body:)
-      request_options = { headers: headers_for(verb) }
+    def execute(verb, path, query:, body:, multipart: nil)
+      request_options = { headers: headers_for(verb, json: multipart.nil?) }
       request_options[:query] = query if query.present?
       request_options[:body] = body.to_json unless body.nil?
+
+      if multipart
+        # HTTParty writes the multipart boundary only when Content-Type is left
+        # to it. Rewound per attempt: the 401 retry would otherwise post an
+        # exhausted handle as an empty file.
+        multipart.each_value { |value| value.rewind if value.respond_to?(:rewind) }
+
+        request_options[:body] = multipart
+        request_options[:multipart] = true
+        request_options[:read_timeout] = UPLOAD_READ_TIMEOUT
+      end
 
       self.class.public_send(verb, url_for(path), **request_options)
     end
@@ -132,14 +167,14 @@ class Mitmachbox::Client
       "#{Mitmachbox.base_url}/api/manage/v1/orgs/#{Mitmachbox.org_id}#{path}"
     end
 
-    def headers_for(verb)
+    def headers_for(verb, json: true)
       headers = {
         "Authorization" => "Bearer #{Mitmachbox::TokenProvider.access_token}",
         "Accept" => "application/json"
       }
 
       if mutating?(verb)
-        headers["Content-Type"] = "application/json"
+        headers["Content-Type"] = "application/json" if json
         return headers if @anonymous
 
         headers["X-Acting-External-Id"] = @acting_user.id.to_s
@@ -148,6 +183,23 @@ class Mitmachbox::Client
       end
 
       headers
+    end
+
+    def build_upload(source, filename:, content_type:)
+      name = File.basename(filename.to_s.tr("\\", "/")).presence || "upload"
+      extension = File.extname(name)
+      extension = "" unless extension.match?(/\A\.[A-Za-z0-9]{1,8}\z/)
+
+      upload = Tempfile.new(["mitmachbox-upload", extension])
+      upload.binmode
+      IO.copy_stream(source, upload)
+      upload.rewind
+
+      # HTTParty reads these two for the part's filename and Content-Type.
+      upload.define_singleton_method(:original_filename) { name }
+      upload.define_singleton_method(:content_type) { content_type }
+
+      upload
     end
 
     def mutating?(verb)

@@ -340,6 +340,13 @@ en:
           batch_used: This batch has already been used and is kept.
           invalid_count: Please enter a number from 1 to 2000.
           too_many: No more participation codes are possible, the limit has been reached.
+          field_not_allowed: This field cannot be changed from Consul.
+          tafel_format: The PDF does not have the board format (one page, 420 × 594 mm, for the foil 380 × 280 mm, each with or without 3 mm bleed).
+          upload_busy: Another file is being checked right now. Please try again in a moment.
+          dauertafel_missing: The organisation needs a permanent board before it can order the foil.
+          print_orders_disabled: Orders are not possible at the moment.
+          email_required: An email address is missing in your Consul account for the order confirmation.
+          file_unavailable: The file cannot be generated right now. Please try again later.
           not_configured: The Mitmachbox integration is not configured on this instance.
       mitmachbox_questions:
         new:

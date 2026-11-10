@@ -351,6 +351,13 @@ de:
           batch_used: Dieser Stapel wurde schon verwendet und bleibt erhalten.
           invalid_count: Bitte geben Sie eine Anzahl von 1 bis 2000 an.
           too_many: Mehr Teilnahmecodes sind nicht möglich, die Obergrenze ist erreicht.
+          field_not_allowed: Dieses Feld lässt sich aus Consul nicht ändern.
+          tafel_format: Die PDF hat nicht das Tafelformat (eine Seite, 420 × 594 mm, für die Folie 380 × 280 mm, jeweils mit oder ohne 3 mm Beschnitt).
+          upload_busy: Gerade wird eine andere Datei geprüft. Bitte gleich noch einmal versuchen.
+          dauertafel_missing: Für die Folie braucht die Organisation zuerst eine Dauertafel.
+          print_orders_disabled: Bestellungen sind gerade nicht möglich.
+          email_required: Für die Bestellbestätigung fehlt eine E-Mail-Adresse in Ihrem Consul-Konto.
+          file_unavailable: Die Datei lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.
           not_configured: Die Mitmachbox-Integration ist auf dieser Instanz nicht konfiguriert.
       mitmachbox_questions:
         new:

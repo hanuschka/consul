@@ -118,6 +118,7 @@ en:
           finished: Thank you for taking part!
           restart: Start again
           no_questions: There are no questions yet.
+          language_label: Language in the test run
         mitmachbox_deployments:
           title: Boxes & schedule
           hint_text: >

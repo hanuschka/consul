@@ -120,6 +120,7 @@ de:
           finished: Vielen Dank für Ihre Teilnahme!
           restart: Erneut starten
           no_questions: Es gibt noch keine Fragen.
+          language_label: Sprache im Probedurchlauf
         mitmachbox_deployments:
           title: Boxen & Zeitplan
           hint_text: >

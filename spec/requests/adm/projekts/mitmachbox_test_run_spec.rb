@@ -24,9 +24,8 @@ describe "Adm Mitmachbox test run", type: :request do
   end
 
   let(:surveys) { instance_double(Mitmachbox::Resources::Surveys, find: survey) }
-  let(:versions) do
-    instance_double(Mitmachbox::Resources::Versions, find: { "id" => 30, "questions" => questions })
-  end
+  let(:version_detail) { { "id" => 30, "questions" => questions } }
+  let(:versions) { instance_double(Mitmachbox::Resources::Versions, find: version_detail) }
   let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, versions: versions) }
 
   before do
@@ -163,5 +162,104 @@ current: 1))
     page = Capybara.string(test_run)
 
     expect(page).to have_link(href: mitmachbox_questions_adm_projekts_phase_path(projekt_phase))
+  end
+
+  context "when the version has extra languages" do
+    let(:tr_prompt) { "Kütüphaneyi kullanıyor musunuz?" }
+    let(:translated_questions) do
+      questions.deep_dup.tap do |list|
+        list[0]["prompt_i18n"] = {
+          "tr" => { "text" => tr_prompt, "state" => "current" },
+          "uk" => { "text" => "Ви користуєтеся бібліотекою?", "state" => "stale" }
+        }
+        list[0]["options"][0]["label_i18n"] = {
+          "tr" => { "text" => "Evet", "state" => "current" },
+          "uk" => { "text" => "Так", "state" => "stale" }
+        }
+        list[0]["options"][1]["label_i18n"] = { "tr" => { "text" => "", "state" => "missing" } }
+      end
+    end
+    let(:version_detail) do
+      { "id" => 30, "questions" => translated_questions, "languages" => %w[tr uk],
+        "language_names" => { "de" => "Deutsch", "tr" => "Türkisch", "uk" => "Ukrainisch" },
+        "ui_texts" => { "tr" => { "next" => "Sonraki soru" }, "uk" => { "next" => "Наступне питання" } } }
+    end
+
+    def box_attribute(page, name)
+      page.find("form[data-controller~='adm--mitmachbox-box']")["data-adm--mitmachbox-box-#{name}-value"]
+    end
+
+    def box_data(page, name)
+      JSON.parse(box_attribute(page, name))
+    end
+
+    it "offers German and the version's languages in a select" do
+      page = Capybara.string(test_run(started: 1))
+
+      expect(page).to have_select(t_run(:language_label), options: %w[Deutsch Türkisch Ukrainisch], selected: "Deutsch")
+    end
+
+    it "hands the box its languages, names and screen texts" do
+      page = Capybara.string(test_run(started: 1))
+
+      expect(box_data(page, "languages")).to eq %w[de tr uk]
+      expect(box_data(page, "language-names")).to eq("de" => "Deutsch", "tr" => "Türkisch", "uk" => "Ukrainisch")
+      expect(box_data(page, "ui-texts")).to eq(
+        "tr" => { "next" => "Sonraki soru" }, "uk" => { "next" => "Наступне питання" }
+      )
+    end
+
+    it "hands the box a current translation, and the German text where it is stale or missing" do
+      question = box_data(Capybara.string(test_run(started: 1)), "question")
+
+      expect(question["prompt"]).to eq "Nutzen Sie die Bibliothek?"
+      expect(question["prompts"]).to eq(
+        "de" => "Nutzen Sie die Bibliothek?", "tr" => tr_prompt, "uk" => "Nutzen Sie die Bibliothek?"
+      )
+      expect(question["options"].map { |option| option["labels"] }).to eq [
+        { "de" => "Ja", "tr" => "Evet", "uk" => "Ja" },
+        { "de" => "Nein", "tr" => "Nein", "uk" => "Nein" }
+      ]
+    end
+
+    it "runs in the chosen language and keeps it from step to step" do
+      page = Capybara.string(test_run(started: 1, lang: "tr"))
+
+      expect(page).to have_select(t_run(:language_label), selected: "Türkisch")
+      expect(box_attribute(page, "language")).to eq "tr"
+      expect(page).to have_field("lang", type: :hidden, with: "tr")
+      expect(page).to have_css("legend", text: tr_prompt)
+      expect(page).to have_css("label", text: "1: Evet")
+    end
+
+    it "keeps the language on the welcome screen and when starting again" do
+      expect(Capybara.string(test_run(lang: "uk"))).to have_field("lang", type: :hidden, with: "uk")
+
+      finished = Capybara.string(test_run(answered: 1, answers: { "1" => ["12"] }, lang: "uk"))
+      expect(finished).to have_link(href: /mitmachbox_test_run\?.*lang=uk/)
+    end
+
+    it "restarts at the first question when the language is changed" do
+      page = Capybara.string(test_run(answered: 1, answers: { "1" => ["11"] }, lang: "tr"))
+      change = page.find("form[data-controller='shared--auto-submit-form']")
+
+      expect(change["action"]).to eq mitmachbox_test_run_adm_projekts_phase_path(projekt_phase)
+      expect(change).to have_field("version", type: :hidden, with: "draft")
+      expect(change).to have_field("started", type: :hidden, with: "1")
+      expect(change).not_to have_field("answered", type: :hidden)
+    end
+
+    it "falls back to German for a language the version does not have" do
+      page = Capybara.string(test_run(started: 1, lang: "xx"))
+
+      expect(box_attribute(page, "language")).to eq "de"
+      expect(page).to have_select(t_run(:language_label), selected: "Deutsch")
+    end
+  end
+
+  it "offers no language select for a version in German only" do
+    page = Capybara.string(test_run(started: 1))
+
+    expect(page).not_to have_select(t_run(:language_label))
   end
 end

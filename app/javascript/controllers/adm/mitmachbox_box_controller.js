@@ -21,11 +21,19 @@ export default class extends Controller {
     question: Object,
     step: Number,
     total: Number,
-    missing: Boolean
+    missing: Boolean,
+    // The box's language of this run: the version's language codes (German
+    // first), the code shown, the platform's screen texts per language
+    // ({ lang: { key: text } }). The question carries its current texts per
+    // language (prompts / labels). Changing the language reloads the run, so
+    // the controller only draws the one it is given.
+    languages: Array,
+    language: { type: String, default: "de" },
+    uiTexts: Object
   }
 
   connect() {
-    this.firmware = new Firmware()
+    this.firmware = new Firmware({ lang: this.languageCode, texts: this.uiTextsValue[this.languageCode] || {} })
     this.sequence = 0
     this.queue = Promise.resolve()
     this.selection = this.currentSelection()
@@ -77,8 +85,14 @@ export default class extends Controller {
     })
   }
 
+  // A language the version does not have is drawn in German.
+  get languageCode() {
+    const known = !this.hasLanguagesValue || this.languagesValue.includes(this.languageValue)
+    return known ? this.languageValue : "de"
+  }
+
   get question() {
-    this.preparedQuestion ||= prepareQuestion(this.questionValue)
+    this.preparedQuestion ||= prepareQuestion(this.questionValue, this.languageCode, this.uiTextsValue[this.languageCode])
     return this.preparedQuestion
   }
 

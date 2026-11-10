@@ -34,6 +34,26 @@ const FONT_CARD = "helvR14"
 const FONT_META = "helvR14"
 const FONT_NUMBER = "helvB18"
 
+// Font of a box text by its language, as the server's BoxGlyphs.font_for and
+// the platform's gfx.ts do: German and Leichte Sprache ("ls", German too) keep
+// the Latin-1 helv fonts (_tf), Ukrainian, Russian and Bulgarian get the
+// Arimo-based Cyrillic fonts, every other language the extended helv fonts
+// (_te).
+const LATIN_TF_LANGS = ["de", "ls"]
+const CYRILLIC_LANGS = ["uk", "ru", "bg"]
+
+/** The font for role (the helv font the German screen uses, "helvB24" ...) in lang. */
+export function fontFor(lang, role) {
+  if (LATIN_TF_LANGS.includes(lang)) return role
+  if (CYRILLIC_LANGS.includes(lang)) return role.replace(/^helv/, "mmbCyr")
+  return `${role}_te`
+}
+
+// German text (firmware survey_json::germanText): German, or Leichte Sprache
+// ("ls", German in easy language). Only these have the multiple choice note
+// cut off the end of a prompt.
+const isGermanText = (lang) => lang === "de" || lang === "ls"
+
 const TXT_WELCOME = "Herzlich willkommen!"
 const TXT_WELCOME_SUB = "Ihre Meinung ist gefragt."
 const TXT_STEP_NEXT = "Weiter zur nächsten Frage"
@@ -93,7 +113,8 @@ function base64Bytes(string) {
 function getFont(name) {
   if (fontCache[name]) return fontCache[name]
 
-  const d = base64Bytes(fontData[`${name}_tf`])
+  // "helvB24" is the Latin-1 font (_tf); fontFor names the others in full.
+  const d = base64Bytes(fontData[name in fontData ? name : `${name}_tf`])
   const s8 = (v) => (v > 127 ? v - 256 : v)
   const font = {
     d,
@@ -104,6 +125,7 @@ function getFont(name) {
     descentPara: s8(d[16]),
     upperA: (d[17] << 8) | d[18],
     lowerA: (d[19] << 8) | d[20],
+    unicode: (d[21] << 8) | d[22],
     glyphs: new Map()
   }
   fontCache[name] = font
@@ -121,6 +143,31 @@ function findGlyph(font, encoding) {
       if (d[p + 1] === 0 || d[p + 1] === undefined) break
       if (d[p] === encoding) { glyph = decodeGlyph(font, p + 2); break }
       p += d[p + 1]
+    }
+  } else if (encoding <= 0xffff) {
+    // u8g2_font_get_glyph_data: a jump table of (offset, last code point)
+    // pairs, ending with code point 0xffff, then glyphs with a 2-byte code.
+    const d = font.d
+    const word = (at) => ((d[at] ?? 0) << 8) | (d[at + 1] ?? 0)
+    let table = 23 + font.unicode
+    let p = table
+    let e
+    do {
+      // A truncated font: no glyph rather than a walk off the end.
+      if (table + 4 > d.length) {
+        p = d.length
+        break
+      }
+      p += word(table)
+      e = word(table + 2)
+      table += 4
+    } while (e < encoding)
+    for (;;) {
+      e = word(p)
+      if (e === 0) break
+      if (e === encoding) { glyph = decodeGlyph(font, p + 3); break }
+      if (!d[p + 2]) break
+      p += d[p + 2]
     }
   }
   font.glyphs.set(encoding, glyph)
@@ -590,23 +637,55 @@ function drawLinesCentered(g, cx, left, right, baseline, lines, n, lineHeight) {
   }
 }
 
+// The language a run shows: its code and its box texts (the platform's
+// `ui_texts[lang]`, keys like the firmware's TXT_* in lower case). A text that
+// is missing, or has other placeholders than the German one, falls back to
+// German, as the firmware and the platform's screens.ts do.
+export const GERMAN = { lang: "de", texts: {} }
+
+const placeholders = (text) => text.split("%d").length - 1
+
+// The translated text when it is usable: exactly `count` %d and no other %.
+function translated(language, key, count) {
+  if (language.lang === "de") return null
+  const text = language.texts?.[key]
+  if (!text || placeholders(text) !== count || text.split("%d").join("").includes("%")) return null
+  return text
+}
+
+const boxText = (language, key, german) => translated(language, key, 0) ?? german
+
+// The firmware fills %d itself, in order.
+function numbered(template, values) {
+  let i = 0
+  return template.replace(/%d/g, () => String(values[i++]))
+}
+
 const cardX = (i) => CARD_X0 + i * (CARD_W + CARD_GAP)
 const cardVisL = (i) => Math.max(cardX(i), HIDDEN)
 const cardVisR = (i) => Math.min(cardX(i) + CARD_W, W - HIDDEN)
 const cardCenter = (i) => idiv(cardVisL(i) + cardVisR(i), 2)
 const metaRightX = () => (W - MARGIN_R - META_ACTION_W) & ~7
 
-export function prepareQuestion(question) {
+// The question as the box draws it in `lang`: `prompts` / `labels` hold the
+// current text per language (German where a translation is stale or missing),
+// `prompt` / `label` the German text. `texts` is ui_texts[lang].
+export function prepareQuestion(question, lang = "de", texts = {}) {
+  const pick = (german, byLanguage) => fixChars(byLanguage?.[lang] ?? german)
   return {
-    prompt: fixChars(question.prompt),
+    prompt: pick(question.prompt, question.prompts),
     multiple: !!question.multiple,
-    options: (question.options || []).slice(0, MAX_OPTIONS).map((option) => ({ label: fixChars(option.label) }))
+    options: (question.options || []).slice(0, MAX_OPTIONS).map((option) => ({ label: pick(option.label, option.labels) })),
+    language: { lang, texts: texts || {} }
   }
 }
 
+// "(Mehrere Antworten möglich)" at the end of a multiple choice prompt is left
+// out: the note beside the progress says it already. German text only: a
+// translation never carries the note.
 function promptText(question) {
   let prompt = question.prompt
-  if (!question.multiple) return prompt
+  if (!question.multiple || !isGermanText(question.language?.lang || "de")) return prompt
   prompt = asciiTrim(prompt)
   const open = prompt.lastIndexOf("(")
   if (open >= 0 && prompt.endsWith(")")) {
@@ -617,8 +696,23 @@ function promptText(question) {
 }
 
 export class Firmware {
+  constructor(language = GERMAN) {
+    this.language = language
+  }
+
+  // The font of a role (the German screen's helv font) in the run's language.
+  font(role) { return fontFor(this.language.lang, role) }
+
+  text(key, german) { return boxText(this.language, key, german) }
+
+  progress(shown, total) {
+    const template = total > 0 ? translated(this.language, "progress", 2) : translated(this.language, "progress_open", 1)
+    if (template) return numbered(template, total > 0 ? [shown, total] : [shown])
+    return total > 0 ? `Frage ${shown} von ${total}` : `Frage ${shown}`
+  }
+
   fitPrompt(g, question) {
-    const fonts = [FONT_PROMPT, FONT_PROMPT2, FONT_PROMPT3]
+    const fonts = [FONT_PROMPT, FONT_PROMPT2, FONT_PROMPT3].map((role) => this.font(role))
     const heights = [34, 30, 24]
     const width = W - MARGIN_X - MARGIN_R
     const text = promptText(question)
@@ -653,11 +747,11 @@ export class Firmware {
     const left = cardVisL(i)
     const right = cardVisR(i)
     const cx = cardCenter(i)
-    g.setFont(FONT_NUMBER)
+    g.setFont(this.font(FONT_NUMBER))
     const numberAscent = g.ascent()
     g.printCentered(String(i + 1), cx, NUM_BASE_CARD)
 
-    g.setFont(FONT_CARD)
+    g.setFont(this.font(FONT_CARD))
     const wrapped = wrapText(g, question.options[i].label, right - left - 12)
     const roomTop = top + 6
     const roomBot = NUM_BASE_CARD - numberAscent - 4
@@ -677,24 +771,24 @@ export class Firmware {
   drawMetaLeft(g, question, shown, total, cardsTop) {
     const baseline = cardsTop - 11
     g.setInk(false)
-    g.setFont(FONT_META)
-    const progress = total > 0 ? `Frage ${shown} von ${total}` : `Frage ${shown}`
+    g.setFont(this.font(FONT_META))
+    const progress = this.progress(shown, total)
     g.print(MARGIN_X, baseline, progress)
     if (question.multiple) {
       const x = MARGIN_X + g.width(progress) + 14
       g.fillRect(x, baseline - 15, 1, 18, BLACK)
-      g.print(x + 15, baseline, TXT_MULTI)
+      g.print(x + 15, baseline, this.text("multi", TXT_MULTI))
     }
   }
 
   drawMetaRight(g, shown, total, requiredHint, cardsTop) {
     const y = cardsTop - 11
     g.setInk(false)
-    g.setFont(FONT_META)
-    let text = TXT_REQUIRED
+    g.setFont(this.font(FONT_META))
+    let text = this.text("required", TXT_REQUIRED)
     let arrow = false
     if (!requiredHint) {
-      text = total > 0 && shown >= total ? TXT_LAST : TXT_NEXT
+      text = total > 0 && shown >= total ? this.text("last", TXT_LAST) : this.text("next", TXT_NEXT)
       arrow = true
     }
     let x = W - MARGIN_R
@@ -728,10 +822,10 @@ export class Firmware {
     if (down) g.fillTriangle(cx - 10, cy - 6, cx + 10, cy - 6, cx, cy + 8, WHITE)
     else g.fillTriangle(cx - 6, cy - 10, cx - 6, cy + 10, cx + 8, cy, WHITE)
     g.setInk(false)
-    g.setFont(FONT_NUMBER)
+    g.setFont(this.font(FONT_NUMBER))
     const heading = wrapText(g, head, tw)
     drawLinesLeft(g, tx, headY, heading.lines, heading.shown, 26)
-    g.setFont(FONT_TEXT)
+    g.setFont(this.font(FONT_TEXT))
     const body = wrapText(g, text, tw)
     drawLinesLeft(g, tx, headY + heading.shown * 26, body.lines, body.shown, 26)
   }
@@ -739,29 +833,29 @@ export class Firmware {
   drawWelcome(g) {
     g.fillScreen(WHITE)
     g.setInk(false)
-    g.setFont(FONT_PROMPT)
+    g.setFont(this.font(FONT_PROMPT))
     let y = MARGIN_TOP + g.ascent()
-    let wrapped = wrapText(g, TXT_WELCOME, W - MARGIN_X - MARGIN_R)
+    let wrapped = wrapText(g, this.text("welcome", TXT_WELCOME), W - MARGIN_X - MARGIN_R)
     drawLinesLeft(g, MARGIN_X, y, wrapped.lines, wrapped.shown, 34)
     y += (wrapped.shown - 1) * 34 + 40
-    g.setFont(FONT_TEXT)
-    wrapped = wrapText(g, TXT_WELCOME_SUB, W - MARGIN_X - MARGIN_R)
+    g.setFont(this.font(FONT_TEXT))
+    wrapped = wrapText(g, this.text("welcome_sub", TXT_WELCOME_SUB), W - MARGIN_X - MARGIN_R)
     drawLinesLeft(g, MARGIN_X, y, wrapped.lines, wrapped.shown, 24)
 
-    g.setFont(FONT_NUMBER)
+    g.setFont(this.font(FONT_NUMBER))
     const numbersTop = NUM_BASE_HOME - g.ascent()
-    this.drawWelcomeStep(g, false, KEY6_Y - 6, TXT_STEP_NEXT, TXT_STEP_NEXT_SUB)
-    this.drawWelcomeStep(g, true, numbersTop - 36 - 26 - 5, TXT_STEP_PICK, TXT_STEP_PICK_SUB)
+    this.drawWelcomeStep(g, false, KEY6_Y - 6, this.text("step_next", TXT_STEP_NEXT), this.text("step_next_sub", TXT_STEP_NEXT_SUB))
+    this.drawWelcomeStep(g, true, numbersTop - 36 - 26 - 5, this.text("step_pick", TXT_STEP_PICK), this.text("step_pick_sub", TXT_STEP_PICK_SUB))
 
     const by = KEY6_Y - idiv(START_H, 2)
     g.fillRoundRect(START_X, by, W - START_X + CARD_R, START_H, CARD_R, BLACK)
     g.setInk(true)
-    g.setFont(FONT_PROMPT)
-    g.print(START_X + 18, by + idiv(START_H + g.ascent(), 2), TXT_START)
+    g.setFont(this.font(FONT_PROMPT))
+    g.print(START_X + 18, by + idiv(START_H + g.ascent(), 2), this.text("start", TXT_START))
     g.fillTriangle(W - 40, by + 22, W - 40, by + START_H - 22, W - 14, KEY6_Y, WHITE)
 
     g.setInk(false)
-    g.setFont(FONT_NUMBER)
+    g.setFont(this.font(FONT_NUMBER))
     for (let i = 0; i < 5; i++) {
       const cx = cardCenter(i)
       g.printCentered(String(i + 1), cx, NUM_BASE_HOME)
@@ -777,10 +871,10 @@ export class Firmware {
     g.thickLine(cx - 27, cy + 2, cx - 8, cy + 22, 11, WHITE)
     g.thickLine(cx - 8, cy + 22, cx + 28, cy - 20, 11, WHITE)
     g.setInk(false)
-    g.setFont(FONT_PROMPT)
-    g.printCentered(TXT_THANKS, cx, 306)
-    g.setFont(FONT_TEXT)
-    g.printCentered(TXT_THANKS_SUB, cx, 348)
+    g.setFont(this.font(FONT_PROMPT))
+    g.printCentered(this.text("thanks", TXT_THANKS), cx, 306)
+    g.setFont(this.font(FONT_TEXT))
+    g.printCentered(this.text("thanks_sub", TXT_THANKS_SUB), cx, 348)
   }
 }
 
@@ -792,10 +886,10 @@ function missingCharacters(g, text) {
   return [...missing]
 }
 
-function analyzeCard(g, label, index, cardsTop) {
-  g.setFont(FONT_NUMBER)
+function analyzeCard(g, label, index, cardsTop, lang = "de") {
+  g.setFont(fontFor(lang, FONT_NUMBER))
   const room = NUM_BASE_CARD - g.ascent() - 4 - (cardsTop + 6)
-  g.setFont(FONT_CARD)
+  g.setFont(fontFor(lang, FONT_CARD))
   const splitWords = new Set()
   const wrapped = wrapText(g, label, cardVisR(index) - cardVisL(index) - 12, splitWords)
   return {
@@ -807,10 +901,10 @@ function analyzeCard(g, label, index, cardsTop) {
   }
 }
 
-export function analyzeQuestion(rawQuestion) {
-  const question = prepareQuestion(rawQuestion)
+export function analyzeQuestion(rawQuestion, lang = "de") {
+  const question = prepareQuestion(rawQuestion, lang)
   const g = new Gfx()
-  const fit = new Firmware().fitPrompt(g, question)
+  const fit = new Firmware(question.language).fitPrompt(g, question)
   const splitWords = new Set()
   g.setFont(fit.font)
   wrapText(g, promptText(question), W - MARGIN_X - MARGIN_R, splitWords)
@@ -819,13 +913,13 @@ export function analyzeQuestion(rawQuestion) {
     shrunk: fit.shrunk,
     splitWords: [...splitWords],
     missing: missingCharacters(g, question.prompt),
-    options: question.options.map((option, index) => analyzeCard(g, option.label, index, fit.cardsTop))
+    options: question.options.map((option, index) => analyzeCard(g, option.label, index, fit.cardsTop, lang))
   }
 }
 
-export function analyzeOption(rawQuestion, label, index) {
-  const question = prepareQuestion({ ...rawQuestion, options: [] })
+export function analyzeOption(rawQuestion, label, index, lang = "de") {
+  const question = prepareQuestion({ ...rawQuestion, options: [] }, lang)
   const g = new Gfx()
-  const fit = new Firmware().fitPrompt(g, question)
-  return analyzeCard(g, fixChars(label), Math.min(Math.max(index, 0), MAX_OPTIONS - 1), fit.cardsTop)
+  const fit = new Firmware(question.language).fitPrompt(g, question)
+  return analyzeCard(g, fixChars(label), Math.min(Math.max(index, 0), MAX_OPTIONS - 1), fit.cardsTop, lang)
 }

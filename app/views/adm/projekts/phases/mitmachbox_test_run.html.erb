@@ -8,6 +8,15 @@
 <% fonts_url = asset_path("mitmachbox/u8g2_fonts.json") %>
 <% next_label = t(".next") %>
 <% start_label = t(".start") %>
+<% languages = @test_run_languages %>
+<% language = @test_run_language %>
+<% language_names = languages.index_with { |code| @test_run_language_names[code].presence || code } %>
+<% multilingual = languages.size > 1 %>
+<%# Everything the box needs to draw every language: its screen texts and the question texts. %>
+<% box_language_data = { "adm--mitmachbox-box-languages-value" => languages.to_json,
+                         "adm--mitmachbox-box-language-names-value" => language_names.to_json,
+                         "adm--mitmachbox-box-ui-texts-value" => @test_run_ui_texts.to_json,
+                         "adm--mitmachbox-box-language-value" => language } %>
 
 <%= render Adm::HeaderComponent.new(title: @projekt_phase.title, breadcrumbs: @breadcrumbs) %>
 
@@ -21,6 +30,24 @@
 
     <p class="kern-body kern-body--small mb-4"><%= t(".hint") %></p>
 
+    <% if multilingual && @test_run.questions.any? %>
+      <%# Changing the language starts the run again at the first question, in that language. %>
+      <%= form_with url: mitmachbox_test_run_adm_projekts_phase_path(@projekt_phase),
+            method: :get,
+            class: "mb-4",
+            data: { controller: "shared--auto-submit-form",
+                    action: "change->shared--auto-submit-form#submit" } do %>
+        <%= hidden_field_tag "version", @test_run_version, id: nil %>
+        <%= hidden_field_tag "started", 1, id: nil unless welcome %>
+
+        <label for="mitmachbox-test-run-language" class="kern-label me-2"><%= t(".language_label") %></label>
+        <%= select_tag "lang",
+              options_for_select(languages.map { |code| [language_names[code], code] }, language),
+              id: "mitmachbox-test-run-language",
+              class: "kern-select" %>
+      <% end %>
+    <% end %>
+
     <% if @test_run.questions.empty? %>
       <%= empty_state(title: t(".no_questions"), icon: "quiz") %>
     <% elsif welcome %>
@@ -28,8 +55,9 @@
             method: :get,
             data: { controller: "adm--mitmachbox-box",
                     "adm--mitmachbox-box-fonts-url-value" => fonts_url,
-                    "adm--mitmachbox-box-screen-value" => "welcome" } do %>
+                    "adm--mitmachbox-box-screen-value" => "welcome" }.merge(box_language_data) do %>
         <%= hidden_field_tag "version", @test_run_version, id: nil %>
+        <%= hidden_field_tag "lang", language, id: nil %>
         <%= hidden_field_tag "started", 1, id: nil %>
         <p class="kern-sr-only"><%= t(".welcome", start: start_label) %></p>
 
@@ -49,7 +77,7 @@
       <%= tag.div class: "mb-4",
             data: { controller: "adm--mitmachbox-box",
                     "adm--mitmachbox-box-fonts-url-value" => fonts_url,
-                    "adm--mitmachbox-box-screen-value" => "thanks" } do %>
+                    "adm--mitmachbox-box-screen-value" => "thanks" }.merge(box_language_data) do %>
         <h4 class="kern-sr-only" tabindex="-1"<% if stepped %> autofocus<% end %>><%= t(".finished") %></h4>
 
         <%= render layout: "adm/projekts/phases/mitmachbox_test_run/box" do %>
@@ -59,7 +87,7 @@
         <% end %>
       <% end %>
 
-      <%= kern_link_button mitmachbox_test_run_adm_projekts_phase_path(@projekt_phase, version: @test_run_version),
+      <%= kern_link_button mitmachbox_test_run_adm_projekts_phase_path(@projekt_phase, version: @test_run_version, lang: language),
             text: t(".restart"),
             icon: "restart_alt" %>
     <% else %>
@@ -69,8 +97,12 @@
       <% field_name = "answers[#{question["id"]}][]" %>
       <% chosen_option_ids = Array(@test_run.answers[question["id"]]) %>
       <% missing = @test_run.missing_required_answer? %>
-      <% box_options = options.map { |option| { label: option["label"].to_s } } %>
-      <% box_question = { prompt: question["prompt"].to_s, multiple: multiple, options: box_options } %>
+      <%# The current translation per language (German where it is stale or missing), as the citizen form picks it. %>
+      <% texts_of = ->(item) { languages.index_with { |code| Mitmachbox::FormLanguage.text(item, code).to_s } } %>
+      <% box_options = options.map { |option| { label: option["label"].to_s, labels: texts_of.call(option) } } %>
+      <% box_question = { prompt: question["prompt"].to_s, prompts: texts_of.call(question), multiple: multiple,
+                          options: box_options } %>
+      <% shown_prompt = Mitmachbox::FormLanguage.text(question, language) %>
       <% step_text = if @test_run.total
                        t(".step", current: @test_run.step, total: @test_run.total)
                      else
@@ -87,8 +119,9 @@
                     "adm--mitmachbox-box-question-value" => box_question.to_json,
                     "adm--mitmachbox-box-step-value" => @test_run.step,
                     "adm--mitmachbox-box-total-value" => @test_run.total.to_i,
-                    "adm--mitmachbox-box-missing-value" => missing } do %>
+                    "adm--mitmachbox-box-missing-value" => missing }.merge(box_language_data) do %>
         <%= hidden_field_tag "version", @test_run_version, id: nil %>
+        <%= hidden_field_tag "lang", language, id: nil %>
         <%= hidden_field_tag "answered", question["id"], id: nil %>
         <% @test_run.previous_answers.each do |question_id, option_ids| %>
           <% option_ids.each do |option_id| %>
@@ -97,7 +130,7 @@
         <% end %>
 
         <fieldset class="kern-sr-only" aria-describedby="mitmachbox-test-run-step">
-          <legend><%= question["prompt"] %></legend>
+          <legend><%= shown_prompt %></legend>
           <% options.each_with_index do |option, index| %>
             <% input_options = { id: "mitmachbox-test-run-option-#{option["id"]}",
                                  data: { "adm--mitmachbox-box-target" => "input" },
@@ -107,7 +140,7 @@
             <% else %>
               <%= radio_button_tag field_name, option["id"], chosen_option_ids.include?(option["id"]), input_options %>
             <% end %>
-            <label for="mitmachbox-test-run-option-<%= option["id"] %>"><%= index + 1 %>: <%= option["label"] %></label>
+            <label for="mitmachbox-test-run-option-<%= option["id"] %>"><%= index + 1 %>: <%= Mitmachbox::FormLanguage.text(option, language) %></label>
           <% end %>
           <p id="mitmachbox-test-run-step"><%= step_text %></p>
         </fieldset>

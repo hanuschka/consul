@@ -210,6 +210,11 @@ module Adm::Projekts::MitmachboxPhaseActions
     @test_run = Mitmachbox::TestRun.new(version["questions"],
                                         answers: test_run_answers,
                                         answered_question_id: params[:answered])
+    @test_run_languages = [Mitmachbox::FormLanguage::GERMAN, *Array(version["languages"]).map(&:to_s)]
+    @test_run_language_names = { Mitmachbox::FormLanguage::GERMAN => "Deutsch" }.merge(version["language_names"] || {})
+    @test_run_ui_texts = version["ui_texts"] || {}
+    @test_run_language = Mitmachbox::FormLanguage.resolve(requested: params[:lang], locale: nil,
+                                                          languages: version["languages"])
 
     @back_button_url = questions_tab_path
     questions_crumb = { name: t("adm.projekts.phases.mitmachbox_questions.title"), url: questions_tab_path }

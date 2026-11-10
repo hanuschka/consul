@@ -242,6 +242,39 @@ de:
             unavailable: Die KI ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
           shared_hint: Gilt für alle Mitmachbox-Phasen dieses Projekts.
           defaults_applied: Die Tafel ist mit Farbe, Bildern und Texten der Projektseite vorbelegt.
+          orders:
+            title: Druck bestellen
+            button_tafel: Tafel bestellen
+            button_foil: Folie bestellen
+            columns:
+              number: Nummer
+              kind: Art
+              quantity: Menge
+              total: Summe (netto)
+              status: Status
+              ordered_by: Bestellt von
+              date: Datum
+            quantity: Anzahl
+            total: "Summe netto: %{amount}"
+            delivery_address: Lieferadresse
+            contact_name: Ansprechperson
+            contact_phone: Telefon (optional)
+            billing_address: Andere Rechnungsadresse (optional)
+            order_reference: Ihr Zeichen (optional)
+            message: Nachricht (optional)
+            delivery_time: "Lieferzeit: %{days}"
+            invoice: Die Rechnung kommt von demokratie.today.
+            submit: Verbindlich bestellen
+            cancel: Abbrechen
+            created: Die Bestellung %{number} ist eingegangen. Die Bestätigung geht an %{email}.
+            disabled: Bestellungen sind gerade nicht möglich.
+            errors:
+              required: Bitte Lieferadresse und Ansprechperson angeben.
+              quantity: Die Anzahl muss zwischen 1 und 10 liegen.
+            statuses:
+              bestellt: bestellt
+              versendet: versendet
+              storniert: storniert
       mitmachbox:
         sync_failed: "Gespeichert. Die Mitmachbox-Plattform wurde nicht aktualisiert: %{message}"
         sync_foreign_project: "Gespeichert. Die Umfrage gehört auf der Mitmachbox-Plattform zu einem anderen Projekt; nur Titel und Laufzeit wurden übernommen."

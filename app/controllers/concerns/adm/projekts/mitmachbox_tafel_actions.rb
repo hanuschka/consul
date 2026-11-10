@@ -18,12 +18,15 @@ module Adm::Projekts::MitmachboxTafelActions
   TAFEL_PICTURE_STYLES = %w[elegant amtlich foto freundlich verspielt hintergrundbild].freeze
   TAFEL_ASSET_MAX_BYTES = 10.megabytes
   TAFEL_UPLOAD_MAX_BYTES = 50.megabytes
+  TAFEL_ORDER_TEXT_KEYS = %w[delivery_address contact_name contact_phone billing_address order_reference message].freeze
+  TAFEL_ORDER_REQUIRED_KEYS = %w[delivery_address contact_name].freeze
+  TAFEL_ORDER_QUANTITIES = (1..10)
   TAFEL_ASSET_TYPES = {
     ".png" => "image/png", ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".svg" => "image/svg+xml"
   }.freeze
 
   included do
-    helper_method :mitmachbox_tafel_error_message, :tafel_picture_style?
+    helper_method :mitmachbox_tafel_error_message, :tafel_picture_style?, :tafel_print_kind
   end
 
   def mitmachbox_tafel
@@ -186,6 +189,34 @@ module Adm::Projekts::MitmachboxTafelActions
     redirect_to tafel_tab_path, alert: tafel_error_alert(e)
   end
 
+  # Orders the print (board, or foil for a foil project) with the acting editor
+  # as orderer; the platform sends the confirmation to the editor's email. The
+  # kind comes from the project, never from the request. Missing input and a
+  # platform refusal (422) render the tab again with the dialog open and the
+  # typed values; any other failure goes back to the tab as a flash.
+  def mitmachbox_tafel_order
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    client = mitmachbox_client
+    project = client.projects.find(tafel_project_id(client))
+    form = tafel_order_form_from_params
+
+    problems = tafel_order_problems(form)
+    render_tafel_order_failure(project, form, problems) and return if problems.any?
+
+    begin
+      order = client.print_orders.create(project["id"], tafel_order_attributes(project, form))
+    rescue Mitmachbox::ValidationError => e
+      render_tafel_order_failure(project, form, tafel_failure_lines(e)) and return
+    end
+
+    redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.orders.created",
+                                          number: order["number"], email: current_user.email)
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: tafel_error_alert(e)
+  end
+
   private
 
     def tafel_tab_path
@@ -227,11 +258,74 @@ module Adm::Projekts::MitmachboxTafelActions
       [client.projects.find(project["id"]), false]
     end
 
-    def prepare_tafel(project, form: nil, failure: nil)
+    def prepare_tafel(project, form: nil, failure: nil, order_form: nil, order_failure: nil)
       @tafel_project = project
       @tafel_form = form || tafel_form_from_project(project)
       @tafel_failure = failure
       @tafel_shared = ProjektPhase::MitmachboxPhase.where(projekt_id: @projekt_phase.projekt_id).count > 1
+      load_tafel_orders(project)
+      @tafel_order_form = order_form || tafel_order_form_from_defaults
+      @tafel_order_failure = order_failure
+      @tafel_order_open = order_failure.present?
+    end
+
+    # The previous orders and the platform's options, loaded once per page
+    # view. A failure leaves the tab usable and shows its message in the
+    # orders section.
+    def load_tafel_orders(project)
+      @tafel_orders = []
+      @tafel_order_options = nil
+      @tafel_orders_error = nil
+
+      result = mitmachbox_client.print_orders.list(project["id"])
+      @tafel_orders = Array(result["data"])
+      @tafel_order_options = result["options"].to_h
+    rescue Mitmachbox::Error => e
+      @tafel_orders_error = mitmachbox_tafel_error_message(e)
+    end
+
+    # What the platform prints for this project: the foil for a foil project,
+    # else the board. Never a result kind (Etappe 6).
+    def tafel_print_kind(project)
+      project["tafel_source"].to_s == "foil" ? "foil" : "tafel"
+    end
+
+    def tafel_order_form_from_defaults
+      defaults = @tafel_order_options.to_h["defaults"].to_h
+
+      TAFEL_ORDER_TEXT_KEYS.index_with { |key| defaults[key].to_s }
+                           .merge("quantity" => "1")
+    end
+
+    def tafel_order_form_from_params
+      TAFEL_ORDER_TEXT_KEYS.index_with { |key| params[key].to_s.gsub("\r\n", "\n").strip }
+                           .merge("quantity" => params[:quantity].to_s.strip)
+    end
+
+    # The dialog's own checks; the platform's limits (length, readiness of the
+    # board) are checked there and come back as a refusal.
+    def tafel_order_problems(form)
+      messages = "adm.projekts.phases.mitmachbox_tafel.orders.errors"
+      problems = []
+      problems << t("#{messages}.required") if TAFEL_ORDER_REQUIRED_KEYS.any? { |key| form[key].blank? }
+      problems << t("#{messages}.quantity") unless TAFEL_ORDER_QUANTITIES.cover?(tafel_order_quantity(form))
+      problems
+    end
+
+    def tafel_order_quantity(form)
+      Integer(form["quantity"], 10, exception: false)
+    end
+
+    def tafel_order_attributes(project, form)
+      attributes = { kind: tafel_print_kind(project), quantity: tafel_order_quantity(form) }
+      TAFEL_ORDER_TEXT_KEYS.each { |key| attributes[key.to_sym] = form[key] if form[key].present? }
+      attributes
+    end
+
+    def render_tafel_order_failure(project, form, lines)
+      @breadcrumbs = mitmachbox_breadcrumbs(t("adm.projekts.phases.mitmachbox_tafel.title"))
+      prepare_tafel(project, order_form: form, order_failure: lines)
+      render :mitmachbox_tafel
     end
 
     def tafel_form_from_project(project)

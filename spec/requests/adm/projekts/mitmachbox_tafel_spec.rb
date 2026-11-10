@@ -43,7 +43,11 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
                     tafel_pdf: "%PDF tafel", foil_pdf: "%PDF folie",
                     tafel_template_pdf: "%PDF vorlage", foil_template_pdf: "%PDF folienvorlage")
   end
-  let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, projects: projects) }
+  let(:print_orders) do
+    instance_double(Mitmachbox::Resources::PrintOrders,
+                    list: { "data" => [], "options" => { "enabled" => false } }, create: {})
+  end
+  let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, projects: projects, print_orders: print_orders) }
   let(:configured) { true }
 
   let(:tab_path) { mitmachbox_tafel_adm_projekts_phase_path(projekt_phase) }
@@ -903,7 +907,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         ]
       })
     end
-    let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, projects: projects, versions: versions) }
+    let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, projects: projects, versions: versions, print_orders: print_orders) }
     let(:drafted) do
       Mitmachbox::DraftTafelTexts::Result.new(
         { "platform_header" => "Stadt Entwurf", "headline" => "Entwurf Überschrift", "thema" => "Entwurf Thema.",
@@ -1055,6 +1059,351 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       create(:projekt_phase, projekt: projekt_phase.projekt)
 
       expect(tab).not_to have_text(t_tafel("shared_hint"))
+    end
+  end
+
+  describe "print order" do
+    let(:order_options) do
+      { "enabled" => true, "delivery_days" => "5 bis 8 Werktage",
+        "kinds" => { "tafel" => { "label" => "Projekttafel A2", "unit_price_cents" => 14_900 } },
+        "defaults" => { "delivery_address" => "Rathaus\nMarkt 1\n12345 Beispiel", "contact_name" => "Anna Beispiel",
+                        "contact_phone" => "0123 456", "billing_address" => nil } }
+    end
+    let(:previous_orders) do
+      [{ "id" => 5, "number" => "MB-2026-0005", "kind" => "tafel", "kind_label" => "Projekttafel A2", "quantity" => 2,
+         "unit_price_cents" => 14_900, "total_cents" => 29_800, "status" => "versendet",
+         "ordered_by" => "Anna Beispiel", "created_at" => "2026-11-03T10:15:00Z" },
+       { "id" => 6, "number" => "MB-2026-0006", "kind" => "tafel", "kind_label" => "Projekttafel A2", "quantity" => 1,
+         "unit_price_cents" => 14_900, "total_cents" => 14_900, "status" => "bestellt",
+         "ordered_by" => "Ben Muster", "created_at" => "2026-11-08T08:00:00Z" }]
+    end
+    let(:created_order) { { "id" => 9, "number" => "MB-2026-0009", "status" => "bestellt" } }
+    let(:order_path) { mitmachbox_tafel_order_adm_projekts_phase_path(projekt_phase) }
+    let(:order_params) do
+      { quantity: "2", delivery_address: " Rathaus\nMarkt 1 ", contact_name: "Anna Beispiel", contact_phone: "0123 456",
+        billing_address: "Buchhaltung\nPostfach 2", order_reference: "AZ 77", message: "Bitte vor dem 20. liefern" }
+    end
+
+    before do
+      allow(print_orders).to receive(:list).and_return("data" => previous_orders, "options" => order_options)
+      allow(print_orders).to receive(:create).and_return(created_order)
+    end
+
+    def money(cents)
+      ActionController::Base.helpers.number_to_currency(cents / 100.0, locale: :de)
+    end
+
+    def order_dialog(page)
+      page.find("dialog#mitmachbox-tafel-order-dialog", visible: :all)
+    end
+
+    it "labels the copy as the plan says" do
+      expect(t_tafel("orders.title")).to eq "Druck bestellen"
+      expect(t_tafel("orders.button_tafel")).to eq "Tafel bestellen"
+      expect(t_tafel("orders.button_foil")).to eq "Folie bestellen"
+      expect(t_tafel("orders.submit")).to eq "Verbindlich bestellen"
+      expect(t_tafel("orders.invoice")).to eq "Die Rechnung kommt von demokratie.today."
+      expect(t_tafel("orders.created", number: "N1", email: "a@b.de"))
+        .to eq "Die Bestellung N1 ist eingegangen. Die Bestätigung geht an a@b.de."
+    end
+
+    describe "the list of previous orders" do
+      it "shows number, kind, quantity, total with euro formatting, status, orderer and date" do
+        page = tab
+
+        expect(page).to have_text(t_tafel("orders.title"))
+        %w[number kind quantity total status ordered_by date].each do |column|
+          expect(page).to have_css("th", text: t_tafel("orders.columns.#{column}"))
+        end
+        row = page.find("tr", text: "MB-2026-0005")
+        expect(row).to have_text("Projekttafel A2")
+        expect(row).to have_text("2")
+        expect(row).to have_text(money(29_800))
+        expect(row).to have_text("versendet")
+        expect(row).to have_text("Anna Beispiel")
+        expect(row).to have_text("03.11.2026")
+        expect(page.find("tr", text: "MB-2026-0006")).to have_text(money(14_900))
+      end
+
+      it "loads the list once per page view" do
+        tab
+
+        expect(print_orders).to have_received(:list).with(3).once
+      end
+
+      it "shows no table without orders but keeps the button" do
+        allow(print_orders).to receive(:list).and_return("data" => [], "options" => order_options)
+
+        page = tab
+
+        expect(page).not_to have_css("th", text: t_tafel("orders.columns.number"))
+        expect(page).to have_css("button", text: t_tafel("orders.button_tafel"))
+      end
+
+      it "keeps the tab working and shows the platform's message when the list fails" do
+        allow(print_orders).to receive(:list).and_raise(platform_error("print_orders_disabled", "Aus"))
+
+        page = tab
+
+        expect(response).to have_http_status(:ok)
+        expect(page).to have_text(t_err("print_orders_disabled"))
+        expect(page).to have_field("content[headline]", with: "Neuer Marktplatz")
+        expect(page).not_to have_css("button", text: t_tafel("orders.button_tafel"))
+      end
+
+      it "shows the connection text when the platform is down" do
+        allow(print_orders).to receive(:list).and_raise(Mitmachbox::ConnectionError, "down")
+
+        page = tab
+
+        expect(response).to have_http_status(:ok)
+        expect(page).to have_text(t_err("connection"))
+      end
+    end
+
+    describe "the order dialog" do
+      it "shows kind, unit price, quantity with total, fields, delivery time, invoice line and submit" do
+        dialog = order_dialog(tab)
+
+        expect(dialog.text(:all)).to include("Projekttafel A2")
+        expect(dialog.text(:all)).to include(money(14_900))
+        expect(dialog).to have_field("quantity", with: "1", type: "number", visible: :all)
+        expect(dialog.find_field("quantity", visible: :all)[:min]).to eq "1"
+        expect(dialog.find_field("quantity", visible: :all)[:max]).to eq "10"
+        expect(dialog.text(:all)).to include(t_tafel("orders.total", amount: money(14_900)))
+        expect(dialog.text(:all)).to include(t_tafel("orders.delivery_time", days: "5 bis 8 Werktage"))
+        expect(dialog.text(:all)).to include(t_tafel("orders.invoice"))
+        expect(dialog).to have_css("button[type=submit]", text: t_tafel("orders.submit"), visible: :all)
+        %w[delivery_address contact_name contact_phone billing_address order_reference message].each do |field|
+          expect(dialog).to have_field(field, visible: :all)
+          expect(dialog.text(:all)).to include(t_tafel("orders.#{field}"))
+        end
+        expect(dialog.find_field("delivery_address", visible: :all)[:required]).to be_present
+        expect(dialog.find_field("contact_name", visible: :all)[:required]).to be_present
+      end
+
+      it "is closed, prefilled from the platform's defaults and sent without Turbo" do
+        dialog = order_dialog(tab)
+
+        expect(dialog["data-mitmachbox-dialog-auto-open-value"]).to eq "false"
+        expect(dialog.find_field("contact_name", visible: :all).value).to eq "Anna Beispiel"
+        expect(dialog.find_field("delivery_address", visible: :all).value.to_s).to include("Markt 1")
+        expect(dialog.find("form", visible: :all)["data-turbo"]).to eq "false"
+        expect(dialog.find("form", visible: :all)["action"]).to eq order_path
+      end
+
+      it "is opened by the button" do
+        page = tab
+        button = page.find("button", text: t_tafel("orders.button_tafel"))
+
+        expect(button["aria-controls"]).to eq "mitmachbox-tafel-order-dialog"
+        expect(order_dialog(page)["data-controller"]).to include("mitmachbox-dialog")
+      end
+
+      it "is not offered when the platform has no price for the kind" do
+        allow(print_orders).to receive(:list).and_return("data" => [], "options" => order_options.merge("kinds" => {}))
+
+        expect(tab).not_to have_css("button", text: t_tafel("orders.button_tafel"))
+      end
+    end
+
+    describe "disabled orders" do
+      it "shows the text and neither button nor dialog" do
+        allow(print_orders).to receive(:list)
+          .and_return("data" => previous_orders, "options" => order_options.merge("enabled" => false))
+
+        page = tab
+
+        expect(page).to have_text(t_tafel("orders.disabled"))
+        expect(page).not_to have_css("button", text: t_tafel("orders.button_tafel"))
+        expect(page).not_to have_css("dialog#mitmachbox-tafel-order-dialog", visible: :all)
+        expect(page).to have_text("MB-2026-0005")
+      end
+    end
+
+    context "when the project prints the foil" do
+      let(:tafel_source) { "foil" }
+
+      before do
+        foil_kinds = { "foil" => { "label" => "Folie 380 x 280", "unit_price_cents" => 3900 } }
+        allow(print_orders).to receive(:list)
+          .and_return("data" => [], "options" => order_options.merge("kinds" => foil_kinds))
+      end
+
+      it "offers the foil and orders the foil kind" do
+        page = tab
+
+        expect(page).to have_css("button", text: t_tafel("orders.button_foil"))
+        expect(page).not_to have_css("button", text: t_tafel("orders.button_tafel"))
+        expect(order_dialog(page).text(:all)).to include("Folie 380 x 280")
+
+        post order_path, params: order_params
+
+        expect(print_orders).to have_received(:create).with(3, hash_including(kind: "foil"))
+      end
+    end
+
+    describe "ordering" do
+      it "sends exactly the dialog fields plus the board's kind" do
+        post order_path, params: order_params
+
+        expect(print_orders).to have_received(:create).with(
+          3,
+          { kind: "tafel", quantity: 2, delivery_address: "Rathaus\nMarkt 1", contact_name: "Anna Beispiel",
+            contact_phone: "0123 456", billing_address: "Buchhaltung\nPostfach 2", order_reference: "AZ 77",
+            message: "Bitte vor dem 20. liefern" }
+        )
+      end
+
+      it "leaves out optional fields that stay empty" do
+        post order_path, params: { quantity: "1", delivery_address: "Rathaus", contact_name: "Anna",
+                                   contact_phone: " ", billing_address: "", order_reference: "", message: "" }
+
+        expect(print_orders).to have_received(:create).with(
+          3, { kind: "tafel", quantity: 1, delivery_address: "Rathaus", contact_name: "Anna" }
+        )
+      end
+
+      it "does not take the kind from the request" do
+        post order_path, params: order_params.merge(kind: "result_tafel")
+
+        expect(print_orders).to have_received(:create).with(3, hash_including(kind: "tafel"))
+      end
+
+      it "redirects with the order number and the current user's email" do
+        post order_path, params: order_params
+
+        expect(response).to redirect_to(tab_path)
+        expect(flash[:notice]).to eq t_tafel("orders.created", number: "MB-2026-0009", email: admin.email)
+      end
+
+      it "takes the order an existing double click returns as success" do
+        allow(print_orders).to receive(:create).and_return(created_order.merge("number" => "MB-2026-0005"))
+
+        post order_path, params: order_params
+
+        expect(flash[:notice]).to include("MB-2026-0005")
+      end
+
+      it "goes back to the tab with a flash when the platform fails otherwise" do
+        allow(print_orders).to receive(:create).and_raise(Mitmachbox::ConnectionError, "down")
+
+        post order_path, params: order_params
+
+        expect(response).to redirect_to(tab_path)
+        expect(flash[:alert]).to eq t_err("connection")
+      end
+
+      it "goes back to the tab with a flash for a project of another integration" do
+        allow(projects).to receive(:find).and_raise(Mitmachbox::ForbiddenError.new(api_code: "foreign_project", http_status: 403))
+
+        post order_path, params: order_params
+
+        expect(print_orders).not_to have_received(:create)
+        expect(response).to redirect_to(tab_path)
+      end
+    end
+
+    describe "missing or wrong input" do
+      it "refuses without delivery address and contact person, keeps the values and calls nothing" do
+        post order_path, params: order_params.merge(delivery_address: "  ", contact_name: "")
+        page = Capybara.string(response.body)
+
+        expect(response).to have_http_status(:ok)
+        expect(print_orders).not_to have_received(:create)
+        dialog = order_dialog(page)
+        expect(dialog["data-mitmachbox-dialog-auto-open-value"]).to eq "true"
+        expect(dialog.text(:all)).to include(t_tafel("orders.errors.required"))
+        expect(dialog.find_field("quantity", visible: :all).value).to eq "2"
+        expect(dialog.find_field("order_reference", visible: :all).value).to eq "AZ 77"
+        expect(dialog.find_field("message", visible: :all).value.to_s).to include("20. liefern")
+      end
+
+      it "refuses a quantity outside 1 to 10 without a request" do
+        %w[0 11 abc].each do |quantity|
+          post order_path, params: order_params.merge(quantity: quantity)
+
+          expect(order_dialog(Capybara.string(response.body)).text(:all)).to include(t_tafel("orders.errors.quantity"))
+        end
+        expect(print_orders).not_to have_received(:create)
+      end
+
+      it "still renders the whole tab around the open dialog" do
+        post order_path, params: order_params.merge(contact_name: "")
+        page = Capybara.string(response.body)
+
+        expect(page).to have_field("content[headline]", with: "Neuer Marktplatz")
+        expect(page).to have_text("MB-2026-0005")
+      end
+    end
+
+    describe "a platform refusal" do
+      it "opens the dialog again with the values kept and the platform's reasons" do
+        refusal = platform_error("tafel_invalid", "Die Tafel ist noch nicht druckbereit.",
+                                 details: { "errors" => ["Überschrift fehlt"] })
+        allow(print_orders).to receive(:create).and_raise(refusal)
+
+        post order_path, params: order_params
+        page = Capybara.string(response.body)
+
+        expect(response).to have_http_status(:ok)
+        dialog = order_dialog(page)
+        expect(dialog["data-mitmachbox-dialog-auto-open-value"]).to eq "true"
+        expect(dialog.text(:all)).to include("Die Tafel ist noch nicht druckbereit.")
+        expect(dialog.text(:all)).to include("Überschrift fehlt")
+        expect(dialog.find_field("quantity", visible: :all).value).to eq "2"
+        expect(dialog.find_field("delivery_address", visible: :all).value.to_s).to include("Rathaus")
+        expect(dialog.find_field("contact_name", visible: :all).value).to eq "Anna Beispiel"
+        expect(dialog.find_field("billing_address", visible: :all).value.to_s).to include("Postfach 2")
+        expect(flash[:notice]).to be_nil
+      end
+
+      it "shows the German text of a known code" do
+        allow(print_orders).to receive(:create).and_raise(platform_error("email_required"))
+
+        post order_path, params: order_params
+
+        expect(order_dialog(Capybara.string(response.body)).text(:all)).to include(t_err("email_required"))
+      end
+
+      it "shows the platform's message for tafel_text_overflow" do
+        allow(print_orders).to receive(:create)
+          .and_raise(platform_error("tafel_text_overflow", "Der Text passt nicht auf die Tafel."))
+
+        post order_path, params: order_params
+
+        expect(order_dialog(Capybara.string(response.body)).text(:all)).to include("Der Text passt nicht auf die Tafel.")
+      end
+
+      it "loads the list once for the re-rendered tab" do
+        allow(print_orders).to receive(:create).and_raise(platform_error("tafel_invalid"))
+
+        post order_path, params: order_params
+
+        expect(print_orders).to have_received(:list).once
+      end
+    end
+
+    describe "preconditions" do
+      it "is not available to a projekt manager who may not edit the phase" do
+        manager = create(:projekt_manager)
+        create(:projekt_manager_assignment, :moderate, projekt: projekt_phase.projekt, projekt_manager: manager)
+        login_as(manager.user)
+
+        post order_path, params: order_params
+
+        expect(response).to have_http_status(:redirect)
+        expect(Mitmachbox::Client).not_to have_received(:new)
+      end
+
+      it "redirects without a survey to the overview and orders nothing" do
+        projekt_phase.update_columns(mitmachbox_survey_id: nil)
+
+        post order_path, params: order_params
+
+        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+        expect(print_orders).not_to have_received(:create)
+      end
     end
   end
 

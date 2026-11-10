@@ -1,0 +1,125 @@
+<%# The print order: previous orders and a native <dialog> that orders the board (or the foil). Prices, labels and the delivery time come from the platform's options, never from Consul. %>
+<% orders_scope = "#{scope}.orders" %>
+<% options = @tafel_order_options %>
+<% kind = tafel_print_kind(@tafel_project) %>
+<% kind_info = options.to_h["kinds"].to_h[kind] %>
+<% money = ->(cents) { number_to_currency(cents.to_i / 100.0, locale: :de) } %>
+<% dialog_id = "mitmachbox-tafel-order-dialog" %>
+
+<section class="mb-5" aria-labelledby="tafel-orders-title">
+  <h3 id="tafel-orders-title" class="kern-title kern-title--small mb-3"><%= t("#{orders_scope}.title") %></h3>
+
+  <% if @tafel_orders_error.present? %>
+    <%= kern_alert(title: @tafel_orders_error, style: :danger) %>
+  <% else %>
+    <% if @tafel_orders.any? %>
+      <div class="kern-table-responsive mb-4" tabindex="0">
+        <table class="kern-table">
+          <thead class="kern-table__head">
+            <tr class="kern-table__row">
+              <% %w[number kind quantity total status ordered_by date].each do |column| %>
+                <th scope="col" class="kern-table__header"><%= t("#{orders_scope}.columns.#{column}") %></th>
+              <% end %>
+            </tr>
+          </thead>
+
+          <tbody class="kern-table__body">
+            <% @tafel_orders.each do |order| %>
+              <tr class="kern-table__row">
+                <th scope="row" class="kern-table__header"><%= order["number"] %></th>
+                <td class="kern-table__cell"><%= order["kind_label"] %></td>
+                <td class="kern-table__cell"><%= order["quantity"] %></td>
+                <td class="kern-table__cell"><%= money.call(order["total_cents"]) %></td>
+                <td class="kern-table__cell"><%= t("#{orders_scope}.statuses.#{order["status"]}", default: order["status"].to_s) %></td>
+                <td class="kern-table__cell"><%= order["ordered_by"] %></td>
+                <td class="kern-table__cell">
+                  <%= order["created_at"].present? ? l(Time.zone.parse(order["created_at"]).to_date, format: :date_only) : "" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+
+    <% if !options["enabled"] %>
+      <p class="kern-body"><%= t("#{orders_scope}.disabled") %></p>
+    <% elsif kind_info.present? %>
+      <% unit_cents = kind_info["unit_price_cents"].to_i %>
+      <% form_values = @tafel_order_form %>
+      <% quantity = Integer(form_values["quantity"], 10, exception: false) %>
+
+      <%= kern_button text: t("#{orders_scope}.button_#{kind}"), icon: "shopping_cart", style: :secondary,
+            "aria-haspopup": "dialog", "aria-controls": dialog_id %>
+
+      <%# Without Turbo: a refusal comes back as the rendered tab (200), which Turbo Drive drops for a form. %>
+      <dialog id="<%= dialog_id %>"
+              class="adm-mitmachbox-dialog adm-mitmachbox-dialog--medium"
+              data-controller="mitmachbox-dialog"
+              data-mitmachbox-dialog-auto-open-value="<%= @tafel_order_open ? "true" : "false" %>"
+              data-action="click->mitmachbox-dialog#backdrop"
+              aria-label="<%= t("#{orders_scope}.button_#{kind}") %>">
+        <div class="adm-mitmachbox-dialog__body">
+          <%= form_with url: mitmachbox_tafel_order_adm_projekts_phase_path(@projekt_phase), method: :post,
+                data: { turbo: false, controller: "adm--mitmachbox-order",
+                        "adm--mitmachbox-order-unit-price-value": unit_cents,
+                        "adm--mitmachbox-order-template-value": t("#{orders_scope}.total", amount: "%{amount}") } do %>
+            <h4 class="kern-title kern-title--small mb-3"><%= t("#{orders_scope}.button_#{kind}") %></h4>
+
+            <% if @tafel_order_failure.present? %>
+              <%= kern_alert(title: @tafel_order_failure.first, style: :danger) do %>
+                <% if @tafel_order_failure.size > 1 %>
+                  <ul class="kern-list">
+                    <% @tafel_order_failure.drop(1).each do |reason| %>
+                      <li class="kern-body"><%= reason %></li>
+                    <% end %>
+                  </ul>
+                <% end %>
+              <% end %>
+            <% end %>
+
+            <p class="kern-body mb-3">
+              <strong><%= kind_info["label"] %></strong>,
+              <%= money.call(unit_cents) %>
+            </p>
+
+            <div class="mb-3">
+              <%= label_tag "tafel_order_quantity", t("#{orders_scope}.quantity"), class: "kern-label" %>
+              <%= number_field_tag :quantity, form_values["quantity"], id: "tafel_order_quantity", min: 1, max: 10, step: 1,
+                    required: true, class: "kern-form-input__input",
+                    data: { "adm--mitmachbox-order-target": "quantity", action: "input->adm--mitmachbox-order#update" } %>
+              <p class="kern-body kern-body--small mt-1 mb-0" data-adm--mitmachbox-order-target="total"><%= t("#{orders_scope}.total", amount: money.call(unit_cents * quantity)) if quantity&.between?(1, 10) %></p>
+            </div>
+
+            <% { "delivery_address" => :area, "contact_name" => :text, "contact_phone" => :text,
+                 "billing_address" => :area, "order_reference" => :text, "message" => :area }.each do |key, input| %>
+              <% required = %w[delivery_address contact_name].include?(key) %>
+              <% maxlength = { "delivery_address" => 500, "contact_name" => 200, "message" => 2000 }[key] %>
+              <div class="mb-3">
+                <%= label_tag "tafel_order_#{key}", t("#{orders_scope}.#{key}"), class: "kern-label" %>
+                <% if input == :area %>
+                  <%= text_area_tag key, form_values[key], id: "tafel_order_#{key}", rows: key == "message" ? 3 : 2,
+                        required: required, maxlength: maxlength, class: "kern-form-input__input" %>
+                <% else %>
+                  <%= text_field_tag key, form_values[key], id: "tafel_order_#{key}",
+                        required: required, maxlength: maxlength, class: "kern-form-input__input" %>
+                <% end %>
+              </div>
+            <% end %>
+
+            <% if options["delivery_days"].present? %>
+              <p class="kern-body mb-1"><%= t("#{orders_scope}.delivery_time", days: options["delivery_days"]) %></p>
+            <% end %>
+            <p class="kern-body mb-0"><%= t("#{orders_scope}.invoice") %></p>
+
+            <div class="adm-mitmachbox-dialog__actions gap-2">
+              <%= kern_button text: t("#{orders_scope}.cancel"), style: :secondary,
+                    data: { action: "mitmachbox-dialog#close" } %>
+              <%= kern_button type: :submit, text: t("#{orders_scope}.submit"), icon: "shopping_cart" %>
+            </div>
+          <% end %>
+        </div>
+      </dialog>
+    <% end %>
+  <% end %>
+</section>

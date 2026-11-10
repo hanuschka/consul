@@ -240,6 +240,39 @@ en:
             unavailable: The AI is not available right now. Please try again later.
           shared_hint: Applies to all Mitmachbox phases of this project.
           defaults_applied: The board is pre-filled with the colour, pictures and texts of the project page.
+          orders:
+            title: Order the print
+            button_tafel: Order board
+            button_foil: Order foil
+            columns:
+              number: Number
+              kind: Type
+              quantity: Quantity
+              total: Total (net)
+              status: Status
+              ordered_by: Ordered by
+              date: Date
+            quantity: Quantity
+            total: "Total net: %{amount}"
+            delivery_address: Delivery address
+            contact_name: Contact person
+            contact_phone: Phone (optional)
+            billing_address: Different invoice address (optional)
+            order_reference: Your reference (optional)
+            message: Message (optional)
+            delivery_time: "Delivery time: %{days}"
+            invoice: The invoice comes from demokratie.today.
+            submit: Place binding order
+            cancel: Cancel
+            created: Order %{number} has been received. The confirmation goes to %{email}.
+            disabled: Orders are not possible at the moment.
+            errors:
+              required: Please enter the delivery address and a contact person.
+              quantity: The quantity must be between 1 and 10.
+            statuses:
+              bestellt: ordered
+              versendet: shipped
+              storniert: cancelled
       mitmachbox:
         sync_failed: "Saved. The Mitmachbox platform was not updated: %{message}"
         sync_foreign_project: "Saved. On the Mitmachbox platform the survey belongs to another project; only the title and run dates were taken over."

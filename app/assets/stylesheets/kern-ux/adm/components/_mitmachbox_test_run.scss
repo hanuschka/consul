@@ -147,6 +147,10 @@ dialog.adm-mitmachbox-dialog--small {
   width: min(28rem, calc(100vw - 2rem));
 }
 
+dialog.adm-mitmachbox-dialog--medium {
+  width: min(40rem, calc(100vw - 2rem));
+}
+
 .adm-mitmachbox-dialog__body {
   padding: 1.5rem;
 }

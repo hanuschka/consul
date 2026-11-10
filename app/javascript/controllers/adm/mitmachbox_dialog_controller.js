@@ -6,6 +6,10 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["frame"]
 
+  // autoOpen: the server renders the dialog already open, e.g. an order form
+  // that comes back with the platform's refusal.
+  static values = { autoOpen: Boolean }
+
   connect() {
     this.initialSrc = this.hasFrameTarget ? this.frameTarget.getAttribute("src") : null
     this.open = this.open.bind(this)
@@ -14,6 +18,8 @@ export default class extends Controller {
       : []
 
     this.triggers.forEach((trigger) => trigger.addEventListener("click", this.open))
+
+    if (this.autoOpenValue) this.open()
   }
 
   disconnect() {

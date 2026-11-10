@@ -81,6 +81,7 @@ namespace :adm do
         delete :mitmachbox_tafel_asset
         post :mitmachbox_tafel_upload
         delete :mitmachbox_tafel_upload
+        post :mitmachbox_tafel_order
         get :mitmachbox_results
         get :mitmachbox_results_export
         get :milestones

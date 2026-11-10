@@ -182,23 +182,44 @@ describe "Adm Mitmachbox translations", type: :request do
       expect(page).to have_text(t_tr("col_state"))
 
       expect(row("q:1")).to have_text("Nutzen Sie die Bibliothek?")
-      expect(row("q:1")).to have_field("text", with: "Do you use the library?")
+      expect(row("q:1")).to have_field("texts[q:1]", with: "Do you use the library?")
       expect(row("q:1")).to have_text(t_tr("states.current"))
       expect(row("o:11")).to have_text("Ja")
-      expect(row("o:11")).to have_field("text", with: "Yeah")
+      expect(row("o:11")).to have_field("texts[o:11]", with: "Yeah")
       expect(row("o:11")).to have_text(t_tr("states.stale"))
       expect(row("o:13")).to have_text("Nein")
-      expect(row("o:13")).to have_field("text", with: "")
+      expect(row("o:13")).to have_field("texts[o:13]", with: "")
       expect(row("o:13")).to have_text(t_tr("states.missing"))
     end
 
-    it "offers the confirm button on a stale row only" do
+    it "puts all texts into one form with one save button and the stored text beside each field" do
+      get translation_path("en")
+
+      forms = page.all("form").select { |form| form.has_css?("input[name^='texts[']") }
+      expect(forms.size).to eq 1
+      expect(forms.first["action"]).to eq translation_path("en")
+      expect(forms.first["data-turbo"]).to eq "false"
+      expect(forms.first).to have_css("input[name='_method'][value='patch']", visible: :all)
+      expect(forms.first.all("input[name^='texts[']").size).to eq 3
+      expect(forms.first).to have_css("button", text: t_tr("save_all"))
+      expect(page).to have_css("button", text: t_tr("save_all"), count: 1)
+      expect(row("o:11").find("input[name='originals[o:11]']", visible: :all).value).to eq "Yeah"
+      expect(row("o:13").find("input[name='originals[o:13]']", visible: :all).value).to eq ""
+    end
+
+    it "offers the confirm button on a stale row only, as its own form outside the table" do
       get translation_path("en")
 
       expect(row("o:11")).to have_css("button", text: t_tr("confirm"))
       expect(row("q:1")).not_to have_css("button", text: t_tr("confirm"))
       expect(row("o:13")).not_to have_css("button", text: t_tr("confirm"))
-      expect(row("o:11")).to have_css("button", text: t_tr("save"))
+
+      button = row("o:11").find("button", text: t_tr("confirm"))
+      confirm_form = page.find("form##{button['form']}", visible: :all)
+      expect(confirm_form["action"]).to eq confirm_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, "en")
+      expect(confirm_form.find("input[name='question_id']", visible: :all).value).to eq "1"
+      expect(confirm_form.find("input[name='option_id']", visible: :all).value).to eq "11"
+      expect(page).not_to have_css("form form")
     end
 
     it "redirects to the questions tab for a language the version does not have" do
@@ -235,61 +256,117 @@ describe "Adm Mitmachbox translations", type: :request do
     end
   end
 
-  describe "PATCH update" do
-    it "stores the text of a question on the working version without forking" do
-      patch translation_path("en"), params: { question_id: 1, text: "Do you visit the library?" }
+  describe "PATCH update (all changed texts of one language)" do
+    let(:page_texts) { { "q:1" => "Do you use the library?", "o:11" => "Yeah", "o:13" => "" } }
+    let(:bulk_answer) { { "stored" => %w[q:1 o:13], "errors" => {} } }
 
-      expect(versions).not_to have_received(:create)
-      expect(translations).to have_received(:update)
-        .with(7, 29, question_id: 1, lang: "en", text: "Do you visit the library?", option_id: nil)
-      expect(Mitmachbox::PublicSurveyService).to have_received(:expire!).with(projekt_phase.mitmachbox_survey_id)
-      expect(response).to redirect_to(translation_path("en"))
+    before { allow(translations).to receive(:bulk_update).and_return(bulk_answer) }
+
+    def save_all(lang = "en", texts:, originals: page_texts)
+      patch translation_path(lang), params: { texts: texts, originals: originals }
     end
 
-    it "stores the text of an option" do
-      patch translation_path("en"), params: { question_id: 1, option_id: 13, text: "No" }
+    it "sends only the changed texts in one bulk call on the working version, without forking" do
+      save_all(texts: page_texts.merge("q:1" => "Do you visit the library?", "o:13" => "No"))
 
-      expect(translations).to have_received(:update)
-        .with(7, 29, question_id: 1, lang: "en", text: "No", option_id: 13)
+      expect(versions).not_to have_received(:create)
+      expect(translations).to have_received(:bulk_update).once
+        .with(7, 29, "en", { "q:1" => "Do you visit the library?", "o:13" => "No" })
+      expect(translations).not_to have_received(:update)
+      expect(Mitmachbox::PublicSurveyService).to have_received(:expire!).with(projekt_phase.mitmachbox_survey_id)
+      expect(response).to redirect_to(translation_path("en"))
+      expect(flash[:notice]).to eq t_tr("saved", count: 2)
+    end
+
+    it "calls the platform not at all when nothing changed" do
+      save_all(texts: page_texts)
+
+      expect(translations).not_to have_received(:bulk_update)
+      expect(response).to redirect_to(translation_path("en"))
+      expect(flash[:notice]).to eq t_tr("saved", count: 0)
     end
 
     context "when a colleague forked a draft after the page was loaded" do
       let(:survey) { survey_with_draft }
 
-      it "sends the ids of the working version's question and option" do
-        patch translation_path("en"), params: { question_id: 1, option_id: 11, text: "Yes" }
+      it "sends the keys of the working version's question and option" do
+        save_all(texts: page_texts.merge("q:1" => "Do you visit the library?", "o:11" => "Yes"))
 
         expect(versions).not_to have_received(:create)
-        expect(translations).to have_received(:update)
-          .with(7, 30, question_id: 2, lang: "en", text: "Yes", option_id: 21)
+        expect(translations).to have_received(:bulk_update)
+          .with(7, 30, "en", { "q:2" => "Do you visit the library?", "o:21" => "Yes" })
       end
 
       it "sends the user back to the questions tab when the question is gone" do
         draft_detail["questions"].first["lineage_key"] = "L9"
 
-        patch translation_path("en"), params: { question_id: 1, text: "Yes" }
+        save_all(texts: page_texts.merge("q:1" => "Yes"))
 
-        expect(translations).not_to have_received(:update)
+        expect(translations).not_to have_received(:bulk_update)
         expect(response).to redirect_to(questions_tab)
         expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.not_found")
       end
     end
 
     it "redirects for a language the version does not have, without an API call" do
-      patch translation_path("tr"), params: { question_id: 1, text: "Evet" }
+      save_all("tr", texts: { "q:1" => "Evet" }, originals: { "q:1" => "" })
 
-      expect(translations).not_to have_received(:update)
+      expect(translations).not_to have_received(:bulk_update)
       expect(response).to redirect_to(questions_tab)
       expect(flash[:alert]).to eq t_tr("language_not_in_survey")
     end
 
-    it "shows the platform's message when it refuses the text" do
-      allow(translations).to receive(:update).and_raise(platform_error("too_long", message: "Text ist zu lang."))
+    context "when the platform refuses some texts" do
+      let(:typed) { "Do you use the library? →" }
+      let(:updated_detail) do
+        detail_with([1, 11, 13], id: 29).tap do |detail|
+          detail["questions"][0]["options"][1]["label_i18n"] = { "en" => { "text" => "No", "by" => "edit", "state" => "current" } }
+        end
+      end
+      let(:bulk_answer) do
+        { "stored" => %w[o:13], "version" => updated_detail,
+          "errors" => { "q:1" => { "code" => "invalid_character", "message" => "Enthält ein Zeichen, das die Box nicht zeigt." } } }
+      end
 
-      patch translation_path("en"), params: { question_id: 1, text: "x" * 300 }
+      before { save_all(texts: page_texts.merge("q:1" => typed, "o:13" => "No")) }
+
+      it "renders the page with the refused text kept in its field and its message listed" do
+        expect(response).to have_http_status(:ok)
+        expect(row("q:1")).to have_field("texts[q:1]", with: typed)
+        expect(row("q:1")).to have_text("Enthält ein Zeichen, das die Box nicht zeigt.")
+        expect(page).to have_css(".kern-flash--danger .kern-flash__heading", text: t_tr("failed", count: 1))
+        expect(page.all(".kern-flash--danger li").map(&:text))
+          .to eq ["Nutzen Sie die Bibliothek?: Enthält ein Zeichen, das die Box nicht zeigt."]
+        expect(page).to have_text(t_tr("saved", count: 1))
+      end
+
+      it "shows the stored texts with the platform's new state and keeps the refused one changed" do
+        expect(row("o:13")).to have_field("texts[o:13]", with: "No")
+        expect(row("o:13")).to have_text(t_tr("states.current"))
+        expect(row("o:13").find("input[name='originals[o:13]']", visible: :all).value).to eq "No"
+        expect(row("q:1").find("input[name='originals[q:1]']", visible: :all).value).to eq "Do you use the library?"
+      end
+    end
+
+    it "keeps every typed text when the platform refuses the whole call" do
+      allow(translations).to receive(:bulk_update).and_raise(platform_error("translation_running"))
+
+      save_all(texts: page_texts.merge("q:1" => "Do you visit the library?", "o:13" => "No"))
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text(t_err("translation_running"))
+      expect(row("q:1")).to have_field("texts[q:1]", with: "Do you visit the library?")
+      expect(row("o:13")).to have_field("texts[o:13]", with: "No")
+    end
+
+    it "goes back to the page with the platform's text when the survey belongs elsewhere" do
+      allow(translations).to receive(:bulk_update)
+        .and_raise(platform_error("foreign_project", klass: Mitmachbox::ForbiddenError))
+
+      save_all(texts: page_texts.merge("o:13" => "No"))
 
       expect(response).to redirect_to(translation_path("en"))
-      expect(flash[:alert]).to include("Text ist zu lang.")
+      expect(flash[:alert]).to eq t_err("foreign_project")
     end
   end
 
@@ -348,23 +425,39 @@ describe "Adm Mitmachbox translations", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(page).to have_text(t_tr("machine_done", count: 1))
-      expect(page).to have_text(t_tr("machine_failed", count: 2))
-      expect(page).to have_text("Nein: Enthält ein Zeichen, das die Box nicht zeigt.")
-      expect(page).to have_text("Nutzen Sie die Bibliothek?: Zu lang für die Box, bitte kürzen.")
+      expect(page).to have_css(".kern-flash--danger .kern-flash__heading", text: t_tr("failed", count: 2))
+      expect(page.all(".kern-flash--danger li").map(&:text)).to eq [
+        "Nutzen Sie die Bibliothek?: Zu lang für die Box, bitte kürzen.",
+        "Nein: Enthält ein Zeichen, das die Box nicht zeigt."
+      ]
+    end
+
+    it "names a failed text it cannot find by kind and id" do
+      allow(Mitmachbox::TranslateVersionTexts).to receive(:call).and_return(
+        Mitmachbox::TranslateVersionTexts::Result.new({}, {}, { "o:999" => "Fehlt." })
+      )
+
+      run_machine
+
+      expect(page.all(".kern-flash--danger li").map(&:text)).to eq ["Antwort 999: Fehlt."]
     end
 
     it "shows the stored texts with the platform's new state" do
       run_machine
 
-      expect(row("o:11")).to have_field("text", with: "Yes")
+      expect(row("o:11")).to have_field("texts[o:11]", with: "Yes")
       expect(row("o:11")).to have_text(t_tr("states.current"))
     end
 
-    it "prefills the fields of failed texts with the suggestion or the refused text" do
+    it "prefills the fields of failed texts with the suggestion or the refused text, inside the one form" do
       run_machine
 
-      expect(row("q:1")).to have_field("text", with: "Do you visit the library regularly")
-      expect(row("o:13")).to have_field("text", with: "No")
+      expect(row("q:1")).to have_field("texts[q:1]", with: "Do you visit the library regularly")
+      expect(row("o:13")).to have_field("texts[o:13]", with: "No")
+      expect(row("q:1")).to have_text("Zu lang für die Box, bitte kürzen.")
+      expect(row("q:1").find("input[name='originals[q:1]']", visible: :all).value).to eq "Do you use the library?"
+      expect(row("o:13").find("input[name='originals[o:13]']", visible: :all).value).to eq ""
+      expect(page).to have_css("button", text: t_tr("save_all"), count: 1)
     end
 
     it "does not call the platform when there is nothing to store" do
@@ -420,10 +513,12 @@ describe "Adm Mitmachbox translations", type: :request do
       end
     end
 
-    it "offers the DeepL button when DeepL translates" do
+    it "offers the DeepL button when DeepL translates, in a form Turbo leaves alone (the answer is a page)" do
       get translation_path("en")
 
       expect(page).to have_css("button", text: t_tr("machine_deepl"))
+      machine_path = machine_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, "en")
+      expect(page.find("form[action='#{machine_path}']")["data-turbo"]).to eq "false"
     end
 
     context "with the Consul AI" do
@@ -476,6 +571,17 @@ describe "Adm Mitmachbox translations", type: :request do
       get translation_path("ls")
 
       expect(page).to have_text(t_tr("easy_reviewed"))
+      expect(page).to have_text("09.11.2026")
+    end
+
+    it "shows the review without a date when the platform's date does not parse" do
+      easy_language_review.merge!("reviewed" => true, "reviewed_at" => "not a date")
+
+      get translation_path("ls")
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text(t_tr("easy_reviewed"))
+      expect(page).not_to have_text("not a date")
     end
 
     it "marks the texts as reviewed on the working version" do
@@ -508,28 +614,56 @@ describe "Adm Mitmachbox translations", type: :request do
     let(:survey) { survey_with_draft }
     let(:publish_path) { mitmachbox_publish_draft_adm_projekts_phase_path(projekt_phase) }
 
-    it "lists what is missing by language and German text" do
+    def refuse_publish(missing)
       allow(versions).to receive(:publish).with(7, 30).and_raise(
-        platform_error("translations_incomplete",
-                       details: { "missing" => [{ "lang" => "en", "kind" => "option", "id" => 23 },
-                                                { "lang" => "ls", "kind" => "question", "id" => 2 }] })
+        platform_error("translations_incomplete", details: { "missing" => missing })
       )
+    end
+
+    def missing_item(language, text)
+      I18n.t("adm.projekts.mitmachbox.survey.publish_missing_item", language: language, text: text, locale: :de)
+    end
+
+    it "lists what is missing by language and German text, as a heading and one entry each" do
+      refuse_publish([{ "lang" => "en", "kind" => "option", "id" => 23 },
+                      { "lang" => "ls", "kind" => "question", "id" => 2 }])
 
       post publish_path
 
       expect(response).to redirect_to(questions_tab)
-      expect(flash[:alert]).to start_with(I18n.t("adm.projekts.mitmachbox.survey.publish_missing", locale: :de))
-      expect(flash[:alert]).to include(I18n.t("adm.projekts.mitmachbox.survey.publish_missing_item",
-                                              language: "Englisch", text: "Nein", locale: :de))
-      expect(flash[:alert]).to include(I18n.t("adm.projekts.mitmachbox.survey.publish_missing_item",
-                                              language: "Leichte Sprache", text: "Nutzen Sie die Bibliothek?",
-                                              locale: :de))
+      expect(flash[:alert]).to eq [
+        I18n.t("adm.projekts.mitmachbox.survey.publish_missing", locale: :de),
+        missing_item("Englisch", "Nein"),
+        missing_item("Leichte Sprache", "Nutzen Sie die Bibliothek?")
+      ]
     end
 
-    it "falls back to the plain text when no entry can be named" do
-      allow(versions).to receive(:publish).and_raise(
-        platform_error("translations_incomplete", details: { "missing" => [{ "lang" => "en", "kind" => "option", "id" => 999 }] })
-      )
+    it "names an entry it cannot find by language, kind and id instead of dropping it" do
+      refuse_publish([{ "lang" => "en", "kind" => "option", "id" => 999 },
+                      { "lang" => "ls", "kind" => "question", "id" => 998 }])
+
+      post publish_path
+
+      expect(flash[:alert]).to eq [
+        I18n.t("adm.projekts.mitmachbox.survey.publish_missing", locale: :de),
+        missing_item("Englisch", "Antwort 999"),
+        missing_item("Leichte Sprache", "Frage 998")
+      ]
+    end
+
+    it "shows at most ten entries and counts the rest, unnamed ones included" do
+      refuse_publish([{ "lang" => "en", "kind" => "option", "id" => 23 }] +
+                     (1..11).map { |id| { "lang" => "en", "kind" => "option", "id" => 900 + id } })
+
+      post publish_path
+
+      expect(flash[:alert].size).to eq 12
+      expect(flash[:alert][1]).to eq missing_item("Englisch", "Nein")
+      expect(flash[:alert].last).to eq I18n.t("adm.projekts.mitmachbox.survey.publish_missing_more", count: 2, locale: :de)
+    end
+
+    it "falls back to the plain text when the platform names nothing" do
+      refuse_publish([])
 
       post publish_path
 
@@ -554,7 +688,9 @@ describe "Adm Mitmachbox translations", type: :request do
 
     {
       "show" => -> { get translation_path("en") },
-      "update" => -> { patch translation_path("en"), params: { question_id: 1, text: "x" } },
+      "update" => lambda {
+        patch translation_path("en"), params: { texts: { "q:1" => "x" }, originals: { "q:1" => "" } }
+      },
       "confirm" => lambda {
         patch confirm_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, "en"), params: { question_id: 1 }
       },

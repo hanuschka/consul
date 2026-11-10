@@ -73,6 +73,8 @@
                         page_path(@projekt_phase.projekt.page.slug, projekt_phase_id: @projekt_phase.id,
                                   mitmachbox_lang: code, anchor: "projekt-footer"),
                         class: "button hollow small mitmachbox-survey-language",
+                        lang: Mitmachbox::FormLanguage.html_lang(code),
+                        hreflang: Mitmachbox::FormLanguage.html_lang(code),
                         aria: { current: ("true" if code == form_language) } %>
                 </li>
               <% end %>
@@ -110,7 +112,8 @@
                                      condition_option_ids: question.dig("condition", "option_ids").presence },
                              aria: { describedby: hint_id } do %>
               <legend class="mitmachbox-survey-question-legend">
-                <h3 class="mitmachbox-survey-question-prompt js-mitmachbox-question-prompt" tabindex="-1">
+                <h3 class="mitmachbox-survey-question-prompt js-mitmachbox-question-prompt" tabindex="-1"
+                    <%= tag.attributes(lang: Mitmachbox::FormLanguage.lang_attribute(question, form_language)) %>>
                   <%= Mitmachbox::FormLanguage.text(question, form_language) %>
                 </h3>
                 <% if question["required"] %>
@@ -139,7 +142,8 @@
                                   ends_survey: option["ends_survey"].presence } %>
                   <% end %>
                   <%= label_tag input_id, Mitmachbox::FormLanguage.text(option, form_language),
-                        class: "button hollow expanded mitmachbox-survey-option-label" %>
+                        class: "button hollow expanded mitmachbox-survey-option-label",
+                        lang: Mitmachbox::FormLanguage.lang_attribute(option, form_language) %>
                 </div>
                 <% if option["open_answer"] %>
                   <% text_id = "#{input_id}_text" %>

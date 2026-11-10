@@ -199,6 +199,9 @@ de:
           status: "%{language}: %{current} von %{total} Texten aktuell"
           edit: Übersetzung bearbeiten
           too_many: Bitte höchstens 4 Sprachen wählen.
+          text_kinds:
+            question: Frage
+            option: Antwort
         translations:
           title: "Übersetzung: %{language}"
           col_german: Deutsch
@@ -207,14 +210,15 @@ de:
             current: aktuell
             stale: veraltet (Deutsch geändert)
             missing: fehlt
-          save: Speichern
+          save_all: Alle Änderungen speichern
+          saved: "%{count} Texte gespeichert."
           confirm: Als aktuell bestätigen
           machine_deepl: Fehlende und veraltete Texte mit DeepL übersetzen
           machine_ai: Fehlende und veraltete Texte mit KI übersetzen
           machine_easy: Fehlende und veraltete Texte mit KI in Leichte Sprache übertragen
           manual_only: Für diese Sprache gibt es hier keine maschinelle Übersetzung. Bitte die Texte von Hand eintragen.
           machine_done: "%{count} Texte übersetzt."
-          machine_failed: "%{count} Texte konnten nicht übernommen werden:"
+          failed: "%{count} Texte konnten nicht übernommen werden:"
           machine_unavailable: Die maschinelle Übersetzung ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
           easy_reviewed: Leichte Sprache geprüft
           easy_review: Als geprüft markieren

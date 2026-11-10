@@ -14,7 +14,6 @@
 <% multilingual = languages.size > 1 %>
 <%# Everything the box needs to draw every language: its screen texts and the question texts. %>
 <% box_language_data = { "adm--mitmachbox-box-languages-value" => languages.to_json,
-                         "adm--mitmachbox-box-language-names-value" => language_names.to_json,
                          "adm--mitmachbox-box-ui-texts-value" => @test_run_ui_texts.to_json,
                          "adm--mitmachbox-box-language-value" => language } %>
 

@@ -197,6 +197,9 @@ en:
           status: "%{language}: %{current} of %{total} texts up to date"
           edit: Edit translation
           too_many: Please choose at most 4 languages.
+          text_kinds:
+            question: Question
+            option: Answer
         translations:
           title: "Translation: %{language}"
           col_german: German
@@ -205,14 +208,15 @@ en:
             current: up to date
             stale: outdated (German changed)
             missing: missing
-          save: Save
+          save_all: Save all changes
+          saved: "%{count} texts saved."
           confirm: Confirm as up to date
           machine_deepl: Translate missing and outdated texts with DeepL
           machine_ai: Translate missing and outdated texts with AI
           machine_easy: Convert missing and outdated texts into Leichte Sprache with AI
           manual_only: There is no machine translation for this language here. Please enter the texts by hand.
           machine_done: "%{count} texts translated."
-          machine_failed: "%{count} texts could not be saved:"
+          failed: "%{count} texts could not be saved:"
           machine_unavailable: Machine translation is not available right now. Please try again later.
           easy_reviewed: Leichte Sprache checked
           easy_review: Mark as checked

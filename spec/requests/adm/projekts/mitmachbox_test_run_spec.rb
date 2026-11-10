@@ -199,11 +199,11 @@ current: 1))
       expect(page).to have_select(t_run(:language_label), options: %w[Deutsch Türkisch Ukrainisch], selected: "Deutsch")
     end
 
-    it "hands the box its languages, names and screen texts" do
+    it "hands the box its languages and screen texts" do
       page = Capybara.string(test_run(started: 1))
 
       expect(box_data(page, "languages")).to eq %w[de tr uk]
-      expect(box_data(page, "language-names")).to eq("de" => "Deutsch", "tr" => "Türkisch", "uk" => "Ukrainisch")
+      expect(box_attribute(page, "language-names")).to be_nil
       expect(box_data(page, "ui-texts")).to eq(
         "tr" => { "next" => "Sonraki soru" }, "uk" => { "next" => "Наступне питання" }
       )

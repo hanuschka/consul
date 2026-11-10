@@ -302,8 +302,10 @@ module Adm::Projekts::MitmachboxPhaseActions
     end
 
     # translations_incomplete lists what is missing by language and German
-    # text, looked up in the draft by kind and id; without anything to name
-    # the plain text stands.
+    # text, looked up in the draft by kind and id (an entry not found there is
+    # named by kind and id), as a list for the flash: a heading, at most
+    # MITMACHBOX_PUBLISH_MISSING_LIMIT entries and the count of the rest.
+    # Without anything to name the plain text stands.
     def mitmachbox_publish_refusal_message(error, survey_id, draft_id)
       plain = mitmachbox_error_message(error)
       return plain unless error.api_code == "translations_incomplete"
@@ -315,7 +317,7 @@ module Adm::Projekts::MitmachboxPhaseActions
       rest = items.size - shown.size
       shown << t("adm.projekts.mitmachbox.survey.publish_missing_more", count: rest) if rest.positive?
 
-      [t("adm.projekts.mitmachbox.survey.publish_missing"), *shown].join(" ")
+      [t("adm.projekts.mitmachbox.survey.publish_missing"), *shown]
     rescue Mitmachbox::Error
       plain
     end
@@ -331,14 +333,23 @@ module Adm::Projekts::MitmachboxPhaseActions
         Array(question["options"]).each { |option| texts[["option", option["id"].to_s]] = option["label"] }
       end
 
-      missing.filter_map do |entry|
-        text = texts[[entry["kind"].to_s, entry["id"].to_s]].to_s
-        next if text.blank?
+      missing.map do |entry|
+        kind = entry["kind"].to_s
+        text = texts[[kind, entry["id"].to_s]].to_s
+        text = mitmachbox_text_reference(kind, entry["id"]) if text.blank?
 
         language = detail.dig("language_names", entry["lang"]).presence || entry["lang"].to_s
         t("adm.projekts.mitmachbox.survey.publish_missing_item",
           language: language, text: text.truncate(MITMACHBOX_PUBLISH_MISSING_TEXT_LENGTH))
       end
+    end
+
+    # "Frage 12" / "Antwort 40": a question or option named by its id when its
+    # German text is not at hand.
+    def mitmachbox_text_reference(kind, id)
+      label = t("adm.projekts.mitmachbox.languages.text_kinds.#{kind}", default: kind)
+
+      [label, id].compact_blank.join(" ")
     end
 
     def test_run_answers

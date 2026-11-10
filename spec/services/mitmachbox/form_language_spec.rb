@@ -29,6 +29,34 @@ describe Mitmachbox::FormLanguage do
     end
   end
 
+  describe ".lang_attribute" do
+    let(:question) do
+      { "prompt" => "Nutzen Sie die Bibliothek?",
+        "prompt_i18n" => { "en" => { "text" => "Do you use the library?", "state" => "current" },
+                           "ls" => { "text" => "Gehen Sie in die Bücherei?", "state" => "current" },
+                           "tr" => { "text" => "Eski metin", "state" => "stale" } } }
+    end
+
+    it "names the language of a shown translation, German for Leichte Sprache" do
+      expect(described_class.lang_attribute(question, "en")).to eq("en")
+      expect(described_class.lang_attribute(question, "ls")).to eq("de")
+    end
+
+    it "names nothing for German and for a German fallback" do
+      expect(described_class.lang_attribute(question, "de")).to be_nil
+      expect(described_class.lang_attribute(question, "tr")).to be_nil
+      expect(described_class.lang_attribute(question, "uk")).to be_nil
+    end
+  end
+
+  describe ".html_lang" do
+    it "is the code itself, German for Leichte Sprache" do
+      expect(described_class.html_lang("tr")).to eq("tr")
+      expect(described_class.html_lang("de")).to eq("de")
+      expect(described_class.html_lang("ls")).to eq("de")
+    end
+  end
+
   describe ".text" do
     let(:question) do
       { "prompt" => "Nutzen Sie die Bibliothek?",

@@ -902,6 +902,24 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       expect(page.at_css("input[name='language']")["value"]).to eq("tr")
     end
 
+    it "marks the language of the links and of every translated text, not of German fallbacks" do
+      page = footer_page(mitmachbox_lang: "tr")
+
+      expect(language_links(page).map { |link| [link["lang"], link["hreflang"]] })
+        .to eq([%w[de de], %w[tr tr], %w[en en], %w[de de]])
+      expect(page.at_css(".js-mitmachbox-question-prompt")["lang"]).to eq("tr")
+      expect(page.at_css("label[for='mitmachbox_question_1_option_10']")["lang"]).to eq("tr")
+      expect(page.at_css("label[for='mitmachbox_question_1_option_11']")["lang"]).to be_nil
+      expect(page.css(".js-mitmachbox-question-prompt").last["lang"]).to be_nil
+    end
+
+    it "marks a Leichte Sprache text as German and leaves German texts unmarked" do
+      survey["questions"][0]["prompt_i18n"]["ls"] = { "text" => "Gehen Sie in die Bücherei?", "state" => "current" }
+
+      expect(footer_page(mitmachbox_lang: "ls").at_css(".js-mitmachbox-question-prompt")["lang"]).to eq("de")
+      expect(footer_page(mitmachbox_lang: "de").at_css(".js-mitmachbox-question-prompt")["lang"]).to be_nil
+    end
+
     it "shows German for a stale translation" do
       page = footer_page(mitmachbox_lang: "en")
 

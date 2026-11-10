@@ -21,7 +21,7 @@ describe Mitmachbox::TextLimits do
     end
 
     it "counts the normalised German: soft hyphens out, whitespace squeezed" do
-      german = "a­b  " + ("c" * 27) + "\n"
+      german = "a\u00ADb  " + ("c" * 27) + "\n"
 
       expect(described_class.box_length("option", german)).to eq 30
     end

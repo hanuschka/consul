@@ -141,6 +141,7 @@ describe Mitmachbox::TranslateVersionTexts do
 
       expect(Ai::SingleTurn).to have_received(:json).once
       expect(captured[:feature]).to eq "mitmachbox.translate"
+      expect(captured[:timeout_seconds]).to eq 45
       expect(captured[:schema]).to eq described_class::SCHEMA
       expect(captured[:instructions].lines.first).to include("Turkish")
       expect(captured[:instructions].squish).to include("question\") has at most 200 characters", "option\") at most 40 characters")
@@ -212,6 +213,16 @@ describe Mitmachbox::TranslateVersionTexts do
       expect { described_class.call(detail: detail, lang: "tr") }
         .to raise_error(Mitmachbox::TranslateVersionTexts::Unavailable)
       expect(Rails.logger).to have_received(:error).with(/responses could not be reached/)
+    end
+
+    [Faraday::TimeoutError.new("timeout"), Net::ReadTimeout.new, Errno::ETIMEDOUT.new].each do |timeout|
+      it "turns a timeout (#{timeout.class}) into Unavailable" do
+        allow(Ai::SingleTurn).to receive(:json).and_raise(timeout)
+        allow(Rails.logger).to receive(:error)
+
+        expect { described_class.call(detail: detail, lang: "tr") }
+          .to raise_error(Mitmachbox::TranslateVersionTexts::Unavailable)
+      end
     end
 
     it "treats an answer that is not a Hash as nothing answered" do

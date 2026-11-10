@@ -3,7 +3,7 @@
 module Mitmachbox::TextLimits
   MAX = { "question" => 200, "option" => 40 }.freeze
   BOX = { "question" => 110, "option" => 20 }.freeze
-  SOFT_HYPHEN = "­".freeze
+  SOFT_HYPHEN = "\u00AD".freeze
 
   module_function
 

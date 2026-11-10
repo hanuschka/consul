@@ -19,21 +19,39 @@ class Mitmachbox::FormLanguage
     GERMAN
   end
 
+  EASY_LANGUAGE = "ls".freeze
+
   # The text of a question (prompt) or an option (label) in the language.
   def self.text(item, lang)
-    german = item["prompt"] || item["label"]
-    return german if lang.to_s == GERMAN
+    translation(item, lang) || item["prompt"] || item["label"]
+  end
+
+  # The lang attribute for the text shown in the language: the language of a
+  # translation, German for Leichte Sprache, nil for German and for a German
+  # fallback (WCAG 3.1.2).
+  def self.lang_attribute(item, lang)
+    html_lang(lang) if translation(item, lang)
+  end
+
+  # The HTML language code of a survey language: Leichte Sprache is German.
+  def self.html_lang(lang)
+    lang.to_s == EASY_LANGUAGE ? GERMAN : lang.to_s
+  end
+
+  # The current, non-blank translation of a question or option, else nil.
+  def self.translation(item, lang)
+    return if lang.to_s == GERMAN
 
     translations = item["prompt_i18n"] || item["label_i18n"]
     entry = translations.is_a?(Hash) ? translations[lang.to_s] : nil
-    return german unless entry.is_a?(Hash) && entry["state"] == "current"
+    return unless entry.is_a?(Hash) && entry["state"] == "current"
 
-    entry["text"].presence || german
+    entry["text"].presence
   end
 
   # The platform shows "Maschinell übersetzt" for every language but German
   # and Leichte Sprache (showsMachineNote in languages.ts).
   def self.machine_note?(lang)
-    ![GERMAN, "ls"].include?(lang.to_s)
+    ![GERMAN, EASY_LANGUAGE].include?(lang.to_s)
   end
 end

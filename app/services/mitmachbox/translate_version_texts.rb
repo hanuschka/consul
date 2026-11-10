@@ -30,11 +30,16 @@ class Mitmachbox::TranslateVersionTexts
   TOO_LONG_FOR_BOX_ERROR = "Zu lang für die Box, bitte kürzen.".freeze
 
   # Errors that mean the engine cannot be reached or refused the request.
-  # Programming errors are not in this list and surface as they are.
+  # Programming errors are not in this list and surface as they are. A run
+  # over AI_TIMEOUT_SECONDS ends as Faraday::TimeoutError (ruby_llm),
+  # OpenaiApi::Error (Responses API) or a socket timeout.
   ENGINE_ERRORS = [
     Deepl::Error, OpenaiApi::Error, RubyLLM::Error, RubyLLM::ConfigurationError,
-    RubyLLM::ModelNotFoundError, Faraday::Error, Timeout::Error
+    RubyLLM::ModelNotFoundError, Faraday::Error, Timeout::Error, Errno::ETIMEDOUT
   ].freeze
+
+  # The admin waits for the machine run in the request; the AI gets this long.
+  AI_TIMEOUT_SECONDS = 45
 
   ENGLISH_NAMES = {
     "ls" => "Easy German", "en" => "English", "tr" => "Turkish", "uk" => "Ukrainian", "ru" => "Russian",
@@ -199,7 +204,8 @@ class Mitmachbox::TranslateVersionTexts
 
     def translate_with_ai(items)
       answers = answers_by_id(Ai::SingleTurn.json(
-        schema: SCHEMA, instructions: instructions, input: input_for(items), feature: feature
+        schema: SCHEMA, instructions: instructions, input: input_for(items), feature: feature,
+        timeout_seconds: AI_TIMEOUT_SECONDS
       ))
 
       result = Result.new({}, {}, {})

@@ -8,6 +8,11 @@ describe Mitmachbox::TafelDefaults do
   let(:assets) { [] }
   let(:uploads) { [] }
   let(:updates) { [] }
+  # What the platform answers after the look was set: the limits of the template.
+  let(:limits) do
+    { "platform_header" => 40, "headline" => 40, "thema" => 220, "online_hinweis" => 140, "printed_url" => 60 }
+  end
+  let(:look_response) { { "content_limits" => limits } }
   let(:project) do
     { "id" => 42, "content" => {}, "tafel_source" => "design", "assets" => [], "design" => nil,
       "content_limits" => { "platform_header" => 40, "headline" => 60, "thema" => 320,
@@ -21,7 +26,7 @@ describe Mitmachbox::TafelDefaults do
 
     allow(projects).to receive(:update) do |_id, attributes|
       updates << attributes
-      {}
+      updates.size == 1 ? look_response : {}
     end
     allow(projects).to receive(:upload_asset) do |_id, io:, filename:, content_type:|
       uploads << { filename: filename, content_type: content_type, bytes: io.read }
@@ -35,8 +40,8 @@ describe Mitmachbox::TafelDefaults do
   end
 
   def sent
-    expect(updates.size).to eq 1
-    updates.first
+    expect(updates.size).to eq 2
+    updates.reduce({}, :merge)
   end
 
   def attach_header_image
@@ -86,6 +91,54 @@ describe Mitmachbox::TafelDefaults do
       project["tafel_source"] = "foil"
 
       expect(apply).to eq :skipped
+    end
+  end
+
+  describe "the two updates" do
+    it "sets the look first and the texts second" do
+      attach_logo
+      projekt.update!(color: "#aa0000")
+
+      apply
+
+      expect(updates.size).to eq 2
+      expect(updates.first.keys).to contain_exactly(:design, :style_direction, :brand_colors)
+      expect(updates.first[:style_direction]).to eq "klar"
+      expect(updates.first[:brand_colors]).to eq(primary: "#aa0000")
+      expect(updates.first[:design]).to eq(template: "klar", logo_asset_id: 100)
+      expect(updates.last.keys).to eq [:content]
+    end
+
+    it "cuts every text to the limits the first update answered with" do
+      set_setting("org_name", "Stadtverwaltung der Beispielstadt am Fluss Beispiel")
+      projekt.page.update!(title: "Ein Projekttitel mit fünfzig Zeichen, der zu lang ist",
+                           subtitle: "Lorem ipsum dolor sit amet " * 7)
+      limits.merge!("platform_header" => 30, "headline" => 40, "thema" => 100, "online_hinweis" => 20)
+
+      apply
+
+      content = updates.last[:content]
+      limits.each do |key, limit|
+        expect(content[key.to_sym].to_s.length).to be <= limit
+      end
+      expect(content[:headline]).to eq "Ein Projekttitel mit fünfzig Zeichen,"
+      expect(content[:online_hinweis]).to eq "Sie können auch"
+    end
+
+    it "does not use the limits the project carried before the update" do
+      projekt.page.update!(title: "Ein Projekttitel mit fünfzig Zeichen, der zu lang ist")
+      project["content_limits"]["headline"] = 60
+
+      apply
+
+      expect(updates.last[:content][:headline].length).to be <= 40
+    end
+
+    it "writes no content when the look update fails" do
+      allow(projects).to receive(:update).and_raise(Mitmachbox::ApiError.new(http_status: 500))
+
+      expect { apply }.to raise_error(Mitmachbox::ApiError)
+      expect(updates).to be_empty
     end
   end
 
@@ -176,7 +229,7 @@ describe Mitmachbox::TafelDefaults do
 
     it "cuts at a word boundary without an ellipsis" do
       projekt.page.update!(subtitle: "alpha beta gamma delta")
-      project["content_limits"]["thema"] = 13
+      limits["thema"] = 13
 
       apply
 
@@ -185,17 +238,35 @@ describe Mitmachbox::TafelDefaults do
 
     it "keeps a text that fits the limit exactly" do
       projekt.page.update!(subtitle: "alpha beta")
-      project["content_limits"]["thema"] = 10
+      limits["thema"] = 10
 
       apply
 
       expect(sent[:content][:thema]).to eq "alpha beta"
     end
 
+    it "cuts a single word longer than the limit hard" do
+      set_setting("org_name", "Donaudampfschifffahrtsgesellschaft")
+      limits["platform_header"] = 10
+
+      apply
+
+      expect(sent[:content][:platform_header]).to eq "Donaudampf"
+    end
+
+    it "cuts multibyte text by characters, not bytes" do
+      projekt.page.update!(subtitle: "Größe Maßnahmen für Bürger")
+      limits["thema"] = 14
+
+      apply
+
+      expect(sent[:content][:thema]).to eq "Größe"
+    end
+
     it "cuts the organisation name and the title to their limits" do
       set_setting("org_name", "Stadtverwaltung der Beispielstadt am Fluss")
       projekt.page.update!(title: "Ein sehr langer Projektname, der nicht auf die Tafel passt")
-      project["content_limits"].merge!("platform_header" => 20, "headline" => 20)
+      limits.merge!("platform_header" => 20, "headline" => 20)
 
       apply
 
@@ -205,7 +276,7 @@ describe Mitmachbox::TafelDefaults do
 
     it "uses the plan caps when the platform sends no limits" do
       set_setting("org_name", "wort " * 30)
-      project.delete("content_limits")
+      look_response.delete("content_limits")
 
       apply
 
@@ -261,10 +332,20 @@ describe Mitmachbox::TafelDefaults do
       expect(sent[:design]).to eq(template: "klar")
     end
 
-    it "finds the new asset by id even when the filename was already there" do
+    it "reuses an asset with the same filename when the platform reports no size" do
       attach_logo
       project["assets"] = [{ "id" => 5, "filename" => "logo_header.png" }]
-      assets << { "id" => 5, "filename" => "logo_header.png" }
+
+      apply
+
+      expect(uploads).to be_empty
+      expect(sent[:design]).to eq(template: "klar", logo_asset_id: 5)
+    end
+
+    it "finds the new asset by id among assets with other filenames" do
+      attach_logo
+      project["assets"] = [{ "id" => 5, "filename" => "wappen.png" }]
+      assets << { "id" => 5, "filename" => "wappen.png" }
 
       apply
 
@@ -277,6 +358,63 @@ describe Mitmachbox::TafelDefaults do
 
       expect(apply).to eq :applied
       expect(sent[:design]).to eq(template: "klar")
+    end
+
+    it "lets every other platform error on an upload propagate" do
+      attach_logo
+      [Mitmachbox::ApiError.new(http_status: 503), Mitmachbox::AuthError.new(http_status: 401),
+       Mitmachbox::ForbiddenError.new(http_status: 403)].each do |error|
+        allow(projects).to receive(:upload_asset).and_raise(error)
+
+        expect { apply }.to raise_error(error.class)
+      end
+      expect(updates).to be_empty
+    end
+
+    it "reuses assets the board already holds after a run that failed between the updates" do
+      attach_header_image
+      attach_logo
+      calls = 0
+      allow(projects).to receive(:update) do |_id, attributes|
+        calls += 1
+        raise Mitmachbox::ApiError.new(http_status: 500) if calls == 2
+
+        updates << attributes
+        calls == 1 ? look_response : {}
+      end
+
+      expect { apply }.to raise_error(Mitmachbox::ApiError)
+      expect(uploads.size).to eq 2
+
+      # Next open: the platform project now lists the two assets, still without texts.
+      rerun = project.merge("assets" => assets.dup)
+      expect(apply(rerun)).to eq :applied
+
+      expect(uploads.size).to eq 2
+      expect(updates.last.keys).to eq [:content]
+      expect(updates[1][:design]).to eq(template: "klar", logo_asset_id: 101)
+    end
+
+    it "uploads again when the platform reports another size for the same filename" do
+      attach_logo
+      project["assets"] = [{ "id" => 5, "filename" => "logo_header.png", "byte_size" => 1 }]
+      assets << project["assets"].first
+
+      apply
+
+      expect(uploads.size).to eq 1
+      expect(sent[:design]).to eq(template: "klar", logo_asset_id: 101)
+    end
+
+    it "reuses the logo when the platform reports the same size" do
+      attach_logo
+      size = SiteCustomization::Image.find_by(name: "logo_header").image.blob.byte_size
+      project["assets"] = [{ "id" => 5, "filename" => "logo_header.png", "byte_size" => size }]
+
+      apply
+
+      expect(uploads).to be_empty
+      expect(sent[:design]).to eq(template: "klar", logo_asset_id: 5)
     end
   end
 

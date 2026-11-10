@@ -2,7 +2,10 @@
 # board tab: colour, texts, logo and header image of the Consul project page.
 # Runs only on a board without any text that is still designed on the platform,
 # so a second admin, a board with platform content or an uploaded PDF is never
-# overwritten and no assets are uploaded twice.
+# overwritten. Two updates, in this order: first the look (template, colour,
+# logo), then the texts, cut to the limits of the template the platform answers
+# with. A run that failed between the two starts again on the next open, so
+# assets the board already holds are reused instead of uploaded twice.
 class Mitmachbox::TafelDefaults
   STYLE_DIRECTION = "klar".freeze
   ONLINE_HINWEIS = "Sie können auch online mitmachen.".freeze
@@ -32,7 +35,10 @@ class Mitmachbox::TafelDefaults
 
     logo_asset_id = upload_assets
 
-    @client.projects.update(@project["id"], attributes(logo_asset_id))
+    look = @client.projects.update(@project["id"], look_attributes(logo_asset_id))
+    @limits = look.to_h["content_limits"].presence || FALLBACK_LIMITS
+    @client.projects.update(@project["id"], content: content)
+
     :applied
   end
 
@@ -49,11 +55,11 @@ class Mitmachbox::TafelDefaults
         Array(content["leitfragen"]).any? { |text| text.to_s.strip.present? }
     end
 
-    def attributes(logo_asset_id)
+    def look_attributes(logo_asset_id)
       design = { template: STYLE_DIRECTION }
       design[:logo_asset_id] = logo_asset_id if logo_asset_id
 
-      attributes = { content: content, style_direction: STYLE_DIRECTION, design: design }
+      attributes = { design: design, style_direction: STYLE_DIRECTION }
       attributes[:brand_colors] = { primary: color } if color
       attributes
     end
@@ -74,8 +80,10 @@ class Mitmachbox::TafelDefaults
       url if url.present? && url.length <= limit("printed_url")
     end
 
+    # The limits the platform reported for the template just set; the plan caps
+    # only when it reported none.
     def limit(key)
-      @project.dig("content_limits", key).presence || FALLBACK_LIMITS.fetch(key)
+      @limits[key].presence || FALLBACK_LIMITS.fetch(key)
     end
 
     # At most `limit` characters, cut after a whole word; a single word longer
@@ -111,30 +119,41 @@ class Mitmachbox::TafelDefaults
 
     # Uploads the header image and the logo and returns the logo's asset id.
     # The header image is only uploaded so the admin can pick it: the "klar"
-    # template has no picture slot. A refused upload leaves that asset out.
+    # template has no picture slot. An asset the board already holds (same
+    # filename, same size when the platform reports it) is reused, not uploaded
+    # again. A refused upload (422) leaves that asset out; every other error
+    # propagates.
     def upload_assets
-      known_ids = asset_ids(@project)
+      @assets = Array(@project["assets"]).dup
       header = header_image_file
       logo = logo_file
 
-      known_ids = upload(header, known_ids).first if header
-      logo_id = nil
-      logo_id = upload(logo, known_ids).last if logo
-
-      logo_id
+      ensure_uploaded(header) if header
+      logo ? ensure_uploaded(logo) : nil
     end
 
-    # [ids after the upload, id of the new asset or nil]
-    def upload(file, known_ids)
+    # The asset id of the file on the board, nil when the upload was refused.
+    def ensure_uploaded(file)
+      existing = @assets.find { |asset| same_file?(asset, file) }
+      return existing["id"] if existing
+
+      known_ids = @assets.filter_map { |asset| asset["id"] }
       updated = @client.projects.upload_asset(
         @project["id"], io: StringIO.new(file[:data]), filename: file[:filename], content_type: file[:content_type]
       )
-      ids = asset_ids(updated)
+      @assets = Array(updated["assets"]).dup
 
-      [ids, (ids - known_ids).first]
-    rescue Mitmachbox::Error => e
+      (asset_ids(updated) - known_ids).first
+    rescue Mitmachbox::ValidationError => e
       Rails.logger.warn("[Mitmachbox] Board default asset not uploaded: #{e.class} (#{file[:filename]})")
-      [known_ids, nil]
+      nil
+    end
+
+    def same_file?(asset, file)
+      return false unless asset["filename"] == file[:filename]
+
+      size = asset["byte_size"] || asset["size"]
+      size.nil? || size.to_i == file[:data].bytesize
     end
 
     def asset_ids(project_json)

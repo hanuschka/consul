@@ -236,6 +236,10 @@ de:
           foil:
             generated: Folie erzeugen
             upload: Eigene Folie hochladen
+          draft:
+            button: Texte mit KI entwerfen
+            applied: Entwurf eingesetzt. Bitte prüfen und speichern.
+            unavailable: Die KI ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
           shared_hint: Gilt für alle Mitmachbox-Phasen dieses Projekts.
           defaults_applied: Die Tafel ist mit Farbe, Bildern und Texten der Projektseite vorbelegt.
       mitmachbox:

@@ -14,6 +14,7 @@ class AiUsageRecord < ApplicationRecord
     deficiency_reports.categorization
     deficiency_reports.management_report
     mitmachbox.easy_language
+    mitmachbox.tafel_draft
     mitmachbox.translate
     projekt_evaluations.ai_project_summary
     projekt_evaluations.phase_key_findings

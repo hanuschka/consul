@@ -888,6 +888,161 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     end
   end
 
+  describe "texts drafted by the Consul AI" do
+    let(:draft_path) { mitmachbox_tafel_draft_adm_projekts_phase_path(projekt_phase) }
+    let(:ai_available) { true }
+    let(:survey) do
+      { "id" => 7, "title" => "Umfrage", "state" => "open", "project" => { "id" => 3 },
+        "current_version" => { "id" => 5 }, "draft_version" => { "id" => 6 } }
+    end
+    let(:versions) do
+      instance_double(Mitmachbox::Resources::Versions, find: {
+        "id" => 5, "questions" => [
+          { "id" => 2, "position" => 2, "prompt" => "Was soll sich ändern?" },
+          { "id" => 1, "position" => 1, "prompt" => "Wie oft kommen Sie her?" }
+        ]
+      })
+    end
+    let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, projects: projects, versions: versions) }
+    let(:drafted) do
+      Mitmachbox::DraftTafelTexts::Result.new(
+        { "platform_header" => "Stadt Entwurf", "headline" => "Entwurf Überschrift", "thema" => "Entwurf Thema.",
+          "leitfragen" => ["Entwurf Frage?"], "online_hinweis" => "Entwurf online.", "dauer_minuten" => 2 },
+        "klar"
+      )
+    end
+
+    before do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(ai_available)
+      allow(Mitmachbox::DraftTafelTexts).to receive(:call).and_return(drafted)
+    end
+
+    context "without the Consul AI" do
+      let(:ai_available) { false }
+
+      it "shows no button and refuses the action without asking the AI" do
+        expect(tab).not_to have_css("button", text: t_tafel("draft.button"))
+
+        post draft_path
+
+        expect(response).to redirect_to(tab_path)
+        expect(Mitmachbox::DraftTafelTexts).not_to have_received(:call)
+        expect(projects).not_to have_received(:update)
+      end
+    end
+
+    it "shows the button in a form without Turbo" do
+      page = tab
+
+      expect(t_tafel("draft.button")).to eq "Texte mit KI entwerfen"
+      expect(page).to have_css("form[data-turbo='false'][method='post'][action='#{draft_path}']")
+      expect(page).to have_css("button", text: t_tafel("draft.button"))
+    end
+
+    it "offers the button only for a board that is designed here" do
+      allow(projects).to receive(:find).and_return(project.merge("tafel_source" => "upload"))
+
+      expect(tab).not_to have_css("button", text: t_tafel("draft.button"))
+    end
+
+    it "fills the form with the draft without saving anything" do
+      post draft_path
+
+      expect(response).to have_http_status(:ok)
+      page = Capybara.string(response.body)
+      expect(page).to have_text("Entwurf eingesetzt. Bitte prüfen und speichern.")
+      expect(page).to have_field("content[platform_header]", with: "Stadt Entwurf")
+      expect(page).to have_field("content[headline]", with: "Entwurf Überschrift")
+      expect(page).to have_field("content[thema]", with: "Entwurf Thema.")
+      expect(page).to have_field("content[online_hinweis]", with: "Entwurf online.")
+      expect(page).to have_field("content[dauer_minuten]", with: "2")
+      expect(page).to have_field("content[leitfragen][]", with: "Entwurf Frage?")
+      expect(page).to have_css("input[name='content[leitfragen][]']", count: 2)
+      expect(page).to have_checked_field("Stil klar")
+      expect(projects).not_to have_received(:update)
+    end
+
+    it "keeps what the AI does not draft: address, colours, logo and picture" do
+      post draft_path
+
+      page = Capybara.string(response.body)
+      expect(page).to have_field("content[printed_url]", with: "beispiel.de/markt")
+      expect(page).to have_field("brand_colors[primary]", with: "#005a9c")
+      expect(page).to have_select("design[logo_asset_id]", selected: "logo.png")
+    end
+
+    it "follows the picture toggle: a style without a picture slot hides the picture field" do
+      post draft_path
+
+      page = Capybara.string(response.body)
+      expect(page).to have_css("[data-adm--mitmachbox-tafel-target='pictureField'][hidden]", visible: :all)
+      expect(page).not_to have_css("[data-adm--mitmachbox-tafel-target='noPicture'][hidden]", visible: :all)
+    end
+
+    it "keeps the picture field for a style with a picture slot" do
+      allow(Mitmachbox::DraftTafelTexts).to receive(:call).and_return(
+        Mitmachbox::DraftTafelTexts::Result.new(drafted.content, "freundlich")
+      )
+
+      post draft_path
+
+      page = Capybara.string(response.body)
+      expect(page).to have_checked_field("Stil freundlich")
+      expect(page).not_to have_css("[data-adm--mitmachbox-tafel-target='pictureField'][hidden]", visible: :all)
+    end
+
+    it "hands the AI the limits of the project and the German questions of the current version in order" do
+      post draft_path
+
+      expect(versions).to have_received(:find).with(7, 5)
+      expect(Mitmachbox::DraftTafelTexts).to have_received(:call).with(
+        projekt_phase: projekt_phase, limits: project["content_limits"],
+        questions: ["Wie oft kommen Sie her?", "Was soll sich ändern?"]
+      )
+    end
+
+    it "takes the draft when the survey has no current version" do
+      allow(surveys).to receive(:find).and_return(survey.except("current_version"))
+
+      post draft_path
+
+      expect(versions).to have_received(:find).with(7, 6)
+    end
+
+    it "keeps the style of the board when the platform does not offer the drafted one" do
+      allow(Mitmachbox::DraftTafelTexts).to receive(:call).and_return(
+        Mitmachbox::DraftTafelTexts::Result.new(drafted.content, "jugend")
+      )
+      allow(projects).to receive(:find).and_return(
+        project.merge("style_directions" => style_directions.reject { |direction| direction["key"] == "jugend" })
+      )
+
+      post draft_path
+
+      expect(Capybara.string(response.body)).to have_checked_field("Stil elegant")
+    end
+
+    it "says the AI is unreachable and leaves the board alone" do
+      allow(Mitmachbox::DraftTafelTexts).to receive(:call).and_raise(Mitmachbox::DraftTafelTexts::Unavailable, "down")
+
+      post draft_path
+      follow_redirect!
+
+      expect(response.body).to include("Die KI ist gerade nicht erreichbar. Bitte später noch einmal versuchen.")
+      expect(projects).not_to have_received(:update)
+    end
+
+    it "shows a platform failure as a message" do
+      allow(projects).to receive(:find).and_raise(Mitmachbox::ForbiddenError.new(api_code: "foreign_project", http_status: 403))
+
+      post draft_path
+      follow_redirect!
+
+      expect(response.body).to include(t_err("tafel_foreign_project"))
+      expect(Mitmachbox::DraftTafelTexts).not_to have_received(:call)
+    end
+  end
+
   describe "shared hint" do
     it "shows with two Mitmachbox phases in the project" do
       create(:mitmachbox_phase, projekt: projekt_phase.projekt)

@@ -5,6 +5,14 @@
 <% assets = Array(@tafel_project["assets"]) %>
 <% picture_allowed = tafel_picture_style?(form_values[:style]) %>
 
+<% if Ai::Settings.ai_available? %>
+  <%# Without Turbo: the draft comes back as the rendered tab (200), which Turbo Drive drops for a form. %>
+  <%= form_with url: mitmachbox_tafel_draft_adm_projekts_phase_path(@projekt_phase), method: :post,
+        id: "mitmachbox_tafel_draft", class: "mb-4", data: { turbo: false } do %>
+    <%= kern_button type: :submit, text: t("#{scope}.draft.button"), icon: "auto_awesome", style: :secondary %>
+  <% end %>
+<% end %>
+
 <%# Without Turbo: a platform refusal comes back as the rendered page (200), which Turbo Drive drops for a form. %>
 <%= form_with url: mitmachbox_tafel_design_adm_projekts_phase_path(@projekt_phase), method: :patch,
       id: "mitmachbox_tafel_design", data: { turbo: false, controller: "adm--mitmachbox-tafel" } do %>

@@ -91,6 +91,36 @@ module Adm::Projekts::MitmachboxTafelActions
     redirect_to tafel_tab_path, alert: tafel_error_alert(e)
   end
 
+  # Drafts the board texts and a style with the Consul AI and renders the tab
+  # with the draft in the form. Nothing is saved: the admin checks the draft and
+  # saves it with the form. Colours, logo, picture and address stay as the
+  # platform holds them.
+  def mitmachbox_tafel_draft
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    unless Ai::Settings.ai_available?
+      redirect_to tafel_tab_path, alert: t("adm.projekts.mitmachbox.errors.generic") and return
+    end
+
+    client = mitmachbox_client
+    survey = client.surveys.find(@projekt_phase.mitmachbox_survey_id)
+    project = client.projects.find(tafel_project_id(client, survey))
+
+    draft = Mitmachbox::DraftTafelTexts.call(
+      projekt_phase: @projekt_phase, limits: tafel_limits(project), questions: tafel_question_prompts(client, survey)
+    )
+
+    @breadcrumbs = mitmachbox_breadcrumbs(t("adm.projekts.phases.mitmachbox_tafel.title"))
+    prepare_tafel(project, form: tafel_form_from_draft(project, draft))
+    flash.now[:notice] = t("adm.projekts.phases.mitmachbox_tafel.draft.applied")
+    render :mitmachbox_tafel
+  rescue Mitmachbox::DraftTafelTexts::Unavailable
+    redirect_to tafel_tab_path, alert: t("adm.projekts.phases.mitmachbox_tafel.draft.unavailable")
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: tafel_error_alert(e)
+  end
+
   # The picture the <img> of the tab loads. Whatever the platform answers
   # other than the image (no design yet, no Chrome, a foreign project) is a
   # 503 without a body, so the <img> fails and the tab shows its fallback text.
@@ -175,8 +205,8 @@ module Adm::Projekts::MitmachboxTafelActions
       params[:kind] == "foil"
     end
 
-    def tafel_project_id(client)
-      survey = client.surveys.find(@projekt_phase.mitmachbox_survey_id)
+    def tafel_project_id(client, survey = nil)
+      survey ||= client.surveys.find(@projekt_phase.mitmachbox_survey_id)
       id = survey.dig("project", "id")
       raise Mitmachbox::NotFoundError, "Survey without a project" if id.blank?
 
@@ -219,6 +249,36 @@ module Adm::Projekts::MitmachboxTafelActions
         logo_asset_id: design["logo_asset_id"].to_s,
         image_asset_id: design["image_asset_id"].to_s
       }
+    end
+
+    # The loaded board with the drafted texts and style in place of its own.
+    # The address is not drafted and stays; a style the platform does not offer
+    # leaves the board's style.
+    def tafel_form_from_draft(project, draft)
+      form = tafel_form_from_project(project)
+      count = form[:leitfragen].size
+      style = tafel_style_keys(project).include?(draft.style_direction) ? draft.style_direction : form[:style]
+      content = draft.content
+      leitfragen = Array(content["leitfragen"]).map(&:to_s)
+
+      form.merge(
+        content: form[:content].merge(content.slice(*(TAFEL_TEXT_KEYS - %w[printed_url])).transform_values(&:to_s))
+                                .merge("dauer_minuten" => content["dauer_minuten"].to_s),
+        leitfragen: leitfragen.first(count).fill("", leitfragen.size...count),
+        style: style
+      )
+    end
+
+    # The German prompts of the survey's current version (the draft when there
+    # is none), in survey order.
+    def tafel_question_prompts(client, survey)
+      version_ref = survey["current_version"].presence || survey["draft_version"].presence
+      return [] if version_ref.nil?
+
+      detail = client.versions.find(survey["id"], version_ref["id"])
+      Array(detail["questions"]).each_with_index
+        .sort_by { |question, index| [question["position"].to_i, index] }
+        .map { |question, _index| question["prompt"].to_s }
     end
 
     def tafel_form_from_params(style)

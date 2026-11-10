@@ -86,16 +86,8 @@ class Mitmachbox::TafelDefaults
       @limits[key].presence || FALLBACK_LIMITS.fetch(key)
     end
 
-    # At most `limit` characters, cut after a whole word; a single word longer
-    # than the limit is cut hard. No ellipsis.
     def cut(text, limit)
-      text = text.to_s.squish
-      return text if text.length <= limit
-
-      head = text[0, limit]
-      return head.rstrip if text[limit] == " "
-
-      head.include?(" ") ? head.sub(/\s+\S*\z/, "") : head
+      Mitmachbox::WordCut.call(text, limit)
     end
 
     # The first usable hex of the projekt, its page and the instance, as #rrggbb.

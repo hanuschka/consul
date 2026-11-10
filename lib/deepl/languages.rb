@@ -12,7 +12,12 @@ module Deepl
       "pl" => "PL",
       "ru" => "RU",
       "zh-cn" => "ZH-HANS",
-      "zh-tw" => "ZH-HANT"
+      "zh-tw" => "ZH-HANT",
+      "tr" => "TR",
+      "uk" => "UK",
+      "ro" => "RO",
+      "bg" => "BG",
+      "cs" => "CS"
     }.freeze
 
     SOURCES = {

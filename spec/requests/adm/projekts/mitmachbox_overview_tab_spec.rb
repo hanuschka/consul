@@ -159,7 +159,7 @@ describe "Adm Mitmachbox overview tab", type: :request do
       it "shows both dates and links to the duration tab" do
         page = tab
 
-        expect(page).to have_text("#{I18n.l(Date.new(2026, 12, 1))} – #{I18n.l(Date.new(2026, 12, 31))}")
+        expect(page).to have_text("01.12.2026 – 31.12.2026")
         expect(page).to have_link(t_overview("schedule_change"), href: duration_adm_projekts_phase_path(projekt_phase))
       end
     end
@@ -168,7 +168,7 @@ describe "Adm Mitmachbox overview tab", type: :request do
       let(:survey_extras) { { "starts_on" => "2026-12-01", "ends_on" => nil } }
 
       it "shows the open end" do
-        expect(tab).to have_text(t_overview("schedule_from", date: I18n.l(Date.new(2026, 12, 1))))
+        expect(tab).to have_text(t_overview("schedule_from", date: "01.12.2026"))
       end
     end
   end
@@ -180,7 +180,7 @@ describe "Adm Mitmachbox overview tab", type: :request do
     it "shows the planned badge with the start date and no open button" do
       page = tab
 
-      expect(page).to have_text(t_overview("planned_badge", date: I18n.l(Date.new(2026, 12, 1))))
+      expect(page).to have_text(t_overview("planned_badge", date: "01.12.2026"))
       expect(page).not_to have_css("button", text: t_tab("open_button"))
       expect(page).not_to have_css("button", text: t_tab("reopen_button"))
     end

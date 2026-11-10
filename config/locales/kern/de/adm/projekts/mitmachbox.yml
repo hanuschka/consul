@@ -83,7 +83,7 @@ de:
           test_run_close_button: Schließen
           add_question_button: Frage hinzufügen
           max_questions_hint: Es sind höchstens 20 Fragen möglich.
-          publish_button: Entwurf veröffentlichen
+          publish_button: Änderungen veröffentlichen
           publish_confirm_replace: Die Änderungen werden auf die Boxen übertragen und ersetzen die bisherigen Fragen.
           publish_confirm_first: Die Fragen werden auf die Boxen übertragen. Danach ändern Sie sie wieder über diesen Tab.
           publish_confirm_while_open: Die Umfrage läuft gerade; Antworten zu geänderten Fragen werden getrennt gezählt.
@@ -178,7 +178,7 @@ de:
         survey:
           created: Die Umfrage wurde angelegt.
           state_changed: "Der Status der Umfrage wurde geändert: %{state}."
-          published: Der Entwurf wurde veröffentlicht.
+          published: Die Änderungen sind jetzt auf den Boxen.
           settings_saved: Gespeichert.
           access_codes_created: Die Teilnahmecodes wurden erzeugt.
           access_code_batch_deleted: Der Stapel wurde gelöscht.

@@ -18,7 +18,7 @@
       <% if planned %>
         <span class="kern-badge kern-badge--info">
           <span class="material-symbols-outlined" aria-hidden="true">event</span>
-          <span class="kern-label"><%= t("adm.projekts.phases.mitmachbox_overview.planned_badge", date: l(Date.parse(@survey["starts_on"]))) %></span>
+          <span class="kern-label"><%= t("adm.projekts.phases.mitmachbox_overview.planned_badge", date: l(Date.parse(@survey["starts_on"]), format: :date_only)) %></span>
         </span>
       <% else %>
         <span class="kern-badge <%= badge_variants[state] %>">

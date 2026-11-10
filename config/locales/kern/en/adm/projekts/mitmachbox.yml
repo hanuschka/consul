@@ -83,7 +83,7 @@ en:
           test_run_close_button: Close
           add_question_button: Add question
           max_questions_hint: A maximum of 20 questions is possible.
-          publish_button: Publish draft
+          publish_button: Publish changes
           publish_confirm_replace: The changes are transferred to the boxes and replace the previous questions.
           publish_confirm_first: The questions are transferred to the boxes. Afterwards you change them again via this tab.
           publish_confirm_while_open: The survey is currently running; answers to changed questions are counted separately.
@@ -176,7 +176,7 @@ en:
         survey:
           created: The survey has been created.
           state_changed: "The survey status has been changed: %{state}."
-          published: The draft has been published.
+          published: The changes are now on the boxes.
           settings_saved: Saved.
           access_codes_created: The participation codes have been created.
           access_code_batch_deleted: The batch has been deleted.

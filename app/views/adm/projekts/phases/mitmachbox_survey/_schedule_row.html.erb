@@ -1,4 +1,4 @@
-<% format_date = ->(iso) { iso.present? ? l(Date.parse(iso)) : nil } %>
+<% format_date = ->(iso) { iso.present? ? l(Date.parse(iso), format: :date_only) : nil } %>
 <% starts_on = format_date.call(@survey["starts_on"]) %>
 <% ends_on = format_date.call(@survey["ends_on"]) %>
 <% schedule_text =

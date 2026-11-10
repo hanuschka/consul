@@ -32,7 +32,7 @@
     <% else %>
       <ul class="list-unstyled mb-0">
         <% batches.each do |batch| %>
-          <% created = batch["created_at"].present? ? l(Time.zone.parse(batch["created_at"]).to_date) : "" %>
+          <% created = batch["created_at"].present? ? l(Time.zone.parse(batch["created_at"]).to_date, format: :date_only) : "" %>
           <li class="d-flex flex-wrap align-items-center gap-3 mb-3">
             <span class="kern-body">
               <%= t("adm.projekts.phases.mitmachbox_overview.codes_batch",

@@ -90,8 +90,10 @@ class Mitmachbox::Client
     perform(:get, path, query:, raw: true, read_timeout:)
   end
 
-  def post(path, body: nil)
-    perform(:post, path, body:)
+  # read_timeout overrides the default for a call the platform answers only
+  # after rendering a file (the print order).
+  def post(path, body: nil, read_timeout: nil)
+    perform(:post, path, body:, read_timeout:)
   end
 
   def patch(path, body: nil)

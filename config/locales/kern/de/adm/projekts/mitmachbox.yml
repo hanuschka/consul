@@ -193,6 +193,7 @@ de:
             counter: "%{count} von %{max} Zeichen"
           style:
             title: Stil
+            missing: Bitte einen Stil wählen.
           colors:
             title: Farben
             primary: Hauptfarbe
@@ -204,6 +205,7 @@ de:
             upload: Bild hochladen
             remove: Entfernen
             none: Kein Bild
+            no_logo: Kein Logo
             no_image_slot: Dieser Stil hat keinen Platz für ein Bild.
             file_label: Datei (PNG, JPEG oder SVG, höchstens 10 MB)
             uploaded: Das Bild wurde hochgeladen.
@@ -267,6 +269,7 @@ de:
             submit: Verbindlich bestellen
             cancel: Abbrechen
             created: Die Bestellung %{number} ist eingegangen. Die Bestätigung geht an %{email}.
+            maybe_created: Die Bestellung wurde möglicherweise angelegt. Bitte prüfen Sie die Liste, bevor Sie erneut bestellen.
             disabled: Bestellungen sind gerade nicht möglich.
             errors:
               required: Bitte Lieferadresse und Ansprechperson angeben.

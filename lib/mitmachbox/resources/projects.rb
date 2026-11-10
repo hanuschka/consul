@@ -32,11 +32,16 @@ class Mitmachbox::Resources::Projects < Mitmachbox::Resources::Base
   def foil_png(project_id) = download(project_id, "folie.png")
 
   # Logo or picture for the generated board. The platform keeps it as an asset
-  # of the project; the integration always uploads with role "asset".
-  def upload_asset(project_id, io:, filename:, content_type:)
+  # of the project; the integration always uploads with role "asset". width and
+  # height (pixels) let the platform warn about a picture too small to print;
+  # it does not measure the file itself. Left out when unknown (SVG).
+  def upload_asset(project_id, io:, filename:, content_type:, width: nil, height: nil)
+    fields = { role: "asset" }
+    fields.merge!(width: width.to_s, height: height.to_s) if width.present? && height.present?
+
     client.post_multipart(
       "#{project_path(project_id)}/files",
-      file: io, filename: filename, content_type: content_type, fields: { role: "asset" }
+      file: io, filename: filename, content_type: content_type, fields: fields
     )
   end
 

@@ -46,6 +46,35 @@ describe Mitmachbox::Client do
     end
   end
 
+  describe "#post" do
+    before { allow(described_class).to receive(:post).and_return(ok_response) }
+
+    it "keeps the default read timeout unless the caller asks for another" do
+      client.post("/projects/7/print-orders", body: { kind: "tafel" })
+
+      expect(described_class).to have_received(:post) do |_url, **options|
+        expect(options).not_to have_key(:read_timeout)
+        expect(options[:body]).to eq({ kind: "tafel" }.to_json)
+      end
+    end
+
+    it "waits as long as the caller asks for the answer" do
+      client.post("/projects/7/print-orders", body: { kind: "tafel" }, read_timeout: 150)
+
+      expect(described_class).to have_received(:post) do |_url, **options|
+        expect(options[:read_timeout]).to eq(150)
+      end
+    end
+
+    it "raises a connection error when the answer does not come in time" do
+      allow(described_class).to receive(:post).and_raise(Net::ReadTimeout)
+      allow(Mitmachbox::ErrorReporter).to receive(:report_exception)
+
+      expect { client.post("/projects/7/print-orders", body: {}, read_timeout: 150) }
+        .to raise_error(Mitmachbox::ConnectionError)
+    end
+  end
+
   describe "#post_multipart" do
     let(:sent) { [] }
 

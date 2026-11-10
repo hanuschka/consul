@@ -119,7 +119,8 @@
         <%= label_tag "design_#{field}", t("#{scope}.assets.#{name}"), class: "kern-label" %>
         <div class="kern-form-input__select-wrapper">
           <%= select_tag "design[#{field}]",
-                options_for_select([[t("#{scope}.assets.none"), ""]] + assets.map { |asset| [asset["filename"], asset["id"].to_s] },
+                options_for_select([[t("#{scope}.assets.#{image ? "none" : "no_logo"}"), ""]] +
+                                   assets.map { |asset| [asset["filename"], asset["id"].to_s] },
                                    form_values[field.to_sym]),
                 class: "kern-form-input__select" %>
         </div>

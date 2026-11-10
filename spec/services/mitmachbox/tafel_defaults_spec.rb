@@ -28,8 +28,8 @@ describe Mitmachbox::TafelDefaults do
       updates << attributes
       updates.size == 1 ? look_response : {}
     end
-    allow(projects).to receive(:upload_asset) do |_id, io:, filename:, content_type:|
-      uploads << { filename: filename, content_type: content_type, bytes: io.read }
+    allow(projects).to receive(:upload_asset) do |_id, io:, filename:, content_type:, width: nil, height: nil|
+      uploads << { filename: filename, content_type: content_type, bytes: io.read, width: width, height: height }
       assets << { "id" => 100 + assets.size, "filename" => filename }
       { "assets" => assets.dup }
     end
@@ -44,10 +44,8 @@ describe Mitmachbox::TafelDefaults do
     updates.reduce({}, :merge)
   end
 
-  def attach_header_image
-    blob = ActiveStorage::Blob.create_and_upload!(
-      io: file_fixture("clippy.jpg").open, filename: "header.jpg", content_type: "image/jpeg"
-    )
+  def attach_header_image(io: file_fixture("clippy.jpg").open, filename: "header.jpg", content_type: "image/jpeg")
+    blob = ActiveStorage::Blob.create_and_upload!(io: io, filename: filename, content_type: content_type)
     image = Image.new(user: create(:user), imageable: projekt.page, title: "Header")
     image.save!(validate: false)
     ActiveStorage::Attachment.create!(record: image, name: "attachment", blob: blob)
@@ -321,6 +319,44 @@ describe Mitmachbox::TafelDefaults do
       expect(uploads.last[:filename]).to eq "logo_header.png"
       expect(uploads.last[:bytes]).to eq SiteCustomization::Image.find_by(name: "logo_header").image.download
       expect(sent[:design]).to eq(template: "klar", logo_asset_id: 101)
+    end
+
+    it "uploads the original header image when it is a PNG or JPEG of at most 10 MB, with its pixel size" do
+      attach_header_image
+
+      apply
+
+      expect(uploads.first).to include(filename: "header.jpg", content_type: "image/jpeg", width: 475, height: 475)
+      expect(uploads.first[:bytes]).to eq file_fixture("clippy.jpg").binread
+    end
+
+    it "uploads a print-size variant of a header image over 10 MB, with the variant's pixel size" do
+      stub_const("Mitmachbox::TafelDefaults::ORIGINAL_MAX_BYTES", 1.kilobyte)
+      attach_header_image
+
+      apply
+
+      expect(uploads.first).to include(filename: "header.jpg", content_type: "image/jpeg", width: 475, height: 475)
+      expect(uploads.first[:bytes]).not_to eq file_fixture("clippy.jpg").binread
+      expect(uploads.first[:bytes]).to start_with("\xFF\xD8\xFF".b)
+    end
+
+    it "uploads a header image in another format as a print-size JPEG variant" do
+      gif = MiniMagick::Image.read(file_fixture("clippy.jpg").binread)
+      gif.format("gif")
+      attach_header_image(io: File.open(gif.path), filename: "header.gif", content_type: "image/gif")
+
+      apply
+
+      expect(uploads.first).to include(filename: "header.jpg", content_type: "image/jpeg", width: 475, height: 475)
+    end
+
+    it "sends the pixel size of the logo from the blob" do
+      attach_logo
+
+      apply
+
+      expect(uploads.last).to include(filename: "logo_header.png", width: 223, height: 80)
     end
 
     it "does not set a picture on the design, whatever was uploaded" do

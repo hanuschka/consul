@@ -24,6 +24,9 @@ module Adm::Projekts::MitmachboxTafelActions
   TAFEL_ASSET_TYPES = {
     ".png" => "image/png", ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".svg" => "image/svg+xml"
   }.freeze
+  # A proxy in front of the platform answers these when the platform is slow;
+  # the order may have been stored all the same.
+  TAFEL_ORDER_GATEWAY_STATUSES = [502, 504].freeze
 
   included do
     helper_method :mitmachbox_tafel_error_message, :tafel_picture_style?, :tafel_print_kind
@@ -38,7 +41,9 @@ module Adm::Projekts::MitmachboxTafelActions
     begin
       client = mitmachbox_client
       project = client.projects.find(tafel_project_id(client))
-      project, @tafel_defaults_applied = apply_tafel_defaults(client, project)
+      # A prefetch (Turbo on hover, the browser's speculation) is no visit:
+      # the defaults write to the platform and wait for the real one.
+      project, @tafel_defaults_applied = apply_tafel_defaults(client, project) unless tafel_prefetch?
 
       prepare_tafel(project)
     rescue Mitmachbox::Error => e
@@ -56,6 +61,13 @@ module Adm::Projekts::MitmachboxTafelActions
     client = mitmachbox_client
     project = client.projects.find(tafel_project_id(client))
     style = params[:style_direction].to_s
+
+    if style.blank?
+      @breadcrumbs = mitmachbox_breadcrumbs(t("adm.projekts.phases.mitmachbox_tafel.title"))
+      prepare_tafel(project, form: tafel_form_from_params(style),
+                             failure: [t("adm.projekts.phases.mitmachbox_tafel.style.missing")])
+      render :mitmachbox_tafel and return
+    end
 
     unless tafel_style_keys(project).include?(style)
       redirect_to tafel_tab_path, alert: t("adm.projekts.mitmachbox.errors.generic") and return
@@ -193,7 +205,10 @@ module Adm::Projekts::MitmachboxTafelActions
   # as orderer; the platform sends the confirmation to the editor's email. The
   # kind comes from the project, never from the request. Missing input and a
   # platform refusal (422) render the tab again with the dialog open and the
-  # typed values; any other failure goes back to the tab as a flash.
+  # typed values. No answer in time (the platform renders the PDF before it
+  # answers) may still mean a stored order: the tab and its list are loaded
+  # again with a warning not to order twice. Any other failure goes back to the
+  # tab as a flash.
   def mitmachbox_tafel_order
     authorize_phase(:update?)
     return unless tafel_available_or_redirect
@@ -209,6 +224,10 @@ module Adm::Projekts::MitmachboxTafelActions
       order = client.print_orders.create(project["id"], tafel_order_attributes(project, form))
     rescue Mitmachbox::ValidationError => e
       render_tafel_order_failure(project, form, tafel_failure_lines(e)) and return
+    rescue Mitmachbox::Error => e
+      raise unless tafel_order_maybe_placed?(e)
+
+      redirect_to tafel_tab_path, alert: t("adm.projekts.phases.mitmachbox_tafel.orders.maybe_created") and return
     end
 
     redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.orders.created",
@@ -221,6 +240,21 @@ module Adm::Projekts::MitmachboxTafelActions
 
     def tafel_tab_path
       mitmachbox_tafel_adm_projekts_phase_path(@projekt_phase)
+    end
+
+    # Turbo 8 marks its link prefetch with X-Sec-Purpose, browsers their own
+    # prefetch and prerender with Sec-Purpose ("prefetch", "prefetch;prerender").
+    def tafel_prefetch?
+      [request.headers["X-Sec-Purpose"], request.headers["Sec-Purpose"]].any? do |purpose|
+        purpose.to_s.split(/[;,]/).map(&:strip).include?("prefetch")
+      end
+    end
+
+    # The request went out and no answer came (timeout, dropped connection, a
+    # proxy that gave up waiting): the platform may have stored the order.
+    def tafel_order_maybe_placed?(error)
+      error.is_a?(Mitmachbox::ConnectionError) ||
+        (error.is_a?(Mitmachbox::ApiError) && TAFEL_ORDER_GATEWAY_STATUSES.include?(error.http_status.to_i))
     end
 
     # Redirects to the overview, where the survey is set up, and answers false.
@@ -472,9 +506,10 @@ module Adm::Projekts::MitmachboxTafelActions
       end
 
       client = mitmachbox_client
+      width, height = content_type == "image/svg+xml" ? [] : Mitmachbox::ImageSize.of_path(file.tempfile.path)
       file.tempfile.rewind
-      client.projects.upload_asset(tafel_project_id(client), io: file.tempfile,
-                                                              filename: file.original_filename, content_type: content_type)
+      client.projects.upload_asset(tafel_project_id(client), io: file.tempfile, filename: file.original_filename,
+                                                              content_type: content_type, width: width, height: height)
 
       redirect_to tafel_tab_path, notice: t("#{messages}.uploaded")
     end

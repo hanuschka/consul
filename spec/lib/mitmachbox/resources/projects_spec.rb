@@ -93,6 +93,25 @@ describe Mitmachbox::Resources::Projects do
       )
     end
 
+    it "sends the pixel size of the asset when it is known" do
+      projects.upload_asset(7, io: io, filename: "logo.png", content_type: "image/png", width: 3000, height: 2000)
+
+      expect(client).to have_received(:post_multipart).with(
+        "/projects/7/files",
+        file: io, filename: "logo.png", content_type: "image/png",
+        fields: { role: "asset", width: "3000", height: "2000" }
+      )
+    end
+
+    it "leaves out a size that is not known" do
+      projects.upload_asset(7, io: io, filename: "logo.svg", content_type: "image/svg+xml", width: nil, height: 40)
+
+      expect(client).to have_received(:post_multipart).with(
+        "/projects/7/files",
+        file: io, filename: "logo.svg", content_type: "image/svg+xml", fields: { role: "asset" }
+      )
+    end
+
     it "deletes an asset" do
       projects.delete_asset(7, 3)
 

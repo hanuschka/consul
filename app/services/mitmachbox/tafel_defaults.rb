@@ -19,6 +19,13 @@ class Mitmachbox::TafelDefaults
   TEXT_KEYS = %w[platform_header headline thema online_hinweis printed_url].freeze
   HEX_COLOR = /\A#(\h{3}|\h{6})\z/
 
+  # The header image goes as uploaded when the platform takes it as it is (its
+  # asset limit and types); else as a variant big enough for print (A2 at
+  # 150 ppi needs about 2500 px on the long side).
+  ORIGINAL_TYPES = %w[image/png image/jpeg].freeze
+  ORIGINAL_MAX_BYTES = 10.megabytes
+  PRINT_VARIANT = { coalesce: true, resize: "3000x3000>", loader: { page: nil } }.freeze
+
   def self.call(projekt_phase:, project:, client:)
     new(projekt_phase: projekt_phase, project: project, client: client).call
   end
@@ -112,9 +119,8 @@ class Mitmachbox::TafelDefaults
     # Uploads the header image and the logo and returns the logo's asset id.
     # The header image is only uploaded so the admin can pick it: the "klar"
     # template has no picture slot. An asset the board already holds (same
-    # filename, same size when the platform reports it) is reused, not uploaded
-    # again. A refused upload (422) leaves that asset out; every other error
-    # propagates.
+    # filename) is reused, not uploaded again. A refused upload (422) leaves
+    # that asset out; every other error propagates.
     def upload_assets
       @assets = Array(@project["assets"]).dup
       header = header_image_file
@@ -131,7 +137,8 @@ class Mitmachbox::TafelDefaults
 
       known_ids = @assets.filter_map { |asset| asset["id"] }
       updated = @client.projects.upload_asset(
-        @project["id"], io: StringIO.new(file[:data]), filename: file[:filename], content_type: file[:content_type]
+        @project["id"], io: StringIO.new(file[:data]), filename: file[:filename], content_type: file[:content_type],
+                        width: file[:width], height: file[:height]
       )
       @assets = Array(updated["assets"]).dup
 
@@ -141,6 +148,8 @@ class Mitmachbox::TafelDefaults
       nil
     end
 
+    # The platform's assets carry no byte size today, so a file is matched by
+    # its filename; a size, should the platform report one, has to agree too.
     def same_file?(asset, file)
       return false unless asset["filename"] == file[:filename]
 
@@ -157,13 +166,20 @@ class Mitmachbox::TafelDefaults
       attachment = image&.attachment
       return unless attachment&.attached?
 
-      if attachment.blob.variable?
-        variant = image.attachment_variant(**::Image.styles[:large]).processed
+      blob = attachment.blob
+      return file_of(blob) if original_printable?(blob) || !blob.variable?
 
-        { data: variant.download, filename: variant.filename.to_s, content_type: variant.content_type }
-      else
-        file_of(attachment.blob)
-      end
+      format = blob.content_type == "image/png" ? :png : :jpg
+      variant = image.attachment_variant(**PRINT_VARIANT, format: format).processed
+      data = variant.download
+      width, height = Mitmachbox::ImageSize.of_data(data)
+
+      { data: data, filename: variant.filename.to_s, content_type: variant.content_type,
+        width: width, height: height }
+    end
+
+    def original_printable?(blob)
+      ORIGINAL_TYPES.include?(blob.content_type) && blob.byte_size <= ORIGINAL_MAX_BYTES
     end
 
     def logo_file
@@ -174,7 +190,22 @@ class Mitmachbox::TafelDefaults
     end
 
     def file_of(blob)
-      { data: blob.download, filename: blob.filename.to_s, content_type: blob.content_type }
+      width, height = dimensions_of(blob)
+
+      { data: blob.download, filename: blob.filename.to_s, content_type: blob.content_type,
+        width: width, height: height }
+    end
+
+    # From the blob's metadata, analysed first when that has not happened yet.
+    # None for a vector logo (SVG) and for a file that cannot be measured.
+    def dimensions_of(blob)
+      return Mitmachbox::ImageSize::NONE unless ORIGINAL_TYPES.include?(blob.content_type)
+
+      blob.analyze unless blob.metadata["width"].present? && blob.metadata["height"].present?
+      [blob.metadata["width"], blob.metadata["height"]]
+    rescue StandardError => e
+      Rails.logger.warn("[Mitmachbox] Board default asset not measured: #{e.class} (#{blob.filename})")
+      Mitmachbox::ImageSize::NONE
     end
 
     def projekt

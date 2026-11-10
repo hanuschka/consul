@@ -191,6 +191,7 @@ en:
             counter: "%{count} of %{max} characters"
           style:
             title: Style
+            missing: Please choose a style.
           colors:
             title: Colours
             primary: Main colour
@@ -202,6 +203,7 @@ en:
             upload: Upload a picture
             remove: Remove
             none: No picture
+            no_logo: No logo
             no_image_slot: This style has no room for a picture.
             file_label: File (PNG, JPEG or SVG, at most 10 MB)
             uploaded: The picture has been uploaded.
@@ -265,6 +267,7 @@ en:
             submit: Place binding order
             cancel: Cancel
             created: Order %{number} has been received. The confirmation goes to %{email}.
+            maybe_created: The order may have been placed. Please check the list before ordering again.
             disabled: Orders are not possible at the moment.
             errors:
               required: Please enter the delivery address and a contact person.

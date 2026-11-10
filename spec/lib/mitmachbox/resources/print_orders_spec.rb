@@ -17,7 +17,11 @@ describe Mitmachbox::Resources::PrintOrders do
     allow(client).to receive(:post).and_return({ "id" => 9 })
 
     expect(print_orders.create(7, attributes)).to eq({ "id" => 9 })
-    expect(client).to have_received(:post).with("/projects/7/print-orders", body: attributes)
+    expect(client).to have_received(:post).with("/projects/7/print-orders", body: attributes, read_timeout: 150)
+  end
+
+  it "waits for the platform to render the print file before it answers" do
+    expect(described_class::CREATE_READ_TIMEOUT).to eq(150)
   end
 
   it "percent-encodes the project id" do

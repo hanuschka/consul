@@ -114,6 +114,25 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(Mitmachbox::TafelDefaults).to have_received(:call).twice
     end
 
+    { "X-Sec-Purpose" => "prefetch", "Sec-Purpose" => "prefetch;prerender" }.each do |header, value|
+      it "does not apply the defaults for a prefetch (#{header}: #{value})" do
+        allow(Mitmachbox::TafelDefaults).to receive(:call).and_return(:applied)
+
+        get tab_path, headers: { header => value }
+
+        expect(response).to have_http_status(:ok)
+        expect(Mitmachbox::TafelDefaults).not_to have_received(:call)
+        expect(response.body).not_to include(t_tafel("defaults_applied"))
+      end
+    end
+
+    it "keeps Turbo from prefetching the tab" do
+      page = tab
+
+      expect(page.find("a.adm-tab", text: "Tafel")["data-turbo-prefetch"]).to eq "false"
+      expect(page.all("a.adm-tab[data-turbo-prefetch='false']").size).to eq 1
+    end
+
     it "still shows the tab when the platform refuses the defaults" do
       allow(Mitmachbox::TafelDefaults).to receive(:call).and_raise(platform_error("invalid_design"))
 
@@ -174,8 +193,10 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       page = tab
 
       expect(page).to have_select("design[logo_asset_id]", selected: "logo.png",
-                                                           with_options: ["logo.png", "kopfbild.jpg", t_tafel("assets.none")])
-      expect(page).to have_select("design[image_asset_id]", selected: "kopfbild.jpg")
+                                                           with_options: ["logo.png", "kopfbild.jpg", "Kein Logo"])
+      expect(page).to have_select("design[image_asset_id]", selected: "kopfbild.jpg",
+                                                            with_options: ["Kein Bild"])
+      expect(I18n.t("adm.projekts.phases.mitmachbox_tafel.assets.no_logo", locale: :en)).to eq "No logo"
       expect(page).to have_field("file", type: "file")
       expect(page).to have_css("button", text: t_tafel("assets.upload"))
       expect(page).to have_css("button", text: t_tafel("assets.remove"), count: 2)
@@ -263,6 +284,21 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       patch path, params: params.deep_merge(content: { dauer_minuten: "" })
 
       expect(updated_with[:content][:dauer_minuten]).to be_nil
+    end
+
+    it "keeps the typed texts and asks for a style when none is chosen" do
+      patch path, params: params.except(:style_direction)
+                                .deep_merge(content: { headline: "Getippte Überschrift" })
+
+      page = Capybara.string(response.body)
+      expect(projects).not_to have_received(:update)
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text("Bitte einen Stil wählen.")
+      expect(page).to have_field("content[headline]", with: "Getippte Überschrift")
+      expect(page).to have_field("content[leitfragen][]", with: "Zwei?")
+      expect(page).to have_field("brand_colors[primary]", with: "#112233")
+      expect(page).not_to have_checked_field("Stil elegant")
+      expect(I18n.t("adm.projekts.phases.mitmachbox_tafel.style.missing", locale: :en)).to eq "Please choose a style."
     end
 
     it "refuses an unknown style without a request" do
@@ -549,16 +585,33 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
     it "uploads a logo or picture to the platform" do
       sent = nil
-      allow(projects).to receive(:upload_asset) do |id, io:, filename:, content_type:|
-        sent = { id: id, bytes: io.read, filename: filename, content_type: content_type }
+      allow(projects).to receive(:upload_asset) do |id, io:, filename:, content_type:, width: nil, height: nil|
+        sent = { id: id, bytes: io.read, filename: filename, content_type: content_type, width: width, height: height }
         project
       end
 
       post upload_path, params: { file: upload("PNGDATA", name: "neu.png", type: "image/png") }
 
-      expect(sent).to eq(id: 3, bytes: "PNGDATA", filename: "neu.png", content_type: "image/png")
+      expect(sent).to eq(id: 3, bytes: "PNGDATA", filename: "neu.png", content_type: "image/png", width: nil, height: nil)
       expect(response).to redirect_to(tab_path)
       expect(flash[:notice]).to eq t_tafel("assets.uploaded")
+    end
+
+    it "sends the pixel size of a PNG or JPEG with the upload" do
+      post upload_path, params: { file: upload(file_fixture("logo_header.png").binread, name: "logo.png", type: "image/png") }
+      post upload_path, params: { file: upload(file_fixture("clippy.jpg").binread, name: "bild.jpg", type: "image/jpeg") }
+
+      expect(projects).to have_received(:upload_asset)
+        .with(3, hash_including(filename: "logo.png", width: 223, height: 80))
+      expect(projects).to have_received(:upload_asset)
+        .with(3, hash_including(filename: "bild.jpg", width: 475, height: 475))
+    end
+
+    it "sends no pixel size for an SVG" do
+      post upload_path, params: { file: upload("<svg width='10' height='10'/>", name: "logo.svg", type: "image/svg+xml") }
+
+      expect(projects).to have_received(:upload_asset)
+        .with(3, hash_including(filename: "logo.svg", width: nil, height: nil))
     end
 
     it "accepts jpeg and svg" do
@@ -1182,6 +1235,23 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         expect(dialog.find_field("contact_name", visible: :all)[:required]).to be_present
       end
 
+      it "limits the fields to the platform's lengths" do
+        dialog = order_dialog(tab)
+
+        { "delivery_address" => "500", "contact_name" => "200", "contact_phone" => "50", "billing_address" => "500",
+          "order_reference" => "100", "message" => "2000" }.each do |field, maxlength|
+          expect(dialog.find_field(field, visible: :all)[:maxlength]).to eq maxlength
+        end
+      end
+
+      it "disables the submit button once the order is sent" do
+        form = order_dialog(tab).find("form", visible: :all)
+
+        expect(form["data-action"]).to include("submit->adm--mitmachbox-order#disable")
+        expect(form).to have_css("button[type=submit][data-adm--mitmachbox-order-target='submit']:not([disabled])",
+                                 visible: :all)
+      end
+
       it "is closed, prefilled from the platform's defaults and sent without Turbo" do
         dialog = order_dialog(tab)
 
@@ -1285,11 +1355,42 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         expect(flash[:notice]).to include("MB-2026-0005")
       end
 
+      {
+        "no answer in time (connection error)" => -> { Mitmachbox::ConnectionError.new("Net::ReadTimeout") },
+        "a gateway timeout" => -> { Mitmachbox::ApiError.new(http_status: 504) },
+        "a bad gateway" => -> { Mitmachbox::ApiError.new(http_status: 502) }
+      }.each do |label, build|
+        it "says the order may have been placed and sends the admin to the list for #{label}" do
+          allow(print_orders).to receive(:create).and_raise(build.call)
+
+          post order_path, params: order_params
+
+          expect(response).to redirect_to(tab_path)
+          expect(flash[:alert]).to eq "Die Bestellung wurde möglicherweise angelegt. " \
+                                      "Bitte prüfen Sie die Liste, bevor Sie erneut bestellen."
+        end
+      end
+
+      it "has the English text for an order that may have been placed" do
+        expect(I18n.t("adm.projekts.phases.mitmachbox_tafel.orders.maybe_created", locale: :en))
+          .to eq "The order may have been placed. Please check the list before ordering again."
+      end
+
       it "goes back to the tab with a flash when the platform fails otherwise" do
-        allow(print_orders).to receive(:create).and_raise(Mitmachbox::ConnectionError, "down")
+        allow(print_orders).to receive(:create).and_raise(Mitmachbox::ApiError.new(http_status: 500))
 
         post order_path, params: order_params
 
+        expect(response).to redirect_to(tab_path)
+        expect(flash[:alert]).not_to include("möglicherweise")
+      end
+
+      it "says the platform is unreachable when it fails before the order is sent" do
+        allow(projects).to receive(:find).and_raise(Mitmachbox::ConnectionError, "down")
+
+        post order_path, params: order_params
+
+        expect(print_orders).not_to have_received(:create)
         expect(response).to redirect_to(tab_path)
         expect(flash[:alert]).to eq t_err("connection")
       end

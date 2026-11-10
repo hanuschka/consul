@@ -62,6 +62,7 @@
         <div class="adm-mitmachbox-dialog__body">
           <%= form_with url: mitmachbox_tafel_order_adm_projekts_phase_path(@projekt_phase), method: :post,
                 data: { turbo: false, controller: "adm--mitmachbox-order",
+                        action: "submit->adm--mitmachbox-order#disable",
                         "adm--mitmachbox-order-unit-price-value": unit_cents,
                         "adm--mitmachbox-order-template-value": t("#{orders_scope}.total", amount: "%{amount}") } do %>
             <h4 class="kern-title kern-title--small mb-3"><%= t("#{orders_scope}.button_#{kind}") %></h4>
@@ -94,7 +95,9 @@
             <% { "delivery_address" => :area, "contact_name" => :text, "contact_phone" => :text,
                  "billing_address" => :area, "order_reference" => :text, "message" => :area }.each do |key, input| %>
               <% required = %w[delivery_address contact_name].include?(key) %>
-              <% maxlength = { "delivery_address" => 500, "contact_name" => 200, "message" => 2000 }[key] %>
+              <%# The platform's lengths (PrintOrder validations). %>
+              <% maxlength = { "delivery_address" => 500, "contact_name" => 200, "contact_phone" => 50,
+                               "billing_address" => 500, "order_reference" => 100, "message" => 2000 }[key] %>
               <div class="mb-3">
                 <%= label_tag "tafel_order_#{key}", t("#{orders_scope}.#{key}"), class: "kern-label" %>
                 <% if input == :area %>
@@ -115,7 +118,8 @@
             <div class="adm-mitmachbox-dialog__actions gap-2">
               <%= kern_button text: t("#{orders_scope}.cancel"), style: :secondary,
                     data: { action: "mitmachbox-dialog#close" } %>
-              <%= kern_button type: :submit, text: t("#{orders_scope}.submit"), icon: "shopping_cart" %>
+              <%= kern_button type: :submit, text: t("#{orders_scope}.submit"), icon: "shopping_cart",
+                    data: { "adm--mitmachbox-order-target": "submit" } %>
             </div>
           <% end %>
         </div>

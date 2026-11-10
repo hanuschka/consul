@@ -45,6 +45,12 @@ describe Mitmachbox::SurveyAttributes do
       expect(attributes.project[:description]).to eq "Mehr lesen"
     end
 
+    it "keeps words apart across line breaks and paragraphs" do
+      projekt.page.update!(subtitle: "<p>Eins<br>zwei</p><p>drei</p>")
+
+      expect(attributes.project[:description]).to eq "Eins zwei drei"
+    end
+
     it "leaves the description out when the subtitle is blank" do
       projekt.page.update!(subtitle: "<p> </p>")
 

@@ -37,6 +37,27 @@ class Mitmachbox::SurveyAttributes
     include_schedule ? attributes.merge(schedule) : attributes
   end
 
+  # The subtitle as plain text: line breaks and paragraph ends become a space
+  # so words do not run together, then tags out and whitespace squished.
+  def description
+    html = page&.subtitle.to_s.gsub(%r{<br\s*/?>|</p>}i, " ")
+
+    ActionController::Base.helpers.strip_tags(html).squish
+  end
+
+  # The platform rejects project urls that are not absolute http(s) with 422,
+  # so a missing or relative instance url must leave the key out.
+  def absolute_url
+    return if page.nil? || Setting["url"].blank?
+
+    url = page.full_url
+    uri = URI.parse(url)
+
+    url if uri.is_a?(URI::HTTP) && uri.host.present?
+  rescue URI::InvalidURIError
+    nil
+  end
+
   private
 
     def projekt
@@ -49,22 +70,5 @@ class Mitmachbox::SurveyAttributes
 
     def projekt_title
       page&.title.presence || projekt.title
-    end
-
-    def description
-      ActionController::Base.helpers.strip_tags(page&.subtitle.to_s).squish
-    end
-
-    # The platform rejects project urls that are not absolute http(s) with 422,
-    # so a missing or relative instance url must leave the key out.
-    def absolute_url
-      return if page.nil? || Setting["url"].blank?
-
-      url = page.full_url
-      uri = URI.parse(url)
-
-      url if uri.is_a?(URI::HTTP) && uri.host.present?
-    rescue URI::InvalidURIError
-      nil
     end
 end

@@ -33,7 +33,7 @@
   }
 %>
 
-<div class="phase-block">
+<div class="phase-block mitmachbox-evaluation" style="--mitmachbox-accent:<%= accent %>">
   <% if show_section.call("kpis") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("kpis") do %>
       <%= render "adm/projekts/projekts/evaluation/mitmachbox/kpis",

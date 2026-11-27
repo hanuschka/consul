@@ -217,7 +217,12 @@ export default class extends Controller {
       container.style.height = (labels.length * (barHeight + barSpacing) + 40) + "px"
     }
 
-    const barThickness = isHorizontal ? 35 : 40
+    // data-chart-max-bar-thickness caps the bars instead of fixing them, so
+    // charts with many bars (24 hours) shrink them on a narrow screen.
+    const maxBarThickness = parseInt(container.dataset.chartMaxBarThickness, 10)
+    const thickness = maxBarThickness > 0
+      ? { maxBarThickness }
+      : { barThickness: isHorizontal ? 35 : 40 }
     const datasets = series
       ? series.map(entry => ({
           label: entry.label,
@@ -225,14 +230,14 @@ export default class extends Controller {
           backgroundColor: entry.color,
           borderWidth: 0,
           borderRadius: 4,
-          barThickness
+          ...thickness
         }))
       : [{
           data: values,
           backgroundColor: color,
           borderWidth: 0,
           borderRadius: 4,
-          barThickness
+          ...thickness
         }]
     const showLegend = series !== null && series.length > 1
 

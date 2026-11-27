@@ -97,6 +97,18 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       expect(series.last["values"][20]).to eq 10
     end
 
+    it "caps the bar thickness of the day and hour charts so many bars shrink on a narrow screen" do
+      expect(page.find("[data-section='timeline'] [data-bar-chart]")["data-chart-max-bar-thickness"]).to eq "24"
+      expect(page.find("[data-section='hours'] [data-bar-chart]")["data-chart-max-bar-thickness"]).to eq "24"
+      expect(page.find("[data-section='channels'] [data-bar-chart]")["data-chart-max-bar-thickness"]).to be_nil
+    end
+
+    it "wraps the section in a class that carries the accent colour for the footer styles" do
+      wrapper = page.find(".phase-block.mitmachbox-evaluation")
+
+      expect(wrapper["style"]).to include("--mitmachbox-accent:#0E7490")
+    end
+
     it "lists the shares of the languages" do
       section = page.find("[data-section='languages']")
 
@@ -222,6 +234,12 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
 
       expect(page).to have_text "Noch keine veröffentlichte Version der Fragen."
       expect(page).not_to have_css("canvas")
+    end
+
+    it "marks the empty-state text with the phase-empty-note class" do
+      page = render_section(phase.merge("stats" => { "linked" => false, "responses_total" => 0 }))
+
+      expect(page).to have_css("p.phase-empty-note", text: "Diese Phase ist noch mit keiner Mitmachbox-Umfrage verbunden.")
     end
 
     it "shows zeros and no chart for a phase without responses" do

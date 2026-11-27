@@ -558,6 +558,11 @@ en:
         age_ranges_for_stats:
           title: Age groups for statistics
           hint: "Choose the age groups used for the statistical analysis of this participation phase. The analysis shows how participation is distributed across the selected groups. Age groups are managed centrally under Settings and must be created there beforehand."
+        evaluation:
+          title: Evaluation
+          empty_title: No evaluation yet
+          empty_text: The evaluation summarises the results of this phase and can be published on the project page.
+          empty_button: Generate evaluation
         projekt_phase:
           duration: Duration
           naming: Naming
@@ -600,3 +605,4 @@ en:
           mitmachbox_deployments: Boxes & schedule
           mitmachbox_tafel: Board
           mitmachbox_results: Results
+          evaluation: Evaluation

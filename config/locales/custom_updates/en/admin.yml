@@ -457,6 +457,7 @@ en:
           projekt_labels: Labels
           sentiments: Sentiments
           age_ranges_for_stats: Age ranges for stats
+          evaluation: Evaluation
           projekt_questions: Projekt questions
           projekt_livestreams: Livestreams
           projekt_events: Events

@@ -84,6 +84,9 @@ namespace :adm do
         post :mitmachbox_tafel_order
         get :mitmachbox_results
         get :mitmachbox_results_export
+
+        # Evaluation of the phase (all evaluable phase types)
+        get :evaluation
         get :milestones
         get :progress_bars
         get :legislation_process_draft_versions

@@ -558,6 +558,11 @@ de:
         age_ranges_for_stats:
           title: Altersgruppen für Statistiken
           hint: "Wählen Sie die Altersgruppen aus, die für die statistische Auswertung dieser Beteiligungsphase herangezogen werden sollen. Die Auswertung zeigt, wie sich die Teilnahme auf die gewählten Gruppen verteilt. Die Altersgruppen werden zentral unter Einstellungen verwaltet und müssen dort vorab angelegt werden."
+        evaluation:
+          title: Auswertung
+          empty_title: Noch keine Auswertung
+          empty_text: Die Auswertung fasst die Ergebnisse dieser Phase zusammen und lässt sich auf der Projektseite veröffentlichen.
+          empty_button: Auswertung erzeugen
         projekt_phase:
           duration: Laufzeit
           naming: Benennung
@@ -600,3 +605,4 @@ de:
           mitmachbox_deployments: Boxen & Zeitplan
           mitmachbox_tafel: Tafel
           mitmachbox_results: Ergebnisse
+          evaluation: Auswertung

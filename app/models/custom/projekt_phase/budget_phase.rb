@@ -227,6 +227,7 @@ class ProjektPhase::BudgetPhase < ProjektPhase
       officing_managers
       email_templates
       ai_settings ai_user_flow
+      evaluation
     ]
 
     return items if !::Whatsapp.enabled?

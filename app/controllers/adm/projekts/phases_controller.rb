@@ -3,6 +3,7 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
   include Adm::Projekts::MitmachboxTafelActions
   include Adm::Projekts::MitmachboxResultsActions
   include Adm::Projekts::MitmachboxSurveySync
+  include Adm::Projekts::PhaseEvaluationLoading
 
   before_action :find_projekt, only: [:new, :create, :reorder]
   before_action :find_projekt_phase, except: [:new, :create, :reorder]
@@ -119,6 +120,23 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
       status: @projekt_phase.similar_search_recheck_status || "idle",
       finished_at: @projekt_phase.similar_search_recheck_finished_at&.iso8601
     }
+  end
+
+  # The evaluation of this phase between the phase tabs. The page is the one
+  # below the project evaluation; a phase without a completed evaluation shows
+  # the button that generates it.
+  def evaluation
+    @projekt = @projekt_phase.projekt
+    authorize [:adm, :projekts, @projekt], :show?
+
+    @evaluation_loaded = load_phase_evaluation(@projekt, @projekt_phase, completed_only: true)
+    @regeneration_status = @phase_row&.status
+
+    @breadcrumbs = [
+      { name: @projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt) },
+      { name: @projekt_phase.title },
+      { name: t(".title") }
+    ]
   end
 
   def toggle_active

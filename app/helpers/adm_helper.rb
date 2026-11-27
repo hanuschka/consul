@@ -76,7 +76,8 @@ module AdmHelper
     "mitmachbox_questions" => "quiz",
     "mitmachbox_deployments" => "devices",
     "mitmachbox_tafel" => "print",
-    "mitmachbox_results" => "bar_chart"
+    "mitmachbox_results" => "bar_chart",
+    "evaluation" => "analytics"
   }.freeze
 
   PHASE_MODERATION_ACTIONS = %w[proposals comments budget_investments].freeze

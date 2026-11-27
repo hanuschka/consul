@@ -1,4 +1,6 @@
 class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
+  include Adm::Projekts::PhaseEvaluationLoading
+
   PROJEKT_IMAGE_MAX_FILE_SIZE_MB = 40
 
   # Switches on the visibility page, in display order. The first six are
@@ -204,45 +206,12 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
 
     return redirect_to(evaluation_adm_projekts_projekt_path(@projekt)) if @evaluation.blank? || !@evaluation.completed?
 
-    @phase_row = @evaluation.phase_rows.find do |row|
-      (row.data || {})["phase_id"].to_i == params[:phase_id].to_i
-    end
+    projekt_phase = @projekt.projekt_phases.find_by(id: params[:phase_id])
+    return redirect_to(evaluation_adm_projekts_projekt_path(@projekt)) if projekt_phase.nil?
 
-    return redirect_to(evaluation_adm_projekts_projekt_path(@projekt)) if @phase_row.nil?
+    load_phase_evaluation(@projekt, projekt_phase)
 
-    @active_phase_id = params[:phase_id].to_i
-    @projekt_phase = @projekt.projekt_phases.find_by(id: @active_phase_id)
-    @selection = PdfServices::EvaluationPdfSelection.all(@evaluation)
-
-    @poll_stats_entries =
-      if @projekt_phase.is_a?(ProjektPhase::VotingPhase)
-        @projekt_phase.polls.order(id: :desc).map do |poll|
-          { poll: poll, stats: Poll::Stats.new(poll) }
-        end
-      else
-        []
-      end
-
-    @live_phase_stats =
-      if @projekt_phase.is_a?(ProjektPhase::VotingPhase)
-        ProjektEvaluations::AggregateStatistics
-          .new(@projekt)
-          .call_for_phase(@projekt_phase)
-          &.dig(:stats)
-          &.deep_stringify_keys
-      elsif @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
-        mitmachbox_live_phase_stats(@projekt_phase)
-      end
-
-    if @projekt_phase.is_a?(ProjektPhase::BudgetPhase)
-      budget = @projekt_phase.budget
-
-      if budget.present? && budget.finished? && budget.results_enabled?
-        @budget = budget
-        @heading = budget.heading
-        @budget_results_investments = ::Budget::Result.new(budget, budget.heading).investments
-      end
-    end
+    return redirect_to(evaluation_adm_projekts_projekt_path(@projekt)) unless phase_row_with_data?(@phase_row)
 
     @back_button_url = evaluation_adm_projekts_projekt_path(@projekt)
 
@@ -702,19 +671,6 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
   end
 
   private
-
-    # The live figures of a Mitmachbox phase for the admin view. When the
-    # platform cannot be reached, nil: the page then shows the stored data
-    # without the live badge. Only the class of the error is logged.
-    def mitmachbox_live_phase_stats(projekt_phase)
-      return nil unless Mitmachbox.configured?
-
-      Mitmachbox::EvaluationStats.call(projekt_phase).deep_stringify_keys
-    rescue Mitmachbox::Error => e
-      Rails.logger.warn("[Evaluation] Live Mitmachbox stats for phase ##{projekt_phase.id} unavailable: #{e.class}")
-
-      nil
-    end
 
     def footer_evaluation_tab_visibility(projekt_phase)
       {

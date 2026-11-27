@@ -14,7 +14,7 @@ class Adm::Projekts::MitmachboxBoxWindowsController < Adm::Projekts::BaseControl
 
   def new
     @form = Mitmachbox::WindowForm.new
-    @breadcrumbs = breadcrumbs_for_window(t(".title"))
+    @breadcrumbs = box_breadcrumbs(t(".title"))
   end
 
   def create
@@ -40,7 +40,7 @@ class Adm::Projekts::MitmachboxBoxWindowsController < Adm::Projekts::BaseControl
 
   def edit
     @form = Mitmachbox::WindowForm.from_window(@window)
-    @breadcrumbs = breadcrumbs_for_window(t(".title"))
+    @breadcrumbs = box_breadcrumbs(t(".title"))
   end
 
   def update
@@ -105,7 +105,7 @@ class Adm::Projekts::MitmachboxBoxWindowsController < Adm::Projekts::BaseControl
     # Re-render with 422: Turbo drops a 200 render of a form submission. The
     # form carries data-turbo="false" as well.
     def render_form(template)
-      @breadcrumbs = breadcrumbs_for_window(t("adm.projekts.mitmachbox_box_windows.#{template}.title"))
+      @breadcrumbs = box_breadcrumbs(t("adm.projekts.mitmachbox_box_windows.#{template}.title"))
       render template, status: :unprocessable_entity
     end
 
@@ -146,19 +146,5 @@ class Adm::Projekts::MitmachboxBoxWindowsController < Adm::Projekts::BaseControl
 
     def normal_seconds
       @assignment.dig("device", "normal_sync_seconds")
-    end
-
-    def parse_time(iso)
-      iso.present? ? Time.iso8601(iso) : nil
-    end
-
-    def breadcrumbs_for_window(action_title)
-      [
-        { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
-        { name: @projekt_phase.title },
-        { name: t("adm.projekts.phases.mitmachbox_deployments.title"), url: deployments_tab_path },
-        { name: @assignment.dig("device", "serial"), url: box_path },
-        { name: action_title }
-      ]
     end
 end

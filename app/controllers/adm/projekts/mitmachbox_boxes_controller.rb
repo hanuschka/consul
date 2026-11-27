@@ -9,22 +9,11 @@ class Adm::Projekts::MitmachboxBoxesController < Adm::Projekts::BaseController
     return if performed?
 
     load_wifi_networks
-    @breadcrumbs = breadcrumbs_for_box
+    @breadcrumbs = box_breadcrumbs
   rescue Mitmachbox::Error => e
     # Rendered inline (status 200) so a failed write can redirect here without
     # a loop, like the tab's own GET.
     @mitmachbox_error = e
-    @breadcrumbs = breadcrumbs_for_box
+    @breadcrumbs = box_breadcrumbs
   end
-
-  private
-
-    def breadcrumbs_for_box
-      [
-        { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
-        { name: @projekt_phase.title },
-        { name: t("adm.projekts.phases.mitmachbox_deployments.title"), url: deployments_tab_path },
-        { name: @assignment&.dig("device", "serial") || t("adm.projekts.mitmachbox_boxes.show.title") }
-      ]
-    end
 end

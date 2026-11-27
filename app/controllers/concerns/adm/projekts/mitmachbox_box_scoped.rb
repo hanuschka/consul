@@ -12,30 +12,13 @@
 # itself, so it can render an API error inline.
 module Adm::Projekts::MitmachboxBoxScoped
   extend ActiveSupport::Concern
-  include Adm::Projekts::MitmachboxErrorHandling
+  include Adm::Projekts::MitmachboxPhaseScoped
 
   included do
-    before_action :set_projekt_phase
-    before_action :authorize_phase
-    before_action :ensure_remote_survey
     helper_method :box_capable?, :schedule_editable?, :wifi_editable?, :wifi_gate_reason, :deployments_tab_path, :box_path, :box_param
   end
 
   private
-
-    def set_projekt_phase
-      @projekt_phase = ProjektPhase.find(params[:phase_id])
-    end
-
-    def authorize_phase
-      authorize @projekt_phase, :update?, policy_class: Adm::Projekts::ProjektPhasePolicy
-    end
-
-    def ensure_remote_survey
-      unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
-        redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase)
-      end
-    end
 
     # Sets @assignment, @deployments (the box's servable deployments of every
     # survey, the running one first, then by start) and @own_deployments (the
@@ -101,12 +84,17 @@ module Adm::Projekts::MitmachboxBoxScoped
       params[:mitmachbox_box_id] || params[:id]
     end
 
-    def deployments_tab_path
-      mitmachbox_deployments_adm_projekts_phase_path(@projekt_phase)
-    end
-
     def box_path
       adm_projekts_phase_mitmachbox_box_path(@projekt_phase, box_param)
+    end
+
+    # Up to the box: its serial ("Box" before the box is read). With a page
+    # below the box, the box links to its page and the title comes last.
+    def box_breadcrumbs(last_title = nil)
+      box = { name: @assignment&.dig("device", "serial") || t("adm.projekts.mitmachbox_boxes.show.title") }
+      return phase_breadcrumbs + [box] if last_title.nil?
+
+      phase_breadcrumbs + [box.merge(url: box_path), { name: last_title }]
     end
 
     def redirect_to_tab_not_found

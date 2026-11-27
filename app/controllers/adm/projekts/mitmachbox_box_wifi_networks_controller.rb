@@ -15,7 +15,7 @@ class Adm::Projekts::MitmachboxBoxWifiNetworksController < Adm::Projekts::BaseCo
 
   def new
     @form = Mitmachbox::WifiForm.new
-    @breadcrumbs = breadcrumbs_for_wifi(t(".title"))
+    @breadcrumbs = box_breadcrumbs(t(".title"))
   end
 
   def create
@@ -31,7 +31,7 @@ class Adm::Projekts::MitmachboxBoxWifiNetworksController < Adm::Projekts::BaseCo
 
   def edit
     @form = Mitmachbox::WifiForm.new
-    @breadcrumbs = breadcrumbs_for_wifi(t(".title", ssid: @network["ssid"]))
+    @breadcrumbs = box_breadcrumbs(t(".title", ssid: @network["ssid"]))
   end
 
   def update
@@ -99,22 +99,12 @@ class Adm::Projekts::MitmachboxBoxWifiNetworksController < Adm::Projekts::BaseCo
     def render_form(template)
       @form.password = nil
       title = t("adm.projekts.mitmachbox_box_wifi_networks.#{template}.title", ssid: @network&.dig("ssid"))
-      @breadcrumbs = breadcrumbs_for_wifi(title)
+      @breadcrumbs = box_breadcrumbs(title)
       render template, status: :unprocessable_entity
     end
 
     def render_platform_error(error, template)
       @platform_error = mitmachbox_error_message(error)
       render_form(template)
-    end
-
-    def breadcrumbs_for_wifi(action_title)
-      [
-        { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
-        { name: @projekt_phase.title },
-        { name: t("adm.projekts.phases.mitmachbox_deployments.title"), url: deployments_tab_path },
-        { name: @assignment.dig("device", "serial"), url: box_path },
-        { name: action_title }
-      ]
     end
 end

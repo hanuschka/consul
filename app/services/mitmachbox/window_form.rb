@@ -11,7 +11,6 @@ class Mitmachbox::WindowForm
   WEEKDAYS = (1..7).to_a.freeze
   START_MINUTES = (0..1425).step(15).to_a.freeze
   END_MINUTES = (15..1440).step(15).to_a.freeze
-  BERLIN = ActiveSupport::TimeZone["Europe/Berlin"]
   I18N_SCOPE = "adm.projekts.mitmachbox.boxes.window_form.errors".freeze
 
   attr_reader :kind, :date, :weekdays, :starts_at_minute, :ends_at_minute, :interval
@@ -27,7 +26,7 @@ class Mitmachbox::WindowForm
   def initialize(attributes = {})
     attributes = attributes.to_h.symbolize_keys
     self.kind = attributes.fetch(:kind, "weekly")
-    self.date = attributes.fetch(:date) { BERLIN.today.iso8601 }
+    self.date = attributes.fetch(:date) { Mitmachbox.time_zone.today.iso8601 }
     self.weekdays = attributes.fetch(:weekdays, [1, 2, 3, 4, 5])
     self.starts_at_minute = attributes.fetch(:starts_at_minute, 540)
     self.ends_at_minute = attributes.fetch(:ends_at_minute, 720)
@@ -39,7 +38,7 @@ class Mitmachbox::WindowForm
   # has no date: today's stays ready for a switch to once).
   def self.from_window(window)
     attributes = window.slice("kind", "date", "weekdays", "starts_at_minute", "ends_at_minute", "interval").symbolize_keys
-    new(attributes.merge(date: attributes[:date].presence || BERLIN.today.iso8601))
+    new(attributes.merge(date: attributes[:date].presence || Mitmachbox.time_zone.today.iso8601))
   end
 
   def kind=(value)

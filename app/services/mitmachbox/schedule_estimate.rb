@@ -9,7 +9,6 @@
 # calendar month, so the days are grouped by month, each part is scaled up to
 # its full month and the larger month is the result.
 module Mitmachbox::ScheduleEstimate
-  BERLIN = ActiveSupport::TimeZone["Europe/Berlin"]
   KB_PER_SYNC = 6
   BUDGET_MB = 4
   HORIZON_DAYS = 30
@@ -36,7 +35,7 @@ module Mitmachbox::ScheduleEstimate
   def self.plan(deployments:, normal_seconds:, now:)
     seconds = interval_seconds(normal_seconds)
     periods = deployments.map { |deployment| period_of(deployment) }
-    today = now.in_time_zone(BERLIN).to_date
+    today = now.in_time_zone(Mitmachbox::TIME_ZONE).to_date
     months = Hash.new { |hash, key| hash[key] = { windows_kb: 0.0, baseline_kb: 0.0, days: 0 } }
 
     HORIZON_DAYS.times do |offset|
@@ -55,7 +54,7 @@ module Mitmachbox::ScheduleEstimate
   def self.past_once?(window, now)
     return false unless window["kind"] == "once" && window["date"]
 
-    Date.iso8601(window["date"]) < now.in_time_zone(BERLIN).to_date
+    Date.iso8601(window["date"]) < now.in_time_zone(Mitmachbox::TIME_ZONE).to_date
   end
 
   def self.period_of(deployment)
@@ -67,7 +66,7 @@ module Mitmachbox::ScheduleEstimate
   end
 
   def self.berlin_date(iso)
-    iso.present? ? Time.iso8601(iso).in_time_zone(BERLIN).to_date : nil
+    iso.present? ? Time.iso8601(iso).in_time_zone(Mitmachbox::TIME_ZONE).to_date : nil
   end
 
   # [KB of the windows playing on the day, their total minutes]

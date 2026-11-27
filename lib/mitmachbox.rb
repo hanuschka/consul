@@ -3,6 +3,14 @@ module Mitmachbox
   # platform).
   OPEN_ANSWER_TEXT_MAX = 500
 
+  # The wall clock of every box: time windows, dates and the next-sync note
+  # are in German time, whatever the instance's own time zone.
+  TIME_ZONE = "Europe/Berlin".freeze
+
+  def self.time_zone
+    ActiveSupport::TimeZone[TIME_ZONE]
+  end
+
   def self.config
     Rails.application.secrets.mitmachbox || {}
   end

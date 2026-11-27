@@ -3,7 +3,6 @@
 # nextWindowStart in web/src/lib/schedule.ts (spec 2026-11-06, 9 B). Keys 1 + 3
 # held for 10 s on the box sync at once.
 module Mitmachbox::NextSyncNote
-  BERLIN = ActiveSupport::TimeZone["Europe/Berlin"]
   QUARTER_HOUR = 15 * 60
   MINUTES_PER_DAY = 1440
 
@@ -24,7 +23,7 @@ module Mitmachbox::NextSyncNote
     end
     return nil if starts_at >= by
 
-    rounded = Time.zone.at((by.to_i / QUARTER_HOUR.to_f).ceil * QUARTER_HOUR).in_time_zone(BERLIN)
+    rounded = Time.zone.at((by.to_i / QUARTER_HOUR.to_f).ceil * QUARTER_HOUR).in_time_zone(Mitmachbox::TIME_ZONE)
     I18n.t("adm.projekts.mitmachbox.boxes.next_sync.upcoming",
            date: rounded.strftime("%d.%m."), time: rounded.strftime("%H:%M"))
   end
@@ -35,7 +34,7 @@ module Mitmachbox::NextSyncNote
   def self.next_window_start(window, now:)
     return once_start(window) if window["kind"] == "once"
 
-    local = now.in_time_zone(BERLIN)
+    local = now.in_time_zone(Mitmachbox::TIME_ZONE)
     minute = local.hour * 60 + local.min
     8.times do |offset|
       day = local.to_date + offset
@@ -56,7 +55,7 @@ module Mitmachbox::NextSyncNote
   def self.moment(date, minute)
     days, rest = minute.divmod(MINUTES_PER_DAY)
     day = date + days
-    BERLIN.local(day.year, day.month, day.day, rest / 60, rest % 60)
+    Mitmachbox.time_zone.local(day.year, day.month, day.day, rest / 60, rest % 60)
   end
 
   private_class_method :once_start, :moment

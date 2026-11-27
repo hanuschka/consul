@@ -5,7 +5,6 @@ module Adm::MitmachboxBoxesHelper
   LOW_BATTERY_PERCENT = 20
   LONG_BATTERY_DAYS = 180
   LONG_NORMAL_SECONDS = 43_200
-  BERLIN = ActiveSupport::TimeZone["Europe/Berlin"]
   I18N_SCOPE = "adm.projekts.mitmachbox.boxes".freeze
 
   # "78 %", below 20 % "19 % · bitte laden" in danger style, none "–"; with a
@@ -97,11 +96,11 @@ module Adm::MitmachboxBoxesHelper
   end
 
   def mitmachbox_date(time)
-    time.in_time_zone(BERLIN).strftime("%d.%m.%Y")
+    time.in_time_zone(Mitmachbox::TIME_ZONE).strftime("%d.%m.%Y")
   end
 
   def mitmachbox_window_covers?(window, now)
-    local = now.in_time_zone(BERLIN)
+    local = now.in_time_zone(Mitmachbox::TIME_ZONE)
     minute = local.hour * 60 + local.min
     today = window["kind"] == "once" ? window["date"] == local.to_date.iso8601 : window["weekdays"].include?(local.to_date.cwday)
     today && minute >= window["starts_at_minute"] && minute < window["ends_at_minute"]

@@ -32,6 +32,14 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     @projekt = projekt
   end
 
+  # The totals of already collected phase entries, e.g. of a filtered list.
+  def self.totals_for(phases_data)
+    new(nil).aggregate_totals(phases_data)
+  end
+
+  # The project level reads Mitmachbox phases from their stored row (written
+  # by the phase generation just before), so a platform outage cannot fail the
+  # whole project evaluation. call_for_phase reads the platform live.
   def call
     phases_data = collect_all_phases
     totals = aggregate_totals(phases_data)
@@ -46,6 +54,29 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     collect_phase_data(phase)
   end
 
+  def aggregate_totals(phases_data)
+    total_participants = 0
+    total_contributions = 0
+    total_supports = 0
+
+    phases_data.each do |phase|
+      stats = phase[:stats] || {}
+      total_participants += stats[:unique_participants].to_i + stats[:responses_total].to_i
+      total_contributions += stats[:proposals_count].to_i +
+                             stats[:investments_count].to_i +
+                             stats[:comments_count].to_i +
+                             stats[:open_text_count].to_i
+      total_supports += stats[:supports_count].to_i
+    end
+
+    {
+      total_participants: total_participants,
+      total_contributions: total_contributions,
+      total_supports: total_supports,
+      phases_count: phases_data.size
+    }
+  end
+
   private
 
   def collect_all_phases
@@ -53,11 +84,11 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
       .projekt_phases
       .active
       .includes(:projekt)
-      .map { |phase| collect_phase_data(phase) }
+      .map { |phase| collect_phase_data(phase, stored_mitmachbox: true) }
       .compact
   end
 
-  def collect_phase_data(phase)
+  def collect_phase_data(phase, stored_mitmachbox: false)
     collector_method = PHASE_COLLECTORS[phase.type]
     return nil if collector_method.blank?
 
@@ -70,7 +101,13 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
       user_status: phase.user_status
     }
 
-    stats = send(collector_method, phase)
+    stats =
+      if stored_mitmachbox && phase.is_a?(ProjektPhase::MitmachboxPhase)
+        stored_mitmachbox_stats(phase)
+      else
+        send(collector_method, phase)
+      end
+
     base_data.merge(stats: stats)
   end
 
@@ -428,27 +465,10 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     Mitmachbox::EvaluationStats.call(phase)
   end
 
-  def aggregate_totals(phases_data)
-    total_participants = 0
-    total_contributions = 0
-    total_supports = 0
+  def stored_mitmachbox_stats(phase)
+    stored = phase.projekt_phase_evaluation&.data&.dig("stats")
 
-    phases_data.each do |phase|
-      stats = phase[:stats] || {}
-      total_participants += stats[:unique_participants].to_i + stats[:responses_total].to_i
-      total_contributions += stats[:proposals_count].to_i +
-                             stats[:investments_count].to_i +
-                             stats[:comments_count].to_i +
-                             stats[:open_text_count].to_i
-      total_supports += stats[:supports_count].to_i
-    end
-
-    {
-      total_participants: total_participants,
-      total_contributions: total_contributions,
-      total_supports: total_supports,
-      phases_count: phases_data.size
-    }
+    stored.is_a?(Hash) ? stored.deep_symbolize_keys : { linked: false, responses_total: 0 }
   end
 
   def assign_ranks(items)

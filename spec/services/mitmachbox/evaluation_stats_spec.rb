@@ -11,7 +11,7 @@ describe Mitmachbox::EvaluationStats do
       "required" => true, "answered" => 40, "reached" => 40, "open_answer_count" => 4, "secret" => "x",
       "options" => [
         { "id" => 111, "position" => 1, "label" => "Gut", "open_answer" => false, "count" => 30,
-          "count_by_source" => { "device" => 20, "web" => 10 }, "texts" => ["Max Mustermann"] },
+          "count_by_source" => { "device" => 20, "web" => 10, "kiosk" => 1 }, "texts" => ["Max Mustermann"] },
         { "id" => 112, "position" => 2, "label" => "Sonstiges", "open_answer" => true, "count" => 4,
           "count_by_source" => { "device" => 4, "web" => 0 } }
       ] }
@@ -44,8 +44,14 @@ describe Mitmachbox::EvaluationStats do
     { "question" => "q1", "by" => "channel", "question_id" => 11, "question_prompt" => "Wie gefällt Ihnen der Platz?",
       "multiple_choice" => false, "by_label" => "Erhebungsort",
       "options" => [{ "id" => 111, "label" => "Gut", "count" => 9 }],
-      "rows" => [{ "group" => "Rathaus", "total" => 25, "counts" => [20], "percents" => [80.0] }],
-      "highlight" => { "option" => "Gut" }, "internal" => "x" }
+      "rows" => [{ "key" => "loc:rathaus", "label" => "Mitmachbox · Rathaus", "n" => 25, "counts" => [20],
+                   "sample" => ["Max Mustermann"] }],
+      "highlight" => { "option_id" => 111, "option_label" => "Gut", "extra" => "x",
+                       "high" => { "key" => "loc:rathaus", "label" => "Rathaus", "count" => 20, "n" => 25,
+                                  "percent" => 80, "note" => "x" },
+                       "low" => { "key" => "web", "label" => "Online", "count" => 1, "n" => 10,
+                                 "percent" => 10 } },
+      "internal" => "x" }
   end
 
   let(:report) do
@@ -74,7 +80,10 @@ describe Mitmachbox::EvaluationStats do
   let(:reports_resource) { instance_double(Mitmachbox::Resources::Reports, find: report) }
   let(:client) { instance_double(Mitmachbox::Client, results: results_resource, reports: reports_resource) }
 
-  before { allow(Mitmachbox::Client).to receive(:new).and_return(client) }
+  before do
+    allow(Mitmachbox).to receive(:configured?).and_return(true)
+    allow(Mitmachbox::Client).to receive(:new).and_return(client)
+  end
 
   def stats
     described_class.call(phase)
@@ -84,6 +93,15 @@ describe Mitmachbox::EvaluationStats do
     let(:phase) { create(:mitmachbox_phase, mitmachbox_survey_id: nil) }
 
     it "is unlinked and does not call the platform" do
+      expect(stats).to eq(linked: false, responses_total: 0)
+      expect(Mitmachbox::Client).not_to have_received(:new)
+    end
+  end
+
+  describe "an instance without Mitmachbox configured" do
+    it "is unlinked and does not call the platform" do
+      allow(Mitmachbox).to receive(:configured?).and_return(false)
+
       expect(stats).to eq(linked: false, responses_total: 0)
       expect(Mitmachbox::Client).not_to have_received(:new)
     end
@@ -178,6 +196,23 @@ describe Mitmachbox::EvaluationStats do
       expect(first.keys).to match_array(%i[id position prompt question_type required answered reached
                                            open_answer_count options])
       expect(first[:options].first.keys).to match_array(%i[id position label open_answer count count_by_source])
+      expect(first[:options].first[:count_by_source]).to eq(device: 20, web: 10)
+    end
+
+    it "keeps the languages of the version only when they are a list, as strings" do
+      allow(results_resource).to receive(:find).and_return(
+        results.merge("version" => results["version"].merge("languages" => "de"))
+      )
+
+      expect(stats[:results][:version][:languages]).to eq([])
+    end
+
+    it "keeps the capture times only when they are strings" do
+      allow(results_resource).to receive(:find).and_return(
+        results.merge("first_captured_at" => { "x" => 1 }, "last_captured_at" => 5)
+      )
+
+      expect(stats[:results]).to include(first_captured_at: nil, last_captured_at: nil)
     end
 
     it "keeps an unknown question type as sent" do
@@ -208,8 +243,20 @@ describe Mitmachbox::EvaluationStats do
       expect(table.keys).to match_array(%i[question by question_id question_prompt multiple_choice by_label
                                            options rows highlight])
       expect(table[:options]).to eq([{ id: 111, label: "Gut" }])
-      expect(table[:rows]).to eq(crosstab["rows"].map(&:deep_symbolize_keys))
-      expect(table[:highlight]).to eq(option: "Gut")
+      expect(table[:rows]).to eq(
+        [{ key: "loc:rathaus", label: "Mitmachbox · Rathaus", n: 25, counts: [20] }]
+      )
+      expect(table[:highlight]).to eq(
+        option_id: 111, option_label: "Gut",
+        high: { key: "loc:rathaus", label: "Rathaus", count: 20, n: 25, percent: 80 },
+        low: { key: "web", label: "Online", count: 1, n: 10, percent: 10 }
+      )
+    end
+
+    it "keeps a table without a largest difference" do
+      allow(reports_resource).to receive(:find).and_return(report.merge("crosstabs" => [crosstab.merge("highlight" => nil)]))
+
+      expect(stats[:report][:crosstabs].first[:highlight]).to be_nil
     end
 
     it "takes the pinned list and its limit from the settings" do
@@ -247,7 +294,7 @@ describe Mitmachbox::EvaluationStats do
       expect(json).not_to include("Max Mustermann")
       expect(json).not_to include("Hauptstraße")
       %w[open_answers open_answer_counts themes insights runs comparison project texts quotes internal_note
-         secret sample devices].each do |key|
+         secret sample devices extra note kiosk].each do |key|
         expect(json).not_to include("\"#{key}\"")
       end
     end

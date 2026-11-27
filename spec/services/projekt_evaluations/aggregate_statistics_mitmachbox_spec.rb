@@ -10,7 +10,20 @@ describe ProjektEvaluations::AggregateStatistics do
       places_count: 2, days_count: 3, languages_count: 2, open_text_count: 7 }
   end
 
+  let(:evaluation) { projekt.create_projekt_evaluation!(status: :completed) }
+  let!(:row) do
+    evaluation.projekt_phase_evaluations.create!(
+      projekt_phase: phase, status: :completed, data: { "stats" => stats.stringify_keys }
+    )
+  end
+
   before { allow(Mitmachbox::EvaluationStats).to receive(:call).and_return(stats) }
+
+  it "computes the totals of a list of phase entries" do
+    totals = described_class.totals_for([{ stats: stats }, { stats: { unique_participants: 5, comments_count: 2 } }])
+
+    expect(totals).to include(total_participants: 45, total_contributions: 9, phases_count: 2)
+  end
 
   it "registers the collector for the phase type" do
     expect(described_class::PHASE_COLLECTORS["ProjektPhase::MitmachboxPhase"]).to eq(:collect_mitmachbox_stats)
@@ -24,6 +37,17 @@ describe ProjektEvaluations::AggregateStatistics do
     expect(entry[:phase_id]).to eq(phase.id)
     expect(entry[:phase_type]).to eq("ProjektPhase::MitmachboxPhase")
     expect(entry[:stats]).to eq(stats)
+  end
+
+  it "reads the stored row at the project level and does not call the platform" do
+    described_class.call(projekt)
+
+    expect(Mitmachbox::EvaluationStats).not_to have_received(:call)
+  end
+
+  it "reads the platform live for a single phase" do
+    described_class.new(projekt).call_for_phase(phase)
+
     expect(Mitmachbox::EvaluationStats).to have_received(:call).with(phase)
   end
 
@@ -46,8 +70,8 @@ describe ProjektEvaluations::AggregateStatistics do
     expect(described_class.call(projekt)[:totals][:phases_count]).to eq(1)
   end
 
-  it "adds the responses of an unlinked phase as zero" do
-    allow(Mitmachbox::EvaluationStats).to receive(:call).and_return(linked: false, responses_total: 0)
+  it "counts a phase without a stored row as zero" do
+    row.destroy
 
     totals = described_class.call(projekt)[:totals]
 

@@ -53,7 +53,7 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
   rescue StandardError => e
     evaluation&.update(status: :failed)
     evaluation&.projekt_phase_evaluations&.where(status: :processing)&.update_all(status: :failed)
-    Rails.logger.error("[Evaluation] Generation failed for Projekt ##{@projekt.id}: #{e.message}")
+    Rails.logger.error("[Evaluation] Generation failed for Projekt ##{@projekt.id}: #{error_detail(e)}")
 
     raise
   end
@@ -95,11 +95,12 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
   end
 
   # There is no AI on Mitmachbox data: the project summary is built from the
-  # other phases only.
+  # other phases only, and its totals are those of the remaining phases. The
+  # stored evaluation totals keep including the Mitmachbox phase.
   def stats_without_mitmachbox(stats)
-    stats.merge(
-      phases: stats[:phases].reject { |phase| phase[:phase_type] == "ProjektPhase::MitmachboxPhase" }
-    )
+    phases = stats[:phases].reject { |phase| phase[:phase_type] == "ProjektPhase::MitmachboxPhase" }
+
+    { totals: ProjektEvaluations::AggregateStatistics.totals_for(phases), phases: phases }
   end
 
   def generate_ai_summary(stats)
@@ -113,7 +114,7 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
   def safe_generate(label)
     yield
   rescue StandardError => e
-    Rails.logger.warn("[Evaluation] #{label} generation failed: #{e.message}")
+    Rails.logger.warn("[Evaluation] #{label} generation failed: #{error_detail(e)}")
     nil
   end
 

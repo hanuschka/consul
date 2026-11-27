@@ -15,7 +15,10 @@ class Mitmachbox::EvaluationStats
   VERSION_KEYS = %w[id version_number published_at].freeze
   QUESTION_KEYS = %w[id position prompt question_type required answered reached open_answer_count].freeze
   OPTION_KEYS = %w[id position label open_answer count count_by_source].freeze
-  CROSSTAB_KEYS = %w[question by question_id question_prompt multiple_choice by_label rows highlight].freeze
+  CROSSTAB_KEYS = %w[question by question_id question_prompt multiple_choice by_label].freeze
+  CROSSTAB_ROW_KEYS = %w[key label n counts].freeze
+  HIGHLIGHT_KEYS = %w[option_id option_label].freeze
+  HIGHLIGHT_ROW_KEYS = %w[key label count n percent].freeze
   REPORT_QUESTION_KEYS = %w[id lineage_key demographic].freeze
   WORDCLOUD_KEYS = %w[text_count german_only too_few].freeze
 
@@ -28,7 +31,7 @@ class Mitmachbox::EvaluationStats
   end
 
   def call
-    return { linked: false, responses_total: 0 } unless @phase.remote_survey_created?
+    return { linked: false, responses_total: 0 } unless Mitmachbox.configured? && @phase.remote_survey_created?
 
     survey_id = @phase.mitmachbox_survey_id
     client = Mitmachbox::Client.new
@@ -73,11 +76,11 @@ class Mitmachbox::EvaluationStats
       daily = as_hash(results["daily"])
 
       {
-        version: slice(version, VERSION_KEYS).merge("languages" => Array(version["languages"])),
+        version: slice(version, VERSION_KEYS).merge("languages" => version_languages(version)),
         responses_total: results["responses_total"].to_i,
         responses_total_by_source: { "device" => by_source["device"].to_i, "web" => by_source["web"].to_i },
-        first_captured_at: results["first_captured_at"],
-        last_captured_at: results["last_captured_at"],
+        first_captured_at: string_or_nil(results["first_captured_at"]),
+        last_captured_at: string_or_nil(results["last_captured_at"]),
         daily: slice(daily, %w[from to]).merge("counts" => Array(daily["counts"]).map(&:to_i)),
         hourly: as_hashes(results["hourly"]).map { |entry| slice(entry, %w[hour count]) },
         channels: as_hashes(results["channels"]).map { |entry| slice(entry, %w[source location count]) },
@@ -90,8 +93,16 @@ class Mitmachbox::EvaluationStats
       as_hashes(results["questions"]).map do |question|
         slice(question, QUESTION_KEYS)
           .merge("open_answer_count" => question["open_answer_count"].to_i)
-          .merge("options" => as_hashes(question["options"]).map { |option| slice(option, OPTION_KEYS) })
+          .merge("options" => as_hashes(question["options"]).map { |option| option_copy(option) })
       end
+    end
+
+    def option_copy(option)
+      by_source = as_hash(option["count_by_source"])
+
+      slice(option, OPTION_KEYS).merge(
+        "count_by_source" => { "device" => by_source["device"].to_i, "web" => by_source["web"].to_i }
+      )
     end
 
     def report_copy(report)
@@ -114,7 +125,23 @@ class Mitmachbox::EvaluationStats
 
     def crosstab_copy(table)
       slice(table, CROSSTAB_KEYS).merge(
-        "options" => as_hashes(table["options"]).map { |option| slice(option, %w[id label]) }
+        "options" => as_hashes(table["options"]).map { |option| slice(option, %w[id label]) },
+        "rows" => as_hashes(table["rows"]).map { |row| crosstab_row_copy(row) },
+        "highlight" => highlight_copy(table["highlight"])
+      )
+    end
+
+    def crosstab_row_copy(row)
+      slice(row, CROSSTAB_ROW_KEYS).merge("counts" => Array(row["counts"]).map(&:to_i))
+    end
+
+    # nil when the table has no largest difference.
+    def highlight_copy(highlight)
+      return nil unless highlight.is_a?(Hash)
+
+      slice(highlight, HIGHLIGHT_KEYS).merge(
+        "high" => slice(highlight["high"], HIGHLIGHT_ROW_KEYS),
+        "low" => slice(highlight["low"], HIGHLIGHT_ROW_KEYS)
       )
     end
 
@@ -136,6 +163,14 @@ class Mitmachbox::EvaluationStats
 
     def days_count(results)
       Array(as_hash(results["daily"])["counts"]).count { |count| count.to_i.positive? }
+    end
+
+    def version_languages(version)
+      version["languages"].is_a?(Array) ? version["languages"].map(&:to_s) : []
+    end
+
+    def string_or_nil(value)
+      value.is_a?(String) ? value : nil
     end
 
     def as_hash(value)

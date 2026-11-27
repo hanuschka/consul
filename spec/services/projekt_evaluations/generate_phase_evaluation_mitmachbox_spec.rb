@@ -134,6 +134,94 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
       end
     end
 
+    it "is built with the totals of the other phases only" do
+      ProjektEvaluations::GenerateEvaluation.call(projekt)
+
+      expect(ProjektEvaluations::GenerateAiProjectSummary).to have_received(:call) do |_projekt, summary_stats|
+        expect(summary_stats[:totals]).to eq(
+          total_participants: 0, total_contributions: 0, total_supports: 0, phases_count: 1
+        )
+      end
+    end
+
+    context "when the platform fails during the project evaluation" do
+      let(:stored_stats) { stats.stringify_keys }
+
+      before do
+        evaluation.projekt_phase_evaluations.create!(
+          projekt_phase: phase, status: :completed, generated_at: 2.hours.ago,
+          data: { "phase_type" => "ProjektPhase::MitmachboxPhase", "stats" => stored_stats }
+        )
+        allow(Mitmachbox::EvaluationStats).to receive(:call).and_raise(Mitmachbox::ConnectionError.new("down"))
+      end
+
+      it "completes and takes the Mitmachbox totals from the stored row" do
+        result = ProjektEvaluations::GenerateEvaluation.call(projekt)
+
+        expect(result).to be_completed
+        expect(result.data["totals"]).to include("total_participants" => 40, "total_contributions" => 7,
+                                                  "phases_count" => 2)
+        expect(phase.reload.projekt_phase_evaluation).to be_failed
+        expect(phase.projekt_phase_evaluation.data["stats"]["responses_total"]).to eq(40)
+      end
+
+      it "calls the platform only for the phase rows, not for the project totals" do
+        ProjektEvaluations::GenerateEvaluation.call(projekt)
+
+        expect(Mitmachbox::EvaluationStats).to have_received(:call).once
+      end
+
+      it "counts a phase without a stored row as empty" do
+        phase.projekt_phase_evaluation.destroy
+
+        totals = ProjektEvaluations::AggregateStatistics.call(projekt.reload)[:totals]
+
+        expect(totals[:total_participants]).to eq(0)
+        expect(Mitmachbox::EvaluationStats).not_to have_received(:call)
+      end
+
+      it "keeps the live read raising for a single phase" do
+        expect { ProjektEvaluations::AggregateStatistics.new(projekt).call_for_phase(phase) }
+          .to raise_error(Mitmachbox::ConnectionError)
+      end
+    end
+
+    describe "logging" do
+      let(:platform_error) { Mitmachbox::ApiError.new(api_message: "Max Mustermann") }
+
+      before do
+        allow(Rails.logger).to receive(:error)
+        allow(Rails.logger).to receive(:warn)
+      end
+
+      it "logs a platform error of the whole generation by its class only" do
+        allow(ProjektEvaluations::AggregateStatistics).to receive(:call).and_raise(platform_error)
+
+        expect { ProjektEvaluations::GenerateEvaluation.call(projekt) }.to raise_error(Mitmachbox::ApiError)
+
+        expect(Rails.logger).to have_received(:error).with(include("Mitmachbox::ApiError"))
+        expect(Rails.logger).not_to have_received(:error).with(include("Max Mustermann"))
+      end
+
+      it "logs a platform error of a generated part by its class only" do
+        allow(ProjektEvaluations::GenerateAiProjectSummary).to receive(:call).and_raise(platform_error)
+
+        ProjektEvaluations::GenerateEvaluation.call(projekt)
+
+        expect(Rails.logger).to have_received(:warn).with(include("Mitmachbox::ApiError"))
+        expect(Rails.logger).not_to have_received(:warn).with(include("Max Mustermann"))
+      end
+
+      it "logs a platform error of a phase row by its class only" do
+        allow(ProjektEvaluations::GeneratePhaseEvaluation).to receive(:call).and_raise(platform_error)
+
+        ProjektEvaluations::GenerateEvaluation.call(projekt)
+
+        expect(Rails.logger).to have_received(:warn).with(include("Mitmachbox::ApiError")).at_least(:once)
+        expect(Rails.logger).not_to have_received(:warn).with(include("Max Mustermann"))
+      end
+    end
+
     it "still stores the Mitmachbox phase and its totals in the evaluation" do
       evaluation = ProjektEvaluations::GenerateEvaluation.call(projekt)
 

@@ -99,6 +99,14 @@ describe ProjektPhase::StatsRefreshService do
     end
   end
 
+  context "when the phase is not active" do
+    before { phase.update_column(:active, false) }
+
+    it "does not refresh" do
+      expect_no_refresh
+    end
+  end
+
   context "when the phase is not linked to a survey" do
     let(:survey_id) { nil }
 

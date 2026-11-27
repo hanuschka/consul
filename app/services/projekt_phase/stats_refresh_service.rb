@@ -34,6 +34,7 @@ class ProjektPhase::StatsRefreshService
     # the generation), and a failing platform leaves the old data in place.
     def refresh_mitmachbox_rows
       ProjektPhase::MitmachboxPhase
+        .active
         .where.not(mitmachbox_survey_id: [nil, ""])
         .where("projekt_phases.end_date IS NULL OR projekt_phases.end_date >= ?", mitmachbox_window_start)
         .includes(:projekt_phase_evaluation)

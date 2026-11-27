@@ -35,8 +35,8 @@ describe "Map on the offers overview", type: :system do
 
     find("#{map} .leaflet-marker-icon").click
 
-    expect(page).to have_css("#{map} .leaflet-popup a.offers-map-popup--title", text: "Lesecafé")
-    expect(page).to have_css("#{map} .leaflet-popup .offers-map-popup--types")
+    expect(page).to have_css("#{map} .leaflet-popup a.map-popup-card--title", text: "Lesecafé")
+    expect(page).to have_css("#{map} .leaflet-popup .map-popup-card--eyebrow")
     label = I18n.t("custom.offers.index.overview_map.close_popup")
     expect(page).to have_css("#{map} .leaflet-popup-close-button[aria-label='#{label}'][title='#{label}']")
     expect(page).not_to have_css("#{map} .leaflet-popup img")
@@ -52,7 +52,7 @@ describe "Map on the offers overview", type: :system do
 
     find("#{map} .leaflet-marker-icon").click
 
-    expect(page).to have_css("#{map} .leaflet-popup.offers-map-popup.-with-image img.offers-map-popup--image[alt='']",
+    expect(page).to have_css("#{map} .leaflet-popup.map-popup-card.-with-image img.map-popup-card--image[alt='']",
                              visible: :all)
     expect(page).to have_css("#{map} .leaflet-popup a", text: "Lesecafé")
   end

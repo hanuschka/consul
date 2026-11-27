@@ -789,10 +789,22 @@
             popupOptions.offset = L.point(0, -20);
           }
 
+          const cardClass = App.MapPopup.cardPopupClass(data, resourceType);
+
+          if (cardClass) {
+            popupOptions.className = cardClass;
+            popupOptions.minWidth = App.MapPopupCard.WIDTH;
+            popupOptions.maxWidth = App.MapPopupCard.WIDTH;
+          }
+
           e.target.bindPopup(
             App.MapPopup.generatePopupContent(data, resourceType, properties, e.target.options.has_masterportal_context),
             popupOptions
           ).openPopup();
+
+          App.MapPopupCard.labelCloseButton(
+            e.target.getPopup().getElement(), ".leaflet-popup-close-button", App.MapPopup.mapLabel("popupCloseLabel")
+          );
         }
       });
     }

@@ -3,9 +3,6 @@
 
   var MARKER_LIFT = 10;
   var FIT_PADDING = 20;
-  var POPUP_CLASS = "offers-map-popup";
-  var IMAGE_POPUP_CLASS = "offers-map-popup -with-image";
-  var POPUP_WIDTH = 280;
 
   App.OffersMap = {
     maps: [],
@@ -83,72 +80,29 @@
       return collection && Array.isArray(collection.features) ? collection : empty;
     },
 
-    escapeHtml: function(value) {
-      return String(value === undefined || value === null ? "" : value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    },
-
-    // A small card: image (if any), kinds of offer, title, provider. The title is
-    // the only link and covers the whole card, like on the tiles of the list.
-    popupHtml: function(properties, settings) {
-      var escape = App.OffersMap.escapeHtml;
-      var html = "";
+    // The card of an offer (see App.MapPopupCard): image (if any), kinds of
+    // offer, title and provider.
+    popupCard: function(properties, settings) {
+      var card = {
+        title: properties.title,
+        url: properties.url,
+        eyebrow: properties.offer_types,
+        moreLabel: settings.toOfferLabel
+      };
 
       if (properties.image_url) {
-        // The image is decorative next to the title. The AI label and the credit
-        // come rendered from the server, like in the popups of the other maps.
-        html += "<span class=\"resource-map-popup-image-wrap\">" +
-          "<img class=\"offers-map-popup--image\" src=\"" + escape(properties.image_url) + "\" alt=\"\">" +
-          (properties.image_ai_label_html || "") +
-          (properties.image_credit_html || "") +
-          "</span>";
+        card.image = {
+          url: properties.image_url,
+          aiLabelHtml: properties.image_ai_label_html,
+          creditHtml: properties.image_credit_html
+        };
       }
-
-      html += "<div class=\"offers-map-popup--body\">";
-
-      if (Array.isArray(properties.offer_types) && properties.offer_types.length) {
-        html += "<div class=\"offers-map-popup--types\">" +
-          properties.offer_types.map(escape).join(" <span aria-hidden=\"true\">·</span> ") +
-          "</div>";
-      }
-
-      html += "<a class=\"offers-map-popup--title\" href=\"" + escape(properties.url) + "\">" +
-        escape(properties.title) + "</a>";
 
       if (properties.provider) {
-        html += "<div class=\"offers-map-popup--provider\">" +
-          "<i class=\"fas fa-building\" aria-hidden=\"true\"></i>" +
-          "<span class=\"show-for-sr\">" + escape(settings.providerLabel) + ": </span>" +
-          "<span>" + escape(properties.provider) + "</span>" +
-          "</div>";
+        card.meta = { icon: "building", label: settings.providerLabel, text: properties.provider };
       }
 
-      if (settings.toOfferLabel) {
-        html += "<div class=\"offers-map-popup--more\" aria-hidden=\"true\">" +
-          escape(settings.toOfferLabel) +
-          " <i class=\"fas fa-arrow-right\"></i>" +
-          "</div>";
-      }
-
-      return html + "</div>";
-    },
-
-    popupClass: function(properties) {
-      return properties.image_url ? IMAGE_POPUP_CLASS : POPUP_CLASS;
-    },
-
-    // Both map libraries label the close button of a popup in English only.
-    labelCloseButton: function(popupElement, selector, label) {
-      var button = popupElement && popupElement.querySelector(selector);
-
-      if (button && label) {
-        button.setAttribute("aria-label", label);
-        button.setAttribute("title", label);
-      }
+      return card;
     },
 
     leaflet: {
@@ -159,7 +113,7 @@
         entry.map = map;
 
         map.on("popupopen", function(event) {
-          App.OffersMap.labelCloseButton(
+          App.MapPopupCard.labelCloseButton(
             event.popup.getElement(), ".leaflet-popup-close-button", settings.closePopupLabel
           );
         });
@@ -214,19 +168,13 @@
           }
 
           var properties = feature.properties || {};
-          var title = App.OffersMap.escapeHtml(properties.title);
-
-          var popupOptions = {
-            offset: L.point(0, -30),
-            className: App.OffersMap.popupClass(properties),
-            minWidth: POPUP_WIDTH,
-            maxWidth: POPUP_WIDTH
-          };
+          var title = App.MapPopupCard.escapeHtml(properties.title);
+          var card = App.OffersMap.popupCard(properties, settings);
 
           L.marker([coordinates[1], coordinates[0]], {
             icon: App.Utils.getLeafletMarkerHTML(null, null, title)
           })
-            .bindPopup(App.OffersMap.popupHtml(properties, settings), popupOptions)
+            .bindPopup(App.MapPopupCard.html(card), App.MapPopupCard.leafletOptions(card))
             .addTo(map);
         });
       }
@@ -281,18 +229,13 @@
           }
 
           var properties = feature.properties || {};
+          var card = App.OffersMap.popupCard(properties, settings);
 
-          var popupOptions = {
-            offset: 30,
-            className: App.OffersMap.popupClass(properties),
-            maxWidth: POPUP_WIDTH + "px"
-          };
-
-          var popup = new window.mapboxgl.Popup(popupOptions)
-            .setHTML(App.OffersMap.popupHtml(properties, settings));
+          var popup = new window.mapboxgl.Popup(App.MapPopupCard.mapboxOptions(card))
+            .setHTML(App.MapPopupCard.html(card));
 
           popup.on("open", function() {
-            App.OffersMap.labelCloseButton(
+            App.MapPopupCard.labelCloseButton(
               popup.getElement(), ".mapboxgl-popup-close-button", settings.closePopupLabel
             );
           });

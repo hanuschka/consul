@@ -2,8 +2,6 @@
 
 class Offers::OverviewMapComponent < ApplicationComponent
   NOTE_ID = "offers-map-note"
-  # Twice the size the popup shows the image in, so it stays sharp on dense screens.
-  POPUP_IMAGE_SIZE = [560, 320].freeze
 
   attr_reader :overview_map
 
@@ -47,7 +45,7 @@ class Offers::OverviewMapComponent < ApplicationComponent
 
     # An offer with an image carries it into its popup, like the popups of the
     # project and proposal maps do. While images are switched off, and for an
-    # offer without one, the popup stays a bare link.
+    # offer without one, the popup shows the card without an image.
     def markers
       collection = overview_map.markers
       return collection unless helpers.offers_images?
@@ -66,7 +64,7 @@ class Offers::OverviewMapComponent < ApplicationComponent
 
     def popup_image(image)
       variant = image.attachment_variant(
-        resize_to_fill: POPUP_IMAGE_SIZE,
+        resize_to_fill: MapLocation::MAP_POPUP_STANDARD_IMAGE_SIZE,
         format: "jpeg",
         saver: { interlace: "JPEG", quality: 80 }
       )

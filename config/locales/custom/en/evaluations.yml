@@ -222,6 +222,14 @@ en:
               questions: Questions
               crosstabs: Cross tabs
               open_responses: Free texts
+            open_responses:
+              count:
+                one: "1 free text"
+                other: "%{n} free texts"
+              too_few: The word cloud appears from 20 German responses.
+              german_only: Word cloud from German responses only.
+              show: Show free texts
+              pdf_hint: The free texts are in the phase's CSV export.
             series:
               device: Mitmachbox
               web: Online

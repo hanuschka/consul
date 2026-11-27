@@ -181,4 +181,68 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
       expect(helper.mitmachbox_evaluation_language_shares(nil)).to eq []
     end
   end
+
+  describe "#mitmachbox_wordcloud_size" do
+    it "gives the most frequent word the largest step and the rarest the smallest" do
+      expect(helper.mitmachbox_wordcloud_size(9, 9)).to eq 5
+      expect(helper.mitmachbox_wordcloud_size(1, 9)).to eq 1
+      expect(helper.mitmachbox_wordcloud_size(5, 9)).to eq 3
+    end
+
+    it "gives the step 1 when every word has the count 1" do
+      expect(helper.mitmachbox_wordcloud_size(1, 1)).to eq 1
+    end
+
+    it "stays within 1 to 5 for odd input" do
+      expect(helper.mitmachbox_wordcloud_size(0, 4)).to eq 1
+      expect(helper.mitmachbox_wordcloud_size(12, 4)).to eq 5
+    end
+  end
+
+  describe "#mitmachbox_evaluation_open_responses" do
+    let(:results) do
+      { "questions" => [
+        { "id" => 11, "prompt" => "Was fehlt?", "open_answer_count" => 25 },
+        { "id" => 12, "prompt" => "Ohne Freitext", "open_answer_count" => 0 },
+        { "id" => 13, "prompt" => "Zu wenige", "open_answer_count" => 4 }
+      ] }
+    end
+    let(:report) do
+      { "open_answer_wordclouds" => [
+        { "question_id" => 11, "wordcloud" => { "words" => [{ "word" => "Bank", "count" => 8 }, { "word" => "Baum", "count" => 1 }],
+                                                "text_count" => 25, "german_only" => true, "too_few" => false } },
+        { "question_id" => 13, "wordcloud" => { "words" => [], "text_count" => 4, "too_few" => true } }
+      ] }
+    end
+
+    it "lists the questions with free texts, the words in order with their size and the hint" do
+      lists = helper.mitmachbox_evaluation_open_responses(results, report)
+
+      expect(lists.map { |entry| entry[:id] }).to eq [11, 13]
+      expect(lists.first[:count]).to eq 25
+      expect(lists.first[:wordcloud]).to eq(words: [{ word: "Bank", size: 5 }, { word: "Baum", size: 1 }], hint: :german_only)
+      expect(lists.last[:wordcloud]).to eq(words: [], hint: :too_few)
+    end
+
+    it "derives too few from the 20 texts when the platform sends no flag" do
+      lists = helper.mitmachbox_evaluation_open_responses(results, {})
+
+      expect(lists.map { |entry| entry[:wordcloud][:hint] }).to eq [nil, :too_few]
+    end
+
+    it "reads missing and malformed data as empty" do
+      expect(helper.mitmachbox_evaluation_open_responses(nil, nil)).to eq []
+      expect(helper.mitmachbox_evaluation_open_responses({ "questions" => ["x", nil] }, { "open_answer_wordclouds" => "x" })).to eq []
+    end
+
+    it "carries no text, only the aggregated words" do
+      cloud = { "question_id" => 11, "wordcloud" => { "words" => [{ "word" => "Bank", "count" => 2, "texts" => ["GEHEIM"] }],
+                                                     "sample" => ["GEHEIM"] } }
+
+      list = helper.mitmachbox_evaluation_open_responses(results, "open_answer_wordclouds" => [cloud])
+
+      expect(list.first[:wordcloud][:words]).to eq [{ word: "Bank", size: 5 }]
+      expect(list.to_s).not_to include("GEHEIM")
+    end
+  end
 end

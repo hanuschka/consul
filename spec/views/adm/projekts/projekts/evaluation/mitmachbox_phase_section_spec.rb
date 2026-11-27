@@ -150,7 +150,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       page = render_section
 
       keys = page.all("section[data-section]").map { |section| section["data-section"] }
-      expect(keys).to eq %w[kpis timeline channels hours languages questions]
+      expect(keys).to eq %w[kpis timeline channels hours languages questions open_responses]
     end
 
     it "shows only the sections the selection includes" do
@@ -215,7 +215,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       page = render_section
 
       chunks = page.all("[data-pdf-chunk]").map { |node| node["data-pdf-chunk"] }
-      expect(chunks).to eq %w[kpis timeline channels hours languages questions].map { |key| "phase:#{phase_id}:#{key}" }
+      expect(chunks).to eq %w[kpis timeline channels hours languages questions open_responses].map { |key| "phase:#{phase_id}:#{key}" }
       expect(page).not_to have_css("a[href='#{export_path}']")
     end
   end

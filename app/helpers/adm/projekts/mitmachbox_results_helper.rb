@@ -203,9 +203,9 @@ module Adm::Projekts::MitmachboxResultsHelper
   # that page): the question and the filter's channel and language, and for a
   # page the total the list was rendered with (a count, so the next page can
   # make up for texts deleted since). Never a text.
-  def mitmachbox_open_answers_frame_path(question_id, filter, page: nil, total: nil)
+  def mitmachbox_open_answers_frame_path(question_id, filter, page: nil, total: nil, phase: @projekt_phase)
     adm_projekts_phase_mitmachbox_open_answers_path(
-      @projekt_phase, **filter.to_h.slice(:channel, :language), question_id: question_id.to_i, page: page,
+      phase, **filter.to_h.slice(:channel, :language), question_id: question_id.to_i, page: page,
                       total: total&.to_i
     )
   end

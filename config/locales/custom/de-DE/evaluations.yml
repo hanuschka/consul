@@ -225,6 +225,14 @@ de:
               questions: Fragen
               crosstabs: Kreuztabellen
               open_responses: Freitexte
+            open_responses:
+              count:
+                one: "1 Freitext"
+                other: "%{n} Freitexte"
+              too_few: Die Wortwolke erscheint ab 20 deutschen Antworten.
+              german_only: Wortwolke nur aus deutschen Antworten.
+              show: Freitexte anzeigen
+              pdf_hint: Die Freitexte stehen im CSV-Export der Phase.
             series:
               device: Mitmachbox
               web: Online

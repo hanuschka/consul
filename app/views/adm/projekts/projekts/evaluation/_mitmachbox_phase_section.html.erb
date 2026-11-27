@@ -73,4 +73,11 @@
       <%= render "adm/projekts/projekts/evaluation/mitmachbox/questions", phase_id: phase_id, results: results, stats: stats %>
     <% end %>
   <% end %>
+
+  <% if show_block.call("open_responses") %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("open_responses") do %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/open_responses",
+        phase: phase, results: results, report: report, admin_tools: admin_tools, pdf_mode: pdf_mode %>
+    <% end %>
+  <% end %>
 </div>

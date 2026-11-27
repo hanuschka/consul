@@ -1,0 +1,86 @@
+require "rails_helper"
+
+describe ProjektEvaluations::SectionDataPresence do
+  let(:type) { "ProjektPhase::MitmachboxPhase" }
+  let(:stats) do
+    {
+      "linked" => true, "published" => true, "responses_total" => 12, "open_text_count" => 3,
+      "results" => {
+        "daily" => { "from" => "2026-11-01", "to" => "2026-11-14", "counts" => [0, 5, 7] },
+        "channels" => [{ "source" => "device", "location" => "Rathaus", "count" => 9 }],
+        "languages" => [{ "language" => "de", "count" => 10 }, { "language" => "en", "count" => 2 }],
+        "questions" => [{ "id" => 1, "options" => [] }]
+      },
+      "report" => {
+        "hourly" => { "channels" => [{ "source" => "web", "location" => nil, "counts" => [0, 0, 4] }] },
+        "crosstabs" => [{ "question" => 1, "by" => "channel" }]
+      }
+    }
+  end
+  let(:full) { { "phase_type" => type, "stats" => stats } }
+  let(:empty) do
+    {
+      "phase_type" => type,
+      "stats" => {
+        "linked" => true, "published" => true, "responses_total" => 0, "open_text_count" => 0,
+        "results" => {
+          "daily" => { "counts" => [0, 0] }, "channels" => [{ "source" => "web", "count" => 0 }],
+          "languages" => [{ "language" => "de", "count" => 0 }], "questions" => [{ "id" => 1 }]
+        },
+        "report" => { "hourly" => { "channels" => [{ "counts" => [0, 0] }] }, "crosstabs" => [] }
+      }
+    }
+  end
+  let(:unlinked) { { "phase_type" => type, "stats" => { "linked" => false, "responses_total" => 0 } } }
+  let(:unpublished) do
+    { "phase_type" => type, "stats" => { "linked" => true, "published" => false, "responses_total" => 0 } }
+  end
+
+  def present_keys(data)
+    PdfServices::EvaluationPdfSelection.available_sections(type).select { |key| described_class.has_data?(data, key) }
+  end
+
+  it "shows every section for a phase with full data" do
+    expect(present_keys(full)).to eq(%w[kpis timeline channels hours languages questions crosstabs open_responses])
+  end
+
+  it "keeps only the KPIs for a linked phase with zero responses" do
+    expect(present_keys(empty)).to eq(%w[kpis])
+  end
+
+  it "shows nothing for an unlinked phase" do
+    expect(present_keys(unlinked)).to be_empty
+  end
+
+  it "shows the KPIs for a linked phase without a published version" do
+    expect(present_keys(unpublished)).to eq(%w[kpis])
+  end
+
+  it "needs two languages with answers" do
+    stats["results"]["languages"] = [{ "language" => "de", "count" => 10 }, { "language" => "en", "count" => 0 }]
+
+    expect(described_class.has_data?(full, "languages")).to be(false)
+  end
+
+  it "needs answers for the questions section" do
+    stats["responses_total"] = 0
+
+    expect(described_class.has_data?(full, "questions")).to be(false)
+  end
+
+  it "is false for keys the Mitmachbox phase does not have" do
+    %w[heatmap ranking tone ai_summary user_segments].each do |key|
+      expect(described_class.has_data?(full, key)).to be(false), key
+    end
+  end
+
+  it "tolerates a phase without stats" do
+    expect(present_keys({ "phase_type" => type })).to be_empty
+  end
+
+  it "leaves the other phase types unchanged" do
+    voting = { "phase_type" => "ProjektPhase::VotingPhase", "stats" => {} }
+
+    expect(described_class.has_data?(voting, "questions")).to be(true)
+  end
+end

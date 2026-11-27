@@ -1,5 +1,9 @@
 module ProjektEvaluations::SectionDataPresence
+  MITMACHBOX_PHASE_TYPE = "ProjektPhase::MitmachboxPhase".freeze
+
   def self.has_data?(phase_data, section_key)
+    return mitmachbox_has_data?(phase_data, section_key) if phase_data["phase_type"] == MITMACHBOX_PHASE_TYPE
+
     full = phase_data["full_stats"] || {}
     any_positive = ->(data) { ((data || {})["values"] || []).any? { |value| value.to_i > 0 } }
 
@@ -28,6 +32,36 @@ module ProjektEvaluations::SectionDataPresence
       categories.any?
     else
       true
+    end
+  end
+
+  # The stored stats of a Mitmachbox phase (see Mitmachbox::EvaluationStats),
+  # read tolerantly: a missing key counts as empty.
+  def self.mitmachbox_has_data?(phase_data, section_key)
+    stats = phase_data["stats"] || {}
+    results = stats["results"] || {}
+    report = stats["report"] || {}
+    positive = ->(value) { value.to_i > 0 }
+
+    case section_key.to_s
+    when "kpis"
+      stats["linked"] == true
+    when "timeline"
+      Array((results["daily"] || {})["counts"]).any?(&positive)
+    when "channels"
+      Array(results["channels"]).any? { |channel| positive.call(channel["count"]) }
+    when "hours"
+      Array((report["hourly"] || {})["channels"]).any? { |channel| Array(channel["counts"]).any?(&positive) }
+    when "languages"
+      Array(results["languages"]).count { |language| positive.call(language["count"]) } >= 2
+    when "questions"
+      Array(results["questions"]).any? && positive.call(stats["responses_total"])
+    when "crosstabs"
+      Array(report["crosstabs"]).any?
+    when "open_responses"
+      positive.call(stats["open_text_count"])
+    else
+      false
     end
   end
 end

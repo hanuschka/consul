@@ -153,6 +153,10 @@ de:
               topic_clustering: Themengruppen
               semantic_clustering: Sentimentanalyse
               ai_questions: KI-Fragen
+              channels: Erhebungsorte
+              hours: Uhrzeiten
+              languages: Sprachen
+              crosstabs: Kreuztabellen
             section_descriptions:
               kpis: Wichtigste Kennzahlen der Phase — Teilnehmende, Vorschläge, Stimmen, Unterstützungen.
               key_metrics: Detaillierte Aufschlüsselung der Teilnahmewerte je Metrik.
@@ -171,6 +175,10 @@ de:
               topic_clustering: Beiträge gruppiert nach inhaltlichen Themenclustern.
               semantic_clustering: Gruppierung der Beiträge nach Stimmungslage.
               ai_questions: Auf Basis der Beiträge KI-generierte Anschlussfragen.
+              channels: Antworten nach Erhebungsort, über Boxen und online.
+              hours: Antworten nach Uhrzeit, getrennt nach Erhebungsort.
+              languages: Antworten nach Sprache der Umfrage.
+              crosstabs: Antworten einer Frage, aufgeteilt nach einem Merkmal.
           votes_label: Stimmen
           map_points:
             pin_count:
@@ -199,6 +207,8 @@ de:
           voting_phase: Abstimmungsphase
           budget_phase: Bürgerhaushaltsphase
           comment_phase: Kommentarphase
+          mitmachbox_phase: Mitmachbox
+          mitmachbox_responses: Antworten
           report_tab:
             title: Bericht
             kpi_label: Übersicht

@@ -17,6 +17,10 @@ class ProjektPhaseEvaluationVisibility < ApplicationRecord
     ai_questions
     questions
     open_responses
+    channels
+    hours
+    languages
+    crosstabs
   ].freeze
 
   SECTION_COLUMNS = SECTION_KEYS.map { |k| "show_#{k}" }.freeze

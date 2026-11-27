@@ -79,6 +79,11 @@ module Adm::Projekts::EvaluationHelper
         accent: "#7C3AED",
         accent_light: "#EDE9FE",
         shades: ["#7C3AED", "#8B5CF6", "#A78BFA", "#C4B5FD", "#DDD6FE", "#EDE9FE"]
+      },
+      "ProjektPhase::MitmachboxPhase" => {
+        accent: "#0E7490",
+        accent_light: "#CFFAFE",
+        shades: ["#0E7490", "#0891B2", "#06B6D4", "#22D3EE", "#67E8F9", "#CFFAFE"]
       }
     }
     palette.default = palette["ProjektPhase::ProposalPhase"]
@@ -107,6 +112,11 @@ module Adm::Projekts::EvaluationHelper
         kpi_key: "comments_count",
         kpi_label_key: "adm.projekts.projekts.evaluation.comments",
         subtitle_key: "adm.projekts.projekts.evaluation.comment_phase"
+      },
+      "ProjektPhase::MitmachboxPhase" => {
+        kpi_key: "responses_total",
+        kpi_label_key: "adm.projekts.projekts.evaluation.mitmachbox_responses",
+        subtitle_key: "adm.projekts.projekts.evaluation.mitmachbox_phase"
       }
     }
   end
@@ -116,7 +126,8 @@ module Adm::Projekts::EvaluationHelper
       "ProjektPhase::ProposalPhase" => "proposal_phase_section",
       "ProjektPhase::VotingPhase" => "voting_phase_section",
       "ProjektPhase::BudgetPhase" => "budget_phase_section",
-      "ProjektPhase::CommentPhase" => "comment_phase_section"
+      "ProjektPhase::CommentPhase" => "comment_phase_section",
+      "ProjektPhase::MitmachboxPhase" => "mitmachbox_phase_section"
     }
   end
 

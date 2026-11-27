@@ -253,7 +253,8 @@ describe "Adm Mitmachbox box page", type: :request do
 
         expect(body).to have_text "Sa–So 9:00–12:00"
         expect(body).to have_link t_box("schedule.change_window"), count: 1
-        expect(body).to have_link t_box("schedule.delete_window"), count: 1
+        # "Löschen" is also the Wi-Fi button's text: count the window links by their route.
+        expect(body).to have_css "a[href*='/windows/'][data-turbo-method='delete']", text: t_box("schedule.delete_window"), count: 1
         expect(body).not_to have_css "a[href*='/windows/2']"
       end
 
@@ -275,7 +276,7 @@ describe "Adm Mitmachbox box page", type: :request do
         expect(body).to have_text "Mo–Fr 9:00–12:00"
         expect(body).not_to have_css "a", text: t_box("schedule.add_window")
         expect(body).not_to have_link t_box("schedule.change_window")
-        expect(body).not_to have_link t_box("schedule.delete_window")
+        expect(body).not_to have_css "a[href*='/windows/']"
       end
     end
   end

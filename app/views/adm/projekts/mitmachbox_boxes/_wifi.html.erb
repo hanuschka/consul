@@ -6,23 +6,44 @@
 
   <%# Why the networks cannot be changed here: the first reason that applies. %>
   <% unless wifi_editable? %>
-    <% reason = if !box_capable?("wifi") then "needs_firmware"
-                elsif @assignment["status"] != "active" then "not_active"
-                else "other_phase"
-                end %>
-    <p class="kern-body mb-3"><%= t("#{scope}.wifi.#{reason}") %></p>
+    <p class="kern-body mb-3"><%= t("#{scope}.wifi.#{wifi_gate_reason}") %></p>
+  <% end %>
+
+  <% if wifi_editable? && @wifi_networks.size < Mitmachbox::WifiForm::MAX_NETWORKS %>
+    <div class="mb-3">
+      <%= kern_link_button(new_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param),
+                           text: t("#{scope}.wifi.add"), icon: "add") %>
+    </div>
   <% end %>
 
   <% if @wifi_networks.empty? %>
     <p class="kern-body"><%= t("#{scope}.wifi.empty") %></p>
   <% else %>
     <ul class="list-unstyled mb-0">
-      <% @wifi_networks.each do |network| %>
+      <% @wifi_networks.each_with_index do |network, index| %>
         <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
           <span class="kern-body"><%= network["ssid"] %></span>
           <span class="kern-badge kern-badge--small">
             <%= network["has_password"] ? t("#{scope}.wifi.has_password") : t("#{scope}.wifi.open_network") %>
           </span>
+          <% if wifi_editable? %>
+            <% unless index.zero? %>
+              <%= kern_link_button(move_up_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                                   text: t("#{scope}.wifi.move_up"), style: :tertiary, class: "kern-btn--compact",
+                                   data: { turbo_method: :patch }) %>
+            <% end %>
+            <% unless index == @wifi_networks.size - 1 %>
+              <%= kern_link_button(move_down_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                                   text: t("#{scope}.wifi.move_down"), style: :tertiary, class: "kern-btn--compact",
+                                   data: { turbo_method: :patch }) %>
+            <% end %>
+            <%= kern_link_button(edit_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                                 text: t("#{scope}.wifi.#{network["has_password"] ? "replace_password" : "set_password"}"),
+                                 style: :tertiary, class: "kern-btn--compact") %>
+            <%= kern_link_button(adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                                 text: t("#{scope}.wifi.delete"), style: :tertiary, class: "kern-btn--compact",
+                                 data: { turbo_method: :delete, turbo_confirm: t("#{scope}.wifi.delete_confirm", ssid: network["ssid"]) }) %>
+          <% end %>
         </li>
       <% end %>
     </ul>

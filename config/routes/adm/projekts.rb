@@ -196,6 +196,12 @@ namespace :adm do
       resources :mitmachbox_deployments, only: %i[new create edit update destroy]
       resources :mitmachbox_boxes, only: :show do
         resources :windows, controller: "mitmachbox_box_windows", only: %i[new create edit update destroy]
+        resources :wifi_networks, controller: "mitmachbox_box_wifi_networks", only: %i[new create edit update destroy] do
+          member do
+            patch :move_up
+            patch :move_down
+          end
+        end
       end
       resources :projekt_events, except: %i[index] do
         member do

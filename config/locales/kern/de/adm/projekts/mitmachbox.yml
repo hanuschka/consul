@@ -521,6 +521,28 @@ de:
             other_phase: WLAN-Zugänge ändern Sie in der Phase, deren Umfrage die Box gerade zeigt.
             has_password: Passwort gesetzt
             open_network: Offenes Netz
+            add: WLAN hinzufügen
+            move_up: Nach oben
+            move_down: Nach unten
+            replace_password: Passwort ersetzen
+            set_password: Passwort setzen
+            delete: Löschen
+            delete_confirm: "Die Box vergisst „%{ssid}“ beim nächsten Abgleich."
+            created: "„%{ssid}“ hinzugefügt. Die Box bekommt das Netz beim nächsten Abgleich."
+            password_replaced: "Passwort für „%{ssid}“ ersetzt."
+            now_open: "„%{ssid}“ ist jetzt ein offenes Netz."
+            deleted: "„%{ssid}“ gelöscht."
+            reordered: Reihenfolge gespeichert.
+          wifi_form:
+            ssid_label: Name des Netzes (SSID)
+            password_label: Passwort
+            new_password_label: Neues Passwort
+            password_hint: 8 bis 63 Zeichen. Das Passwort wird auf der Box gespeichert und hier nie wieder angezeigt.
+            open_label: Offenes Netz (ohne Passwort)
+            submit: Speichern
+            errors:
+              ssid: Bitte geben Sie den Namen des Netzes ein.
+              password: Bitte geben Sie ein Passwort ein oder wählen Sie „Offenes Netz (ohne Passwort)“.
         errors:
           connection: Die Mitmachbox-Plattform ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.
           auth: Die Anmeldung an der Mitmachbox-Plattform ist fehlgeschlagen. Bitte prüfen Sie die hinterlegten Zugangsdaten.
@@ -585,6 +607,11 @@ de:
           title: Zeitfenster anlegen
         edit:
           title: Zeitfenster ändern
+      mitmachbox_box_wifi_networks:
+        new:
+          title: WLAN hinzufügen
+        edit:
+          title: "Passwort für „%{ssid}“"
       mitmachbox_deployments:
         new:
           title: Gerät dieser Umfrage zuweisen

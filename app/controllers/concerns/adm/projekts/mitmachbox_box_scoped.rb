@@ -18,7 +18,7 @@ module Adm::Projekts::MitmachboxBoxScoped
     before_action :set_projekt_phase
     before_action :authorize_phase
     before_action :ensure_remote_survey
-    helper_method :box_capable?, :schedule_editable?, :wifi_editable?, :deployments_tab_path, :box_path, :box_param
+    helper_method :box_capable?, :schedule_editable?, :wifi_editable?, :wifi_gate_reason, :deployments_tab_path, :box_path, :box_param
   end
 
   private
@@ -82,6 +82,17 @@ module Adm::Projekts::MitmachboxBoxScoped
     # change a box that runs another project), and only during the loan.
     def wifi_editable?
       box_capable?("wifi") && @assignment["status"] == "active" && @own_deployments.any?
+    end
+
+    # Why Wi-Fi networks cannot be changed: the first reason that applies (the
+    # key under adm.projekts.mitmachbox.boxes.wifi), nil when they can.
+    def wifi_gate_reason
+      return if wifi_editable?
+
+      if !box_capable?("wifi") then "needs_firmware"
+      elsif @assignment["status"] != "active" then "not_active"
+      else "other_phase"
+      end
     end
 
     # The box id in the URL: the member id on the box page, the parent id on

@@ -510,6 +510,28 @@ en:
             other_phase: Change Wi-Fi networks in the phase whose survey the box is showing right now.
             has_password: Password set
             open_network: Open network
+            add: Add Wi-Fi network
+            move_up: Move up
+            move_down: Move down
+            replace_password: Replace password
+            set_password: Set password
+            delete: Delete
+            delete_confirm: "The box forgets “%{ssid}” at its next sync."
+            created: "“%{ssid}” added. The box gets the network at its next sync."
+            password_replaced: "Password for “%{ssid}” replaced."
+            now_open: "“%{ssid}” is now an open network."
+            deleted: "“%{ssid}” deleted."
+            reordered: Order saved.
+          wifi_form:
+            ssid_label: Network name (SSID)
+            password_label: Password
+            new_password_label: New password
+            password_hint: 8 to 63 characters. The password is stored on the box and never shown here again.
+            open_label: Open network (no password)
+            submit: Save
+            errors:
+              ssid: Please enter the network name.
+              password: Please enter a password or choose “Open network (no password)”.
         errors:
           connection: The Mitmachbox platform is currently unreachable. Please try again later.
           auth: Authentication with the Mitmachbox platform failed. Please check the configured credentials.
@@ -574,6 +596,11 @@ en:
           title: Add time window
         edit:
           title: Change time window
+      mitmachbox_box_wifi_networks:
+        new:
+          title: Add Wi-Fi network
+        edit:
+          title: "Password for “%{ssid}”"
       mitmachbox_deployments:
         new:
           title: Assign device to this survey

@@ -230,6 +230,26 @@ en:
               german_only: Word cloud from German responses only.
               show: Show free texts
               pdf_hint: The free texts are in the phase's CSV export.
+            crosstabs:
+              title: "%{question} by %{feature}"
+              channel: Survey location
+              group: Group
+              responses: Responses
+              small_group: Tendency (under 10 responses)
+              highlight: "Largest difference: %{option}, %{group_a} %{percent_a} % versus %{group_b} %{percent_b} %"
+              question: Question
+              by: split by
+              preview: Preview
+              pin: Pin
+              unpin: Remove
+              max_hint: "At most %{max} cross tabs can be pinned."
+              dropped:
+                one: "1 pinned cross tab no longer fits the current questions and is not shown."
+                other: "%{count} pinned cross tabs no longer fit the current questions and are not shown."
+              pinned: Cross tab pinned.
+              unpinned: Cross tab removed.
+              invalid: This cross tab cannot be built with the current questions.
+              too_many: "%{max} cross tabs are already pinned."
             series:
               device: Mitmachbox
               web: Online

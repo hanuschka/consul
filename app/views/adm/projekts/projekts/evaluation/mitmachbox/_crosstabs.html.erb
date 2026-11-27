@@ -1,0 +1,34 @@
+<%# The pinned cross tabs of a Mitmachbox phase, from the stored (or live) report. Only the admin page (admin_tools) shows the picker, the button to remove a table and the note for tables that no longer fit; the footer and the PDF show the tables only. Locals: phase, results, report, admin_tools. %>
+<% scope = "adm.projekts.projekts.evaluation.mitmachbox" %>
+<% phase_id = phase["phase_id"] %>
+<% tables = Array(report["crosstabs"]).select { |table| table.is_a?(Hash) } %>
+<% pairs = mitmachbox_crosstab_pairs(report) %>
+<div class="phase-segments-card__header">
+  <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">table_chart</span>
+  <i class="fas fa-table projekt-evaluation-icon-fa" aria-hidden="true"></i>
+  <span class="phase-segments-card__title"><%= t("#{scope}.titles.crosstabs") %></span>
+</div>
+
+<% tables.each do |raw_table| %>
+  <%= render "adm/projekts/projekts/evaluation/mitmachbox/crosstab_table", table: mitmachbox_evaluation_crosstab(raw_table) %>
+
+  <% if admin_tools && phase_id.present? && raw_table["question"].present? && raw_table["by"].present? %>
+    <% rest = pairs.reject { |pair| pair == { question: raw_table["question"].to_s, by: raw_table["by"].to_s } } %>
+    <%= button_to mitmachbox_crosstab_pins_adm_projekts_phase_path(phase_id),
+          method: :patch,
+          params: { pins: rest, unpin: 1, return_to: request.path },
+          class: "kern-btn kern-btn--secondary kern-btn--small mitmachbox-crosstab__unpin" do %>
+      <span class="kern-label"><%= t("#{scope}.crosstabs.unpin") %></span>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% if admin_tools && phase_id.present? %>
+  <% dropped = report["crosstabs_removed"].to_i %>
+  <% if dropped.positive? %>
+    <p class="phase-empty-note"><%= t("#{scope}.crosstabs.dropped", count: dropped) %></p>
+  <% end %>
+
+  <%= render "adm/projekts/projekts/evaluation/mitmachbox/crosstab_picker",
+    phase_id: phase_id, report: report, results: results, pairs: pairs, max: report["max_pinned"].to_i %>
+<% end %>

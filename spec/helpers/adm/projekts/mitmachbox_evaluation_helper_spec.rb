@@ -245,4 +245,140 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
       expect(list.to_s).not_to include("GEHEIM")
     end
   end
+
+  describe "the cross tab helpers" do
+    let(:results) do
+      { "questions" => [
+        { "id" => 11, "prompt" => "Gefällt der Platz?", "question_type" => "single_choice" },
+        { "id" => 12, "prompt" => "Wie alt sind Sie?", "question_type" => "single_choice" },
+        { "id" => 13, "prompt" => "Was nutzen Sie?", "question_type" => "multiple_choice" },
+        { "id" => 14, "prompt" => "Wie wichtig?", "question_type" => "rating" },
+        { "id" => 15, "prompt" => "Was fehlt?", "question_type" => "free_text" },
+        { "id" => 16, "prompt" => "Ohne Schlüssel", "question_type" => "single_choice" }
+      ] }
+    end
+    let(:report) do
+      { "questions" => [
+        { "id" => 11, "lineage_key" => "k-11", "demographic" => false },
+        { "id" => 12, "lineage_key" => "k-12", "demographic" => true },
+        { "id" => 13, "lineage_key" => "k-13", "demographic" => false },
+        { "id" => 14, "lineage_key" => "k-14", "demographic" => false },
+        { "id" => 15, "lineage_key" => "k-15", "demographic" => false }
+      ] }
+    end
+
+    describe "#mitmachbox_crosstab_question_options" do
+      it "lists the choice questions with a lineage key as [prompt, key]" do
+        expect(helper.mitmachbox_crosstab_question_options(report, results)).to eq(
+          [["Gefällt der Platz?", "k-11"], ["Wie alt sind Sie?", "k-12"], ["Was nutzen Sie?", "k-13"]]
+        )
+      end
+
+      it "is empty without a report or results" do
+        expect(helper.mitmachbox_crosstab_question_options(nil, nil)).to eq []
+        expect(helper.mitmachbox_crosstab_question_options({}, results)).to eq []
+        expect(helper.mitmachbox_crosstab_question_options(report, { "questions" => ["x"] })).to eq []
+      end
+    end
+
+    describe "#mitmachbox_crosstab_by_options" do
+      it "starts with the place, then the demographic questions, then the others, labelled by prompt" do
+        expect(helper.mitmachbox_crosstab_by_options(report, results)).to eq(
+          [["Erhebungsort", "channel"], ["Wie alt sind Sie?", "k-12"], ["Gefällt der Platz?", "k-11"],
+           ["Was nutzen Sie?", "k-13"]]
+        )
+      end
+
+      it "offers only the place without choice questions" do
+        expect(helper.mitmachbox_crosstab_by_options(nil, nil)).to eq [["Erhebungsort", "channel"]]
+      end
+    end
+
+    describe "#mitmachbox_crosstab_pairs" do
+      it "lists the pairs of the tables shown, not the dropped ones" do
+        report = { "pinned_crosstabs" => [{ "question" => "gone", "by" => "channel" }],
+                   "crosstabs" => [{ "question" => "k-11", "by" => "channel" }, { "by" => "x" }, "x"] }
+
+        expect(helper.mitmachbox_crosstab_pairs(report)).to eq [{ question: "k-11", by: "channel" }]
+      end
+    end
+
+    describe "#mitmachbox_evaluation_crosstab" do
+      let(:table) do
+        { "question" => "k-11", "by" => "channel", "question_prompt" => "Gefällt der Platz?", "by_label" => "Erhebungsort",
+          "options" => [{ "id" => 1, "label" => "Gut" }, { "id" => 2, "label" => "Schlecht" }],
+          "rows" => [{ "key" => "web", "label" => "Online", "n" => 9, "counts" => [3, 6] },
+                     { "key" => "loc", "label" => "Rathaus", "n" => 10, "counts" => [5, 5] }] }
+      end
+
+      it "builds the title, headers, rounded shares and the small-group mark" do
+        crosstab = helper.mitmachbox_evaluation_crosstab(table)
+
+        expect(crosstab[:title]).to eq "Gefällt der Platz? nach Erhebungsort"
+        expect(crosstab[:headers]).to eq %w[Gut Schlecht]
+        expect(crosstab[:rows]).to eq(
+          [{ label: "Online", n: 9, small: true, cells: [33, 67] }, { label: "Rathaus", n: 10, small: false, cells: [50, 50] }]
+        )
+        expect(crosstab[:highlight]).to be_nil
+      end
+
+      it "names the place by its own word, whatever label the platform sends" do
+        expect(helper.mitmachbox_evaluation_crosstab(table.merge("by_label" => "Place"))[:title]).to end_with "nach Erhebungsort"
+      end
+
+      it "labels a question feature with the label of the platform" do
+        crosstab = helper.mitmachbox_evaluation_crosstab(table.merge("by" => "k-12", "by_label" => "Wie alt sind Sie?"))
+
+        expect(crosstab[:title]).to eq "Gefällt der Platz? nach Wie alt sind Sie?"
+      end
+
+      it "writes the largest difference as a sentence" do
+        highlight = { "option_label" => "Gut", "high" => { "label" => "Online", "percent" => 80 },
+                      "low" => { "label" => "Rathaus", "percent" => 40 } }
+
+        expect(helper.mitmachbox_evaluation_crosstab(table.merge("highlight" => highlight))[:highlight]).to eq(
+          "Größter Unterschied: Gut, Online 80 % gegenüber Rathaus 40 %"
+        )
+      end
+
+      it "reads a half-filled highlight and a table without keys as empty" do
+        expect(helper.mitmachbox_evaluation_crosstab(table.merge("highlight" => { "high" => {} }))[:highlight]).to be_nil
+        expect(helper.mitmachbox_evaluation_crosstab(nil)).to include(headers: [], rows: [], highlight: nil)
+        expect(helper.mitmachbox_evaluation_crosstab("x")).to include(headers: [], rows: [])
+      end
+
+      it "gives a group without counts zero shares and never divides by zero" do
+        crosstab = helper.mitmachbox_evaluation_crosstab(
+          table.merge("rows" => [{ "label" => "Leer", "n" => 0 }, { "label" => "Ohne", "n" => 12 }])
+        )
+
+        expect(crosstab[:rows].map { |row| row[:cells] }).to eq [[0, 0], [0, 0]]
+      end
+    end
+
+    describe "#mitmachbox_crosstab_picker?" do
+      let(:stats) do
+        { "linked" => true, "published" => true, "responses_total" => 5, "results" => results, "report" => report }
+      end
+
+      it "is true when there are answers and a choice question" do
+        expect(helper.mitmachbox_crosstab_picker?(stats)).to be true
+      end
+
+      it "is false without answers, a version, a link, a question or stats" do
+        expect(helper.mitmachbox_crosstab_picker?(stats.merge("responses_total" => 0))).to be false
+        expect(helper.mitmachbox_crosstab_picker?(stats.merge("published" => false))).to be false
+        expect(helper.mitmachbox_crosstab_picker?(stats.merge("linked" => false))).to be false
+        expect(helper.mitmachbox_crosstab_picker?(stats.merge("report" => {}))).to be false
+        expect(helper.mitmachbox_crosstab_picker?(nil)).to be false
+      end
+    end
+
+    describe "#mitmachbox_crosstab_frame_id" do
+      it "has one id per phase and takes nothing but its number" do
+        expect(helper.mitmachbox_crosstab_frame_id(31)).to eq "mitmachbox-crosstab-preview-31"
+        expect(helper.mitmachbox_crosstab_frame_id("31<x>")).to eq "mitmachbox-crosstab-preview-31"
+      end
+    end
+  end
 end

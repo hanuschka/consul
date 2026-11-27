@@ -22,6 +22,9 @@
     section_selection.nil? || section_selection.include_section?(phase_id, key)
   }
   show_block = ->(key) { show_section.call(key) && evaluation_section_has_data?(phase, key) }
+  # The admin page offers the picker for the first pinned table too, so the block shows without a pinned table.
+  show_crosstabs = show_block.call("crosstabs") ||
+    (admin_tools && phase_id.present? && show_section.call("crosstabs") && mitmachbox_crosstab_picker?(stats))
 
   visibility_toggle = local_assigns.fetch(:visibility_toggle, false)
   section_visibility = local_assigns.fetch(:visibility, nil)
@@ -71,6 +74,13 @@
   <% if show_block.call("questions") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("questions") do %>
       <%= render "adm/projekts/projekts/evaluation/mitmachbox/questions", phase_id: phase_id, results: results, stats: stats %>
+    <% end %>
+  <% end %>
+
+  <% if show_crosstabs %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("crosstabs") do %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/crosstabs",
+        phase: phase, results: results, report: report, admin_tools: admin_tools %>
     <% end %>
   <% end %>
 

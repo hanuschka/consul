@@ -233,6 +233,26 @@ de:
               german_only: Wortwolke nur aus deutschen Antworten.
               show: Freitexte anzeigen
               pdf_hint: Die Freitexte stehen im CSV-Export der Phase.
+            crosstabs:
+              title: "%{question} nach %{feature}"
+              channel: Erhebungsort
+              group: Gruppe
+              responses: Antworten
+              small_group: Tendenz (unter 10 Antworten)
+              highlight: "Größter Unterschied: %{option}, %{group_a} %{percent_a} % gegenüber %{group_b} %{percent_b} %"
+              question: Frage
+              by: aufgeteilt nach
+              preview: Vorschau
+              pin: Anheften
+              unpin: Lösen
+              max_hint: "Höchstens %{max} Kreuztabellen können angeheftet werden."
+              dropped:
+                one: "1 angeheftete Kreuztabelle passt nicht mehr zu den aktuellen Fragen und wird nicht angezeigt."
+                other: "%{count} angeheftete Kreuztabellen passen nicht mehr zu den aktuellen Fragen und werden nicht angezeigt."
+              pinned: Kreuztabelle angeheftet.
+              unpinned: Kreuztabelle gelöst.
+              invalid: Diese Kreuztabelle lässt sich mit den aktuellen Fragen nicht bilden.
+              too_many: "Es sind schon %{max} Kreuztabellen angeheftet."
             series:
               device: Mitmachbox
               web: Online

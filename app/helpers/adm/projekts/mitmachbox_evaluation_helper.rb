@@ -12,6 +12,11 @@ module Adm::Projekts::MitmachboxEvaluationHelper
   WORDCLOUD_SIZES = 5
   # Without the platform's flag, a cloud of fewer texts than this counts as too few.
   WORDCLOUD_MIN_TEXTS = 20
+  CROSSTAB_SCOPE = "#{KPI_SCOPE}.crosstabs".freeze
+  CROSSTAB_CHANNEL = "channel".freeze
+  CROSSTAB_CHOICE_TYPES = %w[single_choice multiple_choice].freeze
+  # The platform's rule: a group of fewer answers is a tendency, never a finding.
+  CROSSTAB_SMALL_GROUP = 10
   KPI_TILES = [
     { key: "responses_total", label: "responses", icon: "forum", fa_icon: "fa-comments" },
     { key: "responses_device", label: "device", icon: "tablet_mac", fa_icon: "fa-tablet-alt" },
@@ -145,5 +150,99 @@ module Adm::Projekts::MitmachboxEvaluationHelper
     end
 
     { words: words, hint: hint }
+  end
+
+  # [{ prompt:, key:, demographic: }] for the choice questions of the version:
+  # the results carry the prompt and the type, the report the lineage key (the
+  # name the platform's cross tabs know a question by) and the demographic flag.
+  def mitmachbox_crosstab_choice_questions(report, results)
+    meta = Array((report || {})["questions"]).select { |entry| entry.is_a?(Hash) }.index_by { |entry| entry["id"] }
+
+    Array((results || {})["questions"]).select { |question| question.is_a?(Hash) }.filter_map do |question|
+      entry = meta[question["id"]]
+      next unless entry && entry["lineage_key"].present? && CROSSTAB_CHOICE_TYPES.include?(question["question_type"])
+
+      { prompt: question["prompt"].to_s, key: entry["lineage_key"].to_s, demographic: entry["demographic"] == true }
+    end
+  end
+
+  # [[prompt, lineage_key]] of the questions a cross tab can be made of.
+  def mitmachbox_crosstab_question_options(report, results)
+    mitmachbox_crosstab_choice_questions(report, results).map { |question| [question[:prompt], question[:key]] }
+  end
+
+  # [[label, value]] of the features a question can be split by: the place of
+  # the box first, then the choice questions, the demographic ones before the
+  # rest, each labelled by its prompt.
+  def mitmachbox_crosstab_by_options(report, results)
+    questions = mitmachbox_crosstab_choice_questions(report, results)
+    ordered = questions.select { |question| question[:demographic] } + questions.reject { |question| question[:demographic] }
+
+    [[t("#{CROSSTAB_SCOPE}.channel"), CROSSTAB_CHANNEL]] + ordered.map { |question| [question[:prompt], question[:key]] }
+  end
+
+  # Whether the admin page offers the picker: there is something to evaluate
+  # and a question to start from.
+  def mitmachbox_crosstab_picker?(stats)
+    return false unless mitmachbox_evaluation_empty_state(stats).nil?
+
+    mitmachbox_crosstab_question_options((stats || {})["report"], (stats || {})["results"]).any?
+  end
+
+  # [{ question:, by: }] of the tables shown now. A pinned pair the platform
+  # dropped (its question is gone in the current version) has no table and is
+  # not in the list: the platform refuses a list with such a pair.
+  def mitmachbox_crosstab_pairs(report)
+    Array((report || {})["crosstabs"]).select { |table| table.is_a?(Hash) }.filter_map do |table|
+      next if table["question"].blank? || table["by"].blank?
+
+      { question: table["question"].to_s, by: table["by"].to_s }
+    end
+  end
+
+  # The id of the preview frame of a phase: one per phase, so several phases
+  # on one page keep their previews apart.
+  def mitmachbox_crosstab_frame_id(phase_id)
+    "mitmachbox-crosstab-preview-#{phase_id.to_i}"
+  end
+
+  # One table for display: { title:, headers: [option labels], rows: [{ label:,
+  # n:, small:, cells: [percent] }], highlight: sentence or nil }. Read
+  # tolerantly: a missing key is an empty value. Every text is the platform's
+  # and is escaped when rendered.
+  def mitmachbox_evaluation_crosstab(table)
+    table = {} unless table.is_a?(Hash)
+    options = Array(table["options"]).select { |option| option.is_a?(Hash) }
+    feature = table["by"].to_s == CROSSTAB_CHANNEL ? t("#{CROSSTAB_SCOPE}.channel") : table["by_label"].to_s
+
+    {
+      title: t("#{CROSSTAB_SCOPE}.title", question: table["question_prompt"].to_s, feature: feature),
+      headers: options.map { |option| option["label"].to_s },
+      rows: Array(table["rows"]).select { |row| row.is_a?(Hash) }.map { |row| mitmachbox_crosstab_row(row, options.size) },
+      highlight: mitmachbox_crosstab_highlight(table["highlight"])
+    }
+  end
+
+  # The row of a group: its base n and the share of each option among them. A
+  # group below CROSSTAB_SMALL_GROUP answers is only a tendency.
+  def mitmachbox_crosstab_row(row, option_count)
+    n = row["n"].to_i
+    counts = Array(row["counts"])
+    cells = (0...option_count).map { |index| n.positive? ? (counts[index].to_i * 100.0 / n).round : 0 }
+
+    { label: row["label"].to_s, n: n, small: n < CROSSTAB_SMALL_GROUP, cells: cells }
+  end
+
+  # "Größter Unterschied: Gut, Online 80 % gegenüber Rathaus 40 %"; nil when
+  # the platform names no difference (fewer than two groups of 10 answers).
+  def mitmachbox_crosstab_highlight(highlight)
+    return unless highlight.is_a?(Hash) && highlight["high"].is_a?(Hash) && highlight["low"].is_a?(Hash)
+
+    high = highlight["high"]
+    low = highlight["low"]
+
+    t("#{CROSSTAB_SCOPE}.highlight", option: highlight["option_label"].to_s,
+      group_a: high["label"].to_s, percent_a: high["percent"].to_i,
+      group_b: low["label"].to_s, percent_b: low["percent"].to_i)
   end
 end

@@ -1,0 +1,19 @@
+<%# The preview of one cross tab, as the content of the picker's frame. Nothing is stored here; "Anheften" sends the whole new list of pinned pairs. %>
+<% scope = "adm.projekts.projekts.evaluation.mitmachbox.crosstabs" %>
+<%= turbo_frame_tag mitmachbox_crosstab_frame_id(@projekt_phase.id) do %>
+  <% if @crosstab_error %>
+    <p class="phase-empty-note"><%= @crosstab_error %></p>
+  <% else %>
+    <%= render "adm/projekts/projekts/evaluation/mitmachbox/crosstab_table", table: mitmachbox_evaluation_crosstab(@table) %>
+
+    <% unless @pins.include?(@pair) %>
+      <%= button_to mitmachbox_crosstab_pins_adm_projekts_phase_path(@projekt_phase),
+            method: :patch,
+            params: { pins: @pins + [@pair], return_to: @return_to },
+            form: { data: { turbo_frame: "_top" } },
+            class: "kern-btn kern-btn--primary kern-btn--small" do %>
+        <span class="kern-label"><%= t("#{scope}.pin") %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

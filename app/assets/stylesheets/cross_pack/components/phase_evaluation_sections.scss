@@ -1963,3 +1963,60 @@
     &.-size-5 { font-size: 2.625rem; }
   }
 }
+
+
+// The cross tabs of the Mitmachbox section, in the admin page, the footer and
+// the PDF alike. Plain table markup: the footer has no Kern classes.
+.mitmachbox-evaluation {
+  .mitmachbox-crosstab__scroll {
+    overflow-x: auto;
+  }
+
+  .mitmachbox-crosstab__table {
+    width: 100%;
+    margin: 0.5rem 0;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+
+    th,
+    td {
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--er-border, #e2e8f0);
+    }
+
+    thead th {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--er-text-secondary, #475569);
+    }
+
+    tbody th {
+      font-weight: 500;
+      color: var(--er-text, #0f172a);
+    }
+
+    .-number {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
+
+  .mitmachbox-crosstab__small {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--er-text-secondary, #475569);
+  }
+
+  .mitmachbox-crosstab__highlight {
+    font-weight: 600;
+    color: var(--mitmachbox-accent, #0e7490);
+  }
+
+  .mitmachbox-crosstab__unpin {
+    margin-bottom: 1.5rem;
+  }
+}

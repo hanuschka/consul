@@ -173,6 +173,10 @@ en:
           export_button: Download as CSV
           empty_title: No results yet
           empty_text: No responses to the published questions yet.
+          timeline:
+            daily_title: "%{from} – %{to} · per day"
+            hourly_title: "%{day} · per hour"
+            hour_label: "%{hour}:00"
         mitmachbox_tafel:
           title: Board
           saved: Saved.

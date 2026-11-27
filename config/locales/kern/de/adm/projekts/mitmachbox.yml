@@ -175,6 +175,10 @@ de:
           export_button: Als CSV herunterladen
           empty_title: Noch keine Ergebnisse
           empty_text: Noch keine Antworten zu den veröffentlichten Fragen.
+          timeline:
+            daily_title: "%{from} – %{to} · pro Tag"
+            hourly_title: "%{day} · pro Stunde"
+            hour_label: "%{hour} Uhr"
         mitmachbox_tafel:
           title: Tafel
           saved: Gespeichert.

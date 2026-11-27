@@ -1,6 +1,12 @@
 <div class="projekt-footer--inner">
 <%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase %>
 
+<%= render ProjektPhaseSubnavComponent.new(@projekt_phase) %>
+
+<% if params[:section].in?(%w[evaluation ai_evaluation]) %>
+  <%= render "custom/pages/projekt_footer_new/footer_evaluation_dispatch" %>
+
+<% else %>
 <% if @projekt_phase.description.present? %>
   <div class="row">
     <div class="column">
@@ -190,5 +196,6 @@
       <% end %>
     </div>
   </div>
+<% end %>
 <% end %>
 </div>

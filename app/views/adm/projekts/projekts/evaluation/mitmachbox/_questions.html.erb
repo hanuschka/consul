@@ -1,0 +1,27 @@
+<%# The figures of each question of the stored results. Locals: phase_id, results, stats. The DOM ids of the figures carry the phase, so two phases on one page never share an id. %>
+<% scope = "adm.projekts.projekts.evaluation.mitmachbox" %>
+<% responses_total = stats["responses_total"].to_i %>
+<div class="phase-segments-card__header">
+  <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">quiz</span>
+  <i class="fas fa-question-circle projekt-evaluation-icon-fa" aria-hidden="true"></i>
+  <span class="phase-segments-card__title"><%= t("#{scope}.titles.questions") %></span>
+</div>
+
+<% Array(results["questions"]).select { |question| question.is_a?(Hash) }.each_with_index do |raw_question, index| %>
+  <% question = mitmachbox_evaluation_question(raw_question) %>
+  <% result = Mitmachbox::QuestionResult.new(question, responses_total: responses_total) %>
+  <div class="evaluation-stat-card mb-4">
+    <h4 class="kern-title kern-title--small mb-1">
+      <%= index + 1 %>. <%= question["prompt"] %>
+      <% if question["required"] %>
+        <span class="kern-badge kern-badge--info"><%= t("adm.projekts.phases.mitmachbox_results.question.required") %></span>
+      <% end %>
+      <% if result.known_type? %>
+        <span class="kern-badge"><%= t("adm.projekts.phases.mitmachbox_results.question.types.#{result.type_key}") %></span>
+      <% end %>
+    </h4>
+
+    <%= render "adm/projekts/phases/mitmachbox_results/question_figures",
+      question: question, responses_total: responses_total, dom_prefix: "phase-#{phase_id}-" %>
+  </div>
+<% end %>

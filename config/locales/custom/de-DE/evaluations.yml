@@ -209,6 +209,29 @@ de:
           comment_phase: Kommentarphase
           mitmachbox_phase: Mitmachbox
           mitmachbox_responses: Antworten
+          mitmachbox:
+            kpis:
+              responses: Antworten
+              device: über Boxen
+              web: online
+              places: Erhebungsorte
+              days: Tage mit Antworten
+              open_texts: Freitexte
+            titles:
+              timeline: Verlauf der Antworten
+              channels: Erhebungsorte
+              hours: Uhrzeiten
+              languages: Sprachen
+              questions: Fragen
+              crosstabs: Kreuztabellen
+              open_responses: Freitexte
+            series:
+              device: Mitmachbox
+              web: Online
+            empty:
+              unlinked: Diese Phase ist noch mit keiner Mitmachbox-Umfrage verbunden.
+              unpublished: Noch keine veröffentlichte Version der Fragen.
+              no_answers: Noch keine Antworten.
           report_tab:
             title: Bericht
             kpi_label: Übersicht

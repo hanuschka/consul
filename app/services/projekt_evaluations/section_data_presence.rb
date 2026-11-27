@@ -2,6 +2,8 @@ module ProjektEvaluations::SectionDataPresence
   MITMACHBOX_PHASE_TYPE = "ProjektPhase::MitmachboxPhase".freeze
 
   def self.has_data?(phase_data, section_key)
+    phase_data = (phase_data || {}).with_indifferent_access
+
     return mitmachbox_has_data?(phase_data, section_key) if phase_data["phase_type"] == MITMACHBOX_PHASE_TYPE
 
     full = phase_data["full_stats"] || {}

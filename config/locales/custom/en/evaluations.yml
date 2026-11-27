@@ -206,6 +206,29 @@ en:
           comment_phase: Comment phase
           mitmachbox_phase: Mitmachbox
           mitmachbox_responses: Responses
+          mitmachbox:
+            kpis:
+              responses: Responses
+              device: via boxes
+              web: online
+              places: Survey locations
+              days: Days with responses
+              open_texts: Free texts
+            titles:
+              timeline: Responses over time
+              channels: Survey locations
+              hours: Times of day
+              languages: Languages
+              questions: Questions
+              crosstabs: Cross tabs
+              open_responses: Free texts
+            series:
+              device: Mitmachbox
+              web: Online
+            empty:
+              unlinked: This phase is not yet linked to a Mitmachbox survey.
+              unpublished: No published version of the questions yet.
+              no_answers: No responses yet.
           report_tab:
             title: Report
             kpi_label: Overview

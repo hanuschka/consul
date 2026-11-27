@@ -1,0 +1,76 @@
+<%# The evaluation of a Mitmachbox phase from the stored (or, in the admin view, live) stats. The footer and the PDF pass no admin_tools: they never show the export link or the pickers, and only the admin page calls the platform. Free texts are not part of these stats. %>
+<%
+  stats = phase["stats"] || {}
+  results = stats["results"] || {}
+  report = stats["report"] || {}
+  accent = accent_color
+  accent_light = accent_light_color
+  phase_id = phase["phase_id"]
+  tabbed = local_assigns.fetch(:tabbed, false)
+  pdf_mode = local_assigns.fetch(:pdf_mode, false)
+  admin_tools = local_assigns.fetch(:admin_tools, false) && !pdf_mode
+  empty_state = mitmachbox_evaluation_empty_state(stats)
+
+  section_selection = local_assigns.fetch(:selection, nil)
+  only_tab = local_assigns.fetch(:only_tab, nil)
+  hidden_sections = local_assigns.fetch(:hidden_sections, [])
+  show_section = ->(key) {
+    next false if hidden_sections.include?(key)
+
+    next false if only_tab.present? && !evaluation_section_tabs(key).split.include?(only_tab)
+
+    section_selection.nil? || section_selection.include_section?(phase_id, key)
+  }
+  show_block = ->(key) { show_section.call(key) && evaluation_section_has_data?(phase, key) }
+
+  visibility_toggle = local_assigns.fetch(:visibility_toggle, false)
+  section_visibility = local_assigns.fetch(:visibility, nil)
+  visibility_toggle_url = local_assigns.fetch(:visibility_toggle_url, nil)
+  section_hidden = ->(key) { visibility_toggle && !section_visibility&.include_section?(key) }
+  block_locals = ->(key) {
+    { phase: phase, key: key, tabbed: tabbed, hidden: section_hidden.call(key), visibility_toggle: visibility_toggle,
+      toggle_url: visibility_toggle_url }
+  }
+%>
+
+<div class="phase-block">
+  <% if show_section.call("kpis") %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("kpis") do %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/kpis",
+        phase: phase, stats: stats, accent: accent, accent_light: accent_light, empty_state: empty_state,
+        admin_tools: admin_tools, pdf_mode: pdf_mode,
+        projekt: local_assigns[:projekt], exportable: local_assigns.fetch(:exportable, false),
+        regenerate_url: local_assigns[:regenerate_url] %>
+    <% end %>
+  <% end %>
+
+  <% if show_block.call("timeline") %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("timeline") do %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/timeline", results: results, accent: accent %>
+    <% end %>
+  <% end %>
+
+  <% if show_block.call("channels") %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("channels") do %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/channels", results: results, accent: accent, shades: accent_shades %>
+    <% end %>
+  <% end %>
+
+  <% if show_block.call("hours") %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("hours") do %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/hours", report: report, accent: accent, accent_light: accent_light %>
+    <% end %>
+  <% end %>
+
+  <% if show_block.call("languages") %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("languages") do %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/languages", results: results %>
+    <% end %>
+  <% end %>
+
+  <% if show_block.call("questions") %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("questions") do %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/questions", phase_id: phase_id, results: results, stats: stats %>
+    <% end %>
+  <% end %>
+</div>

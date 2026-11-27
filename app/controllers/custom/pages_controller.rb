@@ -501,6 +501,9 @@ class PagesController < ApplicationController
     end
 
     def set_mitmachbox_phase_footer_tab_variables
+      # The evaluation tabs read stored data only: no call to the platform.
+      return if params[:section].in?(%w[evaluation ai_evaluation])
+
       @mitmachbox_survey = Mitmachbox::VisitOrder.apply(
         Mitmachbox::PublicSurveyService.call(@projekt_phase), session
       )

@@ -1,9 +1,9 @@
-<%# The figures of one question: rating score, a row per option, footer. Percentages are drawn against 100 % of the answers. %>
+<%# The figures of one question: rating score, a row per option, footer. Percentages are drawn against 100 % of the answers. The optional local dom_prefix keeps the id unique where several results share a page (the project evaluation). %>
 <% result = Mitmachbox::QuestionResult.new(question, responses_total: responses_total) %>
 <% options = (question["options"] || []).sort_by { |option| option["position"].to_i } %>
 <% leading = options.map { |option| option["count"].to_i }.max.to_i %>
 <% average = result.average %>
-<div id="mitmachbox-question-<%= question['id'] %>-figures">
+<div id="<%= local_assigns[:dom_prefix] %>mitmachbox-question-<%= question['id'] %>-figures">
   <% if average %>
     <p class="mb-3">
       <span class="kern-title kern-title--medium"><%= mitmachbox_decimal(average) %></span>

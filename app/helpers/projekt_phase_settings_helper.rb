@@ -48,6 +48,7 @@ module ProjektPhaseSettingsHelper
 
   def footer_evaluation_tab_available?(projekt_phase, tab)
     return false if !can?(:read_stats, projekt_phase)
+    return false if tab == "ai" && projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
     return false if !footer_evaluation_tab_has_content?(projekt_phase, tab)
 
     footer_evaluation_tab_public_visible?(projekt_phase, tab) ||

@@ -1,0 +1,16 @@
+<%# The shares of the languages the survey was answered in. Locals: results. %>
+<% shares = mitmachbox_evaluation_language_shares(results) %>
+<% if shares.any? %>
+  <div class="phase-segments-card evaluation-stat-card">
+    <div class="phase-segments-card__header">
+      <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">translate</span>
+      <i class="fas fa-language projekt-evaluation-icon-fa" aria-hidden="true"></i>
+      <span class="phase-segments-card__title"><%= t("adm.projekts.projekts.evaluation.mitmachbox.titles.languages") %></span>
+    </div>
+    <ul class="no-bullet mb-0">
+      <% shares.each do |share| %>
+        <li><%= share %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

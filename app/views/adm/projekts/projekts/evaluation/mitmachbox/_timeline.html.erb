@@ -1,0 +1,22 @@
+<%# The answers per day. Locals: results, accent. %>
+<% daily = mitmachbox_evaluation_daily(results) %>
+<div class="phase-segments-card evaluation-stat-card" data-controller="adm-charts">
+  <div class="phase-segments-card__header">
+    <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">timeline</span>
+    <i class="fas fa-chart-line projekt-evaluation-icon-fa" aria-hidden="true"></i>
+    <span class="phase-segments-card__title"><%= t("adm.projekts.projekts.evaluation.mitmachbox.titles.timeline") %></span>
+  </div>
+  <div class="phase-segments-card__grid">
+    <div class="phase-segments-card__panel -full-width">
+      <div
+        class="phase-segments-card__chart"
+        data-bar-chart
+        data-chart-labels="<%= daily[:labels].to_json %>"
+        data-chart-values="<%= daily[:values].to_json %>"
+        data-chart-colors="<%= accent.to_json %>"
+      >
+        <canvas role="img" aria-label="<%= t("adm.projekts.projekts.evaluation.mitmachbox.titles.timeline") %>"></canvas>
+      </div>
+    </div>
+  </div>
+</div>

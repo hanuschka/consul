@@ -1,0 +1,251 @@
+require "rails_helper"
+require "mitmachbox/error"
+
+# The evaluation of a Mitmachbox phase on the admin page (live figures from the
+# platform, stored figures when it is not reachable), in the PDF and in the
+# public footer (stored figures only, never a call to the platform).
+describe "Mitmachbox phase in the project evaluation", type: :request do
+  let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
+  let(:projekt) { create(:projekt) }
+  let!(:phase) { create(:mitmachbox_phase, projekt: projekt, active: true) }
+  let(:survey_id) { phase.mitmachbox_survey_id }
+  let(:live_text) { I18n.t("adm.projekts.projekts.evaluation.view_tabs.poll_stats_live", locale: :de) }
+
+  let(:question) do
+    { "id" => 11, "position" => 1, "prompt" => "Wie gefällt Ihnen der Platz?", "question_type" => "single_choice",
+      "required" => true, "answered" => 40, "reached" => 40, "open_answer_count" => 0,
+      "options" => [
+        { "id" => 111, "position" => 1, "label" => "Gut", "open_answer" => false, "count" => 30,
+          "count_by_source" => { "device" => 20, "web" => 10 } },
+        { "id" => 112, "position" => 2, "label" => "Schlecht", "open_answer" => false, "count" => 10,
+          "count_by_source" => { "device" => 10, "web" => 0 } }
+      ] }
+  end
+  let(:stored_stats) do
+    { "linked" => true, "published" => true, "survey_id" => survey_id, "responses_total" => 40,
+      "responses_device" => 30, "responses_web" => 10, "places_count" => 1, "days_count" => 3, "languages_count" => 1,
+      "open_text_count" => 0,
+      "results" => { "version" => { "id" => 5 }, "responses_total" => 40,
+                     "daily" => { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 11 + [3, 2, 35] },
+                     "channels" => [{ "source" => "device", "location" => "Rathaus", "count" => 30 },
+                                    { "source" => "web", "location" => nil, "count" => 10 }],
+                     "languages" => [{ "language" => "de", "count" => 40 }], "questions" => [question] },
+      "report" => { "hourly" => { "channels" => [{ "source" => "device", "location" => "Rathaus",
+                                                   "counts" => [0] * 9 + [30] + [0] * 14 }] },
+                    "crosstabs" => [] } }
+  end
+
+  let(:live_results) do
+    { "version" => { "id" => 5, "version_number" => 2, "published_at" => "2026-11-20T08:00:00Z", "languages" => [] },
+      "responses_total" => 99, "responses_total_by_source" => { "device" => 90, "web" => 9 },
+      "first_captured_at" => "2026-11-14T09:30:00Z", "last_captured_at" => "2026-11-27T13:10:00Z",
+      "daily" => { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 13 + [99] },
+      "hourly" => [], "channels" => [{ "source" => "device", "location" => "Rathaus", "count" => 90 }],
+      "languages" => [{ "language" => "de", "count" => 99 }], "questions" => [question.merge("answered" => 99)] }
+  end
+  let(:live_report) { { "hourly" => { "time_zone" => "Europe/Berlin", "channels" => [] }, "crosstabs" => [] } }
+
+  let(:results_resource) { instance_double(Mitmachbox::Resources::Results, find: live_results) }
+  let(:reports_resource) { instance_double(Mitmachbox::Resources::Reports, find: live_report) }
+  let(:client) { instance_double(Mitmachbox::Client, results: results_resource, reports: reports_resource) }
+
+  let(:evaluation) { projekt.create_projekt_evaluation!(status: :completed, generated_at: Time.current) }
+  let!(:row) do
+    evaluation.projekt_phase_evaluations.create!(
+      projekt_phase: phase, status: :completed, generated_at: Time.current,
+      data: { "phase_id" => phase.id, "phase_title" => "Marktplatz", "phase_type" => "ProjektPhase::MitmachboxPhase",
+              "regular_generated_at" => Time.current.iso8601, "stats" => stored_stats }
+    )
+  end
+
+  before do
+    allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
+    allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
+    allow(Mitmachbox).to receive(:configured?).and_return(true)
+    allow(Mitmachbox::Client).to receive(:new).and_return(client)
+  end
+
+  describe "the admin page of the phase" do
+    let(:path) { evaluation_phase_adm_projekts_projekt_path(projekt, phase_id: phase.id) }
+
+    before { login_as(admin) }
+
+    def page
+      get path
+      Capybara.string(response.body)
+    end
+
+    it "shows the live figures with the badge" do
+      page = page()
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_css(".phase-key-metrics-card__value", text: "99")
+      expect(page).not_to have_css(".phase-key-metrics-card__value", text: /\A40\z/)
+      expect(page).to have_css(".adm-evaluation-view-tabs--date.-live", text: live_text)
+      expect(results_resource).to have_received(:find).with(survey_id)
+    end
+
+    it "links the CSV export of the results" do
+      expect(page).to have_css(
+        "a[href='#{mitmachbox_results_export_adm_projekts_phase_path(phase)}']", text: "Als CSV herunterladen"
+      )
+    end
+
+    it "keeps the tab for the AI analysis disabled without any AI content" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
+      expect(page).to have_css("custom-tab[for='ai'][disabled]")
+    end
+
+    it "shows the stored figures without the badge when the platform is down" do
+      allow(results_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError)
+
+      page = page()
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_css(".phase-key-metrics-card__value", text: "40")
+      expect(page).not_to have_css(".phase-key-metrics-card__value", text: "99")
+      expect(page).not_to have_text live_text
+      expect(page).to have_css("section[data-section='questions']")
+    end
+
+    it "shows the stored figures without the badge when the platform answers with an error" do
+      allow(reports_resource).to receive(:find).and_raise(Mitmachbox::ApiError.new(http_status: 500))
+
+      page = page()
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_css(".phase-key-metrics-card__value", text: "40")
+      expect(page).not_to have_text live_text
+    end
+
+    it "logs only the class of the error" do
+      allow(results_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError, "geheime Antwort der Plattform")
+      allow(Rails.logger).to receive(:warn)
+
+      get path
+
+      expect(Rails.logger).to have_received(:warn).with(a_string_including("Mitmachbox::ConnectionError"))
+      expect(Rails.logger).not_to have_received(:warn).with(a_string_including("geheime Antwort"))
+    end
+
+    it "shows the empty state of a survey without a published version" do
+      allow(results_resource).to receive(:find).and_raise(Mitmachbox::NotFoundError)
+
+      page = page()
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text "Noch keine veröffentlichte Version der Fragen."
+    end
+
+    it "shows the empty state of a phase without a survey" do
+      phase.update_column(:mitmachbox_survey_id, nil)
+
+      page = page()
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text "Diese Phase ist noch mit keiner Mitmachbox-Umfrage verbunden."
+      expect(client).not_to have_received(:results)
+    end
+
+    it "shows the stored figures when the platform is not configured here" do
+      allow(Mitmachbox).to receive(:configured?).and_return(false)
+
+      page = page()
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_css(".phase-key-metrics-card__value", text: "40")
+      expect(page).not_to have_text live_text
+    end
+  end
+
+  describe "the PDF" do
+    let(:pdf_html) { [] }
+
+    before do
+      login_as(admin)
+      html = pdf_html
+      allow(Grover).to receive(:new) do |source, **|
+        html << source
+        instance_double(Grover, to_pdf: "%PDF-1.4")
+      end
+    end
+
+    it "renders the stored figures of the phase without a call to the platform and without the export link" do
+      get evaluation_pdf_adm_projekts_projekt_path(projekt)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq "application/pdf"
+      page = Capybara.string(pdf_html.first)
+      chunks = page.all("[data-pdf-chunk]").map { |node| node["data-pdf-chunk"] }
+      expect(chunks).to include("phase:#{phase.id}:kpis", "phase:#{phase.id}:timeline", "phase:#{phase.id}:questions")
+      expect(page).to have_css(".phase-key-metrics-card__value", text: "40")
+      expect(page).not_to have_css("a[href*='mitmachbox_results']")
+      expect(Mitmachbox::Client).not_to have_received(:new)
+    end
+  end
+
+  describe "the footer of the phase" do
+    let(:projekt_page) { projekt.page }
+    let(:visibility) do
+      ProjektPhaseEvaluationVisibility.create!(projekt_phase: phase, show_timeline: true, show_questions: true,
+                                               show_channels: false)
+    end
+
+    def load_footer(section = "evaluation")
+      get projekt_phase_footer_tab_page_path(projekt_page, phase, section: section, format: :js), xhr: true
+    end
+
+    before { visibility }
+
+    it "shows the stored figures of the visible sections to a visitor and never calls the platform" do
+      load_footer
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("data-section=\\\"timeline\\\"")
+      expect(response.body).to include("data-section=\\\"questions\\\"")
+      expect(response.body).not_to include("data-section=\\\"channels\\\"")
+      expect(response.body).not_to include("data-section=\\\"kpis\\\"")
+      expect(response.body).not_to include("mitmachbox_results_export")
+      expect(Mitmachbox::Client).not_to have_received(:new)
+    end
+
+    it "gives a manager the sections with the visibility switches" do
+      login_as(admin)
+
+      load_footer
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("footer-evaluation-section-toggle")
+      expect(response.body).to include("data-section=\\\"channels\\\"")
+      expect(Mitmachbox::Client).not_to have_received(:new)
+    end
+
+    it "keeps the overview of the phase and offers the evaluation tab next to it" do
+      allow(Mitmachbox::PublicSurveyService).to receive(:call).and_return(nil)
+
+      load_footer("")
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("projekt-phase-subnav")
+      expect(response.body).to include("section=evaluation")
+      expect(response.body).to include(I18n.t("custom.projekt_phases.mitmachbox_phase.public_info").first(30))
+    end
+
+    it "does not ask the platform for the survey on the evaluation tab" do
+      allow(Mitmachbox::PublicSurveyService).to receive(:call)
+
+      load_footer
+
+      expect(Mitmachbox::PublicSurveyService).not_to have_received(:call)
+    end
+
+    it "offers no tab for the AI analysis" do
+      login_as(admin)
+
+      load_footer
+
+      expect(response.body).not_to include("ai_evaluation")
+    end
+  end
+end

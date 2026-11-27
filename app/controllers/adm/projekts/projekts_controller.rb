@@ -230,6 +230,8 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
           .call_for_phase(@projekt_phase)
           &.dig(:stats)
           &.deep_stringify_keys
+      elsif @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
+        mitmachbox_live_phase_stats(@projekt_phase)
       end
 
     if @projekt_phase.is_a?(ProjektPhase::BudgetPhase)
@@ -700,6 +702,19 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
   end
 
   private
+
+    # The live figures of a Mitmachbox phase for the admin view. When the
+    # platform cannot be reached, nil: the page then shows the stored data
+    # without the live badge. Only the class of the error is logged.
+    def mitmachbox_live_phase_stats(projekt_phase)
+      return nil unless Mitmachbox.configured?
+
+      Mitmachbox::EvaluationStats.call(projekt_phase).deep_stringify_keys
+    rescue Mitmachbox::Error => e
+      Rails.logger.warn("[Evaluation] Live Mitmachbox stats for phase ##{projekt_phase.id} unavailable: #{e.class}")
+
+      nil
+    end
 
     def footer_evaluation_tab_visibility(projekt_phase)
       {

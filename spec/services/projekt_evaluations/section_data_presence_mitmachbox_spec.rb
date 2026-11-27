@@ -78,6 +78,21 @@ describe ProjektEvaluations::SectionDataPresence do
     expect(present_keys({ "phase_type" => type })).to be_empty
   end
 
+  it "reads a hash with symbol keys like one with string keys" do
+    symbolized = full.deep_symbolize_keys
+
+    expect(present_keys(symbolized)).to eq(present_keys(full))
+    expect(present_keys(symbolized)).to include("kpis", "timeline", "questions")
+    expect(present_keys(empty.deep_symbolize_keys)).to eq(present_keys(empty))
+  end
+
+  it "reads the live stats of a view, string keys inside a symbol-keyed row" do
+    mixed = { phase_type: type, "stats" => stats }
+
+    expect(described_class.has_data?(mixed, "timeline")).to be(true)
+    expect(described_class.has_data?(mixed, "heatmap")).to be(false)
+  end
+
   it "leaves the other phase types unchanged" do
     voting = { "phase_type" => "ProjektPhase::VotingPhase", "stats" => {} }
 

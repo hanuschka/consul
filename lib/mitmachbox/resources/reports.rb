@@ -1,0 +1,23 @@
+class Mitmachbox::Resources::Reports < Mitmachbox::Resources::Base
+  # The report of a survey: the stored summary the platform computes, with
+  # the pinned cross tabs. It never carries free texts.
+  def find(survey_id)
+    client.get("/surveys/#{segment(survey_id)}/report")
+  end
+
+  # by is a lineage key of a question or "channel" (the place of the box).
+  def crosstab(survey_id, question:, by:)
+    client.get(
+      "/surveys/#{segment(survey_id)}/report/crosstab",
+      query: { question:, by: }
+    )
+  end
+
+  # pairs: [{ question:, by: }]. Replaces the pinned list and returns the report.
+  def pin_crosstabs(survey_id, pairs)
+    client.put(
+      "/surveys/#{segment(survey_id)}/report/pinned-crosstabs",
+      body: { pinned_crosstabs: pairs }
+    )
+  end
+end

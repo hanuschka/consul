@@ -1,0 +1,30 @@
+<% scope = "adm.projekts.mitmachbox.boxes" %>
+
+<section class="mb-5" aria-labelledby="mitmachbox-box-wifi-title">
+  <h2 class="kern-title kern-title--small mb-2" id="mitmachbox-box-wifi-title"><%= t("#{scope}.wifi.title") %></h2>
+  <p class="kern-body kern-body--small mb-3"><%= t("#{scope}.wifi.hint") %></p>
+
+  <%# Why the networks cannot be changed here: the first reason that applies. %>
+  <% unless wifi_editable? %>
+    <% reason = if !box_capable?("wifi") then "needs_firmware"
+                elsif @assignment["status"] != "active" then "not_active"
+                else "other_phase"
+                end %>
+    <p class="kern-body mb-3"><%= t("#{scope}.wifi.#{reason}") %></p>
+  <% end %>
+
+  <% if @wifi_networks.empty? %>
+    <p class="kern-body"><%= t("#{scope}.wifi.empty") %></p>
+  <% else %>
+    <ul class="list-unstyled mb-0">
+      <% @wifi_networks.each do |network| %>
+        <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <span class="kern-body"><%= network["ssid"] %></span>
+          <span class="kern-badge kern-badge--small">
+            <%= network["has_password"] ? t("#{scope}.wifi.has_password") : t("#{scope}.wifi.open_network") %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

@@ -135,6 +135,8 @@ de:
             device_status: Gerätestatus
             last_synced_at: Zuletzt synchronisiert
             window: Ausleihzeitraum
+            battery: Akku
+            firmware: Firmware
             status: Status
             actions: Aktionen
           deployment_table:
@@ -459,6 +461,38 @@ de:
           next_sync:
             overdue: Die Box holt den Einsatz beim nächsten Abgleich ab. Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten.
             upcoming: Die Box holt den Einsatz spätestens am %{date} um %{time} ab. Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten.
+          facts:
+            box: Box
+            location: Standort
+            no_location: Kein Standort
+            loan: Leihe
+            last_sync: Letzter Abgleich
+            never_synced: noch nie
+            battery: Akku
+          legacy: Zeitplan und WLAN-Zugänge gibt es mit einer neueren Firmware der Box.
+          schedule:
+            title: Zeitplan
+            hint: In einem Zeitfenster zeigt die Box die Umfrage ihres Einsatzes und gleicht im gewählten Abstand ab, außerhalb aller Fenster zweimal am Tag (Boxen mit älterer Firmware alle 2 Stunden). Uhrzeiten nach deutscher Zeit. Ein Einsatz ohne Zeitfenster läuft ganztags.
+            needs_firmware: Diese Box braucht eine neuere Firmware für Zeitpläne.
+            no_deployment: Diese Box zeigt zurzeit keine Umfrage. Setzen Sie sie im Tab „Boxen & Zeitplan“ ein oder legen Sie ein Zeitfenster an.
+            deployment_line: "%{survey} · %{location} · %{period}"
+            planned: Geplant
+            other_survey: andere Umfrage
+            all_day: Ganztags (ohne Zeitfenster)
+            window_line: "%{label} · %{interval}"
+          plan:
+            footer: "Geschätzt über Mobilfunk: etwa %{mb} MB im Monat (nach dem Plan der nächsten 30 Tage, Annahme 6 KB je Abgleich; über WLAN zählt nichts)."
+            baseline: "davon Grundlast außerhalb der Zeitfenster ≈ %{mb} MB"
+            over_budget: Dieser Zeitplan braucht über Mobilfunk etwa %{mb} MB im Monat, mehr als das Budget von 4 MB – live wird dann gedrosselt.
+          wifi:
+            title: WLAN-Zugänge
+            hint: Die Box probiert diese Netze der Reihe nach, danach die fest eingebauten. Höchstens 5 Netze. Das Passwort wird auf der Box gespeichert.
+            empty: Keine WLAN-Zugänge. Die Box nutzt nur ihre fest eingebauten Netze.
+            needs_firmware: Diese Box braucht eine neuere Firmware für WLAN-Zugänge.
+            not_active: Diese Leihe ist gerade nicht aktiv. WLAN-Zugänge lassen sich nur während der Leihe ändern.
+            other_phase: WLAN-Zugänge ändern Sie in der Phase, deren Umfrage die Box gerade zeigt.
+            has_password: Passwort gesetzt
+            open_network: Offenes Netz
         errors:
           connection: Die Mitmachbox-Plattform ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.
           auth: Die Anmeldung an der Mitmachbox-Plattform ist fehlgeschlagen. Bitte prüfen Sie die hinterlegten Zugangsdaten.
@@ -514,6 +548,10 @@ de:
           title: Option hinzufügen
         edit:
           title: Option bearbeiten
+      mitmachbox_boxes:
+        show:
+          title: Box
+          title_with_serial: Box %{serial}
       mitmachbox_deployments:
         new:
           title: Gerät dieser Umfrage zuweisen

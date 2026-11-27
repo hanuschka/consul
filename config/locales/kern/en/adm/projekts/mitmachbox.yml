@@ -133,6 +133,8 @@ en:
             device_status: Device status
             last_synced_at: Last synced
             window: Loan period
+            battery: Battery
+            firmware: Firmware
             status: Status
             actions: Actions
           deployment_table:
@@ -448,6 +450,38 @@ en:
           next_sync:
             overdue: The box picks up the deployment at its next sync. To sync at once, hold keys 1 and 3 on the box for ten seconds.
             upcoming: The box picks up the deployment by %{date} at %{time} at the latest. To sync at once, hold keys 1 and 3 on the box for ten seconds.
+          facts:
+            box: Box
+            location: Location
+            no_location: No location
+            loan: Loan
+            last_sync: Last sync
+            never_synced: never
+            battery: Battery
+          legacy: Schedule and Wi-Fi networks need newer firmware on the box.
+          schedule:
+            title: Schedule
+            hint: In a time window the box shows the survey of its deployment and syncs at the chosen interval; outside all windows it syncs twice a day (boxes with older firmware every 2 hours). Times are German time. A deployment without time windows runs all day.
+            needs_firmware: This box needs newer firmware for schedules.
+            no_deployment: This box is not showing a survey right now. Deploy it in the tab "Boxes & schedule" or add a time window.
+            deployment_line: "%{survey} · %{location} · %{period}"
+            planned: Planned
+            other_survey: other survey
+            all_day: All day (no time windows)
+            window_line: "%{label} · %{interval}"
+          plan:
+            footer: "Estimated over mobile data: about %{mb} MB per month (based on the plan for the next 30 days, assuming 6 KB per sync; nothing counts over Wi-Fi)."
+            baseline: "of which base load outside the time windows ≈ %{mb} MB"
+            over_budget: This schedule needs about %{mb} MB per month over mobile data, more than the budget of 4 MB – live is throttled then.
+          wifi:
+            title: Wi-Fi networks
+            hint: The box tries these networks in order, then its built-in ones. At most 5 networks. The password is stored on the box.
+            empty: No Wi-Fi networks. The box only uses its built-in networks.
+            needs_firmware: This box needs newer firmware for Wi-Fi networks.
+            not_active: This loan is not active right now. Wi-Fi networks can only be changed during the loan.
+            other_phase: Change Wi-Fi networks in the phase whose survey the box is showing right now.
+            has_password: Password set
+            open_network: Open network
         errors:
           connection: The Mitmachbox platform is currently unreachable. Please try again later.
           auth: Authentication with the Mitmachbox platform failed. Please check the configured credentials.
@@ -503,6 +537,10 @@ en:
           title: Add option
         edit:
           title: Edit option
+      mitmachbox_boxes:
+        show:
+          title: Box
+          title_with_serial: Box %{serial}
       mitmachbox_deployments:
         new:
           title: Assign device to this survey

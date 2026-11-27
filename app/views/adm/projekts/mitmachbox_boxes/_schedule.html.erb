@@ -1,0 +1,69 @@
+<% scope = "adm.projekts.mitmachbox.boxes" %>
+<% normal_seconds = @assignment.dig("device", "normal_sync_seconds") %>
+<% now = Time.current %>
+<% phase_survey_id = @projekt_phase.mitmachbox_survey_id.to_s %>
+
+<section class="mb-5" aria-labelledby="mitmachbox-box-schedule-title">
+  <h2 class="kern-title kern-title--small mb-2" id="mitmachbox-box-schedule-title"><%= t("#{scope}.schedule.title") %></h2>
+  <p class="kern-body kern-body--small mb-3"><%= t("#{scope}.schedule.hint") %></p>
+
+  <% unless box_capable?("schedule") %>
+    <p class="kern-body mb-3"><%= t("#{scope}.schedule.needs_firmware") %></p>
+  <% end %>
+
+  <% if @deployments.empty? %>
+    <p class="kern-body"><%= t("#{scope}.schedule.no_deployment") %></p>
+  <% end %>
+
+  <% @deployments.each do |deployment| %>
+    <div class="mb-4">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h3 class="kern-title kern-title--small mb-0">
+          <%= t("#{scope}.schedule.deployment_line",
+                survey: deployment["survey_title"],
+                location: deployment["location"].presence || t("#{scope}.facts.no_location"),
+                period: mitmachbox_period_text(deployment)) %>
+        </h3>
+        <% if deployment["status"] == "scheduled" %>
+          <span class="kern-badge kern-badge--info"><%= t("#{scope}.schedule.planned") %></span>
+        <% end %>
+        <% if deployment["survey_id"].to_s != phase_survey_id %>
+          <span class="kern-badge"><%= t("#{scope}.schedule.other_survey") %></span>
+        <% end %>
+      </div>
+
+      <% windows = deployment["windows"] || [] %>
+      <% if windows.empty? %>
+        <p class="kern-body kern-body--small mb-0"><%= t("#{scope}.schedule.all_day") %></p>
+      <% else %>
+        <ul class="list-unstyled mb-0">
+          <% windows.each do |window| %>
+            <% tag = mitmachbox_window_tag(window, deployment, now, normal_seconds: normal_seconds) %>
+            <% mb = Mitmachbox::ScheduleEstimate.window_mb(window, normal_seconds: normal_seconds, now: now) %>
+            <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <span class="kern-body kern-body--small">
+                <%= t("#{scope}.schedule.window_line",
+                      label: window["label"],
+                      interval: mitmachbox_interval_label(window["interval"], normal_seconds, short: true)) %>
+              </span>
+              <span class="kern-badge kern-badge--small"><%= tag %></span>
+              <%# A running window also costs data: its volume stands next to "läuft gerade". %>
+              <% if mb && tag == t("#{scope}.window.running") %>
+                <span class="kern-badge kern-badge--small"><%= t("#{scope}.window.estimate", mb: mitmachbox_mb(mb)) %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @deployments.any? %>
+    <% plan = Mitmachbox::ScheduleEstimate.plan(deployments: @deployments, normal_seconds: normal_seconds, now: now) %>
+    <p class="kern-body kern-body--small mb-1"><%= t("#{scope}.plan.footer", mb: mitmachbox_mb(plan[:total_mb])) %></p>
+    <p class="kern-body kern-body--small mb-3"><%= t("#{scope}.plan.baseline", mb: mitmachbox_mb(plan[:baseline_mb])) %></p>
+    <% if plan[:over_budget] %>
+      <%= kern_alert(title: t("#{scope}.plan.over_budget", mb: mitmachbox_mb(plan[:total_mb])), style: :warning) %>
+    <% end %>
+  <% end %>
+</section>

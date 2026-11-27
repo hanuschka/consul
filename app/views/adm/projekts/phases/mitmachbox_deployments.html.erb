@@ -42,6 +42,8 @@
               <th scope="col" class="kern-table__header"><%= t(".assignment_table.serial") %></th>
               <th scope="col" class="kern-table__header"><%= t(".assignment_table.device_status") %></th>
               <th scope="col" class="kern-table__header"><%= t(".assignment_table.last_synced_at") %></th>
+              <th scope="col" class="kern-table__header"><%= t(".assignment_table.battery") %></th>
+              <th scope="col" class="kern-table__header"><%= t(".assignment_table.firmware") %></th>
               <th scope="col" class="kern-table__header"><%= t(".assignment_table.window") %></th>
               <th scope="col" class="kern-table__header"><%= t(".assignment_table.status") %></th>
               <th scope="col" class="kern-table__header"><%= t(".assignment_table.actions") %></th>
@@ -51,12 +53,16 @@
           <tbody class="kern-table__body">
             <% available_assignments.each do |assignment| %>
               <tr class="kern-table__row">
-                <th scope="row" class="kern-table__header"><%= assignment.dig("device", "serial") %></th>
+                <th scope="row" class="kern-table__header">
+                  <%= link_to assignment.dig("device", "serial"), adm_projekts_phase_mitmachbox_box_path(@projekt_phase, assignment["id"]) %>
+                </th>
                 <td class="kern-table__cell"><%= assignment.dig("device", "status") %></td>
                 <td class="kern-table__cell">
                   <% last_synced_at = assignment.dig("device", "last_synced_at") %>
                   <%= last_synced_at.present? ? l(Time.zone.parse(last_synced_at), format: :short) : t(".never_synced") %>
                 </td>
+                <td class="kern-table__cell"><%= mitmachbox_battery_text(assignment["device"], assignment["battery_days"]) %></td>
+                <td class="kern-table__cell"><%= mitmachbox_firmware_text(assignment["device"]) %></td>
                 <td class="kern-table__cell"><%= format_window.call(assignment["starts_at"], assignment["ends_at"]) %></td>
                 <td class="kern-table__cell">
                   <span class="kern-badge <%= status_badge_variants[assignment["status"].to_s] %>">

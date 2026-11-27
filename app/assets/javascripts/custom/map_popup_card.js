@@ -103,9 +103,10 @@
       };
     },
 
+    // The offset is the radius of the dot a card belongs to, plus a little air.
     mapboxOptions: function(card) {
       return {
-        offset: 30,
+        offset: 16,
         className: App.MapPopupCard.popupClass(card),
         maxWidth: WIDTH + "px"
       };

@@ -550,17 +550,36 @@
           paint: { 'text-color': '#ffffff' }
         });
 
+        // The dot of an entry: white ring and a soft shadow, like the dots of
+        // the Leaflet maps. Next to Masterportal pins the entries keep the
+        // larger dot with a ring in the brand colour that sets them apart.
+        if (!this.hasMasterportalPins) {
+          this.map.addLayer({
+            id: 'user-features-circles-shadow',
+            type: 'circle',
+            source: 'user-features-points',
+            filter: ['!', ['has', 'point_count']],
+            paint: {
+              'circle-radius': 16,
+              'circle-color': '#000000',
+              'circle-opacity': 0.35,
+              'circle-blur': 0.6,
+              'circle-translate': [0, 1]
+            }
+          });
+        }
+
         this.map.addLayer({
           id: 'user-features-circles',
           type: 'circle',
           source: 'user-features-points',
           filter: ['!', ['has', 'point_count']],
           paint: {
-            'circle-radius': [ 'case', ['==', ['get', 'active'], 'true'], 16, 16 ],
+            'circle-radius': this.hasMasterportalPins ? 16 : 10,
             'circle-color':  [ 'coalesce', ['get', 'feature_color'], ['get', 'color'], this.defaultFeatureColor],
-            'circle-opacity': 0.75,
-            'circle-stroke-width': this.hasMasterportalPins ? 3 : 0,
-            'circle-stroke-color': App.Utils.getBrandColor()
+            'circle-opacity': this.hasMasterportalPins ? 0.75 : 1,
+            'circle-stroke-width': 3,
+            'circle-stroke-color': this.hasMasterportalPins ? App.Utils.getBrandColor() : '#ffffff'
           }
         });
 
@@ -572,7 +591,7 @@
           layout: {
             'text-field': ['get', 'feature_icon_unicode_processed'],
             'text-font': ['Font Awesome 5 Free Regular', 'Font Awesome 5 Free Solid', 'Font Awesome 5 Brands Regular'],
-            'text-size': 14,
+            'text-size': this.hasMasterportalPins ? 14 : 11,
             'text-offset': [0, 0.2]
           },
           paint: { 'text-color': '#ffffff' }

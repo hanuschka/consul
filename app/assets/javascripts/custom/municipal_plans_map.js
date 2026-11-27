@@ -4,8 +4,8 @@
   var AREAS_SOURCE_ID = "municipal-plans-areas";
   var AREAS_FILL_LAYER_ID = "municipal-plans-areas-fill";
   var AREAS_LINE_LAYER_ID = "municipal-plans-areas-line";
-  var MARKER_LIFT = 10;
   var FIT_PADDING = 20;
+  var CLUSTER_SOURCE_ID = "municipal-plans-markers";
 
   App.MunicipalPlansMap = {
     maps: [],
@@ -199,6 +199,8 @@
           }
         }).addTo(map);
 
+        var clusters = App.MapMarkerClusters.leafletGroup(map);
+
         markers.features.forEach(function(feature) {
           var coordinates = feature.geometry && feature.geometry.coordinates;
           if (!coordinates) {
@@ -213,7 +215,7 @@
             icon: App.Utils.getLeafletMarkerHTML(null, null, title)
           })
             .bindPopup(App.MapPopupCard.html(card), App.MapPopupCard.leafletOptions(card))
-            .addTo(map);
+            .addTo(clusters);
         });
       }
     },
@@ -317,6 +319,11 @@
             return;
           }
 
+          // A click on a bubble of bundled plans zooms in and is not meant for the district below.
+          if (App.MapMarkerClusters.mapboxClusterAt(map, CLUSTER_SOURCE_ID, event.point)) {
+            return;
+          }
+
           var feature = event.features && event.features[0];
           if (!feature) {
             return;
@@ -327,33 +334,31 @@
       },
 
       addMarkers: function(map, markers, settings) {
-        markers.features.forEach(function(feature) {
-          var coordinates = feature.geometry && feature.geometry.coordinates;
-          if (!coordinates) {
-            return;
-          }
-
-          var properties = feature.properties || {};
-          var card = App.MunicipalPlansMap.popupCard(properties, settings);
-
-          var popup = new window.mapboxgl.Popup(App.MapPopupCard.mapboxOptions(card))
-            .setHTML(App.MapPopupCard.html(card));
-
-          popup.on("open", function() {
-            App.MapPopupCard.labelCloseButton(
-              popup.getElement(), ".mapboxgl-popup-close-button", settings.closePopupLabel
-            );
-          });
-
-          new window.mapboxgl.Marker({
-            element: App.MunicipalPlansMap.mapbox.markerElement(properties.title),
-            anchor: "bottom",
-            offset: [0, -MARKER_LIFT]
-          })
-            .setLngLat([coordinates[0], coordinates[1]])
-            .setPopup(popup)
-            .addTo(map);
+        App.MapMarkerClusters.mapbox(map, CLUSTER_SOURCE_ID, markers, function(feature) {
+          return App.MunicipalPlansMap.mapbox.marker(feature, settings);
         });
+      },
+
+      marker: function(feature, settings) {
+        var coordinates = feature.geometry.coordinates;
+        var properties = feature.properties || {};
+        var card = App.MunicipalPlansMap.popupCard(properties, settings);
+
+        var popup = new window.mapboxgl.Popup(App.MapPopupCard.mapboxOptions(card))
+          .setHTML(App.MapPopupCard.html(card));
+
+        popup.on("open", function() {
+          App.MapPopupCard.labelCloseButton(
+            popup.getElement(), ".mapboxgl-popup-close-button", settings.closePopupLabel
+          );
+        });
+
+        return new window.mapboxgl.Marker({
+          element: App.MunicipalPlansMap.mapbox.markerElement(properties.title),
+          anchor: "center"
+        })
+          .setLngLat([coordinates[0], coordinates[1]])
+          .setPopup(popup);
       },
 
       markerElement: function(title) {

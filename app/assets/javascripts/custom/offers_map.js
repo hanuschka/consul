@@ -1,8 +1,8 @@
 (function() {
   "use strict";
 
-  var MARKER_LIFT = 10;
   var FIT_PADDING = 20;
+  var CLUSTER_SOURCE_ID = "offers-markers";
 
   App.OffersMap = {
     maps: [],
@@ -161,6 +161,8 @@
       },
 
       addMarkers: function(map, markers, settings) {
+        var clusters = App.MapMarkerClusters.leafletGroup(map);
+
         markers.features.forEach(function(feature) {
           var coordinates = feature.geometry && feature.geometry.coordinates;
           if (!coordinates) {
@@ -175,7 +177,7 @@
             icon: App.Utils.getLeafletMarkerHTML(null, null, title)
           })
             .bindPopup(App.MapPopupCard.html(card), App.MapPopupCard.leafletOptions(card))
-            .addTo(map);
+            .addTo(clusters);
         });
       }
     },
@@ -222,33 +224,31 @@
       },
 
       addMarkers: function(map, markers, settings) {
-        markers.features.forEach(function(feature) {
-          var coordinates = feature.geometry && feature.geometry.coordinates;
-          if (!coordinates) {
-            return;
-          }
-
-          var properties = feature.properties || {};
-          var card = App.OffersMap.popupCard(properties, settings);
-
-          var popup = new window.mapboxgl.Popup(App.MapPopupCard.mapboxOptions(card))
-            .setHTML(App.MapPopupCard.html(card));
-
-          popup.on("open", function() {
-            App.MapPopupCard.labelCloseButton(
-              popup.getElement(), ".mapboxgl-popup-close-button", settings.closePopupLabel
-            );
-          });
-
-          new window.mapboxgl.Marker({
-            element: App.OffersMap.mapbox.markerElement(properties.title),
-            anchor: "bottom",
-            offset: [0, -MARKER_LIFT]
-          })
-            .setLngLat([coordinates[0], coordinates[1]])
-            .setPopup(popup)
-            .addTo(map);
+        App.MapMarkerClusters.mapbox(map, CLUSTER_SOURCE_ID, markers, function(feature) {
+          return App.OffersMap.mapbox.marker(feature, settings);
         });
+      },
+
+      marker: function(feature, settings) {
+        var coordinates = feature.geometry.coordinates;
+        var properties = feature.properties || {};
+        var card = App.OffersMap.popupCard(properties, settings);
+
+        var popup = new window.mapboxgl.Popup(App.MapPopupCard.mapboxOptions(card))
+          .setHTML(App.MapPopupCard.html(card));
+
+        popup.on("open", function() {
+          App.MapPopupCard.labelCloseButton(
+            popup.getElement(), ".mapboxgl-popup-close-button", settings.closePopupLabel
+          );
+        });
+
+        return new window.mapboxgl.Marker({
+          element: App.OffersMap.mapbox.markerElement(properties.title),
+          anchor: "center"
+        })
+          .setLngLat([coordinates[0], coordinates[1]])
+          .setPopup(popup);
       },
 
       markerElement: function(title) {

@@ -65,6 +65,14 @@ class Mitmachbox::Client
     @results ||= Mitmachbox::Resources::Results.new(self)
   end
 
+  def open_answers
+    @open_answers ||= Mitmachbox::Resources::OpenAnswers.new(self)
+  end
+
+  def suspicious_responses
+    @suspicious_responses ||= Mitmachbox::Resources::SuspiciousResponses.new(self)
+  end
+
   def preview_links
     @preview_links ||= Mitmachbox::Resources::PreviewLinks.new(self)
   end

@@ -40,6 +40,16 @@
         <% end %>
       </div>
 
+      <% if own_deployment && schedule_editable? %>
+        <% add_text = t("#{scope}.schedule.add_window_for_deployment") %>
+        <% deployment_label = "#{deployment["survey_title"]} · #{deployment["location"].presence || t("#{scope}.facts.no_location")}" %>
+        <div class="mb-2">
+          <%= kern_link_button(new_adm_projekts_phase_mitmachbox_box_window_path(@projekt_phase, box_param, deployment_id: deployment["id"]),
+                               text: add_text, icon: "add", style: :tertiary, class: "kern-btn--compact",
+                               aria: { label: "#{add_text}: #{deployment_label}" }) %>
+        </div>
+      <% end %>
+
       <% windows = deployment["windows"] || [] %>
       <% if windows.empty? %>
         <p class="kern-body kern-body--small mb-0"><%= t("#{scope}.schedule.all_day") %></p>

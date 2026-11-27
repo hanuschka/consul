@@ -494,6 +494,7 @@ de:
             all_day: Ganztags (ohne Zeitfenster)
             window_line: "%{label} · %{interval}"
             add_window: Zeitfenster anlegen
+            add_window_for_deployment: Zeitfenster für diesen Einsatz
             change_window: Ändern
             delete_window: Löschen
           window_form:

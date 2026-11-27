@@ -483,6 +483,7 @@ en:
             all_day: All day (no time windows)
             window_line: "%{label} · %{interval}"
             add_window: Add time window
+            add_window_for_deployment: Add time window to this deployment
             change_window: Change
             delete_window: Delete
           window_form:

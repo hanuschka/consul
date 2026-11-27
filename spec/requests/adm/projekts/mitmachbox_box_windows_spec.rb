@@ -96,6 +96,27 @@ describe "Adm Mitmachbox box time windows", type: :request do
       expect(body).to have_css "form[data-turbo='false']"
     end
 
+    it "suggests the locations of the box's deployments of every survey, once each, escaped" do
+      own_deployment["location"] = "Rathaus"
+      foreign_deployment["location"] = "<b>Foyer</b>"
+      deployments_list << foreign_deployment.merge("id" => 11, "location" => " rathaus ")
+
+      get new_path
+
+      body = Capybara.string(response.body)
+      expect(body).to have_css "input[name='window[location]'][list='window-location-suggestions']"
+      expect(body.all("datalist#window-location-suggestions option", visible: :all).map { |option| option[:value] })
+        .to eq ["<b>Foyer</b>", "Rathaus"]
+      expect(response.body).to include "value=\"&lt;b&gt;Foyer&lt;/b&gt;\""
+      expect(response.body).not_to include "<b>Foyer</b>"
+    end
+
+    it "has no suggestions list on the form of a fixed deployment" do
+      get new_path, params: { deployment_id: 9 }
+
+      expect(Capybara.string(response.body)).not_to have_css "datalist", visible: :all
+    end
+
     it "offers the quarter-hour grid: starts 0:00 to 23:45, ends 0:15 to 24:00" do
       get new_path
 

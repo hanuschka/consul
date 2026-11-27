@@ -88,6 +88,15 @@ module Adm::MitmachboxBoxesHelper
     minutes.map { |minute| [format("%d:%02d", minute / 60, minute % 60), minute] }
   end
 
+  # The locations a new window can name: those of the box's deployments (of
+  # every survey, as on the platform), trimmed, one per spelling ignoring case
+  # (the first one wins), sorted ignoring case.
+  def mitmachbox_location_suggestions(deployments)
+    deployments.filter_map { |deployment| deployment["location"].to_s.strip.presence }
+               .uniq(&:downcase)
+               .sort_by(&:downcase)
+  end
+
   # One decimal with the separator of the page language ("23,5" in German).
   def mitmachbox_mb(value)
     number_with_precision(value, precision: 1, separator: t("#{I18N_SCOPE}.decimal_separator"))

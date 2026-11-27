@@ -17,7 +17,13 @@
       </span>
     </div>
   <% else %>
-    <%= f.text_field :location, label: t("#{scope}.location_label"), hint: t("#{scope}.location_hint") %>
+    <%= f.text_field :location, label: t("#{scope}.location_label"), hint: t("#{scope}.location_hint"),
+                                list: "window-location-suggestions" %>
+    <datalist id="window-location-suggestions">
+      <% mitmachbox_location_suggestions(@deployments).each do |location| %>
+        <option value="<%= location %>"></option>
+      <% end %>
+    </datalist>
   <% end %>
 
   <%= f.collection_radio_buttons :kind,

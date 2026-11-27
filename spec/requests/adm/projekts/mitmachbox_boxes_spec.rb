@@ -291,6 +291,24 @@ describe "Adm Mitmachbox box page", type: :request do
         expect(body).not_to have_css "a[data-turbo-confirm*='ganztags']"
       end
 
+      it "offers adding a window to each own deployment, named by its survey and location" do
+        deployments_list << foreign_deployment
+        deployment_window_path = new_adm_projekts_phase_mitmachbox_box_window_path(projekt_phase, 42, deployment_id: 9)
+
+        body = page
+
+        expect(body).to have_css "a[href='#{deployment_window_path}'][aria-label='Zeitfenster für diesen Einsatz: Marktplatz · Rathaus']",
+                                 text: "Zeitfenster für diesen Einsatz"
+        expect(body).to have_css "a[href*='deployment_id=']", text: "Zeitfenster für diesen Einsatz", count: 1
+        expect(body).not_to have_css "a[href*='deployment_id=10']"
+      end
+
+      it "leaves out the per-deployment link without the schedule capability" do
+        device["capabilities"] = %w[wifi]
+
+        expect(page).not_to have_css "a", text: "Zeitfenster für diesen Einsatz"
+      end
+
       it "gives the windows of another survey's deployment no buttons" do
         deployments_list << foreign_deployment
 

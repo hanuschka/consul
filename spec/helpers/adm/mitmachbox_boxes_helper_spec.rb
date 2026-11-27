@@ -235,6 +235,23 @@ describe Adm::MitmachboxBoxesHelper do
     end
   end
 
+  describe "#mitmachbox_location_suggestions" do
+    def deployments_at(*locations)
+      locations.map { |location| { "location" => location } }
+    end
+
+    it "lists the distinct locations, trimmed, without case duplicates (first spelling wins), sorted" do
+      deployments = deployments_at("Rathaus", " bibliothek ", "rathaus", nil, "  ", "Bibliothek", "Aula")
+
+      expect(helper.mitmachbox_location_suggestions(deployments)).to eq %w[Aula bibliothek Rathaus]
+    end
+
+    it "is empty without deployments or locations" do
+      expect(helper.mitmachbox_location_suggestions([])).to eq []
+      expect(helper.mitmachbox_location_suggestions(deployments_at(nil, ""))).to eq []
+    end
+  end
+
   describe "#mitmachbox_mb" do
     it "has one decimal with a German comma" do
       expect(helper.mitmachbox_mb(23.46)).to eq("23,5")

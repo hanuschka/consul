@@ -412,6 +412,42 @@ en:
           replace_warning: >
             Attention: Assigning replaces any other survey currently running on this device.
             Its assignment will be ended automatically.
+        boxes:
+          decimal_separator: "."
+          battery:
+            none: "–"
+            percent: "%{n}%"
+            low: "%{n}% · please charge"
+            days_one: lasts about 1 day
+            days_other: lasts about %{n} days
+            days_long: lasts more than 6 months
+          firmware:
+            version: Firmware %{version}
+            unknown: "Firmware: older version without a version number"
+            update_pending: "%{version} · update waiting"
+            update_running: "%{version} · update being installed"
+            update_failed: "%{version} · update not installed, the previous version keeps running"
+          period:
+            since: since %{from}
+            since_until: since %{from} until %{to}
+            from: from %{from}
+            from_until: from %{from} until %{to}
+          interval:
+            live: Live – every minute
+            haeufig: Frequent – every 15 min.
+            normal: Normal – every 12 hrs.
+            normal_short_box: Normal – every 2 hrs.
+            short:
+              live: live
+              haeufig: frequent
+              normal: normal
+          window:
+            running: running now
+            past: over
+            estimate: "≈ %{mb} MB/month"
+          next_sync:
+            overdue: The box picks up the deployment at its next sync. To sync at once, hold keys 1 and 3 on the box for ten seconds.
+            upcoming: The box picks up the deployment by %{date} at %{time} at the latest. To sync at once, hold keys 1 and 3 on the box for ten seconds.
         errors:
           connection: The Mitmachbox platform is currently unreachable. Please try again later.
           auth: Authentication with the Mitmachbox platform failed. Please check the configured credentials.

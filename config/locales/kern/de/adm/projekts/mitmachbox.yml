@@ -423,6 +423,42 @@ de:
           replace_warning: >
             Achtung: Das Zuweisen ersetzt eine ggf. laufende andere Umfrage auf diesem Gerät.
             Deren Zuweisung wird automatisch beendet.
+        boxes:
+          decimal_separator: ","
+          battery:
+            none: "–"
+            percent: "%{n} %"
+            low: "%{n} % · bitte laden"
+            days_one: reicht ca. 1 Tag
+            days_other: reicht ca. %{n} Tage
+            days_long: reicht mehr als 6 Monate
+          firmware:
+            version: Firmware %{version}
+            unknown: "Firmware: ältere Version ohne Versionsangabe"
+            update_pending: "%{version} · Update wartet"
+            update_running: "%{version} · Update wird eingespielt"
+            update_failed: "%{version} · Update nicht eingespielt, bisherige Version läuft weiter"
+          period:
+            since: seit %{from}
+            since_until: seit %{from} bis %{to}
+            from: ab %{from}
+            from_until: ab %{from} bis %{to}
+          interval:
+            live: Live – jede Minute
+            haeufig: Häufig – alle 15 Min.
+            normal: Normal – alle 12 Std.
+            normal_short_box: Normal – alle 2 Std.
+            short:
+              live: live
+              haeufig: häufig
+              normal: normal
+          window:
+            running: läuft gerade
+            past: vorbei
+            estimate: "≈ %{mb} MB/Monat"
+          next_sync:
+            overdue: Die Box holt den Einsatz beim nächsten Abgleich ab. Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten.
+            upcoming: Die Box holt den Einsatz spätestens am %{date} um %{time} ab. Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten.
         errors:
           connection: Die Mitmachbox-Plattform ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.
           auth: Die Anmeldung an der Mitmachbox-Plattform ist fehlgeschlagen. Bitte prüfen Sie die hinterlegten Zugangsdaten.

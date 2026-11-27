@@ -1,7 +1,7 @@
 <%# The minute refresh: figures only. The filter bar, the question cards and the free-text lists are left alone. A page opened without answers holds the placeholder mitmachbox-results-empty, which the first answers replace with the whole body; on a page that has answers the placeholder does not exist and that action does nothing. %>
 <% if @results["responses_total"].to_i.positive? %>
   <%= turbo_stream.replace "mitmachbox-results-empty" do %>
-    <%= render "adm/projekts/phases/mitmachbox_results/body", results: @results, filter: @filter, timeline: @timeline %>
+    <%= render "adm/projekts/phases/mitmachbox_results/body", results: @results, filter: @filter, timeline: @timeline, suspicious: @suspicious %>
   <% end %>
 <% end %>
 
@@ -12,7 +12,7 @@
 <%= turbo_stream.replace "mitmachbox-results-timeline",
       partial: "adm/projekts/phases/mitmachbox_results/timeline", locals: { timeline: @timeline, results: @results, filter: @filter } %>
 <%= turbo_stream.replace "mitmachbox-results-suspicious",
-      partial: "adm/projekts/phases/mitmachbox_results/suspicious" %>
+      partial: "adm/projekts/phases/mitmachbox_results/suspicious", locals: { suspicious: @suspicious, filter: @filter } %>
 <% (@results["questions"] || []).each do |question| %>
   <%= turbo_stream.replace "mitmachbox-question-#{question['id']}-figures",
         partial: "adm/projekts/phases/mitmachbox_results/question_figures",

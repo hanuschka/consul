@@ -40,7 +40,7 @@
           <% end %>
         </div>
       <% else %>
-        <%= render "adm/projekts/phases/mitmachbox_results/body", results: @results, filter: @filter, timeline: @timeline %>
+        <%= render "adm/projekts/phases/mitmachbox_results/body", results: @results, filter: @filter, timeline: @timeline, suspicious: @suspicious %>
       <% end %>
     <% end %>
   <% end %>

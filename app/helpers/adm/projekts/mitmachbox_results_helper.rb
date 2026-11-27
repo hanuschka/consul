@@ -6,6 +6,7 @@
 module Adm::Projekts::MitmachboxResultsHelper
   I18N_SCOPE = "adm.projekts.phases.mitmachbox_results".freeze
   OPEN_ANSWERS_I18N_SCOPE = "#{I18N_SCOPE}.open_answers".freeze
+  SUSPICIOUS_I18N_SCOPE = "#{I18N_SCOPE}.suspicious".freeze
   # Below this many answers the percentages swing a lot.
   FEW_RESPONSES = 30
   # How far ahead of a survey's start the page already waits for it.
@@ -208,6 +209,26 @@ module Adm::Projekts::MitmachboxResultsHelper
     time = mitmachbox_open_answer_time(item["submitted_at"]) || "–"
 
     mitmachbox_open_answers_text(item["hidden"] ? "meta_hidden" : "meta", place: place, time: time)
+  end
+
+  # "1 auffällige Häufung" / "3 auffällige Häufungen"
+  def mitmachbox_suspicious_head(suspicious)
+    count = Array(suspicious["groups"]).size
+    t("#{SUSPICIOUS_I18N_SCOPE}.head", count: count, n: mitmachbox_number(count))
+  end
+
+  # "3 gleiche Durchläufe an Box MMB-V2-0007 am 24.11.2026" for a box group,
+  # "4 Antworten online am 23.11.2026" for a web group. The serial comes from
+  # the platform and goes out as plain text; the day is the Berlin day.
+  def mitmachbox_suspicious_row(group)
+    date = mitmachbox_local_date(group["first_at"]) || "–"
+    count = mitmachbox_number(group["count"].to_i)
+
+    if group["kind"] == "box"
+      t("#{SUSPICIOUS_I18N_SCOPE}.row_box", n: count, serial: group["device_serial"].to_s, date: date)
+    else
+      t("#{SUSPICIOUS_I18N_SCOPE}.row_web", n: count, date: date)
+    end
   end
 
   private

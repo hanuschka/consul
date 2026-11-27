@@ -61,7 +61,9 @@ describe "Adm Mitmachbox results tab", type: :request do
   end
 
   let(:results_resource) { instance_double(Mitmachbox::Resources::Results, find: results, export_csv: "a;b\n1;2\n") }
-  let(:client) { instance_double(Mitmachbox::Client, results: results_resource) }
+  let(:suspicious) { { "min_group" => 3, "series_gap_seconds" => 30, "extra_count" => 0, "groups" => [] } }
+  let(:suspicious_resource) { instance_double(Mitmachbox::Resources::SuspiciousResponses, find: suspicious) }
+  let(:client) { instance_double(Mitmachbox::Client, results: results_resource, suspicious_responses: suspicious_resource) }
 
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
@@ -865,6 +867,175 @@ describe "Adm Mitmachbox results tab", type: :request do
       allow(results_resource).to receive(:find).and_return(results)
 
       expect(tab).to have_text "40 Antworten"
+    end
+  end
+
+  describe "suspicious duplicates" do
+    let(:web_group) do
+      { "kind" => "web", "device_serial" => nil, "count" => 4, "first_at" => "2026-11-23T10:00:00Z",
+        "last_at" => "2026-11-23T15:00:00Z" }
+    end
+    let(:box_group) do
+      { "kind" => "box", "device_serial" => "MMB-DEV-0001", "count" => 3, "first_at" => "2026-11-24T09:00:00Z",
+        "last_at" => "2026-11-24T09:01:00Z" }
+    end
+    let(:groups) { [web_group, box_group] }
+    let(:extra_count) { 5 }
+    let(:suspicious) do
+      { "min_group" => 3, "series_gap_seconds" => 30, "extra_count" => extra_count, "groups" => groups }
+    end
+    let(:remove_path) { adm_projekts_phase_mitmachbox_suspicious_responses_path(projekt_phase) }
+
+    def block_of(page)
+      page.find("#mitmachbox-results-suspicious", visible: :all)
+    end
+
+    context "with a web and a box group" do
+      it "shows the head, both explanations, both rows and the button with the confirm text" do
+        page = tab
+        notice = block_of(page)
+
+        expect(notice).to have_text "2 auffällige Häufungen"
+        expect(notice).to have_text "Online: Mindestens 3 Antworten kamen am selben Tag aus derselben Verbindung und demselben Browser."
+        expect(notice).to have_text "An der Box: Mindestens 3 Durchläufe mit denselben Antworten kamen direkt hintereinander, jeder höchstens 30 Sekunden nach dem vorigen."
+        expect(notice).to have_text "4 Antworten online am 23.11.2026"
+        expect(notice).to have_text "3 gleiche Durchläufe an Box MMB-DEV-0001 am 24.11.2026"
+
+        form = notice.find("form[action='#{remove_path}']")
+        expect(form["data-turbo-confirm"]).to eq t_res("suspicious.confirm", n: 5)
+        expect(form["data-turbo-confirm"]).to include "die 5 weiteren"
+        expect(form).to have_button "Mehrfache entfernen (5)"
+        expect(form.find("input[name='_method']", visible: :all).value).to eq "delete"
+        expect(notice).to have_css("[role='status']")
+        expect(notice).not_to have_css("[role='alert']")
+      end
+
+      it "reads the dates in the box's time zone" do
+        late = web_group.merge("first_at" => "2026-11-23T23:30:00Z")
+        allow(suspicious_resource).to receive(:find).and_return(suspicious.merge("groups" => [late]))
+
+        expect(block_of(tab)).to have_text "am 24.11.2026"
+      end
+
+      it "carries the filter into the removal form, so the redirect keeps it" do
+        page = tab("language=de&basis=confirmed&view=hourly&day=2026-11-26")
+        form = block_of(page).find("form[action='#{remove_path}']")
+        hidden = form.all("input[type='hidden']", visible: :all).to_h { |input| [input[:name], input[:value]] }
+
+        expect(hidden).to include("language" => "de", "basis" => "confirmed", "view" => "hourly", "day" => "2026-11-26")
+      end
+
+      it "is no Turbo frame: the removal follows the redirect as a visit" do
+        expect(block_of(tab)).not_to have_css("turbo-frame", visible: :all)
+      end
+    end
+
+    context "with one group only" do
+      let(:groups) { [web_group] }
+      let(:extra_count) { 3 }
+
+      it "says 1 auffällige Häufung and shows no box explanation" do
+        notice = block_of(tab)
+
+        expect(notice).to have_text "1 auffällige Häufung"
+        expect(notice).not_to have_text "2 auffällige"
+        expect(notice).to have_text "Online: Mindestens"
+        expect(notice).not_to have_text "An der Box:"
+      end
+    end
+
+    context "with box groups only" do
+      let(:groups) { [box_group] }
+
+      it "shows no online explanation" do
+        notice = block_of(tab)
+
+        expect(notice).to have_text "An der Box:"
+        expect(notice).not_to have_text "Online: Mindestens"
+      end
+    end
+
+    it "escapes a device serial that contains markup" do
+      tricky = box_group.merge("device_serial" => "<b>x</b>")
+      allow(suspicious_resource).to receive(:find).and_return(suspicious.merge("groups" => [tricky]))
+
+      tab
+
+      expect(response.body).not_to include "<b>x</b>"
+      expect(response.body).to include "&lt;b&gt;x&lt;/b&gt;"
+    end
+
+    context "without extra responses" do
+      let(:groups) { [] }
+      let(:extra_count) { 0 }
+
+      it "keeps the block, empty" do
+        page = tab
+
+        expect(block_of(page).text).to be_blank
+        expect(page).not_to have_css("#mitmachbox-results-suspicious form", visible: :all)
+      end
+    end
+
+    context "when the duplicates call fails" do
+      before { allow(suspicious_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError.new) }
+
+      it "renders the results without the notice and without an error" do
+        page = tab
+
+        expect(response).to have_http_status(:ok)
+        expect(page).to have_text "40 Antworten"
+        expect(block_of(page).text).to be_blank
+        expect(page).not_to have_text t_err("connection")
+      end
+
+      it "leaves the minute refresh intact, with an empty block" do
+        get tab_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include "mitmachbox-results-summary"
+        expect(response.body).to include "mitmachbox-results-suspicious"
+        expect(response.body).not_to include "Mehrfache entfernen"
+      end
+    end
+
+    context "when the results fail" do
+      it "does not ask for duplicates" do
+        allow(results_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError.new)
+
+        tab
+
+        expect(suspicious_resource).not_to have_received(:find)
+      end
+    end
+
+    it "fills the block in the minute refresh" do
+      get tab_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      match = response.body.match(%r{<turbo-stream action="replace" target="mitmachbox-results-suspicious"><template>(.*?)</template></turbo-stream>}m)
+      expect(match).to be_present
+      notice = Capybara.string(match[1])
+
+      expect(notice).to have_css("#mitmachbox-results-suspicious", visible: :all)
+      expect(notice).to have_text "2 auffällige Häufungen"
+      expect(notice).to have_button "Mehrfache entfernen (5)"
+    end
+
+    it "fills the block when the first answers arrive on a page that was opened empty" do
+      get tab_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      body = response.body.match(%r{<turbo-stream action="replace" target="mitmachbox-results-empty"><template>(.*?)</template></turbo-stream>}m)
+
+      expect(body).to be_present
+      expect(Capybara.string(body[1])).to have_button "Mehrfache entfernen (5)"
+    end
+
+    it "goes through the cache with the survey's other figures" do
+      store = ActiveSupport::Cache::MemoryStore.new
+      allow(Rails).to receive(:cache).and_return(store)
+
+      tab
+      tab
+
+      expect(suspicious_resource).to have_received(:find).with(survey_id).once
     end
   end
 

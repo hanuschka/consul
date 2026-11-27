@@ -267,6 +267,20 @@ de:
             shown_done: Antwort eingeblendet.
             deleted_done: Antwort gelöscht.
             gone: Diese Antwort gibt es nicht mehr.
+          suspicious:
+            head:
+              one: 1 auffällige Häufung
+              other: "%{n} auffällige Häufungen"
+            online: "Online: Mindestens %{min} Antworten kamen am selben Tag aus derselben Verbindung und demselben Browser. Das kann eine Person sein, die mehrfach mitgemacht hat, oder eine Schulklasse bzw. ein Büro hinter einem gemeinsamen WLAN."
+            box: "An der Box: Mindestens %{min} Durchläufe mit denselben Antworten kamen direkt hintereinander, jeder höchstens %{seconds} Sekunden nach dem vorigen. Das kann eine Person sein, die mehrfach gedrückt hat, oder eine Familie bzw. Gruppe, die gemeinsam abgestimmt hat."
+            row_box: "%{n} gleiche Durchläufe an Box %{serial} am %{date}"
+            row_web: "%{n} Antworten online am %{date}"
+            remove: "Mehrfache entfernen (%{n})"
+            confirm: "Mehrfache Antworten entfernen? Je Häufung bleibt die erste Antwort, die %{n} weiteren werden endgültig gelöscht und zählen in keiner Auswertung mehr."
+            removed:
+              one: 1 mehrfache Antwort entfernt.
+              other: "%{n} mehrfache Antworten entfernt."
+            failed: Die Antworten konnten nicht entfernt werden.
         mitmachbox_tafel:
           title: Tafel
           saved: Gespeichert.

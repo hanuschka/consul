@@ -265,6 +265,20 @@ en:
             shown_done: Answer shown.
             deleted_done: Answer deleted.
             gone: This answer no longer exists.
+          suspicious:
+            head:
+              one: 1 conspicuous cluster
+              other: "%{n} conspicuous clusters"
+            online: "Online: At least %{min} answers came on the same day from the same connection and the same browser. That can be one person who took part several times, or a school class or an office behind a shared Wi-Fi."
+            box: "At the box: At least %{min} runs with the same answers came right after one another, each at most %{seconds} seconds after the previous one. That can be one person who pressed several times, or a family or group that voted together."
+            row_box: "%{n} identical runs at box %{serial} on %{date}"
+            row_web: "%{n} answers online on %{date}"
+            remove: "Remove duplicates (%{n})"
+            confirm: "Remove duplicate answers? The first answer of each cluster stays, the %{n} others are deleted permanently and no longer count in any evaluation."
+            removed:
+              one: 1 duplicate answer removed.
+              other: "%{n} duplicate answers removed."
+            failed: The answers could not be removed.
         mitmachbox_tafel:
           title: Board
           saved: Saved.

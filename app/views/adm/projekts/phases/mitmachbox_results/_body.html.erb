@@ -1,6 +1,6 @@
-<%# Everything below the filter bar for a result with answers: the page renders it, and the minute refresh renders it into the placeholder of a page that was opened without answers. The question cards are never replaced afterwards, only their figures blocks, so the free-text lists stay. %>
+<%# Everything below the filter bar for a result with answers (suspicious is the duplicates answer or nil): the page renders it, and the minute refresh renders it into the placeholder of a page that was opened without answers. The question cards are never replaced afterwards, only their figures blocks, so the free-text lists stay. %>
 <%= render "adm/projekts/phases/mitmachbox_results/summary", results: results, filter: filter %>
-<%= render "adm/projekts/phases/mitmachbox_results/suspicious" %>
+<%= render "adm/projekts/phases/mitmachbox_results/suspicious", suspicious: suspicious, filter: filter %>
 <%= render "adm/projekts/phases/mitmachbox_results/timeline", timeline: timeline, results: results, filter: filter %>
 
 <div id="mitmachbox-results-questions">

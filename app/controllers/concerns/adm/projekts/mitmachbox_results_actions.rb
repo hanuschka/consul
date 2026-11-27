@@ -48,6 +48,7 @@ module Adm::Projekts::MitmachboxResultsActions
         mitmachbox_client.results.find(survey_id, **@filter.api_query)
       end
       @timeline = Mitmachbox::ResultsTimeline.new(@results, view: @filter.view, day: @filter.day) if @results["version"]
+      load_mitmachbox_suspicious if @results["responses_total"].to_i.positive?
     # This rescue runs before the rescue_from of MitmachboxErrorHandling: an
     # error inside this method answers 204 for the stream (and renders inline
     # for HTML), while an error raised in a before_action still goes through
@@ -60,6 +61,18 @@ module Adm::Projekts::MitmachboxResultsActions
       else
         @mitmachbox_error = e
       end
+    end
+
+    # The duplicates notice is no part of the filtered figures: the platform
+    # reads the whole survey. Cached with the other figures. A failure leaves
+    # the notice out, the results still render (page and stream alike).
+    def load_mitmachbox_suspicious
+      survey_id = @projekt_phase.mitmachbox_survey_id
+      @suspicious = Mitmachbox::ResultsCache.fetch(survey_id, :suspicious) do
+        mitmachbox_client.suspicious_responses.find(survey_id)
+      end
+    rescue Mitmachbox::Error
+      @suspicious = nil
     end
 
     # The platform answers 400 for a language or channel it does not know

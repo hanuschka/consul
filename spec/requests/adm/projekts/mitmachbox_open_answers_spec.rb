@@ -48,7 +48,14 @@ describe "Adm Mitmachbox free texts", type: :request do
       "live_now" => false, "live_from" => nil }
   end
   let(:results_resource) { instance_double(Mitmachbox::Resources::Results, find: results) }
-  let(:client) { instance_double(Mitmachbox::Client, open_answers: open_answers, results: results_resource) }
+  let(:suspicious_responses) do
+    instance_double(Mitmachbox::Resources::SuspiciousResponses,
+                    find: { "min_group" => 3, "series_gap_seconds" => 30, "extra_count" => 0, "groups" => [] })
+  end
+  let(:client) do
+    instance_double(Mitmachbox::Client, open_answers: open_answers, results: results_resource,
+                                        suspicious_responses: suspicious_responses)
+  end
 
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)

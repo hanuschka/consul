@@ -1,2 +1,37 @@
-<%# Placeholder of the duplicates notice, replaced by the minute refresh. %>
-<div id="mitmachbox-results-suspicious"></div>
+<%# The duplicates notice: unconfirmed responses that look like one person taking part several times (online: same connection and browser on one day; at a box: the same answers in quick succession). Only marked, people decide: the button removes all but the first response of each group. The wrapper is always there, empty while there is nothing to mark or the platform could not be asked, so the minute refresh can fill it. suspicious is the platform's answer or nil. %>
+<% groups = suspicious ? Array(suspicious["groups"]) : [] %>
+<div id="mitmachbox-results-suspicious">
+  <% if suspicious && suspicious["extra_count"].to_i.positive? && groups.any? %>
+    <% extra = suspicious["extra_count"].to_i %>
+    <div class="mb-4">
+      <%# The markup of kern_alert, with role=status: the minute refresh replaces this block, and role=alert would announce it again every time. %>
+      <div class="kern-alert kern-alert--warning" role="status">
+        <div class="kern-alert__header">
+          <span class="kern-icon kern-icon--warning" aria-hidden="true"></span>
+          <span class="kern-title"><%= mitmachbox_suspicious_head(suspicious) %></span>
+        </div>
+        <div class="kern-alert__body">
+          <% if groups.any? { |group| group["kind"] == "web" } %>
+            <p class="kern-body kern-body--small"><%= t(".online", min: suspicious["min_group"].to_i) %></p>
+          <% end %>
+          <% if groups.any? { |group| group["kind"] == "box" } %>
+            <p class="kern-body kern-body--small"><%= t(".box", min: suspicious["min_group"].to_i, seconds: suspicious["series_gap_seconds"].to_i) %></p>
+          <% end %>
+
+          <ul class="kern-body kern-body--small">
+            <% groups.each do |group| %>
+              <li><%= mitmachbox_suspicious_row(group) %></li>
+            <% end %>
+          </ul>
+
+          <%= button_to adm_projekts_phase_mitmachbox_suspicious_responses_path(@projekt_phase),
+                method: :delete, params: filter.to_h,
+                class: "kern-btn kern-btn--secondary kern-btn--small",
+                form: { data: { turbo_confirm: t(".confirm", n: mitmachbox_number(extra)) } } do %>
+            <span class="kern-label"><%= t(".remove", n: mitmachbox_number(extra)) %></span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

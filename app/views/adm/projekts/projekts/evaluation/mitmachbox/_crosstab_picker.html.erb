@@ -1,4 +1,4 @@
-<%# The picker of the admin page: a question and a feature, the preview in a frame below, where the admin pins the table. Locals: phase_id, report, results, pairs (the pairs of the tables shown now), max (the platform's limit). %>
+<%# The picker of the admin page: a question and a feature, the preview in a frame below, where the admin pins the table. Locals: phase_id, report, results, max (the platform's limit). %>
 <% scope = "adm.projekts.projekts.evaluation.mitmachbox.crosstabs" %>
 <% frame_id = mitmachbox_crosstab_frame_id(phase_id) %>
 <% question_id = "mitmachbox-crosstab-question-#{phase_id.to_i}" %>
@@ -9,10 +9,6 @@
       class: "adm-filter-bar -labeled mb-2",
       data: { turbo_frame: frame_id } do %>
   <%= hidden_field_tag :return_to, request.path, id: nil %>
-  <% pairs.each do |pair| %>
-    <%= hidden_field_tag "pins[][question]", pair[:question], id: nil %>
-    <%= hidden_field_tag "pins[][by]", pair[:by], id: nil %>
-  <% end %>
 
   <div class="adm-filter-bar--field">
     <%= label_tag question_id, t("#{scope}.question"), class: "adm-filter-bar--label" %>

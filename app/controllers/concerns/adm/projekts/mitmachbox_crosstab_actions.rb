@@ -4,16 +4,17 @@
 #
 # Included by PhasesController. Both actions need the phase's update right and
 # a survey on the platform, like the other Mitmachbox write actions. The
-# preview stores nothing. Pinning replaces the whole list with the pairs the
-# form sends, then refreshes the stored statistics of the phase, so the
-# footer and the PDF show the new tables.
+# preview stores nothing. Pinning and unpinning send one pair and the intent;
+# the list that goes to the platform is the one the platform reports right
+# before, with the pair added or removed, so two admins do not overwrite each
+# other from stale forms. Then the stored statistics of the phase are
+# refreshed, so the footer and the PDF show the new tables.
 module Adm::Projekts::MitmachboxCrosstabActions
   extend ActiveSupport::Concern
   include Adm::Projekts::MitmachboxErrorHandling
 
   CROSSTAB_SCOPE = "adm.projekts.projekts.evaluation.mitmachbox.crosstabs".freeze
-  # Lineage keys are short; the platform limits the list far below this.
-  CROSSTAB_MAX_PAIRS = 100
+  # Lineage keys are short.
   CROSSTAB_KEY_LENGTH = 200
 
   def mitmachbox_crosstab
@@ -21,14 +22,17 @@ module Adm::Projekts::MitmachboxCrosstabActions
     return redirect_to(mitmachbox_overview_adm_projekts_phase_path(@projekt_phase)) unless crosstab_survey_ready?
 
     @return_to = crosstab_return_to
-    @pins = crosstab_pairs_param || []
     question = crosstab_key(params[:question])
     by = crosstab_key(params[:by])
 
     if question && by
       @pair = { question: question, by: by }
-      table = mitmachbox_client.reports.crosstab(@projekt_phase.mitmachbox_survey_id, question: question, by: by)
+      client = mitmachbox_client
+      table = client.reports.crosstab(@projekt_phase.mitmachbox_survey_id, question: question, by: by)
       @table = table.is_a?(Hash) ? table : {}
+      load_crosstab_report(client)
+      @pinned = crosstab_pairs_of(@crosstab_report)
+      @max_pinned = @crosstab_max_pinned
     else
       @crosstab_error = t("#{CROSSTAB_SCOPE}.invalid")
     end
@@ -42,21 +46,31 @@ module Adm::Projekts::MitmachboxCrosstabActions
     authorize_phase(:update?)
     return redirect_to(mitmachbox_overview_adm_projekts_phase_path(@projekt_phase)) unless crosstab_survey_ready?
 
-    pairs = crosstab_pairs_param
-    return head(:bad_request) if pairs.nil?
+    question = crosstab_key(params[:question])
+    by = crosstab_key(params[:by])
+    return head(:bad_request) unless question && by
 
-    mitmachbox_client.reports.pin_crosstabs(@projekt_phase.mitmachbox_survey_id, pairs)
+    pair = { question: question, by: by }
+    unpin = params[:unpin].present?
+    client = mitmachbox_client
+    load_crosstab_report(client)
+    current = crosstab_pairs_of(@crosstab_report)
+    pairs = unpin ? current - [pair] : (current | [pair])
+
+    client.reports.pin_crosstabs(@projekt_phase.mitmachbox_survey_id, pairs)
     refresh_stored_crosstab_stats
 
-    redirect_to crosstab_return_to, notice: t("#{CROSSTAB_SCOPE}.#{params[:unpin].present? ? 'unpinned' : 'pinned'}")
+    redirect_to crosstab_return_to, notice: t("#{CROSSTAB_SCOPE}.#{unpin ? 'unpinned' : 'pinned'}")
   rescue Mitmachbox::Error => e
-    redirect_to crosstab_return_to, alert: crosstab_pin_error_text(e, pairs)
+    Rails.logger.warn("[Evaluation] Pinning cross tabs for phase ##{@projekt_phase.id} failed: #{e.class}")
+    redirect_to crosstab_return_to, alert: crosstab_pin_error_text(e)
   end
 
   private
 
     def crosstab_survey_ready?
-      Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+      Mitmachbox.configured? && @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase) &&
+        @projekt_phase.remote_survey_created?
     end
 
     # Only the two pages that show the picker. An exact comparison with the
@@ -75,32 +89,23 @@ module Adm::Projekts::MitmachboxCrosstabActions
       value.is_a?(String) && value.present? && value.length <= CROSSTAB_KEY_LENGTH ? value : nil
     end
 
-    # [{ question:, by: }] from pins[][question], pins[][by], without
-    # duplicates; [] without the parameter, nil when it is malformed.
-    def crosstab_pairs_param
-      raw = params[:pins]
-      return [] if raw.blank?
+    # The report as the platform has it now: the pinned list, the limit and
+    # the tables it can compute. Without a hash there is no list to change, so
+    # the action stops as a platform failure (a PUT would replace the list).
+    def load_crosstab_report(client)
+      report = client.reports.find(@projekt_phase.mitmachbox_survey_id)
+      raise Mitmachbox::Error unless report.is_a?(Hash)
 
-      entries = if raw.is_a?(Array)
-        raw
-      elsif raw.respond_to?(:values)
-        raw.values
-      else
-        [raw]
-      end
-      return nil if entries.size > CROSSTAB_MAX_PAIRS
+      settings = report["settings"].is_a?(Hash) ? report["settings"] : {}
+      @crosstab_report = report
+      @crosstab_max_pinned = settings["max_pinned"].to_i
+    end
 
-      pairs = entries.map do |entry|
-        return nil unless entry.is_a?(ActionController::Parameters)
-
-        question = crosstab_key(entry[:question])
-        by = crosstab_key(entry[:by])
-        return nil unless question && by
-
-        { question: question, by: by }
-      end
-
-      pairs.uniq
+    # [{ question:, by: }] of the tables the platform computes now. A pinned
+    # pair whose question is gone has no table and is left out: the platform
+    # refuses a list with such a pair.
+    def crosstab_pairs_of(report)
+      helpers.mitmachbox_crosstab_pairs(report)
     end
 
     def stored_phase_evaluation_row
@@ -121,23 +126,20 @@ module Adm::Projekts::MitmachboxCrosstabActions
       Rails.logger.warn("[Evaluation] Refresh after pinning cross tabs for phase ##{@projekt_phase.id} failed: #{e.class}")
     end
 
-    # The platform's limit comes from the stored report; without it, the
-    # list was one pair over the limit.
-    def crosstab_max_pinned(pairs)
-      stored = stored_phase_evaluation_row&.data&.dig("stats", "report", "max_pinned").to_i
-
-      stored.positive? ? stored : [pairs.to_a.size - 1, 1].max
-    end
-
     # The two refusals of the platform have their own sentence; the free
     # message of a validation is English, so every other failure gets the
-    # general text of the error.
-    def crosstab_pin_error_text(error, pairs)
+    # general text of the error. The limit is the one the platform reported
+    # before the PUT; without it the general text is used.
+    def crosstab_pin_error_text(error)
       case error.api_code
       when "invalid_crosstab"
         t("#{CROSSTAB_SCOPE}.invalid")
       when "too_many_pinned_crosstabs"
-        t("#{CROSSTAB_SCOPE}.too_many", max: crosstab_max_pinned(pairs))
+        if @crosstab_max_pinned.to_i.positive?
+          t("#{CROSSTAB_SCOPE}.too_many", max: @crosstab_max_pinned)
+        else
+          mitmachbox_error_message(error)
+        end
       else
         mitmachbox_error_message(error)
       end

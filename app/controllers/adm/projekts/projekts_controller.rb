@@ -360,7 +360,7 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
   end
 
   def regenerate_phase_ai_stats
-    enqueue_phase_regeneration(ProjektEvaluations::RegeneratePhaseAiStatsJob)
+    enqueue_phase_regeneration(ProjektEvaluations::RegeneratePhaseAiStatsJob, ai: true)
   end
 
   def phase_evaluation_status
@@ -680,11 +680,18 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
       }
     end
 
-    def enqueue_phase_regeneration(job_class)
+    # A Mitmachbox phase has no AI: its AI regeneration is refused before the
+    # row changes, or the row would stay on "processing".
+    def enqueue_phase_regeneration(job_class, ai: false)
       authorize [:adm, :projekts, @projekt], :update?
 
-      evaluation = @projekt.projekt_evaluation || @projekt.create_projekt_evaluation!(status: :pending)
       projekt_phase = @projekt.projekt_phases.find(params[:phase_id])
+
+      if ai && projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
+        return render json: { error: "ai_not_available" }, status: :unprocessable_entity
+      end
+
+      evaluation = @projekt.projekt_evaluation || @projekt.create_projekt_evaluation!(status: :pending)
 
       row = evaluation.projekt_phase_evaluations.find_or_initialize_by(projekt_phase_id: projekt_phase.id)
       row.update!(status: :processing)

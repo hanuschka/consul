@@ -80,6 +80,23 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
       expect(row).to be_completed
       expect(ProjektEvaluations::GeneratePhaseKeyFindings).not_to have_received(:call)
     end
+
+    it "gives a stuck processing row with data back its completed state" do
+      row.update!(status: :processing, data: { "stats" => { "responses_total" => 1 } })
+
+      described_class.regenerate_ai_stats(row)
+
+      expect(row.reload).to be_completed
+      expect(row.data["stats"]["responses_total"]).to eq(1)
+    end
+
+    it "gives a stuck processing row without data back its pending state" do
+      row.update!(status: :processing, data: nil)
+
+      described_class.regenerate_ai_stats(row)
+
+      expect(row.reload).to be_pending
+    end
   end
 
   describe ".refresh_regular_stats" do

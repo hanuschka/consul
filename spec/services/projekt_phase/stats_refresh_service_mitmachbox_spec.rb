@@ -20,6 +20,7 @@ describe ProjektPhase::StatsRefreshService do
   end
 
   before do
+    allow(Mitmachbox).to receive(:configured?).and_return(true)
     allow(ProjektEvaluations::GeneratePhaseEvaluation).to receive(:refresh_regular_stats)
   end
 
@@ -111,6 +112,14 @@ describe ProjektPhase::StatsRefreshService do
     let(:survey_id) { nil }
 
     it "does not refresh" do
+      expect_no_refresh
+    end
+  end
+
+  context "when the platform is not configured" do
+    before { allow(Mitmachbox).to receive(:configured?).and_return(false) }
+
+    it "does not refresh, so the stored stats are not overwritten" do
       expect_no_refresh
     end
   end

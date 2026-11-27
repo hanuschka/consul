@@ -56,7 +56,7 @@
           selection: local_assigns.fetch(:selection, nil),
           tabbed: local_assigns.fetch(:tabbed, false),
           exportable: true,
-          admin_tools: true
+          admin_tools: policy([:adm, :projekts, projekt]).update?
         } %>
     <% end %>
   </div>

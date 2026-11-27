@@ -1,4 +1,4 @@
-<%# The preview of one cross tab, as the content of the picker's frame. Nothing is stored here; "Anheften" sends the whole new list of pinned pairs. %>
+<%# The preview of one cross tab, as the content of the picker's frame. Nothing is stored here; "Anheften" sends this one pair, the platform's own list is read when pinning. At the limit of pinned tables the button gives way to the hint. %>
 <% scope = "adm.projekts.projekts.evaluation.mitmachbox.crosstabs" %>
 <%= turbo_frame_tag mitmachbox_crosstab_frame_id(@projekt_phase.id) do %>
   <% if @crosstab_error %>
@@ -6,10 +6,14 @@
   <% else %>
     <%= render "adm/projekts/projekts/evaluation/mitmachbox/crosstab_table", table: mitmachbox_evaluation_crosstab(@table) %>
 
-    <% unless @pins.include?(@pair) %>
+    <% if @pinned.include?(@pair) %>
+      <%# Pinned already: no second pin. %>
+    <% elsif @max_pinned.positive? && @pinned.size >= @max_pinned %>
+      <p class="kern-body kern-body--small mb-3"><%= t("#{scope}.max_hint", max: mitmachbox_number(@max_pinned)) %></p>
+    <% else %>
       <%= button_to mitmachbox_crosstab_pins_adm_projekts_phase_path(@projekt_phase),
             method: :patch,
-            params: { pins: @pins + [@pair], return_to: @return_to },
+            params: { question: @pair[:question], by: @pair[:by], return_to: @return_to },
             form: { data: { turbo_frame: "_top" } },
             class: "kern-btn kern-btn--primary kern-btn--small" do %>
         <span class="kern-label"><%= t("#{scope}.pin") %></span>

@@ -91,10 +91,78 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       )
     end
 
-    it "keeps the tab for the AI analysis disabled without any AI content" do
-      allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+    it "has no tab for the AI analysis, also when AI is available" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
 
-      expect(page).to have_css("custom-tab[for='ai'][disabled]")
+      page = page()
+
+      expect(page).to have_css("custom-tab[for='stats']")
+      expect(page).not_to have_css("custom-tab[for='ai']")
+    end
+
+    describe "the regeneration of the AI analysis" do
+      let(:ai_url) { regenerate_phase_ai_stats_adm_projekts_projekt_path(projekt, phase_id: phase.id) }
+
+      it "is refused for a Mitmachbox phase: the row keeps its state and no job is enqueued" do
+        allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+
+        before_state = row.reload.attributes.slice("status", "data", "generated_at")
+
+        post ai_url
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(row.reload.attributes.slice("status", "data", "generated_at")).to eq before_state
+        expect(row).to be_completed
+        expect(ProjektEvaluations::RegeneratePhaseAiStatsJob).not_to have_been_enqueued
+      end
+
+      it "still starts the regular regeneration of the phase" do
+        expect { post regenerate_phase_regular_stats_adm_projekts_projekt_path(projekt, phase_id: phase.id) }
+          .to have_enqueued_job(ProjektEvaluations::RegeneratePhaseRegularStatsJob)
+
+        expect(row.reload).to be_processing
+      end
+    end
+
+    describe "for a user who may read the project but not change it" do
+      let(:crosstab) do
+        { "question" => "q-1", "by" => "channel", "question_id" => 11, "question_prompt" => "Wie gefällt Ihnen der Platz?",
+          "by_label" => "Erhebungsort", "options" => [{ "id" => 111, "label" => "Gut" }],
+          "rows" => [{ "key" => "web", "label" => "Online", "n" => 20, "counts" => [16] }], "highlight" => nil }
+      end
+
+      before do
+        open_question = question.merge("id" => 12, "prompt" => "Was fehlt?", "open_answer_count" => 5)
+        allow(results_resource).to receive(:find).and_return(live_results.merge("questions" => [question, open_question]))
+        allow(reports_resource).to receive(:find).and_return(
+          live_report.merge("crosstabs" => [crosstab],
+                            "settings" => { "pinned_crosstabs" => [], "max_pinned" => 12 },
+                            "questions" => [{ "id" => 11, "lineage_key" => "q-1", "demographic" => false }])
+        )
+      end
+
+      it "shows the admin tools to a user who may change it" do
+        page = page()
+
+        expect(page).to have_button "Lösen"
+        expect(page).to have_css("select[name='question']")
+        expect(page).to have_link "Freitexte anzeigen"
+        expect(page).to have_css("a[href='#{mitmachbox_results_export_adm_projekts_phase_path(phase)}']")
+      end
+
+      it "shows the tables and counts but no picker, no unpin, no free-text link and no export link" do
+        allow_any_instance_of(Adm::Projekts::ProjektPolicy).to receive(:update?).and_return(false)
+
+        page = page()
+
+        expect(response).to have_http_status(:ok)
+        expect(page).to have_css("h4", text: "Wie gefällt Ihnen der Platz? nach Erhebungsort")
+        expect(page).to have_text "5 Freitexte"
+        expect(page).not_to have_button "Lösen"
+        expect(page).not_to have_css("select[name='question']")
+        expect(page).not_to have_link "Freitexte anzeigen"
+        expect(page).not_to have_css("a[href*='mitmachbox_results']")
+      end
     end
 
     it "shows the stored figures without the badge when the platform is down" do

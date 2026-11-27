@@ -59,9 +59,13 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
   end
 
   # A Mitmachbox phase has no AI: nothing to regenerate, and no call to the
-  # platform for it.
+  # platform for it. A row that an earlier AI request left on "processing" is
+  # given back its state, so it does not stay stuck.
   def regenerate_ai_stats
-    return @row if mitmachbox_phase?
+    if mitmachbox_phase?
+      release_stuck_row if @row.processing?
+      return @row
+    end
 
     run do |base|
       next existing_data if base.blank? || !Ai::Settings.ai_available?
@@ -148,6 +152,10 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
 
   def mitmachbox_phase?
     @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
+  end
+
+  def release_stuck_row
+    @row.update!(status: @row.data.present? ? :completed : :pending)
   end
 
   # An error of the Mitmachbox platform is logged by its class only: its

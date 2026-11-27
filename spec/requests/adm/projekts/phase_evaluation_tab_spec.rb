@@ -65,8 +65,8 @@ describe "Phase tab Auswertung", type: :request do
 
           expect(response).to have_http_status(:ok)
           expect(page).to have_css("section[data-section='kpis'][data-phase-id='#{phase.id}']")
-          expect(page).to have_css("custom-tabs [data-adm--phase-regenerate-status-url-value], " \
-                                   "[data-controller='adm--phase-regenerate']")
+          expect(page).to have_css("[data-controller='adm--phase-regenerate'] " \
+                                   "custom-tabs[data-controller='adm--evaluation-tabs']")
           expect(page).to have_css(".breadcrumb-item", text: tab_label)
           expect(page).not_to have_text "Noch keine Auswertung"
         end
@@ -82,7 +82,7 @@ describe "Phase tab Auswertung", type: :request do
       end
     end
 
-    it "shows the section of the Mitmachbox phase with its admin tools" do
+    it "shows the section of the Mitmachbox phase" do
       phase = create_phase("ProjektPhase::MitmachboxPhase")
       create_row(phase)
 
@@ -118,6 +118,17 @@ describe "Phase tab Auswertung", type: :request do
         expect(page).to have_css("a[href='#{regenerate_url}'][data-action='click->adm--phase-regenerate#start']",
                                  text: "Auswertung erzeugen")
         expect(page).not_to have_css("section[data-section='kpis']")
+      end
+
+      it "shows the empty text but no button that starts the generation to a user who may not change the project" do
+        allow_any_instance_of(Adm::Projekts::ProjektPolicy).to receive(:update?).and_return(false)
+
+        get evaluation_adm_projekts_phase_path(phase)
+
+        expect(response).to have_http_status(:ok)
+        expect(page).to have_text "Noch keine Auswertung"
+        expect(page).not_to have_css("a[href='#{regenerate_url}']")
+        expect(page).not_to have_text "Auswertung erzeugen"
       end
 
       it "shows the empty state when the row is not completed and the loading state while it runs" do

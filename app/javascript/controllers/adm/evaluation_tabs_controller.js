@@ -29,7 +29,7 @@ export default class extends Controller {
   initialTab() {
     const aiTab = this.element.querySelector('custom-tab[for="ai"]')
 
-    if (aiTab && aiTab.hasAttribute("disabled")) return "stats"
+    if (!aiTab || aiTab.hasAttribute("disabled")) return "stats"
 
     const tab = new URLSearchParams(window.location.search).get("tab")
 

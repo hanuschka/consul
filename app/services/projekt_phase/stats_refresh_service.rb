@@ -32,7 +32,11 @@ class ProjektPhase::StatsRefreshService
     # PDF use the stored stats, so this hourly run keeps them current. Only
     # rows that were completed once are refreshed (the first one is built by
     # the generation), and a failing platform leaves the old data in place.
+    # Without a configured platform nothing is read: the refresh would store
+    # the unlinked shape over good data.
     def refresh_mitmachbox_rows
+      return unless Mitmachbox.configured?
+
       ProjektPhase::MitmachboxPhase
         .active
         .where.not(mitmachbox_survey_id: [nil, ""])

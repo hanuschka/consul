@@ -176,12 +176,11 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section cross tabs"
       expect(block).to have_css("turbo-frame#mitmachbox-crosstab-preview-#{phase_id}")
     end
 
-    it "carries the pairs shown now into the picker" do
+    it "carries no list of pairs into the picker: the platform's own list is read when pinning" do
       stats["report"]["crosstabs"] = two_tables
       form = crosstabs_block(render_section).find("form[method='get']")
 
-      expect(form.all("input[name='pins[][question]']", visible: :all).map { |input| input["value"] }).to eq %w[k-place k-age]
-      expect(form.all("input[name='pins[][by]']", visible: :all).map { |input| input["value"] }).to eq %w[channel k-place]
+      expect(form).not_to have_css("input[name^='pins']", visible: :all)
     end
 
     it "shows the picker even when no table is pinned yet" do
@@ -214,7 +213,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section cross tabs"
       expect(render_section).not_to have_css("section[data-section='crosstabs']")
     end
 
-    it "gives each table a button that sends the list without it" do
+    it "gives each table a button that sends its own pair with the intent to unpin" do
       stats["report"]["crosstabs"] = two_tables
       forms = crosstabs_block(render_section).all("form[method='post']")
 
@@ -223,17 +222,12 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section cross tabs"
       expect(first["action"]).to eq mitmachbox_crosstab_pins_adm_projekts_phase_path(phase_id)
       expect(first).to have_button "Lösen"
       expect(first.find("input[name='_method']", visible: :all)["value"]).to eq "patch"
-      expect(first.all("input[name='pins[][question]']", visible: :all).map { |input| input["value"] }).to eq %w[k-age]
-      expect(first.all("input[name='pins[][by]']", visible: :all).map { |input| input["value"] }).to eq %w[k-place]
+      expect(first.find("input[name='question']", visible: :all)["value"]).to eq "k-place"
+      expect(first.find("input[name='by']", visible: :all)["value"]).to eq "channel"
       expect(first.find("input[name='unpin']", visible: :all)["value"]).to eq "1"
-      expect(forms.last.all("input[name='pins[][question]']", visible: :all).map { |input| input["value"] }).to eq %w[k-place]
-    end
-
-    it "sends an empty list for the last table" do
-      form = crosstabs_block(render_section).find("form[method='post']")
-
-      expect(form).to have_button "Lösen"
-      expect(form).not_to have_css("input[name='pins[][question]']", visible: :all)
+      expect(first).not_to have_css("input[name^='pins']", visible: :all)
+      expect(forms.last.find("input[name='question']", visible: :all)["value"]).to eq "k-age"
+      expect(forms.last.find("input[name='by']", visible: :all)["value"]).to eq "k-place"
     end
 
     it "says that one pinned table no longer fits, and keeps the buttons of the others" do

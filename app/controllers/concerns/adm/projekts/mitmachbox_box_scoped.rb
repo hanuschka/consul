@@ -18,7 +18,7 @@ module Adm::Projekts::MitmachboxBoxScoped
     before_action :set_projekt_phase
     before_action :authorize_phase
     before_action :ensure_remote_survey
-    helper_method :box_capable?, :schedule_editable?, :wifi_editable?, :deployments_tab_path, :box_path
+    helper_method :box_capable?, :schedule_editable?, :wifi_editable?, :deployments_tab_path, :box_path, :box_param
   end
 
   private

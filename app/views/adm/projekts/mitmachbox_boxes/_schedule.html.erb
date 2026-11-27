@@ -15,7 +15,15 @@
     <p class="kern-body"><%= t("#{scope}.schedule.no_deployment") %></p>
   <% end %>
 
+  <% if schedule_editable? %>
+    <div class="mb-3">
+      <%= kern_link_button(new_adm_projekts_phase_mitmachbox_box_window_path(@projekt_phase, box_param),
+                           text: t("#{scope}.schedule.add_window"), icon: "add") %>
+    </div>
+  <% end %>
+
   <% @deployments.each do |deployment| %>
+    <% own_deployment = deployment["survey_id"].to_s == phase_survey_id %>
     <div class="mb-4">
       <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h3 class="kern-title kern-title--small mb-0">
@@ -27,7 +35,7 @@
         <% if deployment["status"] == "scheduled" %>
           <span class="kern-badge kern-badge--info"><%= t("#{scope}.schedule.planned") %></span>
         <% end %>
-        <% if deployment["survey_id"].to_s != phase_survey_id %>
+        <% unless own_deployment %>
           <span class="kern-badge"><%= t("#{scope}.schedule.other_survey") %></span>
         <% end %>
       </div>
@@ -38,6 +46,7 @@
       <% else %>
         <ul class="list-unstyled mb-0">
           <% windows.each do |window| %>
+            <% running = mitmachbox_window_running?(window, deployment, now) %>
             <% tag = mitmachbox_window_tag(window, deployment, now, normal_seconds: normal_seconds) %>
             <% mb = Mitmachbox::ScheduleEstimate.window_mb(window, normal_seconds: normal_seconds, now: now) %>
             <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
@@ -48,8 +57,17 @@
               </span>
               <span class="kern-badge kern-badge--small"><%= tag %></span>
               <%# A running window also costs data: its volume stands next to "läuft gerade". %>
-              <% if mb && tag == t("#{scope}.window.running") %>
+              <% if mb && running %>
                 <span class="kern-badge kern-badge--small"><%= t("#{scope}.window.estimate", mb: mitmachbox_mb(mb)) %></span>
+              <% end %>
+              <% if own_deployment && schedule_editable? %>
+                <%= kern_link_button(edit_adm_projekts_phase_mitmachbox_box_window_path(@projekt_phase, box_param, window["id"], deployment_id: deployment["id"]),
+                                     text: t("#{scope}.schedule.change_window"), style: :tertiary, class: "kern-btn--compact") %>
+                <% confirm = t("#{scope}.window.delete_confirm", label: window["label"]) %>
+                <% confirm += t("#{scope}.window.delete_confirm_last") if windows.one? %>
+                <%= kern_link_button(adm_projekts_phase_mitmachbox_box_window_path(@projekt_phase, box_param, window["id"], deployment_id: deployment["id"]),
+                                     text: t("#{scope}.schedule.delete_window"), style: :tertiary, class: "kern-btn--compact",
+                                     data: { turbo_method: :delete, turbo_confirm: confirm }) %>
               <% end %>
             </li>
           <% end %>

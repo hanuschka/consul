@@ -458,6 +458,11 @@ de:
             running: läuft gerade
             past: vorbei
             estimate: "≈ %{mb} MB/Monat"
+            created: Zeitfenster angelegt.
+            updated: Zeitfenster gespeichert.
+            deleted: Zeitfenster gelöscht.
+            delete_confirm: "Zeitfenster %{label} löschen?"
+            delete_confirm_last: " Ohne Zeitfenster läuft der Einsatz wieder ganztags."
           next_sync:
             overdue: Die Box holt den Einsatz beim nächsten Abgleich ab. Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten.
             upcoming: Die Box holt den Einsatz spätestens am %{date} um %{time} ab. Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten.
@@ -480,6 +485,29 @@ de:
             other_survey: andere Umfrage
             all_day: Ganztags (ohne Zeitfenster)
             window_line: "%{label} · %{interval}"
+            add_window: Zeitfenster anlegen
+            change_window: Ändern
+            delete_window: Löschen
+          window_form:
+            location_label: Standort (optional)
+            location_hint: "Gleicher Standort: das Fenster kommt zum bestehenden Einsatz dieser Umfrage."
+            deployment_label: Einsatz
+            kind_label: Art
+            kinds:
+              weekly: Wiederkehrend
+              once: Einmalig
+            date_label: Datum
+            weekdays_label: Wochentage
+            weekday_names: [Mo, Di, Mi, Do, Fr, Sa, So]
+            from_label: Von
+            to_label: Bis
+            interval_label: Intervall
+            interval_hint: So oft gleicht die Box im Fenster mit der Plattform ab.
+            submit: Speichern
+            errors:
+              weekdays: Bitte wählen Sie mindestens einen Wochentag.
+              date: Bitte wählen Sie ein Datum.
+              end_after_start: Das Ende muss nach dem Beginn liegen.
           plan:
             footer: "Geschätzt über Mobilfunk: etwa %{mb} MB im Monat (nach dem Plan der nächsten 30 Tage, Annahme 6 KB je Abgleich; über WLAN zählt nichts)."
             baseline: "davon Grundlast außerhalb der Zeitfenster ≈ %{mb} MB"
@@ -552,6 +580,11 @@ de:
         show:
           title: Box
           title_with_serial: Box %{serial}
+      mitmachbox_box_windows:
+        new:
+          title: Zeitfenster anlegen
+        edit:
+          title: Zeitfenster ändern
       mitmachbox_deployments:
         new:
           title: Gerät dieser Umfrage zuweisen

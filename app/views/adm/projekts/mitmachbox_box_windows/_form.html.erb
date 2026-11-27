@@ -1,0 +1,51 @@
+<% scope = "adm.projekts.mitmachbox.boxes.window_form" %>
+
+<%# data-turbo=false: Turbo drops a 200 render of a form submission, and the 422 re-render needs a full page. %>
+<%= form_with model: @form, scope: :window, url: url, method: method, data: { turbo: false } do |f| %>
+  <% if @platform_error.present? %>
+    <div class="mb-4">
+      <%= kern_alert(title: @platform_error, style: :danger) %>
+    </div>
+  <% end %>
+
+  <% if @deployment %>
+    <%= hidden_field_tag :deployment_id, @deployment["id"] %>
+    <div class="mb-4">
+      <div class="kern-label mb-1"><%= t("#{scope}.deployment_label") %></div>
+      <span class="kern-body">
+        <%= @deployment["survey_title"] %> · <%= @deployment["location"].presence || t("adm.projekts.mitmachbox.boxes.facts.no_location") %>
+      </span>
+    </div>
+  <% else %>
+    <%= f.text_field :location, label: t("#{scope}.location_label"), hint: t("#{scope}.location_hint") %>
+  <% end %>
+
+  <%= f.collection_radio_buttons :kind,
+        Mitmachbox::WindowForm::KINDS.map { |kind| [kind, t("#{scope}.kinds.#{kind}")] },
+        :first, :last, legend: t("#{scope}.kind_label") %>
+
+  <%= f.date_field :date, label: t("#{scope}.date_label") %>
+
+  <%= f.collection_check_boxes :weekdays,
+        Mitmachbox::WindowForm::WEEKDAYS.zip(t("#{scope}.weekday_names")),
+        :first, :last, legend: t("#{scope}.weekdays_label") %>
+
+  <%= f.select :starts_at_minute,
+        options_for_select(mitmachbox_minute_options(Mitmachbox::WindowForm::START_MINUTES), @form.starts_at_minute),
+        {}, { label: t("#{scope}.from_label") } %>
+
+  <%= f.select :ends_at_minute,
+        options_for_select(mitmachbox_minute_options(Mitmachbox::WindowForm::END_MINUTES), @form.ends_at_minute),
+        {}, { label: t("#{scope}.to_label") } %>
+
+  <%= f.select :interval,
+        options_for_select(
+          Mitmachbox::WindowForm::INTERVALS.map do |interval|
+            [mitmachbox_interval_label(interval, @assignment.dig("device", "normal_sync_seconds")), interval]
+          end,
+          @form.interval
+        ),
+        { hint: t("#{scope}.interval_hint") }, { label: t("#{scope}.interval_label") } %>
+
+  <%= form_submit_button(text: t("#{scope}.submit")) %>
+<% end %>

@@ -447,6 +447,11 @@ en:
             running: running now
             past: over
             estimate: "≈ %{mb} MB/month"
+            created: Time window created.
+            updated: Time window saved.
+            deleted: Time window deleted.
+            delete_confirm: "Delete time window %{label}?"
+            delete_confirm_last: " Without a time window the deployment runs all day again."
           next_sync:
             overdue: The box picks up the deployment at its next sync. To sync at once, hold keys 1 and 3 on the box for ten seconds.
             upcoming: The box picks up the deployment by %{date} at %{time} at the latest. To sync at once, hold keys 1 and 3 on the box for ten seconds.
@@ -469,6 +474,29 @@ en:
             other_survey: other survey
             all_day: All day (no time windows)
             window_line: "%{label} · %{interval}"
+            add_window: Add time window
+            change_window: Change
+            delete_window: Delete
+          window_form:
+            location_label: Location (optional)
+            location_hint: "Same location: the window joins the existing deployment of this survey."
+            deployment_label: Deployment
+            kind_label: Type
+            kinds:
+              weekly: Recurring
+              once: One-off
+            date_label: Date
+            weekdays_label: Weekdays
+            weekday_names: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+            from_label: From
+            to_label: To
+            interval_label: Interval
+            interval_hint: How often the box syncs with the platform during the window.
+            submit: Save
+            errors:
+              weekdays: Please choose at least one weekday.
+              date: Please choose a date.
+              end_after_start: The end must be after the start.
           plan:
             footer: "Estimated over mobile data: about %{mb} MB per month (based on the plan for the next 30 days, assuming 6 KB per sync; nothing counts over Wi-Fi)."
             baseline: "of which base load outside the time windows ≈ %{mb} MB"
@@ -541,6 +569,11 @@ en:
         show:
           title: Box
           title_with_serial: Box %{serial}
+      mitmachbox_box_windows:
+        new:
+          title: Add time window
+        edit:
+          title: Change time window
       mitmachbox_deployments:
         new:
           title: Assign device to this survey

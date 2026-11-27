@@ -194,7 +194,9 @@ namespace :adm do
         end
       end
       resources :mitmachbox_deployments, only: %i[new create edit update destroy]
-      resources :mitmachbox_boxes, only: :show
+      resources :mitmachbox_boxes, only: :show do
+        resources :windows, controller: "mitmachbox_box_windows", only: %i[new create edit update destroy]
+      end
       resources :projekt_events, except: %i[index] do
         member do
           post :send_notifications

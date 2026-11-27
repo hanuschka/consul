@@ -11,17 +11,13 @@
     <%= render "facts" %>
 
     <% has_windows = @deployments.any? { |deployment| deployment["windows"].present? } %>
-    <% show_schedule = box_capable?("schedule") || has_windows %>
-    <% show_wifi = box_capable?("wifi") || @wifi_networks.any? %>
+    <% legacy = !box_capable?("schedule") && !box_capable?("wifi") && !has_windows && @wifi_networks.empty? %>
 
-    <% if show_schedule %>
-      <%= render "schedule" %>
-    <% end %>
-    <% if show_wifi %>
-      <%= render "wifi" %>
-    <% end %>
-    <% unless show_schedule || show_wifi %>
+    <% if legacy %>
       <p class="kern-body"><%= t("adm.projekts.mitmachbox.boxes.legacy") %></p>
+    <% else %>
+      <%= render "schedule" %>
+      <%= render "wifi" %>
     <% end %>
   <% end %>
 </div>

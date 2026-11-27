@@ -162,6 +162,52 @@ describe Adm::MitmachboxBoxesHelper do
     end
   end
 
+  describe "#mitmachbox_window_running?" do
+    let(:window) do
+      { "kind" => "weekly", "date" => nil, "weekdays" => [1, 2, 3, 4, 5], "starts_at_minute" => 540,
+        "ends_at_minute" => 720 }
+    end
+
+    it "is true while an active deployment's window covers the Berlin wall clock" do
+      expect(helper.mitmachbox_window_running?(window, { "status" => "active" }, now)).to be true
+    end
+
+    it "is false outside the window's minutes" do
+      later = Time.utc(2026, 11, 27, 12, 0) # 13:00 in Berlin
+      expect(helper.mitmachbox_window_running?(window, { "status" => "active" }, later)).to be false
+    end
+
+    it "is false on a weekday the window does not have" do
+      saturday = Time.utc(2026, 11, 28, 10, 0)
+      expect(helper.mitmachbox_window_running?(window, { "status" => "active" }, saturday)).to be false
+    end
+
+    it "is false for a deployment that is not active" do
+      expect(helper.mitmachbox_window_running?(window, { "status" => "scheduled" }, now)).to be false
+    end
+
+    it "is true for a one-off window on its date and false on another" do
+      once = window.merge("kind" => "once", "date" => "2026-11-27", "weekdays" => [])
+      expect(helper.mitmachbox_window_running?(once, { "status" => "active" }, now)).to be true
+      other_day = once.merge("date" => "2026-11-28")
+      expect(helper.mitmachbox_window_running?(other_day, { "status" => "active" }, now)).to be false
+    end
+  end
+
+  describe "#mitmachbox_minute_options" do
+    it "labels the start grid from 0:00 to 23:45 and the end grid from 0:15 to 24:00" do
+      starts = helper.mitmachbox_minute_options(Mitmachbox::WindowForm::START_MINUTES)
+      ends = helper.mitmachbox_minute_options(Mitmachbox::WindowForm::END_MINUTES)
+
+      expect(starts.first).to eq(["0:00", 0])
+      expect(starts.last).to eq(["23:45", 1425])
+      expect(starts.size).to eq 96
+      expect(ends.first).to eq(["0:15", 15])
+      expect(ends.last).to eq(["24:00", 1440])
+      expect(helper.mitmachbox_minute_options([540, 555])).to eq([["9:00", 540], ["9:15", 555]])
+    end
+  end
+
   describe "#mitmachbox_mb" do
     it "has one decimal with a German comma" do
       expect(helper.mitmachbox_mb(23.46)).to eq("23,5")

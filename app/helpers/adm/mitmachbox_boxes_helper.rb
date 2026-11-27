@@ -48,14 +48,26 @@ module Adm::MitmachboxBoxesHelper
     t("#{I18N_SCOPE}.interval.#{short_normal ? 'normal_short_box' : interval}")
   end
 
-  # "läuft gerade", "vorbei" or "≈ 1,2 MB/Monat". A window runs only while its
-  # deployment is active. normal_seconds is the box's normal_sync_seconds.
+  # "läuft gerade", "vorbei" or "≈ 1,2 MB/Monat". normal_seconds is the
+  # box's normal_sync_seconds.
   def mitmachbox_window_tag(window, deployment, now, normal_seconds:)
     mb = Mitmachbox::ScheduleEstimate.window_mb(window, normal_seconds: normal_seconds, now: now)
     return t("#{I18N_SCOPE}.window.past") if mb.nil?
-    return t("#{I18N_SCOPE}.window.running") if deployment["status"] == "active" && mitmachbox_window_running?(window, now)
+    return t("#{I18N_SCOPE}.window.running") if mitmachbox_window_running?(window, deployment, now)
 
     t("#{I18N_SCOPE}.window.estimate", mb: mitmachbox_mb(mb))
+  end
+
+  # A window runs only while its deployment is active and the Berlin wall
+  # clock is inside it (weekday or date, then minute).
+  def mitmachbox_window_running?(window, deployment, now)
+    deployment["status"] == "active" && mitmachbox_window_covers?(window, now)
+  end
+
+  # The choices of a start or end select: minutes from midnight, labelled H:MM
+  # ("0:15", "24:00").
+  def mitmachbox_minute_options(minutes)
+    minutes.map { |minute| [format("%d:%02d", minute / 60, minute % 60), minute] }
   end
 
   # One decimal with the separator of the page language ("23,5" in German).
@@ -88,8 +100,7 @@ module Adm::MitmachboxBoxesHelper
     time.in_time_zone(BERLIN).strftime("%d.%m.%Y")
   end
 
-  # The Berlin wall clock covers the window now (weekday or date, then minute).
-  def mitmachbox_window_running?(window, now)
+  def mitmachbox_window_covers?(window, now)
     local = now.in_time_zone(BERLIN)
     minute = local.hour * 60 + local.min
     today = window["kind"] == "once" ? window["date"] == local.to_date.iso8601 : window["weekdays"].include?(local.to_date.cwday)

@@ -153,7 +153,6 @@ describe "Adm Mitmachbox box page", type: :request do
 
       expect(body).to have_text "Fremdumfrage · #{t_box('facts.no_location')}"
       expect(body).to have_text t_box("schedule.other_survey")
-      expect(body).not_to have_text "Ändern"
     end
 
     it "leaves out deployments that have ended" do
@@ -205,11 +204,79 @@ describe "Adm Mitmachbox box page", type: :request do
       expect(body).to have_text "Mo–Fr 9:00–12:00"
     end
 
-    it "offers no editing buttons yet (they come with the window forms)" do
-      body = page
+    describe "window buttons" do
+      let(:foreign_window) do
+        window.merge("id" => 2, "weekdays" => [6, 7], "label" => "Sa–So 9:00–12:00")
+      end
+      let(:foreign_deployment) do
+        { "id" => 10, "assignment_id" => 42, "survey_id" => 99, "survey_title" => "Fremdumfrage", "location" => nil,
+          "status" => "scheduled", "starts_at" => 1.month.from_now.iso8601, "ends_at" => nil,
+          "windows" => [foreign_window] }
+      end
+      let(:new_window_path) { new_adm_projekts_phase_mitmachbox_box_window_path(projekt_phase, 42) }
+      let(:edit_window_path) do
+        edit_adm_projekts_phase_mitmachbox_box_window_path(projekt_phase, 42, 1, deployment_id: 9)
+      end
+      let(:delete_window_path) do
+        adm_projekts_phase_mitmachbox_box_window_path(projekt_phase, 42, 1, deployment_id: 9)
+      end
 
-      expect(body).not_to have_link t_box("schedule.add_window")
-      expect(body).not_to have_text "Löschen"
+      it "offers adding a window, and changing and deleting the windows of the own deployment" do
+        body = page
+
+        expect(body).to have_css "a[href='#{new_window_path}']", text: t_box("schedule.add_window")
+        expect(body).to have_link t_box("schedule.change_window"), href: edit_window_path
+        expect(body).to have_link t_box("schedule.delete_window"), href: delete_window_path
+        expect(body).to have_css "a[href='#{delete_window_path}'][data-turbo-method='delete']"
+      end
+
+      it "confirms the deletion with the window's label, and adds the all-day sentence for the last window" do
+        body = page
+
+        expect(body).to have_css "a[href='#{delete_window_path}'][data-turbo-confirm='Zeitfenster Mo–Fr 9:00–12:00 " \
+                                 "löschen? Ohne Zeitfenster läuft der Einsatz wieder ganztags.']"
+      end
+
+      it "leaves out the all-day sentence when other windows remain" do
+        own_deployment["windows"] = [window, window.merge("id" => 3, "weekdays" => [6], "label" => "Sa 9:00–12:00")]
+
+        body = page
+
+        expect(body).to have_css "a[data-turbo-confirm='Zeitfenster Mo–Fr 9:00–12:00 löschen?']"
+        expect(body).not_to have_css "a[data-turbo-confirm*='ganztags']"
+      end
+
+      it "gives the windows of another survey's deployment no buttons" do
+        deployments_list << foreign_deployment
+
+        body = page
+
+        expect(body).to have_text "Sa–So 9:00–12:00"
+        expect(body).to have_link t_box("schedule.change_window"), count: 1
+        expect(body).to have_link t_box("schedule.delete_window"), count: 1
+        expect(body).not_to have_css "a[href*='/windows/2']"
+      end
+
+      it "offers adding a window to a box that shows only another survey's deployment" do
+        deployments_list.replace([foreign_deployment])
+
+        body = page
+
+        expect(body).to have_css "a[href='#{new_window_path}']", text: t_box("schedule.add_window")
+        expect(body).not_to have_link t_box("schedule.change_window")
+        expect(body).not_to have_link t_box("schedule.delete_window")
+      end
+
+      it "offers nothing without the schedule capability" do
+        device["capabilities"] = %w[wifi]
+
+        body = page
+
+        expect(body).to have_text "Mo–Fr 9:00–12:00"
+        expect(body).not_to have_css "a", text: t_box("schedule.add_window")
+        expect(body).not_to have_link t_box("schedule.change_window")
+        expect(body).not_to have_link t_box("schedule.delete_window")
+      end
     end
   end
 
@@ -283,25 +350,57 @@ describe "Adm Mitmachbox box page", type: :request do
       expect(body).not_to have_css "h2", text: t_box("wifi.title")
     end
 
-    it "still shows the schedule when windows exist" do
+    it "shows both sections when windows exist, the Wi-Fi one read-only with its firmware hint" do
       own_deployment["windows"] = [window]
 
       body = page
 
       expect(body).not_to have_text t_box("legacy")
       expect(body).to have_css "h2", text: t_box("schedule.title")
-      expect(body).not_to have_css "h2", text: t_box("wifi.title")
+      expect(body).to have_css "h2", text: t_box("wifi.title")
+      expect(body).to have_text t_box("wifi.needs_firmware")
     end
 
-    it "still shows the Wi-Fi section when networks exist" do
+    it "shows both sections when networks exist, the schedule one read-only with its firmware hint" do
       networks << { "id" => 1, "ssid" => "Rathaus-Gast", "has_password" => true, "position" => 1 }
 
       body = page
 
       expect(body).not_to have_text t_box("legacy")
       expect(body).to have_css "h2", text: t_box("wifi.title")
-      expect(body).not_to have_css "h2", text: t_box("schedule.title")
+      expect(body).to have_css "h2", text: t_box("schedule.title")
       expect(body).to have_text t_box("wifi.needs_firmware")
+      expect(body).to have_text t_box("schedule.needs_firmware")
+      expect(body).not_to have_css "a", text: t_box("schedule.add_window")
+    end
+  end
+
+  describe "a box with only one capability" do
+    it "shows the schedule firmware hint on a Wi-Fi-only box without windows, and the Wi-Fi section" do
+      device["capabilities"] = %w[wifi]
+      own_deployment["windows"] = []
+
+      body = page
+
+      expect(body).not_to have_text t_box("legacy")
+      expect(body).to have_css "h2", text: t_box("schedule.title")
+      expect(body).to have_text t_box("schedule.needs_firmware")
+      expect(body).to have_css "h2", text: t_box("wifi.title")
+      expect(body).to have_text "Rathaus-Gast"
+    end
+
+    it "shows the Wi-Fi firmware hint on a schedule-only box without networks, and the schedule section" do
+      device["capabilities"] = %w[schedule]
+      networks.clear
+
+      body = page
+
+      expect(body).not_to have_text t_box("legacy")
+      expect(body).to have_css "h2", text: t_box("wifi.title")
+      expect(body).to have_text t_box("wifi.needs_firmware")
+      expect(body).to have_text t_box("wifi.empty")
+      expect(body).to have_css "h2", text: t_box("schedule.title")
+      expect(body).to have_css "a", text: t_box("schedule.add_window")
     end
   end
 

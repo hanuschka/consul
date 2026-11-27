@@ -454,6 +454,9 @@ en:
           file_unavailable: The file cannot be generated right now. Please try again later.
           tafel_foreign_project: On the Mitmachbox platform this board belongs to another project.
           not_configured: The Mitmachbox integration is not configured on this instance.
+          schedule_unsupported: This box needs newer firmware for schedules.
+          wifi_unsupported: This box needs newer firmware for Wi-Fi networks.
+          assignment_inactive: This loan is not active right now.
       mitmachbox_questions:
         new:
           title: Add question

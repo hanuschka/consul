@@ -31,7 +31,10 @@ module Adm::Projekts::MitmachboxErrorMessages
     "print_orders_disabled" => "print_orders_disabled",
     "email_required" => "email_required",
     "image_unavailable" => "file_unavailable",
-    "pdf_unavailable" => "file_unavailable"
+    "pdf_unavailable" => "file_unavailable",
+    "schedule_unsupported" => "schedule_unsupported",
+    "wifi_unsupported" => "wifi_unsupported",
+    "assignment_inactive" => "assignment_inactive"
   }.freeze
 
   private

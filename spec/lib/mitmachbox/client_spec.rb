@@ -21,6 +21,11 @@ describe Mitmachbox::Client do
       expect(client.projects).to be_a(Mitmachbox::Resources::Projects)
       expect(client.print_orders).to be_a(Mitmachbox::Resources::PrintOrders)
     end
+
+    it "exposes time windows and Wi-Fi networks" do
+      expect(client.windows).to be_a(Mitmachbox::Resources::Windows)
+      expect(client.wifi_networks).to be_a(Mitmachbox::Resources::WifiNetworks)
+    end
   end
 
   describe "#get_raw" do

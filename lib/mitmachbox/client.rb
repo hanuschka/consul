@@ -81,6 +81,14 @@ class Mitmachbox::Client
     @print_orders ||= Mitmachbox::Resources::PrintOrders.new(self)
   end
 
+  def windows
+    @windows ||= Mitmachbox::Resources::Windows.new(self)
+  end
+
+  def wifi_networks
+    @wifi_networks ||= Mitmachbox::Resources::WifiNetworks.new(self)
+  end
+
   def get(path, query: nil)
     perform(:get, path, query:)
   end

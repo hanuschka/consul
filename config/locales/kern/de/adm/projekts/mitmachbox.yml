@@ -465,6 +465,9 @@ de:
           file_unavailable: Die Datei lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.
           tafel_foreign_project: Die Tafel gehört auf der Mitmachbox-Plattform zu einem anderen Projekt.
           not_configured: Die Mitmachbox-Integration ist auf dieser Instanz nicht konfiguriert.
+          schedule_unsupported: Diese Box braucht eine neuere Firmware für Zeitpläne.
+          wifi_unsupported: Diese Box braucht eine neuere Firmware für WLAN-Zugänge.
+          assignment_inactive: Diese Leihe ist gerade nicht aktiv.
       mitmachbox_questions:
         new:
           title: Frage hinzufügen

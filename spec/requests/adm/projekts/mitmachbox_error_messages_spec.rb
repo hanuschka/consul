@@ -28,7 +28,10 @@ describe "Adm Mitmachbox error messages", type: :request do
     "print_orders_disabled" => "Bestellungen sind gerade nicht möglich.",
     "email_required" => "Für die Bestellbestätigung fehlt eine E-Mail-Adresse in Ihrem Consul-Konto.",
     "image_unavailable" => "Die Datei lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.",
-    "pdf_unavailable" => "Die Datei lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen."
+    "pdf_unavailable" => "Die Datei lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.",
+    "schedule_unsupported" => "Diese Box braucht eine neuere Firmware für Zeitpläne.",
+    "wifi_unsupported" => "Diese Box braucht eine neuere Firmware für WLAN-Zugänge.",
+    "assignment_inactive" => "Diese Leihe ist gerade nicht aktiv."
   }.each do |api_code, text|
     it "maps #{api_code} to its text" do
       expect(message_for(api_code)).to eq(text)
@@ -46,7 +49,8 @@ describe "Adm Mitmachbox error messages", type: :request do
   it "has an English text for every new code" do
     I18n.with_locale(:en) do
       %w[survey_not_started translations_incomplete project_archived invalid_project foreign_project
-         easy_language_unreviewed version_immutable translation_running unknown_language].each do |key|
+         easy_language_unreviewed version_immutable translation_running unknown_language
+         schedule_unsupported wifi_unsupported assignment_inactive].each do |key|
         expect(I18n.t("adm.projekts.mitmachbox.errors.#{key}", raise: true)).to be_present
       end
     end

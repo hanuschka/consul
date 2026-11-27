@@ -13,9 +13,12 @@
       </div>
     <% end %>
 
-    <div class="mb-4">
-      <%= kern_alert(title: t("adm.projekts.mitmachbox.deployments.replace_warning"), style: :warning) %>
-    </div>
+    <%# The list of what would end replaces the general warning. %>
+    <% if @replaced_rows.blank? %>
+      <div class="mb-4">
+        <%= kern_alert(title: t("adm.projekts.mitmachbox.deployments.replace_warning"), style: :warning) %>
+      </div>
+    <% end %>
 
     <% assignment_text = ->(assignment) do
          window_start = assignment["starts_at"].present? ? l(Time.zone.parse(assignment["starts_at"]), format: :short) : "–"

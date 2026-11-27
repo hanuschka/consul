@@ -47,6 +47,20 @@ describe Mitmachbox::NextSyncNote do
                                   starts_at: Time.utc(2026, 11, 28, 14, 0), now: now)
       expect(text).to be_nil
     end
+
+    it "rounds up a next sync just past a full quarter hour, counting its fractions of a second" do
+      text = described_class.text(next_sync_by: "2026-11-28T14:15:00.250+01:00", normal_seconds: 43_200,
+                                  starts_at: Time.utc(2026, 11, 28, 0, 0), now: now)
+      expect(text).to include("am 28.11. um 14:30 ab")
+    end
+
+    it "writes the date in the page language" do
+      text = I18n.with_locale(:en) do
+        described_class.text(next_sync_by: "2026-11-28T14:07:00+01:00", normal_seconds: 43_200,
+                             starts_at: Time.utc(2026, 11, 28, 0, 0), now: now)
+      end
+      expect(text).to start_with("The box picks up the deployment by Nov 28 at 14:15 at the latest.")
+    end
   end
 
   describe ".next_window_start" do

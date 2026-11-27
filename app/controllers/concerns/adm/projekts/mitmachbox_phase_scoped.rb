@@ -41,8 +41,20 @@ module Adm::Projekts::MitmachboxPhaseScoped
       ]
     end
 
-    # A time from the platform's API.
+    # A time from the platform's API; nil when missing or unreadable.
     def parse_time(iso)
-      iso.present? ? Time.iso8601(iso) : nil
+      iso.present? ? Time.iso8601(iso.to_s) : nil
+    rescue ArgumentError
+      nil
+    end
+
+    # Every write here places a box for the phase's survey (a deployment or
+    # one of its windows). The platform refuses it with foreign_project when
+    # that survey is in no project of this instance, which the general text
+    # (about linking a survey) does not explain.
+    def mitmachbox_error_message(error)
+      return t("adm.projekts.mitmachbox.errors.deployment_foreign_project") if error.api_code == "foreign_project"
+
+      super
     end
 end

@@ -88,7 +88,7 @@ class Adm::Projekts::MitmachboxBoxWindowsController < Adm::Projekts::BaseControl
     end
 
     def form_params
-      params.fetch(:window, {}).permit(:kind, :date, :starts_at_minute, :ends_at_minute, :interval, :location, weekdays: [])
+      params.require(:window).permit(:kind, :date, :starts_at_minute, :ends_at_minute, :interval, :location, weekdays: [])
     end
 
     # An existing own deployment with the same location (case-insensitive,
@@ -128,12 +128,13 @@ class Adm::Projekts::MitmachboxBoxWindowsController < Adm::Projekts::BaseControl
       return unless plan[:over_budget]
 
       t("adm.projekts.mitmachbox.boxes.plan.over_budget", mb: view_context.mitmachbox_mb(plan[:total_mb]))
-    rescue Mitmachbox::Error
+    rescue Mitmachbox::Error, ArgumentError, TypeError
       nil
     end
 
     # The saved window plays from the latest of its next start, the start of
-    # its deployment and the start of the loan.
+    # its deployment and the start of the loan. Like the warning, a box that
+    # cannot be read (or reports an unreadable time) only drops the note.
     def next_sync_note(deployment)
       now = Time.current
       window_start = Mitmachbox::NextSyncNote.next_window_start(@form.to_api.stringify_keys, now: now)
@@ -142,6 +143,8 @@ class Adm::Projekts::MitmachboxBoxWindowsController < Adm::Projekts::BaseControl
       starts = [window_start, parse_time(deployment["starts_at"]), parse_time(@assignment["starts_at"])].compact
       Mitmachbox::NextSyncNote.text(next_sync_by: @assignment.dig("device", "next_sync_by"),
                                     normal_seconds: normal_seconds, starts_at: starts.max, now: now)
+    rescue Mitmachbox::Error, ArgumentError, TypeError
+      nil
     end
 
     def normal_seconds

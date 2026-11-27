@@ -70,11 +70,25 @@ describe Mitmachbox::ScheduleEstimate do
     end
 
     it "never adds up successive deployments" do
+      # The first ends on Saturday 5 Dec, the second starts on Monday 7 Dec (Berlin): together they cover
+      # every weekday of the horizon exactly once, like one open-ended deployment with the same window.
       first = deployment([window], "ends_at" => "2026-12-05T22:00:00Z")
       second = deployment([window], "starts_at" => "2026-12-06T23:00:00Z")
       single = described_class.plan(deployments: [deployment([window])], normal_seconds: normal, now: now)
       both = described_class.plan(deployments: [first, second], normal_seconds: normal, now: now)
-      expect(both[:total_mb]).to be < single[:total_mb] + 0.001
+      summed = described_class.plan(deployments: [deployment([window]), deployment([window])], normal_seconds: normal,
+                                    now: now)
+
+      expect(both[:total_mb]).to be_within(0.0001).of(single[:total_mb])
+      expect(both[:baseline_mb]).to be_within(0.0001).of(single[:baseline_mb])
+      # Two deployments over the same days do add up, so the equality above is not vacuous.
+      expect(summed[:total_mb] - single[:total_mb]).to be > 1
+    end
+
+    it "copes with a weekly window without weekdays" do
+      result = described_class.plan(deployments: [deployment([window("weekdays" => nil)])], normal_seconds: normal,
+                                    now: now)
+      expect(result[:total_mb]).to be_within(0.0001).of(0.372)
     end
 
     it "ignores the windows of a deployment whose period has not started" do

@@ -63,12 +63,13 @@ describe "Adm Mitmachbox deployments", type: :request do
       expect(Capybara.string(response.body)).to have_css "form[data-turbo='false']"
     end
 
-    it "asks nothing about a schedule before the platform does" do
+    it "asks nothing about a schedule before the platform does, and shows the general replace warning" do
       get new_adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, assignment_id: 42)
 
       body = Capybara.string(response.body)
       expect(body).to have_no_css "input[name='replace_schedule']", visible: :all
       expect(body).to have_no_text "Ersetzt den Zeitplan"
+      expect(body).to have_text "Achtung: Das Zuweisen ersetzt"
     end
   end
 
@@ -105,13 +106,69 @@ describe "Adm Mitmachbox deployments", type: :request do
         expect(body).to have_css "button[type=submit]", text: "Zeitplan ersetzen"
       end
 
-      it "names the one deployment that would end" do
+      it "names the one deployment that would end, instead of the general replace warning" do
         post create_path, params: deployment_params
 
         body = Capybara.string(response.body)
         expect(body).to have_text "Ersetzt den Zeitplan: 1 Einsatz wird beendet."
         expect(body).to have_text "Marktplatz · Rathaus · Mo–Fr 9:00–12:00"
         expect(body).to have_no_text "geplant ab"
+        expect(body).to have_no_text "Achtung: Das Zuweisen ersetzt"
+      end
+
+      context "with a start the platform sent unreadable" do
+        let(:affected) { [planned.merge("starts_at" => "demnächst")] }
+
+        it "leaves out the planned start" do
+          post create_path, params: deployment_params
+
+          expect(response).to have_http_status(:conflict)
+          expect(Capybara.string(response.body)).to have_text "Spielplatz · ganztags"
+          expect(response.body).not_to include "geplant ab"
+        end
+      end
+
+      [nil, [], "kaputt", [["Marktplatz"]]].each do |listed|
+        context "with #{listed.inspect} as the list of deployments that would end" do
+          let(:affected) { listed }
+
+          it "still asks to confirm, with the general replace warning and without a list" do
+            post create_path, params: deployment_params
+
+            expect(response).to have_http_status(:conflict)
+            body = Capybara.string(response.body)
+            expect(body).to have_css "input[type=hidden][name='replace_schedule'][value='1']", visible: :all
+            expect(body).to have_css "button[type=submit]", text: "Zeitplan ersetzen"
+            expect(body).to have_text "Achtung: Das Zuweisen ersetzt"
+            expect(body).to have_no_text "Ersetzt den Zeitplan:"
+          end
+        end
+      end
+
+      context "with details that are not a hash" do
+        let(:replace_required) do
+          Mitmachbox::ConflictError.new(http_status: 409, api_code: "schedule_replace_required", details: [running])
+        end
+
+        it "still asks to confirm" do
+          post create_path, params: deployment_params
+
+          expect(response).to have_http_status(:conflict)
+          expect(Capybara.string(response.body)).to have_css "button[type=submit]", text: "Zeitplan ersetzen"
+        end
+      end
+
+      context "when the box is no longer among the boxes to assign" do
+        before do
+          allow(assignments).to receive(:list).and_return({ "data" => [], "meta" => { "total_pages" => 1 } })
+        end
+
+        it "returns to the tab with the not-found message instead of asking" do
+          post create_path, params: deployment_params
+
+          expect(response).to redirect_to(tab_path)
+          expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.not_found", locale: :de)
+        end
       end
 
       context "with two deployments" do
@@ -191,6 +248,63 @@ describe "Adm Mitmachbox deployments", type: :request do
         expect(response).to redirect_to(tab_path)
         expect(flash[:notice]).to eq t_dep("created")
       end
+
+      it "keeps the plain notice when the box's next sync time cannot be read" do
+        device["next_sync_by"] = "irgendwann"
+
+        post create_path, params: deployment_params
+
+        expect(response).to redirect_to(tab_path)
+        expect(flash[:notice]).to eq t_dep("created")
+      end
+
+      it "counts from the start of a loan that begins later, as the platform's survey page does" do
+        device["next_sync_by"] = "2026-11-28T14:07:00+01:00"
+        assignment["starts_at"] = "2026-12-01T00:00:00Z"
+
+        post create_path, params: deployment_params
+
+        expect(flash[:notice]).to eq t_dep("created")
+      end
+    end
+  end
+
+  describe "when the phase's survey is not in a project of this instance on the platform" do
+    let(:foreign_project) { Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project") }
+    let(:own) { { "id" => 9, "survey_id" => survey_id, "location" => "Rathaus" } }
+    let(:deployments) do
+      instance_double(Mitmachbox::Resources::Deployments, find: own, create: nil, update: nil, delete: nil)
+    end
+    let(:message) do
+      "Die Umfrage dieser Phase ist auf der Mitmachbox-Plattform keinem Projekt dieser Instanz zugeordnet."
+    end
+    let(:member_path) { adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, 9) }
+
+    it "says so when assigning a box" do
+      allow(deployments).to receive(:create).and_raise(foreign_project)
+
+      post create_path, params: deployment_params
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq message
+    end
+
+    it "says so when changing the location" do
+      allow(deployments).to receive(:update).and_raise(foreign_project)
+
+      patch member_path, params: { deployment: { location: "Markt" } }
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq message
+    end
+
+    it "says so when ending the deployment" do
+      allow(deployments).to receive(:delete).and_raise(foreign_project)
+
+      delete member_path
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq message
     end
   end
 end

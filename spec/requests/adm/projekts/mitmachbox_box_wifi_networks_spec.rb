@@ -83,14 +83,16 @@ describe "Adm Mitmachbox box Wi-Fi networks", type: :request do
       body = Capybara.string(response.body)
       expect(body).to have_css "h1", text: "WLAN hinzufügen"
       expect(body).to have_field "Name des Netzes (SSID)"
-      expect(body).to have_css "input#wifi_network_ssid[maxlength='32']"
+      expect(body).to have_css "input#wifi_network_ssid[maxlength='32'][autocomplete='off']"
       expect(body).to have_text "8 bis 63 Zeichen. Das Passwort wird auf der Box gespeichert und hier nie wieder angezeigt."
       expect(body).to have_field "Offenes Netz (ohne Passwort)", type: "checkbox", checked: false
       expect(body).to have_css "form[data-turbo='false'][action='#{create_path}']"
       password = body.find("input#wifi_network_password")
       expect(password[:type]).to eq "password"
       expect(password[:maxlength]).to eq "63"
-      expect(password[:autocomplete]).to eq "off"
+      # "off" is ignored on password fields; "new-password" keeps the browser
+      # from filling in the admin's own saved Consul login.
+      expect(password[:autocomplete]).to eq "new-password"
       expect(password["data-1p-ignore"]).to be_present
       expect(password["data-lpignore"]).to eq "true"
       expect(password[:value]).to be_nil
@@ -196,7 +198,7 @@ describe "Adm Mitmachbox box Wi-Fi networks", type: :request do
       expect(body).not_to have_field "Name des Netzes (SSID)"
       expect(body).to have_css "form[data-turbo='false'][action='#{member_path}']"
       password = body.find("input#wifi_network_password")
-      expect(password[:autocomplete]).to eq "off"
+      expect(password[:autocomplete]).to eq "new-password"
       expect(password["data-1p-ignore"]).to be_present
       expect(password[:value]).to be_nil
     end
@@ -420,6 +422,28 @@ describe "Adm Mitmachbox box Wi-Fi networks", type: :request do
                                "[data-turbo-confirm='Die Box vergisst „Foyer“ beim nächsten Abgleich.']", text: "Löschen"
     end
 
+    it "names the network in each row button's accessible name, without changing the visible text" do
+      body = page
+
+      expect(body).to have_css "a[href='#{move_down_path(11)}'][aria-label='Nach unten: Rathaus-Gast']", text: "Nach unten"
+      expect(body).to have_css "a[href='#{move_up_path(12)}'][aria-label='Nach oben: Offen-Netz']", text: "Nach oben"
+      expect(body).to have_css "a[href='#{edit_path(11)}'][aria-label='Passwort ersetzen: Rathaus-Gast']",
+                               text: "Passwort ersetzen"
+      expect(body).to have_css "a[href='#{edit_path(12)}'][aria-label='Passwort setzen: Offen-Netz']",
+                               text: "Passwort setzen"
+      expect(body).to have_css "a[href='#{member_path(13)}'][aria-label='Löschen: Foyer']", text: "Löschen"
+    end
+
+    it "escapes a network name with HTML" do
+      networks.first["ssid"] = "<b>Gast</b><script>alert(1)</script>"
+
+      get box_path
+
+      expect(response.body).not_to include "<b>Gast</b>"
+      expect(response.body).not_to include "<script>alert(1)</script>"
+      expect(response.body).to include "&lt;b&gt;Gast&lt;/b&gt;"
+    end
+
     it "has no move up on the first row and no move down on the last" do
       body = page
 
@@ -465,6 +489,21 @@ describe "Adm Mitmachbox box Wi-Fi networks", type: :request do
       %w[Nach\ oben Nach\ unten Passwort\ ersetzen Passwort\ setzen Löschen].each do |text|
         expect(body).not_to have_css "a", text: text
       end
+    end
+  end
+
+  describe "without the right to update the phase" do
+    let(:user) { create(:user) }
+
+    before { login_as(user) }
+
+    it "refuses the way the other phase actions do, writing nothing" do
+      post create_path, params: { wifi_network: { ssid: "Gast", password: "geheim123", open: "0" } }
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq I18n.t("adm.not_authorized")
+      expect(wifi_networks).not_to have_received(:create)
+      expect(assignments).not_to have_received(:find)
     end
   end
 

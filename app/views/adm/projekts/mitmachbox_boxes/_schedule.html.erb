@@ -46,27 +46,26 @@
       <% else %>
         <ul class="list-unstyled mb-0">
           <% windows.each do |window| %>
-            <% running = mitmachbox_window_running?(window, deployment, now) %>
-            <% tag = mitmachbox_window_tag(window, deployment, now, normal_seconds: normal_seconds) %>
-            <% mb = Mitmachbox::ScheduleEstimate.window_mb(window, normal_seconds: normal_seconds, now: now) %>
             <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
               <span class="kern-body kern-body--small">
                 <%= t("#{scope}.schedule.window_line",
                       label: window["label"],
                       interval: mitmachbox_interval_label(window["interval"], normal_seconds, short: true)) %>
               </span>
-              <span class="kern-badge kern-badge--small"><%= tag %></span>
-              <%# A running window also costs data: its volume stands next to "läuft gerade". %>
-              <% if mb && running %>
-                <span class="kern-badge kern-badge--small"><%= t("#{scope}.window.estimate", mb: mitmachbox_mb(mb)) %></span>
+              <% mitmachbox_window_badges(window, deployment, now, normal_seconds: normal_seconds).each do |badge| %>
+                <span class="kern-badge kern-badge--small"><%= badge %></span>
               <% end %>
               <% if own_deployment && schedule_editable? %>
+                <% change_text = t("#{scope}.schedule.change_window") %>
                 <%= kern_link_button(edit_adm_projekts_phase_mitmachbox_box_window_path(@projekt_phase, box_param, window["id"], deployment_id: deployment["id"]),
-                                     text: t("#{scope}.schedule.change_window"), style: :tertiary, class: "kern-btn--compact") %>
+                                     text: change_text, style: :tertiary, class: "kern-btn--compact",
+                                     aria: { label: "#{change_text}: #{window["label"]}" }) %>
+                <% delete_text = t("#{scope}.schedule.delete_window") %>
                 <% confirm = t("#{scope}.window.delete_confirm", label: window["label"]) %>
                 <% confirm += t("#{scope}.window.delete_confirm_last") if windows.one? %>
                 <%= kern_link_button(adm_projekts_phase_mitmachbox_box_window_path(@projekt_phase, box_param, window["id"], deployment_id: deployment["id"]),
-                                     text: t("#{scope}.schedule.delete_window"), style: :tertiary, class: "kern-btn--compact",
+                                     text: delete_text, style: :tertiary, class: "kern-btn--compact",
+                                     aria: { label: "#{delete_text}: #{window["label"]}" },
                                      data: { turbo_method: :delete, turbo_confirm: confirm }) %>
               <% end %>
             </li>
@@ -78,8 +77,11 @@
 
   <% if @deployments.any? %>
     <% plan = Mitmachbox::ScheduleEstimate.plan(deployments: @deployments, normal_seconds: normal_seconds, now: now) %>
-    <p class="kern-body kern-body--small mb-1"><%= t("#{scope}.plan.footer", mb: mitmachbox_mb(plan[:total_mb])) %></p>
-    <p class="kern-body kern-body--small mb-3"><%= t("#{scope}.plan.baseline", mb: mitmachbox_mb(plan[:baseline_mb])) %></p>
+    <%# As on the platform: the estimate only while a window still counts; the budget warning regardless. %>
+    <% if mitmachbox_counted_windows?(@deployments, now, normal_seconds: normal_seconds) %>
+      <p class="kern-body kern-body--small mb-1"><%= t("#{scope}.plan.footer", mb: mitmachbox_mb(plan[:total_mb])) %></p>
+      <p class="kern-body kern-body--small mb-3"><%= t("#{scope}.plan.baseline", mb: mitmachbox_mb(plan[:baseline_mb])) %></p>
+    <% end %>
     <% if plan[:over_budget] %>
       <%= kern_alert(title: t("#{scope}.plan.over_budget", mb: mitmachbox_mb(plan[:total_mb])), style: :warning) %>
     <% end %>

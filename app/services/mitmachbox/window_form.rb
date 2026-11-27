@@ -21,6 +21,7 @@ class Mitmachbox::WindowForm
   validate :weekdays_present, if: :weekly?
   validate :date_present, if: :once?
   validate :end_after_start
+  validate :minutes_on_grid
 
   # The defaults of a new window: Monday to Friday, 9:00 to 12:00, normal.
   def initialize(attributes = {})
@@ -103,6 +104,17 @@ class Mitmachbox::WindowForm
       date.present? && Date.iso8601(date).present?
     rescue Date::Error
       false
+    end
+
+    # The selects offer only the quarter-hour grid; another value comes from
+    # a crafted request. A missing value is the end-after-start check's.
+    def minutes_on_grid
+      if starts_at_minute && !START_MINUTES.include?(starts_at_minute)
+        errors.add(:starts_at_minute, I18n.t("#{I18N_SCOPE}.grid"))
+      end
+      return if ends_at_minute.nil? || END_MINUTES.include?(ends_at_minute)
+
+      errors.add(:ends_at_minute, I18n.t("#{I18N_SCOPE}.grid"))
     end
 
     def end_after_start

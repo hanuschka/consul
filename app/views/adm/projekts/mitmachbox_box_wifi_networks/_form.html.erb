@@ -17,11 +17,12 @@
     <%= f.text_field :ssid, label: t("#{scope}.ssid_label"), maxlength: 32, autocomplete: "off" %>
   <% end %>
 
-  <%# The password is write-only: no value attribute, and password managers stay out. %>
+  <%# The password is write-only: no value attribute, and password managers stay out. "off" is ignored on
+      password fields; "new-password" keeps the browser from filling in the admin's own Consul login. %>
   <%= f.password_field :password,
         label: t("#{scope}.#{@network ? "new_password_label" : "password_label"}"),
         hint: t("#{scope}.password_hint"),
-        maxlength: 63, autocomplete: "off", data: { "1p-ignore": true, lpignore: "true" } %>
+        maxlength: 63, autocomplete: "new-password", data: { "1p-ignore": true, lpignore: "true" } %>
 
   <%= f.check_box :open, label: t("#{scope}.open_label") %>
 

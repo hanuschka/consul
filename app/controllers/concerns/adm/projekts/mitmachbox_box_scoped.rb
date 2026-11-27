@@ -29,7 +29,7 @@ module Adm::Projekts::MitmachboxBoxScoped
       return redirect_to_tab_not_found if @assignment["status"] == "ended"
 
       @deployments = servable_deployments.sort_by do |deployment|
-        [deployment["status"] == "active" ? 0 : 1, deployment["starts_at"]]
+        [deployment["status"] == "active" ? 0 : 1, deployment["starts_at"].to_s]
       end
       @own_deployments = @deployments.select do |deployment|
         deployment["survey_id"].to_s == @projekt_phase.mitmachbox_survey_id.to_s

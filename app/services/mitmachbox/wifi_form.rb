@@ -7,7 +7,7 @@ class Mitmachbox::WifiForm
   include ActiveModel::Model
 
   MAX_NETWORKS = 5
-  I18N_SCOPE ="adm.projekts.mitmachbox.boxes.wifi_form.errors".freeze
+  I18N_SCOPE = "adm.projekts.mitmachbox.boxes.wifi_form.errors".freeze
 
   attr_reader :ssid, :open
   attr_accessor :password

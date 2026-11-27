@@ -23,9 +23,11 @@ module Mitmachbox::NextSyncNote
     end
     return nil if starts_at >= by
 
-    rounded = Time.zone.at((by.to_i / QUARTER_HOUR.to_f).ceil * QUARTER_HOUR).in_time_zone(Mitmachbox::TIME_ZONE)
+    # Exact to the fraction of a second: 14:15:00.2 rounds up to 14:30.
+    rounded = Time.zone.at((by.to_r / QUARTER_HOUR).ceil * QUARTER_HOUR).in_time_zone(Mitmachbox::TIME_ZONE)
     I18n.t("adm.projekts.mitmachbox.boxes.next_sync.upcoming",
-           date: rounded.strftime("%d.%m."), time: rounded.strftime("%H:%M"))
+           date: I18n.l(rounded, format: I18n.t("adm.projekts.mitmachbox.boxes.next_sync.date_format")),
+           time: I18n.l(rounded, format: I18n.t("adm.projekts.mitmachbox.boxes.next_sync.time_format")))
   end
 
   # When a window plays for the first time: a one-off window on its date, a
@@ -38,7 +40,7 @@ module Mitmachbox::NextSyncNote
     minute = local.hour * 60 + local.min
     8.times do |offset|
       day = local.to_date + offset
-      next unless window["weekdays"].include?(day.cwday)
+      next unless Array(window["weekdays"]).include?(day.cwday)
       next if offset.zero? && minute >= window["ends_at_minute"]
       return moment(day, minute) if offset.zero? && minute >= window["starts_at_minute"]
 

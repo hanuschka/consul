@@ -461,6 +461,8 @@ en:
           next_sync:
             overdue: The box picks up the deployment at its next sync. To sync at once, hold keys 1 and 3 on the box for ten seconds.
             upcoming: The box picks up the deployment by %{date} at %{time} at the latest. To sync at once, hold keys 1 and 3 on the box for ten seconds.
+            date_format: "%b %-d"
+            time_format: "%H:%M"
           facts:
             box: Box
             location: Location
@@ -503,6 +505,7 @@ en:
               weekdays: Please choose at least one weekday.
               date: Please choose a date.
               end_after_start: The end must be after the start.
+              grid: Please choose a time on the quarter-hour grid.
           plan:
             footer: "Estimated over mobile data: about %{mb} MB per month (based on the plan for the next 30 days, assuming 6 KB per sync; nothing counts over Wi-Fi)."
             baseline: "of which base load outside the time windows ≈ %{mb} MB"
@@ -565,6 +568,7 @@ en:
           project_archived: The project is archived on the Mitmachbox platform.
           invalid_project: The project data was rejected by the Mitmachbox platform.
           foreign_project: The survey belongs to a different project on the Mitmachbox platform and cannot be linked.
+          deployment_foreign_project: On the Mitmachbox platform, this phase's survey is not in any project of this instance.
           duplicate_protection_locked: The protection can only be changed while the survey is not running.
           invalid_duplicate_protection: That protection level does not exist.
           codes_off: Participation codes are only possible at the Participation codes level.

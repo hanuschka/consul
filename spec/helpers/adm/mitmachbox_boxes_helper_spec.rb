@@ -102,6 +102,23 @@ describe Adm::MitmachboxBoxesHelper do
     it "shows the Berlin date" do
       expect(helper.mitmachbox_period_text({ "starts_at" => "2026-10-31T23:30:00Z", "ends_at" => nil })).to eq("seit 01.11.2026")
     end
+
+    it "shows a dash for a start that is missing or unreadable, and drops an unreadable end" do
+      expect(helper.mitmachbox_period_text({ "starts_at" => nil, "ends_at" => nil })).to eq("–")
+      expect(helper.mitmachbox_period_text({ "starts_at" => "bald", "ends_at" => "2026-11-30T22:59:00Z" })).to eq("–")
+      expect(helper.mitmachbox_period_text({ "starts_at" => "2026-11-01T08:00:00Z", "ends_at" => "später" }))
+        .to eq("seit 01.11.2026")
+    end
+  end
+
+  describe "#mitmachbox_time" do
+    it "reads an ISO time and gives nil for a missing or unreadable one" do
+      expect(helper.mitmachbox_time("2026-11-01T08:00:00Z")).to eq(Time.utc(2026, 11, 1, 8, 0))
+      expect(helper.mitmachbox_time(nil)).to be_nil
+      expect(helper.mitmachbox_time("")).to be_nil
+      expect(helper.mitmachbox_time("gestern")).to be_nil
+      expect(helper.mitmachbox_time(42)).to be_nil
+    end
   end
 
   describe "#mitmachbox_interval_label" do
@@ -126,7 +143,7 @@ describe Adm::MitmachboxBoxesHelper do
     end
   end
 
-  describe "#mitmachbox_window_tag" do
+  describe "#mitmachbox_window_badges" do
     def window(attrs = {})
       {
         "kind" => "weekly", "date" => nil, "weekdays" => [1, 2, 3, 4, 5],
@@ -136,29 +153,35 @@ describe Adm::MitmachboxBoxesHelper do
 
     let(:active) { { "status" => "active" } }
 
-    it "says running while an active deployment's window covers the Berlin time" do
-      expect(helper.mitmachbox_window_tag(window, active, now, normal_seconds: 43_200)).to eq("läuft gerade")
+    it "says running while an active deployment's window covers the Berlin time, and still names its volume" do
+      expect(helper.mitmachbox_window_badges(window, active, now, normal_seconds: 43_200))
+        .to eq(["läuft gerade", "≈ 1,6 MB/Monat"])
     end
 
     it "estimates the volume outside the window time" do
       outside = window("starts_at_minute" => 840, "ends_at_minute" => 960)
       # 8 syncs a day x 5 weekdays x 365.25 / 12 / 7 x 6 KB
-      expect(helper.mitmachbox_window_tag(outside, active, now, normal_seconds: 43_200)).to eq("≈ 1,0 MB/Monat")
+      expect(helper.mitmachbox_window_badges(outside, active, now, normal_seconds: 43_200)).to eq(["≈ 1,0 MB/Monat"])
     end
 
     it "does not say running for a deployment that has not started" do
       scheduled = { "status" => "scheduled" }
-      expect(helper.mitmachbox_window_tag(window, scheduled, now, normal_seconds: 43_200)).to eq("≈ 1,6 MB/Monat")
+      expect(helper.mitmachbox_window_badges(window, scheduled, now, normal_seconds: 43_200)).to eq(["≈ 1,6 MB/Monat"])
     end
 
-    it "says over for a one-off window of a past day" do
+    it "says over for a one-off window of a past day, without a volume" do
       once = window("kind" => "once", "date" => "2026-11-26", "weekdays" => [])
-      expect(helper.mitmachbox_window_tag(once, active, now, normal_seconds: 43_200)).to eq("vorbei")
+      expect(helper.mitmachbox_window_badges(once, active, now, normal_seconds: 43_200)).to eq(["vorbei"])
     end
 
     it "says running for a one-off window of today that covers the time" do
       once = window("kind" => "once", "date" => "2026-11-27", "weekdays" => [])
-      expect(helper.mitmachbox_window_tag(once, active, now, normal_seconds: 43_200)).to eq("läuft gerade")
+      expect(helper.mitmachbox_window_badges(once, active, now, normal_seconds: 43_200).first).to eq("läuft gerade")
+    end
+
+    it "copes with a weekly window without weekdays" do
+      expect(helper.mitmachbox_window_badges(window("weekdays" => nil), active, now, normal_seconds: 43_200))
+        .to eq(["≈ 0,0 MB/Monat"])
     end
   end
 
@@ -184,6 +207,10 @@ describe Adm::MitmachboxBoxesHelper do
 
     it "is false for a deployment that is not active" do
       expect(helper.mitmachbox_window_running?(window, { "status" => "scheduled" }, now)).to be false
+    end
+
+    it "is false for a weekly window without weekdays" do
+      expect(helper.mitmachbox_window_running?(window.merge("weekdays" => nil), { "status" => "active" }, now)).to be false
     end
 
     it "is true for a one-off window on its date and false on another" do

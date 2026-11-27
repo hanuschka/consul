@@ -65,13 +65,26 @@ class Adm::Projekts::MitmachboxDeploymentsController < Adm::Projekts::BaseContro
     end
 
     # The platform ends a schedule it would replace only after confirmation:
-    # show what would end and offer to resend with replace_schedule.
+    # show what would end and offer to resend with replace_schedule. The
+    # confirmation does not depend on the list: without one it still asks.
+    # A box that can no longer be assigned is not asked about.
     def render_replace_confirmation(error, assignment_id, location)
       @assignments = selectable_assignments
+      unless @assignments.any? { |assignment| assignment["id"].to_s == assignment_id.to_s }
+        return redirect_to deployments_tab_path, alert: t("adm.projekts.mitmachbox.errors.not_found")
+      end
+
       @deployment = { "assignment_id" => assignment_id, "location" => location }
-      @replaced_rows = replaced_rows(error.details&.dig("deployments") || [])
+      @replace_required = true
+      @replaced_rows = replaced_rows(replaced_deployments(error.details))
       @breadcrumbs = breadcrumbs_for_action(t("adm.projekts.mitmachbox_deployments.new.title"))
       render :new, status: :conflict
+    end
+
+    # details.deployments of the 409, as far as it is a list of hashes.
+    def replaced_deployments(details)
+      deployments = details.is_a?(Hash) ? details["deployments"] : nil
+      deployments.is_a?(Array) ? deployments.grep(Hash) : []
     end
 
     def replaced_rows(deployments)
@@ -87,19 +100,21 @@ class Adm::Projekts::MitmachboxDeploymentsController < Adm::Projekts::BaseContro
       end
     end
 
-    # The assignment succeeded, so a box that cannot be read afterwards only
-    # drops the note. The deployment starts now (as in the platform's dialog).
+    # The assignment succeeded, so a box that cannot be read afterwards (or
+    # reports an unreadable time) only drops the note. The deployment starts
+    # now, or with a loan that begins later (as on the platform's survey page).
     def created_notice(assignment_id, now)
       [t("adm.projekts.mitmachbox.deployments.created"), next_sync_note(assignment_id, now)].compact.join(" ")
     end
 
     def next_sync_note(assignment_id, now)
-      device = mitmachbox_client.assignments.find(assignment_id)["device"]
+      assignment = mitmachbox_client.assignments.find(assignment_id)
+      device = assignment["device"]
       return if device.nil? || device["normal_sync_seconds"].nil?
 
       Mitmachbox::NextSyncNote.text(next_sync_by: device["next_sync_by"], normal_seconds: device["normal_sync_seconds"],
-                                    starts_at: now, now: now)
-    rescue Mitmachbox::Error
+                                    starts_at: [now, parse_time(assignment["starts_at"])].compact.max, now: now)
+    rescue Mitmachbox::Error, ArgumentError, TypeError
       nil
     end
 

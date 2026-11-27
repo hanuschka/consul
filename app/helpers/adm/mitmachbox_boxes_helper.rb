@@ -29,10 +29,13 @@ module Adm::MitmachboxBoxesHelper
     end
   end
 
-  # "seit 01.11.2026 bis 30.11.2026"; "ab" while the deployment has not started.
+  # "seit 01.11.2026 bis 30.11.2026"; "ab" while the deployment has not started;
+  # "–" without a readable start.
   def mitmachbox_period_text(deployment)
-    starts_at = Time.iso8601(deployment["starts_at"])
-    ends_at = deployment["ends_at"].presence && Time.iso8601(deployment["ends_at"])
+    starts_at = mitmachbox_time(deployment["starts_at"])
+    return "–" if starts_at.nil?
+
+    ends_at = mitmachbox_time(deployment["ends_at"])
     prefix = starts_at > Time.current ? "from" : "since"
     key = ends_at ? "#{prefix}_until" : prefix
     t("#{I18N_SCOPE}.period.#{key}", from: mitmachbox_date(starts_at), to: ends_at && mitmachbox_date(ends_at))
@@ -47,14 +50,30 @@ module Adm::MitmachboxBoxesHelper
     t("#{I18N_SCOPE}.interval.#{short_normal ? 'normal_short_box' : interval}")
   end
 
-  # "läuft gerade", "vorbei" or "≈ 1,2 MB/Monat". normal_seconds is the
-  # box's normal_sync_seconds.
-  def mitmachbox_window_tag(window, deployment, now, normal_seconds:)
-    mb = Mitmachbox::ScheduleEstimate.window_mb(window, normal_seconds: normal_seconds, now: now)
-    return t("#{I18N_SCOPE}.window.past") if mb.nil?
-    return t("#{I18N_SCOPE}.window.running") if mitmachbox_window_running?(window, deployment, now)
+  # A time of the platform's API; nil when missing or unreadable.
+  def mitmachbox_time(iso)
+    iso.present? ? Time.iso8601(iso.to_s) : nil
+  rescue ArgumentError
+    nil
+  end
 
-    t("#{I18N_SCOPE}.window.estimate", mb: mitmachbox_mb(mb))
+  # The badges of a window: ["vorbei"], ["≈ 1,2 MB/Monat"] or, while it runs,
+  # ["läuft gerade", "≈ 1,2 MB/Monat"] (a running window costs data too, as on
+  # the platform). normal_seconds is the box's normal_sync_seconds.
+  def mitmachbox_window_badges(window, deployment, now, normal_seconds:)
+    mb = Mitmachbox::ScheduleEstimate.window_mb(window, normal_seconds: normal_seconds, now: now)
+    return [t("#{I18N_SCOPE}.window.past")] if mb.nil?
+
+    estimate = t("#{I18N_SCOPE}.window.estimate", mb: mitmachbox_mb(mb))
+    mitmachbox_window_running?(window, deployment, now) ? [t("#{I18N_SCOPE}.window.running"), estimate] : [estimate]
+  end
+
+  # Whether any window of the deployments still counts in the estimate (a
+  # one-off window whose day is over does not).
+  def mitmachbox_counted_windows?(deployments, now, normal_seconds:)
+    deployments.flat_map { |deployment| Array(deployment["windows"]) }.any? do |window|
+      !Mitmachbox::ScheduleEstimate.window_mb(window, normal_seconds: normal_seconds, now: now).nil?
+    end
   end
 
   # A window runs only while its deployment is active and the Berlin wall
@@ -102,7 +121,7 @@ module Adm::MitmachboxBoxesHelper
   def mitmachbox_window_covers?(window, now)
     local = now.in_time_zone(Mitmachbox::TIME_ZONE)
     minute = local.hour * 60 + local.min
-    today = window["kind"] == "once" ? window["date"] == local.to_date.iso8601 : window["weekdays"].include?(local.to_date.cwday)
+    today = window["kind"] == "once" ? window["date"] == local.to_date.iso8601 : Array(window["weekdays"]).include?(local.to_date.cwday)
     today && minute >= window["starts_at_minute"] && minute < window["ends_at_minute"]
   end
 end

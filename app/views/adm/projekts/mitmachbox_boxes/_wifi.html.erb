@@ -27,21 +27,27 @@
             <%= network["has_password"] ? t("#{scope}.wifi.has_password") : t("#{scope}.wifi.open_network") %>
           </span>
           <% if wifi_editable? %>
+            <%# Each row's buttons repeat the same texts: the accessible name adds the network. %>
             <% unless index.zero? %>
+              <% text = t("#{scope}.wifi.move_up") %>
               <%= kern_link_button(move_up_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
-                                   text: t("#{scope}.wifi.move_up"), style: :tertiary, class: "kern-btn--compact",
-                                   data: { turbo_method: :patch }) %>
+                                   text: text, style: :tertiary, class: "kern-btn--compact",
+                                   aria: { label: "#{text}: #{network["ssid"]}" }, data: { turbo_method: :patch }) %>
             <% end %>
             <% unless index == @wifi_networks.size - 1 %>
+              <% text = t("#{scope}.wifi.move_down") %>
               <%= kern_link_button(move_down_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
-                                   text: t("#{scope}.wifi.move_down"), style: :tertiary, class: "kern-btn--compact",
-                                   data: { turbo_method: :patch }) %>
+                                   text: text, style: :tertiary, class: "kern-btn--compact",
+                                   aria: { label: "#{text}: #{network["ssid"]}" }, data: { turbo_method: :patch }) %>
             <% end %>
+            <% text = t("#{scope}.wifi.#{network["has_password"] ? "replace_password" : "set_password"}") %>
             <%= kern_link_button(edit_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
-                                 text: t("#{scope}.wifi.#{network["has_password"] ? "replace_password" : "set_password"}"),
-                                 style: :tertiary, class: "kern-btn--compact") %>
+                                 text: text, style: :tertiary, class: "kern-btn--compact",
+                                 aria: { label: "#{text}: #{network["ssid"]}" }) %>
+            <% text = t("#{scope}.wifi.delete") %>
             <%= kern_link_button(adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
-                                 text: t("#{scope}.wifi.delete"), style: :tertiary, class: "kern-btn--compact",
+                                 text: text, style: :tertiary, class: "kern-btn--compact",
+                                 aria: { label: "#{text}: #{network["ssid"]}" },
                                  data: { turbo_method: :delete, turbo_confirm: t("#{scope}.wifi.delete_confirm", ssid: network["ssid"]) }) %>
           <% end %>
         </li>

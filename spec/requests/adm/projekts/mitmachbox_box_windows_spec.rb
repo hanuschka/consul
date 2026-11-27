@@ -294,6 +294,52 @@ describe "Adm Mitmachbox box time windows", type: :request do
       expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.connection", locale: :de)
     end
 
+    context "when the phase's survey is not in a project of this instance on the platform" do
+      let(:foreign_project) { Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project") }
+      let(:deployment_foreign_text) do
+        "Die Umfrage dieser Phase ist auf der Mitmachbox-Plattform keinem Projekt dieser Instanz zugeordnet."
+      end
+
+      it "says so on the box page for a window of the fixed deployment, and the box page renders" do
+        allow(windows).to receive(:create).and_raise(foreign_project)
+        allow(client).to receive(:wifi_networks)
+          .and_return(instance_double(Mitmachbox::Resources::WifiNetworks, list: { "data" => [] }))
+
+        post create_path, params: { deployment_id: 9, window: window_params }
+
+        expect(response).to redirect_to(box_path)
+        expect(flash[:alert]).to eq deployment_foreign_text
+        follow_redirect!
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include deployment_foreign_text
+      end
+
+      it "says so for a window that would start a new deployment" do
+        allow(deployments).to receive(:create).and_raise(foreign_project)
+
+        post create_path, params: { window: window_params.merge(location: "Bibliothek") }
+
+        expect(response).to redirect_to(box_path)
+        expect(flash[:alert]).to eq deployment_foreign_text
+      end
+    end
+
+    it "re-renders a time off the quarter-hour grid, and writes nothing" do
+      post create_path, params: { window: window_params.merge(starts_at_minute: "605", ends_at_minute: "700") }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(Capybara.string(response.body)).to have_text "Bitte wählen Sie eine Uhrzeit im Viertelstundentakt."
+      expect(windows).not_to have_received(:create)
+      expect(deployments).not_to have_received(:create)
+    end
+
+    it "refuses a request without the window's fields, and writes nothing" do
+      expect { post create_path, params: { location: "Rathaus" } }.to raise_error(ActionController::ParameterMissing)
+
+      expect(windows).not_to have_received(:create)
+      expect(deployments).not_to have_received(:create)
+    end
+
     it "redirects to the box page when the box lacks the schedule capability, writing nothing" do
       device["capabilities"] = []
 
@@ -393,6 +439,25 @@ describe "Adm Mitmachbox box time windows", type: :request do
         post create_path, params: { window: window_params.merge(location: "Rathaus") }
 
         expect(flash[:notice]).to eq "Zeitfenster angelegt."
+      end
+
+      it "still reports the save when the box's next sync time cannot be read" do
+        device["next_sync_by"] = "morgen früh"
+
+        post create_path, params: { window: window_params.merge(location: "Rathaus") }
+
+        expect(response).to redirect_to(box_path)
+        expect(flash[:notice]).to eq "Zeitfenster angelegt."
+      end
+
+      it "ignores an unreadable start of the deployment" do
+        device["next_sync_by"] = "2026-11-28T14:07:00+01:00"
+        own_deployment["starts_at"] = "bald"
+
+        post create_path, params: { window: window_params.merge(location: "Rathaus") }
+
+        expect(response).to redirect_to(box_path)
+        expect(flash[:notice]).to start_with "Zeitfenster angelegt. Die Box holt den Einsatz spätestens am 28.11. um 14:15 ab."
       end
     end
   end

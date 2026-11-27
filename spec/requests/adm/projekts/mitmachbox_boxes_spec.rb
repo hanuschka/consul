@@ -188,6 +188,42 @@ describe "Adm Mitmachbox box page", type: :request do
       expect(body).not_to have_text "mehr als das Budget von 4 MB"
     end
 
+    it "shows no plan footer for a box whose deployments all run all day, like the platform" do
+      own_deployment["windows"] = []
+
+      body = page
+
+      expect(body).not_to have_text "Geschätzt über Mobilfunk"
+      expect(body).not_to have_text "davon Grundlast"
+    end
+
+    it "shows no plan footer when every window is over" do
+      own_deployment["windows"] = [window.merge("kind" => "once", "date" => "2026-11-20", "weekdays" => [])]
+
+      travel_to Time.find_zone("Europe/Berlin").local(2026, 11, 27, 10, 0) do
+        body = page
+
+        expect(body).not_to have_text "Geschätzt über Mobilfunk"
+        expect(body).not_to have_text "davon Grundlast"
+      end
+    end
+
+    it "copes with dates and weekdays the platform did not send" do
+      device["last_synced_at"] = "gestern"
+      own_deployment["starts_at"] = nil
+      own_deployment["windows"] = [window.merge("weekdays" => nil)]
+      device["capabilities"] = nil
+
+      get box_path
+
+      expect(response).to have_http_status(:ok)
+      body = Capybara.string(response.body)
+      expect(body).to have_text t_box("facts.never_synced")
+      expect(body).to have_text "Marktplatz · Rathaus · –"
+      expect(body).to have_text "Mo–Fr 9:00–12:00"
+      expect(body).to have_text t_box("schedule.needs_firmware")
+    end
+
     it "warns when the plan exceeds the budget" do
       own_deployment["windows"] = [window.merge("interval" => "live", "starts_at_minute" => 0,
                                                 "ends_at_minute" => 1440, "weekdays" => [1, 2, 3, 4, 5, 6, 7])]
@@ -228,6 +264,15 @@ describe "Adm Mitmachbox box page", type: :request do
         expect(body).to have_link t_box("schedule.change_window"), href: edit_window_path
         expect(body).to have_link t_box("schedule.delete_window"), href: delete_window_path
         expect(body).to have_css "a[href='#{delete_window_path}'][data-turbo-method='delete']"
+      end
+
+      it "names the window in the buttons' accessible names, without changing the visible text" do
+        body = page
+
+        expect(body).to have_css "a[href='#{edit_window_path}'][aria-label='Ändern: Mo–Fr 9:00–12:00']",
+                                 text: t_box("schedule.change_window")
+        expect(body).to have_css "a[href='#{delete_window_path}'][aria-label='Löschen: Mo–Fr 9:00–12:00']",
+                                 text: t_box("schedule.delete_window")
       end
 
       it "confirms the deletion with the window's label, and adds the all-day sentence for the last window" do

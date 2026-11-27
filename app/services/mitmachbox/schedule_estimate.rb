@@ -27,7 +27,7 @@ module Mitmachbox::ScheduleEstimate
 
     minutes = window["ends_at_minute"] - window["starts_at_minute"]
     syncs_per_day = (minutes * 60.0) / interval_seconds(normal_seconds).fetch(window["interval"])
-    days_per_month = window["kind"] == "once" ? 1 : window["weekdays"].size * WEEKS_PER_MONTH
+    days_per_month = window["kind"] == "once" ? 1 : Array(window["weekdays"]).size * WEEKS_PER_MONTH
     syncs_per_day * days_per_month * KB_PER_SYNC / 1000.0
   end
 
@@ -91,7 +91,7 @@ module Mitmachbox::ScheduleEstimate
     if window["kind"] == "once"
       window["date"] == day.iso8601
     else
-      window["weekdays"].include?(day.cwday)
+      Array(window["weekdays"]).include?(day.cwday)
     end
   end
 

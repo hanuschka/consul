@@ -472,6 +472,8 @@ de:
           next_sync:
             overdue: Die Box holt den Einsatz beim nächsten Abgleich ab. Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten.
             upcoming: Die Box holt den Einsatz spätestens am %{date} um %{time} ab. Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten.
+            date_format: "%d.%m."
+            time_format: "%H:%M"
           facts:
             box: Box
             location: Standort
@@ -514,6 +516,7 @@ de:
               weekdays: Bitte wählen Sie mindestens einen Wochentag.
               date: Bitte wählen Sie ein Datum.
               end_after_start: Das Ende muss nach dem Beginn liegen.
+              grid: Bitte wählen Sie eine Uhrzeit im Viertelstundentakt.
           plan:
             footer: "Geschätzt über Mobilfunk: etwa %{mb} MB im Monat (nach dem Plan der nächsten 30 Tage, Annahme 6 KB je Abgleich; über WLAN zählt nichts)."
             baseline: "davon Grundlast außerhalb der Zeitfenster ≈ %{mb} MB"
@@ -576,6 +579,7 @@ de:
           project_archived: Das Projekt ist auf der Mitmachbox-Plattform archiviert.
           invalid_project: Die Projektdaten wurden von der Mitmachbox-Plattform abgelehnt.
           foreign_project: Die Umfrage gehört auf der Mitmachbox-Plattform zu einem fremden Projekt und kann nicht verknüpft werden.
+          deployment_foreign_project: Die Umfrage dieser Phase ist auf der Mitmachbox-Plattform keinem Projekt dieser Instanz zugeordnet.
           duplicate_protection_locked: Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.
           invalid_duplicate_protection: Diese Schutzstufe gibt es nicht.
           codes_off: Teilnahmecodes sind nur bei der Stufe Teilnahmecodes möglich.

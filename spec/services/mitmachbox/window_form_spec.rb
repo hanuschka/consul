@@ -67,6 +67,22 @@ describe Mitmachbox::WindowForm do
       end
     end
 
+    it "keeps start and end on the quarter-hour grid of the selects" do
+      form = described_class.new(starts_at_minute: 545, ends_at_minute: 1455)
+
+      expect(form).not_to be_valid
+      expect(form.errors[:starts_at_minute]).to eq ["Bitte wählen Sie eine Uhrzeit im Viertelstundentakt."]
+      expect(form.errors[:ends_at_minute]).to eq ["Bitte wählen Sie eine Uhrzeit im Viertelstundentakt."]
+    end
+
+    it "refuses a start of 24:00 and an end of 0:00, which the selects do not offer" do
+      form = described_class.new(starts_at_minute: 1440, ends_at_minute: 0)
+
+      expect(form).not_to be_valid
+      expect(form.errors[:starts_at_minute]).to eq ["Bitte wählen Sie eine Uhrzeit im Viertelstundentakt."]
+      expect(form.errors[:ends_at_minute]).to include "Bitte wählen Sie eine Uhrzeit im Viertelstundentakt."
+    end
+
     it "accepts a window until midnight" do
       expect(described_class.new(starts_at_minute: 1425, ends_at_minute: 1440)).to be_valid
     end

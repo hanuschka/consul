@@ -4,8 +4,9 @@
 # open or close a survey through dates nobody touched.
 #
 # A survey whose platform project belongs elsewhere (403 foreign_project) is
-# synced once more without the project, so title and dates still arrive; the
-# result is then a success with note :foreign_project.
+# not retried: the platform refuses every write to a survey outside this
+# instance's projects, so nothing arrives. The result is a success with note
+# :foreign_project and no data; the phase stays saved in Consul.
 #
 # Never raises Mitmachbox::Error: the phase is already saved in Consul, so a
 # platform outage must not turn the save into a failure. The error is handed
@@ -28,7 +29,7 @@ class Mitmachbox::SyncRemoteSurveyService < ApplicationService
     rescue Mitmachbox::ForbiddenError => e
       raise unless e.api_code == "foreign_project"
 
-      ServiceResult.new(success: true, data: update(attributes.except(:project)), note: :foreign_project)
+      ServiceResult.new(success: true, note: :foreign_project)
     end
   rescue Mitmachbox::Error => e
     ServiceResult.failure(error: e)

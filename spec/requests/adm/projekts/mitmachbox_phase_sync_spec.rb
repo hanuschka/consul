@@ -3,7 +3,7 @@ require "rails_helper"
 describe "Adm Mitmachbox phase sync", type: :request do
   let(:foreign_project_notice) do
     "Gespeichert. Die Umfrage gehört auf der Mitmachbox-Plattform zu einem anderen " \
-      "Projekt; nur Titel und Laufzeit wurden übernommen."
+      "Projekt; Titel und Laufzeit wurden dort nicht geändert."
   end
 
   let(:admin) { create(:administrator).user }
@@ -50,7 +50,7 @@ describe "Adm Mitmachbox phase sync", type: :request do
       expect(response.body).to include(%(target="flash-messages"))
     end
 
-    it "says that only title and run dates were taken over when the project belongs elsewhere" do
+    it "says that title and run dates were not changed on the platform when the project belongs elsewhere" do
       allow(Mitmachbox::SyncRemoteSurveyService).to receive(:call)
         .and_return(ServiceResult.new(success: true, note: :foreign_project))
 

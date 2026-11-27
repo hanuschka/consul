@@ -388,7 +388,7 @@ de:
               storniert: storniert
       mitmachbox:
         sync_failed: "Gespeichert. Die Mitmachbox-Plattform wurde nicht aktualisiert: %{message}"
-        sync_foreign_project: "Gespeichert. Die Umfrage gehört auf der Mitmachbox-Plattform zu einem anderen Projekt; nur Titel und Laufzeit wurden übernommen."
+        sync_foreign_project: "Gespeichert. Die Umfrage gehört auf der Mitmachbox-Plattform zu einem anderen Projekt; Titel und Laufzeit wurden dort nicht geändert."
         survey:
           created: Die Umfrage wurde angelegt.
           state_changed: "Der Status der Umfrage wurde geändert: %{state}."

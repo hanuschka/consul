@@ -2,7 +2,7 @@
 # The sync runs in the request, after the phase is saved; a failure comes back
 # as a turbo stream appended to flash-messages (like the WhatsApp webhook
 # warning), never as an error response. A survey whose platform project
-# belongs elsewhere is synced without the project and says so in a notice.
+# belongs elsewhere is not changed on the platform and says so in a notice.
 module Adm::Projekts::MitmachboxSurveySync
   extend ActiveSupport::Concern
   include Adm::Projekts::MitmachboxErrorMessages

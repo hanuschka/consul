@@ -43,26 +43,14 @@ describe Mitmachbox::SyncRemoteSurveyService do
     let(:foreign) { Mitmachbox::ForbiddenError.new(api_code: "foreign_project", api_message: "foreign") }
     let(:attributes) { Mitmachbox::SurveyAttributes.new(phase).to_h }
 
-    it "retries once without the project and succeeds with note :foreign_project" do
-      expect(surveys).to receive(:update).with("55", attributes).ordered.and_raise(foreign)
-      expect(surveys).to receive(:update).with("55", attributes.except(:project)).ordered.and_return("id" => 55)
+    it "returns the note without a second call" do
+      expect(surveys).to receive(:update).with("55", attributes).once.and_raise(foreign)
 
       result = call
 
       expect(result).to be_success
       expect(result.note).to eq :foreign_project
-      expect(result.data).to eq("id" => 55)
-    end
-
-    it "fails with the retry's error when the retry fails too" do
-      down = Mitmachbox::ConnectionError.new("down")
-      allow(surveys).to receive(:update).with("55", attributes).and_raise(foreign)
-      allow(surveys).to receive(:update).with("55", attributes.except(:project)).and_raise(down)
-
-      result = call
-
-      expect(result).not_to be_success
-      expect(result.error).to be(down)
+      expect(result.error).to be_nil
     end
 
     it "does not retry another forbidden error" do

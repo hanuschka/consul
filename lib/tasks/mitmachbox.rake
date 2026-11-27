@@ -60,7 +60,8 @@ namespace :mitmachbox do
                                                         include_schedule: sync_dates)
 
       if result.success? && result.note == :foreign_project
-        # Title (and dates) arrived, but the survey stays in another project.
+        # The platform refused the write: the survey stays in another project
+        # and nothing was synced.
         failed += 1
         puts "#{label}: error foreign_project"
       elsif result.success?

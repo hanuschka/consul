@@ -47,6 +47,27 @@ describe Adm::Projekts::MitmachboxResultsHelper do
     end
   end
 
+  describe "#mitmachbox_refresh_url" do
+    before { assign(:projekt_phase, phase) }
+
+    it "carries the filter, the shown version and the marker of the refresh" do
+      url = helper.mitmachbox_refresh_url({ "version" => { "id" => 5 } }, filter(language: "de", view: "hourly", day: "2026-11-26"))
+
+      expect(URI.parse(url).path).to eq helper.mitmachbox_results_path_for(filter)
+      expect(Rack::Utils.parse_query(URI.parse(url).query))
+        .to eq("language" => "de", "view" => "hourly", "day" => "2026-11-26", "version" => "5", "refresh" => "1")
+    end
+
+    it "carries the marker without a filter and without a version" do
+      expect(helper.mitmachbox_refresh_url({}, filter)).to eq "#{helper.mitmachbox_results_path_for(filter)}?refresh=1"
+    end
+
+    it "keeps the marker out of every other link of the tab" do
+      expect(helper.mitmachbox_results_path_for(filter(language: "de"))).not_to include "refresh"
+      expect(helper.mitmachbox_results_path_for(filter, view: "hourly", day: "2026-11-26")).not_to include "refresh"
+    end
+  end
+
   describe "#mitmachbox_channel_options" do
     it "starts with all channels and labels online and places with their answers" do
       expect(helper.mitmachbox_channel_options(results)).to eq(

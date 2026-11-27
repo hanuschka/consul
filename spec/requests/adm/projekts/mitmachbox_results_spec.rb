@@ -8,6 +8,8 @@ describe "Adm Mitmachbox results tab", type: :request do
   let(:projekt_phase) { create(:mitmachbox_phase) }
   let(:survey_id) { projekt_phase.mitmachbox_survey_id }
   let(:tab_path) { mitmachbox_results_adm_projekts_phase_path(projekt_phase) }
+  # What the minute refresh requests: the marker makes the tab answer with the turbo stream.
+  let(:refresh_path) { "#{tab_path}?refresh=1" }
 
   let(:web_channel) { { "source" => "web", "location" => nil, "devices" => [], "count" => 10 } }
   let(:box_channel) { { "source" => "device", "location" => "Rathaus", "devices" => ["MMB-V2-0007"], "count" => 30 } }
@@ -468,7 +470,7 @@ describe "Adm Mitmachbox results tab", type: :request do
 
         url = URI.parse(live["data-adm-auto-refresh-url-value"])
         expect(url.path).to eq tab_path
-        expect(Rack::Utils.parse_query(url.query)).to eq("language" => "de", "view" => "hourly", "day" => "2026-11-26", "version" => "5")
+        expect(Rack::Utils.parse_query(url.query)).to eq("language" => "de", "view" => "hourly", "day" => "2026-11-26", "version" => "5", "refresh" => "1")
       end
 
       it "leaves the raw request URL out of the refresh URL" do
@@ -550,7 +552,7 @@ describe "Adm Mitmachbox results tab", type: :request do
     let(:stream_headers) { { "Accept" => "text/vnd.turbo-stream.html" } }
 
     def refresh(query = nil)
-      get(query ? "#{tab_path}?#{query}" : tab_path, headers: stream_headers)
+      get(query ? "#{tab_path}?#{query}&refresh=1" : refresh_path, headers: stream_headers)
       Capybara.string(response.body)
     end
 
@@ -569,6 +571,92 @@ describe "Adm Mitmachbox results tab", type: :request do
     def streams
       response.body.scan(%r{<turbo-stream action="(\w+)" target="([^"]+)"><template>(.*?)</template></turbo-stream>}m)
               .map { |action, target, html| { action: action, target: target, html: html } }
+    end
+
+    describe "the marker refresh=1" do
+      let(:redirect_follow_headers) { { "Accept" => "text/vnd.turbo-stream.html, text/html" } }
+
+      it "is what makes the tab answer with the stream" do
+        get "#{tab_path}?language=de&version=5&refresh=1", headers: stream_headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type).to eq "text/vnd.turbo-stream.html"
+        expect(response.body).to include 'target="mitmachbox-results-summary"'
+      end
+
+      it "is needed: a turbo-stream GET without it answers with the whole page" do
+        get tab_path, headers: stream_headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type).to eq "text/html"
+        expect(response.body).to include "<html"
+        expect(response.body).not_to include "<turbo-stream"
+      end
+
+      it "is needed with turbo stream and html in Accept, the way Turbo follows a redirect" do
+        get "#{tab_path}?version=5", headers: redirect_follow_headers
+
+        expect(response.media_type).to eq "text/html"
+        expect(Capybara.string(response.body)).to have_css("#mitmachbox-results-summary")
+      end
+
+      it "is not taken for a marker unless it is 1" do
+        get "#{tab_path}?refresh=0", headers: stream_headers
+
+        expect(response.media_type).to eq "text/html"
+      end
+
+      it "does not turn a plain HTML request into a stream" do
+        get refresh_path
+
+        expect(response.media_type).to eq "text/html"
+        expect(response.body).not_to include "<turbo-stream"
+      end
+
+      it "keeps the 204 for an error of the platform on the refresh only" do
+        allow(results_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError.new)
+
+        get refresh_path, headers: stream_headers
+        expect(response).to have_http_status(:no_content)
+
+        get tab_path, headers: redirect_follow_headers
+        expect(response).to have_http_status(:ok)
+        expect(Capybara.string(response.body)).to have_text t_err("connection")
+      end
+
+      context "without the right to update the phase" do
+        before do
+          manager = create(:projekt_manager)
+          create(:projekt_manager_assignment, :moderate, projekt: projekt_phase.projekt, projekt_manager: manager)
+          login_as(manager.user)
+        end
+
+        it "answers the refresh with 403, no body and no flash" do
+          get refresh_path, headers: stream_headers
+
+          expect(response).to have_http_status(:forbidden)
+          expect(response.body).to be_empty
+          expect(flash).to be_empty
+        end
+
+        it "redirects a turbo-stream GET without the marker to the HTML page with the alert" do
+          get tab_path, headers: redirect_follow_headers
+
+          expect(response).to have_http_status(:redirect)
+          expect(response.location).to end_with root_path
+          expect(flash[:alert]).to be_present
+        end
+      end
+
+      it "stays out of the filter form, the chips, the day links and the CSV link" do
+        page = tab("language=de&view=hourly&day=2026-11-26&refresh=1")
+
+        expect(page.all("form.adm-filter-bar input[type='hidden']", visible: :all).map { |input| input[:name] }).not_to include "refresh"
+        expect(page).to have_no_css("[name='refresh']", visible: :all)
+        links = page.all("a[href]").map { |link| link[:href] }.select { |href| href.include?(tab_path) || href.include?("export") }
+        expect(links).to be_present
+        expect(links.join).not_to include "refresh"
+      end
     end
 
     it "answers with a turbo stream" do
@@ -680,7 +768,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       before { allow(results_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError.new) }
 
       it "answers 204 without a body or a flash" do
-        get tab_path, headers: stream_headers
+        get refresh_path, headers: stream_headers
 
         expect(response).to have_http_status(:no_content)
         expect(response.body).to be_empty
@@ -693,7 +781,7 @@ describe "Adm Mitmachbox results tab", type: :request do
        Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project")].each do |error|
         allow(results_resource).to receive(:find).and_raise(error)
 
-        get "#{tab_path}?language=tr", headers: stream_headers
+        get "#{tab_path}?language=tr&refresh=1", headers: stream_headers
 
         expect(response).to have_http_status(:no_content)
         expect(response.body).to be_empty
@@ -704,7 +792,7 @@ describe "Adm Mitmachbox results tab", type: :request do
     it "answers 204 without a published version" do
       allow(results_resource).to receive(:find).and_return(results.merge("version" => nil))
 
-      get tab_path, headers: stream_headers
+      get refresh_path, headers: stream_headers
 
       expect(response).to have_http_status(:no_content)
     end
@@ -714,7 +802,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       create(:projekt_manager_assignment, :moderate, projekt: projekt_phase.projekt, projekt_manager: manager)
       login_as(manager.user)
 
-      get tab_path, headers: stream_headers
+      get refresh_path, headers: stream_headers
 
       expect(response).to have_http_status(:forbidden)
       expect(response.body).to be_empty
@@ -990,7 +1078,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       end
 
       it "leaves the minute refresh intact, with an empty block" do
-        get tab_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+        get refresh_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include "mitmachbox-results-summary"
@@ -1009,8 +1097,35 @@ describe "Adm Mitmachbox results tab", type: :request do
       end
     end
 
+    describe "removing the duplicates" do
+      let(:turbo_headers) { { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" } }
+
+      before { allow(suspicious_resource).to receive(:remove).and_return("removed" => 5) }
+
+      it "shows the success flash on the tab Turbo follows the redirect to" do
+        delete remove_path, headers: turbo_headers
+        expect(response).to have_http_status(:redirect)
+
+        get response.location, headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+
+        expect(response.media_type).to eq "text/html"
+        expect(response.body).not_to include "<turbo-stream"
+        expect(Capybara.string(response.body)).to have_text "5 mehrfache Antworten entfernt."
+        expect(Capybara.string(response.body)).to have_css("#mitmachbox-results-summary")
+      end
+
+      it "shows the failure flash as well" do
+        allow(suspicious_resource).to receive(:remove).and_raise(Mitmachbox::ConnectionError.new)
+
+        delete remove_path, headers: turbo_headers
+        get response.location, headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+
+        expect(Capybara.string(response.body)).to have_text I18n.t("adm.projekts.phases.mitmachbox_results.suspicious.failed", locale: :de)
+      end
+    end
+
     it "fills the block in the minute refresh" do
-      get tab_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      get refresh_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
       match = response.body.match(%r{<turbo-stream action="replace" target="mitmachbox-results-suspicious"><template>(.*?)</template></turbo-stream>}m)
       expect(match).to be_present
       notice = Capybara.string(match[1])
@@ -1021,7 +1136,7 @@ describe "Adm Mitmachbox results tab", type: :request do
     end
 
     it "fills the block when the first answers arrive on a page that was opened empty" do
-      get tab_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      get refresh_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
       body = response.body.match(%r{<turbo-stream action="replace" target="mitmachbox-results-empty"><template>(.*?)</template></turbo-stream>}m)
 
       expect(body).to be_present
@@ -1116,7 +1231,7 @@ describe "Adm Mitmachbox results tab", type: :request do
     end
 
     it "brings the button in the summary of the minute refresh, and no frame outside the placeholder" do
-      get tab_path, headers: stream_headers
+      get refresh_path, headers: stream_headers
 
       match = response.body.match(%r{<turbo-stream action="replace" target="mitmachbox-results-summary"><template>(.*?)</template></turbo-stream>}m)
       expect(match).to be_present
@@ -1177,7 +1292,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       it "replaces the whole wrapper of the cards when the page shows another version" do
         allow(results_resource).to receive(:find).and_return(new_results)
 
-        get "#{tab_path}?version=5", headers: stream_headers
+        get "#{tab_path}?version=5&refresh=1", headers: stream_headers
 
         targets = streams.map { |stream| stream[:target] }
         expect(targets).to include("mitmachbox-results-questions", "mitmachbox-results-live", "mitmachbox-results-summary")
@@ -1191,7 +1306,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       it "hands the next refresh the new version" do
         allow(results_resource).to receive(:find).and_return(new_results.merge("live_now" => true))
 
-        get "#{tab_path}?version=5", headers: stream_headers
+        get "#{tab_path}?version=5&refresh=1", headers: stream_headers
 
         live = Capybara.string(streams.find { |stream| stream[:target] == "mitmachbox-results-live" }[:html])
         url = live.find("#mitmachbox-results-live", visible: :all)["data-adm-auto-refresh-url-value"]
@@ -1199,7 +1314,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       end
 
       it "replaces only the figures while the version is the one on the page" do
-        get "#{tab_path}?version=5", headers: stream_headers
+        get "#{tab_path}?version=5&refresh=1", headers: stream_headers
 
         targets = streams.map { |stream| stream[:target] }
         expect(targets).not_to include "mitmachbox-results-questions"
@@ -1207,7 +1322,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       end
 
       it "treats a page without a version as current" do
-        get tab_path, headers: stream_headers
+        get refresh_path, headers: stream_headers
 
         expect(streams.map { |stream| stream[:target] }).not_to include "mitmachbox-results-questions"
       end
@@ -1230,18 +1345,41 @@ describe "Adm Mitmachbox results tab", type: :request do
         end
       end
 
-      it "does not add the wrapper when the bar is there already, or when the page has answers" do
+      it "does not add the wrapper when the bar is there already" do
         allow(results_resource).to receive(:find).and_return(results.merge("channels" => [web_channel, box_channel]))
-        expect(tab).to have_no_css("#mitmachbox-results-filters", visible: :all)
 
-        allow(results_resource).to receive(:find).and_return(results)
-        expect(tab).to have_no_css("#mitmachbox-results-filters", visible: :all)
+        page = tab
+
+        expect(page).to have_no_css("#mitmachbox-results-filters", visible: :all)
+        expect(page).to have_css("form.adm-filter-bar")
+      end
+
+      it "adds the wrapper to a page that has answers from one place only, and no bar" do
+        page = tab
+
+        expect(page).to have_css(".adm-filter-bar", count: 0)
+        expect(page).to have_css("#mitmachbox-results-summary")
+        expect(page.find("#mitmachbox-results-filters", visible: :all).text).to be_blank
+        expect(page.all("#mitmachbox-results-filters", visible: :all).size).to eq 1
+      end
+
+      it "brings the bar to such a page once the refresh finds a second place" do
+        page = tab
+        expect(page).to have_css("#mitmachbox-results-filters", visible: :all)
+        expect(page).to have_no_css("#mitmachbox-results-empty", visible: :all)
+
+        allow(results_resource).to receive(:find).and_return(results.merge("channels" => [web_channel, box_channel]))
+        get refresh_path, headers: stream_headers
+
+        filters = streams.select { |stream| stream[:target] == "mitmachbox-results-filters" }
+        expect(filters.size).to eq 1
+        expect(Capybara.string(filters.first[:html])).to have_select("mitmachbox-results-channel")
       end
 
       it "brings the bar into the wrapper once the refresh finds answers from several places" do
         allow(results_resource).to receive(:find).and_return(results.merge("channels" => [web_channel, box_channel]))
 
-        get tab_path, headers: stream_headers
+        get refresh_path, headers: stream_headers
 
         filters = streams.select { |stream| stream[:target] == "mitmachbox-results-filters" }
         expect(filters.size).to eq 1
@@ -1252,7 +1390,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       end
 
       it "sends no bar while one channel and one language make it pointless" do
-        get tab_path, headers: stream_headers
+        get refresh_path, headers: stream_headers
 
         expect(streams.map { |stream| stream[:target] }).not_to include "mitmachbox-results-filters"
       end
@@ -1261,7 +1399,7 @@ describe "Adm Mitmachbox results tab", type: :request do
         allow(results_resource).to receive(:find)
           .and_return(results.merge("responses_total" => 0, "channels" => [web_channel, box_channel], "hourly" => []))
 
-        get tab_path, headers: stream_headers
+        get refresh_path, headers: stream_headers
 
         expect(streams.map { |stream| stream[:target] }).not_to include "mitmachbox-results-filters"
       end
@@ -1306,7 +1444,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       end
 
       it "refreshes the figures" do
-        get tab_path, headers: stream_headers
+        get refresh_path, headers: stream_headers
 
         expect(response).to have_http_status(:ok)
         expect(streams.map { |stream| stream[:target] }).to include "mitmachbox-question-11-figures"

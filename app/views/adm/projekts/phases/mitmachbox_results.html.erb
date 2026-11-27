@@ -27,8 +27,8 @@
     <% else %>
       <% if mitmachbox_show_filters?(@results, @filter) %>
         <%= render "adm/projekts/phases/mitmachbox_results/filters", results: @results, filter: @filter %>
-      <% elsif @results["responses_total"].to_i.zero? %>
-        <%# No filter bar yet (one channel, one language, nothing confirmed): the refresh replaces this empty wrapper with the bar once answers from several places or languages arrive. %>
+      <% else %>
+        <%# No filter bar yet (one channel, one language, nothing confirmed), with or without answers: the refresh replaces this empty wrapper with the bar once answers from several places or languages arrive. %>
         <div id="mitmachbox-results-filters"></div>
       <% end %>
 

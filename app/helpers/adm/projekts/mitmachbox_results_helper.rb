@@ -19,15 +19,19 @@ module Adm::Projekts::MitmachboxResultsHelper
     mitmachbox_results_adm_projekts_phase_path(@projekt_phase, filter.merge(overrides).to_h)
   end
 
-  # The URL of the minute refresh: the tab with the filter, plus the id of the
-  # published version the page shows, so the answer can tell that the survey
-  # has moved on to another one.
+  # The URL of the minute refresh: the tab with the filter, the id of the
+  # published version the page shows (so the answer can tell that the survey
+  # has moved on to another one) and the marker refresh=1. Only a request with
+  # the marker is answered with the refresh's turbo stream; the filter, the
+  # chips, the day links and the CSV links never carry it.
   def mitmachbox_refresh_url(results, filter)
     path = mitmachbox_results_path_for(filter)
     version = results.dig("version", "id")
-    return path unless version
+    query = {}
+    query[:version] = version.to_i if version
+    query[Adm::Projekts::MitmachboxResultsActions::REFRESH_PARAM] = 1
 
-    "#{path}#{path.include?('?') ? '&' : '?'}#{{ version: version.to_i }.to_query}"
+    "#{path}#{path.include?('?') ? '&' : '?'}#{query.to_query}"
   end
 
   # "1 Antwort" / "12 Antworten"

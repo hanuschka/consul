@@ -543,6 +543,16 @@ describe "Adm Mitmachbox free texts", type: :request do
       expect(flash[:alert]).to include t_err("generic")
     end
 
+    it "shows the alert of the HTML fallback on the tab Turbo follows the redirect to" do
+      allow(open_answers).to receive(:delete).and_raise(Mitmachbox::ApiError.new(http_status: 503))
+
+      delete "#{index_path}/501"
+      get response.location, headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+
+      expect(response.media_type).to eq "text/html"
+      expect(Capybara.string(response.body)).to have_text t_oa("delete_failed")
+    end
+
     it "explains a survey of no project of this instance" do
       allow(open_answers).to receive(:delete).and_raise(Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project"))
 

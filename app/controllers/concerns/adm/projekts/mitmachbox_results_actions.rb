@@ -9,6 +9,16 @@ module Adm::Projekts::MitmachboxResultsActions
   extend ActiveSupport::Concern
   include Adm::Projekts::MitmachboxErrorHandling
 
+  # The marker the minute refresh puts on its URL (see
+  # Mitmachbox results helper#mitmachbox_refresh_url).
+  REFRESH_PARAM = "refresh".freeze
+
+  included do
+    # Before everything else, so that a refusal raised by any later callback
+    # (sign-in, rights) sees the format the request is answered in.
+    prepend_before_action :answer_html_unless_refresh, only: :mitmachbox_results
+  end
+
   def mitmachbox_results
     authorize_phase(:update?)
     @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
@@ -42,6 +52,19 @@ module Adm::Projekts::MitmachboxResultsActions
   end
 
   private
+
+    # Only the minute refresh (its URL carries refresh=1 and it accepts a turbo
+    # stream) gets the stream. Every other request answers with the page, also
+    # one that accepts a turbo stream: Turbo follows the redirect of a form
+    # (e.g. removing duplicates) with the Accept header of the form, and that
+    # request has to show the flash instead of patching figures and consuming it.
+    def answer_html_unless_refresh
+      request.format = :html unless refresh_request?
+    end
+
+    def refresh_request?
+      request.format.turbo_stream? && params[REFRESH_PARAM] == "1"
+    end
 
     # The page names the version it shows (refresh URL, `version`). When the
     # survey has published another one since, the question ids of the page are

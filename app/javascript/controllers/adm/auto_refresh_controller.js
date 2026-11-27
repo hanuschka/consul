@@ -4,6 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // live badge, and every answer of the server replaces it, so a survey that is
 // no longer live stops the timer by replacing the element.
 //
+// - the url carries the marker refresh=1 (built by the server); only a request
+//   with it is answered with the Turbo Stream, so keep it when changing the url.
 // - active: fetches url every interval and hands the Turbo Stream answer to
 //   Turbo. Any other status and any network error is ignored, the timer goes on.
 // - not active, startAt at most an hour ahead: one fetch at startAt; when it

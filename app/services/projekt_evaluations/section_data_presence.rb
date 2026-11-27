@@ -51,7 +51,7 @@ module ProjektEvaluations::SectionDataPresence
     when "kpis"
       stats["linked"] == true
     when "timeline"
-      Array((results["daily"] || {})["counts"]).any?(&positive)
+      Mitmachbox::RunDays.call(results)[:counts].any?(&positive)
     when "channels"
       Array(results["channels"]).any? { |channel| positive.call(channel["count"]) }
     when "hours"

@@ -161,8 +161,10 @@ class Mitmachbox::EvaluationStats
       end
     end
 
+    # The days with answers over the whole run, from the hourly counts (the
+    # platform's daily window covers only the last 14 days).
     def days_count(results)
-      Array(as_hash(results["daily"])["counts"]).count { |count| count.to_i.positive? }
+      Mitmachbox::RunDays.call(results)[:counts].count(&:positive?)
     end
 
     def version_languages(version)

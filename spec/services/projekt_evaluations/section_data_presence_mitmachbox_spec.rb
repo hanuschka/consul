@@ -6,7 +6,8 @@ describe ProjektEvaluations::SectionDataPresence do
     {
       "linked" => true, "published" => true, "responses_total" => 12, "open_text_count" => 3,
       "results" => {
-        "daily" => { "from" => "2026-11-01", "to" => "2026-11-14", "counts" => [0, 5, 7] },
+        "daily" => { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 14 },
+        "hourly" => [{ "hour" => "2026-11-10T09:00", "count" => 5 }],
         "channels" => [{ "source" => "device", "location" => "Rathaus", "count" => 9 }],
         "languages" => [{ "language" => "de", "count" => 10 }, { "language" => "en", "count" => 2 }],
         "questions" => [{ "id" => 1, "options" => [] }]
@@ -24,7 +25,7 @@ describe ProjektEvaluations::SectionDataPresence do
       "stats" => {
         "linked" => true, "published" => true, "responses_total" => 0, "open_text_count" => 0,
         "results" => {
-          "daily" => { "counts" => [0, 0] }, "channels" => [{ "source" => "web", "count" => 0 }],
+          "daily" => { "counts" => [0, 0] }, "hourly" => [], "channels" => [{ "source" => "web", "count" => 0 }],
           "languages" => [{ "language" => "de", "count" => 0 }], "questions" => [{ "id" => 1 }]
         },
         "report" => { "hourly" => { "channels" => [{ "counts" => [0, 0] }] }, "crosstabs" => [] }
@@ -54,6 +55,19 @@ describe ProjektEvaluations::SectionDataPresence do
 
   it "shows the KPIs for a linked phase without a published version" do
     expect(present_keys(unpublished)).to eq(%w[kpis])
+  end
+
+  it "shows the timeline for answers only outside the platform's 14-day window" do
+    stats["results"]["daily"] = { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 14 }
+    stats["results"]["hourly"] = [{ "hour" => "2026-10-02T08:00", "count" => 4 }]
+
+    expect(described_class.has_data?(full, "timeline")).to be true
+  end
+
+  it "hides the timeline when the hourly data has no answers or is malformed" do
+    stats["results"]["hourly"] = [{ "hour" => "2026-11-10T09:00", "count" => 0 }, "x", { "hour" => "nope", "count" => 2 }]
+
+    expect(described_class.has_data?(full, "timeline")).to be false
   end
 
   it "needs two languages with answers" do

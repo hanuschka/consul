@@ -26,14 +26,16 @@ module Adm::Projekts::MitmachboxEvaluationHelper
     { key: "open_text_count", label: "open_texts", icon: "edit_note", fa_icon: "fa-pen" }
   ].freeze
 
-  # { labels: ["Mo 17.11.", ...], values: [3, ...] }: the days of the results'
-  # daily window. Empty when the window is missing or malformed.
+  # { labels: ["Mo 17.11.", ...], values: [3, ...] }: the answers per day over
+  # the whole run (first to last day with answers, gap days 0), see
+  # Mitmachbox::RunDays. The labels have the format of the daily view of the
+  # results tab. Empty when there is no hourly data.
   def mitmachbox_evaluation_daily(results)
-    timeline = Mitmachbox::ResultsTimeline.new(results || {}, view: "daily", day: nil)
+    run = Mitmachbox::RunDays.call(results)
+    weekdays = t("date.abbr_day_names")
 
-    { labels: timeline.labels, values: timeline.values.map(&:to_i) }
-  rescue ArgumentError, TypeError
-    { labels: [], values: [] }
+    { labels: run[:dates].map { |date| "#{weekdays[date.wday]} #{date.strftime('%d.%m.')}" },
+      values: run[:counts] }
   end
 
   # { labels: ["0 Uhr" ... "23 Uhr"], device: [24 ints], web: [24 ints] }: the

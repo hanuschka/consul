@@ -7,24 +7,39 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
   around { |example| I18n.with_locale(:de, &example) }
 
   describe "#mitmachbox_evaluation_daily" do
-    let(:results) { { "daily" => { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 11 + [3, 2, 35] } } }
+    let(:results) do
+      { "daily" => { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 14 },
+        "hourly" => [{ "hour" => "2026-11-10T09:00", "count" => 1 }, { "hour" => "2026-11-10T10:00", "count" => 2 },
+                     { "hour" => "2026-11-13T15:00", "count" => 4 }] }
+    end
 
-    it "gives a label and a value for each of the 14 days" do
+    it "gives a label and a value for each day of the run, gap days zero" do
       daily = helper.mitmachbox_evaluation_daily(results)
 
-      expect(daily[:labels].size).to eq 14
-      expect(daily[:labels].first).to include("14.11.")
-      expect(daily[:labels].last).to include("27.11.")
-      expect(daily[:values]).to eq([0] * 11 + [3, 2, 35])
+      expect(daily[:labels]).to eq ["Di 10.11.", "Mi 11.11.", "Do 12.11.", "Fr 13.11."]
+      expect(daily[:values]).to eq [3, 0, 0, 4]
     end
 
-    it "is empty without a daily window" do
+    it "reaches beyond the 14 days of the platform's window" do
+      daily = helper.mitmachbox_evaluation_daily(results.merge("hourly" => [
+        { "hour" => "2026-10-01T09:00", "count" => 1 }, { "hour" => "2026-11-27T09:00", "count" => 1 }
+      ]))
+
+      expect(daily[:labels].size).to eq 58
+      expect(daily[:values].first).to eq 1
+      expect(daily[:values].last).to eq 1
+    end
+
+    it "is empty without hourly data" do
       expect(helper.mitmachbox_evaluation_daily({})).to eq(labels: [], values: [])
       expect(helper.mitmachbox_evaluation_daily(nil)).to eq(labels: [], values: [])
+      expect(helper.mitmachbox_evaluation_daily("hourly" => [])).to eq(labels: [], values: [])
     end
 
-    it "is empty when the window has counts but no start date" do
-      expect(helper.mitmachbox_evaluation_daily("daily" => { "counts" => [1, 2] })).to eq(labels: [], values: [])
+    it "skips malformed entries" do
+      daily = helper.mitmachbox_evaluation_daily("hourly" => [nil, "x", { "hour" => "kaputt", "count" => 2 }])
+
+      expect(daily).to eq(labels: [], values: [])
     end
   end
 

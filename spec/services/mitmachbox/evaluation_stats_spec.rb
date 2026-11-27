@@ -27,8 +27,9 @@ describe Mitmachbox::EvaluationStats do
       "basis" => "all", "confirmation_counts" => { "all" => 40, "confirmed" => 0 },
       "responses_total" => 40, "responses_total_by_source" => { "device" => 30, "web" => 10 },
       "first_captured_at" => "2026-11-14T09:30:00Z", "last_captured_at" => "2026-11-27T13:10:00Z",
-      "daily" => { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 11 + [3, 2, 35] },
-      "hourly" => [{ "hour" => "2026-11-26T09:00", "count" => 3, "extra" => 1 }],
+      "daily" => { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 14 },
+      "hourly" => [{ "hour" => "2026-11-10T09:00", "count" => 3, "extra" => 1 },
+                   { "hour" => "2026-11-12T14:00", "count" => 2 }, { "hour" => "2026-11-27T10:00", "count" => 35 }],
       "channels" => [
         { "source" => "web", "location" => nil, "devices" => [], "count" => 10 },
         { "source" => "device", "location" => "Rathaus", "devices" => ["MMB-V2-0007"], "count" => 25 },
@@ -151,7 +152,7 @@ describe Mitmachbox::EvaluationStats do
       expect(stats[:places_count]).to eq(2)
     end
 
-    it "counts the days with answers" do
+    it "counts the days with answers over the whole run, not the 14-day window" do
       expect(stats[:days_count]).to eq(3)
     end
 
@@ -165,7 +166,7 @@ describe Mitmachbox::EvaluationStats do
 
     it "counts zero entries as nothing" do
       empty = results.merge("responses_total" => 0, "responses_total_by_source" => {},
-                            "daily" => { "from" => "2026-11-14", "to" => "2026-11-14", "counts" => [0] },
+                            "daily" => { "from" => "2026-11-14", "to" => "2026-11-14", "counts" => [0] }, "hourly" => [],
                             "channels" => [{ "source" => "device", "location" => "A", "devices" => [], "count" => 0 }],
                             "languages" => [{ "language" => "de", "count" => 0 }], "questions" => [])
       allow(results_resource).to receive(:find).and_return(empty)
@@ -184,7 +185,8 @@ describe Mitmachbox::EvaluationStats do
       expect(copy[:version]).to eq(id: 5, version_number: 2, published_at: "2026-11-20T08:00:00Z",
                                    languages: %w[de en])
       expect(copy[:responses_total_by_source]).to eq(device: 30, web: 10)
-      expect(copy[:hourly]).to eq([{ hour: "2026-11-26T09:00", count: 3 }])
+      expect(copy[:hourly]).to eq([{ hour: "2026-11-10T09:00", count: 3 }, { hour: "2026-11-12T14:00", count: 2 },
+                                   { hour: "2026-11-27T10:00", count: 35 }])
       expect(copy[:daily][:counts].size).to eq(14)
       expect(copy[:channels].first.keys).to match_array(%i[source location count])
       expect(copy[:languages].first).to eq(language: "de", count: 35)

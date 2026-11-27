@@ -22,7 +22,9 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
   let(:results) do
     { "version" => { "id" => 5, "version_number" => 2, "languages" => ["tr"] },
       "responses_total" => 40, "responses_total_by_source" => { "device" => 30, "web" => 10 },
-      "daily" => { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 11 + [3, 2, 35] },
+      "daily" => { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 14 },
+      "hourly" => [{ "hour" => "2026-11-10T09:00", "count" => 3 }, { "hour" => "2026-11-12T14:00", "count" => 2 },
+                   { "hour" => "2026-11-27T10:00", "count" => 20 }, { "hour" => "2026-11-27T11:00", "count" => 15 }],
       "channels" => [{ "source" => "web", "location" => nil, "count" => 10 },
                      { "source" => "device", "location" => "Rathaus", "count" => 30 }],
       "languages" => [{ "language" => "de", "count" => 30 }, { "language" => "tr", "count" => 10 }],
@@ -68,11 +70,13 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       expect(page.find(".phase-key-metrics-card", text: "Erhebungsorte")).to have_css(".phase-key-metrics-card__value", text: "1")
     end
 
-    it "draws the 14 days as a bar chart" do
+    it "draws the days of the whole run as a bar chart" do
       chart = page.find("[data-section='timeline'] [data-bar-chart]")
 
-      expect(JSON.parse(chart["data-chart-labels"]).size).to eq 14
-      expect(JSON.parse(chart["data-chart-values"])).to eq([0] * 11 + [3, 2, 35])
+      expect(JSON.parse(chart["data-chart-labels"]).size).to eq 18
+      expect(JSON.parse(chart["data-chart-labels"]).first).to include("10.11.")
+      expect(JSON.parse(chart["data-chart-labels"]).last).to include("27.11.")
+      expect(JSON.parse(chart["data-chart-values"])).to eq([3, 0, 2] + [0] * 14 + [35])
       expect(page.find("[data-section='timeline']")).to have_text "Verlauf der Antworten"
     end
 
@@ -246,7 +250,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       empty = { "linked" => true, "published" => true, "responses_total" => 0, "responses_device" => 0,
                 "responses_web" => 0, "places_count" => 0, "days_count" => 0, "languages_count" => 0,
                 "open_text_count" => 0,
-                "results" => results.merge("responses_total" => 0, "daily" => { "counts" => [0] * 14 },
+                "results" => results.merge("responses_total" => 0, "daily" => { "counts" => [0] * 14 }, "hourly" => [],
                                            "channels" => [], "languages" => [], "questions" => [question]),
                 "report" => { "hourly" => { "channels" => [] } } }
 

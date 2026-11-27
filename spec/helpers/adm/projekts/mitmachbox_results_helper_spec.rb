@@ -1,0 +1,169 @@
+require "rails_helper"
+
+describe Adm::Projekts::MitmachboxResultsHelper do
+  around { |example| I18n.with_locale(:de) { example.run } }
+
+  let(:phase) { create(:mitmachbox_phase) }
+  let(:web) { { "source" => "web", "location" => nil, "devices" => [], "count" => 10 } }
+  let(:rathaus) { { "source" => "device", "location" => "Rathaus", "devices" => ["MMB-1"], "count" => 1 } }
+  let(:results) do
+    { "version" => { "languages" => [] }, "basis" => "all",
+      "confirmation_counts" => { "all" => 1234, "confirmed" => 56 },
+      "channels" => [web, rathaus],
+      "languages" => [{ "language" => "de", "count" => 1000 }, { "language" => "tr", "count" => 2 }] }
+  end
+
+  def filter(**values)
+    Mitmachbox::ResultsFilter.new(**values)
+  end
+
+  describe "#mitmachbox_results_path_for" do
+    before { assign(:projekt_phase, phase) }
+
+    it "is the tab URL with the parameters of the filter" do
+      path = helper.mitmachbox_results_path_for(filter(channel: "web", language: "de", basis: "confirmed"))
+
+      expect(path).to eq mitmachbox_results_adm_projekts_phase_path(phase, channel: "web", language: "de", basis: "confirmed")
+    end
+
+    it "is the bare tab URL for an empty filter" do
+      expect(helper.mitmachbox_results_path_for(filter)).to eq mitmachbox_results_adm_projekts_phase_path(phase)
+    end
+
+    it "applies overrides and drops the default view" do
+      current = filter(language: "de", view: "hourly", day: "2026-11-26")
+
+      expect(helper.mitmachbox_results_path_for(current, day: Date.new(2026, 11, 27)))
+        .to eq mitmachbox_results_adm_projekts_phase_path(phase, language: "de", view: "hourly", day: "2026-11-27")
+      expect(helper.mitmachbox_results_path_for(current, view: "daily", day: nil))
+        .to eq mitmachbox_results_adm_projekts_phase_path(phase, language: "de")
+    end
+
+    it "encodes a place name with markup" do
+      path = helper.mitmachbox_results_path_for(filter(channel: "loc:Foyer <b>1</b>"))
+
+      expect(path).not_to include("<")
+      expect(path).to include("%3Cb%3E")
+    end
+  end
+
+  describe "#mitmachbox_channel_options" do
+    it "starts with all channels and labels online and places with their answers" do
+      expect(helper.mitmachbox_channel_options(results)).to eq(
+        [["Allen Standorten und online", ""], ["Online · 10 Antworten", "web"],
+         ["Rathaus (MMB-1) · 1 Antwort", "loc:Rathaus"]]
+      )
+    end
+
+    it "counts several boxes of a place" do
+      many = rathaus.merge("devices" => %w[MMB-1 MMB-2], "count" => 1200)
+
+      expect(helper.mitmachbox_channel_options(results.merge("channels" => [many])).last)
+        .to eq ["Rathaus (2 Boxen) · 1.200 Antworten", "loc:Rathaus"]
+    end
+
+    it "names boxes without a place and gives them the value loc:" do
+      none = rathaus.merge("location" => nil)
+
+      expect(helper.mitmachbox_channel_options(results.merge("channels" => [none])).last)
+        .to eq ["Ohne Standort (MMB-1) · 1 Antwort", "loc:"]
+    end
+
+    it "leaves out the parentheses for a place without a box" do
+      empty = rathaus.merge("devices" => [])
+
+      expect(helper.mitmachbox_channel_options(results.merge("channels" => [empty])).last)
+        .to eq ["Rathaus · 1 Antwort", "loc:Rathaus"]
+    end
+  end
+
+  describe "#mitmachbox_language_options" do
+    it "lists the answered languages by name with their answers" do
+      expect(helper.mitmachbox_language_options(results, filter)).to eq(
+        [["Alle Sprachen", ""], ["Deutsch · 1.000 Antworten", "de"], ["Türkisch · 2 Antworten", "tr"]]
+      )
+    end
+
+    it "adds a filtered language without answers" do
+      expect(helper.mitmachbox_language_options(results, filter(language: "fr")).last).to eq ["Französisch · 0 Antworten", "fr"]
+    end
+
+    it "shows the code of a language it has no name for" do
+      unknown = results.merge("languages" => [{ "language" => "xx", "count" => 3 }])
+
+      expect(helper.mitmachbox_language_options(unknown, filter).last).to eq ["xx · 3 Antworten", "xx"]
+    end
+  end
+
+  describe "#mitmachbox_basis_options" do
+    it "offers confirmed and all votes with their numbers" do
+      expect(helper.mitmachbox_basis_options(results)).to eq(
+        [["Nur bestätigte (56)", "confirmed"], ["Alle Stimmen (1.234)", "all"]]
+      )
+    end
+  end
+
+  describe "filter visibility" do
+    it "shows the channel select only with more than one channel" do
+      expect(helper.mitmachbox_show_channel_filter?(results)).to be true
+      expect(helper.mitmachbox_show_channel_filter?(results.merge("channels" => [web]))).to be false
+    end
+
+    it "shows the language select for version languages, several answered languages or a language filter" do
+      single = results.merge("languages" => [{ "language" => "de", "count" => 3 }])
+
+      expect(helper.mitmachbox_show_language_filter?(results, filter)).to be true
+      expect(helper.mitmachbox_show_language_filter?(single, filter)).to be false
+      expect(helper.mitmachbox_show_language_filter?(single, filter(language: "de"))).to be true
+      expect(helper.mitmachbox_show_language_filter?(single.merge("version" => { "languages" => ["tr"] }), filter)).to be true
+    end
+
+    it "shows the basis select with confirmed votes, a confirmed basis or a basis filter" do
+      none = results.merge("confirmation_counts" => { "all" => 5, "confirmed" => 0 })
+
+      expect(helper.mitmachbox_show_basis_filter?(results, filter)).to be true
+      expect(helper.mitmachbox_show_basis_filter?(none, filter)).to be false
+      expect(helper.mitmachbox_show_basis_filter?(none.merge("basis" => "confirmed"), filter)).to be true
+      expect(helper.mitmachbox_show_basis_filter?(none, filter(basis: "all"))).to be true
+    end
+  end
+
+  describe "#mitmachbox_few_answers_points" do
+    it "is the weight of one answer in percentage points" do
+      expect(helper.mitmachbox_few_answers_points(1)).to eq 100
+      expect(helper.mitmachbox_few_answers_points(29)).to eq 3
+      expect(helper.mitmachbox_few_answers_points(8)).to eq 13
+    end
+  end
+
+  describe "number formats" do
+    it "writes German numbers with a dot for thousands and a comma for decimals" do
+      expect(helper.mitmachbox_number(1234)).to eq "1.234"
+      expect(helper.mitmachbox_decimal(4.25)).to eq "4,3"
+      expect(helper.mitmachbox_decimal(3.0)).to eq "3,0"
+    end
+
+    it "writes English numbers the English way" do
+      I18n.with_locale(:en) do
+        expect(helper.mitmachbox_number(1234)).to eq "1,234"
+        expect(helper.mitmachbox_decimal(4.25)).to eq "4.3"
+      end
+    end
+  end
+
+  describe "#mitmachbox_results_error_title" do
+    it "explains a survey outside this instance's projects on the tab itself" do
+      allow(helper).to receive(:mitmachbox_error_message).and_return("generic")
+      foreign = Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project")
+
+      expect(helper.mitmachbox_results_error_title(foreign))
+        .to eq I18n.t("adm.projekts.mitmachbox.errors.deployment_foreign_project")
+    end
+
+    it "leaves every other error to the general text" do
+      allow(helper).to receive(:mitmachbox_error_message).and_return("generic")
+
+      expect(helper.mitmachbox_results_error_title(Mitmachbox::ConnectionError.new)).to eq "generic"
+    end
+  end
+end

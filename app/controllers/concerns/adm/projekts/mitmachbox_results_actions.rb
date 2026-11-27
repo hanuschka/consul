@@ -1,0 +1,56 @@
+# The results tab of a Mitmachbox phase: the live figures of the phase's survey
+# (summary, timeline, one card per question), read from the platform's
+# management API, narrowed by channel, language and basis, and the CSV export
+# of all answers.
+#
+# Included by PhasesController next to MitmachboxPhaseActions, whose
+# mitmachbox_breadcrumbs and authorize_phase it uses.
+module Adm::Projekts::MitmachboxResultsActions
+  extend ActiveSupport::Concern
+  include Adm::Projekts::MitmachboxErrorHandling
+
+  def mitmachbox_results
+    authorize_phase(:update?)
+    @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
+
+    return unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+
+    @filter = Mitmachbox::ResultsFilter.from_params(params)
+    load_mitmachbox_results
+  end
+
+  def mitmachbox_results_export
+    authorize_phase(:update?)
+    csv = mitmachbox_client.results.export_csv(@projekt_phase.mitmachbox_survey_id)
+
+    send_data csv,
+      filename: "mitmachbox-ergebnisse-#{@projekt_phase.id}-#{Time.zone.today}.csv",
+      type: "text/csv"
+  end
+
+  private
+
+    # The figures are cached for 50 seconds per survey and filter, so several
+    # editors do not each hit the platform. A failure is rendered on the tab
+    # (a redirect would loop), except a bookmarked filter the survey no longer
+    # knows: that falls back to the unfiltered tab.
+    def load_mitmachbox_results
+      survey_id = @projekt_phase.mitmachbox_survey_id
+      @results = Mitmachbox::ResultsCache.fetch(survey_id, :results, @filter.api_query) do
+        mitmachbox_client.results.find(survey_id, **@filter.api_query)
+      end
+      @timeline = Mitmachbox::ResultsTimeline.new(@results, view: @filter.view, day: @filter.day) if @results["version"]
+    rescue Mitmachbox::Error => e
+      if unknown_results_filter?(e)
+        redirect_to mitmachbox_results_adm_projekts_phase_path(@projekt_phase), alert: t("adm.projekts.phases.mitmachbox_results.filter_reset_notice")
+      else
+        @mitmachbox_error = e
+      end
+    end
+
+    # The platform answers 400 for a language or channel it does not know
+    # (a removed language in an old link). View and day are no filter.
+    def unknown_results_filter?(error)
+      error.is_a?(Mitmachbox::ApiError) && error.http_status == 400 && @filter.active?
+    end
+end

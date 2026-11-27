@@ -1,0 +1,13 @@
+<%# One question: the head stays as rendered, the figures are replaced by the minute refresh. The free-text list of the question comes after the figures block. %>
+<% result = Mitmachbox::QuestionResult.new(question, responses_total: responses_total) %>
+<section class="mb-5">
+  <h3 class="kern-title kern-title--small mb-1">
+    <%= index + 1 %>. <%= question["prompt"] %>
+    <% if question["required"] %>
+      <span class="kern-badge kern-badge--info"><%= t(".required") %></span>
+    <% end %>
+    <span class="kern-badge"><%= t(".types.#{result.type_key}") %></span>
+  </h3>
+
+  <%= render "adm/projekts/phases/mitmachbox_results/question_figures", question: question, responses_total: responses_total %>
+</section>

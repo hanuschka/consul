@@ -159,15 +159,8 @@ de:
         mitmachbox_results:
           title: Ergebnisse
           latency_hint: Ergebnisse werden von den Geräten gebündelt übertragen und können bis zu einem Tag verzögert erscheinen.
-          responses_total: Antworten insgesamt
           version_label: Aktuelle Fragen
           published_at_label: veröffentlicht am %{date}
-          answered_label:
-            one: "%{count} Person hat diese Frage beantwortet"
-            other: "%{count} Personen haben diese Frage beantwortet"
-          reached_label:
-            one: "%{count} Durchlauf hat diese Frage erreicht"
-            other: "%{count} Durchläufe haben diese Frage erreicht"
           count_label: Anzahl
           option_label: Antwortoption
           source_device_label: Mitmachbox
@@ -175,10 +168,81 @@ de:
           export_button: Als CSV herunterladen
           empty_title: Noch keine Ergebnisse
           empty_text: Noch keine Antworten zu den veröffentlichten Fragen.
+          empty_no_answers: Zu den aktuellen Fragen liegen noch keine Antworten vor. Antworten auf frühere Fassungen der Fragen stehen im CSV-Export.
+          empty_filtered: Für diesen Filter liegen keine Antworten vor.
+          filter_reset_notice: Der Filter passt nicht mehr zu dieser Umfrage und wurde zurückgesetzt.
+          answers:
+            one: 1 Antwort
+            other: "%{n} Antworten"
+          filters:
+            basis_label: Stimmen
+            channel_label: Antworten von
+            language_label: Sprache
+            submit: Filter anwenden
+            reset: Filter zurücksetzen
+            basis_confirmed: "Nur bestätigte (%{n})"
+            basis_all: "Alle Stimmen (%{n})"
+            channel_all: Allen Standorten und online
+            language_all: Alle Sprachen
+            channel_web: "Online · %{answers}"
+            channel_box: "%{place} (%{boxes}) · %{answers}"
+            channel_place: "%{place} · %{answers}"
+            boxes: "%{count} Boxen"
+            no_place: Ohne Standort
+            language_option: "%{language} · %{answers}"
+          language_names:
+            de: Deutsch
+            ls: Leichte Sprache
+            en: Englisch
+            tr: Türkisch
+            uk: Ukrainisch
+            ru: Russisch
+            pl: Polnisch
+            ro: Rumänisch
+            hr: Kroatisch
+            sq: Albanisch
+            bg: Bulgarisch
+            it: Italienisch
+            fr: Französisch
+            es: Spanisch
+            nl: Niederländisch
+            cs: Tschechisch
+          summary:
+            all_device: alle über Boxen
+            all_web: alle online
+            split: "%{device} über Boxen · %{web} online"
+            period_label: Zeitraum
+            period: "%{from} – %{to}"
+            languages_label: Sprachen
+            language_share: "%{language} %{percent} %"
+            few_answers:
+              one: "Erst 1 Antwort: Bei so wenigen Antworten schwanken die Prozentwerte noch stark. Eine einzelne Antwort macht hier %{points} Prozentpunkte aus."
+              other: "Erst %{n} Antworten: Bei so wenigen Antworten schwanken die Prozentwerte noch stark. Eine einzelne Antwort macht hier %{points} Prozentpunkte aus."
           timeline:
+            card_title: Verlauf der Antworten
+            chip_daily: Pro Tag
+            chip_hourly: Pro Stunde
             daily_title: "%{from} – %{to} · pro Tag"
             hourly_title: "%{day} · pro Stunde"
             hour_label: "%{hour} Uhr"
+            prev_day: Vorheriger Tag
+            next_day: Nächster Tag
+            average: "Ø %{n} pro Tag"
+            none: keine Antworten
+          question:
+            required: Pflicht
+            types:
+              single: Einfachauswahl
+              multiple: Mehrfachauswahl
+              rating: Bewertung
+          question_figures:
+            average_of: Durchschnitt von 5
+            percent: "%{n} %"
+            footer_multiple: "Mehrfachauswahl: %{answered} von %{base} haben geantwortet, Prozente je Teilnehmende."
+            footer: "%{answered} von %{base} haben geantwortet."
+            skipped:
+              one: Ein Durchlauf hat diese Frage übersprungen.
+              other: "%{n} Durchläufe haben diese Frage übersprungen."
         mitmachbox_tafel:
           title: Tafel
           saved: Gespeichert.

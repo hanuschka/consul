@@ -1,0 +1,48 @@
+<%# The filter bar: a GET form to the tab. The selects submit on change; the button is for use without JavaScript. The view and the day of the timeline are carried along. %>
+<%= form_with url: mitmachbox_results_adm_projekts_phase_path(@projekt_phase),
+      method: :get,
+      class: "adm-filter-bar -labeled mb-4",
+      data: { controller: "shared--auto-submit-form",
+              action: "change->shared--auto-submit-form#submit" } do %>
+  <% filter.to_h.slice(:view, :day).each do |name, value| %>
+    <%= hidden_field_tag name, value, id: nil %>
+  <% end %>
+
+  <% if mitmachbox_show_basis_filter?(results, filter) %>
+    <div class="adm-filter-bar--field">
+      <%= label_tag "mitmachbox-results-basis", t(".basis_label"), class: "adm-filter-bar--label" %>
+      <%= select_tag :basis,
+            options_for_select(mitmachbox_basis_options(results), filter.basis || results["basis"]),
+            id: "mitmachbox-results-basis",
+            class: "adm-filter-bar--input" %>
+    </div>
+  <% end %>
+
+  <% if mitmachbox_show_channel_filter?(results) %>
+    <div class="adm-filter-bar--field">
+      <%= label_tag "mitmachbox-results-channel", t(".channel_label"), class: "adm-filter-bar--label" %>
+      <%= select_tag :channel,
+            options_for_select(mitmachbox_channel_options(results), filter.channel.to_s),
+            id: "mitmachbox-results-channel",
+            class: "adm-filter-bar--input" %>
+    </div>
+  <% end %>
+
+  <% if mitmachbox_show_language_filter?(results, filter) %>
+    <div class="adm-filter-bar--field">
+      <%= label_tag "mitmachbox-results-language", t(".language_label"), class: "adm-filter-bar--label" %>
+      <%= select_tag :language,
+            options_for_select(mitmachbox_language_options(results, filter), filter.language.to_s),
+            id: "mitmachbox-results-language",
+            class: "adm-filter-bar--input" %>
+    </div>
+  <% end %>
+
+  <div class="adm-filter-bar--actions">
+    <%= submit_tag t(".submit"), name: nil, class: "adm-filter-bar--submit-button" %>
+    <% if filter.active? %>
+      <%= link_to t(".reset"), mitmachbox_results_path_for(Mitmachbox::ResultsFilter.new),
+            class: "adm-filter-bar--reset-button" %>
+    <% end %>
+  </div>
+<% end %>

@@ -1,5 +1,5 @@
 # The Mitmachbox tabs of a phase (survey authoring/lifecycle, device
-# deployments, results) — extracted from PhasesController, which routes all
+# deployments) — extracted from PhasesController, which routes all
 # phase tabs as member actions.
 module Adm::Projekts::MitmachboxPhaseActions
   extend ActiveSupport::Concern
@@ -240,28 +240,6 @@ module Adm::Projekts::MitmachboxPhaseActions
     rescue Mitmachbox::Error => e
       @mitmachbox_error = e
     end
-  end
-
-  def mitmachbox_results
-    authorize_phase(:update?)
-    @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
-
-    return unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
-
-    begin
-      @results = mitmachbox_client.results.find(@projekt_phase.mitmachbox_survey_id)
-    rescue Mitmachbox::Error => e
-      @mitmachbox_error = e
-    end
-  end
-
-  def mitmachbox_results_export
-    authorize_phase(:update?)
-    csv = mitmachbox_client.results.export_csv(@projekt_phase.mitmachbox_survey_id)
-
-    send_data csv,
-      filename: "mitmachbox-ergebnisse-#{@projekt_phase.id}-#{Time.zone.today}.csv",
-      type: "text/csv"
   end
 
   private

@@ -1,0 +1,507 @@
+require "rails_helper"
+
+# The results tab of a Mitmachbox phase: the live figures of the phase's survey
+# from the platform, narrowed by channel, language and basis, with a summary,
+# the timeline and one card per question.
+describe "Adm Mitmachbox results tab", type: :request do
+  let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
+  let(:projekt_phase) { create(:mitmachbox_phase) }
+  let(:survey_id) { projekt_phase.mitmachbox_survey_id }
+  let(:tab_path) { mitmachbox_results_adm_projekts_phase_path(projekt_phase) }
+
+  let(:web_channel) { { "source" => "web", "location" => nil, "devices" => [], "count" => 10 } }
+  let(:box_channel) { { "source" => "device", "location" => "Rathaus", "devices" => ["MMB-V2-0007"], "count" => 30 } }
+  let(:channels) { [web_channel] }
+  let(:languages) { [{ "language" => "de", "count" => 40 }] }
+  let(:version_languages) { [] }
+  let(:confirmation_counts) { { "all" => 40, "confirmed" => 0 } }
+  let(:basis) { "all" }
+  let(:responses_total) { 40 }
+  let(:by_source) { { "device" => 30, "web" => 10 } }
+
+  let(:single_question) do
+    { "id" => 11, "position" => 1, "prompt" => "Wie gefällt Ihnen der Platz?", "question_type" => "single_choice",
+      "required" => true, "answered" => 40, "reached" => 40, "open_answer_count" => 0,
+      "options" => [
+        { "id" => 111, "position" => 1, "label" => "Gut", "open_answer" => false, "count" => 30,
+          "count_by_source" => { "device" => 20, "web" => 10 } },
+        { "id" => 112, "position" => 2, "label" => "Schlecht", "open_answer" => false, "count" => 10,
+          "count_by_source" => { "device" => 10, "web" => 0 } }
+      ] }
+  end
+  let(:rating_question) do
+    { "id" => 12, "position" => 2, "prompt" => "Wie sicher fühlen Sie sich?", "question_type" => "rating",
+      "required" => false, "answered" => 4, "reached" => 36, "open_answer_count" => 0,
+      "options" => (1..5).map do |position|
+        { "id" => 120 + position, "position" => position, "label" => position.to_s, "open_answer" => false,
+          "count" => { 4 => 3, 5 => 1 }.fetch(position, 0), "count_by_source" => { "device" => 0, "web" => 0 } }
+      end }
+  end
+  let(:multiple_question) do
+    { "id" => 13, "position" => 3, "prompt" => "Was fehlt?", "question_type" => "multiple_choice",
+      "required" => false, "answered" => 20, "reached" => 40, "open_answer_count" => 0,
+      "options" => [{ "id" => 131, "position" => 1, "label" => "Bänke", "open_answer" => false, "count" => 15,
+                      "count_by_source" => { "device" => 15, "web" => 0 } }] }
+  end
+  let(:questions) { [single_question, rating_question, multiple_question] }
+  let(:hourly) do
+    [{ "hour" => "2026-11-26T09:00", "count" => 3 }, { "hour" => "2026-11-26T10:00", "count" => 2 },
+     { "hour" => "2026-11-27T14:00", "count" => 35 }]
+  end
+  let(:daily) { { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 11 + [3, 2, 35] } }
+
+  let(:results) do
+    { "version" => { "id" => 5, "version_number" => 2, "published_at" => "2026-11-20T08:00:00Z",
+                     "languages" => version_languages },
+      "basis" => basis, "confirmation_counts" => confirmation_counts,
+      "responses_total" => responses_total, "responses_total_by_source" => by_source,
+      "first_captured_at" => "2026-11-14T09:30:00Z", "last_captured_at" => "2026-11-27T13:10:00Z",
+      "daily" => daily, "hourly" => hourly, "channels" => channels, "languages" => languages,
+      "questions" => questions, "live_now" => false, "live_from" => nil }
+  end
+
+  let(:results_resource) { instance_double(Mitmachbox::Resources::Results, find: results, export_csv: "a;b\n1;2\n") }
+  let(:client) { instance_double(Mitmachbox::Client, results: results_resource) }
+
+  before do
+    allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
+    allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
+    allow(Mitmachbox).to receive(:configured?).and_return(true)
+    allow(Mitmachbox::Client).to receive(:new).and_return(client)
+    login_as(admin)
+  end
+
+  def tab(query = nil)
+    get(query ? "#{tab_path}?#{query}" : tab_path)
+    Capybara.string(response.body)
+  end
+
+  def t_res(key, **options)
+    I18n.t("adm.projekts.phases.mitmachbox_results.#{key}", locale: :de, **options)
+  end
+
+  def t_err(key)
+    I18n.t("adm.projekts.mitmachbox.errors.#{key}", locale: :de)
+  end
+
+  def query_of(href)
+    Rack::Utils.parse_query(URI.parse(href).query)
+  end
+
+  describe "unfiltered" do
+    it "asks the platform without any filter key" do
+      tab
+
+      expect(results_resource).to have_received(:find).with(survey_id)
+    end
+
+    it "shows the total, the split by channel, the period and the latency hint" do
+      page = tab
+
+      expect(page).to have_css("#mitmachbox-results-summary")
+      expect(page).to have_text "40 Antworten"
+      expect(page).to have_text "30 über Boxen · 10 online"
+      expect(page).to have_text "Zeitraum"
+      expect(page).to have_text "14.11.2026 – 27.11.2026"
+      expect(page).to have_text t_res("latency_hint")
+      expect(page).to have_css("a[href='#{mitmachbox_results_export_adm_projekts_phase_path(projekt_phase)}']", text: t_res("export_button"))
+    end
+
+    it "says all online or all over the boxes when only one channel answered" do
+      allow(results_resource).to receive(:find).and_return(results.merge("responses_total_by_source" => { "device" => 0, "web" => 40 }))
+      expect(tab).to have_text "alle online"
+
+      allow(results_resource).to receive(:find).and_return(results.merge("responses_total_by_source" => { "device" => 40, "web" => 0 }))
+      expect(tab).to have_text "alle über Boxen"
+    end
+
+    it "draws the 14 days of the timeline as a bar chart on its card" do
+      page = tab
+
+      card = page.find("#mitmachbox-results-timeline.adm-chart-card[data-controller='adm-charts']")
+      chart = card.find("[data-bar-chart]")
+      expect(JSON.parse(chart["data-chart-labels"]).size).to eq 14
+      expect(JSON.parse(chart["data-chart-values"])).to eq([0] * 11 + [3, 2, 35])
+      expect(card).to have_text t_res("timeline.card_title")
+      expect(card).to have_text "14.11. – 27.11.2026 · pro Tag"
+      expect(card).to have_text "Ø 2,9 pro Tag"
+      expect(card).to have_link(t_res("timeline.chip_hourly"))
+      expect(card).to have_link(t_res("timeline.chip_daily"))
+    end
+
+    it "shows every question with percent, count, type label and footer in its figures block" do
+      page = tab
+
+      figures = page.find("#mitmachbox-question-11-figures")
+      expect(figures).to have_text "75 %"
+      expect(figures).to have_text "25 %"
+      expect(figures).to have_text "Gut"
+      expect(figures).to have_text "40 von 40 haben geantwortet."
+      expect(page).to have_text "Wie gefällt Ihnen der Platz?"
+      expect(page).to have_text "Einfachauswahl"
+      expect(page).to have_text t_res("question.required")
+
+      expect(page.find("#mitmachbox-question-13-figures"))
+        .to have_text "Mehrfachauswahl: 20 von 40 haben geantwortet, Prozente je Teilnehmende."
+      expect(page.find("#mitmachbox-question-12-figures").text.squish)
+        .to include "4 von 36 haben geantwortet. 4 Durchläufe haben diese Frage übersprungen."
+      expect(page).to have_text "Bewertung"
+    end
+
+    it "says one run skipped a question in the singular" do
+      rating = rating_question.merge("reached" => 39)
+      allow(results_resource).to receive(:find).and_return(results.merge("questions" => [rating]))
+
+      expect(tab.find("#mitmachbox-question-12-figures")).to have_text "Ein Durchlauf hat diese Frage übersprungen."
+    end
+
+    it "shows the average of a rating question with a comma" do
+      figures = tab.find("#mitmachbox-question-12-figures")
+
+      expect(figures).to have_text "4,3"
+      expect(figures).to have_text "Durchschnitt von 5"
+    end
+
+    it "renders neither the live badge, the duplicates block nor a free-text frame yet" do
+      page = tab
+
+      expect(page).not_to have_css("#mitmachbox-results-live")
+      expect(page).not_to have_css("#mitmachbox-results-suspicious")
+      expect(page).not_to have_css("[id^='mitmachbox-open-answers-']")
+    end
+  end
+
+  describe "few answers" do
+    let(:responses_total) { 29 }
+
+    it "warns below 30 answers and names the weight of one answer" do
+      expect(tab).to have_text "Erst 29 Antworten: Bei so wenigen Antworten schwanken die Prozentwerte noch stark. " \
+                               "Eine einzelne Antwort macht hier 3 Prozentpunkte aus."
+    end
+
+    context "with one answer" do
+      let(:responses_total) { 1 }
+
+      it "uses the singular and 100 points" do
+        page = tab
+
+        expect(page).to have_text "Erst 1 Antwort: Bei so wenigen Antworten schwanken die Prozentwerte noch stark. " \
+                                  "Eine einzelne Antwort macht hier 100 Prozentpunkte aus."
+        expect(page.find("#mitmachbox-results-summary")).to have_text "1 Antwort"
+      end
+    end
+
+    context "with 30 answers" do
+      let(:responses_total) { 30 }
+
+      it "shows no hint" do
+        expect(tab).not_to have_text "Bei so wenigen Antworten"
+      end
+    end
+  end
+
+  describe "filters" do
+    let(:channels) { [web_channel, box_channel] }
+    let(:languages) { [{ "language" => "de", "count" => 30 }, { "language" => "tr", "count" => 10 }] }
+    let(:confirmation_counts) { { "all" => 40, "confirmed" => 12 } }
+
+    it "passes channel, language and basis to the platform and preselects the selects" do
+      page = tab("channel=loc:Rathaus&language=de&basis=confirmed")
+
+      expect(results_resource).to have_received(:find)
+        .with(survey_id, source: "device", location: "Rathaus", language: "de", basis: "confirmed")
+      expect(page).to have_select(t_res("filters.channel_label"), selected: "Rathaus (MMB-V2-0007) · 30 Antworten")
+      expect(page).to have_select(t_res("filters.language_label"), selected: "Deutsch · 30 Antworten")
+      expect(page).to have_select(t_res("filters.basis_label"), selected: "Nur bestätigte (12)")
+    end
+
+    it "labels the options with the copy of the platform" do
+      page = tab
+
+      expect(page).to have_select(t_res("filters.channel_label"),
+                                  options: ["Allen Standorten und online", "Online · 10 Antworten",
+                                            "Rathaus (MMB-V2-0007) · 30 Antworten"])
+      expect(page).to have_select(t_res("filters.language_label"),
+                                  options: ["Alle Sprachen", "Deutsch · 30 Antworten", "Türkisch · 10 Antworten"])
+      expect(page).to have_select(t_res("filters.basis_label"),
+                                  options: ["Nur bestätigte (12)", "Alle Stimmen (40)"], selected: "Alle Stimmen (40)")
+    end
+
+    it "submits on change and keeps a button for use without JavaScript" do
+      page = tab
+
+      form = page.find("form[data-controller='shared--auto-submit-form']")
+      expect(form[:method]).to eq "get"
+      expect(form[:action]).to eq tab_path
+      expect(form["data-action"]).to include "change->shared--auto-submit-form#submit"
+      expect(form).to have_button(t_res("filters.submit"))
+    end
+
+    it "offers the reset link only while a filter is set" do
+      expect(tab).not_to have_link(t_res("filters.reset"))
+      expect(tab("language=de")).to have_link(t_res("filters.reset"), href: tab_path)
+    end
+
+    it "shows the channel select only with more than one channel" do
+      allow(results_resource).to receive(:find).and_return(results.merge("channels" => [web_channel]))
+
+      expect(tab).not_to have_select(t_res("filters.channel_label"))
+    end
+
+    it "shows the language select for a version with languages, with several answered languages or with a language filter" do
+      one_language = results.merge("languages" => [{ "language" => "de", "count" => 40 }])
+      allow(results_resource).to receive(:find).and_return(one_language)
+      expect(tab).not_to have_select(t_res("filters.language_label"))
+
+      expect(tab("language=de")).to have_select(t_res("filters.language_label"), selected: "Deutsch · 40 Antworten")
+
+      with_version_languages = one_language.deep_merge("version" => { "languages" => ["tr"] })
+      allow(results_resource).to receive(:find).and_return(with_version_languages)
+      expect(tab).to have_select(t_res("filters.language_label"))
+
+      allow(results_resource).to receive(:find).and_return(results)
+      expect(tab).to have_select(t_res("filters.language_label"))
+    end
+
+    it "keeps a filtered language the platform did not count as an option without answers" do
+      allow(results_resource).to receive(:find).and_return(results.merge("languages" => [{ "language" => "de", "count" => 40 }]))
+
+      expect(tab("language=fr")).to have_select(t_res("filters.language_label"), selected: "Französisch · 0 Antworten")
+    end
+
+    it "shows the basis select once something is confirmed, when only confirmed ones count or with a basis filter" do
+      unconfirmed = results.merge("confirmation_counts" => { "all" => 40, "confirmed" => 0 })
+      allow(results_resource).to receive(:find).and_return(unconfirmed)
+      expect(tab).not_to have_select(t_res("filters.basis_label"))
+
+      expect(tab("basis=all")).to have_select(t_res("filters.basis_label"), selected: "Alle Stimmen (40)")
+
+      allow(results_resource).to receive(:find).and_return(unconfirmed.merge("basis" => "confirmed"))
+      expect(tab).to have_select(t_res("filters.basis_label"), selected: "Nur bestätigte (0)")
+
+      allow(results_resource).to receive(:find).and_return(results)
+      expect(tab).to have_select(t_res("filters.basis_label"))
+    end
+
+    it "shows no filter bar when no select applies" do
+      bare = results.merge("channels" => [web_channel], "languages" => [],
+                           "confirmation_counts" => { "all" => 40, "confirmed" => 0 })
+      allow(results_resource).to receive(:find).and_return(bare)
+
+      expect(tab).not_to have_css("form[data-controller='shared--auto-submit-form']")
+    end
+
+    it "counts boxes of one place and names boxes without a place" do
+      many = { "source" => "device", "location" => "Marktplatz", "devices" => %w[MMB-1 MMB-2], "count" => 1 }
+      none = { "source" => "device", "location" => nil, "devices" => ["MMB-3"], "count" => 2 }
+      allow(results_resource).to receive(:find).and_return(results.merge("channels" => [web_channel, many, none]))
+
+      expect(tab).to have_select(t_res("filters.channel_label"),
+                                 options: ["Allen Standorten und online", "Online · 10 Antworten",
+                                           "Marktplatz (2 Boxen) · 1 Antwort", "Ohne Standort (MMB-3) · 2 Antworten"])
+    end
+
+    it "selects boxes without a place by the value loc:" do
+      none = { "source" => "device", "location" => nil, "devices" => ["MMB-3"], "count" => 2 }
+      allow(results_resource).to receive(:find).and_return(results.merge("channels" => [web_channel, none]))
+
+      page = tab("channel=loc:")
+
+      expect(results_resource).to have_received(:find).with(survey_id, source: "device", location: "")
+      expect(page).to have_select(t_res("filters.channel_label"), selected: "Ohne Standort (MMB-3) · 2 Antworten")
+    end
+
+    it "escapes a place name that contains markup" do
+      foyer = { "source" => "device", "location" => "Bürgerhaus <b>Foyer</b>", "devices" => ["MMB-1"], "count" => 3 }
+      allow(results_resource).to receive(:find).and_return(results.merge("channels" => [web_channel, foyer]))
+
+      get tab_path
+
+      expect(response.body).to include("Bürgerhaus &lt;b&gt;Foyer&lt;/b&gt; (MMB-1) · 3 Antworten")
+      expect(response.body).not_to include("<b>Foyer</b>")
+    end
+
+    it "ignores a hand-made filter value instead of sending it to the platform" do
+      tab("channel=banana&basis=maybe&language=de%20x")
+
+      expect(results_resource).to have_received(:find).with(survey_id)
+    end
+  end
+
+  describe "hourly view" do
+    it "shows the 24 hours of the day with its title and links to the next day that keep the filter" do
+      page = tab("view=hourly&day=2026-11-26&language=de")
+
+      card = page.find("#mitmachbox-results-timeline")
+      chart = card.find("[data-bar-chart]")
+      expect(JSON.parse(chart["data-chart-labels"]).size).to eq 24
+      expect(JSON.parse(chart["data-chart-values"])[9]).to eq 3
+      expect(card).to have_text "26.11.2026 · pro Stunde"
+      expect(card).not_to have_text "Ø"
+      expect(card).not_to have_link(t_res("timeline.prev_day"))
+
+      next_link = card.find_link(t_res("timeline.next_day"))
+      expect(query_of(next_link[:href])).to eq("view" => "hourly", "day" => "2026-11-27", "language" => "de")
+    end
+
+    it "links back to the previous day from the last day" do
+      card = tab("view=hourly&day=2026-11-27").find("#mitmachbox-results-timeline")
+
+      expect(query_of(card.find_link(t_res("timeline.prev_day"))[:href])).to eq("view" => "hourly", "day" => "2026-11-26")
+      expect(card).not_to have_link(t_res("timeline.next_day"))
+    end
+
+    it "switches the view by the chips and keeps the filter" do
+      card = tab("language=de").find("#mitmachbox-results-timeline")
+
+      expect(query_of(card.find_link(t_res("timeline.chip_hourly"))[:href]))
+        .to eq("view" => "hourly", "day" => "2026-11-27", "language" => "de")
+
+      hourly_card = tab("language=de&view=hourly&day=2026-11-26").find("#mitmachbox-results-timeline")
+      expect(query_of(hourly_card.find_link(t_res("timeline.chip_daily"))[:href])).to eq("language" => "de")
+    end
+  end
+
+  describe "errors" do
+    it "goes back to the tab without filter and says so when the platform refuses a filter it no longer knows" do
+      allow(results_resource).to receive(:find).and_raise(Mitmachbox::ApiError.new(http_status: 400))
+
+      get "#{tab_path}?language=tr&view=hourly"
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq t_res("filter_reset_notice")
+    end
+
+    it "renders a 400 inline when no filter is set, view and day alone are no filter" do
+      allow(results_resource).to receive(:find).and_raise(Mitmachbox::ApiError.new(http_status: 400))
+
+      page = tab("view=hourly&day=2026-11-26")
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text t_err("generic")
+    end
+
+    it "renders a connection error inline" do
+      allow(results_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError.new)
+
+      expect(tab).to have_text t_err("connection")
+    end
+
+    it "says on the tab that the survey is in no project of this instance" do
+      allow(results_resource).to receive(:find)
+        .and_raise(Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project"))
+
+      page = tab
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text t_err("deployment_foreign_project")
+      expect(page).not_to have_text t_err("foreign_project")
+    end
+  end
+
+  describe "without answers" do
+    let(:responses_total) { 0 }
+    let(:by_source) { { "device" => 0, "web" => 0 } }
+    let(:hourly) { [] }
+    let(:daily) { { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 14 } }
+
+    before do
+      allow(results_resource).to receive(:find)
+        .and_return(results.merge("first_captured_at" => nil, "last_captured_at" => nil))
+    end
+
+    it "names the earlier versions and the CSV export when no filter is set" do
+      page = tab
+
+      expect(page).to have_text t_res("empty_no_answers")
+      expect(page).to have_link(t_res("export_button"), href: mitmachbox_results_export_adm_projekts_phase_path(projekt_phase))
+      expect(page).not_to have_css("#mitmachbox-results-summary")
+      expect(page).not_to have_css("[id^='mitmachbox-question-']")
+    end
+
+    it "says that the filter has no answers and offers to reset it" do
+      page = tab("language=de")
+
+      expect(page).to have_text "Für diesen Filter liegen keine Antworten vor."
+      expect(page).to have_link("Filter zurücksetzen", href: tab_path)
+      expect(page).not_to have_text t_res("empty_no_answers")
+    end
+  end
+
+  describe "without a published version" do
+    let(:results) do
+      { "version" => nil, "basis" => "confirmed", "confirmation_counts" => { "all" => 0, "confirmed" => 0 },
+        "responses_total" => 0, "responses_total_by_source" => { "device" => 0, "web" => 0 },
+        "first_captured_at" => nil, "last_captured_at" => nil, "daily" => nil, "hourly" => [], "channels" => [],
+        "languages" => [], "questions" => [], "live_now" => false, "live_from" => nil }
+    end
+
+    it "keeps the empty state" do
+      page = tab
+
+      expect(page).to have_text t_res("empty_title")
+      expect(page).to have_text t_res("empty_text")
+    end
+  end
+
+  describe "cache" do
+    let(:store) { ActiveSupport::Cache::MemoryStore.new }
+
+    before { allow(Rails).to receive(:cache).and_return(store) }
+
+    it "asks the platform once for two requests within 50 seconds" do
+      tab
+      tab
+
+      expect(results_resource).to have_received(:find).once
+    end
+
+    it "asks again for another filter" do
+      tab
+      tab("language=de")
+
+      expect(results_resource).to have_received(:find).twice
+    end
+
+    it "does not keep a failure" do
+      allow(results_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError.new)
+      tab
+      allow(results_resource).to receive(:find).and_return(results)
+
+      expect(tab).to have_text "40 Antworten"
+    end
+  end
+
+  describe "preconditions" do
+    it "points to the overview when the phase has no survey" do
+      projekt_phase.update_columns(mitmachbox_survey_id: nil)
+
+      expect(tab).to have_text I18n.t("adm.projekts.phases.mitmachbox_overview.setup_first", locale: :de)
+      expect(results_resource).not_to have_received(:find)
+    end
+  end
+
+  describe "CSV export" do
+    let(:export_path) { mitmachbox_results_export_adm_projekts_phase_path(projekt_phase) }
+
+    it "still sends the CSV of all versions" do
+      get export_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq "text/csv"
+      expect(response.body).to eq "a;b\n1;2\n"
+      expect(results_resource).to have_received(:export_csv).with(survey_id)
+    end
+
+    it "is not available to a projekt manager who may not edit the phase" do
+      manager = create(:projekt_manager)
+      create(:projekt_manager_assignment, :moderate, projekt: projekt_phase.projekt, projekt_manager: manager)
+      login_as(manager.user)
+
+      get export_path
+
+      expect(response).to have_http_status(:redirect)
+      expect(results_resource).not_to have_received(:export_csv)
+    end
+  end
+end

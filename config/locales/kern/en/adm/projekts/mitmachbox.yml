@@ -157,15 +157,8 @@ en:
         mitmachbox_results:
           title: Results
           latency_hint: Results are transferred from the devices in batches and may appear with a delay of up to one day.
-          responses_total: Total responses
           version_label: Current questions
           published_at_label: published on %{date}
-          answered_label:
-            one: "%{count} participant answered this question"
-            other: "%{count} participants answered this question"
-          reached_label:
-            one: "%{count} run reached this question"
-            other: "%{count} runs reached this question"
           count_label: Count
           option_label: Option
           source_device_label: Mitmachbox
@@ -173,10 +166,81 @@ en:
           export_button: Download as CSV
           empty_title: No results yet
           empty_text: No responses to the published questions yet.
+          empty_no_answers: There are no responses to the current questions yet. Responses to earlier versions of the questions are in the CSV export.
+          empty_filtered: There are no responses for this filter.
+          filter_reset_notice: The filter no longer fits this survey and has been reset.
+          answers:
+            one: 1 response
+            other: "%{n} responses"
+          filters:
+            basis_label: Votes
+            channel_label: Responses from
+            language_label: Language
+            submit: Apply filter
+            reset: Reset filter
+            basis_confirmed: "Confirmed only (%{n})"
+            basis_all: "All votes (%{n})"
+            channel_all: All locations and online
+            language_all: All languages
+            channel_web: "Online · %{answers}"
+            channel_box: "%{place} (%{boxes}) · %{answers}"
+            channel_place: "%{place} · %{answers}"
+            boxes: "%{count} boxes"
+            no_place: No location
+            language_option: "%{language} · %{answers}"
+          language_names:
+            de: German
+            ls: Easy language
+            en: English
+            tr: Turkish
+            uk: Ukrainian
+            ru: Russian
+            pl: Polish
+            ro: Romanian
+            hr: Croatian
+            sq: Albanian
+            bg: Bulgarian
+            it: Italian
+            fr: French
+            es: Spanish
+            nl: Dutch
+            cs: Czech
+          summary:
+            all_device: all from boxes
+            all_web: all online
+            split: "%{device} from boxes · %{web} online"
+            period_label: Period
+            period: "%{from} – %{to}"
+            languages_label: Languages
+            language_share: "%{language} %{percent} %"
+            few_answers:
+              one: "Only 1 response so far: with so few responses the percentages still swing a lot. A single response is worth %{points} percentage points here."
+              other: "Only %{n} responses so far: with so few responses the percentages still swing a lot. A single response is worth %{points} percentage points here."
           timeline:
+            card_title: Responses over time
+            chip_daily: Per day
+            chip_hourly: Per hour
             daily_title: "%{from} – %{to} · per day"
             hourly_title: "%{day} · per hour"
             hour_label: "%{hour}:00"
+            prev_day: Previous day
+            next_day: Next day
+            average: "Ø %{n} per day"
+            none: no responses
+          question:
+            required: Required
+            types:
+              single: Single choice
+              multiple: Multiple choice
+              rating: Rating
+          question_figures:
+            average_of: Average out of 5
+            percent: "%{n} %"
+            footer_multiple: "Multiple choice: %{answered} of %{base} answered, percentages per participant."
+            footer: "%{answered} of %{base} answered."
+            skipped:
+              one: One run skipped this question.
+              other: "%{n} runs skipped this question."
         mitmachbox_tafel:
           title: Board
           saved: Saved.

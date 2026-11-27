@@ -1,0 +1,50 @@
+<%# The timeline card: bars per day or per hour. The chips and the day links are plain links that carry the filter. The wrapper stays without answers, so a refresh can fill it later. %>
+<% hourly_view = filter.view == "hourly" %>
+<% if results["hourly"].blank? %>
+  <div id="mitmachbox-results-timeline"></div>
+<% else %>
+  <% shown = timeline.values.sum %>
+  <div id="mitmachbox-results-timeline" class="adm-chart-card mb-5" data-controller="adm-charts">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div class="adm-chart-card__title"><%= t(".card_title") %></div>
+      <div class="kern-filter-chips -small" role="group" aria-label="<%= t(".card_title") %>">
+        <%= link_to t(".chip_daily"), mitmachbox_results_path_for(filter, view: "daily", day: nil),
+              class: "kern-filter-chip #{'-active' unless hourly_view}",
+              aria: { current: (hourly_view ? nil : "true") } %>
+        <%= link_to t(".chip_hourly"), mitmachbox_results_path_for(filter, view: "hourly", day: timeline.day),
+              class: "kern-filter-chip #{'-active' if hourly_view}",
+              aria: { current: (hourly_view ? "true" : nil) } %>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-3">
+      <div>
+        <strong><%= timeline.title %></strong>
+        <span class="kern-body kern-body--small">
+          · <%= shown.zero? ? t(".none") : mitmachbox_answers_text(shown) %>
+          <% if timeline.average %>
+            · <%= t(".average", n: mitmachbox_decimal(timeline.average)) %>
+          <% end %>
+        </span>
+      </div>
+
+      <% if hourly_view %>
+        <div class="d-flex gap-3">
+          <% if timeline.prev_day %>
+            <%= link_to t(".prev_day"), mitmachbox_results_path_for(filter, view: "hourly", day: timeline.prev_day), class: "kern-link" %>
+          <% end %>
+          <% if timeline.next_day %>
+            <%= link_to t(".next_day"), mitmachbox_results_path_for(filter, view: "hourly", day: timeline.next_day), class: "kern-link" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="adm-chart-card__canvas-wrapper"
+         data-bar-chart
+         data-chart-labels="<%= timeline.labels.to_json %>"
+         data-chart-values="<%= timeline.values.to_json %>">
+      <canvas></canvas>
+    </div>
+  </div>
+<% end %>

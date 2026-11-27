@@ -1,0 +1,43 @@
+<%# Total, channels, period, languages and the export; replaced as a whole by the minute refresh. %>
+<%
+  total = results["responses_total"].to_i
+  period = mitmachbox_results_period(results)
+  language_shares = mitmachbox_language_shares(results)
+%>
+<div id="mitmachbox-results-summary" class="mb-5">
+  <div class="d-flex flex-wrap align-items-center gap-5 mb-3">
+    <div>
+      <p class="kern-title kern-title--medium mb-0"><%= mitmachbox_answers_text(total) %></p>
+      <p class="kern-body kern-body--small mb-0"><%= mitmachbox_channel_split(results) %></p>
+    </div>
+
+    <div>
+      <p class="kern-title kern-title--medium mb-0"><%= period || "–" %></p>
+      <p class="kern-body kern-body--small mb-0"><%= t(".period_label") %></p>
+    </div>
+
+    <% if language_shares %>
+      <div>
+        <p class="kern-title kern-title--medium mb-0"><%= language_shares %></p>
+        <p class="kern-body kern-body--small mb-0"><%= t(".languages_label") %></p>
+      </div>
+    <% end %>
+
+    <%= kern_link_button mitmachbox_results_export_adm_projekts_phase_path(@projekt_phase),
+          text: t("adm.projekts.phases.mitmachbox_results.export_button"), icon: "download", style: :secondary %>
+  </div>
+
+  <p class="kern-body kern-body--small mb-0">
+    <%= t("adm.projekts.phases.mitmachbox_results.version_label") %>
+    <% if results.dig("version", "published_at").present? %>
+      (<%= t("adm.projekts.phases.mitmachbox_results.published_at_label",
+             date: l(Time.zone.parse(results["version"]["published_at"]), format: :short)) %>)
+    <% end %>
+  </p>
+
+  <% if total < Adm::Projekts::MitmachboxResultsHelper::FEW_RESPONSES %>
+    <p class="kern-body kern-body--small mt-3 mb-0">
+      <%= t(".few_answers", count: total, n: mitmachbox_number(total), points: mitmachbox_few_answers_points(total)) %>
+    </p>
+  <% end %>
+</div>

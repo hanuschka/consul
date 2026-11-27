@@ -1,5 +1,18 @@
-<%= form_with scope: :deployment, url: url, method: local_assigns.fetch(:method, :post) do |f| %>
+<%= form_with scope: :deployment, url: url, method: local_assigns.fetch(:method, :post),
+                data: { turbo: false } do |f| %>
   <% if local_assigns.fetch(:show_assignment_select, false) %>
+    <% if @replaced_rows.present? %>
+      <div class="mb-4">
+        <%= kern_alert(title: t("adm.projekts.mitmachbox.deployments.replace_notice", count: @replaced_rows.size), style: :warning) do %>
+          <ul>
+            <% @replaced_rows.each do |row| %>
+              <li><%= row %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    <% end %>
+
     <div class="mb-4">
       <%= kern_alert(title: t("adm.projekts.mitmachbox.deployments.replace_warning"), style: :warning) %>
     </div>
@@ -38,5 +51,10 @@
     <%= f.text_field :location, label: false, value: @deployment["location"] %>
   <% end %>
 
-  <%= form_submit_button(text: t("adm.projekts.mitmachbox.deployments.save_button")) %>
+  <% if local_assigns.fetch(:confirm_replace, false) %>
+    <%= hidden_field_tag :replace_schedule, "1" %>
+    <%= form_submit_button(text: t("adm.projekts.mitmachbox.deployments.replace_button")) %>
+  <% else %>
+    <%= form_submit_button(text: t("adm.projekts.mitmachbox.deployments.save_button")) %>
+  <% end %>
 <% end %>

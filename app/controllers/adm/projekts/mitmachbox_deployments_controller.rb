@@ -13,13 +13,22 @@ class Adm::Projekts::MitmachboxDeploymentsController < Adm::Projekts::BaseContro
   end
 
   def create
+    assignment_id = params.require(:deployment)[:assignment_id]
+    location = params.require(:deployment)[:location].presence
+    now = Time.current
+
     mitmachbox_client.deployments.create(
-      assignment_id: params.require(:deployment)[:assignment_id],
+      assignment_id: assignment_id,
       survey_id: @projekt_phase.mitmachbox_survey_id,
-      location: params.require(:deployment)[:location].presence
+      location: location,
+      replace_schedule: (true if params[:replace_schedule] == "1")
     )
 
-    redirect_to deployments_tab_path, notice: t("adm.projekts.mitmachbox.deployments.created")
+    redirect_to deployments_tab_path, notice: created_notice(assignment_id, now)
+  rescue Mitmachbox::ConflictError => e
+    raise unless e.api_code == "schedule_replace_required"
+
+    render_replace_confirmation(e, assignment_id, location)
   end
 
   def edit
@@ -70,6 +79,49 @@ class Adm::Projekts::MitmachboxDeploymentsController < Adm::Projekts::BaseContro
 
     def mitmachbox_error_redirect_path
       deployments_tab_path
+    end
+
+    # The platform ends a schedule it would replace only after confirmation:
+    # show what would end and offer to resend with replace_schedule.
+    def render_replace_confirmation(error, assignment_id, location)
+      @assignments = selectable_assignments
+      @deployment = { "assignment_id" => assignment_id, "location" => location }
+      @replaced_rows = replaced_rows(error.details&.dig("deployments") || [])
+      @breadcrumbs = breadcrumbs_for_action(t("adm.projekts.mitmachbox_deployments.new.title"))
+      render :new, status: :conflict
+    end
+
+    def replaced_rows(deployments)
+      deployments.map do |deployment|
+        starts_at = parse_time(deployment["starts_at"])
+        windows = Array(deployment["windows"]).join(", ").presence || t("adm.projekts.mitmachbox.deployments.replace_all_day")
+        planned = if starts_at && starts_at > Time.current
+          t("adm.projekts.mitmachbox.deployments.replace_planned",
+            date: starts_at.in_time_zone(Mitmachbox::NextSyncNote::BERLIN).strftime("%d.%m.%Y"))
+        end
+
+        [deployment["survey_title"], deployment["location"].presence, windows, planned].compact.join(" · ")
+      end
+    end
+
+    # The assignment succeeded, so a box that cannot be read afterwards only
+    # drops the note. The deployment starts now (as in the platform's dialog).
+    def created_notice(assignment_id, now)
+      [t("adm.projekts.mitmachbox.deployments.created"), next_sync_note(assignment_id, now)].compact.join(" ")
+    end
+
+    def next_sync_note(assignment_id, now)
+      device = mitmachbox_client.assignments.find(assignment_id)["device"]
+      return if device.nil? || device["normal_sync_seconds"].nil?
+
+      Mitmachbox::NextSyncNote.text(next_sync_by: device["next_sync_by"], normal_seconds: device["normal_sync_seconds"],
+                                    starts_at: now, now: now)
+    rescue Mitmachbox::Error
+      nil
+    end
+
+    def parse_time(iso)
+      iso.present? ? Time.iso8601(iso) : nil
     end
 
     def selectable_assignments

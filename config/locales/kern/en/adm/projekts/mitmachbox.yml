@@ -414,6 +414,12 @@ en:
           replace_warning: >
             Attention: Assigning replaces any other survey currently running on this device.
             Its assignment will be ended automatically.
+          replace_notice:
+            one: "Replaces the schedule: 1 deployment will end."
+            other: "Replaces the schedule: %{count} deployments will end."
+          replace_all_day: all day
+          replace_planned: "planned from %{date}"
+          replace_button: Replace schedule
         boxes:
           decimal_separator: "."
           battery:

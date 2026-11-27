@@ -425,6 +425,12 @@ de:
           replace_warning: >
             Achtung: Das Zuweisen ersetzt eine ggf. laufende andere Umfrage auf diesem Gerät.
             Deren Zuweisung wird automatisch beendet.
+          replace_notice:
+            one: "Ersetzt den Zeitplan: 1 Einsatz wird beendet."
+            other: "Ersetzt den Zeitplan: %{count} Einsätze werden beendet."
+          replace_all_day: ganztags
+          replace_planned: "geplant ab %{date}"
+          replace_button: Zeitplan ersetzen
         boxes:
           decimal_separator: ","
           battery:

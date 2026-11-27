@@ -5,5 +5,6 @@
 <div class="kern-container my-5">
   <%= render "form",
         url: adm_projekts_phase_mitmachbox_deployments_path(@projekt_phase),
-        show_assignment_select: true %>
+        show_assignment_select: true,
+        confirm_replace: @replaced_rows.present? %>
 </div>

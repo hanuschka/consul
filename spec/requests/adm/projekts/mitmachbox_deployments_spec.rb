@@ -1,0 +1,196 @@
+require "rails_helper"
+
+# Assigning a box to the phase's survey. The platform ends a schedule it would
+# replace only after the manager confirmed: its 409 schedule_replace_required
+# lists what would end, the form renders again, and "Zeitplan ersetzen"
+# resends the request with replace_schedule: true.
+describe "Adm Mitmachbox deployments", type: :request do
+  let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
+  let(:projekt_phase) { create(:mitmachbox_phase) }
+
+  let(:device) do
+    { "id" => 5, "serial" => "MMB-V2-0007", "status" => "assigned", "capabilities" => %w[schedule wifi],
+      "normal_sync_seconds" => 43_200, "next_sync_by" => nil }
+  end
+  let(:assignment) do
+    { "id" => 42, "device" => device, "status" => "active", "starts_at" => "2026-11-01T00:00:00Z", "ends_at" => nil }
+  end
+  let(:assignments) do
+    instance_double(Mitmachbox::Resources::Assignments,
+                    list: { "data" => [assignment], "meta" => { "total_pages" => 1 } }, find: assignment)
+  end
+  let(:deployments) { instance_double(Mitmachbox::Resources::Deployments, create: { "id" => 20 }) }
+  let(:client) { instance_double(Mitmachbox::Client, assignments: assignments, deployments: deployments) }
+
+  let(:create_path) { adm_projekts_phase_mitmachbox_deployments_path(projekt_phase) }
+  let(:tab_path) { mitmachbox_deployments_adm_projekts_phase_path(projekt_phase) }
+  let(:survey_id) { projekt_phase.mitmachbox_survey_id }
+  let(:deployment_params) { { deployment: { assignment_id: "42", location: "Rathaus" } } }
+
+  let(:running) do
+    { "id" => 9, "survey_id" => 99, "survey_title" => "Marktplatz", "location" => "Rathaus",
+      "starts_at" => "2026-11-01T00:00:00Z", "ends_at" => nil, "windows" => ["Mo–Fr 9:00–12:00"] }
+  end
+  let(:planned) do
+    { "id" => 10, "survey_id" => 98, "survey_title" => "Spielplatz", "location" => nil,
+      "starts_at" => "2026-12-15T09:00:00Z", "ends_at" => nil, "windows" => [] }
+  end
+  let(:replace_required) do
+    Mitmachbox::ConflictError.new(http_status: 409, api_code: "schedule_replace_required",
+                                  details: { "deployments" => affected })
+  end
+  let(:affected) { [running] }
+
+  def t_dep(key, **options)
+    I18n.t("adm.projekts.mitmachbox.deployments.#{key}", locale: :de, **options)
+  end
+
+  before do
+    allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
+    allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
+    allow(Mitmachbox).to receive(:configured?).and_return(true)
+    allow(Mitmachbox::Client).to receive(:new).and_return(client)
+    login_as(admin)
+    travel_to Time.find_zone("Europe/Berlin").local(2026, 11, 27, 10, 0)
+  end
+
+  after { travel_back }
+
+  describe "the new form" do
+    it "does not use Turbo, so a 409 render is shown" do
+      get new_adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, assignment_id: 42)
+
+      expect(Capybara.string(response.body)).to have_css "form[data-turbo='false']"
+    end
+
+    it "asks nothing about a schedule before the platform does" do
+      get new_adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, assignment_id: 42)
+
+      body = Capybara.string(response.body)
+      expect(body).to have_no_css "input[name='replace_schedule']", visible: :all
+      expect(body).to have_no_text "Ersetzt den Zeitplan"
+    end
+  end
+
+  describe "creating a deployment" do
+    it "sends no replace_schedule on the first try" do
+      post create_path, params: deployment_params
+
+      expect(deployments).to have_received(:create)
+        .with(assignment_id: "42", survey_id: survey_id, location: "Rathaus", replace_schedule: nil)
+      expect(response).to redirect_to(tab_path)
+    end
+
+    it "sends replace_schedule: true on the confirmed resend" do
+      post create_path, params: deployment_params.merge(replace_schedule: "1")
+
+      expect(deployments).to have_received(:create)
+        .with(assignment_id: "42", survey_id: survey_id, location: "Rathaus", replace_schedule: true)
+      expect(response).to redirect_to(tab_path)
+    end
+
+    context "when the platform asks to confirm replacing a schedule" do
+      before { allow(deployments).to receive(:create).and_raise(replace_required) }
+
+      it "renders the form again with status 409, the chosen box and the location kept" do
+        post create_path, params: deployment_params
+
+        expect(response).to have_http_status(:conflict)
+        body = Capybara.string(response.body)
+        expect(body).to have_css "form[data-turbo='false']"
+        expect(body).to have_css "input[type=hidden][name='deployment[assignment_id]'][value='42']", visible: :all
+        expect(body).to have_css "input[name='deployment[location]'][value='Rathaus']"
+        expect(body).to have_text "MMB-V2-0007"
+        expect(body).to have_css "input[type=hidden][name='replace_schedule'][value='1']", visible: :all
+        expect(body).to have_css "button[type=submit]", text: "Zeitplan ersetzen"
+      end
+
+      it "names the one deployment that would end" do
+        post create_path, params: deployment_params
+
+        body = Capybara.string(response.body)
+        expect(body).to have_text "Ersetzt den Zeitplan: 1 Einsatz wird beendet."
+        expect(body).to have_text "Marktplatz · Rathaus · Mo–Fr 9:00–12:00"
+        expect(body).to have_no_text "geplant ab"
+      end
+
+      context "with two deployments" do
+        let(:affected) { [running, planned] }
+
+        it "counts them and shows location, windows and the start of a planned one only when present" do
+          post create_path, params: deployment_params
+
+          body = Capybara.string(response.body)
+          expect(body).to have_text "Ersetzt den Zeitplan: 2 Einsätze werden beendet."
+          expect(body).to have_text "Marktplatz · Rathaus · Mo–Fr 9:00–12:00"
+          expect(body).to have_text "Spielplatz · ganztags · geplant ab 15.12.2026"
+        end
+      end
+
+      context "with survey title and location from the platform" do
+        let(:affected) { [running.merge("survey_title" => "<b>Fett</b>", "location" => "<i>x</i>")] }
+
+        it "escapes them" do
+          post create_path, params: deployment_params
+
+          expect(response.body).not_to include("<b>Fett</b>")
+          expect(response.body).not_to include("<i>x</i>")
+          expect(response.body).to include("&lt;b&gt;Fett&lt;/b&gt;")
+        end
+      end
+    end
+
+    it "hands every other conflict to the generic handler" do
+      allow(deployments).to receive(:create)
+        .and_raise(Mitmachbox::ConflictError.new(http_status: 409, api_code: "assignment_inactive"))
+
+      post create_path, params: deployment_params
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to be_present
+    end
+
+    it "hands a conflict without a code to the generic handler" do
+      allow(deployments).to receive(:create).and_raise(Mitmachbox::ConflictError.new(http_status: 409))
+
+      post create_path, params: deployment_params
+
+      expect(response).to redirect_to(tab_path)
+    end
+
+    context "with a box whose next sync is later than the assignment" do
+      it "appends the note with the next sync to the notice" do
+        device["next_sync_by"] = "2026-11-28T14:07:00+01:00"
+
+        post create_path, params: deployment_params
+
+        expect(flash[:notice]).to eq "#{t_dep("created")} Die Box holt den Einsatz spätestens am 28.11. um 14:15 ab. " \
+                                     "Sofort geht es, wenn Sie an der Box die Tasten 1 und 3 zehn Sekunden gedrückt halten."
+        expect(assignments).to have_received(:find).with("42")
+      end
+
+      it "names no time for a box that is overdue" do
+        device["next_sync_by"] = "2026-11-27T08:00:00+01:00"
+
+        post create_path, params: deployment_params
+
+        expect(flash[:notice]).to start_with "#{t_dep("created")} Die Box holt den Einsatz beim nächsten Abgleich ab."
+      end
+
+      it "adds no note without a first sync" do
+        post create_path, params: deployment_params
+
+        expect(flash[:notice]).to eq t_dep("created")
+      end
+
+      it "keeps the plain notice when the box cannot be read afterwards" do
+        allow(assignments).to receive(:find).and_raise(Mitmachbox::ConnectionError.new)
+
+        post create_path, params: deployment_params
+
+        expect(response).to redirect_to(tab_path)
+        expect(flash[:notice]).to eq t_dep("created")
+      end
+    end
+  end
+end

@@ -16,13 +16,18 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
       ProjektEvaluations::GeneratePhaseEvaluation.call(row)
     rescue StandardError => e
       Rails.logger.warn(
-        "[Evaluation] Phase generation failed for row ##{row.id}: #{e.message}"
+        "[Evaluation] Phase generation failed for row ##{row.id}: #{error_detail(e)}"
       )
     end
 
     stats = ProjektEvaluations::AggregateStatistics.call(@projekt)
     ai_available = Ai::Settings.ai_available?
-    ai_summary = ai_available ? generate_ai_summary(stats) : preserved_ai_data[:ai_project_summary]
+    ai_summary =
+      if ai_available
+        generate_ai_summary(stats_without_mitmachbox(stats))
+      else
+        preserved_ai_data[:ai_project_summary]
+      end
     project_content_summary =
       if ai_available
         generate_project_content_summary
@@ -89,6 +94,14 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
     end
   end
 
+  # There is no AI on Mitmachbox data: the project summary is built from the
+  # other phases only.
+  def stats_without_mitmachbox(stats)
+    stats.merge(
+      phases: stats[:phases].reject { |phase| phase[:phase_type] == "ProjektPhase::MitmachboxPhase" }
+    )
+  end
+
   def generate_ai_summary(stats)
     safe_generate("AI summary") { ProjektEvaluations::GenerateAiProjectSummary.call(@projekt, stats) }
   end
@@ -102,6 +115,12 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
   rescue StandardError => e
     Rails.logger.warn("[Evaluation] #{label} generation failed: #{e.message}")
     nil
+  end
+
+  # An error of the Mitmachbox platform is logged by its class only: its
+  # message can carry what the platform answered.
+  def error_detail(error)
+    error.is_a?(Mitmachbox::Error) ? error.class.name : error.message
   end
 
   def collect_report_settings

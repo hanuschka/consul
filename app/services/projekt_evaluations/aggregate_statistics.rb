@@ -3,7 +3,8 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     "ProjektPhase::ProposalPhase" => :collect_proposal_stats,
     "ProjektPhase::BudgetPhase" => :collect_budget_stats,
     "ProjektPhase::VotingPhase" => :collect_voting_stats,
-    "ProjektPhase::CommentPhase" => :collect_comment_stats
+    "ProjektPhase::CommentPhase" => :collect_comment_stats,
+    "ProjektPhase::MitmachboxPhase" => :collect_mitmachbox_stats
   }.freeze
 
   BUDGET_SEGMENTS = [
@@ -423,6 +424,10 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     }
   end
 
+  def collect_mitmachbox_stats(phase)
+    Mitmachbox::EvaluationStats.call(phase)
+  end
+
   def aggregate_totals(phases_data)
     total_participants = 0
     total_contributions = 0
@@ -430,7 +435,7 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
 
     phases_data.each do |phase|
       stats = phase[:stats] || {}
-      total_participants += stats[:unique_participants].to_i
+      total_participants += stats[:unique_participants].to_i + stats[:responses_total].to_i
       total_contributions += stats[:proposals_count].to_i +
                              stats[:investments_count].to_i +
                              stats[:comments_count].to_i +

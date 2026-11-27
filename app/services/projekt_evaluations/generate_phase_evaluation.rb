@@ -52,13 +52,17 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
     @row
   rescue StandardError => e
     Rails.logger.error(
-      "[Evaluation] Background regular-stats refresh failed for row ##{@row.id} (phase ##{@projekt_phase.id}): #{e.message}"
+      "[Evaluation] Background regular-stats refresh failed for row ##{@row.id} (phase ##{@projekt_phase.id}): #{error_detail(e)}"
     )
 
     nil
   end
 
+  # A Mitmachbox phase has no AI: nothing to regenerate, and no call to the
+  # platform for it.
   def regenerate_ai_stats
+    return @row if mitmachbox_phase?
+
     run do |base|
       next existing_data if base.blank? || !Ai::Settings.ai_available?
 
@@ -88,7 +92,7 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
   rescue StandardError => e
     @row.update(status: :failed)
     Rails.logger.error(
-      "[Evaluation] Phase generation failed for row ##{@row.id} (phase ##{@projekt_phase.id}): #{e.message}"
+      "[Evaluation] Phase generation failed for row ##{@row.id} (phase ##{@projekt_phase.id}): #{error_detail(e)}"
     )
 
     raise
@@ -115,8 +119,10 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
     )
   end
 
+  # A Mitmachbox phase has no AI in the evaluation: it keeps whatever AI keys
+  # its row already carries (none) and builds no new ones.
   def ai_data(base)
-    return build_ai_data(base) if Ai::Settings.ai_available?
+    return build_ai_data(base) if Ai::Settings.ai_available? && !mitmachbox_phase?
 
     existing_data.slice(*AI_DATA_KEYS)
   end
@@ -138,6 +144,16 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
 
   def existing_data
     (@row.data || {}).deep_symbolize_keys
+  end
+
+  def mitmachbox_phase?
+    @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
+  end
+
+  # An error of the Mitmachbox platform is logged by its class only: its
+  # message can carry what the platform answered.
+  def error_detail(error)
+    error.is_a?(Mitmachbox::Error) ? error.class.name : error.message
   end
 
   def supported_phase_type?

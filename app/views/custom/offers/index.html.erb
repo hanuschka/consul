@@ -1,7 +1,7 @@
-<% provide :title do %><%= t("custom.offers.index.title") %><% end %>
+<% provide :title do %><%= offers_feature_name %><% end %>
 
 <main>
-  <h1 class="padding-on-mobile"><%= t("custom.offers.index.title") %></h1>
+  <h1 class="padding-on-mobile"><%= offers_feature_name %></h1>
 
   <div class="flex-layout padding-on-mobile">
     <div class="main-column">
@@ -22,9 +22,7 @@
         </div>
       <% end %>
 
-      <%= render Resources::List::BaseComponent.new(
-        empty_text: (t("custom.offers.index.#{@filters_active ? "no_matches_text" : "empty_list_text"}") if @offers.empty?)
-      ) do |c| %>
+      <%= render Resources::List::BaseComponent.new do |c| %>
         <% c.with_toolbar(
           i18n_namespace: "custom.offers.index",
           filters: @valid_orders,
@@ -33,6 +31,23 @@
           text_search_enabled: true,
           hide_view_mode_button: true
         ) %>
+
+        <% if @offers.empty? %>
+          <% empty_state = @filters_active ? "no_matches" : "empty_list" %>
+          <div class="offers-empty-state js-offers-empty-state">
+            <span class="offers-empty-state--icon" aria-hidden="true">
+              <i class="fas fa-<%= @filters_active ? "search" : "hand-holding-heart" %>"></i>
+            </span>
+            <h2 class="offers-empty-state--title"><%= t("custom.offers.index.#{empty_state}_title") %></h2>
+            <p class="offers-empty-state--text"><%= t("custom.offers.index.#{empty_state}_text") %></p>
+            <% if @filters_active %>
+              <%= link_to offers_path(order: params[:order].presence), class: "button -grey js-offers-empty-state-reset" do %>
+                <i class="fas fa-times" aria-hidden="true"></i>
+                <%= t("custom.offers.index.reset_filters") %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
 
         <% if @offers.present? %>
           <% c.with_items do %>
@@ -65,7 +80,9 @@
                   <% end %>
                 <% end %>
 
-                <% item.with_image(image: offer.image, image_placeholder_icon_class: "fa-hand-holding-heart", resource: offer) %>
+                <% if offers_images? %>
+                  <% item.with_image(image: offer.image, image_placeholder_icon_class: "fa-hand-holding-heart", resource: offer) %>
+                <% end %>
 
                 <% if offer_types.any? %>
                   <% item.with_subheading do %>
@@ -75,6 +92,16 @@
                         <span class="resource-item--tag"><%= name %></span>
                       <% end %>
                     </div>
+                  <% end %>
+                <% end %>
+
+                <% if offer.provider.present? %>
+                  <% item.with_additional_body_section do %>
+                    <span class="offer-provider">
+                      <i class="fas fa-building" aria-hidden="true"></i>
+                      <span class="show-for-sr"><%= Offer.human_attribute_name(:provider) %>:</span>
+                      <%= offer.provider.name %>
+                    </span>
                   <% end %>
                 <% end %>
 
@@ -120,6 +147,15 @@
               class: "button -orange", style: "display:inline-flex;", data: { turbolinks: false } %>
           </div>
         <% end %>
+      <% end %>
+
+      <% if @filters_active %>
+        <p class="offers-reset-filters">
+          <%= link_to offers_path(order: params[:order].presence), class: "button -grey js-offers-reset-filters" do %>
+            <i class="fas fa-times" aria-hidden="true"></i>
+            <%= t("custom.offers.index.reset_filters") %>
+          <% end %>
+        </p>
       <% end %>
 
       <%= render "offers/filters" %>

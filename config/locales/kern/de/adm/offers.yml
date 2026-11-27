@@ -162,6 +162,7 @@ de:
             id: ID
             title: Titel
             offer_type: Angebotsart
+            provider: Anbieter
             social_area: Sozialraum
             author: Erstellt von
             updated_at: Aktualisiert am

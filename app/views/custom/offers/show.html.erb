@@ -76,7 +76,7 @@
 
     <div class="flex-layout">
       <div class="main-column">
-        <% if show_image_thumbnail?(@offer) %>
+        <% if offers_images? && show_image_thumbnail?(@offer) %>
           <div class="new-card main-content-card">
             <%= render Shared::ResourceImageComponent.new(
               image_url: @offer.image.attachment_variant(resize_to_limit: [1200, 675], saver: { quality: 85 }, format: "jpeg"),
@@ -181,9 +181,15 @@
           <% end %>
         <% end %>
 
-        <% if contact_present %>
+        <% if contact_present || @offer.provider.present? %>
           <%= render(Shared::SidebarCardComponent.new(title: t("custom.offers.show.contact.title"), icon_name: "address-card", opened_on_mobile: true)) do %>
             <dl class="municipal-plan-glance">
+              <% if @offer.provider.present? %>
+                <div class="municipal-plan-glance--row offer-provider">
+                  <dt><%= Offer.human_attribute_name(:provider) %>:</dt>
+                  <dd><%= @offer.provider.name %></dd>
+                </div>
+              <% end %>
               <% if @offer.contact_name.present? %>
                 <div class="municipal-plan-glance--row">
                   <dt><%= t("custom.offers.show.contact.name") %>:</dt>

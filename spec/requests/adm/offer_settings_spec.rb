@@ -29,6 +29,20 @@ describe "Angebote settings in /adm", type: :request do
     expect(response.body).to include(I18n.t("setting.offers.reminder_interval_options.quarterly"))
   end
 
+  it "shows the switch for images and the module name to an administrator" do
+    login_as(admin)
+
+    get adm_offers_settings_path
+
+    expect(response.body).to include(I18n.t("setting.offers.images"))
+    expect(response.body).to include(I18n.t("setting.offers.feature_name"))
+  end
+
+  it "has images switched on and no module name by default" do
+    expect(Setting.defaults[:"offers.images"]).to eq "active"
+    expect(Setting.defaults[:"offers.feature_name"]).to be_nil
+  end
+
   it "turns any other user away" do
     login_as(user)
 
@@ -71,6 +85,20 @@ describe "Angebote settings in /adm", type: :request do
       update_setting("offers.reminder_interval", "select", "quarterly")
 
       expect(Setting["offers.reminder_interval"]).to eq "quarterly"
+    end
+
+    it "switches the images off" do
+      Setting["offers.images"] = "active"
+
+      update_setting("offers.images", "boolean", "")
+
+      expect(Setting["offers.images"]).to be_blank
+    end
+
+    it "changes the module name" do
+      update_setting("offers.feature_name", "string", "Angebotslandkarte")
+
+      expect(Setting["offers.feature_name"]).to eq "Angebotslandkarte"
     end
 
     it "cannot switch the module on" do

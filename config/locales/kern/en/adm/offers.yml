@@ -162,6 +162,7 @@ en:
             id: ID
             title: Title
             offer_type: Offer type
+            provider: Provider
             social_area: Social area
             author: Created by
             updated_at: Updated on

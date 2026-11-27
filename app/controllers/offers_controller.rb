@@ -15,9 +15,10 @@ class OffersController < ApplicationController
 
     @categories_by_kind = Offer::Category.includes(:translations).group_by(&:kind)
     @filters_active = filter_params.values.any?(&:present?)
-    @filtered_offers = OffersQuery.new(Offer.listed_for(current_user), filter_params).call
-    @overview_map = Offers::OverviewMapService.new(@filtered_offers)
-    @offers = apply_order(@filtered_offers.includes(:translations, :image, categories: :translations))
+    listed_offers = Offer.listed_for(current_user)
+    @filtered_offers = OffersQuery.new(listed_offers, filter_params).call
+    @overview_map = Offers::OverviewMapService.new(@filtered_offers, all_offers: listed_offers)
+    @offers = apply_order(@filtered_offers.includes(:translations, :image, :provider, categories: :translations))
                 .page(params[:page])
   end
 
@@ -92,7 +93,7 @@ class OffersController < ApplicationController
   private
 
     def prepare_form
-      @offer.build_image(user: current_user) unless @offer.image
+      @offer.build_image(user: current_user) if helpers.offers_images? && @offer.image.nil?
       @offer.build_map_location unless @offer.map_location
       @categories_by_kind = Offer::Category.includes(:translations).group_by(&:kind)
       @providers = available_providers
@@ -134,12 +135,15 @@ class OffersController < ApplicationController
     end
 
     def offer_params
-      params.require(:offer).permit(
+      permitted = [
         :address, :contact_name, :contact_phone, :contact_email, :contact_website, :expires_on,
         translation_params(Offer),
-        category_ids: [],
-        map_location_attributes: map_location_attributes,
-        image_attributes: image_attributes
-      )
+        { category_ids: [], map_location_attributes: map_location_attributes }
+      ]
+      # While images are switched off the form has no image field, so a stored image
+      # must neither be replaced nor removed by a crafted request.
+      permitted << { image_attributes: image_attributes } if helpers.offers_images?
+
+      params.require(:offer).permit(*permitted)
     end
 end

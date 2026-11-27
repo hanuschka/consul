@@ -18579,6 +18579,8 @@ paths:
                             image:
                               type: object
                               nullable: true
+                              description: Null for an offer without image and while
+                                images are switched off for offers
                           required:
                           - id
                           - title
@@ -18764,6 +18766,8 @@ paths:
                           image:
                             type: object
                             nullable: true
+                            description: Null for an offer without image and while
+                              images are switched off for offers
                         required:
                         - id
                         - title

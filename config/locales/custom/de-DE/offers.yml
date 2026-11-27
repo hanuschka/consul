@@ -4,15 +4,18 @@ de:
       add_offer: Angebot hinzufügen
       index:
         title: Angebote
-        intro_text: Hier finden Sie Angebote vor Ort. Wählen Sie ein Angebot aus, um alle Details zu sehen.
-        empty_list_text: Zurzeit gibt es keine Angebote.
-        no_matches_text: Keine Angebote passen zu Ihrer Auswahl. Ändern Sie die Filter oder die Suche.
+        intro_text: Hier finden Sie Angebote von Vereinen, Einrichtungen und Initiativen vor Ort. Die Karte zeigt, wo die Angebote stattfinden. Mit den Filtern und der Suche grenzen Sie die Auswahl ein, zum Beispiel nach Angebotsart, Zielgruppe oder Sozialraum. Wählen Sie ein Angebot aus, um Zeiten, Kosten und Kontakt zu sehen.
+        empty_list_title: Noch keine Angebote
+        empty_list_text: Sobald Angebote veröffentlicht sind, erscheinen sie hier.
+        no_matches_title: Keine passenden Angebote gefunden
+        no_matches_text: Ändern Sie die Filter oder die Suche, um mehr Angebote zu sehen.
         to_offer: Zum Angebot
         updated_on: Aktualisiert am %{date}
         suspended_label: Ausgeblendet
         deactivated_label: Deaktiviert
         expired_label: Abgelaufen
         count: Anzahl Angebote
+        reset_filters: Alle Filter zurücksetzen
         sidebar_information: Hier finden Sie Angebote von Anbietern vor Ort. Über die Filter grenzen Sie die Liste und die Karte ein.
         search_form:
           placeholder: z. B. Schwimmen
@@ -24,6 +27,7 @@ de:
           updated_at: Zuletzt aktualisiert
         overview_map:
           region_label: Karte der Angebote
+          close_popup: Popup schließen
           note: Die Karte zeigt die Angebote mit Ortsangabe. Alle Angebote sind auch in der Liste unter der Karte aufgeführt.
       show:
         back: Zurück zur Übersicht
@@ -60,6 +64,7 @@ de:
       form:
         page_description: "Stellen Sie Ihr Angebot vor: Worum geht es, für wen ist es gedacht und wie kann man teilnehmen? Mit Ihren Angaben finden Interessierte Ihr Angebot in der Übersicht und auf der Karte."
         required: (Pflichtfeld)
+        address_not_found: Die Adresse wurde nicht gefunden. Die Markierung auf der Karte bleibt unverändert.
         provider_prompt: Bitte wählen
         provider_blank: Kein Anbieter
         no_categories: Für diese Kategorie stehen derzeit keine Werte zur Auswahl.
@@ -79,7 +84,7 @@ de:
             costs: Fällt für das Angebot ein Beitrag an? Wählen Sie alle passenden Werte aus.
             accessibility: Welche Merkmale der Barrierefreiheit erfüllt das Angebot?
             social_area: In welchem Sozialraum findet das Angebot statt? Wählen Sie alle passenden Werte aus.
-          address: Adresse, unter der das Angebot stattfindet.
+          address: Adresse, unter der das Angebot stattfindet. Beim Verlassen des Feldes wird die Markierung auf der Karte an diese Adresse gesetzt.
           map_location: Optional. Setzen Sie eine Markierung, damit Ihr Angebot auf der Karte erscheint.
           times: Wann findet das Angebot statt?
           costs: Optionale Angaben zu den Kosten, zum Beispiel zu Ermäßigungen.
@@ -88,9 +93,11 @@ de:
           expires_on: Optional. Bis zu diesem Tag einschließlich wird das Angebot öffentlich angezeigt. Danach ist es nur noch für Ihren Anbieter sichtbar, bis Sie das Datum ändern.
         image_upload:
           top_line: Wählen Sie ein passendes Bild für Ihr Angebot.
+          hint: "Empfohlen: 490 × 290 Pixel, höchstens %{size} MB, %{formats}"
+          credits_label: Bildnachweis (optional)
         placeholders:
-          title: z. B. Schwimmkurs für Kinder
-          short_description: z. B. Kinder ab 6 Jahren lernen in kleinen Gruppen im Hallenbad schwimmen.
+          title: Titel des Angebots
+          short_description: Kurze Beschreibung des Angebots
           address: z. B. Marktplatz 1, 12345 Musterstadt
           times: z. B. dienstags 15–17 Uhr, außer in den Schulferien
           costs: z. B. 5 €, ermäßigt 3 €

@@ -4,15 +4,18 @@ en:
       add_offer: Add offer
       index:
         title: Offers
-        intro_text: Find offers near you. Select an offer to see all details.
-        empty_list_text: There are no offers at the moment.
-        no_matches_text: No offers match your selection. Change the filters or the search.
+        intro_text: Here you find offers from local associations, institutions and initiatives. The map shows where the offers take place. Use the filters and the search to narrow the selection, for example by type of offer, target group or social area. Select an offer to see times, costs and contact details.
+        empty_list_title: No offers yet
+        empty_list_text: Offers appear here as soon as they are published.
+        no_matches_title: No matching offers found
+        no_matches_text: Change the filters or the search to see more offers.
         to_offer: View offer
         updated_on: Updated on %{date}
         suspended_label: Hidden
         deactivated_label: Deactivated
         expired_label: Expired
         count: Number of offers
+        reset_filters: Reset all filters
         sidebar_information: Find offers from local providers. Use the filters to narrow down the list and the map.
         search_form:
           placeholder: e.g. swimming
@@ -24,6 +27,7 @@ en:
           updated_at: Recently updated
         overview_map:
           region_label: Map of offers
+          close_popup: Close popup
           note: The map shows offers that have a location. All offers are also listed below the map.
       show:
         back: Back to the overview
@@ -60,6 +64,7 @@ en:
       form:
         page_description: "Introduce your offer: what it is about, who it is for and how people can take part. Your details help people find your offer in the overview and on the map."
         required: (required)
+        address_not_found: The address was not found. The marker on the map stays where it is.
         provider_prompt: Please choose
         provider_blank: No provider
         no_categories: There are no values to choose from for this category yet.
@@ -79,7 +84,7 @@ en:
             costs: Is there a fee for the offer? Select all that apply.
             accessibility: Which accessibility features does the offer provide?
             social_area: In which social area does the offer take place? Select all that apply.
-          address: Address where the offer takes place.
+          address: Address where the offer takes place. When you leave the field, the marker on the map is set to this address.
           map_location: Optional. Place a pin so your offer appears on the map.
           times: When does the offer take place?
           costs: Optional details on costs, such as reduced rates.
@@ -88,9 +93,11 @@ en:
           expires_on: Optional. The offer is shown publicly up to and including this day. After that, only your provider can see it until you change the date.
         image_upload:
           top_line: Choose a suitable image for your offer.
+          hint: "Recommended: 490 × 290 pixels, at most %{size} MB, %{formats}"
+          credits_label: Image credits (optional)
         placeholders:
-          title: e.g. Swimming lessons for children
-          short_description: e.g. Children aged 6 and over learn to swim in small groups at the indoor pool.
+          title: Title of the offer
+          short_description: Short description of the offer
           address: e.g. 1 Market Square, 12345 Sampletown
           times: e.g. Tuesdays 3–5 pm, except during school holidays
           costs: e.g. €5, reduced €3

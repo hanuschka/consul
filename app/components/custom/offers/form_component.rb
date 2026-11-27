@@ -3,7 +3,7 @@ class Offers::FormComponent < ApplicationComponent
   include GlobalizeHelper
 
   attr_reader :offer, :categories_by_kind, :providers
-  delegate :back_link_to, :ck_editor_class, to: :helpers
+  delegate :back_link_to, :ck_editor_class, :offers_images?, to: :helpers
 
   def initialize(offer, categories_by_kind:, providers:)
     @offer = offer

@@ -36,9 +36,11 @@
             placeholder: t(".placeholders.short_description") %>
     <% end %>
 
-    <%= render Kern::FormFieldComponent.new(divider: false, label: t(".image_label"), hint: t(".hints.image"),
-                                            stacked: true) do %>
-      <%= render Kern::Form::ImageableImageComponent.new(form: form) %>
+    <% if offers_images? %>
+      <%= render Kern::FormFieldComponent.new(divider: false, label: t(".image_label"), hint: t(".hints.image"),
+                                              stacked: true) do %>
+        <%= render Kern::Form::ImageableImageComponent.new(form: form) %>
+      <% end %>
     <% end %>
   </section>
 <% end %>

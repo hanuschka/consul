@@ -3,6 +3,7 @@
 
   const SEARCH_COUNTRY_CODES = "de";
   const SEARCH_BIAS_DEGREES = 0.3;
+  const ADDRESS_MARKER_MIN_ZOOM = 16;
 
   class LeafletMapController {
     constructor(element) {
@@ -19,6 +20,7 @@
       this.renderFeatures();
       this.setupEditingControls();
       this.setupEventListenersForUpdatingFormInputs();
+      this.setupAddressInput();
       this.toggleControlVisibility();
       this.setupEventListenersForUpdatingMapCenter();
 
@@ -76,6 +78,8 @@
       this.zoomInput = document.querySelector('[data-zoom-input-for="' + this.element.id + '"]');
       this.featuresInput = document.querySelector('[data-features-input-for="' + this.element.id + '"]');
       this.markedAreasStatus = document.querySelector('[data-marked-areas-status-for="' + this.element.id + '"]');
+      this.addressInput = document.querySelector('[data-address-input-for="' + this.element.id + '"]');
+      this.addressStatus = document.querySelector('[data-address-status-for="' + this.element.id + '"]');
     }
 
     bindEventListeners() {
@@ -606,6 +610,7 @@
         params: { countrycodes: SEARCH_COUNTRY_CODES }
       });
 
+      this.searchProvider = provider;
       this.updateSearchViewbox(provider);
       this.map.on('moveend', () => this.updateSearchViewbox(provider));
 
@@ -797,7 +802,8 @@
 
       const self = this;
 
-      this.map.pm.setLang('de');
+      // The stock German hint addresses the user informally ("Platziere …").
+      this.map.pm.setLang('de', { tooltips: { placeMarker: 'Marker per Klick platzieren' } }, 'de');
 
       this.map.pm.Toolbar.setBlockPosition('custom', 'topright');
       this.map.pm.Toolbar.setBlockPosition('draw', 'topright');
@@ -817,6 +823,11 @@
         cutPolygon: this.enableShapes,
         rotateMode: this.enableShapes
       })
+
+      // Marker drawing is switched on from the start, so its "Abbrechen" action
+      // would be on screen before anything has been started. Esc, the button
+      // itself and the selection mode still leave the drawing mode.
+      this.map.pm.Toolbar.changeActionsOfControl('drawMarker', []);
 
       this.map.pm.enableDraw('Marker');
 
@@ -845,7 +856,7 @@
         name: 'customDragMode',
         className: 'control-icon leaflet-pm-icon-custom-drag',
         block: 'edit',
-        title: 'Auswahl modus',
+        title: 'Auswahlmodus',
         disableGlobalEditMode: true
       });
 
@@ -865,6 +876,7 @@
       });
 
       this.rearrangeEditingControls();
+      this.labelEditingControls();
       App.Map.setupEventListenersForMarkerStyleChanges(this);
       this.setupEventListenersForNewFeatures();
     }
@@ -877,6 +889,63 @@
       if ( !customDragButtonContainer ) return;
 
       editToolbar.insertBefore(customDragButtonContainer, editToolbar.firstChild);
+    }
+
+    // The toolbar buttons are icon-only links; their name sits on the wrapping
+    // element, where neither screen readers nor keyboard users get it.
+    labelEditingControls() {
+      this.element.querySelectorAll('.leaflet-pm-toolbar .button-container').forEach(function(container) {
+        const button = container.querySelector('.leaflet-buttons-control-button');
+        const title = container.getAttribute('title');
+
+        if (button && title) {
+          button.setAttribute('title', title);
+          button.setAttribute('aria-label', title);
+        }
+      });
+    }
+
+    // Opt-in: a text input marked with data-address-input-for="<map id>" places
+    // the marker at the typed address when the field is left. It asks the same
+    // search service as the address search on the map.
+    setupAddressInput() {
+      if (!this.editable || !this.addressInput || !this.searchProvider) return;
+
+      const self = this;
+      const input = this.addressInput;
+
+      input.addEventListener('change', function() {
+        const query = input.value.trim();
+
+        self.setAddressMessage("");
+        if (!query) return;
+
+        self.searchProvider.search({ query: query }).then(function(results) {
+          if (input.value.trim() !== query) return;
+
+          if (!results.length) {
+            self.setAddressMessage(input.dataset.addressNotFoundText);
+            return;
+          }
+
+          const latitude = results[0].y;
+          const longitude = results[0].x;
+          const zoom = Math.max(self.map.getZoom(), ADDRESS_MARKER_MIN_ZOOM);
+
+          self.map.setView([latitude, longitude], zoom, { animate: false });
+          self.setMarkerTo(latitude, longitude, false);
+        }, function() {
+          self.setAddressMessage(input.dataset.addressNotFoundText);
+        });
+      });
+    }
+
+    setAddressMessage(text) {
+      const message = this.addressStatus && this.addressStatus.querySelector(".form-error");
+      if (!message) return;
+
+      message.textContent = text || "";
+      message.classList.toggle("is-visible", !!text);
     }
 
     placeCenterMarker(centerLatLng) {

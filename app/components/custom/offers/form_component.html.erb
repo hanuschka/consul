@@ -1,4 +1,4 @@
-<main class="user-resources-form">
+<main class="user-resources-form<%= " -no-image" unless offers_images? %>">
   <%= translatable_form_for(offer, html: { class: "js-rich-text-form offer-form", id: dom_id(offer, :form) }) do |f| %>
     <%= back_link_to %>
 
@@ -27,33 +27,40 @@
             <div class="user-resources-form--title-wrapper">
               <%= translations_form.text_area :title,
                 label: required_label(Offer.human_attribute_name(:title)),
-                label_options: { class: "show-for-sr" },
                 class: "user-resources-form--banner-editor-title",
                 placeholder: t("custom.offers.form.placeholders.title"),
-                autocomplete: "off" %>
+                autocomplete: "off",
+                required: true,
+                "aria-required": "true" %>
             </div>
 
-            <div class="banner-editor-image-attachment">
-              <%= f.fields_for :image do |image_builder| %>
-                <%= render UserResources::ImageUploadComponent.new(image_builder, imageable: f.object) %>
-                <div class="image-upload-meta-row">
-                  <%= render Images::AiGeneratedFieldComponent.new(image_builder) %>
-                  <%= image_builder.text_field :credits,
-                    label: t("custom.user_resources.image_upload.credits_field_placeholder"),
-                    label_options: { class: "show-for-sr" },
-                    placeholder: t("custom.user_resources.image_upload.credits_field_placeholder"),
-                    class: "light-input image-upload-credits-input" %>
-                </div>
-              <% end %>
-            </div>
+            <% if offers_images? %>
+              <div class="banner-editor-image-attachment">
+                <%= f.fields_for :image do |image_builder| %>
+                  <%= render UserResources::ImageUploadComponent.new(image_builder, imageable: f.object) %>
+                  <div class="image-upload-meta-row">
+                    <%= render Images::AiGeneratedFieldComponent.new(image_builder) %>
+                    <div class="offer-form--image-credits">
+                      <%= image_builder.text_field :credits,
+                        label: t("custom.offers.form.image_upload.credits_label"),
+                        class: "light-input image-upload-credits-input" %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
           </div>
 
-          <%= translations_form.text_area :short_description,
-            label: required_label(Offer.human_attribute_name(:short_description)),
-            label_options: { class: "show-for-sr" },
-            value: AdminWYSIWYGSanitizer.new.sanitize(offer.short_description),
-            placeholder: t("custom.offers.form.placeholders.short_description"),
-            class: "html-area #{ck_editor_class(current_user)}" %>
+          <%# The editor hides the textarea, so a native "required" would block the
+              submit without showing why. aria-required is passed on to the editor. %>
+          <div class="offer-form--short-description">
+            <%= translations_form.text_area :short_description,
+              label: required_label(Offer.human_attribute_name(:short_description)),
+              value: AdminWYSIWYGSanitizer.new.sanitize(offer.short_description),
+              placeholder: t("custom.offers.form.placeholders.short_description"),
+              class: "html-area #{ck_editor_class(current_user)}",
+              "aria-required": "true" %>
+          </div>
 
           <div class="new-card">
             <h2 class="rich-form-label">
@@ -94,7 +101,13 @@
             <%= f.text_field :address,
               label: Offer.human_attribute_name(:address),
               hint: t("custom.offers.form.hints.address"),
-              placeholder: t("custom.offers.form.placeholders.address") %>
+              placeholder: t("custom.offers.form.placeholders.address"),
+              "data-address-input-for": dom_id(offer, "map"),
+              "data-address-not-found-text": t("custom.offers.form.address_not_found") %>
+
+            <div role="status" aria-live="polite" data-address-status-for="<%= dom_id(offer, "map") %>">
+              <small class="form-error"></small>
+            </div>
 
             <h3 class="rich-form-label">
               <i class="fas fa-map" aria-hidden="true"></i>

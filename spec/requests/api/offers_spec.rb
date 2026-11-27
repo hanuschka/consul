@@ -42,7 +42,8 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
         type: :object, nullable: true,
         properties: { latitude: { type: :number }, longitude: { type: :number }}
       },
-      image: { type: :object, nullable: true }
+      image: { type: :object, nullable: true,
+               description: "Null for an offer without image and while images are switched off for offers" }
     },
     required: %w[id title categories]
   }
@@ -177,6 +178,21 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
 
       expect(JSON.parse(response.body)["data"]["offer"]["map_location"])
         .to eq("latitude" => 50.9, "longitude" => 11.6)
+    end
+
+    it "returns the image only while images are switched on for offers" do
+      offer = create(:offer)
+      image = offer.build_image(user: offer.author, title: "Lesecafé")
+      image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      image.save!(validate: false)
+
+      get api_offer_path(offer), headers: headers
+      expect(JSON.parse(response.body)["data"]["offer"]["image"]).to be_present
+
+      Setting["offers.images"] = nil
+
+      get api_offer_path(offer), headers: headers
+      expect(JSON.parse(response.body)["data"]["offer"]["image"]).to be_nil
     end
 
     it "is not found while the offers module is switched off" do

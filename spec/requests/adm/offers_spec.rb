@@ -33,6 +33,67 @@ describe "Angebote list in /adm", type: :request do
       expect(Nokogiri::HTML(response.body).css("a[href='#{adm_offers_root_path(format: :csv)}']")).to be_present
     end
 
+    it "shows the provider of an offer in a column that the column chooser offers by default" do
+      create(:offer, title: "Lesecafé", provider: create(:offer_provider, name: "Stadtteilzentrum Nord"))
+
+      get adm_offers_root_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("thead th[data-field='provider']").text)
+        .to include(I18n.t("adm.offers.offers.index.table.provider"))
+      expect(page.at_css("tbody td[data-field='provider']").text.strip).to eq "Stadtteilzentrum Nord"
+
+      defaults = page.at_css("[data-adm-column-selector-defaults-value]")["data-adm-column-selector-defaults-value"]
+      expect(defaults.split(",")).to include("title", "provider", "review_status", "visibility")
+    end
+
+    it "leaves the provider cell empty for an offer without provider" do
+      create(:offer, title: "Lesecafé", provider: nil)
+
+      get adm_offers_root_path
+
+      expect(Nokogiri::HTML(response.body).at_css("tbody td[data-field='provider']").text.strip).to eq ""
+    end
+
+    it "lets long texts wrap, so the status columns and the actions stay in view" do
+      create(:offer, title: "Lesecafé", provider: create(:offer_provider))
+
+      get adm_offers_root_path
+
+      row = Nokogiri::HTML(response.body).at_css("tbody tr")
+      %w[title provider offer_type social_area].each do |field|
+        expect(row.at_css("[data-field='#{field}']")["class"]).to include("adm-table-cell--wrap")
+      end
+    end
+
+    describe "link to the public site" do
+      def frontend_link
+        Nokogiri::HTML(response.body).at_css("a.adm-frontend-link")
+      end
+
+      def label_for(name)
+        I18n.t("components.adm.header_component.frontend_labels.view_feature", feature: name)
+      end
+
+      it "opens the public overview and carries the default name of the module" do
+        get adm_offers_root_path
+
+        expect(frontend_link["href"]).to eq offers_path
+        expect(frontend_link.text).to include(label_for(I18n.t("custom.offers.index.title")))
+      end
+
+      it "carries the configured name of the module on every page of the section" do
+        Setting["offers.feature_name"] = "Angebotslandkarte"
+
+        [adm_offers_root_path, adm_offers_providers_path, adm_offers_settings_path].each do |path|
+          get path
+
+          expect(frontend_link["href"]).to eq offers_path
+          expect(frontend_link.text).to include(label_for("Angebotslandkarte"))
+        end
+      end
+    end
+
     it "finds offers by title" do
       create(:offer, title: "Schwimmen für Kinder")
       create(:offer, title: "Lesecafé")
@@ -148,6 +209,38 @@ describe "Angebote list in /adm", type: :request do
                  category: I18n.t("activerecord.attributes.offer/category.kinds.social_area"))
         )
         expect(offer.reload.categories).to match_array [sport, north]
+      end
+
+      it "offers the image field" do
+        get edit_adm_offers_offer_path(offer)
+
+        expect(Nokogiri::HTML(response.body).css("[name^='offer[image_attributes]']")).to be_present
+      end
+
+      context "while images are switched off" do
+        before { Setting["offers.images"] = nil }
+
+        it "has no image field" do
+          get edit_adm_offers_offer_path(offer)
+
+          expect(response).to have_http_status(:ok)
+          expect(Nokogiri::HTML(response.body).css("[name^='offer[image_attributes]']")).to be_empty
+          expect(response.body).not_to include(I18n.t("adm.offers.offers.form.hints.image"))
+        end
+
+        it "keeps a stored image when a crafted request tries to remove it" do
+          image = offer.build_image(user: offer.author, title: "Schwimmen")
+          image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+          image.save!(validate: false)
+
+          patch adm_offers_offer_path(offer), params: { offer: {
+            title: "Schwimmen für Kinder", image_attributes: { id: image.id, _destroy: "1" }
+          } }
+
+          expect(response).to redirect_to(adm_offers_root_path)
+          expect(offer.reload.title).to eq "Schwimmen für Kinder"
+          expect(offer.image).to eq image
+        end
       end
 
       it "assigns and removes the provider" do

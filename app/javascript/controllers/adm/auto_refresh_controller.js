@@ -6,12 +6,19 @@ import { Controller } from "@hotwired/stimulus"
 //
 // - active: fetches url every interval and hands the Turbo Stream answer to
 //   Turbo. Any other status and any network error is ignored, the timer goes on.
-// - not active, startAt at most an hour ahead: one fetch at startAt.
+// - not active, startAt at most an hour ahead: one fetch at startAt; when it
+//   renders nothing, it is repeated every 10 seconds until a minute after
+//   startAt.
+// - only a Turbo Stream answer is rendered: a redirect (session expired, no
+//   right any more) or any other body is ignored like an error.
+// - a request is aborted after 30 seconds, so a hung one cannot block the next.
 // - a hidden tab skips the beat and fetches at once when it is shown again.
 const MAX_LEAD_TIME = 60 * 60 * 1000
 // A start time that is already past (the platform answered from its cache):
 // ask again shortly. The server stops sending it a minute after the start.
 const RETRY_AFTER = 10 * 1000
+const GIVE_UP_AFTER_START = 60 * 1000
+const REQUEST_TIMEOUT = 30 * 1000
 
 export default class extends Controller {
   static values = {
@@ -49,7 +56,17 @@ export default class extends Controller {
     const delay = startAt - Date.now()
     if (delay > MAX_LEAD_TIME) return
 
+    this.startTime = startAt
     this.startTimer = setTimeout(() => this.tick(), delay > 0 ? delay : RETRY_AFTER)
+  }
+
+  // Not active and the fetch at the start rendered nothing (204, error, hidden
+  // tab): try again shortly, for a minute after the start.
+  retryStart() {
+    if (this.activeValue || !this.connected || !this.startTime) return
+    if (Date.now() + RETRY_AFTER > this.startTime + GIVE_UP_AFTER_START) return
+
+    this.startTimer = setTimeout(() => this.tick(), RETRY_AFTER)
   }
 
   clearTimers() {
@@ -78,20 +95,33 @@ export default class extends Controller {
   refresh() {
     if (this.request) return
 
-    this.request = new AbortController()
+    const request = new AbortController()
+    const timeout = setTimeout(() => request.abort(), REQUEST_TIMEOUT)
+    this.request = request
+    let rendered = false
 
     fetch(this.urlValue, {
       headers: { Accept: "text/vnd.turbo-stream.html" },
       credentials: "same-origin",
-      signal: this.request.signal
+      signal: request.signal
     })
-      .then((response) => (response.status === 200 ? response.text() : null))
+      .then((response) => (this.isTurboStream(response) ? response.text() : null))
       .then((html) => {
-        if (html && this.connected) Turbo.renderStreamMessage(html)
+        if (html && this.connected) {
+          rendered = true
+          Turbo.renderStreamMessage(html)
+        }
       })
       .catch(() => {})
       .finally(() => {
-        this.request = null
+        clearTimeout(timeout)
+        if (this.request === request) this.request = null
+        if (!rendered) this.retryStart()
       })
+  }
+
+  isTurboStream(response) {
+    return response.ok && !response.redirected && response.status === 200 &&
+      (response.headers.get("Content-Type") || "").includes("turbo-stream")
   }
 }

@@ -57,6 +57,10 @@ class Adm::BaseController < ActionController::Base
           turbo_frame_request_id,
           not_authorized_frame_message
         ), status: :forbidden
+      elsif request.format.turbo_stream?
+        # A background fetch (e.g. a minute refresh) must not set a flash that
+        # shows up on the next page, nor be redirected to an HTML page.
+        head :forbidden
       else
         redirect_to fallback_path, alert: t("adm.not_authorized")
       end

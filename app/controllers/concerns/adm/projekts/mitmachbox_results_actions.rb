@@ -48,6 +48,10 @@ module Adm::Projekts::MitmachboxResultsActions
         mitmachbox_client.results.find(survey_id, **@filter.api_query)
       end
       @timeline = Mitmachbox::ResultsTimeline.new(@results, view: @filter.view, day: @filter.day) if @results["version"]
+    # This rescue runs before the rescue_from of MitmachboxErrorHandling: an
+    # error inside this method answers 204 for the stream (and renders inline
+    # for HTML), while an error raised in a before_action still goes through
+    # rescue_from and its redirect with a flash.
     rescue Mitmachbox::Error => e
       if request.format.turbo_stream?
         @mitmachbox_error = e

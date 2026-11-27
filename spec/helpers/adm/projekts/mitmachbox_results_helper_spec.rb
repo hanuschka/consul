@@ -145,12 +145,12 @@ describe Adm::Projekts::MitmachboxResultsHelper do
   end
 
   describe "#mitmachbox_basis_options" do
-    it "starts with a blank option labelled like the basis the platform reports, then offers both explicitly" do
+    it "starts with a blank option labelled like the basis the platform reports, then offers the other one" do
       expect(helper.mitmachbox_basis_options(results)).to eq(
-        [["Alle Stimmen (1.234)", ""], ["Nur bestätigte (56)", "confirmed"], ["Alle Stimmen (1.234)", "all"]]
+        [["Alle Stimmen (1.234)", ""], ["Nur bestätigte (56)", "confirmed"]]
       )
-      expect(helper.mitmachbox_basis_options(results.merge("basis" => "confirmed")).first)
-        .to eq ["Nur bestätigte (56)", ""]
+      expect(helper.mitmachbox_basis_options(results.merge("basis" => "confirmed")))
+        .to eq [["Nur bestätigte (56)", ""], ["Alle Stimmen (1.234)", "all"]]
     end
   end
 

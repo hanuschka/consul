@@ -237,14 +237,14 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(page).to have_select(t_res("filters.language_label"),
                                   options: ["Alle Sprachen", "Deutsch · 30 Antworten", "Türkisch · 10 Antworten"])
       expect(page).to have_select(t_res("filters.basis_label"),
-                                  options: ["Alle Stimmen (40)", "Nur bestätigte (12)", "Alle Stimmen (40)"])
+                                  options: ["Alle Stimmen (40)", "Nur bestätigte (12)"])
     end
 
     it "preselects the blank basis option, labelled with the basis of the platform, while no basis filter is set" do
       page = tab
       select = page.find("select#mitmachbox-results-basis")
 
-      expect(select.all("option").map { |option| option[:value] }).to eq ["", "confirmed", "all"]
+      expect(select.all("option").map { |option| option[:value] }).to eq ["", "confirmed"]
       expect(select.find("option[selected]").value).to eq ""
       expect(select.find("option[selected]").text).to eq "Alle Stimmen (40)"
 
@@ -252,6 +252,17 @@ describe "Adm Mitmachbox results tab", type: :request do
       confirmed_select = tab.find("select#mitmachbox-results-basis")
       expect(confirmed_select.find("option[selected]").value).to eq ""
       expect(confirmed_select.find("option[selected]").text).to eq "Nur bestätigte (12)"
+      expect(confirmed_select.all("option").map { |option| [option[:value], option.text] })
+        .to eq [["", "Nur bestätigte (12)"], ["all", "Alle Stimmen (40)"]]
+    end
+
+    it "shows the blank option selected when the URL filter equals the basis of the platform, and keeps the filter" do
+      page = tab("basis=all")
+
+      select = page.find("select#mitmachbox-results-basis")
+      expect(select.find("option[selected]").value).to eq ""
+      expect(results_resource).to have_received(:find).with(survey_id, basis: "all")
+      expect(page).to have_link(t_res("filters.reset"))
     end
 
     it "does not count the untouched form as a filter" do
@@ -261,10 +272,10 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(results_resource).to have_received(:find).with(survey_id)
     end
 
-    it "selects an explicit basis by its value and shows the reset link" do
-      page = tab("basis=all")
+    it "selects the other explicit basis by its value and shows the reset link" do
+      page = tab("basis=confirmed")
 
-      expect(page.find("select#mitmachbox-results-basis").find("option[selected]").value).to eq "all"
+      expect(page.find("select#mitmachbox-results-basis").find("option[selected]").value).to eq "confirmed"
       expect(page).to have_link(t_res("filters.reset"))
     end
 
@@ -696,7 +707,22 @@ describe "Adm Mitmachbox results tab", type: :request do
 
       get tab_path, headers: stream_headers
 
-      expect(response.body).not_to include "turbo-stream"
+      expect(response).to have_http_status(:forbidden)
+      expect(response.body).to be_empty
+      expect(response.headers["Location"]).to be_nil
+      expect(flash).to be_empty
+      expect(results_resource).not_to have_received(:find)
+    end
+
+    it "keeps the redirect with the alert for the same manager on the HTML page" do
+      manager = create(:projekt_manager)
+      create(:projekt_manager_assignment, :moderate, projekt: projekt_phase.projekt, projekt_manager: manager)
+      login_as(manager.user)
+
+      get tab_path
+
+      expect(response).to have_http_status(:redirect)
+      expect(flash[:alert]).to eq I18n.t("adm.not_authorized", locale: manager.user.locale.presence || I18n.default_locale)
       expect(results_resource).not_to have_received(:find)
     end
   end

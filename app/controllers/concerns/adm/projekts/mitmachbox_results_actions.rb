@@ -24,8 +24,12 @@ module Adm::Projekts::MitmachboxResultsActions
     # already on screen: when there is nothing to show, or the platform fails,
     # the page stays as it is, without a flash.
     head :no_content if request.format.turbo_stream? && (@results.nil? || @results["version"].nil?)
+    @new_version = new_version_published? if request.format.turbo_stream? && !performed?
   end
 
+  # An error goes back to the results tab (not the concern's redirect to the
+  # overview) with the tab's own sentence; the tab's GET renders errors inline,
+  # so there is no redirect loop.
   def mitmachbox_results_export
     authorize_phase(:update?)
     csv = mitmachbox_client.results.export_csv(@projekt_phase.mitmachbox_survey_id)
@@ -33,9 +37,20 @@ module Adm::Projekts::MitmachboxResultsActions
     send_data csv,
       filename: "mitmachbox-ergebnisse-#{@projekt_phase.id}-#{Time.zone.today}.csv",
       type: "text/csv"
+  rescue Mitmachbox::Error => e
+    redirect_to mitmachbox_results_adm_projekts_phase_path(@projekt_phase), alert: helpers.mitmachbox_results_error_title(e)
   end
 
   private
+
+    # The page names the version it shows (refresh URL, `version`). When the
+    # survey has published another one since, the question ids of the page are
+    # gone and the refresh has to bring the new cards. A page without the
+    # parameter (opened before this was added) counts as current.
+    def new_version_published?
+      shown = params[:version]
+      shown.is_a?(String) && shown.present? && shown != @results.dig("version", "id").to_s
+    end
 
     # The figures are cached for 50 seconds per survey and filter, so several
     # editors do not each hit the platform. A failure is rendered on the tab

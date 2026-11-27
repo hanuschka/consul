@@ -1,7 +1,7 @@
-<%# The link to the next page, in a wrapper that stays so the stream can replace it. %>
+<%# The link to the next page, in a wrapper that stays so the stream can replace it. It carries the total the list was built with, so the next page can make up for texts deleted until then. %>
 <div id="<%= mitmachbox_open_answers_dom_id(question_id, :more) %>" class="mt-3">
   <% if page * Adm::Projekts::MitmachboxOpenAnswersController::PER_PAGE < total %>
-    <%= link_to mitmachbox_open_answers_frame_path(question_id, filter, page: page + 1),
+    <%= link_to mitmachbox_open_answers_frame_path(question_id, filter, page: page + 1, total: total),
           class: "kern-btn kern-btn--secondary", data: { turbo_stream: true } do %>
       <span class="kern-label"><%= mitmachbox_open_answers_text("more") %></span>
     <% end %>

@@ -6,7 +6,9 @@
     <% if question["required"] %>
       <span class="kern-badge kern-badge--info"><%= t(".required") %></span>
     <% end %>
-    <span class="kern-badge"><%= t(".types.#{result.type_key}") %></span>
+    <% if result.known_type? %>
+      <span class="kern-badge"><%= t(".types.#{result.type_key}") %></span>
+    <% end %>
   </h3>
 
   <%= render "adm/projekts/phases/mitmachbox_results/question_figures", question: question, responses_total: responses_total %>

@@ -73,6 +73,11 @@ describe "Adm Mitmachbox free texts", type: :request do
     I18n.t("adm.projekts.mitmachbox.errors.#{key}", locale: :de)
   end
 
+  # The suffix of a hidden text's meta line (key meta_hidden).
+  def hidden_label
+    "ausgeblendet"
+  end
+
   def page
     Capybara.string(response.body)
   end
@@ -140,12 +145,12 @@ describe "Adm Mitmachbox free texts", type: :request do
       list_answers
 
       hidden = page.find("#mitmachbox-open-answer-502")
-      expect(hidden).to have_text "· #{t_oa('hidden_flag')}"
+      expect(hidden).to have_text "· #{hidden_label}"
       expect(hidden).to have_button t_oa("show")
       expect(hidden).to have_no_button t_oa("hide")
 
       visible = page.find("#mitmachbox-open-answer-501")
-      expect(visible).to have_no_text t_oa("hidden_flag")
+      expect(visible).to have_no_text hidden_label
       expect(visible).to have_button t_oa("hide")
     end
 
@@ -189,7 +194,7 @@ describe "Adm Mitmachbox free texts", type: :request do
       expect(link[:"data-turbo-stream"]).to eq "true"
       query = Rack::Utils.parse_query(URI.parse(link[:href]).query)
       expect(URI.parse(link[:href]).path).to eq index_path
-      expect(query).to eq("question_id" => "12", "page" => "2", "channel" => "web", "language" => "de")
+      expect(query).to eq("question_id" => "12", "page" => "2", "channel" => "web", "language" => "de", "total" => "120")
     end
 
     it "offers more on page 2 of 120 and not on page 3" do
@@ -370,7 +375,7 @@ describe "Adm Mitmachbox free texts", type: :request do
       expect(stream_targets("replace")).to eq ["mitmachbox-open-answer-501"]
       item = stream_html("replace", "mitmachbox-open-answer-501")
       expect(item).to have_css("#mitmachbox-open-answer-501", text: "Mehr Bänke bitte")
-      expect(item).to have_text t_oa("hidden_flag")
+      expect(item).to have_text hidden_label
       expect(item).to have_button t_oa("show")
       expect(stream_html("update", "mitmachbox-open-answers-12-notice")).to have_text t_oa("hidden_done")
       expect(open_answers).not_to have_received(:list)
@@ -383,7 +388,7 @@ describe "Adm Mitmachbox free texts", type: :request do
 
       expect(open_answers).to have_received(:update).with(survey_id, 502, hidden: false)
       item = stream_html("replace", "mitmachbox-open-answer-502")
-      expect(item).to have_no_text t_oa("hidden_flag")
+      expect(item).to have_no_text hidden_label
       expect(item).to have_button t_oa("hide")
       expect(stream_html("update", "mitmachbox-open-answers-12-notice")).to have_text t_oa("shown_done")
     end
@@ -666,6 +671,259 @@ describe "Adm Mitmachbox free texts", type: :request do
         expect(open_answers).not_to have_received(:delete)
         expect(open_answers).not_to have_received(:export_csv)
       end
+    end
+  end
+
+  describe "Mehr laden after texts were deleted (final review I1)" do
+    # A stateful stand-in for the platform: newest first, 50 per page, paged by
+    # offset, so a delete moves every later text up like on the real one.
+    let(:count) { 51 }
+    let(:store) do
+      (1..count).map do |number|
+        { "id" => number, "text" => "Antwort-#{number}-x", "source" => "web", "submitted_at" => "2026-11-26T09:30:00Z",
+          "hidden" => false, "location" => nil }
+      end
+    end
+    let(:list_id) { "mitmachbox-open-answers-12-list" }
+    let(:more_id) { "mitmachbox-open-answers-12-more" }
+
+    before do
+      allow(open_answers).to receive(:list) do |_survey_id, page:, **|
+        { "items" => store.slice((page - 1) * 50, 50) || [], "total" => store.size, "page" => page }
+      end
+      allow(open_answers).to receive(:delete) do |_survey_id, id|
+        store.reject! { |text| text["id"] == id }
+        nil
+      end
+      allow(open_answers).to receive(:update) do |_survey_id, id, hidden:|
+        store.find { |text| text["id"] == id }.tap { |text| text["hidden"] = hidden }
+      end
+    end
+
+    def row_ids(html)
+      html.all("[id^='mitmachbox-open-answer-']", visible: :all).map { |node| node[:id].delete_prefix("mitmachbox-open-answer-").to_i }
+    end
+
+    # What the editor's browser holds: the frame's first page and the more link.
+    def open_frame
+      list_answers
+      @shown = row_ids(page)
+      @more = page.first("##{more_id} a", minimum: 0)&.[](:href)
+    end
+
+    def delete_row(id)
+      delete "#{index_path}/#{id}", params: { question_id: 12 }, headers: stream_headers
+      expect(response).to have_http_status(:ok)
+      @shown.delete(id)
+    end
+
+    def click_more
+      get @more, headers: stream_headers
+      @shown.concat(row_ids(stream_html("append", list_id)))
+      @more = stream_html("replace", more_id).first("a", minimum: 0)&.[](:href)
+    end
+
+    def expect_everything_once
+      expect(@shown).to eq store.map { |text| text["id"] }
+    end
+
+    it "shows text 51 after one of 51 texts was deleted on page 1, and no text twice" do
+      open_frame
+      expect(@shown.size).to eq 50
+      expect(@more).to be_present
+
+      delete_row 1
+      click_more
+
+      expect(response.body.scan("Antwort-51-x").size).to eq 1
+      expect(@shown).to include 51
+      expect_everything_once
+      expect(@more).to be_nil
+    end
+
+    context "with 120 texts and three deleted on page 1" do
+      let(:count) { 120 }
+
+      it "continues without a gap or a repeat over two clicks" do
+        open_frame
+        [5, 10, 20].each { |id| delete_row id }
+
+        click_more
+        expect(@more).to be_present
+        click_more
+
+        expect_everything_once
+        expect(@more).to be_nil
+      end
+    end
+
+    context "with 200 texts and 55 deleted" do
+      let(:count) { 200 }
+
+      it "makes up for more than a page of deletes, fetching the two pages before" do
+        open_frame
+        click_more
+        (1..55).each { |id| delete_row id }
+
+        click_more
+
+        expect_everything_once
+        expect(@more).to be_nil
+        expect(open_answers).to have_received(:list).with(survey_id, question_id: 12, page: 1, include_hidden: true).twice
+      end
+    end
+
+    context "when hiding texts" do
+      let(:count) { 120 }
+
+      it "does not move the paging: hidden texts stay in the platform's list" do
+        open_frame
+        [1, 2].each do |id|
+          patch "#{index_path}/#{id}", params: { hidden: "true", question_id: 12 }, headers: stream_headers
+        end
+
+        click_more
+
+        expect(@shown).to eq((1..100).to_a)
+        expect(open_answers).to have_received(:list).with(survey_id, question_id: 12, page: 1, include_hidden: true).once
+        expect(open_answers).to have_received(:list).with(survey_id, question_id: 12, page: 2, include_hidden: true).once
+      end
+    end
+
+    context "when texts arrived meanwhile" do
+      let(:count) { 120 }
+
+      it "fetches the page asked for and nothing earlier" do
+        list_answers "question_id=12&page=2&total=100", headers: stream_headers
+
+        expect(open_answers).to have_received(:list).with(survey_id, question_id: 12, page: 2, include_hidden: true).once
+        expect(open_answers).not_to have_received(:list).with(survey_id, hash_including(page: 1))
+      end
+    end
+
+    context "with more deletes than the earlier pages can make up for" do
+      let(:count) { 289 }
+
+      it "starts the frame again from page 1" do
+        list_answers "question_id=12&page=4&total=400", headers: stream_headers
+
+        expect(response).to have_http_status(:ok)
+        expect(stream_targets("append")).to be_empty
+        frame = stream_html("update", "mitmachbox-open-answers-12")
+        expect(row_ids(frame)).to eq((1..50).to_a)
+        link = frame.find("##{more_id}").find_link(t_oa("more"))
+        expect(Rack::Utils.parse_query(URI.parse(link[:href]).query)).to include("page" => "2", "total" => "289")
+      end
+    end
+
+    describe "the count in the title" do
+      it "follows a delete, from the platform's total" do
+        delete "#{index_path}/1", params: { question_id: 12 }, headers: stream_headers
+
+        expect(response).to have_http_status(:ok)
+        expect(stream_html("update", "mitmachbox-open-answers-12-title")).to have_text t_oa("title", n: 50)
+        expect(open_answers).to have_received(:list)
+          .with(survey_id, question_id: 12, page: Adm::Projekts::MitmachboxOpenAnswersController::COUNT_ONLY_PAGE,
+                           include_hidden: true)
+      end
+
+      it "asks for the same filter the list has" do
+        delete "#{index_path}/1", params: { question_id: 12, channel: "web", language: "de" }, headers: stream_headers
+
+        expect(open_answers).to have_received(:list)
+          .with(survey_id, hash_including(question_id: 12, source: "web", language: "de"))
+      end
+
+      it "goes with the last text" do
+        store.replace([store.first])
+
+        delete "#{index_path}/1", params: { question_id: 12 }, headers: stream_headers
+
+        expect(stream_targets("remove")).to include "mitmachbox-open-answers-12-title", "mitmachbox-open-answer-1"
+      end
+
+      it "stays as it is when the platform cannot say" do
+        allow(open_answers).to receive(:list).and_raise(Mitmachbox::ConnectionError.new)
+
+        delete "#{index_path}/1", params: { question_id: 12 }, headers: stream_headers
+
+        expect(response).to have_http_status(:ok)
+        expect(stream_targets("remove")).to eq ["mitmachbox-open-answer-1"]
+        expect(stream_targets("update")).to eq ["mitmachbox-open-answers-12-notice"]
+      end
+
+      it "is on the page with an id the stream can reach" do
+        list_answers
+
+        expect(page).to have_css("h4#mitmachbox-open-answers-12-title", text: t_oa("title", n: 51))
+      end
+    end
+
+    it "carries the filter in the buttons of a row, so a delete counts the same list" do
+      list_answers "question_id=12&channel=web&language=de"
+
+      form = page.find("#mitmachbox-open-answer-1 form[data-turbo-confirm]")
+      expect(form.find("input[name='channel']", visible: :all)[:value]).to eq "web"
+      expect(form.find("input[name='language']", visible: :all)[:value]).to eq "de"
+    end
+  end
+
+  describe "write failures with a platform message (final review M1)" do
+    it "never repeats a free platform message for a validation or conflict error" do
+      allow(open_answers).to receive(:update)
+        .and_raise(Mitmachbox::ValidationError.new(http_status: 422, api_code: "x", api_message: "Secret details"))
+      allow(open_answers).to receive(:delete)
+        .and_raise(Mitmachbox::ConflictError.new(http_status: 409, api_code: "y", api_message: "Other details"))
+
+      patch "#{index_path}/501", params: { hidden: "true", question_id: 12 }, headers: stream_headers
+      expect(stream_html("update", "mitmachbox-open-answers-12-notice").text.strip).to eq t_oa("change_failed")
+
+      delete "#{index_path}/501", params: { question_id: 12 }, headers: stream_headers
+      expect(stream_html("update", "mitmachbox-open-answers-12-notice").text.strip).to eq t_oa("delete_failed")
+
+      patch "#{index_path}/501", params: { hidden: "true" }
+      expect(flash[:alert]).to eq t_oa("change_failed")
+
+      delete "#{index_path}/501"
+      expect(flash[:alert]).to eq t_oa("delete_failed")
+      expect(response.body).not_to include "details"
+    end
+  end
+
+  describe "live regions (final review M3)" do
+    it "has no live region around the notice: the sentence carries the role itself" do
+      list_answers
+
+      expect(page).to have_css("#mitmachbox-open-answers-12-notice")
+      expect(page).to have_no_css("[aria-live]")
+    end
+
+    it "gives a failure the alert role and a success the status role, once each" do
+      allow(open_answers).to receive(:list).and_raise(Mitmachbox::ConnectionError.new)
+      list_answers
+      expect(page).to have_css("#mitmachbox-open-answers-12-notice p[role='alert']", count: 1)
+
+      delete "#{index_path}/501", params: { question_id: 12 }, headers: stream_headers
+      expect(stream_html("update", "mitmachbox-open-answers-12-notice")).to have_css("p[role='status']", count: 1)
+    end
+  end
+
+  describe "caching of the texts (final review, recommendation 3)" do
+    it "tells the browser to keep none of the responses" do
+      list_answers
+      expect(response.headers["Cache-Control"]).to eq "no-store"
+
+      list_answers "question_id=12&page=2", headers: stream_headers
+      expect(response.headers["Cache-Control"]).to eq "no-store"
+
+      patch "#{index_path}/501", params: { hidden: "true", question_id: 12 }, headers: stream_headers
+      expect(response.headers["Cache-Control"]).to eq "no-store"
+
+      delete "#{index_path}/501", params: { question_id: 12 }, headers: stream_headers
+      expect(response.headers["Cache-Control"]).to eq "no-store"
+
+      get export_path
+      expect(response.headers["Cache-Control"]).to eq "no-store"
     end
   end
 end

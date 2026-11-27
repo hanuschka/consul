@@ -6,7 +6,7 @@
   <div id="mitmachbox-results-live"
        class="mb-4"
        data-controller="adm-auto-refresh"
-       data-adm-auto-refresh-url-value="<%= mitmachbox_results_path_for(filter) %>"
+       data-adm-auto-refresh-url-value="<%= mitmachbox_refresh_url(results, filter) %>"
        data-adm-auto-refresh-active-value="<%= refresh[:active] %>"
        <% if refresh[:start_at] %>data-adm-auto-refresh-start-at-value="<%= refresh[:start_at] %>"<% end %>>
     <% if refresh[:active] %>

@@ -468,7 +468,7 @@ describe "Adm Mitmachbox results tab", type: :request do
 
         url = URI.parse(live["data-adm-auto-refresh-url-value"])
         expect(url.path).to eq tab_path
-        expect(Rack::Utils.parse_query(url.query)).to eq("language" => "de", "view" => "hourly", "day" => "2026-11-26")
+        expect(Rack::Utils.parse_query(url.query)).to eq("language" => "de", "view" => "hourly", "day" => "2026-11-26", "version" => "5")
       end
 
       it "leaves the raw request URL out of the refresh URL" do
@@ -1125,6 +1125,208 @@ describe "Adm Mitmachbox results tab", type: :request do
       # Only the placeholder of a page opened without answers receives the question cards, and with them the frames.
       refreshed = response.body.scan(%r{<turbo-stream action="replace" target="([^"]+)"><template>(.*?)</template></turbo-stream>}m)
       expect(refreshed.reject { |target, _| target == "mitmachbox-results-empty" }.map(&:last).join).not_to include "turbo-frame"
+    end
+  end
+
+  describe "final review fixes" do
+    let(:stream_headers) { { "Accept" => "text/vnd.turbo-stream.html" } }
+
+    def streams
+      response.body.scan(%r{<turbo-stream action="(\w+)" target="([^"]+)"><template>(.*?)</template></turbo-stream>}m)
+              .map { |action, target, html| { action: action, target: target, html: html } }
+    end
+
+    describe "Turbo's snapshot cache (M4)" do
+      it "keeps the tab out of it, so a restored page cannot show old figures or a moved frame" do
+        page = tab
+
+        expect(page).to have_css("meta[name='turbo-cache-control'][content='no-cache']", visible: :all)
+      end
+    end
+
+    describe "a basis filter without confirmation counts (M5)" do
+      it "renders the tab and the basis select" do
+        allow(results_resource).to receive(:find).and_return(results.except("confirmation_counts"))
+
+        page = tab("basis=confirmed")
+
+        expect(response).to have_http_status(:ok)
+        expect(page).to have_select("mitmachbox-results-basis")
+        expect(results_resource).to have_received(:find).with(survey_id, basis: "confirmed")
+      end
+    end
+
+    describe "a new published version during a live window (M6)" do
+      let(:new_question) do
+        single_question.merge("id" => 21, "prompt" => "Neue Frage zur neuen Fassung?")
+      end
+      let(:new_results) do
+        results.merge("version" => results["version"].merge("id" => 6, "version_number" => 3), "questions" => [new_question])
+      end
+
+      it "names the version on the question wrapper and in the refresh URL" do
+        allow(results_resource).to receive(:find).and_return(results.merge("live_now" => true))
+
+        page = tab
+
+        expect(page.find("#mitmachbox-results-questions")["data-version-id"]).to eq "5"
+        url = page.find("#mitmachbox-results-live", visible: :all)["data-adm-auto-refresh-url-value"]
+        expect(Rack::Utils.parse_query(URI.parse(url).query)).to include("version" => "5")
+      end
+
+      it "replaces the whole wrapper of the cards when the page shows another version" do
+        allow(results_resource).to receive(:find).and_return(new_results)
+
+        get "#{tab_path}?version=5", headers: stream_headers
+
+        targets = streams.map { |stream| stream[:target] }
+        expect(targets).to include("mitmachbox-results-questions", "mitmachbox-results-live", "mitmachbox-results-summary")
+        expect(targets.grep(/\Amitmachbox-question-\d+-figures\z/)).to be_empty
+        wrapper = Capybara.string(streams.find { |stream| stream[:target] == "mitmachbox-results-questions" }[:html])
+        expect(wrapper.find("#mitmachbox-results-questions")["data-version-id"]).to eq "6"
+        expect(wrapper).to have_text "Neue Frage zur neuen Fassung?"
+        expect(wrapper).to have_css("#mitmachbox-question-21-figures")
+      end
+
+      it "hands the next refresh the new version" do
+        allow(results_resource).to receive(:find).and_return(new_results.merge("live_now" => true))
+
+        get "#{tab_path}?version=5", headers: stream_headers
+
+        live = Capybara.string(streams.find { |stream| stream[:target] == "mitmachbox-results-live" }[:html])
+        url = live.find("#mitmachbox-results-live", visible: :all)["data-adm-auto-refresh-url-value"]
+        expect(Rack::Utils.parse_query(URI.parse(url).query)).to include("version" => "6")
+      end
+
+      it "replaces only the figures while the version is the one on the page" do
+        get "#{tab_path}?version=5", headers: stream_headers
+
+        targets = streams.map { |stream| stream[:target] }
+        expect(targets).not_to include "mitmachbox-results-questions"
+        expect(targets).to include "mitmachbox-question-11-figures"
+      end
+
+      it "treats a page without a version as current" do
+        get tab_path, headers: stream_headers
+
+        expect(streams.map { |stream| stream[:target] }).not_to include "mitmachbox-results-questions"
+      end
+    end
+
+    describe "the filter bar once answers arrive (M7)" do
+      context "when the page was opened without answers and with one channel and one language" do
+        let(:responses_total) { 0 }
+        let(:by_source) { { "device" => 0, "web" => 0 } }
+        let(:hourly) { [] }
+
+        before { allow(results_resource).to receive(:find).and_return(results.merge("first_captured_at" => nil, "last_captured_at" => nil)) }
+
+        it "holds an empty wrapper for the bar next to the placeholder" do
+          page = tab
+
+          expect(page).to have_css("#mitmachbox-results-filters", visible: :all)
+          expect(page.find("#mitmachbox-results-filters", visible: :all).text).to be_blank
+          expect(page).to have_no_css(".adm-filter-bar")
+        end
+      end
+
+      it "does not add the wrapper when the bar is there already, or when the page has answers" do
+        allow(results_resource).to receive(:find).and_return(results.merge("channels" => [web_channel, box_channel]))
+        expect(tab).to have_no_css("#mitmachbox-results-filters", visible: :all)
+
+        allow(results_resource).to receive(:find).and_return(results)
+        expect(tab).to have_no_css("#mitmachbox-results-filters", visible: :all)
+      end
+
+      it "brings the bar into the wrapper once the refresh finds answers from several places" do
+        allow(results_resource).to receive(:find).and_return(results.merge("channels" => [web_channel, box_channel]))
+
+        get tab_path, headers: stream_headers
+
+        filters = streams.select { |stream| stream[:target] == "mitmachbox-results-filters" }
+        expect(filters.size).to eq 1
+        bar = Capybara.string(filters.first[:html])
+        expect(bar).to have_css("form.adm-filter-bar")
+        expect(bar).to have_select("mitmachbox-results-channel")
+        expect(bar).to have_no_css("#mitmachbox-results-filters", visible: :all)
+      end
+
+      it "sends no bar while one channel and one language make it pointless" do
+        get tab_path, headers: stream_headers
+
+        expect(streams.map { |stream| stream[:target] }).not_to include "mitmachbox-results-filters"
+      end
+
+      it "sends no bar while there are no answers yet" do
+        allow(results_resource).to receive(:find)
+          .and_return(results.merge("responses_total" => 0, "channels" => [web_channel, box_channel], "hourly" => []))
+
+        get tab_path, headers: stream_headers
+
+        expect(streams.map { |stream| stream[:target] }).not_to include "mitmachbox-results-filters"
+      end
+    end
+
+    describe "errors of the results CSV (M8)" do
+      let(:export_path) { mitmachbox_results_export_adm_projekts_phase_path(projekt_phase) }
+
+      it "goes back to the results tab with the tab's own error text" do
+        allow(results_resource).to receive(:export_csv).and_raise(Mitmachbox::ConnectionError.new)
+
+        get export_path
+
+        expect(response).to redirect_to(tab_path)
+        expect(flash[:alert]).to eq t_err("connection")
+      end
+
+      it "explains a survey of no project of this instance with the tab's sentence" do
+        allow(results_resource).to receive(:export_csv)
+          .and_raise(Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project"))
+
+        get export_path
+
+        expect(response).to redirect_to(tab_path)
+        expect(flash[:alert]).to eq t_err("deployment_foreign_project")
+      end
+    end
+
+    describe "a question type this client does not know (M9)" do
+      let(:new_type_question) { single_question.merge("question_type" => "ranking") }
+
+      before { allow(results_resource).to receive(:find).and_return(results.merge("questions" => [new_type_question])) }
+
+      it "renders the card like a single choice question, without a type badge" do
+        page = tab
+
+        expect(response).to have_http_status(:ok)
+        section = page.find("section", text: "Wie gefällt Ihnen der Platz?")
+        expect(section).to have_text "75 %"
+        expect(section).to have_text "40 von 40 haben geantwortet."
+        expect(section.all(".kern-badge").map(&:text)).to eq ["Pflicht"]
+      end
+
+      it "refreshes the figures" do
+        get tab_path, headers: stream_headers
+
+        expect(response).to have_http_status(:ok)
+        expect(streams.map { |stream| stream[:target] }).to include "mitmachbox-question-11-figures"
+      end
+    end
+
+    describe "the timeline chart (recommendation 4)" do
+      it "has a text alternative with the chart's title" do
+        page = tab
+
+        canvas = page.find("#mitmachbox-results-timeline canvas")
+        expect(canvas[:role]).to eq "img"
+        expect(canvas["aria-label"]).to eq "#{t_res('timeline.card_title')}: 14.11. – 27.11.2026 · pro Tag"
+      end
+
+      it "names the day in the hourly view" do
+        page = tab("view=hourly&day=2026-11-26")
+
+        expect(page.find("#mitmachbox-results-timeline canvas")["aria-label"]).to include "26.11.2026 · pro Stunde"
+      end
     end
   end
 end

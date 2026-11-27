@@ -1,7 +1,12 @@
-<%# The minute refresh: figures only. The filter bar, the question cards and the free-text lists are left alone. A page opened without answers holds the placeholder mitmachbox-results-empty, which the first answers replace with the whole body; on a page that has answers the placeholder does not exist and that action does nothing. %>
+<%# The minute refresh: figures only. The filter bar, the question cards and the free-text lists are left alone, with three exceptions that only apply to a page in a particular state. A page opened without answers holds the placeholder mitmachbox-results-empty, which the first answers replace with the whole body, and an empty wrapper mitmachbox-results-filters, which gets the filter bar once answers from several places or languages make it worth showing; on a page that has answers neither exists and those actions do nothing. And when the survey has published another version since the page was built (@new_version), the question ids on the page are gone, so the whole wrapper of the cards is replaced. %>
 <% if @results["responses_total"].to_i.positive? %>
   <%= turbo_stream.replace "mitmachbox-results-empty" do %>
     <%= render "adm/projekts/phases/mitmachbox_results/body", results: @results, filter: @filter, timeline: @timeline, suspicious: @suspicious %>
+  <% end %>
+  <% if mitmachbox_show_filters?(@results, @filter) %>
+    <%= turbo_stream.replace "mitmachbox-results-filters" do %>
+      <%= render "adm/projekts/phases/mitmachbox_results/filters", results: @results, filter: @filter %>
+    <% end %>
   <% end %>
 <% end %>
 
@@ -13,8 +18,13 @@
       partial: "adm/projekts/phases/mitmachbox_results/timeline", locals: { timeline: @timeline, results: @results, filter: @filter } %>
 <%= turbo_stream.replace "mitmachbox-results-suspicious",
       partial: "adm/projekts/phases/mitmachbox_results/suspicious", locals: { suspicious: @suspicious, filter: @filter } %>
-<% (@results["questions"] || []).each do |question| %>
-  <%= turbo_stream.replace "mitmachbox-question-#{question['id']}-figures",
-        partial: "adm/projekts/phases/mitmachbox_results/question_figures",
-        locals: { question: question, responses_total: @results["responses_total"] } %>
+<% if @new_version %>
+  <%= turbo_stream.replace "mitmachbox-results-questions",
+        partial: "adm/projekts/phases/mitmachbox_results/questions", locals: { results: @results, filter: @filter } %>
+<% else %>
+  <% (@results["questions"] || []).each do |question| %>
+    <%= turbo_stream.replace "mitmachbox-question-#{question['id']}-figures",
+          partial: "adm/projekts/phases/mitmachbox_results/question_figures",
+          locals: { question: question, responses_total: @results["responses_total"] } %>
+  <% end %>
 <% end %>

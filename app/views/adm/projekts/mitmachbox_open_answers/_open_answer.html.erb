@@ -7,13 +7,13 @@
 
   <div class="d-flex flex-wrap gap-3">
     <%= button_to adm_projekts_phase_mitmachbox_open_answer_path(@projekt_phase, id),
-          method: :patch, params: { hidden: !hidden, question_id: question_id },
+          method: :patch, params: { hidden: !hidden, question_id: question_id, **mitmachbox_open_answers_filter_params(filter) },
           class: "kern-btn kern-btn--secondary kern-btn--small" do %>
       <span class="kern-label"><%= mitmachbox_open_answers_text(hidden ? "show" : "hide") %></span>
     <% end %>
 
     <%= button_to adm_projekts_phase_mitmachbox_open_answer_path(@projekt_phase, id),
-          method: :delete, params: { question_id: question_id },
+          method: :delete, params: { question_id: question_id, **mitmachbox_open_answers_filter_params(filter) },
           class: "kern-btn kern-btn--danger kern-btn--small",
           form: { data: { turbo_confirm: mitmachbox_open_answers_text("delete_confirm") } } do %>
       <span class="kern-label"><%= mitmachbox_open_answers_text("delete") %></span>

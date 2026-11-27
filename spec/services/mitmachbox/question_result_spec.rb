@@ -111,4 +111,21 @@ describe Mitmachbox::QuestionResult do
       expect(result).not_to be_open_option
     end
   end
+
+  describe "an unknown question type" do
+    it "is read like single choice and reports that it is not known" do
+      figures = result("question_type" => "ranking")
+
+      expect(figures.type_key).to eq :single
+      expect(figures.known_type?).to be false
+      expect(figures.average).to be_nil
+      expect(figures.percent(question["options"].first)).to eq 75
+    end
+
+    it "knows the three types it was built for" do
+      %w[single_choice multiple_choice rating].each do |type|
+        expect(result("question_type" => type).known_type?).to be true
+      end
+    end
+  end
 end

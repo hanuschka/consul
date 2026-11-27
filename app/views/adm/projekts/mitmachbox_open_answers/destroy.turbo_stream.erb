@@ -1,5 +1,6 @@
-<% if @question_id.positive? %>
-  <%= turbo_stream.update mitmachbox_open_answers_dom_id(@question_id, :notice),
-        partial: "adm/projekts/mitmachbox_open_answers/notice", locals: { notice: @notice } %>
+<%# The fixed sentence in the frame, the count in its title (when the platform told it), and the row gone. %>
+<%= mitmachbox_open_answers_notice_stream(@question_id, @notice) %>
+<% if @question_id.positive? && @total %>
+  <%= mitmachbox_open_answers_title_stream(@question_id, @total) %>
 <% end %>
 <%= turbo_stream.remove "mitmachbox-open-answer-#{@answer_id}" %>

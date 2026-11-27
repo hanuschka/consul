@@ -1,5 +1,8 @@
 <%= content_for :title, [@projekt_phase.title, t(".title")].join(" | ") %>
 
+<%# Never from Turbo's snapshot cache: a restored tab would show minutes-old figures under the live badge, and a "Mehr laden" frame that was moved to page 2 would load that page into the list. It also keeps the citizens' texts out of the snapshots. %>
+<% turbo_exempts_page_from_cache %>
+
 <%= render Adm::HeaderComponent.new(title: @projekt_phase.title, breadcrumbs: @breadcrumbs) %>
 
 <%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase)) %>
@@ -24,6 +27,9 @@
     <% else %>
       <% if mitmachbox_show_filters?(@results, @filter) %>
         <%= render "adm/projekts/phases/mitmachbox_results/filters", results: @results, filter: @filter %>
+      <% elsif @results["responses_total"].to_i.zero? %>
+        <%# No filter bar yet (one channel, one language, nothing confirmed): the refresh replaces this empty wrapper with the bar once answers from several places or languages arrive. %>
+        <div id="mitmachbox-results-filters"></div>
       <% end %>
 
       <% if @results["responses_total"].to_i.zero? %>

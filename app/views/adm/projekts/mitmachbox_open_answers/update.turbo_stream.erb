@@ -1,8 +1,5 @@
 <%# The row as the platform returned it (so no second request), and the fixed sentence in the frame. %>
-<% if @question_id.positive? %>
-  <%= turbo_stream.update mitmachbox_open_answers_dom_id(@question_id, :notice),
-        partial: "adm/projekts/mitmachbox_open_answers/notice", locals: { notice: @notice } %>
-<% end %>
+<%= mitmachbox_open_answers_notice_stream(@question_id, @notice) %>
 <%= turbo_stream.replace "mitmachbox-open-answer-#{@answer_id}",
       partial: "adm/projekts/mitmachbox_open_answers/open_answer",
-      locals: { item: @item, question_id: @question_id } %>
+      locals: { item: @item, question_id: @question_id, filter: @filter } %>

@@ -36,8 +36,16 @@ class Mitmachbox::QuestionResult
     @question["options"].sum { |option| option["count"] * option["position"] } / answered.to_f
   end
 
+  # A type this client does not know (the platform got a new one) is read
+  # like single choice, so one new type does not take the whole tab down.
   def type_key
-    TYPE_KEYS.fetch(@question["question_type"])
+    TYPE_KEYS.fetch(@question["question_type"], :single)
+  end
+
+  # False for a type this client does not know: the card then shows no type
+  # badge rather than a wrong one.
+  def known_type?
+    TYPE_KEYS.key?(@question["question_type"])
   end
 
   def open_option?

@@ -57,4 +57,15 @@ module Adm::Projekts::MitmachboxPhaseScoped
 
       super
     end
+
+    # The text of a failed write. A survey in no project of this instance has
+    # its own sentence. A validation or conflict error gets the caller's fixed
+    # sentence only: the platform's free message is English and may carry
+    # details. Anything else: the sentence plus the matching error text.
+    def mitmachbox_write_failed_text(sentence, error)
+      return mitmachbox_error_message(error) if error.api_code == "foreign_project"
+      return sentence if error.is_a?(Mitmachbox::ValidationError) || error.is_a?(Mitmachbox::ConflictError)
+
+      "#{sentence} #{mitmachbox_error_message(error)}"
+    end
 end

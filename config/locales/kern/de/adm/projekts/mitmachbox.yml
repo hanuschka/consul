@@ -251,7 +251,6 @@ de:
             title: "Eigene Antworten (%{n})"
             meta: "%{place} · %{time}"
             meta_hidden: "%{place} · %{time} · ausgeblendet"
-            hidden_flag: ausgeblendet
             place_web: online
             place_none: Ohne Standort
             hide: Ausblenden

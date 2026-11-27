@@ -19,6 +19,17 @@ module Adm::Projekts::MitmachboxResultsHelper
     mitmachbox_results_adm_projekts_phase_path(@projekt_phase, filter.merge(overrides).to_h)
   end
 
+  # The URL of the minute refresh: the tab with the filter, plus the id of the
+  # published version the page shows, so the answer can tell that the survey
+  # has moved on to another one.
+  def mitmachbox_refresh_url(results, filter)
+    path = mitmachbox_results_path_for(filter)
+    version = results.dig("version", "id")
+    return path unless version
+
+    "#{path}#{path.include?('?') ? '&' : '?'}#{{ version: version.to_i }.to_query}"
+  end
+
   # "1 Antwort" / "12 Antworten"
   def mitmachbox_answers_text(count)
     t("#{I18N_SCOPE}.answers", count: count, n: mitmachbox_number(count))
@@ -69,7 +80,7 @@ module Adm::Projekts::MitmachboxResultsHelper
   # project's own rule and sets no filter; the platform echoes the effective
   # basis in results["basis"], so that value is never used to pick an option.
   def mitmachbox_basis_options(results)
-    counts = results["confirmation_counts"]
+    counts = results["confirmation_counts"] || {}
 
     [
       [t("#{I18N_SCOPE}.filters.basis_project"), ""],
@@ -185,12 +196,38 @@ module Adm::Projekts::MitmachboxResultsHelper
   end
 
   # The URL the lazy frame of a question loads (and, with a page, the link to
-  # that page): the question and the filter's channel and language, nothing
-  # else.
-  def mitmachbox_open_answers_frame_path(question_id, filter, page: nil)
+  # that page): the question and the filter's channel and language, and for a
+  # page the total the list was rendered with (a count, so the next page can
+  # make up for texts deleted since). Never a text.
+  def mitmachbox_open_answers_frame_path(question_id, filter, page: nil, total: nil)
     adm_projekts_phase_mitmachbox_open_answers_path(
-      @projekt_phase, **filter.to_h.slice(:channel, :language), question_id: question_id.to_i, page: page
+      @projekt_phase, **filter.to_h.slice(:channel, :language), question_id: question_id.to_i, page: page,
+                      total: total&.to_i
     )
+  end
+
+  # The filter's channel and language as form parameters of a row's buttons,
+  # so a hide or delete answers for the same filtered list.
+  def mitmachbox_open_answers_filter_params(filter)
+    filter.to_h.slice(:channel, :language)
+  end
+
+  # Turbo Stream: the one sentence in the frame's notice. nil without a
+  # question (a request that does not name it), so callers can compact.
+  def mitmachbox_open_answers_notice_stream(question_id, notice)
+    return unless question_id.to_i.positive?
+
+    turbo_stream.update mitmachbox_open_answers_dom_id(question_id, :notice),
+      partial: "adm/projekts/mitmachbox_open_answers/notice", locals: { notice: notice }
+  end
+
+  # Turbo Stream: the count in the frame's title after a delete; the title
+  # goes when no text is left.
+  def mitmachbox_open_answers_title_stream(question_id, total)
+    target = mitmachbox_open_answers_dom_id(question_id, :title)
+    return turbo_stream.remove(target) unless total.to_i.positive?
+
+    turbo_stream.update target, mitmachbox_open_answers_text("title", n: mitmachbox_number(total))
   end
 
   def mitmachbox_open_answers_text(key, **options)

@@ -44,7 +44,7 @@
          data-bar-chart
          data-chart-labels="<%= timeline.labels.to_json %>"
          data-chart-values="<%= timeline.values.to_json %>">
-      <canvas></canvas>
+      <canvas role="img" aria-label="<%= [t('.card_title'), timeline.title].join(': ') %>"></canvas>
     </div>
   </div>
 <% end %>

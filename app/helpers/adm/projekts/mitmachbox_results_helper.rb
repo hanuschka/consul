@@ -64,19 +64,16 @@ module Adm::Projekts::MitmachboxResultsHelper
   end
 
   # [[label, value]] for the select "Stimmen". The blank option stands for the
-  # survey's own rule, so it carries the label of the basis the platform
-  # reports and is the only option for that basis; the other basis follows as
-  # an explicit option. Submitting the blank option sets no basis filter.
+  # project's own rule and sets no filter; the platform echoes the effective
+  # basis in results["basis"], so that value is never used to pick an option.
   def mitmachbox_basis_options(results)
     counts = results["confirmation_counts"]
-    confirmed_label = t("#{I18N_SCOPE}.filters.basis_confirmed", n: mitmachbox_number(counts["confirmed"]))
-    all_label = t("#{I18N_SCOPE}.filters.basis_all", n: mitmachbox_number(counts["all"]))
 
-    if results["basis"] == "confirmed"
-      [[confirmed_label, ""], [all_label, "all"]]
-    else
-      [[all_label, ""], [confirmed_label, "confirmed"]]
-    end
+    [
+      [t("#{I18N_SCOPE}.filters.basis_project"), ""],
+      [t("#{I18N_SCOPE}.filters.basis_all", n: mitmachbox_number(counts["all"])), "all"],
+      [t("#{I18N_SCOPE}.filters.basis_confirmed", n: mitmachbox_number(counts["confirmed"])), "confirmed"]
+    ]
   end
 
   # How the page keeps its figures fresh: { active: true } while the survey is

@@ -182,6 +182,7 @@ en:
             reset: Reset filter
             basis_confirmed: "Confirmed only (%{n})"
             basis_all: "All votes (%{n})"
+            basis_project: As set in the project
             channel_all: All locations and online
             language_all: All languages
             channel_web: "Online · %{answers}"

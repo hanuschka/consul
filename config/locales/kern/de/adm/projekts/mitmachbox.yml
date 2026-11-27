@@ -184,6 +184,7 @@ de:
             reset: Filter zurücksetzen
             basis_confirmed: "Nur bestätigte (%{n})"
             basis_all: "Alle Stimmen (%{n})"
+            basis_project: Wie im Projekt eingestellt
             channel_all: Allen Standorten und online
             language_all: Alle Sprachen
             channel_web: "Online · %{answers}"

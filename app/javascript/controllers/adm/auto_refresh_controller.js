@@ -66,6 +66,7 @@ export default class extends Controller {
     if (this.activeValue || !this.connected || !this.startTime) return
     if (Date.now() + RETRY_AFTER > this.startTime + GIVE_UP_AFTER_START) return
 
+    if (this.startTimer) clearTimeout(this.startTimer)
     this.startTimer = setTimeout(() => this.tick(), RETRY_AFTER)
   }
 

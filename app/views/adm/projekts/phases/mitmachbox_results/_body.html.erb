@@ -6,6 +6,6 @@
 <div id="mitmachbox-results-questions">
   <% (results["questions"] || []).sort_by { |question| question["position"].to_i }.each_with_index do |question, index| %>
     <%= render "adm/projekts/phases/mitmachbox_results/question",
-               question: question, index: index, responses_total: results["responses_total"] %>
+               question: question, index: index, responses_total: results["responses_total"], filter: filter %>
   <% end %>
 </div>

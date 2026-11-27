@@ -1,0 +1,22 @@
+<%# One free text. The text is plain ERB inside an element that keeps its line breaks: no markup of a citizen ever reaches the page. The row's id carries the platform's number only. %>
+<% id = item["id"].to_i %>
+<% hidden = item["hidden"] == true %>
+<div id="mitmachbox-open-answer-<%= id %>" class="py-3 border-bottom"<% if hidden %> style="opacity: .65;"<% end %>>
+  <p class="kern-body kern-body--small mb-1"><%= mitmachbox_open_answer_meta(item) %></p>
+  <p class="mb-2" style="white-space: pre-line; overflow-wrap: anywhere;"><%= item["text"] %></p>
+
+  <div class="d-flex flex-wrap gap-3">
+    <%= button_to adm_projekts_phase_mitmachbox_open_answer_path(@projekt_phase, id),
+          method: :patch, params: { hidden: !hidden, question_id: question_id },
+          class: "kern-btn kern-btn--secondary kern-btn--small" do %>
+      <span class="kern-label"><%= mitmachbox_open_answers_text(hidden ? "show" : "hide") %></span>
+    <% end %>
+
+    <%= button_to adm_projekts_phase_mitmachbox_open_answer_path(@projekt_phase, id),
+          method: :delete, params: { question_id: question_id },
+          class: "kern-btn kern-btn--danger kern-btn--small",
+          form: { data: { turbo_confirm: mitmachbox_open_answers_text("delete_confirm") } } do %>
+      <span class="kern-label"><%= mitmachbox_open_answers_text("delete") %></span>
+    <% end %>
+  </div>
+</div>

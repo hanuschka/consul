@@ -194,6 +194,9 @@ namespace :adm do
         end
       end
       resources :mitmachbox_deployments, only: %i[new create edit update destroy]
+      resources :mitmachbox_open_answers, only: %i[index update destroy] do
+        get :export, on: :collection
+      end
       resources :mitmachbox_boxes, only: :show do
         resources :windows, controller: "mitmachbox_box_windows", only: %i[new create edit update destroy]
         resources :wifi_networks, controller: "mitmachbox_box_wifi_networks", only: %i[new create edit update destroy] do

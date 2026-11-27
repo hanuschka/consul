@@ -1,0 +1,5 @@
+<% if @question_id.positive? %>
+  <%= turbo_stream.update mitmachbox_open_answers_dom_id(@question_id, :notice),
+        partial: "adm/projekts/mitmachbox_open_answers/notice", locals: { notice: @notice } %>
+<% end %>
+<%= turbo_stream.remove "mitmachbox-open-answer-#{@answer_id}" %>

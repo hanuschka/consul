@@ -1,0 +1,13 @@
+<%# "Mehr laden": the next page goes to the end of the list, the link is replaced by the one for the page after it (or by an empty marker). A failure only says so in the frame's notice. %>
+<% if @notice %>
+  <%= turbo_stream.update mitmachbox_open_answers_dom_id(@question_id, :notice),
+        partial: "adm/projekts/mitmachbox_open_answers/notice", locals: { notice: @notice } %>
+<% else %>
+  <%= turbo_stream.append mitmachbox_open_answers_dom_id(@question_id, :list) do %>
+    <%= render partial: "adm/projekts/mitmachbox_open_answers/open_answer", collection: @items, as: :item,
+               locals: { question_id: @question_id } %>
+  <% end %>
+  <%= turbo_stream.replace mitmachbox_open_answers_dom_id(@question_id, :more),
+        partial: "adm/projekts/mitmachbox_open_answers/more",
+        locals: { question_id: @question_id, page: @page, total: @total, filter: @filter } %>
+<% end %>

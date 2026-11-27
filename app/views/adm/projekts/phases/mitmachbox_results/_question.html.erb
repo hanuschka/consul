@@ -1,4 +1,4 @@
-<%# One question: the head stays as rendered, the figures are replaced by the minute refresh. The free-text list of the question comes after the figures block. %>
+<%# One question: the head stays as rendered, the figures are replaced by the minute refresh. The free-text frame of the question comes after the figures block. %>
 <% result = Mitmachbox::QuestionResult.new(question, responses_total: responses_total) %>
 <section class="mb-5">
   <h3 class="kern-title kern-title--small mb-1">
@@ -10,4 +10,12 @@
   </h3>
 
   <%= render "adm/projekts/phases/mitmachbox_results/question_figures", question: question, responses_total: responses_total %>
+
+  <%# The free texts load lazily, after the figures block and outside it: the minute refresh replaces the figures and leaves this frame (and the text someone is reading) alone. The URL carries the question and the filter's channel and language, never a text. %>
+  <% if result.open_option? %>
+    <div class="mt-4">
+      <%= turbo_frame_tag mitmachbox_open_answers_dom_id(question["id"]),
+            src: mitmachbox_open_answers_frame_path(question["id"], filter), loading: :lazy %>
+    </div>
+  <% end %>
 </section>

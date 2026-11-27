@@ -25,6 +25,11 @@
 
     <%= kern_link_button mitmachbox_results_export_adm_projekts_phase_path(@projekt_phase),
           text: t("adm.projekts.phases.mitmachbox_results.export_button"), icon: "download", style: :secondary %>
+
+    <% if mitmachbox_open_answers?(results) %>
+      <%= kern_link_button export_adm_projekts_phase_mitmachbox_open_answers_path(@projekt_phase),
+            text: mitmachbox_open_answers_text("export_button"), icon: "download", style: :secondary %>
+    <% end %>
   </div>
 
   <p class="kern-body kern-body--small mb-0">

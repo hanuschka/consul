@@ -245,6 +245,26 @@ en:
             skipped:
               one: One run skipped this question.
               other: "%{n} runs skipped this question."
+          open_answers:
+            title: "Own answers (%{n})"
+            meta: "%{place} · %{time}"
+            meta_hidden: "%{place} · %{time} · hidden"
+            hidden_flag: hidden
+            place_web: online
+            place_none: No location
+            hide: Hide
+            show: Show
+            delete: Delete
+            more: Load more
+            delete_confirm: Delete this answer permanently?
+            export_button: Own answers (CSV)
+            load_failed: The answers could not be loaded.
+            change_failed: The answer could not be changed.
+            delete_failed: The answer could not be deleted.
+            hidden_done: Answer hidden.
+            shown_done: Answer shown.
+            deleted_done: Answer deleted.
+            gone: This answer no longer exists.
         mitmachbox_tafel:
           title: Board
           saved: Saved.

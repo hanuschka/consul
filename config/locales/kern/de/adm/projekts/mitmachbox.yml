@@ -247,6 +247,26 @@ de:
             skipped:
               one: Ein Durchlauf hat diese Frage übersprungen.
               other: "%{n} Durchläufe haben diese Frage übersprungen."
+          open_answers:
+            title: "Eigene Antworten (%{n})"
+            meta: "%{place} · %{time}"
+            meta_hidden: "%{place} · %{time} · ausgeblendet"
+            hidden_flag: ausgeblendet
+            place_web: online
+            place_none: Ohne Standort
+            hide: Ausblenden
+            show: Einblenden
+            delete: Löschen
+            more: Mehr laden
+            delete_confirm: Diese Antwort endgültig löschen?
+            export_button: Eigene Antworten (CSV)
+            load_failed: Die Antworten konnten nicht geladen werden.
+            change_failed: Die Antwort konnte nicht geändert werden.
+            delete_failed: Die Antwort konnte nicht gelöscht werden.
+            hidden_done: Antwort ausgeblendet.
+            shown_done: Antwort eingeblendet.
+            deleted_done: Antwort gelöscht.
+            gone: Diese Antwort gibt es nicht mehr.
         mitmachbox_tafel:
           title: Tafel
           saved: Gespeichert.

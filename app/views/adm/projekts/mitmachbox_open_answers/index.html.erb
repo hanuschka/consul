@@ -1,0 +1,21 @@
+<%# The free texts of one question, as the content of the question card's lazy frame. Without a text the frame stays empty; a failure shows its sentence inside it. %>
+<%= turbo_frame_tag mitmachbox_open_answers_dom_id(@question_id) do %>
+  <% if @items.any? %>
+    <h4 class="kern-title kern-title--small mb-3"><%= mitmachbox_open_answers_text("title", n: mitmachbox_number(@total)) %></h4>
+  <% end %>
+
+  <div id="<%= mitmachbox_open_answers_dom_id(@question_id, :notice) %>" aria-live="polite">
+    <% if @notice %>
+      <%= render "adm/projekts/mitmachbox_open_answers/notice", notice: @notice %>
+    <% end %>
+  </div>
+
+  <% if @items.any? %>
+    <div id="<%= mitmachbox_open_answers_dom_id(@question_id, :list) %>">
+      <%= render partial: "adm/projekts/mitmachbox_open_answers/open_answer", collection: @items, as: :item,
+                 locals: { question_id: @question_id } %>
+    </div>
+
+    <%= render "adm/projekts/mitmachbox_open_answers/more", question_id: @question_id, page: @page, total: @total, filter: @filter %>
+  <% end %>
+<% end %>

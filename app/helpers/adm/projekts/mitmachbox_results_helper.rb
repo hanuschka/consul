@@ -5,6 +5,7 @@
 # is escaped when it is rendered.
 module Adm::Projekts::MitmachboxResultsHelper
   I18N_SCOPE = "adm.projekts.phases.mitmachbox_results".freeze
+  OPEN_ANSWERS_I18N_SCOPE = "#{I18N_SCOPE}.open_answers".freeze
   # Below this many answers the percentages swing a lot.
   FEW_RESPONSES = 30
   # How far ahead of a survey's start the page already waits for it.
@@ -168,6 +169,47 @@ module Adm::Projekts::MitmachboxResultsHelper
     mitmachbox_error_message(error)
   end
 
+  # True when any question of the version has an open answer option: only
+  # then the tab offers the free texts (a frame per question and the CSV).
+  def mitmachbox_open_answers?(results)
+    Array(results["questions"]).any? do |question|
+      Mitmachbox::QuestionResult.new(question, responses_total: results["responses_total"]).open_option?
+    end
+  end
+
+  # The frame's id and its parts (:list, :more, :notice) for one question. The
+  # question's number is all that goes in, never a text.
+  def mitmachbox_open_answers_dom_id(question_id, part = nil)
+    ["mitmachbox-open-answers-#{question_id.to_i}", part].compact.join("-")
+  end
+
+  # The URL the lazy frame of a question loads (and, with a page, the link to
+  # that page): the question and the filter's channel and language, nothing
+  # else.
+  def mitmachbox_open_answers_frame_path(question_id, filter, page: nil)
+    adm_projekts_phase_mitmachbox_open_answers_path(
+      @projekt_phase, **filter.to_h.slice(:channel, :language), question_id: question_id.to_i, page: page
+    )
+  end
+
+  def mitmachbox_open_answers_text(key, **options)
+    t("#{OPEN_ANSWERS_I18N_SCOPE}.#{key}", **options)
+  end
+
+  # "Rathaus · 26.11.2026 10:30", "online · …", "Ohne Standort · …", with
+  # " · ausgeblendet" for a hidden text. The place is a label from the
+  # platform and goes out as plain text; the time is shown in the box's zone.
+  def mitmachbox_open_answer_meta(item)
+    place = if item["source"] == "web"
+      mitmachbox_open_answers_text("place_web")
+    else
+      item["location"].presence || mitmachbox_open_answers_text("place_none")
+    end
+    time = mitmachbox_open_answer_time(item["submitted_at"]) || "–"
+
+    mitmachbox_open_answers_text(item["hidden"] ? "meta_hidden" : "meta", place: place, time: time)
+  end
+
   private
 
     def mitmachbox_number_options
@@ -196,6 +238,14 @@ module Adm::Projekts::MitmachboxResultsHelper
 
     def mitmachbox_parse_time(iso)
       Time.iso8601(iso.to_s) if iso.present?
+    rescue ArgumentError
+      nil
+    end
+
+    def mitmachbox_open_answer_time(iso)
+      return nil if iso.blank?
+
+      Time.iso8601(iso.to_s).in_time_zone(Mitmachbox.time_zone).strftime("%d.%m.%Y %H:%M")
     rescue ArgumentError
       nil
     end

@@ -900,4 +900,60 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(results_resource).not_to have_received(:export_csv)
     end
   end
+
+  describe "free texts" do
+    let(:open_question) do
+      { "id" => 14, "position" => 4, "prompt" => "Was noch?", "question_type" => "single_choice", "required" => false,
+        "answered" => 20, "reached" => 40, "open_answer_count" => 5,
+        "options" => [{ "id" => 141, "position" => 1, "label" => "Sonstiges", "open_answer" => true, "count" => 20,
+                        "count_by_source" => { "device" => 10, "web" => 10 } }] }
+    end
+    let(:questions) { [single_question, open_question] }
+    let(:stream_headers) { { "Accept" => "text/vnd.turbo-stream.html" } }
+    let(:export_path) { export_adm_projekts_phase_mitmachbox_open_answers_path(projekt_phase) }
+
+    it "puts a lazy frame after the figures of a question with an open answer option, and none elsewhere" do
+      page = tab
+
+      expect(page).to have_css("turbo-frame#mitmachbox-open-answers-14[loading='lazy']", count: 1)
+      expect(page).to have_no_css("turbo-frame#mitmachbox-open-answers-11")
+      card = page.find("#mitmachbox-question-14-figures").find(:xpath, "..")
+      expect(card).to have_css("turbo-frame#mitmachbox-open-answers-14")
+      expect(page).to have_no_css("#mitmachbox-question-14-figures turbo-frame")
+    end
+
+    it "points the frame at the index with the question and the filter, and nothing else" do
+      page = tab("channel=loc:Rathaus&language=de&basis=confirmed&view=hourly")
+
+      src = page.find("turbo-frame#mitmachbox-open-answers-14")[:src]
+      expect(URI.parse(src).path).to eq adm_projekts_phase_mitmachbox_open_answers_path(projekt_phase)
+      expect(query_of(src)).to eq("question_id" => "14", "channel" => "loc:Rathaus", "language" => "de")
+    end
+
+    it "leaves the frame without a filter out of the URL" do
+      expect(query_of(tab.find("turbo-frame#mitmachbox-open-answers-14")[:src])).to eq("question_id" => "14")
+    end
+
+    it "offers the button Eigene Antworten (CSV) only when a question has an open answer option" do
+      page = tab
+      expect(page.find("#mitmachbox-results-summary")).to have_css("a[href='#{export_path}']", text: t_res("open_answers.export_button"))
+
+      allow(results_resource).to receive(:find).and_return(results.merge("questions" => [single_question]))
+      page = tab
+      expect(page).to have_no_css("a", text: t_res("open_answers.export_button"))
+      expect(page).to have_no_css("turbo-frame[id^='mitmachbox-open-answers-']")
+    end
+
+    it "brings the button in the summary of the minute refresh, and no frame outside the placeholder" do
+      get tab_path, headers: stream_headers
+
+      match = response.body.match(%r{<turbo-stream action="replace" target="mitmachbox-results-summary"><template>(.*?)</template></turbo-stream>}m)
+      expect(match).to be_present
+      html = Capybara.string(match[1])
+      expect(html).to have_css("a[href='#{export_path}']", text: t_res("open_answers.export_button"))
+      # Only the placeholder of a page opened without answers receives the question cards, and with them the frames.
+      refreshed = response.body.scan(%r{<turbo-stream action="replace" target="([^"]+)"><template>(.*?)</template></turbo-stream>}m)
+      expect(refreshed.reject { |target, _| target == "mitmachbox-results-empty" }.map(&:last).join).not_to include "turbo-frame"
+    end
+  end
 end

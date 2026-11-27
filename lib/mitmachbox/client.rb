@@ -65,6 +65,10 @@ class Mitmachbox::Client
     @results ||= Mitmachbox::Resources::Results.new(self)
   end
 
+  def reports
+    @reports ||= Mitmachbox::Resources::Reports.new(self)
+  end
+
   def open_answers
     @open_answers ||= Mitmachbox::Resources::OpenAnswers.new(self)
   end

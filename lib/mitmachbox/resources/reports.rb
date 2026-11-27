@@ -1,6 +1,7 @@
 class Mitmachbox::Resources::Reports < Mitmachbox::Resources::Base
   # The report of a survey: the stored summary the platform computes, with
-  # the pinned cross tabs. It never carries free texts.
+  # the pinned cross tabs. Without free texts is the platform's contract for
+  # the integration channel; this client does not enforce it.
   def find(survey_id)
     client.get("/surveys/#{segment(survey_id)}/report")
   end

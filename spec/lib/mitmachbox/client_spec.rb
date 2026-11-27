@@ -26,6 +26,11 @@ describe Mitmachbox::Client do
       expect(client.windows).to be_a(Mitmachbox::Resources::Windows)
       expect(client.wifi_networks).to be_a(Mitmachbox::Resources::WifiNetworks)
     end
+
+    it "exposes the reports, memoized" do
+      expect(client.reports).to be_a(Mitmachbox::Resources::Reports)
+      expect(client.reports).to equal(client.reports)
+    end
   end
 
   describe "#get_raw" do

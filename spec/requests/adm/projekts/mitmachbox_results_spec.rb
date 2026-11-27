@@ -162,12 +162,25 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(figures).to have_text "Durchschnitt von 5"
     end
 
-    it "renders neither the live badge, the duplicates block nor a free-text frame yet" do
+    it "renders empty wrappers for the live badge and the duplicates block, and no free-text frame yet" do
       page = tab
 
-      expect(page).not_to have_css("#mitmachbox-results-live")
-      expect(page).not_to have_css("#mitmachbox-results-suspicious")
+      expect(page.find("#mitmachbox-results-live", visible: :all).text).to be_blank
+      expect(page.find("#mitmachbox-results-suspicious", visible: :all).text).to be_blank
       expect(page).not_to have_css("[id^='mitmachbox-open-answers-']")
+    end
+
+    it "has no placeholder for the empty state when there are answers" do
+      expect(tab).not_to have_css("#mitmachbox-results-empty")
+    end
+
+    it "titles the language tile plainly without a filter" do
+      allow(results_resource).to receive(:find).and_return(results.merge("languages" => [{ "language" => "de", "count" => 30 }, { "language" => "tr", "count" => 10 }]))
+
+      tile = tab.find("#mitmachbox-results-summary")
+
+      expect(tile).to have_text "Sprachen"
+      expect(tile).not_to have_text "Sprachen · alle Antworten"
     end
   end
 
@@ -224,7 +237,61 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(page).to have_select(t_res("filters.language_label"),
                                   options: ["Alle Sprachen", "Deutsch · 30 Antworten", "Türkisch · 10 Antworten"])
       expect(page).to have_select(t_res("filters.basis_label"),
-                                  options: ["Nur bestätigte (12)", "Alle Stimmen (40)"], selected: "Alle Stimmen (40)")
+                                  options: ["Alle Stimmen (40)", "Nur bestätigte (12)", "Alle Stimmen (40)"])
+    end
+
+    it "preselects the blank basis option, labelled with the basis of the platform, while no basis filter is set" do
+      page = tab
+      select = page.find("select#mitmachbox-results-basis")
+
+      expect(select.all("option").map { |option| option[:value] }).to eq ["", "confirmed", "all"]
+      expect(select.find("option[selected]").value).to eq ""
+      expect(select.find("option[selected]").text).to eq "Alle Stimmen (40)"
+
+      allow(results_resource).to receive(:find).and_return(results.merge("basis" => "confirmed"))
+      confirmed_select = tab.find("select#mitmachbox-results-basis")
+      expect(confirmed_select.find("option[selected]").value).to eq ""
+      expect(confirmed_select.find("option[selected]").text).to eq "Nur bestätigte (12)"
+    end
+
+    it "does not count the untouched form as a filter" do
+      page = tab
+
+      expect(page).not_to have_link(t_res("filters.reset"))
+      expect(results_resource).to have_received(:find).with(survey_id)
+    end
+
+    it "selects an explicit basis by its value and shows the reset link" do
+      page = tab("basis=all")
+
+      expect(page.find("select#mitmachbox-results-basis").find("option[selected]").value).to eq "all"
+      expect(page).to have_link(t_res("filters.reset"))
+    end
+
+    it "gives a bookmarked place the platform no longer lists its own channel option" do
+      page = tab("channel=loc:Alter%20Markt")
+
+      select = page.find("select#mitmachbox-results-channel")
+      expect(select.find("option[selected]").value).to eq "loc:Alter Markt"
+      expect(select.find("option[selected]").text).to eq "Alter Markt"
+    end
+
+    it "escapes the place name of such a channel option" do
+      get "#{tab_path}?channel=loc:%3Cb%3EFoyer%3C%2Fb%3E"
+
+      expect(response.body).to include("&lt;b&gt;Foyer&lt;/b&gt;")
+      expect(response.body).not_to include("<b>Foyer</b>")
+    end
+
+    it "titles the language tile as counting all answers while a filter is set" do
+      tile = tab("channel=web").find("#mitmachbox-results-summary")
+
+      expect(tile).to have_text "Sprachen · alle Antworten"
+    end
+
+    it "does the same for a language or basis filter" do
+      expect(tab("language=de").find("#mitmachbox-results-summary")).to have_text "Sprachen · alle Antworten"
+      expect(tab("basis=all").find("#mitmachbox-results-summary")).to have_text "Sprachen · alle Antworten"
     end
 
     it "submits on change and keeps a button for use without JavaScript" do
@@ -362,6 +429,278 @@ describe "Adm Mitmachbox results tab", type: :request do
     end
   end
 
+  describe "live badge" do
+    def live_element(page)
+      page.find("#mitmachbox-results-live", visible: :all)
+    end
+
+    context "while the survey is live" do
+      before { allow(results_resource).to receive(:find).and_return(results.merge("live_now" => true)) }
+
+      it "shows the badge and starts the minute refresh on the current URL with filter and view" do
+        page = tab("language=de&view=hourly&day=2026-11-26")
+        live = live_element(page)
+
+        expect(live).to have_text "Live · aktualisiert jede Minute"
+        expect(live["data-controller"]).to eq "adm-auto-refresh"
+        expect(live["data-adm-auto-refresh-active-value"]).to eq "true"
+        expect(live["data-adm-auto-refresh-start-at-value"]).to be_nil
+
+        url = URI.parse(live["data-adm-auto-refresh-url-value"])
+        expect(url.path).to eq tab_path
+        expect(Rack::Utils.parse_query(url.query)).to eq("language" => "de", "view" => "hourly", "day" => "2026-11-26")
+      end
+
+      it "leaves the raw request URL out of the refresh URL" do
+        live = live_element(tab("language=de&evil=1"))
+
+        expect(live["data-adm-auto-refresh-url-value"]).not_to include("evil")
+      end
+
+      it "drops the latency hint" do
+        expect(tab).not_to have_text t_res("latency_hint")
+      end
+    end
+
+    context "when the survey is not live" do
+      it "keeps the latency hint and renders an empty wrapper without a controller" do
+        page = tab
+        live = live_element(page)
+
+        expect(page).to have_text t_res("latency_hint")
+        expect(live.text).to be_blank
+        expect(live["data-controller"]).to be_nil
+      end
+    end
+
+    context "when it goes live in 20 minutes" do
+      let(:live_from) { 20.minutes.from_now.utc.iso8601 }
+
+      before { allow(results_resource).to receive(:find).and_return(results.merge("live_from" => live_from)) }
+
+      it "shows no badge but waits for the start" do
+        live = live_element(tab)
+
+        expect(live.text).to be_blank
+        expect(live["data-controller"]).to eq "adm-auto-refresh"
+        expect(live["data-adm-auto-refresh-active-value"]).to eq "false"
+        expect(Time.iso8601(live["data-adm-auto-refresh-start-at-value"])).to be_within(1.second).of(Time.iso8601(live_from))
+        expect(live["data-adm-auto-refresh-url-value"]).to start_with tab_path
+      end
+    end
+
+    context "when it goes live in more than an hour" do
+      before do
+        allow(results_resource).to receive(:find)
+          .and_return(results.merge("live_from" => 3.hours.from_now.utc.iso8601))
+      end
+
+      it "starts nothing" do
+        live = live_element(tab)
+
+        expect(live["data-controller"]).to be_nil
+        expect(live["data-adm-auto-refresh-start-at-value"]).to be_nil
+      end
+    end
+
+    context "with an unreadable live_from" do
+      before { allow(results_resource).to receive(:find).and_return(results.merge("live_from" => "tomorrow")) }
+
+      it "starts nothing" do
+        expect(live_element(tab)["data-controller"]).to be_nil
+      end
+    end
+
+    context "when the start time has just passed and the platform answered from its cache" do
+      before do
+        allow(results_resource).to receive(:find)
+          .and_return(results.merge("live_from" => 20.seconds.ago.utc.iso8601))
+      end
+
+      it "keeps waiting for a short while" do
+        live = live_element(tab)
+
+        expect(live["data-controller"]).to eq "adm-auto-refresh"
+        expect(live["data-adm-auto-refresh-active-value"]).to eq "false"
+      end
+    end
+  end
+
+  describe "minute refresh (turbo stream)" do
+    let(:stream_headers) { { "Accept" => "text/vnd.turbo-stream.html" } }
+
+    def refresh(query = nil)
+      get(query ? "#{tab_path}?#{query}" : tab_path, headers: stream_headers)
+      Capybara.string(response.body)
+    end
+
+    def stream_targets(page, action = "replace")
+      page.all("turbo-stream[action='#{action}']", visible: :all).map { |stream| stream[:target] }
+    end
+
+    # The HTML inside the <template> of the stream with this target, as a page
+    # (Nokogiri's HTML parser does not look into <template>).
+    def stream_html(target)
+      match = response.body.match(%r{<turbo-stream action="replace" target="#{Regexp.escape(target)}"><template>(.*?)</template></turbo-stream>}m)
+      expect(match).to be_present, "no replace stream for #{target}"
+      Capybara.string(match[1])
+    end
+
+    def streams
+      response.body.scan(%r{<turbo-stream action="(\w+)" target="([^"]+)"><template>(.*?)</template></turbo-stream>}m)
+              .map { |action, target, html| { action: action, target: target, html: html } }
+    end
+
+    it "answers with a turbo stream" do
+      refresh
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq "text/vnd.turbo-stream.html"
+    end
+
+    it "replaces the five kinds of target and nothing else" do
+      page = refresh
+
+      expect(stream_targets(page)).to include(
+        "mitmachbox-results-live", "mitmachbox-results-summary", "mitmachbox-results-timeline",
+        "mitmachbox-results-suspicious",
+        "mitmachbox-question-11-figures", "mitmachbox-question-12-figures", "mitmachbox-question-13-figures"
+      )
+      expect(stream_targets(page)).to all(
+        satisfy { |target| target.match?(/\Amitmachbox-(results-(live|summary|timeline|suspicious|empty)|question-\d+-figures)\z/) }
+      )
+      expect(page.all("turbo-stream", visible: :all).map { |stream| stream[:action] }.uniq).to eq ["replace"]
+    end
+
+    it "leaves the filter bar and the free-text frames alone, and brings question cards only into the placeholder" do
+      refresh
+
+      expect(response.body).not_to include "adm-filter-bar"
+      expect(response.body).not_to include "shared--auto-submit-form"
+      expect(response.body).not_to include "mitmachbox-open-answers-"
+      expect(streams.map { |stream| stream[:target] }).not_to include("mitmachbox-results-questions", "mitmachbox-results-body")
+      expect(streams.reject { |stream| stream[:target] == "mitmachbox-results-empty" })
+        .to all(satisfy { |stream| stream[:html].exclude?("<section") })
+    end
+
+    it "carries the figures of the filtered view" do
+      refresh("language=de&view=hourly&day=2026-11-26")
+
+      expect(results_resource).to have_received(:find).with(survey_id, language: "de")
+      expect(stream_html("mitmachbox-results-timeline")).to have_text "26.11.2026 · pro Stunde"
+      expect(stream_html("mitmachbox-results-summary")).to have_text "40 Antworten"
+      expect(stream_html("mitmachbox-question-11-figures")).to have_text "75 %"
+    end
+
+    it "brings the live badge and replaces it with an empty wrapper once the survey is no longer live" do
+      allow(results_resource).to receive(:find).and_return(results.merge("live_now" => true))
+      refresh
+      live = stream_html("mitmachbox-results-live")
+      expect(live).to have_text "Live · aktualisiert jede Minute"
+      expect(live.find("#mitmachbox-results-live", visible: :all)["data-adm-auto-refresh-active-value"]).to eq "true"
+
+      allow(results_resource).to receive(:find).and_return(results)
+      refresh
+      ended = stream_html("mitmachbox-results-live")
+      expect(ended.find("#mitmachbox-results-live", visible: :all)["data-controller"]).to be_nil
+      expect(ended).not_to have_text "Live"
+    end
+
+    it "fills the placeholder of a page that was opened empty with the whole body, once" do
+      refresh
+
+      expect(streams.count { |stream| stream[:target] == "mitmachbox-results-empty" }).to eq 1
+      body = stream_html("mitmachbox-results-empty")
+      expect(body).to have_css("#mitmachbox-results-summary", visible: :all)
+      expect(body).to have_css("#mitmachbox-results-timeline", visible: :all)
+      expect(body).to have_css("#mitmachbox-results-suspicious", visible: :all)
+      expect(body.all("[id^='mitmachbox-question-'][id$='-figures']", visible: :all).size).to eq 3
+      expect(body).to have_text "Wie gefällt Ihnen der Platz?"
+    end
+
+    it "puts the placeholder action first, so the targeted replaces then find their blocks" do
+      refresh
+
+      expect(streams.map { |stream| stream[:target] }.first).to eq "mitmachbox-results-empty"
+    end
+
+    it "does not touch the placeholder without answers, and the summary copes with zero" do
+      allow(results_resource).to receive(:find)
+        .and_return(results.merge("responses_total" => 0, "hourly" => [], "first_captured_at" => nil, "last_captured_at" => nil))
+
+      refresh
+
+      expect(response).to have_http_status(:ok)
+      expect(streams.map { |stream| stream[:target] }).not_to include "mitmachbox-results-empty"
+      expect(streams.map { |stream| stream[:target] }).to include "mitmachbox-results-live"
+    end
+
+    it "escapes a question prompt that contains markup in the body" do
+      markup = single_question.merge("prompt" => "<script>alert(1)</script>")
+      allow(results_resource).to receive(:find).and_return(results.merge("questions" => [markup]))
+
+      refresh
+
+      expect(response.body).not_to include "<script>alert(1)</script>"
+      expect(response.body).to include "&lt;script&gt;alert(1)&lt;/script&gt;"
+    end
+
+    it "goes through the cache like the page" do
+      store = ActiveSupport::Cache::MemoryStore.new
+      allow(Rails).to receive(:cache).and_return(store)
+
+      tab
+      refresh
+      refresh
+
+      expect(results_resource).to have_received(:find).once
+    end
+
+    context "when the platform is down" do
+      before { allow(results_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError.new) }
+
+      it "answers 204 without a body or a flash" do
+        get tab_path, headers: stream_headers
+
+        expect(response).to have_http_status(:no_content)
+        expect(response.body).to be_empty
+        expect(flash).to be_empty
+      end
+    end
+
+    it "answers 204 for every platform error, a refused filter included" do
+      [Mitmachbox::ApiError.new(http_status: 400), Mitmachbox::ApiError.new(http_status: 503),
+       Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project")].each do |error|
+        allow(results_resource).to receive(:find).and_raise(error)
+
+        get "#{tab_path}?language=tr", headers: stream_headers
+
+        expect(response).to have_http_status(:no_content)
+        expect(response.body).to be_empty
+        expect(flash).to be_empty
+      end
+    end
+
+    it "answers 204 without a published version" do
+      allow(results_resource).to receive(:find).and_return(results.merge("version" => nil))
+
+      get tab_path, headers: stream_headers
+
+      expect(response).to have_http_status(:no_content)
+    end
+
+    it "is not available to a projekt manager who may not edit the phase" do
+      manager = create(:projekt_manager)
+      create(:projekt_manager_assignment, :moderate, projekt: projekt_phase.projekt, projekt_manager: manager)
+      login_as(manager.user)
+
+      get tab_path, headers: stream_headers
+
+      expect(response.body).not_to include "turbo-stream"
+      expect(results_resource).not_to have_received(:find)
+    end
+  end
+
   describe "errors" do
     it "goes back to the tab without filter and says so when the platform refuses a filter it no longer knows" do
       allow(results_resource).to receive(:find).and_raise(Mitmachbox::ApiError.new(http_status: 400))
@@ -417,6 +756,18 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(page).to have_link(t_res("export_button"), href: mitmachbox_results_export_adm_projekts_phase_path(projekt_phase))
       expect(page).not_to have_css("#mitmachbox-results-summary")
       expect(page).not_to have_css("[id^='mitmachbox-question-']")
+    end
+
+    it "holds the empty state in a placeholder that the refresh can fill" do
+      page = tab
+
+      placeholder = page.find("#mitmachbox-results-empty")
+      expect(placeholder).to have_text t_res("empty_no_answers")
+      expect(page).to have_css("#mitmachbox-results-live", visible: :all)
+    end
+
+    it "holds the filtered empty state in the placeholder as well" do
+      expect(tab("language=de").find("#mitmachbox-results-empty")).to have_text t_res("empty_filtered")
     end
 
     it "says that the filter has no answers and offers to reset it" do

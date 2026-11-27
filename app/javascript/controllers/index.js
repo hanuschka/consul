@@ -123,6 +123,9 @@ application.register("adm-charts", AdmChartsController)
 import AdmChartRangeController from "./adm/chart_range_controller"
 application.register("adm-chart-range", AdmChartRangeController)
 
+import AdmAutoRefreshController from "./adm/auto_refresh_controller"
+application.register("adm-auto-refresh", AdmAutoRefreshController)
+
 
 import CheckAllController from "./check_all_controller"
 application.register("check-all", CheckAllController)

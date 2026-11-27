@@ -7,6 +7,9 @@ module Adm::Projekts::MitmachboxResultsHelper
   I18N_SCOPE = "adm.projekts.phases.mitmachbox_results".freeze
   # Below this many answers the percentages swing a lot.
   FEW_RESPONSES = 30
+  # How far ahead of a survey's start the page already waits for it.
+  LIVE_LOOKAHEAD = 60.minutes
+  LIVE_START_GRACE = 1.minute
 
   # The tab's URL with the filter's parameters; overrides are applied first
   # (and checked like URL parameters), e.g. view: "hourly", day: date.
@@ -32,13 +35,17 @@ module Adm::Projekts::MitmachboxResultsHelper
   end
 
   # [[label, value]] for the select "Antworten von": all, online, each place.
-  def mitmachbox_channel_options(results)
+  # A filtered channel the platform does not list (an old link) comes last, so
+  # the select shows what the figures are filtered by.
+  def mitmachbox_channel_options(results, filter = nil)
     all = [[t("#{I18N_SCOPE}.filters.channel_all"), ""]]
     channels = Array(results["channels"]).map do |channel|
       [mitmachbox_channel_label(channel), Mitmachbox::ResultsFilter.channel_value(channel)]
     end
 
-    all + channels
+    options = all + channels
+    options << mitmachbox_unlisted_channel_option(filter.channel) if filter&.channel && channels.none? { |_, value| value == filter.channel }
+    options
   end
 
   # [[label, value]] for the select "Sprache": all, then each answered language
@@ -56,14 +63,30 @@ module Adm::Projekts::MitmachboxResultsHelper
     end
   end
 
-  # [[label, value]] for the select "Stimmen".
+  # [[label, value]] for the select "Stimmen". The blank option stands for the
+  # survey's own rule, so it carries the label of the basis the platform
+  # reports; submitting it sets no basis filter.
   def mitmachbox_basis_options(results)
     counts = results["confirmation_counts"]
+    confirmed = [t("#{I18N_SCOPE}.filters.basis_confirmed", n: mitmachbox_number(counts["confirmed"])), "confirmed"]
+    all = [t("#{I18N_SCOPE}.filters.basis_all", n: mitmachbox_number(counts["all"])), "all"]
+    default = results["basis"] == "confirmed" ? confirmed : all
 
-    [
-      [t("#{I18N_SCOPE}.filters.basis_confirmed", n: mitmachbox_number(counts["confirmed"])), "confirmed"],
-      [t("#{I18N_SCOPE}.filters.basis_all", n: mitmachbox_number(counts["all"])), "all"]
-    ]
+    [[default.first, ""], confirmed, all]
+  end
+
+  # How the page keeps its figures fresh: { active: true } while the survey is
+  # live (refresh every minute), { active: false, start_at: iso } when it goes
+  # live within the hour (one refresh at the start), nil otherwise. A start
+  # that passed less than a minute ago still counts: the platform's answer may
+  # come from the 50-second cache and not know yet that the survey is live.
+  def mitmachbox_live_refresh(results, now = Time.current)
+    return { active: true } if results["live_now"]
+
+    start = mitmachbox_parse_time(results["live_from"])
+    return nil unless start && start > now - LIVE_START_GRACE && start <= now + LIVE_LOOKAHEAD
+
+    { active: false, start_at: start.utc.iso8601 }
   end
 
   # Only worth offering when answers came from more than one place.
@@ -162,6 +185,18 @@ module Adm::Projekts::MitmachboxResultsHelper
 
       boxes = devices.size > 1 ? t("#{I18N_SCOPE}.filters.boxes", count: devices.size) : devices.first
       t("#{I18N_SCOPE}.filters.channel_box", place: place, boxes: boxes, answers: answers)
+    end
+
+    def mitmachbox_unlisted_channel_option(channel)
+      return [mitmachbox_channel_label("source" => "web", "count" => 0), channel] if channel == "web"
+
+      [channel.delete_prefix("loc:").presence || t("#{I18N_SCOPE}.filters.no_place"), channel]
+    end
+
+    def mitmachbox_parse_time(iso)
+      Time.iso8601(iso.to_s) if iso.present?
+    rescue ArgumentError
+      nil
     end
 
     def mitmachbox_local_date(iso)

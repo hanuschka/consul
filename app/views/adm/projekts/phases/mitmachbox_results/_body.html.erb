@@ -1,0 +1,11 @@
+<%# Everything below the filter bar for a result with answers: the page renders it, and the minute refresh renders it into the placeholder of a page that was opened without answers. The question cards are never replaced afterwards, only their figures blocks, so the free-text lists stay. %>
+<%= render "adm/projekts/phases/mitmachbox_results/summary", results: results, filter: filter %>
+<%= render "adm/projekts/phases/mitmachbox_results/suspicious" %>
+<%= render "adm/projekts/phases/mitmachbox_results/timeline", timeline: timeline, results: results, filter: filter %>
+
+<div id="mitmachbox-results-questions">
+  <% (results["questions"] || []).sort_by { |question| question["position"].to_i }.each_with_index do |question, index| %>
+    <%= render "adm/projekts/phases/mitmachbox_results/question",
+               question: question, index: index, responses_total: results["responses_total"] %>
+  <% end %>
+</div>

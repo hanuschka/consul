@@ -77,6 +77,55 @@ describe Adm::Projekts::MitmachboxResultsHelper do
     end
   end
 
+  describe "#mitmachbox_channel_options with a filter" do
+    it "keeps the list as is when the filtered channel is listed" do
+      expect(helper.mitmachbox_channel_options(results, filter(channel: "loc:Rathaus")))
+        .to eq helper.mitmachbox_channel_options(results)
+    end
+
+    it "adds a filtered place the platform does not list, by its place name" do
+      expect(helper.mitmachbox_channel_options(results, filter(channel: "loc:Alter Markt")).last)
+        .to eq ["Alter Markt", "loc:Alter Markt"]
+    end
+
+    it "names a filtered place without a name" do
+      expect(helper.mitmachbox_channel_options(results, filter(channel: "loc:")).last).to eq ["Ohne Standort", "loc:"]
+    end
+
+    it "adds online with no answers when it is filtered but not listed" do
+      only_rathaus = results.merge("channels" => [rathaus])
+
+      expect(helper.mitmachbox_channel_options(only_rathaus, filter(channel: "web")).last).to eq ["Online · 0 Antworten", "web"]
+    end
+  end
+
+  describe "#mitmachbox_live_refresh" do
+    let(:now) { Time.utc(2026, 11, 27, 12, 0, 0) }
+
+    it "is active while the survey is live" do
+      expect(helper.mitmachbox_live_refresh({ "live_now" => true, "live_from" => nil }, now)).to eq(active: true)
+    end
+
+    it "waits for a start within the hour" do
+      from = (now + 20.minutes).iso8601
+
+      expect(helper.mitmachbox_live_refresh({ "live_now" => false, "live_from" => from }, now))
+        .to eq(active: false, start_at: from)
+      expect(helper.mitmachbox_live_refresh({ "live_now" => false, "live_from" => (now + 60.minutes).iso8601 }, now)).to be_present
+    end
+
+    it "waits a minute after a start that just passed, for the platform's cache" do
+      expect(helper.mitmachbox_live_refresh({ "live_now" => false, "live_from" => (now - 20.seconds).iso8601 }, now)).to be_present
+      expect(helper.mitmachbox_live_refresh({ "live_now" => false, "live_from" => (now - 2.minutes).iso8601 }, now)).to be_nil
+    end
+
+    it "is nil for a far start, no start or garbage" do
+      expect(helper.mitmachbox_live_refresh({ "live_now" => false, "live_from" => (now + 61.minutes).iso8601 }, now)).to be_nil
+      expect(helper.mitmachbox_live_refresh({ "live_now" => false, "live_from" => nil }, now)).to be_nil
+      expect(helper.mitmachbox_live_refresh({ "live_now" => false, "live_from" => "tomorrow" }, now)).to be_nil
+    end
+  end
+
   describe "#mitmachbox_language_options" do
     it "lists the answered languages by name with their answers" do
       expect(helper.mitmachbox_language_options(results, filter)).to eq(
@@ -96,10 +145,12 @@ describe Adm::Projekts::MitmachboxResultsHelper do
   end
 
   describe "#mitmachbox_basis_options" do
-    it "offers confirmed and all votes with their numbers" do
+    it "starts with a blank option labelled like the basis the platform reports, then offers both explicitly" do
       expect(helper.mitmachbox_basis_options(results)).to eq(
-        [["Nur bestätigte (56)", "confirmed"], ["Alle Stimmen (1.234)", "all"]]
+        [["Alle Stimmen (1.234)", ""], ["Nur bestätigte (56)", "confirmed"], ["Alle Stimmen (1.234)", "all"]]
       )
+      expect(helper.mitmachbox_basis_options(results.merge("basis" => "confirmed")).first)
+        .to eq ["Nur bestätigte (56)", ""]
     end
   end
 

@@ -13,10 +13,17 @@ module Adm::Projekts::MitmachboxResultsActions
     authorize_phase(:update?)
     @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
 
-    return unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+    unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+      head :no_content if request.format.turbo_stream?
+      return
+    end
 
     @filter = Mitmachbox::ResultsFilter.from_params(params)
     load_mitmachbox_results
+    # The minute refresh (turbo stream) only ever replaces figures that are
+    # already on screen: when there is nothing to show, or the platform fails,
+    # the page stays as it is, without a flash.
+    head :no_content if request.format.turbo_stream? && (@results.nil? || @results["version"].nil?)
   end
 
   def mitmachbox_results_export
@@ -33,7 +40,8 @@ module Adm::Projekts::MitmachboxResultsActions
     # The figures are cached for 50 seconds per survey and filter, so several
     # editors do not each hit the platform. A failure is rendered on the tab
     # (a redirect would loop), except a bookmarked filter the survey no longer
-    # knows: that falls back to the unfiltered tab.
+    # knows: that falls back to the unfiltered tab. Neither applies to the
+    # turbo stream of the minute refresh, which just skips the beat.
     def load_mitmachbox_results
       survey_id = @projekt_phase.mitmachbox_survey_id
       @results = Mitmachbox::ResultsCache.fetch(survey_id, :results, @filter.api_query) do
@@ -41,7 +49,9 @@ module Adm::Projekts::MitmachboxResultsActions
       end
       @timeline = Mitmachbox::ResultsTimeline.new(@results, view: @filter.view, day: @filter.day) if @results["version"]
     rescue Mitmachbox::Error => e
-      if unknown_results_filter?(e)
+      if request.format.turbo_stream?
+        @mitmachbox_error = e
+      elsif unknown_results_filter?(e)
         redirect_to mitmachbox_results_adm_projekts_phase_path(@projekt_phase), alert: t("adm.projekts.phases.mitmachbox_results.filter_reset_notice")
       else
         @mitmachbox_error = e

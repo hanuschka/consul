@@ -172,6 +172,8 @@ en:
           answers:
             one: 1 response
             other: "%{n} responses"
+          live:
+            badge: Live · updates every minute
           filters:
             basis_label: Votes
             channel_label: Responses from
@@ -212,6 +214,7 @@ en:
             period_label: Period
             period: "%{from} – %{to}"
             languages_label: Languages
+            languages_label_filtered: Languages · all answers
             language_share: "%{language} %{percent} %"
             few_answers:
               one: "Only 1 response so far: with so few responses the percentages still swing a lot. A single response is worth %{points} percentage points here."

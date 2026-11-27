@@ -11,9 +11,13 @@
     <%= kern_alert(title: @mitmachbox_error.present? ? mitmachbox_results_error_title(@mitmachbox_error) : t("adm.projekts.mitmachbox.errors.generic"),
                    style: :danger) %>
   <% else %>
-    <div class="mb-4">
-      <%= kern_alert(title: t(".latency_hint"), style: :info) %>
-    </div>
+    <%= render "adm/projekts/phases/mitmachbox_results/live", results: @results, filter: @filter %>
+
+    <% unless @results["live_now"] %>
+      <div class="mb-4">
+        <%= kern_alert(title: t(".latency_hint"), style: :info) %>
+      </div>
+    <% end %>
 
     <% if @results["version"].nil? %>
       <%= empty_state(title: t(".empty_title"), description: t(".empty_text"), icon: "bar_chart") %>
@@ -23,23 +27,20 @@
       <% end %>
 
       <% if @results["responses_total"].to_i.zero? %>
-        <% if @filter.active? %>
-          <%= empty_state(title: t(".empty_filtered"), icon: "filter_alt",
-                          link_url: mitmachbox_results_path_for(Mitmachbox::ResultsFilter.new),
-                          link_text: t(".filters.reset")) %>
-        <% else %>
-          <%= empty_state(title: t(".empty_no_answers"), icon: "bar_chart",
-                          link_url: mitmachbox_results_export_adm_projekts_phase_path(@projekt_phase),
-                          link_text: t(".export_button")) %>
-        <% end %>
+        <%# The placeholder is what the minute refresh replaces with the figures once answers come in. %>
+        <div id="mitmachbox-results-empty">
+          <% if @filter.active? %>
+            <%= empty_state(title: t(".empty_filtered"), icon: "filter_alt",
+                            link_url: mitmachbox_results_path_for(Mitmachbox::ResultsFilter.new),
+                            link_text: t(".filters.reset")) %>
+          <% else %>
+            <%= empty_state(title: t(".empty_no_answers"), icon: "bar_chart",
+                            link_url: mitmachbox_results_export_adm_projekts_phase_path(@projekt_phase),
+                            link_text: t(".export_button")) %>
+          <% end %>
+        </div>
       <% else %>
-        <%= render "adm/projekts/phases/mitmachbox_results/summary", results: @results %>
-        <%= render "adm/projekts/phases/mitmachbox_results/timeline", timeline: @timeline, results: @results, filter: @filter %>
-
-        <% (@results["questions"] || []).sort_by { |question| question["position"].to_i }.each_with_index do |question, index| %>
-          <%= render "adm/projekts/phases/mitmachbox_results/question",
-                     question: question, index: index, responses_total: @results["responses_total"] %>
-        <% end %>
+        <%= render "adm/projekts/phases/mitmachbox_results/body", results: @results, filter: @filter, timeline: @timeline %>
       <% end %>
     <% end %>
   <% end %>

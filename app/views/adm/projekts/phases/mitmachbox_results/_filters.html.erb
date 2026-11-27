@@ -12,7 +12,7 @@
     <div class="adm-filter-bar--field">
       <%= label_tag "mitmachbox-results-basis", t(".basis_label"), class: "adm-filter-bar--label" %>
       <%= select_tag :basis,
-            options_for_select(mitmachbox_basis_options(results), filter.basis || results["basis"]),
+            options_for_select(mitmachbox_basis_options(results), filter.basis.to_s),
             id: "mitmachbox-results-basis",
             class: "adm-filter-bar--input" %>
     </div>
@@ -22,7 +22,7 @@
     <div class="adm-filter-bar--field">
       <%= label_tag "mitmachbox-results-channel", t(".channel_label"), class: "adm-filter-bar--label" %>
       <%= select_tag :channel,
-            options_for_select(mitmachbox_channel_options(results), filter.channel.to_s),
+            options_for_select(mitmachbox_channel_options(results, filter), filter.channel.to_s),
             id: "mitmachbox-results-channel",
             class: "adm-filter-bar--input" %>
     </div>

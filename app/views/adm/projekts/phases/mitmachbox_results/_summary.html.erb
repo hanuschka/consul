@@ -19,7 +19,7 @@
     <% if language_shares %>
       <div>
         <p class="kern-title kern-title--medium mb-0"><%= language_shares %></p>
-        <p class="kern-body kern-body--small mb-0"><%= t(".languages_label") %></p>
+        <p class="kern-body kern-body--small mb-0"><%= t(filter.active? ? ".languages_label_filtered" : ".languages_label") %></p>
       </div>
     <% end %>
 
@@ -35,7 +35,7 @@
     <% end %>
   </p>
 
-  <% if total < Adm::Projekts::MitmachboxResultsHelper::FEW_RESPONSES %>
+  <% if total.positive? && total < Adm::Projekts::MitmachboxResultsHelper::FEW_RESPONSES %>
     <p class="kern-body kern-body--small mt-3 mb-0">
       <%= t(".few_answers", count: total, n: mitmachbox_number(total), points: mitmachbox_few_answers_points(total)) %>
     </p>

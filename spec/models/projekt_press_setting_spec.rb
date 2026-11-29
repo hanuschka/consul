@@ -111,6 +111,28 @@ describe ProjektPressSetting do
       expect(build_setting.phase_ids).to be_nil
     end
 
+    it "refuses an empty list, which would mean no phase at all" do
+      setting = build_setting({}, phase_ids: [])
+
+      expect(setting).not_to be_valid
+      expect(setting.errors[:phase_ids]).to be_present
+      expect { setting.save! }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+
+    it "refuses an update to an empty list" do
+      setting = described_class.create!(projekt: projekt, phase_ids: [3])
+
+      expect(setting.update(phase_ids: [])).to be(false)
+      expect(setting.reload.phase_ids).to eq([3])
+    end
+
+    it "accepts nil again after a selection" do
+      setting = described_class.create!(projekt: projekt, phase_ids: [3])
+
+      expect(setting.update(phase_ids: nil)).to be(true)
+      expect(setting.reload.phase_ids).to be_nil
+    end
+
     it "is stored as unique integers" do
       setting = build_setting({}, phase_ids: ["3", 3, "5"])
 

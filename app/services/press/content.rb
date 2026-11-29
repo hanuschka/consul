@@ -3,12 +3,21 @@
 # Prefilled from the stored project evaluation (ProjektEvaluation, read only,
 # never recomputed) and, for the selected Mitmachbox phases, from the
 # platform's approved key figures; what the admin saved (ProjektPressSetting)
-# wins. The platform read is optional: when it fails, the other figures stay.
+# wins. The platform read is optional: when it fails, the other figures stay,
+# and once the platform is unreachable no further phase is asked in the same
+# instance (each attempt would wait out the client's timeouts).
+#
+# Reads (values, selected_phases, ...) always see the persisted setting. A
+# failed save! keeps what was typed apart in #rejected_content, for the form
+# that is rendered again (#form_values), and leaves the persisted state alone.
 class Press::Content
   class EmptySelection < StandardError; end
 
   SCOPE = "adm.projekts.projekts.press.prefill".freeze
   MAX_FIGURES = ProjektPressSetting::MAX_FIGURES
+
+  # The normalised content of the last save! that was refused, nil otherwise.
+  attr_reader :rejected_content
 
   def initialize(projekt, acting_user: nil)
     @projekt = projekt
@@ -58,9 +67,17 @@ class Press::Content
     end
   end
 
+  # What the content form shows: the values of a refused save! (so nothing the
+  # admin typed is lost), otherwise the same as #values.
+  def form_values
+    rejected_content ? skeleton.merge(rejected_content) : values
+  end
+
   def participants_total
-    totals = evaluation&.data.to_h["totals"]
-    totals.is_a?(Hash) ? totals["total_participants"].to_i : 0
+    data = evaluation&.data
+    totals = data.is_a?(Hash) ? data["totals"] : nil
+    count = totals.is_a?(Hash) ? integer_value(totals["total_participants"]) : nil
+    count || 0
   end
 
   def period
@@ -73,11 +90,15 @@ class Press::Content
   end
 
   # Raises ActiveRecord::RecordInvalid (German messages) for a text over its
-  # limit or more than four figures; nothing is stored then.
+  # limit or more than four figures; nothing is stored then, the persisted
+  # state stays as it was and the typed values are in #rejected_content.
   def save!(content_hash)
-    setting.content = content_hash
-    setting.save!
-    reset_figures
+    persist do |record|
+      record.content = content_hash
+      @rejected_content = record.content
+      record.save!
+    end
+    @rejected_content = nil
     self
   end
 
@@ -87,8 +108,7 @@ class Press::Content
     chosen = selectable_phases.map(&:id) & wanted
     raise EmptySelection, "no selectable phase in #{wanted.inspect}" if chosen.empty?
 
-    setting.update!(phase_ids: chosen)
-    reset_figures
+    persist { |record| record.update!(phase_ids: chosen) }
     self
   end
 
@@ -96,6 +116,31 @@ class Press::Content
 
     def setting
       @setting ||= ProjektPressSetting.for(@projekt)
+    end
+
+    # Writes on a fresh copy of the stored row, so a refused or raced write
+    # never leaves anything on the setting the reads use. Two requests that
+    # both find no row (double submit, autosave) both insert; the loser meets
+    # the unique index (or its validation) and retries once on the winner's row.
+    def persist
+      attempts = 0
+      begin
+        record = ProjektPressSetting.for(@projekt)
+        yield record
+        @setting = record
+        reset_figures
+      rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid => e
+        attempts += 1
+        raise if attempts > 1 || !lost_race?(e, record)
+
+        retry
+      end
+    end
+
+    def lost_race?(error, record)
+      return true if error.is_a?(ActiveRecord::RecordNotUnique)
+
+      record.new_record? && record.errors.of_kind?(:projekt_id, :taken)
     end
 
     def evaluation
@@ -145,10 +190,10 @@ class Press::Content
     def phase_figure(phase)
       config = ProjektEvaluations::AggregateStatistics::PHASE_KPI_CONFIG[phase.type]
       stats = row_for(phase)&.data.to_h["stats"]
-      count = stats.is_a?(Hash) && config ? stats[config[:kpi_key]] : nil
-      return unless count.is_a?(Numeric)
+      count = stats.is_a?(Hash) && config ? integer_value(stats[config[:kpi_key]]) : nil
+      return unless count
 
-      figure(count.to_i, I18n.t(config[:kpi_label_key]))
+      figure(count, I18n.t(config[:kpi_label_key]))
     end
 
     # The approved key figures of the phase's survey. Only read for a Mitmachbox
@@ -156,6 +201,7 @@ class Press::Content
     def platform_figures(phase)
       return [] unless phase.is_a?(ProjektPhase::MitmachboxPhase) && phase.remote_survey_created?
       return [] unless Mitmachbox.configured?
+      return [] if @platform_unreachable
 
       report = platform_client.reports.find(phase.mitmachbox_survey_id)
       insights = report.is_a?(Hash) ? report["insights"] : nil
@@ -167,6 +213,10 @@ class Press::Content
 
         figure(entry["value"], entry["label"])
       end
+    rescue Mitmachbox::ConnectionError => e
+      @platform_unreachable = true
+      Rails.logger.warn("[Press] Platform unreachable reading key figures for phase ##{phase.id}: #{e.class}")
+      []
     rescue Mitmachbox::Error => e
       Rails.logger.warn("[Press] Reading key figures for phase ##{phase.id} failed: #{e.class}")
       []
@@ -174,6 +224,14 @@ class Press::Content
 
     def platform_client
       @platform_client ||= Mitmachbox::Client.new(acting_user: @acting_user)
+    end
+
+    # A count from stored data: a number or a string of digits, nothing else.
+    def integer_value(value)
+      case value
+      when Numeric then value.to_i
+      when String then value.strip.match?(/\A\d+\z/) ? value.strip.to_i : nil
+      end
     end
 
     def figure(value, label)

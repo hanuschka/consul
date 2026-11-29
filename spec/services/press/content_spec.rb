@@ -33,7 +33,9 @@ describe Press::Content do
 
   around { |example| I18n.with_locale(:de) { example.run } }
 
-  VOTING = %i[projekt_phase voting_phase].freeze
+  def voting_type
+    %i[projekt_phase voting_phase]
+  end
 
   def add_phase(factory, order, stats = {}, attributes = {})
     phase = create(*Array(factory), { projekt: projekt, active: true, given_order: order, phase_tab_name: "Phase #{order}",
@@ -87,7 +89,7 @@ describe Press::Content do
 
   describe "#selected_phases" do
     let!(:first) { add_phase(:proposal_phase, 1, proposals_count: 5) }
-    let!(:second) { add_phase(VOTING, 2, participants_count: 9) }
+    let!(:second) { add_phase(voting_type, 2, participants_count: 9) }
 
     it "is every evaluable phase while nothing is stored" do
       expect(content.selected_phases.map(&:id)).to eq([first.id, second.id])
@@ -113,7 +115,7 @@ describe Press::Content do
 
   describe "#select_phases!" do
     let!(:first) { add_phase(:proposal_phase, 1, proposals_count: 5) }
-    let!(:second) { add_phase(VOTING, 2, participants_count: 9) }
+    let!(:second) { add_phase(voting_type, 2, participants_count: 9) }
 
     it "stores the ids in phase order" do
       content.select_phases!([second.id.to_s, first.id])
@@ -160,7 +162,7 @@ describe Press::Content do
   describe "#period" do
     it "spans the selected phases" do
       add_phase(:proposal_phase, 1, proposals_count: 5)
-      add_phase(VOTING, 3, participants_count: 9)
+      add_phase(voting_type, 3, participants_count: 9)
 
       expect(content.period).to eq([Date.new(2026, 3, 1), Date.new(2026, 4, 3)])
     end
@@ -191,7 +193,7 @@ describe Press::Content do
     context "with a completed evaluation" do
       before do
         add_phase(:proposal_phase, 1, proposals_count: 5)
-        add_phase(VOTING, 2, participants_count: 9)
+        add_phase(voting_type, 2, participants_count: 9)
       end
 
       it "prefills headline, Dank, one figure per phase and an empty next-steps text" do
@@ -257,7 +259,7 @@ describe Press::Content do
 
     it "follows the phase selection" do
       add_phase(:proposal_phase, 1, proposals_count: 5)
-      voting = add_phase(VOTING, 2, participants_count: 9)
+      voting = add_phase(voting_type, 2, participants_count: 9)
       described_class.new(projekt).select_phases!([voting.id])
 
       expect(described_class.new(projekt).values["kennzahlen"]).to eq([{ "value" => "9", "label" => "Teilnehmende" }])
@@ -265,7 +267,7 @@ describe Press::Content do
 
     it "keeps at most four figures" do
       add_phase(:proposal_phase, 1, proposals_count: 1)
-      add_phase(VOTING, 2, participants_count: 2)
+      add_phase(voting_type, 2, participants_count: 2)
       add_phase(:budget_phase, 3, investments_count: 3)
       add_phase(:projekt_phase, 4, { comments_count: 4 }, type: "ProjektPhase::CommentPhase")
       add_phase(:proposal_phase, 5, proposals_count: 5)
@@ -350,6 +352,37 @@ describe Press::Content do
       expect(fresh.figure_options.size).to eq(2)
     end
 
+    context "with two Mitmachbox phases and an unreachable platform" do
+      let!(:second_mitmachbox) { add_phase(:mitmachbox_phase, 3, { responses_total: 8 }, mitmachbox_survey_id: 9) }
+
+      it "asks the platform once and leaves the platform figures out for both" do
+        allow(reports_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError)
+
+        fresh = described_class.new(projekt)
+
+        expect(fresh.figure_options.map { |option| option["label"] }).to eq(%w[Vorschläge Antworten Antworten])
+        expect(fresh.values["kennzahlen"].size).to eq(3)
+        expect(reports_resource).to have_received(:find).once
+      end
+
+      it "keeps asking for the next phase after another platform error" do
+        allow(reports_resource).to receive(:find).and_raise(Mitmachbox::NotFoundError)
+
+        described_class.new(projekt).figure_options
+
+        expect(reports_resource).to have_received(:find).twice
+      end
+
+      it "asks again in a new instance" do
+        allow(reports_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError)
+
+        described_class.new(projekt).figure_options
+        described_class.new(projekt).figure_options
+
+        expect(reports_resource).to have_received(:find).twice
+      end
+    end
+
     it "does not call the platform when it is not configured" do
       allow(Mitmachbox).to receive(:configured?).and_return(false)
 
@@ -380,6 +413,187 @@ describe Press::Content do
       described_class.new(projekt, acting_user: user).values
 
       expect(Mitmachbox::Client).to have_received(:new).with(acting_user: user)
+    end
+  end
+
+  describe "odd stored data" do
+    let!(:phase) { add_phase(:proposal_phase, 1, proposals_count: 5) }
+
+    def skeleton
+      { "headline" => "", "dank" => "", "kennzahlen" => [], "naechste_schritte" => "" }
+    end
+
+    [[], "text", 5, [["a", 1]], { "totals" => [] }, { "totals" => "x" },
+     { "totals" => { "total_participants" => [1] } }, { "totals" => { "total_participants" => { "a" => 1 } } },
+     { "totals" => { "total_participants" => true } }, { "totals" => { "total_participants" => "viele" } },
+     { "totals" => { "total_participants" => nil } }].each do |data|
+      it "gives no participants and no error for evaluation data #{data.inspect}" do
+        evaluation.update_column(:data, data)
+
+        fresh = described_class.new(projekt)
+
+        expect(fresh.participants_total).to eq(0)
+        expect(fresh.values["dank"]).to eq("")
+        expect(fresh.values["kennzahlen"]).to eq([{ "value" => "5", "label" => "Vorschläge" }])
+      end
+    end
+
+    it "gives no figure for a phase whose stats are not a hash or hold something else than a count" do
+      [[], "x", { "proposals_count" => [3] }, { "proposals_count" => "viele" }, { "proposals_count" => nil }].each do |stats|
+        phase.projekt_phase_evaluation.update_column(:data, { "phase_type" => phase.type, "stats" => stats })
+
+        fresh = described_class.new(projekt)
+
+        expect(fresh.figure_options).to eq([])
+        expect(fresh.values).to include("headline" => "Das haben Sie gesagt", "kennzahlen" => [])
+      end
+    end
+
+    it "ignores a phase evaluation whose data is not an object" do
+      phase.projekt_phase_evaluation.update_column(:data, [])
+
+      expect(described_class.new(projekt).selectable_phases).to eq([])
+      expect(described_class.new(projekt).values).to eq(skeleton)
+    end
+
+    it "reads a count stored as a string of digits" do
+      phase.projekt_phase_evaluation.update_column(:data,
+                                                   { "phase_type" => phase.type, "stats" => { "proposals_count" => " 7 " } })
+
+      expect(described_class.new(projekt).figure_options.first).to include("value" => "7", "label" => "Vorschläge")
+    end
+
+    it "reads a total of participants stored as a number or digits" do
+      evaluation.update_column(:data, { "totals" => { "total_participants" => 4.0 } })
+      expect(described_class.new(projekt).participants_total).to eq(4)
+
+      evaluation.update_column(:data, { "totals" => { "total_participants" => "6" } })
+      expect(described_class.new(projekt).participants_total).to eq(6)
+    end
+  end
+
+  describe "a selection that no phase satisfies any more" do
+    it "stays empty instead of falling back to every phase, so the tab can ask for a new selection" do
+      add_phase(:proposal_phase, 1, proposals_count: 5)
+      ProjektPressSetting.create!(projekt: projekt, phase_ids: [0])
+
+      fresh = described_class.new(projekt)
+
+      expect(fresh.evaluation_ready?).to be(true)
+      expect(fresh.selected_phases).to eq([])
+      expect(fresh.values["kennzahlen"]).to eq([])
+      expect(fresh.period).to be_nil
+    end
+  end
+
+  describe "a failed save!" do
+    let!(:phase) { add_phase(:proposal_phase, 1, proposals_count: 5) }
+    let(:too_long) { { "headline" => "a" * 41, "kennzahlen" => [{ "value" => "1", "label" => "Eins" }] } }
+
+    before { described_class.new(projekt).save!("headline" => "Gespeichert") }
+
+    it "keeps the persisted state for every read of the same instance" do
+      fresh = described_class.new(projekt)
+
+      expect { fresh.save!(too_long) }.to raise_error(ActiveRecord::RecordInvalid)
+
+      expect(fresh.values["headline"]).to eq("Gespeichert")
+      expect(fresh.saved?).to be(true)
+      expect(fresh.selected_phases.map(&:id)).to eq([phase.id])
+    end
+
+    it "keeps what was typed for the form that is rendered again" do
+      fresh = described_class.new(projekt)
+
+      expect { fresh.save!(too_long) }.to raise_error(ActiveRecord::RecordInvalid)
+
+      expect(fresh.rejected_content).to eq(too_long)
+      expect(fresh.form_values).to eq(
+        "headline" => "a" * 41, "dank" => "", "kennzahlen" => [{ "value" => "1", "label" => "Eins" }],
+        "naechste_schritte" => ""
+      )
+    end
+
+    it "lets select_phases! work on the same instance afterwards" do
+      fresh = described_class.new(projekt)
+      expect { fresh.save!(too_long) }.to raise_error(ActiveRecord::RecordInvalid)
+
+      expect { fresh.select_phases!([phase.id]) }.not_to raise_error
+
+      stored = ProjektPressSetting.for(projekt)
+      expect(stored.phase_ids).to eq([phase.id])
+      expect(stored.content).to eq("headline" => "Gespeichert")
+    end
+
+    it "clears the rejected content after a successful save" do
+      fresh = described_class.new(projekt)
+      expect { fresh.save!(too_long) }.to raise_error(ActiveRecord::RecordInvalid)
+
+      fresh.save!("headline" => "Neu")
+
+      expect(fresh.rejected_content).to be_nil
+      expect(fresh.form_values["headline"]).to eq("Neu")
+      expect(fresh.values["headline"]).to eq("Neu")
+    end
+
+    it "uses the values for the form when nothing was rejected" do
+      expect(described_class.new(projekt).form_values).to eq(described_class.new(projekt).values)
+    end
+  end
+
+  describe "the first save of two requests at once" do
+    let!(:phase) { add_phase(:proposal_phase, 1, proposals_count: 5) }
+
+    # The loser read "no row" before the winner inserted.
+    def stale_first_lookup
+      calls = 0
+      allow(ProjektPressSetting).to receive(:for).and_wrap_original do |original, *args|
+        calls += 1
+        calls == 1 ? ProjektPressSetting.new(projekt_id: projekt.id) : original.call(*args)
+      end
+    end
+
+    it "retries on the winner's row when the validation sees it" do
+      stale_first_lookup
+      ProjektPressSetting.create!(projekt: projekt, content: { "headline" => "Andere" })
+
+      described_class.new(projekt).save!("headline" => "Meine")
+
+      expect(ProjektPressSetting.where(projekt_id: projekt.id).pluck(:content)).to eq([{ "headline" => "Meine" }])
+    end
+
+    it "retries once when the unique index refuses the insert" do
+      refused = false
+      allow_any_instance_of(ProjektPressSetting).to receive(:save!).and_wrap_original do |original, *args|
+        unless refused
+          refused = true
+          ProjektPressSetting.create!(projekt: projekt, content: { "headline" => "Andere" })
+          raise ActiveRecord::RecordNotUnique, "duplicate key"
+        end
+        original.call(*args)
+      end
+
+      described_class.new(projekt).save!("headline" => "Meine")
+
+      expect(refused).to be(true)
+      expect(ProjektPressSetting.where(projekt_id: projekt.id).pluck(:content)).to eq([{ "headline" => "Meine" }])
+    end
+
+    it "does not retry forever" do
+      allow_any_instance_of(ProjektPressSetting).to receive(:save!).and_raise(ActiveRecord::RecordNotUnique, "duplicate key")
+
+      expect { described_class.new(projekt).save!("headline" => "Meine") }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
+    it "retries the phase selection too" do
+      stale_first_lookup
+      ProjektPressSetting.create!(projekt: projekt, content: { "headline" => "Andere" })
+
+      described_class.new(projekt).select_phases!([phase.id])
+
+      stored = ProjektPressSetting.find_by!(projekt_id: projekt.id)
+      expect(stored.phase_ids).to eq([phase.id])
+      expect(stored.content).to eq("headline" => "Andere")
     end
   end
 

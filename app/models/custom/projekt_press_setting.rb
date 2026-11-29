@@ -23,6 +23,7 @@ class ProjektPressSetting < ApplicationRecord
 
   validates :projekt_id, uniqueness: true
   validate :content_within_limits
+  validate :phase_ids_not_empty
 
   before_validation :normalize_attributes
 
@@ -81,6 +82,11 @@ class ProjektPressSetting < ApplicationRecord
     def normalize_attributes
       self.content = content
       self.texts = {} unless texts.is_a?(Hash)
+    end
+
+    # nil means every evaluable phase; an empty list would mean none.
+    def phase_ids_not_empty
+      errors.add(:phase_ids, :blank) if phase_ids == []
     end
 
     def content_within_limits

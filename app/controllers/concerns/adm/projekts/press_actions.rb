@@ -62,7 +62,7 @@ module Adm::Projekts::PressActions
 
     def render_press_again
       prepare_press_page
-      render :press, status: :unprocessable_entity
+      render :press, status: :unprocessable_entity, formats: :html
     end
 
     # Breadcrumbs and everything the embedded visibility form needs: all
@@ -77,11 +77,12 @@ module Adm::Projekts::PressActions
       ]
     end
 
-    # An array of ids; anything else counts as no selection.
+    # An array of ids (strings from a form, integers from JSON); anything else
+    # counts as no selection.
     def press_phase_ids_from_params
       ids = params[:phase_ids]
       return [] unless ids.is_a?(Array)
 
-      ids.grep(String)
+      ids.filter_map { |id| id.to_s if id.is_a?(String) || id.is_a?(Integer) }
     end
 end

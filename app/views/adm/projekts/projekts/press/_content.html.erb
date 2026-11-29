@@ -2,14 +2,8 @@
 <%
   limits = ProjektPressSetting::LIMITS
   max_figures = ProjektPressSetting::MAX_FIGURES
-  # Without a selected phase there is nothing to prefill from: unsaved, the form starts empty.
-  fresh = !@press_content.saved? && @press_content.rejected_content.nil?
-  prefilled = fresh && @press_content.selected_phases.any?
-  values = if fresh && !prefilled
-             { "headline" => "", "dank" => "", "kennzahlen" => [], "naechste_schritte" => "" }
-           else
-             @press_content.form_values
-           end
+  prefilled = @press_content.prefilled?
+  values = @press_content.form_values
   figures = Array(values["kennzahlen"]).select { |figure| figure.is_a?(Hash) }.first(max_figures)
   shown = [figures.size, 3].max
   options = @press_content.figure_options
@@ -87,7 +81,7 @@
                 aria: { describedby: "press_content_naechste_schritte_hint" } %>
         </div>
 
-        <%= kern_button type: :submit, text: t(".save"), icon: "save" %>
+        <%= kern_button type: :submit, text: t(".save"), icon: "save", aria: { label: t(".save_aria") } %>
       <% end %>
     </div>
   </div>

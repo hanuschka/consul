@@ -67,10 +67,20 @@ class Press::Content
     end
   end
 
+  # True when the form shows the evaluation's suggestion: nothing saved, no
+  # refused save! to show again, and at least one selected phase to draw on.
+  def prefilled?
+    !saved? && rejected_content.nil? && selected_phases.any?
+  end
+
   # What the content form shows: the values of a refused save! (so nothing the
-  # admin typed is lost), otherwise the same as #values.
+  # admin typed is lost); the blank skeleton while nothing is saved and no
+  # phase is selected (nothing to prefill from); otherwise the same as #values.
   def form_values
-    rejected_content ? skeleton.merge(rejected_content) : values
+    return skeleton.merge(rejected_content) if rejected_content
+    return skeleton if !saved? && selected_phases.empty?
+
+    values
   end
 
   def participants_total

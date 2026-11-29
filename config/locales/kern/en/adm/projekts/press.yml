@@ -16,6 +16,7 @@ en:
           sources:
             title: Phases
             hint: These phases feed the figures, graphics and texts.
+            save_aria: Save phases
             empty: Please select at least one phase.
           publish:
             title: Show on the project page
@@ -33,6 +34,7 @@ en:
             save: Save
             saved: Saved.
             suggested: Suggestion from the evaluation, not saved yet.
+            save_aria: Save figures
             invalid: The input could not be read. Please save again.
             fields:
               headline: Headline

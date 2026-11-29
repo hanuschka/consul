@@ -541,6 +541,57 @@ describe Press::Content do
     end
   end
 
+  describe "the content form" do
+    let!(:phase) { add_phase(:proposal_phase, 1, proposals_count: 5) }
+
+    describe "when no phase is selected" do
+      let(:blank) { { "headline" => "", "dank" => "", "kennzahlen" => [], "naechste_schritte" => "" } }
+
+      before do
+        ProjektPressSetting.create!(projekt: projekt, phase_ids: [phase.id])
+        phase.update_column(:active, false)
+        add_phase(:budget_phase, 2, investments_count: 8)
+      end
+
+      it "offers no prefill and shows the blank skeleton" do
+        fresh = described_class.new(projekt)
+
+        expect(fresh.evaluation_ready?).to be(true)
+        expect(fresh.selected_phases).to eq([])
+        expect(fresh.prefilled?).to be(false)
+        expect(fresh.form_values).to eq(blank)
+      end
+
+      it "keeps saved values" do
+        ProjektPressSetting.for(projekt).update!(content: { "headline" => "Mein Titel" })
+
+        fresh = described_class.new(projekt)
+
+        expect(fresh.prefilled?).to be(false)
+        expect(fresh.form_values).to eq(blank.merge("headline" => "Mein Titel"))
+      end
+    end
+
+    describe "#prefilled?" do
+      it "is true for an unsaved form with a selected phase" do
+        expect(described_class.new(projekt).prefilled?).to be(true)
+      end
+
+      it "is false once content is saved" do
+        described_class.new(projekt).save!("headline" => "Neu")
+
+        expect(described_class.new(projekt).prefilled?).to be(false)
+      end
+
+      it "is false after a refused save, which shows the typed values" do
+        fresh = described_class.new(projekt)
+        expect { fresh.save!("headline" => "a" * 41) }.to raise_error(ActiveRecord::RecordInvalid)
+
+        expect(fresh.prefilled?).to be(false)
+      end
+    end
+  end
+
   describe "the first save of two requests at once" do
     let!(:phase) { add_phase(:proposal_phase, 1, proposals_count: 5) }
 

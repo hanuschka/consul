@@ -15,8 +15,7 @@
 
   <% if selectable.size > 1 || no_selection %>
     <%= form_with url: update_press_phases_adm_projekts_projekt_path(@projekt), method: :patch do %>
-      <fieldset class="kern-fieldset mb-3">
-        <legend class="kern-label mb-2"><%= t(".title") %></legend>
+      <fieldset class="kern-fieldset mb-3" aria-labelledby="press-sources-title">
         <% selectable.each do |phase| %>
           <div class="kern-form-check mb-2">
             <%= check_box_tag "phase_ids[]", phase.id, selected.include?(phase),
@@ -25,7 +24,8 @@
           </div>
         <% end %>
       </fieldset>
-      <%= kern_button type: :submit, text: t("adm.projekts.projekts.press.content.save"), style: :secondary %>
+      <%= kern_button type: :submit, text: t("adm.projekts.projekts.press.content.save"), style: :secondary,
+                      aria: { label: t(".save_aria") } %>
     <% end %>
   <% else %>
     <ul class="kern-body mb-0">

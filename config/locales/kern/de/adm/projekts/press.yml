@@ -16,6 +16,7 @@ de:
           sources:
             title: Phasen
             hint: Diese Phasen fließen in Zahlen, Grafiken und Texte ein.
+            save_aria: Phasen speichern
             empty: Bitte mindestens eine Phase auswählen.
           publish:
             title: Auf der Projektseite zeigen
@@ -33,6 +34,7 @@ de:
             save: Speichern
             saved: Gespeichert.
             suggested: Vorschlag aus der Auswertung, noch nicht gespeichert.
+            save_aria: Zahlen speichern
             invalid: Die Eingabe konnte nicht gelesen werden. Bitte noch einmal speichern.
             fields:
               headline: Überschrift

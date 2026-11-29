@@ -98,9 +98,11 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       login_as(manager.user)
 
       patch update_press_content_adm_projekts_projekt_path(projekt), params: { content: { headline: "Hallo" } }
-      patch update_press_phases_adm_projekts_projekt_path(projekt), params: { phase_ids: [phase.id] }
-
       expect(response).to redirect_to(root_path)
+
+      patch update_press_phases_adm_projekts_projekt_path(projekt), params: { phase_ids: [phase.id] }
+      expect(response).to redirect_to(root_path)
+
       expect(setting).to be_nil
     end
   end
@@ -191,6 +193,30 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       patch select_path, params: { phase_ids: [999_999] }
       expect(flash[:alert]).to eq("Bitte mindestens eine Phase auswählen.")
       expect(setting).to be_nil
+    end
+
+    it "accepts integer ids from a JSON client" do
+      add_phase(:proposal_phase, 1, proposals_count: 5)
+      second = add_phase(:budget_phase, 2, investments_count: 8)
+
+      patch select_path, params: { phase_ids: [second.id] }, as: :json
+
+      expect(response).to redirect_to(path)
+      expect(setting.phase_ids).to eq([second.id])
+    end
+
+    it "gives the two save buttons distinct names and labels the phase fieldset with its heading" do
+      add_phase(:proposal_phase, 1, proposals_count: 5)
+      add_phase(:budget_phase, 2, investments_count: 8)
+
+      get path
+
+      expect(page).to have_css("button[aria-label='Phasen speichern']", text: "Speichern")
+      expect(page).to have_css("button[aria-label='Zahlen speichern']", text: "Speichern")
+      fieldset = page.find("form[action='#{select_path}'] fieldset")
+      expect(fieldset["aria-labelledby"]).to eq("press-sources-title")
+      expect(page).to have_css("h2#press-sources-title", text: "Phasen")
+      expect(fieldset).not_to have_css("legend")
     end
 
     it "names the empty selection and lets the admin choose again when a saved selection lost all its phases (R3)" do
@@ -348,6 +374,13 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
     end
 
+    it "answers 422 and not 500 for content that is not a hash sent as JSON" do
+      patch content_path, params: { content: "x" }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(setting).to be_nil
+    end
+
     it "refuses more than four figures with 422" do
       patch content_path, params: { content: { kennzahlen: (1..5).map { |i| { value: i.to_s, label: "L#{i}" } } } }
 
@@ -370,12 +403,6 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
 
   describe "the slots for the graphics and texts" do
     before { add_phase(:proposal_phase, 1, proposals_count: 5) }
-
-    it "renders without the graphics and texts partials while they do not exist" do
-      get path
-
-      expect(response).to have_http_status(:ok)
-    end
 
     it "renders the graphics and texts partials when they exist" do
       resolver = ActionView::FixtureResolver.new(

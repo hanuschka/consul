@@ -47,6 +47,17 @@ en:
           codes_pdf_button: Download PDF
           codes_delete_button: Delete
           codes_delete_confirm: Really delete the batch of %{count} codes?
+        mitmachbox_photo:
+          title: Photo with box
+          box_image: Download picture with box
+          box_image_hint: "The board with the box on its post as in the preview: 2,000 pixels wide, transparent around the post, for a presentation, report or post."
+          press: Download press photo
+          press_hint: "The board with the box in a street scene, landscape (3,000 × 2,000 pixels)."
+          backdrop: Backdrop
+          backdrops:
+            marktplatz: Market square
+            fussgaengerzone: Pedestrian zone
+            park: Park
         mitmachbox_questions:
           title: Questions
           hint_text: Set the survey's questions and their order here.

@@ -47,6 +47,17 @@ de:
           codes_pdf_button: PDF herunterladen
           codes_delete_button: Löschen
           codes_delete_confirm: Stapel mit %{count} Codes wirklich löschen?
+        mitmachbox_photo:
+          title: Foto mit Box
+          box_image: Bild mit Box herunterladen
+          box_image_hint: "Die Tafel mit Box am Mast wie in der Vorschau: 2.000 Pixel breit, um den Mast durchsichtig, für Präsentation, Bericht oder Post."
+          press: Pressefoto herunterladen
+          press_hint: "Die Tafel mit Box im Straßenbild, quer (3.000 × 2.000 Pixel)."
+          backdrop: Hintergrund
+          backdrops:
+            marktplatz: Marktplatz
+            fussgaengerzone: Fußgängerzone
+            park: Park
         mitmachbox_questions:
           title: Fragen
           hint_text: Hier legen Sie die Fragen der Umfrage und ihre Reihenfolge fest.

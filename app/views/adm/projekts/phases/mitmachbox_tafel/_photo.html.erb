@@ -1,0 +1,46 @@
+<%# „Foto mit Box“: the result board with the box, to save as a picture or as a press photo in a street scene. %>
+<% scope = "adm.projekts.phases.mitmachbox_photo" %>
+<% known = %w[marktplatz fussgaengerzone park] %>
+<% social = @result_social || {} %>
+<% backdrops = social["backdrops"].is_a?(Hash) ? social["backdrops"] : {} %>
+<% stock = result_stock_backdrops(social) %>
+<% press = Array(social["press"]).find { |entry| entry.is_a?(Hash) && entry["variant"] == Adm::Projekts::MitmachboxResultTafelActions::RESULT_PRESS_VARIANT } %>
+
+<section class="mt-4" id="mitmachbox-photo" aria-labelledby="mitmachbox-photo-title">
+  <h3 id="mitmachbox-photo-title" class="kern-title kern-title--small mb-3"><%= t("#{scope}.title") %></h3>
+
+  <div class="kern-row">
+    <% unless foil %>
+      <div class="kern-col-12 kern-col-md-6 mb-4">
+        <p class="kern-body mb-3"><%= t("#{scope}.box_image_hint") %></p>
+        <%= kern_link_button mitmachbox_result_box_image_adm_projekts_phase_path(@projekt_phase),
+              text: t("#{scope}.box_image"), icon: "download", style: :secondary %>
+      </div>
+    <% end %>
+
+    <div class="kern-col-12 kern-col-md-6 mb-4">
+      <p class="kern-body mb-3"><%= t("#{scope}.press_hint") %></p>
+      <% if press && press["available"] == false %>
+        <p class="kern-body"><%= press["message"].to_s %></p>
+      <% else %>
+        <%= form_with url: mitmachbox_result_press_photo_adm_projekts_phase_path(@projekt_phase), method: :get,
+              data: { turbo: false } do %>
+          <% if stock.any? %>
+            <fieldset class="kern-fieldset mb-3">
+              <legend class="kern-label mb-2"><%= t("#{scope}.backdrop") %></legend>
+              <% stock.each_with_index do |key, index| %>
+                <div class="kern-form-check mb-2">
+                  <%= radio_button_tag "backdrop", key, backdrops["current"] == key, id: "result_backdrop_#{index}",
+                        class: "kern-form-check__input" %>
+                  <%= label_tag "result_backdrop_#{index}", known.include?(key) ? t("#{scope}.backdrops.#{key}") : key,
+                        class: "kern-label" %>
+                </div>
+              <% end %>
+            </fieldset>
+          <% end %>
+          <%= kern_button type: :submit, text: t("#{scope}.press"), icon: "download", style: :secondary %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</section>

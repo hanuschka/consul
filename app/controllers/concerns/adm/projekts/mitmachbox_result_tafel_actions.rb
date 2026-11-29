@@ -16,6 +16,14 @@ module Adm::Projekts::MitmachboxResultTafelActions
   RESULT_TAFEL_TEXT_KEYS = %w[platform_header headline dank naechste_schritte].freeze
   # The platform takes three or four figures; a fifth row never reaches it.
   RESULT_TAFEL_MAX_FIGURES = 4
+  RESULT_PRESS_VARIANT = "pressefoto".freeze
+  # The project's own scene photo is chosen on the platform; Consul offers
+  # the stock scenes only.
+  RESULT_OWN_BACKDROP = "upload".freeze
+
+  included do
+    helper_method :result_stock_backdrops
+  end
 
   # Saves texts and figures. A platform refusal (422) renders the tab again
   # with the typed values and the German reason; any other failure goes back
@@ -83,6 +91,36 @@ module Adm::Projekts::MitmachboxResultTafelActions
     redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
   end
 
+  # „Bild mit Box“: the result board with the box on its post, as the preview
+  # shows it, to save (not for a foil).
+  def mitmachbox_result_box_image
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    client = mitmachbox_client
+    png = client.project_results.result_tafel_png(tafel_project_id(client))
+
+    send_data png, filename: "bild-mit-box-#{@projekt_phase.id}.png", type: "image/png"
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
+  end
+
+  # The press photo: the board with the box in a street scene. A backdrop the
+  # platform did not offer (or the project's own upload, chosen in the
+  # platform only) is left out, so the platform takes the project's scene.
+  def mitmachbox_result_press_photo
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    client = mitmachbox_client
+    id = tafel_project_id(client)
+    png = client.project_results.social_graphic_png(id, RESULT_PRESS_VARIANT, backdrop: result_press_backdrop(client, id))
+
+    send_data png, filename: "pressefoto-#{@projekt_phase.id}.png", type: "image/png"
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
+  end
+
   private
 
     # For the Tafel tab, once per render (called by prepare_tafel): sets
@@ -92,6 +130,7 @@ module Adm::Projekts::MitmachboxResultTafelActions
     def load_result_tafel(project)
       @result_tafel = nil
       @project_results = nil
+      @result_social = nil
       @result_tafel_unreachable = false
 
       results = mitmachbox_client.project_results
@@ -99,12 +138,11 @@ module Adm::Projekts::MitmachboxResultTafelActions
       @result_tafel = board.is_a?(Hash) ? board : { "available" => false }
       return unless @result_tafel["available"]
 
-      begin
-        @project_results = results.find(project["id"])
-      rescue Mitmachbox::Error => e
-        # Without the sources the board can still be edited; the list is left out.
-        Rails.logger.warn("[Mitmachbox] Reading result sources for phase ##{@projekt_phase.id} failed: #{e.class}")
-      end
+      # Without the sources or the graphics the board can still be edited:
+      # the source list is left out, the photo block offers its downloads
+      # without a choice of backdrop.
+      @project_results = result_optional_read("result sources") { results.find(project["id"]) }
+      @result_social = result_optional_read("social graphics") { results.social_graphics(project["id"]) }
     rescue Mitmachbox::Error => e
       Rails.logger.warn("[Mitmachbox] Reading the result board for phase ##{@projekt_phase.id} failed: #{e.class}")
       @result_tafel = nil
@@ -140,6 +178,30 @@ module Adm::Projekts::MitmachboxResultTafelActions
       return [] unless ids.is_a?(Array)
 
       ids.filter_map { |id| Integer(id, exception: false) if id.is_a?(String) }.uniq
+    end
+
+    def result_optional_read(what)
+      answer = yield
+      answer.is_a?(Hash) ? answer : nil
+    rescue Mitmachbox::Error => e
+      Rails.logger.warn("[Mitmachbox] Reading #{what} for phase ##{@projekt_phase.id} failed: #{e.class}")
+      nil
+    end
+
+    # The stock backdrops the platform offers for the project, in its order.
+    def result_stock_backdrops(social)
+      backdrops = social.is_a?(Hash) ? social["backdrops"] : nil
+      options = backdrops.is_a?(Hash) ? Array(backdrops["options"]) : []
+
+      options.filter_map { |option| option["key"].to_s.presence if option.is_a?(Hash) }.uniq - [RESULT_OWN_BACKDROP]
+    end
+
+    def result_press_backdrop(client, project_id)
+      value = params[:backdrop]
+      return nil unless value.is_a?(String) && value.present?
+
+      social = result_optional_read("social graphics") { client.project_results.social_graphics(project_id) }
+      result_stock_backdrops(social).include?(value) ? value : nil
     end
 
     def result_tafel_text(value)

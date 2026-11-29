@@ -89,6 +89,8 @@ namespace :adm do
         patch :mitmachbox_result_sources
         get :mitmachbox_result_tafel_preview
         get :mitmachbox_result_tafel_pdf
+        get :mitmachbox_result_box_image
+        get :mitmachbox_result_press_photo
         get :mitmachbox_results
         get :mitmachbox_results_export
         get :mitmachbox_crosstab

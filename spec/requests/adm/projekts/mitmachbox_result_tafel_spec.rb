@@ -50,6 +50,7 @@ describe "Adm Mitmachbox result board", type: :request do
     instance_double(Mitmachbox::Resources::ProjectResults,
                     result_tafel: result_tafel, find: results, update_result_tafel: result_tafel,
                     update_sources: results, result_tafel_png: "RESULTPNG",
+                    social_graphics: { "graphics" => [], "press" => [], "backdrops" => {} },
                     result_tafel_pdf: "%PDF ergebnis", result_foil_pdf: "%PDF ergebnisfolie")
   end
   let(:client) do
@@ -332,6 +333,129 @@ describe "Adm Mitmachbox result board", type: :request do
 
       expect(response).to redirect_to(tab_path)
       expect(flash[:alert]).to eq(I18n.t("adm.projekts.mitmachbox.errors.insights_not_approved", locale: :de))
+    end
+  end
+
+  describe "Foto mit Box" do
+    let(:box_image_path) { mitmachbox_result_box_image_adm_projekts_phase_path(projekt_phase) }
+    let(:press_photo_path) { mitmachbox_result_press_photo_adm_projekts_phase_path(projekt_phase) }
+    let(:social_graphics) do
+      { "graphics" => [],
+        "press" => [{ "variant" => "pressefoto", "available" => true }],
+        "backdrops" => { "current" => "park",
+                         "options" => [{ "key" => "marktplatz", "url" => "/a" }, { "key" => "park", "url" => "/b" },
+                                       { "key" => "allee", "url" => "/c" }, { "key" => "upload", "url" => "/d" }] } }
+    end
+
+    before do
+      allow(project_results).to receive_messages(social_graphics: social_graphics, social_graphic_png: "PRESSPNG")
+    end
+
+    def t_photo(key)
+      I18n.t("adm.projekts.phases.mitmachbox_photo.#{key}", locale: :de)
+    end
+
+    def photo(body)
+      Nokogiri::HTML(body).at_css("#mitmachbox-photo")
+    end
+
+    it "offers the picture with box and the press photo with the delivered backdrops" do
+      get tab_path
+
+      block = photo(response.body)
+      expect(block.text).to include(t_photo("title"), t_photo("box_image"), t_photo("box_image_hint"),
+                                    t_photo("press"), t_photo("press_hint"), t_photo("backdrop"))
+      expect(block.at_css("a[href='#{box_image_path}']")).to be_present
+
+      radios = block.css("input[type=radio][name=backdrop]")
+      expect(radios.map { |radio| radio["value"] }).to eq(%w[marktplatz park allee])
+      expect(radios.select { |radio| radio["checked"] }.map { |radio| radio["value"] }).to eq(["park"])
+      labels = radios.map { |radio| block.at_css("label[for='#{radio['id']}']").text.strip }
+      expect(labels).to eq(["Marktplatz", "Park", "allee"])
+    end
+
+    context "on a Dauertafel" do
+      let(:tafel_source) { "foil" }
+
+      it "offers no picture with box" do
+        get tab_path
+
+        expect(photo(response.body).text).not_to include(t_photo("box_image"))
+        expect(photo(response.body).text).to include(t_photo("press"))
+      end
+    end
+
+    it "shows the platform's reason, escaped, while the press photo cannot be made" do
+      allow(project_results).to receive(:social_graphics).and_return(
+        social_graphics.merge("press" => [{ "variant" => "pressefoto", "available" => false,
+                                            "message" => "<b>Erst die Tafel fertigstellen.</b>" }])
+      )
+
+      get tab_path
+
+      expect(response.body).not_to include("<b>Erst die Tafel")
+      expect(photo(response.body).text).to include("<b>Erst die Tafel fertigstellen.</b>")
+      expect(photo(response.body).text).not_to include(t_photo("press"))
+    end
+
+    it "leaves no block while the board is unavailable" do
+      allow(project_results).to receive(:result_tafel).and_return("available" => false, "limits" => limits)
+
+      get tab_path
+
+      expect(photo(response.body)).to be_nil
+      expect(project_results).not_to have_received(:social_graphics)
+    end
+
+    it "downloads the picture with box" do
+      get box_image_path
+
+      expect(response.media_type).to eq("image/png")
+      expect(response.body).to eq("RESULTPNG")
+      expect(response.headers["Content-Disposition"]).to include("attachment", "bild-mit-box-#{projekt_phase.id}.png")
+    end
+
+    it "downloads the press photo with a delivered backdrop" do
+      get press_photo_path, params: { backdrop: "park" }
+
+      expect(project_results).to have_received(:social_graphic_png).with(3, "pressefoto", backdrop: "park")
+      expect(response.body).to eq("PRESSPNG")
+      expect(response.headers["Content-Disposition"]).to include("attachment", "pressefoto-#{projekt_phase.id}.png")
+    end
+
+    it "drops the upload and unknown backdrops" do
+      get press_photo_path, params: { backdrop: "upload" }
+      get press_photo_path, params: { backdrop: "evil" }
+      get press_photo_path, params: { backdrop: { a: 1 } }
+
+      expect(project_results).to have_received(:social_graphic_png).with(3, "pressefoto", backdrop: nil).exactly(3).times
+    end
+
+    it "goes back with the German reason when a passage names a box location" do
+      allow(project_results).to receive(:social_graphic_png).and_raise(
+        Mitmachbox::ValidationError.new("x", http_status: 422, api_code: "social_graphic_mentions_location",
+                                             details: { "passages" => ["am Rathaus"] })
+      )
+
+      get press_photo_path
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to include("„am Rathaus“")
+    end
+
+    it "goes back with the German reason when the picture cannot be made" do
+      allow(project_results).to receive(:result_tafel_png).and_raise(
+        Mitmachbox::ApiError.new("x", http_status: 503, api_code: "image_unavailable")
+      )
+      allow(project_results).to receive(:social_graphic_png).and_raise(
+        Mitmachbox::ApiError.new("x", http_status: 503, api_code: "graphic_unavailable")
+      )
+      get box_image_path
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq(I18n.t("adm.projekts.mitmachbox.errors.file_unavailable", locale: :de))
+
+      get press_photo_path
+      expect(flash[:alert]).to eq(I18n.t("adm.projekts.mitmachbox.errors.graphic_unavailable", locale: :de))
     end
   end
 

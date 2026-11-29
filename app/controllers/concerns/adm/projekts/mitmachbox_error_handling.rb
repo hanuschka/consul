@@ -39,10 +39,10 @@ module Adm::Projekts::MitmachboxErrorHandling
 
     # rescue_from runs outside the controller's around_action, so the request
     # locale (user, session, browser) is already reset to the default by now.
-    def localized_mitmachbox_error_message(error)
-      return mitmachbox_error_message(error) unless respond_to?(:current_locale, true)
+    def localized_mitmachbox_error_message(error, **interpolations)
+      return mitmachbox_error_message(error, **interpolations) unless respond_to?(:current_locale, true)
 
-      I18n.with_locale(current_locale) { mitmachbox_error_message(error) }
+      I18n.with_locale(current_locale) { mitmachbox_error_message(error, **interpolations) }
     end
 
     # Overridable per controller; defaults to the overview tab (its GET action

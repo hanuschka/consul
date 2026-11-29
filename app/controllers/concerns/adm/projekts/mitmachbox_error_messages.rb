@@ -47,15 +47,18 @@ module Adm::Projekts::MitmachboxErrorMessages
     # A value is either a key below adm.projekts.mitmachbox.errors or a full
     # key (starts with "adm."). Texts with a placeholder (round_exists: n,
     # comparison_changed: questions) get it from the caller via interpolations;
-    # without it the status-based text is shown instead of raising.
+    # without it (or with only some of them) the status-based text is shown
+    # instead of raising.
     def mitmachbox_error_message(error, **interpolations)
       message_key = API_ERROR_MESSAGE_KEYS[error.api_code]
       message_key = "single_open_answer" if message_key.nil? && second_open_answer?(error)
       if message_key
         key = message_key.start_with?("adm.") ? message_key : "adm.projekts.mitmachbox.errors.#{message_key}"
-        text = t(key, **interpolations)
-        # An unfilled placeholder stays in the text; show the status-based one.
-        return text unless text.include?("%{")
+        begin
+          return interpolated_mitmachbox_text(key, interpolations)
+        rescue I18n::MissingInterpolationArgument
+          # fall through to the status-based text below
+        end
       end
 
       case error
@@ -74,6 +77,15 @@ module Adm::Projekts::MitmachboxErrorMessages
       else
         t("adm.projekts.mitmachbox.errors.generic")
       end
+    end
+
+    # I18n skips interpolation when no values are given, which would leave a
+    # raw %{n} in the text; interpolating the empty set raises for it instead.
+    # Values are never re-interpolated, so a "%{" inside one is shown as is.
+    def interpolated_mitmachbox_text(key, interpolations)
+      return t(key, **interpolations) if interpolations.any?
+
+      I18n.interpolate(t(key), {})
     end
 
     # The platform has no code of its own for a second free-text option: it

@@ -77,6 +77,46 @@ describe "Adm Mitmachbox error messages", type: :request do
       expect(message_for("round_exists", Mitmachbox::ConflictError)).to include("platform text")
     end
 
+    it "falls back to the status-based text when comparison_changed gets no questions" do
+      expect(message_for("comparison_changed", Mitmachbox::ValidationError)).to include("platform text")
+    end
+
+    it "falls back when only some of the placeholders are filled" do
+      expect(message_for("comparison_changed", Mitmachbox::ValidationError, n: 3)).to include("platform text")
+    end
+
+    it "shows a percent-brace inside a given value as is" do
+      expect(message_for("round_exists", Mitmachbox::ConflictError, n: "%{x}")).to include("Runde %{x}.")
+    end
+
+    context "in a controller that includes MitmachboxPhaseScoped" do
+      let(:handler) do
+        Class.new(ActionController::Base) { include Adm::Projekts::MitmachboxPhaseScoped }.new
+      end
+
+      it "forwards the interpolations of round_exists" do
+        expect(message_for("round_exists", Mitmachbox::ConflictError, n: 3))
+          .to eq("Die Reihe geht schon bis Runde 3. Die neue Runde startet aus der letzten Runde.")
+      end
+
+      it "forwards the interpolations of comparison_changed" do
+        expect(message_for("comparison_changed", Mitmachbox::ValidationError, questions: "„Warum?“"))
+          .to include("„Warum?“")
+      end
+
+      it "keeps its own text for foreign_project" do
+        expect(message_for("foreign_project", Mitmachbox::ForbiddenError))
+          .to eq("Die Umfrage dieser Phase ist auf der Mitmachbox-Plattform keinem Projekt dieser Instanz zugeordnet.")
+      end
+    end
+
+    it "forwards the interpolations through localized_mitmachbox_error_message" do
+      error = Mitmachbox::ConflictError.new(api_code: "round_exists", api_message: "platform text")
+
+      expect(I18n.with_locale(:de) { handler.send(:localized_mitmachbox_error_message, error, n: 4) })
+        .to eq("Die Reihe geht schon bis Runde 4. Die neue Runde startet aus der letzten Runde.")
+    end
+
     it "has an English text for each code" do
       expect(message_for("round_not_discardable", Mitmachbox::ConflictError, locale: :en)).to include("cannot be discarded")
       expect(message_for("consul_survey", Mitmachbox::ValidationError, locale: :en)).to include("cannot be continued")

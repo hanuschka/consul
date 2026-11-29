@@ -52,7 +52,7 @@ module Adm::Projekts::MitmachboxPhaseScoped
     # one of its windows). The platform refuses it with foreign_project when
     # that survey is in no project of this instance, which the general text
     # (about linking a survey) does not explain.
-    def mitmachbox_error_message(error)
+    def mitmachbox_error_message(error, **interpolations)
       return t("adm.projekts.mitmachbox.errors.deployment_foreign_project") if error.api_code == "foreign_project"
 
       super

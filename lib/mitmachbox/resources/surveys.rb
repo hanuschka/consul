@@ -21,6 +21,10 @@ class Mitmachbox::Resources::Surveys < Mitmachbox::Resources::Base
   # Refused with 409 round_exists (details.latest_round_id) when a later round
   # exists, 409 conflict without a published version, 422 consul_survey for a
   # survey that was not created from Consul, 403 foreign_project.
+  # The plain 409 conflict carries no code of its own: the platform's
+  # Survey#start_round! raises Api::Errors::Conflict "No published version to
+  # continue" with the default code, so callers tell it from the other 409s by
+  # the call they made (mitmachbox-consul api/app/models/survey.rb).
   def start_round(survey_id, title:)
     client.post("#{BASE_PATH}/#{segment(survey_id)}/rounds", body: { title: })
   end

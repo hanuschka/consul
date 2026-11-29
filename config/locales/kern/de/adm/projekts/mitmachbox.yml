@@ -57,6 +57,20 @@ de:
             delete_note: Die Frage fällt dann dauerhaft aus dem Vergleich der Runden.
             changed: "Diese Vergleichsfragen weichen von einer anderen Runde ab: %{questions}. Zum Veröffentlichen diese Fragen löschen, sie werden dann nicht mehr verglichen."
         mitmachbox_rounds:
+          title: Runden
+          intro: Eine neue Runde ist eine weitere Mitmachbox-Phase in diesem Projekt mit den Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit kommen nicht mit; später lassen sich die Runden in der Auswertung vergleichen.
+          start: Neue Runde starten
+          start_confirm: "Runde %{n} als neue Phase anlegen?"
+          requires_published: Erst möglich, wenn die Fragen veröffentlicht sind.
+          later_round: "Die Reihe geht schon bis Runde %{n}."
+          to_round: "Zu Runde %{n}"
+          series: Reihe
+          round: "Runde %{n}"
+          phase_name: "%{title} – Runde %{n}"
+          started: "Runde %{n} angelegt. Laufzeit und Boxen stellen Sie in dieser Phase ein."
+          discard: Runde verwerfen
+          discard_confirm: "Runde %{n} verwerfen? Die Phase und der Entwurf der Fragen werden gelöscht."
+          discarded: "Runde %{n} verworfen."
           errors:
             round_exists: "Die Reihe geht schon bis Runde %{n}. Die neue Runde startet aus der letzten Runde."
             unpublished: Die Umfrage hat noch keine veröffentlichte Version.

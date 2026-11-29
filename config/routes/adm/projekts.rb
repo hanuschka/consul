@@ -68,6 +68,8 @@ namespace :adm do
         delete :mitmachbox_access_code_batch
         get :mitmachbox_access_code_pdf
         post :mitmachbox_publish_draft
+        post :mitmachbox_start_round
+        delete :mitmachbox_discard_round
         get :mitmachbox_test_run
         get :mitmachbox_deployments
         get :mitmachbox_tafel

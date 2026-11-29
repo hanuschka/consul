@@ -190,6 +190,51 @@ module Adm::Projekts::MitmachboxPhaseActions
       notice: t("adm.projekts.mitmachbox.survey.published")
   end
 
+  # The next round of the survey series as a new phase of this projekt. The
+  # platform call and the new phase stand or fall together (see
+  # Mitmachbox::StartRoundService); the rescue is inline so the error text can
+  # name the round number.
+  def mitmachbox_start_round
+    authorize_phase(:update?)
+    authorize @projekt_phase.projekt, :create?, policy_class: Adm::Projekts::ProjektPhasePolicy
+    return unless mitmachbox_round_phase_ready?
+
+    service = Mitmachbox::StartRoundService.new(source_phase: @projekt_phase, acting_user: current_user)
+
+    begin
+      new_phase = service.call
+    rescue Mitmachbox::Error => e
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+        alert: mitmachbox_start_round_error_message(e) and return
+    end
+
+    redirect_to mitmachbox_overview_adm_projekts_phase_path(new_phase),
+      notice: t("adm.projekts.phases.mitmachbox_rounds.started", n: service.round_number)
+  end
+
+  # Drops a round that was never published and has no answers, and hides its
+  # phase. Goes on to the previous round's phase when it has one here.
+  def mitmachbox_discard_round
+    authorize_phase(:update?)
+    return unless mitmachbox_round_phase_ready?
+
+    service = Mitmachbox::DiscardRoundService.new(phase: @projekt_phase, acting_user: current_user)
+
+    begin
+      previous_phase = service.call
+    rescue Mitmachbox::Error => e
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+        alert: localized_mitmachbox_error_message(e) and return
+    end
+
+    target = if previous_phase
+               mitmachbox_overview_adm_projekts_phase_path(previous_phase)
+             else
+               phases_adm_projekts_projekt_path(@projekt_phase.projekt)
+             end
+    redirect_to target, notice: t("adm.projekts.phases.mitmachbox_rounds.discarded", n: service.round_number)
+  end
+
   def mitmachbox_test_run
     authorize_phase(:update?)
     questions_tab_path = mitmachbox_questions_adm_projekts_phase_path(@projekt_phase)
@@ -254,8 +299,71 @@ module Adm::Projekts::MitmachboxPhaseActions
       rescue Mitmachbox::Error => e
         @mitmachbox_error = e
       else
+        load_mitmachbox_round_phases
         load_mitmachbox_access_codes
       end
+    end
+
+    # The phases of this projekt that carry a round of this survey's series,
+    # by survey id, for the series row. Hidden phases are not found.
+    def load_mitmachbox_round_phases
+      ids = Array(@survey["series"]).map { |round| round["id"].to_s }
+
+      @round_phases = @projekt_phase.projekt.projekt_phases
+        .where(type: "ProjektPhase::MitmachboxPhase", mitmachbox_survey_id: ids)
+        .index_by(&:mitmachbox_survey_id)
+    end
+
+    # Round actions work on a Mitmachbox phase whose survey exists. Anything
+    # else is sent back instead of failing on a missing method.
+    def mitmachbox_round_phase_ready?
+      return true if @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase) &&
+                     Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+
+      target = if @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
+                 mitmachbox_overview_adm_projekts_phase_path(@projekt_phase)
+               else
+                 phases_adm_projekts_projekt_path(@projekt_phase.projekt)
+               end
+      redirect_to target
+      false
+    end
+
+    # The platform's plain 409 without a code means the source has no published
+    # version. Codes with a text of their own (round_exists with the number of
+    # the latest round, consul_survey, ...) and failures with a plain cause
+    # (connection, rights, missing survey) get that text; anything else the
+    # general sentence, as the platform's own message is English.
+    def mitmachbox_start_round_error_message(error)
+      scope = "adm.projekts.phases.mitmachbox_rounds.errors"
+
+      if error.api_code == "round_exists"
+        number = mitmachbox_latest_round_number(error)
+        number ? localized_mitmachbox_error_message(error, n: number) : localized_mitmachbox_error_message(error)
+      elsif error.is_a?(Mitmachbox::ConflictError) && error.api_code.to_s.in?(["", "conflict"])
+        t("#{scope}.unpublished")
+      elsif Adm::Projekts::MitmachboxErrorMessages::API_ERROR_MESSAGE_KEYS.key?(error.api_code) ||
+            error.is_a?(Mitmachbox::ConnectionError) || error.is_a?(Mitmachbox::AuthError) ||
+            error.is_a?(Mitmachbox::ForbiddenError) || error.is_a?(Mitmachbox::NotFoundError)
+        localized_mitmachbox_error_message(error)
+      else
+        t("#{scope}.failed")
+      end
+    end
+
+    # The round number of details["latest_round_id"]: from the series of the
+    # source survey as it is now, else from that survey itself; nil when
+    # neither can be read.
+    def mitmachbox_latest_round_number(error)
+      latest_id = error.details.is_a?(Hash) ? error.details["latest_round_id"] : nil
+      return if latest_id.blank?
+
+      source = mitmachbox_client.surveys.find(@projekt_phase.mitmachbox_survey_id)
+      entry = Array(source["series"]).find { |round| round["id"].to_s == latest_id.to_s }
+
+      entry&.dig("round_number") || mitmachbox_client.surveys.find(latest_id)["round_number"]
+    rescue Mitmachbox::Error
+      nil
     end
 
     # Only the codes level shows the block. A failure here stays inside the

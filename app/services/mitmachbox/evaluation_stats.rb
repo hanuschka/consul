@@ -4,8 +4,9 @@
 # The copy is whitelisted key by key and never takes a whole API hash: free
 # texts are citizen input and must not reach ProjektPhaseEvaluation.data, so
 # whatever the platform sends beyond the keys named here (open answers,
-# themes, insights, runs, comparison, project) is dropped. Only the counts per
-# question and the aggregated word clouds are kept.
+# themes, insights, runs, project) is dropped. Only the counts per question,
+# the aggregated word clouds and the comparison of the rounds (counts and
+# percentages per question and option, no free text) are kept.
 #
 # Reading is tolerant: unknown keys are ignored and missing keys become empty
 # values. A 404 (no published version) is an empty state, every other error is
@@ -21,6 +22,11 @@ class Mitmachbox::EvaluationStats
   HIGHLIGHT_ROW_KEYS = %w[key label count n percent].freeze
   REPORT_QUESTION_KEYS = %w[id lineage_key demographic].freeze
   WORDCLOUD_KEYS = %w[text_count german_only too_few].freeze
+  COMPARISON_ROUND_KEYS = %w[survey_id round_number title period days running responses_total].freeze
+  COMPARISON_QUESTION_KEYS = %w[lineage_key prompt question_type].freeze
+  COMPARISON_QUESTION_ROUND_KEYS = %w[survey_id answered small mean].freeze
+  COMPARISON_OPTION_KEYS = %w[lineage_key label count percent delta_pp].freeze
+  COMPARISON_HINT_KEYS = %w[kind text].freeze
 
   def self.call(phase)
     new(phase).call
@@ -119,8 +125,45 @@ class Mitmachbox::EvaluationStats
         pinned_crosstabs: as_hashes(settings["pinned_crosstabs"]).map { |pair| slice(pair, %w[question by]) },
         max_pinned: settings["max_pinned"].to_i,
         questions: as_hashes(report["questions"]).map { |question| slice(question, REPORT_QUESTION_KEYS) },
-        open_answer_wordclouds: as_hashes(report["open_answer_wordclouds"]).map { |entry| wordcloud_copy(entry) }
+        open_answer_wordclouds: as_hashes(report["open_answer_wordclouds"]).map { |entry| wordcloud_copy(entry) },
+        comparison: comparison_copy(report["comparison"])
       }
+    end
+
+    # The comparison of the rounds of a series. nil outside a series and
+    # before the first publish of a later round (the platform sends null), so
+    # the block stays hidden. The period is [from, to] as ISO dates, either end
+    # may be nil.
+    def comparison_copy(comparison)
+      return nil unless comparison.is_a?(Hash)
+
+      {
+        rounds: as_hashes(comparison["rounds"]).map do |round|
+          slice(round, COMPARISON_ROUND_KEYS).merge("period" => comparison_period(round["period"]))
+        end,
+        questions: as_hashes(comparison["questions"]).map { |question| comparison_question_copy(question) },
+        not_compared: comparison["not_compared"].to_i,
+        hints: as_hashes(comparison["hints"]).map { |hint| slice(hint, COMPARISON_HINT_KEYS) },
+        representative_note: string_or_nil(comparison["representative_note"])
+      }
+    end
+
+    def comparison_question_copy(question)
+      slice(question, COMPARISON_QUESTION_KEYS).merge(
+        "rounds" => as_hashes(question["rounds"]).map do |round|
+          slice(round, COMPARISON_QUESTION_ROUND_KEYS).merge(
+            "options" => as_hashes(round["options"]).map { |option| slice(option, COMPARISON_OPTION_KEYS) }
+          )
+        end
+      )
+    end
+
+    def comparison_period(period)
+      return [nil, nil] unless period.is_a?(Array)
+
+      from, to = period.first(2)
+
+      [string_or_nil(from), string_or_nil(to)]
     end
 
     def crosstab_copy(table)

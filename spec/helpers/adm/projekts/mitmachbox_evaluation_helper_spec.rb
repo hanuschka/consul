@@ -396,4 +396,152 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
       end
     end
   end
+
+  describe "#mitmachbox_evaluation_rounds" do
+    let(:comparison) do
+      { "rounds" => [
+          { "survey_id" => 7, "round_number" => 1, "title" => "Platz", "period" => ["2026-10-01", "2026-10-14"],
+            "days" => 14, "running" => false, "responses_total" => 1200 },
+          { "survey_id" => 9, "round_number" => 2, "title" => "Platz – Runde 2", "period" => ["2026-11-01", nil],
+            "days" => nil, "running" => true, "responses_total" => 40 }
+        ],
+        "questions" => [
+          { "lineage_key" => "q1", "prompt" => "Wie gefällt Ihnen der Platz?", "question_type" => "single_choice",
+            "rounds" => [
+              { "survey_id" => 7, "answered" => 30, "small" => false, "mean" => nil,
+                "options" => [{ "lineage_key" => "o1", "label" => "Gut", "count" => 9, "percent" => 30, "delta_pp" => nil },
+                              { "lineage_key" => "o2", "label" => "Schlecht", "count" => 21, "percent" => 70, "delta_pp" => nil }] },
+              { "survey_id" => 9, "answered" => 8, "small" => true, "mean" => nil,
+                "options" => [{ "lineage_key" => "o1", "label" => "Gut", "count" => 3, "percent" => 38, "delta_pp" => 8 },
+                              { "lineage_key" => "o2", "label" => "Schlecht", "count" => 5, "percent" => 62, "delta_pp" => -8 }] }
+            ] },
+          { "lineage_key" => "q2", "prompt" => "Wie wichtig?", "question_type" => "rating",
+            "rounds" => [
+              { "survey_id" => 7, "answered" => 30, "small" => false, "mean" => 3.0,
+                "options" => [{ "lineage_key" => "r1", "label" => "1", "count" => 3, "percent" => 10, "delta_pp" => nil }] },
+              { "survey_id" => 9, "answered" => 40, "small" => false, "mean" => 3.4,
+                "options" => [{ "lineage_key" => "r1", "label" => "1", "count" => 4, "percent" => 10, "delta_pp" => 0 }] }
+            ] },
+          { "lineage_key" => "q3", "prompt" => "Was nutzen Sie?", "question_type" => "multiple_choice",
+            "rounds" => [
+              { "survey_id" => 9, "answered" => 20, "small" => false, "mean" => nil,
+                "options" => [{ "lineage_key" => "m1", "label" => "Bank", "count" => 26, "percent" => 130, "delta_pp" => nil },
+                              { "lineage_key" => "m2", "label" => "Weg", "count" => 2, "percent" => nil, "delta_pp" => nil }] }
+            ] }
+        ],
+        "not_compared" => 1,
+        "hints" => [{ "kind" => "places", "text" => "Erhebungsorte Runde 1: Rathaus" }, { "kind" => "duration", "text" => " " }],
+        "representative_note" => "Die Befragungen sind nicht repräsentativ." }
+    end
+    let(:rounds) { helper.mitmachbox_evaluation_rounds(comparison) }
+
+    it "is nil for a comparison that is not a hash" do
+      [nil, "x", []].each { |value| expect(helper.mitmachbox_evaluation_rounds(value)).to be_nil }
+    end
+
+    it "writes one legend line per round with the period, the participants and the running mark" do
+      expect(rounds[:legend].map { |entry| entry[:text] }).to eq [
+        "Runde 1 · 01.10.2026 – 14.10.2026 · 1.200 Teilnehmende",
+        "Runde 2 · 01.11.2026 · 40 Teilnehmende · läuft noch"
+      ]
+      expect(rounds[:legend].map { |entry| entry[:current] }).to eq [false, true]
+    end
+
+    it "shows the later end when only that one is known, and leaves the period out when none is" do
+      comparison["rounds"][0]["period"] = [nil, "2026-10-14"]
+      comparison["rounds"][1]["period"] = [nil, nil]
+
+      expect(rounds[:legend].map { |entry| entry[:text] }).to eq ["Runde 1 · 14.10.2026 · 1.200 Teilnehmende",
+                                                                  "Runde 2 · 40 Teilnehmende · läuft noch"]
+    end
+
+    it "leaves out the period of a malformed date" do
+      comparison["rounds"][0]["period"] = ["gestern", 42]
+
+      expect(rounds[:legend].first[:text]).to eq "Runde 1 · 1.200 Teilnehmende"
+    end
+
+    it "gives each option one bar per round with the percent as width and the delta in Pp" do
+      options = rounds[:questions].first[:options]
+
+      expect(options.map { |option| option[:label] }).to eq %w[Gut Schlecht]
+      expect(options.first[:bars]).to eq [
+        { round: "Runde 1", stat: "30 %", width: 30, delta: nil, current: false, small: false },
+        { round: "Runde 2", stat: "38 %", width: 38, delta: "+8 Pp", current: true, small: true }
+      ]
+      expect(options.last[:bars].last).to include(stat: "62 %", delta: "−8 Pp")
+    end
+
+    it "writes a delta of zero as plus-minus and none for a missing delta" do
+      bars = rounds[:questions][1][:options].first[:bars]
+
+      expect(bars.first[:delta]).to be_nil
+      expect(bars.last[:delta]).to eq "±0 Pp"
+    end
+
+    it "caps the width at 100 and has no width and a dash for a missing percent" do
+      bars = rounds[:questions].last[:options].flat_map { |option| option[:bars] }
+
+      expect(bars.first).to include(stat: "130 %", width: 100)
+      expect(bars.last).to include(stat: "–", width: 0)
+    end
+
+    it "lists the base of each round, the mean with a decimal comma and the tendency" do
+      expect(rounds[:questions][0][:meta]).to eq ["Runde 1: n = 30", "Runde 2: n = 8 · nur Tendenz"]
+      expect(rounds[:questions][1][:meta]).to eq ["Runde 1: n = 30 · Ø 3,0", "Runde 2: n = 40 · Ø 3,4"]
+    end
+
+    it "marks a multiple choice question" do
+      expect(rounds[:questions].map { |question| question[:multiple] }).to eq [false, false, true]
+    end
+
+    it "knows whether any round is only a tendency" do
+      expect(rounds[:small_foot]).to be(true)
+
+      comparison["questions"][0]["rounds"][1]["small"] = false
+      expect(helper.mitmachbox_evaluation_rounds(comparison)[:small_foot]).to be(false)
+    end
+
+    it "counts the questions that are not compared in singular and plural" do
+      expect(rounds[:not_compared]).to eq "Nicht verglichen: 1 Frage, die es nur in dieser Runde gibt"
+
+      comparison["not_compared"] = 3
+      expect(helper.mitmachbox_evaluation_rounds(comparison)[:not_compared])
+        .to eq "Nicht verglichen: 3 Fragen, die es nur in dieser Runde gibt"
+
+      comparison["not_compared"] = 0
+      expect(helper.mitmachbox_evaluation_rounds(comparison)[:not_compared]).to be_nil
+    end
+
+    it "passes the hint texts and the representative note through, without blanks" do
+      expect(rounds[:hints]).to eq ["Erhebungsorte Runde 1: Rathaus"]
+      expect(rounds[:note]).to eq "Die Befragungen sind nicht repräsentativ."
+    end
+
+    it "reads a comparison without keys and entries of the wrong kind tolerantly" do
+      empty = helper.mitmachbox_evaluation_rounds({})
+
+      expect(empty).to include(legend: [], questions: [], not_compared: nil, small_foot: false, hints: [], note: nil)
+
+      odd = helper.mitmachbox_evaluation_rounds(
+        "rounds" => ["x", { "survey_id" => 7 }],
+        "questions" => ["y", { "rounds" => ["z", { "survey_id" => 7 }, { "survey_id" => 99 }] }],
+        "hints" => ["q"], "not_compared" => "viel"
+      )
+
+      expect(odd[:legend].size).to eq 1
+      expect(odd[:questions].size).to eq 1
+      expect(odd[:questions].first[:options]).to eq []
+    end
+
+    it "uses English copy and a decimal point in English" do
+      I18n.with_locale(:en) do
+        text = helper.mitmachbox_evaluation_rounds(comparison)
+
+        expect(text[:legend].first[:text]).to eq "Round 1 · 01.10.2026 – 14.10.2026 · 1,200 participants"
+        expect(text[:questions][1][:meta].last).to eq "Round 2: n = 40 · mean 3.4"
+        expect(text[:questions][0][:options].first[:bars].last[:delta]).to eq "+8 pp"
+      end
+    end
+  end
 end

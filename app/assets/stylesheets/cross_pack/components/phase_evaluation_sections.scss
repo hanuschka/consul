@@ -2020,3 +2020,132 @@
     margin-bottom: 1.5rem;
   }
 }
+
+// The comparison of the rounds of a series, in the admin page, the footer and
+// the PDF alike. The bars are plain boxes (no script, no Kern classes): the
+// current round in the full accent, earlier rounds lighter, a round with fewer
+// than 10 answers faded further. print-color-adjust keeps the fills in the PDF.
+.mitmachbox-evaluation {
+  .mitmachbox-rounds__lead,
+  .mitmachbox-rounds__meta,
+  .mitmachbox-rounds__foot {
+    font-size: 0.875rem;
+    color: var(--er-text-secondary, #475569);
+  }
+
+  .mitmachbox-rounds__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0.5rem 0 1rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+    color: var(--er-text, #0f172a);
+  }
+
+  .mitmachbox-rounds__swatch,
+  .mitmachbox-rounds__fill {
+    background: var(--mitmachbox-accent, #0e7490);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+
+    &.-earlier {
+      opacity: 0.45;
+    }
+
+    &.-small {
+      opacity: 0.6;
+    }
+
+    &.-small.-earlier {
+      opacity: 0.25;
+    }
+  }
+
+  .mitmachbox-rounds__swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.5rem;
+    border-radius: 2px;
+    vertical-align: baseline;
+  }
+
+  .mitmachbox-rounds__meta {
+    margin: 0 0 0.75rem;
+
+    span + span {
+      margin-left: 1rem;
+    }
+  }
+
+  .mitmachbox-rounds__option {
+    margin-bottom: 0.75rem;
+    break-inside: avoid;
+  }
+
+  .mitmachbox-rounds__label {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    color: var(--er-text, #0f172a);
+    overflow-wrap: anywhere;
+  }
+
+  .mitmachbox-rounds__bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .mitmachbox-rounds__round {
+    flex: 0 0 4.5rem;
+    font-size: 0.8125rem;
+    color: var(--er-text-secondary, #475569);
+  }
+
+  .mitmachbox-rounds__track {
+    flex: 1 1 auto;
+    height: 0.75rem;
+    min-width: 4rem;
+    overflow: hidden;
+    background: var(--mitmachbox-track, #e2e8f0);
+    border-radius: 999px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .mitmachbox-rounds__fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .mitmachbox-rounds__stat {
+    flex: 0 0 8rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--er-text, #0f172a);
+  }
+
+  .mitmachbox-rounds__delta {
+    margin-left: 0.25rem;
+    font-weight: 600;
+    color: var(--er-text-secondary, #475569);
+  }
+
+  .mitmachbox-rounds__foot {
+    margin: 0.5rem 0 0;
+  }
+
+  @media (max-width: 480px) {
+    .mitmachbox-rounds__round {
+      flex-basis: 3.5rem;
+    }
+
+    .mitmachbox-rounds__stat {
+      flex-basis: 6.5rem;
+    }
+  }
+}

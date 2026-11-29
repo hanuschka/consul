@@ -62,6 +62,10 @@ module ProjektEvaluations::SectionDataPresence
       Array(results["questions"]).any? && positive.call(stats["responses_total"])
     when "crosstabs"
       Array(report["crosstabs"]).any?
+    when "rounds"
+      comparison = report["comparison"]
+
+      comparison.is_a?(Hash) && Array(comparison["rounds"]).size >= 2
     when "open_responses"
       positive.call(stats["open_text_count"])
     else

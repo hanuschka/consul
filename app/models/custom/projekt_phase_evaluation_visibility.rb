@@ -21,6 +21,7 @@ class ProjektPhaseEvaluationVisibility < ApplicationRecord
     hours
     languages
     crosstabs
+    rounds
   ].freeze
 
   SECTION_COLUMNS = SECTION_KEYS.map { |k| "show_#{k}" }.freeze

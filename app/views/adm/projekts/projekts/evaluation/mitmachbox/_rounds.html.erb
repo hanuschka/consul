@@ -1,0 +1,59 @@
+<%# The comparison with the earlier rounds of a series: one card per question, one bar per round and option (width = share of those who answered in that round), the change in Pp against the round before. Plain HTML and CSS, no script, so the footer and the PDF show it as the admin page does. Locals: rounds (the display hash of mitmachbox_evaluation_rounds). Every text is the platform's and is escaped. %>
+<% scope = "adm.projekts.projekts.evaluation.mitmachbox" %>
+<div class="mitmachbox-rounds">
+  <div class="phase-segments-card__header">
+    <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">compare_arrows</span>
+    <i class="fas fa-exchange-alt projekt-evaluation-icon-fa" aria-hidden="true"></i>
+    <span class="phase-segments-card__title"><%= t("#{scope}.titles.rounds") %></span>
+  </div>
+
+  <p class="mitmachbox-rounds__lead"><%= t("#{scope}.rounds.lead") %></p>
+
+  <ul class="mitmachbox-rounds__legend">
+    <% rounds[:legend].each do |entry| %>
+      <li><span class="mitmachbox-rounds__swatch <%= entry[:current] ? "-current" : "-earlier" %>" aria-hidden="true"></span><%= entry[:text] %></li>
+    <% end %>
+  </ul>
+
+  <% rounds[:questions].each do |question| %>
+    <div class="evaluation-stat-card mitmachbox-rounds__question mb-4">
+      <h4 class="kern-title kern-title--small mb-1"><%= question[:prompt] %></h4>
+      <p class="mitmachbox-rounds__meta">
+        <% if question[:multiple] %>
+          <span><%= t("#{scope}.rounds.multiple") %></span>
+        <% end %>
+        <% question[:meta].each do |line| %>
+          <span><%= line %></span>
+        <% end %>
+      </p>
+
+      <% question[:options].each do |option| %>
+        <div class="mitmachbox-rounds__option">
+          <div class="mitmachbox-rounds__label"><%= option[:label] %></div>
+          <% option[:bars].each do |bar| %>
+            <div class="mitmachbox-rounds__bar-row">
+              <span class="mitmachbox-rounds__round"><%= bar[:round] %></span>
+              <div class="mitmachbox-rounds__track" aria-hidden="true">
+                <div class="mitmachbox-rounds__fill <%= bar[:current] ? "-current" : "-earlier" %><%= " -small" if bar[:small] %>" style="width:<%= bar[:width] %>%"></div>
+              </div>
+              <span class="mitmachbox-rounds__stat"><%= bar[:stat] %><% if bar[:delta] %> <span class="mitmachbox-rounds__delta"><%= bar[:delta] %></span><% end %></span>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if rounds[:not_compared] %>
+    <p class="mitmachbox-rounds__foot"><%= rounds[:not_compared] %></p>
+  <% end %>
+  <% if rounds[:small_foot] %>
+    <p class="mitmachbox-rounds__foot"><%= t("#{scope}.rounds.small_foot") %></p>
+  <% end %>
+  <% rounds[:hints].each do |hint| %>
+    <p class="mitmachbox-rounds__foot"><%= hint %></p>
+  <% end %>
+  <% if rounds[:note] %>
+    <p class="mitmachbox-rounds__foot"><%= rounds[:note] %></p>
+  <% end %>
+</div>

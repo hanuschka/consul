@@ -154,6 +154,7 @@ en:
               hours: Times of day
               languages: Languages
               crosstabs: Cross tabs
+              rounds: Round comparison
             section_descriptions:
               kpis: Headline figures for the phase — participation count, proposals, votes, supports.
               key_metrics: Detailed breakdown of participation numbers per metric.
@@ -176,6 +177,7 @@ en:
               hours: Responses by time of day, split by survey location.
               languages: Responses by survey language.
               crosstabs: Responses to one question, split by a feature.
+              rounds: Change compared with earlier rounds for questions worded exactly the same.
           votes_label: Votes
           map_points:
             pin_count:
@@ -221,6 +223,7 @@ en:
               languages: Languages
               questions: Questions
               crosstabs: Cross tabs
+              rounds: Comparison with earlier rounds
               open_responses: Free texts
             open_responses:
               count:
@@ -250,6 +253,22 @@ en:
               unpinned: Cross tab removed.
               invalid: This cross tab cannot be built with the current questions.
               too_many: "%{max} cross tabs are already pinned."
+            rounds:
+              lead: Compared are the questions that were worded exactly the same in every round. The change is given in percentage points (pp) against the last round with this question.
+              legend: "Round %{n} · %{period} · %{participants} participants"
+              legend_without_period: "Round %{n} · %{participants} participants"
+              running: " · still running"
+              round: "Round %{n}"
+              meta: "Round %{n}: n = %{answered}"
+              mean: " · mean %{mean}"
+              small: " · tendency only"
+              multiple: Multiple choice, percentages per participant
+              delta: "%{sign}%{n} pp"
+              no_percent: "–"
+              small_foot: "Tendency only: fewer than 10 people answered this question in this round."
+              not_compared:
+                one: "Not compared: 1 question that exists in this round only"
+                other: "Not compared: %{n} questions that exist in this round only"
             series:
               device: Mitmachbox
               web: Online

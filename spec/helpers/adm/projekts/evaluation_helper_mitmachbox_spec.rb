@@ -40,7 +40,7 @@ describe Adm::Projekts::EvaluationHelper do
         expect(I18n.exists?(config[:kpi_label_key])).to be(true)
         expect(I18n.exists?(config[:subtitle_key])).to be(true)
 
-        %w[channels hours languages crosstabs].each do |key|
+        %w[channels hours languages crosstabs rounds].each do |key|
           expect(I18n.exists?("adm.projekts.projekts.evaluation.pdf_options.sections.#{key}")).to be(true)
           expect(I18n.exists?("adm.projekts.projekts.evaluation.pdf_options.section_descriptions.#{key}")).to be(true)
         end
@@ -62,11 +62,17 @@ end
 describe PdfServices::EvaluationPdfSelection do
   it "offers the Mitmachbox sections in display order" do
     expect(described_class.available_sections("ProjektPhase::MitmachboxPhase")).to eq(
-      %w[kpis timeline channels hours languages questions crosstabs open_responses]
+      %w[kpis timeline channels hours languages questions rounds crosstabs open_responses]
     )
   end
 
+  it "offers the round comparison for Mitmachbox phases only" do
+    others = described_class::PHASE_SECTIONS.except("ProjektPhase::MitmachboxPhase").values.flatten
+
+    expect(others).not_to include("rounds")
+  end
+
   it "accepts the new section keys from the PDF options form" do
-    expect(described_class::ALL_SECTIONS).to include("channels", "hours", "languages", "crosstabs")
+    expect(described_class::ALL_SECTIONS).to include("channels", "hours", "languages", "crosstabs", "rounds")
   end
 end

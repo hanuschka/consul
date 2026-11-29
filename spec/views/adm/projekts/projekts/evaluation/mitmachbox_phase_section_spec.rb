@@ -269,6 +269,201 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
     end
   end
 
+  describe "the round comparison" do
+    let(:comparison) do
+      { "rounds" => [
+          { "survey_id" => 7, "round_number" => 1, "title" => "Marktplatz", "period" => ["2026-10-01", "2026-10-14"],
+            "days" => 14, "running" => false, "responses_total" => 30 },
+          { "survey_id" => 9, "round_number" => 2, "title" => "Marktplatz – Runde 2", "period" => ["2026-11-01", nil],
+            "days" => nil, "running" => true, "responses_total" => 40 }
+        ],
+        "questions" => [
+          { "lineage_key" => "q1", "prompt" => "Wie gefällt Ihnen der Platz?", "question_type" => "single_choice",
+            "rounds" => [
+              { "survey_id" => 7, "answered" => 30, "small" => false, "mean" => nil,
+                "options" => [{ "lineage_key" => "o1", "label" => "Gut", "count" => 15, "percent" => 50, "delta_pp" => nil },
+                              { "lineage_key" => "o2", "label" => "Schlecht", "count" => 15, "percent" => 50, "delta_pp" => nil }] },
+              { "survey_id" => 9, "answered" => 8, "small" => true, "mean" => nil,
+                "options" => [{ "lineage_key" => "o1", "label" => "Gut", "count" => 5, "percent" => 63, "delta_pp" => 13 },
+                              { "lineage_key" => "o2", "label" => "Schlecht", "count" => 3, "percent" => 37, "delta_pp" => -13 }] }
+            ] },
+          { "lineage_key" => "q2", "prompt" => "Wie wichtig?", "question_type" => "rating",
+            "rounds" => [
+              { "survey_id" => 7, "answered" => 30, "small" => false, "mean" => 3.0,
+                "options" => [{ "lineage_key" => "r1", "label" => "1", "count" => 3, "percent" => 10, "delta_pp" => nil }] },
+              { "survey_id" => 9, "answered" => 40, "small" => false, "mean" => 3.4,
+                "options" => [{ "lineage_key" => "r1", "label" => "1", "count" => 4, "percent" => 10, "delta_pp" => 0 }] }
+            ] },
+          { "lineage_key" => "q3", "prompt" => "Was nutzen Sie?", "question_type" => "multiple_choice",
+            "rounds" => [
+              { "survey_id" => 7, "answered" => 25, "small" => false, "mean" => nil,
+                "options" => [{ "lineage_key" => "m1", "label" => "Bank", "count" => 20, "percent" => 80, "delta_pp" => nil }] },
+              { "survey_id" => 9, "answered" => 40, "small" => false, "mean" => nil,
+                "options" => [{ "lineage_key" => "m1", "label" => "Bank", "count" => 20, "percent" => 50, "delta_pp" => -30 }] }
+            ] }
+        ],
+        "not_compared" => 2,
+        "hints" => [{ "kind" => "places", "text" => "Erhebungsorte Runde 1: Rathaus" }],
+        "representative_note" => "Die Befragungen sind nicht repräsentativ." }
+    end
+    let(:rounds_stats) { stats.merge("report" => report.merge("comparison" => comparison)) }
+    let(:rounds_phase) { phase.merge("stats" => rounds_stats) }
+    let(:page) { render_section(rounds_phase) }
+    let(:block) { page.find("section[data-section='rounds']") }
+
+    it "sits after the questions and before the cross tabs and free texts" do
+      table = { "question" => "q1", "by" => "channel", "question_prompt" => "Frage", "options" => [], "rows" => [] }
+      with_tables = rounds_stats.merge("report" => rounds_stats["report"].merge("crosstabs" => [table]))
+
+      keys = render_section(phase.merge("stats" => with_tables)).all("section[data-section]").map { |section| section["data-section"] }
+
+      expect(keys).to eq %w[kpis timeline channels hours languages questions rounds crosstabs open_responses]
+    end
+
+    it "has the title and the lead" do
+      expect(block).to have_text "Vergleich mit früheren Runden"
+      expect(block).to have_text "Verglichen werden die Fragen, die in jeder Runde wörtlich gleich gestellt wurden."
+      expect(block).to have_text "Prozentpunkten (Pp) gegenüber der letzten Runde mit dieser Frage."
+    end
+
+    it "has one legend line per round with the period and the running mark" do
+      legend = block.all(".mitmachbox-rounds__legend li").map { |entry| entry.text.squish }
+
+      expect(legend).to eq ["Runde 1 · 01.10.2026 – 14.10.2026 · 30 Teilnehmende",
+                            "Runde 2 · 01.11.2026 · 40 Teilnehmende · läuft noch"]
+    end
+
+    it "shows each question with its prompt" do
+      expect(block.all(".mitmachbox-rounds__question h4").map { |title| title.text.squish })
+        .to eq ["Wie gefällt Ihnen der Platz?", "Wie wichtig?", "Was nutzen Sie?"]
+    end
+
+    it "draws one bar per round and option, the current round strong and the earlier lighter" do
+      option = block.first(".mitmachbox-rounds__question").find(".mitmachbox-rounds__option", text: "Gut")
+      fills = option.all(".mitmachbox-rounds__fill")
+
+      expect(fills.size).to eq 2
+      expect(fills.map { |fill| fill["style"] }).to eq ["width:50%", "width:63%"]
+      expect(fills.first[:class].split).to include("-earlier")
+      expect(fills.last[:class].split).to include("-current", "-small")
+    end
+
+    it "shows the percent and the delta, plus, minus and plus-minus zero" do
+      first_question, rating = block.all(".mitmachbox-rounds__question").first(2)
+
+      expect(first_question.find(".mitmachbox-rounds__option", text: "Gut")).to have_text "63 % +13 Pp"
+      expect(first_question.find(".mitmachbox-rounds__option", text: "Schlecht")).to have_text "37 % −13 Pp"
+      expect(rating).to have_text "10 % ±0 Pp"
+      expect(first_question.find(".mitmachbox-rounds__option", text: "Gut").all(".mitmachbox-rounds__delta").size).to eq 1
+    end
+
+    it "shows the mean of a rating question, the base of each round and the tendency" do
+      meta = block.all(".mitmachbox-rounds__question")[1].find(".mitmachbox-rounds__meta").text.squish
+
+      expect(meta).to include "Runde 1: n = 30 · Ø 3,0"
+      expect(meta).to include "Runde 2: n = 40 · Ø 3,4"
+      expect(block.first(".mitmachbox-rounds__question").find(".mitmachbox-rounds__meta"))
+        .to have_text "Runde 2: n = 8 · nur Tendenz"
+    end
+
+    it "notes a multiple choice question" do
+      expect(block.all(".mitmachbox-rounds__question")[2]).to have_text "Mehrfachauswahl, Prozente je Teilnehmende"
+      expect(block.first(".mitmachbox-rounds__question")).not_to have_text "Mehrfachauswahl"
+    end
+
+    it "shows the foot for a small group and the not compared line" do
+      expect(block).to have_text "Nur Tendenz: In dieser Runde haben weniger als 10 Personen die Frage beantwortet."
+      expect(block).to have_text "Nicht verglichen: 2 Fragen, die es nur in dieser Runde gibt"
+    end
+
+    it "shows no foot when no round is small and no not compared line when all are compared" do
+      comparison["questions"][0]["rounds"][1]["small"] = false
+      comparison["not_compared"] = 0
+
+      expect(block).not_to have_text "Nur Tendenz: In dieser Runde"
+      expect(block).not_to have_text "Nicht verglichen"
+    end
+
+    it "shows the hints and the representative note" do
+      expect(block).to have_text "Erhebungsorte Runde 1: Rathaus"
+      expect(block).to have_text "Die Befragungen sind nicht repräsentativ."
+    end
+
+    it "escapes everything the platform sent" do
+      comparison["hints"] = [{ "kind" => "places", "text" => "<script>alert(1)</script>Hinweis" }]
+      comparison["representative_note"] = "<img src=x onerror=alert(2)>"
+      comparison["questions"][0]["prompt"] = "<script>alert(3)</script>Frage"
+      comparison["questions"][0]["rounds"][0]["options"][0]["label"] = "<b>Gut</b>"
+      comparison["questions"][0]["rounds"][1]["options"][0]["label"] = "<b>Gut</b>"
+
+      html = page.native.to_html
+
+      expect(html).not_to include("<script>alert")
+      expect(html).not_to include("<img src=x")
+      expect(html).not_to include("<b>Gut</b>")
+      expect(html).to include("&lt;script&gt;alert(1)&lt;/script&gt;Hinweis")
+      expect(html).to include("&lt;script&gt;alert(3)&lt;/script&gt;Frage")
+    end
+
+    it "is hidden for round 1 (comparison null), without a comparison and for a single round" do
+      [nil, { "rounds" => [comparison["rounds"].first] }].each do |value|
+        stats = rounds_stats.merge("report" => report.merge("comparison" => value))
+
+        expect(render_section(phase.merge("stats" => stats))).not_to have_css("section[data-section='rounds']")
+      end
+
+      expect(render_section).not_to have_css("section[data-section='rounds']")
+    end
+
+    it "is hidden in the footer when the visibility switch is off and shown when it is on" do
+      only_hidden = ProjektPhase::FOOTER_HIDDEN_EVALUATION_SECTIONS + %w[rounds]
+
+      expect(render_section(rounds_phase, hidden_sections: only_hidden, only_tab: "stats"))
+        .not_to have_css("section[data-section='rounds']")
+      expect(render_section(rounds_phase, hidden_sections: ProjektPhase::FOOTER_HIDDEN_EVALUATION_SECTIONS, only_tab: "stats"))
+        .to have_css("section[data-section='rounds']")
+    end
+
+    it "belongs to the stats tab" do
+      page = render_section(rounds_phase, tabbed: true)
+
+      expect(page).to have_css("custom-tab-panel[for='stats'] > section[data-section='rounds']")
+    end
+
+    it "is part of the PDF when the selection includes it" do
+      selection = PdfServices::EvaluationPdfSelection.new(
+        phase_ids: [phase_id], sections_by_phase: { phase_id => %w[kpis rounds] }
+      )
+
+      chunks = render_section(rounds_phase, pdf_mode: true, selection: selection).all("[data-pdf-chunk]").map { |node| node["data-pdf-chunk"] }
+
+      expect(chunks).to eq %W[phase:#{phase_id}:kpis phase:#{phase_id}:rounds]
+    end
+
+    it "is left out of the PDF when the selection does not include it" do
+      selection = PdfServices::EvaluationPdfSelection.new(
+        phase_ids: [phase_id], sections_by_phase: { phase_id => %w[kpis questions] }
+      )
+
+      page = render_section(rounds_phase, pdf_mode: true, selection: selection)
+
+      expect(page).not_to have_css("section[data-section=rounds]")
+    end
+
+    it "carries the switch in the admin visibility view and is off by default" do
+      visibility = ProjektPhaseEvaluationVisibility.new
+
+      page = render_section(rounds_phase, visibility_toggle: true, visibility: visibility, visibility_toggle_url: "/toggle")
+
+      expect(page).to have_css("section[data-section='rounds'].-hidden-from-public")
+      expect(page).to have_css(".footer-evaluation-section-toggle[data-section-key='rounds']")
+    end
+
+    it "uses no script, chart or canvas" do
+      expect(block).not_to have_css("canvas, script, [data-bar-chart], [data-pie-chart]")
+    end
+  end
+
   describe "free texts" do
     it "never shows a text the stored data should not contain" do
       stats["results"]["open_answers"] = { "texts" => [{ "text" => "GEHEIMER-FREITEXT" }] }

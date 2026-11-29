@@ -13,6 +13,7 @@ module Adm::Projekts::MitmachboxEvaluationHelper
   # Without the platform's flag, a cloud of fewer texts than this counts as too few.
   WORDCLOUD_MIN_TEXTS = 20
   CROSSTAB_SCOPE = "#{KPI_SCOPE}.crosstabs".freeze
+  ROUNDS_SCOPE = "#{KPI_SCOPE}.rounds".freeze
   CROSSTAB_CHANNEL = "channel".freeze
   CROSSTAB_CHOICE_TYPES = %w[single_choice multiple_choice].freeze
   # The platform's rule: a group of fewer answers is a tendency, never a finding.
@@ -247,4 +248,132 @@ module Adm::Projekts::MitmachboxEvaluationHelper
       group_a: high["label"].to_s, percent_a: high["percent"].to_i,
       group_b: low["label"].to_s, percent_b: low["percent"].to_i)
   end
+
+  # The comparison of the rounds of a series for display, from the stored
+  # "comparison" hash (see Mitmachbox::EvaluationStats), or nil when there is
+  # none: { legend: [{ text:, current: }], questions: [{ prompt:, multiple:,
+  # meta: ["Runde 1: n = 30", ...], options: [{ label:, bars: [{ round:, stat:,
+  # width:, delta:, current:, small: }] }] }], not_compared: sentence or nil,
+  # small_foot: true when a round is only a tendency, hints: [text], note: text
+  # or nil }. A bar's width is its percent capped at 0..100. Read tolerantly:
+  # unknown keys are ignored, a missing key is an empty value. Every text is
+  # the platform's and is escaped when it is rendered.
+  def mitmachbox_evaluation_rounds(comparison)
+    return unless comparison.is_a?(Hash)
+
+    rounds = mitmachbox_rounds_hashes(comparison["rounds"])
+    numbers = rounds.to_h { |round| [round["survey_id"].to_s, round["round_number"].to_i] }
+    questions = mitmachbox_rounds_hashes(comparison["questions"])
+
+    {
+      legend: rounds.each_with_index.map { |round, index| mitmachbox_rounds_legend(round, current: index == rounds.size - 1) },
+      questions: questions.map { |question| mitmachbox_rounds_question(question, numbers) },
+      not_compared: mitmachbox_rounds_not_compared(comparison["not_compared"]),
+      small_foot: questions.any? { |question| mitmachbox_rounds_entries(question, numbers).any? { |entry| entry["small"] == true } },
+      hints: mitmachbox_rounds_hashes(comparison["hints"]).map { |hint| hint["text"].to_s.strip }.reject(&:blank?),
+      note: comparison["representative_note"].to_s.strip.presence
+    }
+  end
+
+  private
+
+    def mitmachbox_rounds_hashes(value)
+      Array(value).select { |entry| entry.is_a?(Hash) }
+    end
+
+    # "Runde 2 · 01.11.2026 – 14.11.2026 · 40 Teilnehmende · läuft noch"
+    def mitmachbox_rounds_legend(round, current:)
+      scope = ROUNDS_SCOPE
+      period = mitmachbox_rounds_period(round["period"])
+      args = { n: round["round_number"].to_i, participants: mitmachbox_number(round["responses_total"].to_i) }
+      text = period ? t("#{scope}.legend", **args, period: period) : t("#{scope}.legend_without_period", **args)
+      text += t("#{scope}.running") if round["running"] == true
+
+      { text: text, current: current }
+    end
+
+    # "01.10.2026 – 14.10.2026", one date when only one end is known, nil when
+    # none is: the period of a round is [from, to] as ISO dates.
+    def mitmachbox_rounds_period(period)
+      dates = (period.is_a?(Array) ? period.first(2) : []).filter_map { |value| mitmachbox_rounds_date(value) }
+
+      dates.join(" – ").presence
+    end
+
+    def mitmachbox_rounds_date(value)
+      return unless value.is_a?(String)
+
+      Date.iso8601(value).strftime("%d.%m.%Y")
+    rescue ArgumentError
+      nil
+    end
+
+    # The rounds of a question the comparison lists, in its order (this round
+    # last).
+    def mitmachbox_rounds_entries(question, numbers)
+      mitmachbox_rounds_hashes(question["rounds"]).select { |entry| numbers.key?(entry["survey_id"].to_s) }
+    end
+
+    def mitmachbox_rounds_question(question, numbers)
+      entries = mitmachbox_rounds_entries(question, numbers)
+      current = entries.last
+
+      {
+        prompt: question["prompt"].to_s,
+        multiple: question["question_type"] == "multiple_choice",
+        meta: entries.map { |entry| mitmachbox_rounds_meta(entry, numbers) },
+        options: mitmachbox_rounds_hashes(current && current["options"]).each_with_index.map do |option, index|
+          { label: option["label"].to_s, bars: mitmachbox_rounds_bars(option, index, entries, numbers) }
+        end
+      }
+    end
+
+    # "Runde 2: n = 40 · Ø 3,4 · nur Tendenz"
+    def mitmachbox_rounds_meta(entry, numbers)
+      text = t("#{ROUNDS_SCOPE}.meta", n: numbers[entry["survey_id"].to_s], answered: mitmachbox_number(entry["answered"].to_i))
+      text += t("#{ROUNDS_SCOPE}.mean", mean: mitmachbox_decimal(entry["mean"])) if entry["mean"].is_a?(Numeric)
+      text += t("#{ROUNDS_SCOPE}.small") if entry["small"] == true
+
+      text
+    end
+
+    # One bar per round for an option of the current round, matched by the
+    # lineage key (by position when the platform sent none).
+    def mitmachbox_rounds_bars(option, index, entries, numbers)
+      entries.filter_map do |entry|
+        options = mitmachbox_rounds_hashes(entry["options"])
+        match = options.find { |candidate| option["lineage_key"].present? && candidate["lineage_key"] == option["lineage_key"] }
+        match ||= options[index] if option["lineage_key"].blank?
+        next unless match
+
+        percent = match["percent"]
+
+        { round: t("#{ROUNDS_SCOPE}.round", n: numbers[entry["survey_id"].to_s]),
+          stat: percent.is_a?(Numeric) ? "#{mitmachbox_number(percent.round)} %" : t("#{ROUNDS_SCOPE}.no_percent"),
+          width: percent.is_a?(Numeric) ? percent.round.clamp(0, 100) : 0,
+          delta: mitmachbox_rounds_delta(match["delta_pp"]),
+          current: entry.equal?(entries.last), small: entry["small"] == true }
+      end
+    end
+
+    # "+13 Pp", "−4 Pp" (minus sign), "±0 Pp"; nil without a delta.
+    def mitmachbox_rounds_delta(delta)
+      return unless delta.is_a?(Numeric)
+
+      sign = if delta.positive?
+        "+"
+      elsif delta.negative?
+        "−"
+      else
+        "±"
+      end
+
+      t("#{ROUNDS_SCOPE}.delta", sign: sign, n: mitmachbox_number(delta.abs.round))
+    end
+
+    def mitmachbox_rounds_not_compared(count)
+      count = count.to_i
+
+      t("#{ROUNDS_SCOPE}.not_compared", count: count, n: mitmachbox_number(count)) if count.positive?
+    end
 end

@@ -4,7 +4,7 @@ class PdfServices::EvaluationPdfSelection
     "ProjektPhase::VotingPhase" => %w[kpis questions open_responses ai_summary key_findings ai_questions],
     "ProjektPhase::BudgetPhase" => %w[kpis phase_summary tone timeline label_sentiment user_segments budget_segments heatmap key_findings topic_clustering semantic_clustering ai_questions],
     "ProjektPhase::CommentPhase" => %w[kpis phase_summary tone timeline user_segments key_findings ai_questions],
-    "ProjektPhase::MitmachboxPhase" => %w[kpis timeline channels hours languages questions crosstabs open_responses]
+    "ProjektPhase::MitmachboxPhase" => %w[kpis timeline channels hours languages questions rounds crosstabs open_responses]
   }.freeze
 
   PDF_EXCLUDED_SECTIONS = %w[heatmap].freeze

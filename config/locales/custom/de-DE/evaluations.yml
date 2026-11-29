@@ -157,6 +157,7 @@ de:
               hours: Uhrzeiten
               languages: Sprachen
               crosstabs: Kreuztabellen
+              rounds: Rundenvergleich
             section_descriptions:
               kpis: Wichtigste Kennzahlen der Phase — Teilnehmende, Vorschläge, Stimmen, Unterstützungen.
               key_metrics: Detaillierte Aufschlüsselung der Teilnahmewerte je Metrik.
@@ -179,6 +180,7 @@ de:
               hours: Antworten nach Uhrzeit, getrennt nach Erhebungsort.
               languages: Antworten nach Sprache der Umfrage.
               crosstabs: Antworten einer Frage, aufgeteilt nach einem Merkmal.
+              rounds: Veränderung gegenüber früheren Runden bei wörtlich gleich gestellten Fragen.
           votes_label: Stimmen
           map_points:
             pin_count:
@@ -224,6 +226,7 @@ de:
               languages: Sprachen
               questions: Fragen
               crosstabs: Kreuztabellen
+              rounds: Vergleich mit früheren Runden
               open_responses: Freitexte
             open_responses:
               count:
@@ -253,6 +256,22 @@ de:
               unpinned: Kreuztabelle gelöst.
               invalid: Diese Kreuztabelle lässt sich mit den aktuellen Fragen nicht bilden.
               too_many: "Es sind schon %{max} Kreuztabellen angeheftet."
+            rounds:
+              lead: Verglichen werden die Fragen, die in jeder Runde wörtlich gleich gestellt wurden. Die Veränderung steht in Prozentpunkten (Pp) gegenüber der letzten Runde mit dieser Frage.
+              legend: "Runde %{n} · %{period} · %{participants} Teilnehmende"
+              legend_without_period: "Runde %{n} · %{participants} Teilnehmende"
+              running: " · läuft noch"
+              round: "Runde %{n}"
+              meta: "Runde %{n}: n = %{answered}"
+              mean: " · Ø %{mean}"
+              small: " · nur Tendenz"
+              multiple: Mehrfachauswahl, Prozente je Teilnehmende
+              delta: "%{sign}%{n} Pp"
+              no_percent: "–"
+              small_foot: "Nur Tendenz: In dieser Runde haben weniger als 10 Personen die Frage beantwortet."
+              not_compared:
+                one: "Nicht verglichen: 1 Frage, die es nur in dieser Runde gibt"
+                other: "Nicht verglichen: %{n} Fragen, die es nur in dieser Runde gibt"
             series:
               device: Mitmachbox
               web: Online

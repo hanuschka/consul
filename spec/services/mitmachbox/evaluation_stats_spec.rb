@@ -74,7 +74,31 @@ describe Mitmachbox::EvaluationStats do
       ],
       "questions" => [{ "id" => 11, "lineage_key" => "q1", "condition" => nil, "demographic" => "age",
                         "random_position" => false, "random_options" => false }],
-      "comparison" => { "rounds" => [{ "responses_total" => 3 }] } }
+      "comparison" => comparison }
+  end
+
+  let(:comparison) do
+    { "rounds" => [
+        { "survey_id" => 7, "round_number" => 1, "title" => "Marktplatz", "period" => ["2026-10-01", "2026-10-14"],
+          "days" => 14, "running" => false, "responses_total" => 30, "foo" => "x" },
+        { "survey_id" => 9, "round_number" => 2, "title" => "Marktplatz – Runde 2", "period" => ["2026-11-01", nil],
+          "days" => nil, "running" => true, "responses_total" => 40 }
+      ],
+      "questions" => [
+        { "lineage_key" => "q1", "prompt" => "Wie gefällt Ihnen der Platz?", "question_type" => "single_choice",
+          "extra" => "x",
+          "rounds" => [
+            { "survey_id" => 7, "answered" => 30, "small" => false, "mean" => nil, "foo" => 1,
+              "options" => [{ "lineage_key" => "o1", "label" => "Gut", "count" => 15, "percent" => 50,
+                              "delta_pp" => nil, "texts" => ["Max Mustermann"] }] },
+            { "survey_id" => 9, "answered" => 40, "small" => false, "mean" => 3.4,
+              "options" => [{ "lineage_key" => "o1", "label" => "Gut", "count" => 26, "percent" => 65,
+                              "delta_pp" => 15 }] }
+          ] }
+      ],
+      "not_compared" => 2,
+      "hints" => [{ "kind" => "places", "text" => "Erhebungsorte Runde 1: Rathaus", "secret" => "x" }],
+      "representative_note" => "Die Befragungen sind nicht repräsentativ.", "extra" => "x" }
   end
 
   let(:results_resource) { instance_double(Mitmachbox::Resources::Results, find: results) }
@@ -229,7 +253,68 @@ describe Mitmachbox::EvaluationStats do
   describe "the report copy" do
     it "keeps only the whitelisted keys" do
       expect(stats[:report].keys).to match_array(%i[hourly crosstabs crosstabs_removed pinned_crosstabs
-                                                    max_pinned questions open_answer_wordclouds])
+                                                    max_pinned questions open_answer_wordclouds comparison])
+    end
+
+    describe "the round comparison" do
+      it "keeps exactly the named keys at every level" do
+        expect(stats[:report][:comparison]).to eq(
+          rounds: [
+            { survey_id: 7, round_number: 1, title: "Marktplatz", period: ["2026-10-01", "2026-10-14"], days: 14,
+              running: false, responses_total: 30 },
+            { survey_id: 9, round_number: 2, title: "Marktplatz – Runde 2", period: ["2026-11-01", nil], days: nil,
+              running: true, responses_total: 40 }
+          ],
+          questions: [
+            { lineage_key: "q1", prompt: "Wie gefällt Ihnen der Platz?", question_type: "single_choice",
+              rounds: [
+                { survey_id: 7, answered: 30, small: false, mean: nil,
+                  options: [{ lineage_key: "o1", label: "Gut", count: 15, percent: 50, delta_pp: nil }] },
+                { survey_id: 9, answered: 40, small: false, mean: 3.4,
+                  options: [{ lineage_key: "o1", label: "Gut", count: 26, percent: 65, delta_pp: 15 }] }
+              ] }
+          ],
+          not_compared: 2,
+          hints: [{ kind: "places", text: "Erhebungsorte Runde 1: Rathaus" }],
+          representative_note: "Die Befragungen sind nicht repräsentativ."
+        )
+      end
+
+      it "stores nil for a report with comparison null (round 1)" do
+        allow(reports_resource).to receive(:find).and_return(report.merge("comparison" => nil))
+
+        expect(stats[:report]).to include(comparison: nil)
+      end
+
+      it "stores nil for a report without the key or with a value that is not a hash" do
+        allow(reports_resource).to receive(:find).and_return(report.except("comparison"))
+        expect(stats[:report]).to include(comparison: nil)
+
+        allow(reports_resource).to receive(:find).and_return(report.merge("comparison" => ["x"]))
+        expect(stats[:report]).to include(comparison: nil)
+      end
+
+      it "reads a comparison without its keys as empty values" do
+        allow(reports_resource).to receive(:find).and_return(report.merge("comparison" => {}))
+
+        expect(stats[:report][:comparison]).to eq(
+          rounds: [], questions: [], not_compared: 0, hints: [], representative_note: nil
+        )
+      end
+
+      it "pads a short or malformed period and skips entries that are not hashes" do
+        allow(reports_resource).to receive(:find).and_return(
+          report.merge("comparison" => comparison.merge("rounds" => [{ "survey_id" => 7, "period" => "x" }, "y"],
+                                                      "questions" => ["z", { "rounds" => [nil, { "options" => [1] }] }]))
+        )
+
+        expect(stats[:report][:comparison][:rounds]).to eq(
+          [{ survey_id: 7, period: [nil, nil] }]
+        )
+        expect(stats[:report][:comparison][:questions]).to eq(
+          [{ rounds: [{ options: [] }] }]
+        )
+      end
     end
 
     it "copies the hours per channel" do
@@ -284,7 +369,7 @@ describe Mitmachbox::EvaluationStats do
 
       expect(stats[:report]).to eq(
         hourly: { time_zone: nil, channels: [] }, crosstabs: [], crosstabs_removed: 0, pinned_crosstabs: [],
-        max_pinned: 0, questions: [], open_answer_wordclouds: []
+        max_pinned: 0, questions: [], open_answer_wordclouds: [], comparison: nil
       )
     end
   end
@@ -295,8 +380,8 @@ describe Mitmachbox::EvaluationStats do
 
       expect(json).not_to include("Max Mustermann")
       expect(json).not_to include("Hauptstraße")
-      %w[open_answers open_answer_counts themes insights runs comparison project texts quotes internal_note
-         secret sample devices extra note kiosk].each do |key|
+      %w[open_answers open_answer_counts themes insights runs project texts quotes internal_note
+         secret sample devices extra note kiosk foo].each do |key|
         expect(json).not_to include("\"#{key}\"")
       end
     end

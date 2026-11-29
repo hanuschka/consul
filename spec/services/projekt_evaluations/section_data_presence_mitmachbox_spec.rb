@@ -14,7 +14,9 @@ describe ProjektEvaluations::SectionDataPresence do
       },
       "report" => {
         "hourly" => { "channels" => [{ "source" => "web", "location" => nil, "counts" => [0, 0, 4] }] },
-        "crosstabs" => [{ "question" => 1, "by" => "channel" }]
+        "crosstabs" => [{ "question" => 1, "by" => "channel" }],
+        "comparison" => { "rounds" => [{ "survey_id" => 7, "round_number" => 1 },
+                                         { "survey_id" => 9, "round_number" => 2 }] }
       }
     }
   end
@@ -42,7 +44,7 @@ describe ProjektEvaluations::SectionDataPresence do
   end
 
   it "shows every section for a phase with full data" do
-    expect(present_keys(full)).to eq(%w[kpis timeline channels hours languages questions crosstabs open_responses])
+    expect(present_keys(full)).to eq(%w[kpis timeline channels hours languages questions rounds crosstabs open_responses])
   end
 
   it "keeps only the KPIs for a linked phase with zero responses" do
@@ -80,6 +82,33 @@ describe ProjektEvaluations::SectionDataPresence do
     stats["responses_total"] = 0
 
     expect(described_class.has_data?(full, "questions")).to be(false)
+  end
+
+  describe "the rounds section" do
+    it "needs a comparison with at least two rounds" do
+      expect(described_class.has_data?(full, "rounds")).to be(true)
+    end
+
+    it "is hidden for a comparison of one round" do
+      stats["report"]["comparison"] = { "rounds" => [{ "survey_id" => 9 }] }
+
+      expect(described_class.has_data?(full, "rounds")).to be(false)
+    end
+
+    it "is hidden for comparison null (round 1), a missing comparison and anything that is not a hash" do
+      [nil, "x", [], {}].each do |value|
+        stats["report"]["comparison"] = value
+
+        expect(described_class.has_data?(full, "rounds")).to be(false), value.inspect
+      end
+
+      stats["report"].delete("comparison")
+      expect(described_class.has_data?(full, "rounds")).to be(false)
+    end
+
+    it "is hidden for a phase without stats" do
+      expect(described_class.has_data?({ "phase_type" => type }, "rounds")).to be(false)
+    end
   end
 
   it "is false for keys the Mitmachbox phase does not have" do

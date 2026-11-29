@@ -77,6 +77,12 @@
     <% end %>
   <% end %>
 
+  <% if show_block.call("rounds") %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("rounds") do %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/rounds", rounds: mitmachbox_evaluation_rounds(report["comparison"]) %>
+    <% end %>
+  <% end %>
+
   <% if show_crosstabs %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("crosstabs") do %>
       <%= render "adm/projekts/projekts/evaluation/mitmachbox/crosstabs",

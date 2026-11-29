@@ -363,11 +363,26 @@ module Adm::Projekts::MitmachboxTafelActions
 
     # result: the refusal came from the result board's dialog, which then
     # opens again instead of the board's.
+    #
+    # Without that dialog on the page (the key figures were withdrawn in the
+    # meantime, ordering went off) nothing could show the reason: the tab
+    # opens with it as the flash.
     def render_tafel_order_failure(project, form, lines, result: false)
       @breadcrumbs = mitmachbox_breadcrumbs(t("adm.projekts.phases.mitmachbox_tafel.title"))
       prepare_tafel(project, order_form: form, order_failure: lines)
+      return redirect_to(tafel_tab_path, alert: Array(lines).join(" ")) if result && !tafel_result_dialog?(project)
+
       @tafel_order_result = result
       render :mitmachbox_tafel
+    end
+
+    # Whether the result section renders its order dialog (as
+    # _result_tafel.html.erb decides), after prepare_tafel.
+    def tafel_result_dialog?(project)
+      return false if @result_tafel_unreachable || !@result_tafel.to_h["available"]
+      return false unless @tafel_order_options.to_h["enabled"] && @tafel_orders_error.blank?
+
+      @tafel_order_options.to_h["kinds"].to_h[tafel_print_kind(project, result: true)].present?
     end
 
     def tafel_form_from_project(project)
@@ -601,8 +616,9 @@ module Adm::Projekts::MitmachboxTafelActions
 
     # Codes with a text of their own (for the result board) that the project
     # board still answers with the platform's message: it names the block
-    # that does not fit.
-    PLATFORM_TEXT_CODES = %w[tafel_text_overflow].freeze
+    # that does not fit, or says that this project prints no foil (the
+    # result foil's text would name the wrong one).
+    PLATFORM_TEXT_CODES = %w[tafel_text_overflow not_a_foil_project].freeze
 
     # The text of a known code (the board-specific one for a foreign project),
     # else the German message the platform sends for a 422, else the generic

@@ -34,18 +34,20 @@
             <div>
               <%= label_tag "insights_value_#{index}", t("#{scope}.value"), class: "kern-label" %>
               <%= text_field_tag "insights[figures][][value]", figure["value"], id: "insights_value_#{index}",
-                    maxlength: limits["value"], size: 10, class: "kern-form-input__input" %>
+                    maxlength: limits["value"], size: 10, class: "kern-form-input__input",
+                    aria: { describedby: ("insights_unverified_#{index}" if figure["unverified"]) } %>
             </div>
             <div class="flex-grow-1">
               <%= label_tag "insights_label_#{index}", t("#{scope}.label"), class: "kern-label" %>
               <%= text_field_tag "insights[figures][][label]", figure["label"], id: "insights_label_#{index}",
                     maxlength: limits["label"], class: "kern-form-input__input" %>
             </div>
-            <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-insights#remove">
+            <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-insights#remove"
+                    aria-label="<%= t("#{scope}.remove") %> (<%= index + 1 %>)">
               <span class="kern-label"><%= t("#{scope}.remove") %></span>
             </button>
             <% if figure["unverified"] %>
-              <p class="kern-body kern-body--small w-100 mb-0"><%= t("#{scope}.unverified") %></p>
+              <p class="kern-body kern-body--small w-100 mb-0" id="insights_unverified_<%= index %>"><%= t("#{scope}.unverified") %></p>
             <% end %>
           </div>
           </div>
@@ -61,11 +63,13 @@
         <div class="d-flex flex-wrap gap-3">
           <%= kern_button type: :submit, text: t("#{scope}.approve"), icon: "check_circle",
                 name: "commit_action", value: "approve" %>
-          <%= kern_button type: :submit, text: t("#{scope}.save"), style: :secondary,
-                name: "commit_action", value: "save" %>
+          <%# An approved set has no plain save: it would withdraw the release, as withdraw does. %>
           <% if card[:status] == "approved" %>
             <%= kern_button type: :submit, text: t("#{scope}.withdraw"), style: :secondary,
                   name: "commit_action", value: "withdraw" %>
+          <% else %>
+            <%= kern_button type: :submit, text: t("#{scope}.save"), style: :secondary,
+                  name: "commit_action", value: "save" %>
           <% end %>
         </div>
       <% end %>

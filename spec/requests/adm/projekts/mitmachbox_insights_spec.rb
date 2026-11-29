@@ -106,6 +106,28 @@ describe "Mitmachbox key figures of a phase", type: :request do
         expect(rows[0].text).not_to include(t_ins("unverified"))
         expect(rows[1].text).to include(t_ins("unverified"))
       end
+
+      it "offers release and withdraw only, because a plain save would withdraw the release" do
+        get tab_path
+
+        buttons = Nokogiri::HTML(response.body).css("#mitmachbox-insights button[name=commit_action]")
+        expect(buttons.map { |button| button["value"] }).to eq(%w[approve withdraw])
+        expect(buttons.map(&:text).join).to include(t_ins("approve"), t_ins("withdraw"))
+        expect(buttons.map(&:text).join).not_to include(t_ins("save"))
+      end
+
+      it "ties the unverified mark to its value input and names each remove button by its row" do
+        get tab_path
+
+        rows = Nokogiri::HTML(response.body).css("[data-mitmachbox-insights-row]")
+        mark = rows[1].at_css("p[id='insights_unverified_1']")
+        expect(mark.text).to include(t_ins("unverified"))
+        expect(rows[1].at_css("#insights_value_1")["aria-describedby"]).to eq("insights_unverified_1")
+        expect(rows[0].at_css("#insights_value_0")["aria-describedby"]).to be_nil
+
+        labels = rows.map { |row| row.at_css("button[data-action$='remove']")["aria-label"] }
+        expect(labels).to eq((1..4).map { |n| "#{t_ins('remove')} (#{n})" })
+      end
     end
 
     context "with a draft" do
@@ -113,11 +135,13 @@ describe "Mitmachbox key figures of a phase", type: :request do
         { "insights" => { "status" => "draft", "content" => { "headline" => [{ "value" => "5", "label" => "Orte" }] } } }
       end
 
-      it "shows the draft status and no withdraw button" do
+      it "shows the draft status, the save button and no withdraw button" do
         get tab_path
 
         expect(response.body).to include(t_ins("status_draft"))
         expect(response.body).not_to include(t_ins("withdraw"))
+        buttons = Nokogiri::HTML(response.body).css("#mitmachbox-insights button[name=commit_action]")
+        expect(buttons.map { |button| button["value"] }).to eq(%w[approve save])
         expect(figure_inputs(response.body).first).to eq(%w[5 Orte])
       end
     end
@@ -238,6 +262,10 @@ describe "Mitmachbox key figures of a phase", type: :request do
       patch save_path, params: { insights: { figures: "x" }, commit_action: "approve" }
       expect(flash[:alert]).to eq(t_ins("empty"))
 
+      patch save_path, params: { insights: "x", commit_action: "approve" }
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq(t_ins("empty"))
+
       expect(reports_resource).not_to have_received(:update_insights)
     end
 
@@ -264,7 +292,8 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
     it "neither shows the card nor saves without the right to update the phase" do
       get tab_path
-      expect(response.body).not_to include(t_ins("title")) if response.ok?
+      expect(response).to have_http_status(:redirect)
+      expect(reports_resource).not_to have_received(:find)
 
       patch save_path, params: { insights: { figures: [{ value: "1", label: "x" }] }, commit_action: "approve" }
       expect(response).to have_http_status(:found)

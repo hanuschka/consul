@@ -57,8 +57,13 @@ module Adm::Projekts::MitmachboxResultTafelActions
     authorize_phase(:update?)
     return unless tafel_available_or_redirect
 
+    # No survey at all would leave the board without a source, and Consul
+    # cannot undo that for a board that is then unavailable.
+    ids = result_source_ids_from_params
+    return redirect_to(tafel_tab_path, alert: t("#{RESULT_TAFEL_SCOPE}.sources_empty")) if ids.empty?
+
     client = mitmachbox_client
-    client.project_results.update_sources(tafel_project_id(client), result_source_ids_from_params)
+    client.project_results.update_sources(tafel_project_id(client), ids)
 
     redirect_to tafel_tab_path, notice: t("#{RESULT_TAFEL_SCOPE}.sources_saved")
   rescue Mitmachbox::Error => e
@@ -124,9 +129,10 @@ module Adm::Projekts::MitmachboxResultTafelActions
   private
 
     # For the Tafel tab, once per render (called by prepare_tafel): sets
-    # @result_tafel (the platform's board) and, when it is available,
-    # @project_results (its sources), or @result_tafel_unreachable. A failure
-    # leaves the rest of the tab usable.
+    # @result_tafel (the platform's board), @project_results (its sources, also
+    # while the board is unavailable: a selection that leaves no survey must
+    # be changeable) and, when the board is available, @result_social, or
+    # @result_tafel_unreachable. A failure leaves the rest of the tab usable.
     def load_result_tafel(project)
       @result_tafel = nil
       @project_results = nil
@@ -136,12 +142,13 @@ module Adm::Projekts::MitmachboxResultTafelActions
       results = mitmachbox_client.project_results
       board = results.result_tafel(project["id"])
       @result_tafel = board.is_a?(Hash) ? board : { "available" => false }
-      return unless @result_tafel["available"]
 
       # Without the sources or the graphics the board can still be edited:
       # the source list is left out, the photo block offers its downloads
       # without a choice of backdrop.
       @project_results = result_optional_read("result sources") { results.find(project["id"]) }
+      return unless @result_tafel["available"]
+
       @result_social = result_optional_read("social graphics") { results.social_graphics(project["id"]) }
     rescue Mitmachbox::Error => e
       Rails.logger.warn("[Mitmachbox] Reading the result board for phase ##{@projekt_phase.id} failed: #{e.class}")

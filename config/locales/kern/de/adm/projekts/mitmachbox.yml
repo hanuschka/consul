@@ -99,6 +99,7 @@ de:
           sources: Diese Umfragen fließen ein
           save_sources: Auswahl speichern
           sources_saved: Auswahl gespeichert.
+          sources_empty: Bitte mindestens eine Umfrage auswählen.
           fields:
             platform_header: Kopfzeile
             headline: Überschrift
@@ -116,6 +117,7 @@ de:
           download_pdf: PDF herunterladen
           download_foil_pdf: Ergebnis-Folie als PDF
           foil_preview_hint: "Für die Ergebnis-Folie gibt es keine Bildvorschau. Das PDF zeigt den Stand nach dem Speichern."
+          preview_overflow_hint: Ist ein Text zu lang für die Tafel, nennt der PDF-Download den Grund.
         mitmachbox_rounds:
           title: Runden
           intro: Eine neue Runde ist eine weitere Mitmachbox-Phase in diesem Projekt mit den Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit kommen nicht mit; später lassen sich die Runden in der Auswertung vergleichen.

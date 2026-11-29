@@ -2,6 +2,10 @@
 <% foil = @tafel_project["tafel_source"].to_s == "foil" %>
 <% board = @result_tafel || {} %>
 <% limits = board["limits"].is_a?(Hash) ? board["limits"] : {} %>
+<%# The surveys the board draws on. Listed when there is a choice, and also when the selection left the board without any survey (then it is unavailable): the way back. %>
+<% sources = Array(@project_results.is_a?(Hash) ? @project_results["sources"] : nil)
+             .select { |source| source.is_a?(Hash) && source["selectable"] } %>
+<% show_sources = sources.size > 1 || (sources.any? && sources.none? { |source| source["selected"].present? }) %>
 
 <section class="mt-5" id="mitmachbox-result-tafel" aria-labelledby="result-tafel-title">
   <h2 id="result-tafel-title" class="kern-title kern-title--small fs-4 mb-3"><%= t("#{scope}.#{foil ? 'title_foil' : 'title'}") %></h2>
@@ -10,6 +14,7 @@
     <p class="kern-body"><%= t("#{scope}.unreachable") %></p>
   <% elsif !board["available"] %>
     <p class="kern-body"><%= t("#{scope}.unavailable") %></p>
+    <%= render "adm/projekts/phases/mitmachbox_tafel/result_sources", scope: scope, sources: sources if show_sources %>
   <% else %>
     <%
       saved = board["content"].is_a?(Hash) ? board["content"] : {}
@@ -21,8 +26,6 @@
       rows = Adm::Projekts::MitmachboxResultTafelActions::RESULT_TAFEL_MAX_FIGURES
       shown = [figures.size, 3].max
       options = Array(board["figure_options"]).select { |option| option.is_a?(Hash) }
-      sources = Array(@project_results.is_a?(Hash) ? @project_results["sources"] : nil)
-                .select { |source| source.is_a?(Hash) && source["selectable"] }
     %>
 
     <div class="d-flex flex-column gap-3 mb-4">
@@ -34,21 +37,7 @@
       <% end %>
     </div>
 
-    <% if sources.size > 1 %>
-      <%= form_with url: mitmachbox_result_sources_adm_projekts_phase_path(@projekt_phase), method: :patch, class: "mb-5" do %>
-        <fieldset class="kern-fieldset">
-          <legend class="kern-label mb-2"><%= t("#{scope}.sources") %></legend>
-          <% sources.each do |source| %>
-            <div class="kern-form-check mb-2">
-              <%= check_box_tag "survey_ids[]", source["survey_id"], source["selected"].present?,
-                    id: "result_source_#{source['survey_id']}", class: "kern-form-check__input" %>
-              <%= label_tag "result_source_#{source['survey_id']}", source["title"].to_s, class: "kern-label" %>
-            </div>
-          <% end %>
-        </fieldset>
-        <%= kern_button type: :submit, text: t("#{scope}.save_sources"), style: :secondary %>
-      <% end %>
-    <% end %>
+    <%= render "adm/projekts/phases/mitmachbox_tafel/result_sources", scope: scope, sources: sources if show_sources %>
 
     <div class="kern-row">
       <div class="kern-col-12 kern-col-md-7 mb-5">
@@ -88,7 +77,7 @@
                     <div class="kern-form-input__select-wrapper">
                       <select id="result_tafel_take_over_<%= index %>" class="kern-form-input__select"
                               data-action="change->adm--mitmachbox-result-tafel#takeOver">
-                        <option value=""></option>
+                        <option value=""><%= t("#{scope}.take_over") %></option>
                         <% options.each_with_index do |option, position| %>
                           <% title = option["survey_title"].presence %>
                           <option value="<%= position %>" data-value="<%= option['value'] %>" data-label="<%= option['label'] %>"><%= [option["value"], option["label"]].compact_blank.join(" · ") %><%= " (#{title})" if title %></option>
@@ -124,16 +113,17 @@
         <% if foil %>
           <p class="kern-body mb-4"><%= t("#{scope}.foil_preview_hint") %></p>
           <%= kern_link_button mitmachbox_result_tafel_pdf_adm_projekts_phase_path(@projekt_phase, kind: "foil"),
-                text: t("#{scope}.download_foil_pdf"), icon: "download", style: :primary %>
+                text: t("#{scope}.download_foil_pdf"), icon: "download", style: :primary, data: { turbo: false } %>
         <% else %>
           <div class="mb-4">
             <img src="<%= mitmachbox_result_tafel_preview_adm_projekts_phase_path(@projekt_phase, v: board["updated_at"]) %>"
                  alt="<%= t("#{scope}.title") %>" style="max-width: 100%; height: auto; display: block;"
-                 onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
+                 onerror="this.hidden = true; this.nextElementSibling.hidden = false; this.nextElementSibling.nextElementSibling.hidden = false;">
             <p class="kern-body" hidden><%= t("adm.projekts.phases.mitmachbox_tafel.preview.unavailable") %></p>
+            <p class="kern-body kern-body--small" hidden><%= t("#{scope}.preview_overflow_hint") %></p>
           </div>
           <%= kern_link_button mitmachbox_result_tafel_pdf_adm_projekts_phase_path(@projekt_phase),
-                text: t("#{scope}.download_pdf"), icon: "download", style: :primary %>
+                text: t("#{scope}.download_pdf"), icon: "download", style: :primary, data: { turbo: false } %>
         <% end %>
 
         <%# The orders section above says when ordering is off or unreachable. %>

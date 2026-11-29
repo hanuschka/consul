@@ -25,8 +25,10 @@
 
   <div class="d-flex flex-column align-items-start gap-2">
     <%= kern_link_button mitmachbox_tafel_pdf_adm_projekts_phase_path(@projekt_phase, **file_params),
-          text: t("#{scope}.download.#{foil ? 'foil_pdf' : 'pdf'}"), icon: "download", style: :primary %>
+          text: t("#{scope}.download.#{foil ? 'foil_pdf' : 'pdf'}"), icon: "download", style: :primary,
+          data: { turbo: false } %>
     <%= kern_link_button mitmachbox_tafel_template_adm_projekts_phase_path(@projekt_phase, **file_params),
-          text: t("#{scope}.download.#{foil ? 'foil_template' : 'template'}"), icon: "download", style: :secondary %>
+          text: t("#{scope}.download.#{foil ? 'foil_template' : 'template'}"), icon: "download", style: :secondary,
+          data: { turbo: false } %>
   </div>
 </section>

@@ -99,6 +99,7 @@ en:
           sources: These surveys are included
           save_sources: Save selection
           sources_saved: Selection saved.
+          sources_empty: Please select at least one survey.
           fields:
             platform_header: Header
             headline: Headline
@@ -116,6 +117,7 @@ en:
           download_pdf: Download PDF
           download_foil_pdf: Result foil as PDF
           foil_preview_hint: "There is no image preview for the result foil. The PDF shows the state after saving."
+          preview_overflow_hint: If a text is too long for the board, the PDF download names the reason.
         mitmachbox_rounds:
           title: Rounds
           intro: A new round is another Mitmachbox phase in this project with the questions of the published version. Answers, boxes and run dates do not carry over; the rounds can be compared in the evaluation later.

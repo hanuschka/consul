@@ -94,7 +94,8 @@ module Adm::Projekts::MitmachboxInsightsActions
     end
 
     def insights_figures_from_params
-      rows = params.dig(:insights, :figures)
+      insights = params[:insights]
+      rows = insights.is_a?(ActionController::Parameters) ? insights[:figures] : nil
       rows = rows.values if rows.is_a?(ActionController::Parameters)
       return [] unless rows.is_a?(Array)
 

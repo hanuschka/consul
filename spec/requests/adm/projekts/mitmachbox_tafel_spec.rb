@@ -48,7 +48,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
                     list: { "data" => [], "options" => { "enabled" => false } }, create: {})
   end
   let(:project_results) do
-    instance_double(Mitmachbox::Resources::ProjectResults, result_tafel: { "available" => false })
+    instance_double(Mitmachbox::Resources::ProjectResults, result_tafel: { "available" => false },
+                                                           find: { "sources" => [] })
   end
   let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, projects: projects, print_orders: print_orders, project_results: project_results) }
   let(:configured) { true }
@@ -515,6 +516,13 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(page).to have_css("a[href='#{template_path}']", text: t_tafel("download.template"))
     end
 
+    it "keeps the download links out of Turbo, which would prefetch and fetch twice" do
+      page = tab
+
+      expect(page).to have_css("a[href='#{pdf_path}'][data-turbo='false']")
+      expect(page).to have_css("a[href='#{template_path}'][data-turbo='false']")
+    end
+
     it "proxies the board PDF as an attachment" do
       get pdf_path
 
@@ -553,6 +561,17 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
       expect(response).to redirect_to(tab_path)
       expect(flash[:alert]).to eq "Der Text passt nicht in seinen Block."
+    end
+
+    it "keeps the platform's message for not_a_foil_project, which also names the project's own foil" do
+      allow(projects).to receive(:tafel_pdf).and_raise(
+        platform_error("not_a_foil_project", "Dieses Projekt druckt keine Folie.")
+      )
+
+      get pdf_path
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq "Dieses Projekt druckt keine Folie."
     end
 
     it "shows the shared file text when the platform cannot render" do
@@ -1553,6 +1572,37 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
         it "offers no result order" do
           expect(tab).to have_no_css("dialog##{result_dialog_id}", visible: :all)
+        end
+
+        it "still says why a refused result order failed, since no dialog can show it" do
+          allow(print_orders).to receive(:create).and_raise(
+            platform_error("insights_not_approved", "Keine Kernaussagen freigegeben.")
+          )
+
+          post order_path, params: order_params.merge(result: "1")
+
+          expect(response).to redirect_to(tab_path)
+          expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.insights_not_approved", locale: :de)
+        end
+
+        it "joins several reasons with a space" do
+          allow(print_orders).to receive(:create).and_raise(
+            platform_error("result_tafel_incomplete", "x", details: { "errors" => ["Es fehlt: So geht es weiter"] })
+          )
+
+          post order_path, params: order_params.merge(result: "1")
+
+          expect(response).to redirect_to(tab_path)
+          expect(flash[:alert]).to include("Es fehlt: So geht es weiter")
+        end
+
+        it "still renders a refused board order in its own dialog" do
+          allow(print_orders).to receive(:create).and_raise(platform_error("tafel_invalid"))
+
+          post order_path, params: order_params
+
+          expect(response).to have_http_status(:ok)
+          expect(order_dialog(Capybara.string(response.body))["data-mitmachbox-dialog-auto-open-value"]).to eq "true"
         end
       end
 

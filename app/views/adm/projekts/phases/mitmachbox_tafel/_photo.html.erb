@@ -14,7 +14,7 @@
       <div class="kern-col-12 kern-col-md-6 mb-4">
         <p class="kern-body mb-3"><%= t("#{scope}.box_image_hint") %></p>
         <%= kern_link_button mitmachbox_result_box_image_adm_projekts_phase_path(@projekt_phase),
-              text: t("#{scope}.box_image"), icon: "download", style: :secondary %>
+              text: t("#{scope}.box_image"), icon: "download", style: :secondary, data: { turbo: false } %>
       </div>
     <% end %>
 

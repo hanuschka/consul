@@ -51,6 +51,7 @@ describe "Adm Mitmachbox result board", type: :request do
                     result_tafel: result_tafel, find: results, update_result_tafel: result_tafel,
                     update_sources: results, result_tafel_png: "RESULTPNG",
                     social_graphics: { "graphics" => [], "press" => [], "backdrops" => {} },
+                    social_graphic_png: "PRESSPNG",
                     result_tafel_pdf: "%PDF ergebnis", result_foil_pdf: "%PDF ergebnisfolie")
   end
   let(:client) do
@@ -94,7 +95,8 @@ describe "Adm Mitmachbox result board", type: :request do
       expect(response).to have_http_status(:ok)
       expect(section(response.body).text).to include(t_res("title"), t_res("unavailable"))
       expect(field(response.body, "result_tafel[headline]")).to be_nil
-      expect(project_results).not_to have_received(:find)
+      expect(project_results).to have_received(:find).with(3)
+      expect(project_results).not_to have_received(:social_graphics)
     end
 
     it "offers the saved board with the platform's limits and the preview" do
@@ -115,7 +117,31 @@ describe "Adm Mitmachbox result board", type: :request do
       expect(section(body).css("option").map(&:text)).to include("412 · Teilnahmen (Spielplatz)", "9 · Tage (Spielplatz)")
       expect(section(body).at_css("img")["src"]).to start_with(preview_path)
       expect(section(body).text).to include(t_res("download_pdf"))
+
+      # Downloads render on the platform: Turbo must neither prefetch nor fetch twice.
+      expect(section(body).at_css("a[href='#{pdf_path}']")["data-turbo"]).to eq("false")
       expect(section(body).text).not_to include(t_res("sources"))
+    end
+
+    it "labels the empty option of the take-over select and tells where an overflow is named" do
+      get tab_path
+
+      select = section(response.body).at_css("select#result_tafel_take_over_0")
+      expect(select.at_css("option[value='']").text.strip).to eq(t_res("take_over"))
+
+      hidden = section(response.body).css("p[hidden]").map { |note| note.text.strip }
+      expect(hidden).to eq([I18n.t("adm.projekts.phases.mitmachbox_tafel.preview.unavailable", locale: :de),
+                            t_res("preview_overflow_hint")])
+      expect(section(response.body).at_css("img")["onerror"]).to include("nextElementSibling")
+    end
+
+    it "has the copy for the overflow hint in both languages" do
+      expect(t_res("preview_overflow_hint")).to eq("Ist ein Text zu lang für die Tafel, nennt der PDF-Download den Grund.")
+      expect(I18n.t("adm.projekts.phases.mitmachbox_result_tafel.preview_overflow_hint", locale: :en))
+        .to eq("If a text is too long for the board, the PDF download names the reason.")
+      expect(t_res("sources_empty")).to eq("Bitte mindestens eine Umfrage auswählen.")
+      expect(I18n.t("adm.projekts.phases.mitmachbox_result_tafel.sources_empty", locale: :en))
+        .to eq("Please select at least one survey.")
     end
 
     it "prefills an unsaved board" do
@@ -144,6 +170,8 @@ describe "Adm Mitmachbox result board", type: :request do
       it "shows the result foil without header, picture or preview image" do
         get tab_path
 
+        expect(section(response.body).at_css("a[href='#{pdf_path}?kind=foil']")["data-turbo"]).to eq("false")
+
         body = response.body
         expect(section(body).text).to include(t_res("title_foil"), t_res("foil_preview_hint"), t_res("download_foil_pdf"))
         expect(field(body, "result_tafel[platform_header]")).to be_nil
@@ -165,6 +193,63 @@ describe "Adm Mitmachbox result board", type: :request do
       boxes = section(response.body).css("input[name='survey_ids[]']")
       expect(section(response.body).text).to include(t_res("sources"))
       expect(boxes.map { |box| [box["value"], box["checked"].present?] }).to eq([["7", true], ["8", false]])
+    end
+
+    it "shows the list while the board is unavailable and no survey is selected, so the choice can be undone" do
+      allow(project_results).to receive(:result_tafel).and_return("available" => false, "limits" => limits)
+      allow(project_results).to receive(:find).and_return(
+        "available" => false,
+        "sources" => [{ "survey_id" => 7, "title" => "Runde 1", "selectable" => true, "selected" => false }]
+      )
+
+      get tab_path
+
+      boxes = section(response.body).css("input[name='survey_ids[]']")
+      expect(boxes.map { |box| [box["value"], box["checked"].present?] }).to eq([["7", false]])
+      expect(section(response.body).text).to include(t_res("unavailable"), t_res("sources"))
+      expect(field(response.body, "result_tafel[headline]")).to be_nil
+    end
+
+    it "shows the list while the board is unavailable and several surveys can be chosen" do
+      allow(project_results).to receive(:result_tafel).and_return("available" => false, "limits" => limits)
+      allow(project_results).to receive(:find).and_return(
+        "available" => false,
+        "sources" => [{ "survey_id" => 7, "title" => "Runde 1", "selectable" => true, "selected" => true },
+                      { "survey_id" => 8, "title" => "Runde 2", "selectable" => true, "selected" => false }]
+      )
+
+      get tab_path
+
+      expect(section(response.body).css("input[name='survey_ids[]']").size).to eq(2)
+    end
+
+    it "shows no list while the board is unavailable and nothing can be chosen" do
+      allow(project_results).to receive(:result_tafel).and_return("available" => false, "limits" => limits)
+      allow(project_results).to receive(:find).and_return(
+        "available" => false,
+        "sources" => [{ "survey_id" => 7, "title" => "Runde 1", "selectable" => false, "selected" => false }]
+      )
+
+      get tab_path
+
+      expect(section(response.body).css("input[name='survey_ids[]']")).to be_empty
+    end
+
+    it "shows the hint when the sources cannot be read while the board is unavailable" do
+      allow(project_results).to receive(:result_tafel).and_return("available" => false, "limits" => limits)
+      allow(project_results).to receive(:find).and_raise(Mitmachbox::ConnectionError.new)
+
+      get tab_path
+
+      expect(response).to have_http_status(:ok)
+      expect(section(response.body).text).to include(t_res("unavailable"))
+      expect(section(response.body).css("input[name='survey_ids[]']")).to be_empty
+    end
+
+    it "keeps a single selected survey out of the list while the board is available" do
+      get tab_path
+
+      expect(section(response.body).css("input[name='survey_ids[]']")).to be_empty
     end
 
     it "keeps the tab when the platform does not answer for the board" do
@@ -257,6 +342,19 @@ describe "Adm Mitmachbox result board", type: :request do
       expect(field(response.body, "result_tafel[dank]")["value"]).to eq("Danke")
     end
 
+    it "shows the board text with the typed values when a text does not fit the board" do
+      allow(project_results).to receive(:update_result_tafel).and_raise(
+        Mitmachbox::ValidationError.new("x", http_status: 422, api_code: "tafel_text_overflow",
+                                             api_message: "Ein Text passt nicht in seinen Block.")
+      )
+
+      patch save_path, params: params
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(section(response.body).text).to include(I18n.t("adm.projekts.mitmachbox.errors.tafel_text_overflow", locale: :de))
+      expect(field(response.body, "result_tafel[headline]")["value"]).to eq("Ergebnis")
+    end
+
     it "goes back with a flash on any other failure" do
       allow(project_results).to receive(:update_result_tafel).and_raise(Mitmachbox::ConnectionError.new)
 
@@ -281,6 +379,20 @@ describe "Adm Mitmachbox result board", type: :request do
 
       expect(project_results).to have_received(:update_sources).with(3, [7, 8])
       expect(response).to redirect_to(tab_path)
+    end
+
+    it "refuses an empty selection without calling the platform, which would take the board away" do
+      patch sources_path
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq(t_res("sources_empty"))
+
+      patch sources_path, params: { survey_ids: [] }
+      expect(flash[:alert]).to eq(t_res("sources_empty"))
+
+      patch sources_path, params: { survey_ids: %w[x] }
+      expect(flash[:alert]).to eq(t_res("sources_empty"))
+
+      expect(project_results).not_to have_received(:update_sources)
     end
 
     it "maps a refusal" do
@@ -365,7 +477,7 @@ describe "Adm Mitmachbox result board", type: :request do
       block = photo(response.body)
       expect(block.text).to include(t_photo("title"), t_photo("box_image"), t_photo("box_image_hint"),
                                     t_photo("press"), t_photo("press_hint"), t_photo("backdrop"))
-      expect(block.at_css("a[href='#{box_image_path}']")).to be_present
+      expect(block.at_css("a[href='#{box_image_path}']")["data-turbo"]).to eq("false")
 
       radios = block.css("input[type=radio][name=backdrop]")
       expect(radios.map { |radio| radio["value"] }).to eq(%w[marktplatz park allee])
@@ -468,15 +580,24 @@ describe "Adm Mitmachbox result board", type: :request do
     end
 
     it "refuses every action without the right to update the phase" do
-      patch save_path, params: { result_tafel: { headline: "x" } }
-      expect(response).to have_http_status(:found)
-      expect(response).not_to redirect_to(tab_path)
+      requests = [
+        -> { patch save_path, params: { result_tafel: { headline: "x" } } },
+        -> { patch sources_path, params: { survey_ids: %w[7] } },
+        -> { get preview_path },
+        -> { get pdf_path },
+        -> { get mitmachbox_result_box_image_adm_projekts_phase_path(projekt_phase) },
+        -> { get mitmachbox_result_press_photo_adm_projekts_phase_path(projekt_phase) }
+      ]
 
-      get pdf_path
-      expect(response).not_to have_http_status(:ok)
+      requests.each do |request|
+        instance_exec(&request)
+        expect(response).to have_http_status(:redirect)
+        expect(response.media_type).not_to start_with("image/")
+      end
 
-      expect(project_results).not_to have_received(:update_result_tafel)
-      expect(project_results).not_to have_received(:result_tafel_pdf)
+      %i[update_result_tafel update_sources result_tafel_png result_tafel_pdf social_graphic_png].each do |call|
+        expect(project_results).not_to have_received(call)
+      end
     end
   end
 end

@@ -28,8 +28,9 @@
             data: { controller: "adm--mitmachbox-insights" } do %>
         <% card[:figures].each_with_index do |figure, index| %>
           <% hidden = index >= [filled, 1].max %>
-          <div class="d-flex flex-wrap align-items-end gap-3 mb-3" data-mitmachbox-insights-row
-               data-adm--mitmachbox-insights-target="row" <%= "hidden" if hidden %>>
+          <%# hidden sits on a plain wrapper: d-flex (display: flex !important) would override it. %>
+          <div data-mitmachbox-insights-row data-adm--mitmachbox-insights-target="row" <%= "hidden" if hidden %>>
+          <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
             <div>
               <%= label_tag "insights_value_#{index}", t("#{scope}.value"), class: "kern-label" %>
               <%= text_field_tag "insights[figures][][value]", figure["value"], id: "insights_value_#{index}",
@@ -47,11 +48,11 @@
               <p class="kern-body kern-body--small w-100 mb-0"><%= t("#{scope}.unverified") %></p>
             <% end %>
           </div>
+          </div>
         <% end %>
 
-        <div class="mb-4">
-          <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-insights#add"
-                  data-adm--mitmachbox-insights-target="add" <%= "hidden" if filled >= card[:figures].size %>>
+        <div class="mb-4" data-adm--mitmachbox-insights-target="add" <%= "hidden" if filled >= card[:figures].size %>>
+          <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-insights#add">
             <span class="kern-label material-symbols-outlined" aria-hidden="true">add</span>
             <span class="kern-label"><%= t("#{scope}.add") %></span>
           </button>

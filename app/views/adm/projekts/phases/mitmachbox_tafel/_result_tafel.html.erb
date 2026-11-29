@@ -67,8 +67,9 @@
             <legend class="kern-label mb-2"><%= t("#{scope}.fields.kennzahlen") %></legend>
             <% rows.times do |index| %>
               <% figure = figures[index] || {} %>
-              <div class="kern-card kern-card--hug p-3 mb-3" data-result-tafel-row
-                   data-adm--mitmachbox-result-tafel-target="row" <%= "hidden" if index >= shown %>>
+              <%# hidden sits on a plain wrapper: display utilities would override it. %>
+              <div data-result-tafel-row data-adm--mitmachbox-result-tafel-target="row" <%= "hidden" if index >= shown %>>
+              <div class="kern-card kern-card--hug p-3 mb-3">
                 <div class="d-flex flex-wrap align-items-end gap-3">
                   <div>
                     <%= label_tag "result_tafel_value_#{index}", t("#{scope}.fields.value"), class: "kern-label" %>
@@ -97,12 +98,14 @@
                   </div>
                 <% end %>
               </div>
+              </div>
             <% end %>
-            <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-result-tafel#add"
-                    data-adm--mitmachbox-result-tafel-target="add" <%= "hidden" if shown >= rows %>>
-              <span class="kern-label material-symbols-outlined" aria-hidden="true">add</span>
-              <span class="kern-label"><%= t("#{scope}.add") %></span>
-            </button>
+            <div data-adm--mitmachbox-result-tafel-target="add" <%= "hidden" if shown >= rows %>>
+              <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-result-tafel#add">
+                <span class="kern-label material-symbols-outlined" aria-hidden="true">add</span>
+                <span class="kern-label"><%= t("#{scope}.add") %></span>
+              </button>
+            </div>
           </fieldset>
 
           <div class="kern-form-input mb-4">

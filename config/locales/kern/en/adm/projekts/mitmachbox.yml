@@ -80,6 +80,31 @@ en:
           approved: Key figures released.
           empty: Please enter at least one figure with a label.
           unreachable: The key figures cannot be reached right now. Please try again later.
+        mitmachbox_result_tafel:
+          title: Result board
+          title_foil: Result foil
+          unavailable: "The result board is available once the key figures of a Mitmachbox phase are released in the “Auswertung” tab."
+          unreachable: "The result board cannot be reached right now. Please try again later."
+          sources: These surveys are included
+          save_sources: Save selection
+          sources_saved: Selection saved.
+          fields:
+            platform_header: Header
+            headline: Headline
+            dank: Thanks
+            kennzahlen: Key figures
+            naechste_schritte: What happens next
+            value: Figure
+            label: Label
+          add: Add key figure
+          take_over: Take over from the key figures
+          naechste_schritte_hint: "What happens with the results and when. Required."
+          save: Save
+          saved: Result board saved.
+          stale: "The key figures have changed since the last save. Please check the figures."
+          download_pdf: Download PDF
+          download_foil_pdf: Result foil as PDF
+          foil_preview_hint: "There is no image preview for the result foil. The PDF shows the state after saving."
         mitmachbox_rounds:
           title: Rounds
           intro: A new round is another Mitmachbox phase in this project with the questions of the published version. Answers, boxes and run dates do not carry over; the rounds can be compared in the evaluation later.

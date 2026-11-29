@@ -301,6 +301,7 @@ module Adm::Projekts::MitmachboxTafelActions
       @tafel_order_form = order_form || tafel_order_form_from_defaults
       @tafel_order_failure = order_failure
       @tafel_order_open = order_failure.present?
+      load_result_tafel(project)
     end
 
     # The previous orders and the platform's options, loaded once per page

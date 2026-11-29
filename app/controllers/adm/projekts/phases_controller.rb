@@ -3,6 +3,7 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
   include Adm::Projekts::MitmachboxTafelActions
   include Adm::Projekts::MitmachboxResultsActions
   include Adm::Projekts::MitmachboxCrosstabActions
+  include Adm::Projekts::MitmachboxResultTafelActions
   include Adm::Projekts::MitmachboxInsightsActions
   include Adm::Projekts::MitmachboxSurveySync
   include Adm::Projekts::PhaseEvaluationLoading

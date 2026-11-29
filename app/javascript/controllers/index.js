@@ -308,6 +308,8 @@ import AdmMitmachboxTafelController from "./adm/mitmachbox_tafel_controller"
 application.register("adm--mitmachbox-tafel", AdmMitmachboxTafelController)
 import AdmMitmachboxInsightsController from "./adm/mitmachbox_insights_controller"
 application.register("adm--mitmachbox-insights", AdmMitmachboxInsightsController)
+import AdmMitmachboxResultTafelController from "./adm/mitmachbox_result_tafel_controller"
+application.register("adm--mitmachbox-result-tafel", AdmMitmachboxResultTafelController)
 
 import AdmMitmachboxColorController from "./adm/mitmachbox_color_controller"
 application.register("adm--mitmachbox-color", AdmMitmachboxColorController)

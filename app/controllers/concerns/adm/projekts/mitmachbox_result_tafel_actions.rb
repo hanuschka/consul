@@ -1,0 +1,148 @@
+# The result board („Ergebnis-Tafel“, for a Dauertafel the „Ergebnis-Folie“)
+# in the Tafel tab of a Mitmachbox phase. The platform builds it from the
+# released key figures of the project's surveys and renders picture and PDF;
+# Consul edits its texts and figures and chooses the surveys it draws on.
+# One board per platform project, so every Mitmachbox phase of a project
+# shows the same one.
+#
+# Included by PhasesController next to MitmachboxTafelActions, whose tab
+# loading (prepare_tafel), tafel_project_id and tafel_tab_path it uses.
+# No AI: the admin writes the texts, prefilled by the platform.
+module Adm::Projekts::MitmachboxResultTafelActions
+  extend ActiveSupport::Concern
+  include Adm::Projekts::MitmachboxErrorHandling
+
+  RESULT_TAFEL_SCOPE = "adm.projekts.phases.mitmachbox_result_tafel".freeze
+  RESULT_TAFEL_TEXT_KEYS = %w[platform_header headline dank naechste_schritte].freeze
+  # The platform takes three or four figures; a fifth row never reaches it.
+  RESULT_TAFEL_MAX_FIGURES = 4
+
+  # Saves texts and figures. A platform refusal (422) renders the tab again
+  # with the typed values and the German reason; any other failure goes back
+  # to the tab as a flash.
+  def mitmachbox_result_tafel
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    client = mitmachbox_client
+    project = client.projects.find(tafel_project_id(client))
+    content = result_tafel_content_from_params(foil: project["tafel_source"].to_s == "foil")
+
+    begin
+      client.project_results.update_result_tafel(project["id"], content: content)
+    rescue Mitmachbox::ValidationError => e
+      @breadcrumbs = mitmachbox_breadcrumbs(t("adm.projekts.phases.mitmachbox_tafel.title"))
+      prepare_tafel(project)
+      @result_tafel_form = content
+      @result_tafel_failure = mitmachbox_error_message(e)
+      render :mitmachbox_tafel, status: :unprocessable_entity and return
+    end
+
+    redirect_to tafel_tab_path, notice: t("#{RESULT_TAFEL_SCOPE}.saved")
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
+  end
+
+  # The surveys whose key figures the board draws on (offered when more than
+  # one has released figures).
+  def mitmachbox_result_sources
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    client = mitmachbox_client
+    client.project_results.update_sources(tafel_project_id(client), result_source_ids_from_params)
+
+    redirect_to tafel_tab_path, notice: t("#{RESULT_TAFEL_SCOPE}.sources_saved")
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
+  end
+
+  # As the board's preview: any failure is a 503 without a body, so the <img>
+  # fails and the section shows its fallback text.
+  def mitmachbox_result_tafel_preview
+    authorize_phase(:update?)
+    return head :service_unavailable unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+
+    client = mitmachbox_client
+    send_data client.project_results.result_tafel_png(tafel_project_id(client)), type: "image/png", disposition: "inline"
+  rescue Mitmachbox::Error
+    head :service_unavailable
+  end
+
+  def mitmachbox_result_tafel_pdf
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    client = mitmachbox_client
+    id = tafel_project_id(client)
+    pdf = tafel_foil? ? client.project_results.result_foil_pdf(id) : client.project_results.result_tafel_pdf(id)
+
+    send_data pdf, filename: "#{tafel_foil? ? 'ergebnis-folie' : 'ergebnis-tafel'}-#{@projekt_phase.id}.pdf",
+                   type: "application/pdf"
+  rescue Mitmachbox::Error => e
+    redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
+  end
+
+  private
+
+    # For the Tafel tab, once per render (called by prepare_tafel): sets
+    # @result_tafel (the platform's board) and, when it is available,
+    # @project_results (its sources), or @result_tafel_unreachable. A failure
+    # leaves the rest of the tab usable.
+    def load_result_tafel(project)
+      @result_tafel = nil
+      @project_results = nil
+      @result_tafel_unreachable = false
+
+      results = mitmachbox_client.project_results
+      board = results.result_tafel(project["id"])
+      @result_tafel = board.is_a?(Hash) ? board : { "available" => false }
+      return unless @result_tafel["available"]
+
+      begin
+        @project_results = results.find(project["id"])
+      rescue Mitmachbox::Error => e
+        # Without the sources the board can still be edited; the list is left out.
+        Rails.logger.warn("[Mitmachbox] Reading result sources for phase ##{@projekt_phase.id} failed: #{e.class}")
+      end
+    rescue Mitmachbox::Error => e
+      Rails.logger.warn("[Mitmachbox] Reading the result board for phase ##{@projekt_phase.id} failed: #{e.class}")
+      @result_tafel = nil
+      @result_tafel_unreachable = true
+    end
+
+    # The platform's content shape; a foil prints no header, so none is sent.
+    def result_tafel_content_from_params(foil:)
+      source = params[:result_tafel]
+      source = ActionController::Parameters.new unless source.is_a?(ActionController::Parameters)
+
+      keys = foil ? RESULT_TAFEL_TEXT_KEYS - ["platform_header"] : RESULT_TAFEL_TEXT_KEYS
+      content = keys.index_with { |key| result_tafel_text(source[key]) }
+      content["kennzahlen"] = result_tafel_figures(source[:kennzahlen])
+      content
+    end
+
+    def result_tafel_figures(rows)
+      rows = rows.values if rows.is_a?(ActionController::Parameters)
+      return [] unless rows.is_a?(Array)
+
+      rows.filter_map do |row|
+        next unless row.is_a?(ActionController::Parameters)
+
+        value = result_tafel_text(row[:value])
+        label = result_tafel_text(row[:label])
+        { "value" => value, "label" => label } unless value.empty? && label.empty?
+      end.first(RESULT_TAFEL_MAX_FIGURES)
+    end
+
+    def result_source_ids_from_params
+      ids = params[:survey_ids]
+      return [] unless ids.is_a?(Array)
+
+      ids.filter_map { |id| Integer(id, exception: false) if id.is_a?(String) }.uniq
+    end
+
+    def result_tafel_text(value)
+      value.is_a?(String) ? value.strip : ""
+    end
+end

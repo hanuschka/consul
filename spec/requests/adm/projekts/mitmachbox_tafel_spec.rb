@@ -47,7 +47,10 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     instance_double(Mitmachbox::Resources::PrintOrders,
                     list: { "data" => [], "options" => { "enabled" => false } }, create: {})
   end
-  let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, projects: projects, print_orders: print_orders) }
+  let(:project_results) do
+    instance_double(Mitmachbox::Resources::ProjectResults, result_tafel: { "available" => false })
+  end
+  let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, projects: projects, print_orders: print_orders, project_results: project_results) }
   let(:configured) { true }
 
   let(:tab_path) { mitmachbox_tafel_adm_projekts_phase_path(projekt_phase) }
@@ -960,7 +963,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         ]
       })
     end
-    let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, projects: projects, versions: versions, print_orders: print_orders) }
+    let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, projects: projects, versions: versions, print_orders: print_orders, project_results: project_results) }
     let(:drafted) do
       Mitmachbox::DraftTafelTexts::Result.new(
         { "platform_header" => "Stadt Entwurf", "headline" => "Entwurf Überschrift", "thema" => "Entwurf Thema.",

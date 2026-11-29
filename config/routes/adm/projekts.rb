@@ -85,6 +85,10 @@ namespace :adm do
         post :mitmachbox_tafel_upload
         delete :mitmachbox_tafel_upload
         post :mitmachbox_tafel_order
+        patch :mitmachbox_result_tafel
+        patch :mitmachbox_result_sources
+        get :mitmachbox_result_tafel_preview
+        get :mitmachbox_result_tafel_pdf
         get :mitmachbox_results
         get :mitmachbox_results_export
         get :mitmachbox_crosstab

@@ -1,0 +1,358 @@
+require "rails_helper"
+require "mitmachbox/error"
+
+# The section „Ergebnis-Tafel“ (or „Ergebnis-Folie“ for a Dauertafel) in the
+# Tafel tab of a Mitmachbox phase. The platform builds the board from the
+# released key figures and renders preview, PDF and picture; Consul edits the
+# texts and the figures and chooses the surveys it draws on.
+describe "Adm Mitmachbox result board", type: :request do
+  let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
+  let(:projekt) { create(:projekt) }
+  let!(:projekt_phase) { create(:mitmachbox_phase, projekt: projekt) }
+  let(:survey) { { "id" => 7, "title" => "Umfrage", "state" => "open", "project" => { "id" => 3 } } }
+
+  let(:tafel_source) { "design" }
+  let(:project) do
+    { "id" => 3, "content" => {}, "content_limits" => {}, "design" => {}, "brand_colors" => {},
+      "style_direction" => "klar", "style_directions" => [], "assets" => [], "tafel_source" => tafel_source,
+      "foil_source" => "generated", "design_errors" => [], "print_warnings" => [], "updated_at" => "2026-11-10T09:30:00Z" }
+  end
+
+  let(:limits) do
+    { "platform_header" => 60, "headline" => 40, "dank" => 80, "value" => 10, "label" => 70, "naechste_schritte" => 240 }
+  end
+  let(:saved_content) do
+    { "platform_header" => "Stadt Beispiel", "headline" => "Das haben Sie gesagt", "dank" => "Danke an 412 Menschen",
+      "kennzahlen" => [{ "value" => "412", "label" => "Teilnahmen" }, { "value" => "73 %", "label" => "mehr Schatten" },
+                       { "value" => "3", "label" => "Orte" }],
+      "naechste_schritte" => "Der Rat berät im Januar." }
+  end
+  let(:figure_options) do
+    [{ "value" => "412", "label" => "Teilnahmen", "survey_id" => 7, "survey_title" => "Spielplatz" },
+     { "value" => "9", "label" => "Tage", "survey_id" => 7, "survey_title" => "Spielplatz" }]
+  end
+  let(:result_tafel) do
+    { "available" => true, "saved" => true, "stale" => false, "content" => saved_content,
+      "prefill" => { "dank" => "Danke", "kennzahlen" => [] }, "figure_options" => figure_options,
+      "limits" => limits, "updated_at" => "2026-11-28T10:00:00Z" }
+  end
+  let(:results) do
+    { "available" => true,
+      "sources" => [{ "survey_id" => 7, "title" => "Spielplatz", "selectable" => true, "selected" => true }] }
+  end
+
+  let(:surveys) { instance_double(Mitmachbox::Resources::Surveys, find: survey) }
+  let(:projects) { instance_double(Mitmachbox::Resources::Projects, find: project, tafel_png: "PNG", foil_png: "FPNG") }
+  let(:print_orders) do
+    instance_double(Mitmachbox::Resources::PrintOrders, list: { "data" => [], "options" => { "enabled" => false } })
+  end
+  let(:project_results) do
+    instance_double(Mitmachbox::Resources::ProjectResults,
+                    result_tafel: result_tafel, find: results, update_result_tafel: result_tafel,
+                    update_sources: results, result_tafel_png: "RESULTPNG",
+                    result_tafel_pdf: "%PDF ergebnis", result_foil_pdf: "%PDF ergebnisfolie")
+  end
+  let(:client) do
+    instance_double(Mitmachbox::Client, surveys: surveys, projects: projects, print_orders: print_orders,
+                                        project_results: project_results)
+  end
+
+  let(:tab_path) { mitmachbox_tafel_adm_projekts_phase_path(projekt_phase) }
+  let(:save_path) { mitmachbox_result_tafel_adm_projekts_phase_path(projekt_phase) }
+  let(:sources_path) { mitmachbox_result_sources_adm_projekts_phase_path(projekt_phase) }
+  let(:preview_path) { mitmachbox_result_tafel_preview_adm_projekts_phase_path(projekt_phase) }
+  let(:pdf_path) { mitmachbox_result_tafel_pdf_adm_projekts_phase_path(projekt_phase) }
+
+  before do
+    allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
+    allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
+    allow(Mitmachbox).to receive(:configured?).and_return(true)
+    allow(Mitmachbox::Client).to receive(:new).and_return(client)
+    allow(Mitmachbox::TafelDefaults).to receive(:call).and_return(:skipped)
+    login_as(admin)
+  end
+
+  def t_res(key, **options)
+    I18n.t("adm.projekts.phases.mitmachbox_result_tafel.#{key}", locale: :de, **options)
+  end
+
+  def section(body)
+    Nokogiri::HTML(body).at_css("#mitmachbox-result-tafel")
+  end
+
+  def field(body, name)
+    section(body).at_css("[name='#{name}']")
+  end
+
+  describe "the section in the Tafel tab" do
+    it "shows the hint while no key figures are released" do
+      allow(project_results).to receive(:result_tafel).and_return("available" => false, "limits" => limits)
+
+      get tab_path
+
+      expect(response).to have_http_status(:ok)
+      expect(section(response.body).text).to include(t_res("title"), t_res("unavailable"))
+      expect(field(response.body, "result_tafel[headline]")).to be_nil
+      expect(project_results).not_to have_received(:find)
+    end
+
+    it "offers the saved board with the platform's limits and the preview" do
+      get tab_path
+
+      body = response.body
+      expect(field(body, "result_tafel[platform_header]")["value"]).to eq("Stadt Beispiel")
+      expect(field(body, "result_tafel[headline]")["maxlength"]).to eq("40")
+      expect(field(body, "result_tafel[dank]")["value"]).to eq("Danke an 412 Menschen")
+      expect(field(body, "result_tafel[naechste_schritte]").text.strip).to eq("Der Rat berät im Januar.")
+
+      values = section(body).css("input[name='result_tafel[kennzahlen][][value]']")
+      expect(values.size).to eq(4)
+      expect(values.map { |input| input["value"].to_s }).to eq(["412", "73 %", "3", ""])
+      expect(values.map { |input| input["maxlength"] }.uniq).to eq(["10"])
+      expect(section(body).css("input[name='result_tafel[kennzahlen][][label]']").first["maxlength"]).to eq("70")
+
+      expect(section(body).css("option").map(&:text)).to include("412 · Teilnahmen (Spielplatz)", "9 · Tage (Spielplatz)")
+      expect(section(body).at_css("img")["src"]).to start_with(preview_path)
+      expect(section(body).text).to include(t_res("download_pdf"))
+      expect(section(body).text).not_to include(t_res("sources"))
+    end
+
+    it "prefills an unsaved board" do
+      allow(project_results).to receive(:result_tafel).and_return(
+        result_tafel.merge("saved" => false, "content" => nil,
+                           "prefill" => { "dank" => "Danke an alle", "kennzahlen" => [{ "value" => "5", "label" => "Orte" }] })
+      )
+
+      get tab_path
+
+      expect(field(response.body, "result_tafel[dank]")["value"]).to eq("Danke an alle")
+      expect(section(response.body).css("input[name='result_tafel[kennzahlen][][value]']").first["value"]).to eq("5")
+    end
+
+    it "warns when the key figures changed since the last save" do
+      allow(project_results).to receive(:result_tafel).and_return(result_tafel.merge("stale" => true))
+
+      get tab_path
+
+      expect(section(response.body).text).to include(t_res("stale"))
+    end
+
+    context "on a Dauertafel" do
+      let(:tafel_source) { "foil" }
+
+      it "shows the result foil without header, picture or preview image" do
+        get tab_path
+
+        body = response.body
+        expect(section(body).text).to include(t_res("title_foil"), t_res("foil_preview_hint"), t_res("download_foil_pdf"))
+        expect(field(body, "result_tafel[platform_header]")).to be_nil
+        expect(section(body).at_css("img")).to be_nil
+        expect(section(body).at_css("a[href='#{pdf_path}?kind=foil']")).to be_present
+      end
+    end
+
+    it "lists the surveys to draw on when more than one has released figures" do
+      allow(project_results).to receive(:find).and_return(
+        "available" => true,
+        "sources" => [{ "survey_id" => 7, "title" => "Runde 1", "selectable" => true, "selected" => true },
+                      { "survey_id" => 8, "title" => "Runde 2", "selectable" => true, "selected" => false },
+                      { "survey_id" => 9, "title" => "Ohne Kernaussagen", "selectable" => false, "selected" => false }]
+      )
+
+      get tab_path
+
+      boxes = section(response.body).css("input[name='survey_ids[]']")
+      expect(section(response.body).text).to include(t_res("sources"))
+      expect(boxes.map { |box| [box["value"], box["checked"].present?] }).to eq([["7", true], ["8", false]])
+    end
+
+    it "keeps the tab when the platform does not answer for the board" do
+      allow(project_results).to receive(:result_tafel).and_raise(Mitmachbox::ConnectionError.new)
+
+      get tab_path
+
+      expect(response).to have_http_status(:ok)
+      expect(section(response.body).text).to include(t_res("unreachable"))
+      expect(response.body).to include(I18n.t("adm.projekts.phases.mitmachbox_tafel.source.title", locale: :de))
+    end
+
+    it "escapes the platform's texts" do
+      allow(project_results).to receive(:result_tafel).and_return(
+        result_tafel.merge("figure_options" => [{ "value" => "1", "label" => "<b>x</b>", "survey_title" => "<i>t</i>" }])
+      )
+
+      get tab_path
+
+      expect(response.body).not_to include("<b>x</b>")
+      expect(response.body).not_to include("<i>t</i>")
+    end
+
+    it "shows the shared hint in a second Mitmachbox phase" do
+      create(:mitmachbox_phase, projekt: projekt)
+
+      get tab_path
+
+      expect(response.body).to include(I18n.t("adm.projekts.phases.mitmachbox_tafel.shared_hint", locale: :de))
+      expect(section(response.body)).to be_present
+    end
+  end
+
+  describe "saving the board" do
+    let(:params) do
+      { result_tafel: { platform_header: "Stadt", headline: "Ergebnis", dank: "Danke",
+                        kennzahlen: [{ value: "412", label: "Teilnahmen" }, { value: "3", label: "Orte" },
+                                     { value: "9", label: "Tage" }, { value: "", label: "" }],
+                        naechste_schritte: "Im Januar" } }
+    end
+
+    it "sends the texts and the filled figures" do
+      patch save_path, params: params
+
+      expect(project_results).to have_received(:update_result_tafel).with(
+        3, content: { "platform_header" => "Stadt", "headline" => "Ergebnis", "dank" => "Danke",
+                      "kennzahlen" => [{ "value" => "412", "label" => "Teilnahmen" }, { "value" => "3", "label" => "Orte" },
+                                       { "value" => "9", "label" => "Tage" }],
+                      "naechste_schritte" => "Im Januar" }
+      )
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:notice]).to eq(t_res("saved"))
+    end
+
+    context "on a Dauertafel" do
+      let(:tafel_source) { "foil" }
+
+      it "sends no header" do
+        patch save_path, params: params
+
+        expect(project_results).to have_received(:update_result_tafel) do |_id, content:|
+          expect(content).not_to have_key("platform_header")
+        end
+      end
+    end
+
+    it "shows the platform's reasons with the typed values when the board is incomplete" do
+      allow(project_results).to receive(:update_result_tafel).and_raise(
+        Mitmachbox::ValidationError.new("x", http_status: 422, api_code: "invalid_result_tafel",
+                                             details: { "errors" => ["Es braucht mindestens 3 Kennzahlen."] })
+      )
+
+      patch save_path, params: params
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(section(response.body).text).to include("Es braucht mindestens 3 Kennzahlen.")
+      expect(field(response.body, "result_tafel[headline]")["value"]).to eq("Ergebnis")
+    end
+
+    it "quotes the passages that name a box location, escaped" do
+      allow(project_results).to receive(:update_result_tafel).and_raise(
+        Mitmachbox::ValidationError.new("x", http_status: 422, api_code: "result_tafel_mentions_location",
+                                             details: { "passages" => ["<b>Rathausplatz</b>"] })
+      )
+
+      patch save_path, params: params
+
+      expect(response.body).not_to include("<b>Rathausplatz</b>")
+      expect(section(response.body).text).to include("„<b>Rathausplatz</b>“")
+      expect(field(response.body, "result_tafel[dank]")["value"]).to eq("Danke")
+    end
+
+    it "goes back with a flash on any other failure" do
+      allow(project_results).to receive(:update_result_tafel).and_raise(Mitmachbox::ConnectionError.new)
+
+      patch save_path, params: params
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to be_present
+    end
+
+    it "tolerates a hostile request" do
+      patch save_path, params: { result_tafel: { kennzahlen: "x", headline: { a: 1 } } }
+
+      expect(project_results).to have_received(:update_result_tafel).with(
+        3, content: { "platform_header" => "", "headline" => "", "dank" => "", "kennzahlen" => [], "naechste_schritte" => "" }
+      )
+    end
+  end
+
+  describe "choosing the surveys" do
+    it "sends the chosen survey ids" do
+      patch sources_path, params: { survey_ids: %w[7 8 x] }
+
+      expect(project_results).to have_received(:update_sources).with(3, [7, 8])
+      expect(response).to redirect_to(tab_path)
+    end
+
+    it "maps a refusal" do
+      allow(project_results).to receive(:update_sources).and_raise(
+        Mitmachbox::ValidationError.new("x", http_status: 422, api_code: "invalid_sources")
+      )
+
+      patch sources_path, params: { survey_ids: %w[99] }
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to be_present
+    end
+  end
+
+  describe "preview and PDF" do
+    it "proxies the picture inline" do
+      get preview_path
+
+      expect(response.media_type).to eq("image/png")
+      expect(response.body).to eq("RESULTPNG")
+      expect(response.headers["Content-Disposition"]).to start_with("inline")
+    end
+
+    it "answers 503 when the picture cannot be made" do
+      allow(project_results).to receive(:result_tafel_png).and_raise(
+        Mitmachbox::ValidationError.new("x", http_status: 422, api_code: "tafel_text_overflow")
+      )
+
+      get preview_path
+
+      expect(response).to have_http_status(:service_unavailable)
+    end
+
+    it "sends the result board and the result foil as PDF" do
+      get pdf_path
+      expect(response.media_type).to eq("application/pdf")
+      expect(response.headers["Content-Disposition"]).to include("ergebnis-tafel-#{projekt_phase.id}.pdf")
+
+      get pdf_path, params: { kind: "foil" }
+      expect(response.body).to eq("%PDF ergebnisfolie")
+      expect(response.headers["Content-Disposition"]).to include("ergebnis-folie-#{projekt_phase.id}.pdf")
+    end
+
+    it "goes back with the German reason when the PDF is refused" do
+      allow(project_results).to receive(:result_tafel_pdf).and_raise(
+        Mitmachbox::ValidationError.new("x", http_status: 422, api_code: "insights_not_approved")
+      )
+
+      get pdf_path
+
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:alert]).to eq(I18n.t("adm.projekts.mitmachbox.errors.insights_not_approved", locale: :de))
+    end
+  end
+
+  describe "rights" do
+    let(:manager) { create(:projekt_manager) }
+
+    before do
+      create(:projekt_manager_assignment, :moderate, projekt: projekt, projekt_manager: manager)
+      login_as(manager.user)
+    end
+
+    it "refuses every action without the right to update the phase" do
+      patch save_path, params: { result_tafel: { headline: "x" } }
+      expect(response).to have_http_status(:found)
+      expect(response).not_to redirect_to(tab_path)
+
+      get pdf_path
+      expect(response).not_to have_http_status(:ok)
+
+      expect(project_results).not_to have_received(:update_result_tafel)
+      expect(project_results).not_to have_received(:result_tafel_pdf)
+    end
+  end
+end

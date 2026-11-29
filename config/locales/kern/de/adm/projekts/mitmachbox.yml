@@ -80,6 +80,31 @@ de:
           approved: Kernaussagen freigegeben.
           empty: Bitte tragen Sie mindestens eine Zahl mit Beschriftung ein.
           unreachable: Die Kernaussagen sind derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.
+        mitmachbox_result_tafel:
+          title: Ergebnis-Tafel
+          title_foil: Ergebnis-Folie
+          unavailable: "Die Ergebnis-Tafel gibt es, sobald die Kernaussagen einer Mitmachbox-Phase im Tab „Auswertung“ freigegeben sind."
+          unreachable: "Die Ergebnis-Tafel ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut."
+          sources: Diese Umfragen fließen ein
+          save_sources: Auswahl speichern
+          sources_saved: Auswahl gespeichert.
+          fields:
+            platform_header: Kopfzeile
+            headline: Überschrift
+            dank: Dank
+            kennzahlen: Kennzahlen
+            naechste_schritte: So geht es weiter
+            value: Zahl
+            label: Beschriftung
+          add: Kennzahl hinzufügen
+          take_over: Aus den Kernaussagen übernehmen
+          naechste_schritte_hint: "Was mit den Ergebnissen passiert und wann. Pflichtfeld."
+          save: Speichern
+          saved: Ergebnis-Tafel gespeichert.
+          stale: "Die Kernaussagen haben sich seit dem letzten Speichern geändert. Bitte prüfen Sie die Kennzahlen."
+          download_pdf: PDF herunterladen
+          download_foil_pdf: Ergebnis-Folie als PDF
+          foil_preview_hint: "Für die Ergebnis-Folie gibt es keine Bildvorschau. Das PDF zeigt den Stand nach dem Speichern."
         mitmachbox_rounds:
           title: Runden
           intro: Eine neue Runde ist eine weitere Mitmachbox-Phase in diesem Projekt mit den Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit kommen nicht mit; später lassen sich die Runden in der Auswertung vergleichen.

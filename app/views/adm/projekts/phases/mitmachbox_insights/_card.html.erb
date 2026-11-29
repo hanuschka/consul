@@ -1,0 +1,73 @@
+<% scope = "adm.projekts.phases.mitmachbox_insights" %>
+<% limits = Adm::Projekts::MitmachboxInsightsActions::INSIGHTS_LIMITS %>
+
+<section class="kern-container mb-5" id="mitmachbox-insights">
+  <%= render "adm/projekts/phases/mitmachbox_survey/section_header", title: t("#{scope}.title") %>
+
+  <div class="kern-card kern-card--hug p-4">
+    <% if @mitmachbox_insights_unreachable %>
+      <p class="kern-body mb-0"><%= t("#{scope}.unreachable") %></p>
+    <% else %>
+      <% card = @mitmachbox_insights %>
+      <% filled = card[:figures].count { |figure| figure["value"].present? || figure["label"].present? } %>
+
+      <p class="kern-body mb-3"><%= t("#{scope}.intro") %></p>
+
+      <p class="kern-body kern-body--small mb-3">
+        <% if card[:status] == "approved" %>
+          <%= card[:approved_on] ? t("#{scope}.status_approved", date: l(card[:approved_on], format: "%d.%m.%Y")) : t("#{scope}.status_approved_undated") %>
+        <% elsif card[:status] == "draft" %>
+          <%= t("#{scope}.status_draft") %>
+        <% end %>
+        <% if card[:suggested] %>
+          <%= t("#{scope}.suggested") %>
+        <% end %>
+      </p>
+
+      <%= form_with url: mitmachbox_insights_adm_projekts_phase_path(@projekt_phase), method: :patch,
+            data: { controller: "adm--mitmachbox-insights" } do %>
+        <% card[:figures].each_with_index do |figure, index| %>
+          <% hidden = index >= [filled, 1].max %>
+          <div class="d-flex flex-wrap align-items-end gap-3 mb-3" data-mitmachbox-insights-row
+               data-adm--mitmachbox-insights-target="row" <%= "hidden" if hidden %>>
+            <div>
+              <%= label_tag "insights_value_#{index}", t("#{scope}.value"), class: "kern-label" %>
+              <%= text_field_tag "insights[figures][][value]", figure["value"], id: "insights_value_#{index}",
+                    maxlength: limits["value"], size: 10, class: "kern-form-input__input" %>
+            </div>
+            <div class="flex-grow-1">
+              <%= label_tag "insights_label_#{index}", t("#{scope}.label"), class: "kern-label" %>
+              <%= text_field_tag "insights[figures][][label]", figure["label"], id: "insights_label_#{index}",
+                    maxlength: limits["label"], class: "kern-form-input__input" %>
+            </div>
+            <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-insights#remove">
+              <span class="kern-label"><%= t("#{scope}.remove") %></span>
+            </button>
+            <% if figure["unverified"] %>
+              <p class="kern-body kern-body--small w-100 mb-0"><%= t("#{scope}.unverified") %></p>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="mb-4">
+          <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-insights#add"
+                  data-adm--mitmachbox-insights-target="add" <%= "hidden" if filled >= card[:figures].size %>>
+            <span class="kern-label material-symbols-outlined" aria-hidden="true">add</span>
+            <span class="kern-label"><%= t("#{scope}.add") %></span>
+          </button>
+        </div>
+
+        <div class="d-flex flex-wrap gap-3">
+          <%= kern_button type: :submit, text: t("#{scope}.approve"), icon: "check_circle",
+                name: "commit_action", value: "approve" %>
+          <%= kern_button type: :submit, text: t("#{scope}.save"), style: :secondary,
+                name: "commit_action", value: "save" %>
+          <% if card[:status] == "approved" %>
+            <%= kern_button type: :submit, text: t("#{scope}.withdraw"), style: :secondary,
+                  name: "commit_action", value: "withdraw" %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</section>

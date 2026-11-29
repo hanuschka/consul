@@ -57,6 +57,29 @@ de:
             delete_note: Die Frage fällt dann dauerhaft aus dem Vergleich der Runden.
             changed: "Diese Vergleichsfragen weichen von einer anderen Runde ab: %{questions}. Zum Veröffentlichen diese Fragen löschen, sie werden dann nicht mehr verglichen."
             changed_unnamed: "Einige Fragen lassen sich nicht mehr mit früheren Runden vergleichen, weil Text oder Antworten geändert wurden. Bitte prüfen Sie die Vergleichsfragen."
+        mitmachbox_insights:
+          title: Kernaussagen
+          intro: "Bis zu vier Zahlen, die das Ergebnis dieser Phase zusammenfassen. Freigegebene Kernaussagen stehen im Tab „Tafel“ für die Ergebnis-Tafel bereit."
+          value: Zahl
+          label: Beschriftung
+          add: Zahl hinzufügen
+          remove: Entfernen
+          suggestions:
+            responses: Teilnahmen
+            places: Erhebungsorte
+            days: Tage mit Antworten
+          suggested: Vorschlag aus der Auswertung. Bitte prüfen und anpassen.
+          save: Speichern
+          approve: Freigeben
+          withdraw: Freigabe zurücknehmen
+          status_draft: Entwurf, noch nicht freigegeben
+          status_approved: Freigegeben am %{date}
+          status_approved_undated: Freigegeben
+          unverified: Diese Zahl findet sich so nicht in den Ergebnissen. Bitte prüfen.
+          saved: Kernaussagen gespeichert.
+          approved: Kernaussagen freigegeben.
+          empty: Bitte tragen Sie mindestens eine Zahl mit Beschriftung ein.
+          unreachable: Die Kernaussagen sind derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.
         mitmachbox_rounds:
           title: Runden
           intro: Eine neue Runde ist eine weitere Mitmachbox-Phase in diesem Projekt mit den Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit kommen nicht mit; später lassen sich die Runden in der Auswertung vergleichen.

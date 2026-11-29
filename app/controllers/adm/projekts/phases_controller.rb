@@ -3,6 +3,7 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
   include Adm::Projekts::MitmachboxTafelActions
   include Adm::Projekts::MitmachboxResultsActions
   include Adm::Projekts::MitmachboxCrosstabActions
+  include Adm::Projekts::MitmachboxInsightsActions
   include Adm::Projekts::MitmachboxSurveySync
   include Adm::Projekts::PhaseEvaluationLoading
 
@@ -132,6 +133,7 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
     @evaluation_loaded = load_phase_evaluation(@projekt, @projekt_phase, completed_only: true)
     @regeneration_status = @phase_row&.status
+    load_mitmachbox_insights
 
     @breadcrumbs = [
       { name: @projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt) },

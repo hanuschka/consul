@@ -7,6 +7,10 @@
 
 <%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase)) %>
 
+<% if @mitmachbox_insights || @mitmachbox_insights_unreachable %>
+  <%= render "adm/projekts/phases/mitmachbox_insights/card" %>
+<% end %>
+
 <% if @evaluation_loaded %>
   <%= render "adm/projekts/projekts/evaluation/phase_page" %>
 <% else %>

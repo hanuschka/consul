@@ -9,11 +9,12 @@ module Adm::Projekts::MitmachboxPhaseActions
   MITMACHBOX_DUPLICATE_PROTECTION_LEVELS = %w[open confirmation codes].freeze
   MITMACHBOX_ACCESS_CODES_MAX = 2000
   # Publishing refusals that are explained on the questions tab, where the
-  # languages and the Leichte Sprache review are.
-  MITMACHBOX_PUBLISH_REFUSALS = %w[translations_incomplete easy_language_unreviewed].freeze
+  # languages, the Leichte Sprache review and the comparison questions are.
+  MITMACHBOX_PUBLISH_REFUSALS = %w[translations_incomplete easy_language_unreviewed comparison_changed].freeze
   # A flash lives in the session cookie, so it names only so many entries.
   MITMACHBOX_PUBLISH_MISSING_LIMIT = 10
   MITMACHBOX_PUBLISH_MISSING_TEXT_LENGTH = 60
+  MITMACHBOX_PUBLISH_CHANGED_TEXT_LENGTH = 80
 
   def mitmachbox_overview
     authorize_phase(:update?)
@@ -394,6 +395,7 @@ module Adm::Projekts::MitmachboxPhaseActions
     # Without anything to name the plain text stands.
     def mitmachbox_publish_refusal_message(error, survey_id, draft_id)
       plain = mitmachbox_error_message(error)
+      return mitmachbox_comparison_changed_message(error, survey_id, draft_id, plain) if error.api_code == "comparison_changed"
       return plain unless error.api_code == "translations_incomplete"
 
       items = mitmachbox_missing_translation_items(error, survey_id, draft_id)
@@ -404,6 +406,24 @@ module Adm::Projekts::MitmachboxPhaseActions
       shown << t("adm.projekts.mitmachbox.survey.publish_missing_more", count: rest) if rest.positive?
 
       [t("adm.projekts.mitmachbox.survey.publish_missing"), *shown]
+    rescue Mitmachbox::Error
+      plain
+    end
+
+    # The comparison questions that differ from another round, named by their
+    # prompts in the draft („...“, joined with ", "). The flash lives in the
+    # session cookie, so a prompt is cut short. Without a prompt to name
+    # (unknown ids, draft unreadable) the plain text stands.
+    def mitmachbox_comparison_changed_message(error, survey_id, draft_id, plain)
+      ids = error.details.is_a?(Hash) ? Array(error.details["question_ids"]).map(&:to_s) : []
+      return plain if ids.empty?
+
+      prompts = Array(mitmachbox_client.versions.find(survey_id, draft_id)["questions"])
+        .select { |question| ids.include?(question["id"].to_s) }
+        .map { |question| "„#{question["prompt"].to_s.truncate(MITMACHBOX_PUBLISH_CHANGED_TEXT_LENGTH)}“" }
+      return plain if prompts.empty?
+
+      mitmachbox_error_message(error, questions: prompts.join(", "))
     rescue Mitmachbox::Error
       plain
     end

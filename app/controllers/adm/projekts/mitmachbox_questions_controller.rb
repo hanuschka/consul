@@ -121,14 +121,34 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
       permitted = params.require(:question).permit(:prompt, :question_type, :required,
                                                    :random_position, :random_options,
                                                    :condition_question_id, condition_option_ids: [])
-      question_type = permitted[:question_type].presence_in(QUESTION_TYPES) || "single_choice"
+      question_type = effective_question_type(permitted)
 
       {
-        prompt: permitted[:prompt].to_s,
-        question_type: question_type,
         required: permitted[:required] == "1",
         condition_option_ids: condition_option_ids(permitted)
-      }.merge(random_order_params(permitted, question_type))
+      }.merge(text_params(permitted, question_type)).merge(random_order_params(permitted, question_type))
+    end
+
+    # The wording and the type of a comparison question are disabled in the
+    # form and not submitted; then they are not sent either (a blank prompt
+    # would read as a change).
+    def text_params(permitted, question_type)
+      fields = {}
+      fields[:prompt] = permitted[:prompt].to_s unless comparison_locked? && !permitted.key?(:prompt)
+      fields[:question_type] = question_type unless comparison_locked? && !permitted.key?(:question_type)
+      fields
+    end
+
+    def effective_question_type(permitted)
+      submitted = permitted[:question_type].presence_in(QUESTION_TYPES)
+      return submitted if submitted
+      return @question["question_type"] if comparison_locked? && !permitted.key?(:question_type)
+
+      "single_choice"
+    end
+
+    def comparison_locked?
+      @question&.dig("comparison_locked") == true
     end
 
     # A rating is a fixed scale, so its points are never shuffled. A

@@ -12,6 +12,7 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
   before_action :ensure_draft!, only: %i[create update destroy]
   before_action :set_question
   before_action :set_option, only: %i[edit update destroy]
+  before_action :refuse_new_option_on_comparison_question, only: :new
 
   helper_method :branchable_question?, :follow_up_choices, :current_follow_up
 
@@ -79,10 +80,31 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
     def option_params
       permitted = params.require(:option).permit(:label, :value, :follow_up, :open_answer)
 
-      {
-        label: permitted[:label].to_s,
-        value: permitted[:value].presence&.to_i
-      }.merge(branch_params(permitted[:follow_up])).merge(open_answer_params(permitted[:open_answer]))
+      text_params(permitted)
+        .merge(branch_params(permitted[:follow_up]))
+        .merge(open_answer_params(permitted[:open_answer]))
+    end
+
+    # The label and the point of a comparison question's option are disabled in
+    # the form and not submitted; then they are not sent either (a blank would
+    # read as a change).
+    def text_params(permitted)
+      fields = {}
+      fields[:label] = permitted[:label].to_s unless comparison_locked? && !permitted.key?(:label)
+      fields[:value] = permitted[:value].presence&.to_i unless comparison_locked? && !permitted.key?(:value)
+      fields
+    end
+
+    def comparison_locked?
+      @question["comparison_locked"] == true
+    end
+
+    # The platform refuses a new answer on a comparison question; the form is
+    # not offered either.
+    def refuse_new_option_on_comparison_question
+      return unless comparison_locked?
+
+      redirect_to question_path, alert: t("adm.projekts.phases.mitmachbox_questions.comparison_locked.note")
     end
 
     # A rating is a scale of fixed points; there is no "something else" on it.

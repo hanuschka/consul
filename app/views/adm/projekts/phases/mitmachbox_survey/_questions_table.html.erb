@@ -34,6 +34,10 @@
                                   .map { |option| option["label"] } %>
           <th scope="row" class="kern-table__header">
             <%= question["prompt"] %>
+            <% if question["comparison_locked"] %>
+              <span class="kern-badge kern-badge--info"
+                    title="<%= t("adm.projekts.phases.mitmachbox_questions.comparison_locked.note") %>"><%= t("adm.projekts.phases.mitmachbox_questions.comparison_locked.badge") %></span>
+            <% end %>
             <% if question["random_position"] %>
               <span class="kern-badge kern-badge--info"
                     title="<%= t("adm.projekts.mitmachbox.questions.random_position_checkbox_label") %>"><%= t("adm.projekts.mitmachbox.questions.random_badge") %></span>
@@ -79,11 +83,15 @@
                      url: edit_adm_projekts_phase_mitmachbox_question_path(@projekt_phase, question["id"]),
                      icon: "edit",
                      style: :edit) %>
+                <% delete_confirm = t("adm.projekts.phases.mitmachbox_survey.delete_confirm") %>
+                <% if question["comparison_locked"] %>
+                  <% delete_confirm = "#{delete_confirm} #{t("adm.projekts.phases.mitmachbox_questions.comparison_locked.delete_note")}" %>
+                <% end %>
                 <% actions.with_action(label: t("adm.projekts.phases.mitmachbox_survey.delete"),
                      url: adm_projekts_phase_mitmachbox_question_path(@projekt_phase, question["id"]),
                      icon: "delete",
                      style: :delete,
-                     data: { turbo_method: :delete, turbo_confirm: t("adm.projekts.phases.mitmachbox_survey.delete_confirm") }) %>
+                     data: { turbo_method: :delete, turbo_confirm: delete_confirm }) %>
               <% end %>
             </td>
           <% end %>

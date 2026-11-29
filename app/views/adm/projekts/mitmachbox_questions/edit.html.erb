@@ -16,7 +16,10 @@
   <% branchable = @question["question_type"] == "single_choice" %>
   <% prompts_by_question_id = @working_detail["questions"].to_h { |question| [question["id"], question["prompt"]] } %>
 
-  <% if question_options.size < Adm::Projekts::MitmachboxOptionsController::MAX_OPTIONS_PER_QUESTION %>
+  <% comparison_locked = @question["comparison_locked"] == true %>
+
+  <%# A comparison question keeps its answers: none is added or deleted. %>
+  <% if !comparison_locked && question_options.size < Adm::Projekts::MitmachboxOptionsController::MAX_OPTIONS_PER_QUESTION %>
     <%= new_resource_link(new_adm_projekts_phase_mitmachbox_question_mitmachbox_option_path(@projekt_phase, @question["id"]),
           t("adm.projekts.mitmachbox.questions.add_option_button")) %>
   <% end %>
@@ -57,11 +60,13 @@
                        url: edit_adm_projekts_phase_mitmachbox_question_mitmachbox_option_path(@projekt_phase, @question["id"], option["id"]),
                        icon: "edit",
                        style: :edit) %>
-                  <% actions.with_action(label: t("shared.delete"),
-                       url: adm_projekts_phase_mitmachbox_question_mitmachbox_option_path(@projekt_phase, @question["id"], option["id"]),
-                       icon: "delete",
-                       style: :delete,
-                       data: { turbo_method: :delete, turbo_confirm: t("adm.projekts.mitmachbox.options.delete_confirm") }) %>
+                  <% unless comparison_locked %>
+                    <% actions.with_action(label: t("shared.delete"),
+                         url: adm_projekts_phase_mitmachbox_question_mitmachbox_option_path(@projekt_phase, @question["id"], option["id"]),
+                         icon: "delete",
+                         style: :delete,
+                         data: { turbo_method: :delete, turbo_confirm: t("adm.projekts.mitmachbox.options.delete_confirm") }) %>
+                  <% end %>
                 <% end %>
               </td>
             </tr>

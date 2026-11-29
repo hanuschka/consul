@@ -2,6 +2,8 @@
                                               .first(5)
                                               .map { |option| option["label"].to_s } %>
 
+<% comparison_locked = @question["comparison_locked"] == true %>
+
 <%= form_with scope: :question,
       url: url,
       method: local_assigns.fetch(:method, :post),
@@ -9,11 +11,20 @@
               "adm--mitmachbox-check-fonts-url-value" => asset_path("mitmachbox/u8g2_fonts.json"),
               "adm--mitmachbox-check-options-value" => option_labels.to_json,
               "adm--mitmachbox-check-messages-value" => t("adm.projekts.mitmachbox.display_check").to_json } do |f| %>
+  <% if comparison_locked %>
+    <div class="kern-alert kern-alert--info mb-4" role="status">
+      <div class="kern-alert__body">
+        <p class="kern-body"><%= t("adm.projekts.phases.mitmachbox_questions.comparison_locked.note") %></p>
+      </div>
+    </div>
+  <% end %>
+
   <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.questions.prompt_label"),
                                           hint: t("adm.projekts.mitmachbox.questions.prompt_hint")) do %>
     <%= f.text_field :prompt,
           label: false,
           value: @question["prompt"],
+          disabled: comparison_locked,
           data: { "adm--mitmachbox-check-target": "prompt", action: "input->adm--mitmachbox-check#check" } %>
   <% end %>
 
@@ -30,6 +41,7 @@
           ),
           {},
           { label: false,
+            disabled: comparison_locked,
             data: { "adm--mitmachbox-check-target": "type", action: "change->adm--mitmachbox-check#check" }} %>
   <% end %>
 

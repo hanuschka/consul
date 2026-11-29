@@ -1,0 +1,37 @@
+<%# The phases that feed figures, graphics and texts. One evaluable phase needs no choice; with none selected (a saved selection whose phases are gone) the list shows, with the way back. %>
+<% selectable = @press_content.selectable_phases %>
+<% selected = @press_content.selected_phases %>
+<% no_selection = selected.empty? %>
+
+<section class="mb-5" id="press-sources" aria-labelledby="press-sources-title">
+  <h2 id="press-sources-title" class="kern-title kern-title--small fs-4 mb-2"><%= t(".title") %></h2>
+  <p class="kern-body mb-3"><%= t(".hint") %></p>
+
+  <% if no_selection %>
+    <div class="mb-3">
+      <%= kern_alert(title: t(".empty"), style: :warning) %>
+    </div>
+  <% end %>
+
+  <% if selectable.size > 1 || no_selection %>
+    <%= form_with url: update_press_phases_adm_projekts_projekt_path(@projekt), method: :patch do %>
+      <fieldset class="kern-fieldset mb-3">
+        <legend class="kern-label mb-2"><%= t(".title") %></legend>
+        <% selectable.each do |phase| %>
+          <div class="kern-form-check mb-2">
+            <%= check_box_tag "phase_ids[]", phase.id, selected.include?(phase),
+                  id: "press_phase_#{phase.id}", class: "kern-form-check__input" %>
+            <%= label_tag "press_phase_#{phase.id}", phase.title.to_s, class: "kern-label" %>
+          </div>
+        <% end %>
+      </fieldset>
+      <%= kern_button type: :submit, text: t("adm.projekts.projekts.press.content.save"), style: :secondary %>
+    <% end %>
+  <% else %>
+    <ul class="kern-body mb-0">
+      <% selected.each do |phase| %>
+        <li><%= phase.title %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

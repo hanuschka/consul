@@ -365,6 +365,9 @@ namespace :adm do
       get :images, on: :member
       get :documents, on: :member
       get :evaluation, on: :member
+      get :press, on: :member
+      patch :update_press_content, on: :member
+      patch :update_press_phases, on: :member
       get :report_summary, on: :member
       get "evaluation/:phase_id", on: :member, action: :evaluation_phase,
           as: :evaluation_phase, constraints: { phase_id: /\d+/ }

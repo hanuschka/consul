@@ -10,12 +10,30 @@ de:
     projekts:
       projekts:
         press:
+          title: Presse & Veröffentlichung
+          intro: "Was nach der Beteiligung veröffentlicht wird: Zahlen, Grafiken und Texte für Presse, Amtsblatt und Social Media. Es wird nichts versendet."
+          no_evaluation: Sobald die Auswertung des Projekts erstellt ist, entstehen hier Grafiken und Texte.
+          sources:
+            title: Phasen
+            hint: Diese Phasen fließen in Zahlen, Grafiken und Texte ein.
+            empty: Bitte mindestens eine Phase auswählen.
+          publish:
+            title: Auf der Projektseite zeigen
+            hint: Was die Projektseite unten bei der Auswertung zeigt. Änderungen werden sofort gespeichert.
           prefill:
             headline: Das haben Sie gesagt
             dank:
               one: "Danke! %{number} Mensch hat mitgemacht."
               other: "Danke! %{number} Menschen haben mitgemacht."
           content:
+            title: Zahlen für Grafiken und Texte
+            naechste_schritte_hint: Was mit den Ergebnissen passiert und wann. Die KI schlägt hier nichts vor.
+            take_over: Aus der Auswertung übernehmen
+            add: Kennzahl hinzufügen
+            save: Speichern
+            saved: Gespeichert.
+            suggested: Vorschlag aus der Auswertung, noch nicht gespeichert.
+            invalid: Die Eingabe konnte nicht gelesen werden. Bitte noch einmal speichern.
             fields:
               headline: Überschrift
               dank: Dank

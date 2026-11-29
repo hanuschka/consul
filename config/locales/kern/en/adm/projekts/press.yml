@@ -10,12 +10,30 @@ en:
     projekts:
       projekts:
         press:
+          title: Press & publication
+          intro: "What is published after the participation: figures, graphics and texts for press, official gazette and social media. Nothing is sent."
+          no_evaluation: Graphics and texts appear here as soon as the project evaluation has been generated.
+          sources:
+            title: Phases
+            hint: These phases feed the figures, graphics and texts.
+            empty: Please select at least one phase.
+          publish:
+            title: Show on the project page
+            hint: What the project page shows below under the evaluation. Changes are saved immediately.
           prefill:
             headline: This is what you said
             dank:
               one: "Thank you! %{number} person took part."
               other: "Thank you! %{number} people took part."
           content:
+            title: Figures for graphics and texts
+            naechste_schritte_hint: What happens with the results and when. The AI does not suggest anything here.
+            take_over: Take over from the evaluation
+            add: Add key figure
+            save: Save
+            saved: Saved.
+            suggested: Suggestion from the evaluation, not saved yet.
+            invalid: The input could not be read. Please save again.
             fields:
               headline: Headline
               dank: Thanks

@@ -1,5 +1,6 @@
 class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
   include Adm::Projekts::PhaseEvaluationLoading
+  include Adm::Projekts::PressActions
 
   PROJEKT_IMAGE_MAX_FILE_SIZE_MB = 40
 
@@ -18,8 +19,8 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
     consider_underway
   ].freeze
 
-  before_action :find_projekt, only: [:details, :visibility, :projekt_managers, :map, :phases, :images, :documents, :evaluation, :report_summary, :evaluation_phase, :poll_answer_participation, :poll_answer_crossectional, :evaluation_visibility, :update_evaluation_visibility, :toggle_evaluation_section_visibility, :toggle_evaluation_tab_visibility, :generate_evaluation, :evaluation_status, :regenerate_phase_evaluation, :regenerate_phase_regular_stats, :regenerate_phase_ai_stats, :phase_evaluation_status, :evaluation_pdf_options, :evaluation_pdf, :update, :destroy, :toggle_activated, :update_default_phase, :notify_reviewers, :toggle_hide_content_background, :convert_to_new_content_block_mode, :update_color, :update_taxonomy, :update_image, :update_image_ai_generated, :delete_image, :generate_image, :generate_image_status, :copy, :copy_status, :whatsapp, :whatsapp_broadcast]
-  before_action :set_back_button_url, only: [:details, :visibility, :projekt_managers, :map, :phases, :images, :documents, :evaluation]
+  before_action :find_projekt, only: [:details, :visibility, :projekt_managers, :map, :phases, :images, :documents, :evaluation, :press, :update_press_content, :update_press_phases, :report_summary, :evaluation_phase, :poll_answer_participation, :poll_answer_crossectional, :evaluation_visibility, :update_evaluation_visibility, :toggle_evaluation_section_visibility, :toggle_evaluation_tab_visibility, :generate_evaluation, :evaluation_status, :regenerate_phase_evaluation, :regenerate_phase_regular_stats, :regenerate_phase_ai_stats, :phase_evaluation_status, :evaluation_pdf_options, :evaluation_pdf, :update, :destroy, :toggle_activated, :update_default_phase, :notify_reviewers, :toggle_hide_content_background, :convert_to_new_content_block_mode, :update_color, :update_taxonomy, :update_image, :update_image_ai_generated, :delete_image, :generate_image, :generate_image_status, :copy, :copy_status, :whatsapp, :whatsapp_broadcast]
+  before_action :set_back_button_url, only: [:details, :visibility, :projekt_managers, :map, :phases, :images, :documents, :evaluation, :press, :update_press_content, :update_press_phases]
   before_action :process_tags, only: [:update]
 
   def list

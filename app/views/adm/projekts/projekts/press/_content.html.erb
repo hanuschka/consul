@@ -1,0 +1,94 @@
+<%# The press figures. Same markup pattern as the Tafel tab's result board (hidden rows on plain wrappers, Stimulus take-over). %>
+<%
+  limits = ProjektPressSetting::LIMITS
+  max_figures = ProjektPressSetting::MAX_FIGURES
+  # Without a selected phase there is nothing to prefill from: unsaved, the form starts empty.
+  fresh = !@press_content.saved? && @press_content.rejected_content.nil?
+  prefilled = fresh && @press_content.selected_phases.any?
+  values = if fresh && !prefilled
+             { "headline" => "", "dank" => "", "kennzahlen" => [], "naechste_schritte" => "" }
+           else
+             @press_content.form_values
+           end
+  figures = Array(values["kennzahlen"]).select { |figure| figure.is_a?(Hash) }.first(max_figures)
+  shown = [figures.size, 3].max
+  options = @press_content.figure_options
+%>
+
+<section class="mb-5" id="press-content" aria-labelledby="press-content-title">
+  <h2 id="press-content-title" class="kern-title kern-title--small fs-4 mb-3"><%= t(".title") %></h2>
+
+  <% if prefilled %>
+    <p class="kern-body mb-3"><%= t(".suggested") %></p>
+  <% end %>
+
+  <div class="kern-row">
+    <div class="kern-col-12 kern-col-md-8">
+      <%= form_with url: update_press_content_adm_projekts_projekt_path(@projekt), method: :patch,
+            data: { controller: "adm--mitmachbox-result-tafel" } do %>
+        <% %w[headline dank].each do |key| %>
+          <div class="kern-form-input mb-4">
+            <%= label_tag "press_content_#{key}", t(".fields.#{key}"), class: "kern-label" %>
+            <%= text_field_tag "content[#{key}]", values[key].to_s, id: "press_content_#{key}",
+                  maxlength: limits[key], class: "kern-form-input__input" %>
+          </div>
+        <% end %>
+
+        <fieldset class="kern-fieldset mb-4">
+          <legend class="kern-label mb-2"><%= t(".fields.kennzahlen") %></legend>
+          <% max_figures.times do |index| %>
+            <% figure = figures[index] || {} %>
+            <%# hidden sits on a plain wrapper: display utilities would override it. %>
+            <div data-result-tafel-row data-adm--mitmachbox-result-tafel-target="row" <%= "hidden" if index >= shown %>>
+              <div class="kern-card kern-card--hug p-3 mb-3">
+                <div class="d-flex flex-wrap align-items-end gap-3">
+                  <div>
+                    <%= label_tag "press_content_value_#{index}", t(".fields.value"), class: "kern-label" %>
+                    <%= text_field_tag "content[kennzahlen][][value]", figure["value"].to_s, id: "press_content_value_#{index}",
+                          maxlength: limits["value"], size: 10, class: "kern-form-input__input" %>
+                  </div>
+                  <div class="flex-grow-1">
+                    <%= label_tag "press_content_label_#{index}", t(".fields.label"), class: "kern-label" %>
+                    <%= text_field_tag "content[kennzahlen][][label]", figure["label"].to_s, id: "press_content_label_#{index}",
+                          maxlength: limits["label"], class: "kern-form-input__input" %>
+                  </div>
+                </div>
+                <% if options.any? %>
+                  <div class="mt-2">
+                    <%= label_tag "press_content_take_over_#{index}", t(".take_over"), class: "kern-label" %>
+                    <div class="kern-form-input__select-wrapper">
+                      <select id="press_content_take_over_<%= index %>" class="kern-form-input__select"
+                              data-action="change->adm--mitmachbox-result-tafel#takeOver">
+                        <option value=""><%= t(".take_over") %></option>
+                        <% options.each_with_index do |option, position| %>
+                          <% title = option["phase_title"].presence %>
+                          <option value="<%= position %>" data-value="<%= option['value'] %>" data-label="<%= option['label'] %>"><%= [option["value"], option["label"]].compact_blank.join(" · ") %><%= " (#{title})" if title %></option>
+                        <% end %>
+                      </select>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          <div data-adm--mitmachbox-result-tafel-target="add" <%= "hidden" if shown >= max_figures %>>
+            <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-result-tafel#add">
+              <span class="kern-label material-symbols-outlined" aria-hidden="true">add</span>
+              <span class="kern-label"><%= t(".add") %></span>
+            </button>
+          </div>
+        </fieldset>
+
+        <div class="kern-form-input mb-4">
+          <%= label_tag "press_content_naechste_schritte", t(".fields.naechste_schritte"), class: "kern-label" %>
+          <p class="kern-body kern-body--small mb-2" id="press_content_naechste_schritte_hint"><%= t(".naechste_schritte_hint") %></p>
+          <%= text_area_tag "content[naechste_schritte]", values["naechste_schritte"].to_s, id: "press_content_naechste_schritte",
+                maxlength: limits["naechste_schritte"], rows: 4, class: "kern-form-input__input",
+                aria: { describedby: "press_content_naechste_schritte_hint" } %>
+        </div>
+
+        <%= kern_button type: :submit, text: t(".save"), icon: "save" %>
+      <% end %>
+    </div>
+  </div>
+</section>

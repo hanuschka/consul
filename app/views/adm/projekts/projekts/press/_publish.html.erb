@@ -1,0 +1,11 @@
+<%# The same switches as the evaluation visibility page, for every phase. %>
+<section class="mb-5" id="press-publish" aria-labelledby="press-publish-title">
+  <h2 id="press-publish-title" class="kern-title kern-title--small fs-4 mb-2"><%= t(".title") %></h2>
+  <p class="kern-body mb-3"><%= t(".hint") %></p>
+
+  <%= render "adm/projekts/projekts/evaluation_visibility_form",
+    projekt: @projekt,
+    projekt_phases: @projekt_phases,
+    phase_visibilities: @phase_visibilities,
+    phase_id: nil %>
+</section>

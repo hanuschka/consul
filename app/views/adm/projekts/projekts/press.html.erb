@@ -1,0 +1,37 @@
+<%= content_for :title, [(@projekt.page&.title || @projekt.name), t(".title")].join(" | ") %>
+
+<%= render Adm::HeaderComponent.new(
+  title: t(".title"),
+  breadcrumbs: @breadcrumbs,
+  frontend_url: projekt_path(@projekt),
+  compact: true
+) %>
+
+<%= render Adm::Projekts::ProjektTabsComponent.new(projekt: @projekt, current_action: "press") %>
+
+<div class="kern-container mb-5">
+  <p class="kern-body mb-4"><%= t(".intro") %></p>
+
+  <% if @press_failure.present? %>
+    <div class="mb-4">
+      <%= kern_alert(title: @press_failure, style: :danger) %>
+    </div>
+  <% end %>
+
+  <% if @press_content.evaluation_ready? %>
+    <%= render "adm/projekts/projekts/press/sources" %>
+    <%= render "adm/projekts/projekts/press/publish" %>
+    <%= render "adm/projekts/projekts/press/content" %>
+
+    <%# Graphics (Social, Presse) and AI texts are added as their own partials. %>
+    <% %w[graphics texts].each do |slot| %>
+      <% if lookup_context.exists?("adm/projekts/projekts/press/#{slot}", [], true) %>
+        <%= render "adm/projekts/projekts/press/#{slot}" %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <div class="adm-empty-state">
+      <p><%= t(".no_evaluation") %></p>
+    </div>
+  <% end %>
+</div>

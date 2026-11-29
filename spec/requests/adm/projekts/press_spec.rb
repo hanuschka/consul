@@ -1,0 +1,397 @@
+require "rails_helper"
+require "mitmachbox/error"
+
+# The project tab „Presse & Veröffentlichung“: phase selection, the embedded
+# publication switches and the editable press figures.
+describe "Project tab Presse & Veröffentlichung", type: :request do
+  let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
+  let(:projekt) { create(:projekt) }
+  let(:path) { press_adm_projekts_projekt_path(projekt) }
+  let(:evaluation_status) { :completed }
+  let!(:evaluation) do
+    projekt.create_projekt_evaluation!(
+      status: evaluation_status, generated_at: Time.current,
+      data: { "totals" => { "total_participants" => 12 } }
+    )
+  end
+
+  before do
+    allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
+    allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
+    allow(Mitmachbox).to receive(:configured?).and_return(false)
+    login_as(admin)
+  end
+
+  def add_phase(factory, order, stats = {}, attributes = {})
+    phase = create(factory, { projekt: projekt, active: true, given_order: order, phase_tab_name: "Phase #{order}",
+                              start_date: Date.new(2026, 3, order), end_date: Date.new(2026, 4, order) }.merge(attributes))
+    evaluation.projekt_phase_evaluations.create!(
+      projekt_phase: phase, status: :completed,
+      data: { "phase_id" => phase.id, "phase_type" => phase.type, "phase_title" => phase.title,
+              "stats" => stats.stringify_keys }
+    )
+    phase
+  end
+
+  def page
+    Capybara.string(response.body)
+  end
+
+  def setting
+    ProjektPressSetting.find_by(projekt_id: projekt.id)
+  end
+
+  def t_de(key, **options)
+    I18n.t("adm.projekts.projekts.press.#{key}", locale: :de, **options)
+  end
+
+  describe "access and the tab" do
+    let!(:phase) { add_phase(:proposal_phase, 1, proposals_count: 5) }
+
+    it "shows the tab label to a project manager and marks it as the current tab" do
+      manager = create(:projekt_manager)
+      create(:projekt_manager_assignment, :manage, projekt: projekt, projekt_manager: manager)
+      manager.user.update_column(:locale, "de")
+      login_as(manager.user)
+
+      get path
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_css("h1, h2", text: "Presse & Veröffentlichung")
+      expect(page).to have_css("a[aria-current='page']", text: "Presse & Veröffentlichung")
+    end
+
+    it "links the tab from the evaluation page" do
+      get evaluation_adm_projekts_projekt_path(projekt)
+
+      expect(page).to have_link("Presse & Veröffentlichung", href: path)
+    end
+
+    it "does not show the tab to a manager who may only handle contributions, and refuses the page" do
+      manager = create(:projekt_manager)
+      create(:projekt_manager_assignment, :moderate, projekt: projekt, projekt_manager: manager)
+      login_as(manager.user)
+
+      get phases_adm_projekts_projekt_path(projekt)
+      expect(page).not_to have_link(href: path)
+
+      get path
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "refuses a non-manager like the evaluation page" do
+      login_as(create(:user))
+
+      get evaluation_adm_projekts_projekt_path(projekt)
+      evaluation_status_code = response.status
+      evaluation_location = response.location
+
+      get path
+
+      expect(response.status).to eq(evaluation_status_code)
+      expect(response.location).to eq(evaluation_location)
+    end
+
+    it "refuses the writes to a contribution-only manager" do
+      manager = create(:projekt_manager)
+      create(:projekt_manager_assignment, :moderate, projekt: projekt, projekt_manager: manager)
+      login_as(manager.user)
+
+      patch update_press_content_adm_projekts_projekt_path(projekt), params: { content: { headline: "Hallo" } }
+      patch update_press_phases_adm_projekts_projekt_path(projekt), params: { phase_ids: [phase.id] }
+
+      expect(response).to redirect_to(root_path)
+      expect(setting).to be_nil
+    end
+  end
+
+  describe "without a completed evaluation" do
+    let(:evaluation_status) { :processing }
+
+    it "says so and offers neither prefill nor forms" do
+      add_phase(:proposal_phase, 1, proposals_count: 5)
+
+      get path
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text(t_de("no_evaluation"))
+      expect(page).not_to have_css("form[action='#{update_press_content_adm_projekts_projekt_path(projekt)}']")
+      expect(page).not_to have_text(t_de("content.suggested"))
+    end
+
+    it "does not fail for a project without any evaluation" do
+      other = create(:projekt)
+
+      get press_adm_projekts_projekt_path(other)
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text(t_de("no_evaluation"))
+    end
+  end
+
+  describe "the phases" do
+    let(:select_path) { update_press_phases_adm_projekts_projekt_path(projekt) }
+
+    it "offers no checkboxes for a single phase" do
+      add_phase(:proposal_phase, 1, proposals_count: 5)
+
+      get path
+
+      expect(page).to have_text(t_de("sources.title"))
+      expect(page).not_to have_css("input[type=checkbox][name='phase_ids[]']")
+    end
+
+    it "offers one checked checkbox per phase when there are several" do
+      first = add_phase(:proposal_phase, 1, proposals_count: 5)
+      second = add_phase(:budget_phase, 2, investments_count: 8)
+
+      get path
+
+      expect(page).to have_css("input[type=checkbox][name='phase_ids[]']", count: 2)
+      expect(page).to have_checked_field(first.title)
+      expect(page).to have_checked_field(second.title)
+      expect(page).to have_text(t_de("sources.hint"))
+    end
+
+    it "saves a selection and shows it" do
+      first = add_phase(:proposal_phase, 1, proposals_count: 5)
+      second = add_phase(:budget_phase, 2, investments_count: 8)
+
+      patch select_path, params: { phase_ids: [second.id] }
+
+      expect(response).to redirect_to(path)
+      expect(flash[:notice]).to eq("Gespeichert.")
+      expect(setting.phase_ids).to eq([second.id])
+
+      follow_redirect!
+      expect(page).to have_unchecked_field(first.title)
+      expect(page).to have_checked_field(second.title)
+    end
+
+    it "refuses an empty selection and stores nothing" do
+      add_phase(:proposal_phase, 1, proposals_count: 5)
+      add_phase(:budget_phase, 2, investments_count: 8)
+
+      patch select_path, params: { phase_ids: [] }
+
+      expect(response).to redirect_to(path)
+      expect(flash[:alert]).to eq("Bitte mindestens eine Phase auswählen.")
+      expect(setting).to be_nil
+    end
+
+    it "refuses a missing or malformed selection without a 500" do
+      add_phase(:proposal_phase, 1, proposals_count: 5)
+
+      patch select_path
+      expect(flash[:alert]).to eq("Bitte mindestens eine Phase auswählen.")
+
+      patch select_path, params: { phase_ids: "7" }
+      expect(flash[:alert]).to eq("Bitte mindestens eine Phase auswählen.")
+
+      patch select_path, params: { phase_ids: [999_999] }
+      expect(flash[:alert]).to eq("Bitte mindestens eine Phase auswählen.")
+      expect(setting).to be_nil
+    end
+
+    it "names the empty selection and lets the admin choose again when a saved selection lost all its phases (R3)" do
+      gone = add_phase(:proposal_phase, 1, proposals_count: 5)
+      current = add_phase(:budget_phase, 2, investments_count: 8)
+      ProjektPressSetting.create!(projekt: projekt, phase_ids: [gone.id])
+      gone.update_column(:active, false)
+
+      get path
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_text(t_de("sources.empty"))
+      expect(page).to have_css("input[type=checkbox][name='phase_ids[]']", count: 1)
+      expect(page).to have_unchecked_field(current.title)
+      expect(page).to have_field("content[headline]", with: "")
+      expect(page).to have_field("content[dank]", with: "")
+      expect(page).not_to have_text(t_de("content.suggested"))
+    end
+  end
+
+  describe "the publication switches" do
+    let!(:proposal) { add_phase(:proposal_phase, 1, proposals_count: 5) }
+    let!(:budget) { add_phase(:budget_phase, 2, investments_count: 8) }
+
+    it "embeds the visibility form with every phase and its sections" do
+      get path
+
+      form = page.find("form[action='#{update_evaluation_visibility_adm_projekts_projekt_path(projekt)}']")
+      expect(form).to have_css("input[type=checkbox][name^='projekt_phase_evaluation_visibilities[#{proposal.id}]']")
+      expect(form).to have_css("input[type=checkbox][name^='projekt_phase_evaluation_visibilities[#{budget.id}]']")
+      expect(form["data-controller"]).to include("adm--visibility-autosave")
+      expect(page).to have_text(t_de("publish.title"))
+      expect(page).to have_text(t_de("publish.hint"))
+    end
+
+    it "keeps the evaluation visibility page working with the same form" do
+      get evaluation_visibility_adm_projekts_projekt_path(projekt)
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_css("form[action='#{update_evaluation_visibility_adm_projekts_projekt_path(projekt)}'] " \
+                               "input[type=checkbox][name^='projekt_phase_evaluation_visibilities[#{proposal.id}]']")
+      expect(page).to have_css("button[data-on-label='Alle aus'][data-off-label='Alle ein']", minimum: 1)
+    end
+
+    it "leaves the other switches as they were when one is changed from the tab's form (regression)" do
+      proposal.build_projekt_phase_evaluation_visibility(show_kpis: true, show_ranking: true).save!
+      budget.build_projekt_phase_evaluation_visibility(show_kpis: true, show_timeline: true).save!
+
+      get path
+      form = page.find("form[action='#{update_evaluation_visibility_adm_projekts_projekt_path(projekt)}']")
+      fields = {}
+      form.all("input[type=checkbox]").each do |box|
+        fields[box[:name]] = box[:checked].present? ? "1" : "0"
+      end
+      expect(fields["projekt_phase_evaluation_visibilities[#{proposal.id}][show_kpis]"]).to eq("1")
+      expect(fields["projekt_phase_evaluation_visibilities[#{budget.id}][show_timeline]"]).to eq("1")
+
+      fields["projekt_phase_evaluation_visibilities[#{proposal.id}][show_timeline]"] = "1"
+      params = fields.each_with_object({}) do |(name, value), memo|
+        match = name.match(/\[(\d+)\]\[(show_\w+)\]/)
+        (memo[match[1]] ||= {})[match[2]] = value
+      end
+
+      patch update_evaluation_visibility_adm_projekts_projekt_path(projekt),
+            params: { projekt_phase_evaluation_visibilities: params }, as: :json
+
+      expect(response).to have_http_status(:no_content)
+      proposal_row = proposal.reload.projekt_phase_evaluation_visibility
+      budget_row = budget.reload.projekt_phase_evaluation_visibility
+      expect([proposal_row.show_kpis, proposal_row.show_ranking, proposal_row.show_timeline]).to eq([true, true, true])
+      expect([budget_row.show_kpis, budget_row.show_timeline, budget_row.show_questions]).to eq([true, true, false])
+    end
+  end
+
+  describe "the press figures" do
+    let(:content_path) { update_press_content_adm_projekts_projekt_path(projekt) }
+    let!(:phase) { add_phase(:proposal_phase, 1, proposals_count: 5) }
+
+    it "shows the prefill from the evaluation with the suggestion note" do
+      get path
+
+      expect(page).to have_text(t_de("content.title"))
+      expect(page).to have_text("Vorschlag aus der Auswertung, noch nicht gespeichert.")
+      expect(page).to have_field("content[headline]", with: t_de("prefill.headline"))
+      expect(page).to have_field("content[dank]", with: /Danke! 12 Menschen haben mitgemacht\./)
+      expect(page).to have_css("input[name='content[kennzahlen][][value]']", visible: :all)
+      expect(page).to have_field("content[naechste_schritte]", with: "")
+      expect(page).to have_text(t_de("content.naechste_schritte_hint"))
+    end
+
+    it "offers the figures of the phases as take-over options: number, label and phase title" do
+      get path
+
+      option = page.first("select[data-action='change->adm--mitmachbox-result-tafel#takeOver'] option[data-value]",
+                          visible: :all)
+      expect(option).to be_present
+      expect(option.text).to match(/\A5 · .+ \(#{Regexp.escape(phase.title)}\)\z/)
+      expect(option["data-value"]).to eq("5")
+      expect(page).to have_css("form[data-controller='adm--mitmachbox-result-tafel']")
+    end
+
+    it "escapes the phase title in the take-over options" do
+      phase.update!(phase_tab_name: "<script>alert(1)</script>")
+
+      get path
+
+      expect(response.body).not_to include("<script>alert(1)</script>")
+      expect(response.body).to include("&lt;script&gt;alert(1)&lt;/script&gt;")
+    end
+
+    it "saves the values and flashes Gespeichert" do
+      patch content_path, params: { content: {
+        headline: "Das haben Sie gesagt", dank: "Danke!", naechste_schritte: "Im Frühjahr geht es weiter.",
+        kennzahlen: [{ value: "5", label: "Vorschläge" }, { value: "", label: "" }, { value: "12", label: "Menschen" }]
+      } }
+
+      expect(response).to redirect_to(path)
+      expect(flash[:notice]).to eq("Gespeichert.")
+      expect(setting.content).to eq(
+        "headline" => "Das haben Sie gesagt", "dank" => "Danke!",
+        "naechste_schritte" => "Im Frühjahr geht es weiter.",
+        "kennzahlen" => [{ "value" => "5", "label" => "Vorschläge" }, { "value" => "12", "label" => "Menschen" }]
+      )
+
+      follow_redirect!
+      expect(page).to have_field("content[headline]", with: "Das haben Sie gesagt")
+      expect(page).not_to have_text("Vorschlag aus der Auswertung, noch nicht gespeichert.")
+    end
+
+    it "re-renders with 422, the typed values and the German error for a headline over its limit" do
+      patch content_path, params: { content: {
+        headline: "x" * 41, dank: "Mein Dank", naechste_schritte: "Später",
+        kennzahlen: [{ value: "7", label: "Etwas" }]
+      } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(page).to have_css("a[aria-current='page']", text: "Presse & Veröffentlichung")
+      expect(page).to have_text("Überschrift ist zu lang (höchstens 40 Zeichen).")
+      expect(page).to have_field("content[headline]", with: "x" * 41)
+      expect(page).to have_field("content[dank]", with: "Mein Dank")
+      expect(page).to have_field("content[naechste_schritte]", with: "Später")
+      expect(page).to have_css("input[name='content[kennzahlen][][value]'][value='7']", visible: :all)
+      expect(setting).to be_nil
+    end
+
+    it "answers 422 and not 500 for content that is not a hash" do
+      patch content_path, params: { content: "x" }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(page).to have_text(t_de("content.invalid"))
+      expect(setting).to be_nil
+
+      patch content_path
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it "refuses more than four figures with 422" do
+      patch content_path, params: { content: { kennzahlen: (1..5).map { |i| { value: i.to_s, label: "L#{i}" } } } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(page).to have_text("Es sind höchstens 4 Kennzahlen möglich.")
+      expect(setting).to be_nil
+    end
+
+    it "escapes saved values" do
+      ProjektPressSetting.create!(projekt: projekt,
+                                  content: { "headline" => "<b>fett</b>", "dank" => "\"><script>x</script>" })
+
+      get path
+
+      expect(response.body).not_to include("<b>fett</b>")
+      expect(response.body).not_to include("<script>x</script>")
+      expect(page).to have_field("content[headline]", with: "<b>fett</b>")
+    end
+  end
+
+  describe "the slots for the graphics and texts" do
+    before { add_phase(:proposal_phase, 1, proposals_count: 5) }
+
+    it "renders without the graphics and texts partials while they do not exist" do
+      get path
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "renders the graphics and texts partials when they exist" do
+      resolver = ActionView::FixtureResolver.new(
+        "adm/projekts/projekts/press/_graphics.html.erb" => "<p id='slot-graphics'>G</p>",
+        "adm/projekts/projekts/press/_texts.html.erb" => "<p id='slot-texts'>T</p>"
+      )
+      Adm::Projekts::ProjektsController.prepend_view_path(resolver)
+
+      begin
+        get path
+      ensure
+        Adm::Projekts::ProjektsController.view_paths = Adm::Projekts::ProjektsController.view_paths.to_a - [resolver]
+      end
+
+      expect(page).to have_css("#slot-graphics")
+      expect(page).to have_css("#slot-texts")
+    end
+  end
+end

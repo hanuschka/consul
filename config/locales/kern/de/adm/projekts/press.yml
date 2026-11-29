@@ -1,0 +1,25 @@
+de:
+  activerecord:
+    errors:
+      models:
+        projekt_press_setting:
+          field_too_long: "%{field} ist zu lang (höchstens %{count} Zeichen)."
+          figure_field_too_long: "Kennzahl %{position}: %{field} ist zu lang (höchstens %{count} Zeichen)."
+          too_many_figures: "Es sind höchstens %{count} Kennzahlen möglich."
+  adm:
+    projekts:
+      projekts:
+        press:
+          prefill:
+            headline: Das haben Sie gesagt
+            dank:
+              one: "Danke! %{number} Mensch hat mitgemacht."
+              other: "Danke! %{number} Menschen haben mitgemacht."
+          content:
+            fields:
+              headline: Überschrift
+              dank: Dank
+              kennzahlen: Kennzahlen
+              value: Zahl
+              label: Beschriftung
+              naechste_schritte: So geht es weiter

@@ -1,0 +1,25 @@
+en:
+  activerecord:
+    errors:
+      models:
+        projekt_press_setting:
+          field_too_long: "%{field} is too long (at most %{count} characters)."
+          figure_field_too_long: "Key figure %{position}: %{field} is too long (at most %{count} characters)."
+          too_many_figures: "At most %{count} key figures are possible."
+  adm:
+    projekts:
+      projekts:
+        press:
+          prefill:
+            headline: This is what you said
+            dank:
+              one: "Thank you! %{number} person took part."
+              other: "Thank you! %{number} people took part."
+          content:
+            fields:
+              headline: Headline
+              dank: Thanks
+              kennzahlen: Key figures
+              value: Number
+              label: Label
+              naechste_schritte: What happens next

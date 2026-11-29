@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_29_120000) do
+ActiveRecord::Schema.define(version: 2026_11_29_150000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
@@ -2844,6 +2844,16 @@ ActiveRecord::Schema.define(version: 2026_11_29_120000) do
     t.index ["projekt_point_of_interest_category_id"], name: "projekt_point_of_interest_category"
   end
 
+  create_table "projekt_press_settings", force: :cascade do |t|
+    t.bigint "projekt_id", null: false
+    t.integer "phase_ids", array: true
+    t.jsonb "content", default: {}, null: false
+    t.jsonb "texts", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["projekt_id"], name: "index_projekt_press_settings_on_projekt_id", unique: true
+  end
+
   create_table "projekt_question_answers", force: :cascade do |t|
     t.bigint "projekt_question_id"
     t.bigint "projekt_question_option_id"
@@ -4176,6 +4186,7 @@ ActiveRecord::Schema.define(version: 2026_11_29_120000) do
   add_foreign_key "projekt_phase_subscriptions", "users"
   add_foreign_key "projekt_phases", "age_ranges"
   add_foreign_key "projekt_phases", "projekts"
+  add_foreign_key "projekt_press_settings", "projekts"
   add_foreign_key "projekt_questions", "projekt_phases"
   add_foreign_key "projekt_settings", "projekts"
   add_foreign_key "projekt_subscriptions", "projekts"

@@ -92,33 +92,7 @@ module Adm::Projekts::EvaluationHelper
   end
 
   def evaluation_phase_kpi_config
-    {
-      "ProjektPhase::ProposalPhase" => {
-        kpi_key: "proposals_count",
-        kpi_label_key: "adm.projekts.projekts.evaluation.proposals",
-        subtitle_key: "adm.projekts.projekts.evaluation.proposal_phase"
-      },
-      "ProjektPhase::VotingPhase" => {
-        kpi_key: "participants_count",
-        kpi_label_key: "adm.projekts.projekts.evaluation.participants",
-        subtitle_key: "adm.projekts.projekts.evaluation.voting_phase"
-      },
-      "ProjektPhase::BudgetPhase" => {
-        kpi_key: "investments_count",
-        kpi_label_key: "adm.projekts.projekts.evaluation.investments",
-        subtitle_key: "adm.projekts.projekts.evaluation.budget_phase"
-      },
-      "ProjektPhase::CommentPhase" => {
-        kpi_key: "comments_count",
-        kpi_label_key: "adm.projekts.projekts.evaluation.comments",
-        subtitle_key: "adm.projekts.projekts.evaluation.comment_phase"
-      },
-      "ProjektPhase::MitmachboxPhase" => {
-        kpi_key: "responses_total",
-        kpi_label_key: "adm.projekts.projekts.evaluation.mitmachbox_responses",
-        subtitle_key: "adm.projekts.projekts.evaluation.mitmachbox_phase"
-      }
-    }
+    ::ProjektEvaluations::AggregateStatistics::PHASE_KPI_CONFIG
   end
 
   def evaluation_phase_section_partial

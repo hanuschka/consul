@@ -7,6 +7,38 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     "ProjektPhase::MitmachboxPhase" => :collect_mitmachbox_stats
   }.freeze
 
+  # The one figure each phase type shows as its headline number: the key in the
+  # stored phase stats and the label's locale key. Read by the evaluation view
+  # (Adm::Projekts::EvaluationHelper#evaluation_phase_kpi_config) and by the
+  # press content (Press::Content).
+  PHASE_KPI_CONFIG = {
+    "ProjektPhase::ProposalPhase" => {
+      kpi_key: "proposals_count",
+      kpi_label_key: "adm.projekts.projekts.evaluation.proposals",
+      subtitle_key: "adm.projekts.projekts.evaluation.proposal_phase"
+    },
+    "ProjektPhase::VotingPhase" => {
+      kpi_key: "participants_count",
+      kpi_label_key: "adm.projekts.projekts.evaluation.participants",
+      subtitle_key: "adm.projekts.projekts.evaluation.voting_phase"
+    },
+    "ProjektPhase::BudgetPhase" => {
+      kpi_key: "investments_count",
+      kpi_label_key: "adm.projekts.projekts.evaluation.investments",
+      subtitle_key: "adm.projekts.projekts.evaluation.budget_phase"
+    },
+    "ProjektPhase::CommentPhase" => {
+      kpi_key: "comments_count",
+      kpi_label_key: "adm.projekts.projekts.evaluation.comments",
+      subtitle_key: "adm.projekts.projekts.evaluation.comment_phase"
+    },
+    "ProjektPhase::MitmachboxPhase" => {
+      kpi_key: "responses_total",
+      kpi_label_key: "adm.projekts.projekts.evaluation.mitmachbox_responses",
+      subtitle_key: "adm.projekts.projekts.evaluation.mitmachbox_phase"
+    }
+  }.each_value(&:freeze).freeze
+
   BUDGET_SEGMENTS = [
     { key: "accepting",
       metrics: %w[visible_proposals_count proposal_authors_count comments_count reported_proposals_count],

@@ -14,7 +14,7 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
   before_action :set_option, only: %i[edit update destroy]
   before_action :refuse_new_option_on_comparison_question, only: :new
 
-  helper_method :branchable_question?, :follow_up_choices, :current_follow_up
+  helper_method :branchable_question?, :follow_up_choices, :current_follow_up, :option_form_submittable?
 
   def new
     @option = {}
@@ -36,7 +36,8 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
   end
 
   def update
-    mitmachbox_client.options.update(survey_id, draft_id, @question["id"], @option["id"], option_params)
+    attributes = option_params
+    mitmachbox_client.options.update(survey_id, draft_id, @question["id"], @option["id"], attributes) if attributes.any?
 
     redirect_to question_path, notice: t("adm.projekts.mitmachbox.options.updated")
   end
@@ -78,7 +79,10 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
     end
 
     def option_params
-      permitted = params.require(:option).permit(:label, :value, :follow_up, :open_answer)
+      # The form of a locked rating has nothing left to submit, so no option
+      # param arrives; that is not a bad request.
+      source = comparison_locked? ? params.fetch(:option, {}) : params.require(:option)
+      permitted = source.permit(:label, :value, :follow_up, :open_answer)
 
       text_params(permitted)
         .merge(branch_params(permitted[:follow_up]))
@@ -95,8 +99,11 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
       fields
     end
 
-    def comparison_locked?
-      @question["comparison_locked"] == true
+    # The option form has something to submit unless it belongs to a comparison
+    # rating: there label and point are locked, and a rating has neither a
+    # follow-up nor a free-text choice.
+    def option_form_submittable?
+      !comparison_locked? || @question["question_type"] != "rating"
     end
 
     # The platform refuses a new answer on a comparison question; the form is

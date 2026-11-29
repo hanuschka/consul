@@ -173,6 +173,20 @@ describe "Adm Mitmachbox comparison locks", type: :request do
       expect(page).to have_field("option[value]", disabled: true)
     end
 
+    it "has no save button on a locked rating, where nothing is left to submit" do
+      questions[0]["question_type"] = "rating"
+      page = page_for(edit_adm_projekts_phase_mitmachbox_question_mitmachbox_option_path(projekt_phase, 1, 11))
+
+      expect(page).to have_css(".kern-alert", text: note)
+      expect(page).not_to have_css("form button[type=submit]")
+    end
+
+    it "keeps the save button on a locked single-choice option, which has a free-text choice" do
+      page = page_for(edit_adm_projekts_phase_mitmachbox_question_mitmachbox_option_path(projekt_phase, 1, 11))
+
+      expect(page).to have_css("form button[type=submit]")
+    end
+
     it "leaves the label of another question's option enabled" do
       page = page_for(edit_adm_projekts_phase_mitmachbox_question_mitmachbox_option_path(projekt_phase, 3, 31))
 
@@ -222,6 +236,21 @@ describe "Adm Mitmachbox comparison locks", type: :request do
         expect(attributes).not_to have_key(:value)
         expect(attributes).to include(next_question_id: nil, ends_survey: false)
       end
+    end
+
+    it "answers a save of a locked rating option without any option param with no error and no update" do
+      questions[0]["question_type"] = "rating"
+
+      patch option_path(1, 11)
+
+      expect(response).to redirect_to(edit_question_path(1))
+      expect(flash[:alert]).to be_blank
+      expect(options_resource).not_to have_received(:update)
+    end
+
+    it "still requires the option param on an unlocked question" do
+      expect { patch option_path(3, 31) }.to raise_error(ActionController::ParameterMissing)
+      expect(options_resource).not_to have_received(:update)
     end
 
     it "sends label and point of an unlocked option as before" do

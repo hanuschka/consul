@@ -147,10 +147,6 @@ class Adm::Projekts::MitmachboxQuestionsController < Adm::Projekts::BaseControll
       "single_choice"
     end
 
-    def comparison_locked?
-      @question&.dig("comparison_locked") == true
-    end
-
     # A rating is a fixed scale, so its points are never shuffled. A
     # demographic question has no random position (the platform refuses it),
     # and its form has no such checkbox, so the stored value stays as it is.

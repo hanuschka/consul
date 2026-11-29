@@ -132,6 +132,12 @@ module Adm::Projekts::MitmachboxWorkingVersion
       items.find { |item| item["lineage_key"] == lineage_key }
     end
 
+    # A question that also sits in another round of the series keeps its
+    # wording, type and answers (the platform delivers the flag per question).
+    def comparison_locked?(question = @question)
+      question&.dig("comparison_locked") == true
+    end
+
     def survey_id
       @survey["id"]
     end

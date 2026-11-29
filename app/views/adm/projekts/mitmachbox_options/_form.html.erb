@@ -72,5 +72,7 @@
     <% end %>
   <% end %>
 
-  <%= form_submit_button(text: t("adm.projekts.mitmachbox.options.save_button")) %>
+  <% if option_form_submittable? %>
+    <%= form_submit_button(text: t("adm.projekts.mitmachbox.options.save_button")) %>
+  <% end %>
 <% end %>

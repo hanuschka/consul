@@ -395,7 +395,10 @@ module Adm::Projekts::MitmachboxPhaseActions
     # Without anything to name the plain text stands.
     def mitmachbox_publish_refusal_message(error, survey_id, draft_id)
       plain = mitmachbox_error_message(error)
-      return mitmachbox_comparison_changed_message(error, survey_id, draft_id, plain) if error.api_code == "comparison_changed"
+      if error.api_code == "comparison_changed"
+        return mitmachbox_comparison_changed_message(error, survey_id, draft_id, plain)
+      end
+
       return plain unless error.api_code == "translations_incomplete"
 
       items = mitmachbox_missing_translation_items(error, survey_id, draft_id)

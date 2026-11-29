@@ -70,6 +70,7 @@ namespace :adm do
         post :mitmachbox_publish_draft
         post :mitmachbox_start_round
         delete :mitmachbox_discard_round
+        delete :mitmachbox_discard_last_round
         get :mitmachbox_test_run
         get :mitmachbox_deployments
         get :mitmachbox_tafel

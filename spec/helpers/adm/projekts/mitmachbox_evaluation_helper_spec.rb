@@ -534,6 +534,48 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
       expect(odd[:questions].first[:options]).to eq []
     end
 
+    it "does not raise on an Array or Hash in a numeric field and counts it as 0" do
+      [[1], { "a" => 1 }].each do |value|
+        hostile = Marshal.load(Marshal.dump(comparison))
+        hostile["rounds"].each { |round| round.merge!("round_number" => value, "responses_total" => value) }
+        hostile["questions"].first["rounds"].each do |round|
+          round.merge!("answered" => value, "mean" => value)
+          round["options"].each { |option| option.merge!("percent" => value, "delta_pp" => value) }
+        end
+        hostile["not_compared"] = value
+
+        text = helper.mitmachbox_evaluation_rounds(hostile)
+
+        expect(text[:legend].first[:text]).to eq "Runde 0 · 01.10.2026 – 14.10.2026 · 0 Teilnehmende"
+        expect(text[:questions].first[:meta]).to eq ["Runde 0: n = 0", "Runde 0: n = 0 · nur Tendenz"]
+        expect(text[:questions].first[:options].first[:bars].map { |bar| [bar[:stat], bar[:width], bar[:delta]] })
+          .to eq [["–", 0, nil], ["–", 0, nil]]
+        expect(text[:not_compared]).to be_nil
+      end
+    end
+
+    it "reads strings as numbers and does not raise on a Hash for the text fields" do
+      comparison["questions"][0]["prompt"] = { "a" => 1 }
+      comparison["questions"][0]["rounds"][0]["options"][0]["label"] = [1]
+      comparison["rounds"][0]["round_number"] = "3"
+
+      text = helper.mitmachbox_evaluation_rounds(comparison)
+
+      expect(text[:legend].first[:text]).to start_with "Runde 3 ·"
+      expect(text[:questions].first[:prompt]).to be_a(String)
+    end
+
+    it "takes the sign of the delta from the rounded value" do
+      comparison["questions"][1]["rounds"][1]["options"][0]["delta_pp"] = 0.4
+      expect(helper.mitmachbox_evaluation_rounds(comparison)[:questions][1][:options].first[:bars].last[:delta]).to eq "±0 Pp"
+
+      comparison["questions"][1]["rounds"][1]["options"][0]["delta_pp"] = -0.4
+      expect(helper.mitmachbox_evaluation_rounds(comparison)[:questions][1][:options].first[:bars].last[:delta]).to eq "±0 Pp"
+
+      comparison["questions"][1]["rounds"][1]["options"][0]["delta_pp"] = -0.6
+      expect(helper.mitmachbox_evaluation_rounds(comparison)[:questions][1][:options].first[:bars].last[:delta]).to eq "−1 Pp"
+    end
+
     it "uses English copy and a decimal point in English" do
       I18n.with_locale(:en) do
         text = helper.mitmachbox_evaluation_rounds(comparison)

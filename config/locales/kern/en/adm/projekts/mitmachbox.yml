@@ -56,6 +56,7 @@ en:
             note: "Comparison question: its text and answers stay the same so the rounds can be compared. To reword it, delete the question and create it again; it is then no longer compared."
             delete_note: The question then permanently drops out of the comparison of the rounds.
             changed: "These comparison questions differ from another round: %{questions}. To publish, delete these questions; they are then no longer compared."
+            changed_unnamed: "Some questions can no longer be compared with earlier rounds because their text or answers were changed. Please check the comparison questions."
         mitmachbox_rounds:
           title: Rounds
           intro: A new round is another Mitmachbox phase in this project with the questions of the published version. Answers, boxes and run dates do not carry over; the rounds can be compared in the evaluation later.
@@ -71,8 +72,11 @@ en:
           discard: Discard round
           discard_confirm: "Discard round %{n}? The phase and the draft of the questions will be deleted."
           discarded: "Round %{n} discarded."
+          discard_last: "Discard round %{n}"
+          discard_last_confirm: "Round %{n} is no longer assigned to a phase in Consul. Discard it on the platform? After that you can start a new round here again."
           errors:
             round_exists: "The series already goes up to round %{n}. The new round starts from the last round."
+            round_exists_unnumbered: "The series already goes on. Please reload the page."
             unpublished: The survey has no published version yet.
             round_not_discardable: "This round cannot be discarded: it has already been published, has answers or a later round."
             consul_survey: This survey cannot be continued as a round.

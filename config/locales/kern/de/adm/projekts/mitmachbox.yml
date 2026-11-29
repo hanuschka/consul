@@ -56,6 +56,7 @@ de:
             note: "Vergleichsfrage: Text und Antworten bleiben gleich, damit sich die Runden vergleichen lassen. Zum Umformulieren die Frage löschen und neu anlegen, sie wird dann nicht mehr verglichen."
             delete_note: Die Frage fällt dann dauerhaft aus dem Vergleich der Runden.
             changed: "Diese Vergleichsfragen weichen von einer anderen Runde ab: %{questions}. Zum Veröffentlichen diese Fragen löschen, sie werden dann nicht mehr verglichen."
+            changed_unnamed: "Einige Fragen lassen sich nicht mehr mit früheren Runden vergleichen, weil Text oder Antworten geändert wurden. Bitte prüfen Sie die Vergleichsfragen."
         mitmachbox_rounds:
           title: Runden
           intro: Eine neue Runde ist eine weitere Mitmachbox-Phase in diesem Projekt mit den Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit kommen nicht mit; später lassen sich die Runden in der Auswertung vergleichen.
@@ -71,8 +72,11 @@ de:
           discard: Runde verwerfen
           discard_confirm: "Runde %{n} verwerfen? Die Phase und der Entwurf der Fragen werden gelöscht."
           discarded: "Runde %{n} verworfen."
+          discard_last: "Runde %{n} verwerfen"
+          discard_last_confirm: "Runde %{n} ist in Consul keiner Phase mehr zugeordnet. Auf der Plattform verwerfen? Danach lässt sich hier wieder eine neue Runde starten."
           errors:
             round_exists: "Die Reihe geht schon bis Runde %{n}. Die neue Runde startet aus der letzten Runde."
+            round_exists_unnumbered: "Die Reihe geht schon weiter. Bitte laden Sie die Seite neu."
             unpublished: Die Umfrage hat noch keine veröffentlichte Version.
             round_not_discardable: "Diese Runde lässt sich nicht verwerfen: sie wurde schon veröffentlicht, hat Antworten oder eine spätere Runde."
             consul_survey: Diese Umfrage lässt sich nicht als Runde fortsetzen.

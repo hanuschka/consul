@@ -172,6 +172,270 @@ describe "Adm Mitmachbox rounds", type: :request do
     end
   end
 
+  describe "the repair button for a last round without a phase here" do
+    let(:series) { [round(5, 1), round(7, 2), round(9, 3, published: false)] }
+    let(:repair_path) { mitmachbox_discard_last_round_adm_projekts_phase_path(projekt_phase) }
+
+    before { survey_extras["round_number"] = 2 }
+
+    it "offers Runde 3 verwerfen with its confirm text when no visible phase carries round 3" do
+      page = card
+      form = page.find("form[action='#{repair_path}']")
+
+      expect(form).to have_css("button", text: "Runde 3 verwerfen")
+      expect(form).to have_field("survey_id", type: :hidden, with: "9")
+      expect(form["data-turbo-confirm"]).to eq "Runde 3 ist in Consul keiner Phase mehr zugeordnet. Auf der Plattform verwerfen? Danach lässt sich hier wieder eine neue Runde starten."
+      expect(form["data-turbo-confirm"]).to eq t_rounds("discard_last_confirm", n: 3)
+    end
+
+    it "also counts a hidden phase as not mapped" do
+      create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: 9).hide
+
+      expect(card).to have_css("button", text: "Runde 3 verwerfen")
+    end
+
+    it "is not offered when a visible phase carries round 3" do
+      create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: 9)
+
+      expect(card).not_to have_css("button", text: "Runde 3 verwerfen")
+    end
+
+    it "is not offered when round 3 was published" do
+      series[2]["published"] = true
+
+      expect(card).not_to have_css("button", text: "Runde 3 verwerfen")
+    end
+
+    it "is not offered when this phase is the last round" do
+      survey_extras["series"] = [round(5, 1), round(7, 2)]
+
+      expect(card).not_to have_css("button", text: /Runde \d verwerfen/)
+    end
+
+    it "has English counterparts for its copy" do
+      expect(I18n.t("adm.projekts.phases.mitmachbox_rounds.discard_last", n: 3, locale: :en, raise: true)).to eq "Discard round 3"
+      expect(I18n.t("adm.projekts.phases.mitmachbox_rounds.discard_last_confirm", n: 3, locale: :en, raise: true)).to be_present
+      expect(I18n.t("adm.projekts.phases.mitmachbox_rounds.errors.round_exists_unnumbered", locale: :en, raise: true)).to be_present
+      expect(I18n.t("adm.projekts.phases.mitmachbox_questions.comparison_locked.changed_unnamed", locale: :en, raise: true)).to be_present
+    end
+  end
+
+  describe "DELETE mitmachbox_discard_last_round" do
+    let(:series) { [round(5, 1), round(7, 2), round(9, 3, published: false)] }
+    let(:repair_path) { mitmachbox_discard_last_round_adm_projekts_phase_path(projekt_phase) }
+
+    before do
+      projekt_phase
+      survey_extras["round_number"] = 2
+    end
+
+    it "discards the last round on the platform and goes back to this overview with a notice" do
+      expect(surveys).to receive(:discard_round).with("9")
+
+      delete repair_path, params: { survey_id: 9 }
+
+      expect(response).to redirect_to(overview_path)
+      expect(flash[:notice]).to eq "Runde 3 verworfen."
+    end
+
+    it "refuses a survey id that is not in the series of this phase, without a platform call" do
+      allow(surveys).to receive(:discard_round)
+
+      delete repair_path, params: { survey_id: 99 }
+
+      expect(response).to redirect_to(overview_path)
+      expect(flash[:alert]).to eq t_rounds("errors.round_not_discardable")
+      expect(surveys).not_to have_received(:discard_round)
+    end
+
+    it "refuses a round of the series that is not the last one, and this phase's own survey" do
+      allow(surveys).to receive(:discard_round)
+
+      delete repair_path, params: { survey_id: 5 }
+      delete repair_path, params: { survey_id: 7 }
+      delete repair_path
+
+      expect(surveys).not_to have_received(:discard_round)
+    end
+
+    it "refuses the last round when a visible phase carries it" do
+      create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: 9)
+      allow(surveys).to receive(:discard_round)
+
+      delete repair_path, params: { survey_id: 9 }
+
+      expect(response).to redirect_to(overview_path)
+      expect(flash[:alert]).to be_present
+      expect(surveys).not_to have_received(:discard_round)
+    end
+
+    it "explains the platform's refusal (answers came in meanwhile)" do
+      allow(surveys).to receive(:discard_round)
+        .and_raise(Mitmachbox::ConflictError.new(http_status: 409, api_code: "round_not_discardable"))
+
+      delete repair_path, params: { survey_id: 9 }
+
+      expect(response).to redirect_to(overview_path)
+      expect(flash[:alert]).to eq t_rounds("errors.round_not_discardable")
+    end
+
+    it "is refused for someone who may not update the phase" do
+      login_as(create(:user))
+      allow(surveys).to receive(:discard_round)
+
+      delete repair_path, params: { survey_id: 9 }
+
+      expect(response).to redirect_to(root_path)
+      expect(surveys).not_to have_received(:discard_round)
+    end
+  end
+
+  describe "removing a round phase the normal way (phase delete and reset)" do
+    let!(:round_phase) { create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: 8) }
+    let(:round_survey) { { "id" => 8, "round_number" => 2, "previous_round_id" => 7, "series" => [round(7, 1), round(8, 2)] } }
+    let(:delete_path) { adm_projekts_phase_path(round_phase) }
+
+    before do
+      allow(surveys).to receive(:find).with("8") { round_survey }
+      allow(Rails.logger).to receive(:warn)
+    end
+
+    it "discards the round on the platform once and hides the phase" do
+      expect(surveys).to receive(:discard_round).with("8").once
+
+      delete delete_path
+
+      expect(response).to redirect_to(phases_adm_projekts_projekt_path(projekt))
+      expect(ProjektPhase.where(id: round_phase.id)).to be_empty
+      expect(ProjektPhase.unscoped.find(round_phase.id).hidden_at).to be_present
+    end
+
+    it "does the same for the studio footer's JSON delete" do
+      expect(surveys).to receive(:discard_round).with("8").once
+
+      delete delete_path, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(ProjektPhase.where(id: round_phase.id)).to be_empty
+    end
+
+    [
+      ["ConflictError", { http_status: 409, api_code: "round_not_discardable" }],
+      ["NotFoundError", { http_status: 404 }],
+      ["ConnectionError", {}]
+    ].each do |error_class, options|
+      it "still hides the phase when the platform answers #{error_class}" do
+        Mitmachbox::Error # error.rb defines the whole family; Zeitwerk knows it only by this name
+        allow(surveys).to receive(:discard_round).and_raise(Mitmachbox.const_get(error_class).new(**options))
+
+        delete delete_path
+
+        expect(response).to redirect_to(phases_adm_projekts_projekt_path(projekt))
+        expect(ProjektPhase.where(id: round_phase.id)).to be_empty
+        expect(Rails.logger).to have_received(:warn).with(/Mitmachbox/)
+      end
+    end
+
+    it "still hides the phase when the survey cannot be read" do
+      allow(surveys).to receive(:find).with("8").and_raise(Mitmachbox::ConnectionError.new)
+      allow(surveys).to receive(:discard_round)
+
+      delete delete_path
+
+      expect(ProjektPhase.where(id: round_phase.id)).to be_empty
+      expect(surveys).not_to have_received(:discard_round)
+    end
+
+    it "makes no discard call for a survey that is not a round" do
+      allow(surveys).to receive(:discard_round)
+
+      delete adm_projekts_phase_path(projekt_phase)
+
+      expect(ProjektPhase.where(id: projekt_phase.id)).to be_empty
+      expect(surveys).not_to have_received(:discard_round)
+    end
+
+    it "makes no platform call for a Mitmachbox phase without a survey" do
+      round_phase.update_columns(mitmachbox_survey_id: nil)
+      allow(surveys).to receive(:discard_round)
+
+      delete delete_path
+
+      expect(ProjektPhase.where(id: round_phase.id)).to be_empty
+      expect(Mitmachbox::Client).not_to have_received(:new)
+    end
+
+    it "makes no platform call for another phase type" do
+      other_phase = create(:proposal_phase, projekt: projekt)
+      allow(surveys).to receive(:discard_round)
+
+      delete adm_projekts_phase_path(other_phase)
+
+      expect(ProjektPhase.where(id: other_phase.id)).to be_empty
+      expect(Mitmachbox::Client).not_to have_received(:new)
+    end
+
+    describe "reset of the survey" do
+      let(:reset_path) { mitmachbox_create_survey_adm_projekts_phase_path(round_phase, reset: 1) }
+
+      before { allow(surveys).to receive(:create).and_return("id" => 70) }
+
+      it "discards the round first and then creates the fresh survey" do
+        expect(surveys).to receive(:discard_round).with("8").once.ordered
+        expect(surveys).to receive(:create).once.ordered.and_return("id" => 70)
+
+        post reset_path
+
+        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(round_phase))
+        expect(round_phase.reload.mitmachbox_survey_id).to eq "70"
+      end
+
+      it "goes on with the reset when the platform refuses" do
+        allow(surveys).to receive(:discard_round)
+          .and_raise(Mitmachbox::ConflictError.new(http_status: 409, api_code: "round_not_discardable"))
+
+        post reset_path
+
+        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(round_phase))
+        expect(round_phase.reload.mitmachbox_survey_id).to eq "70"
+      end
+
+      it "makes no discard call for a survey that is not a round" do
+        allow(surveys).to receive(:discard_round)
+        allow(surveys).to receive(:find).with("7").and_return(survey)
+        projekt_phase.update_columns(mitmachbox_survey_id: 7)
+
+        post mitmachbox_create_survey_adm_projekts_phase_path(projekt_phase, reset: 1)
+
+        expect(surveys).not_to have_received(:discard_round)
+        expect(projekt_phase.reload.mitmachbox_survey_id).to eq "70"
+      end
+
+      it "makes no platform discard when it is not a reset" do
+        allow(surveys).to receive(:discard_round)
+        round_phase.update_columns(mitmachbox_survey_id: nil)
+
+        post mitmachbox_create_survey_adm_projekts_phase_path(round_phase)
+
+        expect(surveys).not_to have_received(:discard_round)
+      end
+    end
+
+    it "lets the source card offer Neue Runde starten again after a fresh round phase was removed" do
+      source_survey = survey.merge("series" => [round(7, 1), round(8, 2)])
+      allow(surveys).to receive(:find).with("7") { source_survey }
+      allow(surveys).to receive(:discard_round) do
+        source_survey = survey.merge("series" => [round(7, 1)])
+      end
+
+      expect(card).to have_css("button[disabled]", text: t_rounds("start"))
+
+      delete delete_path
+
+      expect(card).to have_css("button:not([disabled])", text: t_rounds("start"))
+    end
+  end
+
   describe "POST mitmachbox_start_round" do
     let(:start_path) { mitmachbox_start_round_adm_projekts_phase_path(projekt_phase) }
 
@@ -225,14 +489,15 @@ describe "Adm Mitmachbox rounds", type: :request do
         expect(flash[:alert]).to eq t_rounds("errors.round_exists", n: 4)
       end
 
-      it "falls back to the general conflict text when the number cannot be found" do
+      it "says the series goes on, without a number and without a dangling colon, when the number cannot be found" do
         survey_extras["series"] = nil
         allow(surveys).to receive(:find).with(9).and_raise(Mitmachbox::NotFoundError.new(http_status: 404))
 
         post start_path
 
         expect(response).to redirect_to(overview_path)
-        expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.conflict", locale: :de, message: nil)
+        expect(flash[:alert]).to eq "Die Reihe geht schon weiter. Bitte laden Sie die Seite neu."
+        expect(flash[:alert]).to eq t_rounds("errors.round_exists_unnumbered")
       end
     end
 

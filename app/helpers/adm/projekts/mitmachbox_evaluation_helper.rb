@@ -262,7 +262,7 @@ module Adm::Projekts::MitmachboxEvaluationHelper
     return unless comparison.is_a?(Hash)
 
     rounds = mitmachbox_rounds_hashes(comparison["rounds"])
-    numbers = rounds.to_h { |round| [round["survey_id"].to_s, round["round_number"].to_i] }
+    numbers = rounds.to_h { |round| [round["survey_id"].to_s, mitmachbox_rounds_integer(round["round_number"])] }
     questions = mitmachbox_rounds_hashes(comparison["questions"])
 
     {
@@ -281,11 +281,18 @@ module Adm::Projekts::MitmachboxEvaluationHelper
       Array(value).select { |entry| entry.is_a?(Hash) }
     end
 
+    # A whole number from a platform value: Numeric and String are read, anything
+    # else (an Array or Hash from a faulty platform) counts as 0.
+    def mitmachbox_rounds_integer(value)
+      value.is_a?(Numeric) || value.is_a?(String) ? value.to_i : 0
+    end
+
     # "Runde 2 · 01.11.2026 – 14.11.2026 · 40 Teilnehmende · läuft noch"
     def mitmachbox_rounds_legend(round, current:)
       scope = ROUNDS_SCOPE
       period = mitmachbox_rounds_period(round["period"])
-      args = { n: round["round_number"].to_i, participants: mitmachbox_number(round["responses_total"].to_i) }
+      args = { n: mitmachbox_rounds_integer(round["round_number"]),
+              participants: mitmachbox_number(mitmachbox_rounds_integer(round["responses_total"])) }
       text = period ? t("#{scope}.legend", **args, period: period) : t("#{scope}.legend_without_period", **args)
       text += t("#{scope}.running") if round["running"] == true
 
@@ -330,7 +337,7 @@ module Adm::Projekts::MitmachboxEvaluationHelper
 
     # "Runde 2: n = 40 · Ø 3,4 · nur Tendenz"
     def mitmachbox_rounds_meta(entry, numbers)
-      text = t("#{ROUNDS_SCOPE}.meta", n: numbers[entry["survey_id"].to_s], answered: mitmachbox_number(entry["answered"].to_i))
+      text = t("#{ROUNDS_SCOPE}.meta", n: numbers[entry["survey_id"].to_s], answered: mitmachbox_number(mitmachbox_rounds_integer(entry["answered"])))
       text += t("#{ROUNDS_SCOPE}.mean", mean: mitmachbox_decimal(entry["mean"])) if entry["mean"].is_a?(Numeric)
       text += t("#{ROUNDS_SCOPE}.small") if entry["small"] == true
 
@@ -360,19 +367,20 @@ module Adm::Projekts::MitmachboxEvaluationHelper
     def mitmachbox_rounds_delta(delta)
       return unless delta.is_a?(Numeric)
 
-      sign = if delta.positive?
+      rounded = delta.round
+      sign = if rounded.positive?
         "+"
-      elsif delta.negative?
+      elsif rounded.negative?
         "−"
       else
         "±"
       end
 
-      t("#{ROUNDS_SCOPE}.delta", sign: sign, n: mitmachbox_number(delta.abs.round))
+      t("#{ROUNDS_SCOPE}.delta", sign: sign, n: mitmachbox_number(rounded.abs))
     end
 
     def mitmachbox_rounds_not_compared(count)
-      count = count.to_i
+      count = mitmachbox_rounds_integer(count)
 
       t("#{ROUNDS_SCOPE}.not_compared", count: count, n: mitmachbox_number(count)) if count.positive?
     end

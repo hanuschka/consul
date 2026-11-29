@@ -355,31 +355,35 @@ describe "Adm Mitmachbox comparison locks", type: :request do
       expect(flash[:alert]).to eq changed_text("„Wie zufrieden sind Sie?“")
     end
 
-    it "falls back to the plain text when no id matches" do
+    let(:unnamed_text) { I18n.t("adm.projekts.phases.mitmachbox_questions.comparison_locked.changed_unnamed") }
+
+    it "uses the German text without a list when no id matches" do
       refuse_publish([99])
 
       post publish_path
 
       expect(response).to redirect_to(questions_tab)
-      expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.validation", message: "platform text")
+      expect(flash[:alert]).to eq unnamed_text
+      expect(flash[:alert]).not_to include("platform text")
     end
 
-    it "falls back to the plain text when the platform names no question" do
+    it "uses the German text without a list when the platform names no question" do
       refuse_publish([])
 
       post publish_path
 
-      expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.validation", message: "platform text")
+      expect(flash[:alert]).to eq unnamed_text
+      expect(flash[:alert]).to eq I18n.t("adm.projekts.phases.mitmachbox_questions.comparison_locked.changed_unnamed")
     end
 
-    it "falls back to the plain text when the draft cannot be read" do
+    it "uses the German text without a list when the draft cannot be read" do
       refuse_publish([1])
       allow(versions).to receive(:find).and_raise(Mitmachbox::ConnectionError.new)
 
       post publish_path
 
       expect(response).to redirect_to(questions_tab)
-      expect(flash[:alert]).to be_present
+      expect(flash[:alert]).to eq unnamed_text
     end
 
     it "cuts a very long prompt short for the flash" do
@@ -397,9 +401,10 @@ describe "Adm Mitmachbox comparison locks", type: :request do
       scope = "adm.projekts.phases.mitmachbox_questions.comparison_locked"
 
       expect(I18n.t("#{scope}.badge", locale: :de)).to eq "Vergleichsfrage"
+      expect(I18n.t("#{scope}.changed_unnamed", locale: :de)).to eq "Einige Fragen lassen sich nicht mehr mit früheren Runden vergleichen, weil Text oder Antworten geändert wurden. Bitte prüfen Sie die Vergleichsfragen."
       expect(I18n.t("#{scope}.delete_note", locale: :de))
         .to eq "Die Frage fällt dann dauerhaft aus dem Vergleich der Runden."
-      %w[badge note delete_note changed].each do |key|
+      %w[badge note delete_note changed changed_unnamed].each do |key|
         expect(I18n.t("#{scope}.#{key}", locale: :en, raise: true, questions: "x")).to be_present
       end
     end

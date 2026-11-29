@@ -64,4 +64,13 @@ describe Mitmachbox::DiscardRoundService do
     expect(phase.reload.mitmachbox_survey_id).to eq "8"
     expect(phase.hidden_at).to be_nil
   end
+
+  it "clears the survey id and hides the phase together: when hiding fails the id stays" do
+    allow(surveys).to receive(:discard_round)
+    allow(phase).to receive(:hide).and_raise(ActiveRecord::StatementInvalid, "boom")
+
+    expect { call }.to raise_error(ActiveRecord::StatementInvalid)
+
+    expect(ProjektPhase.unscoped.find(phase.id).mitmachbox_survey_id).to eq "8"
+  end
 end

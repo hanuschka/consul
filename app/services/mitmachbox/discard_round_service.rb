@@ -21,8 +21,10 @@ class Mitmachbox::DiscardRoundService < ApplicationService
 
     client.surveys.discard_round(survey_id)
 
-    @phase.update_columns(mitmachbox_survey_id: nil)
-    @phase.hide
+    ProjektPhase.transaction do
+      @phase.update_columns(mitmachbox_survey_id: nil)
+      @phase.hide
+    end
 
     previous_phase(previous_id)
   end

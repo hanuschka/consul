@@ -47,7 +47,10 @@ module Adm::Projekts::MitmachboxPhaseActions
 
   def mitmachbox_create_survey
     authorize_phase(:update?)
-    @projekt_phase.update_columns(mitmachbox_survey_id: nil) if params[:reset].present?
+    if params[:reset].present?
+      discard_mitmachbox_round_before_removal
+      @projekt_phase.update_columns(mitmachbox_survey_id: nil)
+    end
     Mitmachbox::CreateRemoteSurveyService.call(projekt_phase: @projekt_phase, acting_user: current_user)
 
     redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
@@ -236,6 +239,35 @@ module Adm::Projekts::MitmachboxPhaseActions
     redirect_to target, notice: t("adm.projekts.phases.mitmachbox_rounds.discarded", n: service.round_number)
   end
 
+  # Repair from the source phase: the series goes on with a last round that no
+  # phase here carries any more (its phase was removed the old way, or the
+  # discard was interrupted), which blocks starting a new round. Drops that
+  # round on the platform; only the last round of this phase's own series
+  # that no visible phase carries is accepted, everything else is refused
+  # without a platform call.
+  def mitmachbox_discard_last_round
+    authorize_phase(:update?)
+    return unless mitmachbox_round_phase_ready?
+
+    source = mitmachbox_client.surveys.find(@projekt_phase.mitmachbox_survey_id)
+    last = mitmachbox_unmapped_last_round(source, params[:survey_id].to_s)
+
+    unless last
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+        alert: t("adm.projekts.phases.mitmachbox_rounds.errors.round_not_discardable") and return
+    end
+
+    begin
+      mitmachbox_client.surveys.discard_round(last["id"].to_s)
+    rescue Mitmachbox::Error => e
+      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+        alert: localized_mitmachbox_error_message(e) and return
+    end
+
+    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+      notice: t("adm.projekts.phases.mitmachbox_rounds.discarded", n: last["round_number"])
+  end
+
   def mitmachbox_test_run
     authorize_phase(:update?)
     questions_tab_path = mitmachbox_questions_adm_projekts_phase_path(@projekt_phase)
@@ -315,6 +347,40 @@ module Adm::Projekts::MitmachboxPhaseActions
         .index_by(&:mitmachbox_survey_id)
     end
 
+    # Before a round phase is removed the normal way (phase delete, reset of its
+    # survey) its platform round is dropped too, so the series is not left
+    # ending in a round no phase carries. Best effort: whatever the platform
+    # answers (not discardable, gone, unreachable) the removal goes on. Phases
+    # that are not Mitmachbox phases, have no survey or whose survey is not a
+    # round (no predecessor) make no discard call. The local side is left to the
+    # caller: the removal hides the phase anyway.
+    def discard_mitmachbox_round_before_removal
+      return unless @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase) &&
+                    Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+
+      survey_id = @projekt_phase.mitmachbox_survey_id
+      client = mitmachbox_client
+      return if client.surveys.find(survey_id)["previous_round_id"].blank?
+
+      client.surveys.discard_round(survey_id)
+    rescue Mitmachbox::Error => e
+      Rails.logger.warn("[Mitmachbox] round of phase #{@projekt_phase.id} not discarded on removal: #{e.class}: #{e.message}")
+    end
+
+    # The entry of the last round of the source's series when it is the survey
+    # id asked for, is not the source itself, comes after it and is carried by
+    # no visible phase; nil otherwise.
+    def mitmachbox_unmapped_last_round(source, survey_id)
+      series = Array(source["series"]).select { |round| round.is_a?(Hash) }
+      last = series.last
+      return unless last && survey_id.present? && last["id"].to_s == survey_id
+      return if survey_id == @projekt_phase.mitmachbox_survey_id.to_s
+      return unless series.any? { |round| round["id"].to_s == @projekt_phase.mitmachbox_survey_id.to_s }
+      return if ProjektPhase.exists?(type: "ProjektPhase::MitmachboxPhase", mitmachbox_survey_id: survey_id)
+
+      last
+    end
+
     # Round actions work on a Mitmachbox phase whose survey exists. Anything
     # else is sent back instead of failing on a missing method.
     def mitmachbox_round_phase_ready?
@@ -340,7 +406,7 @@ module Adm::Projekts::MitmachboxPhaseActions
 
       if error.api_code == "round_exists"
         number = mitmachbox_latest_round_number(error)
-        number ? localized_mitmachbox_error_message(error, n: number) : localized_mitmachbox_error_message(error)
+        number ? localized_mitmachbox_error_message(error, n: number) : t("#{scope}.round_exists_unnumbered")
       elsif error.is_a?(Mitmachbox::ConflictError) && error.api_code.to_s.in?(["", "conflict"])
         t("#{scope}.unpublished")
       elsif Adm::Projekts::MitmachboxErrorMessages::API_ERROR_MESSAGE_KEYS.key?(error.api_code) ||
@@ -394,10 +460,11 @@ module Adm::Projekts::MitmachboxPhaseActions
     # MITMACHBOX_PUBLISH_MISSING_LIMIT entries and the count of the rest.
     # Without anything to name the plain text stands.
     def mitmachbox_publish_refusal_message(error, survey_id, draft_id)
-      plain = mitmachbox_error_message(error)
       if error.api_code == "comparison_changed"
-        return mitmachbox_comparison_changed_message(error, survey_id, draft_id, plain)
+        return mitmachbox_comparison_changed_message(error, survey_id, draft_id)
       end
+
+      plain = mitmachbox_error_message(error)
 
       return plain unless error.api_code == "translations_incomplete"
 
@@ -416,19 +483,21 @@ module Adm::Projekts::MitmachboxPhaseActions
     # The comparison questions that differ from another round, named by their
     # prompts in the draft („...“, joined with ", "). The flash lives in the
     # session cookie, so a prompt is cut short. Without a prompt to name
-    # (unknown ids, draft unreadable) the plain text stands.
-    def mitmachbox_comparison_changed_message(error, survey_id, draft_id, plain)
+    # (unknown ids, draft unreadable) a German text without the list stands, not
+    # the platform's English message.
+    def mitmachbox_comparison_changed_message(error, survey_id, draft_id)
+      unnamed = t("adm.projekts.phases.mitmachbox_questions.comparison_locked.changed_unnamed")
       ids = error.details.is_a?(Hash) ? Array(error.details["question_ids"]).map(&:to_s) : []
-      return plain if ids.empty?
+      return unnamed if ids.empty?
 
       prompts = Array(mitmachbox_client.versions.find(survey_id, draft_id)["questions"])
         .select { |question| ids.include?(question["id"].to_s) }
         .map { |question| "„#{question["prompt"].to_s.truncate(MITMACHBOX_PUBLISH_CHANGED_TEXT_LENGTH)}“" }
-      return plain if prompts.empty?
+      return unnamed if prompts.empty?
 
       mitmachbox_error_message(error, questions: prompts.join(", "))
     rescue Mitmachbox::Error
-      plain
+      unnamed
     end
 
     def mitmachbox_missing_translation_items(error, survey_id, draft_id)

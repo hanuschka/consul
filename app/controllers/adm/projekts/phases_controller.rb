@@ -157,6 +157,8 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def destroy
     authorize_phase(:destroy?)
+    # A round phase takes its platform round with it, so the series can go on.
+    discard_mitmachbox_round_before_removal
     @projekt_phase.hide
 
     respond_to do |format|

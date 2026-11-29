@@ -27,6 +27,9 @@ class Mitmachbox::EvaluationStats
   COMPARISON_QUESTION_ROUND_KEYS = %w[survey_id answered small mean].freeze
   COMPARISON_OPTION_KEYS = %w[lineage_key label count percent delta_pp].freeze
   COMPARISON_HINT_KEYS = %w[kind text].freeze
+  # The kept comparison fields that are texts; every other kept field is an id,
+  # a number or a flag.
+  COMPARISON_TEXT_KEYS = %w[title prompt label text lineage_key kind question_type].freeze
 
   def self.call(phase)
     new(phase).call
@@ -139,23 +142,41 @@ class Mitmachbox::EvaluationStats
 
       {
         rounds: as_hashes(comparison["rounds"]).map do |round|
-          slice(round, COMPARISON_ROUND_KEYS).merge("period" => comparison_period(round["period"]))
+          comparison_slice(round, COMPARISON_ROUND_KEYS).merge("period" => comparison_period(round["period"]))
         end,
         questions: as_hashes(comparison["questions"]).map { |question| comparison_question_copy(question) },
-        not_compared: comparison["not_compared"].to_i,
-        hints: as_hashes(comparison["hints"]).map { |hint| slice(hint, COMPARISON_HINT_KEYS) },
+        not_compared: integer_or_zero(comparison["not_compared"]),
+        hints: as_hashes(comparison["hints"]).map { |hint| comparison_slice(hint, COMPARISON_HINT_KEYS) },
         representative_note: string_or_nil(comparison["representative_note"])
       }
     end
 
     def comparison_question_copy(question)
-      slice(question, COMPARISON_QUESTION_KEYS).merge(
+      comparison_slice(question, COMPARISON_QUESTION_KEYS).merge(
         "rounds" => as_hashes(question["rounds"]).map do |round|
-          slice(round, COMPARISON_QUESTION_ROUND_KEYS).merge(
-            "options" => as_hashes(round["options"]).map { |option| slice(option, COMPARISON_OPTION_KEYS) }
+          comparison_slice(round, COMPARISON_QUESTION_ROUND_KEYS).merge(
+            "options" => as_hashes(round["options"]).map { |option| comparison_slice(option, COMPARISON_OPTION_KEYS) }
           )
         end
       )
+    end
+
+    # The named keys of a comparison entry that are present, each reduced to a
+    # scalar: the text fields to a String (anything else becomes nil), the
+    # others (ids, numbers, flags) to a String, Numeric or boolean. An Array or
+    # Hash from the platform never gets stored.
+    def comparison_slice(value, keys)
+      slice(value, keys).to_h do |key, entry|
+        [key, COMPARISON_TEXT_KEYS.include?(key) ? string_or_nil(entry) : scalar_or_nil(entry)]
+      end
+    end
+
+    def scalar_or_nil(value)
+      value if value.nil? || value.is_a?(String) || value.is_a?(Numeric) || value == true || value == false
+    end
+
+    def integer_or_zero(value)
+      value.is_a?(Numeric) || value.is_a?(String) ? value.to_i : 0
     end
 
     def comparison_period(period)

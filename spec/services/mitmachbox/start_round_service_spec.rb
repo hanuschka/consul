@@ -115,4 +115,106 @@ describe Mitmachbox::StartRoundService do
     expect { call }.to raise_error(Mitmachbox::NotFoundError)
     expect(ProjektPhase.unscoped.count).to eq 1
   end
+
+  describe "a 2xx answer without an id" do
+    [{ "round_number" => 2 }, { "id" => "", "round_number" => 2 }, { "id" => nil }].each do |answer|
+      it "raises Mitmachbox::Error and leaves no phase behind for #{answer.inspect}" do
+        source_phase
+        allow(surveys).to receive(:start_round).and_return(answer)
+
+        expect { call }.to raise_error(Mitmachbox::Error)
+        expect(ProjektPhase.unscoped.count).to eq 1
+      end
+    end
+  end
+
+  describe "when the platform does not answer (timeout)" do
+    let(:sent_title) { [] }
+    let(:successor) { { "id" => 61, "round_number" => 2 } }
+
+    before do
+      source_phase
+      allow(surveys).to receive(:start_round) do |_source_id, title:|
+        sent_title << title
+        raise Mitmachbox::ConnectionError.new
+      end
+      allow(surveys).to receive(:find).with("7") do
+        { "id" => 7, "round_number" => round_number,
+          "series" => [{ "id" => 7, "round_number" => 1 }, successor].compact }
+      end
+      allow(surveys).to receive(:find).with(61) { { "id" => 61, "round_number" => 2, "title" => sent_title.first } }
+    end
+
+    it "binds the new phase to the round the platform did create when its title is the one this request sent" do
+      phase = call
+
+      expect(phase).to be_persisted
+      expect(phase.reload.mitmachbox_survey_id).to eq "61"
+      expect(ProjektPhase.unscoped.count).to eq 2
+    end
+
+    it "reports the number of that round" do
+      service = described_class.new(source_phase: source_phase, acting_user: user)
+
+      service.call
+
+      expect(service.round_number).to eq 2
+    end
+
+    it "rolls back when the successor carries another title (a second admin's round)" do
+      allow(surveys).to receive(:find).with(61) do
+        { "id" => 61, "round_number" => 2, "title" => "Mitmachbox – Runde 2 (#999999)" }
+      end
+
+      expect { call }.to raise_error(Mitmachbox::ConnectionError)
+      expect(ProjektPhase.unscoped.count).to eq 1
+    end
+
+    it "rolls back when the series has no successor" do
+      allow(surveys).to receive(:find).with("7").and_return("id" => 7, "round_number" => 1,
+                                                            "series" => [{ "id" => 7, "round_number" => 1 }])
+
+      expect { call }.to raise_error(Mitmachbox::ConnectionError)
+      expect(ProjektPhase.unscoped.count).to eq 1
+    end
+
+    it "rolls back when a visible phase already carries the successor" do
+      create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: 61)
+
+      expect { call }.to raise_error(Mitmachbox::ConnectionError)
+      expect(ProjektPhase.unscoped.where(mitmachbox_survey_id: "61").count).to eq 1
+    end
+
+    it "raises the original error when the series cannot be read again" do
+      allow(surveys).to receive(:find).with("7").and_raise(Mitmachbox::ConnectionError.new)
+
+      expect { call }.to raise_error(Mitmachbox::ConnectionError)
+      expect(ProjektPhase.unscoped.count).to eq 1
+    end
+
+    it "does not look for a successor after any other refusal" do
+      allow(surveys).to receive(:start_round).and_raise(Mitmachbox::ValidationError.new(http_status: 422))
+
+      expect { call }.to raise_error(Mitmachbox::ValidationError)
+      expect(surveys).to have_received(:find).with("7").once
+    end
+  end
+
+  describe "the projekt is touched once, after the commit" do
+    it "leaves the projekt untouched during the platform call and touches it afterwards" do
+      source_phase
+      old = 1.day.ago.change(usec: 0)
+      projekt.update_columns(updated_at: old)
+      during = nil
+      allow(surveys).to receive(:start_round) do
+        during = Projekt.where(id: projekt.id).pick(:updated_at)
+        { "id" => 61, "round_number" => 2 }
+      end
+
+      call
+
+      expect(during).to eq old
+      expect(projekt.reload.updated_at).to be > old
+    end
+  end
 end

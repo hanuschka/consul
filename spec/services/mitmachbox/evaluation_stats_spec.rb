@@ -315,6 +315,68 @@ describe Mitmachbox::EvaluationStats do
           [{ rounds: [{ options: [] }] }]
         )
       end
+
+      describe "values of a hostile type" do
+        let(:hostile_values) { [[1], { "a" => 1 }] }
+
+        def hostile_report(&block)
+          hostile = Marshal.load(Marshal.dump(comparison))
+          block.call(hostile)
+          report.merge("comparison" => hostile)
+        end
+
+        it "stores nil, not an error, for an Array or Hash in every numeric field and counts not_compared as 0" do
+          hostile_values.each do |value|
+            allow(reports_resource).to receive(:find).and_return(
+              hostile_report do |hostile|
+                round = hostile["rounds"].first
+                %w[survey_id round_number days responses_total running].each { |key| round[key] = value }
+                question_round = hostile["questions"].first["rounds"].first
+                %w[survey_id answered small mean].each { |key| question_round[key] = value }
+                option = question_round["options"].first
+                %w[count percent delta_pp].each { |key| option[key] = value }
+                hostile["not_compared"] = value
+              end
+            )
+
+            result = stats[:report][:comparison]
+
+            expect(result[:not_compared]).to eq 0
+            expect(result[:rounds].first.slice(:survey_id, :round_number, :days, :responses_total, :running).values)
+              .to all(be_nil)
+            expect(result[:questions].first[:rounds].first.slice(:survey_id, :answered, :small, :mean).values)
+              .to all(be_nil)
+            expect(result[:questions].first[:rounds].first[:options].first.slice(:count, :percent, :delta_pp).values)
+              .to all(be_nil)
+          end
+        end
+
+        it "stores nil for a Hash or Array under every text field the whitelist keeps" do
+          hostile_values.each do |value|
+            allow(reports_resource).to receive(:find).and_return(
+              hostile_report do |hostile|
+                hostile["rounds"].first["title"] = value
+                question = hostile["questions"].first
+                %w[prompt lineage_key question_type].each { |key| question[key] = value }
+                option = question["rounds"].first["options"].first
+                %w[label lineage_key].each { |key| option[key] = value }
+                hostile["hints"].first.merge!("kind" => value, "text" => value)
+              end
+            )
+
+            result = stats[:report][:comparison]
+
+            expect(result[:rounds].first[:title]).to be_nil
+            expect(result[:questions].first.slice(:prompt, :lineage_key, :question_type).values).to all(be_nil)
+            expect(result[:questions].first[:rounds].first[:options].first.slice(:label, :lineage_key).values).to all(be_nil)
+            expect(result[:hints]).to eq [{ kind: nil, text: nil }]
+          end
+        end
+
+        it "keeps real numbers, booleans and strings as they are" do
+          expect(stats[:report][:comparison][:rounds].first).to include(survey_id: 7, days: 14, running: false)
+        end
+      end
     end
 
     it "copies the hours per channel" do

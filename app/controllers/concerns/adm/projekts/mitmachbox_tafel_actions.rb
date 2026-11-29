@@ -582,6 +582,11 @@ module Adm::Projekts::MitmachboxTafelActions
       [mitmachbox_tafel_error_message(error), *reasons]
     end
 
+    # Codes with a text of their own (for the result board) that the project
+    # board still answers with the platform's message: it names the block
+    # that does not fit.
+    PLATFORM_TEXT_CODES = %w[tafel_text_overflow].freeze
+
     # The text of a known code (the board-specific one for a foreign project),
     # else the German message the platform sends for a 422, else the generic
     # text of the error class.
@@ -589,7 +594,8 @@ module Adm::Projekts::MitmachboxTafelActions
       return t("adm.projekts.mitmachbox.errors.tafel_foreign_project") if error.api_code == "foreign_project"
 
       if error.is_a?(Mitmachbox::ValidationError) && error.api_message.present? &&
-         Adm::Projekts::MitmachboxErrorMessages::API_ERROR_MESSAGE_KEYS.exclude?(error.api_code)
+         (PLATFORM_TEXT_CODES.include?(error.api_code) ||
+          Adm::Projekts::MitmachboxErrorMessages::API_ERROR_MESSAGE_KEYS.exclude?(error.api_code))
         return error.api_message
       end
 

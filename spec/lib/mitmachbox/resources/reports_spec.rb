@@ -81,4 +81,44 @@ describe Mitmachbox::Resources::Reports do
       )
     end
   end
+
+  describe "#update_insights" do
+    it "puts the key figures with the approve flag and returns the report" do
+      allow(client).to receive(:put).and_return({ "insights" => { "approved" => true } })
+
+      result = reports.update_insights(
+        7,
+        headline: [{ value: "120", label: "Teilnahmen" }, { "value" => "3", "label" => "Orte" }],
+        approve: true
+      )
+
+      expect(result).to eq({ "insights" => { "approved" => true } })
+      expect(client).to have_received(:put).with(
+        "/surveys/7/report/insights",
+        body: {
+          content: { headline: [{ "value" => "120", "label" => "Teilnahmen" }, { "value" => "3", "label" => "Orte" }] },
+          approve: true
+        }
+      )
+    end
+
+    it "sends approve false for a draft" do
+      allow(client).to receive(:put).and_return({})
+
+      reports.update_insights(7, headline: [], approve: nil)
+
+      expect(client).to have_received(:put).with(
+        "/surveys/7/report/insights",
+        body: { content: { headline: [] }, approve: false }
+      )
+    end
+
+    it "percent-encodes the survey id" do
+      allow(client).to receive(:put).and_return({})
+
+      reports.update_insights("1/../x", headline: [], approve: false)
+
+      expect(client).to have_received(:put).with("/surveys/1%2F..%2Fx/report/insights", body: anything)
+    end
+  end
 end

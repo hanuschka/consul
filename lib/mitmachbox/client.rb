@@ -89,6 +89,10 @@ class Mitmachbox::Client
     @projects ||= Mitmachbox::Resources::Projects.new(self)
   end
 
+  def project_results
+    @project_results ||= Mitmachbox::Resources::ProjectResults.new(self)
+  end
+
   def print_orders
     @print_orders ||= Mitmachbox::Resources::PrintOrders.new(self)
   end

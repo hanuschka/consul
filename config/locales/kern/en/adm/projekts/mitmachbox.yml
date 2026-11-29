@@ -723,6 +723,14 @@ en:
           schedule_unsupported: This box needs newer firmware for schedules.
           wifi_unsupported: This box needs newer firmware for Wi-Fi networks.
           assignment_inactive: This loan is not active right now.
+          insights_not_approved: No key figures have been approved yet.
+          result_tafel_invalid: "The result board is not complete yet: %{errors}"
+          result_tafel_invalid_plain: The result board is not complete yet.
+          mentions_location: "The text names a location of the box and would allow conclusions about individual places: %{passages}. Please word the passage more generally."
+          mentions_location_plain: The text names a location of the box and would allow conclusions about individual places. Please word the passage more generally.
+          tafel_text_overflow: A text is too long for the board. Please shorten it.
+          not_a_foil_project: A result foil only exists for projects with a permanent board.
+          graphic_unavailable: The picture cannot be created right now. Please try again later.
       mitmachbox_questions:
         new:
           title: Add question

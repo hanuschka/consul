@@ -126,6 +126,94 @@ describe "Adm Mitmachbox error messages", type: :request do
     end
   end
 
+  describe "result board codes" do
+    def error_with(api_code, details = nil, klass: Mitmachbox::ValidationError)
+      klass.new(api_code: api_code, api_message: "platform text", details: details)
+    end
+
+    def text_for(error, locale: :de)
+      I18n.with_locale(locale) { handler.send(:mitmachbox_error_message, error) }
+    end
+
+    {
+      "insights_not_approved" => "Es sind noch keine Kernaussagen freigegeben.",
+      "tafel_text_overflow" => "Ein Text ist für die Tafel zu lang. Bitte kürzen Sie ihn.",
+      "not_a_foil_project" => "Eine Ergebnis-Folie gibt es nur für Projekte mit Dauertafel.",
+      "social_graphic_unavailable" => "Das Bild lässt sich derzeit nicht erzeugen. Bitte versuchen Sie es später erneut.",
+      "graphic_unavailable" => "Das Bild lässt sich derzeit nicht erzeugen. Bitte versuchen Sie es später erneut."
+    }.each do |api_code, text|
+      it "maps #{api_code} to its text" do
+        expect(message_for(api_code)).to eq(text)
+      end
+    end
+
+    %w[invalid_result_tafel result_tafel_incomplete].each do |api_code|
+      it "joins the platform messages of #{api_code} with a semicolon" do
+        error = error_with(api_code, { "errors" => ["Kopfzeile fehlt", "Überschrift zu lang"] })
+
+        expect(text_for(error)).to eq("Die Ergebnis-Tafel ist noch nicht vollständig: Kopfzeile fehlt; Überschrift zu lang")
+      end
+
+      it "tolerates hashes and strings in the errors of #{api_code}" do
+        error = error_with(api_code, { "errors" => [{ "message" => "Kopfzeile fehlt" }, "Dank fehlt", { "field" => "x" }, "", nil] })
+
+        expect(text_for(error)).to eq(
+          "Die Ergebnis-Tafel ist noch nicht vollständig: Kopfzeile fehlt; Dank fehlt; #{{ "field" => "x" }}"
+        )
+      end
+
+      it "gives the text without the colon when #{api_code} has no details" do
+        [nil, {}, { "errors" => [] }, "oops", ["x"]].each do |details|
+          expect(text_for(error_with(api_code, details))).to eq("Die Ergebnis-Tafel ist noch nicht vollständig.")
+        end
+      end
+    end
+
+    %w[result_tafel_mentions_location social_graphic_mentions_location].each do |api_code|
+      it "quotes the passages of #{api_code}" do
+        error = error_with(api_code, { "passages" => ["Rathausplatz", "Park Nord"] })
+
+        expect(text_for(error)).to eq(
+          "Der Text nennt einen Standort der Box und würde so Rückschlüsse auf einzelne Orte zulassen: " \
+          "„Rathausplatz“, „Park Nord“. Bitte formulieren Sie die Stelle allgemeiner."
+        )
+      end
+
+      it "gives the text without the colon when #{api_code} has no passages" do
+        [nil, {}, { "passages" => [] }].each do |details|
+          expect(text_for(error_with(api_code, details))).to eq(
+            "Der Text nennt einen Standort der Box und würde so Rückschlüsse auf einzelne Orte zulassen. " \
+            "Bitte formulieren Sie die Stelle allgemeiner."
+          )
+        end
+      end
+    end
+
+    it "lets an explicit interpolation of the caller win over the details" do
+      error = error_with("invalid_result_tafel", { "errors" => ["aus der Plattform"] })
+
+      expect(I18n.with_locale(:de) { handler.send(:mitmachbox_error_message, error, errors: "vom Aufrufer") })
+        .to eq("Die Ergebnis-Tafel ist noch nicht vollständig: vom Aufrufer")
+    end
+
+    it "does not interpolate a percent-brace inside a platform message" do
+      error = error_with("invalid_result_tafel", { "errors" => ["zu lang %{x}"] })
+
+      expect(text_for(error)).to eq("Die Ergebnis-Tafel ist noch nicht vollständig: zu lang %{x}")
+    end
+
+    it "has an English text for each code, with and without details" do
+      expect(text_for(error_with("insights_not_approved"), locale: :en)).to be_present
+      expect(text_for(error_with("not_a_foil_project"), locale: :en)).to be_present
+      expect(text_for(error_with("tafel_text_overflow"), locale: :en)).to be_present
+      expect(text_for(error_with("graphic_unavailable"), locale: :en)).to be_present
+      expect(text_for(error_with("invalid_result_tafel", { "errors" => ["A", "B"] }), locale: :en)).to include("A; B")
+      expect(text_for(error_with("invalid_result_tafel"), locale: :en)).to be_present
+      expect(text_for(error_with("result_tafel_mentions_location", { "passages" => ["X"] }), locale: :en)).to include("„X“")
+      expect(text_for(error_with("result_tafel_mentions_location"), locale: :en)).to be_present
+    end
+  end
+
   it "falls back to the status-based text for unknown codes" do
     expect(message_for("something_new")).to include("platform text")
   end

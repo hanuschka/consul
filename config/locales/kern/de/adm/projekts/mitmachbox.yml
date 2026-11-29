@@ -734,6 +734,14 @@ de:
           schedule_unsupported: Diese Box braucht eine neuere Firmware für Zeitpläne.
           wifi_unsupported: Diese Box braucht eine neuere Firmware für WLAN-Zugänge.
           assignment_inactive: Diese Leihe ist gerade nicht aktiv.
+          insights_not_approved: Es sind noch keine Kernaussagen freigegeben.
+          result_tafel_invalid: "Die Ergebnis-Tafel ist noch nicht vollständig: %{errors}"
+          result_tafel_invalid_plain: Die Ergebnis-Tafel ist noch nicht vollständig.
+          mentions_location: "Der Text nennt einen Standort der Box und würde so Rückschlüsse auf einzelne Orte zulassen: %{passages}. Bitte formulieren Sie die Stelle allgemeiner."
+          mentions_location_plain: Der Text nennt einen Standort der Box und würde so Rückschlüsse auf einzelne Orte zulassen. Bitte formulieren Sie die Stelle allgemeiner.
+          tafel_text_overflow: Ein Text ist für die Tafel zu lang. Bitte kürzen Sie ihn.
+          not_a_foil_project: Eine Ergebnis-Folie gibt es nur für Projekte mit Dauertafel.
+          graphic_unavailable: Das Bild lässt sich derzeit nicht erzeugen. Bitte versuchen Sie es später erneut.
       mitmachbox_questions:
         new:
           title: Frage hinzufügen

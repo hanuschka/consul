@@ -39,7 +39,24 @@ module Adm::Projekts::MitmachboxErrorMessages
     "round_not_discardable" => "adm.projekts.phases.mitmachbox_rounds.errors.round_not_discardable",
     "consul_survey" => "adm.projekts.phases.mitmachbox_rounds.errors.consul_survey",
     "comparison_locked" => "adm.projekts.phases.mitmachbox_questions.comparison_locked.note",
-    "comparison_changed" => "adm.projekts.phases.mitmachbox_questions.comparison_locked.changed"
+    "comparison_changed" => "adm.projekts.phases.mitmachbox_questions.comparison_locked.changed",
+    "insights_not_approved" => "insights_not_approved",
+    "invalid_result_tafel" => "result_tafel_invalid",
+    "result_tafel_incomplete" => "result_tafel_invalid",
+    "result_tafel_mentions_location" => "mentions_location",
+    "social_graphic_mentions_location" => "mentions_location",
+    "tafel_text_overflow" => "tafel_text_overflow",
+    "not_a_foil_project" => "not_a_foil_project",
+    "social_graphic_unavailable" => "graphic_unavailable",
+    "graphic_unavailable" => "graphic_unavailable"
+  }.freeze
+
+  # Texts that quote a list from the platform's error details: key => the
+  # placeholder, the details key it is read from, the separator and the key of
+  # the text used when the details carry nothing.
+  DETAIL_TEXTS = {
+    "result_tafel_invalid" => { placeholder: :errors, detail: "errors", quote: false, separator: "; ", plain: "result_tafel_invalid_plain" },
+    "mentions_location" => { placeholder: :passages, detail: "passages", quote: true, separator: ", ", plain: "mentions_location_plain" }
   }.freeze
 
   private
@@ -53,6 +70,7 @@ module Adm::Projekts::MitmachboxErrorMessages
       message_key = API_ERROR_MESSAGE_KEYS[error.api_code]
       message_key = "single_open_answer" if message_key.nil? && second_open_answer?(error)
       if message_key
+        message_key, interpolations = detail_text(message_key, error, interpolations)
         key = message_key.start_with?("adm.") ? message_key : "adm.projekts.mitmachbox.errors.#{message_key}"
         begin
           return interpolated_mitmachbox_text(key, interpolations)
@@ -76,6 +94,35 @@ module Adm::Projekts::MitmachboxErrorMessages
         t("adm.projekts.mitmachbox.errors.validation", message: error.api_message)
       else
         t("adm.projekts.mitmachbox.errors.generic")
+      end
+    end
+
+    # For the texts of DETAIL_TEXTS: fills the placeholder from error.details
+    # unless the caller gave it, or switches to the text without the list when
+    # the details have none. Other keys pass through unchanged.
+    def detail_text(message_key, error, interpolations)
+      spec = DETAIL_TEXTS[message_key]
+      return [message_key, interpolations] if spec.nil? || interpolations.key?(spec[:placeholder])
+
+      listed = mitmachbox_detail_list(error, spec[:detail], quote: spec[:quote]).join(spec[:separator])
+      return [spec[:plain], interpolations] if listed.blank?
+
+      [message_key, interpolations.merge(spec[:placeholder] => listed)]
+    end
+
+    # The entries of a list in the platform's error details as plain strings:
+    # a hash entry gives its message (or its string form), blanks are dropped.
+    # They are plain text; the views escape them like any other message.
+    def mitmachbox_detail_list(error, detail_key, quote:)
+      details = error.details
+      entries = details.is_a?(Hash) ? Array.wrap(details[detail_key]) : []
+
+      entries.filter_map do |entry|
+        text = entry.is_a?(Hash) ? (entry["message"] || entry[:message] || entry).to_s : entry.to_s
+        text = text.strip
+        next if text.empty?
+
+        quote ? "„#{text}“" : text
       end
     end
 

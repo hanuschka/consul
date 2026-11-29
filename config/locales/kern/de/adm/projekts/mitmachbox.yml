@@ -51,6 +51,18 @@ de:
           title: Fragen
           hint_text: Hier legen Sie die Fragen der Umfrage und ihre Reihenfolge fest.
           publish_bar_text: Änderungen gelten auf den Boxen erst nach dem Veröffentlichen.
+          comparison_locked:
+            badge: Vergleichsfrage
+            note: "Vergleichsfrage: Text und Antworten bleiben gleich, damit sich die Runden vergleichen lassen. Zum Umformulieren die Frage löschen und neu anlegen, sie wird dann nicht mehr verglichen."
+            delete_note: Die Frage fällt dann dauerhaft aus dem Vergleich der Runden.
+            changed: "Diese Vergleichsfragen weichen von einer anderen Runde ab: %{questions}. Zum Veröffentlichen diese Fragen löschen, sie werden dann nicht mehr verglichen."
+        mitmachbox_rounds:
+          errors:
+            round_exists: "Die Reihe geht schon bis Runde %{n}. Die neue Runde startet aus der letzten Runde."
+            unpublished: Die Umfrage hat noch keine veröffentlichte Version.
+            round_not_discardable: "Diese Runde lässt sich nicht verwerfen: sie wurde schon veröffentlicht, hat Antworten oder eine spätere Runde."
+            consul_survey: Diese Umfrage lässt sich nicht als Runde fortsetzen.
+            failed: Die neue Runde konnte nicht angelegt werden.
         mitmachbox_survey:
           unconfigured_title: Mitmachbox nicht konfiguriert
           unconfigured_text: Die Verbindung zur Mitmachbox-Plattform ist auf dieser Instanz nicht eingerichtet. Bitte wenden Sie sich an Ihren Administrator.

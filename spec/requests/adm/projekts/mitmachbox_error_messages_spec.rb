@@ -1,13 +1,14 @@
 require "rails_helper"
+require "mitmachbox/error"
 
 describe "Adm Mitmachbox error messages", type: :request do
   let(:handler) do
     Class.new(ActionController::Base) { include Adm::Projekts::MitmachboxErrorHandling }.new
   end
 
-  def message_for(api_code, klass = Mitmachbox::ValidationError)
-    I18n.with_locale(:de) do
-      handler.send(:mitmachbox_error_message, klass.new(api_code: api_code, api_message: "platform text"))
+  def message_for(api_code, klass = Mitmachbox::ValidationError, locale: :de, **interpolations)
+    I18n.with_locale(locale) do
+      handler.send(:mitmachbox_error_message, klass.new(api_code: api_code, api_message: "platform text"), **interpolations)
     end
   end
 
@@ -39,6 +40,49 @@ describe "Adm Mitmachbox error messages", type: :request do
 
     it "maps #{api_code} regardless of the HTTP status class" do
       expect(message_for(api_code, Mitmachbox::ConflictError)).to eq(text)
+    end
+  end
+
+  describe "round and comparison codes" do
+    let(:lock_note) do
+      "Vergleichsfrage: Text und Antworten bleiben gleich, damit sich die Runden vergleichen lassen. " \
+        "Zum Umformulieren die Frage löschen und neu anlegen, sie wird dann nicht mehr verglichen."
+    end
+
+    {
+      "round_not_discardable" => "Diese Runde lässt sich nicht verwerfen: sie wurde schon veröffentlicht, hat Antworten oder eine spätere Runde.",
+      "consul_survey" => "Diese Umfrage lässt sich nicht als Runde fortsetzen."
+    }.each do |api_code, text|
+      it "maps #{api_code} to its text" do
+        expect(message_for(api_code, Mitmachbox::ConflictError)).to eq(text)
+      end
+    end
+
+    it "maps comparison_locked to the lock note" do
+      expect(message_for("comparison_locked", Mitmachbox::ConflictError)).to eq(lock_note)
+    end
+
+    it "fills the round number of round_exists from the caller" do
+      expect(message_for("round_exists", Mitmachbox::ConflictError, n: 3))
+        .to eq("Die Reihe geht schon bis Runde 3. Die neue Runde startet aus der letzten Runde.")
+    end
+
+    it "fills the question titles of comparison_changed from the caller" do
+      expect(message_for("comparison_changed", Mitmachbox::ValidationError, questions: "„Wie zufrieden?“, „Warum?“"))
+        .to eq("Diese Vergleichsfragen weichen von einer anderen Runde ab: „Wie zufrieden?“, „Warum?“. " \
+               "Zum Veröffentlichen diese Fragen löschen, sie werden dann nicht mehr verglichen.")
+    end
+
+    it "falls back to the status-based text when the caller gives no number for round_exists" do
+      expect(message_for("round_exists", Mitmachbox::ConflictError)).to include("platform text")
+    end
+
+    it "has an English text for each code" do
+      expect(message_for("round_not_discardable", Mitmachbox::ConflictError, locale: :en)).to include("cannot be discarded")
+      expect(message_for("consul_survey", Mitmachbox::ValidationError, locale: :en)).to include("cannot be continued")
+      expect(message_for("comparison_locked", Mitmachbox::ConflictError, locale: :en)).to start_with("Comparison question")
+      expect(message_for("round_exists", Mitmachbox::ConflictError, locale: :en, n: 2)).to include("round 2")
+      expect(message_for("comparison_changed", Mitmachbox::ValidationError, locale: :en, questions: "Q1")).to include("Q1")
     end
   end
 

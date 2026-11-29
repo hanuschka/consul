@@ -51,6 +51,18 @@ en:
           title: Questions
           hint_text: Set the survey's questions and their order here.
           publish_bar_text: Changes only reach the boxes once you publish them.
+          comparison_locked:
+            badge: Comparison question
+            note: "Comparison question: its text and answers stay the same so the rounds can be compared. To reword it, delete the question and create it again; it is then no longer compared."
+            delete_note: The question then permanently drops out of the comparison of the rounds.
+            changed: "These comparison questions differ from another round: %{questions}. To publish, delete these questions; they are then no longer compared."
+        mitmachbox_rounds:
+          errors:
+            round_exists: "The series already goes up to round %{n}. The new round starts from the last round."
+            unpublished: The survey has no published version yet.
+            round_not_discardable: "This round cannot be discarded: it has already been published, has answers or a later round."
+            consul_survey: This survey cannot be continued as a round.
+            failed: The new round could not be created.
         mitmachbox_survey:
           unconfigured_title: Mitmachbox not configured
           unconfigured_text: The connection to the Mitmachbox platform is not set up on this instance. Please contact your administrator.

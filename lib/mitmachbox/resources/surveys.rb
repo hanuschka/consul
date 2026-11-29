@@ -16,6 +16,21 @@ class Mitmachbox::Resources::Surveys < Mitmachbox::Resources::Base
     client.post("#{BASE_PATH}/#{segment(survey_id)}/copy", body: { project:, title: }.compact)
   end
 
+  # The next round of a survey series: a new platform draft in the same project
+  # with the questions of the published version, authored by the acting user.
+  # Refused with 409 round_exists (details.latest_round_id) when a later round
+  # exists, 409 conflict without a published version, 422 consul_survey for a
+  # survey that was not created from Consul, 403 foreign_project.
+  def start_round(survey_id, title:)
+    client.post("#{BASE_PATH}/#{segment(survey_id)}/rounds", body: { title: })
+  end
+
+  # Drops a round that was never published and has no answers. Refused with 409
+  # round_not_discardable otherwise.
+  def discard_round(survey_id)
+    client.delete("#{BASE_PATH}/#{segment(survey_id)}/round")
+  end
+
   def update(survey_id, attributes)
     client.patch("#{BASE_PATH}/#{segment(survey_id)}", body: attributes)
   end

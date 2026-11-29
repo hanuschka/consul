@@ -34,15 +34,29 @@ module Adm::Projekts::MitmachboxErrorMessages
     "pdf_unavailable" => "file_unavailable",
     "schedule_unsupported" => "schedule_unsupported",
     "wifi_unsupported" => "wifi_unsupported",
-    "assignment_inactive" => "assignment_inactive"
+    "assignment_inactive" => "assignment_inactive",
+    "round_exists" => "adm.projekts.phases.mitmachbox_rounds.errors.round_exists",
+    "round_not_discardable" => "adm.projekts.phases.mitmachbox_rounds.errors.round_not_discardable",
+    "consul_survey" => "adm.projekts.phases.mitmachbox_rounds.errors.consul_survey",
+    "comparison_locked" => "adm.projekts.phases.mitmachbox_questions.comparison_locked.note",
+    "comparison_changed" => "adm.projekts.phases.mitmachbox_questions.comparison_locked.changed"
   }.freeze
 
   private
 
-    def mitmachbox_error_message(error)
+    # A value is either a key below adm.projekts.mitmachbox.errors or a full
+    # key (starts with "adm."). Texts with a placeholder (round_exists: n,
+    # comparison_changed: questions) get it from the caller via interpolations;
+    # without it the status-based text is shown instead of raising.
+    def mitmachbox_error_message(error, **interpolations)
       message_key = API_ERROR_MESSAGE_KEYS[error.api_code]
       message_key = "single_open_answer" if message_key.nil? && second_open_answer?(error)
-      return t("adm.projekts.mitmachbox.errors.#{message_key}") if message_key
+      if message_key
+        key = message_key.start_with?("adm.") ? message_key : "adm.projekts.mitmachbox.errors.#{message_key}"
+        text = t(key, **interpolations)
+        # An unfilled placeholder stays in the text; show the status-based one.
+        return text unless text.include?("%{")
+      end
 
       case error
       when Mitmachbox::ConnectionError

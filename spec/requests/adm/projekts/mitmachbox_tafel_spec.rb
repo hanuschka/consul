@@ -1488,6 +1488,117 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       end
     end
 
+    describe "the result board order" do
+      let(:result_kinds) do
+        { "tafel" => { "label" => "Projekttafel A2", "unit_price_cents" => 14_900 },
+          "result_tafel" => { "label" => "Ergebnis-Tafel A2", "unit_price_cents" => 9_900 } }
+      end
+      let(:result_available) { true }
+      let(:project_results) do
+        instance_double(Mitmachbox::Resources::ProjectResults,
+                        result_tafel: { "available" => result_available, "saved" => true, "content" => {},
+                                        "figure_options" => [], "limits" => {} },
+                        find: { "sources" => [] }, social_graphics: { "press" => [], "backdrops" => {} })
+      end
+      let(:result_dialog_id) { "mitmachbox-result-order-dialog" }
+
+      before do
+        allow(print_orders).to receive(:list).and_return("data" => [], "options" => order_options.merge("kinds" => result_kinds))
+      end
+
+      def result_dialog(page)
+        page.find("dialog##{result_dialog_id}", visible: :all)
+      end
+
+      def foil_project!
+        allow(projects).to receive(:find).and_return(project.merge("tafel_source" => "foil"))
+        allow(print_orders).to receive(:list).and_return(
+          "data" => [], "options" => order_options.merge(
+            "kinds" => { "foil" => { "label" => "Folie", "unit_price_cents" => 4_900 },
+                         "result_foil" => { "label" => "Ergebnis-Folie", "unit_price_cents" => 3_900 } }
+          )
+        )
+      end
+
+      it "labels the buttons as the plan says" do
+        expect(t_tafel("orders.button_result_tafel")).to eq "Ergebnis-Tafel drucken lassen"
+        expect(t_tafel("orders.button_result_foil")).to eq "Ergebnis-Folie drucken lassen"
+      end
+
+      it "offers the result board with the delivered label and price in the result section" do
+        page = tab
+
+        section = page.find("#mitmachbox-result-tafel")
+        expect(section).to have_css("button[aria-controls='#{result_dialog_id}']", text: t_tafel("orders.button_result_tafel"))
+        dialog = result_dialog(page)
+        expect(dialog.text(:all)).to include("Ergebnis-Tafel A2", money(9_900))
+        expect(dialog).to have_css("input[type=hidden][name=result][value='1']", visible: :all)
+        expect(order_dialog(page)).to have_no_css("input[name=result]", visible: :all)
+      end
+
+      it "gives the two dialogs distinct ids" do
+        page = Nokogiri::HTML(begin
+          get tab_path
+          response.body
+        end)
+        board_ids = page.css("dialog#mitmachbox-tafel-order-dialog [id]").map { |node| node["id"] }
+        result_ids = page.css("dialog##{result_dialog_id} [id]").map { |node| node["id"] }
+
+        expect(result_ids).not_to be_empty
+        expect(board_ids & result_ids).to be_empty
+      end
+
+      context "while the result board is unavailable" do
+        let(:result_available) { false }
+
+        it "offers no result order" do
+          expect(tab).to have_no_css("dialog##{result_dialog_id}", visible: :all)
+        end
+      end
+
+      it "offers the result foil on a Dauertafel" do
+        foil_project!
+
+        page = tab
+
+        expect(page.find("#mitmachbox-result-tafel")).to have_css("button", text: t_tafel("orders.button_result_foil"))
+        expect(result_dialog(page).text(:all)).to include("Ergebnis-Folie", money(3_900))
+      end
+
+      it "orders the result board with result=1" do
+        post order_path, params: order_params.merge(result: "1")
+
+        expect(print_orders).to have_received(:create).with(3, hash_including(kind: "result_tafel", quantity: 2))
+        expect(response).to redirect_to(tab_path)
+      end
+
+      it "orders the result foil for a Dauertafel" do
+        foil_project!
+
+        post order_path, params: order_params.merge(result: "1")
+
+        expect(print_orders).to have_received(:create).with(3, hash_including(kind: "result_foil"))
+      end
+
+      it "brings the German reason back in the result dialog, once, and leaves the board dialog closed" do
+        allow(print_orders).to receive(:create).and_raise(
+          platform_error("result_tafel_incomplete", "Die Ergebnis-Tafel kann so nicht gedruckt werden.",
+                         details: { "errors" => ["Es fehlt: So geht es weiter"] })
+        )
+
+        post order_path, params: order_params.merge(result: "1")
+        page = Capybara.string(response.body)
+
+        dialog = result_dialog(page)
+        expect(dialog["data-mitmachbox-dialog-auto-open-value"]).to eq "true"
+        expect(dialog.text(:all)).to include("Die Ergebnis-Tafel ist noch nicht vollständig: Es fehlt: So geht es weiter")
+        expect(dialog.text(:all).scan("Es fehlt: So geht es weiter").size).to eq 1
+        expect(dialog.find_field("contact_name", visible: :all).value).to eq "Anna Beispiel"
+        expect(order_dialog(page)["data-mitmachbox-dialog-auto-open-value"]).to eq "false"
+        expect(order_dialog(page).text(:all)).not_to include("Es fehlt")
+      end
+    end
+
     describe "preconditions" do
       it "is not available to a projekt manager who may not edit the phase" do
         manager = create(:projekt_manager)

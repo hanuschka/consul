@@ -132,6 +132,13 @@
           <%= kern_link_button mitmachbox_result_tafel_pdf_adm_projekts_phase_path(@projekt_phase),
                 text: t("#{scope}.download_pdf"), icon: "download", style: :primary %>
         <% end %>
+
+        <%# The orders section above says when ordering is off or unreachable. %>
+        <% if @tafel_order_options.to_h["enabled"] && @tafel_orders_error.blank? %>
+          <div class="mt-3">
+            <%= render "adm/projekts/phases/mitmachbox_tafel/order_dialog", scope: "adm.projekts.phases.mitmachbox_tafel", result: true %>
+          </div>
+        <% end %>
       </div>
     </div>
 

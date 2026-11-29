@@ -216,14 +216,15 @@ module Adm::Projekts::MitmachboxTafelActions
     client = mitmachbox_client
     project = client.projects.find(tafel_project_id(client))
     form = tafel_order_form_from_params
+    result = params[:result] == "1"
 
     problems = tafel_order_problems(form)
-    render_tafel_order_failure(project, form, problems) and return if problems.any?
+    render_tafel_order_failure(project, form, problems, result: result) and return if problems.any?
 
     begin
-      order = client.print_orders.create(project["id"], tafel_order_attributes(project, form))
+      order = client.print_orders.create(project["id"], tafel_order_attributes(project, form, result: result))
     rescue Mitmachbox::ValidationError => e
-      render_tafel_order_failure(project, form, tafel_failure_lines(e)) and return
+      render_tafel_order_failure(project, form, tafel_failure_lines(e), result: result) and return
     rescue Mitmachbox::Error => e
       raise unless tafel_order_maybe_placed?(e)
 
@@ -298,7 +299,9 @@ module Adm::Projekts::MitmachboxTafelActions
       @tafel_failure = failure
       @tafel_shared = ProjektPhase::MitmachboxPhase.where(projekt_id: @projekt_phase.projekt_id).count > 1
       load_tafel_orders(project)
-      @tafel_order_form = order_form || tafel_order_form_from_defaults
+      @tafel_order_defaults = tafel_order_form_from_defaults
+      @tafel_order_form = order_form || @tafel_order_defaults
+      @tafel_order_result = false
       @tafel_order_failure = order_failure
       @tafel_order_open = order_failure.present?
       load_result_tafel(project)
@@ -320,9 +323,10 @@ module Adm::Projekts::MitmachboxTafelActions
     end
 
     # What the platform prints for this project: the foil for a foil project,
-    # else the board. Never a result kind (Etappe 6).
-    def tafel_print_kind(project)
-      project["tafel_source"].to_s == "foil" ? "foil" : "tafel"
+    # else the board; with result: the result foil or the result board.
+    def tafel_print_kind(project, result: false)
+      kind = project["tafel_source"].to_s == "foil" ? "foil" : "tafel"
+      result ? "result_#{kind}" : kind
     end
 
     def tafel_order_form_from_defaults
@@ -351,15 +355,18 @@ module Adm::Projekts::MitmachboxTafelActions
       Integer(form["quantity"], 10, exception: false)
     end
 
-    def tafel_order_attributes(project, form)
-      attributes = { kind: tafel_print_kind(project), quantity: tafel_order_quantity(form) }
+    def tafel_order_attributes(project, form, result: false)
+      attributes = { kind: tafel_print_kind(project, result: result), quantity: tafel_order_quantity(form) }
       TAFEL_ORDER_TEXT_KEYS.each { |key| attributes[key.to_sym] = form[key] if form[key].present? }
       attributes
     end
 
-    def render_tafel_order_failure(project, form, lines)
+    # result: the refusal came from the result board's dialog, which then
+    # opens again instead of the board's.
+    def render_tafel_order_failure(project, form, lines, result: false)
       @breadcrumbs = mitmachbox_breadcrumbs(t("adm.projekts.phases.mitmachbox_tafel.title"))
       prepare_tafel(project, order_form: form, order_failure: lines)
+      @tafel_order_result = result
       render :mitmachbox_tafel
     end
 
@@ -577,10 +584,19 @@ module Adm::Projekts::MitmachboxTafelActions
       lines.one? ? lines.first : lines
     end
 
+    # The message, then the platform's reasons as a list, unless the message
+    # already quotes them (the texts of MitmachboxErrorMessages::DETAIL_TEXTS).
     def tafel_failure_lines(error)
-      reasons = error.details.is_a?(Hash) ? Array(error.details["errors"]).map(&:to_s).compact_blank : []
+      message = mitmachbox_tafel_error_message(error)
+      return [message] if tafel_message_quotes_details?(error)
 
-      [mitmachbox_tafel_error_message(error), *reasons]
+      reasons = error.details.is_a?(Hash) ? Array(error.details["errors"]).map(&:to_s).compact_blank : []
+      [message, *reasons]
+    end
+
+    def tafel_message_quotes_details?(error)
+      key = Adm::Projekts::MitmachboxErrorMessages::API_ERROR_MESSAGE_KEYS[error.api_code]
+      Adm::Projekts::MitmachboxErrorMessages::DETAIL_TEXTS.key?(key)
     end
 
     # Codes with a text of their own (for the result board) that the project

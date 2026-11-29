@@ -444,6 +444,8 @@ de:
             title: Druck bestellen
             button_tafel: Tafel bestellen
             button_foil: Folie bestellen
+            button_result_tafel: Ergebnis-Tafel drucken lassen
+            button_result_foil: Ergebnis-Folie drucken lassen
             columns:
               number: Nummer
               kind: Art

@@ -442,6 +442,8 @@ en:
             title: Order the print
             button_tafel: Order board
             button_foil: Order foil
+            button_result_tafel: Have the result board printed
+            button_result_foil: Have the result foil printed
             columns:
               number: Number
               kind: Type

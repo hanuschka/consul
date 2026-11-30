@@ -15,6 +15,7 @@ class Press::Content
 
   SCOPE = "adm.projekts.projekts.press.prefill".freeze
   MAX_FIGURES = ProjektPressSetting::MAX_FIGURES
+  TEXT_KINDS = %w[press_release amtsblatt social_post].freeze
 
   # The normalised content of the last save! that was refused, nil otherwise.
   attr_reader :rejected_content
@@ -81,6 +82,16 @@ class Press::Content
     return skeleton if !saved? && selected_phases.empty?
 
     values
+  end
+
+  # The drafted or edited text of a kind (TEXT_KINDS), nil when there is none.
+  # Reads the persisted setting; a text that is blank counts as none.
+  def text(kind)
+    texts = setting.texts
+    entry = texts.is_a?(Hash) ? texts[kind.to_s] : nil
+    value = entry.is_a?(Hash) ? entry["text"] : nil
+
+    value.to_s.strip.presence if value.is_a?(String)
   end
 
   def participants_total

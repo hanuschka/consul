@@ -106,7 +106,18 @@ class Press::Graphics
     end
   end
 
-  class RendererUnavailable < Error; end
+  # timeout: a deadline or a Puppeteer timeout, which means Chrome hangs and
+  # asking it again would wait out the next deadline (Press::Package stops then).
+  class RendererUnavailable < Error
+    attr_reader :timeout
+
+    def initialize(message = nil, timeout: false)
+      @timeout = timeout
+      super(message)
+    end
+
+    def timeout? = @timeout
+  end
 
   def initialize(projekt, content:, look: nil)
     @projekt = projekt
@@ -178,7 +189,11 @@ class Press::Graphics
   end
 
   def title
-    @projekt.page&.title.presence || @projekt.name.to_s
+    self.class.title_for(@projekt)
+  end
+
+  def self.title_for(projekt)
+    projekt.page&.title.presence || projekt.name.to_s
   end
 
   # Caption and credit of the press graphics (plain text, escaped where shown).
@@ -441,6 +456,7 @@ class Press::Graphics
         Sentry.capture_exception(error, extra: { projekt_id: @projekt.id, stage: "press_graphic", variant: variant })
       end
 
-      RendererUnavailable.new("#{error.class}: #{error.message.to_s.lines.first.to_s.strip}")
+      RendererUnavailable.new("#{error.class}: #{error.message.to_s.lines.first.to_s.strip}",
+                              timeout: error.is_a?(Timeout::Error) || error.class.name.to_s.include?("Timeout"))
     end
 end

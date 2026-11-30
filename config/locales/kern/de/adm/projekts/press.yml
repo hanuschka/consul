@@ -53,6 +53,7 @@ de:
               weiter: So geht es weiter
             preview: Vorschau anzeigen
             download: Herunterladen
+            download_all: Alle herunterladen (ZIP)
             reasons:
               no_figures: Es gibt noch keine gespeicherte Kennzahl.
               no_participants: Es gibt noch keine Teilnahme.
@@ -67,3 +68,7 @@ de:
               infografik_grau: Infografik in Graustufen
             caption: Bildunterschrift
             credit: Bildnachweis
+            package: Pressepaket herunterladen
+            package_hint: Ein ZIP mit Pressemitteilung und Amtsblatt-Text (DOCX), Infografik, Infografik in Graustufen, Bildunterschrift und, wenn eine Mitmachbox-Phase dabei ist, dem Pressefoto.
+            photo: Pressefoto
+            missing: "Nicht im Paket: %{names}."

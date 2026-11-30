@@ -53,6 +53,7 @@ en:
               weiter: What happens next
             preview: Show preview
             download: Download
+            download_all: Download all (ZIP)
             reasons:
               no_figures: There is no saved key figure yet.
               no_participants: Nobody has taken part yet.
@@ -67,3 +68,7 @@ en:
               infografik_grau: Infographic in greyscale
             caption: Caption
             credit: Image credit
+            package: Download press package
+            package_hint: A ZIP with the press release and the official gazette text (DOCX), the infographic, the infographic in greyscale, the caption and, if a Mitmachbox phase is included, the press photo.
+            photo: Press photo
+            missing: "Not in the package: %{names}."

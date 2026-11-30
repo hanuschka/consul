@@ -5,8 +5,9 @@
   <h2 id="press-press-graphics-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
   <p class="kern-body mb-3"><%= t("#{scope}.hint") %></p>
 
+  <% press_entries = @press_graphics.entries(Press::Graphics::PRESS) %>
   <div class="kern-row">
-    <% @press_graphics.entries(Press::Graphics::PRESS).each do |entry| %>
+    <% press_entries.each do |entry| %>
       <%= render "adm/projekts/projekts/press/graphic_card", entry: entry,
             name: t("#{scope}.variants.#{entry["variant"]}"), column: "kern-col-12 kern-col-md-6" %>
     <% end %>
@@ -20,4 +21,13 @@
       <dd class="mb-0"><%= @press_graphics.credit %></dd>
     <% end %>
   </dl>
+
+  <%# The package needs at least one infographic or one drafted text to be worth a download. %>
+  <% if press_entries.any? { |entry| entry["available"] } || Press::Package::DOCX_ENTRIES.keys.any? { |kind| @press_content.text(kind) } %>
+    <div class="mt-4">
+      <%= kern_link_button press_package_adm_projekts_projekt_path(@projekt),
+            text: t("#{scope}.package"), icon: "download", style: :secondary, data: { turbo: false } %>
+      <p class="kern-body mt-2 mb-0"><%= t("#{scope}.package_hint") %></p>
+    </div>
+  <% end %>
 </section>

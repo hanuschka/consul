@@ -81,7 +81,37 @@ module Adm::Projekts::PressActions
     press_graphic_failed(preview, :service_unavailable, t("#{PRESS_SCOPE}.graphics.unavailable"))
   end
 
+  # The available social squares as one ZIP. A part that cannot be drawn is
+  # left out and named in fehlt.txt; with nothing to send the tab shows
+  # graphics.unavailable. Never a 500.
+  def press_social_zip
+    authorize [:adm, :projekts, @projekt], :show?
+
+    send_press_zip(press_packager.social)
+  end
+
+  # The press package: the drafted texts as DOCX, the infographics, the
+  # caption and, with a Mitmachbox phase, the press photo.
+  def press_package
+    authorize [:adm, :projekts, @projekt], :show?
+
+    send_press_zip(press_packager.press)
+  end
+
   private
+
+    def press_packager
+      @press_packager ||= Press::Package.new(@projekt, content: press_content, graphics: press_graphics,
+                                                       acting_user: current_user)
+    end
+
+    def send_press_zip(result)
+      if result.data.nil?
+        redirect_to press_adm_projekts_projekt_path(@projekt), alert: t("#{PRESS_SCOPE}.graphics.unavailable")
+      else
+        send_data result.data, type: "application/zip", filename: result.filename, disposition: "attachment"
+      end
+    end
 
     def press_content
       @press_content ||= Press::Content.new(@projekt, acting_user: current_user)
@@ -118,6 +148,7 @@ module Adm::Projekts::PressActions
     # Breadcrumbs and everything the embedded visibility form needs: all
     # phases (the form saves the full state, an absent phase would be reset).
     def prepare_press_page
+      @press_content = press_content
       @press_graphics = press_graphics
       @projekt_phases = @projekt.projekt_phases.sorted.includes(:projekt_phase_evaluation_visibility)
       @phase_visibilities = build_phase_visibility_map(@projekt_phases)

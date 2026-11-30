@@ -70,10 +70,18 @@ describe ProjektEvaluations::SectionDataPresence do
       expect(described_class.has_data?(full.merge("open_answer_themes" => { "questions" => [] }), "open_answer_themes")).to be false
     end
 
-    it "has no data when every question was skipped" do
-      skipped = { "questions" => [{ "question_id" => 1, "skipped" => "too_few", "themes" => [] }] }
+    it "has no data when every question was skipped and there is no tone" do
+      skipped = { "tone" => nil, "questions" => [{ "question_id" => 1, "skipped" => "too_few", "themes" => [] }] }
 
       expect(described_class.has_data?(full.merge("open_answer_themes" => skipped), "open_answer_themes")).to be false
+    end
+
+    it "has data when a tone is stored, also with every question skipped" do
+      skipped = { "tone" => "Sachlich, kritisch",
+                  "questions" => [{ "question_id" => 1, "skipped" => "too_few", "themes" => [] }] }
+
+      expect(described_class.has_data?(full.merge("open_answer_themes" => skipped), "open_answer_themes")).to be true
+      expect(described_class.has_data?(full.merge("open_answer_themes" => { "tone" => "  ", "questions" => [] }), "open_answer_themes")).to be false
     end
 
     it "reads symbol keys and tolerates malformed data" do

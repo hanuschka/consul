@@ -51,6 +51,7 @@ class ProjektPhase::MitmachboxPhase < ProjektPhase
   # The per-phase switch for the AI analysis of free texts. Off by default, and
   # only effective where the instance has an AI at all, so the stored value
   # alone never sends a text anywhere.
+  # Note: settings_by_key is memoized per instance and survives reload.
   def ai_open_answers?
     feature?("mitmachbox.ai_open_answers") && ::Ai::Settings.ai_available?
   end

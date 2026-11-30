@@ -77,13 +77,17 @@ module ProjektEvaluations::SectionDataPresence
     end
   end
 
-  # The stored themes of the free texts: there is something to show once a
-  # question carries at least one theme (a question left out for too few
-  # texts has none).
+  # The stored themes of the free texts: there is something to show (the PDF
+  # section) once a tone is stored or a question carries at least one theme.
+  # Questions left out for too few texts alone are not worth a section; the
+  # KI tab shows them next to a tone or themes.
   def self.mitmachbox_open_answer_themes?(themes)
     return false if !themes.is_a?(Hash)
 
-    questions = themes.with_indifferent_access[:questions]
+    themes = themes.with_indifferent_access
+    return true if themes[:tone].to_s.strip.present?
+
+    questions = themes[:questions]
     return false if !questions.is_a?(Array)
 
     questions.any? do |question|

@@ -277,7 +277,7 @@ module Adm::Projekts::MitmachboxEvaluationHelper
 
   # The stored themes of the free texts (key open_answer_themes of the phase
   # data, see ProjektEvaluations::GeneratePhaseEvaluation) for display, or nil
-  # when there is nothing to show: { tone: String or nil, questions: [{ prompt:,
+  # when there is nothing to show (no tone and no question entry): { tone: String or nil, questions: [{ prompt:,
   # analysed:, total:, too_few: true when the question was left out, themes:
   # [{ title:, summary:, count:, unverified: }] }] }. Read tolerantly (string or
   # symbol keys, a missing key is an empty value). Title, summary and prompt are
@@ -288,9 +288,10 @@ module Adm::Projekts::MitmachboxEvaluationHelper
 
     stored = stored.with_indifferent_access
     questions = mitmachbox_themes_hashes(stored[:questions]).map { |question| mitmachbox_themes_question(question) }
-    return if questions.none? { |question| question[:themes].any? }
+    tone = stored[:tone].to_s.strip.presence
+    return if tone.nil? && questions.empty?
 
-    { tone: stored[:tone].to_s.strip.presence, questions: questions }
+    { tone: tone, questions: questions }
   end
 
   private

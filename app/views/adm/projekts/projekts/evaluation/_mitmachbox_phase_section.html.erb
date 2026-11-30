@@ -41,7 +41,10 @@
   # with the switch off that is not the themes.
   show_themes_hint = themes_hint && hidden_sections.exclude?("open_answer_themes") &&
     (only_tab.blank? || evaluation_section_tabs("open_answer_themes").split.include?(only_tab))
-  themes_view = themes_on && show_block.call("open_answer_themes") ? mitmachbox_evaluation_open_answer_themes(phase["open_answer_themes"]) : nil
+  # The tab shows the block for a tone or any question entry (also questions left out for too few texts); the PDF
+  # only where there is data (a tone or a theme), see ProjektEvaluations::SectionDataPresence.
+  themes_shown = pdf_mode ? show_block.call("open_answer_themes") : show_section.call("open_answer_themes")
+  themes_view = themes_on && themes_shown ? mitmachbox_evaluation_open_answer_themes(phase["open_answer_themes"]) : nil
   block_locals = ->(key) {
     { phase: phase, key: key, tabbed: tabbed, hidden: section_hidden.call(key), visibility_toggle: visibility_toggle,
       toggle_url: visibility_toggle_url }

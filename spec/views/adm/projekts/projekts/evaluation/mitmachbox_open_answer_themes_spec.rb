@@ -174,10 +174,30 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
       expect(render_section(data.merge("open_answer_themes" => { "questions" => [] }))).not_to have_css(block)
     end
 
-    it "renders nothing when every question was skipped" do
-      skipped = themes.merge("questions" => [themes["questions"].last])
+    it "renders nothing without a tone and without a question entry" do
+      expect(render_section(data.merge("open_answer_themes" => { "tone" => nil, "questions" => [] }))).not_to have_css(block)
+    end
 
-      expect(render_section(data.merge("open_answer_themes" => skipped))).not_to have_css(block)
+    it "shows the tone and the too_few lines when every question was skipped" do
+      skipped = themes.merge("questions" => [themes["questions"].last,
+                                              themes["questions"].last.merge("prompt" => "Und sonst?")])
+
+      page = render_section(data.merge("open_answer_themes" => skipped))
+
+      expect(page.find("#{block} .phase-tone-pill__value")).to have_text "Sachlich, kritisch"
+      expect(page).to have_css("#{block} h4", text: "Noch etwas?")
+      expect(page).to have_css("#{block} h4", text: "Und sonst?")
+      expect(page).to have_text("Zu wenige eigene Antworten für Themen (mindestens 10).", count: 2)
+      expect(page).not_to have_css("#{block} .insight-card")
+    end
+
+    it "shows the too_few lines of skipped questions without a tone" do
+      skipped = themes.merge("tone" => nil, "questions" => [themes["questions"].last])
+
+      page = render_section(data.merge("open_answer_themes" => skipped))
+
+      expect(page).to have_text "Zu wenige eigene Antworten für Themen (mindestens 10)."
+      expect(page).not_to have_css(".phase-tone-pill")
     end
   end
 
@@ -194,6 +214,24 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
       expect(page.all("[data-pdf-chunk]").map { |node| node["data-pdf-chunk"] }).to eq ["phase:#{record.id}:open_answer_themes"]
       expect(page).to have_css("#{block} .insight-card", count: 2)
       expect(page).to have_css("#{block} .phase-tone-pill")
+    end
+
+    it "renders the tone and the too_few lines like the tab when every question was skipped" do
+      skipped = themes.merge("questions" => [themes["questions"].last])
+
+      page = render_section(data.merge("open_answer_themes" => skipped), pdf_mode: true, selection: selection, only_tab: nil)
+
+      expect(page.all("[data-pdf-chunk]").map { |node| node["data-pdf-chunk"] }).to eq ["phase:#{record.id}:open_answer_themes"]
+      expect(page.find("#{block} .phase-tone-pill__value")).to have_text "Sachlich, kritisch"
+      expect(page).to have_text "Zu wenige eigene Antworten für Themen (mindestens 10)."
+    end
+
+    it "leaves the section out when only too_few lines would be left" do
+      skipped = themes.merge("tone" => nil, "questions" => [themes["questions"].last])
+
+      page = render_section(data.merge("open_answer_themes" => skipped), pdf_mode: true, selection: selection, only_tab: nil)
+
+      expect(page).not_to have_css(block)
     end
 
     it "leaves the section out when the selection does not include it" do

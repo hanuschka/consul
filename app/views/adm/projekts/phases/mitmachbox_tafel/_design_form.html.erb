@@ -87,7 +87,7 @@
                 data: { picture: tafel_picture_style?(key).to_s,
                         "adm--mitmachbox-tafel-target": "style", action: "change->adm--mitmachbox-tafel#togglePicture" } %>
           <%= label_tag "style_direction_#{key}", direction["label"], class: "kern-label" %>
-          <p id="style_direction_<%= key %>_description" class="kern-body kern-body--small mb-2"><%= direction["description"] %></p>
+          <p id="style_direction_<%= key %>_description" class="kern-body kern-body--small mb-2 mmb-form-check__description"><%= direction["description"] %></p>
         </div>
       <% end %>
     </div>

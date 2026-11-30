@@ -25,7 +25,7 @@
                   id: "dauertafel_template_#{key}", class: "kern-form-check__radio",
                   aria: { describedby: description_id } %>
             <%= label_tag "dauertafel_template_#{key}", label, class: "kern-label" %>
-            <p id="<%= description_id %>" class="kern-body kern-body--small mb-2"><%= description %></p>
+            <p id="<%= description_id %>" class="kern-body kern-body--small mb-2 mmb-form-check__description"><%= description %></p>
           </div>
         <% end %>
       </div>

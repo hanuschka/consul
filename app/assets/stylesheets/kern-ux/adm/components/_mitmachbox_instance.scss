@@ -95,3 +95,13 @@
   border: 1px solid #6c757d;
   border-radius: 0.25rem;
 }
+
+// A description under a radio label sits in the label column of the
+// kern-form-check grid (32px | auto), not in the narrow radio column.
+.kern-form-check > .mmb-form-check__description {
+  grid-column: 2;
+}
+
+.kern-form-check:has(> .mmb-form-check__description) {
+  align-content: start;
+}

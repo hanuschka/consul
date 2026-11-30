@@ -39,8 +39,8 @@
   ai_generated_at_text = format_generated_at.call(phase["ai_generated_at"])
   regular_generated_at_text = format_generated_at.call(phase["regular_generated_at"])
   stats_live = @live_phase_stats.present?
-  # A Mitmachbox phase has no AI: no AI tab, and the regenerate button never points at the AI action.
-  ai_tab_hidden = phase["phase_type"] == "ProjektPhase::MitmachboxPhase"
+  # A Mitmachbox phase gets the AI tab only where AI is available; without AI there is no AI tab, and the regenerate button never points at the AI action.
+  ai_tab_hidden = phase["phase_type"] == "ProjektPhase::MitmachboxPhase" && !Ai::Settings.ai_available?
   ai_tab_disabled = !Ai::Settings.ai_available? && !phase_has_ai_content?(phase)
   ai_regen_blocked = !Ai::Settings.ai_available? && phase_has_ai_content?(phase)
 %>

@@ -548,7 +548,8 @@ class ProjektPhase < ApplicationRecord
     tabs = []
     tabs << "poll_stats" if visibility.show_poll_stats
     tabs << "stats" if present.any? { |key| !ai_keys.include?(key) }
-    tabs << "ai" if present.any? { |key| ai_keys.include?(key) }
+    # The public side (footer, WhatsApp results) stays without Mitmachbox AI: its findings are an admin and PDF matter.
+    tabs << "ai" if present.any? { |key| ai_keys.include?(key) } && !is_a?(ProjektPhase::MitmachboxPhase)
 
     tabs
   end

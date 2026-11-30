@@ -68,6 +68,8 @@ module ProjektEvaluations::SectionDataPresence
       comparison.is_a?(Hash) && Array(comparison["rounds"]).size >= 2
     when "open_responses"
       positive.call(stats["open_text_count"])
+    when "key_findings"
+      Array(phase_data["key_findings"]).any?
     else
       false
     end

@@ -94,29 +94,64 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       )
     end
 
-    it "has no tab for the AI analysis, also when AI is available" do
-      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+    describe "the AI analysis" do
+      let(:finding) do
+        { "label" => "Zustimmung", "title" => "Hohe Zustimmung zum Platz",
+          "body" => "<strong>30 von 40</strong> finden den Platz gut.", "sentiment" => "positive", "references" => [] }
+      end
 
-      page = page()
+      before do
+        row.update!(data: row.data.merge("ai_generated_at" => Time.current.iso8601, "key_findings" => [finding]))
+      end
 
-      expect(page).to have_css("custom-tab[for='stats']")
-      expect(page).not_to have_css("custom-tab[for='ai']")
+      it "has no tab for the AI analysis without AI" do
+        allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
+        page = page()
+
+        expect(page).to have_css("custom-tab[for='stats']")
+        expect(page).not_to have_css("custom-tab[for='ai']")
+        expect(page).not_to have_css("section[data-section='key_findings'], section[data-section='ai_questions']")
+        expect(page).not_to have_text "Hohe Zustimmung zum Platz"
+      end
+
+      it "shows the KI tab with Zentrale Erkenntnisse when AI is available and findings exist" do
+        allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+
+        page = page()
+
+        expect(page).to have_css("custom-tab[for='ai']", text: "KI-Analyse")
+        findings = page.find("custom-tab-panel[for='ai'] > section[data-section='key_findings']")
+        expect(findings).to have_text "Zentrale Erkenntnisse"
+        expect(findings).to have_css(".insight-title", text: "Hohe Zustimmung zum Platz")
+        expect(page).to have_css("custom-tab-panel[for='ai'] > section[data-section='ai_questions'] form textarea[name='question']")
+      end
     end
 
     describe "the regeneration of the AI analysis" do
       let(:ai_url) { regenerate_phase_ai_stats_adm_projekts_projekt_path(projekt, phase_id: phase.id) }
 
-      it "is refused for a Mitmachbox phase: the row keeps its state and no job is enqueued" do
-        allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+      it "answers 422 ai_not_available for a Mitmachbox phase without AI: the row keeps its state, no job" do
+        allow(Ai::Settings).to receive(:ai_available?).and_return(false)
 
         before_state = row.reload.attributes.slice("status", "data", "generated_at")
 
         post ai_url
 
         expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body).to eq("error" => "ai_not_available")
         expect(row.reload.attributes.slice("status", "data", "generated_at")).to eq before_state
         expect(row).to be_completed
         expect(ProjektEvaluations::RegeneratePhaseAiStatsJob).not_to have_been_enqueued
+      end
+
+      it "enqueues RegeneratePhaseAiStatsJob for a Mitmachbox phase with AI" do
+        allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+
+        expect { post ai_url }.to have_enqueued_job(ProjektEvaluations::RegeneratePhaseAiStatsJob).with(row.id)
+
+        expect(response).to have_http_status(:ok)
+        expect(row.reload).to be_processing
       end
 
       it "still starts the regular regeneration of the phase" do
@@ -317,6 +352,21 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       load_footer
 
       expect(response.body).not_to include("ai_evaluation")
+    end
+
+    it "offers a visitor no tab and no findings, also with AI and the AI switches on" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+      visibility.update!(show_key_findings: true, show_ai_questions: true)
+      finding = { "label" => "Zustimmung", "title" => "Hohe Zustimmung zum Platz", "body" => "30 von 40",
+                  "sentiment" => "positive", "references" => [] }
+      row.update!(data: row.data.merge("key_findings" => [finding]))
+
+      load_footer
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include("ai_evaluation")
+      expect(response.body).not_to include("Hohe Zustimmung zum Platz")
+      expect(response.body).not_to include("data-section=\\\"key_findings\\\"")
     end
   end
 end

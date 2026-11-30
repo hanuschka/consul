@@ -7,6 +7,9 @@ class PdfServices::EvaluationPdfSelection
     "ProjektPhase::MitmachboxPhase" => %w[kpis timeline channels hours languages questions rounds crosstabs open_responses]
   }.freeze
 
+  # Offered for a Mitmachbox phase only where AI is available (see .available_sections).
+  MITMACHBOX_AI_SECTIONS = %w[key_findings ai_questions].freeze
+
   PDF_EXCLUDED_SECTIONS = %w[heatmap].freeze
 
   ALL_SECTIONS = PHASE_SECTIONS.values.flatten.uniq.freeze
@@ -108,7 +111,10 @@ class PdfServices::EvaluationPdfSelection
   end
 
   def self.available_sections(phase_type)
-    PHASE_SECTIONS[phase_type] || []
+    sections = PHASE_SECTIONS[phase_type] || []
+    return sections if phase_type != "ProjektPhase::MitmachboxPhase" || !::Ai::Settings.ai_available?
+
+    sections + MITMACHBOX_AI_SECTIONS
   end
 
   def self.pdf_available_sections(phase_type)

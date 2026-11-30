@@ -141,4 +141,18 @@ describe ProjektEvaluations::SectionDataPresence do
 
     expect(described_class.has_data?(voting, "questions")).to be(true)
   end
+
+  it "key_findings has data when findings are stored" do
+    finding = { "label" => "Zustimmung", "title" => "Hohe Zustimmung", "body" => "30 von 40", "sentiment" => "positive",
+                "references" => [] }
+
+    expect(described_class.has_data?(full.merge("key_findings" => [finding]), "key_findings")).to be(true)
+    expect(described_class.has_data?(full.merge(key_findings: [finding]).deep_symbolize_keys, "key_findings")).to be(true)
+    expect(described_class.has_data?(full.merge("key_findings" => []), "key_findings")).to be(false)
+    expect(described_class.has_data?(full, "key_findings")).to be(false)
+  end
+
+  it "ai_questions has no data" do
+    expect(described_class.has_data?(full, "ai_questions")).to be(false)
+  end
 end

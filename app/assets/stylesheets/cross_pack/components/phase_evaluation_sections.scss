@@ -2149,3 +2149,14 @@
     }
   }
 }
+
+// The flag under an AI text whose figures the number check could not back.
+.evaluation-ai-unverified {
+  margin: var(--kern-metric-space-x-small, 0.25rem) 0 0;
+  padding: var(--kern-metric-space-x-small, 0.25rem) var(--kern-metric-space-small, 0.5rem);
+  border-left: 3px solid var(--kern-color-feedback-warning, #c2410c);
+  background: var(--kern-color-feedback-warning-background, #fff7ed);
+  color: var(--kern-color-layout-text-default, #0f172a);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}

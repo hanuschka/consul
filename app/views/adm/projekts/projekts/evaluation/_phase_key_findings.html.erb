@@ -29,6 +29,9 @@
           <div class="insight-body">
             <%= sanitize(body_clean, tags: %w[strong em b i]) %>
           </div>
+          <% if finding["unverified"] == true %>
+            <p class="evaluation-ai-unverified"><%= t("adm.projekts.projekts.evaluation.mitmachbox.ai.unverified") %></p>
+          <% end %>
 
           <% if refs.any? %>
             <details class="insight-disclosure" <%= "open" if pdf_mode %>>

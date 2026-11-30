@@ -464,6 +464,65 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
     end
   end
 
+  describe "the AI blocks" do
+    let(:finding) do
+      { "label" => "Zustimmung", "title" => "Hohe Zustimmung zum Platz", "body" => "30 von 40 finden den Platz gut.",
+        "sentiment" => "positive", "references" => [] }
+    end
+    let(:with_findings) { phase.merge("key_findings" => [finding]) }
+
+    # Each render adds to the same output, so the negative cases come first.
+    it "renders the findings block only with AI and findings" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+      expect(render_section(with_findings)).not_to have_css("section[data-section='key_findings']")
+
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+      expect(render_section(phase.merge("key_findings" => []))).not_to have_css("section[data-section='key_findings']")
+
+      page = render_section(with_findings, tabbed: true)
+
+      expect(page).to have_css(
+        "custom-tab-panel[for='ai'] > section[data-section='key_findings'][data-pdf-chunk='phase:#{phase_id}:key_findings']"
+      )
+      expect(page).to have_css("section[data-section='key_findings'] .insight-title", text: "Hohe Zustimmung zum Platz")
+      expect(page).not_to have_css("section[data-section='key_findings'] .insight-disclosure")
+    end
+
+    it "renders the question form with AI and not without" do
+      record = create(:mitmachbox_phase)
+      data = phase.merge("phase_id" => record.id)
+      allow(view).to receive(:can?).and_return(true)
+
+      allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+      expect(render_section(data)).not_to have_css("section[data-section='ai_questions']")
+
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+      page = render_section(data, tabbed: true)
+
+      expect(page).to have_css("custom-tab-panel[for='ai'] > section[data-section='ai_questions'] form textarea[name='question']")
+    end
+
+    it "keeps both AI blocks out of the footer's stats tab, also with AI" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+
+      page = render_section(with_findings, only_tab: "stats", hidden_sections: ProjektPhase::FOOTER_HIDDEN_EVALUATION_SECTIONS)
+
+      expect(page).not_to have_css("section[data-section='key_findings'], section[data-section='ai_questions']")
+      expect(page).not_to have_text "Hohe Zustimmung zum Platz"
+    end
+
+    it "puts the findings into the PDF only when the selection includes them" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+      selection = PdfServices::EvaluationPdfSelection.new(
+        phase_ids: [phase_id], sections_by_phase: { phase_id => %w[kpis key_findings] }
+      )
+
+      chunks = render_section(with_findings, pdf_mode: true, selection: selection).all("[data-pdf-chunk]").map { |node| node["data-pdf-chunk"] }
+
+      expect(chunks).to eq %W[phase:#{phase_id}:kpis phase:#{phase_id}:key_findings]
+    end
+  end
+
   describe "free texts" do
     it "never shows a text the stored data should not contain" do
       stats["results"]["open_answers"] = { "texts" => [{ "text" => "GEHEIMER-FREITEXT" }] }

@@ -115,8 +115,11 @@ module Adm::Projekts::EvaluationHelper
         next if body.blank?
 
         heading = (section["heading"] || section[:heading]).to_s.strip
+        entry = { "heading" => heading.presence, "body" => body }
+        # Set by the number check of the Mitmachbox AI summary: a figure it could not back.
+        entry["unverified"] = true if (section["unverified"] || section[:unverified]) == true
 
-        { "heading" => heading.presence, "body" => body }
+        entry
       end
     when String
       text = short_summary.strip

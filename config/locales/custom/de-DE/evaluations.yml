@@ -212,6 +212,8 @@ de:
           mitmachbox_phase: Mitmachbox
           mitmachbox_responses: Antworten
           mitmachbox:
+            ai:
+              unverified: "Zahl nicht belegt, bitte prüfen."
             kpis:
               responses: Antworten
               device: über Boxen

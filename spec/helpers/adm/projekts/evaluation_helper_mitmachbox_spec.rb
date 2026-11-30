@@ -48,19 +48,54 @@ describe Adm::Projekts::EvaluationHelper do
     end
   end
 
-  it "lists all Mitmachbox sections as stats and none as AI" do
-    sections = PdfServices::EvaluationPdfSelection.available_sections(type)
-    allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+  describe "the visibility groups" do
+    let(:stats_sections) { %w[kpis timeline channels hours languages questions rounds crosstabs open_responses] }
 
-    groups = helper.evaluation_visibility_subgroups(sections)
+    def groups
+      sections = PdfServices::EvaluationPdfSelection.available_sections(type)
 
-    expect(groups.find { |group| group[:key] == "stats" }[:sections]).to eq(sections)
-    expect(groups.find { |group| group[:key] == "ai" }[:sections]).to be_empty
+      helper.evaluation_visibility_subgroups(sections).to_h { |group| [group[:key], group[:sections]] }
+    end
+
+    it "lists all Mitmachbox sections as stats and none as AI without AI" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
+      expect(groups["stats"]).to eq(stats_sections)
+      expect(groups["ai"]).to be_empty
+    end
+
+    it "appends key_findings and ai_questions as AI sections when AI is available" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+
+      expect(PdfServices::EvaluationPdfSelection.available_sections(type)).to eq(stats_sections + %w[key_findings ai_questions])
+      expect(groups["stats"]).to eq(stats_sections)
+      expect(groups["ai"]).to eq(%w[key_findings ai_questions])
+    end
+  end
+
+  describe "#phase_summary_sections" do
+    it "keeps the unverified flag of a section and adds none to an unflagged one" do
+      sections = helper.phase_summary_sections(
+        [{ "heading" => "Beteiligung", "body" => "40 Antworten.", "unverified" => true },
+         { heading: "Orte", body: "30 am Rathaus.", unverified: true },
+         { "heading" => "Sprachen", "body" => "Alle auf Deutsch.", "unverified" => false },
+         { "heading" => "Zeit", "body" => "Vormittags." }]
+      )
+
+      expect(sections).to eq [
+        { "heading" => "Beteiligung", "body" => "40 Antworten.", "unverified" => true },
+        { "heading" => "Orte", "body" => "30 am Rathaus.", "unverified" => true },
+        { "heading" => "Sprachen", "body" => "Alle auf Deutsch." },
+        { "heading" => "Zeit", "body" => "Vormittags." }
+      ]
+    end
   end
 end
 
 describe PdfServices::EvaluationPdfSelection do
   it "offers the Mitmachbox sections in display order" do
+    allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
     expect(described_class.available_sections("ProjektPhase::MitmachboxPhase")).to eq(
       %w[kpis timeline channels hours languages questions rounds crosstabs open_responses]
     )

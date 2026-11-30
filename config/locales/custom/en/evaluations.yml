@@ -209,6 +209,8 @@ en:
           mitmachbox_phase: Mitmachbox
           mitmachbox_responses: Responses
           mitmachbox:
+            ai:
+              unverified: "Number not backed, please check."
             kpis:
               responses: Responses
               device: via boxes

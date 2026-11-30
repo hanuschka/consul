@@ -693,7 +693,7 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
 
       projekt_phase = @projekt.projekt_phases.find(params[:phase_id])
 
-      if ai && projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
+      if ai && projekt_phase.is_a?(ProjektPhase::MitmachboxPhase) && !Ai::Settings.ai_available?
         return render json: { error: "ai_not_available" }, status: :unprocessable_entity
       end
 

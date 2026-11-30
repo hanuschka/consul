@@ -1,0 +1,50 @@
+<%# The organisation's finished plate as PDF. The platform checks it for up to two minutes before it
+    answers: the Stimulus guard disables the button on submit (the page loads no jquery-ujs). A refused
+    file leaves an earlier plate as it was. `upload` is the payload's plate_upload or nil. %>
+<% scope = "adm.mitmachbox_instance.dauertafel" %>
+<% tafel_scope = "adm.projekts.phases.mitmachbox_tafel" %>
+
+<section class="mb-5" aria-labelledby="mmb-instance-dauertafel-upload">
+  <h2 id="mmb-instance-dauertafel-upload" class="kern-heading-small mb-3"><%= t("#{scope}.source.upload") %></h2>
+
+  <%= form_with url: adm_mitmachbox_dauertafel_upload_path, method: :post, multipart: true, class: "mb-4",
+        data: { turbo: false, controller: "adm--mitmachbox-submit-guard",
+                action: "submit->adm--mitmachbox-submit-guard#disable",
+                "adm--mitmachbox-submit-guard-busy-text-value": t("#{scope}.upload.checking") } do %>
+    <%= label_tag "dauertafel_upload_file", t("#{tafel_scope}.upload.file"), class: "kern-label" %>
+    <%= file_field_tag :file, id: "dauertafel_upload_file", accept: ".pdf,application/pdf",
+          class: "kern-form-input__input", required: true %>
+    <div class="mt-3">
+      <%= kern_button type: :submit, text: t("#{scope}.upload.submit"), icon: "upload", style: :secondary,
+            data: { "adm--mitmachbox-submit-guard-target": "submit" } %>
+    </div>
+  <% end %>
+
+  <% if upload %>
+    <div class="mb-4">
+      <h3 class="kern-label mb-2"><%= t("#{scope}.upload.report") %></h3>
+      <p class="kern-body mb-2">
+        <%= mitmachbox_instance_text(upload["filename"]) %>
+        <% if upload["byte_size"].is_a?(Integer) %>
+          <span class="kern-body--small">(<%= number_to_human_size(upload["byte_size"]) %>)</span>
+        <% end %>
+        <% if upload["checked_at"].is_a?(String) %>
+          <span class="kern-body--small">· <%= mitmachbox_instance_time(upload["checked_at"]) %></span>
+        <% end %>
+      </p>
+      <ul class="kern-list">
+        <li class="kern-body"><%= t("#{tafel_scope}.upload.#{upload["bleed"] == false ? "bleed_no" : "bleed_yes"}") %></li>
+        <% if upload["converted"] == true %>
+          <li class="kern-body"><%= t("#{tafel_scope}.upload.converted") %></li>
+        <% end %>
+        <% Array.wrap(upload["warnings"]).select { |warning| warning.is_a?(String) && warning.present? }.each do |warning| %>
+          <li class="kern-body"><%= warning %></li>
+        <% end %>
+      </ul>
+
+      <%= form_with url: adm_mitmachbox_dauertafel_upload_path, method: :delete, class: "mt-3", data: { turbo: false } do %>
+        <%= kern_button type: :submit, text: t("#{scope}.upload.remove"), icon: "delete", style: :secondary %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

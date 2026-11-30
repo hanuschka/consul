@@ -166,6 +166,17 @@ namespace :adm do
       get "qr.png", to: "boxes#return_label_qr", as: :return_label_qr
     end
     get "print-orders", to: "print_orders#show", as: :print_orders
+    get "dauertafel", to: "dauertafel#show", as: :dauertafel
+    patch "dauertafel", to: "dauertafel#update"
+    scope "dauertafel", as: :dauertafel, format: false do
+      post "upload", to: "dauertafel#upload", as: :upload
+      delete "upload", to: "dauertafel#delete_upload"
+      post "assets", to: "dauertafel#upload_asset", as: :assets
+      delete "assets/:id", to: "dauertafel#delete_asset", as: :asset, constraints: { id: /\d+/ }
+      get "platte.pdf", to: "dauertafel#plate_pdf", as: :plate_pdf
+      get "vorlage.pdf", to: "dauertafel#template_pdf", as: :template_pdf
+      get "platte.png", to: "dauertafel#preview", as: :preview
+    end
   end
   resource :connection, controller: "connection", only: [:show]
   get "connect", to: "connection#show"

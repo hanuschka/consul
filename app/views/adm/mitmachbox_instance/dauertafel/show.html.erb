@@ -1,0 +1,69 @@
+<%= render "adm/mitmachbox_instance/tabs", active: :dauertafel %>
+<% scope = "adm.mitmachbox_instance.dauertafel" %>
+
+<div class="kern-container my-3 mmb-instance">
+  <p class="kern-body mb-4"><%= t("#{scope}.intro") %></p>
+
+  <% if @dauertafel_unavailable %>
+    <%= render "adm/mitmachbox_instance/unavailable" %>
+  <% else %>
+    <% plate = @dauertafel %>
+    <% upload = plate && plate["plate_upload"].is_a?(Hash) ? plate["plate_upload"] : nil %>
+
+    <% if plate.nil? %>
+      <p class="kern-body mb-4"><%= t("#{scope}.none") %></p>
+    <% end %>
+
+    <% if @failure.present? %>
+      <div class="mb-4">
+        <%= kern_alert(title: @failure.first, style: :danger) do %>
+          <% if @failure.size > 1 %>
+            <ul class="kern-list">
+              <% @failure.drop(1).each do |reason| %>
+                <li class="kern-body"><%= reason %></li>
+              <% end %>
+            </ul>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# Saved at once when the platform can take it (an upload needs a stored plate); else only the view changes. %>
+    <%= form_with url: adm_mitmachbox_dauertafel_path, method: :patch, data: { turbo: false } do %>
+      <fieldset class="kern-fieldset">
+        <legend class="kern-label mb-2"><%= t("#{scope}.source.title") %></legend>
+        <div class="kern-fieldset__body">
+          <% Adm::MitmachboxInstance::DauertafelController::SOURCES.each do |key| %>
+            <div class="kern-form-check">
+              <%= radio_button_tag :source, key, @source == key, class: "kern-form-check__radio" %>
+              <%= label_tag "source_#{key}", t("#{scope}.source.#{key}"), class: "kern-label" %>
+            </div>
+          <% end %>
+        </div>
+      </fieldset>
+      <div class="mt-2">
+        <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save", style: :secondary %>
+      </div>
+    <% end %>
+
+    <div class="kern-row mt-5">
+      <div class="kern-col-12 kern-col-md-7 mb-5">
+        <% if @source == "upload" %>
+          <%= render "adm/mitmachbox_instance/dauertafel/upload", upload: upload %>
+          <% if upload %>
+            <%# The foils of the projects take style and colours from here; the uploaded plate brings its own texts. %>
+            <%= render "adm/mitmachbox_instance/dauertafel/design_form", texts: false %>
+            <%= render "adm/mitmachbox_instance/dauertafel/assets", plate: plate, roles: %w[logo] %>
+          <% end %>
+        <% else %>
+          <%= render "adm/mitmachbox_instance/dauertafel/design_form", texts: true %>
+          <%= render "adm/mitmachbox_instance/dauertafel/assets", plate: plate, roles: Adm::MitmachboxInstance::DauertafelController::ASSET_ROLES %>
+        <% end %>
+      </div>
+
+      <div class="kern-col-12 kern-col-md-5 mb-5">
+        <%= render "adm/mitmachbox_instance/dauertafel/preview", plate: plate %>
+      </div>
+    </div>
+  <% end %>
+</div>

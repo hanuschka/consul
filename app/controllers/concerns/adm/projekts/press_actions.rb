@@ -1,6 +1,7 @@
 # The project tab „Presse & Veröffentlichung“: which phases feed the figures,
-# the embedded publication switches and the editable press figures. Later
-# parts of the tab (graphics, ZIPs, AI texts) render into partial slots of
+# the embedded publication switches, the editable press figures and the
+# graphics drawn from them (press_graphic). The graphics sections and the
+# later parts of the tab (ZIPs, AI texts) render into partial slots of
 # press.html.erb.
 #
 # Included by ProjektsController, which sets @projekt (find_projekt) and
@@ -54,10 +55,50 @@ module Adm::Projekts::PressActions
     redirect_to press_adm_projekts_projekt_path(@projekt), notice: t("#{PRESS_SCOPE}.content.saved")
   end
 
+  # One graphic as PNG: a download, or (preview=1) inline for the preview on
+  # the tab. Never a 500: an unavailable graphic, a text that does not fit and
+  # a renderer that fails redirect to the tab with the German reason; for the
+  # preview, which an <img> loads, they answer 404, 422 and 503.
+  def press_graphic
+    authorize [:adm, :projekts, @projekt], :show?
+
+    preview = params[:preview].present?
+    variant = params[:variant].to_s
+    return head(:not_found) unless Press::Graphics::VARIANTS.key?(variant)
+
+    graphics = press_graphics
+    send_data graphics.png(variant), type: "image/png", filename: graphics.filename(variant),
+                                     disposition: preview ? "inline" : "attachment"
+  rescue Press::Graphics::Unavailable => e
+    press_graphic_failed(preview, :not_found, t("#{PRESS_SCOPE}.graphics.reasons.#{e.reason}"))
+  rescue Press::Graphics::Overflow => e
+    press_graphic_failed(preview, :unprocessable_entity,
+                         t("#{PRESS_SCOPE}.graphics.reasons.overflow", fields: press_field_labels(e.fields)))
+  rescue Press::Graphics::RendererUnavailable
+    press_graphic_failed(preview, :service_unavailable, t("#{PRESS_SCOPE}.graphics.unavailable"))
+  end
+
   private
 
     def press_content
       @press_content ||= Press::Content.new(@projekt, acting_user: current_user)
+    end
+
+    def press_graphics
+      @press_graphics ||= Press::Graphics.new(@projekt, content: press_content)
+    end
+
+    def press_graphic_failed(preview, status, message)
+      if preview
+        head status
+      else
+        redirect_to press_adm_projekts_projekt_path(@projekt), alert: message
+      end
+    end
+
+    # The German labels of the content form for the fields a graphic reports.
+    def press_field_labels(fields)
+      fields.map { |field| t("#{PRESS_SCOPE}.content.fields.#{field}", default: field) }.uniq.join(", ")
     end
 
     def render_press_again
@@ -68,6 +109,7 @@ module Adm::Projekts::PressActions
     # Breadcrumbs and everything the embedded visibility form needs: all
     # phases (the form saves the full state, an absent phase would be reset).
     def prepare_press_page
+      @press_graphics = press_graphics
       @projekt_phases = @projekt.projekt_phases.sorted.includes(:projekt_phase_evaluation_visibility)
       @phase_visibilities = build_phase_visibility_map(@projekt_phases)
 

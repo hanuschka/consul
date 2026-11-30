@@ -1,0 +1,21 @@
+<%# The infographic for press and Amtsblatt, also in greyscale, with the caption and the credit to copy (Decision 8). %>
+<% scope = "adm.projekts.projekts.press.press" %>
+
+<section class="mb-5" id="press-press-graphics" aria-labelledby="press-press-graphics-title">
+  <h2 id="press-press-graphics-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
+  <p class="kern-body mb-3"><%= t("#{scope}.hint") %></p>
+
+  <div class="kern-row">
+    <% @press_graphics.entries(Press::Graphics::PRESS).each do |entry| %>
+      <%= render "adm/projekts/projekts/press/graphic_card", entry: entry,
+            name: t("#{scope}.variants.#{entry["variant"]}"), column: "kern-col-12 kern-col-md-6" %>
+    <% end %>
+  </div>
+
+  <dl class="kern-body mb-0">
+    <dt class="kern-label"><%= t("#{scope}.caption") %></dt>
+    <dd class="mb-3"><%= @press_graphics.caption %></dd>
+    <dt class="kern-label"><%= t("#{scope}.credit") %></dt>
+    <dd class="mb-0"><%= @press_graphics.credit %></dd>
+  </dl>
+</section>

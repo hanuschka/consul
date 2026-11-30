@@ -43,3 +43,27 @@ de:
               value: Zahl
               label: Beschriftung
               naechste_schritte: So geht es weiter
+          graphics:
+            title: Bilder für Social Media
+            hint: Vier quadratische Bilder (1080 × 1080 Pixel) in den Farben der Projektseite, mit Logo. Sie zeigen die gespeicherten Zahlen.
+            variants:
+              ergebnis: Ergebnis
+              kennzahl: Kennzahl
+              teilnahme: Teilnahme
+              weiter: So geht es weiter
+            preview: Vorschau anzeigen
+            download: Herunterladen
+            reasons:
+              no_figures: Es gibt noch keine gespeicherte Kennzahl.
+              no_participants: Es gibt noch keine Teilnahme.
+              no_next_steps: „So geht es weiter“ ist noch leer.
+              overflow: "Ein Text ist für die Grafik zu lang: %{fields}. Bitte kürzen."
+            unavailable: Die Grafik lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.
+          press:
+            title: Grafiken für Presse und Amtsblatt
+            hint: Eine Infografik, auch in Graustufen für schwarz-weiß gedruckte Amtsblätter.
+            variants:
+              infografik: Infografik
+              infografik_grau: Infografik in Graustufen
+            caption: Bildunterschrift
+            credit: Bildnachweis

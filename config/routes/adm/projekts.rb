@@ -368,6 +368,7 @@ namespace :adm do
       get :press, on: :member
       patch :update_press_content, on: :member
       patch :update_press_phases, on: :member
+      get :press_graphic, on: :member
       get :report_summary, on: :member
       get "evaluation/:phase_id", on: :member, action: :evaluation_phase,
           as: :evaluation_phase, constraints: { phase_id: /\d+/ }

@@ -1,0 +1,16 @@
+<%# The four social media squares, then the press graphics (_press_graphics). Nothing is rendered on page load: the preview loads only when its details are opened (lazy image), the download on click. %>
+<% scope = "adm.projekts.projekts.press.graphics" %>
+
+<section class="mb-5" id="press-graphics" aria-labelledby="press-graphics-title">
+  <h2 id="press-graphics-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
+  <p class="kern-body mb-3"><%= t("#{scope}.hint") %></p>
+
+  <div class="kern-row">
+    <% @press_graphics.entries(Press::Graphics::SOCIAL).each do |entry| %>
+      <%= render "adm/projekts/projekts/press/graphic_card", entry: entry,
+            name: t("#{scope}.variants.#{entry["variant"]}"), column: "kern-col-12 kern-col-md-6 kern-col-lg-3" %>
+    <% end %>
+  </div>
+</section>
+
+<%= render "adm/projekts/projekts/press/press_graphics" %>

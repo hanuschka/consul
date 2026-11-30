@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<%# One press graphic as a self-contained page for Grover (Press::Graphics#png): stylesheet and Fira Sans inlined, images as data URIs, no request. %>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title><%= yield(:title).presence || "Grafik" %></title>
+  <style><%= Press::Graphics.stylesheet.html_safe %></style>
+</head>
+<body>
+  <%= yield %>
+  <script>
+    // Waits for the fonts and images, then shrinks every [data-fit] text in
+    // 2 px steps from data-fit-max to data-fit-min until it fits; members of
+    // a data-fit-group share the smallest size. Texts that still overflow
+    // are named in data-overflow (data-fit-quiet ones are clamped instead),
+    // then the page is marked data-ready for the screenshot.
+    (function () {
+      var root = document.documentElement;
+      var STEP = 2;
+
+      function overflows(element) {
+        var wide = element.scrollWidth > element.clientWidth + 1;
+        if (element.dataset.fitAxis === "x") return wide;
+        return wide || element.scrollHeight > element.clientHeight + 1;
+      }
+
+      function fitAll() {
+        var elements = Array.prototype.slice.call(document.querySelectorAll("[data-fit]"));
+        var groups = {};
+
+        elements.forEach(function (element) {
+          var minimum = Number(element.dataset.fitMin);
+          var size = Number(element.dataset.fitMax);
+          element.style.fontSize = size + "px";
+          while (overflows(element) && size > minimum) {
+            size = Math.max(minimum, size - STEP);
+            element.style.fontSize = size + "px";
+          }
+          var group = element.dataset.fitGroup;
+          if (group) (groups[group] = groups[group] || []).push(element);
+        });
+
+        Object.keys(groups).forEach(function (key) {
+          var members = groups[key];
+          var smallest = Math.min.apply(null, members.map(function (element) { return parseFloat(element.style.fontSize); }));
+          members.forEach(function (element) { element.style.fontSize = smallest + "px"; });
+        });
+
+        var overflow = [];
+        elements.forEach(function (element) {
+          if (!overflows(element)) return;
+          if (element.dataset.fitQuiet === "true") {
+            element.classList.add("is-clamped");
+          } else if (overflow.indexOf(element.dataset.fit) < 0) {
+            overflow.push(element.dataset.fit);
+          }
+        });
+
+        if (overflow.length > 0) root.dataset.overflow = overflow.join(",");
+        root.dataset.ready = "true";
+      }
+
+      var waits = [];
+      if (document.fonts) {
+        ["400", "600", "700", "800"].forEach(function (weight) {
+          waits.push(document.fonts.load(weight + " 40px 'Fira Sans'").catch(function () {}));
+        });
+        waits.push(document.fonts.ready);
+      }
+      Array.prototype.slice.call(document.images).forEach(function (image) {
+        if (image.decode) waits.push(image.decode().catch(function () {}));
+      });
+
+      Promise.all(waits).then(fitAll, fitAll);
+    })();
+  </script>
+</body>
+</html>

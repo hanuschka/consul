@@ -43,3 +43,27 @@ en:
               value: Number
               label: Label
               naechste_schritte: What happens next
+          graphics:
+            title: Images for social media
+            hint: Four square images (1080 × 1080 pixels) in the colours of the project page, with logo. They show the saved figures.
+            variants:
+              ergebnis: Result
+              kennzahl: Key figure
+              teilnahme: Participation
+              weiter: What happens next
+            preview: Show preview
+            download: Download
+            reasons:
+              no_figures: There is no saved key figure yet.
+              no_participants: Nobody has taken part yet.
+              no_next_steps: '"What happens next" is still empty.'
+              overflow: "A text is too long for the graphic: %{fields}. Please shorten it."
+            unavailable: The graphic cannot be created right now. Please try again later.
+          press:
+            title: Graphics for press and official gazette
+            hint: An infographic, also in greyscale for official gazettes printed in black and white.
+            variants:
+              infografik: Infographic
+              infografik_grau: Infographic in greyscale
+            caption: Caption
+            credit: Image credit

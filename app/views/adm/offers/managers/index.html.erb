@@ -30,7 +30,7 @@
       <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
     </div>
   <% else %>
-    <%= empty_state(title: t(".empty_title"), description: t(".empty_description"), icon: "admin_panel_settings") %>
+    <%= empty_state(title: t(".empty_title"), description: t(".empty_description"), icon: "badge") %>
   <% end %>
 
   <%= render partial: "adm/role_assignments/pending_role_assignments", locals: { pending_role_assignments: @pending_role_assignments } %>

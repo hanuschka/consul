@@ -10,14 +10,14 @@ class Adm::Offers::ManagersController < Adm::Offers::BaseController
         .order(id: :desc)
     )
 
-    @breadcrumbs = [{ name: t("adm.offers.managers.index.title"), icon: "admin_panel_settings" }]
+    @breadcrumbs = [{ name: t("adm.offers.managers.index.title"), icon: "badge" }]
   end
 
   def new
     authorize OfferManager, :create?, policy_class: Adm::OfferManagerPolicy
 
     @breadcrumbs = [
-      { name: t("adm.offers.managers.index.title"), url: adm_offers_managers_path, icon: "admin_panel_settings" },
+      { name: t("adm.offers.managers.index.title"), url: adm_offers_managers_path, icon: "badge" },
       { name: t(".title") }
     ]
   end

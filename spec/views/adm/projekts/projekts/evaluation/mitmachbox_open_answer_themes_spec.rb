@@ -70,6 +70,16 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
     expect(pill).to have_css(".phase-tone-pill__value", text: "Sachlich kritisch")
   end
 
+  it "uses the singular for a theme with one answer and groups large counts" do
+    one = themes.deep_dup
+    one["questions"][0]["themes"][0]["count"] = 1
+    one["questions"][0]["themes"][1]["count"] = 1200
+    page = render_section(data.merge("open_answer_themes" => one))
+
+    expect(page.find("#{block} .insight-card", text: "Mehr Sitzplätze")).to have_css(".insight-label", exact_text: "1 Antwort")
+    expect(page.find("#{block} .insight-card", text: "Sauberkeit")).to have_css(".insight-label", exact_text: "1.200 Antworten")
+  end
+
   it "shows no tone pill without a tone" do
     page = render_section(data.merge("open_answer_themes" => themes.merge("tone" => nil)))
 

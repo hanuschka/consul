@@ -39,7 +39,7 @@
           <% question[:themes].each do |theme| %>
             <div class="insight-card insight--primary">
               <div class="insight-stripe" style="background:var(--ic)"></div>
-              <div class="insight-label" style="color:var(--ic)"><%= t("#{scope}.count", count: mitmachbox_number(theme[:count])) %></div>
+              <div class="insight-label" style="color:var(--ic)"><%= t("#{scope}.count", count: theme[:count].to_i, n: mitmachbox_number(theme[:count])) %></div>
               <div class="insight-title"><%= theme[:title] %></div>
               <% if theme[:summary].present? %>
                 <div class="insight-body"><%= theme[:summary] %></div>

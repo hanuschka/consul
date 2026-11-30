@@ -216,7 +216,9 @@ en:
             themes:
               title: Themes from own answers
               base: "%{analysed} of %{total} own answers analysed"
-              count: "%{count} answers"
+              count:
+                one: 1 answer
+                other: "%{n} answers"
               too_few: Too few own answers for themes (at least 10).
               disabled: Free-text analysis is switched off for this phase. It can be switched on in the phase overview.
               tone: Tone of own answers

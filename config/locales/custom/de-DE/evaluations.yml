@@ -219,7 +219,9 @@ de:
             themes:
               title: Themen aus eigenen Antworten
               base: "%{analysed} von %{total} eigenen Antworten ausgewertet"
-              count: "%{count} Antworten"
+              count:
+                one: 1 Antwort
+                other: "%{n} Antworten"
               too_few: Zu wenige eigene Antworten für Themen (mindestens 10).
               disabled: Die Auswertung der Freitexte ist für diese Phase ausgeschaltet. Sie lässt sich in der Phasenübersicht einschalten.
               tone: Tonalität der eigenen Antworten

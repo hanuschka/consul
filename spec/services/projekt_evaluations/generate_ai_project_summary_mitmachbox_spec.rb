@@ -120,15 +120,30 @@ describe ProjektEvaluations::GenerateAiProjectSummary do
     expect(prompts.first).not_to include("Antworten")
   end
 
-  it "reads a Mitmachbox entry with a missing, empty or odd stats key without raising" do
+  it "reads a Mitmachbox entry with a missing, empty or odd stats key and still reaches the model" do
+    allow(Rails.logger).to receive(:error)
+
     [nil, {}, "x", { responses_total: 5 }].each do |odd|
       entry = { phase_title: "Umfrage", phase_type: "ProjektPhase::MitmachboxPhase", stats: odd }
       odd_stats = { totals: { total_participants: 5, total_contributions: 0, total_supports: 0, phases_count: 1 },
                     phases: [entry] }
 
-      expect { described_class.call(projekt, odd_stats) }.not_to raise_error
+      expect(described_class.call(projekt, odd_stats)).to eq("Zusammenfassung des Projekts.")
     end
+
+    expect(prompts.size).to eq(4)
     expect(prompts.join).not_to include("Antworten")
+    expect(Rails.logger).not_to have_received(:error)
+  end
+
+  it "logs a failed model call by its class only" do
+    allow(Rails.logger).to receive(:error)
+    allow(chat).to receive(:ask).and_raise(ArgumentError, "GEHEIMER FREITEXT im Prompt")
+
+    expect(summary).to be_nil
+
+    expect(Rails.logger).to have_received(:error).with(include("ArgumentError"))
+    expect(Rails.logger).not_to have_received(:error).with(include("GEHEIMER FREITEXT"))
   end
 
   it "builds the same phase lines as before for a project without a Mitmachbox phase" do

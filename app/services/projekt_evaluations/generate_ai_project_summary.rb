@@ -16,7 +16,7 @@ class ProjektEvaluations::GenerateAiProjectSummary < ApplicationService
 
     get_ai_response(build_user_prompt)
   rescue StandardError => e
-    Rails.logger.error("[Evaluation] GenerateAiProjectSummary failed: #{e.message}")
+    Rails.logger.error("[Evaluation] GenerateAiProjectSummary failed: #{e.class.name}")
     nil
   end
 

@@ -14,6 +14,10 @@ en:
       title: Project idea evaluated as feasible
       description: 'Sent during the "Feasibility review" budget phases (phase 2 + 3) to the author once a valuator has marked the project idea as feasible and set the valuation as finished. Sent only once — later changes to the verdict do not trigger another email.'
       recipient: The user who submitted the project idea.
+    budget_investment_feasible_with_changes:
+      title: Project idea evaluated as feasible with changes
+      description: 'Sent during the "Feasibility review" budget phases (phase 2 + 3) to the author once a valuator has marked the project idea as "Meets the criteria with changes" and set the valuation as finished. Sent only once — later changes to the verdict do not trigger another email.'
+      recipient: The user who submitted the project idea.
     budget_investment_unfeasible:
       title: Project idea evaluated as unfeasible
       description: 'Sent during the "Feasibility review" budget phases (phase 2 + 3) to the author once a valuator has marked the project idea as unfeasible and set the valuation as finished. Sent only once — later changes to the verdict do not trigger another email.'
@@ -72,7 +76,7 @@ en:
       description: Sent to invited people to invite them to register on the platform.
     welcome:
       title: Welcome email
-      description: Sent once to newly registered users as soon as their email address is confirmed or they first sign in with BundID or another login service.
+      description: "Sent once to every new user account: after the email address is confirmed, on the first sign-in with BundID or another login service, after registering via a role invitation, or once an account created by staff is activated."
       recipient: The newly registered user.
     pending_role_invite:
       title: Role invitation

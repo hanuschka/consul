@@ -38,6 +38,8 @@ to: :budget
     # validates :terms_of_service, acceptance: { allow_nil: false }, on: :create
     validates :resource_terms, acceptance: { allow_nil: false }, on: :create #custom
     validate :description_sanitized #custom
+    validates :external_source, presence: true, if: :external_id?
+    validates :external_id, uniqueness: { scope: [:budget_id, :external_source] }, allow_nil: true
 
     def self.sort_by_total_votes
       left_joins(:votes_for)
@@ -109,9 +111,12 @@ to: :budget
 
       if unfeasible?
         Mailer.budget_investment_unfeasible(self).deliver_later
+      elsif feasible_with_changes?
+        Mailer.budget_investment_feasible_with_changes(self).deliver_later
       else
         Mailer.budget_investment_feasible(self).deliver_later
       end
+
       update_column(:email_on_feasibility_sent_at, Time.zone.now)
     end
 
@@ -138,6 +143,12 @@ to: :budget
     def should_show_feasibility_explanation?
       feasible? &&
         selected? &&
+        valuator_explanation.present?
+    end
+
+    def should_show_changes_explanation?
+      feasible_with_changes? &&
+        valuation_finished? &&
         valuator_explanation.present?
     end
   end

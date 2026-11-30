@@ -278,7 +278,7 @@ de:
       officers:
         index:
           title: Sachbearbeitung
-          page_hint: "Hier verwalten Sie die Personen, die Vorhaben bearbeiten dürfen. Suchen Sie über die E-Mail-Adresse nach einem bereits registrierten Nutzerkonto und nehmen Sie es in die Sachbearbeitung auf. Sachbearbeiterinnen und Sachbearbeiter pflegen die ihnen zugewiesenen Vorhaben und halten den Bearbeitungsstand aktuell. Nur bereits registrierte Nutzerkonten können aufgenommen werden."
+          page_hint: "Hier verwalten Sie die Personen, die Vorhaben bearbeiten dürfen. Suchen Sie über die E-Mail-Adresse nach einem bereits registrierten Nutzerkonto und nehmen Sie es in die Sachbearbeitung auf. Sachbearbeiterinnen und Sachbearbeiter pflegen die ihnen zugewiesenen Vorhaben und halten den Bearbeitungsstand aktuell. Nur bereits registrierte Nutzerkonten können aufgenommen werden. Mit Verwaltungsrechten sieht und bearbeitet eine Person alle Vorhaben und pflegt Team, Sachbearbeitergruppen, Kategorien, Verfahrensschritte und die Konfiguration einschließlich Dashboard und Ansprechpartnern. Das Modul ein- und ausschalten können nur Administratorinnen und Administratoren."
           search_label: Nutzer suchen
           search_description: Suchen Sie per E-Mail-Adresse nach registrierten Nutzern, die unter <a href="/adm/users" target="_blank">Nutzer</a> gelistet sind. Nur bereits registrierte Nutzer können in die Sachbearbeitung aufgenommen werden. Sachbearbeiterinnen und Sachbearbeiter bearbeiten die Vorhaben, die ihnen oder ihrer Sachbearbeitergruppe zugewiesen sind.
           no_items_title: Keine Sachbearbeitung hinterlegt
@@ -286,6 +286,7 @@ de:
           table:
             name: Name
             email: E-Mail
+            manage_all: Verwaltungsrechte
         officer:
           add: Hinzufügen
         search:

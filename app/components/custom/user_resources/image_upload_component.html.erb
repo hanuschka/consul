@@ -14,17 +14,23 @@
           <div class="user-resource-image-upload--plus">
             +
           </div>
-          <div class="user-resource-image-upload--hint">
-            <%= t("custom.#{i18n_scope}.form.image_upload.bottom_line",
-                  default: t("custom.user_resources.image_upload.bottom_line_default")) %>
-          </div>
-          <div class="user-resource-image-upload--hint">
-            <%= t("custom.user_resources.image_upload.max_image_size", size: @f.object.max_file_size) %>
-          </div>
-          <div class="user-resource-image-upload--hint">
-            <%= t("custom.user_resources.image_upload.supported_formats",
-                  formats: Setting.accepted_content_types_for("images").join(", ")) %>
-          </div>
+          <% if single_line_hint.present? %>
+            <div class="user-resource-image-upload--hint">
+              <%= single_line_hint %>
+            </div>
+          <% else %>
+            <div class="user-resource-image-upload--hint">
+              <%= t("custom.#{i18n_scope}.form.image_upload.bottom_line",
+                    default: t("custom.user_resources.image_upload.bottom_line_default")) %>
+            </div>
+            <div class="user-resource-image-upload--hint">
+              <%= t("custom.user_resources.image_upload.max_image_size", size: @f.object.max_file_size) %>
+            </div>
+            <div class="user-resource-image-upload--hint">
+              <%= t("custom.user_resources.image_upload.supported_formats",
+                    formats: accepted_formats.join(", ")) %>
+            </div>
+          <% end %>
         </div>
       </div>
     </div>

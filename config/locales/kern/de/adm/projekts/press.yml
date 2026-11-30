@@ -83,6 +83,7 @@ de:
             redraft: Neu entwerfen
             drafting: Entwurf wird erstellt …
             confirm_replace: Der bearbeitete Text wird durch einen neuen Entwurf ersetzt. Fortfahren?
+            replace_refused: Der bearbeitete Text bleibt erhalten. Ein neuer Entwurf ersetzt ihn nur nach Bestätigung.
             save: Speichern
             save_aria: "%{kind} speichern"
             docx: Als DOCX herunterladen

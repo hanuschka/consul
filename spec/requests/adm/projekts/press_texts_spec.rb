@@ -57,10 +57,10 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
     press_text_docx_adm_projekts_projekt_path(projekt, kind: kind)
   end
 
-  def store(kind, text, edited: false, unverified: [])
+  def store(kind, text, edited: false, unverified: [], facts: nil)
     content.start_text!(kind, "run-s")
     content.finish_text!(kind, "run-s", "text" => text, "generated_at" => Time.current.iso8601, "model" => "m",
-                                        "unverified" => unverified)
+                                        "unverified" => unverified, "facts" => facts)
     content.save_text!(kind, text, unverified: unverified) if edited
   end
 
@@ -220,6 +220,17 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
       expect(content.text_entry("press_release")["run_id"]).to eq "run-1"
     end
 
+    it "queues one job for a double click, even when both requests passed the status check" do
+      allow_any_instance_of(Press::Content).to receive(:text_status).and_return(nil)
+
+      expect { 2.times { post draft_path("press_release") } }.to have_enqueued_job(Press::DraftTextJob).exactly(:once)
+
+      entry = content.text_entry("press_release")
+      expect(entry["status"]).to eq "running"
+      expect(Press::DraftTextJob).to have_been_enqueued.with(projekt.id, "press_release", entry["run_id"], admin.id)
+      expect(response).to redirect_to(press_adm_projekts_projekt_path(projekt, anchor: "press-texts"))
+    end
+
     it "replaces the stored run when the last one ran too long ago" do
       content.start_text!("press_release", "run-old")
 
@@ -242,7 +253,7 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
 
       expect { post draft_path("press_release") }.not_to have_enqueued_job(Press::DraftTextJob)
 
-      expect(flash[:alert]).to eq t_de("confirm_replace")
+      expect(flash[:alert]).to eq t_de("replace_refused")
       expect(content.text("press_release")).to eq "Meine Fassung"
       expect(content.text_status("press_release")).to eq "done"
     end
@@ -319,12 +330,32 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
       expect(response.parsed_body["status"]).to eq "failed"
     end
 
+    it "reports a run that has run longer than a job may as failed" do
+      content.start_text!("press_release", "run-old")
+
+      travel_to((Ai::Settings::JOB_MAX_RUN_TIME + 10.minutes).from_now) do
+        get status_path("press_release")
+      end
+
+      expect(response.parsed_body["status"]).to eq "failed"
+    end
+
     it "is readable by a user who may read the project but not change it" do
       allow_any_instance_of(Adm::Projekts::ProjektPolicy).to receive(:update?).and_return(false)
 
       get status_path("press_release")
 
       expect(response).to have_http_status(:ok)
+    end
+
+    it "is refused for a user who may not read the project" do
+      content.start_text!("press_release", "run-1")
+      allow_any_instance_of(Adm::Projekts::ProjektPolicy).to receive(:show?).and_return(false)
+
+      get status_path("press_release")
+
+      expect(response).to redirect_to(root_path)
+      expect(response.body).not_to include("running")
     end
   end
 
@@ -350,6 +381,52 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
       patch edit_path("amtsblatt"), params: { text: "#{'a' * 900} 57 Vorschläge" }
 
       expect(content.text_entry("amtsblatt")["unverified"]).to eq []
+    end
+
+    it "strips a NUL byte (jsonb rejects it) and stores the rest, never a 500" do
+      patch edit_path("press_release"), params: { text: "a#{0.chr}b" }
+
+      expect(response).to redirect_to(press_adm_projekts_projekt_path(projekt, anchor: "press-texts"))
+      expect(content.text("press_release")).to eq "ab"
+      expect(flash[:notice]).to eq "Gespeichert."
+    end
+
+    it "strips a NUL byte sent URL-encoded as %00" do
+      patch edit_path("amtsblatt"), params: "text=Zeile%001%0D%0AZeile%002"
+
+      expect(response).to redirect_to(press_adm_projekts_projekt_path(projekt, anchor: "press-texts"))
+      expect(content.text("amtsblatt")).to eq "Zeile1\nZeile2"
+    end
+
+    it "cuts a very long text to the limit" do
+      patch edit_path("social_post"), params: { text: "x" * 12_000 }
+
+      expect(content.text("social_post").length).to eq Adm::Projekts::PressActions::PRESS_TEXT_MAX
+    end
+
+    it "rechecks an edit against the facts of the draft, without asking the platform again" do
+      store("press_release", "Entwurf", facts: { "teilnehmende_gesamt" => 999 })
+      expect_any_instance_of(Press::Content).not_to receive(:phase_figures)
+
+      patch edit_path("press_release"), params: { text: "#{'a' * 1900} 999 Teilnehmende" }
+
+      expect(content.text_entry("press_release")["unverified"]).to eq []
+    end
+
+    it "flags a number neither the draft's facts nor the current ones back" do
+      store("press_release", "Entwurf", facts: { "teilnehmende_gesamt" => 999 })
+
+      patch edit_path("press_release"), params: { text: "#{'a' * 1900} 998 Teilnehmende" }
+
+      expect(content.text_entry("press_release")["unverified"]).to eq ["text"]
+    end
+
+    it "keeps the facts of the draft when the text is edited" do
+      store("press_release", "Entwurf", facts: { "teilnehmende_gesamt" => 999 })
+
+      patch edit_path("press_release"), params: { text: "Neu" }
+
+      expect(content.text_entry("press_release")["facts"]).to eq("teilnehmende_gesamt" => 999)
     end
 
     it "normalises line breaks" do
@@ -460,6 +537,16 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
       get docx_path("press_release")
 
       expect(response).to have_http_status(:ok)
+    end
+
+    it "is refused for a user who may not read the project" do
+      store("press_release", "Text")
+      allow_any_instance_of(Adm::Projekts::ProjektPolicy).to receive(:show?).and_return(false)
+
+      get docx_path("press_release")
+
+      expect(response).to redirect_to(root_path)
+      expect(response.media_type).not_to eq Press::Docx::CONTENT_TYPE
     end
   end
 

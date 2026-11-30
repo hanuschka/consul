@@ -729,13 +729,46 @@ describe Press::Content do
 
     it "does not write a result of a run that is no longer the stored one" do
       content.start_text!("press_release", run_a)
+      content.save_text!("press_release", "Eigener Text", unverified: [])
       content.start_text!("press_release", "run-b")
 
       expect(content.finish_text!("press_release", run_a, result)).to be(false)
       expect(content.fail_text!("press_release", run_a)).to be(false)
 
-      expect(stored).to include("status" => "running", "run_id" => "run-b")
-      expect(stored).not_to have_key("text")
+      expect(stored).to include("status" => "running", "run_id" => "run-b", "text" => "Eigener Text")
+    end
+
+    it "stores the phase ids and the facts the draft was built from, not the current selection" do
+      content.start_text!("press_release", run_a)
+      other = add_phase(:proposal_phase, 2, proposals_count: 9)
+
+      content.finish_text!("press_release", run_a, result.merge("phase_ids" => [123], "facts" => { "projekt" => "X" }))
+
+      expect(stored).to include("phase_ids" => [123], "facts" => { "projekt" => "X" })
+      expect(stored["phase_ids"]).not_to include(other.id)
+    end
+
+    it "starts a run only once while one is going (checked under the lock)" do
+      expect(content.start_text!("press_release", run_a)).to be(true)
+
+      expect(described_class.new(projekt).start_text!("press_release", "run-b")).to be(false)
+      expect(content.start_text!("press_release", "run-c")).to be(false)
+
+      expect(stored).to include("status" => "running", "run_id" => run_a)
+    end
+
+    it "starts again after the run ended (finished, failed, edited) or went stale" do
+      content.start_text!("press_release", run_a)
+      content.finish_text!("press_release", run_a, result)
+      expect(content.start_text!("press_release", "run-b")).to be(true)
+
+      content.fail_text!("press_release", "run-b")
+      expect(content.start_text!("press_release", "run-c")).to be(true)
+
+      travel_to((Ai::Settings::JOB_MAX_RUN_TIME + 10.minutes).from_now) do
+        expect(described_class.new(projekt).start_text!("press_release", "run-d")).to be(true)
+      end
+      expect(stored).to include("run_id" => "run-d")
     end
 
     it "does not write a result over an edit that ended the run" do

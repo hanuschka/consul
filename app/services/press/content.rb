@@ -120,9 +120,13 @@ class Press::Content
   end
 
   # Marks the kind as running for the run_id; an earlier text stays, so a
-  # failed run loses nothing.
+  # failed run loses nothing. A run that is already going (and not stale) is
+  # left alone, checked under the row's lock, so a double click starts one job:
+  # false then, true when the run was started.
   def start_text!(kind, run_id)
     update_text(kind) do |entry|
+      next if entry["status"] == "running" && !text_run_stale?(entry)
+
       entry.merge("status" => "running", "run_id" => run_id, "started_at" => Time.current.iso8601)
     end
   end
@@ -131,9 +135,11 @@ class Press::Content
   # (an edit or a newer run took its place otherwise); true when written.
   def finish_text!(kind, run_id, result)
     update_text(kind, run_id: run_id) do |_entry|
-      { "status" => "done", "text" => result["text"], "generated_at" => result["generated_at"],
-        "edited_at" => nil, "model" => result["model"], "unverified" => Array(result["unverified"]),
-        "phase_ids" => selected_phases.map(&:id) }
+      done = { "status" => "done", "text" => result["text"], "generated_at" => result["generated_at"],
+               "edited_at" => nil, "model" => result["model"], "unverified" => Array(result["unverified"]),
+               "phase_ids" => Array(result["phase_ids"] || selected_phases.map(&:id)) }
+      # the facts the text was checked against, for the recheck of an edit
+      result["facts"].is_a?(Hash) ? done.merge("facts" => result["facts"]) : done
     end
   end
 
@@ -232,7 +238,10 @@ class Press::Content
           entry = texts[kind.to_s].is_a?(Hash) ? texts[kind.to_s] : {}
           next if run_id && (entry["status"] != "running" || entry["run_id"] != run_id)
 
-          texts[kind.to_s] = yield(entry)
+          changed = yield(entry)
+          next if changed.nil?
+
+          texts[kind.to_s] = changed
           record.update_columns(texts: texts, updated_at: Time.current)
           wrote = true
         end

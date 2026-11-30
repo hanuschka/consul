@@ -292,9 +292,51 @@ describe Press::TextDraft do
       end
 
       it "lists text and length when both stay wrong" do
-        answers.replace([prose(100), "73 % #{prose(100)}"])
+        answers.replace(["81 % #{prose(100)}", "73 % #{prose(100)}"])
 
         expect(draft.call["unverified"]).to eq %w[text length]
+      end
+
+      it "keeps the first draft when the repair is worse (fewer problems win)" do
+        first = "81 % #{prose(2000)}"
+        answers.replace([first, "73 % #{prose(100)}"])
+
+        result = draft.call
+
+        expect(result["text"]).to eq first
+        expect(result["unverified"]).to eq ["text"]
+      end
+
+      it "takes the repair when it has fewer problems" do
+        repaired = prose(2000)
+        answers.replace(["81 % #{prose(100)}", repaired])
+
+        result = draft.call
+
+        expect(result["text"]).to eq repaired
+        expect(result["unverified"]).to eq []
+      end
+
+      it "takes the repair on a tie, even if it is the longer way off" do
+        repaired = prose(50)
+        answers.replace([prose(1000), repaired])
+
+        result = draft.call
+
+        expect(result["text"]).to eq repaired
+        expect(result["unverified"]).to eq ["length"]
+      end
+
+      it "records the model of the answer that was kept" do
+        first = "81 % #{prose(2000)}"
+        answers.replace([first, "73 % #{prose(100)}"])
+        allow(chat).to receive(:ask) do |prompt|
+          asked << prompt
+          model = asked.size == 1 ? "first-model" : "repair-model"
+          RubyLLM::Message.new(role: :assistant, content: { "text" => answers.shift }.to_json, model: model)
+        end
+
+        expect(draft.call["model"]).to eq "first-model"
       end
     end
 
@@ -392,6 +434,47 @@ describe Press::TextDraft do
 
         expect(described_class.new(projekt, kind: kind).call["text"]).to eq "Danke an alle."
       end
+    end
+  end
+
+  describe "#call, what a draft stores for later" do
+    it "names the phases and the facts the text was built from" do
+      answers.replace([prose(2000)])
+
+      result = draft.call
+
+      expect(result["phase_ids"]).to eq [phase.id]
+      expect(result["facts"]).to eq draft.facts
+      expect(draft.phase_ids).to eq [phase.id]
+    end
+  end
+
+  describe "#unverified_for with the facts of the draft (snapshot)" do
+    let(:snapshot) { { "teilnehmende_gesamt" => 999 } }
+
+    it "backs a number by the snapshot" do
+      expect(draft.unverified_for("999 Teilnehmende #{prose(2000)}")).to eq ["text"]
+      expect(draft.unverified_for("999 Teilnehmende #{prose(2000)}", snapshot: snapshot)).to eq []
+    end
+
+    it "still backs a number the current facts hold, which the snapshot lacks" do
+      expect(draft.unverified_for("57 Vorschläge #{prose(2000)}", snapshot: snapshot)).to eq []
+    end
+
+    it "flags a number neither of them backs" do
+      expect(draft.unverified_for("998 Teilnehmende #{prose(2000)}", snapshot: snapshot)).to eq ["text"]
+    end
+
+    it "does not build the current facts while the snapshot backs everything" do
+      expect(Press::Content).not_to receive(:new)
+      fresh = described_class.new(projekt, kind: kind, content: instance_double(Press::Content))
+
+      expect(fresh.unverified_for("999 Teilnehmende #{prose(2000)}", snapshot: snapshot)).to eq []
+    end
+
+    it "ignores an empty or odd snapshot" do
+      expect(draft.unverified_for("999 #{prose(2000)}", snapshot: {})).to eq ["text"]
+      expect(draft.unverified_for("999 #{prose(2000)}", snapshot: "x")).to eq ["text"]
     end
   end
 

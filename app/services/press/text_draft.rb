@@ -146,19 +146,29 @@ class Press::TextDraft
 
     text, model = ask(chat, "Material (JSON):\n#{JSON.pretty_generate(facts)}")
     problems = problems_of(text)
-    text, model = repair(chat, problems) || [text, model] if problems.present?
+    text, model = better_of(text, model, problems, repair(chat, problems)) if problems.present?
 
     { "text" => text, "generated_at" => Time.current.iso8601, "model" => model.presence || default_model,
-      "unverified" => unverified_for(text) }
+      "unverified" => unverified_for(text), "phase_ids" => phase_ids, "facts" => facts }
   end
 
   # "text" when a number is not backed by the facts, "length" when the text is
-  # outside its range; empty when the text is fine.
-  def unverified_for(text)
+  # outside its range; empty when the text is fine. With the facts of an
+  # earlier draft (snapshot: an edit does not ask the platform again) a number
+  # counts as backed when the snapshot or, for what it leaves open, the
+  # current facts back it.
+  def unverified_for(text, snapshot: nil)
     paths = []
-    paths << "text" if unbacked(text).any?
+    paths << "text" if unbacked(text, snapshot).any?
     paths << "length" unless range.cover?(text.to_s.length)
     paths
+  end
+
+  # The phases the facts were built from (ids), so a stored draft names the
+  # phases it used even if the selection changes while it is written.
+  def phase_ids
+    facts
+    @phase_ids
   end
 
   # Trims the model's text: CRLF to LF, three or more line breaks to one blank
@@ -197,6 +207,15 @@ class Press::TextDraft
       nil
     end
 
+    # The answer with fewer problems; a tie goes to the repaired one. A repair
+    # that fixed the numbers but ended further outside the length range does
+    # not replace a first draft that was closer.
+    def better_of(text, model, problems, repaired)
+      return [text, model] if repaired.nil?
+
+      problems_of(repaired.first).size <= problems.size ? repaired : [text, model]
+    end
+
     def problems_of(text)
       numbers = unbacked(text)
       [
@@ -205,8 +224,11 @@ class Press::TextDraft
       ].compact
     end
 
-    def unbacked(text)
-      Press::NumberCheck.new(facts).unbacked(text)
+    def unbacked(text, snapshot = nil)
+      return Press::NumberCheck.new(facts).unbacked(text) unless snapshot.is_a?(Hash) && snapshot.present?
+
+      left = Press::NumberCheck.new(snapshot).unbacked(text)
+      left.empty? ? left : left & Press::NumberCheck.new(facts).unbacked(text)
     end
 
     def length_note(length)
@@ -233,6 +255,7 @@ class Press::TextDraft
     def build_facts
       values = @content.values
       phases = @content.selected_phases
+      @phase_ids = phases.map(&:id)
 
       {
         "organisation" => Setting["org_name"].to_s.squish,

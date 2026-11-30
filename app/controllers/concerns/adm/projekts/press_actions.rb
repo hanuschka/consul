@@ -114,7 +114,7 @@ module Adm::Projekts::PressActions
     if content.text_status(kind) == "running"
       redirect_to press_path_for_texts
     elsif press_text_edited?(content, kind) && params[:confirm] != "1"
-      redirect_to press_path_for_texts, alert: t("#{PRESS_SCOPE}.texts.confirm_replace")
+      redirect_to press_path_for_texts, alert: t("#{PRESS_SCOPE}.texts.replace_refused")
     else
       start_press_text(content, kind)
     end
@@ -143,9 +143,10 @@ module Adm::Projekts::PressActions
     text = params[:text]
     return redirect_to(press_path_for_texts, alert: t("#{PRESS_SCOPE}.content.invalid")) unless text.is_a?(String)
 
-    text = text.scrub("").gsub(/\r\n?/, "\n").first(PRESS_TEXT_MAX)
+    text = clean_press_text(text)
     content = press_content
-    unverified = Press::TextDraft.new(@projekt, kind: kind, content: content).unverified_for(text)
+    unverified = Press::TextDraft.new(@projekt, kind: kind, content: content)
+                                 .unverified_for(text, snapshot: content.text_entry(kind)&.dig("facts"))
     content.save_text!(kind, text, unverified: unverified)
 
     redirect_to press_path_for_texts, notice: t("#{PRESS_SCOPE}.content.saved")
@@ -182,6 +183,13 @@ module Adm::Projekts::PressActions
       press_adm_projekts_projekt_path(@projekt, anchor: "press-texts")
     end
 
+    # The edited text as stored: valid UTF-8, no NUL byte (jsonb rejects it),
+    # LF line ends, cut to PRESS_TEXT_MAX characters. The cut comes first, so
+    # a huge body is not scanned.
+    def clean_press_text(text)
+      text.first(PRESS_TEXT_MAX * 2).scrub("").delete("\u0000").gsub(/\r\n?/, "\n").first(PRESS_TEXT_MAX)
+    end
+
     def press_text_edited?(content, kind)
       content.text(kind).present? && content.text_entry(kind)&.dig("edited_at").present?
     end
@@ -194,7 +202,8 @@ module Adm::Projekts::PressActions
     # to queue ends the run as failed, never a 500.
     def start_press_text(content, kind)
       run_id = SecureRandom.uuid
-      content.start_text!(kind, run_id)
+      # false: a run started in the meantime (a double click), nothing to queue
+      return redirect_to(press_path_for_texts) unless content.start_text!(kind, run_id)
 
       begin
         Press::DraftTextJob.perform_later(@projekt.id, kind, run_id, current_user&.id)

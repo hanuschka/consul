@@ -18,19 +18,23 @@
 #   - or a percentage p with two integer facts 0 < a <= b and
 #     (100.0 * a / b).round == p.
 class Press::NumberCheck
-  # "1.240" (thousands separator) or "98" or "3,5".
-  TOKEN = /(?<![\d.,])\d{1,3}(?:\.\d{3})+(?![\d,])|\d+(?:,\d+)?/
+  # "1.240" (thousands separator: a dot, or a no-break space U+00A0 / U+202F)
+  # or "98" or "3,5" or "1.240,50". A comma continues a number only when a
+  # digit follows ("1.240, davon 412" is 1.240 and 412).
+  TOKEN = /(?<!\d)(?<!\d[.,])\d{1,3}(?:[.\u00A0\u202F]\d{3})+(?:,\d+)?(?!\d)|\d+(?:,\d+)?/
   # A space, no-break space (U+00A0) or narrow no-break space (U+202F) may
   # stand before the sign.
   PERCENT_SUFFIX = /\A(?:[   ]?%|[   ]Prozent\b)/
   DATE = /(?<!\d)\d{1,2}\.\d{1,2}\.\d{4}(?!\d)/
   URL = %r{(?:\bhttps?://|\bwww\.)\S+}i
+  # A web address without a scheme ("stadt.de/p/ab77"): its digits are no figures either.
+  BARE_DOMAIN = %r{\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:de|com|org|net|eu|today|info|bayern|city)\b(?:/\S*)?}i
 
   def initialize(facts)
     @strings = []
     @numbers = []
     collect(facts)
-    @strings.each { |string| @numbers.concat(self.class.numbers_in(string.gsub(URL, " "))) }
+    @strings.each { |string| @numbers.concat(self.class.numbers_in(self.class.without_links(string))) }
     @known = @numbers.to_set { |number| number.to_f.round(1) }
     @dates = @strings.flat_map { |string| string.scan(DATE) }.uniq
   end
@@ -38,7 +42,7 @@ class Press::NumberCheck
   # The numbers in `text` the facts do not back, as written ("81 %", "3,5"),
   # each once, in order of appearance.
   def unbacked(text)
-    text = text.to_s.gsub(URL, " ")
+    text = self.class.without_links(text)
     @dates.each { |date| text = text.gsub(date, " ") }
     found = []
     text.scan(TOKEN) do
@@ -50,17 +54,22 @@ class Press::NumberCheck
     found.uniq
   end
 
+  # `string` without its web addresses (with or without scheme).
+  def self.without_links(string)
+    string.to_s.gsub(URL, " ").gsub(BARE_DOMAIN, " ")
+  end
+
   # Every number written in `string`, parsed.
   def self.numbers_in(string)
     string.to_s.scan(TOKEN).map { |token| parse(token) }
   end
 
-  # "1.240" -> 1240, "3,5" -> 3.5, "98" -> 98.
+  # "1.240" -> 1240, "3,5" -> 3.5, "1.240,5" -> 1240.5, "98" -> 98.
   def self.parse(token)
-    return token.delete(".").to_i if token.include?(".")
-    return token.tr(",", ".").to_f if token.include?(",")
+    plain = token.delete(".\u00A0\u202F")
+    return plain.tr(",", ".").to_f if plain.include?(",")
 
-    token.to_i
+    plain.to_i
   end
 
   private

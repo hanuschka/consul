@@ -20,7 +20,7 @@ describe Press::NumberCheck do
   end
 
   it "reads a percentage after a no-break or narrow no-break space" do
-    expect(unbacked("80 % und 81 %")).to eq(["81 %"])
+    expect(unbacked("80\u00A0% und 81\u202F%")).to eq(["81\u202F%"])
   end
 
   it "flags an integer above 1 that is not in the facts" do
@@ -68,6 +68,80 @@ describe Press::NumberCheck do
 
     expect(unbacked("Kurz, aber 77 Menschen.", facts)).to eq(["77"])
     expect(unbacked("640 machten mit: https://beispiel.de/p/ab77cd23", facts)).to eq([])
+  end
+
+  describe "German thousands separators next to punctuation" do
+    it "reads 1.240 as one number before a comma, a full stop, a bracket and a dash" do
+      expect(unbacked("Insgesamt 1.240, davon 412 Vorschläge.", { "a" => 1240, "b" => 412 })).to eq([])
+      expect(unbacked("Es waren 1.240. Danach ging es weiter.")).to eq([])
+      expect(unbacked("Zahlen (1.240) und 1.240-mal")).to eq([])
+      expect(unbacked("1.240; 98 und 122")).to eq([])
+    end
+
+    it "flags the whole number, not a part of it" do
+      expect(unbacked("Insgesamt 1.241, davon 412.", {})).to eq(%w[1.241 412])
+      expect(unbacked("Es waren 2.400, davon 98")).to eq(%w[2.400])
+    end
+
+    it "keeps a decimal part after the thousands separator together" do
+      expect(unbacked("Zusammen 1.240,5 Stunden", { "stunden" => 1240.5 })).to eq([])
+      expect(unbacked("Zusammen 1.240,5 Stunden", { "stunden" => 1240 })).to eq(["1.240,5"])
+    end
+
+    it "reads a no-break or narrow no-break space as a thousands separator" do
+      expect(unbacked("1\u00A0240 Menschen und 80 %")).to eq([])
+      expect(unbacked("1\u202F240 Menschen")).to eq([])
+      expect(unbacked("1\u00A0241 Menschen")).to eq(["1\u00A0241"])
+    end
+
+    it "does not take a plain space for a thousands separator" do
+      expect(unbacked("1 240 Menschen")).to eq(%w[240])
+    end
+
+    it "reads digits around a comma without a space as one decimal number" do
+      expect(unbacked("98,122 ist keine Aufzählung", {})).to eq(["98,122"])
+    end
+  end
+
+  it "does not read the digits of a link without a scheme as numbers" do
+    facts = { "teilnehmende_gesamt" => 640 }
+
+    expect(unbacked("Mehr unter beteiligung.beispiel.de/p/ab77 oder demokratie.today/x9", facts)).to eq([])
+    expect(unbacked("Mehr unter stadt.de/p/ab77 für 640 Menschen und 77 Gäste", facts)).to eq(["77"])
+  end
+
+  it "flags nothing in a realistic press release whose numbers all come from the facts" do
+    facts = {
+      "organisation" => "Stadt Beispiel", "projekt" => "Neue Bibliothek",
+      "projektseite" => "https://beteiligung.example/neue-bibliothek",
+      "so_geht_es_weiter" => "Die Ergebnisse gehen im Frühjahr 2027 in den Stadtrat.",
+      "teilnehmende_gesamt" => 1240,
+      "kennzahlen" => [{ "wert" => "412", "beschriftung" => "Vorschläge" },
+                       { "wert" => "1.240", "beschriftung" => "Teilnahmen" }],
+      "phasen" => [
+        { "phase" => "Ideen sammeln", "art" => "Vorschläge", "zeitraum" => %w[12.10.2026 02.11.2026],
+          "kennzahlen" => [{ "wert" => "412", "beschriftung" => "Vorschläge" },
+                           { "wert" => "3.480", "beschriftung" => "Stimmen" }] },
+        { "phase" => "Abstimmung", "art" => "Abstimmung", "zeitraum" => %w[03.11.2026 23.11.2026],
+          "kennzahlen" => [{ "wert" => "98", "beschriftung" => "Ja-Stimmen" },
+                           { "wert" => "122", "beschriftung" => "abgegebene Stimmen" }] }
+      ]
+    }
+    text = <<~TEXT
+      Neue Bibliothek: Stadt Beispiel zieht Bilanz
+      Insgesamt 1.240, davon 412 Vorschläge: Stadt Beispiel beteiligt zur Bibliothek
+
+      Die Stadt Beispiel hat die Bürgerinnen und Bürger zur Neuen Bibliothek beteiligt. In der ersten Phase, "Ideen sammeln", konnten sie vom 12.10.2026 bis zum 02.11.2026 Vorschläge einreichen. Es kamen 412 Vorschläge zusammen, die mit 3.480 Stimmen bewertet wurden.
+
+      In der zweiten Phase, "Abstimmung" (03.11.2026 bis 23.11.2026), gaben 98 von 122 Stimmen ein Ja ab, das sind 80 Prozent. Die Beteiligung ist nicht repräsentativ.
+
+      [Zitat Bürgermeister/in]
+
+      Die Ergebnisse gehen im Frühjahr 2027 in den Stadtrat. Mehr Informationen unter https://beteiligung.example/neue-bibliothek.
+    TEXT
+
+    expect(unbacked(text, facts)).to eq([])
+    expect(unbacked(text.sub("3.480", "3.481"), facts)).to eq(["3.481"])
   end
 
   it "ignores booleans and nil in the facts" do

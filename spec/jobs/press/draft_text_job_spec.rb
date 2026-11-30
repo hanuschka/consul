@@ -52,6 +52,26 @@ describe Press::DraftTextJob do
     expect(Ai::RubyLlmFactory).to have_received(:chat).with(feature: "press.press_release")
   end
 
+  it "stores the phases and the facts the draft used, even if the selection changes during the run" do
+    other = create(:budget_phase, projekt: projekt, active: true, given_order: 2, phase_tab_name: "Abstimmung")
+    evaluation.projekt_phase_evaluations.create!(
+      projekt_phase: other, status: :completed,
+      data: { "phase_id" => other.id, "phase_type" => other.type, "phase_title" => other.title,
+              "stats" => { "investments_count" => 8 } }
+    )
+    content.select_phases!([phase.id])
+    allow(chat).to receive(:ask) do
+      Press::Content.new(projekt).select_phases!([other.id])
+      RubyLLM::Message.new(role: :assistant, content: { "text" => answer }.to_json)
+    end
+
+    run
+
+    expect(entry["phase_ids"]).to eq [phase.id]
+    expect(entry["facts"]["phasen"].map { |facts| facts["phase"] }).to eq [phase.title]
+    expect(entry["facts"]["organisation"]).to eq "Stadt Beispiel"
+  end
+
   it "marks the draft's own flags" do
     allow(chat).to receive(:ask) do
       RubyLLM::Message.new(role: :assistant, content: { "text" => "Es waren 73 %. #{'a' * 2000}" }.to_json)
@@ -114,17 +134,18 @@ describe Press::DraftTextJob do
   end
 
   it "does not write the result of an older run over a newer one" do
+    content.save_text!("press_release", "Eigener Text", unverified: [])
     content.start_text!("press_release", "run-2")
 
     run(id: run_id)
 
-    expect(entry).to include("status" => "running", "run_id" => "run-2")
-    expect(entry).not_to have_key("text")
+    expect(entry).to include("status" => "running", "run_id" => "run-2", "text" => "Eigener Text")
     expect(chat).not_to have_received(:ask)
   end
 
   it "does not let the failure of an older run end a newer one" do
     allow(chat).to receive(:ask) do
+      Press::Content.new(projekt).save_text!("press_release", "Eigener Text", unverified: [])
       Press::Content.new(projekt).start_text!("press_release", "run-2")
       raise RuntimeError, "down"
     end

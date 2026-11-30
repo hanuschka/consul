@@ -83,6 +83,7 @@ en:
             redraft: Draft again
             drafting: Draft is being created …
             confirm_replace: The edited text will be replaced by a new draft. Continue?
+            replace_refused: The edited text was kept. A new draft replaces it only after confirmation.
             save: Save
             save_aria: "Save %{kind}"
             docx: Download as DOCX

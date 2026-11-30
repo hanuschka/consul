@@ -47,6 +47,19 @@ de:
           codes_pdf_button: PDF herunterladen
           codes_delete_button: Löschen
           codes_delete_confirm: Stapel mit %{count} Codes wirklich löschen?
+          ai_provider: "KI-Anbieter dieser Instanz: %{provider}"
+          ai_providers:
+            openai: "OpenAI"
+            anthropic: "Anthropic"
+            gemini: "Google Gemini"
+            deepseek: "DeepSeek"
+            mistral: "Mistral AI"
+            openrouter: "OpenRouter"
+            perplexity: "Perplexity"
+            gpustack: "GPUStack"
+            bedrock: "Amazon Bedrock"
+            vertexai: "Google Vertex AI"
+            ollama: "Ollama (selbst betrieben)"
         mitmachbox_photo:
           title: Foto mit Box
           box_image: Bild mit Box herunterladen

@@ -47,6 +47,19 @@ en:
           codes_pdf_button: Download PDF
           codes_delete_button: Delete
           codes_delete_confirm: Really delete the batch of %{count} codes?
+          ai_provider: "AI provider of this instance: %{provider}"
+          ai_providers:
+            openai: "OpenAI"
+            anthropic: "Anthropic"
+            gemini: "Google Gemini"
+            deepseek: "DeepSeek"
+            mistral: "Mistral AI"
+            openrouter: "OpenRouter"
+            perplexity: "Perplexity"
+            gpustack: "GPUStack"
+            bedrock: "Amazon Bedrock"
+            vertexai: "Google Vertex AI"
+            ollama: "Ollama (self-hosted)"
         mitmachbox_photo:
           title: Photo with box
           box_image: Download picture with box

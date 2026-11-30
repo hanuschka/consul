@@ -210,7 +210,8 @@ class ProjektPhaseSetting < ApplicationRecord
 
         "ProjektPhase::MitmachboxPhase" => {
           "feature.general.answer_survey_online": "",
-          "feature.mitmachbox.confirmation_level": "registered"
+          "feature.mitmachbox.confirmation_level": "registered",
+          "feature.mitmachbox.ai_open_answers": ""
         },
 
         "ProjektPhase::IframePhase" => {

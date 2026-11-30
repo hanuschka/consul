@@ -46,6 +46,15 @@ class ProjektPhase::MitmachboxPhase < ProjektPhase
     level.in?(CONFIRMATION_LEVELS) ? level : "registered"
   end
 
+  AI_OPEN_ANSWERS_KEY = "feature.mitmachbox.ai_open_answers".freeze
+
+  # The per-phase switch for the AI analysis of free texts. Off by default, and
+  # only effective where the instance has an AI at all, so the stored value
+  # alone never sends a text anywhere.
+  def ai_open_answers?
+    feature?("mitmachbox.ai_open_answers") && ::Ai::Settings.ai_available?
+  end
+
   def online_answering_enabled?
     feature?("general.answer_survey_online")
   end

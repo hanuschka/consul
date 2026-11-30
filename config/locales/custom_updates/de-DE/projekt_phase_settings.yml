@@ -283,5 +283,7 @@ de:
             answer_survey_online: Umfrage zusätzlich online beantwortbar
             answer_survey_online_description: Ermöglicht, dass die Umfrage einer Mitmachbox-Phase nicht nur an den Geräten, sondern auch online auf der Projektseite beantwortet werden kann. Im Frontend erscheint die Umfrage als Formular; wer teilnehmen darf, regelt der Schutz vor Mehrfachstimmen. Die Antworten laufen mit denen der Geräte in einer Auswertung zusammen. Aktivieren Sie diese Funktion, wenn Sie dieselbe Frage parallel im öffentlichen Raum und auf der Plattform stellen möchten.
           mitmachbox:
+            ai_open_answers: "Freitexte mit KI auswerten"
+            ai_open_answers_description: "Bündelt die eigenen Antworten dieser Phase zu Themen und bestimmt ihre Tonalität. Vorher entfernt Consul Namen, Kontaktdaten, Adressen und Bankverbindungen; die bereinigten Texte gehen an den KI-Anbieter dieser Instanz. Schalten Sie das nur ein, wenn der Auftragsverarbeitungsvertrag (AVV) dieser Instanz die KI-Auswertung von Freitexten abdeckt."
             confirmation_level: Wer gilt als bestätigt
             confirmation_level_description: Bei der Stufe Bestätigung zählen Antworten von registrierten oder nur von verifizierten Konten. Leer bedeutet registriert.

@@ -263,6 +263,62 @@ describe "Adm Mitmachbox overview settings", type: :request do
     end
   end
 
+  describe "AI analysis of free texts" do
+    let(:ai_key) { "feature.mitmachbox.ai_open_answers" }
+    let(:ai_label) { I18n.t("projekt_phase_setting.mitmachbox_phase.feature.mitmachbox.ai_open_answers", locale: :de) }
+    let(:ai_available) { true }
+    let(:ai_provider) { "mistral" }
+
+    before do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(ai_available)
+      allow(Ai::Settings).to receive(:current_llm_provider).and_return(ai_provider)
+    end
+
+    it "shows the switch with label, AVV description and the provider line when AI is available" do
+      page = tab
+
+      expect(page).to have_text("Freitexte mit KI auswerten")
+      expect(page).to have_text("Auftragsverarbeitungsvertrag (AVV)")
+      expect(page).to have_text("KI-Anbieter dieser Instanz: Mistral AI")
+    end
+
+    it "puts the provider line directly under the switch" do
+      expect(tab.native.to_html).to match(/Freitexte mit KI auswerten.*KI-Anbieter dieser Instanz.*Teilnahmezahlen auf der Box/m)
+    end
+
+    it "falls back to the raw provider name for one without a translation" do
+      allow(Ai::Settings).to receive(:current_llm_provider).and_return("newcomer")
+
+      expect(tab).to have_text("KI-Anbieter dieser Instanz: newcomer")
+    end
+
+    context "without AI" do
+      let(:ai_available) { false }
+
+      it "shows neither switch nor provider line" do
+        page = tab
+
+        expect(page).not_to have_text(ai_label)
+        expect(page).not_to have_text("KI-Anbieter dieser Instanz")
+        expect(page).not_to have_text("Auftragsverarbeitungsvertrag (AVV)")
+      end
+    end
+
+    it "renders for a phase that has no setting row yet" do
+      projekt_phase.settings.where(key: ai_key).delete_all
+
+      page = tab
+
+      expect(response).to have_http_status(:ok)
+      expect(page).not_to have_text(ai_label)
+      expect(page).not_to have_text("KI-Anbieter dieser Instanz")
+    end
+
+    it "is part of the settings new phases and existing phases receive, off by default" do
+      expect(ProjektPhaseSetting.defaults["ProjektPhase::MitmachboxPhase"]).to include("#{ai_key}": "")
+    end
+  end
+
   describe "access codes" do
     context "with the protection not on codes" do
       let(:protection) { "confirmation" }

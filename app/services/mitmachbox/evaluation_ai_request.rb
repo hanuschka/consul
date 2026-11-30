@@ -39,6 +39,11 @@ class Mitmachbox::EvaluationAiRequest
     - Keine Quellenmarker wie „[1]“.
   TEXT
 
+  # Only added when the material carries themes of the free texts.
+  THEME_RULES = <<~TEXT.freeze
+    - „freitext_themen“ nennt je offener Frage die Themen aus den eigenen Antworten (Titel und Anzahl) und wie viele Antworten ausgewertet wurden („ausgewertet“). Beschreibe sie nur mit diesen Titeln und Anzahlen. Zitiere keine Antworten und erfinde keine Inhalte zu einem Thema.
+  TEXT
+
   class Unusable < StandardError; end
 
   def initialize(material:, feature:, instructions:, projekt:, schema:)
@@ -67,7 +72,11 @@ class Mitmachbox::EvaluationAiRequest
     def build_chat
       ::Ai::RubyLlmFactory
         .chat_with_json_output(@schema, feature: @feature, request_timeout: REQUEST_TIMEOUT)
-        .with_instructions(::Ai::EvaluationContext.prepend_to("#{@instructions}\n\n#{RULES}", @projekt))
+        .with_instructions(::Ai::EvaluationContext.prepend_to("#{@instructions}\n\n#{rules}", @projekt))
+    end
+
+    def rules
+      @material.to_h.key?("freitext_themen") ? "#{RULES}#{THEME_RULES}" : RULES
     end
 
     def ask(chat, prompt)

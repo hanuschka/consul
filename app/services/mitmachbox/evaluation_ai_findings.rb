@@ -4,11 +4,14 @@
 # check of Mitmachbox::EvaluationAiRequest flags what the material does not
 # back.
 #
-#   Mitmachbox::EvaluationAiFindings.new(projekt_phase, stats).call
+#   Mitmachbox::EvaluationAiFindings.new(projekt_phase, stats, themes: open_answer_themes).call
 #   # => [{ "label" => "Zufriedenheit", "title" => "...", "body" => "...", "sentiment" => "positive",
 #   #       "references" => [], "unverified" => true }]   (at most 4; "unverified" only when set)
 #   # => []  for empty material, without a model call
 #   # => nil when the request fails or yields nothing usable: the caller keeps what it had
+#
+# themes (optional) are the free-text themes of the same run; only their titles
+# and counts reach the model (see Mitmachbox::EvaluationAiMaterial).
 #
 # References stay empty: a box answer has no citable id or URL.
 class Mitmachbox::EvaluationAiFindings
@@ -18,9 +21,9 @@ class Mitmachbox::EvaluationAiFindings
   VALID_SENTIMENTS = ::ProjektEvaluations::GeneratePhaseKeyFindings::VALID_SENTIMENTS
   PROMPT = "Schreibe die zentralen Erkenntnisse zu dieser Phase aus dem Material.".freeze
 
-  def initialize(projekt_phase, stats)
+  def initialize(projekt_phase, stats, themes: nil)
     @projekt_phase = projekt_phase
-    @material = Mitmachbox::EvaluationAiMaterial.new(stats, projekt_phase: projekt_phase)
+    @material = Mitmachbox::EvaluationAiMaterial.new(stats, projekt_phase: projekt_phase, themes: themes)
   end
 
   def call

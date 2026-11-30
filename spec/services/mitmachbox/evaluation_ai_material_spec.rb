@@ -211,6 +211,67 @@ describe Mitmachbox::EvaluationAiMaterial do
     end
   end
 
+  describe "free-text themes" do
+    let(:themes) do
+      { "generated_at" => "2026-11-30T10:00:00Z", "tone" => "Sehr kritisch",
+        "questions" => [
+          { "question_id" => 11, "prompt" => "Was fehlt am Platz?", "total" => 40, "analysed" => 37, "skipped" => nil,
+            "themes" => [
+              { "title" => "Mehr Sitzplätze", "summary" => "Geheimzusammenfassung Eins", "count" => 19 },
+              { "title" => "Bessere Beleuchtung", "summary" => "Geheimzusammenfassung Zwei", "count" => 7, "unverified" => true }
+            ] },
+          { "question_id" => 12, "prompt" => "Zu wenige Texte?", "total" => 4, "analysed" => 0, "skipped" => "too_few",
+            "themes" => [] }
+        ] }
+    end
+    let(:themed) { described_class.new(stats, projekt_phase: phase, themes: themes) }
+
+    before { allow(phase).to receive(:ai_open_answers?).and_return(true) }
+
+    it "adds theme titles and counts when the switch is on" do
+      expect(themed.to_h["freitext_themen"]).to eq(
+        [{ "frage" => "Was fehlt am Platz?", "ausgewertet" => 37,
+           "themen" => [{ "titel" => "Mehr Sitzplätze", "anzahl" => 19 }, { "titel" => "Bessere Beleuchtung", "anzahl" => 7 }] }]
+      )
+    end
+
+    it "reads symbol keys like a fresh run delivers them" do
+      fresh = { generated_at: "x", tone: "Kritisch",
+                questions: [{ question_id: 11, prompt: "Was fehlt am Platz?", total: 40, analysed: 37, skipped: nil,
+                              themes: [{ title: "Mehr Sitzplätze", summary: "s", count: 19 }] }] }
+
+      expect(described_class.new(stats, projekt_phase: phase, themes: fresh).to_h["freitext_themen"])
+        .to eq([{ "frage" => "Was fehlt am Platz?", "ausgewertet" => 37, "themen" => [{ "titel" => "Mehr Sitzplätze", "anzahl" => 19 }] }])
+    end
+
+    it "leaves them out when the switch is off or no themes are stored" do
+      without = material.to_h
+
+      allow(phase).to receive(:ai_open_answers?).and_return(false)
+      expect(described_class.new(stats, projekt_phase: phase, themes: themes).to_h).to eq(without)
+
+      allow(phase).to receive(:ai_open_answers?).and_return(true)
+      expect(described_class.new(stats, projekt_phase: phase, themes: nil).to_h).to eq(without)
+      expect(described_class.new(stats, projekt_phase: phase, themes: {}).to_h).to eq(without)
+      expect(described_class.new(stats, projekt_phase: phase, themes: { "questions" => [{ "prompt" => "x", "themes" => [] }] }).to_h)
+        .to eq(without)
+      expect(without).not_to have_key("freitext_themen")
+    end
+
+    it "never adds a theme summary or the tone" do
+      json = themed.to_h.to_json
+
+      expect(json).not_to include("Geheimzusammenfassung", "Sehr kritisch", "summary", "tone", "generated_at")
+    end
+
+    it "lets theme counts back numbers in the number check" do
+      check = Press::NumberCheck.new(themed.to_h)
+
+      expect(check.unbacked("19 Personen nannten mehr Sitzplätze, 37 wurden ausgewertet.")).to eq([])
+      expect(check.unbacked("53 Personen")).to eq(["53"])
+    end
+  end
+
   describe "#empty?" do
     it "is empty for unlinked, unpublished, zero-response and blank stats" do
       expect(described_class.new({ "linked" => false, "responses_total" => 0 }, projekt_phase: phase)).to be_empty

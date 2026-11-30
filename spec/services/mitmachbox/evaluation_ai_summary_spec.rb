@@ -102,6 +102,30 @@ describe Mitmachbox::EvaluationAiSummary do
     expect(call).to be_nil
   end
 
+  describe "with themes of the free texts" do
+    let(:themes) do
+      { "tone" => "Sehr kritisch",
+        "questions" => [{ "question_id" => 1, "prompt" => "Was fehlt am Platz?", "total" => 40, "analysed" => 31,
+                          "themes" => [{ "title" => "Mehr Sitzplätze", "summary" => "Geheimzusammenfassung", "count" => 19 }] }] }
+    end
+
+    before do
+      allow(::Ai::Settings).to receive(:ai_available?).and_return(true)
+      phase.settings.find_by(key: "feature.mitmachbox.ai_open_answers").update!(value: "active")
+    end
+
+    it "sends titles and counts, accepts a theme count, sends no summary or tone" do
+      answers << { "sections" => [{ "heading" => "Themen", "body" => "19 nennen mehr Sitzplätze." }] }
+
+      result = described_class.new(ProjektPhase.find(phase.id), stats, themes: themes).call
+
+      expect(result.first).not_to have_key("unverified")
+      expect(asked.first).to include("Mehr Sitzplätze")
+      expect(asked.join).not_to include("Geheimzusammenfassung", "Sehr kritisch")
+    end
+  end
+
+
   it "returns nil when the answer has no sections list" do
     answers << { "sections" => nil }
 

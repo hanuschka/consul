@@ -135,11 +135,13 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
   # The themes of the free texts come first (texts -> themes -> tone); the key
   # is absent from the result when they are to be removed, so a caller merging
   # into the stored data takes it out first (see regenerate_mitmachbox_ai_stats).
+  # Findings and summary get the value of this run (a kept previous one after a
+  # platform error, nil when removed): only titles and counts reach them.
   def build_mitmachbox_ai_data(stats)
     previous = existing_data
     open_answers = build_open_answer_themes(stats, previous[:open_answer_themes])
-    findings = Mitmachbox::EvaluationAiFindings.new(@projekt_phase, stats).call
-    summary = Mitmachbox::EvaluationAiSummary.new(@projekt_phase, stats).call
+    findings = Mitmachbox::EvaluationAiFindings.new(@projekt_phase, stats, themes: open_answers).call
+    summary = Mitmachbox::EvaluationAiSummary.new(@projekt_phase, stats, themes: open_answers).call
     answered = !findings.nil? || !summary.nil?
 
     {

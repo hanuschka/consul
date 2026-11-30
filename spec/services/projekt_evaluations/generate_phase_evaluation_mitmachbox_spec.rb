@@ -55,8 +55,8 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
       expect(data["short_summary"]).to eq(summary)
       expect(data["ai_generated_at"]).to be_present
       expect(data.keys).not_to include("ai_stats", "ai_stats_refreshed_at", "evaluation_summary")
-      expect(Mitmachbox::EvaluationAiFindings).to have_received(:new).with(phase, hash_including(responses_total: 40))
-      expect(Mitmachbox::EvaluationAiSummary).to have_received(:new).with(phase, hash_including(responses_total: 40))
+      expect(Mitmachbox::EvaluationAiFindings).to have_received(:new).with(phase, hash_including(responses_total: 40), themes: nil)
+      expect(Mitmachbox::EvaluationAiSummary).to have_received(:new).with(phase, hash_including(responses_total: 40), themes: nil)
     end
 
     it "uses none of the other phases' AI services" do
@@ -165,7 +165,7 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
       expect(data["stats"]).to eq(stored_stats.deep_stringify_keys)
       expect(data["phase_type"]).to eq("ProjektPhase::MitmachboxPhase")
       expect(Mitmachbox::EvaluationStats).not_to have_received(:call)
-      expect(Mitmachbox::EvaluationAiFindings).to have_received(:new).with(phase, hash_including(responses_total: 40))
+      expect(Mitmachbox::EvaluationAiFindings).to have_received(:new).with(phase, hash_including(responses_total: 40), themes: nil)
       expect(AiAnalytics::ProjektPhaseStatsRefresh).not_to have_received(:perform_now)
     end
 
@@ -337,6 +337,28 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
         expect(Mitmachbox::OpenAnswerTone).to have_received(:new).with(phase, text_questions)
       end
 
+      it "hands the fresh themes of this run to findings and summary" do
+        described_class.call(row)
+
+        [Mitmachbox::EvaluationAiFindings, Mitmachbox::EvaluationAiSummary].each do |service|
+          expect(service).to have_received(:new).with(
+            phase, hash_including(responses_total: 40),
+            themes: hash_including(tone: "kritisch konstruktiv", questions: themes)
+          )
+        end
+      end
+
+      it "hands the kept previous themes to findings and summary after a platform error" do
+        row.update!(data: { "open_answer_themes" => previous_themes })
+        allow(texts_service).to receive(:call).and_raise(Mitmachbox::ApiError.new(api_message: "x"))
+
+        described_class.call(row)
+
+        [Mitmachbox::EvaluationAiFindings, Mitmachbox::EvaluationAiSummary].each do |service|
+          expect(service).to have_received(:new).with(phase, hash_including(responses_total: 40), themes: previous_themes.deep_symbolize_keys)
+        end
+      end
+
       it "stores no text, only what the themes service returns" do
         described_class.call(row)
 
@@ -416,6 +438,8 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
         expect(Mitmachbox::OpenAnswerTexts).not_to have_received(:new)
         expect(Mitmachbox::OpenAnswerThemes).not_to have_received(:new)
         expect(Mitmachbox::OpenAnswerTone).not_to have_received(:new)
+        expect(Mitmachbox::EvaluationAiFindings).to have_received(:new).with(phase, anything, themes: nil)
+        expect(Mitmachbox::EvaluationAiSummary).to have_received(:new).with(phase, anything, themes: nil)
       end
 
       it "removes stored themes in a regenerate as well" do
@@ -479,6 +503,15 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
         expect(data["stats"]).to eq(stats.stringify_keys)
         expect(Mitmachbox::EvaluationStats).not_to have_received(:call)
         expect(Mitmachbox::OpenAnswerTexts).to have_received(:new).with(phase, hash_including(responses_total: 40))
+      end
+
+      it "hands the fresh themes to findings and summary" do
+        described_class.regenerate_ai_stats(row)
+
+        expect(Mitmachbox::EvaluationAiFindings).to have_received(:new)
+          .with(phase, hash_including(responses_total: 40), themes: hash_including(questions: themes))
+        expect(Mitmachbox::EvaluationAiSummary).to have_received(:new)
+          .with(phase, hash_including(responses_total: 40), themes: hash_including(questions: themes))
       end
 
       it "keeps the previous themes on a platform error" do

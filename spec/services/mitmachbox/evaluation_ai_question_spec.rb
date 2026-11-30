@@ -128,6 +128,43 @@ describe Mitmachbox::EvaluationAiQuestion do
     expect(stat_question.answer).to eq(I18n.t("custom.participation_stats.ai_question.error"))
   end
 
+  describe "with stored themes of the free texts" do
+    let(:themes) do
+      { "generated_at" => "2026-11-30T10:00:00Z", "tone" => "Sehr kritisch",
+        "questions" => [{ "question_id" => 1, "prompt" => "Was fehlt am Platz?", "total" => 40, "analysed" => 31,
+                          "themes" => [{ "title" => "Mehr Sitzplätze", "summary" => "Geheimzusammenfassung", "count" => 19 }] }] }
+    end
+
+    before do
+      allow(::Ai::Settings).to receive(:ai_available?).and_return(true)
+      phase.settings.find_by(key: "feature.mitmachbox.ai_open_answers").update!(value: "active")
+      row = phase.projekt_phase_evaluation
+      row.update!(data: row.data.merge("open_answer_themes" => themes))
+    end
+
+    it "answers from theme titles and counts stored on the row" do
+      answers << { "answer" => "19 Personen nennen mehr Sitzplätze." }
+
+      described_class.new(phase.stat_questions.create!(question: "Was fehlt?", status: :pending)).call
+
+      question = phase.stat_questions.last.reload
+      expect(question).to be_completed
+      expect(question.answer).to eq("<p>19 Personen nennen mehr Sitzplätze.</p>")
+      expect(asked.first).to include("Mehr Sitzplätze")
+      expect(asked.join).not_to include("Geheimzusammenfassung", "Sehr kritisch")
+    end
+
+    it "sends no themes when the switch is off" do
+      phase.settings.find_by(key: "feature.mitmachbox.ai_open_answers").update!(value: "")
+      answers << { "answer" => "98 von 122." }
+
+      described_class.new(phase.stat_questions.create!(question: "Was fehlt?", status: :pending)).call
+
+      expect(asked.join).not_to include("Mehr Sitzplätze")
+    end
+  end
+
+
   it "puts no wordcloud word into the prompt" do
     answers << { "answer" => "98 von 122." }
 

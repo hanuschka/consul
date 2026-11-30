@@ -3,18 +3,21 @@
 # written from the numbers of the phase only (Mitmachbox::EvaluationAiMaterial),
 # with the number check of Mitmachbox::EvaluationAiRequest.
 #
-#   Mitmachbox::EvaluationAiSummary.new(projekt_phase, stats).call
+#   Mitmachbox::EvaluationAiSummary.new(projekt_phase, stats, themes: open_answer_themes).call
 #   # => [{ "heading" => "Beteiligung", "body" => "...", "unverified" => true }]   ("unverified" only when set)
 #   # => []  for empty material, without a model call
 #   # => nil when the request fails or yields nothing usable: the caller keeps what it had
+#
+# themes (optional) are the free-text themes of the same run; only their titles
+# and counts reach the model (see Mitmachbox::EvaluationAiMaterial).
 class Mitmachbox::EvaluationAiSummary
   FEATURE = "mitmachbox.phase_short_summary".freeze
   MAX_SECTIONS = 4
   PROMPT = "Schreibe die Kurzzusammenfassung dieser Phase aus dem Material.".freeze
 
-  def initialize(projekt_phase, stats)
+  def initialize(projekt_phase, stats, themes: nil)
     @projekt_phase = projekt_phase
-    @material = Mitmachbox::EvaluationAiMaterial.new(stats, projekt_phase: projekt_phase)
+    @material = Mitmachbox::EvaluationAiMaterial.new(stats, projekt_phase: projekt_phase, themes: themes)
   end
 
   def call

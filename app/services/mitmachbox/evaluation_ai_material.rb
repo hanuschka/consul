@@ -8,6 +8,13 @@
 # its count (freitexte_anzahl). Admin-authored texts (question prompts, option
 # labels, round titles, place names) and the platform's comparison hints pass.
 #
+# With the phase's switch for free-text analysis on and themes given (the
+# stored or fresh ProjektPhaseEvaluation data["open_answer_themes"]), the
+# titles and counts of the themes join as "freitext_themen" (the question's
+# prompt, how many of its texts were analysed, per theme the title and the
+# count). Never a theme summary, the tone or a text. Without themes or with the
+# switch off the key is absent and the material is as before.
+#
 # Reading is tolerant like the stored stats: string or symbol keys, a missing
 # key reads as empty, and stats that are unlinked, unpublished or without
 # responses are empty material (#empty?, #to_h is {}).
@@ -22,9 +29,10 @@ class Mitmachbox::EvaluationAiMaterial
   }.freeze
   DATE_FORMAT = "%d.%m.%Y".freeze
 
-  def initialize(stats, projekt_phase:)
+  def initialize(stats, projekt_phase:, themes: nil)
     @stats = stats.is_a?(Hash) ? ActiveSupport::HashWithIndifferentAccess.new(stats) : {}
     @projekt_phase = projekt_phase
+    @themes = themes
   end
 
   def empty?
@@ -59,6 +67,7 @@ class Mitmachbox::EvaluationAiMaterial
         "sprachen" => languages.presence,
         "fragen_anzahl" => questions.size,
         "fragen" => questions.map { |question| question(question, hashes(report[:questions])) },
+        "freitext_themen" => theme_facts.presence,
         "kreuztabellen" => crosstabs.presence,
         "vergleich" => comparison
       }.compact
@@ -137,6 +146,25 @@ class Mitmachbox::EvaluationAiMaterial
           { "option" => text(option[:label]), "anzahl" => option[:count].to_i, "prozent" => percent(option[:count], base) }
         end
       }.compact
+    end
+
+    # Titles and counts of the stored themes per question; questions without a
+    # theme (too few texts) are left out. Empty with the switch off.
+    def theme_facts
+      return [] if @themes.blank? || !@projekt_phase&.ai_open_answers?
+
+      hashes(hash_of(@themes)[:questions]).filter_map do |question|
+        themes = hashes(question[:themes]).filter_map { |theme| theme_fact(theme) }
+        next if themes.empty?
+
+        { "frage" => text(question[:prompt]), "ausgewertet" => question[:analysed].to_i, "themen" => themes }.compact
+      end
+    end
+
+    def theme_fact(theme)
+      title = text(theme[:title])
+
+      { "titel" => title, "anzahl" => theme[:count].to_i } if title
     end
 
     def crosstab(table)

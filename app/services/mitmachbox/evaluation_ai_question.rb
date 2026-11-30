@@ -39,11 +39,21 @@ class Mitmachbox::EvaluationAiQuestion
   private
 
     def material
-      @material ||= Mitmachbox::EvaluationAiMaterial.new(stored_stats, projekt_phase: @projekt_phase)
+      @material ||= Mitmachbox::EvaluationAiMaterial.new(stored_stats, projekt_phase: @projekt_phase, themes: stored_themes)
     end
 
     def stored_stats
-      @projekt_phase.projekt_phase_evaluation&.data&.dig("stats")
+      stored_data&.dig("stats")
+    end
+
+    # The themes stored on the row; the material takes their titles and counts
+    # only, and only with the phase's switch on.
+    def stored_themes
+      stored_data&.dig("open_answer_themes")
+    end
+
+    def stored_data
+      @projekt_phase.projekt_phase_evaluation&.data
     end
 
     def request

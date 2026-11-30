@@ -148,6 +148,52 @@ describe Mitmachbox::EvaluationAiFindings do
     expect(call).to be_nil
   end
 
+  describe "with themes of the free texts" do
+    let(:themes) do
+      { "generated_at" => "2026-11-30T10:00:00Z", "tone" => "Sehr kritisch",
+        "questions" => [{ "question_id" => 1, "prompt" => "Was fehlt am Platz?", "total" => 40, "analysed" => 31,
+                          "themes" => [{ "title" => "Mehr Sitzplätze", "summary" => "Geheimzusammenfassung", "count" => 19 }] }] }
+    end
+
+    before do
+      allow(::Ai::Settings).to receive(:ai_available?).and_return(true)
+      phase.settings.find_by(key: "feature.mitmachbox.ai_open_answers").update!(value: "active")
+    end
+
+    def themed_call(themes_hash)
+      described_class.new(ProjektPhase.find(phase.id), stats, themes: themes_hash).call
+    end
+
+    it "accepts a theme count as a backed number" do
+      answers << { "findings" => [finding("body" => "<strong>19</strong> nennen mehr Sitzplätze, 31 Antworten wurden ausgewertet.")] }
+
+      result = themed_call(themes)
+
+      expect(result.first).not_to have_key("unverified")
+      expect(asked.size).to eq(1)
+      expect(asked.first).to include("Mehr Sitzplätze", "freitext_themen")
+      expect(asked.join).not_to include("Geheimzusammenfassung", "Sehr kritisch")
+      expect(chat).to have_received(:with_instructions).with(include("„freitext_themen“ nennt"))
+    end
+
+    it "flags the same number without themes" do
+      answers << { "findings" => [finding("body" => "19 nennen mehr Sitzplätze.")] } << { "findings" => [finding("body" => "19 nennen mehr Sitzplätze.")] }
+
+      expect(themed_call(nil).first).to include("unverified" => true)
+    end
+
+    it "sends no themes when the switch is off" do
+      phase.settings.find_by(key: "feature.mitmachbox.ai_open_answers").update!(value: "")
+      answers << { "findings" => [finding] }
+
+      themed_call(themes)
+
+      expect(asked.join).not_to include("Mehr Sitzplätze", "freitext_themen")
+      expect(chat).not_to have_received(:with_instructions).with(include("freitext_themen"))
+    end
+  end
+
+
   it "sends numbers only: the material, no word cloud word" do
     stats["report"] = { "open_answer_wordclouds" => [{ "question_id" => 1, "wordcloud" =>
       { "words" => [{ "word" => "Zebrastreifengeheimnis", "count" => 5 }], "text_count" => 22 } }] }

@@ -1,6 +1,11 @@
 require "rails_helper"
 
 describe "Sign-up", type: :request do
+  before do
+    allow(Verifications::CreateXML).to receive(:create_verification_request)
+    allow(Verifications::CreateXML).to receive(:create_verification_letter)
+  end
+
   let(:email) { "lena.vogt@example.org" }
 
   let(:base_params) do

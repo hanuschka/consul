@@ -1,6 +1,11 @@
 require "rails_helper"
 
 describe "Registration with an email that is already taken", type: :request do
+  before do
+    allow(Verifications::CreateXML).to receive(:create_verification_request)
+    allow(Verifications::CreateXML).to receive(:create_verification_letter)
+  end
+
   let(:taken_email) { "malte.specht@bad-belzig.de" }
 
   let(:registration_params) do

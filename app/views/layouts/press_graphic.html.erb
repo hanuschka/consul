@@ -13,7 +13,9 @@
     // 2 px steps from data-fit-max to data-fit-min until it fits; members of
     // a data-fit-group share the smallest size. Texts that still overflow
     // are named in data-overflow (data-fit-quiet ones are clamped instead),
-    // then the page is marked data-ready for the screenshot.
+    // then the page is marked data-ready for the screenshot. The page is
+    // always marked ready: an error in the fitting sets data-error, and a
+    // wait that never settles is cut short after 8 seconds.
     (function () {
       var root = document.documentElement;
       var STEP = 2;
@@ -24,7 +26,21 @@
         return wide || element.scrollHeight > element.clientHeight + 1;
       }
 
+      var fitted = false;
+
       function fitAll() {
+        if (fitted) return;
+        fitted = true;
+        try {
+          fit();
+        } catch (error) {
+          root.dataset.error = String((error && error.message) || error).slice(0, 200);
+        } finally {
+          root.dataset.ready = "true";
+        }
+      }
+
+      function fit() {
         var elements = Array.prototype.slice.call(document.querySelectorAll("[data-fit]"));
         var groups = {};
 
@@ -57,7 +73,6 @@
         });
 
         if (overflow.length > 0) root.dataset.overflow = overflow.join(",");
-        root.dataset.ready = "true";
       }
 
       var waits = [];
@@ -72,6 +87,7 @@
       });
 
       Promise.all(waits).then(fitAll, fitAll);
+      setTimeout(fitAll, 8000);
     })();
   </script>
 </body>

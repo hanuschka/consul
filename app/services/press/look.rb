@@ -15,9 +15,15 @@ class Press::Look
 
   # The header image only fills the band at the top: 2400 px are plenty for
   # the infographic at scale 2.
-  HEADER_VARIANT = { resize_to_limit: [2400, 2400], format: :jpg, saver: { quality: 82 } }.freeze
+  # Transparent areas are flattened onto white, as JPEG has no alpha.
+  HEADER_VARIANT = {
+    resize_to_limit: [2400, 2400], background: "white", flatten: true, format: :jpg, saver: { quality: 82 }
+  }.freeze
   # A logo larger than this is shrunk before it is inlined.
   LOGO_MAX_BYTES = 1.megabyte
+  # An image that cannot be shrunk (SVG, some WebP) is only inlined up to
+  # this size; a larger one is left out.
+  INLINE_MAX_BYTES = 3.megabytes
   LOGO_VARIANT = { resize_to_limit: [800, 800], format: :png }.freeze
   IMAGE_TYPES = %w[image/png image/jpeg image/gif image/webp image/svg+xml].freeze
 
@@ -142,7 +148,7 @@ class Press::Look
       if blob.variable?
         variant = image.attachment_variant(**HEADER_VARIANT).processed
         data_uri(variant.download, "image/jpeg")
-      elsif IMAGE_TYPES.include?(blob.content_type)
+      elsif IMAGE_TYPES.include?(blob.content_type) && blob.byte_size <= INLINE_MAX_BYTES
         data_uri(blob.download, blob.content_type)
       end
     rescue StandardError => e
@@ -159,7 +165,7 @@ class Press::Look
 
       if blob.byte_size > LOGO_MAX_BYTES && blob.variable?
         data_uri(attachment.variant(**LOGO_VARIANT).processed.download, "image/png")
-      else
+      elsif blob.byte_size <= INLINE_MAX_BYTES
         data_uri(blob.download, blob.content_type)
       end
     rescue StandardError => e

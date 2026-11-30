@@ -111,6 +111,20 @@ describe "Project tab Presse & Veröffentlichung, graphics", type: :request do
       expect(flash[:alert]).to eq "Ein Text ist für die Grafik zu lang: Überschrift, Kennzahlen. Bitte kürzen."
     end
 
+    it "names the parts of the participation graphic „Teilnahme“" do
+      stub_grover_error(Grover::JavaScript::Error.new("press-overflow:count,unit,period"))
+
+      get graphic_path("teilnahme")
+
+      expect(flash[:alert]).to eq "Ein Text ist für die Grafik zu lang: Teilnahme. Bitte kürzen."
+    end
+
+    it "treats only preview=1 as a preview" do
+      get graphic_path("kennzahl", preview: 0)
+
+      expect(response.headers["Content-Disposition"]).to start_with("attachment")
+    end
+
     it "redirects with graphics.unavailable when Chrome cannot render" do
       stub_grover_error(Grover::JavaScript::Error.new("Could not find Chrome (ver. 156.0.8078.47)."))
 
@@ -159,7 +173,7 @@ describe "Project tab Presse & Veröffentlichung, graphics", type: :request do
 
       get graphic_path("ergebnis")
 
-      expect(response).not_to have_http_status(:ok)
+      expect(response).to redirect_to(root_path)
       expect(Grover).not_to have_received(:new)
     end
   end
@@ -219,6 +233,17 @@ describe "Project tab Presse & Veröffentlichung, graphics", type: :request do
       expect(press).to have_text("Grafik: Stadt <i>Beispiel</i>")
       expect(response.body).not_to include("<i>Beispiel</i>")
       expect(response.body).to include("Stadt &lt;i&gt;Beispiel&lt;/i&gt;")
+    end
+
+    it "shows no credit line without an instance name" do
+      set_setting("org_name", "")
+
+      get tab_path
+
+      press = page.find("#press-press-graphics")
+      expect(press).to have_text("Bildunterschrift")
+      expect(press).not_to have_text("Bildnachweis")
+      expect(press).not_to have_text("Grafik:")
     end
   end
 end

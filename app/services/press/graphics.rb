@@ -1,4 +1,6 @@
 require "base64"
+require "json"
+require "timeout"
 
 # The press graphics of the tab „Presse & Veröffentlichung“, drawn from the
 # saved press figures (Press::Content) in the look of the project page
@@ -44,24 +46,45 @@ class Press::Graphics
   LAYOUT = "press_graphic".freeze
   SCOPE = "adm.projekts.projekts.press".freeze
 
-  # How long the page may take to load its fonts and fit its text, in ms.
+  # Deadlines, so that a page or a Chrome that hangs never holds the request:
+  # the page marks itself ready after 8 s at the latest (layout script), the
+  # overflow check gives up after READY_DEADLINE, Puppeteer's launch,
+  # navigation, selector wait and screenshot each after READY_TIMEOUT (ms),
+  # and Ruby stops the renderer after RENDER_DEADLINE (s) whatever happens.
+  READY_DEADLINE = 15_000
   READY_TIMEOUT = 20_000
+  RENDER_DEADLINE = 30
+  # How long a stopped renderer may take to wind down, in s.
+  STOP_GRACE = 5
   READY_SELECTOR = "html[data-ready='true']".freeze
   OVERFLOW_PREFIX = "press-overflow:".freeze
   # Runs before the screenshot: waits for the fitting script and fails with
   # the overflowing fields, which Grover raises as Grover::JavaScript::Error.
+  # Any other rejection (an error in the fitting, the deadline) ends up as
+  # RendererUnavailable.
   OVERFLOW_CHECK = <<~JS.squish.freeze
-    new Promise((resolve, reject) => {
-      const root = document.documentElement;
-      const done = () => {
-        const overflow = root.dataset.overflow;
-        overflow ? reject(new Error("#{OVERFLOW_PREFIX}" + overflow)) : resolve(true);
-      };
-      if (root.dataset.ready === "true") { done(); return; }
-      new MutationObserver(() => { if (root.dataset.ready === "true") done(); })
-        .observe(root, { attributes: true, attributeFilter: ["data-ready"] });
-    })
+    Promise.race([
+      new Promise((resolve, reject) => {
+        const root = document.documentElement;
+        const done = () => {
+          if (root.dataset.error) { reject(new Error("press-render-error: " + root.dataset.error)); return; }
+          const overflow = root.dataset.overflow;
+          overflow ? reject(new Error("#{OVERFLOW_PREFIX}" + overflow)) : resolve(true);
+        };
+        if (root.dataset.ready === "true") { done(); return; }
+        new MutationObserver(() => { if (root.dataset.ready === "true") done(); })
+          .observe(root, { attributes: true, attributeFilter: ["data-ready"] });
+      }),
+      new Promise((resolve, reject) => {
+        setTimeout(() => reject(new Error("press-timeout")), #{READY_DEADLINE});
+      })
+    ])
   JS
+  # Everything the renderer can fail with besides a JavaScript error: Grover's
+  # own errors, a garbled worker answer, a failing process call, our deadline.
+  RENDERER_ERRORS = [
+    Grover::Error, JSON::ParserError, JSON::GeneratorError, SystemCallError, IOError, Timeout::Error
+  ].freeze
 
   class Error < StandardError; end
 
@@ -110,7 +133,7 @@ class Press::Graphics
     check_variant!(variant)
     raise Unavailable, REASONS.fetch(variant) if data(variant).nil?
 
-    bytes = Grover.new(html(variant), **grover_options(variant)).to_png
+    bytes = render(Grover.new(html(variant), **grover_options(variant)))
     raise RendererUnavailable, "no PNG from the renderer" unless bytes.is_a?(String) && bytes.b.start_with?("\x89PNG".b)
 
     bytes
@@ -119,7 +142,7 @@ class Press::Graphics
     raise Overflow, fields if fields
 
     raise renderer_unavailable(e, variant)
-  rescue Grover::Error, Errno::ENOENT, Errno::EACCES, Errno::EPIPE, IOError => e
+  rescue *RENDERER_ERRORS => e
     raise renderer_unavailable(e, variant)
   end
 
@@ -163,8 +186,9 @@ class Press::Graphics
     "Ergebnisse der Beteiligung „#{title}“ (Grafik)."
   end
 
+  # nil without an instance name: the tab then shows no credit line.
   def credit
-    "Grafik: #{Setting['org_name']}"
+    "Grafik: #{org_name}" if org_name.present?
   end
 
   # The instance's name, set small at the foot of every graphic.
@@ -222,10 +246,15 @@ class Press::Graphics
     @stylesheet
   end
 
+  # A missing font file is skipped with one warning per stylesheet build: the
+  # graphic then falls back to Arial and fits its texts differently.
   def self.font_faces
     FONTS.filter_map do |weight, file|
       path = FONT_DIR.join(file)
-      next unless File.exist?(path)
+      unless File.exist?(path)
+        Rails.logger.warn("[Press] Font #{file} missing in #{FONT_DIR}, the graphics fall back to Arial")
+        next
+      end
 
       encoded = Base64.strict_encode64(File.binread(path))
       "@font-face{font-family:\"Fira Sans\";font-style:normal;font-weight:#{weight};" \
@@ -368,8 +397,35 @@ class Press::Graphics
         wait_for_selector: READY_SELECTOR,
         wait_for_selector_options: { timeout: READY_TIMEOUT },
         raise_on_js_error: true,
-        timeout: READY_TIMEOUT
+        timeout: READY_TIMEOUT,
+        launch_timeout: READY_TIMEOUT,
+        convert_timeout: READY_TIMEOUT
       }
+    end
+
+    # Runs Grover in a thread of its own and waits at most RENDER_DEADLINE:
+    # Grover reads the worker's answer without any timeout, so a wedged Chrome
+    # would otherwise hold the Puma thread. On the deadline the Node worker is
+    # sent TERM (Puppeteer then closes its Chrome) and Timeout::Error raised.
+    def render(grover)
+      worker = Thread.new do
+        Thread.current.report_on_exception = false
+        grover.to_png
+      end
+      return worker.value if worker.join(RENDER_DEADLINE)
+
+      stop_renderer(grover)
+      worker.kill unless worker.join(STOP_GRACE)
+      raise Timeout::Error, "renderer took longer than #{RENDER_DEADLINE} s"
+    end
+
+    # Grover keeps its Node process in Processor#wait_thr (private, hence the
+    # instance variables); anything missing just means there is nothing to stop.
+    def stop_renderer(grover)
+      wait_thr = grover.instance_variable_get(:@processor)&.instance_variable_get(:@wait_thr)
+      Process.kill("TERM", wait_thr.pid) if wait_thr.respond_to?(:alive?) && wait_thr.alive?
+    rescue StandardError => e
+      Rails.logger.warn("[Press] Renderer not stopped: #{e.class}")
     end
 
     def overflow_fields(message)

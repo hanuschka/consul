@@ -113,13 +113,59 @@ describe Press::Graphics do
       expect(grover_calls.last[:options][:viewport]).to eq(width: 1920, height: 1080, device_scale_factor: 2)
     end
 
-    it "renders a self-contained page with the fitting script and no external resource" do
+    it "hands Puppeteer the scale and every timeout under the names it reads" do
+      allow(Grover).to receive(:new).and_call_original
+      options = Grover.new("<p></p>", **graphics.send(:grover_options, "infografik")).send(:normalized_options, path: nil)
+
+      expect(options["viewport"]).to include("width" => 1920, "height" => 1080, "deviceScaleFactor" => 2)
+      expect(options).to include("timeout" => 20_000, "launchTimeout" => 20_000, "convertTimeout" => 20_000)
+      expect(options["waitForSelectorOptions"]).to eq("timeout" => 20_000)
+    end
+
+    it "gives the overflow check a deadline and fails it on an error in the fitting" do
+      script = graphics.send(:grover_options, "ergebnis")[:execute_script]
+
+      expect(script).to start_with("Promise.race([")
+      expect(script).to include("press-timeout")
+      expect(script).to include("setTimeout(() => reject(new Error(\"press-timeout\")), 15000)")
+      expect(script).to include("root.dataset.error")
+    end
+
+    it "renders a self-contained page whose fitting script always marks it ready" do
       graphics.png("ergebnis")
       html = grover_calls.last[:html]
 
       expect(html).to include("data-fit-max")
-      expect(html).to include("dataset.ready = \"true\"")
-      expect(html).not_to match(/(src|href)="(https?:)?\/\//)
+      expect(html).to match(/finally \{\s*root\.dataset\.ready = "true";/)
+      expect(html).to include("root.dataset.error =")
+      expect(html).to include("setTimeout(fitAll, 8000)")
+      expect(html).not_to match(/(src|href)\s*=\s*["']?(https?:)?\/\//i)
+      expect(html).not_to match(/url\(\s*["']?(https?:)?\/\//i)
+      expect(html).not_to match(/<link\b|<script[^>]+src=|@import/i)
+    end
+
+    it "stops a renderer that outlives the deadline and raises RendererUnavailable" do
+      stub_const("#{described_class}::RENDER_DEADLINE", 0.2)
+      stub_const("#{described_class}::STOP_GRACE", 0.1)
+      hanging = Class.new { def to_png = sleep(5) }.new
+      allow(Grover).to receive(:new).and_return(hanging)
+
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      expect { graphics.png("ergebnis") }.to raise_error(described_class::RendererUnavailable, /Timeout::Error/)
+      expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 2
+    end
+
+    it "sends TERM to the Node worker of a renderer that outlives the deadline" do
+      wait_thr = double(alive?: true, pid: 4242)
+      grover = Grover.allocate
+      grover.instance_variable_set(:@processor, Grover::Processor.allocate.tap { |processor|
+        processor.instance_variable_set(:@wait_thr, wait_thr)
+      })
+      allow(Process).to receive(:kill)
+
+      graphics.send(:stop_renderer, grover)
+
+      expect(Process).to have_received(:kill).with("TERM", 4242)
     end
 
     it "raises Overflow with the fields the page reports" do
@@ -162,6 +208,23 @@ describe Press::Graphics do
 
       stub_grover_error(Errno::ENOENT.new("node"))
       expect { graphics.png("kennzahl") }.to raise_error(described_class::RendererUnavailable)
+    end
+
+    it "raises RendererUnavailable for a garbled worker answer and any failing process call" do
+      [JSON::ParserError.new("unexpected token at 'npm warn'"), JSON::GeneratorError.new("source sequence is illegal"),
+       Errno::EMFILE.new, Errno::ENOMEM.new, Errno::EAGAIN.new, Timeout::Error.new("execution expired")].each do |error|
+        stub_grover_error(error)
+
+        expect { graphics.png("kennzahl") }.to raise_error(described_class::RendererUnavailable), error.class.name
+      end
+    end
+
+    it "raises RendererUnavailable when the fitting script fails or the page misses its deadline" do
+      stub_grover_error(Grover::JavaScript::Error.new("press-render-error: boom"))
+      expect { graphics.png("ergebnis") }.to raise_error(described_class::RendererUnavailable)
+
+      stub_grover_error(Grover::JavaScript::Error.new("press-timeout"))
+      expect { graphics.png("ergebnis") }.to raise_error(described_class::RendererUnavailable)
     end
 
     it "raises RendererUnavailable for an answer that is no PNG" do
@@ -323,6 +386,28 @@ describe Press::Graphics do
 
       expect(page.at_css(".pg-logo-tab")).to be_nil
       expect(page.at_css(".pg-band-image")).to be_nil
+    end
+  end
+
+  describe "#credit" do
+    it "names the instance and is nil without a name" do
+      set_setting("org_name", "Stadt Beispiel")
+      expect(graphics.credit).to eq "Grafik: Stadt Beispiel"
+
+      set_setting("org_name", "  ")
+      expect(graphics.credit).to be_nil
+    end
+  end
+
+  describe ".font_faces" do
+    it "inlines the Fira Sans files and warns about a missing one" do
+      expect(described_class.font_faces.scan("@font-face").size).to eq 4
+
+      stub_const("#{described_class}::FONT_DIR", Rails.root.join("tmp/no-fonts-here"))
+      allow(Rails.logger).to receive(:warn)
+
+      expect(described_class.font_faces).to eq ""
+      expect(Rails.logger).to have_received(:warn).with(/FiraSans-Regular\.woff2 missing/)
     end
   end
 

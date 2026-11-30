@@ -15,7 +15,9 @@
   <dl class="kern-body mb-0">
     <dt class="kern-label"><%= t("#{scope}.caption") %></dt>
     <dd class="mb-3"><%= @press_graphics.caption %></dd>
-    <dt class="kern-label"><%= t("#{scope}.credit") %></dt>
-    <dd class="mb-0"><%= @press_graphics.credit %></dd>
+    <% if @press_graphics.credit %>
+      <dt class="kern-label"><%= t("#{scope}.credit") %></dt>
+      <dd class="mb-0"><%= @press_graphics.credit %></dd>
+    <% end %>
   </dl>
 </section>

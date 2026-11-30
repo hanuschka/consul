@@ -7,12 +7,13 @@ describe Press::Look do
     described_class.new(projekt.reload).to_h
   end
 
-  def attach_header_image
-    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("clippy.jpg").open, filename: "header.jpg",
-                                                  content_type: "image/jpeg")
+  def attach_header_image(fixture = "clippy.jpg", content_type = "image/jpeg")
+    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture(fixture).open, filename: fixture,
+                                                  content_type: content_type)
     image = Image.new(user: create(:user), imageable: projekt.page, title: "Header")
     image.save!(validate: false)
     ActiveStorage::Attachment.create!(record: image, name: "attachment", blob: blob)
+    blob
   end
 
   def attach_logo
@@ -133,6 +134,23 @@ describe Press::Look do
       expect(look["header_image"]).to start_with "data:image/jpeg;base64,"
       stored = SiteCustomization::Image.find_by(name: "logo_header").image.download
       expect(look["logo"]).to eq "data:image/png;base64,#{Base64.strict_encode64(stored)}"
+    end
+
+    it "flattens a transparent header image onto white" do
+      attach_header_image("logo_header.png", "image/png")
+
+      uri = look["header_image"]
+      expect(uri).to start_with "data:image/jpeg;base64,"
+      jpeg = MiniMagick::Image.read(Base64.strict_decode64(uri.delete_prefix("data:image/jpeg;base64,")))
+
+      expect(jpeg.get_pixels.first.first).to all(be >= 240)
+    end
+
+    it "leaves out an image that cannot be shrunk once it is too large to inline" do
+      blob = attach_header_image
+      blob.update_columns(content_type: "image/svg+xml", byte_size: described_class::INLINE_MAX_BYTES + 1)
+
+      expect(look["header_image"]).to be_nil
     end
 
     it "gives nil for a logo record without a file" do

@@ -440,6 +440,13 @@ en:
         Enables the ideas platform, on which citizens can submit ideas and suggestions for urban development. Ideas can be rated and commented on by other users. The module is suitable for open idea collection without a formal voting process.
 
     adm:
+      offers:
+        intro_text: "Intro text"
+        intro_text_description: "This text is shown on the start page of this administration area as a short orientation for your team. Describe in a few sentences what the area is responsible for (max. 350 characters)."
+        notice_message: "Notice message"
+        notice_message_description: "The notice is shown as a yellow info box at the very top of the start page of the area. Use it for current information, deadlines or processing notes. The message can be hidden per session."
+        notice_active: "Notice active"
+        notice_active_description: "Controls whether the notice entered above is shown on the start page as a yellow info box. Deactivate this option to hide the message temporarily without deleting the text."
       ideas:
         intro_text: "Intro text"
         intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."

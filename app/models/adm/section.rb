@@ -22,7 +22,7 @@ module Adm
       "projekts"           => :projekt_manager?,
       "ideas"              => :idea_manager?,
       "deficiency_reports" => :deficiency_report_manager?,
-      "municipal_plans"    => :administrator?,
+      "municipal_plans"    => :municipal_plan_manager?,
       "offers"             => :offer_manager?,
       "landing_pages"      => :landing_page_manager?,
       "moderation"         => :moderator?,

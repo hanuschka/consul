@@ -13,6 +13,7 @@ class OfferSerializer < BaseSerializer
       times: offer.times,
       costs: offer.costs,
       registration: offer.registration,
+      location_type: offer.location_type,
       address: offer.address,
       contact_name: offer.contact_name,
       contact_phone: offer.contact_phone,

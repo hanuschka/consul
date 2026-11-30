@@ -4,19 +4,20 @@ class Adm::Offers::MenuComponent < Adm::BaseMenuComponent
   end
 
   def menu_items
-    [offers_item, imports_item, categories_item, providers_item, managers_item, settings_item].compact
+    [home_item, imports_item, categories_item, providers_item, managers_item, settings_item].compact
   end
 
   private
 
-    def offers_item
+    # The start page of the area, with the table of offers on it.
+    def home_item
       return unless Adm::Offers::OfferPolicy.new(current_user, nil).index?
 
       {
-        label: t("adm.offers.menu.items.offers"),
-        icon: Adm::Section::ICONS["offers"][:material],
+        label: t("adm.offers.menu.items.home"),
+        icon: "home",
         path: adm_offers_root_path,
-        active_pattern: %r{\A/adm/offers(/\d+(/.*)?)?\z}
+        active_pattern: %r{\A/adm/offers(/list|/\d+(/.*)?)?\z}
       }
     end
 

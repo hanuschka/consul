@@ -20,6 +20,8 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
       times: { type: :string, nullable: true },
       costs: { type: :string, nullable: true, description: "Free text in addition to the costs categories" },
       registration: { type: :string, nullable: true },
+      location_type: { type: :string, enum: Offer::LOCATION_TYPES,
+                       description: "Where the offer takes place: on site, online or both" },
       address: { type: :string, nullable: true },
       contact_name: { type: :string, nullable: true },
       contact_phone: { type: :string, nullable: true },
@@ -158,6 +160,7 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
 
       expect(data["title"]).to eq("Schwimmen")
       expect(data["contact_email"]).to eq("kurse@traeger.example")
+      expect(data["location_type"]).to eq("on_site")
       expect(data["provider"]).to eq("id" => provider.id, "name" => "Anbieter X")
       expect(data["categories"]["offer_type"]).to eq([{ "id" => sport.id, "name" => "Sportkurs" }])
       expect(data["map_location"]).to be_nil

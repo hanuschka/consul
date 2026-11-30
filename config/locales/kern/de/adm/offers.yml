@@ -111,29 +111,43 @@ de:
           unknown_category: "%{kind} „%{name}“ nicht gefunden."
           invalid_date: Ablaufdatum „%{value}“ ist kein gültiges Datum (TT.MM.JJJJ).
           invalid_location: Breitengrad und Längengrad müssen beide als Zahl angegeben werden.
+      home:
+        title: Willkommen im Bereich %{feature}
+        stats:
+          total: Gesamt
+          new_this_week: Neu diese Woche
+          to_review: Zu prüfen
+          visible: Sichtbar
       title: Angebote
       menu:
         aria_label: Angebote Navigation
         items:
+          home: Home
           offers: Angebote
           imports: Import
           categories: Kategorien
           providers: Anbieter
-          managers: Angebote-Administratoren
+          managers: Team
           settings: Konfiguration
       managers:
         index:
-          title: Angebote-Administratoren
-          page_hint: "Angebote-Administratoren arbeiten im Bereich Angebote: Sie können Angebote prüfen, ausblenden und löschen sowie Kategorien, Anbieter, den CSV-Import und die Erinnerungen an Anbieter verwalten. Das Ein- und Ausschalten des Bereichs bleibt Administratoren vorbehalten. Andere Bereiche der Verwaltung sehen sie nicht. Nur Administratoren können Angebote-Administratoren hinzufügen oder entfernen. Ist eine E-Mail-Adresse noch nicht registriert, erhält die Person eine Einladung."
-          new_link: Neuen Angebote-Administrator hinzufügen
-          empty_title: Keine Angebote-Administratoren vorhanden
-          empty_description: Sobald Angebote-Administratoren hinzugefügt werden, werden diese hier angezeigt.
+          title: Team
+          page_hint: "Hier verwalten Sie das Team des Bereichs Angebote. Alle Personen im Team arbeiten als Sachbearbeiter mit Verwaltungsrechten: Sie können Angebote prüfen, ausblenden und löschen sowie Kategorien, Anbieter, den CSV-Import, die Erinnerungen an Anbieter und die Konfiguration einschließlich Dashboard und Ansprechpartnern verwalten. Andere Bereiche der Verwaltung sehen sie nicht. Das Ein- und Ausschalten des Bereichs bleibt Administratoren vorbehalten. Administratoren und alle Personen im Team können weitere Personen hinzufügen oder entfernen. Ist eine E-Mail-Adresse noch nicht registriert, erhält die Person eine Einladung."
+          new_link: Person zum Team hinzufügen
+          empty_title: Noch niemand im Team
+          empty_description: Sobald Personen zum Team hinzugefügt werden, werden sie hier angezeigt.
         new:
-          title: Neuen Angebote-Administrator hinzufügen
+          title: Person zum Team hinzufügen
           search_label: Nutzer suchen
-          search_description: "Suchen Sie per E-Mail oder Nutzername nach registrierten Nutzern, die unter <a href=\"/adm/users\" target=\"_blank\">Nutzer</a> gelistet sind. Ist eine E-Mail-Adresse noch nicht registriert, können Sie die Person als Angebote-Administrator einladen. Angebote-Administratoren verwalten den gesamten Bereich Angebote."
+          search_description: "Suchen Sie per E-Mail oder Nutzername nach registrierten Nutzern, die unter <a href=\"/adm/users\" target=\"_blank\">Nutzer</a> gelistet sind. Ist eine E-Mail-Adresse noch nicht registriert, können Sie die Person ins Team einladen. Personen im Team verwalten den gesamten Bereich Angebote."
       settings:
         title: Konfiguration
+        tabs:
+          features: Funktionen
+          dashboard: Dashboard-Einstellungen
+          contact_persons: Ansprechpartner
+        dashboard:
+          intro: "Konfigurieren Sie hier den Begrüßungstext und die Hinweismeldung, die auf der Startseite der Angebote in der Verwaltung angezeigt werden."
       offers:
         index:
           title: Angebote
@@ -207,7 +221,8 @@ de:
               costs: "Fällt für das Angebot ein Beitrag an? Wählen Sie die passende Kostenangabe aus, nach der Besucherinnen und Besucher die Übersicht filtern können. Genaue Beträge, Ermäßigungen oder Zahlungswege tragen Sie zusätzlich im Feld „Kosten (Details)“ im Abschnitt „Details“ ein."
               accessibility: "Welche Merkmale der Barrierefreiheit erfüllt das Angebot? Wählen Sie nur Merkmale aus, die tatsächlich und dauerhaft gegeben sind, denn Menschen mit Einschränkungen verlassen sich auf diese Angaben. Besucherinnen und Besucher können die Übersicht danach filtern. Trifft keines zu, lassen Sie die Auswahl leer."
               social_area: "In welchem Sozialraum findet das Angebot statt? Wählen Sie mindestens einen Sozialraum aus, bei Angeboten für mehrere Stadtteile auch mehrere. Besucherinnen und Besucher können die Übersicht nach Sozialräumen filtern; das Angebot erscheint dann bei jedem ausgewählten Sozialraum."
-            address: "Optional. Die Adresse, unter der das Angebot stattfindet, mit Straße, Hausnummer und Ort, bei Bedarf ergänzt um Raum oder Eingang. Sie erscheint auf der Detailseite und wird bei der Suche berücksichtigt. Bei reinen Online-Angeboten lassen Sie das Feld leer."
+            location_type: "Legt fest, ob das Angebot vor Ort, online oder beides stattfindet. Die Angabe erscheint in der Übersicht und auf der Detailseite. Bei „Online“ werden Adresse und Kartenmarkierung beim Speichern entfernt, das Angebot erscheint dann nicht auf der Karte."
+            address: "Optional. Die Adresse, unter der das Angebot stattfindet, mit Straße, Hausnummer und Ort, bei Bedarf ergänzt um Raum oder Eingang. Sie erscheint auf der Detailseite und wird bei der Suche berücksichtigt."
             map_location: "Optional. Setzen Sie eine Markierung an den Ort, an dem das Angebot stattfindet. Nur Angebote mit Markierung erscheinen auf der Karte der Übersicht; alle anderen stehen nur in der Liste. Bei reinen Online-Angeboten lassen Sie die Karte leer."
             times: "Optional. Wann findet das Angebot statt? Beschreiben Sie die Zeiten in eigenen Worten, zum Beispiel Wochentage und Uhrzeiten, regelmäßige Termine oder Ausnahmen wie Schulferien und Feiertage. Der Text erscheint auf der Detailseite und wird bei der Suche berücksichtigt."
             costs: "Optional. Genaue Angaben zu den Kosten, zum Beispiel Beträge, Ermäßigungen, Materialkosten oder Zahlungsweg. Der Text erscheint auf der Detailseite und ergänzt die Kostenangabe, die Sie im Abschnitt „Kategorien“ ausgewählt haben. Ist das Angebot kostenlos, genügt die Auswahl dort."

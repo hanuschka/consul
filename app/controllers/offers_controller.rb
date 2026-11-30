@@ -136,7 +136,7 @@ class OffersController < ApplicationController
 
     def offer_params
       permitted = [
-        :address, :contact_name, :contact_phone, :contact_email, :contact_website, :expires_on,
+        :location_type, :address, :contact_name, :contact_phone, :contact_email, :contact_website, :expires_on,
         translation_params(Offer),
         { category_ids: [], map_location_attributes: map_location_attributes }
       ]

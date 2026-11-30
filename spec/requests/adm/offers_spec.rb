@@ -21,22 +21,22 @@ describe "Angebote list in /adm", type: :request do
       area = create(:offer_category, :social_area, name: "Nord")
       create(:offer, title: "Schwimmen für Kinder", categories: [offer_type, area])
 
-      get adm_offers_root_path
+      get adm_offers_offers_list_path
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Schwimmen für Kinder", "Sportkurs", "Nord")
     end
 
     it "links to the CSV download" do
-      get adm_offers_root_path
+      get adm_offers_offers_list_path
 
-      expect(Nokogiri::HTML(response.body).css("a[href='#{adm_offers_root_path(format: :csv)}']")).to be_present
+      expect(Nokogiri::HTML(response.body).css("a[href='#{adm_offers_offers_list_path(format: :csv)}']")).to be_present
     end
 
     it "shows the provider of an offer in a column that the column chooser offers by default" do
       create(:offer, title: "Lesecafé", provider: create(:offer_provider, name: "Stadtteilzentrum Nord"))
 
-      get adm_offers_root_path
+      get adm_offers_offers_list_path
 
       page = Nokogiri::HTML(response.body)
       expect(page.at_css("thead th[data-field='provider']").text)
@@ -44,13 +44,13 @@ describe "Angebote list in /adm", type: :request do
       expect(page.at_css("tbody td[data-field='provider']").text.strip).to eq "Stadtteilzentrum Nord"
 
       defaults = page.at_css("[data-adm-column-selector-defaults-value]")["data-adm-column-selector-defaults-value"]
-      expect(defaults.split(",")).to include("title", "provider", "review_status", "visibility")
+      expect(defaults.split(",")).to eq %w[title provider offer_type review_status visibility]
     end
 
     it "leaves the provider cell empty for an offer without provider" do
       create(:offer, title: "Lesecafé", provider: nil)
 
-      get adm_offers_root_path
+      get adm_offers_offers_list_path
 
       expect(Nokogiri::HTML(response.body).at_css("tbody td[data-field='provider']").text.strip).to eq ""
     end
@@ -58,7 +58,7 @@ describe "Angebote list in /adm", type: :request do
     it "lets long texts wrap, so the status columns and the actions stay in view" do
       create(:offer, title: "Lesecafé", provider: create(:offer_provider))
 
-      get adm_offers_root_path
+      get adm_offers_offers_list_path
 
       row = Nokogiri::HTML(response.body).at_css("tbody tr")
       %w[title provider offer_type social_area].each do |field|
@@ -76,7 +76,7 @@ describe "Angebote list in /adm", type: :request do
       end
 
       it "opens the public overview and carries the default name of the module" do
-        get adm_offers_root_path
+        get adm_offers_offers_list_path
 
         expect(frontend_link["href"]).to eq offers_path
         expect(frontend_link.text).to include(label_for(I18n.t("custom.offers.index.title")))
@@ -98,7 +98,7 @@ describe "Angebote list in /adm", type: :request do
       create(:offer, title: "Schwimmen für Kinder")
       create(:offer, title: "Lesecafé")
 
-      get adm_offers_root_path, params: { title__search: "schwimm" }
+      get adm_offers_offers_list_path, params: { title__search: "schwimm" }
 
       expect(listed_titles).to eq ["Schwimmen für Kinder"]
     end
@@ -108,10 +108,10 @@ describe "Angebote list in /adm", type: :request do
       create(:offer, title: "Atelier").update_column(:updated_at, 1.day.ago)
       create(:offer, title: "Chor").update_column(:updated_at, 3.days.ago)
 
-      get adm_offers_root_path
+      get adm_offers_offers_list_path
       expect(listed_titles).to eq %w[Atelier Bewegung Chor]
 
-      get adm_offers_root_path, params: { sort_by: "title", sort_direction: "desc" }
+      get adm_offers_offers_list_path, params: { sort_by: "title", sort_direction: "desc" }
       expect(listed_titles).to eq %w[Chor Bewegung Atelier]
     end
 
@@ -120,13 +120,13 @@ describe "Angebote list in /adm", type: :request do
       create(:offer, title: "Bewegung", review_status: :changed).suspend!
       create(:offer, title: "Chor")
 
-      get adm_offers_root_path, params: { review_status: %w[added changed], sort_by: "title" }
+      get adm_offers_offers_list_path, params: { review_status: %w[added changed], sort_by: "title" }
       expect(listed_titles).to eq %w[Atelier Bewegung]
 
-      get adm_offers_root_path, params: { visibility: ["suspended"] }
+      get adm_offers_offers_list_path, params: { visibility: ["suspended"] }
       expect(listed_titles).to eq ["Bewegung"]
 
-      get adm_offers_root_path, params: { visibility: ["visible"], sort_by: "title" }
+      get adm_offers_offers_list_path, params: { visibility: ["visible"], sort_by: "title" }
       expect(listed_titles).to eq %w[Atelier Chor]
     end
 
@@ -134,7 +134,7 @@ describe "Angebote list in /adm", type: :request do
       create(:offer, title: "Schwimmen für Kinder")
       create(:offer, title: "Lesecafé")
 
-      get adm_offers_root_path(format: :csv, title__search: "schwimmen")
+      get adm_offers_offers_list_path(format: :csv, title__search: "schwimmen")
 
       expect(response.media_type).to eq "text/csv"
       expect(response.headers["Content-Disposition"]).to include(I18n.t("adm.offers.offers.index.export_filename"))
@@ -147,13 +147,13 @@ describe "Angebote list in /adm", type: :request do
       create(:offer, title: "Bewegung", expires_on: Date.current - 1)
       create(:offer, title: "Chor", expires_on: Date.current)
 
-      get adm_offers_root_path, params: { visibility: ["deactivated"] }
+      get adm_offers_offers_list_path, params: { visibility: ["deactivated"] }
       expect(listed_titles).to eq ["Atelier"]
 
-      get adm_offers_root_path, params: { visibility: %w[deactivated expired], sort_by: "title" }
+      get adm_offers_offers_list_path, params: { visibility: %w[deactivated expired], sort_by: "title" }
       expect(listed_titles).to eq %w[Atelier Bewegung]
 
-      get adm_offers_root_path, params: { visibility: ["visible"] }
+      get adm_offers_offers_list_path, params: { visibility: ["visible"] }
       expect(listed_titles).to eq ["Chor"]
     end
 
@@ -189,6 +189,30 @@ describe "Angebote list in /adm", type: :request do
         expect(offer.costs).to eq "5 €"
         expect(offer.categories).to match_array [sport, south]
         expect(offer.map_location.latitude).to eq 50.92
+      end
+
+      it "shows where the offer takes place, with address and map only for a place" do
+        offer.update!(location_type: "hybrid")
+
+        get edit_adm_offers_offer_path(offer)
+
+        page = Nokogiri::HTML(response.body)
+        expect(page.css("input[type=radio][name='offer[location_type]']").map { |radio| radio["value"] })
+          .to eq Offer::LOCATION_TYPES
+        expect(page.at_css("input[name='offer[location_type]'][checked]")["value"]).to eq "hybrid"
+        section = page.at_css("[data-shared--visibility-toggle-show-for-value='on_site hybrid']")
+        expect(section.at_css("[data-shared--visibility-toggle-target='shown'] input[name='offer[address]']"))
+          .to be_present
+      end
+
+      it "makes an offer online and drops its address" do
+        offer.update!(address: "Marktplatz 1, Musterstadt")
+
+        patch adm_offers_offer_path(offer), params: { offer: { location_type: "online" } }
+
+        expect(response).to redirect_to(adm_offers_root_path)
+        expect(offer.reload).to be_location_online
+        expect(offer.address).to be_nil
       end
 
       it "keeps the categories when the save fails" do
@@ -290,7 +314,7 @@ describe "Angebote list in /adm", type: :request do
     before { login_as(create(:user)) }
 
     it "is turned away from the list" do
-      get adm_offers_root_path
+      get adm_offers_offers_list_path
 
       expect(response).to redirect_to(adm_root_path)
     end
@@ -298,7 +322,7 @@ describe "Angebote list in /adm", type: :request do
     it "cannot download the list as CSV" do
       create(:offer, title: "Schwimmen")
 
-      get adm_offers_root_path(format: :csv)
+      get adm_offers_offers_list_path(format: :csv)
 
       expect(response.body).not_to include("Schwimmen")
     end

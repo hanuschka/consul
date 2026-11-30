@@ -98,7 +98,7 @@ class Adm::Offers::OffersController < Adm::Offers::BaseController
 
     def offer_params
       permitted = [
-        :title, :short_description, :times, :costs, :registration,
+        :title, :short_description, :times, :costs, :registration, :location_type,
         :address, :contact_name, :contact_phone, :contact_email, :contact_website, :provider_id, :expires_on,
         { category_ids: [], map_location_attributes: map_location_attributes }
       ]

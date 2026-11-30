@@ -111,29 +111,43 @@ en:
           unknown_category: "%{kind} \"%{name}\" not found."
           invalid_date: Expiry date "%{value}" is not a valid date (DD.MM.YYYY).
           invalid_location: Latitude and longitude must both be given as numbers.
+      home:
+        title: Welcome to the %{feature} area
+        stats:
+          total: Total
+          new_this_week: New this week
+          to_review: To review
+          visible: Visible
       title: Offers
       menu:
         aria_label: Offers navigation
         items:
+          home: Home
           offers: Offers
           imports: Import
           categories: Categories
           providers: Providers
-          managers: Offers administrators
+          managers: Team
           settings: Configuration
       managers:
         index:
-          title: Offers administrators
-          page_hint: "Offers administrators work in the offers area: they can review, hide and delete offers and manage categories, providers, the CSV import and the reminders to providers. Turning the area on or off is left to administrators. They do not see any other area of the administration. Only administrators can add or remove offers administrators. If an email address is not registered yet, the person receives an invitation."
-          new_link: Add new offers administrator
-          empty_title: No offers administrators available
-          empty_description: Offers administrators will be shown here as soon as they are added.
+          title: Team
+          page_hint: "Here you manage the team of the offers area. Everyone in the team works as an officer with management rights: they can review, hide and delete offers and manage categories, providers, the CSV import, the reminders to providers and the configuration including dashboard and contact persons. They do not see any other area of the administration. Turning the area on or off is left to administrators. Administrators and everyone in the team can add further people or remove them. If an email address is not registered yet, the person receives an invitation."
+          new_link: Add a person to the team
+          empty_title: No one in the team yet
+          empty_description: People will be shown here as soon as they are added to the team.
         new:
-          title: Add new offers administrator
+          title: Add a person to the team
           search_label: Search users
-          search_description: "Search by email or username for registered users listed under <a href=\"/adm/users\" target=\"_blank\">Users</a>. If an email address is not registered yet, you can invite the person as an offers administrator. Offers administrators manage the entire offers area."
+          search_description: "Search by email or username for registered users listed under <a href=\"/adm/users\" target=\"_blank\">Users</a>. If an email address is not registered yet, you can invite the person to the team. People in the team manage the entire offers area."
       settings:
         title: Configuration
+        tabs:
+          features: Features
+          dashboard: Dashboard settings
+          contact_persons: Contact persons
+        dashboard:
+          intro: "Configure the welcome text and the notice shown on the start page of the offers in the administration."
       offers:
         index:
           title: Offers
@@ -207,7 +221,8 @@ en:
               costs: "Is there a fee for the offer? Select the matching cost option, which visitors can use to filter the overview. Enter exact amounts, reductions or payment methods in the \"Costs (details)\" field in the \"Details\" section as well."
               accessibility: "Which accessibility features does the offer provide? Only select features that are actually and permanently in place, because people with disabilities rely on this information. Visitors can filter the overview by them. If none applies, leave the selection empty."
               social_area: "In which social area does the offer take place? Select at least one social area, or several for offers covering more than one district. Visitors can filter the overview by social area; the offer then appears under each selected one."
-            address: "Optional. The address where the offer takes place, with street, house number and town, plus room or entrance if needed. It appears on the detail page and is included in the search. Leave it empty for online-only offers."
+            location_type: "Sets whether the offer takes place on site, online or both. It appears in the overview and on the detail page. With \"Online\", the address and the map marker are removed on saving and the offer does not appear on the map."
+            address: "Optional. The address where the offer takes place, with street, house number and town, plus room or entrance if needed. It appears on the detail page and is included in the search."
             map_location: "Optional. Set a marker at the place where the offer takes place. Only offers with a marker appear on the overview map; all others are only listed. Leave the map empty for online-only offers."
             times: "Optional. When does the offer take place? Describe the times in your own words, for example weekdays and hours, regular dates or exceptions such as school holidays and public holidays. The text appears on the detail page and is included in the search."
             costs: "Optional. Exact details on the costs, for example amounts, reductions, material costs or payment method. The text appears on the detail page and adds to the cost option selected in the \"Categories\" section. If the offer is free, the selection there is enough."

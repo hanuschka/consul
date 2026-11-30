@@ -88,9 +88,14 @@ describe "Angebote provider form", type: :request do
       get new_offer_path
 
       form = Nokogiri::HTML(response.body).at_css("form.offer-form")
-      title = form.at_css("textarea[name='offer[translations_attributes][0][title]']")
+      title = form.at_css("input[name='offer[translations_attributes][0][title]']")
       description = form.at_css("textarea[name='offer[translations_attributes][0][short_description]']")
       label_of = ->(field) { form.at_css("label[for='#{field["id"]}']") }
+
+      expect(label_of.call(title).css(".offer-form--required").map(&:text))
+        .to eq [I18n.t("custom.offers.form.required")]
+      expect(label_of.call(description).css(".offer-form--required").map(&:text))
+        .to eq [I18n.t("custom.offers.form.required")]
 
       expect(label_of.call(title).text.squish)
         .to eq "#{Offer.human_attribute_name(:title)} #{I18n.t("custom.offers.form.required")}"
@@ -123,6 +128,139 @@ describe "Angebote provider form", type: :request do
       expect(label.text.squish).to eq I18n.t("custom.offers.form.image_upload.credits_label")
       expect(label["class"].to_s).not_to include("show-for-sr")
       expect(credits["placeholder"]).to be_blank
+      expect(credits["aria-describedby"]).to include("#{credits["id"]}-help-text")
+      expect(image_field.at_css("##{credits["id"]}-help-text").text.squish)
+        .to eq I18n.t("custom.offers.form.hints.image_credits")
+    end
+
+    it "splits the form into numbered sections with a title and a short line below" do
+      get new_offer_path
+
+      form = Nokogiri::HTML(response.body).at_css("form.offer-form")
+      sections = form.css("section.offer-form--section")
+
+      expect(sections.map { |section| section["id"] })
+        .to eq %w[offer image categories location details contact].map { |name| "offer-form-#{name}" }
+      sections.each.with_index(1) do |section, number|
+        heading = section.element_children.find { |child| child["class"] == "offer-form--section-head" }
+        expect(heading.at_css(".offer-form--section-number[aria-hidden='true']").text).to eq number.to_s
+        expect(heading.at_css(".offer-form--section-subline").text.squish)
+          .to eq I18n.t("custom.offers.form.sublines.#{section["id"].delete_prefix("offer-form-")}")
+        expect(section["aria-labelledby"]).to eq heading.at_css("h2.offer-form--section-title")["id"]
+      end
+      expect(form.at_css("h1").text.squish).to eq I18n.t("custom.offers.new.title")
+    end
+
+    it "marks the sections without required fields as optional" do
+      get new_offer_path
+
+      form = Nokogiri::HTML(response.body).at_css("form.offer-form")
+      optional = form.css("section.offer-form--section").select { |section| section.at_css(".offer-form--optional") }
+
+      expect(optional.map { |section| section["id"] })
+        .to eq %w[image location details contact].map { |name| "offer-form-#{name}" }
+    end
+
+    it "offers the values of a category as checkboxes in a fieldset with its question" do
+      offer_type
+      social_area
+      create(:offer_category, :target_group, name: "Kinder")
+
+      get new_offer_path
+
+      form = Nokogiri::HTML(response.body).at_css("form.offer-form")
+      fieldset_of = ->(kind) { form.at_css("fieldset[aria-describedby='offer-form-hint-#{kind}']") }
+
+      offer_type_set = fieldset_of.call("offer_type")
+      expect(offer_type_set.at_css("legend .offer-form--required")).to be_present
+      expect(offer_type_set["data-offer-required"]).to eq "categories"
+      expect(offer_type_set.at_css("#offer-form-hint-offer_type").text.squish)
+        .to eq I18n.t("custom.offers.form.hints.category_kinds.offer_type")
+      expect(offer_type_set.css("label.offer-form--chip input[type=checkbox][name='offer[category_ids][]']").size).to eq 1
+
+      target_group_set = fieldset_of.call("target_group")
+      expect(target_group_set.at_css("legend .offer-form--required")).to be_nil
+      expect(target_group_set["data-offer-required"]).to be_nil
+    end
+
+    it "lists the sections above the form and beside it what is still required and the button" do
+      offer_type
+      social_area
+
+      get new_offer_path
+
+      form = Nokogiri::HTML(response.body).at_css("form.offer-form")
+      steps = form.css("nav.offer-form--nav a.offer-form--step")
+      note_of = ->(name) { form.at_css("nav a[href='#offer-form-#{name}'] .js-offer-form-progress-note").text.squish }
+
+      expect(steps.map { |step| step["href"] })
+        .to eq %w[offer image categories location details contact].map { |name| "#offer-form-#{name}" }
+      expect(steps.select { |step| step["class"].include?("-required") }.map { |step| step["href"] })
+        .to eq %w[#offer-form-offer #offer-form-categories]
+      expect(steps.select { |step| step["class"].include?("-complete") }).to be_empty
+      expect(note_of.call("offer")).to eq I18n.t("custom.offers.form.progress.missing", count: 2)
+      expect(note_of.call("categories")).to eq I18n.t("custom.offers.form.progress.missing", count: 2)
+      expect(note_of.call("contact")).to eq I18n.t("custom.offers.form.progress.optional")
+      expect(JSON.parse(form.at_css(".js-offer-form-progress")["data-texts"]).keys)
+        .to eq %w[one other complete filled optional head_one head_other head_complete item_done item_open]
+
+      side = form.at_css("aside.offer-form--side")
+      items = side.css("ul.offer-form--required-list li[data-offer-required-item]")
+      expect(items.map { |item| item["data-offer-required-item"] })
+        .to eq %w[title short_description offer_type social_area]
+      items.each do |item|
+        expect(item["class"].to_s).not_to include("-done")
+        expect(form.at_css(item.at_css("a")["href"])).to be_present
+      end
+      expect(side.at_css(".js-offer-form-required-head").text.squish)
+        .to eq I18n.t("custom.offers.form.progress.head.missing", count: 4)
+      expect(side.at_css("input[type=submit]")["value"]).to eq I18n.t("custom.offers.form.submit.new")
+      expect(side.at_css(".offer-form--side-note").text.squish).to eq I18n.t("custom.offers.form.submit.note.new")
+      expect(form.at_css(".offer-form--mobile-bar input[type=submit]")["value"])
+        .to eq I18n.t("custom.offers.form.submit.new")
+    end
+
+    it "shows the required entries of an existing offer as complete" do
+      offer = create(:offer)
+
+      get edit_offer_path(offer)
+
+      form = Nokogiri::HTML(response.body).at_css("form.offer-form")
+      %w[offer categories].each do |name|
+        step = form.at_css("nav a[href='#offer-form-#{name}']")
+        expect(step.at_css(".js-offer-form-progress-note").text.squish)
+          .to eq I18n.t("custom.offers.form.progress.complete")
+        expect(step["class"]).to include("-complete")
+      end
+
+      side = form.at_css("aside.offer-form--side")
+      expect(side.css("li[data-offer-required-item]").map { |item| item["class"] }.uniq).to eq ["-done"]
+      expect(side.at_css(".js-offer-form-required-head").text.squish)
+        .to eq I18n.t("custom.offers.form.progress.head.complete")
+      expect(side.at_css("input[type=submit]")["value"]).to eq I18n.t("custom.offers.form.submit.edit")
+      expect(side.at_css(".offer-form--side-note").text.squish).to eq I18n.t("custom.offers.form.submit.note.edit")
+    end
+
+    it "ticks the optional sections of an existing offer that hold something" do
+      offer = create(:offer, contact_name: "Frau Muster", costs: "kostenlos")
+
+      get edit_offer_path(offer)
+
+      nav = Nokogiri::HTML(response.body).at_css("form.offer-form nav.offer-form--nav")
+      step_of = ->(name) { nav.at_css("a[href='#offer-form-#{name}']") }
+
+      %w[details contact].each do |name|
+        expect(step_of.call(name)["data-offer-progress-optional"]).to eq name
+        expect(step_of.call(name).at_css(".js-offer-form-progress-note").text.squish)
+          .to eq I18n.t("custom.offers.form.progress.filled")
+        expect(step_of.call(name)["class"]).to include("-complete")
+      end
+
+      %w[image location].each do |name|
+        expect(step_of.call(name).at_css(".js-offer-form-progress-note").text.squish)
+          .to eq I18n.t("custom.offers.form.progress.optional")
+        expect(step_of.call(name)["class"]).not_to include("-complete")
+      end
     end
 
     context "while images are switched off" do
@@ -134,7 +272,9 @@ describe "Angebote provider form", type: :request do
         form = Nokogiri::HTML(response.body).at_css("form.offer-form")
         expect(form.at_css(".banner-editor-image-attachment")).to be_nil
         expect(form.at_css("[name^='offer[image_attributes]']")).to be_nil
-        expect(form.at_css("textarea[name='offer[translations_attributes][0][title]']")).to be_present
+        expect(form.at_css("input[name='offer[translations_attributes][0][title]']")).to be_present
+        expect(form.at_css("#offer-form-image")).to be_nil
+        expect(form.at_css("a[href='#offer-form-image']")).to be_nil
       end
 
       it "leaves a stored image alone, also when a request tries to remove it" do
@@ -316,10 +456,114 @@ describe "Angebote provider form", type: :request do
 
       get new_offer_path
       expect(provider_select.call).to be_empty
+      badge = Nokogiri::HTML(response.body).at_css("#offer-form-offer .offer-form--provider")
+      expect(badge.at_css("p").text.squish).to eq "#{I18n.t("custom.offers.form.provider_from")} Anbieter X"
+      expect(badge.at_css(".offer-form--provider-logo[aria-hidden='true']").text.squish).to eq "AX"
 
       provider_y.add_email(user.email)
       get new_offer_path
       expect(provider_select.call.css("option").map(&:text)).to include("Anbieter X", "Anbieter Y")
+      expect(Nokogiri::HTML(response.body).at_css("#offer-form-offer select[name='offer[provider_id]']")).to be_present
+      expect(Nokogiri::HTML(response.body).at_css("#offer-form-offer .offer-form--provider")).to be_nil
+    end
+
+    it "names the provider of an offer that is edited instead of offering a choice" do
+      user = member_of(provider_x)
+      provider_y.add_email(user.email)
+      offer = create(:offer, provider: provider_x)
+      login_as(user)
+
+      get edit_offer_path(offer)
+
+      form = Nokogiri::HTML(response.body).at_css("form.offer-form")
+      expect(form.at_css("select[name='offer[provider_id]']")).to be_nil
+      expect(form.at_css(".offer-form--provider p").text.squish)
+        .to eq "#{I18n.t("custom.offers.form.provider_from")} Anbieter X"
+    end
+
+    it "offers to take over the contact of the last offer of the same provider" do
+      user = member_of(provider_x)
+      create(:offer, provider: provider_x, contact_name: "Frau Alt", updated_at: 2.days.ago)
+      create(:offer, provider: provider_x, contact_name: "Frau Muster", contact_email: "muster@x.example")
+      create(:offer, provider: provider_y, contact_name: "Herr Fremd")
+      login_as(user)
+
+      get new_offer_path
+
+      button = Nokogiri::HTML(response.body).at_css("#offer-form-contact button.js-offer-form-fill")
+      expect(button["hidden"]).to be_nil
+      expect(button["type"]).to eq "button"
+      contacts = JSON.parse(button["data-contacts"])
+      expect(contacts.keys).to eq [provider_x.id.to_s]
+      expect(contacts[provider_x.id.to_s]).to include("contact_name" => "Frau Muster",
+                                                      "contact_email" => "muster@x.example")
+    end
+
+    it "hides the contact takeover while the provider has no offer with a contact" do
+      user = member_of(provider_x)
+      create(:offer, provider: provider_x, contact_name: nil, contact_phone: nil,
+                     contact_email: nil, contact_website: nil)
+      login_as(user)
+
+      get new_offer_path
+
+      button = Nokogiri::HTML(response.body).at_css("#offer-form-contact button.js-offer-form-fill")
+      expect(button["hidden"]).not_to be_nil
+      expect(JSON.parse(button["data-contacts"])).to be_empty
+    end
+
+    it "asks where the offer takes place, on site by default" do
+      login_as(member_of(provider_x))
+
+      get new_offer_path
+
+      fieldset = Nokogiri::HTML(response.body).at_css("#offer-form-location fieldset.offer-form--location-type")
+      radios = fieldset.css("input[type=radio][name='offer[location_type]']")
+      expect(radios.map { |radio| radio["value"] }).to eq %w[on_site online hybrid]
+      expect(radios.select { |radio| radio["checked"] }.map { |radio| radio["value"] }).to eq ["on_site"]
+      expect(fieldset.css("label").map { |label| label.text.squish })
+        .to eq %w[on_site online hybrid].map { |type| I18n.t("custom.offers.location_types.#{type}") }
+    end
+
+    it "forgets address and map once an offer takes place only online" do
+      offer = create(:offer, provider: provider_x, address: "Löbdergraben 12, 07743 Jena")
+      offer.create_map_location!(
+        latitude: 50.92, longitude: 11.58, zoom: 15, skip_masterportal_geocoding: true,
+        features: { type: "FeatureCollection",
+                    features: [{ type: "Feature", geometry: { type: "Point", coordinates: [11.58, 50.92] },
+                                 properties: {} }] }
+      )
+      login_as(member_of(provider_x))
+
+      patch offer_path(offer), params: { offer: { location_type: "online" } }
+
+      offer.reload
+      expect(offer).to be_location_online
+      expect(offer.address).to be_nil
+      expect(offer.map_location.features["features"]).to be_empty
+    end
+
+    it "keeps the location type of an offer for an unknown value" do
+      offer = create(:offer, provider: provider_x, location_type: "hybrid")
+      login_as(member_of(provider_x))
+
+      patch offer_path(offer), params: { offer: { location_type: "moon" } }
+
+      expect(offer.reload).to be_location_hybrid
+    end
+
+    it "lets administrators assign the provider beside the form" do
+      provider_x
+      login_as(admin)
+
+      get new_offer_path
+
+      form = Nokogiri::HTML(response.body).at_css("form.offer-form")
+      expect(form.at_css("#offer-form-offer select[name='offer[provider_id]']")).to be_nil
+      expect(form.at_css("#offer-form-offer .offer-form--provider")).to be_nil
+      select = form.at_css("aside.offer-form--side select[name='offer[provider_id]']")
+      expect(select.css("option").map(&:text)).to eq [I18n.t("custom.offers.form.provider_blank"), "Anbieter X"]
+      expect(select["data-offer-required"]).to be_nil
     end
 
     it "lets administrators create offers with or without a provider" do
@@ -615,7 +859,9 @@ describe "Angebote provider form", type: :request do
 
           get offer_path(offer)
 
-          expect(Nokogiri::HTML(response.body).at_css("main img")).to be_present
+          header = Nokogiri::HTML(response.body).at_css("main .municipal-plan-hero")
+          expect(header.at_css("a.offer-hero--image img")).to be_present
+          expect(header.at_css("h1").text).to eq offer.title
         end
 
         it "shows neither image nor placeholder area while images are switched off" do
@@ -702,6 +948,108 @@ describe "Angebote provider form", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Lesecafé", "dienstags 15–17 Uhr", "Sportkurs", "Nord")
+      end
+
+      it "shows the description of an offer and its facts beside it" do
+        target_group = create(:offer_category, :target_group, name: "Kinder")
+        offer = create(:offer, short_description: "<p>Im Hallenbad</p>", times: "dienstags 15–17 Uhr",
+                               registration: "ohne Anmeldung", categories: [offer_type, target_group])
+
+        get offer_path(offer)
+
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css("main .offer-about").text).to include("Im Hallenbad")
+        expect(page.at_css(".offer-about .municipal-plan-block--heading h2.municipal-plan-block--title").text.strip)
+          .to eq I18n.t("custom.offers.show.intro.title")
+        expect(page.css(".offer-about .municipal-plan-block--heading [aria-hidden='true'] > i").size).to eq 1
+        expect(page.at_css(".municipal-plan-hero .offer-hero--fact.-target-group").text.squish)
+          .to eq "#{I18n.t("activerecord.attributes.offer/category.kinds.target_group")}: Kinder"
+        expect(page.css("aside .offer-details dt").map { |label| label.text.squish }).to eq [
+          "#{Offer.human_attribute_name(:times)}:",
+          "#{Offer.human_attribute_name(:registration)}:"
+        ]
+        expect(page.css("aside .offer-details dd").map { |value| value.text.squish })
+          .to eq ["dienstags 15–17 Uhr", "ohne Anmeldung"]
+      end
+
+      it "puts the facts before the contact and offers the e-mail address as a button" do
+        provider = create(:offer_provider, name: "Volkshochschule")
+        offer = create(:offer, provider: provider, contact_email: "kurse@vhs.example", times: "dienstags")
+
+        get offer_path(offer)
+
+        page = Nokogiri::HTML(response.body)
+        cards = page.css("aside .sidebar-card").map { |card| card["class"] }
+        expect(cards.index { |names| names.include?("offer-details") })
+          .to be < cards.index { |names| names.include?("sidebar-contact-person") }
+
+        contact = page.at_css("aside .sidebar-contact-person")
+        expect(contact.at_css(".sidebar-contact-person--initials i.fa-building")).to be_present
+        expect(contact.at_css(".sidebar-contact-person--name").text.squish).to eq "Volkshochschule"
+        expect(contact.at_css(".sidebar-contact-person--role").text.squish).to eq Offer.human_attribute_name(:provider)
+        expect(contact.at_css("a.button[href='mailto:kurse@vhs.example']")).to be_present
+      end
+
+      it "names a contact person by initials with the provider below" do
+        provider = create(:offer_provider, name: "Volkshochschule")
+        offer = create(:offer, provider: provider, contact_name: "Maria Muster", contact_email: "maria@vhs.example")
+
+        get offer_path(offer)
+
+        contact = Nokogiri::HTML(response.body).at_css("aside .sidebar-contact-person")
+        expect(contact.at_css(".sidebar-contact-person--initials").text.squish).to eq "MM"
+        expect(contact.at_css(".sidebar-contact-person--role").text.squish).to eq "Volkshochschule"
+      end
+
+      it "names the address above the map" do
+        offer = create(:offer, address: "Paradiespark, 07743 Jena")
+        offer.create_map_location!(
+          latitude: 50.92, longitude: 11.58, zoom: 15, skip_masterportal_geocoding: true,
+          features: { type: "FeatureCollection",
+                      features: [{ type: "Feature", geometry: { type: "Point", coordinates: [11.58, 50.92] },
+                                   properties: {} }] }
+        )
+
+        get offer_path(offer)
+
+        blocks = Nokogiri::HTML(response.body).css(".municipal-plan-location--card > div").map { |block| block["class"] }
+        expect(blocks.first).to include "municipal-plan-location--head"
+        expect(blocks.last).to include "municipal-plan-location--map"
+      end
+
+      it "names offers that take place online on the card and among the facts" do
+        create(:offer, title: "Sprechstunde", location_type: "online")
+        create(:offer, title: "Lesecafé", address: "Paradiespark, 07743 Jena")
+
+        get offers_path
+
+        page = Nokogiri::HTML(response.body)
+        card_of = ->(title) { page.css(".resource-item").find { |card| card.text.include?(title) } }
+        expect(card_of.call("Sprechstunde").at_css(".offer-location-type").text.squish)
+          .to eq I18n.t("custom.offers.location_types.online")
+        expect(card_of.call("Lesecafé").at_css(".offer-location-type")).to be_nil
+
+        offer = Offer.find_by!(location_type: "online")
+        offer.create_map_location!(
+          latitude: 50.92, longitude: 11.58, zoom: 15, skip_masterportal_geocoding: true,
+          features: { type: "FeatureCollection", features: [] }
+        )
+        get offer_path(offer)
+
+        page = Nokogiri::HTML(response.body)
+        expect(page.css("aside .offer-details dd").map { |value| value.text.squish })
+          .to include I18n.t("custom.offers.location_types.online")
+        expect(page.at_css(".municipal-plan-location--map")).to be_nil
+      end
+
+      it "shows no facts for an offer without any" do
+        offer = create(:offer, times: nil, costs: nil, registration: nil)
+
+        get offer_path(offer)
+
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css(".offer-about")).to be_present
+        expect(page.at_css(".offer-details")).to be_nil
       end
 
       it "strips unsafe markup from the short description" do

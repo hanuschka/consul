@@ -1,177 +1,431 @@
-<main class="user-resources-form<%= " -no-image" unless offers_images? %>">
-  <%= translatable_form_for(offer, html: { class: "js-rich-text-form offer-form", id: dom_id(offer, :form) }) do |f| %>
-    <%= back_link_to %>
-
-    <div class="flex-layout">
-      <div class="main-column">
-        <h1 class="user-resources-form--title"><%= title %></h1>
-
-        <div class="user-resources-form--description">
-          <p><%= t("custom.offers.form.page_description") %></p>
-        </div>
-
-        <%= render "shared/errors", resource: offer %>
-      </div>
+<main class="user-resources-form offer-form-page">
+  <%= translatable_form_for(offer, html: { class: "js-rich-text-form js-offer-form offer-form", id: dom_id(offer, :form), "data-offer-provider-id": current_provider_id }) do |f| %>
+    <div class="offer-form--top">
+      <%= back_link_to %>
+      <h1 class="offer-form--page-title"><%= title %></h1>
+      <p class="offer-form--intro"><%= t("custom.offers.form.page_description") %></p>
     </div>
 
-    <div class="flex-layout">
-      <div class="main-column">
-        <% if show_provider_select? %>
-          <div class="margin-bottom">
-            <%= f.select :provider_id, provider_choices, provider_select_options %>
-          </div>
+    <nav class="offer-form--nav" aria-label="<%= t("custom.offers.form.progress.label") %>">
+      <ol class="offer-form--steps js-offer-form-progress" data-texts="<%= progress_texts.to_json %>">
+        <% sections.each do |section| %>
+          <% required = required_section?(section) %>
+          <li>
+            <a class="offer-form--step<%= " -required" if required %><%= " -complete" if done?(section) %>"
+               href="#<%= section_id(section) %>"
+               <%= tag.attributes("data-offer-progress": (section if required),
+                                  "data-offer-progress-optional": (section unless required)) %>>
+              <span class="offer-form--step-number" aria-hidden="true">
+                <span class="offer-form--step-digit"><%= section_number(section) %></span>
+                <i class="fas fa-check"></i>
+              </span>
+              <span class="offer-form--step-name"><%= section_title(section) %></span>
+              <% if required %>
+                <span class="offer-form--step-tag" aria-hidden="true"><%= t("custom.offers.form.progress.required_tag") %></span>
+              <% end %>
+              <span class="show-for-sr">: <span class="js-offer-form-progress-note"><%= progress_note(section) %></span></span>
+            </a>
+          </li>
         <% end %>
+      </ol>
+    </nav>
 
+    <%= render "shared/errors", resource: offer %>
+
+    <div class="offer-form--layout">
+      <div class="offer-form--main">
         <%= f.translatable_fields do |translations_form| %>
-          <div class="user-resources-form--banner-editor">
-            <div class="user-resources-form--title-wrapper">
-              <%= translations_form.text_area :title,
+          <section class="offer-form--section" id="<%= section_id(:offer) %>" aria-labelledby="<%= section_id(:offer) %>-title">
+            <%= section_heading(:offer) %>
+
+            <% if provider_required? %>
+              <div class="offer-form--field" id="offer-form-field-provider">
+                <%= f.select :provider_id, provider_choices, provider_select_options,
+                  { "data-offer-required": "offer", "data-offer-required-key": "provider", class: "js-offer-form-provider" } %>
+              </div>
+            <% elsif fixed_provider %>
+              <div class="offer-form--provider">
+                <span class="offer-form--provider-logo" aria-hidden="true"><%= provider_initials(fixed_provider.name) %></span>
+                <p>
+                  <small><%= t("custom.offers.form.provider_from") %></small>
+                  <strong><%= fixed_provider.name %></strong>
+                </p>
+              </div>
+            <% end %>
+
+            <div class="offer-form--field" id="offer-form-field-title">
+              <%= translations_form.text_field :title,
                 label: required_label(Offer.human_attribute_name(:title)),
-                class: "user-resources-form--banner-editor-title",
+                class: "offer-form--title-input",
                 placeholder: t("custom.offers.form.placeholders.title"),
                 autocomplete: "off",
                 required: true,
-                "aria-required": "true" %>
+                "aria-required": "true",
+                "aria-describedby": "offer-form-title-counter",
+                "data-offer-required": "offer",
+                "data-offer-required-key": "title",
+                "data-offer-preview": "title",
+                "data-offer-count": TITLE_LENGTH %>
+              <p class="offer-form--counter" id="offer-form-title-counter">
+                <span><%= t("custom.offers.form.counters.title") %></span>
+                <span class="js-offer-form-count<%= " -over" if over_length?(offer.title, TITLE_LENGTH) %>"><%= count_text(offer.title, TITLE_LENGTH) %></span>
+              </p>
             </div>
 
-            <% if offers_images? %>
-              <div class="banner-editor-image-attachment">
+            <%# The editor hides the textarea, so a native "required" would block the
+                submit without showing why. aria-required is passed on to the editor. %>
+            <div class="offer-form--field offer-form--short-description" id="offer-form-field-short_description">
+              <%= translations_form.text_area :short_description,
+                label: required_label(Offer.human_attribute_name(:short_description)),
+                value: AdminWYSIWYGSanitizer.new.sanitize(offer.short_description),
+                placeholder: t("custom.offers.form.placeholders.short_description"),
+                class: "html-area #{ck_editor_class(current_user)}",
+                "aria-required": "true",
+                "data-offer-required": "offer",
+                "data-offer-required-key": "short_description",
+                "data-offer-preview": "description",
+                "data-offer-count": DESCRIPTION_LENGTH %>
+              <p class="offer-form--counter">
+                <span><%= t("custom.offers.form.counters.short_description") %></span>
+                <span class="js-offer-form-count<%= " -over" if over_length?(offer.short_description, DESCRIPTION_LENGTH) %>"><%= count_text(offer.short_description, DESCRIPTION_LENGTH) %></span>
+              </p>
+            </div>
+          </section>
+
+          <% if offers_images? %>
+            <section class="offer-form--section" id="<%= section_id(:image) %>" aria-labelledby="<%= section_id(:image) %>-title">
+              <%= section_heading(:image) %>
+
+              <div class="banner-editor-image-attachment offer-form--image" data-offer-optional="image">
                 <%= f.fields_for :image do |image_builder| %>
                   <%= render UserResources::ImageUploadComponent.new(image_builder, imageable: f.object) %>
-                  <div class="image-upload-meta-row">
+                  <div class="offer-form--image-meta">
+                    <p class="offer-form--notice">
+                      <i class="fas fa-info-circle" aria-hidden="true"></i>
+                      <span><%= t("custom.offers.form.image_upload.rights_notice") %></span>
+                    </p>
                     <%= render Images::AiGeneratedFieldComponent.new(image_builder) %>
-                    <div class="offer-form--image-credits">
+                    <div class="offer-form--field offer-form--image-credits">
                       <%= image_builder.text_field :credits,
                         label: t("custom.offers.form.image_upload.credits_label"),
-                        class: "light-input image-upload-credits-input" %>
+                        hint: t("custom.offers.form.hints.image_credits"),
+                        "data-offer-optional": "image" %>
                     </div>
                   </div>
                 <% end %>
               </div>
-            <% end %>
-          </div>
+            </section>
+          <% end %>
 
-          <%# The editor hides the textarea, so a native "required" would block the
-              submit without showing why. aria-required is passed on to the editor. %>
-          <div class="offer-form--short-description">
-            <%= translations_form.text_area :short_description,
-              label: required_label(Offer.human_attribute_name(:short_description)),
-              value: AdminWYSIWYGSanitizer.new.sanitize(offer.short_description),
-              placeholder: t("custom.offers.form.placeholders.short_description"),
-              class: "html-area #{ck_editor_class(current_user)}",
-              "aria-required": "true" %>
-          </div>
-
-          <div class="new-card">
-            <h2 class="rich-form-label">
-              <i class="fas fa-th-large" aria-hidden="true"></i>
-              <%= t("custom.offers.form.sections.categories") %>
-            </h2>
+          <section class="offer-form--section" id="<%= section_id(:categories) %>" aria-labelledby="<%= section_id(:categories) %>-title">
+            <%= section_heading(:categories) %>
 
             <%= hidden_field_tag "offer[category_ids][]", "", id: nil %>
 
             <% Offer::Category::KINDS.each do |kind| %>
-              <fieldset class="margin-top">
-                <legend class="rich-form-label">
+              <% hint_id = "offer-form-hint-#{kind}" %>
+              <fieldset class="offer-form--kind" id="<%= kind_id(kind) %>" aria-describedby="<%= hint_id %>"
+                        data-offer-kind="<%= kind %>"
+                        <%= tag.attributes("data-offer-required": ("categories" if required_kind?(kind)),
+                                           "data-offer-required-key": (kind if required_kind?(kind))) %>>
+                <legend class="offer-form--legend">
                   <%= t("activerecord.attributes.offer/category.kinds.#{kind}") %>
-                  <span class="small" aria-hidden="true">&nbsp;|&nbsp;</span>
-                  <span class="small">
-                    <%= t("custom.offers.form.hints.category_kinds.#{kind}") %>
-                    <%= t("custom.offers.form.required") if required_kind?(kind) %>
-                  </span>
+                  <%= required_tag if required_kind?(kind) %>
                 </legend>
+                <p class="offer-form--hint" id="<%= hint_id %>"><%= t("custom.offers.form.hints.category_kinds.#{kind}") %></p>
 
                 <% if categories_for(kind).any? %>
-                  <%= f.collection_check_boxes :category_ids, categories_for(kind), :id, :name, { include_hidden: false } do |cb| %>
-                    <%= cb.label(class: "checkbox-label checkbox-label--aligned") { cb.check_box + tag.span(cb.text, class: "checkbox") } %>
-                  <% end %>
+                  <div class="offer-form--chips">
+                    <%= f.collection_check_boxes :category_ids, categories_for(kind), :id, :name, { include_hidden: false } do |cb| %>
+                      <%= cb.label(class: "offer-form--chip") { cb.check_box + tag.span(cb.text, class: "offer-form--chip-text") } %>
+                    <% end %>
+                  </div>
                 <% else %>
-                  <p class="help-text"><%= t("custom.offers.form.no_categories") %></p>
+                  <p class="offer-form--hint"><%= t("custom.offers.form.no_categories") %></p>
                 <% end %>
               </fieldset>
             <% end %>
-          </div>
+          </section>
 
-          <div class="new-card" id="map-container">
-            <h2 class="rich-form-label">
-              <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-              <%= t("custom.offers.form.sections.location") %>
-            </h2>
+          <section class="offer-form--section" id="<%= section_id(:location) %>" aria-labelledby="<%= section_id(:location) %>-title">
+            <%= section_heading(:location) %>
 
-            <%= f.text_field :address,
-              label: Offer.human_attribute_name(:address),
-              hint: t("custom.offers.form.hints.address"),
-              placeholder: t("custom.offers.form.placeholders.address"),
-              "data-address-input-for": dom_id(offer, "map"),
-              "data-address-not-found-text": t("custom.offers.form.address_not_found") %>
+            <fieldset class="offer-form--field offer-form--location-type">
+              <legend class="offer-form--label"><%= t("custom.offers.form.location_type_label") %></legend>
+              <div class="offer-form--segmented">
+                <% Offer::LOCATION_TYPES.each do |type| %>
+                  <label class="offer-form--segment">
+                    <%= radio_button_tag "offer[location_type]", type, offer.location_type == type,
+                      id: "offer_location_type_#{type}", class: "js-offer-form-location-type" %>
+                    <span><%= t("custom.offers.location_types.#{type}") %></span>
+                  </label>
+                <% end %>
+              </div>
+              <p class="offer-form--hint offer-form--online-note js-offer-form-online-note" <%= "hidden" if offer.location_on_site? %>>
+                <i class="fas fa-laptop" aria-hidden="true"></i>
+                <%= t("custom.offers.form.hints.online") %>
+              </p>
+            </fieldset>
 
-            <div role="status" aria-live="polite" data-address-status-for="<%= dom_id(offer, "map") %>">
-              <small class="form-error"></small>
+            <div class="offer-form--place js-offer-form-place" <%= "hidden" if offer.location_online? %>>
+              <div class="offer-form--field">
+                <%= f.label :address, Offer.human_attribute_name(:address) %>
+                <p class="help-text" id="offer-form-address-hint"><%= t("custom.offers.form.hints.address") %></p>
+                <div class="offer-form--address">
+                  <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                  <%= f.text_field :address,
+                    label: false,
+                    placeholder: t("custom.offers.form.placeholders.address"),
+                    autocomplete: "off",
+                    role: "combobox",
+                    "aria-autocomplete": "list",
+                    "aria-expanded": "false",
+                    "aria-controls": "offer-form-address-suggestions",
+                    "aria-describedby": "offer-form-address-hint",
+                    "data-address-input-for": dom_id(offer, "map"),
+                    "data-offer-optional": "location",
+                    "data-offer-preview": "address",
+                    "data-address-not-found-text": t("custom.offers.form.address_not_found") %>
+                  <ul class="offer-form--suggestions" id="offer-form-address-suggestions" role="listbox"
+                      aria-label="<%= t("custom.offers.form.address_suggestions") %>"
+                      data-address-suggestions-for="<%= dom_id(offer, "map") %>" hidden></ul>
+                </div>
+
+                <div role="status" aria-live="polite" data-address-status-for="<%= dom_id(offer, "map") %>">
+                  <small class="form-error"></small>
+                </div>
+              </div>
+
+              <div class="offer-form--field offer-form--map" data-offer-optional="location">
+                <h3 class="offer-form--label"><%= t("custom.user_resources.form.map_location_label") %></h3>
+                <p class="offer-form--hint"><%= t("custom.offers.form.hints.map_location") %></p>
+
+                <%= render "map_locations/form_fields",
+                  form:           f,
+                  mappable:       offer,
+                  nesting_prefix: "offer" %>
+              </div>
+            </div>
+          </section>
+
+          <section class="offer-form--section" id="<%= section_id(:details) %>" aria-labelledby="<%= section_id(:details) %>-title">
+            <%= section_heading(:details) %>
+
+            <div class="offer-form--field offer-form--when js-offer-form-times" data-texts="<%= times_texts.to_json %>">
+              <span class="offer-form--label" id="offer-form-days-label"><%= t("custom.offers.form.times.label") %></span>
+              <div class="offer-form--days" role="group" aria-labelledby="offer-form-days-label">
+                <% week_days.each do |short, long| %>
+                  <label class="offer-form--chip -day">
+                    <input type="checkbox" value="<%= short %>" class="js-offer-form-day" aria-label="<%= long %>">
+                    <span class="offer-form--chip-text" aria-hidden="true"><%= short %></span>
+                  </label>
+                <% end %>
+              </div>
+              <div class="offer-form--time-row">
+                <label for="offer-form-time-from"><%= t("custom.offers.form.times.from_label") %></label>
+                <input type="time" id="offer-form-time-from" class="js-offer-form-time-from">
+                <label for="offer-form-time-to"><%= t("custom.offers.form.times.to_label") %></label>
+                <input type="time" id="offer-form-time-to" class="js-offer-form-time-to">
+                <custom-switch label="<%= t("custom.offers.form.times.by_arrangement_label") %>"
+                               input-class="js-offer-form-by-arrangement"></custom-switch>
+              </div>
             </div>
 
-            <h3 class="rich-form-label">
-              <i class="fas fa-map" aria-hidden="true"></i>
-              <%= t("custom.user_resources.form.map_location_label") %>
-              <span class="small" style="margin-left:0.25rem;margin-right:0.25rem" aria-hidden="true">|</span>
-              <span class="small"><%= t("custom.offers.form.hints.map_location") %></span>
-            </h3>
+            <div class="offer-form--field">
+              <%= translations_form.text_area :times,
+                label: Offer.human_attribute_name(:times),
+                hint: t("custom.offers.form.hints.times"),
+                placeholder: t("custom.offers.form.placeholders.times"),
+                rows: 2,
+                class: "js-offer-form-times-text",
+                "data-offer-optional": "details",
+                "data-offer-preview": "times" %>
+            </div>
 
-            <%= render "map_locations/form_fields",
-              form:           f,
-              mappable:       offer,
-              nesting_prefix: "offer" %>
-          </div>
+            <fieldset class="offer-form--field js-offer-form-costs" data-free-text="<%= t("custom.offers.form.costs.free_text") %>">
+              <legend class="offer-form--label"><%= t("custom.offers.form.costs.label") %></legend>
+              <div class="offer-form--segmented">
+                <% %w[none free paid].each do |choice| %>
+                  <label class="offer-form--segment">
+                    <input type="radio" name="offer_form_costs_choice" value="<%= choice %>"
+                           class="js-offer-form-costs-choice" <%= "checked" if costs_choice == choice %>>
+                    <span><%= t("custom.offers.form.costs.#{choice}") %></span>
+                  </label>
+                <% end %>
+              </div>
+              <div class="offer-form--reveal js-offer-form-costs-details" <%= "hidden" unless costs_choice == "paid" %>>
+                <%= translations_form.text_area :costs,
+                  label: Offer.human_attribute_name(:costs),
+                  hint: t("custom.offers.form.hints.costs"),
+                  placeholder: t("custom.offers.form.placeholders.costs"),
+                  rows: 2,
+                  class: "js-offer-form-costs-text",
+                  "data-offer-optional": "details" %>
+              </div>
+            </fieldset>
 
-          <div class="new-card">
-            <h2 class="rich-form-label">
-              <i class="fas fa-info-circle" aria-hidden="true"></i>
-              <%= t("custom.offers.form.sections.details") %>
-            </h2>
+            <div class="offer-form--field js-offer-form-registration">
+              <custom-switch label="<%= t("custom.offers.form.registration_switch") %>"
+                             input-class="js-offer-form-registration-switch"
+                             <%= "checked" if registration_required? %>></custom-switch>
+              <div class="offer-form--reveal js-offer-form-registration-details" <%= "hidden" unless registration_required? %>>
+                <%= translations_form.text_area :registration,
+                  label: Offer.human_attribute_name(:registration),
+                  hint: t("custom.offers.form.hints.registration"),
+                  placeholder: t("custom.offers.form.placeholders.registration"),
+                  rows: 2,
+                  class: "js-offer-form-registration-text",
+                  "data-offer-optional": "details" %>
+              </div>
+            </div>
 
-            <% %i[times costs registration].each do |attribute| %>
-              <%= translations_form.text_area attribute,
-                label: Offer.human_attribute_name(attribute),
-                hint: t("custom.offers.form.hints.#{attribute}"),
-                placeholder: t("custom.offers.form.placeholders.#{attribute}"),
-                rows: 4 %>
-            <% end %>
+            <div class="offer-form--field offer-form--date">
+              <%= f.date_field :expires_on,
+                label: t("custom.offers.form.expires_on_label"),
+                hint: t("custom.offers.form.hints.expires_on"),
+                "data-offer-optional": "details" %>
+            </div>
+          </section>
 
-            <%= f.date_field :expires_on,
-              label: Offer.human_attribute_name(:expires_on),
-              hint: t("custom.offers.form.hints.expires_on") %>
-          </div>
+          <section class="offer-form--section" id="<%= section_id(:contact) %>" aria-labelledby="<%= section_id(:contact) %>-title">
+            <%= section_heading(:contact) %>
 
-          <div class="new-card">
-            <h2 class="rich-form-label">
-              <i class="fas fa-address-card" aria-hidden="true"></i>
-              <%= t("custom.offers.form.sections.contact") %>
-            </h2>
+            <button type="button" class="offer-form--fill js-offer-form-fill"
+                    data-contacts="<%= contact_suggestions.to_json %>"
+                    <%= "hidden" unless contact_suggestions.key?(current_provider_id.to_s) %>>
+              <i class="fas fa-redo" aria-hidden="true"></i>
+              <span>
+                <%= t("custom.offers.form.fill_contact") %>
+                <small class="js-offer-form-fill-source"><%= contact_suggestions.dig(current_provider_id.to_s, :title) %></small>
+              </span>
+            </button>
 
-            <%= f.text_field :contact_name,
-              label: Offer.human_attribute_name(:contact_name),
-              placeholder: t("custom.offers.form.placeholders.contact_name") %>
+            <div class="offer-form--columns">
+              <div class="offer-form--field">
+                <%= f.text_field :contact_name,
+                  label: Offer.human_attribute_name(:contact_name),
+                  placeholder: t("custom.offers.form.placeholders.contact_name"),
+                  "data-offer-optional": "contact" %>
+              </div>
 
-            <%= f.text_field :contact_phone,
-              type: "tel",
-              label: Offer.human_attribute_name(:contact_phone),
-              placeholder: t("custom.offers.form.placeholders.contact_phone") %>
+              <div class="offer-form--field">
+                <%= f.text_field :contact_phone,
+                  type: "tel",
+                  label: Offer.human_attribute_name(:contact_phone),
+                  placeholder: t("custom.offers.form.placeholders.contact_phone"),
+                  "data-offer-optional": "contact" %>
+              </div>
 
-            <%= f.email_field :contact_email,
-              label: Offer.human_attribute_name(:contact_email),
-              placeholder: t("custom.offers.form.placeholders.contact_email") %>
+              <div class="offer-form--field">
+                <%= f.email_field :contact_email,
+                  label: Offer.human_attribute_name(:contact_email),
+                  placeholder: t("custom.offers.form.placeholders.contact_email"),
+                  "data-offer-optional": "contact" %>
+              </div>
 
-            <%= f.text_field :contact_website,
-              type: "url",
-              label: Offer.human_attribute_name(:contact_website),
-              hint: t("custom.offers.form.hints.contact_website"),
-              placeholder: t("custom.offers.form.placeholders.contact_website") %>
-          </div>
+              <div class="offer-form--field -hint-below">
+                <%= f.text_field :contact_website,
+                  type: "url",
+                  label: Offer.human_attribute_name(:contact_website),
+                  hint: t("custom.offers.form.hints.contact_website"),
+                  placeholder: t("custom.offers.form.placeholders.contact_website"),
+                  "data-offer-optional": "contact" %>
+              </div>
+            </div>
+          </section>
         <% end %>
-
-        <div class="user-resources-form--submit-section">
-          <%= f.submit(class: "button", value: submit_text) %>
-        </div>
       </div>
+
+      <aside class="offer-form--side" id="offer-form-preview" aria-labelledby="offer-form-preview-title">
+        <h2 class="offer-form--side-title" id="offer-form-preview-title">
+          <span class="offer-form--live" aria-hidden="true"></span>
+          <%= t("custom.offers.form.preview.title") %>
+        </h2>
+
+        <%# A picture of the card in the list, for sighted users while they type.
+            Screen readers get the same content from the fields themselves. %>
+        <div class="offer-form--preview resources-list js-offer-form-preview" aria-hidden="true"
+             data-texts="<%= preview_texts.to_json %>">
+          <ul class="no-ul-style resources-list--inner">
+            <%= render Resources::ListItemComponent.new(
+              resource: offer,
+              title: offer.title.presence || t("custom.offers.form.preview.title_placeholder"),
+              description: offer.short_description.presence || t("custom.offers.form.preview.description_placeholder"),
+              title_heading_level: 3
+            ) do |item| %>
+              <% item.with_header do %>
+                <%= t("custom.offers.index.updated_on", date: preview_date) %>
+              <% end %>
+
+              <% if offers_images? %>
+                <% item.with_image(image: preview_image, image_placeholder_icon_class: "fa-hand-holding-heart", resource: offer) %>
+              <% end %>
+
+              <% item.with_subheading do %>
+                <div class="resource-item--tags js-offer-preview-tags">
+                  <% preview_category_names(:offer_type).each do |name| %>
+                    <span class="resource-item--tag"><%= name %></span>
+                  <% end %>
+                </div>
+              <% end %>
+
+              <% item.with_additional_body_section do %>
+                <span class="offer-provider js-offer-preview-provider" <%= "hidden" if preview_provider_name.blank? %>>
+                  <i class="fas fa-building" aria-hidden="true"></i>
+                  <span class="js-offer-preview-provider-name"><%= preview_provider_name %></span>
+                </span>
+              <% end %>
+
+              <% item.with_additional_body_section do %>
+                <span class="offer-location-type js-offer-preview-location" <%= "hidden" if offer.location_on_site? %>>
+                  <i class="fas fa-laptop" aria-hidden="true"></i>
+                  <span class="js-offer-preview-location-name"><%= t("custom.offers.location_types.#{offer.location_type}") %></span>
+                </span>
+              <% end %>
+
+              <% item.with_additional_body_section do %>
+                <span class="js-offer-preview-areas" <%= "hidden" if preview_category_names(:social_area).none? %>>
+                  <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                  <span class="js-offer-preview-areas-names"><%= preview_category_names(:social_area).to_sentence %></span>
+                </span>
+              <% end %>
+
+              <% item.with_footer_section do %>
+                <span class="button -grey"><%= t("custom.offers.index.to_offer") %></span>
+              <% end %>
+            <% end %>
+          </ul>
+        </div>
+
+        <div class="offer-form--progress">
+          <p class="offer-form--progress-head js-offer-form-required-head"><%= required_head %></p>
+          <div class="offer-form--bar" aria-hidden="true"><span class="js-offer-form-bar" style="width: <%= required_share %>%"></span></div>
+          <ul class="offer-form--required-list">
+            <% required_items.each do |key, name, target| %>
+              <% done = required_item_done?(key) %>
+              <li class="<%= "-done" if done %>" data-offer-required-item="<%= key %>">
+                <i class="<%= done ? "fas fa-check" : "far fa-circle" %>" aria-hidden="true"></i>
+                <a href="#<%= target %>"><%= name %></a>
+                <span class="show-for-sr js-offer-form-required-state"><%= t("custom.offers.form.progress.item.#{done ? "done" : "open"}") %></span>
+              </li>
+            <% end %>
+          </ul>
+
+          <% if provider_beside_form? %>
+            <div class="offer-form--field offer-form--side-provider">
+              <%= f.select :provider_id, provider_choices, provider_select_options, { class: "js-offer-form-provider" } %>
+            </div>
+          <% end %>
+
+          <%= f.submit(class: "button offer-form--submit", value: submit_text) %>
+          <p class="offer-form--side-note"><%= submit_note %></p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="offer-form--mobile-bar">
+      <a class="button hollow offer-form--mobile-preview" href="#offer-form-preview"><%= t("custom.offers.form.preview.jump") %></a>
+      <%= f.submit(class: "button offer-form--submit", value: submit_text) %>
     </div>
   <% end %>
 </main>

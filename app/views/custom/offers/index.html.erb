@@ -105,6 +105,15 @@
                   <% end %>
                 <% end %>
 
+                <% unless offer.location_on_site? %>
+                  <% item.with_additional_body_section do %>
+                    <span class="offer-location-type">
+                      <i class="fas fa-laptop" aria-hidden="true"></i>
+                      <%= t("custom.offers.location_types.#{offer.location_type}") %>
+                    </span>
+                  <% end %>
+                <% end %>
+
                 <% if social_areas.any? %>
                   <% item.with_additional_body_section do %>
                     <span>

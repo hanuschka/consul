@@ -1,0 +1,44 @@
+<% page_title = t("adm.offers.home.title", feature: offers_feature_name) %>
+<%= content_for :title, page_title %>
+
+<%= render Adm::HeaderComponent.new(title: page_title, breadcrumbs: @breadcrumbs) %>
+
+<div class="kern-container">
+  <%= render Adm::Dashboard::NoticeComponent.new(message: @notice) if @notice.present? %>
+
+  <div class="adm-dashboard__intro-row">
+    <div class="adm-dashboard__intro-col">
+      <% if @intro_text.present? %>
+        <p class="adm-dashboard__intro"><%= @intro_text %></p>
+      <% end %>
+    </div>
+
+    <% if @contact_persons.any? %>
+      <div class="adm-dashboard__intro-aside">
+        <%= render Adm::Dashboard::ContactsComponent.new(contacts: @contact_persons) %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="adm-dashboard__section">
+    <div class="adm-dashboard__section-header adm-dashboard__section-header--with-stats">
+      <div class="adm-dashboard__section-header-title">
+        <span class="material-symbols-outlined" aria-hidden="true"><%= Adm::Section::ICONS["offers"][:material] %></span>
+        <h3><%= offers_feature_name %></h3>
+      </div>
+
+      <%= render Adm::Dashboard::StatPillsComponent.new(stats: @stats) %>
+    </div>
+
+    <%= turbo_frame_tag "offers_table", src: adm_offers_offers_list_path, loading: :eager %>
+  </div>
+
+  <div class="adm-dashboard__feed-row">
+    <%= render Adm::ActivityFeedComponent.new(activities: @activities, pagy: @pagy_activities) %>
+
+    <%= render Adm::Dashboard::TeamComponent.new(
+          members: @team_members,
+          add_url: (adm_offers_managers_path if Adm::OfferManagerPolicy.new(current_user, nil).index?)
+        ) %>
+  </div>
+</div>

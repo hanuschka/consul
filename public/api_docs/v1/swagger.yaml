@@ -18485,6 +18485,13 @@ paths:
                             registration:
                               type: string
                               nullable: true
+                            location_type:
+                              type: string
+                              enum:
+                              - on_site
+                              - online
+                              - hybrid
+                              description: 'Where the offer takes place: on site, online or both'
                             address:
                               type: string
                               nullable: true
@@ -18672,6 +18679,13 @@ paths:
                           registration:
                             type: string
                             nullable: true
+                          location_type:
+                            type: string
+                            enum:
+                            - on_site
+                            - online
+                            - hybrid
+                            description: 'Where the offer takes place: on site, online or both'
                           address:
                             type: string
                             nullable: true

@@ -9,9 +9,11 @@
 <%
   headers = {
     id:          Kern::Table::HeaderComponent.new(:id, t(".table.id"),
-                   **@id_header_options),
+                   **@id_header_options.merge(data_field: "id")),
     title:       Kern::Table::HeaderComponent.new(:title, t(".table.title"),
                    **@title_header_options.merge(data_field: "title")),
+    provider:    Kern::Table::HeaderComponent.new(:provider, t(".table.provider"),
+                   data_field: "provider"),
     offer_type:  Kern::Table::HeaderComponent.new(:offer_type, t(".table.offer_type"),
                    data_field: "offer_type"),
     social_area: Kern::Table::HeaderComponent.new(:social_area, t(".table.social_area"),
@@ -33,10 +35,10 @@
         records: @offers,
         pagy: @pagy,
         headers: headers,
-        column_count: 9,
+        column_count: 10,
         column_selector: {
-          storage_key: "adm-offers-columns-v2",
-          defaults: "title,offer_type,social_area,author,updated_at,review_status,visibility"
+          storage_key: "adm-offers-columns-v4",
+          defaults: "title,provider,offer_type,review_status,visibility"
         },
         empty_state: {
           title: t(".no_items_title"),
@@ -75,6 +77,7 @@
     <% c.with_header_row do %>
       <%= render headers[:id] %>
       <%= render headers[:title] %>
+      <%= render headers[:provider] %>
       <%= render headers[:offer_type] %>
       <%= render headers[:social_area] %>
       <%= render headers[:author] %>

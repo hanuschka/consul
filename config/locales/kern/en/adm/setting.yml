@@ -318,6 +318,12 @@ en:
       procedure_steps_description: >
         Offers the procedure steps maintained in the administration area for selection in the plan form, in the order set there. The public detail page then shows the procedure step instead of the version number; the administration area keeps showing the version number. Enable this when your plans go through a formal procedure with fixed steps, such as land-use planning procedures under the BauGB.
     offers:
+      feature_name: Name of the module
+      feature_name_description: >
+        Sets the name under which the module appears in public. The name is the heading above the overview of offers and the label of the link from the administration to the public page. Enter a name of your own if the module is called differently on your platform, for example “Offers map”. Without an entry, “Offers” is used.
+      images: Images for offers
+      images_description: >
+        Sets whether providers can add an image to their offers. When the setting is active, the form shows the image field, and the overview and the detail page show the image or a placeholder area. Switch the setting off if offers should be shown without images.
       reminder_interval: Provider reminder
       reminder_interval_description: >
         Sets how often providers are asked by e-mail to check that their offers are up to date. The e-mail lists all of the provider's offers with a direct link to edit each one. Choose an interval that matches how often the offers change, for example quarterly.
@@ -434,6 +440,13 @@ en:
         Enables the ideas platform, on which citizens can submit ideas and suggestions for urban development. Ideas can be rated and commented on by other users. The module is suitable for open idea collection without a formal voting process.
 
     adm:
+      offers:
+        intro_text: "Intro text"
+        intro_text_description: "This text is shown on the start page of this administration area as a short orientation for your team. Describe in a few sentences what the area is responsible for (max. 350 characters)."
+        notice_message: "Notice message"
+        notice_message_description: "The notice is shown as a yellow info box at the very top of the start page of the area. Use it for current information, deadlines or processing notes. The message can be hidden per session."
+        notice_active: "Notice active"
+        notice_active_description: "Controls whether the notice entered above is shown on the start page as a yellow info box. Deactivate this option to hide the message temporarily without deleting the text."
       ideas:
         intro_text: "Intro text"
         intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."

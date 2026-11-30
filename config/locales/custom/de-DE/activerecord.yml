@@ -224,6 +224,7 @@ de:
         costs: "Kosten (Details)"
         registration: "Anmeldung"
         address: "Adresse"
+        location_type: "Art des Ortes"
         map_location: "Kartenposition"
         categories: "Kategorien"
         contact_name: "Name der Ansprechperson"

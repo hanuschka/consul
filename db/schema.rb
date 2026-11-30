@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_26_170152) do
+ActiveRecord::Schema.define(version: 2026_11_29_140000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
@@ -1969,6 +1969,7 @@ ActiveRecord::Schema.define(version: 2026_11_26_170152) do
     t.bigint "user_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.boolean "manage_all", default: false, null: false
     t.index ["user_id"], name: "index_municipal_plan_officers_on_user_id", unique: true
   end
 
@@ -2194,6 +2195,7 @@ ActiveRecord::Schema.define(version: 2026_11_26_170152) do
     t.datetime "suspended_at"
     t.date "expires_on"
     t.datetime "deactivated_at"
+    t.string "location_type", default: "on_site", null: false
     t.index ["author_id"], name: "index_offers_on_author_id"
     t.index ["provider_id"], name: "index_offers_on_provider_id"
     t.index ["review_status"], name: "index_offers_on_review_status"

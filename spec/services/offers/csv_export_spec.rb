@@ -35,10 +35,15 @@ describe Offers::CsvExport do
     table = parse(described_class.call(Offer.where(id: offer.id)))
     row = table.first
 
-    expect(table.headers).to eq [Offers::CsvImport.id_header] + Offers::CsvImport.headers +
+    import_headers = Offers::CsvImport.headers.flat_map do |header|
+      header == column(:address) ? [Offer.human_attribute_name(:location_type), header] : [header]
+    end
+    expect(table.headers).to eq [Offers::CsvImport.id_header] + import_headers +
                                 %w[review_status visibility].map { |key|
                                   I18n.t("adm.offers.offers.index.table.#{key}", locale: I18n.default_locale)
                                 }
+    expect(row[Offer.human_attribute_name(:location_type)])
+      .to eq I18n.t("custom.offers.location_types.on_site", locale: I18n.default_locale)
     expect(row[column(:provider)]).to eq "Sportverein Nord"
     expect(row[column(:short_description)]).to eq "Für Kinder & Eltern\n\nZweiter Absatz"
     expect(row[column(:social_area)].split(", ")).to match_array %w[Nord Süd]
@@ -46,6 +51,15 @@ describe Offers::CsvExport do
     expect([row[column(:latitude)], row[column(:longitude)]]).to eq %w[51,1657 10,4515]
     expect(row["ID"]).to eq offer.id.to_s
     expect(row.fields.last).to eq I18n.t("adm.offers.offers.index.visibility.suspended", locale: I18n.default_locale)
+  end
+
+  it "names where an online offer takes place" do
+    offer = create(:offer, provider: provider, categories: [offer_type, north], location_type: "online")
+
+    row = parse(described_class.call(Offer.where(id: offer.id))).first
+
+    expect(row[Offer.human_attribute_name(:location_type)]).to eq "Online"
+    expect(row[column(:address)]).to be_nil
   end
 
   it "writes values that start like a spreadsheet formula as text" do

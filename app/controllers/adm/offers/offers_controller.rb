@@ -14,7 +14,7 @@ class Adm::Offers::OffersController < Adm::Offers::BaseController
     @visibility_header_options = { filter_options: visibility_filter_options }
 
     scope = policy_scope(Offer, policy_scope_class: Adm::Offers::OfferPolicy::Scope)
-              .includes(:translations, :author, categories: :translations)
+              .includes(:translations, :author, :provider, categories: :translations)
 
     respond_to do |format|
       format.html do
@@ -23,7 +23,7 @@ class Adm::Offers::OffersController < Adm::Offers::BaseController
       end
 
       format.csv do
-        offers = Adm::OffersQuery.new(scope.includes(:provider, :map_location), params).call
+        offers = Adm::OffersQuery.new(scope.includes(:map_location), params).call
         send_data Offers::CsvExport.call(offers),
                   filename: "#{t(".export_filename")}-#{Time.zone.today}.csv",
                   type: "text/csv; charset=utf-8"
@@ -84,7 +84,7 @@ class Adm::Offers::OffersController < Adm::Offers::BaseController
     end
 
     def prepare_form
-      @offer.build_image(user: current_user) unless @offer.image
+      @offer.build_image(user: current_user) if helpers.offers_images? && @offer.image.nil?
       @offer.build_map_location unless @offer.map_location
       @categories_by_kind = Offer::Category.includes(:translations).group_by(&:kind)
       @providers = Offer::Provider.order(:name)
@@ -97,12 +97,15 @@ class Adm::Offers::OffersController < Adm::Offers::BaseController
     end
 
     def offer_params
-      params.require(:offer).permit(
-        :title, :short_description, :times, :costs, :registration,
+      permitted = [
+        :title, :short_description, :times, :costs, :registration, :location_type,
         :address, :contact_name, :contact_phone, :contact_email, :contact_website, :provider_id, :expires_on,
-        category_ids: [],
-        map_location_attributes: map_location_attributes,
-        image_attributes: image_attributes
-      )
+        { category_ids: [], map_location_attributes: map_location_attributes }
+      ]
+      # While images are switched off the form has no image field, so a stored image
+      # must neither be replaced nor removed by a crafted request.
+      permitted << { image_attributes: image_attributes } if helpers.offers_images?
+
+      params.require(:offer).permit(*permitted)
     end
 end

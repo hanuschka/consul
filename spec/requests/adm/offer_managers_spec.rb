@@ -72,12 +72,20 @@ describe "Angebote-Administrator access", type: :request do
       end
     end
 
-    it "cannot add other Angebote-Administratoren" do
+    it "adds another person to the team" do
       user = create(:user)
 
       post adm_role_assignment_path, params: { role: "offer_manager", user_id: user.id }
 
-      expect(user.reload).not_to be_offer_manager
+      expect(user.reload).to be_offer_manager
+      expect(response).to redirect_to(adm_offers_managers_path)
+    end
+
+    it "invites an address without an account to the team" do
+      post create_pending_adm_role_assignment_path,
+           params: { role: "offer_manager", email: "neu@example.org" }
+
+      expect(PendingRoleAssignment.find_by(email: "neu@example.org", role_type: "OfferManager")).to be_present
     end
 
     it "previews a hidden offer on the public pages" do
@@ -127,14 +135,41 @@ describe "Angebote-Administrator access", type: :request do
       expect(offer_manager.reload).not_to be_offer_manager
     end
 
-    it "is closed to Angebote-Administratoren" do
+    it "is called Team in the menu and on the page, also in the invitation" do
+      login_as(create(:administrator).user)
+
+      I18n.with_locale(:de) do
+        get adm_offers_managers_path
+
+        menu_labels = Nokogiri::HTML(response.body).css("a[href='#{adm_offers_managers_path}']").map { |link| link.text.squish }
+        expect(menu_labels).to include(a_string_ending_with("Team"))
+        expect(response.body).not_to include("Angebote-Administrator")
+        expect(I18n.t("adm.pending_role_assignments.preassign_button.offer_manager")).to eq("Ins Angebote-Team einladen")
+        expect(I18n.t("adm.pending_role_assignments.role_name.offer_manager")).not_to include("Administrator")
+      end
+    end
+
+    it "is open to people in the team, who can remove a colleague" do
+      colleague = create(:offer_manager)
       login_as(offer_manager)
+
+      get adm_offers_managers_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(colleague.user.email)
+
+      delete adm_offers_manager_path(colleague), as: :turbo_stream
+      expect(colleague.user.reload).not_to be_offer_manager
+    end
+
+    it "stays closed to other users" do
+      member = offer_manager
+      login_as(create(:user))
 
       get adm_offers_managers_path
       expect(response).to redirect_to(adm_root_path)
 
-      delete adm_offers_manager_path(offer_manager.offer_manager), as: :turbo_stream
-      expect(offer_manager.reload).to be_offer_manager
+      delete adm_offers_manager_path(member.offer_manager), as: :turbo_stream
+      expect(member.reload).to be_offer_manager
     end
   end
 

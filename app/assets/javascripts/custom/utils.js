@@ -5,17 +5,37 @@ App.Utils = {
     return style.getPropertyValue('--brand-color').trim() || '#004a83';
   },
 
+  // The round dot of an entry, centred on its location. The popups of the
+  // maps open 30px above the anchor of their marker; the popup anchor brings
+  // that down to the upper edge of the dot.
   getLeafletMarkerHTML(color, iconClass, title) {
+    return L.divIcon({
+      className: "map-marker",
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, 15],
+      html: App.Utils.markerIconHTML(color, iconClass, title)
+    });
+  },
+
+  // The pin for maps on which a person places an entry: its tip marks the
+  // spot, 8px below the dot. The marker itself ends above the spot, so a
+  // click there still reaches the map.
+  getLeafletPinMarkerHTML(color, iconClass, title) {
+    return L.divIcon({
+      className: "map-marker -pin",
+      iconSize: [30, 30],
+      iconAnchor: [15, 38],
+      html: App.Utils.markerIconHTML(color, iconClass, title)
+    });
+  },
+
+  markerIconHTML(color, iconClass, title) {
     color = color || App.Utils.getBrandColor();
     iconClass = iconClass || "circle";
     title = title || "Kartenmarkierung";
 
-    return L.divIcon({
-      className: "map-marker",
-      iconSize: [30, 30],
-      iconAnchor: [15, 40],
-      html: '<div class="map-icon icon-' + iconClass + '" role="img" aria-label="' + title + '" style="background-color: ' + color + '"></div>'
-    });
+    return '<div class="map-icon icon-' + iconClass + '" role="img" aria-label="' + title + '" style="background-color: ' + color + '"></div>';
   },
 
   getMasterportalDotMarker(color) {

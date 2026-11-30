@@ -1,15 +1,16 @@
 <tr id="<%= dom_id(offer) %>" class="kern-table__row">
-  <td class="kern-table__cell"><%= offer.id %></td>
-  <th scope="row" class="kern-table__header" data-field="title">
+  <td class="kern-table__cell" data-field="id"><%= offer.id %></td>
+  <th scope="row" class="kern-table__header adm-table-cell--wrap" data-field="title">
     <%= link_to offer.title, edit_adm_offers_offer_path(offer), class: "kern-link", data: { turbo_frame: "_top" } %>
   </th>
-  <td class="kern-table__cell" data-field="offer_type">
+  <td class="kern-table__cell adm-table-cell--wrap" data-field="provider"><%= offer.provider&.name %></td>
+  <td class="kern-table__cell adm-table-cell--wrap" data-field="offer_type">
     <%= offer.categories_of(:offer_type).map(&:name).join(", ") %>
   </td>
-  <td class="kern-table__cell" data-field="social_area">
+  <td class="kern-table__cell adm-table-cell--wrap" data-field="social_area">
     <%= offer.categories_of(:social_area).map(&:name).join(", ") %>
   </td>
-  <td class="kern-table__cell" data-field="author"><%= offer.author&.name %></td>
+  <td class="kern-table__cell adm-table-cell--wrap" data-field="author"><%= offer.author&.name %></td>
   <td class="kern-table__cell" data-field="updated_at">
     <%= l(offer.updated_at, format: "%d.%m.%Y") %>
   </td>

@@ -96,6 +96,10 @@
 }
 
 // Map marker styles
+//
+// A round dot marks an entry on a map. Where a pin is placed or moved, the
+// marker is a pin (.map-marker.-pin): the same dot with a tip that points at
+// the exact spot.
 .map-marker {
   width: 30px;
   height: 30px;
@@ -103,19 +107,65 @@
 }
 
 .map-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
+  position: relative;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  margin: 2px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
   display: flex;
   align-items: center;
   justify-content: center;
 
   &[class*="icon-"]::before {
+    position: relative;
+    z-index: 1;
     font-family: "Font Awesome 5 Free";
     font-weight: 900;
     color: #fff;
-    font-size: 14px;
-    transform: rotate(45deg);
+    font-size: 11px;
+    line-height: 1;
+  }
+}
+
+// A dot without a category symbol stays plain.
+.map-marker:not(.-pin) .map-icon.icon-circle::before {
+  content: none;
+}
+
+.map-marker.-pin {
+  .map-icon {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+
+    &[class*="icon-"]::before {
+      font-size: 12px;
+    }
+
+    &.icon-circle::before {
+      font-size: 8px;
+    }
+
+    // The tip of a pin, in the colour of the pin. It ends on the spot itself
+    // and lets a click there through to the map.
+    &::after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      box-sizing: border-box;
+      width: 11px;
+      height: 11px;
+      border: 0 solid #fff;
+      border-right-width: 3px;
+      border-bottom-width: 3px;
+      border-radius: 0 0 3px;
+      background: inherit;
+      transform: translateX(-50%) rotate(45deg);
+    }
   }
 }

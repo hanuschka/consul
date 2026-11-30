@@ -33,14 +33,26 @@ module Offers
 
     private
 
+      # The import columns, plus the kind of place in front of the address. The
+      # import does not read that column, so an exported file still imports.
+      def columns
+        CsvImport::COLUMNS.flat_map { |column| column == :address ? [:location_type, :address] : [column] }
+      end
+
       def headers
-        [CsvImport.id_header] + CsvImport.headers +
+        [CsvImport.id_header] + columns.map { |column| header(column) } +
           INFO_COLUMNS.map { |column| I18n.t("adm.offers.offers.index.table.#{column}") }
+      end
+
+      def header(column)
+        return Offer.human_attribute_name(:location_type) if column == :location_type
+
+        I18n.t("adm.offers.imports.columns.#{column}")
       end
 
       def row(offer)
         values = import_values(offer)
-        [offer.id] + CsvImport::COLUMNS.map { |column| values[column] } +
+        [offer.id] + columns.map { |column| values[column] } +
           [I18n.t("adm.offers.offers.index.review_status.#{offer.review_status}"), visibility(offer)]
       end
 
@@ -54,6 +66,7 @@ module Offers
           times: offer.times,
           costs: offer.costs,
           registration: offer.registration,
+          location_type: (I18n.t("custom.offers.location_types.#{offer.location_type}") if offer.location_type),
           address: offer.address,
           contact_name: offer.contact_name,
           contact_phone: offer.contact_phone,

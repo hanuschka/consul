@@ -1,0 +1,38 @@
+// The instance page /adm/mitmachbox: figures of a running survey and the
+// 14-day answer trend as plain CSS bars (the bar height is set inline).
+.mmb-instance-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+
+  dd {
+    margin: 0;
+  }
+}
+
+.mmb-instance-trend__days {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  height: 8rem;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  list-style: none;
+  border-bottom: 1px solid var(--kern-color-layout-border);
+}
+
+.mmb-instance-trend__day {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.mmb-instance-trend__bar {
+  display: block;
+  width: 100%;
+  min-height: 1px;
+  background: var(--kern-color-action-default);
+  border-radius: 2px 2px 0 0;
+}

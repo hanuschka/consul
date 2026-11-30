@@ -151,6 +151,14 @@ namespace :adm do
   get "help(/:adm_section)", to: "help#show", as: :help,
       constraints: { adm_section: /#{Adm::Section::NAMES.join("|")}/ }
   resource :apps, controller: "apps", only: [:show]
+
+  # The Mitmachbox instance page (administrators only): one controller per tab
+  # in Adm::MitmachboxInstance, each loading only its own platform data.
+  get "mitmachbox", to: "mitmachbox_instance/overview#show", as: :mitmachbox
+  scope "mitmachbox", module: "mitmachbox_instance", as: :mitmachbox do
+    get "alerts", to: "alerts#show", as: :alerts
+    patch "notifications", to: "notifications#update", as: :notifications
+  end
   resource :connection, controller: "connection", only: [:show]
   get "connect", to: "connection#show"
 

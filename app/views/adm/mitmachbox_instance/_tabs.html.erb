@@ -1,0 +1,23 @@
+<%# The head of every tab of /adm/mitmachbox: title, header and the tab bar.
+    `active` is one of :overview, :alerts, :boxes, :dauertafel, :print_orders.
+    A tab whose route does not exist yet is left out, so the later tabs appear
+    with their routes. %>
+<% scope = "adm.mitmachbox_instance" %>
+<% tabs = {
+     overview: :adm_mitmachbox_path,
+     alerts: :adm_mitmachbox_alerts_path,
+     boxes: :adm_mitmachbox_boxes_path,
+     dauertafel: :adm_mitmachbox_dauertafel_path,
+     print_orders: :adm_mitmachbox_print_orders_path
+   }.select { |_key, route| respond_to?(route) } %>
+
+<%= content_for :title, "#{t("#{scope}.title")} · #{t("#{scope}.tabs.#{active}")}" %>
+
+<%= render Adm::HeaderComponent.new(
+  title: t("#{scope}.title"),
+  breadcrumbs: [{ name: t("#{scope}.title"), icon: "how_to_vote" }, { name: t("#{scope}.tabs.#{active}") }]
+) %>
+
+<%= render Adm::TabsComponent.new(tabs: tabs.map { |key, route|
+  { label: t("#{scope}.tabs.#{key}"), url: public_send(route), current: key == active.to_sym }
+}) %>

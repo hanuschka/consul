@@ -1,0 +1,55 @@
+de:
+  adm:
+    mitmachbox_instance:
+      title: "Mitmachbox"
+      not_connected: "Diese Instanz ist nicht mit der Mitmachbox verbunden."
+      unavailable: "Die Mitmachbox ist derzeit nicht erreichbar. Bitte später noch einmal versuchen."
+      tabs:
+        overview: "Übersicht"
+        alerts: "Hinweise"
+        boxes: "Boxen & Leihe"
+        dauertafel: "Dauertafel"
+        print_orders: "Druckaufträge"
+      overview:
+        running: "Laufende Umfragen"
+        none: "Gerade läuft keine Umfrage."
+        today: "Heute"
+        last_7_days: "Letzte 7 Tage"
+        total: "Gesamt"
+        web: "davon online"
+        trend: "Antworten der letzten 14 Tage"
+        trend_day:
+          one: "%{date}: 1 Antwort"
+          other: "%{date}: %{count} Antworten"
+        boxes: "Boxen"
+        box_columns: "Box · Standort · Antworten heute · Letzter Abgleich · Akku"
+        sync_states:
+          ok: "Abgleich in Ordnung"
+          late: "Einzelne Abgleiche verspätet"
+          missed: "Abgleich ausgefallen"
+          silent: "Über 25 h ohne Abgleich"
+          outside_window: "Außerhalb des Zeitfensters"
+          unknown: "Stand unbekannt"
+      alerts:
+        title: "Hinweise"
+        none: "Keine offenen Hinweise."
+        kinds:
+          silent_box: "Box %{box} meldet sich seit %{since} nicht."
+          quiet_box: "Box %{box} hat seit %{since} keine Antworten gezählt."
+          low_battery: "Akku von Box %{box} bei %{percent} %."
+          loan_ending: "Die Leihe von Box %{box} endet am %{date}."
+          survey_closed: "Die Umfrage „%{survey}“ ist beendet."
+          other: "Hinweis zur Box %{box}."
+        since_hours:
+          one: "einer Stunde"
+          other: "%{count} Stunden"
+        since_days:
+          one: "einem Tag"
+          other: "%{count} Tagen"
+      notifications:
+        title: "Meine Benachrichtigungen"
+        hint: "Die Mails gehen an %{email}."
+        alert_emails: "Hinweise per Mail"
+        weekly_report: "Wochenbericht montags"
+        save: "Speichern"
+        saved: "Gespeichert."

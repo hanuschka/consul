@@ -1,0 +1,21 @@
+<%= render "adm/mitmachbox_instance/tabs", active: :alerts %>
+
+<div class="kern-container my-3 mmb-instance">
+  <section class="mb-5" aria-labelledby="mmb-instance-alerts">
+    <h2 id="mmb-instance-alerts" class="kern-heading-medium mb-3"><%= t("adm.mitmachbox_instance.alerts.title") %></h2>
+
+    <% if @alerts.nil? %>
+      <%= render "adm/mitmachbox_instance/unavailable" %>
+    <% elsif @alerts.empty? %>
+      <p class="kern-body"><%= t("adm.mitmachbox_instance.alerts.none") %></p>
+    <% else %>
+      <ul class="kern-body mmb-instance-alerts">
+        <% @alerts.each do |alert| %>
+          <li class="mb-1"><%= mitmachbox_instance_alert_line(alert) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <%= render "adm/mitmachbox_instance/alerts/notifications", settings: @notification_settings %>
+</div>

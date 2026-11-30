@@ -1,0 +1,55 @@
+en:
+  adm:
+    mitmachbox_instance:
+      title: "Mitmachbox"
+      not_connected: "This instance is not connected to the Mitmachbox."
+      unavailable: "The Mitmachbox cannot be reached right now. Please try again later."
+      tabs:
+        overview: "Overview"
+        alerts: "Notices"
+        boxes: "Boxes & loans"
+        dauertafel: "Permanent board"
+        print_orders: "Print orders"
+      overview:
+        running: "Running surveys"
+        none: "No survey is running right now."
+        today: "Today"
+        last_7_days: "Last 7 days"
+        total: "Total"
+        web: "of which online"
+        trend: "Answers of the last 14 days"
+        trend_day:
+          one: "%{date}: 1 answer"
+          other: "%{date}: %{count} answers"
+        boxes: "Boxes"
+        box_columns: "Box · Location · Answers today · Last sync · Battery"
+        sync_states:
+          ok: "Sync in order"
+          late: "Some syncs late"
+          missed: "Sync missed"
+          silent: "No sync for over 25 h"
+          outside_window: "Outside the time window"
+          unknown: "Status unknown"
+      alerts:
+        title: "Notices"
+        none: "No open notices."
+        kinds:
+          silent_box: "Box %{box} has not reported for %{since}."
+          quiet_box: "Box %{box} has counted no answers for %{since}."
+          low_battery: "Battery of box %{box} at %{percent} %."
+          loan_ending: "The loan of box %{box} ends on %{date}."
+          survey_closed: "The survey “%{survey}” has ended."
+          other: "Notice about box %{box}."
+        since_hours:
+          one: "one hour"
+          other: "%{count} hours"
+        since_days:
+          one: "one day"
+          other: "%{count} days"
+      notifications:
+        title: "My notifications"
+        hint: "The mails go to %{email}."
+        alert_emails: "Notices by mail"
+        weekly_report: "Weekly report on Mondays"
+        save: "Save"
+        saved: "Saved."

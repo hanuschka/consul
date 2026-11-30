@@ -10,9 +10,10 @@ class Adm::MenuComponent < Adm::BaseMenuComponent
       { label: t("adm.menu.items.stats"),             icon: "bar_chart_4_bars", path: "#", subitems: stats_subitems },
       { label: t("adm.menu.items.files"),         icon: "folder",           path: "#", subitems: files_subitems },
       { label: t("adm.menu.items.apps"),              icon: "dashboard",        path: adm_apps_path },
+      mitmachbox_item,
       { label: t("adm.menu.items.api"),               icon: "integration_instructions", path: "#", subitems: api_subitems },
       { label: t("adm.menu.items.developer"),         icon: "logo_dev",         path: "#", subitems: developer_subitems }
-    ]
+    ].compact
   end
 
   private
@@ -68,6 +69,14 @@ class Adm::MenuComponent < Adm::BaseMenuComponent
         { label: t("adm.menu.items.developer_subitems.whatsapp"),          path: adm_whatsapp_path,          active_prefix: "/adm/whatsapp" },
         { label: t("adm.menu.items.developer_subitems.machine_translations"), path: adm_machine_translations_path, active_prefix: "/adm/machine_translations" }
       ]
+    end
+
+    # The instance page of the Mitmachbox: administrators only, and only on an
+    # instance connected to it.
+    def mitmachbox_item
+      return unless helpers.current_user&.administrator? && Mitmachbox.configured?
+
+      { label: t("adm.menu.items.mitmachbox"), icon: "how_to_vote", path: adm_mitmachbox_path, active_prefix: "/adm/mitmachbox" }
     end
 
     def matomo_subitem

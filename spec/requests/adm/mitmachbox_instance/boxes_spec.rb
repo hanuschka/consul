@@ -267,12 +267,17 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       expect(postal_code[:inputmode]).to eq "numeric"
     end
 
-    it "disables the submit button on the first click, as the platform buys a label per request" do
+    it "guards the submit with Stimulus, as the platform buys a label per request" do
       form = page_body.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
       button = form.find("button[type='submit']", visible: :all)
 
-      expect(button["data-disable-with"]).to eq t_page("boxes.return_label.creating")
-      expect(t_page("boxes.return_label.creating")).to eq "Wird erstellt …"
+      expect(form["data-controller"]).to eq "adm--mitmachbox-submit-guard"
+      expect(form["data-action"]).to include("submit->adm--mitmachbox-submit-guard#disable")
+      expect(form["data-adm--mitmachbox-submit-guard-busy-text-value"]).to eq "Wird erstellt …"
+      expect(form["data-turbo"]).to eq "false"
+      expect(button["data-adm--mitmachbox-submit-guard-target"]).to eq "submit"
+      expect(button["disabled"]).to be_nil
+      expect(button["data-disable-with"]).to be_nil
     end
 
     it "offers the downloads for a loan that has one, and no create form" do

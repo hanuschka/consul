@@ -1,6 +1,7 @@
 <%# Creates the DHL return label of one loan. The platform buys it from DHL
     before it answers, which can take a while, and a second request would buy
-    a second label: the button disables itself on the first click. `shipper`
+    a second label: the Stimulus guard disables the button on submit (the page
+    loads no jquery-ujs, so data-disable-with would do nothing). `shipper`
     holds the prefilled name, organisation and email; the rest is typed in.
     `refused` is the state of a refused attempt for this loan (typed values,
     alert, messages per field) or nil; the form then comes back open. Only the
@@ -13,7 +14,10 @@
 <details class="mmb-instance-shipper" <%= "open" if refused %>>
   <summary class="kern-link"><%= t("#{scope}.create") %></summary>
 
-  <%= form_with url: adm_mitmachbox_return_label_path(assignment_id), method: :post, data: { turbo: false } do %>
+  <%= form_with url: adm_mitmachbox_return_label_path(assignment_id), method: :post,
+        data: { turbo: false, controller: "adm--mitmachbox-submit-guard",
+                action: "submit->adm--mitmachbox-submit-guard#disable",
+                "adm--mitmachbox-submit-guard-busy-text-value": t("#{scope}.creating") } do %>
     <% if refused %>
       <%= kern_alert(title: refused[:error], style: :danger) do %>
         <% if refused[:messages].any? %>
@@ -53,6 +57,6 @@
     </fieldset>
 
     <%= kern_button(text: t("#{scope}.create"), type: :submit,
-          data: { disable_with: t("#{scope}.creating") }) %>
+          data: { "adm--mitmachbox-submit-guard-target": "submit" }) %>
   <% end %>
 </details>

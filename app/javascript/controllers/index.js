@@ -317,6 +317,9 @@ application.register("adm--mitmachbox-color", AdmMitmachboxColorController)
 import AdmMitmachboxOrderController from "./adm/mitmachbox_order_controller"
 application.register("adm--mitmachbox-order", AdmMitmachboxOrderController)
 
+import AdmMitmachboxSubmitGuardController from "./adm/mitmachbox_submit_guard_controller"
+application.register("adm--mitmachbox-submit-guard", AdmMitmachboxSubmitGuardController)
+
 import MitmachboxDialogController from "./adm/mitmachbox_dialog_controller"
 application.register("mitmachbox-dialog", MitmachboxDialogController)
 

@@ -17,7 +17,7 @@ describe "Project tab Presse & Veröffentlichung, graphics", type: :request do
     evaluation.projekt_phase_evaluations.create!(
       projekt_phase: phase, status: :completed,
       data: { "phase_id" => phase.id, "phase_type" => phase.type, "phase_title" => phase.title,
-              "stats" => { "proposals_count" => 5 } }
+              "stats" => { "proposals_count" => 5, "unique_participants" => 12 } }
     )
     phase
   end
@@ -244,6 +244,61 @@ describe "Project tab Presse & Veröffentlichung, graphics", type: :request do
       expect(press).to have_text("Bildunterschrift")
       expect(press).not_to have_text("Bildnachweis")
       expect(press).not_to have_text("Grafik:")
+    end
+  end
+
+  # I1: the participants come from the selected phases' own stats
+  describe "the participation graphic „Teilnahme“" do
+    def add_voting(order, participants)
+      voting = create(:projekt_phase, :voting_phase, projekt: projekt, active: true, given_order: order,
+                                                     phase_tab_name: "Abstimmung",
+                                                     start_date: Date.new(2026, 10, 1), end_date: Date.new(2026, 10, 30))
+      evaluation.projekt_phase_evaluations.create!(
+        projekt_phase: voting, status: :completed,
+        data: { "phase_id" => voting.id, "phase_type" => voting.type, "phase_title" => voting.title,
+                "stats" => { "polls_count" => 1, "participants_count" => participants } }
+      )
+      voting
+    end
+
+    def teilnahme_html
+      get graphic_path("teilnahme")
+      Nokogiri::HTML(grover_calls.last[:html])
+    end
+
+    it "is offered for a poll-only project, counting people" do
+      phase.update!(active: false)
+      add_voting(2, 9)
+
+      get tab_path
+
+      card = page.find("[data-press-graphic='teilnahme']")
+      expect(card).not_to have_text("Es gibt noch keine Teilnahme.")
+      expect(card).to have_css("a", text: "Herunterladen")
+
+      html = teilnahme_html
+      expect(html.at_css(".pg-p-number").text.strip).to eq "9"
+      expect(html.at_css(".pg-p-unit").text.strip).to eq "Menschen haben mitgemacht"
+    end
+
+    it "sums several phases as Teilnahmen" do
+      add_voting(2, 9)
+
+      html = teilnahme_html
+
+      expect(html.at_css(".pg-p-number").text.strip).to eq "21"
+      expect(html.at_css(".pg-p-unit").text.strip).to eq "Teilnahmen"
+    end
+
+    it "counts only the selected phase, with its own period" do
+      voting = add_voting(2, 9)
+      Press::Content.new(projekt).select_phases!([voting.id])
+
+      html = teilnahme_html
+
+      expect(html.at_css(".pg-p-number").text.strip).to eq "9"
+      expect(html.at_css(".pg-p-unit").text.strip).to eq "Menschen haben mitgemacht"
+      expect(html.at_css(".pg-p-period").text.strip).to eq "1. bis 30. Oktober 2026"
     end
   end
 end

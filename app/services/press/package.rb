@@ -193,7 +193,8 @@ class Press::Package
       phases.each do |phase|
         project_id = begin
           platform_project_id(client, phase)
-        rescue Mitmachbox::Error => e
+        rescue Mitmachbox::Error, JSON::ParserError => e
+          # JSON::ParserError: a 200 whose body is no JSON, treated as a refusal
           Rails.logger.warn("[Press] Survey of phase ##{phase.id} not read for the press photo: #{e.class}")
           asked = true
           # Unreachable: no further phase is asked either.
@@ -213,7 +214,7 @@ class Press::Package
       photo = client.project_results.social_graphic_png(project_id, PRESS_PHOTO_VARIANT, backdrop: nil)
 
       photo if photo.is_a?(String) && photo.present?
-    rescue Mitmachbox::Error => e
+    rescue Mitmachbox::Error, JSON::ParserError => e
       Rails.logger.warn("[Press] Press photo of platform project #{project_id} not fetched: #{e.class}")
       nil
     end

@@ -11,7 +11,7 @@ describe Press::Package do
       "naechste_schritte" => "Der Rat entscheidet im Januar." }
   end
   let(:content) do
-    instance_double(Press::Content, saved?: true, values: values, participants_total: 12,
+    instance_double(Press::Content, saved?: true, values: values, participants_total: 12, participations?: false,
                                     period: [Date.new(2026, 10, 12), Date.new(2026, 11, 2)],
                                     selected_phases: selected).tap do |double|
       allow(double).to receive(:text) { |kind| texts[kind] }
@@ -368,6 +368,28 @@ describe Press::Package do
 
         expect(result.missing).to eq ["Pressefoto"]
         expect(surveys).to have_received(:find).once
+      end
+
+      # M6: a 200 with a JSON content type and a broken body raises JSON::ParserError
+      it "names the Pressefoto and moves on when the survey answer is no JSON" do
+        second = create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: "8")
+        selected << second
+        allow(surveys).to receive(:find).with("7").and_raise(JSON::ParserError, "unexpected token")
+        allow(surveys).to receive(:find).with("8").and_return({ "project" => { "id" => "proj-2" } })
+
+        result = package.press
+
+        expect(project_results).to have_received(:social_graphic_png).with("proj-2", "pressefoto", backdrop: nil)
+        expect(entries(result).keys).to include("pressefoto.png", "infografik.png")
+      end
+
+      it "names the Pressefoto when the photo answer is no JSON" do
+        allow(project_results).to receive(:social_graphic_png).and_raise(JSON::ParserError, "unexpected token")
+
+        result = package.press
+
+        expect(result.missing).to eq ["Pressefoto"]
+        expect(entries(result).keys).to include("infografik.png")
       end
 
       it "tries the next phase after a refusal" do

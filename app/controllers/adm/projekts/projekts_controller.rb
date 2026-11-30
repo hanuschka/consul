@@ -296,7 +296,12 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
       format.html do
         flash[:notice] = t(".success")
 
-        redirect_to evaluation_visibility_adm_projekts_projekt_path(@projekt, phase_id: params[:phase_id].presence)
+        # return_to is whitelisted: only the press tab, which embeds the same form
+        if params[:return_to] == "press"
+          redirect_to press_adm_projekts_projekt_path(@projekt, anchor: "press-publish")
+        else
+          redirect_to evaluation_visibility_adm_projekts_projekt_path(@projekt, phase_id: params[:phase_id].presence)
+        end
       end
     end
   end

@@ -4,8 +4,10 @@
 # admin to read, edit and download (Press::DraftTextJob stores it).
 #
 # The model gets numbers only (#facts): organisation, project title and page
-# address, „So geht es weiter“, the total of participants, the saved press
-# figures and, per selected phase, title, type, period and its key figure(s).
+# address, „So geht es weiter“, the total of participants with its unit
+# (people, or participations when several phases count), the saved press
+# figures (none while nothing is saved, as for the graphics) and, per selected
+# phase, title, type, period and its key figure(s).
 # Never a citizen's free text, no proposal or comment title, no AI summary:
 # facts are built from Press::Content alone and never read the evaluation's
 # texts. The prompts follow the platform's publication texts, adapted from the
@@ -38,9 +40,10 @@ class Press::TextDraft
     Du schreibst für eine Kommune den Entwurf eines Textes über die Ergebnisse einer
     Bürgerbeteiligung. Du bekommst das Material als JSON: Name der Organisation
     (organisation), Projekt (projekt), die Adresse der Projektseite (projektseite), falls
-    vorhanden „So geht es weiter“ (so_geht_es_weiter), die Zahl der Teilnehmenden des
-    Projekts insgesamt (teilnehmende_gesamt), die vom Team gespeicherten Kennzahlen
-    (kennzahlen: Zahl und Beschriftung) und die Liste der Beteiligungsphasen (phasen).
+    vorhanden „So geht es weiter“ (so_geht_es_weiter), die Gesamtzahl der Beteiligung
+    (teilnehmende_gesamt) mit ihrer Einheit (teilnehmende_einheit: „Menschen“ oder
+    „Teilnahmen“), die vom Team gespeicherten Kennzahlen (kennzahlen: Zahl und
+    Beschriftung) und die Liste der Beteiligungsphasen (phasen).
     Zu jeder Phase gehören ihr Titel (phase), die Art der Beteiligung (art), der Zeitraum
     (zeitraum) und ihre Kennzahlen (kennzahlen). Die Inhalte der Beiträge bekommst du
     nicht: keine Vorschläge, Kommentare, Antworten und keine Zusammenfassungen.
@@ -66,8 +69,10 @@ class Press::TextDraft
     - jede Zahl gehört zu der Phase, aus der sie stammt: nenne sie nur zusammen mit
       dieser Phase und nie mit der Zahl einer anderen vermischt;
     - bilde keine Summe, die nicht im Material steht: die einzige Gesamtzahl ist
-      teilnehmende_gesamt; dieselbe Person kann an mehreren Phasen teilgenommen
-      haben, schreibe bei mehreren Phasen daher „Teilnahmen“ statt „Menschen“;
+      teilnehmende_gesamt; nenne sie nur mit der Einheit aus teilnehmende_einheit:
+      steht dort „Teilnahmen“, ist sie eine Summe über mehrere Phasen, in der
+      dieselbe Person mehrfach zählen kann, schreibe dann „Teilnahmen“ und nie
+      „Menschen“, „Personen“ oder „Teilnehmende“;
     - Zeitangaben nur so, wie sie im Material stehen (zeitraum); sonst keine Jahres-
       oder Datumsangaben;
     - keine Zusagen und Termine, außer sie stehen in so_geht_es_weiter; ist
@@ -93,8 +98,7 @@ class Press::TextDraft
       4. Ein eigener Absatz, der nur aus dem Platzhalter „[Zitat Bürgermeister/in]“
          besteht, für ein Zitat der Verwaltungsspitze. Schreibe selbst kein Zitat und
          keinen Namen dazu.
-      5. Schlussabsatz: wie es weitergeht (nur aus so_geht_es_weiter, sonst weglassen),
-         dann „Mehr Informationen unter “ und die Adresse aus projektseite.
+      5. Schlussabsatz: wie es weitergeht (nur aus so_geht_es_weiter, sonst weglassen).
     TEXT
     "amtsblatt" => <<~TEXT.freeze,
       Textart: Text fürs Amtsblatt. Länge: zwischen 800 und 1.200 Zeichen, Leerzeichen
@@ -105,17 +109,24 @@ class Press::TextDraft
       Aufbau: eine kurze Überschrift in der ersten Zeile, dann zwei bis vier kurze
       Absätze mit Leerzeile dazwischen: wer hat wozu beteiligt und wie viele haben
       mitgemacht, die Beteiligung in Zahlen aus den Kennzahlen und den Phasen, ein Satz,
-      dass die Beteiligung nicht repräsentativ ist, zum Schluss „Weitere Informationen
-      finden Sie unter “ und die Adresse aus projektseite. Kein Zitat, kein Platzhalter.
+      dass die Beteiligung nicht repräsentativ ist. Kein Zitat, kein Platzhalter.
     TEXT
     "social_post" => <<~TEXT.freeze
       Textart: Social-Media-Post. Länge: höchstens 600 Zeichen einschließlich Leerzeichen
       und Link, besser etwa 300 bis 450. Freundlich und sachlich, ohne Hashtag-Ketten
       (kein oder höchstens ein Hashtag) und höchstens ein Emoji. Danke den Teilnehmenden
-      und nenne ein bis zwei Zahlen aus dem Material. Die letzte Zeile ist die Adresse
-      aus projektseite, allein in einer eigenen Zeile.
+      und nenne ein bis zwei Zahlen aus dem Material.
     TEXT
   }.freeze
+
+  # The link to the project page, asked for only when there is an address.
+  LINK_INSTRUCTIONS = {
+    "press_release" => "Am Ende des Schlussabsatzes steht „Mehr Informationen unter “ und die Adresse aus projektseite.",
+    "amtsblatt" => "Zum Schluss steht „Weitere Informationen finden Sie unter “ und die Adresse aus projektseite.",
+    "social_post" => "Die letzte Zeile ist die Adresse aus projektseite, allein in einer eigenen Zeile."
+  }.freeze
+  NO_LINK_INSTRUCTION = "Es gibt keine Adresse der Projektseite: nenne keinen Link und keine Internetadresse " \
+                        "und verweise nicht auf eine Seite im Internet.".freeze
 
   def initialize(projekt, kind:, content: nil)
     raise ArgumentError, "unknown text kind #{kind.inspect}" unless KINDS.key?(kind.to_s)
@@ -133,7 +144,8 @@ class Press::TextDraft
   end
 
   def instructions
-    "#{BASE_INSTRUCTIONS}\n#{KIND_INSTRUCTIONS.fetch(kind)}"
+    link = facts["projektseite"].present? ? LINK_INSTRUCTIONS.fetch(kind) : NO_LINK_INSTRUCTION
+    "#{BASE_INSTRUCTIONS}\n#{KIND_INSTRUCTIONS.fetch(kind)}#{link}\n"
   end
 
   # One answer, the check, at most one repair round. Raises Failed when the
@@ -153,15 +165,24 @@ class Press::TextDraft
   end
 
   # "text" when a number is not backed by the facts, "length" when the text is
-  # outside its range; empty when the text is fine. With the facts of an
-  # earlier draft (snapshot: an edit does not ask the platform again) a number
-  # counts as backed when the snapshot or, for what it leaves open, the
-  # current facts back it.
-  def unverified_for(text, snapshot: nil)
-    paths = []
-    paths << "text" if unbacked(text, snapshot).any?
-    paths << "length" unless range.cover?(text.to_s.length)
-    paths
+  # outside its range; empty when the text is fine.
+  def unverified_for(text)
+    flags(text, Press::NumberCheck.new(facts))
+  end
+
+  # The same check for the admin's edit, which never asks the platform: a
+  # number is backed by the facts of the draft it came from (snapshot, nil
+  # when there is none) or by what Consul holds now (#local_facts: the saved
+  # figures and the evaluation's participants, phase figures, titles and
+  # periods).
+  def recheck(text, snapshot:)
+    material = snapshot.is_a?(Hash) && snapshot.present? ? [snapshot, local_facts] : local_facts
+    flags(text, Press::NumberCheck.new(material))
+  end
+
+  # #facts without the platform's figures.
+  def local_facts
+    @local_facts ||= I18n.with_locale(:de) { build_facts(platform: false) }
   end
 
   # The phases the facts were built from (ids), so a stored draft names the
@@ -185,6 +206,13 @@ class Press::TextDraft
 
     def range
       KINDS.fetch(kind)
+    end
+
+    def flags(text, check)
+      paths = []
+      paths << "text" if check.unbacked(text).any?
+      paths << "length" unless range.cover?(text.to_s.length)
+      paths
     end
 
     def ask(chat, prompt)
@@ -224,11 +252,8 @@ class Press::TextDraft
       ].compact
     end
 
-    def unbacked(text, snapshot = nil)
-      return Press::NumberCheck.new(facts).unbacked(text) unless snapshot.is_a?(Hash) && snapshot.present?
-
-      left = Press::NumberCheck.new(snapshot).unbacked(text)
-      left.empty? ? left : left & Press::NumberCheck.new(facts).unbacked(text)
+    def unbacked(text)
+      Press::NumberCheck.new(facts).unbacked(text)
     end
 
     def length_note(length)
@@ -252,8 +277,10 @@ class Press::TextDraft
       Ai::Settings.current_llm_model.to_s
     end
 
-    def build_facts
-      values = @content.values
+    # Saved values only, as for the graphics: the evaluation's unsaved
+    # suggestion never reaches the model.
+    def build_facts(platform: true)
+      values = @content.saved? ? @content.values.to_h : {}
       phases = @content.selected_phases
       @phase_ids = phases.map(&:id)
 
@@ -263,17 +290,18 @@ class Press::TextDraft
         "projektseite" => project_url,
         "so_geht_es_weiter" => values["naechste_schritte"].to_s.squish.presence,
         "teilnehmende_gesamt" => @content.participants_total,
+        "teilnehmende_einheit" => @content.participations? ? "Teilnahmen" : "Menschen",
         "kennzahlen" => figures(values["kennzahlen"]),
-        "phasen" => phases.map { |phase| phase_facts(phase) }
+        "phasen" => phases.map { |phase| phase_facts(phase, platform: platform) }
       }
     end
 
-    def phase_facts(phase)
+    def phase_facts(phase, platform:)
       {
         "phase" => phase.title.to_s.squish,
         "art" => phase.model_name.human.to_s,
         "zeitraum" => [phase.start_date, phase.end_date].compact.map { |date| date.strftime(DATE_FORMAT) },
-        "kennzahlen" => figures(@content.phase_figures(phase))
+        "kennzahlen" => figures(@content.phase_figures(phase, platform: platform))
       }
     end
 

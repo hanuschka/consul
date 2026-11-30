@@ -9,7 +9,9 @@ require "timeout"
 #
 #   ergebnis    headline, thanks and up to three figures
 #   kennzahl    the first figure, large, on the primary colour
-#   teilnahme   the number of participants with the period of the phases
+#   teilnahme   the participants of the selected phases with their period
+#               ("Teilnahmen" when several phases count, see
+#               Press::Content#participations?)
 #   weiter      „So geht es weiter“, large
 #   infografik  headline, thanks and up to four figures (1920 × 1080 at scale 2)
 #
@@ -405,9 +407,16 @@ class Press::Graphics
       from, to = @content.period
       {
         "count" => self.class.german_number(count),
-        "unit" => count == 1 ? "Mensch hat mitgemacht" : "Menschen haben mitgemacht",
+        "unit" => participation_unit(count),
         "period" => from && to ? self.class.german_period(from.to_date, to.to_date) : nil
       }
+    end
+
+    # People for one counting phase, participations for a sum over several
+    # (the same person may have joined more than one phase).
+    def participation_unit(count)
+      unit = @content.participations? ? "participations" : "people"
+      I18n.t("#{SCOPE}.graphics.units.#{unit}", count: count, locale: :de)
     end
 
     def weiter_data

@@ -80,7 +80,7 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
       expect(page).not_to have_css("[data-press-text]")
     end
 
-    it "answers 404 to every text action and starts nothing" do
+    it "answers 404 to every action that drafts, polls or edits and starts nothing" do
       store("press_release", "Text vorhanden")
 
       post draft_path("press_release")
@@ -92,11 +92,23 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
       patch edit_path("press_release"), params: { text: "neu" }
       expect(response).to have_http_status(:not_found)
 
-      get docx_path("press_release")
-      expect(response).to have_http_status(:not_found)
-
       expect(Press::DraftTextJob).not_to have_been_enqueued
       expect(content.text("press_release")).to eq "Text vorhanden"
+    end
+
+    # M5: like the press package, which still carries a stored text
+    it "still sends a stored text as DOCX, and 404 without one" do
+      store("press_release", "Text vorhanden")
+
+      get docx_path("press_release")
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq Press::Docx::CONTENT_TYPE
+
+      get docx_path("amtsblatt")
+      expect(response).to have_http_status(:not_found)
+
+      get docx_path("flyer")
+      expect(response).to have_http_status(:not_found)
     end
   end
 
@@ -179,7 +191,8 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
       expect(button).to have_text("Entwurf wird erstellt …")
     end
 
-    it "carries the replace confirmation only over an edited text" do
+    # M8: typing in the textarea without saving must not be lost unasked
+    it "asks before a redraft over any text, naming an edited one, and not without a text" do
       store("press_release", "Erster Entwurf")
       store("amtsblatt", "Bearbeitet", edited: true)
 
@@ -187,7 +200,9 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
 
       drafted = page.find("[data-press-text='press_release'] [data-controller='adm--ai-action-button']")
       edited = page.find("[data-press-text='amtsblatt'] [data-controller='adm--ai-action-button']")
-      expect(drafted["data-adm--ai-action-button-confirm-value"]).to be_blank
+      empty = page.find("[data-press-text='social_post'] [data-controller='adm--ai-action-button']")
+      expect(drafted["data-adm--ai-action-button-confirm-value"]).to eq t_de("confirm_redraft")
+      expect(empty["data-adm--ai-action-button-confirm-value"]).to be_blank
       expect(edited["data-adm--ai-action-button-confirm-value"]).to eq t_de("confirm_replace")
       expect(edited).to have_css("a[href='#{draft_path("amtsblatt", confirm: 1)}']")
     end
@@ -404,13 +419,35 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
       expect(content.text("social_post").length).to eq Adm::Projekts::PressActions::PRESS_TEXT_MAX
     end
 
-    it "rechecks an edit against the facts of the draft, without asking the platform again" do
-      store("press_release", "Entwurf", facts: { "teilnehmende_gesamt" => 999 })
-      expect_any_instance_of(Press::Content).not_to receive(:phase_figures)
+    # M4: with or without the draft's facts, an edit never reads the platform
+    context "with a Mitmachbox phase" do
+      before do
+        allow(Mitmachbox).to receive(:configured?).and_return(true)
+        allow(Mitmachbox::Client).to receive(:new)
+        box = create(:mitmachbox_phase, projekt: projekt, active: true, given_order: 2, mitmachbox_survey_id: "7")
+        evaluation.projekt_phase_evaluations.create!(
+          projekt_phase: box, status: :completed,
+          data: { "phase_id" => box.id, "phase_type" => box.type, "stats" => { "responses_total" => 40 } }
+        )
+      end
 
-      patch edit_path("press_release"), params: { text: "#{'a' * 1900} 999 Teilnehmende" }
+      it "rechecks an edit against the facts of the draft and Consul's figures, never the platform" do
+        store("press_release", "Entwurf", facts: { "teilnehmende_gesamt" => 999 })
 
-      expect(content.text_entry("press_release")["unverified"]).to eq []
+        patch edit_path("press_release"), params: { text: "#{'a' * 1900} 999 Teilnehmende, 40 Antworten" }
+
+        expect(content.text_entry("press_release")["unverified"]).to eq []
+        expect(Mitmachbox::Client).not_to have_received(:new)
+      end
+
+      it "rechecks an edit without the draft's facts, never the platform" do
+        store("press_release", "Entwurf")
+
+        patch edit_path("press_release"), params: { text: "#{'a' * 1900} 40 Antworten" }
+
+        expect(content.text_entry("press_release")["unverified"]).to eq []
+        expect(Mitmachbox::Client).not_to have_received(:new)
+      end
     end
 
     it "flags a number neither the draft's facts nor the current ones back" do
@@ -482,11 +519,12 @@ describe "Project tab Presse & Veröffentlichung, AI texts", type: :request do
       entries
     end
 
+    # M13: dated like the PNG and ZIP files
     {
-      "press_release" => "pressemitteilung-neue-bibliothek.docx",
-      "amtsblatt" => "amtsblatt-neue-bibliothek.docx",
-      "social_post" => "social-media-post-neue-bibliothek.docx"
-    }.each do |kind, filename|
+      "press_release" => "pressemitteilung-neue-bibliothek-%s.docx",
+      "amtsblatt" => "amtsblatt-neue-bibliothek-%s.docx",
+      "social_post" => "social-media-post-neue-bibliothek-%s.docx"
+    }.transform_values { |name| format(name, Date.current.iso8601) }.each do |kind, filename|
       it "sends #{kind} as #{filename}" do
         store(kind, "Der Text & mehr")
 

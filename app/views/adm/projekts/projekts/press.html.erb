@@ -22,13 +22,8 @@
     <%= render "adm/projekts/projekts/press/sources" %>
     <%= render "adm/projekts/projekts/press/publish" %>
     <%= render "adm/projekts/projekts/press/content" %>
-
-    <%# Graphics (Social, Presse) and AI texts are added as their own partials. %>
-    <% %w[graphics texts].each do |slot| %>
-      <% if lookup_context.exists?("adm/projekts/projekts/press/#{slot}", [], true) %>
-        <%= render "adm/projekts/projekts/press/#{slot}" %>
-      <% end %>
-    <% end %>
+    <%= render "adm/projekts/projekts/press/graphics" %>
+    <%= render "adm/projekts/projekts/press/texts" %>
   <% else %>
     <div class="adm-empty-state">
       <p><%= t(".no_evaluation") %></p>

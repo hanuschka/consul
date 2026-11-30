@@ -16,6 +16,15 @@ class Press::Content
   SCOPE = "adm.projekts.projekts.press.prefill".freeze
   MAX_FIGURES = ProjektPressSetting::MAX_FIGURES
   TEXT_KINDS = %w[press_release amtsblatt social_post].freeze
+  # The key in a phase's stored stats (written by the collectors of
+  # ProjektEvaluations::AggregateStatistics) that counts who took part in it.
+  PARTICIPANT_KEYS = {
+    "ProjektPhase::ProposalPhase" => "unique_participants",
+    "ProjektPhase::BudgetPhase" => "unique_participants",
+    "ProjektPhase::VotingPhase" => "participants_count",
+    "ProjektPhase::CommentPhase" => "unique_commenters",
+    "ProjektPhase::MitmachboxPhase" => "responses_total"
+  }.freeze
 
   # The normalised content of the last save! that was refused, nil otherwise.
   attr_reader :rejected_content
@@ -68,9 +77,14 @@ class Press::Content
   end
 
   # The figures one phase offers: its own key figure, then (Mitmachbox) the
-  # platform's approved ones. [{ "value", "label" }]
-  def phase_figures(phase)
-    [phase_figure(phase)].compact + platform_figures(phase)
+  # platform's approved ones. [{ "value", "label" }]. Read once per phase;
+  # platform: false leaves the platform out (only what Consul stores).
+  def phase_figures(phase, platform: true)
+    own = [phase_figure(phase)].compact
+    return own unless platform
+
+    @phase_figures ||= {}
+    @phase_figures[phase.id] ||= own + platform_figures(phase)
   end
 
   # True when the form shows the evaluation's suggestion: nothing saved, no
@@ -159,11 +173,17 @@ class Press::Content
     end
   end
 
+  # The sum of the selected phases' own participant counts (PARTICIPANT_KEYS),
+  # from their stored phase evaluation.
   def participants_total
-    data = evaluation&.data
-    totals = data.is_a?(Hash) ? data["totals"] : nil
-    count = totals.is_a?(Hash) ? integer_value(totals["total_participants"]) : nil
-    count || 0
+    participant_counts.sum
+  end
+
+  # True when more than one selected phase counts participants: the total is
+  # then a sum of participations (one person may have joined several phases),
+  # not a number of people.
+  def participations?
+    participant_counts.count(&:positive?) > 1
   end
 
   def period
@@ -282,7 +302,16 @@ class Press::Content
       total = participants_total
       return "" unless total.positive?
 
-      I18n.t("#{SCOPE}.dank", count: total, number: ActiveSupport::NumberHelper.number_to_delimited(total))
+      key = participations? ? "dank_participations" : "dank"
+      I18n.t("#{SCOPE}.#{key}", count: total, number: ActiveSupport::NumberHelper.number_to_delimited(total))
+    end
+
+    def participant_counts
+      @participant_counts ||= selected_phases.map do |phase|
+        stats = row_for(phase)&.data.to_h["stats"]
+        key = PARTICIPANT_KEYS[phase.type]
+        (stats.is_a?(Hash) && key ? integer_value(stats[key]) : nil) || 0
+      end
     end
 
     # [[ProjektPhase, ProjektPhaseEvaluation]] ordered by given_order.
@@ -290,8 +319,11 @@ class Press::Content
       @evaluable ||= load_evaluable
     end
 
+    # A regeneration (pending, processing) or a failed one keeps the phase rows
+    # of the last completed run, so the tab stays usable meanwhile: it needs an
+    # evaluation that was completed at least once.
     def load_evaluable
-      return [] unless evaluation&.completed?
+      return [] unless evaluation && (evaluation.completed? || evaluation.generated_at.present?)
 
       rows = evaluation.projekt_phase_evaluations.includes(:projekt_phase)
                        .where("data->>'phase_type' IS NOT NULL").to_a
@@ -342,7 +374,8 @@ class Press::Content
       @platform_unreachable = true
       Rails.logger.warn("[Press] Platform unreachable reading key figures for phase ##{phase.id}: #{e.class}")
       []
-    rescue Mitmachbox::Error => e
+    rescue Mitmachbox::Error, JSON::ParserError => e
+      # JSON::ParserError: a 200 whose body is no JSON, treated as a refusal
       Rails.logger.warn("[Press] Reading key figures for phase ##{phase.id} failed: #{e.class}")
       []
     end
@@ -369,5 +402,7 @@ class Press::Content
 
     def reset_figures
       @figure_options = nil
+      @phase_figures = nil
+      @participant_counts = nil
     end
 end

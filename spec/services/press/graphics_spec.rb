@@ -4,6 +4,7 @@ describe Press::Graphics do
   let(:projekt) { create(:projekt) }
   let(:saved) { true }
   let(:participants) { 1234 }
+  let(:participations) { false }
   let(:period) { [Date.new(2026, 10, 12), Date.new(2026, 11, 2)] }
   let(:values) do
     { "headline" => "Das haben Sie gesagt", "dank" => "Danke an alle!",
@@ -11,7 +12,8 @@ describe Press::Graphics do
       "naechste_schritte" => "Der Rat entscheidet im Januar." }
   end
   let(:content) do
-    instance_double(Press::Content, saved?: saved, values: values, participants_total: participants, period: period)
+    instance_double(Press::Content, saved?: saved, values: values, participants_total: participants,
+                                    participations?: participations, period: period)
   end
   let(:graphics) { described_class.new(projekt, content: content) }
   let(:grover_calls) { [] }
@@ -378,6 +380,17 @@ describe Press::Graphics do
       allow(content).to receive(:participants_total).and_return(1)
 
       expect(doc("teilnahme").at_css(".pg-p-unit").text.strip).to eq "Mensch hat mitgemacht"
+    end
+
+    # I1: a sum over several phases counts participations, not people
+    it "says Teilnahmen when several phases count" do
+      allow(content).to receive(:participations?).and_return(true)
+
+      page = doc("teilnahme")
+
+      expect(page.at_css(".pg-p-number").text.strip).to eq "1.234"
+      expect(page.at_css(".pg-p-unit").text.strip).to eq "Teilnahmen"
+      expect(page.text).not_to include("Menschen")
     end
 
     it "words the period like the platform" do

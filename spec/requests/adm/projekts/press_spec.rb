@@ -111,6 +111,7 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
     let(:evaluation_status) { :processing }
 
     it "says so and offers neither prefill nor forms" do
+      evaluation.update!(generated_at: nil)
       add_phase(:proposal_phase, 1, proposals_count: 5)
 
       get path
@@ -237,14 +238,37 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
     end
   end
 
+  # M3: a regeneration keeps the rows of the last completed run
+  describe "while the evaluation regenerates" do
+    let!(:phase) { add_phase(:proposal_phase, 1, proposals_count: 5, unique_participants: 4) }
+
+    before do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+      ProjektPressSetting.create!(projekt: projekt, content: { "headline" => "Gespeichert" },
+                                  texts: { "press_release" => { "status" => "done", "text" => "Fertiger Text" } })
+      evaluation.update!(status: :processing, data: {})
+    end
+
+    it "keeps the saved figures, the graphics and the texts usable" do
+      get path
+
+      expect(response).to have_http_status(:ok)
+      expect(page).not_to have_text(t_de("no_evaluation"))
+      expect(page).to have_field("content[headline]", with: "Gespeichert")
+      expect(page).to have_css("#press-graphics")
+      expect(page).to have_css("#press-texts textarea", text: "Fertiger Text")
+    end
+  end
+
   describe "the publication switches" do
     let!(:proposal) { add_phase(:proposal_phase, 1, proposals_count: 5) }
     let!(:budget) { add_phase(:budget_phase, 2, investments_count: 8) }
+    let(:tab_form_action) { update_evaluation_visibility_adm_projekts_projekt_path(projekt, return_to: "press") }
 
     it "embeds the visibility form with every phase and its sections" do
       get path
 
-      form = page.find("form[action='#{update_evaluation_visibility_adm_projekts_projekt_path(projekt)}']")
+      form = page.find("form[action='#{tab_form_action}']")
       expect(form).to have_css("input[type=checkbox][name^='projekt_phase_evaluation_visibilities[#{proposal.id}]']")
       expect(form).to have_css("input[type=checkbox][name^='projekt_phase_evaluation_visibilities[#{budget.id}]']")
       expect(form["data-controller"]).to include("adm--visibility-autosave")
@@ -266,7 +290,7 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       budget.build_projekt_phase_evaluation_visibility(show_kpis: true, show_timeline: true).save!
 
       get path
-      form = page.find("form[action='#{update_evaluation_visibility_adm_projekts_projekt_path(projekt)}']")
+      form = page.find("form[action='#{tab_form_action}']")
       fields = {}
       form.all("input[type=checkbox]").each do |box|
         fields[box[:name]] = box[:checked].present? ? "1" : "0"
@@ -289,11 +313,27 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       expect([proposal_row.show_kpis, proposal_row.show_ranking, proposal_row.show_timeline]).to eq([true, true, true])
       expect([budget_row.show_kpis, budget_row.show_timeline, budget_row.show_questions]).to eq([true, true, false])
     end
+
+    # M14: a save without JS returns to the page it came from
+    it "returns a save without JS to the press tab" do
+      patch tab_form_action, params: { projekt_phase_evaluation_visibilities: { proposal.id => { show_kpis: "1" } } }
+
+      expect(response).to redirect_to(press_adm_projekts_projekt_path(projekt, anchor: "press-publish"))
+    end
+
+    it "returns other saves without JS to the visibility page, whatever else return_to says" do
+      [nil, "https://evil.example", "evaluation"].each do |return_to|
+        patch update_evaluation_visibility_adm_projekts_projekt_path(projekt, return_to: return_to),
+              params: { projekt_phase_evaluation_visibilities: { proposal.id => { show_kpis: "1" } } }
+
+        expect(response).to redirect_to(evaluation_visibility_adm_projekts_projekt_path(projekt))
+      end
+    end
   end
 
   describe "the press figures" do
     let(:content_path) { update_press_content_adm_projekts_projekt_path(projekt) }
-    let!(:phase) { add_phase(:proposal_phase, 1, proposals_count: 5) }
+    let!(:phase) { add_phase(:proposal_phase, 1, proposals_count: 5, unique_participants: 12) }
 
     it "shows the prefill from the evaluation with the suggestion note" do
       get path
@@ -401,24 +441,33 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
     end
   end
 
-  describe "the slots for the graphics and texts" do
+  # M11: the sections are rendered directly, no slot lookup
+  describe "the graphics and texts sections" do
     before { add_phase(:proposal_phase, 1, proposals_count: 5) }
 
-    it "renders the graphics and texts partials when they exist" do
-      resolver = ActionView::FixtureResolver.new(
-        "adm/projekts/projekts/press/_graphics.html.erb" => "<p id='slot-graphics'>G</p>",
-        "adm/projekts/projekts/press/_texts.html.erb" => "<p id='slot-texts'>T</p>"
-      )
-      Adm::Projekts::ProjektsController.prepend_view_path(resolver)
+    it "renders the graphics and, with Consul AI, the texts" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
 
-      begin
-        get path
-      ensure
-        Adm::Projekts::ProjektsController.view_paths = Adm::Projekts::ProjektsController.view_paths.to_a - [resolver]
-      end
+      get path
 
-      expect(page).to have_css("#slot-graphics")
-      expect(page).to have_css("#slot-texts")
+      expect(page).to have_css("#press-graphics")
+      expect(page).to have_css("#press-press-graphics")
+      expect(page).to have_css("#press-texts")
+    end
+
+    it "leaves the texts out without Consul AI" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
+      get path
+
+      expect(page).to have_css("#press-graphics")
+      expect(page).not_to have_css("#press-texts")
+    end
+
+    it "does not look the partials up any more" do
+      template = Rails.root.join("app/views/adm/projekts/projekts/press.html.erb").read
+
+      expect(template).not_to include("lookup_context")
     end
   end
 end

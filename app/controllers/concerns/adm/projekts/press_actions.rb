@@ -1,8 +1,6 @@
 # The project tab „Presse & Veröffentlichung“: which phases feed the figures,
 # the embedded publication switches, the editable press figures and the
-# graphics drawn from them (press_graphic). The graphics sections and the
-# later parts of the tab (ZIPs, AI texts) render into partial slots of
-# press.html.erb.
+# graphics drawn from them (press_graphic), the ZIPs and the AI texts.
 #
 # Included by ProjektsController, which sets @projekt (find_projekt) and
 # @back_button_url. Reads are authorized with :show?, writes with :update?,
@@ -134,7 +132,7 @@ module Adm::Projekts::PressActions
   end
 
   # Saves the admin's own version of a text and checks its numbers and length
-  # again.
+  # again, against the draft's facts and what Consul holds; never the platform.
   def update_press_text
     authorize [:adm, :projekts, @projekt], :update?
     kind = press_text_kind
@@ -146,16 +144,18 @@ module Adm::Projekts::PressActions
     text = clean_press_text(text)
     content = press_content
     unverified = Press::TextDraft.new(@projekt, kind: kind, content: content)
-                                 .unverified_for(text, snapshot: content.text_entry(kind)&.dig("facts"))
+                                 .recheck(text, snapshot: content.text_entry(kind)&.dig("facts"))
     content.save_text!(kind, text, unverified: unverified)
 
     redirect_to press_path_for_texts, notice: t("#{PRESS_SCOPE}.content.saved")
   end
 
-  # The text of one kind as a Word document. 404 without a text.
+  # The text of one kind as a Word document. 404 without a text. A stored text
+  # stays downloadable without Consul AI (only drafting needs it), as in the
+  # press package.
   def press_text_docx
     authorize [:adm, :projekts, @projekt], :show?
-    kind = press_text_kind
+    kind = press_text_kind(require_ai: false)
     text = kind && press_content.text(kind)
     return head(:not_found) if text.blank?
 
@@ -171,12 +171,13 @@ module Adm::Projekts::PressActions
 
   private
 
-    # The kind of the request; nil (so: 404) for an unknown one and whenever
-    # Consul AI is not available.
-    def press_text_kind
+    # The kind of the request; nil (so: 404) for an unknown one and, unless
+    # require_ai is false, whenever Consul AI is not available.
+    def press_text_kind(require_ai: true)
       kind = params[:kind].to_s
+      return unless Press::TextDraft::KINDS.key?(kind)
 
-      kind if Ai::Settings.ai_available? && Press::TextDraft::KINDS.key?(kind)
+      kind if !require_ai || Ai::Settings.ai_available?
     end
 
     def press_path_for_texts
@@ -195,7 +196,7 @@ module Adm::Projekts::PressActions
     end
 
     def press_text_filename(kind)
-      "#{PRESS_TEXT_STEMS.fetch(kind)}-#{press_graphics.slug}.docx"
+      "#{PRESS_TEXT_STEMS.fetch(kind)}-#{press_graphics.slug}-#{Date.current.iso8601}.docx"
     end
 
     # Marks the kind running with a fresh run_id and queues the job; a failure

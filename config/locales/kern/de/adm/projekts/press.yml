@@ -26,6 +26,9 @@ de:
             dank:
               one: "Danke! %{number} Mensch hat mitgemacht."
               other: "Danke! %{number} Menschen haben mitgemacht."
+            dank_participations:
+              one: "Danke für %{number} Teilnahme!"
+              other: "Danke für %{number} Teilnahmen!"
           content:
             title: Zahlen für Grafiken und Texte
             naechste_schritte_hint: Was mit den Ergebnissen passiert und wann. Die KI schlägt hier nichts vor.
@@ -51,6 +54,13 @@ de:
               kennzahl: Kennzahl
               teilnahme: Teilnahme
               weiter: So geht es weiter
+            units:
+              people:
+                one: Mensch hat mitgemacht
+                other: Menschen haben mitgemacht
+              participations:
+                one: Teilnahme
+                other: Teilnahmen
             preview: Vorschau anzeigen
             download: Herunterladen
             download_all: Alle herunterladen (ZIP)
@@ -74,7 +84,7 @@ de:
             missing: "Nicht im Paket: %{names}."
           texts:
             title: Texte
-            hint: Entwürfe aus den gespeicherten Zahlen. An die KI gehen nur Zahlen, Titel, Zeitraum und „So geht es weiter“, keine Beiträge. Bitte vor der Veröffentlichung lesen und Zahlen prüfen.
+            hint: Entwürfe aus den gespeicherten Zahlen und der Auswertung. An die KI gehen nur Organisation, Projekttitel, Adresse der Projektseite, die gespeicherten Kennzahlen, Titel, Zeitraum und Zahlen der Phasen und „So geht es weiter“, keine Beiträge. Bitte vor der Veröffentlichung lesen und Zahlen prüfen.
             kinds:
               press_release: Pressemitteilung
               amtsblatt: Text fürs Amtsblatt
@@ -83,6 +93,7 @@ de:
             redraft: Neu entwerfen
             drafting: Entwurf wird erstellt …
             confirm_replace: Der bearbeitete Text wird durch einen neuen Entwurf ersetzt. Fortfahren?
+            confirm_redraft: Der Text wird durch einen neuen Entwurf ersetzt, nicht gespeicherte Änderungen gehen verloren. Fortfahren?
             replace_refused: Der bearbeitete Text bleibt erhalten. Ein neuer Entwurf ersetzt ihn nur nach Bestätigung.
             save: Speichern
             save_aria: "%{kind} speichern"

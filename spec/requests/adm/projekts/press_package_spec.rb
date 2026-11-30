@@ -18,7 +18,7 @@ describe "Project tab Presse & Veröffentlichung, ZIP downloads", type: :request
     evaluation.projekt_phase_evaluations.create!(
       projekt_phase: phase, status: :completed,
       data: { "phase_id" => phase.id, "phase_type" => phase.type, "phase_title" => phase.title,
-              "stats" => { "proposals_count" => 5 } }
+              "stats" => { "proposals_count" => 5, "unique_participants" => 12 } }
     )
     phase
   end
@@ -132,7 +132,7 @@ describe "Project tab Presse & Veröffentlichung, ZIP downloads", type: :request
     context "without anything to draw" do
       let(:saved_content) { nil }
 
-      before { evaluation.update!(data: { "totals" => { "total_participants" => 0 } }) }
+      before { phase.projekt_phase_evaluation.update!(data: phase.projekt_phase_evaluation.data.merge("stats" => { "proposals_count" => 5 })) }
 
       it "redirects with graphics.unavailable without starting Chrome" do
         get social_path
@@ -286,7 +286,7 @@ describe "Project tab Presse & Veröffentlichung, ZIP downloads", type: :request
       let(:saved_content) { nil }
 
       before do
-        evaluation.update!(data: { "totals" => { "total_participants" => 0 } })
+        phase.projekt_phase_evaluation.update!(data: phase.projekt_phase_evaluation.data.merge("stats" => { "proposals_count" => 5 }))
         save_texts("amtsblatt" => { "text" => "Amtlicher Text." })
       end
 
@@ -301,7 +301,7 @@ describe "Project tab Presse & Veröffentlichung, ZIP downloads", type: :request
     context "without anything to draw or write" do
       let(:saved_content) { nil }
 
-      before { evaluation.update!(data: { "totals" => { "total_participants" => 0 } }) }
+      before { phase.projekt_phase_evaluation.update!(data: phase.projekt_phase_evaluation.data.merge("stats" => { "proposals_count" => 5 })) }
 
       it "offers no ZIP" do
         get tab_path

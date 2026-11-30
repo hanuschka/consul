@@ -60,12 +60,27 @@ describe Press::Content do
       expect(content.selectable_phases).not_to include(other_type)
     end
 
-    it "is empty without a completed evaluation" do
-      projekt.projekt_evaluation.update!(status: :processing)
+    it "is empty without an evaluation that was ever completed" do
+      projekt.projekt_evaluation.update!(status: :processing, generated_at: nil)
       add_phase(:proposal_phase, 1, proposals_count: 5)
 
       expect(described_class.new(projekt).selectable_phases).to eq([])
       expect(described_class.new(projekt).evaluation_ready?).to be(false)
+    end
+
+    # M3: a regeneration resets the evaluation to pending/processing and clears
+    # its totals, but keeps the phase rows of the last completed run.
+    %i[pending processing failed].each do |status|
+      it "keeps the phases of the last completed run while the evaluation is #{status}" do
+        phase = add_phase(:proposal_phase, 1, proposals_count: 5, unique_participants: 4)
+        projekt.projekt_evaluation.update!(status: status, data: {})
+
+        fresh = described_class.new(projekt)
+
+        expect(fresh.evaluation_ready?).to be(true)
+        expect(fresh.selectable_phases).to eq([phase])
+        expect(fresh.participants_total).to eq(4)
+      end
     end
 
     it "is empty for a projekt without any evaluation" do
@@ -145,17 +160,61 @@ describe Press::Content do
     end
   end
 
+  # I1: the selected phases' own participant counts, never the project total
+  # (which ignores the selection and counts voting and comment phases as 0).
   describe "#participants_total" do
-    it "reads the stored project total" do
-      expect(content.participants_total).to eq(3)
+    let(:total_participants) { 999 }
+
+    it "sums each selected phase's own participant key" do
+      add_phase(:proposal_phase, 1, proposals_count: 5, unique_participants: 3)
+      add_phase(:budget_phase, 2, investments_count: 2, unique_participants: 4)
+      add_phase(voting_type, 3, participants_count: 9)
+      add_phase(:projekt_phase, 4, { comments_count: 30, unique_commenters: 7 }, type: "ProjektPhase::CommentPhase")
+      add_phase(:mitmachbox_phase, 5, responses_total: 40)
+
+      fresh = described_class.new(projekt)
+
+      expect(fresh.participants_total).to eq(3 + 4 + 9 + 7 + 40)
+      expect(fresh.participations?).to be(true)
     end
 
-    context "with a string total" do
-      let(:total_participants) { "12" }
+    it "counts the participants of a poll-only project" do
+      add_phase(voting_type, 1, participants_count: 9, polls_count: 1)
 
-      it "is an integer" do
-        expect(content.participants_total).to eq(12)
-      end
+      fresh = described_class.new(projekt)
+
+      expect(fresh.participants_total).to eq(9)
+      expect(fresh.participations?).to be(false)
+    end
+
+    it "follows the phase selection" do
+      proposal = add_phase(:proposal_phase, 1, proposals_count: 5, unique_participants: 3)
+      add_phase(voting_type, 2, participants_count: 9)
+      ProjektPressSetting.create!(projekt: projekt, phase_ids: [proposal.id])
+
+      fresh = described_class.new(projekt)
+
+      expect(fresh.participants_total).to eq(3)
+      expect(fresh.participations?).to be(false)
+    end
+
+    it "is a count of people while only one selected phase counts anybody" do
+      add_phase(:proposal_phase, 1, proposals_count: 5, unique_participants: 3)
+      add_phase(voting_type, 2, participants_count: 0)
+
+      expect(described_class.new(projekt).participations?).to be(false)
+    end
+
+    it "reads a count stored as digits and ignores anything else" do
+      add_phase(:proposal_phase, 1, proposals_count: 5, unique_participants: " 12 ")
+      add_phase(voting_type, 2, participants_count: "viele")
+
+      expect(described_class.new(projekt).participants_total).to eq(12)
+    end
+
+    it "is 0 without selected phases" do
+      expect(content.participants_total).to eq(0)
+      expect(content.participations?).to be(false)
     end
   end
 
@@ -181,6 +240,7 @@ describe Press::Content do
       let(:evaluation_status) { :processing }
 
       it "is the empty skeleton" do
+        evaluation.update!(generated_at: nil)
         add_phase(:proposal_phase, 1, proposals_count: 5)
 
         expect(described_class.new(projekt).values).to eq(
@@ -191,25 +251,33 @@ describe Press::Content do
     end
 
     context "with a completed evaluation" do
-      before do
-        add_phase(:proposal_phase, 1, proposals_count: 5)
-        add_phase(voting_type, 2, participants_count: 9)
-      end
+      let(:proposal_participants) { 3 }
+      let(:voting_participants) { 9 }
 
-      it "prefills headline, Dank, one figure per phase and an empty next-steps text" do
+      let!(:proposal) { add_phase(:proposal_phase, 1, proposals_count: 5, unique_participants: proposal_participants) }
+      let!(:voting) { add_phase(voting_type, 2, participants_count: voting_participants) }
+
+      it "prefills headline, Dank (participations of several phases), one figure per phase and an empty next-steps text" do
         values = described_class.new(projekt).values
 
         expect(values).to eq(
           "headline" => "Das haben Sie gesagt",
-          "dank" => "Danke! 3 Menschen haben mitgemacht.",
+          "dank" => "Danke für 12 Teilnahmen!",
           "kennzahlen" => [{ "value" => "5", "label" => "Vorschläge" }, { "value" => "9", "label" => "Teilnehmende" }],
           "naechste_schritte" => ""
         )
         expect(described_class.new(projekt).saved?).to be(false)
       end
 
+      it "counts people when one phase is selected" do
+        ProjektPressSetting.create!(projekt: projekt, phase_ids: [voting.id])
+
+        expect(described_class.new(projekt).values["dank"]).to eq("Danke! 9 Menschen haben mitgemacht.")
+      end
+
       context "with a single participant" do
-        let(:total_participants) { 1 }
+        let(:voting_participants) { 0 }
+        let(:proposal_participants) { 1 }
 
         it "uses the singular" do
           expect(described_class.new(projekt).values["dank"]).to eq("Danke! 1 Mensch hat mitgemacht.")
@@ -217,7 +285,8 @@ describe Press::Content do
       end
 
       context "without participants" do
-        let(:total_participants) { 0 }
+        let(:proposal_participants) { 0 }
+        let(:voting_participants) { 0 }
 
         it "leaves the Dank empty" do
           expect(described_class.new(projekt).values["dank"]).to eq("")
@@ -352,6 +421,32 @@ describe Press::Content do
       expect(fresh.figure_options.size).to eq(2)
     end
 
+    # M6: a 200 with a JSON content type and a broken body
+    it "keeps the other figures when the platform's answer is no JSON" do
+      allow(reports_resource).to receive(:find).and_raise(JSON::ParserError, "unexpected token")
+
+      fresh = described_class.new(projekt)
+
+      expect(fresh.values["kennzahlen"].map { |figure| figure["label"] }).to eq(%w[Vorschläge Antworten])
+    end
+
+    # M4: the job reads facts (phase_figures) after values (figure_options)
+    it "asks the platform once per phase, however often its figures are read" do
+      fresh = described_class.new(projekt)
+      fresh.figure_options
+      fresh.phase_figures(mitmachbox)
+      fresh.phase_figures(mitmachbox)
+
+      expect(reports_resource).to have_received(:find).once
+    end
+
+    it "leaves the platform out of a phase's figures on request" do
+      fresh = described_class.new(projekt)
+
+      expect(fresh.phase_figures(mitmachbox, platform: false)).to eq([{ "value" => "40", "label" => "Antworten" }])
+      expect(reports_resource).not_to have_received(:find)
+    end
+
     context "with two Mitmachbox phases and an unreachable platform" do
       let!(:second_mitmachbox) { add_phase(:mitmachbox_phase, 3, { responses_total: 8 }, mitmachbox_survey_id: 9) }
 
@@ -432,6 +527,7 @@ describe Press::Content do
 
         fresh = described_class.new(projekt)
 
+        # the project total is not read at all (the phase holds no participant key)
         expect(fresh.participants_total).to eq(0)
         expect(fresh.values["dank"]).to eq("")
         expect(fresh.values["kennzahlen"]).to eq([{ "value" => "5", "label" => "Vorschläge" }])
@@ -463,11 +559,13 @@ describe Press::Content do
       expect(described_class.new(projekt).figure_options.first).to include("value" => "7", "label" => "Vorschläge")
     end
 
-    it "reads a total of participants stored as a number or digits" do
-      evaluation.update_column(:data, { "totals" => { "total_participants" => 4.0 } })
+    it "reads a phase's participants stored as a number or digits" do
+      phase.projekt_phase_evaluation.update_column(:data, { "phase_type" => phase.type,
+                                                            "stats" => { "unique_participants" => 4.0 } })
       expect(described_class.new(projekt).participants_total).to eq(4)
 
-      evaluation.update_column(:data, { "totals" => { "total_participants" => "6" } })
+      phase.projekt_phase_evaluation.update_column(:data, { "phase_type" => phase.type,
+                                                            "stats" => { "unique_participants" => "6" } })
       expect(described_class.new(projekt).participants_total).to eq(6)
     end
   end

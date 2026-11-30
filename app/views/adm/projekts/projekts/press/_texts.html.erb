@@ -35,6 +35,7 @@
           </div>
         <% end %>
 
+        <%# Redrafting over any text asks first, so typing that is not saved yet is never lost unasked. %>
         <div class="mb-3">
           <%= render Adm::AiActionButtonComponent.new(
             url: press_text_draft_adm_projekts_projekt_path(@projekt, kind: kind, confirm: (1 if edited)),
@@ -43,7 +44,7 @@
             style: :secondary,
             processing_text: t("#{scope}.drafting"),
             status_url: press_text_status_adm_projekts_projekt_path(@projekt, kind: kind),
-            confirm: (t("#{scope}.confirm_replace") if edited),
+            confirm: (edited ? t("#{scope}.confirm_replace") : t("#{scope}.confirm_redraft") if text.present?),
             loading: status == "running"
           ) %>
         </div>

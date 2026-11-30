@@ -26,6 +26,9 @@ en:
             dank:
               one: "Thank you! %{number} person took part."
               other: "Thank you! %{number} people took part."
+            dank_participations:
+              one: "Thank you for %{number} participation!"
+              other: "Thank you for %{number} participations!"
           content:
             title: Figures for graphics and texts
             naechste_schritte_hint: What happens with the results and when. The AI does not suggest anything here.
@@ -51,6 +54,13 @@ en:
               kennzahl: Key figure
               teilnahme: Participation
               weiter: What happens next
+            units:
+              people:
+                one: person took part
+                other: people took part
+              participations:
+                one: participation
+                other: participations
             preview: Show preview
             download: Download
             download_all: Download all (ZIP)
@@ -74,7 +84,7 @@ en:
             missing: "Not in the package: %{names}."
           texts:
             title: Texts
-            hint: Drafts from the saved figures. Only figures, titles, period and "What happens next" go to the AI, no contributions. Please read them and check the figures before publishing.
+            hint: Drafts from the saved figures and the evaluation. Only the organisation, project title, project page address, the saved key figures, the titles, periods and figures of the phases and "What happens next" go to the AI, no contributions. Please read them and check the figures before publishing.
             kinds:
               press_release: Press release
               amtsblatt: Text for the official gazette
@@ -83,6 +93,7 @@ en:
             redraft: Draft again
             drafting: Draft is being created …
             confirm_replace: The edited text will be replaced by a new draft. Continue?
+            confirm_redraft: The text will be replaced by a new draft, unsaved changes will be lost. Continue?
             replace_refused: The edited text was kept. A new draft replaces it only after confirmation.
             save: Save
             save_aria: "Save %{kind}"

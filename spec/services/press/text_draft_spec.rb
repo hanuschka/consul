@@ -22,6 +22,7 @@ describe Press::TextDraft do
         "phase_id" => phase.id, "phase_type" => phase.type, "phase_title" => phase.title,
         "stats" => {
           "proposals_count" => 57,
+          "unique_participants" => 12,
           "top_comments" => [{ "body" => "GEHEIMER KOMMENTAR" }],
           "top_proposals" => [{ "title" => "GEHEIMER VORSCHLAG" }],
           "top_investments" => [{ "title" => "GEHEIME INVESTITION" }],
@@ -93,6 +94,7 @@ describe Press::TextDraft do
         "projektseite" => "https://beteiligung.example/neue-bibliothek",
         "so_geht_es_weiter" => "Der Rat entscheidet im Januar.",
         "teilnehmende_gesamt" => 12,
+        "teilnehmende_einheit" => "Menschen",
         "kennzahlen" => [{ "wert" => "57", "beschriftung" => "Vorschläge" }],
         "phasen" => [
           { "phase" => "Ideensammlung", "art" => "Vorschläge", "zeitraum" => ["12.10.2026", "02.11.2026"],
@@ -113,9 +115,32 @@ describe Press::TextDraft do
     context "without saved content" do
       let(:saved_content) { nil }
 
-      it "has no next steps and uses the evaluation's own figures" do
+      # M1: saved figures only, as for the graphics; the phase's own figure stays
+      it "has no next steps and no press figures, never the evaluation's unsaved suggestion" do
         expect(facts["so_geht_es_weiter"]).to be_nil
-        expect(facts["kennzahlen"]).to eq([{ "wert" => "57", "beschriftung" => "Vorschläge" }])
+        expect(facts["kennzahlen"]).to eq([])
+        expect(facts["phasen"].first["kennzahlen"]).to eq([{ "wert" => "57", "beschriftung" => "Vorschläge" }])
+      end
+    end
+
+    # I1: several counting phases sum up participations, not people
+    context "with two phases that count participants" do
+      before do
+        other = create(:projekt_phase, :voting_phase, projekt: projekt, active: true, given_order: 2,
+                                                      phase_tab_name: "Abstimmung")
+        evaluation.projekt_phase_evaluations.create!(
+          projekt_phase: other, status: :completed,
+          data: { "phase_id" => other.id, "phase_type" => other.type, "phase_title" => other.title,
+                  "stats" => { "participants_count" => 30 } }
+        )
+      end
+
+      it "gives the sum with the unit Teilnahmen" do
+        expect(facts).to include("teilnehmende_gesamt" => 42, "teilnehmende_einheit" => "Teilnahmen")
+      end
+
+      it "tells the model to write Teilnahmen, not people" do
+        expect(described_class::BASE_INSTRUCTIONS).to include("teilnehmende_einheit", "schreibe dann „Teilnahmen“ und nie")
       end
     end
 
@@ -124,6 +149,29 @@ describe Press::TextDraft do
 
       it "has no project page address" do
         expect(facts["projektseite"]).to be_nil
+      end
+
+      # M2: no instruction to name a link that does not exist
+      it "asks for no link in any kind's instructions" do
+        described_class::KINDS.each_key do |each_kind|
+          text = described_class.new(projekt, kind: each_kind).instructions
+
+          expect(text).not_to include("Mehr Informationen unter", "Weitere Informationen finden Sie unter",
+                                      "Adresse aus projektseite")
+          expect(text).to include(described_class::NO_LINK_INSTRUCTION)
+        end
+      end
+    end
+
+    it "asks for the link to the project page when there is an address" do
+      {
+        "press_release" => "Mehr Informationen unter", "amtsblatt" => "Weitere Informationen finden Sie unter",
+        "social_post" => "Die letzte Zeile ist die Adresse aus projektseite"
+      }.each do |each_kind, phrase|
+        text = described_class.new(projekt, kind: each_kind).instructions
+
+        expect(text).to include(phrase)
+        expect(text).not_to include(described_class::NO_LINK_INSTRUCTION)
       end
     end
 
@@ -449,32 +497,56 @@ describe Press::TextDraft do
     end
   end
 
-  describe "#unverified_for with the facts of the draft (snapshot)" do
+  # M4: an edit is rechecked against the draft's facts and what Consul holds,
+  # never against the platform.
+  describe "#recheck" do
     let(:snapshot) { { "teilnehmende_gesamt" => 999 } }
 
     it "backs a number by the snapshot" do
-      expect(draft.unverified_for("999 Teilnehmende #{prose(2000)}")).to eq ["text"]
-      expect(draft.unverified_for("999 Teilnehmende #{prose(2000)}", snapshot: snapshot)).to eq []
+      expect(draft.recheck("999 Teilnehmende #{prose(2000)}", snapshot: nil)).to eq ["text"]
+      expect(draft.recheck("999 Teilnehmende #{prose(2000)}", snapshot: snapshot)).to eq []
     end
 
-    it "still backs a number the current facts hold, which the snapshot lacks" do
-      expect(draft.unverified_for("57 Vorschläge #{prose(2000)}", snapshot: snapshot)).to eq []
+    it "still backs a number Consul holds now, which the snapshot lacks" do
+      expect(draft.recheck("57 Vorschläge von 12 #{prose(2000)}", snapshot: snapshot)).to eq []
     end
 
-    it "flags a number neither of them backs" do
-      expect(draft.unverified_for("998 Teilnehmende #{prose(2000)}", snapshot: snapshot)).to eq ["text"]
-    end
-
-    it "does not build the current facts while the snapshot backs everything" do
-      expect(Press::Content).not_to receive(:new)
-      fresh = described_class.new(projekt, kind: kind, content: instance_double(Press::Content))
-
-      expect(fresh.unverified_for("999 Teilnehmende #{prose(2000)}", snapshot: snapshot)).to eq []
+    it "flags a number neither of them backs, and the length" do
+      expect(draft.recheck("998 Teilnehmende #{prose(2000)}", snapshot: snapshot)).to eq ["text"]
+      expect(draft.recheck("57 Vorschläge", snapshot: snapshot)).to eq ["length"]
     end
 
     it "ignores an empty or odd snapshot" do
-      expect(draft.unverified_for("999 #{prose(2000)}", snapshot: {})).to eq ["text"]
-      expect(draft.unverified_for("999 #{prose(2000)}", snapshot: "x")).to eq ["text"]
+      expect(draft.recheck("999 #{prose(2000)}", snapshot: {})).to eq ["text"]
+      expect(draft.recheck("999 #{prose(2000)}", snapshot: "x")).to eq ["text"]
+    end
+
+    context "with a Mitmachbox phase whose figures come from the platform" do
+      let(:reports) do
+        instance_double(Mitmachbox::Resources::Reports, find: {
+                          "insights" => { "status" => "approved",
+                                          "content" => { "headline" => [{ "value" => "412", "label" => "Stimmen" }] } }
+                        })
+      end
+
+      before do
+        allow(Mitmachbox).to receive(:configured?).and_return(true)
+        allow(Mitmachbox::Client).to receive(:new).and_return(instance_double(Mitmachbox::Client, reports: reports))
+        box = create(:mitmachbox_phase, projekt: projekt, active: true, given_order: 2, mitmachbox_survey_id: "7")
+        evaluation.projekt_phase_evaluations.create!(
+          projekt_phase: box, status: :completed,
+          data: { "phase_id" => box.id, "phase_type" => box.type, "stats" => { "responses_total" => 40 } }
+        )
+      end
+
+      it "never asks the platform, with or without a snapshot" do
+        text = "40 Antworten #{prose(2000)}"
+
+        expect(draft.recheck(text, snapshot: nil)).to eq []
+        expect(draft.recheck("412 Stimmen #{prose(2000)}", snapshot: { "wert" => "412" })).to eq []
+        expect(draft.recheck("412 Stimmen #{prose(2000)}", snapshot: nil)).to eq ["text"]
+        expect(Mitmachbox::Client).not_to have_received(:new)
+      end
     end
   end
 

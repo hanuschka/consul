@@ -472,9 +472,12 @@ export default class LeafletAdapter extends BaseAdapter {
                       feature.properties?.color ||
                       instance.defaultFeatureColor
         var markerTitle = feature.properties?.feature_category_name || "Kartenmarkierung"
-        return L.marker(latlng, {
-          icon: instance.createMarkerIcon(color, feature.properties?.feature_icon_name, markerTitle, feature)
-        })
+        // A marker that can be moved is a pin with a tip.
+        const icon = editable && !feature.properties?.feature_icon_url ?
+          instance.createPinIcon(color, feature.properties?.feature_icon_name, markerTitle) :
+          instance.createMarkerIcon(color, feature.properties?.feature_icon_name, markerTitle, feature)
+
+        return L.marker(latlng, { icon })
       },
 
       style(feature) {
@@ -576,16 +579,36 @@ export default class LeafletAdapter extends BaseAdapter {
       return this.masterportalDotIcon(dotColor)
     }
 
+    // The round dot of an entry, centred on its location. Popups open 30px
+    // above the anchor of their marker; the popup anchor brings that down to
+    // the upper edge of the dot.
+    return L.divIcon({
+      className: "map-marker",
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, 15],
+      html: this.markerIconHtml(color, iconName, title)
+    })
+  }
+
+  // The pin for a marker that is placed or moved: its tip marks the spot, 8px
+  // below the dot. The marker itself ends above the spot, so a click there
+  // still reaches the map.
+  createPinIcon(color, iconName, title) {
+    return window.L.divIcon({
+      className: "map-marker -pin",
+      iconSize: [30, 30],
+      iconAnchor: [15, 38],
+      html: this.markerIconHtml(color, iconName, title)
+    })
+  }
+
+  markerIconHtml(color, iconName, title) {
     color = color || getBrandColor()
     iconName = iconName || "circle"
     title = title || "Kartenmarkierung"
 
-    return L.divIcon({
-      className: "map-marker",
-      iconSize: [30, 30],
-      iconAnchor: [15, 40],
-      html: `<div class="map-icon icon-${iconName}" role="img" aria-label="${title}" title="${title}" style="background-color: ${color}"></div>`
-    })
+    return `<div class="map-icon icon-${iconName}" role="img" aria-label="${title}" title="${title}" style="background-color: ${color}"></div>`
   }
 
   isMasterportalFeature(feature) {
@@ -740,7 +763,7 @@ export default class LeafletAdapter extends BaseAdapter {
     // Render initial center marker at current map center
     const initialCenter = map.getCenter()
     instance.setCenterMarker = L.marker([initialCenter.lat, initialCenter.lng], {
-      icon: instance.createMarkerIcon(getBrandColor())
+      icon: instance.createPinIcon(getBrandColor())
     }).addTo(map)
 
     const SetCenterControl = L.Control.extend({
@@ -782,7 +805,7 @@ export default class LeafletAdapter extends BaseAdapter {
             instance.setCenterMarker.setLatLng([lat, lng])
           } else {
             instance.setCenterMarker = L.marker([lat, lng], {
-              icon: instance.createMarkerIcon(getBrandColor())
+              icon: instance.createPinIcon(getBrandColor())
             }).addTo(map)
           }
 
@@ -866,7 +889,7 @@ export default class LeafletAdapter extends BaseAdapter {
     this.map.pm.setLang("de")
     this.map.pm.setGlobalOptions({
       markerStyle: {
-        icon: this.createMarkerIcon(this.defaultFeatureColor)
+        icon: this.createPinIcon(this.defaultFeatureColor)
       },
       pathOptions: {
         weight: 2,
@@ -1002,7 +1025,7 @@ export default class LeafletAdapter extends BaseAdapter {
     // Update Geoman global options
     this.map.pm.setGlobalOptions({
       markerStyle: {
-        icon: this.createMarkerIcon(color || this.defaultFeatureColor, iconName)
+        icon: this.createPinIcon(color || this.defaultFeatureColor, iconName)
       },
       pathOptions: {
         color: color || this.defaultFeatureColor,

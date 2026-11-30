@@ -632,7 +632,7 @@ export default class MapboxAdapter extends BaseAdapter {
       paint: { "text-color": "#ffffff" }
     })
 
-    // Individual points as DOM markers (pin-shaped, matching Leaflet style)
+    // Individual points as DOM markers (round dots, matching Leaflet style)
     this.readOnlyMarkers = {}
     this.readOnlyMarkersOnScreen = {}
 
@@ -658,7 +658,7 @@ export default class MapboxAdapter extends BaseAdapter {
           el.className = "map-marker"
           el.innerHTML = `<div class="map-icon icon-${iconName}" style="background-color: ${color}"></div>`
 
-          marker = new mapboxgl.Marker({ element: el, anchor: "bottom" })
+          marker = new mapboxgl.Marker({ element: el, anchor: "center" })
             .setLngLat(coords)
           this.readOnlyMarkers[id] = marker
         }
@@ -746,7 +746,7 @@ export default class MapboxAdapter extends BaseAdapter {
       if (!this.map.getSource("admin-features")) {
         const formatted = this.formatFeatures(features)
 
-        // Admin point markers as DOM elements (red pins)
+        // Admin point markers as DOM elements (red dots)
         formatted.features
           .filter(f => f.geometry.type === "Point")
           .forEach(feature => {
@@ -755,7 +755,7 @@ export default class MapboxAdapter extends BaseAdapter {
             el.className = "map-marker"
             el.innerHTML = '<div class="map-icon icon-circle" style="background-color: #ff0000"></div>'
 
-            new mapboxgl.Marker({ element: el, anchor: "bottom" })
+            new mapboxgl.Marker({ element: el, anchor: "center" })
               .setLngLat([lng, lat])
               .addTo(this.map)
           })

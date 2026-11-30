@@ -14,7 +14,7 @@ class Adm::Offers::ProvidersController < Adm::Offers::BaseController
       ).call
     )
 
-    @breadcrumbs = [{ name: t("adm.offers.providers.index.title"), icon: "badge" }]
+    @breadcrumbs = [{ name: t("adm.offers.providers.index.title"), icon: "storefront" }]
   end
 
   def new
@@ -65,7 +65,7 @@ class Adm::Offers::ProvidersController < Adm::Offers::BaseController
 
     def prepare_form(title)
       @breadcrumbs = [
-        { name: t("adm.offers.providers.index.title"), url: adm_offers_providers_path, icon: "badge" },
+        { name: t("adm.offers.providers.index.title"), url: adm_offers_providers_path, icon: "storefront" },
         { name: title }
       ]
     end

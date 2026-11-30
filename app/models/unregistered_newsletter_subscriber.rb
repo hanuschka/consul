@@ -12,7 +12,7 @@ class UnregisteredNewsletterSubscriber < ApplicationRecord
   scope :confirmed, -> {
     where(confirmed: true)
   }
-  scope :expired, -> { where(confirmed: false).where(created_at: ...CONFIRMATION_PERIOD.ago) }
+  scope :expired, -> { where(confirmed: [false, nil]).where(created_at: ...CONFIRMATION_PERIOD.ago) }
   scope :not_expired, -> { where(confirmed: true).or(where(created_at: CONFIRMATION_PERIOD.ago..)) }
 
   def not_confirmed?

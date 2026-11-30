@@ -25,6 +25,13 @@ describe "Signing up for the newsletter without an account", type: :request do
       expect(response.body).to include "guest@example.org"
     end
 
+    it "answers with valid JavaScript whatever was typed" do
+      post_sign_up("bot\\\n\"mail")
+
+      expect(response.body).not_to include "bot\\\n"
+      expect(response.body).to include "bot\\\\\\n"
+    end
+
     it "stores nothing and sends nothing when the hidden field is filled in" do
       open_start_page
 

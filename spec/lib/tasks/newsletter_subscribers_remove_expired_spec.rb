@@ -11,7 +11,12 @@ describe "newsletter_subscribers:remove_expired" do
     confirmed = UnregisteredNewsletterSubscriber.create!(email: "anna@example.org", confirmed: true,
                                                          created_at: 1.year.ago)
 
+    unknown = UnregisteredNewsletterSubscriber.create!(email: "unknown@example.org", created_at: 15.days.ago)
+    unknown.update_column(:confirmed, nil)
+
     task.invoke
+
+    expect(UnregisteredNewsletterSubscriber.exists?(unknown.id)).to be false
 
     expect(UnregisteredNewsletterSubscriber.where(id: [expired.id, pending.id, confirmed.id]))
       .to contain_exactly(pending, confirmed)

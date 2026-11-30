@@ -97,6 +97,38 @@ class Mitmachbox::Client
     @print_orders ||= Mitmachbox::Resources::PrintOrders.new(self)
   end
 
+  def running_surveys
+    @running_surveys ||= Mitmachbox::Resources::RunningSurveys.new(self)
+  end
+
+  def response_activity
+    @response_activity ||= Mitmachbox::Resources::ResponseActivity.new(self)
+  end
+
+  def alerts
+    @alerts ||= Mitmachbox::Resources::Alerts.new(self)
+  end
+
+  def loan_summary
+    @loan_summary ||= Mitmachbox::Resources::LoanSummary.new(self)
+  end
+
+  def box_requests
+    @box_requests ||= Mitmachbox::Resources::BoxRequests.new(self)
+  end
+
+  def return_labels
+    @return_labels ||= Mitmachbox::Resources::ReturnLabels.new(self)
+  end
+
+  def dauertafel
+    @dauertafel ||= Mitmachbox::Resources::Dauertafel.new(self)
+  end
+
+  def notification_settings
+    @notification_settings ||= Mitmachbox::Resources::NotificationSettings.new(self)
+  end
+
   def windows
     @windows ||= Mitmachbox::Resources::Windows.new(self)
   end
@@ -105,13 +137,16 @@ class Mitmachbox::Client
     @wifi_networks ||= Mitmachbox::Resources::WifiNetworks.new(self)
   end
 
-  def get(path, query: nil)
-    perform(:get, path, query:)
+  # acting: true sends the acting headers on a read too, for the calls the
+  # platform answers per Consul admin (GET /membership). It needs an acting
+  # user, as a write does.
+  def get(path, query: nil, acting: false)
+    perform(:get, path, query:, acting:)
   end
 
   # read_timeout overrides the default for a file the platform renders first.
-  def get_raw(path, query: nil, read_timeout: nil)
-    perform(:get, path, query:, raw: true, read_timeout:)
+  def get_raw(path, query: nil, read_timeout: nil, acting: false)
+    perform(:get, path, query:, raw: true, read_timeout:, acting:)
   end
 
   # read_timeout overrides the default for a call the platform answers only
@@ -147,14 +182,14 @@ class Mitmachbox::Client
 
   private
 
-    def perform(verb, path, query: nil, body: nil, raw: false, multipart: nil, read_timeout: nil)
-      ensure_acting_user!(verb, path)
+    def perform(verb, path, query: nil, body: nil, raw: false, multipart: nil, read_timeout: nil, acting: false)
+      ensure_acting_user!(verb, path, acting:)
 
-      response = execute(verb, path, query:, body:, multipart:, read_timeout:)
+      response = execute(verb, path, query:, body:, multipart:, read_timeout:, acting:)
 
       if response.code == 401
         Mitmachbox::TokenProvider.invalidate!
-        response = execute(verb, path, query:, body:, multipart:, read_timeout:)
+        response = execute(verb, path, query:, body:, multipart:, read_timeout:, acting:)
       end
 
       handle_response(response, context: path, raw:)
@@ -164,8 +199,8 @@ class Mitmachbox::Client
       raise Mitmachbox::ConnectionError, "Mitmachbox request failed: #{e.class}"
     end
 
-    def execute(verb, path, query:, body:, multipart: nil, read_timeout: nil)
-      request_options = { headers: headers_for(verb, json: multipart.nil?) }
+    def execute(verb, path, query:, body:, multipart: nil, read_timeout: nil, acting: false)
+      request_options = { headers: headers_for(verb, json: multipart.nil?, acting:) }
       request_options[:query] = query if query.present?
       request_options[:body] = body.to_json unless body.nil?
       request_options[:read_timeout] = read_timeout if read_timeout
@@ -198,20 +233,18 @@ class Mitmachbox::Client
       "#{Mitmachbox.base_url}/api/manage/v1/orgs/#{Mitmachbox.org_id}#{path}"
     end
 
-    def headers_for(verb, json: true)
+    def headers_for(verb, json: true, acting: false)
       headers = {
         "Authorization" => "Bearer #{Mitmachbox::TokenProvider.access_token}",
         "Accept" => "application/json"
       }
 
-      if mutating?(verb)
-        headers["Content-Type"] = "application/json" if json
-        return headers if @anonymous
+      headers["Content-Type"] = "application/json" if mutating?(verb) && json
+      return headers unless acting || (mutating?(verb) && !@anonymous)
 
-        headers["X-Acting-External-Id"] = @acting_user.id.to_s
-        headers["X-Acting-External-Name"] = @acting_user.name if @acting_user.name.present?
-        headers["X-Acting-External-Email"] = @acting_user.email if @acting_user.email.present?
-      end
+      headers["X-Acting-External-Id"] = @acting_user.id.to_s
+      headers["X-Acting-External-Name"] = @acting_user.name if @acting_user.name.present?
+      headers["X-Acting-External-Email"] = @acting_user.email if @acting_user.email.present?
 
       headers
     end
@@ -237,11 +270,13 @@ class Mitmachbox::Client
       MUTATING_VERBS.include?(verb)
     end
 
-    def ensure_acting_user!(verb, path)
-      return unless mutating?(verb)
-      return if @anonymous
+    # A write needs an acting user unless the client is anonymous (citizen
+    # answers). An acting read always needs one, anonymous or not.
+    def ensure_acting_user!(verb, path, acting: false)
+      return unless acting || mutating?(verb)
+      return if @anonymous && !acting
       return if @acting_user.present?
 
-      raise Mitmachbox::Error, "acting_user is required for mutating requests (#{verb.to_s.upcase} #{path})"
+      raise Mitmachbox::Error, "acting_user is required for #{acting ? "acting" : "mutating"} requests (#{verb.to_s.upcase} #{path})"
     end
 end

@@ -12,6 +12,18 @@ describe Mitmachbox::Resources::PrintOrders do
     expect(client).to have_received(:get).with("/projects/7/print-orders")
   end
 
+  it "lists the orders of the whole organisation page by page" do
+    answer = { "data" => [], "meta" => { "total_pages" => 1 } }
+    allow(client).to receive(:get).and_return(answer)
+
+    expect(print_orders.list_all).to eq(answer)
+    expect(client).to have_received(:get).with("/print-orders", query: { page: 1 })
+
+    print_orders.list_all(page: 3)
+
+    expect(client).to have_received(:get).with("/print-orders", query: { page: 3 })
+  end
+
   it "creates an order" do
     attributes = { kind: "tafel", quantity: 2, delivery_address: "Weg 1", contact_name: "Ina" }
     allow(client).to receive(:post).and_return({ "id" => 9 })

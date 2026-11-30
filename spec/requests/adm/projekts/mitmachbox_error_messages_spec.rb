@@ -214,6 +214,65 @@ describe "Adm Mitmachbox error messages", type: :request do
     end
   end
 
+  describe "instance page codes" do
+    def error_with(api_code, details = nil, klass: Mitmachbox::ValidationError)
+      klass.new(api_code: api_code, api_message: "platform text", details: details)
+    end
+
+    def text_for(error, locale: :de)
+      I18n.with_locale(locale) { handler.send(:mitmachbox_error_message, error) }
+    end
+
+    {
+      "return_label_too_early" => "Ein Rücksendeschein lässt sich erst kurz vor Ende der Leihe erstellen.",
+      "loan_ended" => "Die Leihe ist schon beendet.",
+      "loan_unbounded" => "Diese Leihe hat kein Enddatum.",
+      "dhl_rejected" => "DHL hat den Rücksendeschein abgelehnt. Bitte die Adresse prüfen.",
+      "dhl_unavailable" => "DHL ist gerade nicht erreichbar. Bitte später noch einmal versuchen.",
+      "no_return_label" => "Für diese Box gibt es noch keinen Rücksendeschein.",
+      "invalid_source" => "Diese Art der Dauertafel gibt es nicht.",
+      "no_upload" => "Bitte zuerst eine PDF hochladen.",
+      "template_without_plate" => "Diese Vorlage braucht eine Platte.",
+      "too_many_files" => "Es sind höchstens sechs Bilder möglich.",
+      "invalid_brand_colors" => "Bitte gültige Farben angeben (#RRGGBB)."
+    }.each do |api_code, text|
+      it "maps #{api_code} to its text" do
+        expect(message_for(api_code)).to eq(text)
+      end
+
+      it "has an English text for #{api_code}" do
+        expect(message_for(api_code, locale: :en)).to be_present
+        expect(message_for(api_code, locale: :en)).not_to include("platform text")
+      end
+    end
+
+    it "keeps the existing texts of codes the instance page shares with the phase tabs" do
+      expect(message_for("email_required"))
+        .to eq("Für die Bestellbestätigung fehlt eine E-Mail-Adresse in Ihrem Consul-Konto.")
+      expect(message_for("tafel_text_overflow")).to eq("Ein Text ist für die Tafel zu lang. Bitte kürzen Sie ihn.")
+      expect(message_for("pdf_unavailable")).to eq(message_for("image_unavailable"))
+      expect(message_for("upload_busy")).to start_with("Gerade wird")
+    end
+
+    it "lists the platform errors of dauertafel_invalid" do
+      error = error_with("dauertafel_invalid", { "errors" => ["Kopfzeile fehlt", { "message" => "Claim zu lang" }] })
+
+      expect(text_for(error)).to eq("Die Dauertafel ist so nicht vollständig: Kopfzeile fehlt; Claim zu lang")
+    end
+
+    it "gives dauertafel_invalid without the colon when the details carry no errors" do
+      [nil, {}, { "errors" => [] }].each do |details|
+        expect(text_for(error_with("dauertafel_invalid", details))).to eq("Die Dauertafel ist so nicht vollständig.")
+      end
+    end
+
+    it "has an English text for dauertafel_invalid with and without details" do
+      expect(text_for(error_with("dauertafel_invalid", { "errors" => ["A", "B"] }), locale: :en)).to include("A; B")
+      expect(text_for(error_with("dauertafel_invalid"), locale: :en)).to be_present
+      expect(text_for(error_with("dauertafel_invalid"), locale: :en)).not_to include("platform text")
+    end
+  end
+
   it "falls back to the status-based text for unknown codes" do
     expect(message_for("something_new")).to include("platform text")
   end

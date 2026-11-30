@@ -48,7 +48,19 @@ module Adm::Projekts::MitmachboxErrorMessages
     "tafel_text_overflow" => "tafel_text_overflow",
     "not_a_foil_project" => "not_a_foil_project",
     "social_graphic_unavailable" => "graphic_unavailable",
-    "graphic_unavailable" => "graphic_unavailable"
+    "graphic_unavailable" => "graphic_unavailable",
+    "return_label_too_early" => "return_label_too_early",
+    "loan_ended" => "loan_ended",
+    "loan_unbounded" => "loan_unbounded",
+    "dhl_rejected" => "dhl_rejected",
+    "dhl_unavailable" => "dhl_unavailable",
+    "no_return_label" => "no_return_label",
+    "dauertafel_invalid" => "dauertafel_invalid",
+    "invalid_source" => "invalid_source",
+    "no_upload" => "no_upload",
+    "template_without_plate" => "template_without_plate",
+    "too_many_files" => "too_many_files",
+    "invalid_brand_colors" => "invalid_brand_colors"
   }.freeze
 
   # Texts that quote a list from the platform's error details: key => the
@@ -56,7 +68,8 @@ module Adm::Projekts::MitmachboxErrorMessages
   # the text used when the details carry nothing.
   DETAIL_TEXTS = {
     "result_tafel_invalid" => { placeholder: :errors, detail: "errors", quote: false, separator: "; ", plain: "result_tafel_invalid_plain" },
-    "mentions_location" => { placeholder: :passages, detail: "passages", quote: true, separator: ", ", plain: "mentions_location_plain" }
+    "mentions_location" => { placeholder: :passages, detail: "passages", quote: true, separator: ", ", plain: "mentions_location_plain" },
+    "dauertafel_invalid" => { placeholder: :errors, detail: "errors", quote: false, separator: "; ", plain: "dauertafel_invalid_plain" }
   }.freeze
 
   private

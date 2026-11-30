@@ -9,6 +9,12 @@ class Mitmachbox::Resources::PrintOrders < Mitmachbox::Resources::Base
     client.get(base_path(project_id))
   end
 
+  # The orders of the whole organisation, newest first, { "data", "meta" }.
+  # The platform shows the integration only the orders of its own projects.
+  def list_all(page: 1)
+    client.get("/print-orders", query: { page: page })
+  end
+
   def create(project_id, attributes)
     client.post(base_path(project_id), body: attributes, read_timeout: CREATE_READ_TIMEOUT)
   end

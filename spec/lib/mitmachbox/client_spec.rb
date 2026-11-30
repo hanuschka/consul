@@ -27,9 +27,85 @@ describe Mitmachbox::Client do
       expect(client.wifi_networks).to be_a(Mitmachbox::Resources::WifiNetworks)
     end
 
+    it "exposes the instance page resources, memoized" do
+      {
+        running_surveys: Mitmachbox::Resources::RunningSurveys,
+        response_activity: Mitmachbox::Resources::ResponseActivity,
+        alerts: Mitmachbox::Resources::Alerts,
+        loan_summary: Mitmachbox::Resources::LoanSummary,
+        box_requests: Mitmachbox::Resources::BoxRequests,
+        return_labels: Mitmachbox::Resources::ReturnLabels,
+        dauertafel: Mitmachbox::Resources::Dauertafel,
+        notification_settings: Mitmachbox::Resources::NotificationSettings
+      }.each do |name, resource|
+        expect(client.public_send(name)).to be_a(resource)
+        expect(client.public_send(name)).to equal(client.public_send(name))
+      end
+    end
+
     it "exposes the reports, memoized" do
       expect(client.reports).to be_a(Mitmachbox::Resources::Reports)
       expect(client.reports).to equal(client.reports)
+    end
+  end
+
+  describe "#get" do
+    before { allow(described_class).to receive(:get).and_return(ok_response) }
+
+    it "sends no acting headers on a plain read" do
+      expect(client.get("/membership")).to eq({ "ok" => true })
+
+      expect(described_class).to have_received(:get) do |url, **options|
+        expect(url).to eq("https://box.test/api/manage/v1/orgs/4/membership")
+        expect(options[:headers].keys).to contain_exactly("Authorization", "Accept")
+      end
+    end
+
+    it "sends the acting headers on a read with acting: true" do
+      client.get("/membership", acting: true)
+
+      expect(described_class).to have_received(:get) do |_url, **options|
+        expect(options[:headers]).to include(
+          "Authorization" => "Bearer tok",
+          "X-Acting-External-Id" => "5",
+          "X-Acting-External-Name" => "Ina Beispiel",
+          "X-Acting-External-Email" => "ina@example.org"
+        )
+        expect(options[:headers]).not_to have_key("Content-Type")
+      end
+    end
+
+    it "raises on a read with acting: true without an acting user" do
+      expect { described_class.new.get("/membership", acting: true) }
+        .to raise_error(Mitmachbox::Error, /acting_user/)
+      expect(described_class).not_to have_received(:get)
+    end
+
+    it "raises on an acting read of an anonymous client" do
+      expect { described_class.new(anonymous: true).get("/membership", acting: true) }
+        .to raise_error(Mitmachbox::Error, /acting_user/)
+    end
+  end
+
+  describe "#get_raw acting" do
+    let(:raw_response) { instance_double(HTTParty::Response, code: 200, success?: true, body: "BYTES") }
+
+    before { allow(described_class).to receive(:get).and_return(raw_response) }
+
+    it "sends the acting headers with acting: true" do
+      expect(client.get_raw("/x", acting: true)).to eq("BYTES")
+
+      expect(described_class).to have_received(:get) do |_url, **options|
+        expect(options[:headers]).to include("X-Acting-External-Id" => "5")
+      end
+    end
+
+    it "sends none by default" do
+      client.get_raw("/x")
+
+      expect(described_class).to have_received(:get) do |_url, **options|
+        expect(options[:headers]).not_to have_key("X-Acting-External-Id")
+      end
     end
   end
 

@@ -332,7 +332,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     end
 
     it "explains an unknown platform refusal without leaking the code" do
-      allow(projects).to receive(:update).and_raise(platform_error("invalid_brand_colors", "Hauptfarbe fehlt"))
+      allow(projects).to receive(:update).and_raise(platform_error("unknown_platform_code", "Hauptfarbe fehlt"))
 
       patch path, params: params
 

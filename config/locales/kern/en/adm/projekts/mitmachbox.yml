@@ -794,6 +794,19 @@ en:
           tafel_text_overflow: A text is too long for the board. Please shorten it.
           not_a_foil_project: A result foil only exists for projects with a permanent board.
           graphic_unavailable: The picture cannot be created right now. Please try again later.
+          return_label_too_early: A return label can only be created shortly before the loan ends.
+          loan_ended: The loan has already ended.
+          loan_unbounded: This loan has no end date.
+          dhl_rejected: DHL rejected the return label. Please check the address.
+          dhl_unavailable: DHL is not reachable right now. Please try again later.
+          no_return_label: There is no return label for this box yet.
+          dauertafel_invalid: "The permanent board is not complete yet: %{errors}"
+          dauertafel_invalid_plain: The permanent board is not complete yet.
+          invalid_source: This kind of permanent board does not exist.
+          no_upload: Please upload a PDF first.
+          template_without_plate: This template needs a plate.
+          too_many_files: At most six pictures are possible.
+          invalid_brand_colors: "Please enter valid colours (#RRGGBB)."
       mitmachbox_questions:
         new:
           title: Add question

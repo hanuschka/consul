@@ -805,6 +805,19 @@ de:
           tafel_text_overflow: Ein Text ist für die Tafel zu lang. Bitte kürzen Sie ihn.
           not_a_foil_project: Eine Ergebnis-Folie gibt es nur für Projekte mit Dauertafel.
           graphic_unavailable: Das Bild lässt sich derzeit nicht erzeugen. Bitte versuchen Sie es später erneut.
+          return_label_too_early: Ein Rücksendeschein lässt sich erst kurz vor Ende der Leihe erstellen.
+          loan_ended: Die Leihe ist schon beendet.
+          loan_unbounded: Diese Leihe hat kein Enddatum.
+          dhl_rejected: DHL hat den Rücksendeschein abgelehnt. Bitte die Adresse prüfen.
+          dhl_unavailable: DHL ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
+          no_return_label: Für diese Box gibt es noch keinen Rücksendeschein.
+          dauertafel_invalid: "Die Dauertafel ist so nicht vollständig: %{errors}"
+          dauertafel_invalid_plain: Die Dauertafel ist so nicht vollständig.
+          invalid_source: Diese Art der Dauertafel gibt es nicht.
+          no_upload: Bitte zuerst eine PDF hochladen.
+          template_without_plate: Diese Vorlage braucht eine Platte.
+          too_many_files: Es sind höchstens sechs Bilder möglich.
+          invalid_brand_colors: "Bitte gültige Farben angeben (#RRGGBB)."
       mitmachbox_questions:
         new:
           title: Frage hinzufügen

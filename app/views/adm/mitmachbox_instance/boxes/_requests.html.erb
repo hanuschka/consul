@@ -1,0 +1,43 @@
+<%# The organisation's earlier requests, newest first as the platform sends
+    them. `requests` is nil when the read failed. The operator's note is the
+    platform's text and escaped like everything else. %>
+<% scope = "adm.mitmachbox_instance.boxes" %>
+<section class="mb-5" aria-labelledby="mmb-instance-requests-title">
+  <h2 id="mmb-instance-requests-title" class="kern-heading-medium mb-3"><%= t("#{scope}.requests") %></h2>
+
+  <% if requests.nil? %>
+    <%= render "adm/mitmachbox_instance/unavailable" %>
+  <% elsif requests.empty? %>
+    <p class="kern-body"><%= t("#{scope}.requests_none") %></p>
+  <% else %>
+    <div class="kern-table-responsive" tabindex="0">
+      <table id="mmb-instance-requests" class="kern-table">
+        <thead class="kern-table__head">
+          <tr class="kern-table__row">
+            <% t("#{scope}.request_columns").split(" · ").each do |column| %>
+              <th scope="col" class="kern-table__header"><%= column %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody class="kern-table__body">
+          <% requests.each do |request| %>
+            <tr class="kern-table__row">
+              <th scope="row" class="kern-table__header"><%= mitmachbox_instance_request_kind(request["kind"]) %></th>
+              <td class="kern-table__cell">
+                <%= request["kind"] == "extension" ? mitmachbox_instance_text(request["serial"]) : mitmachbox_instance_number(request["quantity"]) %>
+              </td>
+              <td class="kern-table__cell"><%= mitmachbox_instance_wanted(request) %></td>
+              <td class="kern-table__cell">
+                <%= mitmachbox_instance_request_status(request["status"]) %>
+                <% if request["operator_note"].is_a?(String) && request["operator_note"].present? %>
+                  <span class="d-block kern-body--small kern-body--muted"><%= request["operator_note"] %></span>
+                <% end %>
+              </td>
+              <td class="kern-table__cell"><%= mitmachbox_instance_day(request["created_at"]) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

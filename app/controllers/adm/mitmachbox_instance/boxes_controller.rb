@@ -1,0 +1,146 @@
+# Tab Boxen & Leihe: the loan figures of a year, the active loans with their
+# DHL return label, the requests for a new box or a longer loan, and the
+# organisation's earlier requests. Each read is its own section: one failing
+# call shows the unavailable hint and leaves the rest on the page. Consul
+# stores nothing of it; the shipper's address is typed in and goes to the
+# platform only.
+module Adm
+  module MitmachboxInstance
+    class BoxesController < BaseController
+      YEARS = (2000..2100)
+      YEARS_BACK = 3
+      REQUEST_KINDS = %w[order extension].freeze
+      # The platform reads exactly these keys of a request (BoxRequestsController
+      # permits more, but status and operator note are the operator's).
+      REQUEST_KEYS = {
+        "order" => %w[quantity package wanted_from wanted_until delivery_address order_reference message],
+        "extension" => %w[assignment_id wanted_until message]
+      }.freeze
+      SHIPPER_KEYS = %w[name1 name2 street house_number postal_code city email].freeze
+      # The platform buys the label from DHL before it answers. A gateway that
+      # gave up (or no answer at all) says nothing about whether it did.
+      GATEWAY_STATUSES = [502, 503, 504].freeze
+
+      def show
+        load_boxes_page
+      end
+
+      def create_request
+        @request_kind = request_kind
+        @request_values = request_values(@request_kind)
+        mitmachbox_client.box_requests.create(@request_values.merge("kind" => @request_kind).symbolize_keys)
+
+        redirect_to adm_mitmachbox_boxes_path, notice: t("adm.mitmachbox_instance.boxes.request.sent", email: current_user.email)
+      rescue ::Mitmachbox::ValidationError => e
+        @request_error = mitmachbox_error_message(e)
+        load_boxes_page
+        render :show, status: :unprocessable_entity
+      end
+
+      def create_return_label
+        mitmachbox_client.return_labels.create(params[:assignment_id], shipper: shipper_params)
+
+        redirect_to adm_mitmachbox_boxes_path
+      rescue ::Mitmachbox::Error => e
+        raise unless return_label_maybe_created?(e)
+
+        redirect_to adm_mitmachbox_boxes_path, alert: t("adm.projekts.mitmachbox.errors.return_label_maybe_created")
+      end
+
+      def return_label_pdf
+        pdf = mitmachbox_client.return_labels.label_pdf(params[:assignment_id])
+
+        send_data pdf, filename: "ruecksendeschein-#{label_serial}.pdf", type: "application/pdf", disposition: "attachment"
+      end
+
+      def return_label_qr
+        png = mitmachbox_client.return_labels.qr_png(params[:assignment_id])
+
+        send_data png, filename: "ruecksendeschein-#{label_serial}-qr.png", type: "image/png", disposition: "attachment"
+      end
+
+      private
+
+        def load_boxes_page
+          @year = year_param
+          @years = year_links(@year)
+          @summary = section_data { hash_of(mitmachbox_client.loan_summary.find(year: @year)) }
+          @assignments = section_data do
+            list_of(hash_of(mitmachbox_client.assignments.list(status: "active"))["data"])
+          end
+          @requests = section_data { list_of(hash_of(mitmachbox_client.box_requests.list(page: 1))["data"]) }
+          @shipper_defaults = shipper_defaults
+        end
+
+        # The year of ?year=, or the current one for anything that is not a
+        # plain year (the platform answers 400 for those).
+        def year_param
+          value = params[:year]
+          year = value.is_a?(String) ? Integer(value, 10, exception: false) : nil
+
+          YEARS.cover?(year) ? year : current_year
+        end
+
+        def current_year
+          ::Mitmachbox.time_zone.today.year
+        end
+
+        def year_links(selected)
+          ((current_year - YEARS_BACK)..current_year).to_a.push(selected).uniq.sort
+        end
+
+        def shipper_defaults
+          { "name1" => current_user.username.to_s, "name2" => Setting["org_name"].to_s, "email" => current_user.email.to_s }
+        end
+
+        def request_kind
+          kind = request_params["kind"]
+
+          REQUEST_KINDS.include?(kind) ? kind : "order"
+        end
+
+        # The submitted fields of the kind, as strings; blank ones are left out.
+        def request_values(kind)
+          request_params.slice(*REQUEST_KEYS.fetch(kind)).transform_values { |value| value.to_s.strip }.compact_blank
+        end
+
+        def request_params
+          raw = params[:box_request]
+
+          raw.respond_to?(:permit) ? raw.permit(:kind, *REQUEST_KEYS.values.flatten.uniq).to_h : {}
+        end
+
+        def shipper_params
+          raw = params[:shipper]
+          return {} unless raw.respond_to?(:permit)
+
+          raw.permit(*SHIPPER_KEYS).to_h.to_hash.transform_values { |value| value.to_s.strip }
+        end
+
+        # The request went out and no answer came, or a gateway answered for
+        # the platform: the label may exist. A mapped code (dhl_unavailable)
+        # is the platform's own answer and keeps its text.
+        def return_label_maybe_created?(error)
+          return true if error.is_a?(::Mitmachbox::ConnectionError)
+
+          error.is_a?(::Mitmachbox::ApiError) &&
+            GATEWAY_STATUSES.include?(error.http_status.to_i) &&
+            !API_ERROR_MESSAGE_KEYS.key?(error.api_code)
+        end
+
+        # The serial of the box the label belongs to, for the file name: the
+        # platform's own name for it is not passed on with the bytes. Only
+        # letters, digits and dashes stay; without a serial the loan's id.
+        def label_serial
+          device = hash_of(hash_of(section_data { mitmachbox_client.assignments.find(params[:assignment_id]) })["device"])
+          serial = device["serial"].to_s.gsub(/[^A-Za-z0-9_-]/, "")
+
+          serial.presence || params[:assignment_id].to_s
+        end
+
+        def mitmachbox_instance_error_redirect_path
+          adm_mitmachbox_boxes_path
+        end
+    end
+  end
+end

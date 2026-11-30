@@ -36,3 +36,33 @@
   background: var(--kern-color-action-default);
   border-radius: 2px 2px 0 0;
 }
+
+// Tab Boxen & Leihe: the year links and the shipper form of a return label.
+.mmb-instance-years {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.mmb-instance-label-links {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.mmb-instance-shipper {
+  max-width: 28rem;
+
+  summary {
+    cursor: pointer;
+  }
+}
+
+.mmb-instance-shipper__fields {
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 0;
+}

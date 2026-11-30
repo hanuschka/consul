@@ -1,0 +1,32 @@
+<%# The figures of one year. `summary` is nil when the read failed. The costs
+    block is there only when the platform sent costs; unknown or malformed
+    values show as a dash. %>
+<% scope = "adm.mitmachbox_instance.boxes" %>
+<% if summary.nil? %>
+  <%= render "adm/mitmachbox_instance/unavailable" %>
+<% else %>
+  <% costs = summary["costs"].is_a?(Hash) ? summary["costs"] : nil %>
+  <% stats = [[:responses, mitmachbox_instance_number(summary["responses_count"])]] %>
+  <% if costs %>
+    <% stats << [:costs, mitmachbox_instance_money(costs["total_cents"])] %>
+    <% stats << [:cost_per_response, mitmachbox_instance_money(costs["cost_per_response_cents"])] %>
+  <% end %>
+
+  <dl class="mmb-instance-stats">
+    <% stats.each do |key, value| %>
+      <div class="mmb-instance-stat">
+        <dt class="kern-body--small kern-body--muted"><%= t("#{scope}.#{key}") %></dt>
+        <dd class="kern-heading-small"><%= value %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <% if costs && costs["unpriced_loans"].is_a?(Integer) && costs["unpriced_loans"].positive? %>
+    <p class="kern-body kern-body--small kern-body--muted mt-2"><%= t("#{scope}.unpriced", count: costs["unpriced_loans"]) %></p>
+  <% end %>
+
+  <% next_return = summary["next_return"].is_a?(Hash) ? summary["next_return"] : {} %>
+  <% if next_return.present? %>
+    <p class="kern-body mt-3"><%= mitmachbox_instance_next_return(next_return) %></p>
+  <% end %>
+<% end %>

@@ -1,0 +1,33 @@
+<%# Creates the DHL return label of one loan. The platform buys it from DHL
+    before it answers, which can take a while. `shipper` holds the prefilled
+    name, organisation and email; the rest is typed in. %>
+<% scope = "adm.mitmachbox_instance.boxes.return_label" %>
+<% prefix = "mmb-instance-shipper-#{assignment_id}" %>
+<% maxlengths = { "name1" => 100, "name2" => 50, "street" => 100, "house_number" => 20, "postal_code" => 5,
+                  "city" => 100, "email" => 200 } %>
+<details class="mmb-instance-shipper">
+  <summary class="kern-link"><%= t("#{scope}.create") %></summary>
+
+  <%= form_with url: adm_mitmachbox_return_label_path(assignment_id), method: :post, data: { turbo: false } do %>
+    <fieldset class="mmb-instance-shipper__fields">
+      <legend class="kern-body kern-body--bold"><%= t("#{scope}.shipper") %></legend>
+
+      <% maxlengths.each do |field, maxlength| %>
+        <% input_options = { id: "#{prefix}-#{field}", required: field != "name2", maxlength: maxlength,
+                             class: "kern-form-input__input" } %>
+        <div class="mb-2">
+          <%= label_tag "#{prefix}-#{field}", t("#{scope}.fields.#{field}"), class: "kern-label" %>
+          <% if field == "email" %>
+            <%= email_field_tag "shipper[#{field}]", shipper[field], **input_options %>
+          <% else %>
+            <%= text_field_tag "shipper[#{field}]", shipper[field], **input_options %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <p class="kern-body kern-body--small kern-body--muted mb-2"><%= t("#{scope}.germany_only") %></p>
+    </fieldset>
+
+    <%= kern_button(text: t("#{scope}.create"), type: :submit) %>
+  <% end %>
+</details>

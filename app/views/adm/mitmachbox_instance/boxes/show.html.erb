@@ -1,0 +1,30 @@
+<%= render "adm/mitmachbox_instance/tabs", active: :boxes %>
+
+<div class="kern-container my-3 mmb-instance">
+  <section class="mb-5" aria-labelledby="mmb-instance-loans">
+    <h2 id="mmb-instance-loans" class="kern-heading-medium mb-3"><%= t("adm.mitmachbox_instance.boxes.loans") %></h2>
+
+    <nav class="mb-3" aria-label="<%= t("adm.mitmachbox_instance.boxes.year") %>">
+      <span class="kern-body kern-body--bold"><%= t("adm.mitmachbox_instance.boxes.year") %></span>
+      <ul class="mmb-instance-years">
+        <% @years.each do |year| %>
+          <li>
+            <% if year == @year %>
+              <span class="kern-body kern-body--bold" aria-current="page"><%= year %></span>
+            <% else %>
+              <%= link_to year, adm_mitmachbox_boxes_path(year: year), class: "kern-link" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+
+    <%= render "adm/mitmachbox_instance/boxes/loan_summary", summary: @summary %>
+  </section>
+
+  <%= render "adm/mitmachbox_instance/boxes/assignments", assignments: @assignments, shipper: @shipper_defaults %>
+
+  <%= render "adm/mitmachbox_instance/boxes/request_form", assignments: @assignments %>
+
+  <%= render "adm/mitmachbox_instance/boxes/requests", requests: @requests %>
+</div>

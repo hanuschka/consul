@@ -1,0 +1,103 @@
+<%# Two requests to the operator: a new box and a longer loan. The acting
+    admin is the requester and gets the confirmation. A refused request (422)
+    comes back as this page with the values kept and the platform's reason
+    above the form it came from (@request_kind, @request_values,
+    @request_error). `assignments` is the list of active loans (nil when its
+    read failed). %>
+<% scope = "adm.mitmachbox_instance.boxes.request" %>
+<% values_for = ->(kind) { @request_kind == kind ? @request_values.to_h : {} } %>
+<% error_for = ->(kind) { @request_kind == kind ? @request_error : nil } %>
+
+<section class="mb-5" aria-labelledby="mmb-instance-order-title">
+  <h2 id="mmb-instance-order-title" class="kern-heading-medium mb-3"><%= t("#{scope}.title_order") %></h2>
+  <% values = values_for.call("order") %>
+
+  <%= form_with url: adm_mitmachbox_box_requests_path, method: :post, html: { id: "mmb-instance-order-form" },
+        data: { turbo: false } do %>
+    <%= hidden_field_tag "box_request[kind]", "order", id: nil %>
+    <% if error_for.call("order").present? %>
+      <%= kern_alert(title: error_for.call("order"), style: :danger) %>
+    <% end %>
+
+    <div class="mb-3">
+      <%= label_tag "mmb-instance-order-quantity", t("#{scope}.fields.quantity"), class: "kern-label" %>
+      <%= number_field_tag "box_request[quantity]", values["quantity"] || 1, id: "mmb-instance-order-quantity", min: 1,
+            max: 20, step: 1, required: true, class: "kern-form-input__input" %>
+    </div>
+
+    <div class="mb-3">
+      <%= label_tag "mmb-instance-order-package", t("#{scope}.fields.package"), class: "kern-label" %>
+      <%= select_tag "box_request[package]", options_for_select(mitmachbox_instance_package_options, values["package"]),
+            id: "mmb-instance-order-package", class: "kern-form-input__select" %>
+    </div>
+
+    <% %w[wanted_from wanted_until].each do |field| %>
+      <div class="mb-3">
+        <%= label_tag "mmb-instance-order-#{field}", t("#{scope}.fields.#{field}"), class: "kern-label" %>
+        <%= date_field_tag "box_request[#{field}]", values[field], id: "mmb-instance-order-#{field}", required: true,
+              class: "kern-form-input__input" %>
+      </div>
+    <% end %>
+
+    <div class="mb-3">
+      <%= label_tag "mmb-instance-order-delivery_address", t("#{scope}.fields.delivery_address"), class: "kern-label" %>
+      <%= text_area_tag "box_request[delivery_address]", values["delivery_address"],
+            id: "mmb-instance-order-delivery_address", rows: 2, required: true, maxlength: 500,
+            class: "kern-form-input__input" %>
+    </div>
+
+    <div class="mb-3">
+      <%= label_tag "mmb-instance-order-order_reference", t("#{scope}.fields.order_reference"), class: "kern-label" %>
+      <%= text_field_tag "box_request[order_reference]", values["order_reference"],
+            id: "mmb-instance-order-order_reference", maxlength: 100, class: "kern-form-input__input" %>
+    </div>
+
+    <div class="mb-3">
+      <%= label_tag "mmb-instance-order-message", t("#{scope}.fields.message"), class: "kern-label" %>
+      <%= text_area_tag "box_request[message]", values["message"], id: "mmb-instance-order-message", rows: 3,
+            maxlength: 2000, class: "kern-form-input__input" %>
+    </div>
+
+    <%= kern_button(text: t("#{scope}.submit"), type: :submit) %>
+  <% end %>
+</section>
+
+<% if assignments.present? %>
+  <% values = values_for.call("extension") %>
+  <% loans = assignments.filter_map do |assignment|
+       id = assignment["id"]
+       [mitmachbox_instance_serial(assignment), id.to_s] if id.is_a?(Integer) || id.to_s.match?(/\A\d+\z/)
+     end %>
+
+  <section class="mb-5" aria-labelledby="mmb-instance-extension-title">
+    <h2 id="mmb-instance-extension-title" class="kern-heading-medium mb-3"><%= t("#{scope}.title_extension") %></h2>
+
+    <%= form_with url: adm_mitmachbox_box_requests_path, method: :post, html: { id: "mmb-instance-extension-form" },
+          data: { turbo: false } do %>
+      <%= hidden_field_tag "box_request[kind]", "extension", id: nil %>
+      <% if error_for.call("extension").present? %>
+        <%= kern_alert(title: error_for.call("extension"), style: :danger) %>
+      <% end %>
+
+      <div class="mb-3">
+        <%= label_tag "mmb-instance-extension-assignment_id", t("#{scope}.fields.assignment"), class: "kern-label" %>
+        <%= select_tag "box_request[assignment_id]", options_for_select(loans, values["assignment_id"]),
+              id: "mmb-instance-extension-assignment_id", required: true, class: "kern-form-input__select" %>
+      </div>
+
+      <div class="mb-3">
+        <%= label_tag "mmb-instance-extension-wanted_until", t("#{scope}.fields.wanted_until"), class: "kern-label" %>
+        <%= date_field_tag "box_request[wanted_until]", values["wanted_until"],
+              id: "mmb-instance-extension-wanted_until", required: true, class: "kern-form-input__input" %>
+      </div>
+
+      <div class="mb-3">
+        <%= label_tag "mmb-instance-extension-message", t("#{scope}.fields.message"), class: "kern-label" %>
+        <%= text_area_tag "box_request[message]", values["message"], id: "mmb-instance-extension-message", rows: 3,
+              maxlength: 2000, class: "kern-form-input__input" %>
+      </div>
+
+      <%= kern_button(text: t("#{scope}.submit"), type: :submit) %>
+    <% end %>
+  </section>
+<% end %>

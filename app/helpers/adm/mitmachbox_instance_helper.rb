@@ -91,6 +91,127 @@ module Adm::MitmachboxInstanceHelper
     end
   end
 
+  MITMACHBOX_ASSIGNMENT_STATUSES = %w[active scheduled ended].freeze
+  MITMACHBOX_REQUEST_STATUSES = %w[offen bestaetigt abgelehnt].freeze
+  MITMACHBOX_PRINT_ORDER_STATUSES = %w[bestellt versendet storniert].freeze
+  MITMACHBOX_REQUEST_KINDS = %w[order extension].freeze
+  MITMACHBOX_PACKAGES = %w[monat jahr kauf].freeze
+
+  # A text from the platform: a string or a number as is, anything else (a
+  # hash where a text is expected) as a dash.
+  def mitmachbox_instance_text(value)
+    return MITMACHBOX_MISSING unless value.is_a?(String) || value.is_a?(Numeric)
+
+    value.to_s.presence || MITMACHBOX_MISSING
+  end
+
+  # The serial of the box of a loan row ("device" => { "serial" }).
+  def mitmachbox_instance_serial(assignment)
+    device = assignment["device"]
+
+    mitmachbox_instance_text(device.is_a?(Hash) ? device["serial"] : nil)
+  end
+
+  # Cents as euros, "1.234,56 €" in German (see mitmachbox_instance_number).
+  def mitmachbox_instance_money(cents)
+    return MITMACHBOX_MISSING unless cents.is_a?(Numeric)
+
+    options = I18n.locale.to_s.start_with?("de") ? { delimiter: ".", separator: "," } : {}
+    number_to_currency(cents / 100.0, unit: "€", format: "%n %u", **options)
+  end
+
+  # "dd.mm.yyyy" from a date ("2026-12-01") or a time (read in
+  # Mitmachbox::TIME_ZONE), a dash for anything else.
+  def mitmachbox_instance_day(value)
+    date = mitmachbox_instance_to_date(value)
+    date ? date.strftime("%d.%m.%Y") : MITMACHBOX_MISSING
+  end
+
+  # The date of a date or a time string from the platform, nil when it is
+  # neither.
+  def mitmachbox_instance_to_date(value)
+    return value.to_date if value.respond_to?(:to_date) && !value.is_a?(String)
+
+    text = value.to_s
+    return Time.iso8601(text).in_time_zone(::Mitmachbox::TIME_ZONE).to_date if text.include?("T")
+
+    Date.iso8601(text)
+  rescue ArgumentError
+    nil
+  end
+
+  # The last day of a loan: it ends at the start of the day after it.
+  def mitmachbox_instance_last_day(ends_at)
+    Time.iso8601(ends_at.to_s).in_time_zone(::Mitmachbox::TIME_ZONE).then { |time| (time - 1.second).to_date }
+  rescue ArgumentError
+    nil
+  end
+
+  # "15.11.2026 bis 14.12.2026", or "ab 15.11.2026" for a loan without an end.
+  def mitmachbox_instance_period(assignment)
+    from = mitmachbox_instance_day(assignment["starts_at"])
+    return t("adm.mitmachbox_instance.boxes.period_open", from: from) if assignment["ends_at"].blank?
+
+    to = mitmachbox_instance_day(mitmachbox_instance_last_day(assignment["ends_at"]))
+    t("adm.mitmachbox_instance.boxes.period", from: from, to: to)
+  end
+
+  # "1 Tag" / "14 Tage", a dash for anything but a number.
+  def mitmachbox_instance_days(value)
+    return MITMACHBOX_MISSING unless value.is_a?(Numeric)
+
+    t("adm.mitmachbox_instance.boxes.days", count: value.round)
+  end
+
+  # "Nächste Rückgabe: Box 0042 bis 14.12.2026 (noch 14 Tage)" from the
+  # loan summary's next_return; the last day, else the end of the loan.
+  def mitmachbox_instance_next_return(next_return)
+    last_day = mitmachbox_instance_to_date(next_return["last_day"]) || mitmachbox_instance_last_day(next_return["ends_at"])
+
+    t("adm.mitmachbox_instance.boxes.next_return",
+      box: mitmachbox_instance_text(next_return["serial"]),
+      date: mitmachbox_instance_day(last_day),
+      days: mitmachbox_instance_days(next_return["days_left"]))
+  end
+
+  # The German word of a platform status, the status as sent for one this
+  # page does not know.
+  def mitmachbox_instance_status(value, known, scope)
+    return mitmachbox_instance_text(value) unless value.is_a?(String) && known.include?(value)
+
+    t("adm.mitmachbox_instance.#{scope}.#{value}")
+  end
+
+  def mitmachbox_instance_assignment_status(value)
+    mitmachbox_instance_status(value, MITMACHBOX_ASSIGNMENT_STATUSES, "boxes.assignment_statuses")
+  end
+
+  def mitmachbox_instance_request_status(value)
+    mitmachbox_instance_status(value, MITMACHBOX_REQUEST_STATUSES, "boxes.request_statuses")
+  end
+
+  def mitmachbox_instance_print_order_status(value)
+    mitmachbox_instance_status(value, MITMACHBOX_PRINT_ORDER_STATUSES, "print_orders.statuses")
+  end
+
+  def mitmachbox_instance_request_kind(value)
+    mitmachbox_instance_status(value, MITMACHBOX_REQUEST_KINDS, "boxes.request_kinds")
+  end
+
+  # [label, value] for the package select.
+  def mitmachbox_instance_package_options
+    MITMACHBOX_PACKAGES.map { |package| [t("adm.mitmachbox_instance.boxes.request.packages.#{package}"), package] }
+  end
+
+  # The "Gewünscht" cell of a request: "01.12.2026 bis 31.12.2026" for an
+  # order, "bis 15.01.2027" for an extension.
+  def mitmachbox_instance_wanted(request)
+    until_day = mitmachbox_instance_day(request["wanted_until"])
+    return until_day if request["wanted_from"].blank?
+
+    t("adm.mitmachbox_instance.boxes.period", from: mitmachbox_instance_day(request["wanted_from"]), to: until_day)
+  end
+
   private
 
     def mitmachbox_instance_since(count, key)

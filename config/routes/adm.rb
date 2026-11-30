@@ -158,6 +158,14 @@ namespace :adm do
   scope "mitmachbox", module: "mitmachbox_instance", as: :mitmachbox do
     get "alerts", to: "alerts#show", as: :alerts
     patch "notifications", to: "notifications#update", as: :notifications
+    get "boxes", to: "boxes#show", as: :boxes
+    post "box-requests", to: "boxes#create_request", as: :box_requests
+    scope "boxes/:assignment_id/return-label", constraints: { assignment_id: /\d+/ }, format: false do
+      post "/", to: "boxes#create_return_label", as: :return_label
+      get "label.pdf", to: "boxes#return_label_pdf", as: :return_label_pdf
+      get "qr.png", to: "boxes#return_label_qr", as: :return_label_qr
+    end
+    get "print-orders", to: "print_orders#show", as: :print_orders
   end
   resource :connection, controller: "connection", only: [:show]
   get "connect", to: "connection#show"

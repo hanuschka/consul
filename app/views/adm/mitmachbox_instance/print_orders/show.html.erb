@@ -1,0 +1,37 @@
+<%= render "adm/mitmachbox_instance/tabs", active: :print_orders %>
+
+<div class="kern-container my-3 mmb-instance">
+  <section class="mb-5" aria-labelledby="mmb-instance-print-orders-title">
+    <h2 id="mmb-instance-print-orders-title" class="kern-heading-medium mb-3"><%= t("adm.mitmachbox_instance.tabs.print_orders") %></h2>
+
+    <% if @orders.nil? %>
+      <%= render "adm/mitmachbox_instance/unavailable" %>
+    <% elsif @orders.empty? %>
+      <p class="kern-body"><%= t("adm.mitmachbox_instance.print_orders.none") %></p>
+    <% else %>
+      <div class="kern-table-responsive" tabindex="0">
+        <table id="mmb-instance-print-orders" class="kern-table">
+          <thead class="kern-table__head">
+            <tr class="kern-table__row">
+              <% t("adm.mitmachbox_instance.print_orders.columns").split(" · ").each do |column| %>
+                <th scope="col" class="kern-table__header"><%= column %></th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody class="kern-table__body">
+            <% @orders.each do |order| %>
+              <tr class="kern-table__row">
+                <th scope="row" class="kern-table__header"><%= mitmachbox_instance_text(order["number"]) %></th>
+                <td class="kern-table__cell"><%= mitmachbox_instance_text(order["project_title"]) %></td>
+                <td class="kern-table__cell"><%= mitmachbox_instance_text(order["kind_label"]) %></td>
+                <td class="kern-table__cell"><%= mitmachbox_instance_number(order["quantity"]) %></td>
+                <td class="kern-table__cell"><%= mitmachbox_instance_print_order_status(order["status"]) %></td>
+                <td class="kern-table__cell"><%= mitmachbox_instance_day(order["created_at"]) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </section>
+</div>

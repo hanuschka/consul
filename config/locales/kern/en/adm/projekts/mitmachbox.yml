@@ -800,6 +800,7 @@ en:
           dhl_rejected: DHL rejected the return label. Please check the address.
           dhl_unavailable: DHL is not reachable right now. Please try again later.
           no_return_label: There is no return label for this box yet.
+          return_label_maybe_created: The answer did not arrive in time. The return label may already have been created. Please reload the page before you try again.
           dauertafel_invalid: "The permanent board is not complete yet: %{errors}"
           dauertafel_invalid_plain: The permanent board is not complete yet.
           invalid_source: This kind of permanent board does not exist.

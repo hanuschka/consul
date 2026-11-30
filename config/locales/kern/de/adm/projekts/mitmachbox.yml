@@ -811,6 +811,7 @@ de:
           dhl_rejected: DHL hat den Rücksendeschein abgelehnt. Bitte die Adresse prüfen.
           dhl_unavailable: DHL ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
           no_return_label: Für diese Box gibt es noch keinen Rücksendeschein.
+          return_label_maybe_created: Die Antwort kam nicht rechtzeitig an. Der Rücksendeschein ist vielleicht schon erstellt. Bitte laden Sie die Seite neu, bevor Sie es noch einmal versuchen.
           dauertafel_invalid: "Die Dauertafel ist so nicht vollständig: %{errors}"
           dauertafel_invalid_plain: Die Dauertafel ist so nicht vollständig.
           invalid_source: Diese Art der Dauertafel gibt es nicht.

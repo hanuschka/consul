@@ -1,0 +1,54 @@
+<%# The active loans with the DHL return label of each. `assignments` is nil
+    when the read failed. A loan whose row says it has a label offers the
+    downloads, one that says it has none offers to create it; when the row does
+    not say, both are offered and the platform's answer decides. The shipper
+    address is prefilled from the instance and the admin, typed in and stored
+    nowhere in Consul. %>
+<% scope = "adm.mitmachbox_instance.boxes" %>
+<section class="mb-5" aria-labelledby="mmb-instance-assignments-title">
+  <h2 id="mmb-instance-assignments-title" class="kern-heading-medium mb-3"><%= t("#{scope}.assignments") %></h2>
+
+  <% if assignments.nil? %>
+    <%= render "adm/mitmachbox_instance/unavailable" %>
+  <% elsif assignments.empty? %>
+    <p class="kern-body"><%= t("#{scope}.assignments_none") %></p>
+  <% else %>
+    <div class="kern-table-responsive" tabindex="0">
+      <table id="mmb-instance-assignments" class="kern-table">
+        <thead class="kern-table__head">
+          <tr class="kern-table__row">
+            <% t("#{scope}.assignment_columns").split(" · ").each do |column| %>
+              <th scope="col" class="kern-table__header"><%= column %></th>
+            <% end %>
+            <th scope="col" class="kern-table__header"><%= t("#{scope}.return_label.heading") %></th>
+          </tr>
+        </thead>
+        <tbody class="kern-table__body">
+          <% assignments.each do |assignment| %>
+            <% id = assignment["id"] %>
+            <% id_given = id.is_a?(Integer) || id.to_s.match?(/\A\d+\z/) %>
+            <% has_label = assignment["return_label"] %>
+            <tr class="kern-table__row">
+              <th scope="row" class="kern-table__header"><%= mitmachbox_instance_serial(assignment) %></th>
+              <td class="kern-table__cell"><%= mitmachbox_instance_period(assignment) %></td>
+              <td class="kern-table__cell"><%= mitmachbox_instance_assignment_status(assignment["status"]) %></td>
+              <td class="kern-table__cell">
+                <% if id_given %>
+                  <% if has_label != false %>
+                    <ul class="kern-list mmb-instance-label-links">
+                      <li><%= link_to t("#{scope}.return_label.download"), adm_mitmachbox_return_label_pdf_path(id), class: "kern-link" %></li>
+                      <li><%= link_to t("#{scope}.return_label.qr"), adm_mitmachbox_return_label_qr_path(id), class: "kern-link" %></li>
+                    </ul>
+                  <% end %>
+                  <% if has_label != true %>
+                    <%= render "adm/mitmachbox_instance/boxes/shipper_form", assignment_id: id, shipper: shipper %>
+                  <% end %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

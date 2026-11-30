@@ -10,8 +10,28 @@ describe MunicipalPlans::SubmissionNotificationService do
 
     administrators.each do |administrator|
       expect(MunicipalPlanMailer).to receive(:submitted_for_release)
-        .with(plan, administrator).and_return(delivery)
+        .with(plan, administrator.user).and_return(delivery)
     end
+
+    MunicipalPlans::SubmissionNotificationService.call(plan)
+  end
+
+  it "also mails the officers with management rights, but not the other officers" do
+    manager = create(:municipal_plan_officer, manage_all: true)
+
+    expect(MunicipalPlanMailer).to receive(:submitted_for_release)
+      .with(plan, manager.user).once.and_return(delivery)
+    expect(MunicipalPlanMailer).not_to receive(:submitted_for_release).with(plan, officer.user)
+
+    MunicipalPlans::SubmissionNotificationService.call(plan)
+  end
+
+  it "mails an administrator who is also a manager only once" do
+    administrator = create(:administrator)
+    create(:municipal_plan_officer, user: administrator.user, manage_all: true)
+
+    expect(MunicipalPlanMailer).to receive(:submitted_for_release)
+      .with(plan, administrator.user).once.and_return(delivery)
 
     MunicipalPlans::SubmissionNotificationService.call(plan)
   end

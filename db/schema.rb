@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_19_162424) do
+ActiveRecord::Schema.define(version: 2026_11_29_140000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
@@ -463,7 +463,7 @@ ActiveRecord::Schema.define(version: 2026_11_19_162424) do
     t.integer "administrator_id"
     t.string "external_url"
     t.bigint "price"
-    t.string "feasibility", limit: 15, default: "undecided"
+    t.string "feasibility", limit: 30, default: "undecided"
     t.text "price_explanation"
     t.text "unfeasibility_explanation"
     t.boolean "valuation_finished", default: false
@@ -1969,6 +1969,7 @@ ActiveRecord::Schema.define(version: 2026_11_19_162424) do
     t.bigint "user_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.boolean "manage_all", default: false, null: false
     t.index ["user_id"], name: "index_municipal_plan_officers_on_user_id", unique: true
   end
 
@@ -2194,6 +2195,7 @@ ActiveRecord::Schema.define(version: 2026_11_19_162424) do
     t.datetime "suspended_at"
     t.date "expires_on"
     t.datetime "deactivated_at"
+    t.string "location_type", default: "on_site", null: false
     t.index ["author_id"], name: "index_offers_on_author_id"
     t.index ["provider_id"], name: "index_offers_on_provider_id"
     t.index ["review_status"], name: "index_offers_on_review_status"
@@ -3090,6 +3092,7 @@ ActiveRecord::Schema.define(version: 2026_11_19_162424) do
     t.bigint "municipal_plan_id"
     t.datetime "whatsapp_broadcast_sent_at"
     t.string "whatsapp_broadcast_slug"
+    t.integer "imported_content_block_template_ids", default: [], null: false, array: true
     t.index ["activated"], name: "index_projekts_on_activated"
     t.index ["copied_from_projekt_id"], name: "index_projekts_on_copied_from_projekt_id"
     t.index ["imported_by_ai"], name: "index_projekts_on_imported_by_ai"

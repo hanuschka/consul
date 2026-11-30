@@ -20,6 +20,8 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
       times: { type: :string, nullable: true },
       costs: { type: :string, nullable: true, description: "Free text in addition to the costs categories" },
       registration: { type: :string, nullable: true },
+      location_type: { type: :string, enum: Offer::LOCATION_TYPES,
+                       description: "Where the offer takes place: on site, online or both" },
       address: { type: :string, nullable: true },
       contact_name: { type: :string, nullable: true },
       contact_phone: { type: :string, nullable: true },
@@ -42,7 +44,8 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
         type: :object, nullable: true,
         properties: { latitude: { type: :number }, longitude: { type: :number }}
       },
-      image: { type: :object, nullable: true }
+      image: { type: :object, nullable: true,
+               description: "Null for an offer without image and while images are switched off for offers" }
     },
     required: %w[id title categories]
   }
@@ -157,6 +160,7 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
 
       expect(data["title"]).to eq("Schwimmen")
       expect(data["contact_email"]).to eq("kurse@traeger.example")
+      expect(data["location_type"]).to eq("on_site")
       expect(data["provider"]).to eq("id" => provider.id, "name" => "Anbieter X")
       expect(data["categories"]["offer_type"]).to eq([{ "id" => sport.id, "name" => "Sportkurs" }])
       expect(data["map_location"]).to be_nil
@@ -177,6 +181,21 @@ RSpec.describe "Offers API", type: :request, openapi_spec: "v1/swagger.yaml" do
 
       expect(JSON.parse(response.body)["data"]["offer"]["map_location"])
         .to eq("latitude" => 50.9, "longitude" => 11.6)
+    end
+
+    it "returns the image only while images are switched on for offers" do
+      offer = create(:offer)
+      image = offer.build_image(user: offer.author, title: "Lesecafé")
+      image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      image.save!(validate: false)
+
+      get api_offer_path(offer), headers: headers
+      expect(JSON.parse(response.body)["data"]["offer"]["image"]).to be_present
+
+      Setting["offers.images"] = nil
+
+      get api_offer_path(offer), headers: headers
+      expect(JSON.parse(response.body)["data"]["offer"]["image"]).to be_nil
     end
 
     it "is not found while the offers module is switched off" do

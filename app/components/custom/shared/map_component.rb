@@ -115,6 +115,9 @@ class Shared::MapComponent < ApplicationComponent
       options[:masterportal_default_icon_url] =
         helpers.path_to_image("masterportal/pins/default_pin.svg")
 
+      options[:popup_more_label] = I18n.t("custom.map.popup.more")
+      options[:popup_close_label] = I18n.t("custom.map.popup.close")
+
       options[:admin_features] = admin_features
 
       options[:editable] = @editable

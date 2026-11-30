@@ -67,6 +67,15 @@ describe MachineTranslation::SettingText do
       expect(content.translations.find_by(locale: target.to_s).value).to eq "Participation de la ville"
     end
 
+    it "translates the module name of the offers like that of the Mängelmelder" do
+      write_setting("offers.feature_name", "Angebotslandkarte")
+      allow(client).to receive(:translate).and_return(["Carte des offres"])
+
+      expect(I18n.with_locale(target) { described_class.call("offers.feature_name") }).to eq "Carte des offres"
+      expect(I18n.with_locale(MachineTranslation.source_locale) { described_class.call("offers.feature_name") })
+        .to eq "Angebotslandkarte"
+    end
+
     it "reads the stored row on the next call instead of calling DeepL again" do
       I18n.with_locale(target) { described_class.call(key) }
       MachineTranslation::ChromeStore.reset!

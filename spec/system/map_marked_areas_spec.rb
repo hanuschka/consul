@@ -64,11 +64,12 @@ describe "Marked areas on a phase map", type: :system do
     end
 
     it "is still shown on a view-only map" do
+      # The dot of the proposal lies away from the middle of the area, where the pointer hovers.
       proposal = create(:proposal, projekt_phase: projekt_phase)
       create(:map_location, mappable: proposal, latitude: 50.7957, longitude: 7.2045, zoom: 15,
                             features: { "type" => "FeatureCollection", "features" => [{
                               "type" => "Feature", "properties" => {},
-                              "geometry" => { "type" => "Point", "coordinates" => [7.2045, 50.7957] }
+                              "geometry" => { "type" => "Point", "coordinates" => [7.2070, 50.7970] }
                             }] })
 
       visit proposal_path(proposal)

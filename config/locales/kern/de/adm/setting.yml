@@ -223,7 +223,7 @@ de:
         show_guest_login_links: Zeige Gast-Login an
         show_guest_login_links_description: "Erlaubt die Anmeldung als Gast, nur mit Anzeigenamen, ohne E-Mail und Passwort. In der Fußzeile erscheint dazu ein Link. Gäste können an Phasen mit Mindeststatus „Gastnutzer“ teilnehmen. Aktivieren Sie es für eine niedrige Hürde."
         sms_login: "Teilnahme per SMS-Code"
-        sms_login_description: "Bietet abgemeldeten Besuchern an Beteiligungsaktionen wie Unterstützen, Einreichen oder Kommentieren die Anmeldung mit Mobilfunknummer und SMS-Code an. Gibt es zur Nummer noch kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Mobilfunknummern. Erfordert einen SMS-Anbieter in der Serverkonfiguration."
+        sms_login_description: "Abgemeldete Besucher können sich beim Unterstützen, Einreichen oder Kommentieren mit Mobilfunknummer und SMS-Code anmelden. Gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern; erfordert einen SMS-Anbieter."
         users_overview_page: Übersicht aller Nutzer*innen
         users_overview_page_description: "Aktiviert eine öffentliche Übersichtsseite mit allen aktiven Nutzer*innen, die ihrer Anzeige zugestimmt haben. Besucher können Profile durchsuchen und die Beteiligungsaktivität anderer Nutzer*innen einsehen, etwa eingereichte Vorschläge, Kommentare und Abstimmungsteilnahmen."
         enable_projekt_events_page: Veranstaltungskalender

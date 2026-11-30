@@ -78,6 +78,7 @@ en:
         return_label:
           heading: "Return label"
           create: "Create return label"
+          creating: "Creating …"
           download: "Return label (PDF)"
           qr: "QR code for the branch"
           shipper: "Sender"

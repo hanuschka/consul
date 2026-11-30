@@ -238,6 +238,43 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       expect(form).to have_button(t_page("boxes.return_label.create"), visible: :all)
     end
 
+    it "prefills the name from first and last name when the account has both" do
+      admin.update_columns(first_name: "Anna", last_name: "Muster", username: "amuster")
+
+      form = page_body.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
+
+      expect(form.find_field("shipper[name1]", visible: :all).value).to eq "Anna Muster"
+    end
+
+    it "falls back to the username when first or last name is missing" do
+      admin.update_columns(first_name: "Anna", last_name: nil, username: "amuster")
+
+      form = page_body.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
+
+      expect(form.find_field("shipper[name1]", visible: :all).value).to eq "amuster"
+    end
+
+    it "cuts the organisation to the platform's 50 characters and sets the platform's limits on the fields" do
+      Setting["org_name"] = "Stadtverwaltung der sehr langen Beispielgemeinde am Fluss und See"
+
+      form = page_body.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
+      name2 = form.find_field("shipper[name2]", visible: :all)
+      postal_code = form.find_field("shipper[postal_code]", visible: :all)
+
+      expect(name2.value.length).to eq 50
+      expect(name2[:maxlength]).to eq "50"
+      expect(postal_code[:pattern]).to eq '\d{5}'
+      expect(postal_code[:inputmode]).to eq "numeric"
+    end
+
+    it "disables the submit button on the first click, as the platform buys a label per request" do
+      form = page_body.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
+      button = form.find("button[type='submit']", visible: :all)
+
+      expect(button["data-disable-with"]).to eq t_page("boxes.return_label.creating")
+      expect(t_page("boxes.return_label.creating")).to eq "Wird erstellt …"
+    end
+
     it "offers the downloads for a loan that has one, and no create form" do
       page = page_body
 
@@ -272,8 +309,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       {
         "return_label_too_early" => "return_label_too_early",
         "loan_ended" => "loan_ended",
-        "loan_unbounded" => "loan_unbounded",
-        "dhl_rejected" => "dhl_rejected"
+        "loan_unbounded" => "loan_unbounded"
       }.each do |code, key|
         it "answers #{code} with its German alert on the boxes tab" do
           allow(return_labels).to receive(:create)
@@ -283,6 +319,88 @@ describe "Adm Mitmachbox instance boxes", type: :request do
 
           expect(response).to redirect_to(adm_mitmachbox_boxes_path)
           expect(flash[:alert]).to eq t_error(key)
+        end
+      end
+
+      describe "when the typed address is refused" do
+        def refuse_with(code, details)
+          allow(return_labels).to receive(:create)
+            .and_raise(Mitmachbox::ValidationError.new(api_code: code, http_status: 422, details: details))
+        end
+
+        def refused_form(page, id = 7)
+          page.find("form[action='#{adm_mitmachbox_return_label_path(id)}']", visible: :all)
+        end
+
+        it "re-renders with 422, the typed values, the open form and the field messages for shipper_invalid" do
+          refuse_with("shipper_invalid", { "name1" => "Bitte Vor- und Nachname angeben.", "postal_code" => "Bitte eine fünfstellige Postleitzahl angeben." })
+
+          post adm_mitmachbox_return_label_path(7), params: { shipper: shipper.merge("name1" => "Anna", "postal_code" => "123") }
+          page = Capybara.string(response.body)
+          form = refused_form(page)
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(form.find_field("shipper[name1]", visible: :all).value).to eq "Anna"
+          expect(form.find_field("shipper[postal_code]", visible: :all).value).to eq "123"
+          expect(form.find_field("shipper[street]", visible: :all).value).to eq "Hauptstraße"
+          expect(page).to have_css("details.mmb-instance-shipper[open]", visible: :all)
+          expect(form.text(:all)).to include(t_error("shipper_invalid"), "Bitte Vor- und Nachname angeben.",
+                                             "Bitte eine fünfstellige Postleitzahl angeben.")
+          expect(form).to have_css("#mmb-instance-shipper-7-name1-error", visible: :all)
+          expect(page).to have_css(".mmb-instance-stat", text: t_page("boxes.responses"))
+          expect(page).not_to have_css("details[open] form[action='#{adm_mitmachbox_return_label_path(8)}']", visible: :all)
+        end
+
+        it "re-renders with 422 and DHL's messages for dhl_rejected" do
+          refuse_with("dhl_rejected", { "messages" => ["Straße nicht gefunden", "PLZ passt nicht"] })
+
+          post adm_mitmachbox_return_label_path(7), params: { shipper: shipper }
+          page = Capybara.string(response.body)
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(refused_form(page).find_field("shipper[city]", visible: :all).value).to eq "Beispielstadt"
+          expect(refused_form(page).text(:all)).to include(t_error("dhl_rejected"), "Straße nicht gefunden", "PLZ passt nicht")
+          expect(page).to have_css("details.mmb-instance-shipper[open]", visible: :all)
+        end
+
+        it "escapes the field messages, DHL's messages and the typed values" do
+          refuse_with("shipper_invalid", { "name1" => "<script>alert(1)</script>", "messages" => ["<b>fett</b>"] })
+
+          post adm_mitmachbox_return_label_path(7), params: { shipper: shipper.merge("street" => "<img src=x onerror=alert(2)>") }
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.body).not_to include("<script>alert(1)</script>")
+          expect(response.body).not_to include("<b>fett</b>")
+          expect(response.body).not_to include("<img src=x")
+          expect(response.body).to include("&lt;script&gt;alert(1)&lt;/script&gt;")
+        end
+
+        it "reads malformed details without a 500" do
+          refuse_with("shipper_invalid", { "name1" => { "a" => 1 }, "messages" => "kaputt", "city" => [nil, 5] })
+
+          post adm_mitmachbox_return_label_path(7), params: { shipper: shipper }
+
+          expect(response).to have_http_status(:unprocessable_entity)
+        end
+
+        it "keeps the other 422 codes as redirects" do
+          refuse_with("return_label_too_early", nil)
+
+          post adm_mitmachbox_return_label_path(7), params: { shipper: shipper }
+
+          expect(response).to redirect_to(adm_mitmachbox_boxes_path)
+          expect(flash[:alert]).to eq t_error("return_label_too_early")
+        end
+
+        it "shows the form of a refusal only for the loan it was sent for" do
+          refuse_with("shipper_invalid", { "name1" => "Bitte Vor- und Nachname angeben." })
+          assignment_rows[1]["return_label"] = false
+
+          post adm_mitmachbox_return_label_path(7), params: { shipper: shipper }
+          page = Capybara.string(response.body)
+
+          expect(refused_form(page, 8).ancestor("details", visible: :all)[:open]).to be_nil
+          expect(refused_form(page, 8).text(:all)).not_to include("Bitte Vor- und Nachname angeben.")
         end
       end
 

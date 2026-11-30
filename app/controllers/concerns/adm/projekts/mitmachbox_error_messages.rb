@@ -55,6 +55,7 @@ module Adm::Projekts::MitmachboxErrorMessages
     "dhl_rejected" => "dhl_rejected",
     "dhl_unavailable" => "dhl_unavailable",
     "no_return_label" => "no_return_label",
+    "shipper_invalid" => "shipper_invalid",
     "dauertafel_invalid" => "dauertafel_invalid",
     "invalid_source" => "invalid_source",
     "no_upload" => "no_upload",

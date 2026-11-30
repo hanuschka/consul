@@ -78,6 +78,7 @@ de:
         return_label:
           heading: "Rücksendeschein"
           create: "Rücksendeschein erstellen"
+          creating: "Wird erstellt …"
           download: "Rücksendeschein (PDF)"
           qr: "QR-Code für die Filiale"
           shipper: "Absender"

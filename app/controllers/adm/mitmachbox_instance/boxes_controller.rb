@@ -17,6 +17,11 @@ module Adm
         "extension" => %w[assignment_id wanted_until message]
       }.freeze
       SHIPPER_KEYS = %w[name1 name2 street house_number postal_code city email].freeze
+      # The platform's limit of the second name line (ReturnLabel::NAME2_MAX).
+      SHIPPER_NAME2_MAX = 50
+      # A refusal of the typed address comes back as the form, not as a redirect:
+      # the admin has to correct what they typed.
+      SHIPPER_FORM_ERROR_CODES = %w[shipper_invalid dhl_rejected].freeze
       # The platform buys the label from DHL before it answers. A gateway that
       # gave up (or no answer at all) says nothing about whether it did.
       GATEWAY_STATUSES = [502, 503, 504].freeze
@@ -41,6 +46,12 @@ module Adm
         mitmachbox_client.return_labels.create(params[:assignment_id], shipper: shipper_params)
 
         redirect_to adm_mitmachbox_boxes_path
+      rescue ::Mitmachbox::ValidationError => e
+        raise unless SHIPPER_FORM_ERROR_CODES.include?(e.api_code)
+
+        @shipper_form = shipper_form_state(e)
+        load_boxes_page
+        render :show, status: :unprocessable_entity
       rescue ::Mitmachbox::Error => e
         raise unless return_label_maybe_created?(e)
 
@@ -89,8 +100,39 @@ module Adm
           ((current_year - YEARS_BACK)..current_year).to_a.push(selected).uniq.sort
         end
 
+        # First and last name when the account has both (the platform needs two
+        # words), else the username; the organisation cut to the platform's limit.
         def shipper_defaults
-          { "name1" => current_user.username.to_s, "name2" => Setting["org_name"].to_s, "email" => current_user.email.to_s }
+          {
+            "name1" => shipper_name,
+            "name2" => Setting["org_name"].to_s.strip.first(SHIPPER_NAME2_MAX),
+            "email" => current_user.email.to_s
+          }
+        end
+
+        def shipper_name
+          full_name = [current_user.first_name, current_user.last_name].map { |part| part.to_s.strip }
+          full_name.all?(&:present?) ? full_name.join(" ") : current_user.username.to_s
+        end
+
+        # What the form of the refused loan shows again: the typed values, the
+        # alert, the platform's messages per field (shipper_invalid) and DHL's
+        # own messages (dhl_rejected). All plain text, escaped by the view.
+        def shipper_form_state(error)
+          details = hash_of(error.details)
+
+          {
+            assignment_id: params[:assignment_id].to_s,
+            values: shipper_params,
+            error: mitmachbox_error_message(error),
+            field_errors: SHIPPER_KEYS.index_with { |key| detail_messages(details[key]) }.reject { |_key, messages| messages.empty? },
+            messages: detail_messages(details["messages"])
+          }
+        end
+
+        def detail_messages(value)
+          Array.wrap(value).select { |entry| entry.is_a?(String) || entry.is_a?(Numeric) }
+                           .map { |entry| entry.to_s.strip }.compact_blank
         end
 
         def request_kind

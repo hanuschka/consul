@@ -41,7 +41,8 @@
                     </ul>
                   <% end %>
                   <% if has_label != true %>
-                    <%= render "adm/mitmachbox_instance/boxes/shipper_form", assignment_id: id, shipper: shipper %>
+                    <% refused = @shipper_form if @shipper_form && @shipper_form[:assignment_id] == id.to_s %>
+                    <%= render "adm/mitmachbox_instance/boxes/shipper_form", assignment_id: id, shipper: shipper, refused: refused %>
                   <% end %>
                 <% end %>
               </td>

@@ -230,6 +230,7 @@ describe "Adm Mitmachbox error messages", type: :request do
       "dhl_rejected" => "DHL hat den Rücksendeschein abgelehnt. Bitte die Adresse prüfen.",
       "dhl_unavailable" => "DHL ist gerade nicht erreichbar. Bitte später noch einmal versuchen.",
       "no_return_label" => "Für diese Box gibt es noch keinen Rücksendeschein.",
+      "shipper_invalid" => "Die Absenderadresse ist unvollständig. Bitte prüfen Sie Vor- und Nachname, Straße, Hausnummer, PLZ und Ort.",
       "invalid_source" => "Diese Art der Dauertafel gibt es nicht.",
       "no_upload" => "Bitte zuerst eine PDF hochladen.",
       "template_without_plate" => "Diese Vorlage braucht eine Platte.",

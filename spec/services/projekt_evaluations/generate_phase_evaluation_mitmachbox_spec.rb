@@ -215,6 +215,16 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
       expect(Rails.logger).not_to have_received(:error).with(include("Max Mustermann"))
     end
 
+    it "logs a failure of the build by its class only when the error is not the platform's" do
+      allow(Rails.logger).to receive(:error)
+      allow(findings_service).to receive(:call).and_raise(ArgumentError.new("Max Mustermann"))
+
+      expect { described_class.regenerate_ai_stats(row) }.to raise_error(ArgumentError)
+
+      expect(Rails.logger).to have_received(:error).with(include("ArgumentError"))
+      expect(Rails.logger).not_to have_received(:error).with(include("Max Mustermann"))
+    end
+
     context "without AI" do
       before { allow(Ai::Settings).to receive(:ai_available?).and_return(false) }
 

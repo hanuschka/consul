@@ -686,7 +686,7 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
       }
     end
 
-    # A Mitmachbox phase has no AI: its AI regeneration is refused before the
+    # Without AI, a Mitmachbox phase's AI regeneration is refused before the
     # row changes, or the row would stay on "processing".
     def enqueue_phase_regeneration(job_class, ai: false)
       authorize [:adm, :projekts, @projekt], :update?

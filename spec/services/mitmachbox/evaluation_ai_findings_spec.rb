@@ -96,6 +96,23 @@ describe Mitmachbox::EvaluationAiFindings do
     expect(call.first).to include("unverified" => true)
   end
 
+  it "marks a finding unverified when its label keeps an unbacked number" do
+    answers << { "findings" => [finding("label" => "47 Gegner")] }
+    answers << { "findings" => [finding("label" => "47 Gegner")] }
+
+    expect(call.first).to include("unverified" => true)
+  end
+
+  it "takes the repaired label when the repair has only backed numbers" do
+    answers << { "findings" => [finding("label" => "47 Gegner")] }
+    answers << { "findings" => [finding("label" => "24 Gegner")] }
+
+    result = call
+
+    expect(result.first["label"]).to eq("24 Gegner")
+    expect(result.first).not_to have_key("unverified")
+  end
+
   it "takes the repaired finding when the repair has only backed numbers" do
     answers << { "findings" => [finding("body" => "47 Personen sind skeptisch.")] }
     answers << { "findings" => [finding("body" => "24 von 122 sind skeptisch.")] }

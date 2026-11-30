@@ -14,6 +14,7 @@
 class Mitmachbox::EvaluationAiFindings
   FEATURE = "mitmachbox.phase_key_findings".freeze
   MAX_FINDINGS = 4
+  CHECKED_FIELDS = %w[label title body].freeze
   VALID_SENTIMENTS = ::ProjektEvaluations::GeneratePhaseKeyFindings::VALID_SENTIMENTS
   PROMPT = "Schreibe die zentralen Erkenntnisse zu dieser Phase aus dem Material.".freeze
 
@@ -86,8 +87,12 @@ class Mitmachbox::EvaluationAiFindings
     # The texts the number check reads, by the position the model gave them.
     def texts(answer)
       items(answer).each_with_index.flat_map do |item, index|
-        item.is_a?(Hash) ? [["#{index}.title", item["title"]], ["#{index}.body", item["body"]]] : []
+        item.is_a?(Hash) ? CHECKED_FIELDS.map { |field| ["#{index}.#{field}", item[field]] } : []
       end.to_h
+    end
+
+    def checked_keys(index)
+      CHECKED_FIELDS.map { |field| "#{index}.#{field}" }
     end
 
     def findings_of(answer, unverified)
@@ -107,6 +112,6 @@ class Mitmachbox::EvaluationAiFindings
         "body" => body,
         "sentiment" => sentiment,
         "references" => []
-      }.tap { |finding| finding["unverified"] = true if (unverified & ["#{index}.title", "#{index}.body"]).any? }
+      }.tap { |finding| finding["unverified"] = true if (unverified & checked_keys(index)).any? }
     end
 end

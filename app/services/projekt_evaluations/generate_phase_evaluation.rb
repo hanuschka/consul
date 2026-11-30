@@ -168,7 +168,7 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
   rescue StandardError => e
     @row.update(status: previous_status) if previous_status
     Rails.logger.error(
-      "[Evaluation] Phase generation failed for row ##{@row.id} (phase ##{@projekt_phase.id}): #{error_detail(e)}"
+      "[Evaluation] Phase generation failed for row ##{@row.id} (phase ##{@projekt_phase.id}): #{e.class.name}"
     )
 
     raise

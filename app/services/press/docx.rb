@@ -83,7 +83,7 @@ module Press::Docx
 
   # The text's blocks between blank lines, each as its lines.
   def paragraphs(text)
-    text.to_s.gsub(/\r\n?/, "\n").strip.split(/\n(?:[ \t]*\n)+/).map { |block| block.split("\n").map(&:rstrip) }
+    text.to_s.scrub("").gsub(/\r\n?/, "\n").strip.split(/\n(?:[ \t]*\n)+/).map { |block| block.split("\n").map(&:rstrip) }
   end
 
   def heading_paragraph(heading)
@@ -101,6 +101,6 @@ module Press::Docx
   end
 
   def escape(text)
-    text.to_s.gsub(INVALID_XML, "").encode(xml: :text)
+    text.to_s.scrub("").gsub(INVALID_XML, "").encode(xml: :text)
   end
 end

@@ -11,9 +11,6 @@ module Adm::Projekts::PressActions
   extend ActiveSupport::Concern
 
   PRESS_SCOPE = "adm.projekts.projekts.press".freeze
-  # The parts of the teilnahme graphic, which come from the evaluation, not
-  # from a field of the content form: an overflow there is named „Teilnahme“.
-  PRESS_PARTICIPATION_FIELDS = %w[count unit period].freeze
 
   def press
     authorize [:adm, :projekts, @projekt], :show?
@@ -131,13 +128,7 @@ module Adm::Projekts::PressActions
 
     # The German labels of the content form for the fields a graphic reports.
     def press_field_labels(fields)
-      fields.map do |field|
-        if PRESS_PARTICIPATION_FIELDS.include?(field)
-          t("#{PRESS_SCOPE}.graphics.variants.teilnahme")
-        else
-          t("#{PRESS_SCOPE}.content.fields.#{field}", default: field)
-        end
-      end.uniq.join(", ")
+      Press::Graphics.field_labels(fields)
     end
 
     def render_press_again

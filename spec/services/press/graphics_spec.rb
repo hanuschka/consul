@@ -202,6 +202,40 @@ describe Press::Graphics do
       expect { graphics.png("kennzahl") }.to raise_error(described_class::RendererUnavailable)
     end
 
+    it "flags the page deadline, the Puppeteer timeout and the render deadline as timeouts" do
+      [Grover::JavaScript::Error.new("press-timeout"), Grover::JavaScript::TimeoutError.new("Waiting failed"),
+       Timeout::Error.new("execution expired")].each do |error|
+        stub_grover_error(error)
+
+        expect { graphics.png("ergebnis") }.to raise_error(described_class::RendererUnavailable) { |raised|
+          expect(raised).to be_timeout, error.class.name
+        }
+      end
+    end
+
+    it "does not flag Chrome missing or a fitting error as a timeout" do
+      [Grover::JavaScript::Error.new("Could not find Chrome (ver. 156.0.8078.47)."),
+       Grover::JavaScript::Error.new("press-render-error: boom"), Errno::ENOENT.new("node")].each do |error|
+        stub_grover_error(error)
+
+        expect { graphics.png("ergebnis") }.to raise_error(described_class::RendererUnavailable) { |raised|
+          expect(raised).not_to be_timeout, error.class.name
+        }
+      end
+    end
+
+    it "maps a failing page (template or look) to RendererUnavailable without starting Chrome" do
+      allow(graphics).to receive(:html).and_raise(ArgumentError, "broken look")
+
+      expect { graphics.png("ergebnis") }.to raise_error(described_class::RendererUnavailable, /broken look/)
+      expect(Grover).not_to have_received(:new)
+
+      allow(graphics).to receive(:html).and_call_original
+      allow_any_instance_of(Press::Look).to receive(:to_h).and_raise(Errno::ENOENT, "logo")
+
+      expect { graphics.png("ergebnis") }.to raise_error(described_class::RendererUnavailable)
+    end
+
     it "raises RendererUnavailable when the worker or Node is missing" do
       stub_grover_error(Grover::Error.new("Worker process failed"))
       expect { graphics.png("kennzahl") }.to raise_error(described_class::RendererUnavailable)

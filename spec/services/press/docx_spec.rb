@@ -90,6 +90,13 @@ describe Press::Docx do
     expect(raw).to include(">abcde<")
   end
 
+  it "survives invalid UTF-8 bytes" do
+    raw = parts(build("a\xED\xA0\x80b".dup.force_encoding("UTF-8"))).fetch("word/document.xml")
+
+    expect { Nokogiri::XML(raw, &:strict) }.not_to raise_error
+    expect(raw).to include(">ab<")
+  end
+
   it "preserves spaces and sets Arial 11 pt, German and A4" do
     files = parts(build("  zwei  Leerzeichen  "))
 

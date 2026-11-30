@@ -45,6 +45,9 @@ class Press::Graphics
   TEMPLATE = "adm/projekts/projekts/press/graphic".freeze
   LAYOUT = "press_graphic".freeze
   SCOPE = "adm.projekts.projekts.press".freeze
+  # The parts of the teilnahme graphic come from the evaluation, not from a
+  # field of the content form.
+  PARTICIPATION_FIELDS = %w[count unit period].freeze
 
   # Deadlines, so that a page or a Chrome that hangs never holds the request:
   # the page marks itself ready after 8 s at the latest (layout script), the
@@ -144,7 +147,7 @@ class Press::Graphics
     check_variant!(variant)
     raise Unavailable, REASONS.fetch(variant) if data(variant).nil?
 
-    bytes = render(Grover.new(html(variant), **grover_options(variant)))
+    bytes = render(Grover.new(page_html(variant), **grover_options(variant)))
     raise RendererUnavailable, "no PNG from the renderer" unless bytes.is_a?(String) && bytes.b.start_with?("\x89PNG".b)
 
     bytes
@@ -225,6 +228,18 @@ class Press::Graphics
   # The fixed German copy of the graphics, as the evaluation's suggestion.
   def self.default_headline
     I18n.t("#{SCOPE}.prefill.headline", locale: :de)
+  end
+
+  # The German labels of the content form for the fields an Overflow reports
+  # (the parts of the teilnahme graphic are named „Teilnahme“).
+  def self.field_labels(fields, locale: I18n.locale)
+    fields.map do |field|
+      if PARTICIPATION_FIELDS.include?(field)
+        I18n.t("#{SCOPE}.graphics.variants.teilnahme", locale: locale)
+      else
+        I18n.t("#{SCOPE}.content.fields.#{field}", default: field, locale: locale)
+      end
+    end.uniq.join(", ")
   end
 
   def self.german_period(from, to)
@@ -450,6 +465,20 @@ class Press::Graphics
       list.split(",").compact_blank.uniq
     end
 
+    # The page's HTML, with every failure of the template or of the look
+    # (images, colours) mapped like a renderer failure: never a 500.
+    def page_html(variant)
+      html(variant)
+    rescue StandardError => e
+      raise renderer_unavailable(e, variant)
+    end
+
+    # A deadline: ours, Puppeteer's, or the page's own (OVERFLOW_CHECK).
+    def timeout?(error)
+      error.is_a?(Timeout::Error) || error.class.name.to_s.include?("Timeout") ||
+        error.message.to_s.include?("press-timeout")
+    end
+
     def renderer_unavailable(error, variant)
       Rails.logger.warn("[Press] Graphic #{variant} of projekt ##{@projekt.id} not rendered: #{error.class}")
       if defined?(Sentry)
@@ -457,6 +486,6 @@ class Press::Graphics
       end
 
       RendererUnavailable.new("#{error.class}: #{error.message.to_s.lines.first.to_s.strip}",
-                              timeout: error.is_a?(Timeout::Error) || error.class.name.to_s.include?("Timeout"))
+                              timeout: timeout?(error))
     end
 end

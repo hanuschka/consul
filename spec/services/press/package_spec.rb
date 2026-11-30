@@ -113,6 +113,23 @@ describe Press::Package do
 
       expect(result.missing).to eq ["Ergebnis"]
       expect(entries(result).keys).not_to include(graphics.filename("ergebnis"))
+      expect(entries(result)["fehlt.txt"].force_encoding("UTF-8")).to eq(
+        "Nicht im Paket: Ergebnis.\nErgebnis: Ein Text ist für die Grafik zu lang: Überschrift. Bitte kürzen.\n"
+      )
+    end
+
+    it "stores a large PNG intact (central directory and CRC)" do
+      big = "\x89PNG".b + Random.new(1).bytes(600_000)
+      allow(graphics).to receive(:png).and_return(big)
+
+      result = package.social
+      read = {}
+      Zip::File.open_buffer(StringIO.new(result.data)) do |zip|
+        zip.each { |entry| read[entry.name] = entry.get_input_stream.read }
+      end
+
+      expect(read.size).to eq 4
+      expect(read.values.uniq).to eq [big]
     end
 
     it "gives no data when nothing is available" do
@@ -242,7 +259,10 @@ describe Press::Package do
       result = package.press
 
       expect(result.missing).to eq ["Infografik in Graustufen"]
-      expect(entries(result)["fehlt.txt"]).to eq "Nicht im Paket: Infografik in Graustufen.\n"
+      expect(entries(result)["fehlt.txt"].force_encoding("UTF-8")).to eq(
+        "Nicht im Paket: Infografik in Graustufen.\n" \
+        "Infografik in Graustufen: Ein Text ist für die Grafik zu lang: Kennzahlen. Bitte kürzen.\n"
+      )
     end
 
     it "stops rendering after a timeout" do
@@ -303,6 +323,30 @@ describe Press::Package do
         expect(entries(result)["pressefoto.png"]).to eq "\x89PNG-photo".b
         expect(methods_of(result)["pressefoto.png"]).to eq Zip::Entry::STORED
         expect(result.missing).to eq []
+      end
+
+      it "skips the platform and names the Pressefoto when the local renders used the time budget" do
+        stub_const("Press::Package::PHOTO_BUDGET", 0)
+
+        result = package.press
+
+        expect(Mitmachbox::Client).not_to have_received(:new)
+        expect(result.missing).to eq ["Pressefoto"]
+        expect(entries(result)["fehlt.txt"]).to eq "Nicht im Paket: Pressefoto.\n"
+        expect(entries(result).keys).to include("infografik.png")
+      end
+
+      it "asks only the first platform project, even when it does not deliver" do
+        selected << create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: "8")
+        allow(surveys).to receive(:find).with("7").and_return({ "project" => { "id" => "proj-1" } })
+        allow(surveys).to receive(:find).with("8").and_return({ "project" => { "id" => "proj-2" } })
+        allow(project_results).to receive(:social_graphic_png).and_raise(Mitmachbox::ApiError)
+
+        result = package.press
+
+        expect(project_results).to have_received(:social_graphic_png).once
+        expect(surveys).not_to have_received(:find).with("8")
+        expect(result.missing).to eq ["Pressefoto"]
       end
 
       it "names the Pressefoto when the platform fails" do

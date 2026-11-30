@@ -25,6 +25,10 @@ class Press::Package
   SCOPE = "adm.projekts.projekts.press".freeze
   PRESS_PHOTO_VARIANT = "pressefoto".freeze
   DOCX_ENTRIES = { "press_release" => "pressemitteilung.docx", "amtsblatt" => "amtsblatt.docx" }.freeze
+  # After this many seconds of local rendering the platform photo is skipped
+  # (and named missing): a hung platform would otherwise push the request past
+  # a reverse proxy's timeout and the admin would get no ZIP at all.
+  PHOTO_BUDGET = 35
   PRESS_PNG_NAMES = { "infografik" => "infografik.png", "infografik_grau" => "infografik-graustufen.png" }.freeze
 
   # One file of the ZIP: PNG and DOCX are stored (they are compressed
@@ -41,6 +45,7 @@ class Press::Package
   def social
     @entries = []
     @missing = []
+    @overflows = {}
     render_variants(Press::Graphics::SOCIAL)
 
     result("social-media")
@@ -49,6 +54,8 @@ class Press::Package
   def press
     @entries = []
     @missing = []
+    @overflows = {}
+    @started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     add_texts
     render_variants(Press::Graphics::PRESS)
     add_press_photo
@@ -103,7 +110,10 @@ class Press::Package
         rescue Press::Graphics::RendererUnavailable => e
           chrome_hangs = e.timeout?
           @missing << variant_label(variant)
-        rescue Press::Graphics::Overflow, Press::Graphics::Unavailable
+        rescue Press::Graphics::Overflow => e
+          @missing << variant_label(variant)
+          @overflows[variant_label(variant)] = e.fields
+        rescue Press::Graphics::Unavailable
           @missing << variant_label(variant)
         end
       end
@@ -137,8 +147,13 @@ class Press::Package
     def add_missing_list
       return if @missing.empty?
 
-      line = I18n.t("#{SCOPE}.press.missing", names: @missing.join(", "), locale: :de)
-      add("fehlt.txt", "#{line}\n", stored: false)
+      lines = [I18n.t("#{SCOPE}.press.missing", names: @missing.join(", "), locale: :de)]
+      @overflows.each do |label, fields|
+        reason = I18n.t("#{SCOPE}.graphics.reasons.overflow", fields: Press::Graphics.field_labels(fields, locale: :de),
+                                                              locale: :de)
+        lines << "#{label}: #{reason}"
+      end
+      add("fehlt.txt", "#{lines.join("\n")}\n", stored: false)
     end
 
     # The platform's press photo of the first selected Mitmachbox phase whose
@@ -152,6 +167,10 @@ class Press::Package
         phase.is_a?(ProjektPhase::MitmachboxPhase) && phase.remote_survey_created?
       end
       return if phases.empty?
+      if over_budget?
+        @missing << I18n.t("#{SCOPE}.press.photo", locale: :de)
+        return
+      end
 
       photo, asked = fetch_press_photo(Mitmachbox::Client.new(acting_user: @acting_user), phases)
       if photo
@@ -161,30 +180,42 @@ class Press::Package
       end
     end
 
-    # [bytes or nil, whether the platform was asked at all]. A refusal moves on
-    # to the next phase; once the platform is unreachable no further phase is
-    # asked (each attempt would wait out the client's timeouts).
+    def over_budget?
+      @started && Process.clock_gettime(Process::CLOCK_MONOTONIC) - @started >= PHOTO_BUDGET
+    end
+
+    # [bytes or nil, whether the platform was asked at all]. Only the first
+    # platform project is asked (each attempt may wait out the client's
+    # timeouts); a phase whose survey lookup is refused moves on to the next.
     def fetch_press_photo(client, phases)
       asked = false
-      seen = []
 
       phases.each do |phase|
-        project_id = platform_project_id(client, phase)
-        next if project_id.blank? || seen.include?(project_id)
+        project_id = begin
+          platform_project_id(client, phase)
+        rescue Mitmachbox::Error => e
+          Rails.logger.warn("[Press] Survey of phase ##{phase.id} not read for the press photo: #{e.class}")
+          asked = true
+          # Unreachable: no further phase is asked either.
+          return [nil, true] if e.is_a?(Mitmachbox::ConnectionError)
 
-        seen << project_id
-        asked = true
-        photo = client.project_results.social_graphic_png(project_id, PRESS_PHOTO_VARIANT, backdrop: nil)
-        return [photo, true] if photo.is_a?(String) && photo.present?
-      rescue Mitmachbox::ConnectionError => e
-        Rails.logger.warn("[Press] Platform unreachable fetching the press photo: #{e.class}")
-        return [nil, true]
-      rescue Mitmachbox::Error => e
-        Rails.logger.warn("[Press] Press photo of phase ##{phase.id} not fetched: #{e.class}")
-        asked = true
+          next
+        end
+        next if project_id.blank?
+
+        return [press_photo(client, project_id), true]
       end
 
       [nil, asked]
+    end
+
+    def press_photo(client, project_id)
+      photo = client.project_results.social_graphic_png(project_id, PRESS_PHOTO_VARIANT, backdrop: nil)
+
+      photo if photo.is_a?(String) && photo.present?
+    rescue Mitmachbox::Error => e
+      Rails.logger.warn("[Press] Press photo of platform project #{project_id} not fetched: #{e.class}")
+      nil
     end
 
     def platform_project_id(client, phase)

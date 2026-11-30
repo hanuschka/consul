@@ -104,7 +104,9 @@ describe "Project tab Presse & Veröffentlichung, ZIP downloads", type: :request
 
       expect(response).to have_http_status(:ok)
       files = zip_entries(response.body)
-      expect(files["fehlt.txt"].force_encoding("UTF-8")).to eq "Nicht im Paket: Ergebnis.\n"
+      expect(files["fehlt.txt"].force_encoding("UTF-8")).to eq(
+        "Nicht im Paket: Ergebnis.\nErgebnis: Ein Text ist für die Grafik zu lang: Überschrift. Bitte kürzen.\n"
+      )
       expect(files.keys.size).to eq 4
       expect(files.keys.grep(/\Aergebnis/)).to be_empty
     end

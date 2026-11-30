@@ -805,7 +805,7 @@ en:
           invalid_source: This kind of permanent board does not exist.
           no_upload: Please upload a PDF first.
           template_without_plate: This template needs a plate.
-          too_many_files: At most six pictures are possible.
+          too_many_files: No more pictures are possible. Please remove a picture first.
           invalid_brand_colors: "Please enter valid colours (#RRGGBB)."
       mitmachbox_questions:
         new:

@@ -233,7 +233,7 @@ describe "Adm Mitmachbox error messages", type: :request do
       "invalid_source" => "Diese Art der Dauertafel gibt es nicht.",
       "no_upload" => "Bitte zuerst eine PDF hochladen.",
       "template_without_plate" => "Diese Vorlage braucht eine Platte.",
-      "too_many_files" => "Es sind höchstens sechs Bilder möglich.",
+      "too_many_files" => "Es sind keine weiteren Bilder möglich. Bitte zuerst ein Bild entfernen.",
       "invalid_brand_colors" => "Bitte gültige Farben angeben (#RRGGBB)."
     }.each do |api_code, text|
       it "maps #{api_code} to its text" do

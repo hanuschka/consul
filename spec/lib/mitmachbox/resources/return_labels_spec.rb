@@ -48,7 +48,12 @@ describe Mitmachbox::Resources::ReturnLabels do
     allow(client).to receive(:post).and_return({ "ret_number" => "R1" })
 
     expect(return_labels.create(5, shipper: shipper)).to eq({ "ret_number" => "R1" })
-    expect(client).to have_received(:post).with("/assignments/5/return-label", body: { shipper: shipper })
+    expect(client).to have_received(:post)
+      .with("/assignments/5/return-label", body: { shipper: shipper }, read_timeout: 120)
+  end
+
+  it "waits longer than the DHL calls of the platform before it answers" do
+    expect(described_class::CREATE_READ_TIMEOUT).to eq(120)
   end
 
   it "downloads the label pdf and the qr png with the download timeout" do

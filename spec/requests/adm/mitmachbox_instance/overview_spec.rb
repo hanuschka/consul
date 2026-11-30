@@ -190,6 +190,29 @@ describe "Adm Mitmachbox instance overview", type: :request do
       expect(bars.first[:style]).to include("height: 7%")
     end
 
+    it "reads a count that is an object or a list as 0 instead of failing" do
+      activity["surveys"] = [{ "survey_id" => 7, "counts" => [{ "n" => 5 }, [3], "x", nil, 4] + [1] * 9 },
+                             { "survey_id" => 8, "counts" => [2] * 14 }]
+
+      page = page_body
+      days = page.all(".mmb-instance-trend__day")
+
+      expect(response).to have_http_status(:ok)
+      expect(days.size).to eq 14
+      expect(days[0].text.squish).to eq t_page("overview.trend_day", date: "17.11.2026", count: 2)
+      expect(days[1].text.squish).to eq t_page("overview.trend_day", date: "18.11.2026", count: 2)
+      expect(days[4].text.squish).to eq t_page("overview.trend_day", date: "21.11.2026", count: 6)
+    end
+
+    it "reads a count entry in the series itself that is not a list as no counts" do
+      activity["surveys"] = [{ "survey_id" => 7, "counts" => { "a" => 1 } }, { "survey_id" => 8, "counts" => [1] * 14 }]
+
+      page = page_body
+
+      expect(response).to have_http_status(:ok)
+      expect(page.all(".mmb-instance-trend__day").size).to eq 14
+    end
+
     it "shows unavailable for the trend alone when its read fails" do
       allow(response_activity).to receive(:find).and_raise(Mitmachbox::ApiError.new(http_status: 500))
 

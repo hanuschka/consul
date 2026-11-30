@@ -3,7 +3,10 @@
     comes back as this page with the values kept and the platform's reason
     above the form it came from (@request_kind, @request_values,
     @request_error). `assignments` is the list of active loans (nil when its
-    read failed). %>
+    read failed); the extension form offers those with an end and is left out
+    when there are none. Both forms are guarded against a double submit by the
+    Stimulus controller of the page (a second request would be a second row
+    and a second mail to the operator). %>
 <% scope = "adm.mitmachbox_instance.boxes.request" %>
 <% values_for = ->(kind) { @request_kind == kind ? @request_values.to_h : {} } %>
 <% error_for = ->(kind) { @request_kind == kind ? @request_error : nil } %>
@@ -13,7 +16,9 @@
   <% values = values_for.call("order") %>
 
   <%= form_with url: adm_mitmachbox_box_requests_path, method: :post, html: { id: "mmb-instance-order-form" },
-        data: { turbo: false } do %>
+        data: { turbo: false, controller: "adm--mitmachbox-submit-guard",
+                action: "submit->adm--mitmachbox-submit-guard#disable",
+                "adm--mitmachbox-submit-guard-busy-text-value": t("#{scope}.sending") } do %>
     <%= hidden_field_tag "box_request[kind]", "order", id: nil %>
     <% if error_for.call("order").present? %>
       <%= kern_alert(title: error_for.call("order"), style: :danger) %>
@@ -58,22 +63,29 @@
             maxlength: 2000, class: "kern-form-input__input" %>
     </div>
 
-    <%= kern_button(text: t("#{scope}.submit"), type: :submit) %>
+    <%= kern_button(text: t("#{scope}.submit"), type: :submit,
+          data: { "adm--mitmachbox-submit-guard-target": "submit" }) %>
   <% end %>
 </section>
 
-<% if assignments.present? %>
+<%# An extension needs a loan with an end: the platform refuses one without. %>
+<% loans = assignments.to_a.filter_map do |assignment|
+     id = assignment["id"]
+     next unless id.is_a?(Integer) || id.to_s.match?(/\A\d+\z/)
+     next if mitmachbox_instance_ends_at(assignment).nil?
+
+     [mitmachbox_instance_serial(assignment), id.to_s]
+   end %>
+<% if loans.any? %>
   <% values = values_for.call("extension") %>
-  <% loans = assignments.filter_map do |assignment|
-       id = assignment["id"]
-       [mitmachbox_instance_serial(assignment), id.to_s] if id.is_a?(Integer) || id.to_s.match?(/\A\d+\z/)
-     end %>
 
   <section class="mb-5" aria-labelledby="mmb-instance-extension-title">
     <h2 id="mmb-instance-extension-title" class="kern-heading-medium mb-3"><%= t("#{scope}.title_extension") %></h2>
 
     <%= form_with url: adm_mitmachbox_box_requests_path, method: :post, html: { id: "mmb-instance-extension-form" },
-          data: { turbo: false } do %>
+          data: { turbo: false, controller: "adm--mitmachbox-submit-guard",
+                action: "submit->adm--mitmachbox-submit-guard#disable",
+                "adm--mitmachbox-submit-guard-busy-text-value": t("#{scope}.sending") } do %>
       <%= hidden_field_tag "box_request[kind]", "extension", id: nil %>
       <% if error_for.call("extension").present? %>
         <%= kern_alert(title: error_for.call("extension"), style: :danger) %>
@@ -97,7 +109,8 @@
               maxlength: 2000, class: "kern-form-input__input" %>
       </div>
 
-      <%= kern_button(text: t("#{scope}.submit"), type: :submit) %>
+      <%= kern_button(text: t("#{scope}.submit"), type: :submit,
+            data: { "adm--mitmachbox-submit-guard-target": "submit" }) %>
     <% end %>
   </section>
 <% end %>

@@ -1,9 +1,12 @@
 <%# The active loans with the DHL return label of each. `assignments` is nil
     when the read failed. A loan whose row says it has a label offers the
     downloads, one that says it has none offers to create it; when the row does
-    not say, both are offered and the platform's answer decides. The shipper
-    address is prefilled from the instance and the admin, typed in and stored
-    nowhere in Consul. %>
+    not say, both are offered and the platform's answer decides. The create
+    form is only offered where the platform will accept it: the loan has an
+    end, return_labels_available is not false (nil: the loan summary failed,
+    the platform decides) and at most 14 days are left; with more days left a
+    hint says from when. The shipper address is prefilled from the instance and
+    the admin, typed in and stored nowhere in Consul. %>
 <% scope = "adm.mitmachbox_instance.boxes" %>
 <section class="mb-5" aria-labelledby="mmb-instance-assignments-title">
   <h2 id="mmb-instance-assignments-title" class="kern-heading-medium mb-3"><%= t("#{scope}.assignments") %></h2>
@@ -41,8 +44,13 @@
                     </ul>
                   <% end %>
                   <% if has_label != true %>
-                    <% refused = @shipper_form if @shipper_form && @shipper_form[:assignment_id] == id.to_s %>
-                    <%= render "adm/mitmachbox_instance/boxes/shipper_form", assignment_id: id, shipper: shipper, refused: refused %>
+                    <% offer, first_day = mitmachbox_instance_return_label_offer(assignment, return_labels_available) %>
+                    <% if offer == :offer %>
+                      <% refused = @shipper_form if @shipper_form && @shipper_form[:assignment_id] == id.to_s %>
+                      <%= render "adm/mitmachbox_instance/boxes/shipper_form", assignment_id: id, shipper: shipper, refused: refused %>
+                    <% elsif offer == :later %>
+                      <p class="kern-body kern-body--small mb-0"><%= t("#{scope}.return_label.later", date: mitmachbox_instance_date(first_day)) %></p>
+                    <% end %>
                   <% end %>
                 <% end %>
               </td>

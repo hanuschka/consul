@@ -57,6 +57,10 @@ describe "Adm Mitmachbox instance boxes", type: :request do
                                         box_requests: box_requests, return_labels: return_labels)
   end
 
+  # The return label is offered inside the last 14 days of a loan, so the fixed
+  # loan dates need a fixed "now" (13 days before the end of loan 7).
+  around { |example| travel_to(Time.zone.local(2026, 12, 2, 10, 0)) { example.run } }
+
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
     allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
@@ -280,6 +284,126 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       expect(button["data-disable-with"]).to be_nil
     end
 
+    describe "when the platform would refuse the create form" do
+      let(:hint_pattern) { /Den Rücksendeschein können Sie ab/ }
+
+      def create_form_css(id)
+        "form[action='#{adm_mitmachbox_return_label_path(id)}']"
+      end
+
+      it "offers it with 13 days left, without a hint" do
+        page = page_body
+
+        expect(page).to have_css(create_form_css(7), visible: :all)
+        expect(page).not_to have_text(hint_pattern)
+      end
+
+      it "offers it with exactly 14 days left" do
+        assignment_rows.first["ends_at"] = "2026-12-16T10:00:00+01:00"
+
+        page = page_body
+
+        expect(page).to have_css(create_form_css(7), visible: :all)
+        expect(page).not_to have_text(hint_pattern)
+      end
+
+      it "hides it a minute later, with the hint naming that day" do
+        assignment_rows.first["ends_at"] = "2026-12-16T10:01:00+01:00"
+
+        page = page_body
+
+        expect(page).not_to have_css(create_form_css(7), visible: :all)
+        expect(page).to have_text(t_page("boxes.return_label.later", date: "02.12.2026"))
+      end
+
+      it "hides it for a loan without an end, without a hint" do
+        assignment_rows.first["ends_at"] = nil
+
+        page = page_body
+
+        expect(page).not_to have_css(create_form_css(7), visible: :all)
+        expect(page).not_to have_text(hint_pattern)
+      end
+
+      it "hides it for a loan with an end that does not read, without a 500" do
+        assignment_rows.first["ends_at"] = "bald"
+
+        page = page_body
+
+        expect(response).to have_http_status(:ok)
+        expect(page).not_to have_css(create_form_css(7), visible: :all)
+        expect(page).not_to have_text(hint_pattern)
+      end
+
+      it "hides it for a loan that already ended" do
+        assignment_rows.first["ends_at"] = "2026-12-01T00:00:00+01:00"
+
+        page = page_body
+
+        expect(page).not_to have_css(create_form_css(7), visible: :all)
+        expect(page).not_to have_text(hint_pattern)
+      end
+
+      it "hides it when the platform says return labels are not available, without a hint" do
+        summary["return_labels_available"] = false
+        assignment_rows.first["ends_at"] = "2027-02-01T00:00:00+01:00"
+
+        page = page_body
+
+        expect(page).not_to have_css(create_form_css(7), visible: :all)
+        expect(page).not_to have_text(hint_pattern)
+      end
+
+      it "hides it with the hint from when the label can be created while more than 14 days are left" do
+        assignment_rows.first["ends_at"] = "2027-01-01T00:00:00+01:00"
+
+        page = page_body
+
+        expect(page).not_to have_css(create_form_css(7), visible: :all)
+        expect(page).to have_text("Den Rücksendeschein können Sie ab 18.12.2026 erstellen.")
+      end
+
+      it "names the day in the platform's time zone" do
+        # 14 days before 31.12. 23:30 Berlin is 17.12. 23:30 Berlin (22:30 UTC).
+        assignment_rows.first["ends_at"] = "2026-12-31T22:30:00Z"
+
+        expect(page_body).to have_text("ab 17.12.2026 erstellen")
+      end
+
+      it "offers it when the loan summary is unavailable" do
+        allow(loan_summary).to receive(:find).and_raise(Mitmachbox::ConnectionError, "down")
+
+        page = page_body
+
+        expect(page).to have_css(create_form_css(7), visible: :all)
+        expect(page).to have_text(t_page("unavailable"))
+      end
+
+      it "offers it when the summary does not say whether labels are available" do
+        summary.delete("return_labels_available")
+
+        expect(page_body).to have_css(create_form_css(7), visible: :all)
+      end
+
+      it "keeps the downloads of a loan that has a label, with no form and no hint" do
+        assignment_rows.first["ends_at"] = "2027-02-01T00:00:00+01:00"
+        assignment_rows.first["return_label"] = true
+
+        page = page_body
+
+        expect(page).to have_link(href: adm_mitmachbox_return_label_pdf_path(7))
+        expect(page).not_to have_css(create_form_css(7), visible: :all)
+        expect(page).not_to have_text(hint_pattern)
+      end
+
+      it "shows the hint in English" do
+        admin.update_columns(locale: "en")
+        assignment_rows.first["ends_at"] = "2027-01-01T00:00:00+01:00"
+
+        expect(page_body).to have_text("You can create the return label from 18.12.2026.")
+      end
+    end
+
     it "offers the downloads for a loan that has one, and no create form" do
       page = page_body
 
@@ -399,7 +523,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
 
         it "shows the form of a refusal only for the loan it was sent for" do
           refuse_with("shipper_invalid", { "name1" => "Bitte Vor- und Nachname angeben." })
-          assignment_rows[1]["return_label"] = false
+          assignment_rows[1].merge!("return_label" => false, "ends_at" => "2026-12-15T00:00:00+01:00")
 
           post adm_mitmachbox_return_label_path(7), params: { shipper: shipper }
           page = Capybara.string(response.body)
@@ -533,8 +657,42 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       expect(page).to have_css("h2", text: t_page("boxes.request.title_extension"))
       expect(order).to have_field(t_page("boxes.request.fields.package"))
       expect(order).to have_field(t_page("boxes.request.fields.delivery_address"))
-      expect(extension).to have_select(t_page("boxes.request.fields.assignment"), options: ["0042", "0043"])
+      expect(extension).to have_select(t_page("boxes.request.fields.assignment"), options: ["0042"])
       expect(extension).to have_button(t_page("boxes.request.submit"))
+    end
+
+    it "lists only loans with an end in the extension select" do
+      page = page_body
+      extension = page.find("form#mmb-instance-extension-form")
+
+      expect(extension).to have_select(t_page("boxes.request.fields.assignment"), options: ["0042"])
+      expect(extension).not_to have_css("option[value='8']")
+    end
+
+    it "leaves the extension form out when no active loan has an end" do
+      assignment_rows.first["ends_at"] = nil
+
+      page = page_body
+
+      expect(page).to have_css("h2", text: t_page("boxes.request.title_order"))
+      expect(page).not_to have_css("h2", text: t_page("boxes.request.title_extension"))
+      expect(page).not_to have_css("form#mmb-instance-extension-form")
+    end
+
+    it "guards the order and the extension form against a double submit" do
+      page = page_body
+
+      %w[mmb-instance-order-form mmb-instance-extension-form].each do |id|
+        form = page.find("form##{id}")
+        button = form.find("button[type='submit']")
+
+        expect(form["data-controller"]).to eq "adm--mitmachbox-submit-guard"
+        expect(form["data-action"]).to include("submit->adm--mitmachbox-submit-guard#disable")
+        expect(form["data-adm--mitmachbox-submit-guard-busy-text-value"]).to eq "Wird gesendet …"
+        expect(form["data-turbo"]).to eq "false"
+        expect(button["data-adm--mitmachbox-submit-guard-target"]).to eq "submit"
+        expect(button["disabled"]).to be_nil
+      end
     end
 
     it "leaves the extension form out when no loan is active" do
@@ -655,12 +813,12 @@ describe "Adm Mitmachbox instance boxes", type: :request do
         )
 
         post adm_mitmachbox_box_requests_path,
-             params: { box_request: { kind: "extension", assignment_id: "8", wanted_until: "2026-01-01" } }
+             params: { box_request: { kind: "extension", assignment_id: "7", wanted_until: "2026-01-01" } }
         page = Capybara.string(response.body)
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(page).to have_text("Bis-Datum zu früh")
-        expect(page).to have_select(t_page("boxes.request.fields.assignment"), selected: "0043")
+        expect(page).to have_select(t_page("boxes.request.fields.assignment"), selected: "0042")
       end
     end
   end

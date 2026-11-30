@@ -322,12 +322,24 @@ module Adm
 
           begin
             mitmachbox_client.dauertafel.update(design: design_payload(placed))
-          rescue ::Mitmachbox::Error
-            remove_quietly(asset_id)
+          rescue ::Mitmachbox::Error => e
+            # Only a refusal says the plate does not reference the new picture.
+            # After a lost connection or a 5xx the update may have been
+            # applied, and removing the picture would break the plate.
+            remove_quietly(asset_id) if update_refused?(e)
             raise
           end
 
           remove_quietly(replaced) if replaced && replaced != asset_id
+        end
+
+        # The platform answered and said no (a validation, a missing record or
+        # any other 4xx): nothing was changed.
+        def update_refused?(error)
+          return false if error.is_a?(::Mitmachbox::ConnectionError)
+
+          error.is_a?(::Mitmachbox::ValidationError) || error.is_a?(::Mitmachbox::NotFoundError) ||
+            (400..499).cover?(error.http_status.to_i)
         end
 
         # A file left over only takes a place; its removal may fail.

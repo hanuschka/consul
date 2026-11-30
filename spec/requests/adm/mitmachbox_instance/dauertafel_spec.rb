@@ -669,6 +669,36 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
       expect(flash[:alert]).to eq t_error("dauertafel_invalid_plain")
     end
 
+    [
+      ["a not found", -> { Mitmachbox::NotFoundError.new(http_status: 404, api_code: "not_found") }],
+      ["an unnamed 4xx", -> { Mitmachbox::ApiError.new(http_status: 400) }],
+      ["a conflict", -> { Mitmachbox::ConflictError.new(http_status: 409, api_code: "conflict") }]
+    ].each do |name, error|
+      it "removes the uploaded file again when the update is refused with #{name}" do
+        allow(dauertafel).to receive(:update).and_raise(error.call)
+
+        post adm_mitmachbox_dauertafel_assets_path, params: { role: "logo", file: png_file }
+
+        expect(dauertafel).to have_received(:delete_asset).with(14)
+      end
+    end
+
+    [
+      ["a lost connection", -> { Mitmachbox::ConnectionError.new("timeout") }],
+      ["a 500", -> { Mitmachbox::ApiError.new(http_status: 500) }],
+      ["a 504", -> { Mitmachbox::ApiError.new(http_status: 504) }]
+    ].each do |name, error|
+      it "keeps the uploaded file when the update ends in #{name}, as the plate may reference it now" do
+        allow(dauertafel).to receive(:update).and_raise(error.call)
+
+        post adm_mitmachbox_dauertafel_assets_path, params: { role: "logo", file: png_file }
+
+        expect(dauertafel).not_to have_received(:delete_asset)
+        expect(response).to redirect_to(adm_mitmachbox_dauertafel_path)
+        expect(flash[:alert]).to be_present
+      end
+    end
+
     it "takes a picture out of the design before removing it" do
       delete adm_mitmachbox_dauertafel_asset_path(11)
 

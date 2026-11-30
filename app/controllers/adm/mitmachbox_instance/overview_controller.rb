@@ -24,8 +24,14 @@ module Adm
           first_day = trend_first_day(activity, length)
 
           Array.new(length) do |index|
-            { date: first_day + index, count: series.sum { |counts| counts[index].to_i } }
+            { date: first_day + index, count: series.sum { |counts| trend_count(counts[index]) } }
           end
+        end
+
+        # A day's count; anything that is not a number (an object, a list, a
+        # string of text) reads as 0.
+        def trend_count(value)
+          value.is_a?(Numeric) && value.finite? ? value.to_i : 0
         end
 
         def trend_first_day(activity, length)

@@ -22,7 +22,8 @@
     <%= render "adm/mitmachbox_instance/boxes/loan_summary", summary: @summary %>
   </section>
 
-  <%= render "adm/mitmachbox_instance/boxes/assignments", assignments: @assignments, shipper: @shipper_defaults %>
+  <%= render "adm/mitmachbox_instance/boxes/assignments", assignments: @assignments, shipper: @shipper_defaults,
+                                                                return_labels_available: (@summary || {})["return_labels_available"] %>
 
   <%= render "adm/mitmachbox_instance/boxes/request_form", assignments: @assignments %>
 

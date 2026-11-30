@@ -156,6 +156,36 @@ module Adm::MitmachboxInstanceHelper
     t("adm.mitmachbox_instance.boxes.period", from: from, to: to)
   end
 
+  # The platform offers a return label from this many days before the loan
+  # ends (ReturnLabel::OFFER_DAYS).
+  MITMACHBOX_RETURN_LABEL_OFFER_DAYS = 14
+
+  # The end of a loan row as a time, nil when it has none or none that reads.
+  def mitmachbox_instance_ends_at(assignment)
+    value = assignment["ends_at"]
+    return nil unless value.is_a?(String)
+
+    Time.iso8601(value)
+  rescue ArgumentError
+    nil
+  end
+
+  # Whether the shipper form of a loan is worth offering, as the platform will
+  # answer it (ReturnLabel.refusal_code, and the SPA's return_labels_available
+  # && days_left <= 14): [:offer], [:later, first_day] when more than 14 days
+  # are left, [:none] when it cannot work (no end, ended, labels unavailable).
+  # `labels_available` is nil when the loan summary is unknown: then the
+  # platform's answer decides.
+  def mitmachbox_instance_return_label_offer(assignment, labels_available, now: Time.current)
+    ends_at = mitmachbox_instance_ends_at(assignment)
+    return [:none] if ends_at.nil? || labels_available == false || ends_at <= now
+
+    offer_from = ends_at - (MITMACHBOX_RETURN_LABEL_OFFER_DAYS * 86_400)
+    return [:offer] if offer_from <= now
+
+    [:later, offer_from.in_time_zone(::Mitmachbox::TIME_ZONE).to_date]
+  end
+
   # "1 Tag" / "14 Tage", a dash for anything but a number.
   def mitmachbox_instance_days(value)
     return MITMACHBOX_MISSING unless value.is_a?(Numeric)

@@ -1,12 +1,19 @@
 class ProjektEvaluations::GenerateAiProjectSummary < ApplicationService
   DESCRIPTION_TRUNCATE = 500
+  MITMACHBOX_PHASE_TYPE = "ProjektPhase::MitmachboxPhase".freeze
+  MITMACHBOX_NOTE = "These are anonymous survey answers, not registered participants, " \
+                    "even where the overall statistics count them as participants.".freeze
 
   def initialize(projekt, stats)
     @projekt = projekt
     @stats = stats
   end
 
+  # nil without a model call when the project has no participants,
+  # contributions or supports at all.
   def call
+    return if no_data?
+
     get_ai_response(build_user_prompt)
   rescue StandardError => e
     Rails.logger.error("[Evaluation] GenerateAiProjectSummary failed: #{e.message}")
@@ -60,11 +67,40 @@ class ProjektEvaluations::GenerateAiProjectSummary < ApplicationService
       @stats[:totals] || {}
     end
 
+    def no_data?
+      totals.values_at(:total_participants, :total_contributions, :total_supports).all? { |value| value.to_i.zero? }
+    end
+
     def phases_summary
-      (@stats[:phases] || []).map do |phase|
-        "- #{phase[:phase_title]} (#{phase[:phase_type].to_s.demodulize}): " \
-          "#{format_phase_stats(phase[:stats] || {})}"
+      (@stats[:phases] || []).filter_map do |phase|
+        stats = phase[:stats] || {}
+        figures =
+          if phase[:phase_type] == MITMACHBOX_PHASE_TYPE
+            format_mitmachbox_stats(stats)
+          else
+            format_phase_stats(stats)
+          end
+        next if figures.nil?
+
+        "- #{phase[:phase_title]} (#{phase[:phase_type].to_s.demodulize}): #{figures}"
       end.join("\n")
+    end
+
+    # Numbers only, read from the whitelisted facts of the Mitmachbox material
+    # (its place count is the one of Mitmachbox locations, "Online" is none).
+    # A phase without answers, or with stats in an unknown shape, adds no line.
+    def format_mitmachbox_stats(stats)
+      facts = Mitmachbox::EvaluationAiMaterial.new(stats, projekt_phase: nil).to_h
+      return if facts.blank?
+
+      parts = ["#{facts['antworten_gesamt']} Antworten"]
+      parts << "#{facts['antworten_mitmachbox']} an der Mitmachbox, #{facts['antworten_online']} online"
+      parts << "#{facts['erhebungsorte_anzahl']} Orte" if facts["erhebungsorte_anzahl"]
+      parts << "#{facts['tage_mit_antworten']} Tage mit Antworten"
+      parts << "#{facts['fragen_anzahl']} Fragen"
+      parts << "#{Array(facts['sprachen']).size} Sprachen"
+
+      "#{parts.join(', ')}. #{MITMACHBOX_NOTE}"
     end
 
     def format_phase_stats(stats)

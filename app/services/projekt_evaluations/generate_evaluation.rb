@@ -24,7 +24,7 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
     ai_available = Ai::Settings.ai_available?
     ai_summary =
       if ai_available
-        generate_ai_summary(stats_without_mitmachbox(stats))
+        generate_ai_summary(stats)
       else
         preserved_ai_data[:ai_project_summary]
       end
@@ -92,15 +92,6 @@ class ProjektEvaluations::GenerateEvaluation < ApplicationService
       row = evaluation.projekt_phase_evaluations.find_or_initialize_by(projekt_phase_id: phase_id)
       row.update!(status: :processing)
     end
-  end
-
-  # There is no AI on Mitmachbox data: the project summary is built from the
-  # other phases only, and its totals are those of the remaining phases. The
-  # stored evaluation totals keep including the Mitmachbox phase.
-  def stats_without_mitmachbox(stats)
-    phases = stats[:phases].reject { |phase| phase[:phase_type] == "ProjektPhase::MitmachboxPhase" }
-
-    { totals: ProjektEvaluations::AggregateStatistics.totals_for(phases), phases: phases }
   end
 
   def generate_ai_summary(stats)

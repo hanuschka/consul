@@ -4,7 +4,7 @@ require "mitmachbox/error"
 # A Mitmachbox phase gets stored stats; with the AI on it also gets key
 # findings and a short summary from the numbers, but no ai_stats and no
 # evaluation_summary. Without the AI its row is as before. The project summary
-# is built without it.
+# gets its totals.
 describe ProjektEvaluations::GeneratePhaseEvaluation do
   let(:projekt) { create(:projekt) }
   let!(:phase) { create(:mitmachbox_phase, projekt: projekt, active: true) }
@@ -318,23 +318,16 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
       allow(ProjektEvaluations::GenerateProjectContentSummary).to receive(:call).and_return("Inhalt")
     end
 
-    it "is built without the Mitmachbox phase" do
+    it "passes the Mitmachbox totals into the project summary" do
       ProjektEvaluations::GenerateEvaluation.call(projekt)
 
       expect(ProjektEvaluations::GenerateAiProjectSummary).to have_received(:call) do |_projekt, summary_stats|
-        types = summary_stats[:phases].map { |entry| entry[:phase_type] }
+        mitmachbox_entry = summary_stats[:phases].find { |entry| entry[:phase_type] == "ProjektPhase::MitmachboxPhase" }
 
-        expect(types).to eq(["ProjektPhase::ProposalPhase"])
-        expect(summary_stats[:phases].to_json).not_to include("responses_total")
-      end
-    end
-
-    it "is built with the totals of the other phases only" do
-      ProjektEvaluations::GenerateEvaluation.call(projekt)
-
-      expect(ProjektEvaluations::GenerateAiProjectSummary).to have_received(:call) do |_projekt, summary_stats|
+        expect(summary_stats[:phases].size).to eq(2)
+        expect(mitmachbox_entry[:stats][:responses_total]).to eq(40)
         expect(summary_stats[:totals]).to eq(
-          total_participants: 0, total_contributions: 0, total_supports: 0, phases_count: 1
+          total_participants: 40, total_contributions: 7, total_supports: 0, phases_count: 2
         )
       end
     end

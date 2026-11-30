@@ -14,6 +14,9 @@ class AiUsageRecord < ApplicationRecord
     deficiency_reports.categorization
     deficiency_reports.management_report
     mitmachbox.easy_language
+    mitmachbox.phase_key_findings
+    mitmachbox.phase_short_summary
+    mitmachbox.phase_stat_question
     mitmachbox.tafel_draft
     mitmachbox.translate
     press.amtsblatt

@@ -1,8 +1,10 @@
 require "rails_helper"
 require "mitmachbox/error"
 
-# A Mitmachbox phase gets stored stats and no AI: not in its own row, not in
-# the project summary.
+# A Mitmachbox phase gets stored stats; with the AI on it also gets key
+# findings and a short summary from the numbers, but no ai_stats and no
+# evaluation_summary. Without the AI its row is as before. The project summary
+# is built without it.
 describe ProjektEvaluations::GeneratePhaseEvaluation do
   let(:projekt) { create(:projekt) }
   let!(:phase) { create(:mitmachbox_phase, projekt: projekt, active: true) }
@@ -13,9 +15,19 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
       places_count: 2, days_count: 3, languages_count: 2, open_text_count: 7 }
   end
 
+  let(:findings) do
+    [{ "label" => "Zufriedenheit", "title" => "Der Platz gefällt", "body" => "30 von 40", "sentiment" => "positive",
+       "references" => [] }]
+  end
+  let(:summary) { [{ "heading" => "Beteiligung", "body" => "40 Antworten." }] }
+  let(:findings_service) { instance_double(Mitmachbox::EvaluationAiFindings, call: findings) }
+  let(:summary_service) { instance_double(Mitmachbox::EvaluationAiSummary, call: summary) }
+
   before do
     allow(Mitmachbox::EvaluationStats).to receive(:call).and_return(stats)
     allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+    allow(Mitmachbox::EvaluationAiFindings).to receive(:new).and_return(findings_service)
+    allow(Mitmachbox::EvaluationAiSummary).to receive(:new).and_return(summary_service)
     allow(ProjektEvaluations::GeneratePhaseKeyFindings).to receive(:call).and_return(["x"])
     allow(ProjektEvaluations::GeneratePhaseShortSummary).to receive(:call).and_return("x")
     allow(ProjektEvaluations::GenerateProposalPhaseSummary).to receive(:call).and_return("x")
@@ -35,21 +47,84 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
       expect(row.data["stats"]["open_text_count"]).to eq(7)
     end
 
-    it "builds no AI keys even when the AI is available" do
+    it "stores key_findings, short_summary and ai_generated_at, and no ai_stats or evaluation_summary, when the AI is available" do
+      described_class.call(row)
+
+      data = row.reload.data
+      expect(data["key_findings"]).to eq(findings)
+      expect(data["short_summary"]).to eq(summary)
+      expect(data["ai_generated_at"]).to be_present
+      expect(data.keys).not_to include("ai_stats", "ai_stats_refreshed_at", "evaluation_summary")
+      expect(Mitmachbox::EvaluationAiFindings).to have_received(:new).with(phase, hash_including(responses_total: 40))
+      expect(Mitmachbox::EvaluationAiSummary).to have_received(:new).with(phase, hash_including(responses_total: 40))
+    end
+
+    it "uses none of the other phases' AI services" do
       described_class.call(row)
 
       expect(ProjektEvaluations::GeneratePhaseKeyFindings).not_to have_received(:call)
       expect(ProjektEvaluations::GeneratePhaseShortSummary).not_to have_received(:call)
+      expect(ProjektEvaluations::GenerateProposalPhaseSummary).not_to have_received(:call)
       expect(AiAnalytics::ProjektPhaseStatsRefresh).not_to have_received(:perform_now)
-      expect(row.reload.data.keys).not_to include(*ProjektEvaluations::GeneratePhaseEvaluation::AI_DATA_KEYS.map(&:to_s))
     end
 
-    it "keeps the AI keys the row already carries" do
-      row.update!(data: { "short_summary" => "Alt" })
+    it "keeps the earlier key_findings when the findings call returns nil" do
+      row.update!(data: { "key_findings" => [{ "title" => "Alt" }], "short_summary" => [{ "body" => "Alt" }] })
+      allow(findings_service).to receive(:call).and_return(nil)
 
       described_class.call(row)
 
-      expect(row.reload.data["short_summary"]).to eq("Alt")
+      data = row.reload.data
+      expect(row).to be_completed
+      expect(data["key_findings"]).to eq([{ "title" => "Alt" }])
+      expect(data["short_summary"]).to eq(summary)
+      expect(data["ai_generated_at"]).to be_present
+      expect(data["stats"]["responses_total"]).to eq(40)
+    end
+
+    it "keeps both earlier values and sets no ai_generated_at when both calls return nil" do
+      row.update!(data: { "key_findings" => [{ "title" => "Alt" }], "short_summary" => [{ "body" => "Alt" }],
+                          "ai_generated_at" => "2026-11-01T08:00:00Z" })
+      allow(findings_service).to receive(:call).and_return(nil)
+      allow(summary_service).to receive(:call).and_return(nil)
+
+      described_class.call(row)
+
+      data = row.reload.data
+      expect(row).to be_completed
+      expect(data["key_findings"]).to eq([{ "title" => "Alt" }])
+      expect(data["short_summary"]).to eq([{ "body" => "Alt" }])
+      expect(data["ai_generated_at"]).to eq("2026-11-01T08:00:00Z")
+      expect(data["stats"]["responses_total"]).to eq(40)
+    end
+
+    it "stores no AI keys at all when both calls return nil and the row had none" do
+      allow(findings_service).to receive(:call).and_return(nil)
+      allow(summary_service).to receive(:call).and_return(nil)
+
+      described_class.call(row)
+
+      expect(row.reload.data.keys).not_to include("key_findings", "short_summary", "ai_generated_at")
+    end
+
+    context "without AI" do
+      before { allow(Ai::Settings).to receive(:ai_available?).and_return(false) }
+
+      it "builds no AI keys when the AI is unavailable" do
+        described_class.call(row)
+
+        expect(Mitmachbox::EvaluationAiFindings).not_to have_received(:new)
+        expect(Mitmachbox::EvaluationAiSummary).not_to have_received(:new)
+        expect(row.reload.data.keys).not_to include(*ProjektEvaluations::GeneratePhaseEvaluation::AI_DATA_KEYS.map(&:to_s))
+      end
+
+      it "keeps the AI keys the row already carries" do
+        row.update!(data: { "short_summary" => "Alt" })
+
+        described_class.call(row)
+
+        expect(row.reload.data["short_summary"]).to eq("Alt")
+      end
     end
 
     it "stores a phase without a survey as unlinked" do
@@ -70,32 +145,135 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
   end
 
   describe ".regenerate_ai_stats" do
-    it "leaves the data unchanged" do
-      described_class.call(row)
-      before_data = row.reload.data.deep_dup
+    let(:stored_stats) { stats.stringify_keys }
+
+    before do
+      row.update!(status: :completed, generated_at: 1.day.ago,
+                  data: { "phase_type" => "ProjektPhase::MitmachboxPhase", "stats" => stored_stats,
+                          "key_findings" => [{ "title" => "Alt" }] })
+    end
+
+    it "builds from the stored stats without calling the platform" do
+      described_class.regenerate_ai_stats(row)
+
+      data = row.reload.data
+      expect(row).to be_completed
+      expect(row.generated_at).to be > 1.hour.ago
+      expect(data["key_findings"]).to eq(findings)
+      expect(data["short_summary"]).to eq(summary)
+      expect(data["ai_generated_at"]).to be_present
+      expect(data["stats"]).to eq(stored_stats.deep_stringify_keys)
+      expect(data["phase_type"]).to eq("ProjektPhase::MitmachboxPhase")
+      expect(Mitmachbox::EvaluationStats).not_to have_received(:call)
+      expect(Mitmachbox::EvaluationAiFindings).to have_received(:new).with(phase, hash_including(responses_total: 40))
+      expect(AiAnalytics::ProjektPhaseStatsRefresh).not_to have_received(:perform_now)
+    end
+
+    it "does not aggregate the phase live" do
+      allow(ProjektEvaluations::AggregateStatistics).to receive(:new).and_call_original
 
       described_class.regenerate_ai_stats(row)
 
-      expect(row.reload.data).to eq(before_data)
-      expect(row).to be_completed
-      expect(ProjektEvaluations::GeneratePhaseKeyFindings).not_to have_received(:call)
+      expect(ProjektEvaluations::AggregateStatistics).not_to have_received(:new)
     end
 
-    it "gives a stuck processing row with data back its completed state" do
-      row.update!(status: :processing, data: { "stats" => { "responses_total" => 1 } })
+    it "keeps the earlier key_findings when the findings call returns nil" do
+      allow(findings_service).to receive(:call).and_return(nil)
 
       described_class.regenerate_ai_stats(row)
 
       expect(row.reload).to be_completed
-      expect(row.data["stats"]["responses_total"]).to eq(1)
+      expect(row.data["key_findings"]).to eq([{ "title" => "Alt" }])
+      expect(row.data["short_summary"]).to eq(summary)
     end
 
-    it "gives a stuck processing row without data back its pending state" do
-      row.update!(status: :processing, data: nil)
+    it "gives the row back its status and raises when building fails" do
+      allow(findings_service).to receive(:call).and_raise(ActiveRecord::StatementInvalid, "boom")
 
-      described_class.regenerate_ai_stats(row)
+      expect { described_class.regenerate_ai_stats(row) }.to raise_error(ActiveRecord::StatementInvalid)
 
-      expect(row.reload).to be_pending
+      expect(row.reload).to be_completed
+      expect(row.data["key_findings"]).to eq([{ "title" => "Alt" }])
+    end
+
+    it "gives a stuck processing row the completed state when building fails" do
+      row.update!(status: :processing)
+      allow(summary_service).to receive(:call).and_raise(ActiveRecord::StatementInvalid, "boom")
+
+      expect { described_class.regenerate_ai_stats(row) }.to raise_error(ActiveRecord::StatementInvalid)
+
+      expect(row.reload).to be_completed
+    end
+
+    it "logs a failure of the build by its class only when the platform is named" do
+      allow(Rails.logger).to receive(:error)
+      allow(findings_service).to receive(:call).and_raise(Mitmachbox::ApiError.new(api_message: "Max Mustermann"))
+
+      expect { described_class.regenerate_ai_stats(row) }.to raise_error(Mitmachbox::ApiError)
+
+      expect(Rails.logger).to have_received(:error).with(include("Mitmachbox::ApiError"))
+      expect(Rails.logger).not_to have_received(:error).with(include("Max Mustermann"))
+    end
+
+    context "without AI" do
+      before { allow(Ai::Settings).to receive(:ai_available?).and_return(false) }
+
+      it "leaves a completed row unchanged" do
+        before_data = row.reload.data.deep_dup
+
+        described_class.regenerate_ai_stats(row)
+
+        expect(row.reload.data).to eq(before_data)
+        expect(row).to be_completed
+        expect(Mitmachbox::EvaluationAiFindings).not_to have_received(:new)
+      end
+
+      it "gives a stuck processing row with data back its completed state" do
+        row.update!(status: :processing, data: { "stats" => { "responses_total" => 1 } })
+
+        described_class.regenerate_ai_stats(row)
+
+        expect(row.reload).to be_completed
+        expect(row.data["stats"]["responses_total"]).to eq(1)
+      end
+
+      it "gives a stuck processing row without data back its pending state" do
+        row.update!(status: :processing, data: nil)
+
+        described_class.regenerate_ai_stats(row)
+
+        expect(row.reload).to be_pending
+      end
+    end
+
+    context "without stored stats" do
+      it "gives a stuck processing row with other data back its completed state" do
+        row.update!(status: :processing, data: { "short_summary" => "Alt" })
+
+        described_class.regenerate_ai_stats(row)
+
+        expect(row.reload).to be_completed
+        expect(row.data).to eq("short_summary" => "Alt")
+        expect(Mitmachbox::EvaluationAiFindings).not_to have_received(:new)
+      end
+
+      it "gives a stuck processing row without data back its pending state" do
+        row.update!(status: :processing, data: nil)
+
+        described_class.regenerate_ai_stats(row)
+
+        expect(row.reload).to be_pending
+      end
+
+      it "leaves a completed row unchanged and asks nothing" do
+        row.update!(status: :completed, data: { "short_summary" => "Alt" })
+
+        described_class.regenerate_ai_stats(row)
+
+        expect(row.reload).to be_completed
+        expect(row.data).to eq("short_summary" => "Alt")
+        expect(Mitmachbox::EvaluationAiSummary).not_to have_received(:new)
+      end
     end
   end
 

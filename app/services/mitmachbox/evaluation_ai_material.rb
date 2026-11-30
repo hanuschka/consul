@@ -53,7 +53,7 @@ class Mitmachbox::EvaluationAiMaterial
         "antworten_gesamt" => @stats[:responses_total].to_i,
         "antworten_mitmachbox" => @stats[:responses_device].to_i,
         "antworten_online" => @stats[:responses_web].to_i,
-        "erhebungsorte_anzahl" => (places.size if places.any?),
+        "erhebungsorte_anzahl" => device_places_count(results).then { |count| count if count.positive? },
         "erhebungsorte" => places.presence,
         "tage_mit_antworten" => @stats[:days_count].to_i,
         "sprachen" => languages.presence,
@@ -92,6 +92,12 @@ class Mitmachbox::EvaluationAiMaterial
 
         { "ort" => channel_label(channel), "antworten" => count }
       end
+    end
+
+    # The platform's places_count: Mitmachbox locations only, "Online" is a
+    # channel in the list but not a place.
+    def device_places_count(results)
+      hashes(results[:channels]).count { |channel| channel[:source] == "device" && channel[:count].to_i.positive? }
     end
 
     def channel_label(channel)

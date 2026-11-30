@@ -58,14 +58,8 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
     nil
   end
 
-  # A Mitmachbox phase has no AI: nothing to regenerate, and no call to the
-  # platform for it. A row that an earlier AI request left on "processing" is
-  # given back its state, so it does not stay stuck.
   def regenerate_ai_stats
-    if mitmachbox_phase?
-      release_stuck_row if @row.processing?
-      return @row
-    end
+    return regenerate_mitmachbox_ai_stats if mitmachbox_phase?
 
     run do |base|
       next existing_data if base.blank? || !Ai::Settings.ai_available?
@@ -123,12 +117,61 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
     )
   end
 
-  # A Mitmachbox phase has no AI in the evaluation: it keeps whatever AI keys
-  # its row already carries (none) and builds no new ones.
+  # A Mitmachbox phase gets key findings and a short summary from its numbers,
+  # no ai_stats and no evaluation_summary. Without AI every phase keeps the AI
+  # keys its row already carries.
   def ai_data(base)
-    return build_ai_data(base) if Ai::Settings.ai_available? && !mitmachbox_phase?
+    return existing_data.slice(*AI_DATA_KEYS) if !Ai::Settings.ai_available?
 
-    existing_data.slice(*AI_DATA_KEYS)
+    mitmachbox_phase? ? build_mitmachbox_ai_data(base[:stats]) : build_ai_data(base)
+  end
+
+  # The AI keys of a Mitmachbox phase, from the stats about to be stored (or
+  # the stored ones). A call that fails or yields nothing (nil) keeps the
+  # value the row had; ai_generated_at moves only when a call answered. An AI
+  # failure never costs the stats.
+  def build_mitmachbox_ai_data(stats)
+    previous = existing_data
+    findings = Mitmachbox::EvaluationAiFindings.new(@projekt_phase, stats).call
+    summary = Mitmachbox::EvaluationAiSummary.new(@projekt_phase, stats).call
+    answered = !findings.nil? || !summary.nil?
+
+    {
+      key_findings: findings.nil? ? previous[:key_findings] : findings,
+      short_summary: summary.nil? ? previous[:short_summary] : summary,
+      ai_generated_at: answered ? Time.current.iso8601 : previous[:ai_generated_at]
+    }.compact
+  end
+
+  # Builds the AI keys of a Mitmachbox row from its stored stats. It does not
+  # go through run, which would read the platform live: a regenerate makes no
+  # call to it. Without AI or without stored stats there is nothing to build,
+  # and a row an earlier request left on "processing" is given back its state.
+  def regenerate_mitmachbox_ai_stats
+    stats = existing_data[:stats]
+
+    if !Ai::Settings.ai_available? || stats.blank?
+      release_stuck_row if @row.processing?
+      return @row
+    end
+
+    previous_status = @row.processing? ? :completed : @row.status
+    @row.update!(status: :processing)
+
+    @row.update!(
+      status: :completed,
+      generated_at: Time.current,
+      data: existing_data.merge(build_mitmachbox_ai_data(stats)).deep_stringify_keys
+    )
+
+    @row
+  rescue StandardError => e
+    @row.update(status: previous_status) if previous_status
+    Rails.logger.error(
+      "[Evaluation] Phase generation failed for row ##{@row.id} (phase ##{@projekt_phase.id}): #{error_detail(e)}"
+    )
+
+    raise
   end
 
   def build_ai_data(base)

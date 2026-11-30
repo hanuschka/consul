@@ -96,7 +96,7 @@ describe Mitmachbox::EvaluationAiMaterial do
       expect(facts).to include(
         "phase" => "Platzumfrage", "stand" => "laufend", "zeitraum" => ["15.11.2026", "27.11.2026"],
         "antworten_gesamt" => 40, "antworten_mitmachbox" => 30, "antworten_online" => 10, "tage_mit_antworten" => 6,
-        "erhebungsorte_anzahl" => 3, "fragen_anzahl" => 1
+        "erhebungsorte_anzahl" => 2, "fragen_anzahl" => 1
       )
       expect(facts["erhebungsorte"]).to eq(
         [{ "ort" => "Online", "antworten" => 10 }, { "ort" => "Mitmachbox · Rathaus", "antworten" => 25 },
@@ -180,6 +180,18 @@ describe Mitmachbox::EvaluationAiMaterial do
       symbolized = described_class.new(stats.deep_symbolize_keys, projekt_phase: phase)
 
       expect(symbolized.to_h).to eq(facts)
+    end
+
+    it "counts the Mitmachbox locations as places, like the platform, and keeps Online in the list" do
+      expect(facts["erhebungsorte_anzahl"]).to eq(stats["places_count"])
+      expect(facts["erhebungsorte"].pluck("ort")).to include("Online")
+    end
+
+    it "has no place count for answers from Online only" do
+      stats["results"]["channels"] = [{ "source" => "web", "location" => nil, "count" => 10 }]
+
+      expect(facts).not_to have_key("erhebungsorte_anzahl")
+      expect(facts["erhebungsorte"]).to eq([{ "ort" => "Online", "antworten" => 10 }])
     end
 
     it "tolerates missing crosstabs, comparison and channels" do

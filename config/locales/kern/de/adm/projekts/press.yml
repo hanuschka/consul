@@ -72,3 +72,22 @@ de:
             package_hint: Ein ZIP mit Pressemitteilung und Amtsblatt-Text (DOCX), Infografik, Infografik in Graustufen, Bildunterschrift und, wenn eine Mitmachbox-Phase dabei ist, dem Pressefoto.
             photo: Pressefoto
             missing: "Nicht im Paket: %{names}."
+          texts:
+            title: Texte
+            hint: Entwürfe aus den gespeicherten Zahlen. An die KI gehen nur Zahlen, Titel, Zeitraum und „So geht es weiter“, keine Beiträge. Bitte vor der Veröffentlichung lesen und Zahlen prüfen.
+            kinds:
+              press_release: Pressemitteilung
+              amtsblatt: Text fürs Amtsblatt
+              social_post: Social-Media-Post
+            draft: Mit KI entwerfen
+            redraft: Neu entwerfen
+            drafting: Entwurf wird erstellt …
+            confirm_replace: Der bearbeitete Text wird durch einen neuen Entwurf ersetzt. Fortfahren?
+            save: Speichern
+            save_aria: "%{kind} speichern"
+            docx: Als DOCX herunterladen
+            counter: "%{count} Zeichen, vorgesehen %{from}–%{to}"
+            counter_max: "%{count} Zeichen, höchstens %{max}"
+            unverified_number: Zahl nicht belegt, bitte prüfen
+            unverified_length: Länge außerhalb des vorgesehenen Bereichs, bitte prüfen
+            failed: Der Entwurf ist nicht gelungen. Bitte später noch einmal versuchen.

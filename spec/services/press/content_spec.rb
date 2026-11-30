@@ -677,4 +677,133 @@ describe Press::Content do
       expect(ProjektPressSetting.for(projekt).phase_ids).to eq([phase_id])
     end
   end
+
+  describe "#phase_figures" do
+    it "gives the figures of one phase, the same ones figure_options lists for it" do
+      phase = add_phase(:proposal_phase, 1, proposals_count: 5)
+      add_phase(:proposal_phase, 2, proposals_count: 8)
+
+      expect(content.phase_figures(phase)).to eq([{ "value" => "5", "label" => "Vorschläge" }])
+      expect(content.figure_options.map { |option| option["value"] }).to eq(%w[5 8])
+    end
+  end
+
+  describe "drafted texts" do
+    let(:run_a) { "run-a" }
+    let(:result) do
+      { "text" => "Fertiger Text", "generated_at" => "2026-11-30T10:00:00+01:00", "model" => "gpt-test",
+        "unverified" => ["length"] }
+    end
+
+    def stored(kind = "press_release")
+      ProjektPressSetting.find_by(projekt_id: projekt.id).texts[kind]
+    end
+
+    before { add_phase(:proposal_phase, 1, proposals_count: 5) }
+
+    it "has no entry, no status and no text at first" do
+      expect(content.text_entry("press_release")).to be_nil
+      expect(content.text_status("press_release")).to be_nil
+      expect(content.text("press_release")).to be_nil
+    end
+
+    it "marks a kind as running with its run_id, creating the row when there is none" do
+      expect(content.start_text!("press_release", run_a)).to be(true)
+
+      expect(stored).to include("status" => "running", "run_id" => run_a)
+      expect(content.text_status("press_release")).to eq("running")
+    end
+
+    it "stores the result of the stored run in the documented shape" do
+      content.start_text!("press_release", run_a)
+
+      expect(content.finish_text!("press_release", run_a, result)).to be(true)
+
+      expect(stored).to eq(
+        "status" => "done", "text" => "Fertiger Text", "generated_at" => "2026-11-30T10:00:00+01:00",
+        "edited_at" => nil, "model" => "gpt-test", "unverified" => ["length"],
+        "phase_ids" => [content.selected_phases.first.id]
+      )
+      expect(described_class.new(projekt).text("press_release")).to eq("Fertiger Text")
+    end
+
+    it "does not write a result of a run that is no longer the stored one" do
+      content.start_text!("press_release", run_a)
+      content.start_text!("press_release", "run-b")
+
+      expect(content.finish_text!("press_release", run_a, result)).to be(false)
+      expect(content.fail_text!("press_release", run_a)).to be(false)
+
+      expect(stored).to include("status" => "running", "run_id" => "run-b")
+      expect(stored).not_to have_key("text")
+    end
+
+    it "does not write a result over an edit that ended the run" do
+      content.start_text!("press_release", run_a)
+      content.save_text!("press_release", "Eigener Text", unverified: [])
+
+      expect(content.finish_text!("press_release", run_a, result)).to be(false)
+
+      expect(stored).to include("status" => "done", "text" => "Eigener Text")
+      expect(stored).not_to have_key("run_id")
+    end
+
+    it "keeps the earlier text when a run fails" do
+      content.start_text!("press_release", run_a)
+      content.finish_text!("press_release", run_a, result)
+      content.start_text!("press_release", "run-b")
+
+      expect(content.fail_text!("press_release", "run-b")).to be(true)
+
+      expect(stored).to include("status" => "failed", "text" => "Fertiger Text")
+      expect(stored).not_to have_key("run_id")
+      expect(content.text_status("press_release")).to eq("failed")
+    end
+
+    it "keeps the other kinds untouched when one kind is written" do
+      content.start_text!("press_release", run_a)
+      content.start_text!("amtsblatt", "run-x")
+      content.finish_text!("press_release", run_a, result)
+
+      expect(stored("amtsblatt")).to include("status" => "running", "run_id" => "run-x")
+      expect(stored("press_release")).to include("status" => "done")
+    end
+
+    it "stores an edit with edited_at and the recheck's flags" do
+      travel_to Time.zone.local(2026, 11, 30, 10) do
+        content.save_text!("amtsblatt", "Mein Text", unverified: %w[text length])
+      end
+
+      expect(stored("amtsblatt")).to include(
+        "status" => "done", "text" => "Mein Text", "unverified" => %w[text length],
+        "edited_at" => Time.zone.local(2026, 11, 30, 10).iso8601
+      )
+    end
+
+    it "treats a run that has run longer than a job may as failed" do
+      content.start_text!("press_release", run_a)
+
+      travel_to((Ai::Settings::JOB_MAX_RUN_TIME + 6.minutes).from_now) do
+        expect(described_class.new(projekt).text_status("press_release")).to eq("failed")
+      end
+      travel_to((Ai::Settings::JOB_MAX_RUN_TIME - 1.minute).from_now) do
+        expect(described_class.new(projekt).text_status("press_release")).to eq("running")
+      end
+    end
+
+    it "keeps the saved press content when a text is written" do
+      content.save!("headline" => "Titel")
+
+      described_class.new(projekt).start_text!("press_release", run_a)
+
+      expect(described_class.new(projekt).values["headline"]).to eq("Titel")
+    end
+
+    it "is not confused by a damaged texts column" do
+      ProjektPressSetting.for(projekt).tap { |setting| setting.save! && setting.update_columns(texts: { "press_release" => "kaputt" }) }
+
+      expect(described_class.new(projekt).text_entry("press_release")).to be_nil
+      expect(described_class.new(projekt).start_text!("press_release", run_a)).to be(true)
+    end
+  end
 end

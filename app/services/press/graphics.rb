@@ -480,12 +480,12 @@ class Press::Graphics
     end
 
     def renderer_unavailable(error, variant)
-      Rails.logger.warn("[Press] Graphic #{variant} of projekt ##{@projekt.id} not rendered: #{error.class}")
+      detail = "#{error.class}: #{error.message.to_s.lines.first.to_s.strip}"
+      Rails.logger.warn("[Press] Graphic #{variant} of projekt ##{@projekt.id} not rendered: #{detail}")
       if defined?(Sentry)
         Sentry.capture_exception(error, extra: { projekt_id: @projekt.id, stage: "press_graphic", variant: variant })
       end
 
-      RendererUnavailable.new("#{error.class}: #{error.message.to_s.lines.first.to_s.strip}",
-                              timeout: timeout?(error))
+      RendererUnavailable.new(detail, timeout: timeout?(error))
     end
 end

@@ -72,3 +72,22 @@ en:
             package_hint: A ZIP with the press release and the official gazette text (DOCX), the infographic, the infographic in greyscale, the caption and, if a Mitmachbox phase is included, the press photo.
             photo: Press photo
             missing: "Not in the package: %{names}."
+          texts:
+            title: Texts
+            hint: Drafts from the saved figures. Only figures, titles, period and "What happens next" go to the AI, no contributions. Please read them and check the figures before publishing.
+            kinds:
+              press_release: Press release
+              amtsblatt: Text for the official gazette
+              social_post: Social media post
+            draft: Draft with AI
+            redraft: Draft again
+            drafting: Draft is being created …
+            confirm_replace: The edited text will be replaced by a new draft. Continue?
+            save: Save
+            save_aria: "Save %{kind}"
+            docx: Download as DOCX
+            counter: "%{count} characters, intended %{from}–%{to}"
+            counter_max: "%{count} characters, at most %{max}"
+            unverified_number: Figure not backed, please check
+            unverified_length: Length outside the intended range, please check
+            failed: The draft did not work out. Please try again later.

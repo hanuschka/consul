@@ -63,9 +63,14 @@ class Press::Content
   # key figure, then (Mitmachbox) the platform's approved ones.
   def figure_options
     @figure_options ||= selected_phases.flat_map do |phase|
-      figures = [phase_figure(phase)].compact + platform_figures(phase)
-      figures.map { |figure| figure.merge("phase_title" => phase.title) }
+      phase_figures(phase).map { |figure| figure.merge("phase_title" => phase.title) }
     end
+  end
+
+  # The figures one phase offers: its own key figure, then (Mitmachbox) the
+  # platform's approved ones. [{ "value", "label" }]
+  def phase_figures(phase)
+    [phase_figure(phase)].compact + platform_figures(phase)
   end
 
   # True when the form shows the evaluation's suggestion: nothing saved, no
@@ -92,6 +97,60 @@ class Press::Content
     value = entry.is_a?(Hash) ? entry["text"] : nil
 
     value.to_s.strip.presence if value.is_a?(String)
+  end
+
+  # The stored entry of a drafted text (status, run_id, text, ...), nil when
+  # there is none.
+  def text_entry(kind)
+    texts = setting.texts
+    entry = texts.is_a?(Hash) ? texts[kind.to_s] : nil
+
+    entry if entry.is_a?(Hash)
+  end
+
+  # "running", "done" or "failed", nil without an entry. A run that has been
+  # running for longer than a job may (its worker died) counts as failed, so
+  # the tab never waits for ever.
+  def text_status(kind)
+    entry = text_entry(kind)
+    status = entry && entry["status"].to_s.presence
+    return status unless status == "running" && text_run_stale?(entry)
+
+    "failed"
+  end
+
+  # Marks the kind as running for the run_id; an earlier text stays, so a
+  # failed run loses nothing.
+  def start_text!(kind, run_id)
+    update_text(kind) do |entry|
+      entry.merge("status" => "running", "run_id" => run_id, "started_at" => Time.current.iso8601)
+    end
+  end
+
+  # Stores the result of a run. Only while that run is still the stored one
+  # (an edit or a newer run took its place otherwise); true when written.
+  def finish_text!(kind, run_id, result)
+    update_text(kind, run_id: run_id) do |_entry|
+      { "status" => "done", "text" => result["text"], "generated_at" => result["generated_at"],
+        "edited_at" => nil, "model" => result["model"], "unverified" => Array(result["unverified"]),
+        "phase_ids" => selected_phases.map(&:id) }
+    end
+  end
+
+  # The run failed: status failed, the earlier text stays. Only for the stored run.
+  def fail_text!(kind, run_id)
+    update_text(kind, run_id: run_id) { |entry| entry.except("run_id", "started_at").merge("status" => "failed") }
+  end
+
+  # The admin's own version of a text (also over a failed or running run,
+  # which it ends). edited_at marks it; unverified is the recheck's result.
+  def save_text!(kind, text, unverified:)
+    update_text(kind) do |entry|
+      entry.except("run_id", "started_at").merge(
+        "status" => "done", "text" => text.to_s, "edited_at" => Time.current.iso8601,
+        "unverified" => Array(unverified)
+      )
+    end
   end
 
   def participants_total
@@ -156,6 +215,42 @@ class Press::Content
 
         retry
       end
+    end
+
+    # Changes one kind's entry under the row's lock, so two kinds finishing at
+    # once never overwrite each other. The block gets the current entry ({}
+    # when none) and returns the new one. With run_id the write happens only
+    # while the stored run is that one. Returns whether it wrote.
+    def update_text(kind, run_id: nil)
+      attempts = 0
+      begin
+        record = ProjektPressSetting.for(@projekt)
+        record.save! if record.new_record?
+        wrote = false
+        record.with_lock do
+          texts = record.texts.is_a?(Hash) ? record.texts.deep_dup : {}
+          entry = texts[kind.to_s].is_a?(Hash) ? texts[kind.to_s] : {}
+          next if run_id && (entry["status"] != "running" || entry["run_id"] != run_id)
+
+          texts[kind.to_s] = yield(entry)
+          record.update_columns(texts: texts, updated_at: Time.current)
+          wrote = true
+        end
+        @setting = record.reload
+        wrote
+      rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid => e
+        attempts += 1
+        raise if attempts > 1 || !lost_race?(e, record)
+
+        retry
+      end
+    end
+
+    def text_run_stale?(entry)
+      started = Time.zone.parse(entry["started_at"].to_s)
+      started.present? && started < (Ai::Settings::JOB_MAX_RUN_TIME + 5.minutes).ago
+    rescue ArgumentError
+      false
     end
 
     def lost_race?(error, record)

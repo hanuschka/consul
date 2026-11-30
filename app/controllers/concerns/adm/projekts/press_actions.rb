@@ -11,6 +11,10 @@ module Adm::Projekts::PressActions
   extend ActiveSupport::Concern
 
   PRESS_SCOPE = "adm.projekts.projekts.press".freeze
+  PRESS_TEXT_STEMS = { "press_release" => "pressemitteilung", "amtsblatt" => "amtsblatt",
+                       "social_post" => "social-media-post" }.freeze
+  # An edited text is cut here; the drafts are 2,500 characters at most.
+  PRESS_TEXT_MAX = 10_000
 
   def press
     authorize [:adm, :projekts, @projekt], :show?
@@ -95,7 +99,112 @@ module Adm::Projekts::PressActions
     send_press_zip(press_packager.press)
   end
 
+  # Starts the AI draft of one text (kind) in the background and returns to
+  # the tab, which polls press_text_status. A run that is already going is not
+  # started twice; an edited text is only replaced with confirm=1. Without
+  # Consul AI there is no such action (404).
+  def press_text_draft
+    authorize [:adm, :projekts, @projekt], :update?
+    kind = press_text_kind
+    return head(:not_found) unless kind
+
+    content = press_content
+    return redirect_to(press_path_for_texts, alert: t("#{PRESS_SCOPE}.no_evaluation")) unless content.evaluation_ready?
+
+    if content.text_status(kind) == "running"
+      redirect_to press_path_for_texts
+    elsif press_text_edited?(content, kind) && params[:confirm] != "1"
+      redirect_to press_path_for_texts, alert: t("#{PRESS_SCOPE}.texts.confirm_replace")
+    else
+      start_press_text(content, kind)
+    end
+  end
+
+  # The state of one kind for the polling button: pending (nothing yet),
+  # running, completed or failed, as the button expects them.
+  def press_text_status
+    authorize [:adm, :projekts, @projekt], :show?
+    kind = press_text_kind
+    return head(:not_found) unless kind
+
+    content = press_content
+    status = { "done" => "completed", "running" => "running", "failed" => "failed" }[content.text_status(kind)]
+
+    render json: { status: status || "pending", generated_at: content.text_entry(kind)&.dig("generated_at") }
+  end
+
+  # Saves the admin's own version of a text and checks its numbers and length
+  # again.
+  def update_press_text
+    authorize [:adm, :projekts, @projekt], :update?
+    kind = press_text_kind
+    return head(:not_found) unless kind
+
+    text = params[:text]
+    return redirect_to(press_path_for_texts, alert: t("#{PRESS_SCOPE}.content.invalid")) unless text.is_a?(String)
+
+    text = text.scrub("").gsub(/\r\n?/, "\n").first(PRESS_TEXT_MAX)
+    content = press_content
+    unverified = Press::TextDraft.new(@projekt, kind: kind, content: content).unverified_for(text)
+    content.save_text!(kind, text, unverified: unverified)
+
+    redirect_to press_path_for_texts, notice: t("#{PRESS_SCOPE}.content.saved")
+  end
+
+  # The text of one kind as a Word document. 404 without a text.
+  def press_text_docx
+    authorize [:adm, :projekts, @projekt], :show?
+    kind = press_text_kind
+    text = kind && press_content.text(kind)
+    return head(:not_found) if text.blank?
+
+    send_data Press::Docx.call(kind: kind, projekt: @projekt, text: text), type: Press::Docx::CONTENT_TYPE,
+                                                                             filename: press_text_filename(kind),
+                                                                             disposition: "attachment"
+  rescue StandardError => e
+    raise if e.is_a?(Pundit::NotAuthorizedError)
+
+    Rails.logger.error("[Press] DOCX #{kind} of projekt ##{@projekt.id} failed: #{e.class}: #{e.message}")
+    redirect_to press_path_for_texts, alert: t("#{PRESS_SCOPE}.texts.failed")
+  end
+
   private
+
+    # The kind of the request; nil (so: 404) for an unknown one and whenever
+    # Consul AI is not available.
+    def press_text_kind
+      kind = params[:kind].to_s
+
+      kind if Ai::Settings.ai_available? && Press::TextDraft::KINDS.key?(kind)
+    end
+
+    def press_path_for_texts
+      press_adm_projekts_projekt_path(@projekt, anchor: "press-texts")
+    end
+
+    def press_text_edited?(content, kind)
+      content.text(kind).present? && content.text_entry(kind)&.dig("edited_at").present?
+    end
+
+    def press_text_filename(kind)
+      "#{PRESS_TEXT_STEMS.fetch(kind)}-#{press_graphics.slug}.docx"
+    end
+
+    # Marks the kind running with a fresh run_id and queues the job; a failure
+    # to queue ends the run as failed, never a 500.
+    def start_press_text(content, kind)
+      run_id = SecureRandom.uuid
+      content.start_text!(kind, run_id)
+
+      begin
+        Press::DraftTextJob.perform_later(@projekt.id, kind, run_id, current_user&.id)
+      rescue StandardError => e
+        Rails.logger.error("[Press] Queueing the draft #{kind} of projekt ##{@projekt.id} failed: #{e.class}: #{e.message}")
+        content.fail_text!(kind, run_id)
+      end
+
+      redirect_to press_path_for_texts
+    end
 
     def press_packager
       @press_packager ||= Press::Package.new(@projekt, content: press_content, graphics: press_graphics,

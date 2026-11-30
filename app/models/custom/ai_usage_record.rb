@@ -16,6 +16,9 @@ class AiUsageRecord < ApplicationRecord
     mitmachbox.easy_language
     mitmachbox.tafel_draft
     mitmachbox.translate
+    press.amtsblatt
+    press.press_release
+    press.social_post
     projekt_evaluations.ai_project_summary
     projekt_evaluations.phase_key_findings
     projekt_evaluations.phase_short_summary

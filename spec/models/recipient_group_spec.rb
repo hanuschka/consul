@@ -112,13 +112,10 @@ describe RecipientGroup do
           expect(group.user_emails).to contain_exactly("member@x.test", "guest@x.test")
         end
 
-        # Divergence from the filter-based path worth knowing about: the
-        # newsletter_subscribers filter only picks up confirmed unregistered
-        # subscribers, while this legacy branch takes every row.
-        it "adds unregistered subscribers that never confirmed" do
+        it "leaves out unregistered subscribers that never confirmed" do
           UnregisteredNewsletterSubscriber.create!(email: "pending@x.test", confirmed: false)
 
-          expect(group.user_emails).to include("pending@x.test")
+          expect(group.user_emails).not_to include("pending@x.test")
         end
       end
     end

@@ -60,6 +60,7 @@ en:
             bedrock: "Amazon Bedrock"
             vertexai: "Google Vertex AI"
             ollama: "Ollama (self-hosted)"
+            custom_endpoint: "OpenAI-compatible service (own endpoint)"
         mitmachbox_photo:
           title: Photo with box
           box_image: Download picture with box

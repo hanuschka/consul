@@ -10,7 +10,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
   let(:themes) do
     {
       "generated_at" => "2026-11-30T10:00:00+01:00",
-      "tone" => "Sachlich, kritisch",
+      "tone" => "Sachlich kritisch",
       "questions" => [
         { "question_id" => 7311, "prompt" => "Was fehlt hier?", "total" => 42, "analysed" => 40, "skipped" => nil,
           "themes" => [
@@ -67,7 +67,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
 
     pill = page.find("#{block} .phase-tone-pill")
     expect(pill).to have_css(".phase-tone-pill__label", text: "Tonalität der eigenen Antworten")
-    expect(pill).to have_css(".phase-tone-pill__value", text: "Sachlich, kritisch")
+    expect(pill).to have_css(".phase-tone-pill__value", text: "Sachlich kritisch")
   end
 
   it "shows no tone pill without a tone" do
@@ -140,7 +140,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
       expect(page).to have_text "Sie lässt sich in der Phasenübersicht einschalten."
       expect(page).not_to have_text "Mehr Sitzplätze"
       expect(page).not_to have_css(".insight-card, .phase-tone-pill")
-      expect(rendered).not_to include("Sachlich, kritisch")
+      expect(rendered).not_to include("Sachlich kritisch")
     end
 
     it "shows no hint outside the admin page" do
@@ -169,13 +169,22 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
   end
 
   context "when the switch is on but nothing is stored yet" do
-    it "renders nothing, not even a headline" do
-      expect(render_section(data.except("open_answer_themes"))).not_to have_css(block)
-      expect(render_section(data.merge("open_answer_themes" => { "questions" => [] }))).not_to have_css(block)
+    let(:empty_note) { "Noch keine Themen. Sie entstehen beim nächsten Klick auf „KI-Analyse neu generieren“." }
+
+    it "shows only the empty-state line, no headline, theme or tone" do
+      [data.except("open_answer_themes"),
+       data.merge("open_answer_themes" => { "questions" => [] }),
+       data.merge("open_answer_themes" => { "tone" => nil, "questions" => [] })].each do |phase|
+        page = render_section(phase)
+
+        expect(page).to have_css("#{block} .phase-empty-note", text: empty_note)
+        expect(page).not_to have_css("#{block} .er-section-title, #{block} h4, .insight-card, .phase-tone-pill")
+      end
     end
 
-    it "renders nothing without a tone and without a question entry" do
-      expect(render_section(data.merge("open_answer_themes" => { "tone" => nil, "questions" => [] }))).not_to have_css(block)
+    it "renders nothing outside the admin page and in the PDF" do
+      expect(render_section(data.except("open_answer_themes"), admin_tools: false)).not_to have_css(block)
+      expect(render_section(data.except("open_answer_themes"), pdf_mode: true, only_tab: nil)).not_to have_css(block)
     end
 
     it "shows the tone and the too_few lines when every question was skipped" do
@@ -184,7 +193,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
 
       page = render_section(data.merge("open_answer_themes" => skipped))
 
-      expect(page.find("#{block} .phase-tone-pill__value")).to have_text "Sachlich, kritisch"
+      expect(page.find("#{block} .phase-tone-pill__value")).to have_text "Sachlich kritisch"
       expect(page).to have_css("#{block} h4", text: "Noch etwas?")
       expect(page).to have_css("#{block} h4", text: "Und sonst?")
       expect(page).to have_text("Zu wenige eigene Antworten für Themen (mindestens 10).", count: 2)
@@ -222,7 +231,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
       page = render_section(data.merge("open_answer_themes" => skipped), pdf_mode: true, selection: selection, only_tab: nil)
 
       expect(page.all("[data-pdf-chunk]").map { |node| node["data-pdf-chunk"] }).to eq ["phase:#{record.id}:open_answer_themes"]
-      expect(page.find("#{block} .phase-tone-pill__value")).to have_text "Sachlich, kritisch"
+      expect(page.find("#{block} .phase-tone-pill__value")).to have_text "Sachlich kritisch"
       expect(page).to have_text "Zu wenige eigene Antworten für Themen (mindestens 10)."
     end
 
@@ -257,7 +266,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
         expect(page).not_to have_css(".phase-tone-pill")
       end
       expect(rendered).not_to include("Mehr Sitzplätze")
-      expect(rendered).not_to include("Sachlich, kritisch")
+      expect(rendered).not_to include("Sachlich kritisch")
     end
   end
 end

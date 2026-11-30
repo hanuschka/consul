@@ -220,6 +220,7 @@ en:
               too_few: Too few own answers for themes (at least 10).
               disabled: Free-text analysis is switched off for this phase. It can be switched on in the phase overview.
               tone: Tone of own answers
+              empty: "No themes yet. They are created the next time you click “Regenerate AI analysis”."
             kpis:
               responses: Responses
               device: via boxes

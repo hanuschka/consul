@@ -8,8 +8,9 @@
 #   not crowd out the others), each cut to TEXT_CUT characters, one per line:
 #   no id, question, source, place, date or device.
 # - Fewer than MIN_TEXTS texts in all: nil, no call.
-# - The answer is the model's own wording and is scrubbed again. It counts only
-#   as 1 to 3 words of letters or hyphens, at most MAX_LENGTH characters; a
+# - The answer is the model's own wording and is scrubbed again. A final full
+#   stop is dropped and commas, semicolons and slashes become spaces. It counts
+#   only as 1 to 3 words of letters or hyphens, at most MAX_LENGTH characters; a
 #   figure, a removal marker, a sentence or anything longer is nil.
 #
 #   Mitmachbox::OpenAnswerTone.new(projekt_phase, Mitmachbox::OpenAnswerTexts.new(...).call).call
@@ -76,9 +77,15 @@ class Mitmachbox::OpenAnswerTone
       chat.ask("Texte:\n#{texts.join("\n")}").content.to_s
     end
 
-    # The scrubbed answer when it is two or three plain words, otherwise nil.
+    # The scrubbed answer when it is one to three plain words, otherwise nil. A
+    # model's usual wording ("kritisch.", "Kritisch, konstruktiv") is brought
+    # to plain words first: no final full stop, commas, semicolons and slashes
+    # as spaces.
     def accepted(answer)
-      text = Mitmachbox::OpenAnswerScrubber.scrub(answer.to_s).text.squish
+      text = Mitmachbox::OpenAnswerScrubber.scrub(answer.to_s).text
+                                           .sub(/[.!?]+\s*\z/, "")
+                                           .tr(",;/", "   ")
+                                           .squish
       text if text.length <= MAX_LENGTH && text.match?(ANSWER)
     end
 end

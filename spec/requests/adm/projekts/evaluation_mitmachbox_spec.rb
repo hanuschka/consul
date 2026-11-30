@@ -373,7 +373,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
   describe "the themes of the free texts" do
     let(:switch_key) { "feature.mitmachbox.ai_open_answers" }
     let(:themes) do
-      { "generated_at" => Time.current.iso8601, "tone" => "Sachlich, kritisch",
+      { "generated_at" => Time.current.iso8601, "tone" => "Sachlich kritisch",
         "questions" => [{ "question_id" => 11, "prompt" => "Was fehlt hier?", "total" => 42, "analysed" => 40,
                           "skipped" => nil,
                           "themes" => [{ "title" => "Mehr Sitzplätze", "summary" => "Bänke im Schatten.", "count" => 18 }] }] }
@@ -407,7 +407,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
         expect(page.all("custom-tab-panel[for='ai'] > section[data-section]").map { |node| node["data-section"] })
           .to eq %w[key_findings open_answer_themes ai_questions]
         expect(page).to have_css("section[data-section='open_answer_themes'] .insight-title", text: "Mehr Sitzplätze")
-        expect(page).to have_css("section[data-section='open_answer_themes'] .phase-tone-pill__value", text: "Sachlich, kritisch")
+        expect(page).to have_css("section[data-section='open_answer_themes'] .phase-tone-pill__value", text: "Sachlich kritisch")
       end
 
       it "shows only the hint with the switch off" do
@@ -417,7 +417,48 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
         expect(page).to have_css("custom-tab-panel[for='ai'] > section[data-section='open_answer_themes']",
                                  text: "Die Auswertung der Freitexte ist für diese Phase ausgeschaltet.")
         expect(page).not_to have_text "Mehr Sitzplätze"
-        expect(page).not_to have_text "Sachlich, kritisch"
+        expect(page).not_to have_text "Sachlich kritisch"
+      end
+
+      context "with nothing stored yet" do
+        let(:empty_note) { "Noch keine Themen. Sie entstehen beim nächsten Klick auf „KI-Analyse neu generieren“." }
+
+        before { row.update!(data: row.data.except("open_answer_themes")) }
+
+        it "says so in the KI tab with the switch on" do
+          switch("active")
+
+          get path
+          page = Capybara.string(response.body)
+
+          expect(page).to have_css("custom-tab-panel[for='ai'] > section[data-section='open_answer_themes'] .phase-empty-note",
+                                   text: empty_note)
+          expect(page).not_to have_text "Die Auswertung der Freitexte ist für diese Phase ausgeschaltet."
+        end
+
+        it "does not say it with the switch off" do
+          get path
+
+          expect(Capybara.string(response.body)).not_to have_text "Noch keine Themen."
+        end
+
+        it "does not say it without AI" do
+          switch("active")
+          allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
+          get path
+
+          expect(Capybara.string(response.body)).not_to have_text "Noch keine Themen."
+        end
+
+        it "does not say it once themes are stored" do
+          switch("active")
+          row.update!(data: row.data.merge("open_answer_themes" => themes))
+
+          get path
+
+          expect(Capybara.string(response.body)).not_to have_text "Noch keine Themen."
+        end
       end
 
       it "shows nothing new without AI" do
@@ -460,6 +501,13 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
         expect(page).to have_css(".insight-title", text: "Mehr Sitzplätze")
       end
 
+      it "has no empty-state line with the switch on and nothing stored" do
+        switch("active")
+        row.update!(data: row.data.except("open_answer_themes"))
+
+        expect(download(%w[kpis open_answer_themes])).not_to have_text "Noch keine Themen."
+      end
+
       it "leaves them out when they are not selected" do
         switch("active")
 
@@ -470,7 +518,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
         page = download(%w[kpis open_answer_themes])
 
         expect(page).not_to have_text "Mehr Sitzplätze"
-        expect(page).not_to have_text "Sachlich, kritisch"
+        expect(page).not_to have_text "Sachlich kritisch"
       end
 
       it "offers the section in the PDF options only with the switch on" do
@@ -503,7 +551,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.body).not_to include("Mehr Sitzpl")
-        expect(response.body).not_to include("Sachlich, kritisch")
+        expect(response.body).not_to include("Sachlich kritisch")
         expect(response.body).not_to include("open_answer_themes")
       end
 
@@ -514,7 +562,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.body).not_to include("Mehr Sitzpl")
-        expect(response.body).not_to include("Sachlich, kritisch")
+        expect(response.body).not_to include("Sachlich kritisch")
       end
     end
   end

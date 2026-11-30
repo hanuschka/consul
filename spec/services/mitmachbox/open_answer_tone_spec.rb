@@ -51,22 +51,35 @@ describe Mitmachbox::OpenAnswerTone do
     expect(call).to eq("Sachlich-kritisch")
   end
 
+  {
+    "kritisch." => "kritisch",
+    "Kritisch, konstruktiv" => "Kritisch konstruktiv",
+    "Kritisch, konstruktiv." => "Kritisch konstruktiv",
+    "kritisch / besorgt" => "kritisch besorgt",
+    "positiv; unterstützend!" => "positiv unterstützend"
+  }.each do |given, expected|
+    it "turns the usual model wording #{given.inspect} into #{expected.inspect}" do
+      allow(chat).to receive(:ask).and_return(RubyLLM::Message.new(role: :assistant, content: given))
+
+      expect(call).to eq(expected)
+    end
+  end
+
   context "with an unusable answer" do
     [
       "Frau Meier kritisch",
       "kritisch 2 mal",
       "sehr kritisch und doch hoffnungsvoll",
-      "kritisch.",
+      "sehr kritisch, aber hoffnungsvoll",
+      "kritisch 2.",
       "",
+      ".",
       "Mail an max@web.de"
     ].each do |bad|
       it "returns nil for #{bad.inspect}" do
         allow(chat).to receive(:ask).and_return(RubyLLM::Message.new(role: :assistant, content: bad))
 
-        result = call
-
-        expect(result).to be_nil
-        expect(result.to_s).not_to include("Meier")
+        expect(call).to be_nil
       end
     end
 

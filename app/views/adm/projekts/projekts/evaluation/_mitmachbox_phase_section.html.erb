@@ -39,8 +39,12 @@
   themes_hint = admin_tools && themes_phase.present? && !themes_on
   # The hint ignores the PDF selection: the admin page's selection lists only what the phase can show, and
   # with the switch off that is not the themes.
-  show_themes_hint = themes_hint && hidden_sections.exclude?("open_answer_themes") &&
+  themes_in_scope = hidden_sections.exclude?("open_answer_themes") &&
     (only_tab.blank? || evaluation_section_tabs("open_answer_themes").split.include?(only_tab))
+  show_themes_hint = themes_hint && themes_in_scope
+  # With the switch on and nothing stored yet, the admin page says when the themes come (never in the PDF).
+  show_themes_empty = admin_tools && themes_on && themes_in_scope &&
+    mitmachbox_evaluation_open_answer_themes(phase["open_answer_themes"]).nil?
   # The tab shows the block for a tone or any question entry (also questions left out for too few texts); the PDF
   # only where there is data (a tone or a theme), see ProjektEvaluations::SectionDataPresence.
   themes_shown = pdf_mode ? show_block.call("open_answer_themes") : show_section.call("open_answer_themes")
@@ -128,6 +132,11 @@
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block",
       locals: block_locals.call("open_answer_themes").merge(hidden: false, visibility_toggle: false) do %>
       <p class="phase-empty-note"><%= t("adm.projekts.projekts.evaluation.mitmachbox.themes.disabled") %></p>
+    <% end %>
+  <% elsif show_themes_empty %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block",
+      locals: block_locals.call("open_answer_themes").merge(hidden: false, visibility_toggle: false) do %>
+      <p class="phase-empty-note"><%= t("adm.projekts.projekts.evaluation.mitmachbox.themes.empty") %></p>
     <% end %>
   <% end %>
 

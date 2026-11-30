@@ -30,10 +30,6 @@
       <% ai_setting = @projekt_phase.settings.find_by(key: ProjektPhase::MitmachboxPhase::AI_OPEN_ANSWERS_KEY) %>
       <% if ai_setting && ::Ai::Settings.ai_available? %>
         <%= render Adm::AttributeEditorComponent.new(ai_setting, :value, :boolean) %>
-        <% provider = ::Ai::Settings.current_llm_provider %>
-        <p class="kern-body kern-body--small mt-2 mb-3">
-          <%= t(".ai_provider", provider: t(".ai_providers.#{provider}", default: provider.to_s)) %>
-        </p>
       <% end %>
       <%= render "adm/projekts/phases/mitmachbox_overview/box_participation" %>
       <%= render "adm/projekts/phases/mitmachbox_overview/preview_link" %>

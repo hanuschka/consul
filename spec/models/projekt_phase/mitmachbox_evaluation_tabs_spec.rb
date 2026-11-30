@@ -33,7 +33,7 @@ describe ProjektPhase, "#publicly_visible_evaluation_tabs" do
   it "does not list ai for the themes of the free texts, with the switch and the visibility on" do
     phase = create(:mitmachbox_phase, projekt: projekt, active: true)
     phase.settings.find_by(key: "feature.mitmachbox.ai_open_answers").update!(value: "active")
-    themes = { "tone" => "Sachlich, kritisch",
+    themes = { "tone" => "Sachlich kritisch",
               "questions" => [{ "question_id" => 1, "themes" => [{ "title" => "Bänke", "summary" => "", "count" => 4 }] }] }
     evaluate(phase, "open_answer_themes" => themes)
     ProjektPhaseEvaluationVisibility.create!(projekt_phase: phase, show_open_answer_themes: true)

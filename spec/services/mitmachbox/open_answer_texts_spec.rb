@@ -141,4 +141,18 @@ describe Mitmachbox::OpenAnswerTexts do
 
     expect { call }.to raise_error(Mitmachbox::Error)
   end
+
+  it "raises and returns nothing partial when the platform fails on page 3" do
+    allow(resource).to receive(:list) do |_id, question_id:, page:|
+      raise Mitmachbox::ApiError, "boom" if page == 3
+
+      { "items" => Array.new(50) { |i| { "id" => page * 100 + i, "text" => "Text #{page}-#{i}" } }, "total" => 400, "page" => page }
+    end
+
+    result = nil
+
+    expect { result = call }.to raise_error(Mitmachbox::ApiError)
+    expect(result).to be_nil
+    expect(resource).to have_received(:list).exactly(3).times
+  end
 end

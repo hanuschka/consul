@@ -282,8 +282,71 @@ describe "Adm Mitmachbox overview settings", type: :request do
       expect(page).to have_text("KI-Anbieter dieser Instanz: Mistral AI")
     end
 
-    it "puts the provider line directly under the switch" do
-      expect(tab.native.to_html).to match(/Freitexte mit KI auswerten.*KI-Anbieter dieser Instanz.*Teilnahmezahlen auf der Box/m)
+    it "puts the provider line inside the switch row, directly under the AVV description" do
+      page = tab
+      row = page.find(".attribute-editor-component", text: "Freitexte mit KI auswerten")
+      description = row.find("p[id$='_description']")
+
+      expect(description.text).to match(/Auftragsverarbeitungsvertrag \(AVV\).*KI-Anbieter dieser Instanz: Mistral AI/m)
+      expect(description).to have_css("span.d-block", text: "KI-Anbieter dieser Instanz: Mistral AI")
+      expect(row).not_to have_text("Teilnahmezahlen auf der Box")
+      expect(page.native.to_html).to match(/KI-Anbieter dieser Instanz: Mistral AI.*Teilnahmezahlen auf der Box/m)
+    end
+
+    it "does not render the provider line as a loose paragraph outside the row" do
+      page = tab
+
+      expect(page).not_to have_css("section > p", text: "KI-Anbieter dieser Instanz:")
+      expect(page.native.to_html.scan("KI-Anbieter dieser Instanz:").size).to eq(1)
+    end
+
+    it "keeps the provider line after the switch was toggled through the attribute endpoint" do
+      setting = projekt_phase.settings.find_by!(key: ai_key)
+      patch adm_attribute_path(record_type: "projekt_phase_setting", id: setting.id),
+            params: { attribute: "value", kind: "boolean",
+                      field_token: Adm::AttributeEditorToken.generate(setting, "value", "boolean"),
+                      projekt_phase_setting: { value: "true" } },
+            as: :turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("KI-Anbieter dieser Instanz: Mistral AI")
+      expect(response.body).to include("Auftragsverarbeitungsvertrag (AVV)")
+    end
+
+    context "with a custom endpoint" do
+      let(:endpoint) { "https://llm.kunde.example/v1" }
+
+      before { Setting["ai.llm_api_endpoint"] = endpoint }
+
+      after { Setting["ai.llm_api_endpoint"] = nil }
+
+      it "names the service instead of the provider and never shows the endpoint" do
+        page = tab
+
+        expect(page).to have_text("KI-Anbieter dieser Instanz: OpenAI-kompatibler Dienst (eigener Endpunkt)")
+        expect(page).not_to have_text("Mistral AI")
+        expect(response.body).not_to include("llm.kunde.example")
+      end
+
+      context "with the provider ollama" do
+        let(:ai_provider) { "ollama" }
+
+        it "keeps the provider name" do
+          expect(tab).to have_text("KI-Anbieter dieser Instanz: Ollama (selbst betrieben)")
+        end
+      end
+
+      it "shows the English label in English" do
+        admin.update_column(:locale, "en")
+
+        expect(tab).to have_text("AI provider of this instance: OpenAI-compatible service (own endpoint)")
+      end
+    end
+
+    it "shows the provider name when the endpoint is empty" do
+      Setting["ai.llm_api_endpoint"] = ""
+
+      expect(tab).to have_text("KI-Anbieter dieser Instanz: Mistral AI")
     end
 
     it "falls back to the raw provider name for one without a translation" do

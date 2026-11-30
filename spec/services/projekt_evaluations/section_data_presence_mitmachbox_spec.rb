@@ -77,7 +77,7 @@ describe ProjektEvaluations::SectionDataPresence do
     end
 
     it "has data when a tone is stored, also with every question skipped" do
-      skipped = { "tone" => "Sachlich, kritisch",
+      skipped = { "tone" => "Sachlich kritisch",
                   "questions" => [{ "question_id" => 1, "skipped" => "too_few", "themes" => [] }] }
 
       expect(described_class.has_data?(full.merge("open_answer_themes" => skipped), "open_answer_themes")).to be true

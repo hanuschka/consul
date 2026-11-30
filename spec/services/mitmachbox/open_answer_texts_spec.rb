@@ -82,6 +82,19 @@ describe Mitmachbox::OpenAnswerTexts do
     expect(resource).to have_received(:list).twice
   end
 
+  it "keeps paging when the platform sends no total, until a short page" do
+    allow(resource).to receive(:list) do |_id, question_id:, page:|
+      items = Array.new(page == 1 ? 50 : 20) { |i| { "id" => page * 100 + i, "text" => "Text #{page}-#{i}" } }
+      { "items" => items, "page" => page }
+    end
+
+    result = call
+
+    expect(result.first[:texts].size).to eq(70)
+    expect(result.first[:total]).to eq(70)
+    expect(resource).to have_received(:list).twice
+  end
+
   it "skips questions without open answers" do
     allow(resource).to receive(:list).and_return(page(%w[Bänke]))
 

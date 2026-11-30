@@ -12,8 +12,9 @@
 # - Titles and summaries are the model's own words and get the care of a text:
 #   scrubbed again, cut, checked against the texts sent. A summary that copies
 #   COPY_WORDS consecutive words of a text is dropped, a copied title becomes
-#   "Thema N"; both and any digit mark the theme "unverified" (every count is
-#   the server's, the instructions forbid figures).
+#   "Thema N"; neither marks the theme. A digit left in title or summary marks
+#   it "unverified" (every count is the server's, the instructions forbid
+#   figures).
 # - Only title, summary, count and the flag are returned: no text, no id, no
 #   quote.
 #
@@ -27,7 +28,6 @@
 # prompt, which holds citizens' texts.
 class Mitmachbox::OpenAnswerThemes
   FEATURE = "mitmachbox.open_answer_themes".freeze
-  REQUEST_TIMEOUT = 120
   MIN_TEXTS = 10
   MAX_THEMES = 8
   TITLE_MAX = 60
@@ -122,7 +122,7 @@ class Mitmachbox::OpenAnswerThemes
     # The model's themes as { title, summary, ids } with valid unique ids only.
     def ask(question)
       chat = ::Ai::RubyLlmFactory
-             .chat_with_json_output(SCHEMA, feature: FEATURE, request_timeout: REQUEST_TIMEOUT)
+             .chat_with_json_output(SCHEMA, feature: FEATURE, request_timeout: Mitmachbox::EvaluationAiRequest::REQUEST_TIMEOUT)
              .with_instructions(::Ai::EvaluationContext.prepend_to(INSTRUCTIONS, @projekt_phase.projekt))
       answer = ::Ai::StructuredOutput.content_of(chat.ask(prompt_for(question)))
       raise Unusable unless answer.is_a?(Hash)
@@ -154,18 +154,14 @@ class Mitmachbox::OpenAnswerThemes
     def stored(theme, sent, number)
       title = clean(theme[:title], TITLE_MAX)
       summary = clean(theme[:summary], SUMMARY_MAX)
-      unverified = false
-      if copied?(summary, sent)
-        summary = ""
-        unverified = true
-      end
-      title_copied = copied?(title, sent)
-      if title_copied
+      summary = "" if copied?(summary, sent)
+      # Only a digit that stays counts; the stand-in title's own number is not a figure.
+      if copied?(title, sent)
         title = "Thema #{number}"
-        unverified = true
+        unverified = figures?(summary)
+      else
+        unverified = figures?(title, summary)
       end
-      # The stand-in title's own number is not a figure.
-      unverified ||= figures?(title_copied ? "" : title, summary)
 
       { "title" => title, "summary" => summary, "count" => theme[:ids].size }.tap do |result|
         result["unverified"] = true if unverified

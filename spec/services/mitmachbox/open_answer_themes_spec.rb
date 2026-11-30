@@ -112,8 +112,29 @@ describe Mitmachbox::OpenAnswerThemes do
 
     themes = call([question(texts: sent)]).first["themes"]
 
-    expect(themes.second).to include("title" => "Thema 2", "summary" => "", "count" => 2, "unverified" => true)
+    expect(themes.second).to include("title" => "Thema 2", "summary" => "", "count" => 2)
+    expect(themes.second).not_to have_key("unverified")
     expect(themes.first).not_to have_key("unverified")
+  end
+
+  it "does not mark a copied summary alone as unverified" do
+    sent = texts(12)
+    sent[0][:text] = "Wir brauchen dringend mehr Bänke im Schatten am Rand"
+    answers << { "themes" => [theme("title" => "Sitzplätze", "summary" => "Wir brauchen dringend mehr Bänke im Schatten",
+                                    "text_ids" => [1, 2, 3])] }
+
+    result = call([question(texts: sent)]).first["themes"].first
+
+    expect(result).to include("title" => "Sitzplätze", "summary" => "")
+    expect(result).not_to have_key("unverified")
+  end
+
+  it "marks a theme unverified when a digit stays in the title or the summary after the checks" do
+    answers << { "themes" => [theme("title" => "Zone 30", "summary" => ""), theme("title" => "Licht", "summary" => "3 Lampen", "text_ids" => [4])] }
+
+    themes = call.first["themes"]
+
+    expect(themes.map { |t| t["unverified"] }).to eq([true, true])
   end
 
   it "marks a theme with a digit as unverified" do

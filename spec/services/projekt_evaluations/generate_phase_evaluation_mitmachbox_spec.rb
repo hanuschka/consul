@@ -287,6 +287,228 @@ describe ProjektEvaluations::GeneratePhaseEvaluation do
     end
   end
 
+  # The AI analysis of the free texts: texts -> themes -> tone, only in the
+  # on-demand AI run, never in the hourly refresh. The texts are local to the
+  # run and never stored.
+  describe "open-answer themes" do
+    let(:switch_key) { "feature.mitmachbox.ai_open_answers" }
+    let(:text_questions) do
+      [{ question_id: 11, prompt: "Was fehlt?", total: 12, texts: [{ local: 1, text: "Bänke", changed: false }] }]
+    end
+    let(:themes) do
+      [{ "question_id" => 11, "prompt" => "Was fehlt?", "total" => 12, "analysed" => 12, "skipped" => nil,
+         "themes" => [{ "title" => "Mehr Sitzplätze", "summary" => "Mehr Platz.", "count" => 5 }] }]
+    end
+    let(:previous_themes) { { "generated_at" => "2026-11-01T08:00:00Z", "tone" => "alt", "questions" => [] } }
+    let(:texts_service) { instance_double(Mitmachbox::OpenAnswerTexts, call: text_questions) }
+    let(:themes_service) { instance_double(Mitmachbox::OpenAnswerThemes, call: themes) }
+    let(:tone_service) { instance_double(Mitmachbox::OpenAnswerTone, call: "kritisch konstruktiv") }
+
+    def switch(value)
+      phase.settings.find_by(key: switch_key).update!(value: value)
+      phase.reload
+    end
+
+    before do
+      allow(Mitmachbox::OpenAnswerTexts).to receive(:new).and_return(texts_service)
+      allow(Mitmachbox::OpenAnswerThemes).to receive(:new).and_return(themes_service)
+      allow(Mitmachbox::OpenAnswerTone).to receive(:new).and_return(tone_service)
+      allow(Rails.logger).to receive(:warn)
+      allow(Rails.logger).to receive(:error)
+    end
+
+    it "is one of the AI data keys" do
+      expect(ProjektEvaluations::GeneratePhaseEvaluation::AI_DATA_KEYS).to include(:open_answer_themes)
+    end
+
+    context "with the switch on" do
+      before { switch("active") }
+
+      it "with the switch on, stores themes and tone next to findings and summary" do
+        described_class.call(row)
+
+        data = row.reload.data
+        expect(data["open_answer_themes"]).to include("tone" => "kritisch konstruktiv", "questions" => themes)
+        expect(data["open_answer_themes"]["generated_at"]).to be_present
+        expect(data["key_findings"]).to eq(findings)
+        expect(data["short_summary"]).to eq(summary)
+        expect(Mitmachbox::OpenAnswerTexts).to have_received(:new).with(phase, hash_including(responses_total: 40))
+        expect(Mitmachbox::OpenAnswerThemes).to have_received(:new).with(phase, text_questions)
+        expect(Mitmachbox::OpenAnswerTone).to have_received(:new).with(phase, text_questions)
+      end
+
+      it "stores no text, only what the themes service returns" do
+        described_class.call(row)
+
+        expect(row.reload.data.to_json).not_to include("Bänke")
+        expect(row.data["open_answer_themes"].keys).to match_array(%w[generated_at tone questions])
+      end
+
+      it "stores a nil tone when the tone call yields nothing" do
+        allow(tone_service).to receive(:call).and_return(nil)
+
+        described_class.call(row)
+
+        expect(row.reload.data["open_answer_themes"]).to include("tone" => nil, "questions" => themes)
+      end
+
+      it "keeps the previous themes when the themes come back nil, and still stores findings and summary" do
+        row.update!(data: { "open_answer_themes" => previous_themes })
+        allow(themes_service).to receive(:call).and_return(nil)
+
+        described_class.call(row)
+
+        data = row.reload.data
+        expect(data["open_answer_themes"]).to eq(previous_themes)
+        expect(data["key_findings"]).to eq(findings)
+        expect(Mitmachbox::OpenAnswerTone).not_to have_received(:new)
+      end
+
+      it "a platform error on page 3 keeps the previous themes, still stores findings and summary, logs only the class" do
+        row.update!(data: { "open_answer_themes" => previous_themes })
+        allow(texts_service).to receive(:call).and_raise(Mitmachbox::ApiError.new(api_message: "Max Mustermann 0821 123456"))
+
+        described_class.call(row)
+
+        data = row.reload.data
+        expect(row).to be_completed
+        expect(data["open_answer_themes"]).to eq(previous_themes)
+        expect(data["key_findings"]).to eq(findings)
+        expect(data["short_summary"]).to eq(summary)
+        expect(data["stats"]["responses_total"]).to eq(40)
+        expect(Rails.logger).to have_received(:warn).with(include("Mitmachbox::ApiError"))
+        expect(Rails.logger).not_to have_received(:warn).with(include("Mustermann"))
+        expect(Rails.logger).not_to have_received(:warn).with(include("0821"))
+        expect(Mitmachbox::OpenAnswerThemes).not_to have_received(:new)
+      end
+
+      it "stores no themes when there were none and the platform fails" do
+        allow(texts_service).to receive(:call).and_raise(Mitmachbox::ConnectionError.new("down"))
+
+        described_class.call(row)
+
+        expect(row.reload.data.keys).not_to include("open_answer_themes")
+        expect(row.data["key_findings"]).to eq(findings)
+      end
+
+      it "removes stored themes when the phase has no open question any more" do
+        row.update!(data: { "open_answer_themes" => previous_themes })
+        allow(texts_service).to receive(:call).and_return([])
+
+        described_class.call(row)
+
+        expect(row.reload.data.keys).not_to include("open_answer_themes")
+      end
+    end
+
+    context "with the switch off" do
+      before do
+        switch("")
+        row.update!(data: { "open_answer_themes" => previous_themes })
+      end
+
+      it "with the switch off, makes no open-answers call and removes stored themes" do
+        described_class.call(row)
+
+        data = row.reload.data
+        expect(data.keys).not_to include("open_answer_themes")
+        expect(data["key_findings"]).to eq(findings)
+        expect(Mitmachbox::OpenAnswerTexts).not_to have_received(:new)
+        expect(Mitmachbox::OpenAnswerThemes).not_to have_received(:new)
+        expect(Mitmachbox::OpenAnswerTone).not_to have_received(:new)
+      end
+
+      it "removes stored themes in a regenerate as well" do
+        row.update!(status: :completed, data: { "stats" => stats.stringify_keys, "open_answer_themes" => previous_themes })
+
+        described_class.regenerate_ai_stats(row)
+
+        expect(row.reload.data.keys).not_to include("open_answer_themes")
+        expect(row.data["key_findings"]).to eq(findings)
+        expect(Mitmachbox::OpenAnswerTexts).not_to have_received(:new)
+      end
+    end
+
+    context "without AI" do
+      before do
+        switch("active")
+        allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+        row.update!(status: :completed, data: { "stats" => stats.stringify_keys, "open_answer_themes" => previous_themes })
+      end
+
+      it "without AI, keeps the stored themes and makes no call" do
+        described_class.call(row)
+
+        expect(row.reload.data["open_answer_themes"]).to eq(previous_themes)
+        expect(Mitmachbox::OpenAnswerTexts).not_to have_received(:new)
+        expect(Mitmachbox::OpenAnswerThemes).not_to have_received(:new)
+        expect(Mitmachbox::OpenAnswerTone).not_to have_received(:new)
+      end
+
+      it "leaves the instance unchanged on a regenerate" do
+        before_data = row.reload.data.deep_dup
+
+        described_class.regenerate_ai_stats(row)
+
+        expect(row.reload.data).to eq(before_data)
+        expect(Mitmachbox::OpenAnswerTexts).not_to have_received(:new)
+      end
+
+      it "keeps the stored themes even with the switch off" do
+        switch("")
+
+        described_class.call(row)
+
+        expect(row.reload.data["open_answer_themes"]).to eq(previous_themes)
+      end
+    end
+
+    describe ".regenerate_ai_stats" do
+      before do
+        switch("active")
+        row.update!(status: :completed, generated_at: 1.day.ago,
+                    data: { "phase_type" => "ProjektPhase::MitmachboxPhase", "stats" => stats.stringify_keys,
+                            "key_findings" => [{ "title" => "Alt" }] })
+      end
+
+      it "regenerate reads stored stats and reads only the texts live" do
+        described_class.regenerate_ai_stats(row)
+
+        data = row.reload.data
+        expect(data["open_answer_themes"]).to include("tone" => "kritisch konstruktiv", "questions" => themes)
+        expect(data["stats"]).to eq(stats.stringify_keys)
+        expect(Mitmachbox::EvaluationStats).not_to have_received(:call)
+        expect(Mitmachbox::OpenAnswerTexts).to have_received(:new).with(phase, hash_including(responses_total: 40))
+      end
+
+      it "keeps the previous themes on a platform error" do
+        row.update!(data: row.data.merge("open_answer_themes" => previous_themes))
+        allow(texts_service).to receive(:call).and_raise(Mitmachbox::ConnectionError.new("down"))
+
+        described_class.regenerate_ai_stats(row)
+
+        expect(row.reload.data["open_answer_themes"]).to eq(previous_themes)
+        expect(row.data["key_findings"]).to eq(findings)
+      end
+    end
+
+    describe ".refresh_regular_stats" do
+      it "the hourly regular refresh makes no open-answers call and keeps the stored themes" do
+        switch("active")
+        row.update!(status: :completed,
+                    data: { "stats" => { "responses_total" => 1 }, "open_answer_themes" => previous_themes })
+
+        described_class.refresh_regular_stats(row)
+
+        expect(row.reload.data["open_answer_themes"]).to eq(previous_themes)
+        expect(row.data["stats"]["responses_total"]).to eq(40)
+        expect(Mitmachbox::OpenAnswerTexts).not_to have_received(:new)
+        expect(Mitmachbox::OpenAnswerThemes).not_to have_received(:new)
+        expect(Mitmachbox::OpenAnswerTone).not_to have_received(:new)
+      end
+    end
+  end
+
   describe ".refresh_regular_stats" do
     it "replaces the stats and keeps the rest" do
       row.update!(status: :completed, data: { "short_summary" => "Alt", "stats" => { "responses_total" => 1 } })

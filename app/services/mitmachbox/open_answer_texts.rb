@@ -8,8 +8,10 @@
 #
 # Per question with open_answer_count > 0: the platform's newest-first list
 # (hidden, i.e. moderated texts are never requested: no include_hidden), page
-# by page until MAX_PER_QUESTION texts, the last page or an empty page. `total`
-# is the platform's count of visible texts, `local` a run-local number from 1,
+# by page until MAX_PER_QUESTION texts, a short page (fewer than PAGE_SIZE
+# items) or an empty page; a missing `total` stops nothing. `total` is the
+# platform's count of visible texts (the number of texts read when it names
+# none), `local` a run-local number from 1,
 # never the platform's id. Without a configured platform or a created survey
 # the result is empty and the platform is not called.
 #
@@ -53,20 +55,20 @@ class Mitmachbox::OpenAnswerTexts
     # [texts, total]: the platform's order is kept, the list cut at the cap.
     def fetch(client, question_id)
       texts = []
-      total = 0
+      total = nil
       page = 1
 
       loop do
         response = client.open_answers.list(@projekt_phase.mitmachbox_survey_id, question_id: question_id, page: page)
         items = Array(response.is_a?(Hash) ? response["items"] : nil)
-        total = response["total"].to_i if response.is_a?(Hash) && response.key?("total")
+        total = response["total"].to_i if response.is_a?(Hash) && response["total"].present?
         texts.concat(items.filter_map { |item| item["text"].to_s if item.is_a?(Hash) && item["text"].present? })
 
-        break if items.empty? || texts.size >= MAX_PER_QUESTION || items.size < PAGE_SIZE || page * PAGE_SIZE >= total
+        break if items.empty? || texts.size >= MAX_PER_QUESTION || items.size < PAGE_SIZE
 
         page += 1
       end
 
-      [texts.first(MAX_PER_QUESTION), total]
+      [texts.first(MAX_PER_QUESTION), total || texts.size]
     end
 end

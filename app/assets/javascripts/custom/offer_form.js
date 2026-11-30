@@ -13,6 +13,23 @@
     OBSERVER_DELAY: 200,
     DESCRIPTION_PREVIEW_LENGTH: 160,
     TITLE_PREVIEW_LENGTH: 72,
+    observers: [],
+
+    destroy: function() {
+      App.OfferForm.observers.forEach(function(observer) {
+        observer.disconnect();
+      });
+
+      App.OfferForm.observers = [];
+
+      document.querySelectorAll(".js-offer-form").forEach(function(form) {
+        delete form.dataset.progressInitialized;
+      });
+
+      document.querySelectorAll("textarea[data-offer-editor-watched]").forEach(function(textarea) {
+        delete textarea.dataset.offerEditorWatched;
+      });
+    },
 
     initialize: function() {
       document.querySelectorAll(".js-offer-form").forEach(function(form) {
@@ -83,6 +100,8 @@
         clearTimeout(timer);
         timer = setTimeout(update, App.OfferForm.OBSERVER_DELAY);
       });
+
+      App.OfferForm.observers.push(observer);
 
       form.querySelectorAll("div[data-offer-optional]").forEach(function(widget) {
         observer.observe(widget, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "src"] });

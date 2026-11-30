@@ -247,6 +247,7 @@ var destroy_non_idempotent_modules = function() {
   App.Map.destroy();
   App.MunicipalPlansMap.destroy();
   App.OffersMap.destroy();
+  App.OfferForm.destroy();
   App.SocialShare.destroy();
   App.StikyHeader.destroy();
   App.PollsCustom.destroy();

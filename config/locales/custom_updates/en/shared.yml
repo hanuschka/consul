@@ -57,6 +57,7 @@ en:
         download_all_odt: "Download All Questions as ODT"
         retention_hint: "Download answers for offline access or archiving."
         no_resources: "No proposals found to analyze."
+        mitmachbox_no_data: "No responses for this phase yet."
         error: "An error occurred while generating the answer. Please try again."
         status_failed: "Failed"
         actions: "Actions"

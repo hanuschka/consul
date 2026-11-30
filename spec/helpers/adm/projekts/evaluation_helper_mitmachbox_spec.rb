@@ -108,6 +108,75 @@ describe PdfServices::EvaluationPdfSelection do
   end
 
   it "accepts the new section keys from the PDF options form" do
-    expect(described_class::ALL_SECTIONS).to include("channels", "hours", "languages", "crosstabs", "rounds")
+    expect(described_class::ALL_SECTIONS).to include("channels", "hours", "languages", "crosstabs", "rounds",
+                                                     "open_answer_themes")
+  end
+
+  describe "the themes of the free texts" do
+    let(:type) { "ProjektPhase::MitmachboxPhase" }
+    let(:phase) { create(:mitmachbox_phase) }
+    let(:switch_key) { "feature.mitmachbox.ai_open_answers" }
+
+    before { allow(Ai::Settings).to receive(:ai_available?).and_return(true) }
+
+    it "offers them only for a phase with AI and the switch on" do
+      expect(described_class.available_sections(type, phase: phase)).not_to include("open_answer_themes")
+
+      phase.settings.find_by(key: switch_key).update!(value: "active")
+
+      expect(described_class.available_sections(type, phase: ProjektPhase.find(phase.id))).to eq(
+        %w[kpis timeline channels hours languages questions rounds crosstabs open_responses
+           key_findings ai_questions open_answer_themes]
+      )
+      expect(described_class.pdf_available_sections(type, phase: ProjektPhase.find(phase.id))).to include("open_answer_themes")
+    end
+
+    it "does not offer them without a phase to ask" do
+      expect(described_class.available_sections(type)).not_to include("open_answer_themes")
+    end
+
+    it "does not offer them without AI, with the switch stored on" do
+      phase.settings.find_by(key: switch_key).update!(value: "active")
+      allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
+      expect(described_class.available_sections(type, phase: phase.reload)).not_to include("open_answer_themes")
+    end
+
+    it "does not offer them for other phase types" do
+      expect(described_class.available_sections("ProjektPhase::CommentPhase", phase: phase)).not_to include("open_answer_themes")
+    end
+
+    it "counts as an AI section and lands in the AI group of the visibility form" do
+      phase.settings.find_by(key: switch_key).update!(value: "active")
+      sections = described_class.available_sections(type, phase: phase.reload)
+      groups = helper.evaluation_visibility_subgroups(sections).to_h { |group| [group[:key], group[:sections]] }
+
+      expect(helper.evaluation_section_tabs("open_answer_themes")).to eq "ai"
+      expect(groups["ai"]).to eq %w[key_findings ai_questions open_answer_themes]
+      expect(groups["stats"]).not_to include("open_answer_themes")
+    end
+
+    it "labels the PDF option and describes it" do
+      expect(I18n.t("adm.projekts.projekts.evaluation.pdf_options.sections.open_answer_themes", locale: :de))
+        .to eq "Themen aus eigenen Antworten"
+      expect(I18n.t("adm.projekts.projekts.evaluation.pdf_options.sections.open_answer_themes", locale: :en))
+        .to eq "Themes from own answers"
+      expect(I18n.exists?("adm.projekts.projekts.evaluation.pdf_options.section_descriptions.open_answer_themes", :de)).to be(true)
+    end
+
+    it "defaults the PDF selection to the visible themes of a phase with the switch on" do
+      phase.settings.find_by(key: switch_key).update!(value: "active")
+      ProjektPhaseEvaluationVisibility.create!(projekt_phase: phase, show_open_answer_themes: true)
+      evaluation = instance_double(ProjektEvaluation, phases_data: [{ "phase_id" => phase.id, "phase_type" => type }])
+
+      selection = described_class.defaults_for(evaluation: evaluation, phase_id: phase.id)
+
+      expect(selection.include_section?(phase.id, "open_answer_themes")).to be(true)
+
+      phase.settings.find_by(key: switch_key).update!(value: "")
+      selection = described_class.defaults_for(evaluation: evaluation, phase_id: phase.id)
+
+      expect(selection.include_section?(phase.id, "open_answer_themes")).to be(false)
+    end
   end
 end

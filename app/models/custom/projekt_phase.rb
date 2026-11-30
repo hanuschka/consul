@@ -537,7 +537,7 @@ class ProjektPhase < ApplicationRecord
     return [] if visibility.blank?
 
     evaluation_data = projekt_phase_evaluation&.data || {}
-    available = ::PdfServices::EvaluationPdfSelection.available_sections(type)
+    available = ::PdfServices::EvaluationPdfSelection.available_sections(type, phase: self)
     visible = visibility.visible_sections & available
     footer_visible = visible - FOOTER_HIDDEN_EVALUATION_SECTIONS
     present = footer_visible.select do |key|

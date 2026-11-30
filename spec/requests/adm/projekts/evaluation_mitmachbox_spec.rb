@@ -369,4 +369,153 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       expect(response.body).not_to include("data-section=\\\"key_findings\\\"")
     end
   end
+
+  describe "the themes of the free texts" do
+    let(:switch_key) { "feature.mitmachbox.ai_open_answers" }
+    let(:themes) do
+      { "generated_at" => Time.current.iso8601, "tone" => "Sachlich, kritisch",
+        "questions" => [{ "question_id" => 11, "prompt" => "Was fehlt hier?", "total" => 42, "analysed" => 40,
+                          "skipped" => nil,
+                          "themes" => [{ "title" => "Mehr Sitzplätze", "summary" => "Bänke im Schatten.", "count" => 18 }] }] }
+    end
+    let(:finding) do
+      { "label" => "Zustimmung", "title" => "Hohe Zustimmung zum Platz", "body" => "30 von 40",
+        "sentiment" => "positive", "references" => [] }
+    end
+
+    before do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+      row.update!(data: row.data.merge("ai_generated_at" => Time.current.iso8601, "key_findings" => [finding],
+                                       "open_answer_themes" => themes))
+    end
+
+    def switch(value)
+      ProjektPhase.find(phase.id).settings.find_by(key: switch_key).update!(value: value)
+    end
+
+    describe "on the admin page" do
+      let(:path) { evaluation_phase_adm_projekts_projekt_path(projekt, phase_id: phase.id) }
+
+      before { login_as(admin) }
+
+      it "shows them in the KI tab after the findings with the switch on" do
+        switch("active")
+
+        get path
+        page = Capybara.string(response.body)
+
+        expect(page.all("custom-tab-panel[for='ai'] > section[data-section]").map { |node| node["data-section"] })
+          .to eq %w[key_findings open_answer_themes ai_questions]
+        expect(page).to have_css("section[data-section='open_answer_themes'] .insight-title", text: "Mehr Sitzplätze")
+        expect(page).to have_css("section[data-section='open_answer_themes'] .phase-tone-pill__value", text: "Sachlich, kritisch")
+      end
+
+      it "shows only the hint with the switch off" do
+        get path
+        page = Capybara.string(response.body)
+
+        expect(page).to have_css("custom-tab-panel[for='ai'] > section[data-section='open_answer_themes']",
+                                 text: "Die Auswertung der Freitexte ist für diese Phase ausgeschaltet.")
+        expect(page).not_to have_text "Mehr Sitzplätze"
+        expect(page).not_to have_text "Sachlich, kritisch"
+      end
+
+      it "shows nothing new without AI" do
+        switch("active")
+        allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
+        get path
+        page = Capybara.string(response.body)
+
+        expect(page).not_to have_css("section[data-section='open_answer_themes']")
+        expect(page).not_to have_text "Mehr Sitzplätze"
+      end
+    end
+
+    describe "in the PDF" do
+      let(:pdf_html) { [] }
+
+      before do
+        login_as(admin)
+        html = pdf_html
+        allow(Grover).to receive(:new) do |source, **|
+          html << source
+          instance_double(Grover, to_pdf: "%PDF-1.4")
+        end
+      end
+
+      def download(sections)
+        get evaluation_pdf_adm_projekts_projekt_path(projekt),
+            params: { pdf_options: { phase_ids: [phase.id], sections: { phase.id => sections } } }
+        Capybara.string(pdf_html.first)
+      end
+
+      it "carries the themes when selected, with the switch on" do
+        switch("active")
+
+        page = download(%w[kpis open_answer_themes])
+
+        expect(page.all("[data-pdf-chunk]").map { |node| node["data-pdf-chunk"] })
+          .to eq %W[phase:#{phase.id}:kpis phase:#{phase.id}:open_answer_themes]
+        expect(page).to have_css(".insight-title", text: "Mehr Sitzplätze")
+      end
+
+      it "leaves them out when they are not selected" do
+        switch("active")
+
+        expect(download(%w[kpis])).not_to have_text "Mehr Sitzplätze"
+      end
+
+      it "leaves them out with the switch off even when selected" do
+        page = download(%w[kpis open_answer_themes])
+
+        expect(page).not_to have_text "Mehr Sitzplätze"
+        expect(page).not_to have_text "Sachlich, kritisch"
+      end
+
+      it "offers the section in the PDF options only with the switch on" do
+        get evaluation_pdf_options_adm_projekts_projekt_path(projekt)
+        expect(response.body).not_to include("pdf_options_section_#{phase.id}_open_answer_themes")
+
+        switch("active")
+        get evaluation_pdf_options_adm_projekts_projekt_path(projekt)
+
+        expect(response.body).to include("pdf_options_section_#{phase.id}_open_answer_themes")
+        expect(response.body).to include("Themen aus eigenen Antworten")
+      end
+    end
+
+    describe "in the public footer" do
+      let(:projekt_page) { projekt.page }
+
+      before do
+        switch("active")
+        ProjektPhaseEvaluationVisibility.create!(projekt_phase: phase, show_timeline: true, show_key_findings: true,
+                                                 show_open_answer_themes: true)
+      end
+
+      def load_footer
+        get projekt_phase_footer_tab_page_path(projekt_page, phase, section: "evaluation", format: :js), xhr: true
+      end
+
+      it "shows neither themes nor tone to a visitor" do
+        load_footer
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include("Mehr Sitzpl")
+        expect(response.body).not_to include("Sachlich, kritisch")
+        expect(response.body).not_to include("open_answer_themes")
+      end
+
+      it "shows neither themes nor tone to a manager in the footer" do
+        login_as(admin)
+
+        load_footer
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include("Mehr Sitzpl")
+        expect(response.body).not_to include("Sachlich, kritisch")
+      end
+    end
+  end
 end

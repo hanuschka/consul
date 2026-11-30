@@ -1,4 +1,4 @@
-<%# The evaluation of a Mitmachbox phase from the stored (or, in the admin view, live) stats. The footer and the PDF pass no admin_tools: they never show the export link or the pickers, and only the admin page calls the platform. Free texts are not part of these stats. With AI, the findings (built from the numbers only) and the question form follow in the AI tab. %>
+<%# The evaluation of a Mitmachbox phase from the stored (or, in the admin view, live) stats. The footer and the PDF pass no admin_tools: they never show the export link or the pickers, and only the admin page calls the platform. Free texts are not part of these stats. With AI, the findings (built from the numbers only), the themes of the free texts (only with the phase's switch on, admin page and PDF) and the question form follow in the AI tab. %>
 <%
   stats = phase["stats"] || {}
   results = stats["results"] || {}
@@ -31,6 +31,17 @@
   section_visibility = local_assigns.fetch(:visibility, nil)
   visibility_toggle_url = local_assigns.fetch(:visibility_toggle_url, nil)
   section_hidden = ->(key) { visibility_toggle && !section_visibility&.include_section?(key) }
+  # The themes of the free texts show on the admin page and in the admin PDF only (never in the footer), with AI
+  # and the phase's own switch on. With AI and the switch off the admin page shows a hint instead, and the stored
+  # themes stay hidden. Without AI nothing of this is rendered.
+  themes_phase = ai_available && (admin_tools || pdf_mode) && phase_id.present? ? ProjektPhase.find_by(id: phase_id) : nil
+  themes_on = themes_phase.respond_to?(:ai_open_answers?) && themes_phase.ai_open_answers?
+  themes_hint = admin_tools && themes_phase.present? && !themes_on
+  # The hint ignores the PDF selection: the admin page's selection lists only what the phase can show, and
+  # with the switch off that is not the themes.
+  show_themes_hint = themes_hint && hidden_sections.exclude?("open_answer_themes") &&
+    (only_tab.blank? || evaluation_section_tabs("open_answer_themes").split.include?(only_tab))
+  themes_view = themes_on && show_block.call("open_answer_themes") ? mitmachbox_evaluation_open_answer_themes(phase["open_answer_themes"]) : nil
   block_locals = ->(key) {
     { phase: phase, key: key, tabbed: tabbed, hidden: section_hidden.call(key), visibility_toggle: visibility_toggle,
       toggle_url: visibility_toggle_url }
@@ -102,6 +113,18 @@
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("key_findings") do %>
       <%= render "adm/projekts/projekts/evaluation/phase_key_findings",
         phase: phase, accent: accent, accent_light: accent_light, pdf_mode: pdf_mode %>
+    <% end %>
+  <% end %>
+
+  <% if themes_view %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("open_answer_themes") do %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/open_answer_themes",
+        themes: themes_view, accent: accent, accent_light: accent_light %>
+    <% end %>
+  <% elsif show_themes_hint %>
+    <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block",
+      locals: block_locals.call("open_answer_themes").merge(hidden: false, visibility_toggle: false) do %>
+      <p class="phase-empty-note"><%= t("adm.projekts.projekts.evaluation.mitmachbox.themes.disabled") %></p>
     <% end %>
   <% end %>
 

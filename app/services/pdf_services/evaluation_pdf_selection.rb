@@ -8,19 +8,24 @@ class PdfServices::EvaluationPdfSelection
   }.freeze
 
   # Offered for a Mitmachbox phase only where AI is available (see .available_sections).
-  MITMACHBOX_AI_SECTIONS = %w[key_findings ai_questions].freeze
+  MITMACHBOX_AI_SECTIONS = %w[key_findings ai_questions open_answer_themes].freeze
+
+  # Of those, the ones that need the phase's switch for the AI analysis of free
+  # texts (ProjektPhase::MitmachboxPhase#ai_open_answers?) on top of AI.
+  MITMACHBOX_OPEN_ANSWER_SECTIONS = %w[open_answer_themes].freeze
 
   PDF_EXCLUDED_SECTIONS = %w[heatmap].freeze
 
-  ALL_SECTIONS = PHASE_SECTIONS.values.flatten.uniq.freeze
+  ALL_SECTIONS = (PHASE_SECTIONS.values.flatten + MITMACHBOX_AI_SECTIONS).uniq.freeze
 
   attr_reader :phase_ids, :sections_by_phase, :include_report
 
   def self.all(evaluation)
     phases = evaluation.phases_data
     phase_ids = phases.map { |p| p["phase_id"].to_i }
+    records = phase_records(phase_ids)
     sections_by_phase = phases.each_with_object({}) do |phase, hash|
-      hash[phase["phase_id"].to_i] = available_sections(phase["phase_type"])
+      hash[phase["phase_id"].to_i] = available_sections(phase["phase_type"], phase: records[phase["phase_id"].to_i])
     end
 
     new(phase_ids: phase_ids, sections_by_phase: sections_by_phase, include_report: true)
@@ -30,8 +35,9 @@ class PdfServices::EvaluationPdfSelection
     phases = evaluation.phases_data
     phase_ids = phases.map { |p| p["phase_id"].to_i }
     visibilities = visibilities_by_phase_id(phase_ids)
+    records = phase_records(phase_ids)
     sections_by_phase = phases.each_with_object({}) do |phase, hash|
-      available = available_sections(phase["phase_type"])
+      available = available_sections(phase["phase_type"], phase: records[phase["phase_id"].to_i])
       hash[phase["phase_id"].to_i] = visible_section_keys_for(phase["phase_id"], available, visibilities)
     end
 
@@ -44,13 +50,19 @@ class PdfServices::EvaluationPdfSelection
       .index_by(&:projekt_phase_id)
   end
 
+  # The phases by id, to ask each Mitmachbox phase for its switches (see
+  # .available_sections). One query for the whole evaluation.
+  def self.phase_records(phase_ids)
+    ProjektPhase.where(id: phase_ids).index_by(&:id)
+  end
+
   def self.defaults_for(evaluation:, phase_id:, section_group: nil)
     return all(evaluation) if phase_id.blank?
 
     phase = evaluation.phases_data.find { |p| p["phase_id"].to_i == phase_id.to_i }
     return all(evaluation) if phase.nil?
 
-    available = available_sections(phase["phase_type"])
+    available = available_sections(phase["phase_type"], phase: ProjektPhase.find_by(id: phase_id))
     visible = visible_section_keys_for(phase_id, available)
     scoped = filter_by_section_group(visible, section_group)
 
@@ -110,15 +122,21 @@ class PdfServices::EvaluationPdfSelection
     )
   end
 
-  def self.available_sections(phase_type)
+  # The sections a phase can show. The themes of the free texts of a Mitmachbox
+  # phase need its switch on, so they are offered only for a given phase
+  # (record) that has it on; asked by type alone they stay out.
+  def self.available_sections(phase_type, phase: nil)
     sections = PHASE_SECTIONS[phase_type] || []
     return sections if phase_type != "ProjektPhase::MitmachboxPhase" || !::Ai::Settings.ai_available?
 
-    sections + MITMACHBOX_AI_SECTIONS
+    ai_sections = MITMACHBOX_AI_SECTIONS
+    ai_sections -= MITMACHBOX_OPEN_ANSWER_SECTIONS if !phase.respond_to?(:ai_open_answers?) || !phase.ai_open_answers?
+
+    sections + ai_sections
   end
 
-  def self.pdf_available_sections(phase_type)
-    available_sections(phase_type) - PDF_EXCLUDED_SECTIONS
+  def self.pdf_available_sections(phase_type, phase: nil)
+    available_sections(phase_type, phase: phase) - PDF_EXCLUDED_SECTIONS
   end
 
   def initialize(phase_ids:, sections_by_phase:, include_report: true)

@@ -155,6 +155,7 @@ en:
               languages: Languages
               crosstabs: Cross tabs
               rounds: Round comparison
+              open_answer_themes: Themes from own answers
             section_descriptions:
               kpis: Headline figures for the phase — participation count, proposals, votes, supports.
               key_metrics: Detailed breakdown of participation numbers per metric.
@@ -178,6 +179,7 @@ en:
               languages: Responses by survey language.
               crosstabs: Responses to one question, split by a feature.
               rounds: Change compared with earlier rounds for questions worded exactly the same.
+              open_answer_themes: AI themes and tone of the own answers to open questions.
           votes_label: Votes
           map_points:
             pin_count:
@@ -211,6 +213,13 @@ en:
           mitmachbox:
             ai:
               unverified: "Number not backed, please check."
+            themes:
+              title: Themes from own answers
+              base: "%{analysed} of %{total} own answers analysed"
+              count: "%{count} answers"
+              too_few: Too few own answers for themes (at least 10).
+              disabled: Free-text analysis is switched off for this phase. It can be switched on in the phase overview.
+              tone: Tone of own answers
             kpis:
               responses: Responses
               device: via boxes

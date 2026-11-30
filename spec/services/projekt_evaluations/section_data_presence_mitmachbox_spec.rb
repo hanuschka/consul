@@ -59,6 +59,31 @@ describe ProjektEvaluations::SectionDataPresence do
     expect(present_keys(unpublished)).to eq(%w[kpis])
   end
 
+  describe "the themes of the free texts" do
+    let(:themed) do
+      { "questions" => [{ "question_id" => 1, "themes" => [{ "title" => "Bänke", "summary" => "", "count" => 4 }] }] }
+    end
+
+    it "has data only when a stored question carries at least one theme" do
+      expect(described_class.has_data?(full.merge("open_answer_themes" => themed), "open_answer_themes")).to be true
+      expect(described_class.has_data?(full, "open_answer_themes")).to be false
+      expect(described_class.has_data?(full.merge("open_answer_themes" => { "questions" => [] }), "open_answer_themes")).to be false
+    end
+
+    it "has no data when every question was skipped" do
+      skipped = { "questions" => [{ "question_id" => 1, "skipped" => "too_few", "themes" => [] }] }
+
+      expect(described_class.has_data?(full.merge("open_answer_themes" => skipped), "open_answer_themes")).to be false
+    end
+
+    it "reads symbol keys and tolerates malformed data" do
+      expect(described_class.has_data?(full.merge("open_answer_themes" => themed.deep_symbolize_keys), "open_answer_themes")).to be true
+      [nil, "x", [], { "questions" => "x" }, { "questions" => ["x", { "themes" => "y" }] }].each do |bad|
+        expect(described_class.has_data?(full.merge("open_answer_themes" => bad), "open_answer_themes")).to be false
+      end
+    end
+  end
+
   it "shows the timeline for answers only outside the platform's 14-day window" do
     stats["results"]["daily"] = { "from" => "2026-11-14", "to" => "2026-11-27", "counts" => [0] * 14 }
     stats["results"]["hourly"] = [{ "hour" => "2026-10-02T08:00", "count" => 4 }]

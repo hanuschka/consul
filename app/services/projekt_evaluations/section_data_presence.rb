@@ -70,8 +70,25 @@ module ProjektEvaluations::SectionDataPresence
       positive.call(stats["open_text_count"])
     when "key_findings"
       Array(phase_data["key_findings"]).any?
+    when "open_answer_themes"
+      mitmachbox_open_answer_themes?(phase_data["open_answer_themes"])
     else
       false
+    end
+  end
+
+  # The stored themes of the free texts: there is something to show once a
+  # question carries at least one theme (a question left out for too few
+  # texts has none).
+  def self.mitmachbox_open_answer_themes?(themes)
+    return false if !themes.is_a?(Hash)
+
+    questions = themes.with_indifferent_access[:questions]
+    return false if !questions.is_a?(Array)
+
+    questions.any? do |question|
+      question.is_a?(Hash) && question.with_indifferent_access[:themes].is_a?(Array) &&
+        question.with_indifferent_access[:themes].any? { |theme| theme.is_a?(Hash) }
     end
   end
 end

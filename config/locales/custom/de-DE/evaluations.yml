@@ -158,6 +158,7 @@ de:
               languages: Sprachen
               crosstabs: Kreuztabellen
               rounds: Rundenvergleich
+              open_answer_themes: Themen aus eigenen Antworten
             section_descriptions:
               kpis: Wichtigste Kennzahlen der Phase — Teilnehmende, Vorschläge, Stimmen, Unterstützungen.
               key_metrics: Detaillierte Aufschlüsselung der Teilnahmewerte je Metrik.
@@ -181,6 +182,7 @@ de:
               languages: Antworten nach Sprache der Umfrage.
               crosstabs: Antworten einer Frage, aufgeteilt nach einem Merkmal.
               rounds: Veränderung gegenüber früheren Runden bei wörtlich gleich gestellten Fragen.
+              open_answer_themes: KI-Themen und Tonalität der eigenen Antworten auf offene Fragen.
           votes_label: Stimmen
           map_points:
             pin_count:
@@ -214,6 +216,13 @@ de:
           mitmachbox:
             ai:
               unverified: "Zahl nicht belegt, bitte prüfen."
+            themes:
+              title: Themen aus eigenen Antworten
+              base: "%{analysed} von %{total} eigenen Antworten ausgewertet"
+              count: "%{count} Antworten"
+              too_few: Zu wenige eigene Antworten für Themen (mindestens 10).
+              disabled: Die Auswertung der Freitexte ist für diese Phase ausgeschaltet. Sie lässt sich in der Phasenübersicht einschalten.
+              tone: Tonalität der eigenen Antworten
             kpis:
               responses: Antworten
               device: über Boxen

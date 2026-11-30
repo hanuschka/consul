@@ -9,7 +9,7 @@
 
   <% projekt_phases.each do |phase| %>
     <%
-      available_sections = PdfServices::EvaluationPdfSelection.available_sections(phase.type)
+      available_sections = PdfServices::EvaluationPdfSelection.available_sections(phase.type, phase: phase)
       next if available_sections.blank?
 
       visibility = phase_visibilities[phase.id]

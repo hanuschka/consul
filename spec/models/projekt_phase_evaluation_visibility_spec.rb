@@ -5,7 +5,7 @@ describe ProjektPhaseEvaluationVisibility do
   let(:phase) { create(:mitmachbox_phase, projekt: projekt, active: true) }
 
   describe "Mitmachbox switches" do
-    %w[channels hours languages crosstabs rounds].each do |key|
+    %w[channels hours languages crosstabs rounds open_answer_themes].each do |key|
       it "knows #{key} and defaults it to hidden" do
         visibility = described_class.create!(projekt_phase: phase)
 

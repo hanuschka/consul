@@ -275,7 +275,44 @@ module Adm::Projekts::MitmachboxEvaluationHelper
     }
   end
 
+  # The stored themes of the free texts (key open_answer_themes of the phase
+  # data, see ProjektEvaluations::GeneratePhaseEvaluation) for display, or nil
+  # when there is nothing to show: { tone: String or nil, questions: [{ prompt:,
+  # analysed:, total:, too_few: true when the question was left out, themes:
+  # [{ title:, summary:, count:, unverified: }] }] }. Read tolerantly (string or
+  # symbol keys, a missing key is an empty value). Title, summary and prompt are
+  # model or platform wording and are escaped when rendered; no text id and no
+  # question id is passed on.
+  def mitmachbox_evaluation_open_answer_themes(stored)
+    return unless stored.is_a?(Hash)
+
+    stored = stored.with_indifferent_access
+    questions = mitmachbox_themes_hashes(stored[:questions]).map { |question| mitmachbox_themes_question(question) }
+    return if questions.none? { |question| question[:themes].any? }
+
+    { tone: stored[:tone].to_s.strip.presence, questions: questions }
+  end
+
   private
+
+    def mitmachbox_themes_hashes(value)
+      return [] if !value.is_a?(Array)
+
+      value.select { |entry| entry.is_a?(Hash) }.map(&:with_indifferent_access)
+    end
+
+    def mitmachbox_themes_question(question)
+      {
+        prompt: question[:prompt].to_s,
+        analysed: question[:analysed].to_i,
+        total: question[:total].to_i,
+        too_few: question[:skipped].to_s == "too_few",
+        themes: mitmachbox_themes_hashes(question[:themes]).map do |theme|
+          { title: theme[:title].to_s, summary: theme[:summary].to_s.strip, count: theme[:count].to_i,
+            unverified: theme[:unverified] == true }
+        end
+      }
+    end
 
     def mitmachbox_rounds_hashes(value)
       Array(value).select { |entry| entry.is_a?(Hash) }

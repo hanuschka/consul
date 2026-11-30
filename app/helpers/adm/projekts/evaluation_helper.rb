@@ -13,6 +13,7 @@ module Adm::Projekts::EvaluationHelper
     topic_clustering
     semantic_clustering
     ai_questions
+    open_answer_themes
   ].freeze
 
   def evaluation_ai_section_keys

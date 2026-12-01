@@ -183,6 +183,7 @@ var initialize_modules = function() {
   App.MunicipalPlansMap.initialize();
   App.OffersMap.initialize();
   App.OfferForm.initialize();
+  App.PinShortText.initialize();
   App.Polls.initialize();
   App.Sortable.initialize();
   App.TableSortable.initialize();

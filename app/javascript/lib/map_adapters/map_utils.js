@@ -126,11 +126,31 @@ export const MapPopup = {
     return `<div class="proposal-map-popup-content">${popupHtml}</div>`
   },
 
+  // Same fields as the public popup card: only what is filled in, no image area
+  // without an image, the category as heading when the pin has no title.
   pointOfInterestPopupContent(data, properties) {
-    let popupHtml = `<h5 style="color:${properties.feature_color}">`
-    popupHtml += `<i style="margin-right: 7px" class="icon-${properties.feature_icon_name}"></i>`
-    popupHtml += properties.feature_category_name || "Point of Interest"
-    popupHtml += "</h5>"
+    const category = data.category_name || properties.feature_category_name
+    const title = data.title || category || "Ort"
+    const color = this.escapeAttribute(properties.feature_color || "")
+    const icon = this.escapeAttribute(properties.feature_icon_name || "circle")
+
+    let popupHtml = `<h5 style="color:${color}">`
+    popupHtml += `<i style="margin-right: 7px" class="icon-${icon}"></i>`
+    popupHtml += `${this.escapeHtml(title)}</h5>`
+
+    if (data.title && category) {
+      popupHtml += `<p class="resource-map-popup-category">${this.escapeHtml(category)}</p>`
+    }
+    if (data.image_url) {
+      popupHtml += `<img class="resource-map-popup-image" src="${this.escapeAttribute(data.image_url)}" alt="" />`
+    }
+    if (data.address) {
+      popupHtml += `<p class="resource-map-popup-address">${this.escapeHtml(data.address)}</p>`
+    }
+    if (data.description) {
+      popupHtml += `<p class="resource-map-popup-text" style="white-space: pre-line">${this.escapeHtml(data.description)}</p>`
+    }
+
     return popupHtml
   },
 
@@ -183,5 +203,10 @@ export const MapPopup = {
     const div = document.createElement("div")
     div.textContent = value == null ? "" : String(value)
     return div.innerHTML
+  },
+
+  // For values inside a double-quoted attribute.
+  escapeAttribute(value) {
+    return this.escapeHtml(value).replace(/"/g, "&quot;")
   }
 }

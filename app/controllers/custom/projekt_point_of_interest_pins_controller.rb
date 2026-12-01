@@ -32,7 +32,20 @@ class ProjektPointOfInterestPinsController < ApplicationController
   def json_data
     @pin = ProjektPointOfInterestPin.find(params[:id])
 
-    render json: {}
+    head :not_found and return unless pin_visible?
+
+    render json: {
+      resource_type: "projekt_point_of_interest_pin",
+      id: @pin.id,
+      title: @pin.title.presence,
+      category_name: @pin.projekt_point_of_interest_category&.name,
+      address: @pin.address.presence,
+      description: @pin.description.presence,
+      created_by_staff: @pin.created_by_staff,
+      image_url: pin_image_url,
+      image_ai_label_html: helpers.ai_image_label_html(@pin.image),
+      image_credit_html: helpers.image_credit_html(@pin.image)
+    }
   end
 
   private
@@ -44,7 +57,31 @@ class ProjektPointOfInterestPinsController < ApplicationController
     def pin_params
       params.require(:projekt_point_of_interest_pin).permit(
         :projekt_point_of_interest_category_id,
+        *(:description if short_text_allowed?),
         map_location_attributes: map_location_attributes
       )
+    end
+
+    # The same rule as the footer tab that shows the map of the phase.
+    def pin_visible?
+      projekt = @pin.projekt_phase.projekt
+      return true if helpers.show_admin_controls_for_projekt?(projekt)
+
+      projekt.visible_for?(current_user) &&
+        projekt.projekt_phases.active.frontend_visible.exists?(@pin.projekt_phase_id)
+    end
+
+    def pin_image_url
+      return unless @pin.image&.attachment&.attached?
+
+      url_for @pin.image.attachment_variant(
+        resize_to_fill: MapLocation::MAP_POPUP_STANDARD_IMAGE_SIZE,
+        format: "jpeg",
+        saver: { interlace: "JPEG", quality: 80 }
+      )
+    end
+
+    def short_text_allowed?
+      @projekt_phase.feature?("general.users_can_add_pin_short_text")
     end
 end

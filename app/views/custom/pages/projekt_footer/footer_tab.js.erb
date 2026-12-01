@@ -32,6 +32,8 @@ $("#sidebar-cta").html("<%= j render Pages::Projekts::SidebarCtaComponent.new(@p
 
 $('#footer-content').foundation();
 
-$("html, body").animate({ scrollTop: $("#<%= params["scroll_to"] || "footer-content" %>").offset().top - 100 }, 500);
+<% unless params[:keep_scroll].present? %>
+  $("html, body").animate({ scrollTop: $("#<%= params["scroll_to"] || "footer-content" %>").offset().top - 100 }, 500);
+<% end %>
 
 App.Map.refreshMapsIn('#footer-content');

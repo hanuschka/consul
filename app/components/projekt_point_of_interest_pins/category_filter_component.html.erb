@@ -4,7 +4,7 @@
       remote: true,
       class: "js-remote-link-push-state projekt-point-of-interest-filter--link",
       "data-footer-tab-back-url": footer_tab_back_button_url(category),
-      onclick: "$('#footer-content').addClass('show-loader')" do %>
+      onclick: "$(this).closest('.projekt-point-of-interest-filter').addClass('-loading')" do %>
       <span class="projekt-point-of-interest-filter--chip <%= chip_state(category) %>" style="--category-color: <%= category.color %>;">
         <span class="projekt-point-of-interest-filter--icon"><i class="fas fa-<%= category.icon %>" aria-hidden="true"></i></span>
         <%= category.name %>

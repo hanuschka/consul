@@ -62,6 +62,28 @@ describe "Category filter above the map of a point-of-interest phase", type: :sy
     expect(chip("Stillort")[:class]).not_to include "-inactive"
   end
 
+  it "keeps the page where it is while filtering" do
+    create_pin(wickelort)
+    create_pin(stillort)
+
+    visit page_path(projekt.page.slug, projekt_phase_id: phase.id)
+    expect(page).to have_css(bar)
+    page.execute_script("document.body.style.paddingBottom = '3000px'")
+    page.execute_script("window.scrollTo(0, document.querySelector('#{bar}').getBoundingClientRect().top + window.scrollY - 300)")
+    before = page.evaluate_script("window.scrollY")
+    expect(before).to be > 0
+
+    page.execute_script("window.__scrolls = []; window.addEventListener('scroll', function() { window.__scrolls.push(window.scrollY) })")
+    chip("Stillort").click
+
+    expect(page).to have_css("#{bar} .projekt-point-of-interest-filter--chip.-inactive", text: "Wickelort")
+    sleep 0.8
+    scroll_positions = page.evaluate_script("window.__scrolls")
+
+    expect(page.evaluate_script("window.scrollY")).to be_within(2).of(before)
+    expect(scroll_positions).to all(be_within(2).of(before))
+  end
+
   it "shows the add button only while participants may set pins" do
     switch_pin_creation("")
     visit page_path(projekt.page.slug, projekt_phase_id: phase.id)

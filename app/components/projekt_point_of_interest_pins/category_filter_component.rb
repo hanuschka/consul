@@ -28,7 +28,8 @@ class ProjektPointOfInterestPins::CategoryFilterComponent < ApplicationComponent
 
   def link_path(category)
     selected_categories = params[:category_ids].to_a
-    url_to_footer_tab(remote: true, category_ids: toggle_element_in_array(selected_categories, category.id.to_s))
+    url_to_footer_tab(remote: true, extras: { keep_scroll: true },
+                      category_ids: toggle_element_in_array(selected_categories, category.id.to_s))
   end
 
   def footer_tab_back_button_url(category)

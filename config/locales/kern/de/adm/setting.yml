@@ -327,7 +327,7 @@ de:
         Legt fest, ob Anbieter ihren Angeboten ein Bild hinzufügen können. Ist die Einstellung aktiv, erscheint im Eingabeformular das Bildfeld, und Übersicht und Detailseite zeigen das Bild oder eine Platzhalterfläche. Deaktivieren Sie die Einstellung, wenn die Angebote ohne Bilder dargestellt werden sollen.
       map_collapsed: Karte der Angebotsübersicht standardmäßig eingeklappt
       map_collapsed_description: >
-        Legt fest, ob die Karte über der Übersicht der Angebote beim ersten Besuch eingeklappt ist. Besucher können die Karte jederzeit über den Knopf darüber ein- und ausblenden, ihr Browser merkt sich diese Wahl für weitere Besuche. Ist die Einstellung deaktiviert, ist die Karte beim ersten Besuch sichtbar.
+        Legt fest, ob die Karte über der Übersicht der Angebote beim ersten Besuch eingeklappt ist. Besucher können die Karte jederzeit über den Knopf „Karte ausblenden“ oben rechts auf der Karte ein- und ausblenden, ihr Browser merkt sich diese Wahl für weitere Besuche. Ist die Einstellung deaktiviert, ist die Karte beim ersten Besuch sichtbar.
       reminder_interval: Erinnerung an Anbieter
       reminder_interval_description: >
         Legt fest, in welchem Abstand Anbieter per E-Mail gebeten werden, ihre Angebote auf Aktualität zu prüfen. Die E-Mail listet alle Angebote des Anbieters mit einem Direktlink zum Bearbeiten auf. Wählen Sie einen Abstand, der zur Änderungshäufigkeit der Angebote passt, zum Beispiel vierteljährlich.

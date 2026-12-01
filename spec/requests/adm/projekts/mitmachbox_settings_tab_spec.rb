@@ -80,8 +80,8 @@ describe "Adm Mitmachbox settings tab", type: :request do
       page = tab
 
       expect(page).not_to have_text("Vorschau öffnen")
-      expect(page).not_to have_text(I18n.t("adm.projekts.phases.mitmachbox_survey.status_row_text", locale: :de))
-      expect(page).not_to have_text(I18n.t("adm.projekts.phases.mitmachbox_overview.schedule_row_text", locale: :de))
+      expect(page).not_to have_text("Umfrage schließen")
+      expect(page).not_to have_text("Neue Runde starten")
     end
 
     it "refuses a user without permission like the overview" do
@@ -530,6 +530,48 @@ describe "Adm Mitmachbox settings tab", type: :request do
         expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
         expect(flash[:alert]).to eq "Dieser Stapel wurde schon verwendet und bleibt erhalten."
       end
+    end
+  end
+
+  describe "ending the survey" do
+    let(:archive_path) { mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "archived") }
+
+    def t_survey(key)
+      I18n.t("adm.projekts.phases.mitmachbox_survey.#{key}", locale: :de)
+    end
+
+    it "offers archiving at the very bottom as its own section with the confirm text" do
+      html = tab.native.to_html
+      page = Capybara.string(html)
+      form = page.find("form[action='#{archive_path}']")
+
+      expect(page).to have_css("h2", text: "Umfrage beenden")
+      expect(page).to have_text(t_survey("archive_row_text"))
+      expect(form).to have_css("button.kern-btn--danger.kern-btn--secondary", text: "Umfrage archivieren")
+      expect(form["data-turbo-confirm"]).to eq t_survey("archive_confirm")
+      expect(html.index("Umfrage beenden")).to be > html.index(mitmachbox_protection_adm_projekts_phase_path(projekt_phase))
+      expect(page).not_to have_css(".kern-badge--danger")
+    end
+
+    context "when the survey is already archived" do
+      before { survey["state"] = "archived" }
+
+      it "does not offer it again" do
+        page = tab
+
+        expect(page).not_to have_text("Umfrage beenden")
+        expect(page).not_to have_css("form[action='#{archive_path}']")
+      end
+    end
+
+    it "archives and comes back to this tab" do
+      allow(surveys).to receive(:update_state)
+      allow(Mitmachbox::PublicSurveyService).to receive(:expire!)
+
+      patch archive_path
+
+      expect(surveys).to have_received(:update_state).with(survey_id, "archived")
+      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
     end
   end
 

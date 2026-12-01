@@ -11,7 +11,6 @@ de:
           go_to_overview: Zum Überblick
           planned_badge: Geplant ab %{date}
           schedule_row_title: Laufzeit
-          schedule_row_text: Die Laufzeit stammt aus dem Tab Laufzeit. Zu diesen Terminen öffnet und schließt sich die Umfrage von selbst.
           schedule_not_set: nicht festgelegt
           schedule_from: ab %{date}
           schedule_until: bis %{date}
@@ -20,8 +19,6 @@ de:
           box_participation_title: Teilnahmezahlen auf der Box
           box_participation_text: Die Box zeigt nach dem Danke, wie viele Personen schon mitgemacht haben.
           box_participation_label: Teilnahmezahlen auf der Box nach dem Danke zeigen
-          preview_title: Vorschau
-          preview_text: Öffnet die Umfrage in einem neuen Tab, bevor sie läuft.
           preview_button: Vorschau öffnen
           protection_title: Schutz vor Mehrfachstimmen
           protection_text: Legt fest, wer mitzählt und wie verhindert wird, dass jemand mehrfach abstimmt.
@@ -135,14 +132,12 @@ de:
           foil_preview_hint: "Für die Ergebnis-Folie gibt es keine Bildvorschau. Das PDF zeigt den Stand nach dem Speichern."
           preview_overflow_hint: Ist ein Text zu lang für die Tafel, nennt der PDF-Download den Grund.
         mitmachbox_rounds:
-          title: Runden
-          intro: Eine neue Runde ist eine weitere Mitmachbox-Phase in diesem Projekt mit den Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit kommen nicht mit; später lassen sich die Runden in der Auswertung vergleichen.
           start: Neue Runde starten
-          start_confirm: "Runde %{n} als neue Phase anlegen?"
+          row_title: Runde
+          start_confirm: "Runde %{n} als neue Phase anlegen? Sie bekommt die Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit werden nicht übernommen."
           requires_published: Erst möglich, wenn die Fragen veröffentlicht sind.
           later_round: "Die Reihe geht schon bis Runde %{n}."
           to_round: "Zu Runde %{n}"
-          series: Reihe
           round: "Runde %{n}"
           phase_name: "%{title} – Runde %{n}"
           started: "Runde %{n} angelegt. Laufzeit und Boxen stellen Sie in dieser Phase ein."
@@ -168,14 +163,15 @@ de:
           create_survey_button: Umfrage jetzt anlegen
           recreate_survey_button: Neue Umfrage anlegen
           survey_section_title: Umfrage
-          survey_scope_pill: Wirkt sofort auf alle Geräte und die Online-Umfrage
-          status_row_title: Status der Umfrage
-          status_row_text: Legt fest, ob die Umfrage gerade Antworten annimmt. Der Status gilt gleichzeitig für alle Mitmachbox-Geräte und für die Online-Umfrage auf der Projektseite. Schließen Sie die Umfrage, wenn die Erfassung enden soll; die gesammelten Antworten bleiben erhalten.
+          survey_scope_note: Schließen wirkt sofort auf alle Geräte und die Online-Umfrage.
+          responses_count:
+            one: "%{count} Antwort"
+            other: "%{count} Antworten"
           status_badges:
-            open: "Geöffnet: nimmt Antworten an"
-            closed: "Geschlossen: nimmt keine Antworten an"
+            open: Geöffnet
+            closed: Geschlossen
             draft: Noch nicht geöffnet
-            archived: "Archiviert: nimmt keine Antworten an"
+            archived: Archiviert
           open_button: Umfrage öffnen
           close_button: Umfrage schließen
           reopen_button: Wieder öffnen
@@ -185,7 +181,6 @@ de:
           reopen_confirm: Die Umfrage wird wieder geöffnet. Die Boxen zeigen danach wieder die veröffentlichten Fragen.
           archive_confirm: Die Umfrage wird beendet und aus den aktiven Listen ausgeblendet. Sie lässt sich in der Verwaltung nicht wieder öffnen.
           open_requires_published_hint: Zum Öffnen erst die Fragen im Tab Fragen veröffentlichen.
-          responses_total: "Antworten insgesamt: %{count}"
           test_run_button: Probedurchlauf
           test_run_close_button: Schließen
           add_question_button: Frage hinzufügen
@@ -196,7 +191,6 @@ de:
           publish_confirm_while_open: Die Umfrage läuft gerade; Antworten zu geänderten Fragen werden getrennt gezählt.
           no_questions: Noch keine Fragen vorhanden.
           end_section_title: Umfrage beenden
-          end_scope_pill: Lässt sich nicht rückgängig machen
           archive_row_title: Umfrage archivieren
           archive_row_text: Beendet die Umfrage und blendet sie aus den aktiven Listen aus. Eine archivierte Umfrage lässt sich in der Verwaltung nicht wieder öffnen. Archivieren Sie erst, wenn die Beteiligung abgeschlossen und ausgewertet ist.
           table:

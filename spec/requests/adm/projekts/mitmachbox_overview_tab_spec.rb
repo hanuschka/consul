@@ -127,6 +127,23 @@ describe "Adm Mitmachbox overview tab", type: :request do
       expect(response).to redirect_to(mitmachbox_questions_adm_projekts_phase_path(projekt_phase))
     end
 
+    it "sends archiving back to the settings tab, where it is offered" do
+      allow(surveys).to receive(:update_state)
+
+      patch mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "archived")
+
+      expect(surveys).to have_received(:update_state).with(projekt_phase.mitmachbox_survey_id, "archived")
+      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
+    end
+
+    it "sends a failed archiving back to the settings tab too" do
+      allow(surveys).to receive(:update_state).and_raise(platform_error("project_archived"))
+
+      patch mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "archived")
+
+      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
+    end
+
     it "sends an invalid state back to the overview" do
       patch mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "bogus")
 
@@ -134,12 +151,93 @@ describe "Adm Mitmachbox overview tab", type: :request do
     end
   end
 
-  it "explains every action without a click and says which level it affects" do
-    page = tab
+  describe "the survey card" do
+    def t_rounds(key, **options)
+      I18n.t("adm.projekts.phases.mitmachbox_rounds.#{key}", **options)
+    end
 
-    expect(page).to have_text(t_tab("survey_scope_pill"))
-    expect(page).to have_text(t_tab("status_row_text"))
-    expect(page).to have_text(t_tab("archive_row_text"))
+    it "is one card under one heading, with the status and the answer count in one badge on the right" do
+      page = tab
+
+      expect(page).to have_css("h2", text: t_tab("survey_section_title"), count: 1)
+      expect(page).to have_css(".kern-card", count: 1)
+      expect(page).to have_css(".kern-badge", text: "#{t_tab("status_badges.open")} · #{t_tab("responses_count", count: 29)}")
+    end
+
+    context "with one answer" do
+      let(:survey_extras) { { "responses_count" => 1 } }
+
+      it "counts it in the singular" do
+        expect(tab).to have_css(".kern-badge", text: "#{t_tab("status_badges.open")} · #{t_tab("responses_count", count: 1)}")
+        expect(t_tab("responses_count", count: 1)).to eq "1 response"
+      end
+    end
+
+    it "counts German answers in singular and plural" do
+      expect(I18n.t("adm.projekts.phases.mitmachbox_survey.responses_count", count: 1, locale: :de)).to eq "1 Antwort"
+      expect(I18n.t("adm.projekts.phases.mitmachbox_survey.responses_count", count: 2, locale: :de)).to eq "2 Antworten"
+    end
+
+    it "lists the run dates and the round in a compact definition list" do
+      page = tab
+      items = page.all("dl.kern-description-list .kern-description-list-item")
+
+      expect(items.map { |item| item.find("dt").text }).to eq [t_overview("schedule_row_title"), t_rounds("row_title")]
+      expect(items.last.find("dd").text.squish).to eq t_rounds("round", n: 1)
+      expect(items.first).to have_link(t_overview("schedule_change"), href: duration_adm_projekts_phase_path(projekt_phase))
+    end
+
+    it "has exactly one primary button, the one that closes the survey" do
+      page = tab
+
+      expect(page).to have_css(".kern-btn--primary", count: 1)
+      expect(page).to have_css("button.kern-btn--primary", text: t_tab("close_button"))
+      expect(page).to have_css("a.kern-btn--secondary", text: t_overview("preview_button"))
+      expect(page).to have_css("button.kern-btn--secondary", text: t_rounds("start"))
+    end
+
+    it "says in one muted line below the card that closing takes effect on all devices" do
+      page = tab
+
+      expect(page).to have_css("p.text-muted", text: t_tab("survey_scope_note"))
+      expect(t_tab("survey_scope_note")).to eq "Closing takes effect immediately on all devices and the online survey."
+      expect(I18n.t("adm.projekts.phases.mitmachbox_survey.survey_scope_note", locale: :de))
+        .to eq "Schließen wirkt sofort auf alle Geräte und die Online-Umfrage."
+    end
+
+    it "shows no pills and none of the removed explanation paragraphs" do
+      page = tab
+
+      expect(page).not_to have_css(".kern-badge--small")
+      expect(page).not_to have_text(t_tab("archive_row_text"))
+      %w[survey_scope_pill status_row_title status_row_text].each do |key|
+        expect(I18n).not_to exist("adm.projekts.phases.mitmachbox_survey.#{key}", :de)
+      end
+      %w[schedule_row_text preview_title preview_text].each do |key|
+        expect(I18n).not_to exist("adm.projekts.phases.mitmachbox_overview.#{key}", :de)
+      end
+      expect(I18n).not_to exist("adm.projekts.phases.mitmachbox_rounds.intro", :de)
+    end
+
+    it "carries the explanations in the confirm texts of the buttons" do
+      page = tab
+      close = page.find("form[action='#{mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "closed")}']")
+      start = page.find("form[action='#{mitmachbox_start_round_adm_projekts_phase_path(projekt_phase)}']")
+
+      expect(close["data-turbo-confirm"]).to eq t_tab("close_confirm")
+      expect(I18n.t("adm.projekts.phases.mitmachbox_survey.close_confirm", locale: :de)).to include("Bereits gesammelte Antworten bleiben erhalten")
+      expect(start["data-turbo-confirm"]).to eq t_rounds("start_confirm", n: 2)
+      expect(I18n.t("adm.projekts.phases.mitmachbox_rounds.start_confirm", n: 2, locale: :de))
+        .to include("Antworten, Boxen und Laufzeit werden nicht übernommen")
+    end
+
+    it "leaves archiving to the settings tab" do
+      page = tab
+
+      expect(page).not_to have_text(t_tab("end_section_title"))
+      expect(page).not_to have_css("button", text: t_tab("archive_button"))
+      expect(page).not_to have_css("form[action='#{mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "archived")}']")
+    end
   end
 
   it "leaves the questions and publishing to the questions tab" do
@@ -147,15 +245,6 @@ describe "Adm Mitmachbox overview tab", type: :request do
 
     expect(page).not_to have_text(I18n.t("adm.projekts.phases.mitmachbox_questions.publish_bar_text"))
     expect(page).not_to have_css("form[action='#{mitmachbox_publish_draft_adm_projekts_phase_path(projekt_phase)}']")
-  end
-
-  it "separates archiving from closing and says it cannot be undone" do
-    page = tab
-
-    expect(page).to have_text(t_tab("end_section_title"))
-    expect(page).to have_text(t_tab("end_scope_pill"))
-    expect(page).to have_css("button", text: t_tab("close_button"))
-    expect(page).to have_css("button", text: t_tab("archive_button"))
   end
 
   it "leaves the settings to the settings tab" do
@@ -250,6 +339,7 @@ describe "Adm Mitmachbox overview tab", type: :request do
       page = tab
 
       expect(page).to have_text(t_overview("planned_badge", date: "01.12.2026"))
+      expect(page).to have_css(".kern-badge", text: t_tab("responses_count", count: 29))
       expect(page).not_to have_css("button", text: t_tab("open_button"))
       expect(page).not_to have_css("button", text: t_tab("reopen_button"))
     end
@@ -263,6 +353,8 @@ describe "Adm Mitmachbox overview tab", type: :request do
       reopen_icon = page.find("button", text: t_tab("reopen_button")).find(".material-symbols-outlined").text
 
       expect(page).to have_text(t_tab("status_badges.closed"))
+      expect(page).to have_css("button.kern-btn--primary", text: t_tab("reopen_button"), count: 1)
+      expect(page).to have_css(".kern-btn--primary", count: 1)
       expect(reopen_icon).not_to eq "visibility"
     end
 
@@ -294,12 +386,13 @@ describe "Adm Mitmachbox overview tab", type: :request do
   context "when the survey is archived" do
     let(:state) { "archived" }
 
-    it "shows the archived status and no further archive action" do
+    it "shows the archived status with no action that changes the state" do
       page = tab
 
-      expect(page).to have_text(t_tab("status_badges.archived"))
+      expect(page).to have_css(".kern-badge", text: t_tab("status_badges.archived"))
+      expect(page).not_to have_css(".kern-btn--primary")
       expect(page).not_to have_css("button", text: t_tab("archive_button"))
-      expect(page).not_to have_text(t_tab("end_section_title"))
+      expect(page).not_to have_text(t_tab("survey_scope_note"))
     end
   end
 

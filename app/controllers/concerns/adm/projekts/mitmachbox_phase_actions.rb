@@ -84,7 +84,9 @@ module Adm::Projekts::MitmachboxPhaseActions
     mitmachbox_client.surveys.update_state(@projekt_phase.mitmachbox_survey_id, state)
     Mitmachbox::PublicSurveyService.expire!(@projekt_phase.mitmachbox_survey_id)
 
-    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+    # Archiving is offered in the settings tab, so that is where it returns to.
+    target = state == "archived" ? mitmachbox_settings_adm_projekts_phase_path(@projekt_phase) : mitmachbox_overview_adm_projekts_phase_path(@projekt_phase)
+    redirect_to target,
       notice: t("adm.projekts.mitmachbox.survey.state_changed", state: t("adm.projekts.mitmachbox.survey.states.#{state}"))
   end
 
@@ -339,6 +341,8 @@ module Adm::Projekts::MitmachboxPhaseActions
 
     def mitmachbox_error_redirect_path
       return mitmachbox_settings_adm_projekts_phase_path(@projekt_phase) if MITMACHBOX_SETTINGS_ACTIONS.include?(action_name)
+      # Archiving lives in the settings tab, so a failed attempt lands back there.
+      return mitmachbox_settings_adm_projekts_phase_path(@projekt_phase) if action_name == "mitmachbox_survey_state" && params[:state] == "archived"
 
       super
     end

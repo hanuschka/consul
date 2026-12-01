@@ -1,8 +1,8 @@
 require "rails_helper"
 
-# Rounds of a Mitmachbox survey series on the phase tab Überblick: the card
-# "Runden" with the series row, "Neue Runde starten" (a new phase plus a
-# platform round, together or not at all) and "Runde verwerfen".
+# Rounds of a Mitmachbox survey series on the phase tab Überblick: the row
+# "Runde" in the survey card with the series, "Neue Runde starten" (a new phase
+# plus a platform round, together or not at all) and "Runde verwerfen".
 describe "Adm Mitmachbox rounds", type: :request do
   let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
   let(:projekt) { create(:projekt) }
@@ -49,11 +49,10 @@ describe "Adm Mitmachbox rounds", type: :request do
     it "offers Neue Runde starten for a published survey that is the last of its series" do
       page = card
 
-      expect(page).to have_text t_rounds("title")
-      expect(page).to have_text t_rounds("intro")
-      expect(page).to have_css("button:not([disabled])", text: t_rounds("start"))
+      expect(page).to have_css("dt", text: t_rounds("row_title"))
+      expect(page.find("dt", text: t_rounds("row_title")).sibling("dd").text.squish).to eq "Runde 1"
+      expect(page).to have_css("button.kern-btn--secondary:not([disabled])", text: t_rounds("start"))
       expect(page).not_to have_text t_rounds("requires_published")
-      expect(page).not_to have_text t_rounds("series")
     end
 
     it "asks to confirm the number of the round that would be created" do
@@ -118,9 +117,9 @@ describe "Adm Mitmachbox rounds", type: :request do
 
       it "shows the series row: mapped rounds link to their phase, the current one and unmapped ones do not" do
         page = card
-        row = page.find("p", text: /#{t_rounds("series")}:/)
+        row = page.find("dt", text: t_rounds("row_title")).sibling("dd")
 
-        expect(row.text.squish).to eq "#{t_rounds("series")}: Runde 1 · Runde 2 · Runde 3"
+        expect(row.text.squish).to eq "Runde 1 · Runde 2 · Runde 3"
         expect(row).to have_link "Runde 2", href: mitmachbox_overview_adm_projekts_phase_path(second_phase)
         expect(row).not_to have_link "Runde 1"
         expect(row).not_to have_link "Runde 3"
@@ -141,7 +140,7 @@ describe "Adm Mitmachbox rounds", type: :request do
         page = card
         form = page.find("form[action='#{mitmachbox_discard_round_adm_projekts_phase_path(projekt_phase)}']")
 
-        expect(form).to have_css("button", text: t_rounds("discard"))
+        expect(form).to have_css("button.kern-btn--small:not(.kern-btn--primary)", text: t_rounds("discard"))
         expect(form["data-turbo-confirm"]).to eq t_rounds("discard_confirm", n: 2)
       end
 

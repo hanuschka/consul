@@ -11,7 +11,6 @@ en:
           go_to_overview: Go to overview
           planned_badge: Planned from %{date}
           schedule_row_title: Run dates
-          schedule_row_text: The run dates come from the Duration tab. The survey opens and closes by itself on these dates.
           schedule_not_set: not set
           schedule_from: from %{date}
           schedule_until: until %{date}
@@ -20,8 +19,6 @@ en:
           box_participation_title: Participation numbers on the box
           box_participation_text: After the thank-you, the box shows how many people have already taken part.
           box_participation_label: Show participation numbers on the box after the thank-you
-          preview_title: Preview
-          preview_text: Opens the survey in a new tab before it runs.
           preview_button: Open preview
           protection_title: Protection against repeat votes
           protection_text: Sets who counts and how the survey prevents someone from voting more than once.
@@ -135,14 +132,12 @@ en:
           foil_preview_hint: "There is no image preview for the result foil. The PDF shows the state after saving."
           preview_overflow_hint: If a text is too long for the board, the PDF download names the reason.
         mitmachbox_rounds:
-          title: Rounds
-          intro: A new round is another Mitmachbox phase in this project with the questions of the published version. Answers, boxes and run dates do not carry over; the rounds can be compared in the evaluation later.
           start: Start new round
-          start_confirm: "Create round %{n} as a new phase?"
+          row_title: Round
+          start_confirm: "Create round %{n} as a new phase? It gets the questions of the published version. Answers, boxes and run dates are not carried over."
           requires_published: Only possible once the questions are published.
           later_round: "The series already goes up to round %{n}."
           to_round: "Go to round %{n}"
-          series: Series
           round: "Round %{n}"
           phase_name: "%{title} – Round %{n}"
           started: "Round %{n} created. You set the run dates and boxes in this phase."
@@ -168,14 +163,15 @@ en:
           create_survey_button: Create survey now
           recreate_survey_button: Create new survey
           survey_section_title: Survey
-          survey_scope_pill: Takes effect immediately on all devices and the online survey
-          status_row_title: Survey status
-          status_row_text: Controls whether the survey is currently accepting responses. The status applies to all Mitmachbox devices and to the online survey on the project page at once. Close the survey when collection should end; the responses collected so far are kept.
+          survey_scope_note: Closing takes effect immediately on all devices and the online survey.
+          responses_count:
+            one: "%{count} response"
+            other: "%{count} responses"
           status_badges:
-            open: "Open: accepting responses"
-            closed: "Closed: not accepting responses"
+            open: Open
+            closed: Closed
             draft: Not opened yet
-            archived: "Archived: not accepting responses"
+            archived: Archived
           open_button: Open survey
           close_button: Close survey
           reopen_button: Reopen
@@ -185,7 +181,6 @@ en:
           reopen_confirm: The survey will be opened again. The boxes then show the published questions again.
           archive_confirm: The survey will be ended and hidden from active lists. It cannot be reopened in the administration.
           open_requires_published_hint: To open the survey, first publish the questions in the Questions tab.
-          responses_total: "Total responses: %{count}"
           test_run_button: Test run
           test_run_close_button: Close
           add_question_button: Add question
@@ -196,7 +191,6 @@ en:
           publish_confirm_while_open: The survey is currently running; answers to changed questions are counted separately.
           no_questions: No questions yet.
           end_section_title: End survey
-          end_scope_pill: Cannot be undone
           archive_row_title: Archive survey
           archive_row_text: Ends the survey and hides it from active lists. An archived survey cannot be reopened in the administration. Only archive once participation has finished and been evaluated.
           table:

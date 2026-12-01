@@ -23,12 +23,6 @@
   <% elsif @survey.nil? %>
     <%= render "adm/projekts/phases/mitmachbox_survey/missing_survey", lost: false %>
   <% else %>
-    <%= render "adm/projekts/phases/mitmachbox_survey/lifecycle" %>
-    <section class="mt-5">
-      <%= render "adm/projekts/phases/mitmachbox_survey/schedule_row" %>
-      <%= render "adm/projekts/phases/mitmachbox_overview/preview_link" %>
-    </section>
-    <%= render "adm/projekts/phases/mitmachbox_overview/rounds" %>
-    <%= render "adm/projekts/phases/mitmachbox_survey/end_section" %>
+    <%= render "adm/projekts/phases/mitmachbox_overview/survey_card" %>
   <% end %>
 </div>

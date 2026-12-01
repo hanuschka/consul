@@ -39,13 +39,17 @@ describe "Adm Mitmachbox overview tab", type: :request do
   end
 
   describe "phase tabs" do
-    let(:actions) { %w[duration naming mitmachbox_overview mitmachbox_questions mitmachbox_deployments mitmachbox_results] }
+    let(:actions) { %w[mitmachbox_overview duration naming mitmachbox_questions mitmachbox_deployments mitmachbox_results] }
     let(:tab_labels) { actions.map { |action| I18n.t("adm.projekts.phases.projekt_phase.#{action}") } }
 
     it "names the Mitmachbox tabs Überblick, Fragen, Boxen & Zeitplan and Ergebnisse" do
-      german = actions.last(4).map { |action| I18n.t("adm.projekts.phases.projekt_phase.#{action}", locale: :de) }
+      german = (actions - %w[duration naming]).map { |action| I18n.t("adm.projekts.phases.projekt_phase.#{action}", locale: :de) }
 
       expect(german).to eq ["Überblick", "Fragen", "Boxen & Zeitplan", "Ergebnisse"]
+    end
+
+    it "opens the phase on the Überblick tab" do
+      expect(projekt_phase.admin_nav_bar_items.first).to eq "mitmachbox_overview"
     end
 
     it "shows those tabs in that order" do

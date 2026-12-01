@@ -97,4 +97,48 @@ describe "Adm Mitmachbox questions table", type: :request do
     expect(options).to have_css("li", count: 5)
     expect(options.first("li").text.split).to eq ["1"]
   end
+
+  describe "the answers table when editing a question" do
+    let(:edit_page) do
+      get edit_adm_projekts_phase_mitmachbox_question_path(projekt_phase, 1)
+      Capybara.string(response.body)
+    end
+
+    def t_options(key, **options)
+      I18n.t("adm.projekts.mitmachbox.options.#{key}", **options)
+    end
+
+    def follow_up_for(label)
+      edit_page.find("tbody tr", text: label).find("[data-mitmachbox-follow-up]")
+    end
+
+    it "names the target of a chosen follow-up by number with its prompt" do
+      cell = follow_up_for("Ja")
+
+      expect(cell).to have_text t_options("leads_to", number: 3)
+      expect(cell).to have_text "Wie gefällt er Ihnen?"
+    end
+
+    it "says that an answer ends the survey" do
+      cell = follow_up_for("Nein")
+
+      expect(cell).to have_text t_options("leads_to_end")
+      expect(cell).to have_text t_options("leads_to_end_chosen")
+    end
+
+    it "names the next question in the order when no follow-up is chosen" do
+      expect(follow_up_for("Weiß nicht")).to have_text t_options("leads_to", number: 2)
+      expect(follow_up_for("Weiß nicht")).to have_text t_options("leads_to_next", prompt: "Was fehlt Ihnen?")
+    end
+
+    it "shows the score column only for a rating scale" do
+      expect(edit_page).not_to have_css("thead th", text: t_options("table.value"))
+    end
+
+    it "puts the question text field below its explanation, full width" do
+      field = edit_page.find("input[name='question[prompt]']")
+
+      expect(field.ancestor(".kern-col-md-10")).to be_present
+    end
+  end
 end

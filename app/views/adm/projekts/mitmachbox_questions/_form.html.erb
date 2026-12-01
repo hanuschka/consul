@@ -20,7 +20,8 @@
   <% end %>
 
   <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.questions.prompt_label"),
-                                          hint: t("adm.projekts.mitmachbox.questions.prompt_hint")) do %>
+                                          hint: t("adm.projekts.mitmachbox.questions.prompt_hint"),
+                                          stacked: true) do %>
     <%= f.text_field :prompt,
           label: false,
           value: @question["prompt"],

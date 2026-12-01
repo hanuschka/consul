@@ -611,6 +611,11 @@ de:
           follow_up_hint: Legt fest, welche Frage nach dieser Antwort angezeigt wird. Ohne Auswahl geht es mit der nächsten Frage weiter. Eine Folgefrage muss in der Reihenfolge weiter hinten liegen.
           follow_up_next: Nächste Frage in der Reihenfolge
           follow_up_end: Umfrage beenden
+          leads_to: "→ Frage %{number}"
+          leads_to_next: "Nächste Frage in der Reihenfolge: %{prompt}"
+          leads_to_end: "→ Ende"
+          leads_to_end_chosen: Diese Antwort beendet die Umfrage.
+          leads_to_end_last: Diese Frage steht am Ende der Reihenfolge.
           follow_up_last_question: Diese Frage steht am Ende der Reihenfolge. Es steht keine Folgefrage zur Auswahl.
           open_answer_label: Freitext
           open_answer_hint: Personen können hier eigenen Text eingeben (max. 500 Zeichen).
@@ -618,6 +623,7 @@ de:
           save_button: Speichern
           delete_confirm: Antwortoption wirklich löschen?
           table:
+            number: Nr.
             label: Beschriftung
             value: Punktwert
             follow_up: Folgefrage

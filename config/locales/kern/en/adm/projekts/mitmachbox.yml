@@ -609,6 +609,11 @@ en:
           follow_up_hint: Sets which question comes after this answer. Without a selection the run continues with the next question. A follow-up must lie further back in the order.
           follow_up_next: Next question in the order
           follow_up_end: End the survey
+          leads_to: "→ Question %{number}"
+          leads_to_next: "Next question in the order: %{prompt}"
+          leads_to_end: "→ End"
+          leads_to_end_chosen: This answer ends the survey.
+          leads_to_end_last: This question is last in the order.
           follow_up_last_question: This question is last in the order, so there is no follow-up to choose.
           open_answer_label: Free text
           open_answer_hint: People can enter their own text here (max. 500 characters).
@@ -616,6 +621,7 @@ en:
           save_button: Save
           delete_confirm: Really delete this option?
           table:
+            number: No.
             label: Label
             value: Score
             follow_up: Follow-up question

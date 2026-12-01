@@ -14,7 +14,13 @@
 
   <% question_options = (@question["options"] || []).sort_by { |option| option["position"].to_i } %>
   <% branchable = @question["question_type"] == "single_choice" %>
-  <% prompts_by_question_id = @working_detail["questions"].to_h { |question| [question["id"], question["prompt"]] } %>
+  <% rating = @question["question_type"] == "rating" %>
+  <% ordered_questions = @working_detail["questions"].sort_by { |question| question["position"].to_i } %>
+  <% question_index = ordered_questions.index { |question| question["id"] == @question["id"] } %>
+  <% next_question = question_index && ordered_questions[question_index + 1] %>
+  <% numbers_by_id = ordered_questions.each_with_index.to_h { |question, index| [question["id"], index + 1] } %>
+  <% questions_by_id = ordered_questions.index_by { |question| question["id"] } %>
+  <% options_scope = "adm.projekts.mitmachbox.options" %>
 
   <% comparison_locked = @question["comparison_locked"] == true %>
 
@@ -29,8 +35,11 @@
       <table class="kern-table">
         <thead class="kern-table__head">
           <tr class="kern-table__row">
+            <th scope="col" class="kern-table__header"><%= t("#{options_scope}.table.number") %></th>
             <th scope="col" class="kern-table__header"><%= t("adm.projekts.mitmachbox.options.table.label") %></th>
-            <th scope="col" class="kern-table__header"><%= t("adm.projekts.mitmachbox.options.table.value") %></th>
+            <% if rating %>
+              <th scope="col" class="kern-table__header"><%= t("adm.projekts.mitmachbox.options.table.value") %></th>
+            <% end %>
             <% if branchable %>
               <th scope="col" class="kern-table__header"><%= t("adm.projekts.mitmachbox.options.table.follow_up") %></th>
             <% end %>
@@ -39,18 +48,34 @@
         </thead>
 
         <tbody class="kern-table__body">
-          <% question_options.each do |option| %>
+          <% question_options.each_with_index do |option, index| %>
+            <% target = questions_by_id[option["next_question_id"]] %>
             <tr class="kern-table__row">
-              <th scope="row" class="kern-table__header"><%= option["label"] %></th>
-              <td class="kern-table__cell"><%= option["value"] %></td>
+              <td class="kern-table__cell"><%= index + 1 %></td>
+              <th scope="row" class="kern-table__header">
+                <%= option["label"] %>
+                <% if option["open_answer"] %>
+                  <span class="kern-body kern-body--small kern-body--muted">(<%= t("adm.projekts.mitmachbox.questions.open_answer_badge") %>)</span>
+                <% end %>
+              </th>
+              <% if rating %>
+                <td class="kern-table__cell"><%= option["value"] %></td>
+              <% end %>
               <% if branchable %>
-                <td class="kern-table__cell">
+                <%# Where the answer leads, by number like on the questions tab, with the prompt or the reason below. %>
+                <td class="kern-table__cell" data-mitmachbox-follow-up>
                   <% if option["ends_survey"] %>
-                    <%= t("adm.projekts.mitmachbox.options.follow_up_end") %>
-                  <% elsif option["next_question_id"].present? %>
-                    <%= prompts_by_question_id[option["next_question_id"]] %>
+                    <%= t("#{options_scope}.leads_to_end") %>
+                    <span class="d-block kern-body kern-body--small kern-body--muted"><%= t("#{options_scope}.leads_to_end_chosen") %></span>
+                  <% elsif target %>
+                    <%= t("#{options_scope}.leads_to", number: numbers_by_id[target["id"]]) %>
+                    <span class="d-block kern-body kern-body--small kern-body--muted"><%= target["prompt"] %></span>
+                  <% elsif next_question %>
+                    <%= t("#{options_scope}.leads_to", number: numbers_by_id[next_question["id"]]) %>
+                    <span class="d-block kern-body kern-body--small kern-body--muted"><%= t("#{options_scope}.leads_to_next", prompt: next_question["prompt"]) %></span>
                   <% else %>
-                    <%= t("adm.projekts.mitmachbox.options.follow_up_next") %>
+                    <%= t("#{options_scope}.leads_to_end") %>
+                    <span class="d-block kern-body kern-body--small kern-body--muted"><%= t("#{options_scope}.leads_to_end_last") %></span>
                   <% end %>
                 </td>
               <% end %>

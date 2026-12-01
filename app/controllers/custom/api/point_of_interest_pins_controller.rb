@@ -2,10 +2,11 @@ class Api::PointOfInterestPinsController < Api::BaseController
   include Translatable
   include MapLocationAttributes
 
-  TRANSLATED_ATTRIBUTES = %w[description].freeze
+  TRANSLATED_ATTRIBUTES = %w[title description].freeze
 
   PRELOADS = [
     :projekt_point_of_interest_category, :map_location, :translations, :masterportal_pin,
+    { image: { attachment_attachment: :blob } },
     { projekt_phase: [:translations, { projekt: { page: :translations } }] },
     { author: :organization }
   ].freeze
@@ -43,9 +44,11 @@ class Api::PointOfInterestPinsController < Api::BaseController
     check_admin_access!
     pin =@projekt_phase.projekt_point_of_interest_pins.new(pin_params.merge(external_reference_params))
     pin.author = @current_client.content_author
+    pin.created_by_staff = true
     translations = assign_requested_translations(pin, :projekt_point_of_interest_pin, TRANSLATED_ATTRIBUTES)
 
     if save_with_translations(pin, translations)
+      pin.reload if process_image_with_base64(pin, image_params)
       serialized_pin = PointOfInterestPinSerializer.new(pin, client: current_client).serialize
 
       render json: { data: { pin: serialized_pin } }, status: 201
@@ -69,6 +72,7 @@ class Api::PointOfInterestPinsController < Api::BaseController
     translations = assign_requested_translations(@pin, :projekt_point_of_interest_pin, TRANSLATED_ATTRIBUTES)
 
     if save_with_translations(@pin, translations)
+      @pin.reload if process_image_with_base64(@pin, image_params)
       serialized_pin = PointOfInterestPinSerializer.new(@pin, client: current_client).serialize
 
       render json: { data: { pin: serialized_pin } }
@@ -90,10 +94,16 @@ class Api::PointOfInterestPinsController < Api::BaseController
 
   def pin_params
     params.require(:projekt_point_of_interest_pin).permit(
+      :title,
       :description,
+      :address,
       :projekt_point_of_interest_category_id,
       map_location_attributes: map_location_attributes_api
     ).to_h
+  end
+
+  def image_params
+    params[:projekt_point_of_interest_pin][:image_attributes]
   end
 
   def external_reference_params

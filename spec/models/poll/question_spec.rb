@@ -53,6 +53,34 @@ describe Poll::Question do
     end
   end
 
+  describe "#inherited_map_layers" do
+    def layer_for(mappable, name)
+      MapLayer.create!(name: name, mappable: mappable, protocol: "regular", base: false,
+                       provider: "https://tiles.example.org/{z}/{x}/{y}.png", show_by_default: true)
+    end
+
+    it "uses the poll phase's own layers when the phase has any" do
+      layer_for(poll.projekt, "Project layer")
+      phase_layer = layer_for(poll.projekt_phase, "Phase layer")
+
+      expect(question.inherited_map_layers).to eq [phase_layer]
+    end
+
+    it "uses the project's layers when the poll phase has none" do
+      project_layer = layer_for(poll.projekt, "Project layer")
+
+      expect(question.inherited_map_layers).to eq [project_layer]
+    end
+
+    it "uses the default layers when neither phase nor project has layers" do
+      question
+      # Created after the project, so the project does not copy it on creation.
+      default_layer = layer_for(nil, "Default")
+
+      expect(question.inherited_map_layers).to eq [default_layer]
+    end
+  end
+
   describe "#show_answers_in_columns?" do
     def question_with(vote_type: :unique, **attributes)
       Poll::Question.new(answers_in_columns: true,

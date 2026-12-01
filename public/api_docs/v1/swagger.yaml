@@ -18491,7 +18491,8 @@ paths:
                               - on_site
                               - online
                               - hybrid
-                              description: 'Where the offer takes place: on site, online or both'
+                              description: 'Where the offer takes place: on site,
+                                online or both'
                             address:
                               type: string
                               nullable: true
@@ -18685,7 +18686,8 @@ paths:
                             - on_site
                             - online
                             - hybrid
-                            description: 'Where the offer takes place: on site, online or both'
+                            description: 'Where the offer takes place: on site, online
+                              or both'
                           address:
                             type: string
                             nullable: true
@@ -20609,8 +20611,8 @@ paths:
                     answers_in_columns:
                       type: boolean
                       nullable: true
-                      description: Show the answers in equal-width columns (single and
-                        multiple choice without images only)
+                      description: Show the answers in equal-width columns (single
+                        and multiple choice without images only)
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -20892,8 +20894,8 @@ paths:
                     answers_in_columns:
                       type: boolean
                       nullable: true
-                      description: Show the answers in equal-width columns (single and
-                        multiple choice without images only)
+                      description: Show the answers in equal-width columns (single
+                        and multiple choice without images only)
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -31414,11 +31416,31 @@ components:
           type: integer
           description: Unique identifier for the point of interest pin
           example: 1
+        title:
+          type: string
+          nullable: true
+          description: Title in the current language, shown in bold in the popup.
+            Without a title the popup shows the category name.
+          example: Ernst Abbe library
         description:
           type: string
           nullable: true
-          description: Description in the current language
+          description: Description in the current language. For a pin set by a citizen
+            this is their short text (at most 150 characters).
           example: Main public library with reading rooms
+        address:
+          type: string
+          nullable: true
+          description: Address shown in the popup. Display only, the position comes
+            from map_location.
+          example: Engelplatz 2, 07743 Jena
+        created_by_staff:
+          type: boolean
+          description: True when the pin was set by the administration (via /adm or
+            the API), false when a citizen set it. Read-only.
+          example: true
+        image:
+          "$ref": "#/components/schemas/ImageResponse"
         translations:
           type: object
           description: Texts per language, keyed by locale (e.g. de, en). Languages
@@ -31426,14 +31448,19 @@ components:
           additionalProperties:
             type: object
             properties:
+              title:
+                type: string
+                nullable: true
               description:
                 type: string
                 nullable: true
             additionalProperties: false
           example:
             de:
+              title: Text (de)
               description: Text (de)
             en:
+              title: Text (en)
               description: Text (en)
         projekt_point_of_interest_category_id:
           type: integer
@@ -31540,9 +31567,16 @@ components:
         projekt_point_of_interest_pin:
           type: object
           properties:
+            title:
+              type: string
+              description: Title in the current language
             description:
               type: string
-              description: Description in the current language
+              description: Description in the current language. Not limited for pins
+                set via the API.
+            address:
+              type: string
+              description: Address shown in the popup (display only)
             translations:
               type: object
               description: Texts per language, keyed by locale (e.g. de, en). Languages
@@ -31550,15 +31584,22 @@ components:
               additionalProperties:
                 type: object
                 properties:
+                  title:
+                    type: string
+                    nullable: true
                   description:
                     type: string
                     nullable: true
                 additionalProperties: false
               example:
                 de:
+                  title: Text (de)
                   description: Text (de)
                 en:
+                  title: Text (en)
                   description: Text (en)
+            image_attributes:
+              "$ref": "#/components/schemas/ImageAttributesApi"
             projekt_point_of_interest_category_id:
               type: integer
               description: ID of a category of the same phase
@@ -32684,8 +32725,8 @@ components:
         answers_in_columns:
           type: boolean
           nullable: true
-          description: Show the answers in equal-width columns (single and
-            multiple choice without images only)
+          description: Show the answers in equal-width columns (single and multiple
+            choice without images only)
         randomize_position:
           type: boolean
           nullable: true
@@ -33926,6 +33967,9 @@ components:
           type: boolean
           description: boolean (projekt_phase)
         feature.general.users_can_create_pins:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.general.users_can_add_pin_short_text:
           type: boolean
           description: boolean (projekt_phase)
         option.general.max_number_of_pins_per_user:

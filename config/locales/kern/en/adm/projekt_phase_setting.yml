@@ -118,6 +118,8 @@ en:
           sms_login_description: "Shows signed-out visitors the \"participate with SMS code\" link in this phase's sign-in hint. They sign in with a mobile number and SMS code; if the number has no account, one is created without an email address. German numbers only; requires an SMS provider. Has no effect if the phase requires verified users."
           users_can_create_pins: Place pins
           users_can_create_pins_description: "Allows registered users to place their own pins on the phase's map, thereby submitting location-based notes or suggestions. A Create button is shown on the map view on the frontend. Disable this option when pins should only be placed by the administration and no user input on the map is desired."
+          users_can_add_pin_short_text: Short text on the pin
+          users_can_add_pin_short_text_description: "Citizens can add a short text to their pin (at most 150 characters). It is shown in the pin popup. Only applies when Place pins is on."
         form:
           restrict_map_features_to_marked_areas: Only allow map entries inside marked areas
           restrict_map_features_to_marked_areas_description: "When enabled, users can only place pins and shapes entirely inside the areas drawn on this phase's Map tab. Entries outside are refused. If no areas are drawn there, the map stays unrestricted."

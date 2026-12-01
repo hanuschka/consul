@@ -1,0 +1,42 @@
+<%= form_with model: @pin, url: url, multipart: true do |f| %>
+  <%= render "shared/errors", resource: @pin %>
+
+  <%= render Kern::FormFieldComponent.new(label: t(".category_label"), hint: t(".category_hint")) do %>
+    <%= f.select :projekt_point_of_interest_category_id,
+          @projekt_phase.projekt_point_of_interest_categories.order(:position, :name).map { |category| [category.name, category.id] },
+          { include_blank: true },
+          label: false %>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(label: t(".title_label"), hint: t(".title_hint")) do %>
+    <%= f.text_field :title, label: false, placeholder: t(".title_label") %>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(label: t(".address_label"), hint: t(".address_hint")) do %>
+    <%= f.text_field :address, label: false, placeholder: t(".address_placeholder") %>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(label: t(".description_label"), hint: t(".description_hint"), stacked: true) do %>
+    <%= f.text_area :description, label: false, rows: 5 %>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(label: t(".image_label"), hint: t(".image_hint")) do %>
+    <%= render Kern::Form::ImageableImageComponent.new(form: f) %>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(divider: false, label: t(".map_location_label"),
+                                          hint: t(".map_location_hint"), stacked: true) do %>
+    <%= f.fields_for :map_location do |map_form| %>
+      <%= render Kern::MapComponent.new(
+        map_location: f.object.map_location,
+        form: map_form,
+        editable: true,
+        admin_editor: false,
+        height: 500,
+        error: f.object.errors[:map_location].to_sentence.presence
+      ) %>
+    <% end %>
+  <% end %>
+
+  <%= form_submit_button(text: f.object.new_record? ? t("shared.create") : t(".submit")) %>
+<% end %>

@@ -5,6 +5,16 @@
 <%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase)) %>
 
 <div class="kern-container mb-5">
+  <%= new_resource_link(new_adm_projekts_phase_projekt_point_of_interest_pin_path(@projekt_phase), t(".create_button")) %>
+
+  <nav class="d-flex gap-3 mb-3" aria-label="<%= t(".filter.label") %>">
+    <% [[nil, t(".filter.all")], ["staff", t(".filter.staff")], ["citizen", t(".filter.citizen")]].each do |origin, label| %>
+      <%= link_to label, projekt_point_of_interest_pins_adm_projekts_phase_path(@projekt_phase, origin: origin),
+                  class: "adm-text-link#{" font-bold" if @origin == origin}",
+                  aria: { current: (@origin == origin ? "page" : nil) } %>
+    <% end %>
+  </nav>
+
   <% if @pins.any? %>
     <div class="d-flex align-items-center justify-content-end mb-3">
       <a href="<%= projekt_point_of_interest_pins_adm_projekts_phase_path(@projekt_phase, format: :geojson, **request.query_parameters) %>" class="adm-text-link" data-turbo="false">
@@ -18,9 +28,11 @@
         <thead class="kern-table__head">
           <tr class="kern-table__row">
             <th scope="col" class="kern-table__header"><%= t(".table.id") %></th>
+            <th scope="col" class="kern-table__header"><%= t(".table.title") %></th>
             <th scope="col" class="kern-table__header"><%= t(".table.address") %></th>
             <th scope="col" class="kern-table__header"><%= t(".table.author") %></th>
             <th scope="col" class="kern-table__header"><%= t(".table.category") %></th>
+            <th scope="col" class="kern-table__header"><%= t(".table.origin") %></th>
             <th scope="col" class="kern-table__header"><%= t(".table.created_at") %></th>
             <th scope="col" class="kern-table__header"><%= t(".table.actions") %></th>
           </tr>
@@ -30,13 +42,16 @@
           <% @pins.each do |pin| %>
             <tr id="<%= dom_id(pin) %>" class="kern-table__row">
               <td class="kern-table__cell"><%= pin.id %></td>
+              <td class="kern-table__cell"><%= pin.title %></td>
               <td class="kern-table__cell"><%= pin.map_location&.approximated_address %></td>
               <td class="kern-table__cell"><%= pin.author.username %></td>
               <td class="kern-table__cell"><%= pin.projekt_point_of_interest_category&.name %></td>
+              <td class="kern-table__cell"><%= t(pin.created_by_staff? ? ".origin.staff" : ".origin.citizen") %></td>
               <td class="kern-table__cell"><%= l pin.created_at, format: :short %></td>
               <td class="kern-table__cell">
                 <% if pin.masterportal_pin_id.blank? %>
                   <%= render Kern::Table::ActionsComponent.new do |actions| %>
+                    <% actions.with_action(label: t("shared.edit"), url: edit_adm_projekts_phase_projekt_point_of_interest_pin_path(@projekt_phase, pin), icon: "edit") %>
                     <% actions.with_action(label: t("shared.delete"), url: destroy_projekt_point_of_interest_pin_adm_projekts_phase_path(@projekt_phase, pin_id: pin.id), icon: "delete", style: :delete, data: { turbo_method: :delete, turbo_confirm: t("shared.confirm_delete") }) %>
                   <% end %>
                 <% end %>

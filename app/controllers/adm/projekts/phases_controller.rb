@@ -751,7 +751,9 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def projekt_point_of_interest_pins
     authorize_phase(:update?)
+    @origin = params[:origin].presence_in(%w[staff citizen])
     base_scope = @projekt_phase.projekt_point_of_interest_pins.ordered
+    base_scope = base_scope.public_send("#{@origin}_created") if @origin
 
     respond_to do |format|
       format.html do

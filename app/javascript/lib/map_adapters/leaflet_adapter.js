@@ -472,7 +472,10 @@ export default class LeafletAdapter extends BaseAdapter {
                       feature.properties?.color ||
                       instance.defaultFeatureColor
         var markerTitle = feature.properties?.feature_category_name || "Kartenmarkierung"
-        const icon = instance.createMarkerIcon(color, feature.properties?.feature_icon_name, markerTitle, feature)
+        // A marker that can be moved keeps the colour and symbol of its category,
+        // also where Masterportal markers are plain dots.
+        const iconFeature = editable && !feature.properties?.feature_icon_url ? null : feature
+        const icon = instance.createMarkerIcon(color, feature.properties?.feature_icon_name, markerTitle, iconFeature)
 
         return L.marker(latlng, { icon })
       },

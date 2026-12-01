@@ -102,5 +102,21 @@ describe "Markers on the maps", type: :system do
       expect(page).to have_css(".offer-form .leaflet-marker-pane .map-marker .map-icon")
       expect(page).not_to have_css(".offer-form .leaflet-marker-pane .-pin")
     end
+
+    it "gives a placed marker the colour and symbol of the chosen category" do
+      create(:deficiency_report_category, name: "Streetlight", color: "#e30613", icon: "lightbulb")
+      set_setting("process.deficiency_reports", "active")
+
+      visit new_deficiency_report_path
+      find("#deficiency_report_deficiency_report_category_id").select("Streetlight")
+      find("[data-map]").click
+
+      marker = ".deficiency-report-form .leaflet-marker-pane .map-marker .map-icon.icon-lightbulb"
+      expect(page).to have_css(marker)
+      expect(page.evaluate_script("getComputedStyle(document.querySelector('#{marker}')).backgroundColor"))
+        .to eq "rgb(227, 6, 19)"
+      expect(page.evaluate_script("getComputedStyle(document.querySelector('#{marker}'), '::before').content"))
+        .not_to eq "none"
+    end
   end
 end

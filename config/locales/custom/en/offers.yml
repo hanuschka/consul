@@ -29,10 +29,18 @@ en:
           title_desc: Title (Z–A)
           created_at: Newest first
           updated_at: Recently updated
+        table:
+          caption: List of offers
+          region_label: List of offers, scrolls horizontally
+          columns:
+            title: Offer
+            location_type: Location
         overview_map:
           region_label: Map of offers
           close_popup: Close popup
           note: The map shows offers that have a location. All offers are also listed below the map.
+          show: Show map
+          hide: Hide map
       show:
         back: Back to the overview
         edit: Edit

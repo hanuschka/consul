@@ -20606,6 +20606,11 @@ paths:
                       nullable: true
                       description: Shuffle the answer options per participant (ignored
                         for rating_scale and map_points)
+                    answers_in_columns:
+                      type: boolean
+                      nullable: true
+                      description: Show the answers in equal-width columns (single and
+                        multiple choice without images only)
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -20884,6 +20889,11 @@ paths:
                       nullable: true
                       description: Shuffle the answer options per participant (ignored
                         for rating_scale and map_points)
+                    answers_in_columns:
+                      type: boolean
+                      nullable: true
+                      description: Show the answers in equal-width columns (single and
+                        multiple choice without images only)
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -32671,6 +32681,11 @@ components:
           nullable: true
           description: Shuffle the answer options per participant (ignored for rating_scale
             and map_points)
+        answers_in_columns:
+          type: boolean
+          nullable: true
+          description: Show the answers in equal-width columns (single and
+            multiple choice without images only)
         randomize_position:
           type: boolean
           nullable: true

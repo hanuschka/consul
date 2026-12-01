@@ -220,8 +220,6 @@ en:
         enable_google_translate_description: 'Embeds the Google Translate widget. A language icon appears in the main menu and the platform''s own language selector is dropped. Enable it for many languages, and first agree to the <a href="https://docs.google.com/forms/d/e/1FAIpQLSfAyBtxLmBe3s1m-6nkSBcs7W_8EAUmwmPTEXlSqctg1QCRBw/viewform" target="_blank" rel="noopener">terms of use</a>.'
         show_guest_login_links: Show guest login
         show_guest_login_links_description: "Lets users sign in as a guest with only a display name, no email and no password. A link appears in the footer. Guests can join phases whose minimum status is guest. Enable it for the lowest barrier to participation."
-        sms_login: "Participation with SMS code"
-        sms_login_description: "Signed-out visitors can sign in with a mobile number and SMS code when supporting, submitting or commenting. If the number has no account, one is created without an email address. German numbers only; requires an SMS provider."
         users_overview_page: Overview of all users
         users_overview_page_description: "Enables a public overview page listing all active users who have agreed to be shown. Visitors can browse profiles and see other users' participation activity, such as submitted proposals, comments, and poll participation. It helps showcase the diversity of participants."
         enable_projekt_events_page: Events calendar
@@ -324,6 +322,9 @@ en:
       images: Images for offers
       images_description: >
         Sets whether providers can add an image to their offers. When the setting is active, the form shows the image field, and the overview and the detail page show the image or a placeholder area. Switch the setting off if offers should be shown without images.
+      map_collapsed: Collapse the map of the offers overview by default
+      map_collapsed_description: >
+        Sets whether the map above the overview of offers is collapsed on a first visit. Visitors can show or hide the map at any time with the “Hide map” button in the top right corner of the map, and their browser remembers that choice for later visits. While the setting is off, the map is visible on a first visit.
       reminder_interval: Provider reminder
       reminder_interval_description: >
         Sets how often providers are asked by e-mail to check that their offers are up to date. The e-mail lists all of the provider's offers with a direct link to edit each one. Choose an interval that matches how often the offers change, for example quarterly.

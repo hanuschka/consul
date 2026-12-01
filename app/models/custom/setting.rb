@@ -274,6 +274,7 @@ class Setting < ApplicationRecord
         "offers.reminder_interval": "off",
         "offers.images": "active",
         "offers.feature_name": nil,
+        "offers.map_collapsed": nil,
         "process.ideas": false,
         "proposals.successful_proposal_id": nil,
         "proposals.poll_short_title": nil,
@@ -424,7 +425,6 @@ class Setting < ApplicationRecord
         # "extended_feature.general.enable_old_design": true,
         "extended_feature.general.users_overview_page": true,
         "extended_feature.general.show_guest_login_links": false,
-        "extended_feature.general.sms_login": false,
         # "extended_feature.general.homepage_projekt_search": false,
 
         "extended_option.general.launch_date": "",

@@ -659,6 +659,84 @@ describe "Angebote provider form", type: :request do
         expect(Nokogiri::HTML(response.body).at_css(".js-offers-empty-state")).to be_nil
       end
 
+      describe "list view" do
+        let(:document) { Nokogiri::HTML(response.body) }
+
+        def table_titles
+          document.css(".offers-table tbody th a").map { |link| link.text.strip }
+        end
+
+        def card_titles
+          document.css(".resources-list--inner .resource-item--title").map { |title| title.text.strip }
+        end
+
+        it "opens the cards on the first visit and renders the list next to them for CSS to switch" do
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(document.at_css(".offers-list .resources-list")["data-view-cookie"]).to eq "offers_wide"
+          expect(document.at_css(".resources-list.-wide")).to be_nil
+          expect(document.at_css(".resources-list .offers-table + .resources-list--body")).to be_present
+          expect(table_titles).to eq ["Lesecafé"]
+          expect(card_titles).to eq ["Lesecafé"]
+        end
+
+        it "offers the switch to the list in the card view" do
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          button = document.at_css(".resources-list .js-resource-list-switch-view-button")
+          expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-list")
+        end
+
+        it "keeps the list view chosen by the visitor while filtering and sorting" do
+          cookies["offers_wide"] = "true"
+          create(:offer, title: "Schwimmen", categories: [offer_type, social_area])
+
+          get offers_path, params: { search: "schwimmen", social_area: [social_area.id], order: "title_desc" }
+
+          expect(document.at_css(".resources-list.-wide")).to be_present
+          button = document.at_css(".resources-list .js-resource-list-switch-view-button")
+          expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
+        end
+
+        it "ignores the view cookie shared by the other lists" do
+          cookies["wide_resources"] = "true"
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(document.at_css(".resources-list.-wide")).to be_nil
+        end
+
+        it "shows the same offers in list and cards for a search and a filter, in the chosen order" do
+          north = create(:offer_category, :social_area, name: "Nord")
+          south = create(:offer_category, :social_area, name: "Süd")
+          create(:offer, title: "Schwimmen A", categories: [offer_type, north])
+          create(:offer, title: "Schwimmen B", categories: [offer_type, north])
+          create(:offer, title: "Schwimmen im Süden", categories: [offer_type, south])
+          create(:offer, title: "Lesecafé", categories: [offer_type, north])
+
+          get offers_path, params: { search: "schwimmen", social_area: [north.id], order: "title_desc" }
+
+          expect(table_titles).to eq ["Schwimmen B", "Schwimmen A"]
+          expect(card_titles).to eq table_titles
+        end
+
+        it "shows the no-results message and no list when nothing matches" do
+          cookies["offers_wide"] = "true"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path, params: { search: "schwimmen" }
+
+          expect(document.at_css(".offers-table")).to be_nil
+          expect(document.at_css(".js-offers-empty-state h2").text)
+            .to eq I18n.t("custom.offers.index.no_matches_title")
+        end
+      end
+
       it "filters the list by keyword and category" do
         north = create(:offer_category, :social_area, name: "Nord")
         south = create(:offer_category, :social_area, name: "Süd")
@@ -735,6 +813,78 @@ describe "Angebote provider form", type: :request do
         get offers_path
 
         expect(Nokogiri::HTML(response.body).at_css(".js-offers-map-container")).to be_nil
+      end
+
+      describe "collapsible map" do
+        let(:document) { Nokogiri::HTML(response.body) }
+        let(:button) { document.at_css(".js-offers-map .js-offers-map-toggle") }
+        let(:panel) { document.at_css(".js-offers-map .js-offers-map-panel") }
+
+        before do
+          pinned = create(:offer, title: "Lesecafé")
+          pinned.create_map_location!(
+            latitude: 1.0, longitude: 1.0, zoom: 10, skip_masterportal_geocoding: true,
+            features: { type: "FeatureCollection",
+                        features: [{ type: "Feature", geometry: { type: "Point", coordinates: [11.6, 50.9] },
+                                     properties: {} }] }
+          )
+        end
+
+        def expect_expanded
+          expect(document.at_css(".js-offers-map.-collapsed")).to be_nil
+          expect(button.text.strip).to eq I18n.t("custom.offers.index.overview_map.hide")
+          expect(panel["hidden"]).to be_nil
+        end
+
+        def expect_collapsed
+          expect(document.at_css(".js-offers-map.-collapsed")).to be_present
+          expect(button.text.strip).to eq I18n.t("custom.offers.index.overview_map.show")
+          expect(panel).to have_attribute("hidden")
+        end
+
+        it "shows the map with a button to hide it on the first visit" do
+          get offers_path
+
+          expect_expanded
+          expect(button["aria-controls"]).to eq panel["id"]
+          expect(document.at_css(".js-offers-map")["data-cookie"]).to eq "offers_map_collapsed"
+          expect(panel.at_css(".js-offers-map-container")).to be_present
+        end
+
+        it "starts collapsed while the setting says so and the visitor has not chosen" do
+          Setting["offers.map_collapsed"] = "active"
+
+          get offers_path
+
+          expect_collapsed
+          markers = JSON.parse(panel.at_css(".js-offers-map-container")["data-markers"])
+          expect(markers["features"].size).to eq 1
+        end
+
+        it "keeps the map collapsed for a visitor who hid it, also while filtering" do
+          cookies["offers_map_collapsed"] = "true"
+
+          get offers_path, params: { search: "lese", order: "title_desc" }
+
+          expect_collapsed
+        end
+
+        it "keeps the map open for a visitor who opened it, although the setting says collapsed" do
+          Setting["offers.map_collapsed"] = "active"
+          cookies["offers_map_collapsed"] = "false"
+
+          get offers_path
+
+          expect_expanded
+        end
+
+        it "ignores an unknown cookie value" do
+          cookies["offers_map_collapsed"] = "maybe"
+
+          get offers_path
+
+          expect_expanded
+        end
       end
 
       it "offers to reset the filters only while a filter or a search term is active" do

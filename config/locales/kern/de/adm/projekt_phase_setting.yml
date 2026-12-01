@@ -3,6 +3,8 @@ de:
     budget_phase:
       feature:
         general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
           browse_mode_in_phase_footer: Blättern-Modus
           browse_mode_in_phase_footer_description: Aktiviert den Blättern-Modus im Footer-Bereich der Vorschlagsansicht. Nutzer können damit einzeln durch alle Vorschläge navigieren, ohne zur Übersichtsseite zurückkehren zu müssen. Dies verbessert die Nutzererfahrung bei vielen Einträgen. Deaktivieren Sie diese Option, wenn die Übersichtsseite bevorzugt genutzt werden soll.
           browse_mode_in_phase_footer_by_default: Blättern-Modus als Standard
@@ -83,6 +85,10 @@ de:
             newest: Neueste zuerst
             comments_count: Meist kommentiert
     formular_phase:
+      feature:
+        general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
       option:
         general:
           submissions_limit: Maximale Anzahl an Einsendungen pro Nutzer
@@ -101,11 +107,15 @@ de:
     question_phase:
       feature:
         general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
           show_questions_list: Aktivieren Sie eine Übersicht aller Fragen
           show_questions_list_description: Zeigt eine Übersichtsseite mit allen Fragen der Kurzumfrage an, auf der Nutzer alle verfügbaren Fragen auf einen Blick sehen und gezielt navigieren können. Im Frontend erscheint eine listenbasierte Darstellung aller Fragen. Aktivieren Sie diese Option bei umfangreicheren Kurzumfragen, damit Nutzer die Gesamtheit der Fragen überblicken können.
     point_of_interest_phase:
       feature:
         general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
           users_can_create_pins: Pins setzen
           users_can_create_pins_description: "Erlaubt es registrierten Nutzern, eigene Pins auf der Karte der Phase zu setzen und damit ortsbezogene Hinweise oder Vorschläge einzureichen. Im Frontend wird ein Erstellen-Button auf der Kartenansicht angezeigt. Deaktivieren Sie diese Option, wenn Pins ausschliesslich von der Verwaltung gesetzt werden sollen und keine Nutzereingaben auf der Karte."
         form:
@@ -142,6 +152,8 @@ de:
     proposal_phase:
       feature:
         general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
           browse_mode_in_phase_footer: Blättern-Modus
           browse_mode_in_phase_footer_description: Aktiviert den Blättern-Modus im Footer-Bereich der Vorschlagsansicht. Nutzer können damit einzeln durch alle Vorschläge navigieren, ohne zur Übersichtsseite zurückkehren zu müssen. Dies verbessert die Nutzererfahrung bei vielen Einträgen. Deaktivieren Sie diese Option, wenn die Übersichtsseite bevorzugt genutzt werden soll.
           browse_mode_in_phase_footer_by_default: Blättern-Modus als Standard
@@ -229,6 +241,9 @@ de:
             random: Zufällig
     voting_phase:
       feature:
+        general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
         resource:
           wizard_mode: Sequentielle Abstimmung
           wizard_mode_description: "Stellt die Abstimmung im Wizard-Modus dar, bei dem die Fragen nacheinander einzeln angezeigt werden. Im Frontend navigiert der Nutzer schrittweise durch die Fragen, anstatt alle auf einer Seite zu sehen. Aktivieren Sie diesen Modus bei umfangreichen Abstimmungen mit vielen Fragen, um die Übersichtlichkeit zu verbessern und die Abbruchrate zu senken."
@@ -255,3 +270,13 @@ de:
         general:
           answer_survey_online: Umfrage zusätzlich online beantwortbar
           answer_survey_online_description: "Ermöglicht, die Umfrage zusätzlich online auf der Projektseite zu beantworten. Dort erscheint sie als Fragen-Assistent ohne Anmeldung; die Antworten fließen mit denen der Geräte in eine gemeinsame Auswertung."
+    comment_phase:
+      feature:
+        general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
+    livestream_phase:
+      feature:
+        general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."

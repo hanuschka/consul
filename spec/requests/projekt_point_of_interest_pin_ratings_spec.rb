@@ -130,6 +130,16 @@ describe "Rating a point-of-interest pin", type: :request do
     end
   end
 
+  it "has every reason text in English as well" do
+    scope = "custom.projekt_phases.permission_problem.votes_component.shared"
+    keys = I18n.t(scope, locale: :de).keys
+
+    # Without fallbacks: an English page must not show a German sentence.
+    missing = keys.reject { |key| I18n.backend.send(:lookup, :en, "#{scope}.#{key}") }
+
+    expect(missing).to be_empty
+  end
+
   describe "popup data" do
     it "carries the rating with counts, own rating and where to send it" do
       pin.rate!(create(:user), "up")

@@ -70,6 +70,25 @@ describe "Rating of a point-of-interest pin" do
         expect(Vote.where(votable: pin, vote_flag: false).count).to eq 1
       end
     end
+
+    it "counts a rating on a pin that no longer passes its validations, without touching it" do
+      pin.update!(description: "a" * 200)
+      pin.update_column(:created_by_staff, false)
+      edited_at = pin.reload.updated_at
+
+      pin.rate!(user, "up")
+
+      expect(pin.reload.rating_counts).to eq(up: 1, down: 0)
+      expect(pin.updated_at).to eq edited_at
+    end
+
+    # Parallel requests of one account must not add a second vote.
+    it "rates and withdraws under a lock on the pin" do
+      expect(pin).to receive(:with_lock).twice.and_call_original
+
+      pin.rate!(user, "up")
+      pin.withdraw_rating!(user)
+    end
   end
 
   describe "ProjektPhase::PointOfInterestPhase" do

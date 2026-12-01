@@ -9,8 +9,10 @@ class ProjektPointOfInterestPin < ApplicationRecord
   translates :title, :description, touch: true
   include Globalizable
 
-  # Thumbs up and down, stored as votes like the supports of comments.
-  acts_as_votable
+  # Thumbs up and down, stored as votes like the supports of comments. The
+  # counts are written straight to their columns: a rating neither runs the
+  # validations of the pin nor marks it as edited.
+  acts_as_votable cacheable_strategy: :update_columns
   RATING_VALUES = %w[up down].freeze
 
   belongs_to :projekt_phase
@@ -50,15 +52,17 @@ class ProjektPointOfInterestPin < ApplicationRecord
 
   # One rating per participant: a new one replaces the old one. Whether the
   # participant may rate at all is the caller's question (rating_permission_problem).
+  # The lock on the pin keeps parallel requests from adding a second vote and
+  # from writing outdated counts.
   def rate!(user, value)
     raise ArgumentError, "unknown rating #{value.inspect}" unless value.in?(RATING_VALUES)
     raise ArgumentError, "thumbs down is switched off" if value == "down" && projekt_phase.ratings_up_only?
 
-    vote_by(voter: user, vote: value == "up" ? "yes" : "no")
+    with_lock { vote_by(voter: user, vote: value == "up" ? "yes" : "no") }
   end
 
   def withdraw_rating!(user)
-    unvote_by(user)
+    with_lock { unvote_by(user) }
   end
 
   def rating_for(user)

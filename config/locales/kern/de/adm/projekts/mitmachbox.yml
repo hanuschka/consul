@@ -243,13 +243,13 @@ de:
           deployments_title: Ausspielungen dieser Umfrage
           deployments_empty: Diese Umfrage wird derzeit auf keinem Gerät ausgespielt.
           assignment_table:
-            serial: Seriennummer
+            serial: Box
             device_status: Gerätestatus
-            last_synced_at: Zuletzt synchronisiert
+            last_synced_at: Letzter Abgleich
             window: Ausleihzeitraum
             battery: Akku
             firmware: Firmware
-            status: Status
+            survey: Zeigt gerade
             actions: Aktionen
           deployment_table:
             device: Gerät
@@ -257,8 +257,14 @@ de:
             status: Status
             actions: Aktionen
           deploy_button: Dieser Umfrage zuweisen
-          showing_this_survey: Zeigt bereits diese Umfrage
-          showing_other_survey: "Zeigt derzeit: %{title}"
+          showing_this_survey: Diese Umfrage
+          showing_no_survey: keine Umfrage
+          device_statuses:
+            in_inventory: Im Lager
+            loaned: Ausgeliehen
+            in_repair: In Reparatur
+            retired: Ausgemustert
+            sold: Verkauft
           adjust_button: Standort bearbeiten
           end_button: Jetzt beenden
           end_confirm: Die Ausspielung wird sofort beendet. Bereits gesammelte Antworten bleiben erhalten. Fortfahren?

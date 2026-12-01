@@ -86,4 +86,38 @@ describe "Adm Mitmachbox deployments tab", type: :request do
 
     expect(tab).to have_text I18n.t("adm.projekts.mitmachbox.boxes.firmware.unknown", locale: :de)
   end
+
+  describe "the table of the boxes" do
+    it "translates the device status of the platform" do
+      device["status"] = "loaned"
+
+      cell = tab.find("td[data-field='device_status']")
+
+      expect(cell).to have_css ".kern-badge", text: "Ausgeliehen"
+      expect(cell).not_to have_text "loaned"
+    end
+
+    it "lets the columns be switched, with firmware and device status off by default" do
+      selector = tab.find("[data-controller='adm-column-selector']")
+
+      expect(selector["data-adm-column-selector-defaults-value"]).to eq "window,last_synced_at,battery,survey"
+      expect(selector).to have_css "th[data-field='firmware']"
+      expect(selector).to have_css "th[data-field='device_status']"
+    end
+
+    it "shows the last sync with date and time in Berlin" do
+      expect(tab.find("td[data-field='last_synced_at']")).to have_text "26.11.2026, 10:30"
+    end
+
+    it "shows the loan period with dates" do
+      expect(tab.find("td[data-field='window']")).to have_text "seit 01.11.2026 bis 31.12.2026"
+    end
+
+    it "says when a box shows no survey and offers to assign it" do
+      row = tab.find("tr[data-mitmachbox-assignment]")
+
+      expect(row.find("td[data-field='survey']")).to have_text t_tab("showing_no_survey")
+      expect(row).to have_css "a[href='#{new_adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, assignment_id: 42)}'][aria-label='#{t_tab("deploy_button")}']"
+    end
+  end
 end

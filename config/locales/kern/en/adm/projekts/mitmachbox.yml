@@ -241,13 +241,13 @@ en:
           deployments_title: Deployments of this survey
           deployments_empty: This survey is currently not running on any device.
           assignment_table:
-            serial: Serial number
+            serial: Box
             device_status: Device status
-            last_synced_at: Last synced
+            last_synced_at: Last sync
             window: Loan period
             battery: Battery
             firmware: Firmware
-            status: Status
+            survey: Showing now
             actions: Actions
           deployment_table:
             device: Device
@@ -255,8 +255,14 @@ en:
             status: Status
             actions: Actions
           deploy_button: Assign to this survey
-          showing_this_survey: Already showing this survey
-          showing_other_survey: "Currently showing: %{title}"
+          showing_this_survey: This survey
+          showing_no_survey: no survey
+          device_statuses:
+            in_inventory: In stock
+            loaned: On loan
+            in_repair: In repair
+            retired: Retired
+            sold: Sold
           adjust_button: Edit location
           end_button: End now
           end_confirm: The deployment will be ended immediately. Collected responses are retained. Continue?

@@ -35,66 +35,80 @@
     <h3 class="kern-title kern-title--small mb-3"><%= t(".assignments_title") %></h3>
 
     <% if available_assignments.any? %>
-      <div class="kern-table-responsive mb-5" tabindex="0">
-        <table class="kern-table">
-          <thead class="kern-table__head">
-            <tr class="kern-table__row">
-              <th scope="col" class="kern-table__header"><%= t(".assignment_table.serial") %></th>
-              <th scope="col" class="kern-table__header"><%= t(".assignment_table.device_status") %></th>
-              <th scope="col" class="kern-table__header"><%= t(".assignment_table.last_synced_at") %></th>
-              <th scope="col" class="kern-table__header"><%= t(".assignment_table.battery") %></th>
-              <th scope="col" class="kern-table__header"><%= t(".assignment_table.firmware") %></th>
-              <th scope="col" class="kern-table__header"><%= t(".assignment_table.window") %></th>
-              <th scope="col" class="kern-table__header"><%= t(".assignment_table.status") %></th>
-              <th scope="col" class="kern-table__header"><%= t(".assignment_table.actions") %></th>
-            </tr>
-          </thead>
+      <% device_status_variants = Hash.new("").merge("loaned" => "kern-badge--success", "in_repair" => "kern-badge--warning") %>
+      <%# Box and actions always show; the other columns are switched with the "Spalten" menu, firmware and device status are off by default. %>
+      <div class="mb-5">
+        <%= render Adm::IndexTableComponent.new(
+              turbo_frame_id: "mitmachbox_assignments_table",
+              records: available_assignments,
+              headers: {},
+              column_count: 7,
+              column_selector: {
+                storage_key: "adm-mitmachbox-assignments-columns",
+                defaults: "window,last_synced_at,battery,survey"
+              },
+              empty_state: { title: t(".assignments_empty"), icon: "devices" }
+            ) do |c| %>
+          <% c.with_header_row do %>
+            <th scope="col" class="kern-table__header"><%= t(".assignment_table.serial") %></th>
+            <th scope="col" class="kern-table__header" data-field="window"><%= t(".assignment_table.window") %></th>
+            <th scope="col" class="kern-table__header" data-field="last_synced_at"><%= t(".assignment_table.last_synced_at") %></th>
+            <th scope="col" class="kern-table__header" data-field="battery"><%= t(".assignment_table.battery") %></th>
+            <th scope="col" class="kern-table__header" data-field="survey"><%= t(".assignment_table.survey") %></th>
+            <th scope="col" class="kern-table__header" data-field="firmware"><%= t(".assignment_table.firmware") %></th>
+            <th scope="col" class="kern-table__header" data-field="device_status"><%= t(".assignment_table.device_status") %></th>
+            <th scope="col" class="kern-table__header"><%= t(".assignment_table.actions") %></th>
+          <% end %>
 
-          <tbody class="kern-table__body">
+          <% c.with_body do %>
             <% available_assignments.each do |assignment| %>
-              <tr class="kern-table__row">
+              <% servable_here = servable_deployments_by_assignment[assignment["id"].to_s] || [] %>
+              <% showing_this_survey = servable_here.any? do |deployment|
+                   deployment["survey_id"].to_s == @projekt_phase.mitmachbox_survey_id.to_s
+                 end %>
+              <% other_deployment = servable_here.find do |deployment|
+                   deployment["survey_id"].to_s != @projekt_phase.mitmachbox_survey_id.to_s
+                 end %>
+              <% last_synced_at = mitmachbox_time(assignment.dig("device", "last_synced_at")) %>
+              <% device_status = assignment.dig("device", "status").to_s %>
+              <tr class="kern-table__row" data-mitmachbox-assignment>
                 <th scope="row" class="kern-table__header">
-                  <%= link_to assignment.dig("device", "serial"), adm_projekts_phase_mitmachbox_box_path(@projekt_phase, assignment["id"]) %>
+                  <%= link_to assignment.dig("device", "serial"), adm_projekts_phase_mitmachbox_box_path(@projekt_phase, assignment["id"]),
+                              data: { turbo_frame: "_top" } %>
                 </th>
-                <td class="kern-table__cell"><%= assignment.dig("device", "status") %></td>
-                <td class="kern-table__cell">
-                  <% last_synced_at = assignment.dig("device", "last_synced_at") %>
-                  <%= last_synced_at.present? ? l(Time.zone.parse(last_synced_at), format: :short) : t(".never_synced") %>
+                <td class="kern-table__cell" data-field="window"><%= mitmachbox_period_text(assignment) %></td>
+                <td class="kern-table__cell" data-field="last_synced_at">
+                  <%= last_synced_at ? last_synced_at.in_time_zone(Mitmachbox::TIME_ZONE).strftime("%d.%m.%Y, %H:%M") : t(".never_synced") %>
                 </td>
-                <td class="kern-table__cell"><%= mitmachbox_battery_text(assignment["device"], assignment["battery_days"]) %></td>
-                <td class="kern-table__cell"><%= mitmachbox_firmware_text(assignment["device"]) %></td>
-                <td class="kern-table__cell"><%= format_window.call(assignment["starts_at"], assignment["ends_at"]) %></td>
-                <td class="kern-table__cell">
-                  <span class="kern-badge <%= status_badge_variants[assignment["status"].to_s] %>">
-                    <%= t(".statuses.#{assignment["status"]}") %>
+                <td class="kern-table__cell" data-field="battery"><%= mitmachbox_battery_text(assignment["device"], assignment["battery_days"]) %></td>
+                <td class="kern-table__cell" data-field="survey">
+                  <% if showing_this_survey %>
+                    <%= t(".showing_this_survey") %>
+                  <% elsif other_deployment %>
+                    <%= other_deployment["survey_title"] %>
+                  <% else %>
+                    <span class="kern-body--muted"><%= t(".showing_no_survey") %></span>
+                  <% end %>
+                </td>
+                <td class="kern-table__cell" data-field="firmware"><%= mitmachbox_firmware_text(assignment["device"]) %></td>
+                <td class="kern-table__cell" data-field="device_status">
+                  <span class="kern-badge kern-badge--small <%= device_status_variants[device_status] %>">
+                    <%= t(".device_statuses.#{device_status}", default: device_status) %>
                   </span>
                 </td>
                 <td class="kern-table__cell">
-                  <% servable_here = servable_deployments_by_assignment[assignment["id"].to_s] || [] %>
-                  <% showing_this_survey = servable_here.any? do |deployment|
-                       deployment["survey_id"].to_s == @projekt_phase.mitmachbox_survey_id.to_s
-                     end %>
-                  <% other_deployment = servable_here.find do |deployment|
-                       deployment["survey_id"].to_s != @projekt_phase.mitmachbox_survey_id.to_s
-                     end %>
-                  <% if showing_this_survey %>
-                    <span class="kern-body kern-body--small"><%= t(".showing_this_survey") %></span>
-                  <% else %>
-                    <div class="d-flex flex-column align-items-start gap-2">
-                      <% if other_deployment %>
-                        <span class="kern-body kern-body--small">
-                          <%= t(".showing_other_survey", title: other_deployment["survey_title"]) %>
-                        </span>
-                      <% end %>
-                      <%= kern_link_button new_adm_projekts_phase_mitmachbox_deployment_path(@projekt_phase, assignment_id: assignment["id"]),
-                            text: t(".deploy_button"), icon: "play_circle", style: :secondary %>
-                    </div>
+                  <%= render Kern::Table::InlineActionsComponent.new do |actions| %>
+                    <% actions.with_action(label: t(".deploy_button"),
+                         url: new_adm_projekts_phase_mitmachbox_deployment_path(@projekt_phase, assignment_id: assignment["id"]),
+                         icon: "play_circle",
+                         show: !showing_this_survey,
+                         data: { turbo_frame: "_top" }) %>
                   <% end %>
                 </td>
               </tr>
             <% end %>
-          </tbody>
-        </table>
+          <% end %>
+        <% end %>
       </div>
     <% else %>
       <%= empty_state(title: t(".assignments_empty"), icon: "devices") %>

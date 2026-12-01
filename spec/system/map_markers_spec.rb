@@ -113,10 +113,9 @@ describe "Markers on the maps", type: :system do
 
       marker = ".deficiency-report-form .leaflet-marker-pane .map-marker .map-icon.icon-lightbulb"
       expect(page).to have_css(marker)
-      expect(page.evaluate_script("getComputedStyle(document.querySelector('#{marker}')).backgroundColor"))
-        .to eq "rgb(227, 6, 19)"
-      expect(page.evaluate_script("getComputedStyle(document.querySelector('#{marker}'), '::before').content"))
-        .not_to eq "none"
+      icon_style = "getComputedStyle(document.querySelector('#{marker}')"
+      expect(page.evaluate_script("#{icon_style}).backgroundColor")).to eq "rgb(227, 6, 19)"
+      expect(page.evaluate_script("#{icon_style}, '::before').content")).not_to eq "none"
     end
   end
 end

@@ -69,5 +69,10 @@ describe "Popup of a point-of-interest pin", type: :system do
       expect(page).not_to have_css(".map-popup-card--meta")
       expect(page).not_to have_css(".map-popup-card--eyebrow")
     end
+
+    border = page.evaluate_script(
+      "getComputedStyle(document.querySelector('.map-popup-card--text')).borderTopStyle"
+    )
+    expect(border).to eq "solid"
   end
 end

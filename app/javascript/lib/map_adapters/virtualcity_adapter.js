@@ -780,8 +780,10 @@ export default class VirtualCityAdapter extends BaseAdapter {
     if (!url) return
 
     fetch(url)
-      .then(r => r.json())
+      .then(r => (r.ok ? r.json() : null))
       .then(data => {
+        if (!data) return
+
         this.showPopup(MapPopup.generatePopupContent(data, resourceType, feature.data))
       })
       .catch(e => console.error("Failed to load feature info:", e))

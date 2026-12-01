@@ -27,6 +27,7 @@ class ProjektPointOfInterestPin < ApplicationRecord
 
   validates :author, presence: true
   validate :validate_short_text_length, unless: :created_by_staff?
+  validate :validate_category_of_phase, if: :projekt_point_of_interest_category
   validate :validate_max_point_of_interest_pins_per_user, if: :require_user_pin_limit?
   validates :external_source, presence: true, if: :external_id?
   validates :external_id, uniqueness: { scope: [:projekt_phase_id, :external_source] }, allow_nil: true
@@ -45,8 +46,15 @@ class ProjektPointOfInterestPin < ApplicationRecord
 
   private
 
+  def validate_category_of_phase
+    return if projekt_point_of_interest_category.projekt_phase_id == projekt_phase_id
+
+    errors.add(:projekt_point_of_interest_category, :inclusion)
+  end
+
   def validate_short_text_length
-    return if description.to_s.length <= SHORT_TEXT_MAX_LENGTH
+    # Browsers send a line break as CRLF but count it as one character.
+    return if description.to_s.gsub("\r\n", "\n").length <= SHORT_TEXT_MAX_LENGTH
 
     errors.add(:description, :too_long, count: SHORT_TEXT_MAX_LENGTH)
   end

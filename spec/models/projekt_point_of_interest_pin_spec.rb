@@ -37,6 +37,25 @@ describe ProjektPointOfInterestPin do
     end
   end
 
+  describe "category" do
+    it "accepts a category of the pin's phase" do
+      category = ProjektPointOfInterestCategory.create!(projekt_phase: phase, name: "Wickelort",
+                                                        color: "#004a83", icon: "baby")
+
+      expect(build_pin(projekt_point_of_interest_category: category)).to be_valid
+    end
+
+    it "rejects a category of another phase" do
+      other_category = ProjektPointOfInterestCategory.create!(
+        projekt_phase: create(:point_of_interest_phase), name: "Fremd", color: "#004a83", icon: "baby"
+      )
+      pin = build_pin(projekt_point_of_interest_category: other_category)
+
+      expect(pin).not_to be_valid
+      expect(pin.errors[:projekt_point_of_interest_category]).to be_present
+    end
+  end
+
   describe "short text of citizen pins" do
     it "allows 150 characters" do
       expect(build_pin(description: "a" * 150)).to be_valid
@@ -47,6 +66,10 @@ describe ProjektPointOfInterestPin do
 
       expect(pin).not_to be_valid
       expect(pin.errors[:description]).to be_present
+    end
+
+    it "counts a line break as one character, as the browser does" do
+      expect(build_pin(description: "#{"a" * 148}\r\na")).to be_valid
     end
 
     it "does not limit the description of staff pins" do

@@ -661,8 +661,10 @@ export default class LeafletAdapter extends BaseAdapter {
     if (!route) return
 
     fetch(route)
-      .then(response => response.json())
+      .then(response => (response.ok ? response.json() : null))
       .then(data => {
+        if (!data) return
+
         const finalOptions = Object.assign({}, popupOptions)
 
         if (resourceType === "masterportal_pin") {

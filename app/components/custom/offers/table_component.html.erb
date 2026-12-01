@@ -1,21 +1,21 @@
 <div class="offers-table">
   <div class="offers-table--scroll" role="region" tabindex="0" aria-label="<%= region_label %>">
-    <table class="offers-table--table" aria-labelledby="<%= caption_id %>">
+    <table class="offers-table--table" role="table" aria-labelledby="<%= caption_id %>">
       <caption id="<%= caption_id %>" class="offers-table--caption show-for-sr"><%= caption %></caption>
-      <thead>
-        <tr>
-          <th scope="col" class="offers-table--title"><%= title_label %></th>
-          <th scope="col" class="offers-table--provider"><%= provider_label %></th>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader" class="offers-table--title"><%= title_label %></th>
+          <th scope="col" role="columnheader" class="offers-table--provider"><%= provider_label %></th>
           <% category_kinds.each do |kind| %>
-            <th scope="col" class="offers-table--<%= kind.dasherize %>"><%= kind_label(kind) %></th>
+            <th scope="col" role="columnheader" class="offers-table--<%= kind.dasherize %>"><%= kind_label(kind) %></th>
           <% end %>
-          <th scope="col" class="offers-table--location-type"><%= location_label %></th>
+          <th scope="col" role="columnheader" class="offers-table--location-type"><%= location_label %></th>
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         <% offers.each do |offer| %>
-          <tr>
-            <th scope="row" data-label="<%= title_label %>">
+          <tr role="row">
+            <th scope="row" role="rowheader" data-label="<%= title_label %>">
               <%= link_to offer.title, helpers.offer_path(offer), data: { turbolinks: false } %>
               <% unpublished_states(offer).each do |state, icon| %>
                 <span class="offers-table--state">
@@ -24,11 +24,11 @@
                 </span>
               <% end %>
             </th>
-            <td data-label="<%= provider_label %>"><%= offer.provider&.name %></td>
+            <td role="cell" data-label="<%= provider_label %>"><%= offer.provider&.name %></td>
             <% category_kinds.each do |kind| %>
-              <td data-label="<%= kind_label(kind) %>"><%= category_names(offer, kind) %></td>
+              <td role="cell" data-label="<%= kind_label(kind) %>"><%= category_names(offer, kind) %></td>
             <% end %>
-            <td data-label="<%= location_label %>"><%= location_text(offer) %></td>
+            <td role="cell" data-label="<%= location_label %>"><%= location_text(offer) %></td>
           </tr>
         <% end %>
       </tbody>

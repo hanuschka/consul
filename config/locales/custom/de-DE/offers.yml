@@ -39,6 +39,8 @@ de:
           region_label: Karte der Angebote
           close_popup: Popup schließen
           note: Die Karte zeigt die Angebote mit Ortsangabe. Alle Angebote sind auch in der Liste unter der Karte aufgeführt.
+          show: Karte einblenden
+          hide: Karte ausblenden
       show:
         back: Zurück zur Übersicht
         edit: Bearbeiten

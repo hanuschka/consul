@@ -44,7 +44,12 @@ class ProjektPointOfInterestPinsController < ApplicationController
     def pin_params
       params.require(:projekt_point_of_interest_pin).permit(
         :projekt_point_of_interest_category_id,
+        *(:description if short_text_allowed?),
         map_location_attributes: map_location_attributes
       )
+    end
+
+    def short_text_allowed?
+      @projekt_phase.feature?("general.users_can_add_pin_short_text")
     end
 end

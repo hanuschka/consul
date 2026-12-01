@@ -3,6 +3,8 @@ en:
     budget_phase:
       feature:
         general:
+          sms_login: Participation with SMS code
+          sms_login_description: "Shows signed-out visitors the \"participate with SMS code\" link in this phase's sign-in hint. They sign in with a mobile number and SMS code; if the number has no account, one is created without an email address. German numbers only; requires an SMS provider. Has no effect if the phase requires verified users."
           browse_mode_in_phase_footer: Browse mode
           browse_mode_in_phase_footer_description: Enables browse mode in the footer area of the proposal view. Users can navigate through all proposals one by one without returning to the overview page. This improves the user experience when there are many entries. Disable this option if the overview page should be the preferred view.
           browse_mode_in_phase_footer_by_default: Browse mode as default
@@ -83,6 +85,10 @@ en:
             newest: Newest first
             comments_count: Most commented
     formular_phase:
+      feature:
+        general:
+          sms_login: Participation with SMS code
+          sms_login_description: "Shows signed-out visitors the \"participate with SMS code\" link in this phase's sign-in hint. They sign in with a mobile number and SMS code; if the number has no account, one is created without an email address. German numbers only; requires an SMS provider. Has no effect if the phase requires verified users."
       option:
         general:
           submissions_limit: Maximum submissions per user
@@ -101,11 +107,15 @@ en:
     question_phase:
       feature:
         general:
+          sms_login: Participation with SMS code
+          sms_login_description: "Shows signed-out visitors the \"participate with SMS code\" link in this phase's sign-in hint. They sign in with a mobile number and SMS code; if the number has no account, one is created without an email address. German numbers only; requires an SMS provider. Has no effect if the phase requires verified users."
           show_questions_list: Enable an overview of all questions
           show_questions_list_description: Shows an overview page with all questions of the quick poll, where users can see all available questions at a glance and navigate directly. A list-based display of all questions appears on the frontend. Enable this option for extensive quick polls so users can grasp the totality of questions.
     point_of_interest_phase:
       feature:
         general:
+          sms_login: Participation with SMS code
+          sms_login_description: "Shows signed-out visitors the \"participate with SMS code\" link in this phase's sign-in hint. They sign in with a mobile number and SMS code; if the number has no account, one is created without an email address. German numbers only; requires an SMS provider. Has no effect if the phase requires verified users."
           users_can_create_pins: Place pins
           users_can_create_pins_description: "Allows registered users to place their own pins on the phase's map, thereby submitting location-based notes or suggestions. A Create button is shown on the map view on the frontend. Disable this option when pins should only be placed by the administration and no user input on the map is desired."
         form:
@@ -142,6 +152,8 @@ en:
     proposal_phase:
       feature:
         general:
+          sms_login: Participation with SMS code
+          sms_login_description: "Shows signed-out visitors the \"participate with SMS code\" link in this phase's sign-in hint. They sign in with a mobile number and SMS code; if the number has no account, one is created without an email address. German numbers only; requires an SMS provider. Has no effect if the phase requires verified users."
           browse_mode_in_phase_footer: Browse mode
           browse_mode_in_phase_footer_description: Enables browse mode in the footer area of the proposal view. Users can navigate through all proposals one by one without returning to the overview page. This improves the user experience when there are many entries. Disable this option if the overview page should be the preferred view.
           browse_mode_in_phase_footer_by_default: Browse mode as default
@@ -229,6 +241,9 @@ en:
             random: Random
     voting_phase:
       feature:
+        general:
+          sms_login: Participation with SMS code
+          sms_login_description: "Shows signed-out visitors the \"participate with SMS code\" link in this phase's sign-in hint. They sign in with a mobile number and SMS code; if the number has no account, one is created without an email address. German numbers only; requires an SMS provider. Has no effect if the phase requires verified users."
         resource:
           wizard_mode: Sequential voting
           wizard_mode_description: "Displays the vote in wizard mode, in which questions are shown one after another. Users navigate through questions step by step on the frontend, instead of seeing all on one page. Enable this mode for extensive votes with many questions to improve clarity and reduce the drop-off rate."
@@ -255,3 +270,13 @@ en:
         general:
           answer_survey_online: Survey can also be answered online
           answer_survey_online_description: "Lets the survey be answered online on the projekt page as well as on the devices. There it appears as a question wizard that needs no sign-in, and its answers are evaluated together with the devices'."
+    comment_phase:
+      feature:
+        general:
+          sms_login: Participation with SMS code
+          sms_login_description: "Shows signed-out visitors the \"participate with SMS code\" link in this phase's sign-in hint. They sign in with a mobile number and SMS code; if the number has no account, one is created without an email address. German numbers only; requires an SMS provider. Has no effect if the phase requires verified users."
+    livestream_phase:
+      feature:
+        general:
+          sms_login: Participation with SMS code
+          sms_login_description: "Shows signed-out visitors the \"participate with SMS code\" link in this phase's sign-in hint. They sign in with a mobile number and SMS code; if the number has no account, one is created without an email address. German numbers only; requires an SMS provider. Has no effect if the phase requires verified users."

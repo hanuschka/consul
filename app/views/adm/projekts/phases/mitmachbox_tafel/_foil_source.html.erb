@@ -1,7 +1,8 @@
-<%# Whether the foil project prints the generated foil or the uploaded one; the platform refuses the upload without a stored file. %>
+<%# Whether the foil project prints the generated foil or the uploaded one; the platform refuses the upload without a stored file. A choice saves at once. %>
 <% foil_source = @tafel_project["foil_source"].to_s %>
 
-<%= form_with url: mitmachbox_tafel_source_adm_projekts_phase_path(@projekt_phase), method: :patch, class: "mb-5" do %>
+<%= form_with url: mitmachbox_tafel_source_adm_projekts_phase_path(@projekt_phase), method: :patch, class: "mb-4",
+      data: { controller: "shared--auto-submit-form", action: "change->shared--auto-submit-form#submit" } do %>
   <fieldset class="kern-fieldset">
     <legend class="kern-label mb-3"><%= t("#{scope}.source.foil") %></legend>
     <div class="kern-fieldset__body">
@@ -13,8 +14,4 @@
       <% end %>
     </div>
   </fieldset>
-
-  <div class="mt-3">
-    <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save", style: :secondary %>
-  </div>
 <% end %>

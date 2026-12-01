@@ -404,6 +404,7 @@ en:
             design: Design the board
             upload: Upload a finished board
             foil: Foil for the permanent board
+            legend: 'How is the board made? The choice is saved at once.'
           fields:
             title: Texts
             platform_header: Header line
@@ -416,9 +417,12 @@ en:
             counter: "%{count} of %{max} characters"
           style:
             title: Style
+            change: Change
+            choose: Choose a style
             missing: Please choose a style.
           colors:
             title: Colours
+            hint: 'The main and the second colour set the colours of the board; the second one is optional. Best take the colours of the municipality''s corporate design, as a value in the format #rrggbb or with the colour field.'
             primary: Main colour
             secondary: Second colour (optional)
           assets:
@@ -436,6 +440,7 @@ en:
             too_large: The file is larger than 10 MB.
             wrong_type: Please choose a PNG, JPEG or SVG file.
           save: Save
+          save_hint: 'Saves colours, style, logo, picture and texts at once.'
           preview:
             title: Preview
             unavailable: The preview is not available right now.
@@ -447,10 +452,12 @@ en:
             foil_pdf: Download the foil as PDF
             foil_template: Download the template for agencies
           upload:
+            hint: 'Upload the agency''s finished PDF here, at most 50 MB. Bleed, colours and QR code are checked; the result appears below. If the check refuses a new file, the previous one is kept.'
             file: PDF file
             submit: Upload and check
             remove: Remove
             report_title: Check report
+            pending: The designed board stays in force until a PDF passes the check.
             bleed_yes: Bleed present
             bleed_no: No bleed
             converted: Converted to CMYK
@@ -462,11 +469,19 @@ en:
             generated: Generate the foil
             upload: Upload an own foil
           draft:
+            title: Draft with AI
+            hint: 'From the project page and the questions of the survey, the AI suggests header line, headline, topic, guiding questions, note and duration, plus a style. The address on the board stays; nothing is saved until you click "Save".'
             button: Draft texts with AI
             applied: Draft inserted. Please check and save.
             unavailable: The AI is not available right now. Please try again later.
           shared_hint: Applies to all Mitmachbox phases of this project.
           defaults_applied: The board is pre-filled with the colour, pictures and texts of the project page.
+          print:
+            title: Print
+            hint: 'The PDF is the print-ready board for any print shop. If an agency designs the board, give it the template: it shows the exchangeable field, the area of the box and the drill holes.'
+            foil_hint: 'The PDF is the print-ready foil for any print shop. If an agency designs the foil, give it the template: it shows bleed, margin, corners and the field for the QR code.'
+            result_hint: The result board and the photo with the box are under
+            result_link: Press & publication
           orders:
             title: Order the print
             button_tafel: Order board

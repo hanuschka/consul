@@ -262,11 +262,20 @@ module Adm::Projekts::PressActions
       @press_graphics = press_graphics
       @projekt_phases = @projekt.projekt_phases.sorted.includes(:projekt_phase_evaluation_visibility)
       @phase_visibilities = build_phase_visibility_map(@projekt_phases)
+      @result_tafel_phase = press_result_tafel_phase
 
       @breadcrumbs = [
         { name: @projekt.page&.title || @projekt.name, url: details_adm_projekts_projekt_path(@projekt) },
         { name: t("#{PRESS_SCOPE}.title") }
       ]
+    end
+
+    # The Mitmachbox phase whose result board the page shows: every phase of a
+    # project shows the same board, so the first one with a survey.
+    def press_result_tafel_phase
+      return unless Mitmachbox.configured?
+
+      ProjektPhase::MitmachboxPhase.where(projekt_id: @projekt.id).order(:id).find(&:remote_survey_created?)
     end
 
     # An array of ids (strings from a form, integers from JSON); anything else

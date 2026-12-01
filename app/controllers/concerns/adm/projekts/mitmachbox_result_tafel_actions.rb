@@ -1,12 +1,13 @@
 # The result board („Ergebnis-Tafel“, for a Dauertafel the „Ergebnis-Folie“)
-# in the Tafel tab of a Mitmachbox phase. The platform builds it from the
+# of a Mitmachbox phase, shown on the project's press page. The platform
+# builds it from the
 # released key figures of the project's surveys and renders picture and PDF;
 # Consul edits its texts and figures and chooses the surveys it draws on.
 # One board per platform project, so every Mitmachbox phase of a project
 # shows the same one.
 #
-# Included by PhasesController next to MitmachboxTafelActions, whose tab
-# loading (prepare_tafel), tafel_project_id and tafel_tab_path it uses.
+# Included by PhasesController next to MitmachboxTafelActions, whose loading
+# (prepare_tafel) and tafel_project_id it uses.
 # No AI: the admin writes the texts, prefilled by the platform.
 module Adm::Projekts::MitmachboxResultTafelActions
   extend ActiveSupport::Concern
@@ -17,6 +18,7 @@ module Adm::Projekts::MitmachboxResultTafelActions
   # The platform takes three or four figures; a fifth row never reaches it.
   RESULT_TAFEL_MAX_FIGURES = 4
   RESULT_PRESS_VARIANT = "pressefoto".freeze
+  RESULT_TAFEL_FRAME = "mitmachbox_result_tafel".freeze
   # The project's own scene photo is chosen on the platform; Consul offers
   # the stock scenes only.
   RESULT_OWN_BACKDROP = "upload".freeze
@@ -25,9 +27,25 @@ module Adm::Projekts::MitmachboxResultTafelActions
     helper_method :result_stock_backdrops
   end
 
-  # Saves texts and figures. A platform refusal (422) renders the tab again
+  # The section on its own, for the frame on the press page. A failure shows
+  # its message inside the frame and leaves the rest of the page alone.
+  def mitmachbox_result_tafel_section
+    authorize_phase(:update?)
+    return unless tafel_available_or_redirect
+
+    client = mitmachbox_client
+    project = client.projects.find(tafel_project_id(client))
+    prepare_tafel(project)
+    load_result_tafel(project)
+    render_result_tafel_section
+  rescue Mitmachbox::Error => e
+    @result_tafel_error = mitmachbox_error_message(e)
+    render_result_tafel_section
+  end
+
+  # Saves texts and figures. A platform refusal (422) renders the section again
   # with the typed values and the German reason; any other failure goes back
-  # to the tab as a flash.
+  # to the section as a flash.
   def mitmachbox_result_tafel
     authorize_phase(:update?)
     return unless tafel_available_or_redirect
@@ -39,16 +57,16 @@ module Adm::Projekts::MitmachboxResultTafelActions
     begin
       client.project_results.update_result_tafel(project["id"], content: content)
     rescue Mitmachbox::ValidationError => e
-      @breadcrumbs = mitmachbox_breadcrumbs(t("adm.projekts.phases.mitmachbox_tafel.title"))
       prepare_tafel(project)
+      load_result_tafel(project)
       @result_tafel_form = content
       @result_tafel_failure = mitmachbox_error_message(e)
-      render :mitmachbox_tafel, status: :unprocessable_entity and return
+      render_result_tafel_section(status: :unprocessable_entity) and return
     end
 
-    redirect_to tafel_tab_path, notice: t("#{RESULT_TAFEL_SCOPE}.saved")
+    redirect_to result_tafel_return_path, notice: t("#{RESULT_TAFEL_SCOPE}.saved")
   rescue Mitmachbox::Error => e
-    redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
+    redirect_to result_tafel_return_path, alert: mitmachbox_error_message(e)
   end
 
   # The surveys whose key figures the board draws on (offered when more than
@@ -60,14 +78,14 @@ module Adm::Projekts::MitmachboxResultTafelActions
     # No survey at all would leave the board without a source, and Consul
     # cannot undo that for a board that is then unavailable.
     ids = result_source_ids_from_params
-    return redirect_to(tafel_tab_path, alert: t("#{RESULT_TAFEL_SCOPE}.sources_empty")) if ids.empty?
+    return redirect_to(result_tafel_return_path, alert: t("#{RESULT_TAFEL_SCOPE}.sources_empty")) if ids.empty?
 
     client = mitmachbox_client
     client.project_results.update_sources(tafel_project_id(client), ids)
 
-    redirect_to tafel_tab_path, notice: t("#{RESULT_TAFEL_SCOPE}.sources_saved")
+    redirect_to result_tafel_return_path, notice: t("#{RESULT_TAFEL_SCOPE}.sources_saved")
   rescue Mitmachbox::Error => e
-    redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
+    redirect_to result_tafel_return_path, alert: mitmachbox_error_message(e)
   end
 
   # As the board's preview: any failure is a 503 without a body, so the <img>
@@ -93,7 +111,7 @@ module Adm::Projekts::MitmachboxResultTafelActions
     send_data pdf, filename: "#{tafel_foil? ? 'ergebnis-folie' : 'ergebnis-tafel'}-#{@projekt_phase.id}.pdf",
                    type: "application/pdf"
   rescue Mitmachbox::Error => e
-    redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
+    redirect_to result_tafel_return_path, alert: mitmachbox_error_message(e)
   end
 
   # „Bild mit Box“: the result board with the box on its post, as the preview
@@ -107,7 +125,7 @@ module Adm::Projekts::MitmachboxResultTafelActions
 
     send_data png, filename: "bild-mit-box-#{@projekt_phase.id}.png", type: "image/png"
   rescue Mitmachbox::Error => e
-    redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
+    redirect_to result_tafel_return_path, alert: mitmachbox_error_message(e)
   end
 
   # The press photo: the board with the box in a street scene. A backdrop the
@@ -123,12 +141,24 @@ module Adm::Projekts::MitmachboxResultTafelActions
 
     send_data png, filename: "pressefoto-#{@projekt_phase.id}.png", type: "image/png"
   rescue Mitmachbox::Error => e
-    redirect_to tafel_tab_path, alert: mitmachbox_error_message(e)
+    redirect_to result_tafel_return_path, alert: mitmachbox_error_message(e)
   end
 
   private
 
-    # For the Tafel tab, once per render (called by prepare_tafel): sets
+    def render_result_tafel_section(status: :ok)
+      render :mitmachbox_result_tafel_section, layout: false, status: status
+    end
+
+    # Back to the board: the frame after a request from inside it, else the
+    # press page at the frame (a download that failed is a full page request).
+    def result_tafel_return_path
+      return mitmachbox_result_tafel_section_adm_projekts_phase_path(@projekt_phase) if turbo_frame_request?
+
+      press_adm_projekts_projekt_path(@projekt_phase.projekt, anchor: RESULT_TAFEL_FRAME)
+    end
+
+    # For the section, once per render: sets
     # @result_tafel (the platform's board), @project_results (its sources, also
     # while the board is unavailable: a selection that leaves no survey must
     # be changeable) and, when the board is available, @result_social, or

@@ -148,6 +148,61 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     end
   end
 
+  describe "layout" do
+    def titles(page)
+      page.all("h2, legend.kern-title").map(&:text).grep(/\A[0-9]+\. /)
+    end
+
+    it "numbers the sections of a designed board like the platform" do
+      expect(titles(tab)).to eq ["1. Tafel", "2. Farben", "3. Stil", "4. Logo und Bild", "5. Texte", "6. Druck"]
+    end
+
+    it "puts the draft with the AI before the texts when the AI is available" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+
+      expect(titles(tab)).to eq ["1. Tafel", "2. Farben", "3. Stil", "4. Logo und Bild", "5. Entwurf mit KI", "6. Texte", "7. Druck"]
+    end
+
+    it "collapses the style to the current one" do
+      summary = tab.find("details.kern-accordion summary")
+
+      expect(summary).to have_text "Stil elegant"
+      expect(summary).to have_text t_tafel("style.change")
+      expect(tab).to have_no_css("details.kern-accordion[open]")
+    end
+
+    it "opens the style while none is chosen" do
+      allow(projects).to receive(:find).and_return(project.merge("style_direction" => nil, "design" => {}))
+
+      expect(tab).to have_css("details.kern-accordion[open] summary", text: t_tafel("style.choose"))
+    end
+
+    it "saves colours, style, pictures and texts with one button, joined to the design form by its id" do
+      page = tab
+      form_id = "mitmachbox_tafel_design"
+
+      expect(page).to have_css("button[type=submit][form='#{form_id}']", count: 1)
+      %w[brand_colors[primary] style_direction design[logo_asset_id] content[headline] content[dauer_minuten]].each do |name|
+        expect(page).to have_css("[name='#{name}'][form='#{form_id}']", visible: :all)
+      end
+    end
+
+    it "keeps the downloads in the section Druck and the preview on its own" do
+      page = tab
+      print = page.find("section[aria-labelledby='tafel-section-print']")
+
+      expect(print).to have_css("a", text: t_tafel("download.pdf"))
+      expect(print).to have_css("a", text: t_tafel("download.template"))
+      expect(page.find("section[aria-labelledby='tafel-preview-title']")).to have_no_css("a", text: t_tafel("download.pdf"))
+    end
+
+    it "numbers the upload as the second section for a finished board" do
+      allow(projects).to receive(:find).and_return(project.merge("tafel_source" => "upload"))
+
+      expect(titles(tab)).to eq ["1. Tafel", "2. #{t_tafel("source.upload")}", "3. Druck"]
+    end
+  end
+
   describe "design form" do
     it "shows the texts with the platform's limits in the counters" do
       page = tab
@@ -179,8 +234,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     it "offers the twelve styles as cards, the current one checked" do
       page = tab
 
-      expect(page).to have_css("input[name='style_direction']", count: 12)
-      expect(page).to have_checked_field("Stil elegant")
+      expect(page).to have_css("input[name='style_direction']", count: 12, visible: :all)
+      expect(page).to have_checked_field("Stil elegant", visible: :all)
       expect(page).to have_text("Beschreibung amtlich")
     end
 
@@ -211,9 +266,9 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
       expect(page).to have_text(t_tafel("assets.no_image_slot"))
       %w[elegant amtlich foto freundlich verspielt hintergrundbild].each do |key|
-        expect(page).to have_css("input[name='style_direction'][value='#{key}'][data-picture='true']")
+        expect(page).to have_css("input[name='style_direction'][value='#{key}'][data-picture='true']", visible: :all)
       end
-      expect(page).to have_css("input[name='style_direction'][value='klar'][data-picture='false']")
+      expect(page).to have_css("input[name='style_direction'][value='klar'][data-picture='false']", visible: :all)
     end
 
     it "submits without Turbo, as the platform may answer with the rendered page" do
@@ -301,7 +356,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(page).to have_field("content[headline]", with: "Getippte Überschrift")
       expect(page).to have_field("content[leitfragen][]", with: "Zwei?")
       expect(page).to have_field("brand_colors[primary]", with: "#112233")
-      expect(page).not_to have_checked_field("Stil elegant")
+      expect(page).not_to have_checked_field("Stil elegant", visible: :all)
       expect(I18n.t("adm.projekts.phases.mitmachbox_tafel.style.missing", locale: :en)).to eq "Please choose a style."
     end
 
@@ -326,7 +381,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(page).to have_field("content[headline]", with: "Ein viel zu langer Titel für diese Tafel, der nicht passt")
       expect(page).to have_field("content[leitfragen][]", with: "Zwei?")
       expect(page).to have_field("brand_colors[primary]", with: "#112233")
-      expect(page).to have_checked_field("Stil klar")
+      expect(page).to have_checked_field("Stil klar", visible: :all)
       expect(page).to have_text("Überschrift darf höchstens 45 Zeichen lang sein.")
       expect(page).to have_css("form[data-turbo='false']")
     end
@@ -375,11 +430,27 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     end
 
     it "saves the choice" do
+      allow(projects).to receive(:find).and_return(project.merge("tafel_upload" => { "filename" => "agentur.pdf" }))
+
       patch path, params: { tafel_source: "upload" }
 
       expect(projects).to have_received(:update).with(3, tafel_source: "upload")
       expect(response).to redirect_to(tab_path)
       expect(flash[:notice]).to eq "Gespeichert."
+    end
+
+    it "shows the upload without a request while no PDF is stored, which the platform would refuse" do
+      patch path, params: { tafel_source: "upload" }
+
+      expect(projects).not_to have_received(:update)
+      expect(response).to redirect_to(mitmachbox_tafel_adm_projekts_phase_path(projekt_phase, choose: "upload"))
+    end
+
+    it "saves a choice as soon as it is made, without a button" do
+      form = tab.find("form[action='#{path}']")
+
+      expect(form["data-controller"]).to eq "shared--auto-submit-form"
+      expect(form).not_to have_button(t_tafel("save"))
     end
 
     it "shows the platform's refusal of the foil without a Dauertafel and changes nothing" do
@@ -757,11 +828,21 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     context "when the board is designed" do
       let(:tafel_upload) { nil }
 
-      it "still offers the upload, since the platform only switches to it with a file" do
+      it "shows the design and no upload" do
         page = tab
 
-        expect(page).to have_field(t_tafel("upload.file"), type: "file")
+        expect(page).not_to have_field(t_tafel("upload.file"), type: "file")
         expect(page).to have_field("content[headline]")
+      end
+
+      it "shows only the upload once it is chosen, since the platform switches to it only with a file" do
+        get tab_path, params: { choose: "upload" }
+        page = Capybara.string(response.body)
+
+        expect(page).to have_field(t_tafel("upload.file"), type: "file")
+        expect(page).to have_checked_field(t_tafel("source.upload"))
+        expect(page).to have_text(t_tafel("upload.pending"))
+        expect(page).not_to have_field("content[headline]")
       end
     end
 
@@ -1037,7 +1118,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(page).to have_field("content[dauer_minuten]", with: "2")
       expect(page).to have_field("content[leitfragen][]", with: "Entwurf Frage?")
       expect(page).to have_css("input[name='content[leitfragen][]']", count: 2)
-      expect(page).to have_checked_field("Stil klar")
+      expect(page).to have_checked_field("Stil klar", visible: :all)
       expect(projects).not_to have_received(:update)
     end
 
@@ -1066,7 +1147,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       post draft_path
 
       page = Capybara.string(response.body)
-      expect(page).to have_checked_field("Stil freundlich")
+      expect(page).to have_checked_field("Stil freundlich", visible: :all)
       expect(page).not_to have_css("[data-adm--mitmachbox-tafel-target='pictureField'][hidden]", visible: :all)
     end
 
@@ -1098,7 +1179,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
       post draft_path
 
-      expect(Capybara.string(response.body)).to have_checked_field("Stil elegant")
+      expect(Capybara.string(response.body)).to have_checked_field("Stil elegant", visible: :all)
     end
 
     it "says the AI is unreachable and leaves the board alone" do
@@ -1525,8 +1606,17 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         allow(print_orders).to receive(:list).and_return("data" => [], "options" => order_options.merge("kinds" => result_kinds))
       end
 
+      let(:section_path) { mitmachbox_result_tafel_section_adm_projekts_phase_path(projekt_phase) }
+      let(:back_path) { press_adm_projekts_projekt_path(projekt_phase.projekt, anchor: "mitmachbox_result_tafel") }
+
       def result_dialog(page)
         page.find("dialog##{result_dialog_id}", visible: :all)
+      end
+
+      # The result board sits on the press page, loaded from its own section.
+      def result_section
+        get section_path
+        Capybara.string(response.body)
       end
 
       def foil_project!
@@ -1545,33 +1635,34 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       end
 
       it "offers the result board with the delivered label and price in the result section" do
-        page = tab
+        page = result_section
 
         section = page.find("#mitmachbox-result-tafel")
         expect(section).to have_css("button[aria-controls='#{result_dialog_id}']", text: t_tafel("orders.button_result_tafel"))
         dialog = result_dialog(page)
         expect(dialog.text(:all)).to include("Ergebnis-Tafel A2", money(9_900))
         expect(dialog).to have_css("input[type=hidden][name=result][value='1']", visible: :all)
-        expect(order_dialog(page)).to have_no_css("input[name=result]", visible: :all)
+        expect(order_dialog(tab)).to have_no_css("input[name=result]", visible: :all)
       end
 
-      it "gives the two dialogs distinct ids" do
-        page = Nokogiri::HTML(begin
-          get tab_path
-          response.body
-        end)
-        board_ids = page.css("dialog#mitmachbox-tafel-order-dialog [id]").map { |node| node["id"] }
-        result_ids = page.css("dialog##{result_dialog_id} [id]").map { |node| node["id"] }
+      it "leaves the result board out of the Tafel tab and points to the press page" do
+        page = tab
 
-        expect(result_ids).not_to be_empty
-        expect(board_ids & result_ids).to be_empty
+        expect(page).to have_no_css("#mitmachbox-result-tafel")
+        expect(page).to have_no_css("dialog##{result_dialog_id}", visible: :all)
+        expect(page).to have_link(t_tafel("print.result_link"), href: back_path)
+      end
+
+      it "orders the result board with Turbo inside its frame, the board without" do
+        expect(result_dialog(result_section).find("form", visible: :all)["data-turbo"]).to be_nil
+        expect(order_dialog(tab).find("form", visible: :all)["data-turbo"]).to eq "false"
       end
 
       context "while the result board is unavailable" do
         let(:result_available) { false }
 
         it "offers no result order" do
-          expect(tab).to have_no_css("dialog##{result_dialog_id}", visible: :all)
+          expect(result_section).to have_no_css("dialog##{result_dialog_id}", visible: :all)
         end
 
         it "still says why a refused result order failed, since no dialog can show it" do
@@ -1581,7 +1672,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
           post order_path, params: order_params.merge(result: "1")
 
-          expect(response).to redirect_to(tab_path)
+          expect(response).to redirect_to(back_path)
           expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.insights_not_approved", locale: :de)
         end
 
@@ -1592,7 +1683,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
           post order_path, params: order_params.merge(result: "1")
 
-          expect(response).to redirect_to(tab_path)
+          expect(response).to redirect_to(back_path)
           expect(flash[:alert]).to include("Es fehlt: So geht es weiter")
         end
 
@@ -1609,7 +1700,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       it "offers the result foil on a Dauertafel" do
         foil_project!
 
-        page = tab
+        page = result_section
 
         expect(page.find("#mitmachbox-result-tafel")).to have_css("button", text: t_tafel("orders.button_result_foil"))
         expect(result_dialog(page).text(:all)).to include("Ergebnis-Folie", money(3_900))
@@ -1619,7 +1710,13 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         post order_path, params: order_params.merge(result: "1")
 
         expect(print_orders).to have_received(:create).with(3, hash_including(kind: "result_tafel", quantity: 2))
-        expect(response).to redirect_to(tab_path)
+        expect(response).to redirect_to(back_path)
+      end
+
+      it "goes back into the frame after a result order from it" do
+        post order_path, params: order_params.merge(result: "1"), headers: { "Turbo-Frame" => "mitmachbox_result_tafel" }
+
+        expect(response).to redirect_to(section_path)
       end
 
       it "orders the result foil for a Dauertafel" do
@@ -1636,16 +1733,17 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
                          details: { "errors" => ["Es fehlt: So geht es weiter"] })
         )
 
-        post order_path, params: order_params.merge(result: "1")
+        post order_path, params: order_params.merge(result: "1"), headers: { "Turbo-Frame" => "mitmachbox_result_tafel" }
         page = Capybara.string(response.body)
 
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(page).to have_css("turbo-frame#mitmachbox_result_tafel")
         dialog = result_dialog(page)
         expect(dialog["data-mitmachbox-dialog-auto-open-value"]).to eq "true"
         expect(dialog.text(:all)).to include("Die Ergebnis-Tafel ist noch nicht vollständig: Es fehlt: So geht es weiter")
         expect(dialog.text(:all).scan("Es fehlt: So geht es weiter").size).to eq 1
         expect(dialog.find_field("contact_name", visible: :all).value).to eq "Anna Beispiel"
-        expect(order_dialog(page)["data-mitmachbox-dialog-auto-open-value"]).to eq "false"
-        expect(order_dialog(page).text(:all)).not_to include("Es fehlt")
+        expect(page).to have_no_css("dialog#mitmachbox-tafel-order-dialog", visible: :all)
       end
     end
 

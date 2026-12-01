@@ -16,7 +16,7 @@
   <%= kern_button text: t("#{orders_scope}.button_#{kind}"), icon: "shopping_cart", style: :secondary,
         "aria-haspopup": "dialog", "aria-controls": dialog_id %>
 
-  <%# Without Turbo: a refusal comes back as the rendered tab (200), which Turbo Drive drops for a form. %>
+  <%# The board's order without Turbo: a refusal comes back as the rendered tab (200), which Turbo Drive drops for a form. The result board's order stays in its frame: a refusal comes back as the section (422). %>
   <dialog id="<%= dialog_id %>"
           class="adm-mitmachbox-dialog adm-mitmachbox-dialog--medium"
           data-controller="mitmachbox-dialog"
@@ -25,7 +25,7 @@
           aria-label="<%= t("#{orders_scope}.button_#{kind}") %>">
     <div class="adm-mitmachbox-dialog__body">
       <%= form_with url: mitmachbox_tafel_order_adm_projekts_phase_path(@projekt_phase), method: :post,
-            data: { turbo: false, controller: "adm--mitmachbox-order",
+            data: { turbo: (result ? nil : false), controller: "adm--mitmachbox-order",
                     action: "submit->adm--mitmachbox-order#disable",
                     "adm--mitmachbox-order-unit-price-value": unit_cents,
                     "adm--mitmachbox-order-template-value": t("#{orders_scope}.total", amount: "%{amount}") } do %>

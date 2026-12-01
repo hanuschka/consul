@@ -1,8 +1,8 @@
 require "rails_helper"
 require "mitmachbox/error"
 
-# The section „Ergebnis-Tafel“ (or „Ergebnis-Folie“ for a Dauertafel) in the
-# Tafel tab of a Mitmachbox phase. The platform builds the board from the
+# The section „Ergebnis-Tafel“ (or „Ergebnis-Folie“ for a Dauertafel) of a
+# Mitmachbox phase, in a frame on the project's press page. The platform builds the board from the
 # released key figures and renders preview, PDF and picture; Consul edits the
 # texts and the figures and chooses the surveys it draws on.
 describe "Adm Mitmachbox result board", type: :request do
@@ -59,7 +59,8 @@ describe "Adm Mitmachbox result board", type: :request do
                                         project_results: project_results)
   end
 
-  let(:tab_path) { mitmachbox_tafel_adm_projekts_phase_path(projekt_phase) }
+  let(:section_path) { mitmachbox_result_tafel_section_adm_projekts_phase_path(projekt_phase) }
+  let(:back_path) { press_adm_projekts_projekt_path(projekt, anchor: "mitmachbox_result_tafel") }
   let(:save_path) { mitmachbox_result_tafel_adm_projekts_phase_path(projekt_phase) }
   let(:sources_path) { mitmachbox_result_sources_adm_projekts_phase_path(projekt_phase) }
   let(:preview_path) { mitmachbox_result_tafel_preview_adm_projekts_phase_path(projekt_phase) }
@@ -86,11 +87,11 @@ describe "Adm Mitmachbox result board", type: :request do
     section(body).at_css("[name='#{name}']")
   end
 
-  describe "the section in the Tafel tab" do
+  describe "the section" do
     it "shows the hint while no key figures are released" do
       allow(project_results).to receive(:result_tafel).and_return("available" => false, "limits" => limits)
 
-      get tab_path
+      get section_path
 
       expect(response).to have_http_status(:ok)
       expect(section(response.body).text).to include(t_res("title"), t_res("unavailable"))
@@ -100,7 +101,7 @@ describe "Adm Mitmachbox result board", type: :request do
     end
 
     it "offers the saved board with the platform's limits and the preview" do
-      get tab_path
+      get section_path
 
       body = response.body
       expect(field(body, "result_tafel[platform_header]")["value"]).to eq("Stadt Beispiel")
@@ -124,7 +125,7 @@ describe "Adm Mitmachbox result board", type: :request do
     end
 
     it "labels the empty option of the take-over select and tells where an overflow is named" do
-      get tab_path
+      get section_path
 
       select = section(response.body).at_css("select#result_tafel_take_over_0")
       expect(select.at_css("option[value='']").text.strip).to eq(t_res("take_over"))
@@ -150,7 +151,7 @@ describe "Adm Mitmachbox result board", type: :request do
                            "prefill" => { "dank" => "Danke an alle", "kennzahlen" => [{ "value" => "5", "label" => "Orte" }] })
       )
 
-      get tab_path
+      get section_path
 
       expect(field(response.body, "result_tafel[dank]")["value"]).to eq("Danke an alle")
       expect(section(response.body).css("input[name='result_tafel[kennzahlen][][value]']").first["value"]).to eq("5")
@@ -159,7 +160,7 @@ describe "Adm Mitmachbox result board", type: :request do
     it "warns when the key figures changed since the last save" do
       allow(project_results).to receive(:result_tafel).and_return(result_tafel.merge("stale" => true))
 
-      get tab_path
+      get section_path
 
       expect(section(response.body).text).to include(t_res("stale"))
     end
@@ -168,7 +169,7 @@ describe "Adm Mitmachbox result board", type: :request do
       let(:tafel_source) { "foil" }
 
       it "shows the result foil without header, picture or preview image" do
-        get tab_path
+        get section_path
 
         expect(section(response.body).at_css("a[href='#{pdf_path}?kind=foil']")["data-turbo"]).to eq("false")
 
@@ -188,7 +189,7 @@ describe "Adm Mitmachbox result board", type: :request do
                       { "survey_id" => 9, "title" => "Ohne Kernaussagen", "selectable" => false, "selected" => false }]
       )
 
-      get tab_path
+      get section_path
 
       boxes = section(response.body).css("input[name='survey_ids[]']")
       expect(section(response.body).text).to include(t_res("sources"))
@@ -202,7 +203,7 @@ describe "Adm Mitmachbox result board", type: :request do
         "sources" => [{ "survey_id" => 7, "title" => "Runde 1", "selectable" => true, "selected" => false }]
       )
 
-      get tab_path
+      get section_path
 
       boxes = section(response.body).css("input[name='survey_ids[]']")
       expect(boxes.map { |box| [box["value"], box["checked"].present?] }).to eq([["7", false]])
@@ -218,7 +219,7 @@ describe "Adm Mitmachbox result board", type: :request do
                       { "survey_id" => 8, "title" => "Runde 2", "selectable" => true, "selected" => false }]
       )
 
-      get tab_path
+      get section_path
 
       expect(section(response.body).css("input[name='survey_ids[]']").size).to eq(2)
     end
@@ -230,7 +231,7 @@ describe "Adm Mitmachbox result board", type: :request do
         "sources" => [{ "survey_id" => 7, "title" => "Runde 1", "selectable" => false, "selected" => false }]
       )
 
-      get tab_path
+      get section_path
 
       expect(section(response.body).css("input[name='survey_ids[]']")).to be_empty
     end
@@ -239,7 +240,7 @@ describe "Adm Mitmachbox result board", type: :request do
       allow(project_results).to receive(:result_tafel).and_return("available" => false, "limits" => limits)
       allow(project_results).to receive(:find).and_raise(Mitmachbox::ConnectionError.new)
 
-      get tab_path
+      get section_path
 
       expect(response).to have_http_status(:ok)
       expect(section(response.body).text).to include(t_res("unavailable"))
@@ -247,19 +248,46 @@ describe "Adm Mitmachbox result board", type: :request do
     end
 
     it "keeps a single selected survey out of the list while the board is available" do
-      get tab_path
+      get section_path
 
       expect(section(response.body).css("input[name='survey_ids[]']")).to be_empty
     end
 
-    it "keeps the tab when the platform does not answer for the board" do
+    it "keeps the frame when the platform does not answer for the board" do
       allow(project_results).to receive(:result_tafel).and_raise(Mitmachbox::ConnectionError.new)
 
-      get tab_path
+      get section_path
 
       expect(response).to have_http_status(:ok)
+      expect(Nokogiri::HTML(response.body).at_css("turbo-frame#mitmachbox_result_tafel")).to be_present
       expect(section(response.body).text).to include(t_res("unreachable"))
-      expect(response.body).to include(I18n.t("adm.projekts.phases.mitmachbox_tafel.source.title", locale: :de))
+    end
+
+    it "shows the message in the frame when the platform does not answer for the project" do
+      allow(projects).to receive(:find).and_raise(Mitmachbox::ConnectionError.new)
+
+      get section_path
+
+      expect(response).to have_http_status(:ok)
+      frame = Nokogiri::HTML(response.body).at_css("turbo-frame#mitmachbox_result_tafel")
+      expect(frame.at_css("[role=alert]")).to be_present
+      expect(section(response.body)).to be_nil
+    end
+
+    it "renders the frame without the layout, for the press page" do
+      get section_path
+
+      expect(response.body).not_to include("<html")
+      expect(Nokogiri::HTML(response.body).at_css("turbo-frame#mitmachbox_result_tafel #mitmachbox-result-tafel")).to be_present
+    end
+
+    it "shows the flash of a save in the frame" do
+      patch save_path, params: { result_tafel: { headline: "Ergebnis" } },
+                       headers: { "Turbo-Frame" => "mitmachbox_result_tafel" }
+
+      expect(response).to redirect_to(section_path)
+      follow_redirect!
+      expect(Nokogiri::HTML(response.body).at_css("turbo-frame#mitmachbox_result_tafel").text).to include(t_res("saved"))
     end
 
     it "escapes the platform's texts" do
@@ -267,20 +295,12 @@ describe "Adm Mitmachbox result board", type: :request do
         result_tafel.merge("figure_options" => [{ "value" => "1", "label" => "<b>x</b>", "survey_title" => "<i>t</i>" }])
       )
 
-      get tab_path
+      get section_path
 
       expect(response.body).not_to include("<b>x</b>")
       expect(response.body).not_to include("<i>t</i>")
     end
 
-    it "shows the shared hint in a second Mitmachbox phase" do
-      create(:mitmachbox_phase, projekt: projekt)
-
-      get tab_path
-
-      expect(response.body).to include(I18n.t("adm.projekts.phases.mitmachbox_tafel.shared_hint", locale: :de))
-      expect(section(response.body)).to be_present
-    end
   end
 
   describe "saving the board" do
@@ -300,7 +320,7 @@ describe "Adm Mitmachbox result board", type: :request do
                                        { "value" => "9", "label" => "Tage" }],
                       "naechste_schritte" => "Im Januar" }
       )
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(back_path)
       expect(flash[:notice]).to eq(t_res("saved"))
     end
 
@@ -360,7 +380,7 @@ describe "Adm Mitmachbox result board", type: :request do
 
       patch save_path, params: params
 
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(back_path)
       expect(flash[:alert]).to be_present
     end
 
@@ -378,12 +398,12 @@ describe "Adm Mitmachbox result board", type: :request do
       patch sources_path, params: { survey_ids: %w[7 8 x] }
 
       expect(project_results).to have_received(:update_sources).with(3, [7, 8])
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(back_path)
     end
 
     it "refuses an empty selection without calling the platform, which would take the board away" do
       patch sources_path
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(back_path)
       expect(flash[:alert]).to eq(t_res("sources_empty"))
 
       patch sources_path, params: { survey_ids: [] }
@@ -402,7 +422,7 @@ describe "Adm Mitmachbox result board", type: :request do
 
       patch sources_path, params: { survey_ids: %w[99] }
 
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(back_path)
       expect(flash[:alert]).to be_present
     end
   end
@@ -443,7 +463,7 @@ describe "Adm Mitmachbox result board", type: :request do
 
       get pdf_path
 
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(back_path)
       expect(flash[:alert]).to eq(I18n.t("adm.projekts.mitmachbox.errors.insights_not_approved", locale: :de))
     end
   end
@@ -472,7 +492,7 @@ describe "Adm Mitmachbox result board", type: :request do
     end
 
     it "offers the picture with box and the press photo with the delivered backdrops" do
-      get tab_path
+      get section_path
 
       block = photo(response.body)
       expect(block.text).to include(t_photo("title"), t_photo("box_image"), t_photo("box_image_hint"),
@@ -490,7 +510,7 @@ describe "Adm Mitmachbox result board", type: :request do
       let(:tafel_source) { "foil" }
 
       it "offers no picture with box" do
-        get tab_path
+        get section_path
 
         expect(photo(response.body).text).not_to include(t_photo("box_image"))
         expect(photo(response.body).text).to include(t_photo("press"))
@@ -503,7 +523,7 @@ describe "Adm Mitmachbox result board", type: :request do
                                             "message" => "<b>Erst die Tafel fertigstellen.</b>" }])
       )
 
-      get tab_path
+      get section_path
 
       expect(response.body).not_to include("<b>Erst die Tafel")
       expect(photo(response.body).text).to include("<b>Erst die Tafel fertigstellen.</b>")
@@ -513,7 +533,7 @@ describe "Adm Mitmachbox result board", type: :request do
     it "leaves no block while the board is unavailable" do
       allow(project_results).to receive(:result_tafel).and_return("available" => false, "limits" => limits)
 
-      get tab_path
+      get section_path
 
       expect(photo(response.body)).to be_nil
       expect(project_results).not_to have_received(:social_graphics)
@@ -551,7 +571,7 @@ describe "Adm Mitmachbox result board", type: :request do
 
       get press_photo_path
 
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(back_path)
       expect(flash[:alert]).to include("„am Rathaus“")
     end
 
@@ -563,7 +583,7 @@ describe "Adm Mitmachbox result board", type: :request do
         Mitmachbox::ApiError.new("x", http_status: 503, api_code: "graphic_unavailable")
       )
       get box_image_path
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(back_path)
       expect(flash[:alert]).to eq(I18n.t("adm.projekts.mitmachbox.errors.file_unavailable", locale: :de))
 
       get press_photo_path

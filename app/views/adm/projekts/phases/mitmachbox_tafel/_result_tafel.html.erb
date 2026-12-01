@@ -7,7 +7,7 @@
              .select { |source| source.is_a?(Hash) && source["selectable"] } %>
 <% show_sources = sources.size > 1 || (sources.any? && sources.none? { |source| source["selected"].present? }) %>
 
-<section class="mt-5" id="mitmachbox-result-tafel" aria-labelledby="result-tafel-title">
+<section class="mb-5" id="mitmachbox-result-tafel" aria-labelledby="result-tafel-title">
   <h2 id="result-tafel-title" class="kern-title kern-title--small fs-4 mb-3"><%= t("#{scope}.#{foil ? 'title_foil' : 'title'}") %></h2>
 
   <% if @result_tafel_unreachable %>

@@ -99,7 +99,15 @@ module Adm::Projekts::MitmachboxTafelActions
     end
 
     client = mitmachbox_client
-    client.projects.update(tafel_project_id(client), attributes)
+    id = tafel_project_id(client)
+    # The platform switches to a finished board only with its PDF (no_upload)
+    # and switches by itself when one is uploaded: until then the tab only
+    # shows the upload, the designed board stays in force.
+    if attributes[:tafel_source] == "upload" && client.projects.find(id)["tafel_upload"].blank?
+      redirect_to mitmachbox_tafel_adm_projekts_phase_path(@projekt_phase, choose: "upload") and return
+    end
+
+    client.projects.update(id, attributes)
 
     redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.saved")
   rescue Mitmachbox::Error => e
@@ -228,19 +236,24 @@ module Adm::Projekts::MitmachboxTafelActions
     rescue Mitmachbox::Error => e
       raise unless tafel_order_maybe_placed?(e)
 
-      redirect_to tafel_tab_path, alert: t("adm.projekts.phases.mitmachbox_tafel.orders.maybe_created") and return
+      redirect_to tafel_order_return_path, alert: t("adm.projekts.phases.mitmachbox_tafel.orders.maybe_created") and return
     end
 
-    redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.orders.created",
-                                          number: order["number"], email: current_user.email)
+    redirect_to tafel_order_return_path, notice: t("adm.projekts.phases.mitmachbox_tafel.orders.created",
+                                                   number: order["number"], email: current_user.email)
   rescue Mitmachbox::Error => e
-    redirect_to tafel_tab_path, alert: tafel_error_alert(e)
+    redirect_to tafel_order_return_path, alert: tafel_error_alert(e)
   end
 
   private
 
     def tafel_tab_path
       mitmachbox_tafel_adm_projekts_phase_path(@projekt_phase)
+    end
+
+    # The result board is ordered from its section on the press page.
+    def tafel_order_return_path
+      params[:result] == "1" ? result_tafel_return_path : tafel_tab_path
     end
 
     # Turbo 8 marks its link prefetch with X-Sec-Purpose, browsers their own
@@ -304,7 +317,6 @@ module Adm::Projekts::MitmachboxTafelActions
       @tafel_order_result = false
       @tafel_order_failure = order_failure
       @tafel_order_open = order_failure.present?
-      load_result_tafel(project)
     end
 
     # The previous orders and the platform's options, loaded once per page
@@ -370,9 +382,12 @@ module Adm::Projekts::MitmachboxTafelActions
     def render_tafel_order_failure(project, form, lines, result: false)
       @breadcrumbs = mitmachbox_breadcrumbs(t("adm.projekts.phases.mitmachbox_tafel.title"))
       prepare_tafel(project, order_form: form, order_failure: lines)
-      return redirect_to(tafel_tab_path, alert: Array(lines).join(" ")) if result && !tafel_result_dialog?(project)
+      load_result_tafel(project) if result
+      return redirect_to(result_tafel_return_path, alert: Array(lines).join(" ")) if result && !tafel_result_dialog?(project)
 
       @tafel_order_result = result
+      return render_result_tafel_section(status: :unprocessable_entity) if result
+
       render :mitmachbox_tafel
     end
 

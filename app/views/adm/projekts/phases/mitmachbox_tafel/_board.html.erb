@@ -1,6 +1,12 @@
 <% scope = "adm.projekts.phases.mitmachbox_tafel" %>
-<% source = @tafel_project["tafel_source"].to_s %>
+<% saved_source = @tafel_project["tafel_source"].to_s %>
+<%# A designed board where "Fertige Tafel hochladen" was chosen: the upload shows, the design stays in force until a PDF is accepted. %>
+<% upload_chosen = saved_source == "design" && params[:choose] == "upload" %>
+<% source = upload_chosen ? "upload" : saved_source %>
 <% foil = source == "foil" %>
+<% design = source == "design" %>
+<% number = 0 %>
+<% section_title = ->(text) { number += 1; "#{number}. #{text}" } %>
 
 <div class="d-flex flex-column gap-3 mb-4">
   <% if @tafel_shared %>
@@ -24,28 +30,39 @@
   <% end %>
 </div>
 
-<%= render "adm/projekts/phases/mitmachbox_tafel/source", scope: scope, source: source %>
+<%# Numbered sections like the platform's Tafel tab; the preview stays in view on the right. %>
+<div class="kern-row">
+  <div class="kern-col-12 kern-col-md-7 mb-5" data-controller="adm--mitmachbox-tafel">
+    <section class="mb-5" aria-labelledby="tafel-section-source">
+      <h2 id="tafel-section-source" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.source.title")) %></h2>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/source", scope: scope, source: source %>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/foil_source", scope: scope if foil %>
+    </section>
 
-<div class="kern-row mt-5">
-  <div class="kern-col-12 kern-col-md-7 mb-5">
-    <%# The platform switches to an upload only with a stored file, so the form is offered next to the design and the foil as well. %>
-    <% if source == "design" %>
-      <%= render "adm/projekts/phases/mitmachbox_tafel/design_form", scope: scope %>
-      <%= render "adm/projekts/phases/mitmachbox_tafel/assets", scope: scope %>
-      <%= render "adm/projekts/phases/mitmachbox_tafel/upload", scope: scope, kind: "tafel", upload: @tafel_project["tafel_upload"] %>
-    <% elsif foil %>
-      <%= render "adm/projekts/phases/mitmachbox_tafel/foil_source", scope: scope %>
-      <%= render "adm/projekts/phases/mitmachbox_tafel/upload", scope: scope, kind: "foil", upload: @tafel_project["foil_upload"] %>
+    <% if design %>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/design_form", scope: scope, section_title: section_title %>
     <% else %>
-      <%= render "adm/projekts/phases/mitmachbox_tafel/upload", scope: scope, kind: "tafel", upload: @tafel_project["tafel_upload"] %>
+      <hr class="kern-divider mb-5" aria-hidden="true" />
+      <%= render "adm/projekts/phases/mitmachbox_tafel/upload", scope: scope, kind: foil ? "foil" : "tafel",
+                 upload: @tafel_project[foil ? "foil_upload" : "tafel_upload"], section_title: section_title,
+                 pending: upload_chosen %>
     <% end %>
+
+    <hr class="kern-divider mb-5" aria-hidden="true" />
+    <%= render "adm/projekts/phases/mitmachbox_tafel/print", scope: scope, foil: foil, section_title: section_title %>
   </div>
 
   <div class="kern-col-12 kern-col-md-5 mb-5">
-    <%= render "adm/projekts/phases/mitmachbox_tafel/preview", scope: scope, foil: foil %>
+    <div style="position: sticky; top: 1rem;">
+      <%= render "adm/projekts/phases/mitmachbox_tafel/preview", scope: scope, foil: foil %>
+    </div>
   </div>
 </div>
 
-<%= render "adm/projekts/phases/mitmachbox_tafel/orders", scope: scope %>
-
-<%= render "adm/projekts/phases/mitmachbox_tafel/result_tafel" %>
+<%# The design fields sit in their sections between other forms (draft, picture upload), so they join this form by its id. %>
+<%# Without Turbo: a platform refusal comes back as the rendered page (200), which Turbo Drive drops for a form. %>
+<% if design %>
+  <%= form_with url: mitmachbox_tafel_design_adm_projekts_phase_path(@projekt_phase), method: :patch,
+        id: "mitmachbox_tafel_design", data: { turbo: false } do %>
+  <% end %>
+<% end %>

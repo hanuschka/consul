@@ -29,4 +29,13 @@
       <p><%= t(".no_evaluation") %></p>
     </div>
   <% end %>
+
+  <%# The Mitmachbox result board, loaded from its phase when it scrolls into view. %>
+  <% if @result_tafel_phase %>
+    <%= turbo_frame_tag Adm::Projekts::MitmachboxResultTafelActions::RESULT_TAFEL_FRAME,
+          src: mitmachbox_result_tafel_section_adm_projekts_phase_path(@result_tafel_phase), loading: :lazy,
+          class: "d-block mt-5" do %>
+      <p class="kern-body kern-body--muted"><%= t(".result_tafel_loading") %></p>
+    <% end %>
+  <% end %>
 </div>

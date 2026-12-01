@@ -86,6 +86,7 @@ namespace :adm do
         post :mitmachbox_tafel_upload
         delete :mitmachbox_tafel_upload
         post :mitmachbox_tafel_order
+        get :mitmachbox_result_tafel_section
         patch :mitmachbox_result_tafel
         patch :mitmachbox_result_sources
         get :mitmachbox_result_tafel_preview

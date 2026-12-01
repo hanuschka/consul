@@ -1,0 +1,23 @@
+<%# The last section: the files for the print shop, the print order and where the result board went (press page, as on the platform). %>
+<% file_params = foil ? { kind: "foil" } : {} %>
+
+<section class="mb-5" aria-labelledby="tafel-section-print">
+  <h2 id="tafel-section-print" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.print.title")) %></h2>
+  <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.print.#{foil ? "foil_hint" : "hint"}") %></p>
+
+  <div class="d-flex flex-wrap gap-2 mb-5">
+    <%= kern_link_button mitmachbox_tafel_pdf_adm_projekts_phase_path(@projekt_phase, **file_params),
+          text: t("#{scope}.download.#{foil ? 'foil_pdf' : 'pdf'}"), icon: "download", style: :primary,
+          data: { turbo: false } %>
+    <%= kern_link_button mitmachbox_tafel_template_adm_projekts_phase_path(@projekt_phase, **file_params),
+          text: t("#{scope}.download.#{foil ? 'foil_template' : 'template'}"), icon: "download", style: :secondary,
+          data: { turbo: false } %>
+  </div>
+
+  <%= render "adm/projekts/phases/mitmachbox_tafel/orders", scope: scope %>
+
+  <p class="kern-body mb-0">
+    <%= t("#{scope}.print.result_hint") %>
+    <%= link_to t("#{scope}.print.result_link"), press_adm_projekts_projekt_path(@projekt_phase.projekt, anchor: "mitmachbox_result_tafel") %>
+  </p>
+</section>

@@ -406,6 +406,7 @@ de:
             design: Tafel gestalten
             upload: Fertige Tafel hochladen
             foil: Folie für die Dauertafel
+            legend: 'Wie entsteht die Tafel? Die Auswahl wird sofort gespeichert.'
           fields:
             title: Texte
             platform_header: Kopfzeile
@@ -418,9 +419,12 @@ de:
             counter: "%{count} von %{max} Zeichen"
           style:
             title: Stil
+            change: Ändern
+            choose: Stil wählen
             missing: Bitte einen Stil wählen.
           colors:
             title: Farben
+            hint: 'Haupt- und Zweitfarbe bestimmen die Farben der Tafel, die Zweitfarbe ist optional. Am besten die Farben aus dem Erscheinungsbild der Kommune übernehmen, als Wert im Format #rrggbb oder über das Farbfeld.'
             primary: Hauptfarbe
             secondary: Zweitfarbe (optional)
           assets:
@@ -438,6 +442,7 @@ de:
             too_large: Die Datei ist größer als 10 MB.
             wrong_type: Bitte eine Datei im Format PNG, JPEG oder SVG auswählen.
           save: Speichern
+          save_hint: 'Speichert Farben, Stil, Logo, Bild und Texte auf einmal.'
           preview:
             title: Vorschau
             unavailable: Die Vorschau ist gerade nicht verfügbar.
@@ -449,10 +454,12 @@ de:
             foil_pdf: Folie als PDF herunterladen
             foil_template: Vorlage für Agenturen herunterladen
           upload:
+            hint: 'Hier das fertige PDF der Agentur hochladen, höchstens 50 MB. Geprüft werden Beschnitt, Farben und QR-Code, das Ergebnis steht darunter. Weist die Prüfung eine neue Datei ab, bleibt die bisherige erhalten.'
             file: PDF-Datei
             submit: Hochladen und prüfen
             remove: Entfernen
             report_title: Prüfbericht
+            pending: Bis ein PDF die Prüfung besteht, bleibt die gestaltete Tafel gültig.
             bleed_yes: Beschnitt vorhanden
             bleed_no: Ohne Beschnitt
             converted: In CMYK umgewandelt
@@ -464,11 +471,19 @@ de:
             generated: Folie erzeugen
             upload: Eigene Folie hochladen
           draft:
+            title: Entwurf mit KI
+            hint: 'Die KI schlägt aus der Projektseite und den Fragen der Umfrage Kopfzeile, Überschrift, Thema, Leitfragen, Hinweis und Dauer vor, dazu einen Stil. Die Adresse auf der Tafel bleibt, gespeichert wird erst mit „Speichern“.'
             button: Texte mit KI entwerfen
             applied: Entwurf eingesetzt. Bitte prüfen und speichern.
             unavailable: Die KI ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
           shared_hint: Gilt für alle Mitmachbox-Phasen dieses Projekts.
           defaults_applied: Die Tafel ist mit Farbe, Bildern und Texten der Projektseite vorbelegt.
+          print:
+            title: Druck
+            hint: 'Das PDF ist die druckfertige Tafel für jede Druckerei. Gestaltet eine Agentur die Tafel, bekommt sie die Vorlage: Sie zeigt das Wechselfeld, den Bereich der Box und die Bohrungen.'
+            foil_hint: 'Das PDF ist die druckfertige Folie für jede Druckerei. Gestaltet eine Agentur die Folie, bekommt sie die Vorlage: Sie zeigt Beschnitt, Nutzrand, Ecken und das Feld für den QR-Code.'
+            result_hint: Ergebnis-Tafel und Foto mit Box stehen unter
+            result_link: Presse & Veröffentlichung
           orders:
             title: Druck bestellen
             button_tafel: Tafel bestellen

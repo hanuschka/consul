@@ -107,6 +107,45 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
     end
   end
 
+  describe "the Mitmachbox result board" do
+    it "loads the board of the first Mitmachbox phase with a survey into a lazy frame" do
+      allow(Mitmachbox).to receive(:configured?).and_return(true)
+      create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: nil)
+      phase = create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: 7)
+      create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: 8)
+
+      get path
+
+      frame = page.find("turbo-frame#mitmachbox_result_tafel")
+      expect(frame["src"]).to eq mitmachbox_result_tafel_section_adm_projekts_phase_path(phase)
+      expect(frame["loading"]).to eq "lazy"
+      expect(frame).to have_text t_de("result_tafel_loading")
+    end
+
+    it "shows the frame without a completed evaluation too" do
+      allow(Mitmachbox).to receive(:configured?).and_return(true)
+      evaluation.destroy!
+      create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: 7)
+
+      get path
+
+      expect(page).to have_css("turbo-frame#mitmachbox_result_tafel")
+    end
+
+    it "shows no frame without a Mitmachbox survey or without the integration" do
+      allow(Mitmachbox).to receive(:configured?).and_return(true)
+      create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: nil)
+
+      get path
+      expect(page).to have_no_css("turbo-frame#mitmachbox_result_tafel")
+
+      create(:mitmachbox_phase, projekt: projekt, mitmachbox_survey_id: 7)
+      allow(Mitmachbox).to receive(:configured?).and_return(false)
+      get path
+      expect(page).to have_no_css("turbo-frame#mitmachbox_result_tafel")
+    end
+  end
+
   describe "without a completed evaluation" do
     let(:evaluation_status) { :processing }
 

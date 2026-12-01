@@ -68,7 +68,7 @@ describe "Adm Mitmachbox settings tab", type: :request do
       allow(Ai::Settings).to receive(:ai_available?).and_return(true)
       html = tab.native.to_html
       online = html.index(I18n.t("projekt_phase_setting.mitmachbox_phase.feature.general.answer_survey_online", locale: :de))
-      box = html.index("Teilnahmezahlen auf der Box nach dem Danke zeigen")
+      box = html.index("Teilnahmezahlen auf der Box zeigen")
       ai = html.index("Freitexte mit KI auswerten")
       protection = html.index(mitmachbox_protection_adm_projekts_phase_path(projekt_phase))
 
@@ -128,7 +128,7 @@ describe "Adm Mitmachbox settings tab", type: :request do
 
   describe "box participation numbers" do
     it "offers the toggle with its German label" do
-      expect(tab).to have_text("Teilnahmezahlen auf der Box nach dem Danke zeigen")
+      expect(tab).to have_text("Teilnahmezahlen auf der Box zeigen")
     end
 
     it "sends box_participation to the platform and returns to the settings tab" do
@@ -207,14 +207,40 @@ describe "Adm Mitmachbox settings tab", type: :request do
       let(:locked) { true }
       let(:protection) { "confirmation" }
 
-      it "disables the inputs and says why" do
+      it "shows the current value read-only with the reason, and no form or disabled input" do
         page = tab
 
-        expect(page).to have_field("Offen", type: "radio", disabled: true)
-        expect(page).to have_field("Bestätigung", type: "radio", disabled: true)
-        expect(page).to have_field("Teilnahmecodes", type: "radio", disabled: true)
-        expect(page).to have_field("Unbestätigte Antworten mitzählen", type: "checkbox", disabled: true)
-        expect(page).to have_text("Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.")
+        expect(page).to have_css("p.kern-body.fw-semibold", text: "Bestätigung")
+        expect(page).to have_css("p.kern-body--small .material-symbols-outlined", text: "lock")
+        expect(page).to have_css("p.kern-body--small", text: "Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.")
+        expect(page).not_to have_css("form[action='#{mitmachbox_protection_adm_projekts_phase_path(projekt_phase)}']")
+        expect(page).not_to have_css("input[disabled]")
+        expect(page).not_to have_field("Offen", type: "radio")
+        expect(page).not_to have_field("Unbestätigte Antworten mitzählen", type: "checkbox")
+        expect(page).not_to have_text("Unbestätigte Antworten zählen mit")
+      end
+
+      context "with unconfirmed answers counted" do
+        let(:project) do
+          { "id" => 3, "duplicate_protection" => protection, "count_unconfirmed" => true,
+            "duplicate_protection_locked" => true }
+        end
+
+        it "says so in one line" do
+          expect(tab).to have_css("p.kern-body", text: "Unbestätigte Antworten zählen mit")
+        end
+      end
+    end
+
+    context "when the survey is not running" do
+      it "shows the form with radios, checkbox and save button, and no lock text" do
+        page = tab
+
+        expect(page).to have_css("form[action='#{mitmachbox_protection_adm_projekts_phase_path(projekt_phase)}']")
+        expect(page).to have_field("Offen", type: "radio", disabled: false)
+        expect(page).to have_field("Unbestätigte Antworten mitzählen", type: "checkbox", disabled: false)
+        expect(page).to have_css("button", text: "Speichern")
+        expect(page).not_to have_text("Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.")
       end
     end
 
@@ -235,6 +261,29 @@ describe "Adm Mitmachbox settings tab", type: :request do
         follow_redirect!
         expect(response.body).to include("Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.")
       end
+    end
+  end
+
+  describe "row layout" do
+    let(:protection) { "codes" }
+
+    it "draws every row like the plain switches: title line, description and control columns, divider" do
+      page = tab
+
+      row_titles = page.all(".kern-title--small.mb-3").map(&:text)
+      expect(row_titles).to include("Teilnahmezahlen auf der Box", "Schutz vor Mehrfachstimmen", "Teilnahmecodes")
+      expect(page).to have_css(".kern-row .kern-col-md-5 p.kern-body.mb-3.mb-md-0", text: "Die Box zeigt nach dem Danke")
+      expect(page).to have_css(".kern-row .kern-col-md-10 hr.kern-divider")
+    end
+
+    it "uses the lengthened texts" do
+      expect(I18n.t("adm.projekts.phases.mitmachbox_overview.box_participation_text", locale: :de))
+        .to eq "Die Box zeigt nach dem Danke, wie viele Personen schon mitgemacht haben. " \
+               "Das macht sichtbar, dass die Beteiligung lebt, und lädt Vorbeigehende ein, ebenfalls mitzumachen."
+      expect(I18n.t("adm.projekts.phases.mitmachbox_overview.box_participation_label", locale: :de))
+        .to eq "Teilnahmezahlen auf der Box zeigen"
+      expect(I18n.t("adm.projekts.phases.mitmachbox_overview.codes_summary", total: 2, used: 1, device: 0, web: 1, locale: :en))
+        .to eq "2 codes, 1 used (box 0, online 1)"
     end
   end
 
@@ -443,8 +492,8 @@ describe "Adm Mitmachbox settings tab", type: :request do
 
         expect(page).to have_css("button", text: "Codes erzeugen")
         expect(page).to have_field("count", type: "number")
-        expect(page).to have_text("150")
-        expect(page).to have_text("12")
+        expect(page).to have_css("p.kern-body", text: "150 Codes, davon 12 verwendet (Box 5, online 7)")
+        expect(page).not_to have_text("Codes insgesamt")
         [1, 2].each do |batch|
           expect(page).to have_css("a[href='#{mitmachbox_access_code_pdf_adm_projekts_phase_path(projekt_phase, batch: batch)}']",
                                    text: "PDF herunterladen")
@@ -534,44 +583,12 @@ describe "Adm Mitmachbox settings tab", type: :request do
   end
 
   describe "ending the survey" do
-    let(:archive_path) { mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "archived") }
+    it "is not offered here, it lives on the overview" do
+      page = tab
 
-    def t_survey(key)
-      I18n.t("adm.projekts.phases.mitmachbox_survey.#{key}", locale: :de)
-    end
-
-    it "offers archiving at the very bottom as its own section with the confirm text" do
-      html = tab.native.to_html
-      page = Capybara.string(html)
-      form = page.find("form[action='#{archive_path}']")
-
-      expect(page).to have_css("h2", text: "Umfrage beenden")
-      expect(page).to have_text(t_survey("archive_row_text"))
-      expect(form).to have_css("button.kern-btn--danger.kern-btn--secondary", text: "Umfrage archivieren")
-      expect(form["data-turbo-confirm"]).to eq t_survey("archive_confirm")
-      expect(html.index("Umfrage beenden")).to be > html.index(mitmachbox_protection_adm_projekts_phase_path(projekt_phase))
-      expect(page).not_to have_css(".kern-badge--danger")
-    end
-
-    context "when the survey is already archived" do
-      before { survey["state"] = "archived" }
-
-      it "does not offer it again" do
-        page = tab
-
-        expect(page).not_to have_text("Umfrage beenden")
-        expect(page).not_to have_css("form[action='#{archive_path}']")
-      end
-    end
-
-    it "archives and comes back to this tab" do
-      allow(surveys).to receive(:update_state)
-      allow(Mitmachbox::PublicSurveyService).to receive(:expire!)
-
-      patch archive_path
-
-      expect(surveys).to have_received(:update_state).with(survey_id, "archived")
-      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
+      expect(page).not_to have_text("Umfrage archivieren")
+      expect(page).not_to have_text("Umfrage beenden")
+      expect(page).not_to have_css("form[action='#{mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "archived")}']")
     end
   end
 

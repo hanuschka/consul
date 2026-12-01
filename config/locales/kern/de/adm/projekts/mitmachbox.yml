@@ -18,28 +18,28 @@ de:
           schedule_change: Laufzeit ändern
           save_button: Speichern
           box_participation_title: Teilnahmezahlen auf der Box
-          box_participation_text: Die Box zeigt nach dem Danke, wie viele Personen schon mitgemacht haben.
-          box_participation_label: Teilnahmezahlen auf der Box nach dem Danke zeigen
+          box_participation_text: Die Box zeigt nach dem Danke, wie viele Personen schon mitgemacht haben. Das macht sichtbar, dass die Beteiligung lebt, und lädt Vorbeigehende ein, ebenfalls mitzumachen.
+          box_participation_label: Teilnahmezahlen auf der Box zeigen
           preview_title: Vorschau
           preview_text: Zeigt die Umfrage in einem neuen Tab so, wie Teilnehmende sie sehen. Die Vorschau nutzt den aktuellen Bearbeitungsstand der Fragen, so lassen sich Texte und Reihenfolge schon vor dem Veröffentlichen prüfen.
           preview_button: Vorschau öffnen
           protection_title: Schutz vor Mehrfachstimmen
-          protection_text: Legt fest, wer mitzählt und wie verhindert wird, dass jemand mehrfach abstimmt.
+          protection_text: "Legt fest, wer mitzählt und wie verhindert wird, dass jemand mehrfach abstimmt: offen für alle, mit Bestätigung über ein Konto oder mit Teilnahmecodes. Ändern lässt sich das nur, solange die Umfrage nicht läuft."
           protection_levels:
             open: Offen
             confirmation: Bestätigung
             codes: Teilnahmecodes
           protection_confirmation_hint: Gezählt werden Antworten von angemeldeten Personen; je nach Einstellung nur verifizierte.
           protection_count_unconfirmed: Unbestätigte Antworten mitzählen
+          protection_count_unconfirmed_on: Unbestätigte Antworten zählen mit
           confirmation_title: Wer gilt als bestätigt
-          confirmation_text: Bestimmt, welche Konten bei der Stufe Bestätigung zählen.
+          confirmation_text: "Bestimmt, welche Konten bei der Stufe Bestätigung zählen: alle registrierten Konten oder nur verifizierte. Die Auswahl gilt für Antworten angemeldeter Personen."
           confirmation_levels:
             registered: registriert
             verified: verifiziert
           codes_title: Teilnahmecodes
-          codes_text: Mit einem Code kann eine Person einmal teilnehmen. Laden Sie die Codes als PDF herunter und geben Sie sie aus.
-          codes_total: "Codes insgesamt: %{total}"
-          codes_used: "Verwendet: %{used} (Box: %{device}, online: %{web})"
+          codes_text: Mit einem Code kann eine Person einmal teilnehmen. Laden Sie die Codes als PDF herunter und geben Sie sie aus. Stapel, aus denen noch kein Code verwendet wurde, lassen sich wieder löschen.
+          codes_summary: "%{total} Codes, davon %{used} verwendet (Box %{device}, online %{web})"
           codes_count_label: "Anzahl (1 bis %{max})"
           codes_create_button: Codes erzeugen
           codes_no_batches: Noch keine Codes erzeugt.
@@ -195,7 +195,6 @@ de:
           publish_confirm_first: Die Fragen werden auf die Boxen übertragen. Danach ändern Sie sie wieder über diesen Tab.
           publish_confirm_while_open: Die Umfrage läuft gerade; Antworten zu geänderten Fragen werden getrennt gezählt.
           no_questions: Noch keine Fragen vorhanden.
-          end_section_title: Umfrage beenden
           archive_row_title: Umfrage archivieren
           archive_row_text: Beendet die Umfrage und blendet sie aus den aktiven Listen aus. Eine archivierte Umfrage lässt sich in der Verwaltung nicht wieder öffnen. Archivieren Sie erst, wenn die Beteiligung abgeschlossen und ausgewertet ist.
           table:

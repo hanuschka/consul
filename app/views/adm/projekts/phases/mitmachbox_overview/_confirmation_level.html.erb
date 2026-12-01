@@ -3,7 +3,7 @@
                 text: t("adm.projekts.phases.mitmachbox_overview.confirmation_text") } do %>
   <%= form_with url: mitmachbox_confirmation_level_adm_projekts_phase_path(@projekt_phase), method: :patch do %>
     <fieldset class="kern-fieldset">
-      <legend class="kern-label mb-3"><%= t("adm.projekts.phases.mitmachbox_overview.confirmation_title") %></legend>
+      <legend class="kern-label kern-sr-only"><%= t("adm.projekts.phases.mitmachbox_overview.confirmation_title") %></legend>
       <div class="kern-fieldset__body">
         <% ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVELS.each do |level| %>
           <div class="kern-form-check">

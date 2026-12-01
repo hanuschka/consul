@@ -18,28 +18,28 @@ en:
           schedule_change: Change duration
           save_button: Save
           box_participation_title: Participation numbers on the box
-          box_participation_text: After the thank-you, the box shows how many people have already taken part.
-          box_participation_label: Show participation numbers on the box after the thank-you
+          box_participation_text: After the thank-you screen the box shows how many people have taken part. This makes visible that the participation is alive and invites passers-by to join in.
+          box_participation_label: Show participation figures on the box
           preview_title: Preview
           preview_text: Shows the survey in a new tab the way participants see it. The preview uses the current editing state of the questions, so texts and order can be checked before publishing.
           preview_button: Open preview
           protection_title: Protection against repeat votes
-          protection_text: Sets who counts and how the survey prevents someone from voting more than once.
+          protection_text: "Sets who counts and how repeat voting is prevented: open to everyone, confirmed via an account, or with participation codes. It can only be changed while the survey is not running."
           protection_levels:
             open: Open
             confirmation: Confirmation
             codes: Participation codes
           protection_confirmation_hint: Answers from signed-in people are counted; depending on the setting, only verified ones.
           protection_count_unconfirmed: Also count unconfirmed answers
+          protection_count_unconfirmed_on: Unconfirmed answers are counted
           confirmation_title: Who counts as confirmed
-          confirmation_text: Sets which accounts count at the Confirmation level.
+          confirmation_text: "Sets which accounts count at the Confirmation level: all registered accounts or only verified ones. The choice applies to answers from signed-in people."
           confirmation_levels:
             registered: registered
             verified: verified
           codes_title: Participation codes
-          codes_text: With a code, one person can take part once. Download the codes as a PDF and hand them out.
-          codes_total: "Codes in total: %{total}"
-          codes_used: "Used: %{used} (box: %{device}, online: %{web})"
+          codes_text: With a code, one person can take part once. Download the codes as a PDF and hand them out. Batches from which no code has been used yet can be deleted again.
+          codes_summary: "%{total} codes, %{used} used (box %{device}, online %{web})"
           codes_count_label: "Number (1 to %{max})"
           codes_create_button: Create codes
           codes_no_batches: No codes created yet.
@@ -195,7 +195,6 @@ en:
           publish_confirm_first: The questions are transferred to the boxes. Afterwards you change them again via this tab.
           publish_confirm_while_open: The survey is currently running; answers to changed questions are counted separately.
           no_questions: No questions yet.
-          end_section_title: End survey
           archive_row_title: Archive survey
           archive_row_text: Ends the survey and hides it from active lists. An archived survey cannot be reopened in the administration. Only archive once participation has finished and been evaluated.
           table:

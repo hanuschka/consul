@@ -75,7 +75,6 @@
       <p class="kern-body kern-body--small mt-2 mb-0"><%= t("#{scope}.open_requires_published_hint") %></p>
     <% end %>
   <% end %>
-  <hr class="kern-divider mb-4" aria-hidden="true" />
 
   <%= render layout: row, locals: { title: t("#{overview_scope}.schedule_row_title"), text: t("#{overview_scope}.schedule_row_text") } do %>
     <p class="kern-body fw-semibold mb-2"><%= schedule_text %></p>
@@ -84,7 +83,6 @@
           icon: "edit_calendar",
           style: :secondary %>
   <% end %>
-  <hr class="kern-divider mb-4" aria-hidden="true" />
 
   <%= render layout: row, locals: { title: t("#{overview_scope}.preview_title"), text: t("#{overview_scope}.preview_text") } do %>
     <%= kern_link_button mitmachbox_preview_adm_projekts_phase_path(@projekt_phase),
@@ -94,7 +92,6 @@
           target: "_blank",
           rel: "noopener" %>
   <% end %>
-  <hr class="kern-divider mb-4" aria-hidden="true" />
 
   <%= render layout: row, locals: { title: t("#{rounds_scope}.title"), text: t("#{rounds_scope}.intro") } do %>
     <% steps = series.empty? ? [{ "id" => @survey["id"], "round_number" => @survey["round_number"] || 1 }] : series %>
@@ -174,6 +171,20 @@
     <%# Rare repair case: the last round has no phase here, so there is no button to go there. %>
     <% if !last_round && later_phase.nil? %>
       <p class="kern-body kern-body--small mt-2 mb-0"><%= t("#{rounds_scope}.later_round", n: series.last["round_number"]) %></p>
+    <% end %>
+  <% end %>
+
+  <% unless archived %>
+    <%= render layout: row, locals: { title: t("#{scope}.archive_row_title"), text: t("#{scope}.archive_row_text") } do %>
+      <%= form_with url: mitmachbox_survey_state_adm_projekts_phase_path(@projekt_phase, state: "archived"),
+            method: :patch,
+            data: { turbo_confirm: t("#{scope}.archive_confirm") } do %>
+        <%= kern_button type: :submit,
+              text: t("#{scope}.archive_button"),
+              icon: "archive",
+              style: :danger,
+              class: "kern-btn--secondary" %>
+      <% end %>
     <% end %>
   <% end %>
 </section>

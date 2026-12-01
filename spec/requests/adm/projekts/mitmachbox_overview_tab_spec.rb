@@ -127,21 +127,21 @@ describe "Adm Mitmachbox overview tab", type: :request do
       expect(response).to redirect_to(mitmachbox_questions_adm_projekts_phase_path(projekt_phase))
     end
 
-    it "sends archiving back to the settings tab, where it is offered" do
+    it "sends archiving back to the overview" do
       allow(surveys).to receive(:update_state)
 
       patch mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "archived")
 
       expect(surveys).to have_received(:update_state).with(projekt_phase.mitmachbox_survey_id, "archived")
-      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
     end
 
-    it "sends a failed archiving back to the settings tab too" do
+    it "sends a failed archiving back to the overview too" do
       allow(surveys).to receive(:update_state).and_raise(platform_error("project_archived"))
 
       patch mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "archived")
 
-      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
     end
 
     it "sends an invalid state back to the overview" do
@@ -179,13 +179,14 @@ describe "Adm Mitmachbox overview tab", type: :request do
       expect(I18n.t("adm.projekts.phases.mitmachbox_survey.responses_count", count: 2, locale: :de)).to eq "2 Antworten"
     end
 
-    it "shows status, Laufzeit, Vorschau and Runden as rows with the explanation left and the button right" do
+    it "shows status, Laufzeit, Vorschau, Runden and Archivieren as rows with the explanation left and the button right" do
       page = tab
 
-      expect(page.all(".kern-title--small.mb-0").map(&:text)).to eq [
+      expect(page.all(".kern-title--small.mb-3").map(&:text)).to eq [
         t_tab("status_row_title"), t_overview("schedule_row_title"),
-        t_overview("preview_title"), t_rounds("title")
+        t_overview("preview_title"), t_rounds("title"), t_tab("archive_row_title")
       ]
+      expect(page).to have_css(".kern-row .kern-col-md-10 hr.kern-divider")
       expect(page).to have_text(t_overview("schedule_row_text"))
       expect(page).to have_text(t_overview("preview_text"))
       expect(page).to have_text(t_rounds("intro"))
@@ -217,7 +218,6 @@ describe "Adm Mitmachbox overview tab", type: :request do
 
       expect(page).not_to have_css(".kern-badge--small")
       expect(page).not_to have_css(".kern-card")
-      expect(page).not_to have_text(t_tab("archive_row_text"))
       %w[survey_scope_pill survey_scope_note].each do |key|
         expect(I18n).not_to exist("adm.projekts.phases.mitmachbox_survey.#{key}", :de)
       end
@@ -235,12 +235,16 @@ describe "Adm Mitmachbox overview tab", type: :request do
         .to include("Antworten, Boxen und Laufzeit werden nicht übernommen")
     end
 
-    it "leaves archiving to the settings tab" do
+    it "offers archiving as the last row, with the confirm text and a danger-secondary button, without card or header" do
       page = tab
+      archive_path = mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "archived")
+      form = page.find("form[action='#{archive_path}']")
 
-      expect(page).not_to have_text(t_tab("end_section_title"))
-      expect(page).not_to have_css("button", text: t_tab("archive_button"))
-      expect(page).not_to have_css("form[action='#{mitmachbox_survey_state_adm_projekts_phase_path(projekt_phase, state: "archived")}']")
+      expect(page).to have_text(t_tab("archive_row_text"))
+      expect(form).to have_css("button.kern-btn--danger.kern-btn--secondary", text: t_tab("archive_button"))
+      expect(form["data-turbo-confirm"]).to eq t_tab("archive_confirm")
+      expect(page).not_to have_css(".kern-badge--danger")
+      expect(page.all(".kern-title--small.mb-3").last.text).to eq t_tab("archive_row_title")
     end
   end
 
@@ -396,6 +400,7 @@ describe "Adm Mitmachbox overview tab", type: :request do
       expect(page).to have_css(".kern-badge", text: t_tab("status_badges.archived"))
       expect(page).not_to have_css(".kern-btn--primary")
       expect(page).not_to have_css("button", text: t_tab("archive_button"))
+      expect(page).not_to have_text(t_tab("archive_row_text"))
     end
   end
 

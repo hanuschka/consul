@@ -5,11 +5,9 @@
     <%= kern_alert(title: mitmachbox_error_message(@access_codes_error), style: :danger) %>
   <% elsif @access_codes.present? %>
     <% max = @access_codes["max"] || Adm::Projekts::MitmachboxPhaseActions::MITMACHBOX_ACCESS_CODES_MAX %>
-    <p class="kern-body mb-1">
-      <%= t("adm.projekts.phases.mitmachbox_overview.codes_total", total: @access_codes["total"].to_i) %>
-    </p>
     <p class="kern-body mb-3">
-      <%= t("adm.projekts.phases.mitmachbox_overview.codes_used",
+      <%= t("adm.projekts.phases.mitmachbox_overview.codes_summary",
+            total: @access_codes["total"].to_i,
             used: @access_codes["used"].to_i,
             device: @access_codes["used_device"].to_i,
             web: @access_codes["used_web"].to_i) %>

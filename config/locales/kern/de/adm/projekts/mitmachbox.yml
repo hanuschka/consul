@@ -199,13 +199,20 @@ de:
           archive_row_text: Beendet die Umfrage und blendet sie aus den aktiven Listen aus. Eine archivierte Umfrage lässt sich in der Verwaltung nicht wieder öffnen. Archivieren Sie erst, wenn die Beteiligung abgeschlossen und ausgewertet ist.
           table:
             order: Reihenfolge
+            number: Nr.
             prompt: Frage
-            question_type: Fragetyp
-            required: Pflichtfrage
-            options: Antwortoptionen
             actions: Aktionen
-            condition_summary: "Nur bei: %{question} = %{options}"
+            required_tag: Pflicht
+            random_position: Position zufällig
+            random_options: Antworten zufällig
+            quoted: "„%{text}“"
+            condition_summary: "↳ nur wenn Frage %{number} = %{options}"
+            condition_title: "Nur gestellt, wenn bei „%{question}“ %{options} gewählt wurde."
             condition_options_connector: " oder "
+            branch_to: "→ Frage %{number}"
+            branch_to_title: "Weiter mit: %{prompt}"
+            branch_end: "→ Ende"
+            branch_end_title: Diese Antwort beendet die Umfrage.
           move_up: Nach oben
           move_down: Nach unten
           edit: Bearbeiten
@@ -579,7 +586,6 @@ de:
           random_hint: Die Mitmachbox mischt die Reihenfolge bei jedem Durchlauf neu. Eine Frage mit zufälliger Position kann keine Anzeigebedingung und keine Folgefrage haben.
           random_position_checkbox_label: Fragen-Position zufällig
           random_options_checkbox_label: Antworten in zufälliger Reihenfolge
-          random_badge: zufällig
           open_answer_badge: Freitext
           save_button: Speichern
           options_title: Antwortoptionen

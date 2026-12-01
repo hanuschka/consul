@@ -256,7 +256,6 @@ describe "Adm Mitmachbox editor flags", type: :request do
     {
       "questions.random_position_checkbox_label" => "Fragen-Position zufällig",
       "questions.random_options_checkbox_label" => "Antworten in zufälliger Reihenfolge",
-      "questions.random_badge" => "zufällig",
       "questions.open_answer_badge" => "Freitext",
       "options.open_answer_checkbox_label" => "Eigene Antwort (Freitext)",
       "options.open_answer_hint" => "Personen können hier eigenen Text eingeben (max. 500 Zeichen).",
@@ -281,20 +280,30 @@ describe "Adm Mitmachbox editor flags", type: :request do
       page.find("tr", text: prompt)
     end
 
-    it "marks a question with a random position and random answers" do
-      row = row_for(survey_page, "Nutzen Sie die Bibliothek?")
-
-      expect(row).to have_css(".kern-badge", text: label_for("questions.random_badge"), count: 2)
+    def table_text(key)
+      I18n.t("adm.projekts.phases.mitmachbox_survey.table.#{key}")
     end
 
-    it "marks a question with a free-text option" do
-      row = row_for(survey_page, "Nutzen Sie die Bibliothek?")
+    it "names a random position and random answers in the meta line, as text not badges" do
+      meta = row_for(survey_page, "Nutzen Sie die Bibliothek?").find("[data-mitmachbox-question-meta]")
 
-      expect(row).to have_css(".kern-badge", text: label_for("questions.open_answer_badge"))
+      expect(meta).to have_text table_text("random_position")
+      expect(meta).to have_text table_text("random_options")
+      expect(row_for(survey_page, "Nutzen Sie die Bibliothek?")).not_to have_css(".kern-badge")
     end
 
-    it "shows no badge on a question without those settings" do
-      expect(row_for(survey_page, "Kommen Sie wieder?")).not_to have_css(".kern-badge")
+    it "marks the free-text option next to its answer" do
+      options = row_for(survey_page, "Nutzen Sie die Bibliothek?").find("[data-mitmachbox-question-options]")
+
+      expect(options.find("li", text: "Sonstiges")).to have_text label_for("questions.open_answer_badge")
+      expect(options.find("li", text: "Ja")).not_to have_text label_for("questions.open_answer_badge")
+    end
+
+    it "shows neither on a question without those settings" do
+      row = row_for(survey_page, "Kommen Sie wieder?")
+
+      expect(row).not_to have_text table_text("random_position")
+      expect(row).not_to have_text label_for("questions.open_answer_badge")
     end
   end
 end

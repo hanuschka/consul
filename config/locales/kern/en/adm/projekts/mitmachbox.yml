@@ -199,13 +199,20 @@ en:
           archive_row_text: Ends the survey and hides it from active lists. An archived survey cannot be reopened in the administration. Only archive once participation has finished and been evaluated.
           table:
             order: Order
+            number: No.
             prompt: Question
-            question_type: Question type
-            required: Required
-            options: Options
             actions: Actions
-            condition_summary: "Only if: %{question} = %{options}"
+            required_tag: Required
+            random_position: Random position
+            random_options: Random answer order
+            quoted: "“%{text}”"
+            condition_summary: "↳ only if question %{number} = %{options}"
+            condition_title: "Only asked if %{options} was chosen for “%{question}”."
             condition_options_connector: " or "
+            branch_to: "→ Question %{number}"
+            branch_to_title: "Continues with: %{prompt}"
+            branch_end: "→ End"
+            branch_end_title: This answer ends the survey.
           move_up: Move up
           move_down: Move down
           edit: Edit
@@ -577,7 +584,6 @@ en:
           random_hint: The Mitmachbox shuffles the order anew on every run. A question in random position cannot have a display condition or a follow-up question.
           random_position_checkbox_label: Question position random
           random_options_checkbox_label: Answers in random order
-          random_badge: random
           open_answer_badge: Free text
           save_button: Save
           options_title: Options

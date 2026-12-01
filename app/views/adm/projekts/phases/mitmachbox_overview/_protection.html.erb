@@ -7,7 +7,7 @@
                 text: t("adm.projekts.phases.mitmachbox_overview.protection_text") } do %>
   <%= form_with url: mitmachbox_protection_adm_projekts_phase_path(@projekt_phase), method: :patch do %>
     <fieldset class="kern-fieldset">
-      <legend class="kern-label mb-3"><%= t("adm.projekts.phases.mitmachbox_overview.protection_title") %></legend>
+      <legend class="kern-label kern-sr-only"><%= t("adm.projekts.phases.mitmachbox_overview.protection_title") %></legend>
       <div class="kern-fieldset__body">
         <% %w[open confirmation codes].each do |level| %>
           <div class="kern-form-check">
@@ -16,12 +16,12 @@
             <%= label_tag "duplicate_protection_#{level}",
                   t("adm.projekts.phases.mitmachbox_overview.protection_levels.#{level}"),
                   class: "kern-label" %>
-            <% if level == "confirmation" %>
-              <p class="kern-body kern-body--small text-muted mb-2">
-                <%= t("adm.projekts.phases.mitmachbox_overview.protection_confirmation_hint") %>
-              </p>
-            <% end %>
           </div>
+          <% if level == "confirmation" %>
+            <p class="kern-body kern-body--small text-muted mb-2">
+              <%= t("adm.projekts.phases.mitmachbox_overview.protection_confirmation_hint") %>
+            </p>
+          <% end %>
         <% end %>
       </div>
     </fieldset>

@@ -67,4 +67,40 @@ describe MapData::PointOfInterestPhase do
     expect(properties_by_pin(collection).keys).to eq [pin.id]
     expect(properties_by_pin(collection)[pin.id]).to include("feature_color" => "#123456")
   end
+
+  describe "ratings" do
+    def enable(key)
+      phase.settings.find_by!(key: key).update!(value: "active")
+    end
+
+    def properties_of(pin)
+      collection = MapData::PointOfInterestPhase.call(projekt_phase: ProjektPhase.find(phase.id))
+      properties_by_pin(collection)[pin.id]
+    end
+
+    it "carries no counts while ratings are off" do
+      pin = create_pin(category: still)
+
+      expect(properties_of(pin).keys).not_to include("rating_up", "rating_down")
+    end
+
+    it "carries both counts when ratings are on" do
+      enable("feature.general.pin_ratings")
+      pin = create_pin(category: still)
+      2.times { pin.rate!(create(:user), "up") }
+      pin.rate!(create(:user), "down")
+
+      expect(properties_of(pin)).to include("rating_up" => 2, "rating_down" => 1)
+    end
+
+    it "carries no thumbs down when only thumbs up is offered" do
+      enable("feature.general.pin_ratings")
+      pin = create_pin(category: still)
+      pin.rate!(create(:user), "down")
+      enable("feature.general.pin_ratings_up_only")
+
+      expect(properties_of(pin)).to include("rating_up" => 0)
+      expect(properties_of(pin)).not_to have_key("rating_down")
+    end
+  end
 end

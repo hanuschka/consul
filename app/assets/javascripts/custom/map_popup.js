@@ -169,13 +169,15 @@ App.MapPopup = {
   },
 
   // The card of a point of interest shows only what is filled in. It has no
-  // page of its own, so the title is plain text and there is no button.
+  // page of its own, so the title is plain text and there is no button; where
+  // the phase offers ratings, the thumbs sit at the bottom instead.
   pointOfInterestCard: function(data) {
     var card = {
       title: data.title || data.category_name || "Ort",
       eyebrow: data.title && data.category_name ? [data.category_name] : [],
       meta: data.address ? { icon: "map-marker-alt", label: "Adresse", text: data.address } : null,
-      text: data.description
+      text: data.description,
+      footerHtml: data.rating ? App.PinRating.html(data.id, data.rating) : null
     };
 
     if (data.image_url) {

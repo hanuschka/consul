@@ -21,6 +21,8 @@
   //   text                 a short text below the meta line
   //   tagsHtml             chips below the text, already escaped by the caller
   //   moreLabel            text of the button at the bottom
+  //   footerHtml           controls at the bottom instead of the button,
+  //                        already escaped by the caller
   // Every text of a card is escaped here.
   App.MapPopupCard = {
     WIDTH: WIDTH,
@@ -85,6 +87,8 @@
         html += "<div class=\"map-popup-card--footer\" aria-hidden=\"true\">" +
           "<span class=\"map-popup-card--more\">" + escape(card.moreLabel) + "</span>" +
           "</div>";
+      } else if (card.footerHtml) {
+        html += "<div class=\"map-popup-card--footer\">" + card.footerHtml + "</div>";
       }
 
       return html + "</div>";

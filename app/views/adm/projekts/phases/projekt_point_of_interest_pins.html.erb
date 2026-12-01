@@ -33,6 +33,12 @@
             <th scope="col" class="kern-table__header"><%= t(".table.author") %></th>
             <th scope="col" class="kern-table__header"><%= t(".table.category") %></th>
             <th scope="col" class="kern-table__header"><%= t(".table.origin") %></th>
+            <% if @projekt_phase.ratings_enabled? %>
+              <th scope="col" class="kern-table__header"><%= t(".table.rating_up") %></th>
+              <% unless @projekt_phase.ratings_up_only? %>
+                <th scope="col" class="kern-table__header"><%= t(".table.rating_down") %></th>
+              <% end %>
+            <% end %>
             <th scope="col" class="kern-table__header"><%= t(".table.created_at") %></th>
             <th scope="col" class="kern-table__header"><%= t(".table.actions") %></th>
           </tr>
@@ -47,6 +53,12 @@
               <td class="kern-table__cell"><%= pin.author.username %></td>
               <td class="kern-table__cell"><%= pin.projekt_point_of_interest_category&.name %></td>
               <td class="kern-table__cell"><%= t(pin.created_by_staff? ? ".origin.staff" : ".origin.citizen") %></td>
+              <% if @projekt_phase.ratings_enabled? %>
+                <td class="kern-table__cell"><%= pin.cached_votes_up %></td>
+                <% unless @projekt_phase.ratings_up_only? %>
+                  <td class="kern-table__cell"><%= pin.cached_votes_down %></td>
+                <% end %>
+              <% end %>
               <td class="kern-table__cell"><%= l pin.created_at, format: :short %></td>
               <td class="kern-table__cell">
                 <% if pin.masterportal_pin_id.blank? %>

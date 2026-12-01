@@ -208,7 +208,9 @@
     color: #2e7d32;
   }
 
+  // The thumbs-down glyph carries its weight at the top; one pixel down lines it up with the count.
   &.-down i {
     color: #b3261e;
+    transform: translateY(1px);
   }
 }

@@ -72,6 +72,7 @@ describe "Rating a point-of-interest pin in its popup", type: :system do
 
     expect(page).to have_css("#{row} button[aria-label='#{up_label}: 1'][aria-pressed='true']")
     expect(page).to have_css("#{marker} .map-marker--rating-badge.-up", text: "1")
+    expect(page).to have_css("#{marker} .map-marker--rating-badge.-up i.fa-thumbs-up")
     expect(page).not_to have_css("#{marker} .map-marker--rating-badge.-down")
 
     rating_button(down_label).click
@@ -79,6 +80,7 @@ describe "Rating a point-of-interest pin in its popup", type: :system do
     expect(page).to have_css("#{row} button[aria-label='#{up_label}: 0'][aria-pressed='false']")
     expect(page).to have_css("#{row} button[aria-label='#{down_label}: 1'][aria-pressed='true']")
     expect(page).to have_css("#{marker} .map-marker--rating-badge.-down", text: "1")
+    expect(page).to have_css("#{marker} .map-marker--rating-badge.-down i.fa-thumbs-down")
     expect(page).not_to have_css("#{marker} .map-marker--rating-badge.-up")
 
     rating_button(down_label).click

@@ -345,7 +345,8 @@
     }
 
     addLayerToControl(layerData) {
-      const isVisible = layerData.show_by_default || layerData.id === this.layersData[0].id;
+      // The box is ticked exactly when the layer is drawn, which follows show_by_default.
+      const isVisible = !!layerData.show_by_default;
       const label = this.layerControl.createLayerCheckbox(
         layerData.name,
         'ext-layer-' + layerData.id,

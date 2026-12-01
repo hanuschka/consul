@@ -43,6 +43,16 @@ describe "Angebote settings in /adm", type: :request do
     expect(Setting.defaults[:"offers.feature_name"]).to be_nil
   end
 
+  it "shows the switch for the collapsed map, which is off by default" do
+    login_as(admin)
+
+    get adm_offers_settings_path
+
+    expect(response.body).to include(I18n.t("setting.offers.map_collapsed"))
+    expect(Setting.defaults).to have_key(:"offers.map_collapsed")
+    expect(Setting.defaults[:"offers.map_collapsed"]).to be_nil
+  end
+
   it "turns any other user away" do
     login_as(user)
 

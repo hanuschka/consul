@@ -2,6 +2,8 @@
 
 class Offers::OverviewMapComponent < ApplicationComponent
   NOTE_ID = "offers-map-note"
+  PANEL_ID = "offers-map-panel"
+  COLLAPSED_COOKIE = "offers_map_collapsed"
 
   attr_reader :overview_map
 
@@ -11,6 +13,27 @@ class Offers::OverviewMapComponent < ApplicationComponent
 
   def render?
     overview_map.show?
+  end
+
+  # A visitor who collapsed or expanded the map keeps that choice in a cookie,
+  # like the switch between tiles and list. Until then the setting decides.
+  def collapsed?
+    return @collapsed if defined?(@collapsed)
+
+    choice = helpers.cookies[COLLAPSED_COOKIE]
+    @collapsed = %w[true false].include?(choice) ? choice == "true" : Setting["offers.map_collapsed"].present?
+  end
+
+  def toggle_label
+    collapsed? ? show_label : hide_label
+  end
+
+  def show_label
+    t("custom.offers.index.overview_map.show")
+  end
+
+  def hide_label
+    t("custom.offers.index.overview_map.hide")
   end
 
   def rendering_library

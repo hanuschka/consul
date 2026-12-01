@@ -274,6 +274,7 @@ class Setting < ApplicationRecord
         "offers.reminder_interval": "off",
         "offers.images": "active",
         "offers.feature_name": nil,
+        "offers.map_collapsed": nil,
         "process.ideas": false,
         "proposals.successful_proposal_id": nil,
         "proposals.poll_short_title": nil,

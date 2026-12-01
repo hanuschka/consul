@@ -89,6 +89,7 @@ class ProjektPhaseSetting < ApplicationRecord
           "selectable_setting.general.default_order": "random",
 
           "feature.form.allow_attached_image": "active",
+          "feature.form.allow_cover_video": "",
           "feature.form.labels": "",
           "feature.form.use_masterportal_collections_as_labels": "",
           "feature.form.sentiments": "",

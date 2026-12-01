@@ -1,0 +1,14 @@
+en:
+  activerecord:
+    models:
+      cover_video:
+        one: Cover video
+        other: Cover videos
+    attributes:
+      cover_video:
+        attachment: Video
+  cover_videos:
+    errors:
+      messages:
+        in_between: "is too large. The maximum is %{max} (about 1 minute)."
+        wrong_content_type: "has the wrong format. Allowed are %{accepted_content_types}."

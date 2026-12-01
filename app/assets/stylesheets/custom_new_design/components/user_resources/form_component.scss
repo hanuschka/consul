@@ -185,6 +185,54 @@ textarea.user-resources-form--banner-editor-title {
   }
 }
 
+.banner-editor-cover-video-attachment {
+  width: 48%;
+
+  @media(max-width: 1279px) {
+    width: 100%;
+  }
+}
+
+.user-resources-form--banner-editor .banner-editor-cover-video-attachment {
+  @media(min-width: 1280px) {
+    display: flex;
+    flex-direction: column;
+
+    .cover-video-upload {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+  }
+}
+
+.user-resources-form--banner-editor.-with-image-and-cover-video {
+  @media(min-width: 1280px) {
+    flex-wrap: wrap;
+    row-gap: 20px;
+    height: auto;
+
+    .user-resources-form--title-wrapper {
+      width: 100%;
+      margin-top: 0;
+    }
+
+    textarea.user-resources-form--banner-editor-title {
+      height: 110px;
+    }
+
+    .banner-editor-image-attachment,
+    .banner-editor-cover-video-attachment {
+      height: $user-resources-form-banner-height - 60px;
+    }
+  }
+
+  @media(max-width: 1279px) {
+    .banner-editor-cover-video-attachment {
+      margin-top: 20px;
+    }
+  }
+}
+
 .banner-editor-image-attachment--placeholder {
   text-align: left;
   display: flex;

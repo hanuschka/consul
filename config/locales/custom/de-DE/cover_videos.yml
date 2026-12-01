@@ -8,6 +8,11 @@ de:
       cover_video:
         attachment: Video
   cover_videos:
+    form:
+      title: Titelvideo
+      hint: "max. %{size} MB (ca. 1 Minute)"
+      remove: Video entfernen
+      upload_failed: Das Video konnte nicht hochgeladen werden.
     errors:
       messages:
         in_between: "ist zu groß. Erlaubt sind höchstens %{max} (ca. 1 Minute)."

@@ -31,6 +31,18 @@ class ProjektPointOfInterestPin < ApplicationRecord
   validates :external_source, presence: true, if: :external_id?
   validates :external_id, uniqueness: { scope: [:projekt_phase_id, :external_source] }, allow_nil: true
 
+  # Extra feature properties for the GeoJSON download in /adm; the map payload
+  # stays without them.
+  def geojson_export_properties
+    {
+      "title" => title.presence,
+      "address" => address.presence,
+      "description" => description.presence,
+      "category" => projekt_point_of_interest_category&.name,
+      "created_by_staff" => created_by_staff
+    }.compact
+  end
+
   private
 
   def validate_short_text_length

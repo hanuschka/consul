@@ -766,7 +766,9 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
         ]
       end
       format.geojson do
-        send_data GeoServices::MappablesGeojsonExporter.call(base_scope.preload(:masterportal_pin)),
+        send_data GeoServices::MappablesGeojsonExporter.call(
+                    base_scope.preload(:masterportal_pin, :projekt_point_of_interest_category, :translations)
+                  ),
                   filename: "projekt_point_of_interest_pins-#{@projekt_phase.id}-#{Time.zone.today}.geojson",
                   type: "application/geo+json"
       end

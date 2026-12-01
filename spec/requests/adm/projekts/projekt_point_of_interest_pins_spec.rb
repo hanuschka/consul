@@ -143,6 +143,23 @@ describe "Adm point-of-interest pins", type: :request do
       expect(response.body).not_to include(dom_id_for(citizen_pin))
     end
 
+    it "exports title, address, description, category and origin in the GeoJSON download" do
+      staff_pin.update!(address: "Markt 2, 07743 Jena", description: "Am Tresen fragen.")
+      geometry = { "type" => "Point", "coordinates" => [11.589, 50.928] }
+      point = { "type" => "Feature", "properties" => {}, "geometry" => geometry }
+      [staff_pin, citizen_pin].each { |pin| pin.map_location.update!(features: point) }
+
+      get projekt_point_of_interest_pins_adm_projekts_phase_path(phase, format: :geojson)
+
+      properties = JSON.parse(response.body)["features"].pluck("properties")
+      expect(properties.find { |p| p["id"] == staff_pin.id }).to include(
+        "title" => "Rats-Apotheke", "address" => "Markt 2, 07743 Jena",
+        "description" => "Am Tresen fragen.", "category" => "Wickelort", "created_by_staff" => true
+      )
+      expect(properties.find { |p| p["id"] == citizen_pin.id })
+        .to include("description" => "Bank im Schatten", "created_by_staff" => false)
+    end
+
     def list_scope
       "adm.projekts.phases.projekt_point_of_interest_pins"
     end

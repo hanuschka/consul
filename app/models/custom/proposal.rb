@@ -49,6 +49,7 @@ include MachineTranslatable
     preload(
       :translations,
       :image,
+      { cover_video: { attachment_attachment: :blob } },
       :sentiment,
       :tags,
       :community,

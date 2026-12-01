@@ -80,4 +80,33 @@ describe "Proposal cover video", type: :request do
     expect { post proposals_path, params: params }.to change(Proposal, :count).by(1)
     expect(Proposal.last.cover_video).to be nil
   end
+
+  describe "map popup data" do
+    let(:proposal) { create(:proposal, projekt_phase: projekt_phase) }
+
+    def add_cover_video
+      CoverVideo.create!(
+        cover_videoable: proposal,
+        user: proposal.author,
+        attachment: Rack::Test::UploadedFile.new(file_fixture("cover_video.mp4"), "video/mp4")
+      )
+    end
+
+    it "shows a still frame of the video when there is no cover image" do
+      perform_enqueued_jobs { add_cover_video }
+
+      get json_data_proposal_path(proposal), as: :json
+
+      expect(response.parsed_body).to include("cover_video" => true)
+      expect(response.parsed_body["image_url"]).to be_present
+    end
+
+    it "shows no still frame while the video is being converted" do
+      add_cover_video
+
+      get json_data_proposal_path(proposal), as: :json
+
+      expect(response.parsed_body).to include("cover_video" => false, "image_url" => nil)
+    end
+  end
 end

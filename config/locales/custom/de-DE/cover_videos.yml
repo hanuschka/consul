@@ -13,6 +13,10 @@ de:
       hint: "max. %{size} MB (ca. 1 Minute)"
       remove: Video entfernen
       upload_failed: Das Video konnte nicht hochgeladen werden.
+    show:
+      aria_label: "Titelvideo: %{title}"
+      processing: Das Video wird gerade verarbeitet.
+      failed: Das Video konnte nicht verarbeitet werden. Bitte laden Sie es über ‚Bearbeiten‘ erneut hoch.
     errors:
       messages:
         in_between: "ist zu groß. Erlaubt sind höchstens %{max} (ca. 1 Minute)."

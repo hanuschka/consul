@@ -28,6 +28,14 @@ class CoverVideo < ApplicationRecord
 
   delegate :max_file_size, :accepted_content_types, to: :class
 
+  def playable?
+    ready? && attachment.attached?
+  end
+
+  def still_frame(**transformations)
+    attachment.preview(**transformations) if playable? && attachment.previewable?
+  end
+
   private
 
     def association_name

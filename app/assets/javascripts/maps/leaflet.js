@@ -106,7 +106,7 @@
 
       this.map.pm.setGlobalOptions({
         markerStyle: {
-          icon: App.Utils.getLeafletPinMarkerHTML(this.defaultFeatureColor),
+          icon: App.Utils.getLeafletMarkerHTML(this.defaultFeatureColor),
         },
         pathOptions: {
           weight: 2,
@@ -198,7 +198,7 @@
         this.placeCenterMarker([lat, lng])
       } else {
         const marker = L.marker([lat, lng], {
-          icon: App.Utils.getLeafletPinMarkerHTML(this.defaultFeatureColor)
+          icon: App.Utils.getLeafletMarkerHTML(this.defaultFeatureColor)
         });
         marker.addTo(this.map);
         this.map.fire('pm:create', { layer: marker, shape: 'Marker' });
@@ -725,9 +725,7 @@
           } else if (feature.properties.resource_type === "masterportal_pin") {
             icon = App.Utils.getMasterportalDotMarker(feature.properties.feature_color || self.defaultFeatureColor);
           } else {
-            // On a map a person edits, an entry is a pin with a tip.
-            var markerHTML = self.editable ? App.Utils.getLeafletPinMarkerHTML : App.Utils.getLeafletMarkerHTML;
-            icon = markerHTML(feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor, feature.properties.feature_icon_name, markerTitle);
+            icon = App.Utils.getLeafletMarkerHTML(feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor, feature.properties.feature_icon_name, markerTitle);
           }
 
           return L.marker(latlng, { icon: icon });
@@ -1119,7 +1117,7 @@
 
       const centerMarker = L.marker(centerLatLng, {
         draggable: true,
-        icon: App.Utils.getLeafletPinMarkerHTML()
+        icon: App.Utils.getLeafletMarkerHTML()
       })
 
       this.centerMarker = centerMarker;

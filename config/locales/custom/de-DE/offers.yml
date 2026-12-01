@@ -29,6 +29,12 @@ de:
           title_desc: Titel (Z–A)
           created_at: Neueste zuerst
           updated_at: Zuletzt aktualisiert
+        table:
+          caption: Liste der Angebote
+          region_label: Liste der Angebote, horizontal scrollbar
+          columns:
+            title: Angebot
+            location_type: Ort
         overview_map:
           region_label: Karte der Angebote
           close_popup: Popup schließen

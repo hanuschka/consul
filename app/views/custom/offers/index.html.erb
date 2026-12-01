@@ -22,116 +22,123 @@
         </div>
       <% end %>
 
-      <%= render Resources::List::BaseComponent.new do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.offers.index",
-          filters: @valid_orders,
-          current_filter: @current_order,
-          param: "order",
-          text_search_enabled: true,
-          hide_view_mode_button: true
-        ) %>
+      <div class="offers-list">
+        <%= render Resources::List::BaseComponent.new(view_cookie: "offers_wide") do |c| %>
+          <% c.with_toolbar(
+            i18n_namespace: "custom.offers.index",
+            filters: @valid_orders,
+            current_filter: @current_order,
+            param: "order",
+            text_search_enabled: true
+          ) %>
 
-        <% if @offers.empty? %>
-          <% empty_state = @filters_active ? "no_matches" : "empty_list" %>
-          <div class="offers-empty-state js-offers-empty-state">
-            <span class="offers-empty-state--icon" aria-hidden="true">
-              <i class="fas fa-<%= @filters_active ? "search" : "hand-holding-heart" %>"></i>
-            </span>
-            <h2 class="offers-empty-state--title"><%= t("custom.offers.index.#{empty_state}_title") %></h2>
-            <p class="offers-empty-state--text"><%= t("custom.offers.index.#{empty_state}_text") %></p>
-            <% if @filters_active %>
-              <%= link_to offers_path(order: params[:order].presence), class: "button -grey js-offers-empty-state-reset" do %>
-                <i class="fas fa-times" aria-hidden="true"></i>
-                <%= t("custom.offers.index.reset_filters") %>
+          <% if @offers.empty? %>
+            <% empty_state = @filters_active ? "no_matches" : "empty_list" %>
+            <div class="offers-empty-state js-offers-empty-state">
+              <span class="offers-empty-state--icon" aria-hidden="true">
+                <i class="fas fa-<%= @filters_active ? "search" : "hand-holding-heart" %>"></i>
+              </span>
+              <h2 class="offers-empty-state--title"><%= t("custom.offers.index.#{empty_state}_title") %></h2>
+              <p class="offers-empty-state--text"><%= t("custom.offers.index.#{empty_state}_text") %></p>
+              <% if @filters_active %>
+                <%= link_to offers_path(order: params[:order].presence), class: "button -grey js-offers-empty-state-reset" do %>
+                  <i class="fas fa-times" aria-hidden="true"></i>
+                  <%= t("custom.offers.index.reset_filters") %>
+                <% end %>
               <% end %>
-            <% end %>
-          </div>
-        <% end %>
+            </div>
+          <% end %>
 
-        <% if @offers.present? %>
-          <% c.with_items do %>
-            <% @offers.each do |offer| %>
-              <% offer_types = offer.categories_of(:offer_type).map(&:name).select(&:present?) %>
-              <% social_areas = offer.categories_of(:social_area).map(&:name).select(&:present?) %>
-              <% unpublished_states = {
-                suspended: ["eye-slash", offer.suspended?],
-                deactivated: ["power-off", offer.deactivated?],
-                expired: ["calendar-times", offer.expired?]
-              }.select { |_, (_, active)| active } %>
-              <%= render Resources::ListItemComponent.new(
-                resource: offer,
-                title: offer.title,
-                description: offer.short_description,
-                url: offer_path(offer),
-                header_style: (offer.published? ? nil : "background-color: var(--medium-gray-3);"),
-                title_heading_level: 2
-              ) do |item| %>
-                <% item.with_header do %>
-                  <% if unpublished_states.any? %>
-                    <% unpublished_states.each do |state, (icon, _)| %>
-                      <div>
-                        <i class="fas fa-<%= icon %>" aria-hidden="true"></i>
-                        <%= t("custom.offers.index.#{state}_label") %>
+          <% if @offers.present? %>
+            <%= render Offers::TableComponent.new(
+              offers: @offers,
+              categories_by_kind: @categories_by_kind,
+              caption: t("custom.offers.index.table.caption")
+            ) %>
+
+            <% c.with_items do %>
+              <% @offers.each do |offer| %>
+                <% offer_types = offer.categories_of(:offer_type).map(&:name).select(&:present?) %>
+                <% social_areas = offer.categories_of(:social_area).map(&:name).select(&:present?) %>
+                <% unpublished_states = {
+                  suspended: ["eye-slash", offer.suspended?],
+                  deactivated: ["power-off", offer.deactivated?],
+                  expired: ["calendar-times", offer.expired?]
+                }.select { |_, (_, active)| active } %>
+                <%= render Resources::ListItemComponent.new(
+                  resource: offer,
+                  title: offer.title,
+                  description: offer.short_description,
+                  url: offer_path(offer),
+                  header_style: (offer.published? ? nil : "background-color: var(--medium-gray-3);"),
+                  title_heading_level: 2
+                ) do |item| %>
+                  <% item.with_header do %>
+                    <% if unpublished_states.any? %>
+                      <% unpublished_states.each do |state, (icon, _)| %>
+                        <div>
+                          <i class="fas fa-<%= icon %>" aria-hidden="true"></i>
+                          <%= t("custom.offers.index.#{state}_label") %>
+                        </div>
+                      <% end %>
+                    <% else %>
+                      <%= t("custom.offers.index.updated_on", date: l(offer.updated_at.to_date, format: "%d.%m.%Y")) %>
+                    <% end %>
+                  <% end %>
+
+                  <% if offers_images? %>
+                    <% item.with_image(image: offer.image, image_placeholder_icon_class: "fa-hand-holding-heart", resource: offer) %>
+                  <% end %>
+
+                  <% if offer_types.any? %>
+                    <% item.with_subheading do %>
+                      <span class="show-for-sr"><%= t("activerecord.attributes.offer/category.kinds.offer_type") %>:</span>
+                      <div class="resource-item--tags">
+                        <% offer_types.each do |name| %>
+                          <span class="resource-item--tag"><%= name %></span>
+                        <% end %>
                       </div>
                     <% end %>
-                  <% else %>
-                    <%= t("custom.offers.index.updated_on", date: l(offer.updated_at.to_date, format: "%d.%m.%Y")) %>
                   <% end %>
-                <% end %>
 
-                <% if offers_images? %>
-                  <% item.with_image(image: offer.image, image_placeholder_icon_class: "fa-hand-holding-heart", resource: offer) %>
-                <% end %>
-
-                <% if offer_types.any? %>
-                  <% item.with_subheading do %>
-                    <span class="show-for-sr"><%= t("activerecord.attributes.offer/category.kinds.offer_type") %>:</span>
-                    <div class="resource-item--tags">
-                      <% offer_types.each do |name| %>
-                        <span class="resource-item--tag"><%= name %></span>
-                      <% end %>
-                    </div>
+                  <% if offer.provider.present? %>
+                    <% item.with_additional_body_section do %>
+                      <span class="offer-provider">
+                        <i class="fas fa-building" aria-hidden="true"></i>
+                        <span class="show-for-sr"><%= Offer.human_attribute_name(:provider) %>:</span>
+                        <%= offer.provider.name %>
+                      </span>
+                    <% end %>
                   <% end %>
-                <% end %>
 
-                <% if offer.provider.present? %>
-                  <% item.with_additional_body_section do %>
-                    <span class="offer-provider">
-                      <i class="fas fa-building" aria-hidden="true"></i>
-                      <span class="show-for-sr"><%= Offer.human_attribute_name(:provider) %>:</span>
-                      <%= offer.provider.name %>
-                    </span>
+                  <% unless offer.location_on_site? %>
+                    <% item.with_additional_body_section do %>
+                      <span class="offer-location-type">
+                        <i class="fas fa-laptop" aria-hidden="true"></i>
+                        <%= t("custom.offers.location_types.#{offer.location_type}") %>
+                      </span>
+                    <% end %>
                   <% end %>
-                <% end %>
 
-                <% unless offer.location_on_site? %>
-                  <% item.with_additional_body_section do %>
-                    <span class="offer-location-type">
-                      <i class="fas fa-laptop" aria-hidden="true"></i>
-                      <%= t("custom.offers.location_types.#{offer.location_type}") %>
-                    </span>
+                  <% if social_areas.any? %>
+                    <% item.with_additional_body_section do %>
+                      <span>
+                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                        <span class="show-for-sr"><%= t("activerecord.attributes.offer/category.kinds.social_area") %>:</span>
+                        <%= social_areas.to_sentence %>
+                      </span>
+                    <% end %>
                   <% end %>
-                <% end %>
 
-                <% if social_areas.any? %>
-                  <% item.with_additional_body_section do %>
-                    <span>
-                      <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-                      <span class="show-for-sr"><%= t("activerecord.attributes.offer/category.kinds.social_area") %>:</span>
-                      <%= social_areas.to_sentence %>
-                    </span>
+                  <% item.with_footer_section do %>
+                    <%= link_to t("custom.offers.index.to_offer"), offer_path(offer), class: "button -grey", tabindex: "-1", data: { turbolinks: false }, aria: { hidden: true } %>
                   <% end %>
-                <% end %>
-
-                <% item.with_footer_section do %>
-                  <%= link_to t("custom.offers.index.to_offer"), offer_path(offer), class: "button -grey", tabindex: "-1", data: { turbolinks: false }, aria: { hidden: true } %>
                 <% end %>
               <% end %>
             <% end %>
           <% end %>
         <% end %>
-      <% end %>
+      </div>
       <%= paginate @offers %>
     </div>
 

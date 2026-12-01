@@ -29,6 +29,12 @@ en:
           title_desc: Title (Z–A)
           created_at: Newest first
           updated_at: Recently updated
+        table:
+          caption: List of offers
+          region_label: List of offers, scrolls horizontally
+          columns:
+            title: Offer
+            location_type: Location
         overview_map:
           region_label: Map of offers
           close_popup: Close popup

@@ -63,8 +63,8 @@ describe ProjektPointOfInterestPin do
       staff_pin = build_pin(created_by_staff: true).tap(&:save!)
       citizen_pin = build_pin.tap(&:save!)
 
-      expect(described_class.staff_created).to eq [staff_pin]
-      expect(described_class.citizen_created).to eq [citizen_pin]
+      expect(ProjektPointOfInterestPin.staff_created).to eq [staff_pin]
+      expect(ProjektPointOfInterestPin.citizen_created).to eq [citizen_pin]
     end
   end
 end

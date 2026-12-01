@@ -84,8 +84,12 @@ class Poll::Question < ApplicationRecord
     MAP_RENDERING_LIBRARIES.include?(library) ? library : MAP_RENDERING_LIBRARIES.first
   end
 
+  # The poll's own phase can carry layers (e.g. one layer hidden by default in just
+  # this poll); otherwise the project's layers, otherwise the global defaults apply.
   def inherited_map_layers
-    poll&.projekt&.map_layers.presence || MapLayer.default
+    poll&.projekt_phase&.map_layers.presence ||
+      poll&.projekt&.map_layers.presence ||
+      MapLayer.default
   end
 
   ANSWERS_IN_COLUMNS_VOTE_TYPES = %w[unique multiple].freeze

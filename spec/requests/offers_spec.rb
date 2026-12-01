@@ -815,6 +815,78 @@ describe "Angebote provider form", type: :request do
         expect(Nokogiri::HTML(response.body).at_css(".js-offers-map-container")).to be_nil
       end
 
+      describe "collapsible map" do
+        let(:document) { Nokogiri::HTML(response.body) }
+        let(:button) { document.at_css(".js-offers-map .js-offers-map-toggle") }
+        let(:panel) { document.at_css(".js-offers-map .js-offers-map-panel") }
+
+        before do
+          pinned = create(:offer, title: "Lesecafé")
+          pinned.create_map_location!(
+            latitude: 1.0, longitude: 1.0, zoom: 10, skip_masterportal_geocoding: true,
+            features: { type: "FeatureCollection",
+                        features: [{ type: "Feature", geometry: { type: "Point", coordinates: [11.6, 50.9] },
+                                     properties: {} }] }
+          )
+        end
+
+        def expect_expanded
+          expect(document.at_css(".js-offers-map.-collapsed")).to be_nil
+          expect(button.text.strip).to eq I18n.t("custom.offers.index.overview_map.hide")
+          expect(panel["hidden"]).to be_nil
+        end
+
+        def expect_collapsed
+          expect(document.at_css(".js-offers-map.-collapsed")).to be_present
+          expect(button.text.strip).to eq I18n.t("custom.offers.index.overview_map.show")
+          expect(panel).to have_attribute("hidden")
+        end
+
+        it "shows the map with a button to hide it on the first visit" do
+          get offers_path
+
+          expect_expanded
+          expect(button["aria-controls"]).to eq panel["id"]
+          expect(document.at_css(".js-offers-map")["data-cookie"]).to eq "offers_map_collapsed"
+          expect(panel.at_css(".js-offers-map-container")).to be_present
+        end
+
+        it "starts collapsed while the setting says so and the visitor has not chosen" do
+          Setting["offers.map_collapsed"] = "active"
+
+          get offers_path
+
+          expect_collapsed
+          markers = JSON.parse(panel.at_css(".js-offers-map-container")["data-markers"])
+          expect(markers["features"].size).to eq 1
+        end
+
+        it "keeps the map collapsed for a visitor who hid it, also while filtering" do
+          cookies["offers_map_collapsed"] = "true"
+
+          get offers_path, params: { search: "lese", order: "title_desc" }
+
+          expect_collapsed
+        end
+
+        it "keeps the map open for a visitor who opened it, although the setting says collapsed" do
+          Setting["offers.map_collapsed"] = "active"
+          cookies["offers_map_collapsed"] = "false"
+
+          get offers_path
+
+          expect_expanded
+        end
+
+        it "ignores an unknown cookie value" do
+          cookies["offers_map_collapsed"] = "maybe"
+
+          get offers_path
+
+          expect_expanded
+        end
+      end
+
       it "offers to reset the filters only while a filter or a search term is active" do
         create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
         reset_link = -> { Nokogiri::HTML(response.body).at_css("a.js-offers-reset-filters") }

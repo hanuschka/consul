@@ -7,6 +7,68 @@
   }
 }
 
+// Button that shows or hides the map, in the look of the switch between tiles
+// and list. While the map is open it sits in the top right corner on the map
+// (the zoom buttons are top left), while it is closed it takes the place of
+// the map on the right.
+.offers-map {
+  position: relative;
+}
+
+.offers-map:not(.-collapsed) .offers-map--toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  margin-bottom: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.offers-map--toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-left: auto;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border: 1px solid $border-color;
+  border-radius: 8px;
+  background: white;
+  color: $main-text-color;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 200ms border-color ease;
+
+  &:hover {
+    border-color: #bfbfbf;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $main-text-color;
+    outline-offset: 2px;
+  }
+
+  .offers-map--chevron {
+    transition: 200ms transform ease;
+  }
+}
+
+.offers-map:not(.-collapsed) .offers-map--chevron {
+  transform: rotate(180deg);
+}
+
+.offers-map.-collapsed {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offers-map--toggle .offers-map--chevron {
+    transition: none;
+  }
+}
+
 // Overview without offers: a card in the look of the offer tiles instead of
 // the bare sentence of the shared list.
 .offers-empty-state {

@@ -1381,13 +1381,17 @@
       });
     }
 
+    // A marker placed on the map is the same round dot as everywhere else.
+    dotMarker() {
+      return new mapboxgl.Marker({ element: App.Utils.markerElement(App.Utils.getBrandColor()), anchor: "center" });
+    }
+
     moveOrPlaceMarker(lat, lng) {
       if (this.currentMarker) {
         this.currentMarker.remove();
       }
 
-      this.currentMarker = new mapboxgl.Marker({ color: App.Utils.getBrandColor() })
-      this.currentMarker.setLngLat([lng, lat]).addTo(this.map);
+      this.currentMarker = this.dotMarker().setLngLat([lng, lat]).addTo(this.map);
 
       this.latitudeInput.value = lat.toFixed(6);
       this.longitudeInput.value = lng.toFixed(6);
@@ -1591,7 +1595,7 @@
       this.mapboxMapInstance = mapboxMapInstance;
       this.mapContainer = mapboxMapInstance.element;
       this.active = false;
-      this.mapboxMapInstance.currentMarker = new mapboxgl.Marker({ color: App.Utils.getBrandColor() })
+      this.mapboxMapInstance.currentMarker = this.mapboxMapInstance.dotMarker()
         .setLngLat([this.mapboxMapInstance.mapCenterLongitude, this.mapboxMapInstance.mapCenterLatitude])
         .addTo(this.mapboxMapInstance.map);
     }

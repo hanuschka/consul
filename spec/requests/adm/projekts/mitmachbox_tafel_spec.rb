@@ -39,7 +39,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
   let(:projects) do
     instance_double(Mitmachbox::Resources::Projects,
                     find: project, update: project, upload_asset: project, delete_asset: project,
-                    tafel_png: "PNGBYTES", foil_png: "FOILPNG",
+                    tafel_png: "PNGBYTES", foil_png: "FOILPNG", style_png: "STYLEPNG",
                     tafel_pdf: "%PDF tafel", foil_pdf: "%PDF folie",
                     tafel_template_pdf: "%PDF vorlage", foil_template_pdf: "%PDF folienvorlage")
   end
@@ -552,6 +552,46 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       tab
 
       expect(projects).not_to have_received(:tafel_png)
+      expect(projects).not_to have_received(:style_png)
+    end
+  end
+
+  describe "style cards" do
+    let(:style_path) { mitmachbox_tafel_style_preview_adm_projekts_phase_path(projekt_phase, style: "klar") }
+
+    it "shows every style with its card, loaded lazily" do
+      page = tab
+
+      images = page.all("details.kern-accordion img[src*='mitmachbox_tafel_style_preview']", visible: :all)
+      expect(images.size).to eq project["style_directions"].size
+      expect(images.map { |image| image[:loading] }.uniq).to eq ["lazy"]
+      expect(images.first[:src]).to include("style=#{project["style_directions"].first["key"]}")
+    end
+
+    it "proxies the card of the style inline and lets the browser keep it" do
+      get style_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq "image/png"
+      expect(response.body).to eq "STYLEPNG"
+      expect(response.headers["Cache-Control"]).to include("max-age=3600")
+      expect(projects).to have_received(:style_png).with(3, "klar")
+    end
+
+    it "answers 404 for a style key it cannot pass on" do
+      get mitmachbox_tafel_style_preview_adm_projekts_phase_path(projekt_phase, style: "../tafel")
+
+      expect(response).to have_http_status(:not_found)
+      expect(projects).not_to have_received(:style_png)
+    end
+
+    it "answers 503 without a body when the platform cannot draw it" do
+      allow(projects).to receive(:style_png).and_raise(Mitmachbox::ApiError.new(api_code: "image_unavailable", http_status: 503))
+
+      get style_path
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(response.body).to be_empty
     end
   end
 
@@ -1650,7 +1690,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
         expect(page).to have_no_css("#mitmachbox-result-tafel")
         expect(page).to have_no_css("dialog##{result_dialog_id}", visible: :all)
-        expect(page).to have_link(t_tafel("print.result_link"), href: back_path)
+        expect(page).to have_css("a[href='#{back_path}']", text: t_tafel("print.result_link"))
       end
 
       it "orders the result board with Turbo inside its frame, the board without" do

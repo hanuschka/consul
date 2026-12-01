@@ -1,36 +1,32 @@
-<%# Outside the design form (no nested forms); a reload after an upload or a removal drops unsaved edits of the form. %>
+<%# The pictures for logo and picture, as a row of the section "Logo und Bild". Outside the design form (no nested forms); a reload after an upload or a removal drops unsaved edits of the form. %>
 <% assets = Array(@tafel_project["assets"]) %>
 
-<section class="mb-5" aria-labelledby="tafel-assets-title">
-  <h3 id="tafel-assets-title" class="kern-title kern-title--small mb-3"><%= t("#{scope}.assets.upload") %></h3>
-
-  <%= form_with url: mitmachbox_tafel_asset_adm_projekts_phase_path(@projekt_phase), method: :post,
-        multipart: true, class: "mb-4" do %>
-    <%= label_tag :file, t("#{scope}.assets.file_label"), class: "kern-label" %>
+<%= render layout: "adm/projekts/phases/mitmachbox_tafel/action_row",
+           locals: { title: t("#{scope}.assets.upload_title"), text: t("#{scope}.assets.upload_hint") } do %>
+  <%= form_with url: mitmachbox_tafel_asset_adm_projekts_phase_path(@projekt_phase), method: :post, multipart: true do %>
+    <%= label_tag :file, t("#{scope}.assets.file_label"), class: "kern-label kern-sr-only" %>
     <%= file_field_tag :file, accept: ".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml",
-          class: "kern-form-input__input", required: true %>
-    <div class="mt-3">
-      <%= kern_button type: :submit, text: t("#{scope}.assets.upload"), icon: "upload", style: :secondary %>
-    </div>
+          class: "kern-form-input__input mb-2", required: true %>
+    <%= kern_button type: :submit, text: t("#{scope}.assets.upload"), icon: "upload", style: :secondary %>
   <% end %>
 
   <% if assets.any? %>
-    <ul class="kern-list d-flex flex-column gap-2">
+    <ul class="kern-list mt-3 mb-0">
       <% assets.each do |asset| %>
-        <li class="d-flex flex-wrap align-items-center gap-3">
-          <span class="kern-body">
+        <li class="d-flex align-items-center justify-content-between gap-2">
+          <span class="kern-body kern-body--small">
             <%= asset["filename"] %>
             <% if asset["width"].present? && asset["height"].present? %>
-              <span class="kern-body--small">(<%= asset["width"] %> × <%= asset["height"] %>)</span>
+              (<%= asset["width"] %> × <%= asset["height"] %>)
             <% end %>
           </span>
           <%= form_with url: mitmachbox_tafel_asset_adm_projekts_phase_path(@projekt_phase), method: :delete do %>
             <%= hidden_field_tag :asset_id, asset["id"], id: nil %>
-            <%= kern_button type: :submit, text: t("#{scope}.assets.remove"), icon: "delete", style: :secondary,
+            <%= kern_button type: :submit, icon: "delete", style: :tertiary, text: t("#{scope}.assets.remove"),
                   aria: { label: "#{t("#{scope}.assets.remove")}: #{asset["filename"]}" } %>
           <% end %>
         </li>
       <% end %>
     </ul>
   <% end %>
-</section>
+<% end %>

@@ -31,6 +31,10 @@ class Mitmachbox::Resources::Projects < Mitmachbox::Resources::Base
 
   def foil_png(project_id) = download(project_id, "folie.png")
 
+  # One style card: the board in that style with the project's colours, logo
+  # and Kopfzeile, the style's example texts elsewhere.
+  def style_png(project_id, style) = download(project_id, "style-previews/#{ERB::Util.url_encode(style)}")
+
   # Logo or picture for the generated board. The platform keeps it as an asset
   # of the project; the integration always uploads with role "asset". width and
   # height (pixels) let the platform warn about a picture too small to print;

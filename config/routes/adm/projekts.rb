@@ -78,6 +78,7 @@ namespace :adm do
         patch :mitmachbox_tafel_design
         post :mitmachbox_tafel_draft
         get :mitmachbox_tafel_preview
+        get :mitmachbox_tafel_style_preview
         get :mitmachbox_tafel_pdf
         get :mitmachbox_tafel_template
         patch :mitmachbox_tafel_source

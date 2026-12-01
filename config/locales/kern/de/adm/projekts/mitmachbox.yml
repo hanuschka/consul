@@ -409,6 +409,7 @@ de:
             legend: 'Wie entsteht die Tafel? Die Auswahl wird sofort gespeichert.'
           fields:
             title: Texte
+            hint: 'Die Texte stehen so auf der Tafel. Der Zähler unter jedem Feld zeigt, wie viel Platz der Stil lässt; was noch nicht passt, steht rechts unter der Vorschau.'
             platform_header: Kopfzeile
             headline: Überschrift
             thema: Worum es geht
@@ -435,6 +436,10 @@ de:
             remove: Entfernen
             none: Kein Bild
             no_logo: Kein Logo
+            logo_hint: 'Das Logo der Kommune oder des Projekts erscheint auf der Tafel. Zur Auswahl stehen alle Bilder, die darunter hochgeladen sind; ohne Logo bleibt der Platz frei.'
+            image_hint: 'Ein Foto oder eine Grafik vom Ort, je nach Stil groß oder klein. Nicht jeder Stil hat Platz für ein Bild, die Auswahl erscheint nur bei einem Stil mit Bild.'
+            upload_title: 'Bilder hochladen'
+            upload_hint: 'Logo und Bild als PNG, JPEG oder SVG hochladen. Hochgeladene Bilder stehen danach bei Logo und Bild zur Auswahl und lassen sich hier wieder entfernen.'
             no_image_slot: Dieser Stil hat keinen Platz für ein Bild.
             file_label: Datei (PNG, JPEG oder SVG, höchstens 10 MB)
             uploaded: Das Bild wurde hochgeladen.
@@ -479,13 +484,20 @@ de:
           shared_hint: Gilt für alle Mitmachbox-Phasen dieses Projekts.
           defaults_applied: Die Tafel ist mit Farbe, Bildern und Texten der Projektseite vorbelegt.
           print:
-            title: Druck
-            hint: 'Das PDF ist die druckfertige Tafel für jede Druckerei. Gestaltet eine Agentur die Tafel, bekommt sie die Vorlage: Sie zeigt das Wechselfeld, den Bereich der Box und die Bohrungen.'
-            foil_hint: 'Das PDF ist die druckfertige Folie für jede Druckerei. Gestaltet eine Agentur die Folie, bekommt sie die Vorlage: Sie zeigt Beschnitt, Nutzrand, Ecken und das Feld für den QR-Code.'
-            result_hint: Ergebnis-Tafel und Foto mit Box stehen unter
-            result_link: Presse & Veröffentlichung
+            title: 'Druck'
+            pdf_title: 'Druckdatei'
+            pdf: 'Druckfertig für die A2-Tafel: 426 × 600 mm mit 3 mm Beschnitt, Farben in CMYK. So geht die Datei an jede Druckerei, auch an eine eigene.'
+            pdf_foil: 'Druckfertig für die Wechselfolie mit 3 mm Beschnitt, Farben in CMYK. So geht die Datei an jede Druckerei, auch an eine eigene.'
+            pdf_uploaded: 'Die hochgeladene Datei als Druckdatei, so wie die Prüfung sie abgelegt hat; Farben in CMYK. So geht sie an jede Druckerei.'
+            template_title: 'Vorlage für Agenturen'
+            template: 'Für eine Agentur, die die Tafel gestaltet: A2 mit Beschnitt, Boxbereich, Bohrlöchern und dem QR-Code dieses Projekts.'
+            template_foil: 'Für eine Agentur, die die Folie gestaltet: Sie zeigt Beschnitt, Nutzrand, Ecken und das Feld für den QR-Code.'
+            result_title: 'Ergebnis-Tafel'
+            result_hint: 'Nach der Beteiligung fasst die Ergebnis-Tafel die freigegebenen Kennzahlen zusammen. Sie und das Foto mit Box liegen bei Presse & Veröffentlichung.'
+            result_link: 'Zu Presse & Veröffentlichung'
           orders:
             title: Druck bestellen
+            hint: 'Gedruckt und geliefert über die Mitmachbox-Plattform. Preis, Lieferadresse und Lieferzeit stehen im Bestellformular, die Rechnung kommt von demokratie.today.'
             button_tafel: Tafel bestellen
             button_foil: Folie bestellen
             button_result_tafel: Ergebnis-Tafel drucken lassen

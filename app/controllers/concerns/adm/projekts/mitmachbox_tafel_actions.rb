@@ -29,7 +29,7 @@ module Adm::Projekts::MitmachboxTafelActions
   TAFEL_ORDER_GATEWAY_STATUSES = [502, 504].freeze
 
   included do
-    helper_method :mitmachbox_tafel_error_message, :tafel_picture_style?, :tafel_print_kind
+    helper_method :mitmachbox_tafel_error_message, :tafel_picture_style?, :tafel_print_kind, :tafel_frame_styles
   end
 
   def mitmachbox_tafel
@@ -155,6 +155,25 @@ module Adm::Projekts::MitmachboxTafelActions
     png = tafel_foil? ? client.projects.foil_png(tafel_project_id(client)) : client.projects.tafel_png(tafel_project_id(client))
 
     send_data png, type: "image/png", disposition: "inline"
+  rescue Mitmachbox::Error
+    head :service_unavailable
+  end
+
+  # One style card of the style choice as PNG, drawn by the platform. The
+  # card depends only on style, colours, logo and Kopfzeile; the view puts
+  # those into the URL, so the browser may keep it.
+  def mitmachbox_tafel_style_preview
+    authorize_phase(:update?)
+    return head :service_unavailable unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
+    return head :not_found unless params[:style].to_s.match?(/\A[a-z_]+\z/)
+
+    client = mitmachbox_client
+    png = client.projects.style_png(tafel_project_id(client), params[:style].to_s)
+
+    expires_in 1.hour, public: false
+    send_data png, type: "image/png", disposition: "inline"
+  rescue Mitmachbox::NotFoundError
+    head :not_found
   rescue Mitmachbox::Error
     head :service_unavailable
   end
@@ -471,6 +490,35 @@ module Adm::Projekts::MitmachboxTafelActions
 
     def tafel_picture_style?(key)
       key.to_s.in?(TAFEL_PICTURE_STYLES)
+    end
+
+    # Inline styles of a picture of the board drawn like the platform's
+    # preview: cut at the trim with the board's round corners, a hairline and
+    # a shadow lift it off the page. A generated board or foil comes with its
+    # bleed, which the frame cuts off; an uploaded file is shown as it is.
+    # [frame style, image style].
+    def tafel_frame_styles(foil: false, uploaded: false)
+      geometry = @tafel_project["geometry"].to_h
+      trim = (foil ? geometry["field"] : geometry["trim"]).to_h
+      radius = (foil ? geometry["field_radius"] : geometry["radius"]).to_f
+      bleed = geometry["bleed"].to_f
+      width = trim["w"].to_f
+      height = trim["h"].to_f
+
+      frame = "overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 12%), " \
+              "0 1px 2px rgb(0 0 0 / 18%), 0 10px 22px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 22%);"
+      image = "max-width: 100%; height: auto; display: block;"
+      return ["#{frame} border-radius: 8px;", image] unless width.positive? && height.positive?
+
+      frame += " border-radius: #{(radius / width * 100).round(3)}% / #{(radius / height * 100).round(3)}%;"
+      return [frame, image] if uploaded
+
+      # Margins in percent refer to the width, so both offsets divide by it.
+      offset = (-bleed / width * 100).round(3)
+      frame += " aspect-ratio: #{width} / #{height};"
+      image = "display: block; max-width: none; height: auto; " \
+              "width: #{((width + 2 * bleed) / width * 100).round(3)}%; margin: #{offset}% 0 0 #{offset}%;"
+      [frame, image]
     end
 
     # Blank texts go as empty strings: the platform clears the field then.

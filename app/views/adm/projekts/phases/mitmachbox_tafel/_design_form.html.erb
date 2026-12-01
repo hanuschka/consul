@@ -8,6 +8,9 @@
 <% design_form = "mitmachbox_tafel_design" %>
 <% directions = Array(@tafel_project["style_directions"]) %>
 <% current_direction = directions.find { |direction| direction["key"].to_s == form_values[:style] } %>
+<%# A card shows the saved colours, logo and Kopfzeile; they are its cache key. %>
+<% card_version = Digest::SHA1.hexdigest([form_values[:primary], form_values[:secondary], form_values[:logo_asset_id], content["platform_header"]].join("|"))[0, 12] %>
+<% card_frame, card_image = tafel_frame_styles %>
 
 <hr class="kern-divider mb-5" aria-hidden="true" />
 
@@ -47,6 +50,13 @@
           <% directions.each do |direction| %>
             <% key = direction["key"].to_s %>
             <div class="kern-form-check">
+              <label for="style_direction_<%= key %>" class="d-block mb-3" style="grid-column: 1 / -1; cursor: pointer;" aria-hidden="true">
+                <span class="d-block" style="<%= card_frame %>">
+                  <img src="<%= mitmachbox_tafel_style_preview_adm_projekts_phase_path(@projekt_phase, style: key, v: card_version) %>"
+                       alt="" loading="lazy" style="<%= card_image %>"
+                       onerror="this.parentElement.style.visibility = 'hidden';">
+                </span>
+              </label>
               <%= radio_button_tag :style_direction, key, form_values[:style] == key, form: design_form, class: "kern-form-check__radio",
                     aria: { describedby: "style_direction_#{key}_description" },
                     data: { picture: tafel_picture_style?(key).to_s, label: direction["label"],
@@ -64,25 +74,32 @@
 <hr class="kern-divider mb-5" aria-hidden="true" />
 
 <section class="mb-5" aria-labelledby="tafel-section-assets">
-  <h2 id="tafel-section-assets" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.assets.title")) %></h2>
+  <h2 id="tafel-section-assets" class="kern-title kern-title--small fs-4 mb-4"><%= section_title.call(t("#{scope}.assets.title")) %></h2>
+  <% row = "adm/projekts/phases/mitmachbox_tafel/action_row" %>
+  <% asset_choices = assets.map { |asset| [asset["filename"], asset["id"].to_s] } %>
 
-  <% { "logo" => "logo_asset_id", "image" => "image_asset_id" }.each do |name, field| %>
-    <% image = name == "image" %>
-    <div class="mb-3" <% if image %>data-adm--mitmachbox-tafel-target="pictureField"<% end %> <%= "hidden" if image && !picture_allowed %>>
-      <%= label_tag "design_#{field}", t("#{scope}.assets.#{name}"), class: "kern-label" %>
-      <div class="kern-form-input__select-wrapper">
-        <%= select_tag "design[#{field}]",
-              options_for_select([[t("#{scope}.assets.#{image ? "none" : "no_logo"}"), ""]] +
-                                 assets.map { |asset| [asset["filename"], asset["id"].to_s] },
-                                 form_values[field.to_sym]),
-              form: design_form, class: "kern-form-input__select" %>
-      </div>
+  <%= render layout: row, locals: { title: t("#{scope}.assets.logo"), text: t("#{scope}.assets.logo_hint") } do %>
+    <%= label_tag "design_logo_asset_id", t("#{scope}.assets.logo"), class: "kern-label kern-sr-only" %>
+    <div class="kern-form-input__select-wrapper">
+      <%= select_tag "design[logo_asset_id]",
+            options_for_select([[t("#{scope}.assets.no_logo"), ""]] + asset_choices, form_values[:logo_asset_id]),
+            form: design_form, class: "kern-form-input__select" %>
     </div>
   <% end %>
 
-  <p class="kern-body kern-body--small mb-4" data-adm--mitmachbox-tafel-target="noPicture" <%= "hidden" if picture_allowed %>>
-    <%= t("#{scope}.assets.no_image_slot") %>
-  </p>
+  <%= render layout: row, locals: { title: t("#{scope}.assets.image"), text: t("#{scope}.assets.image_hint") } do %>
+    <div data-adm--mitmachbox-tafel-target="pictureField" <%= "hidden" unless picture_allowed %>>
+      <%= label_tag "design_image_asset_id", t("#{scope}.assets.image"), class: "kern-label kern-sr-only" %>
+      <div class="kern-form-input__select-wrapper">
+        <%= select_tag "design[image_asset_id]",
+              options_for_select([[t("#{scope}.assets.none"), ""]] + asset_choices, form_values[:image_asset_id]),
+              form: design_form, class: "kern-form-input__select" %>
+      </div>
+    </div>
+    <p class="kern-body mb-0" data-adm--mitmachbox-tafel-target="noPicture" <%= "hidden" if picture_allowed %>>
+      <%= t("#{scope}.assets.no_image_slot") %>
+    </p>
+  <% end %>
 
   <%= render "adm/projekts/phases/mitmachbox_tafel/assets", scope: scope %>
 </section>
@@ -105,11 +122,12 @@
 
 <section class="mb-5" aria-labelledby="tafel-section-texts">
   <h2 id="tafel-section-texts" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.fields.title")) %></h2>
+  <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.fields.hint") %></p>
 
   <% { "platform_header" => :text, "headline" => :text, "thema" => :area }.each do |key, kind| %>
     <% value = content[key].to_s %>
     <% max = limits[key] %>
-    <div class="mb-4" data-controller="adm--mitmachbox-counter"
+    <div class="kern-form-input mb-4" data-controller="adm--mitmachbox-counter"
          data-adm--mitmachbox-counter-max-value="<%= max %>"
          data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
       <%= label_tag "content_#{key}", t("#{scope}.fields.#{key}"), class: "kern-label" %>
@@ -130,7 +148,7 @@
     <legend class="kern-label mb-2"><%= t("#{scope}.fields.leitfragen") %></legend>
     <% leitfrage_max = limits["leitfrage"] %>
     <% form_values[:leitfragen].each_with_index do |question, index| %>
-      <div class="mb-3" data-controller="adm--mitmachbox-counter"
+      <div class="kern-form-input mb-3" data-controller="adm--mitmachbox-counter"
            data-adm--mitmachbox-counter-max-value="<%= leitfrage_max %>"
            data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
         <%= text_field_tag "content[leitfragen][]", question, id: "content_leitfragen_#{index}", form: design_form,
@@ -147,7 +165,7 @@
   <% { "online_hinweis" => :text, "printed_url" => :text }.each do |key, _kind| %>
     <% value = content[key].to_s %>
     <% max = limits[key] %>
-    <div class="mb-4" data-controller="adm--mitmachbox-counter"
+    <div class="kern-form-input mb-4" data-controller="adm--mitmachbox-counter"
          data-adm--mitmachbox-counter-max-value="<%= max %>"
          data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
       <%= label_tag "content_#{key}", t("#{scope}.fields.#{key}"), class: "kern-label" %>
@@ -159,7 +177,7 @@
     </div>
   <% end %>
 
-  <div class="mb-5">
+  <div class="kern-form-input mb-5">
     <%= label_tag "content_dauer_minuten", t("#{scope}.fields.dauer_minuten"), class: "kern-label" %>
     <%= number_field_tag "content[dauer_minuten]", content["dauer_minuten"].to_s, min: 1, max: 20, step: 1, form: design_form,
           class: "kern-form-input__input", style: "max-width: 8rem;" %>

@@ -407,6 +407,7 @@ en:
             legend: 'How is the board made? The choice is saved at once.'
           fields:
             title: Texts
+            hint: 'The texts appear on the board as written. The counter below each field shows how much room the style leaves; what does not fit yet is listed below the preview.'
             platform_header: Header line
             headline: Headline
             thema: What it is about
@@ -433,6 +434,10 @@ en:
             remove: Remove
             none: No picture
             no_logo: No logo
+            logo_hint: 'The logo of the municipality or the project appears on the board. You can choose from all pictures uploaded below; without a logo the space stays empty.'
+            image_hint: 'A photo or graphic of the place, large or small depending on the style. Not every style has room for a picture; the choice appears only for a style with one.'
+            upload_title: 'Upload pictures'
+            upload_hint: 'Upload logo and picture as PNG, JPEG or SVG. Uploaded pictures can then be chosen for logo and picture and removed here again.'
             no_image_slot: This style has no room for a picture.
             file_label: File (PNG, JPEG or SVG, at most 10 MB)
             uploaded: The picture has been uploaded.
@@ -477,13 +482,20 @@ en:
           shared_hint: Applies to all Mitmachbox phases of this project.
           defaults_applied: The board is pre-filled with the colour, pictures and texts of the project page.
           print:
-            title: Print
-            hint: 'The PDF is the print-ready board for any print shop. If an agency designs the board, give it the template: it shows the exchangeable field, the area of the box and the drill holes.'
-            foil_hint: 'The PDF is the print-ready foil for any print shop. If an agency designs the foil, give it the template: it shows bleed, margin, corners and the field for the QR code.'
-            result_hint: The result board and the photo with the box are under
-            result_link: Press & publication
+            title: 'Print'
+            pdf_title: 'Print file'
+            pdf: 'Print-ready for the A2 board: 426 × 600 mm with 3 mm bleed, colours in CMYK. The file goes to any print shop, your own one too.'
+            pdf_foil: 'Print-ready for the exchange foil with 3 mm bleed, colours in CMYK. The file goes to any print shop, your own one too.'
+            pdf_uploaded: 'The uploaded file as print file, as the check stored it; colours in CMYK. It goes to any print shop as it is.'
+            template_title: 'Template for agencies'
+            template: 'For an agency that designs the board: A2 with bleed, box area, drill holes and the QR code of this project.'
+            template_foil: 'For an agency that designs the foil: it shows bleed, margin, corners and the field for the QR code.'
+            result_title: 'Result board'
+            result_hint: 'After the participation the result board sums up the released key figures. It and the photo with the box are under Press & publication.'
+            result_link: 'To Press & publication'
           orders:
             title: Order the print
+            hint: 'Printed and delivered via the Mitmachbox platform. Price, delivery address and delivery time are in the order form; the invoice comes from demokratie.today.'
             button_tafel: Order board
             button_foil: Order foil
             button_result_tafel: Have the result board printed

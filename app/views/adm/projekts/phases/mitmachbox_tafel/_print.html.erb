@@ -1,23 +1,29 @@
-<%# The last section: the files for the print shop, the print order and where the result board went (press page, as on the platform). %>
+<%# The last section, in rows like the platform's: the print file, the template for agencies, the print order and where the result board went (press page). %>
 <% file_params = foil ? { kind: "foil" } : {} %>
+<% row = "adm/projekts/phases/mitmachbox_tafel/action_row" %>
+<% uploaded = foil ? @tafel_project["foil_source"].to_s == "upload" : @tafel_project["tafel_source"].to_s == "upload" %>
 
 <section class="mb-5" aria-labelledby="tafel-section-print">
-  <h2 id="tafel-section-print" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.print.title")) %></h2>
-  <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.print.#{foil ? "foil_hint" : "hint"}") %></p>
+  <h2 id="tafel-section-print" class="kern-title kern-title--small fs-4 mb-4"><%= section_title.call(t("#{scope}.print.title")) %></h2>
 
-  <div class="d-flex flex-wrap gap-2 mb-5">
+  <%= render layout: row, locals: { title: t("#{scope}.print.pdf_title"),
+                                    text: t("#{scope}.print.#{uploaded ? 'pdf_uploaded' : (foil ? 'pdf_foil' : 'pdf')}") } do %>
     <%= kern_link_button mitmachbox_tafel_pdf_adm_projekts_phase_path(@projekt_phase, **file_params),
-          text: t("#{scope}.download.#{foil ? 'foil_pdf' : 'pdf'}"), icon: "download", style: :primary,
+          text: t("#{scope}.download.#{foil ? 'foil_pdf' : 'pdf'}"), icon: "download", style: :secondary,
           data: { turbo: false } %>
+  <% end %>
+
+  <%= render layout: row, locals: { title: t("#{scope}.print.template_title"),
+                                    text: t("#{scope}.print.#{foil ? 'template_foil' : 'template'}") } do %>
     <%= kern_link_button mitmachbox_tafel_template_adm_projekts_phase_path(@projekt_phase, **file_params),
           text: t("#{scope}.download.#{foil ? 'foil_template' : 'template'}"), icon: "download", style: :secondary,
           data: { turbo: false } %>
-  </div>
+  <% end %>
 
-  <%= render "adm/projekts/phases/mitmachbox_tafel/orders", scope: scope %>
+  <%= render "adm/projekts/phases/mitmachbox_tafel/orders", scope: scope, row: row %>
 
-  <p class="kern-body mb-0">
-    <%= t("#{scope}.print.result_hint") %>
-    <%= link_to t("#{scope}.print.result_link"), press_adm_projekts_projekt_path(@projekt_phase.projekt, anchor: "mitmachbox_result_tafel") %>
-  </p>
+  <%= render layout: row, locals: { title: t("#{scope}.print.result_title"), text: t("#{scope}.print.result_hint") } do %>
+    <%= kern_link_button press_adm_projekts_projekt_path(@projekt_phase.projekt, anchor: "mitmachbox_result_tafel"),
+          text: t("#{scope}.print.result_link"), icon: "arrow_forward", style: :secondary %>
+  <% end %>
 </section>

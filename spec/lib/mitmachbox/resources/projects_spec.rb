@@ -75,6 +75,15 @@ describe Mitmachbox::Resources::Projects do
     end
   end
 
+  describe "style cards" do
+    it "style_png returns the raw bytes of the style card, waiting up to 90 seconds" do
+      allow(client).to receive(:get_raw).and_return("BYTES")
+
+      expect(projects.style_png(7, "klar")).to eq("BYTES")
+      expect(client).to have_received(:get_raw).with("/projects/7/style-previews/klar", read_timeout: 90)
+    end
+  end
+
   describe "assets" do
     let(:io) { StringIO.new("img") }
 

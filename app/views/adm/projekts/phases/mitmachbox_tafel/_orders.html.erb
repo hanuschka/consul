@@ -1,48 +1,44 @@
-<%# The print order: previous orders and the dialog (_order_dialog) that orders the board (or the foil). Prices, labels and the delivery time come from the platform's options, never from Consul. %>
+<%# The print order as a row of the section "Druck": the dialog (_order_dialog) that orders the board (or the foil), then previous orders. Prices, labels and the delivery time come from the platform's options, never from Consul. %>
 <% orders_scope = "#{scope}.orders" %>
 <% options = @tafel_order_options %>
 <% money = ->(cents) { number_to_currency(cents.to_i / 100.0, locale: :de) } %>
 
-<section class="mb-5" aria-labelledby="tafel-orders-title">
-  <h3 id="tafel-orders-title" class="kern-title kern-title--small mb-3"><%= t("#{orders_scope}.title") %></h3>
-
+<%= render layout: row, locals: { title: t("#{orders_scope}.title"), text: t("#{orders_scope}.hint") } do %>
   <% if @tafel_orders_error.present? %>
     <%= kern_alert(title: @tafel_orders_error, style: :danger) %>
+  <% elsif !options["enabled"] %>
+    <p class="kern-body mb-0"><%= t("#{orders_scope}.disabled") %></p>
   <% else %>
-    <% if @tafel_orders.any? %>
-      <div class="kern-table-responsive mb-4" tabindex="0">
-        <table class="kern-table">
-          <thead class="kern-table__head">
-            <tr class="kern-table__row">
-              <% %w[number kind quantity total status ordered_by date].each do |column| %>
-                <th scope="col" class="kern-table__header"><%= t("#{orders_scope}.columns.#{column}") %></th>
-              <% end %>
-            </tr>
-          </thead>
-
-          <tbody class="kern-table__body">
-            <% @tafel_orders.each do |order| %>
-              <tr class="kern-table__row">
-                <th scope="row" class="kern-table__header"><%= order["number"] %></th>
-                <td class="kern-table__cell"><%= order["kind_label"] %></td>
-                <td class="kern-table__cell"><%= order["quantity"] %></td>
-                <td class="kern-table__cell"><%= money.call(order["total_cents"]) %></td>
-                <td class="kern-table__cell"><%= t("#{orders_scope}.statuses.#{order["status"]}", default: order["status"].to_s) %></td>
-                <td class="kern-table__cell"><%= order["ordered_by"] %></td>
-                <td class="kern-table__cell">
-                  <%= order["created_at"].present? ? l(Time.zone.parse(order["created_at"]).to_date, format: :date_only) : "" %>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% end %>
-
-    <% if !options["enabled"] %>
-      <p class="kern-body"><%= t("#{orders_scope}.disabled") %></p>
-    <% else %>
-      <%= render "adm/projekts/phases/mitmachbox_tafel/order_dialog", scope: scope, result: false %>
-    <% end %>
+    <%= render "adm/projekts/phases/mitmachbox_tafel/order_dialog", scope: scope, result: false %>
   <% end %>
-</section>
+<% end %>
+
+<% if @tafel_orders_error.blank? && @tafel_orders.any? %>
+  <div class="kern-table-responsive mb-4" tabindex="0">
+    <table class="kern-table">
+      <thead class="kern-table__head">
+        <tr class="kern-table__row">
+          <% %w[number kind quantity total status ordered_by date].each do |column| %>
+            <th scope="col" class="kern-table__header"><%= t("#{orders_scope}.columns.#{column}") %></th>
+          <% end %>
+        </tr>
+      </thead>
+
+      <tbody class="kern-table__body">
+        <% @tafel_orders.each do |order| %>
+          <tr class="kern-table__row">
+            <th scope="row" class="kern-table__header"><%= order["number"] %></th>
+            <td class="kern-table__cell"><%= order["kind_label"] %></td>
+            <td class="kern-table__cell"><%= order["quantity"] %></td>
+            <td class="kern-table__cell"><%= money.call(order["total_cents"]) %></td>
+            <td class="kern-table__cell"><%= t("#{orders_scope}.statuses.#{order["status"]}", default: order["status"].to_s) %></td>
+            <td class="kern-table__cell"><%= order["ordered_by"] %></td>
+            <td class="kern-table__cell">
+              <%= order["created_at"].present? ? l(Time.zone.parse(order["created_at"]).to_date, format: :date_only) : "" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

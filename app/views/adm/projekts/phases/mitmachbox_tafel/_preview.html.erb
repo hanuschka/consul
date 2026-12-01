@@ -1,14 +1,19 @@
 <%# The platform renders the picture on request; it is loaded once per page view and never polled. The saved state is the cache buster. The files for the print sit in the section "Druck". %>
+<%# Drawn like the platform's preview (tafel_frame_styles). %>
 <% file_params = foil ? { kind: "foil" } : {} %>
 <% problems = Array(@tafel_project["design_errors"]) + Array(@tafel_project["print_warnings"]) %>
+<% uploaded = foil ? @tafel_project["foil_source"].to_s == "upload" : @tafel_project["tafel_source"].to_s == "upload" %>
+<% frame_style, image_style = tafel_frame_styles(foil: foil, uploaded: uploaded) %>
 
 <section aria-labelledby="tafel-preview-title">
   <h2 id="tafel-preview-title" class="kern-title kern-title--small fs-4 mb-3"><%= t("#{scope}.preview.title") %></h2>
 
   <div class="mb-4">
-    <img src="<%= mitmachbox_tafel_preview_adm_projekts_phase_path(@projekt_phase, **file_params, v: @tafel_project["updated_at"]) %>"
-         alt="<%= t("#{scope}.preview.title") %>" style="max-width: 100%; height: auto; display: block;"
-         onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
+    <div style="<%= frame_style %>">
+      <img src="<%= mitmachbox_tafel_preview_adm_projekts_phase_path(@projekt_phase, **file_params, v: @tafel_project["updated_at"]) %>"
+           alt="<%= t("#{scope}.preview.title") %>" style="<%= image_style %>"
+           onerror="this.parentElement.hidden = true; this.parentElement.nextElementSibling.hidden = false;">
+    </div>
     <p class="kern-body" hidden><%= t("#{scope}.preview.unavailable") %></p>
   </div>
 

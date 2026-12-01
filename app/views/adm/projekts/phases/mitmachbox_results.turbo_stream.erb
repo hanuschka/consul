@@ -21,6 +21,8 @@
 <% if @new_version %>
   <%= turbo_stream.replace "mitmachbox-results-questions",
         partial: "adm/projekts/phases/mitmachbox_results/questions", locals: { results: @results, filter: @filter } %>
+  <%= turbo_stream.replace "mitmachbox-results-downloads",
+        partial: "adm/projekts/phases/mitmachbox_results/downloads", locals: { results: @results } %>
 <% else %>
   <% (@results["questions"] || []).each do |question| %>
     <%= turbo_stream.replace "mitmachbox-question-#{question['id']}-figures",

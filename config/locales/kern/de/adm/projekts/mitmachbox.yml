@@ -329,6 +329,7 @@ de:
             nl: Niederländisch
             cs: Tschechisch
           summary:
+            title: 'Überblick'
             all_device: alle über Boxen
             all_web: alle online
             split: "%{device} über Boxen · %{web} online"
@@ -351,6 +352,14 @@ de:
             next_day: Nächster Tag
             average: "Ø %{n} pro Tag"
             none: keine Antworten
+          questions:
+            title: 'Antworten je Frage'
+          downloads:
+            title: 'Herunterladen'
+            answers_title: 'Alle Antworten'
+            answers_hint: 'Eine Zeile je Durchlauf, eine Spalte je Frage, dazu Datum, Quelle, Box, Standort und Sprache. Auch Antworten auf frühere Fassungen der Fragen sind dabei, für Excel oder eine eigene Auswertung.'
+            open_title: 'Eigene Antworten'
+            open_hint: 'Alle frei geschriebenen Texte, eine Zeile je Text mit Frage, Option, Quelle, Standort, Sprache und Datum. Ausgeblendete Texte sind dabei und in einer eigenen Spalte markiert.'
           question:
             required: Pflicht
             types:
@@ -366,6 +375,8 @@ de:
               one: Ein Durchlauf hat diese Frage übersprungen.
               other: "%{n} Durchläufe haben diese Frage übersprungen."
           open_answers:
+            toggle: 'Eigene Antworten lesen und moderieren'
+            hint: 'Was Teilnehmende selbst geschrieben haben. Ausgeblendete Texte bleiben hier und im Export, fehlen aber im Bericht, in der Wortwolke, in den Themen und in der KI-Auswertung.'
             title: "Eigene Antworten (%{n})"
             meta: "%{place} · %{time}"
             meta_hidden: "%{place} · %{time} · ausgeblendet"

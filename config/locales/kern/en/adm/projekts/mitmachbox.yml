@@ -327,6 +327,7 @@ en:
             nl: Dutch
             cs: Czech
           summary:
+            title: 'Overview'
             all_device: all from boxes
             all_web: all online
             split: "%{device} from boxes · %{web} online"
@@ -349,6 +350,14 @@ en:
             next_day: Next day
             average: "Ø %{n} per day"
             none: no responses
+          questions:
+            title: 'Answers per question'
+          downloads:
+            title: 'Download'
+            answers_title: 'All answers'
+            answers_hint: 'One row per run, one column per question, plus date, source, box, location and language. Answers to earlier versions of the questions are included, for Excel or an analysis of your own.'
+            open_title: 'Own answers'
+            open_hint: 'All freely written texts, one row per text with question, option, source, location, language and date. Hidden texts are included and marked in a column of their own.'
           question:
             required: Required
             types:
@@ -364,6 +373,8 @@ en:
               one: One run skipped this question.
               other: "%{n} runs skipped this question."
           open_answers:
+            toggle: 'Read and moderate own answers'
+            hint: 'What participants wrote themselves. Hidden texts stay here and in the export, but are left out of the report, the word cloud, the topics and the AI analysis.'
             title: "Free-text answers (%{n})"
             meta: "%{place} · %{time}"
             meta_hidden: "%{place} · %{time} · hidden"

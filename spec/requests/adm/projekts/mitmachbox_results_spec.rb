@@ -1198,45 +1198,47 @@ describe "Adm Mitmachbox results tab", type: :request do
     let(:stream_headers) { { "Accept" => "text/vnd.turbo-stream.html" } }
     let(:export_path) { export_adm_projekts_phase_mitmachbox_open_answers_path(projekt_phase) }
 
-    it "puts a lazy frame after the figures of a question with an open answer option, and none elsewhere" do
+    it "puts a lazy frame, folded, after the figures of a question with an open answer option, and none elsewhere" do
       page = tab
 
-      expect(page).to have_css("turbo-frame#mitmachbox-open-answers-14[loading='lazy']", count: 1)
-      expect(page).to have_no_css("turbo-frame#mitmachbox-open-answers-11")
+      expect(page).to have_css("turbo-frame#mitmachbox-open-answers-14[loading='lazy']", count: 1, visible: :all)
+      expect(page).to have_no_css("turbo-frame#mitmachbox-open-answers-11", visible: :all)
       card = page.find("#mitmachbox-question-14-figures").find(:xpath, "..")
-      expect(card).to have_css("turbo-frame#mitmachbox-open-answers-14")
-      expect(page).to have_no_css("#mitmachbox-question-14-figures turbo-frame")
+      expect(card).to have_css("details.kern-accordion:not([open]) turbo-frame#mitmachbox-open-answers-14", visible: :all)
+      expect(card.find("details.kern-accordion summary")).to have_text t_res("open_answers.toggle")
+      expect(card.find("details.kern-accordion")[:ontoggle]).to include("setAttribute('loading', 'eager')")
+      expect(page).to have_no_css("#mitmachbox-question-14-figures turbo-frame", visible: :all)
     end
 
     it "points the frame at the index with the question and the filter, and nothing else" do
       page = tab("channel=loc:Rathaus&language=de&basis=confirmed&view=hourly")
 
-      src = page.find("turbo-frame#mitmachbox-open-answers-14")[:src]
+      src = page.find("turbo-frame#mitmachbox-open-answers-14", visible: :all)[:src]
       expect(URI.parse(src).path).to eq adm_projekts_phase_mitmachbox_open_answers_path(projekt_phase)
       expect(query_of(src)).to eq("question_id" => "14", "channel" => "loc:Rathaus", "language" => "de")
     end
 
     it "leaves the frame without a filter out of the URL" do
-      expect(query_of(tab.find("turbo-frame#mitmachbox-open-answers-14")[:src])).to eq("question_id" => "14")
+      expect(query_of(tab.find("turbo-frame#mitmachbox-open-answers-14", visible: :all)[:src])).to eq("question_id" => "14")
     end
 
     it "offers the button Eigene Antworten (CSV) only when a question has an open answer option" do
       page = tab
-      expect(page.find("#mitmachbox-results-summary")).to have_css("a[href='#{export_path}']", text: t_res("open_answers.export_button"))
+      expect(page.find("#mitmachbox-results-downloads")).to have_css("a[href='#{export_path}']", text: t_res("open_answers.export_button"))
 
       allow(results_resource).to receive(:find).and_return(results.merge("questions" => [single_question]))
       page = tab
       expect(page).to have_no_css("a", text: t_res("open_answers.export_button"))
-      expect(page).to have_no_css("turbo-frame[id^='mitmachbox-open-answers-']")
+      expect(page).to have_no_css("turbo-frame[id^='mitmachbox-open-answers-']", visible: :all)
     end
 
-    it "brings the button in the summary of the minute refresh, and no frame outside the placeholder" do
+    it "leaves the downloads out of the minute refresh's summary, and no frame outside the placeholder" do
       get refresh_path, headers: stream_headers
 
       match = response.body.match(%r{<turbo-stream action="replace" target="mitmachbox-results-summary"><template>(.*?)</template></turbo-stream>}m)
       expect(match).to be_present
-      html = Capybara.string(match[1])
-      expect(html).to have_css("a[href='#{export_path}']", text: t_res("open_answers.export_button"))
+      expect(Capybara.string(match[1])).to have_no_css("a[href='#{export_path}']")
+      expect(response.body).not_to include 'target="mitmachbox-results-downloads"'
       # Only the placeholder of a page opened without answers receives the question cards, and with them the frames.
       refreshed = response.body.scan(%r{<turbo-stream action="replace" target="([^"]+)"><template>(.*?)</template></turbo-stream>}m)
       expect(refreshed.reject { |target, _| target == "mitmachbox-results-empty" }.map(&:last).join).not_to include "turbo-frame"
@@ -1295,7 +1297,7 @@ describe "Adm Mitmachbox results tab", type: :request do
         get "#{tab_path}?version=5&refresh=1", headers: stream_headers
 
         targets = streams.map { |stream| stream[:target] }
-        expect(targets).to include("mitmachbox-results-questions", "mitmachbox-results-live", "mitmachbox-results-summary")
+        expect(targets).to include("mitmachbox-results-questions", "mitmachbox-results-downloads", "mitmachbox-results-live", "mitmachbox-results-summary")
         expect(targets.grep(/\Amitmachbox-question-\d+-figures\z/)).to be_empty
         wrapper = Capybara.string(streams.find { |stream| stream[:target] == "mitmachbox-results-questions" }[:html])
         expect(wrapper.find("#mitmachbox-results-questions")["data-version-id"]).to eq "6"

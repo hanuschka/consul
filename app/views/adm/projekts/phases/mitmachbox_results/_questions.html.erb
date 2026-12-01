@@ -1,5 +1,6 @@
 <%# The question cards of a result, in one wrapper that names the version they belong to: the refresh replaces the whole wrapper when the survey has published another version, otherwise only the figures inside it. %>
 <div id="mitmachbox-results-questions" data-version-id="<%= results.dig('version', 'id').to_i %>">
+  <h2 class="kern-title kern-title--small fs-4 mb-4"><%= t(".title") %></h2>
   <% (results["questions"] || []).sort_by { |question| question["position"].to_i }.each_with_index do |question, index| %>
     <%= render "adm/projekts/phases/mitmachbox_results/question",
                question: question, index: index, responses_total: results["responses_total"], filter: filter %>

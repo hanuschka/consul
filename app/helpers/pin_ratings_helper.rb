@@ -1,5 +1,6 @@
 module PinRatingsHelper
   PIN_RATING_TEXTS_SCOPE = "custom.projekt_phases.permission_problem.votes_component".freeze
+  PIN_RATING_LABELS_SCOPE = "custom.projekt_phases.point_of_interest_phases.pins.rating".freeze
 
   # What the popup of a pin needs for its rating row, and what the rating
   # requests answer with. Nil when the phase does not offer ratings.
@@ -20,8 +21,7 @@ module PinRatingsHelper
       up_only: phase.ratings_up_only?,
       can_rate: problem.blank?,
       reason_html: pin_rating_problem_html(problem, phase),
-      labels: { up: t("custom.projekt_phases.point_of_interest_phases.pins.rating.up"),
-                down: t("custom.projekt_phases.point_of_interest_phases.pins.rating.down") }
+      labels: %w[up down failed].index_with { |key| t("#{PIN_RATING_LABELS_SCOPE}.#{key}") }
     }
   end
 

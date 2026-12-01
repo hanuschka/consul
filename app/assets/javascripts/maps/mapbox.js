@@ -597,6 +597,8 @@
           paint: { 'text-color': '#ffffff' }
         });
 
+        this.addRatingBadgeLayers(pointFeatures);
+
         this.map.on('click', 'user-features-circles-clusters', (e) => {
           const features = this.map.queryRenderedFeatures(e.point, {
             layers: ['user-features-circles-clusters']
@@ -669,6 +671,79 @@
           }
         }
       }
+    }
+
+    // The counts of rated points of interest as two small badges at the top
+    // right of the dot, thumbs up above thumbs down; clusters show none. A
+    // rating in a popup updates the counts in place.
+    addRatingBadgeLayers(pointFeatures) {
+      const rated = pointFeatures.features.some(function(feature) {
+        return feature.properties && "rating_up" in feature.properties;
+      });
+
+      if (!rated) return;
+
+      const radius = this.hasMasterportalPins ? 16 : 10;
+      const brandColor = App.Utils.getBrandColor();
+      const badges = [
+        { value: "up", translate: [radius + 3, -radius], fill: brandColor, text: "#ffffff" },
+        { value: "down", translate: [radius + 3, -radius + 15], fill: "#ffffff", text: "#1a1a1a" }
+      ];
+
+      badges.forEach((badge) => {
+        const count = ["coalesce", ["get", "rating_" + badge.value], 0];
+        const filter = ["all", ["!", ["has", "point_count"]], [">=", count, 1]];
+
+        this.map.addLayer({
+          id: "user-features-rating-" + badge.value,
+          type: "circle",
+          source: "user-features-points",
+          filter: filter,
+          paint: {
+            "circle-radius": 7,
+            "circle-color": badge.fill,
+            "circle-stroke-width": 1.5,
+            "circle-stroke-color": badge.value === "up" ? "#ffffff" : "#6b6b6b",
+            "circle-translate": badge.translate
+          }
+        });
+
+        this.map.addLayer({
+          id: "user-features-rating-" + badge.value + "-count",
+          type: "symbol",
+          source: "user-features-points",
+          filter: filter,
+          layout: {
+            "text-field": ["case", [">", count, App.PinRating.BADGE_MAX], App.PinRating.BADGE_MAX + "+", ["to-string", count]],
+            "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
+            "text-size": 9,
+            "text-allow-overlap": true,
+            "text-ignore-placement": true
+          },
+          paint: { "text-color": badge.text, "text-translate": badge.translate }
+        });
+      });
+
+      document.addEventListener("pin-rating:changed", (event) => {
+        const source = this.map.getSource("user-features-points");
+        const feature = pointFeatures.features.find(function(candidate) {
+          return candidate.properties &&
+            candidate.properties.resource_type === "projekt_point_of_interest_pin" &&
+            candidate.properties.id === event.detail.id;
+        });
+
+        if (!source || !feature) return;
+
+        feature.properties.rating_up = event.detail.up;
+
+        if (event.detail.down === null || event.detail.down === undefined) {
+          delete feature.properties.rating_down;
+        } else {
+          feature.properties.rating_down = event.detail.down;
+        }
+
+        source.setData(pointFeatures);
+      });
     }
 
     addMasterportalPinsLayers(featureCollection, clusterColor) {

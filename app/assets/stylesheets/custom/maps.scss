@@ -209,3 +209,36 @@
     top: -2px;
   }
 }
+
+// Counts of a rated point of interest at the top right of its dot, thumbs up
+// above thumbs down (App.PinRating.badgesHtml).
+.map-marker .map-marker--rating-badges {
+  position: absolute;
+  top: -6px;
+  left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  pointer-events: none;
+}
+
+.map-marker .map-marker--rating-badge {
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border: 1.5px solid $white;
+  border-radius: 8px;
+  background: var(--brand-color, #004a83);
+  color: $white;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+  &.-down {
+    border-color: #6b6b6b;
+    background: $white;
+    color: #1a1a1a;
+  }
+}

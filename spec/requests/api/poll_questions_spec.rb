@@ -141,6 +141,42 @@ schema: Schemas::Polls::POLL_QUESTION_CREATE_PARAMS
         end
       end
 
+      response "201", "question created with answers in columns" do
+        let!(:administrator) { create_admin_user }
+        let(:projekt) { Projekt.create!(name: "Projekt") }
+        let(:voting_phase) { projekt.projekt_phases.create!(type: "ProjektPhase::VotingPhase", active: true) }
+        let(:poll) { voting_phase.polls.create!(name: "Test Poll") }
+        let(:poll_id) { poll.id }
+        let(:question) do
+          {
+            question: {
+              translations_attributes: [
+                { locale: "en", title: "Which department?" },
+                { locale: "de", title: "Welcher Fachbereich?" }
+              ],
+              answers_in_columns: true
+            }
+          }
+        end
+
+        schema type: :object,
+               properties: {
+                 data: {
+                   type: :object,
+                   properties: {
+                     question: { "$ref" => "#/components/schemas/PollQuestion" }
+                   },
+                   required: ["question"]
+                 }
+               },
+               required: ["data"]
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+          expect(data["data"]["question"]["answers_in_columns"]).to eq(true)
+        end
+      end
+
       response "201", "randomize_position refused on a bundle question" do
         let!(:administrator) { create_admin_user }
         let(:projekt) { Projekt.create!(name: "Projekt") }

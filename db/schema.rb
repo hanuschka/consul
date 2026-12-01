@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_29_140000) do
+ActiveRecord::Schema.define(version: 2026_12_01_120000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
@@ -2437,6 +2437,7 @@ ActiveRecord::Schema.define(version: 2026_11_29_140000) do
     t.bigint "context_id"
     t.boolean "randomize_answers", default: false, null: false
     t.boolean "randomize_position", default: false, null: false
+    t.boolean "answers_in_columns", default: false, null: false
     t.index ["author_id"], name: "index_poll_questions_on_author_id"
     t.index ["context_id"], name: "index_poll_questions_on_context_id"
     t.index ["contexted_clone_of_poll_question_id"], name: "index_poll_questions_on_contexted_clone_of_poll_question_id"

@@ -98,6 +98,7 @@ class Api::PollQuestionsController < Api::BaseController
         :parent_question_id,
         :contextualize_by_poll_question_id,
         :randomize_answers,
+        :answers_in_columns,
         :randomize_position,
         translation_params(Poll::Question, only: [:title, :description, :intro]),
         votation_type_attributes: [

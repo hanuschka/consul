@@ -88,6 +88,18 @@ class Poll::Question < ApplicationRecord
     poll&.projekt&.map_layers.presence || MapLayer.default
   end
 
+  ANSWERS_IN_COLUMNS_VOTE_TYPES = %w[unique multiple].freeze
+
+  def answers_in_columns_possible?
+    return false if bundle_question?
+
+    votation_type.nil? || ANSWERS_IN_COLUMNS_VOTE_TYPES.include?(votation_type.vote_type)
+  end
+
+  def show_answers_in_columns?
+    answers_in_columns? && answers_in_columns_possible? && !show_images?
+  end
+
   def randomize_answers_possible?
     !rating_scale? && !map_points?
   end

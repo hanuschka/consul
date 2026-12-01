@@ -1,4 +1,4 @@
-class SetEndDateOfEventPhasesFromTheirEvents < ActiveRecord::Migration[7.2]
+class SetEndDateOfEventPhasesFromTheirEvents < ActiveRecord::Migration[6.1]
   # Event phases had no way to get an end date, so they kept showing as running after
   # their last event. From now on every event change keeps the date; this fills it in
   # once for the phases that already have events.

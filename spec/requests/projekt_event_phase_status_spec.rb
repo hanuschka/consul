@@ -1,7 +1,12 @@
 require "rails_helper"
 
 describe "Status of an event phase on the projekt page" do
-  include_context "with every process switched on"
+  before do
+    %w[debates proposals polls budgets legislation projekts].each do |process|
+      set_setting("process.#{process}", "active")
+    end
+    allow(DtApi::Client).to receive(:new).and_raise(StandardError, "no DT API in test")
+  end
 
   let(:projekt) { create(:projekt) }
   let(:phase) { ProjektPhase::EventPhase.create!(projekt: projekt, active: true) }

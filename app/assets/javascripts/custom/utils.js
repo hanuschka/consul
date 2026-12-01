@@ -8,13 +8,14 @@ App.Utils = {
   // The round dot of an entry, centred on its location. The popups of the
   // maps open 30px above the anchor of their marker; the popup anchor brings
   // that down to the upper edge of the dot.
-  getLeafletMarkerHTML(color, iconClass, title) {
+  // A rating ({ up, down }) adds the badges of a rated point of interest.
+  getLeafletMarkerHTML(color, iconClass, title, rating) {
     return L.divIcon({
       className: "map-marker",
       iconSize: [30, 30],
       iconAnchor: [15, 15],
       popupAnchor: [0, 15],
-      html: App.Utils.markerIconHTML(color, iconClass, title)
+      html: App.Utils.markerIconHTML(color, iconClass, title) + App.PinRating.badgesHtml(rating)
     });
   },
 

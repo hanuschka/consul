@@ -53,6 +53,37 @@ describe Poll::Question do
     end
   end
 
+  describe "#show_answers_in_columns?" do
+    def question_with(vote_type: :unique, **attributes)
+      Poll::Question.new(answers_in_columns: true,
+                         votation_type: VotationType.new(vote_type: vote_type),
+                         **attributes)
+    end
+
+    it "is on for single and multiple choice questions with the option set" do
+      expect(question_with(vote_type: :unique)).to be_show_answers_in_columns
+      expect(question_with(vote_type: :multiple)).to be_show_answers_in_columns
+    end
+
+    it "is off when the option is not set" do
+      expect(question_with(answers_in_columns: false)).not_to be_show_answers_in_columns
+    end
+
+    it "is off when the answers show images" do
+      expect(question_with(show_images: true)).not_to be_show_answers_in_columns
+    end
+
+    it "is off for rating scale, weighted and map point questions" do
+      %i[rating_scale multiple_with_weight map_points].each do |vote_type|
+        expect(question_with(vote_type: vote_type)).not_to be_show_answers_in_columns
+      end
+    end
+
+    it "is off for a question bundle" do
+      expect(question_with(bundle_question: true)).not_to be_show_answers_in_columns
+    end
+  end
+
   describe "#answers_in_participant_order" do
     let(:question) { Poll::Question.new(id: 42, randomize_answers: true) }
     let(:regular) { (1..5).map { |id| build_answer(id, open_answer: false) } }

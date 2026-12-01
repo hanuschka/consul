@@ -1052,8 +1052,7 @@
             var styledMarker = this.getStyledMarker(this.adminShapesColor, this.adminShape.fa_icon_class);
             this.adminMarker = new mapboxgl.Marker({
               element: styledMarker.element,
-              anchor: 'bottom',
-              offset: [0, -10]
+              anchor: 'center'
             })
               .setLngLat([this.adminShape.long, this.adminShape.lat])
               .setPopup(new mapboxgl.Popup().setHTML('Alle markierten Flächen und Pins in rot sind vom System vorgegeben'))

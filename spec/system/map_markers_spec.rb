@@ -118,4 +118,63 @@ describe "Markers on the maps", type: :system do
       expect(page.evaluate_script("#{icon_style}, '::before').content")).not_to eq "none"
     end
   end
+
+  describe "on Mapbox maps" do
+    it "shows the marker the assistant places as the round dot, centred on its location" do
+      visit root_path
+
+      marker = page.evaluate_script(<<~JS)
+        (function() {
+          var original = window.mapboxgl;
+          var options;
+          window.mapboxgl = { Marker: function(given) {
+            options = given;
+            this.setLngLat = function() { return this; };
+            this.addTo = function() { return this; };
+          } };
+          var input = function() { return document.createElement("input"); };
+          var controller = Object.assign(Object.create(App.MapboxMapController.prototype), {
+            map: { getZoom: function() { return 13; } },
+            latitudeInput: input(), longitudeInput: input(), zoomInput: input()
+          });
+          controller.moveOrPlaceMarker(47.56, 7.79);
+          window.mapboxgl = original;
+          return { anchor: options.anchor, color: options.color || null,
+                   element: options.element ? options.element.outerHTML : null };
+        })()
+      JS
+
+      expect(marker["anchor"]).to eq "center"
+      expect(marker["color"]).to be nil
+      expect(marker["element"]).to include 'class="map-marker"'
+      expect(marker["element"]).to include 'class="map-icon icon-circle"'
+    end
+  end
+
+  describe "on 3D maps" do
+    it "draws a marker as a round dot in the colour of its category" do
+      visit root_path
+
+      pixels = page.evaluate_async_script(<<~JS)
+        var done = arguments[0];
+        var image = new Image();
+        image.onload = function() {
+          var canvas = document.createElement("canvas");
+          canvas.width = image.width;
+          canvas.height = image.height;
+          var context = canvas.getContext("2d");
+          context.drawImage(image, 0, 0);
+          var at = function(x, y) { return Array.from(context.getImageData(x, y, 1, 1).data); };
+          done({ width: image.width, height: image.height,
+                 fill: at(Math.round(image.width / 4), Math.round(image.height / 2)),
+                 bottom: at(Math.round(image.width / 2), image.height - 1) });
+        };
+        image.src = App.Utils.getVirtualcityMarkerHTML("#e30613");
+      JS
+
+      expect(pixels["width"]).to eq pixels["height"]
+      expect(pixels["fill"]).to eq [227, 6, 19, 255]
+      expect(pixels["bottom"].last).to eq 0
+    end
+  end
 end

@@ -49,7 +49,7 @@ class Adm::Projekts::ProjektPointOfInterestPinsController < Adm::Projekts::BaseC
   private
 
     def set_projekt_phase
-      @projekt_phase = ProjektPhase.find(params[:phase_id])
+      @projekt_phase = ProjektPhase::PointOfInterestPhase.find(params[:phase_id])
     end
 
     def set_pin

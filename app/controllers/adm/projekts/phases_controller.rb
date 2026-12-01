@@ -757,7 +757,8 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
     respond_to do |format|
       format.html do
-        @pagy, @pins = pagy(base_scope)
+        @pagy, @pins = pagy(base_scope.includes(:translations, :author, :map_location,
+                                                :projekt_point_of_interest_category))
 
         @breadcrumbs = [
           { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },

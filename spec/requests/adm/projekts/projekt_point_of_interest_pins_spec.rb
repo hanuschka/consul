@@ -160,12 +160,35 @@ describe "Adm point-of-interest pins", type: :request do
         .to include("description" => "Bank im Schatten", "created_by_staff" => false)
     end
 
+    it "does not query once per pin" do
+      list_queries = lambda do
+        queries = []
+        count_query = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" }
+        ActiveSupport::Notifications.subscribed(count_query, "sql.active_record") { get pins_path }
+        queries.size
+      end
+
+      with_two_pins = list_queries.call
+      3.times { |number| create_pin_record(title: "Ort #{number}", created_by_staff: true) }
+
+      expect(list_queries.call).to eq with_two_pins
+    end
+
     def list_scope
       "adm.projekts.phases.projekt_point_of_interest_pins"
     end
 
     def dom_id_for(pin)
       "id=\"projekt_point_of_interest_pin_#{pin.id}\""
+    end
+  end
+
+  describe "a phase without points of interest" do
+    it "is not found instead of failing" do
+      other_phase = create(:proposal_phase, projekt: projekt)
+
+      expect { get new_adm_projekts_phase_projekt_point_of_interest_pin_path(other_phase) }
+        .to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 

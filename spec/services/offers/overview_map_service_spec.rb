@@ -26,6 +26,21 @@ describe Offers::OverviewMapService do
     expect(map.center).to eq(latitude: 50.9, longitude: 11.6)
   end
 
+  it "gives every marker what its popup shows: kinds of offer and provider" do
+    course = create(:offer_category, :offer_type, name: "Kurs")
+    provider = create(:offer_provider, name: "Stadtbibliothek")
+    pin(create(:offer, title: "Lesecafé", provider: provider,
+                       categories: [course, create(:offer_category, :social_area)]), 50.9, 11.6)
+    pin(create(:offer, title: "Malkurs"), 50.8, 11.5)
+
+    properties = described_class.new(Offer.all).markers[:features].to_h do |feature|
+      [feature[:properties][:title], feature[:properties]]
+    end
+
+    expect(properties["Lesecafé"]).to include(offer_types: ["Kurs"], provider: "Stadtbibliothek")
+    expect(properties["Malkurs"]).not_to have_key(:provider)
+  end
+
   it "frames all markers when there are several" do
     pin(create(:offer), 50.9, 11.6)
     pin(create(:offer), 50.8, 11.5)
@@ -40,5 +55,23 @@ describe Offers::OverviewMapService do
     create(:offer)
 
     expect(described_class.new(Offer.all).show?).to be false
+  end
+
+  it "stays on the page without markers when only offers outside the filtered result have a pin" do
+    pin(create(:offer, title: "Lesecafé"), 50.8, 11.5)
+    online = create(:offer, title: "Online-Kurs")
+
+    map = described_class.new(Offer.where(id: online.id), all_offers: Offer.all)
+
+    expect(map.show?).to be true
+    expect(map.markers[:features]).to be_empty
+    expect(map.bounds).to be_nil
+    expect(map.center).to be_nil
+  end
+
+  it "has nothing to show when no offer at all has a pin" do
+    online = create(:offer, title: "Online-Kurs")
+
+    expect(described_class.new(Offer.where(id: online.id), all_offers: Offer.all).show?).to be false
   end
 end

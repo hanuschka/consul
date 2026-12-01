@@ -14,14 +14,24 @@
 
 <% kind_label = ->(kind) { t("activerecord.attributes.offer/category.kinds.#{kind}") } %>
 <% category_names = ->(kind) { @offer.categories_of(kind).map(&:name).select(&:present?) } %>
-<% hero_kinds = { offer_type: "tag", social_area: "map-marker-alt" }.select { |kind, _| category_names.call(kind).any? } %>
+<% offer_types = category_names.call(:offer_type) %>
+<% social_areas = category_names.call(:social_area) %>
 <% target_groups = category_names.call(:target_group) %>
 <% cost_names = category_names.call(:costs) %>
 <% accessibility_names = category_names.call(:accessibility) %>
-<% details_present = target_groups.any? || cost_names.any? || accessibility_names.any? ||
-                     [@offer.times, @offer.costs, @offer.registration].any?(&:present?) %>
-<% map_location = @offer.map_location if @offer.map_location&.available? %>
-<% contact_present = [@offer.contact_name, @offer.contact_phone, @offer.contact_email, @offer.contact_website].any?(&:present?) %>
+<% provider_name = @offer.provider&.name %>
+<% contact_is_provider = provider_name.present? && (@offer.contact_name.blank? || @offer.contact_name == provider_name) %>
+<% online_note = (t("custom.offers.location_types.#{@offer.location_type}") unless @offer.location_on_site?) %>
+<% details_present = [online_note, @offer.times, @offer.costs, @offer.registration].any?(&:present?) %>
+<% header_facts = [
+     [:social_area, "map-marker-alt", social_areas],
+     [:target_group, "users", target_groups],
+     [:costs, "euro-sign", cost_names],
+     [:accessibility, "universal-access", accessibility_names]
+   ].select { |_, _, names| names.any? } %>
+<% lines = ->(text) { safe_join(text.to_s.strip.split(/\r?\n+/), tag.br) } %>
+<% map_location = @offer.map_location if @offer.map_location&.available? && !@offer.location_online? %>
+<% image_shown = offers_images? && show_image_thumbnail?(@offer) %>
 
 <main>
   <div class="resource-page">
@@ -52,91 +62,92 @@
       <div class="sidebar-placeholder"></div>
     </div>
 
-    <div class="municipal-plan-hero">
-      <% if hero_kinds.any? %>
-        <div class="municipal-plan-hero--chips">
-          <% hero_kinds.each do |kind, icon| %>
-            <span class="show-for-sr"><%= kind_label.call(kind) %>:</span>
+    <div class="municipal-plan-hero <%= "-with-image" if image_shown %>">
+      <div class="offer-hero--text">
+        <% if offer_types.any? %>
+          <div class="municipal-plan-hero--chips">
+            <span class="show-for-sr"><%= kind_label.call(:offer_type) %>:</span>
             <ul class="municipal-plan-hero--topics">
-              <% category_names.call(kind).each do |name| %>
+              <% offer_types.each do |name| %>
                 <li>
                   <span class="municipal-plan-hero--chip">
-                    <i class="fas fa-<%= icon %>" aria-hidden="true"></i>
+                    <i class="fas fa-tag" aria-hidden="true"></i>
                     <%= name %>
                   </span>
                 </li>
               <% end %>
             </ul>
-          <% end %>
-        </div>
-      <% end %>
-
-      <h1 class="municipal-plan-hero--title"><%= @offer.title %></h1>
-    </div>
-
-    <div class="flex-layout">
-      <div class="main-column">
-        <% if show_image_thumbnail?(@offer) %>
-          <div class="new-card main-content-card">
-            <%= render Shared::ResourceImageComponent.new(
-              image_url: @offer.image.attachment_variant(resize_to_limit: [1200, 675], saver: { quality: 85 }, format: "jpeg"),
-              image_placeholder_icon_class: "fa-hand-holding-heart",
-              resource: @offer,
-              ai_generated: @offer.image.ai_generated?
-            ) %>
           </div>
         <% end %>
 
-        <div class="new-card main-content-card municipal-plan-block municipal-plan-intro">
-          <h2 class="municipal-plan-block--eyebrow"><%= t("custom.offers.show.intro.title") %></h2>
+        <h1 class="municipal-plan-hero--title"><%= @offer.title %></h1>
+
+        <% if header_facts.any? || provider_name.present? %>
+          <ul class="municipal-plan-hero--meta">
+            <% header_facts.each do |kind, icon, names| %>
+              <li class="offer-hero--fact -<%= kind.to_s.dasherize %>">
+                <i class="fas fa-<%= icon %>" aria-hidden="true"></i>
+                <span class="show-for-sr"><%= kind_label.call(kind) %>:</span>
+                <%= names.join(", ") %>
+              </li>
+            <% end %>
+            <% if provider_name.present? %>
+              <li class="offer-provider">
+                <i class="fas fa-building" aria-hidden="true"></i>
+                <span class="show-for-sr"><%= Offer.human_attribute_name(:provider) %>:</span>
+                <%= provider_name %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+
+      <% if image_shown %>
+        <%= link_to polymorphic_path(@offer.image.attachment_variant(resize_to_limit: [1750, 900], saver: { quality: 80 }, format: "jpeg")),
+              target: "_blank",
+              class: "glightbox offer-hero--image",
+              role: "button",
+              data: { alt: t("custom.accessibility.banner-image.glightbox-image-alt", resource_type: Offer.model_name.human, title: @offer.title) },
+              aria: { label: t("custom.accessibility.banner-image.glightbox-aria-label") } do %>
+          <span class="image-maximize-button" aria-hidden="true"><i class="fas fa-magnifying-glass-plus"></i></span>
+          <%= render Shared::ResourceImageComponent.new(
+            image_url: @offer.image.attachment_variant(resize_to_limit: [1200, 675], saver: { quality: 85 }, format: "jpeg"),
+            image_placeholder_icon_class: "fa-hand-holding-heart",
+            resource: @offer,
+            ai_generated: @offer.image.ai_generated?,
+            credits: @offer.image.credits
+          ) %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="flex-layout offer-layout">
+      <div class="main-column">
+        <section class="new-card main-content-card municipal-plan-block municipal-plan-intro offer-about" aria-labelledby="offer-about-title">
+          <div class="municipal-plan-block--heading">
+            <span class="municipal-plan-block--icon" aria-hidden="true"><i class="fas fa-align-left"></i></span>
+            <h2 id="offer-about-title" class="municipal-plan-block--title"><%= t("custom.offers.show.intro.title") %></h2>
+          </div>
           <div class="municipal-plan-block--text">
             <%= auto_link_already_sanitized_html(wysiwyg(@offer.short_description)) %>
           </div>
-        </div>
-
-        <% if details_present %>
-          <section class="new-card main-content-card municipal-plan-block" aria-labelledby="offer-details-title">
-            <div class="municipal-plan-block--heading">
-              <span class="municipal-plan-block--icon" aria-hidden="true"><i class="fas fa-info"></i></span>
-              <h2 id="offer-details-title" class="municipal-plan-block--title"><%= t("custom.offers.show.details.title") %></h2>
-            </div>
-            <dl class="municipal-plan-block--text">
-              <% if target_groups.any? %>
-                <dt><%= kind_label.call(:target_group) %></dt>
-                <dd><%= target_groups.join(", ") %></dd>
-              <% end %>
-              <% if @offer.times.present? %>
-                <dt><%= Offer.human_attribute_name(:times) %></dt>
-                <dd><%= simple_format(h(@offer.times)) %></dd>
-              <% end %>
-              <% if cost_names.any? || @offer.costs.present? %>
-                <dt><%= kind_label.call(:costs) %></dt>
-                <dd>
-                  <% if cost_names.any? %>
-                    <p><%= cost_names.join(", ") %></p>
-                  <% end %>
-                  <% if @offer.costs.present? %>
-                    <%= simple_format(h(@offer.costs)) %>
-                  <% end %>
-                </dd>
-              <% end %>
-              <% if @offer.registration.present? %>
-                <dt><%= Offer.human_attribute_name(:registration) %></dt>
-                <dd><%= simple_format(h(@offer.registration)) %></dd>
-              <% end %>
-              <% if accessibility_names.any? %>
-                <dt><%= kind_label.call(:accessibility) %></dt>
-                <dd><%= accessibility_names.join(", ") %></dd>
-              <% end %>
-            </dl>
-          </section>
-        <% end %>
+        </section>
 
         <% if map_location.present? || @offer.address.present? %>
           <section class="municipal-plan-block municipal-plan-location" aria-labelledby="offer-location-title">
             <h2 id="offer-location-title" class="show-for-sr"><%= t("custom.offers.show.location.title") %></h2>
 
             <div class="new-card main-content-card municipal-plan-location--card">
+              <% if @offer.address.present? %>
+                <div class="municipal-plan-location--head">
+                  <span class="municipal-plan-location--icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
+                  <div>
+                    <h3 class="municipal-plan-location--label"><%= Offer.human_attribute_name(:address) %></h3>
+                    <p class="municipal-plan-location--address"><%= @offer.address %></p>
+                  </div>
+                </div>
+              <% end %>
+
               <% if map_location.present? %>
                 <div class="municipal-plan-location--map not-print">
                   <%= render Shared::MapComponent.new(
@@ -145,24 +156,54 @@
                   ) %>
                 </div>
               <% end %>
-
-              <% if @offer.address.present? %>
-                <div class="municipal-plan-location--footer">
-                  <span class="municipal-plan-location--icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
-                  <div>
-                    <h3 class="municipal-plan-location--label"><%= Offer.human_attribute_name(:address) %></h3>
-                    <p class="municipal-plan-location--address"><%= @offer.address %></p>
-                  </div>
-                </div>
-              <% end %>
             </div>
           </section>
         <% end %>
       </div>
 
       <aside class="sidebar">
+        <% if details_present %>
+          <%= render(Shared::SidebarCardComponent.new(title: t("custom.offers.show.details.title"), icon_name: "info-circle", class_name: "offer-details", opened_on_mobile: true)) do %>
+            <dl class="offer-facts">
+              <% if online_note %>
+                <div class="offer-facts--row">
+                  <dt><i class="fas fa-laptop" aria-hidden="true"></i><%= t("custom.offers.show.details.location") %><span class="show-for-sr">:</span></dt>
+                  <dd><%= online_note %></dd>
+                </div>
+              <% end %>
+              <% if @offer.times.present? %>
+                <div class="offer-facts--row">
+                  <dt><i class="fas fa-clock" aria-hidden="true"></i><%= Offer.human_attribute_name(:times) %><span class="show-for-sr">:</span></dt>
+                  <dd><%= lines.call(@offer.times) %></dd>
+                </div>
+              <% end %>
+              <% if @offer.costs.present? %>
+                <div class="offer-facts--row">
+                  <dt><i class="fas fa-euro-sign" aria-hidden="true"></i><%= kind_label.call(:costs) %><span class="show-for-sr">:</span></dt>
+                  <dd><%= lines.call(@offer.costs) %></dd>
+                </div>
+              <% end %>
+              <% if @offer.registration.present? %>
+                <div class="offer-facts--row">
+                  <dt><i class="fas fa-clipboard-check" aria-hidden="true"></i><%= Offer.human_attribute_name(:registration) %><span class="show-for-sr">:</span></dt>
+                  <dd><%= lines.call(@offer.registration) %></dd>
+                </div>
+              <% end %>
+            </dl>
+          <% end %>
+        <% end %>
+
+        <%= render Sidebar::ContactPersonComponent.new(
+              name: @offer.contact_name.presence || provider_name,
+              role: contact_is_provider ? Offer.human_attribute_name(:provider) : provider_name,
+              icon: ("building" if contact_is_provider),
+              phone: @offer.contact_phone,
+              email: @offer.contact_email,
+              website: @offer.contact_website
+            ) %>
+
         <% if can?(:update, @offer) %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("custom.offers.edit.title"), icon_name: "edit", opened_on_mobile: true)) do %>
+          <%= render(Shared::SidebarCardComponent.new(title: t("custom.offers.edit.title"), icon_name: "edit", class_name: "offer-edit", opened_on_mobile: true)) do %>
             <%= link_to edit_offer_path(@offer), class: "button hollow expanded municipal-plan-sidebar--button" do %>
               <i class="fas fa-edit" aria-hidden="true"></i>
               <%= t("custom.offers.show.edit") %>
@@ -178,49 +219,6 @@
               <%= t("custom.offers.show.#{activation}") %>
             <% end %>
             <p id="offer-activation-hint" class="help-text"><%= t("custom.offers.show.#{activation}_hint") %></p>
-          <% end %>
-        <% end %>
-
-        <% if contact_present %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("custom.offers.show.contact.title"), icon_name: "address-card", opened_on_mobile: true)) do %>
-            <dl class="municipal-plan-glance">
-              <% if @offer.contact_name.present? %>
-                <div class="municipal-plan-glance--row">
-                  <dt><%= t("custom.offers.show.contact.name") %>:</dt>
-                  <dd><%= @offer.contact_name %></dd>
-                </div>
-              <% end %>
-              <% if @offer.contact_phone.present? %>
-                <div class="municipal-plan-glance--row">
-                  <dt><%= Offer.human_attribute_name(:contact_phone) %>:</dt>
-                  <dd>
-                    <% if @offer.contact_phone.match?(/\d/) %>
-                      <%= link_to @offer.contact_phone, "tel:#{@offer.contact_phone.gsub(/[^0-9+]/, "")}" %>
-                    <% else %>
-                      <%= @offer.contact_phone %>
-                    <% end %>
-                  </dd>
-                </div>
-              <% end %>
-              <% if @offer.contact_email.present? %>
-                <div class="municipal-plan-glance--row">
-                  <dt><%= Offer.human_attribute_name(:contact_email) %>:</dt>
-                  <dd><%= mail_to @offer.contact_email %></dd>
-                </div>
-              <% end %>
-              <% if @offer.contact_website.present? %>
-                <div class="municipal-plan-glance--row">
-                  <dt><%= Offer.human_attribute_name(:contact_website) %>:</dt>
-                  <dd>
-                    <%= link_to @offer.contact_website, target: "_blank", rel: "noopener" do %>
-                      <%= @offer.contact_website %>
-                      <span class="show-for-sr"><%= t("custom.offers.show.opens_in_new_tab") %></span>
-                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
-                    <% end %>
-                  </dd>
-                </div>
-              <% end %>
-            </dl>
           <% end %>
         <% end %>
       </aside>

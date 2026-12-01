@@ -1,0 +1,1454 @@
+// Offers module ("Angebote"): overview, detail page and provider form.
+
+// Overview map
+.js-offers-map {
+  .map_location {
+    height: 600px;
+  }
+}
+
+// Overview without offers: a card in the look of the offer tiles instead of
+// the bare sentence of the shared list.
+.offers-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 20px;
+  padding: 40px 24px;
+  border: 1px solid $border-color;
+  border-radius: 12px;
+  background: white;
+  color: $main-text-color;
+  text-align: center;
+
+  .offers-empty-state--icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--brand-color) 10%, white);
+    color: var(--brand-color);
+    font-size: 26px;
+  }
+
+  .offers-empty-state--title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .offers-empty-state--text {
+    max-width: 520px;
+    margin: 0;
+    color: #595959;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 0;
+    text-decoration: none;
+  }
+}
+
+// Overview sidebar
+#offers-sidebar {
+  // The shared light grey of the filter labels only reaches 3.6:1 on white.
+  .sidebar-filter-checkbox label {
+    color: #595959;
+  }
+
+  // Full-width button between the information card and the filter cards.
+  .offers-reset-filters {
+    margin: 0 0 1rem;
+
+    .button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin: 0;
+      text-decoration: none;
+    }
+  }
+}
+
+// Detail page: built like a Vorhaben (header with a meta line, summary, contact
+// person and "at a glance" in the sidebar). The image is part of the header.
+.offers-show {
+  // With an image the visible part of the header ends where the image starts,
+  // so the gradient runs out there.
+  .municipal-plan-hero.-with-image {
+    background-image: linear-gradient(
+      115deg,
+      var(--brand-color) 0%,
+      color-mix(in srgb, var(--brand-color) 72%, #0b2540) 35%,
+      color-mix(in srgb, var(--brand-color) 50%, #0b2540) 62%
+    );
+  }
+
+  .municipal-plan-hero--meta {
+    gap: 8px 22px;
+  }
+
+  // Without a meta line the title is the last line of the header.
+  .municipal-plan-hero--title:last-child {
+    margin-bottom: 0;
+  }
+
+  // The image fills the right part of the header from edge to edge, whatever
+  // the length of the texts below, and fades into the gradient on its left, so
+  // the header reads as one area. It is cropped for that; a click shows it whole.
+  .municipal-plan-hero.-with-image {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) unquote("min(540px, 47%)");
+    min-height: 260px;
+    padding: 0;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+  }
+
+  .municipal-plan-hero.-with-image .offer-hero--text {
+    align-self: center;
+    padding: 36px 40px;
+
+    @media (max-width: $mobile-viewport-start) {
+      padding: 20px;
+    }
+  }
+
+  .offer-hero--image {
+    position: relative;
+    display: block;
+    cursor: zoom-in;
+
+    .resource-image {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+    }
+
+    .resource-image--blur {
+      display: none;
+    }
+
+    // Only the photo fades; the labels on it keep their full strength.
+    .resource-image--main {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      object-fit: cover;
+      mask-image: linear-gradient(90deg, transparent 0, #000 42%);
+    }
+
+    // The credit moves out of the faded part, next to the enlarge button.
+    .image-credit-label {
+      right: 65px;
+      bottom: 15px;
+      left: auto;
+    }
+
+    &:focus-visible {
+      outline-offset: -5px;
+    }
+
+    @media (max-width: $small-tablet-viewport-start) {
+      order: -1;
+      aspect-ratio: 490 / 290;
+
+      .resource-image--main {
+        mask-image: none;
+      }
+    }
+  }
+
+  // "Auf einen Blick": a small glyph and the label in the brand colour, like
+  // the eyebrow of the summary, the value indented below it. The glyph has no
+  // tile, so it never competes with the symbol of the card title.
+  .offer-facts {
+    margin: 0;
+  }
+
+  .offer-facts--row {
+    padding: 14px 0;
+    border-top: 1px solid $border-color;
+
+    &:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+
+  .offer-facts dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+    color: var(--brand-color);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+
+    i {
+      width: 16px;
+      flex-shrink: 0;
+      font-size: 14px;
+      text-align: center;
+    }
+  }
+
+  .offer-facts dd {
+    margin: 0;
+    padding-left: 24px;
+    color: $main-text-color;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  // The map only shows where the offer takes place; nobody looks up another
+  // address on it.
+  .municipal-plan-location .leaflet-control-geosearch {
+    display: none;
+  }
+
+  // In one column the page reads: summary, facts, contact, map.
+  @media screen and (max-width: $small-tablet-viewport-start) {
+    .offer-layout > .main-column,
+    .offer-layout > .sidebar {
+      display: contents;
+    }
+
+    .offer-about {
+      order: 1;
+    }
+
+    .offer-details {
+      order: 2;
+    }
+
+    .sidebar-contact-person {
+      order: 3;
+    }
+
+    .municipal-plan-location {
+      order: 4;
+    }
+
+    .offer-edit {
+      order: 5;
+    }
+  }
+}
+
+// Provider form: a short header, the sections as numbered cards with a sticky
+// row of section chips above them, and beside them the card as it will appear
+// in the list, what is still required and the button to publish.
+.offer-form {
+  // Room for the fixed page header and, for staff, the admin bar above it.
+  --offer-form-header-offset: calc(#{$topbar-height} + var(--admin-topbar-height));
+  --offer-form-top-offset: calc(var(--offer-form-header-offset) + 84px);
+  --offer-form-line: #{$border-color};
+  --offer-form-muted: #595959;
+  --offer-form-input-border: #8a8a8a;
+  --offer-form-soft: color-mix(in srgb, var(--brand-color) 9%, #fff);
+  --offer-form-ring: 0 0 0 4px color-mix(in srgb, var(--brand-color) 20%, transparent);
+  --offer-form-shadow: 0 1px 2px rgba(20, 40, 20, 0.06), 0 8px 24px rgba(20, 40, 20, 0.06);
+
+  // The switch sets its colours on itself, so they are set there too.
+  .custom-switch {
+    --custom-switch-track-on: var(--brand-color);
+    --custom-switch-track-border: var(--offer-form-input-border);
+    --custom-switch-focus-ring: color-mix(in srgb, var(--brand-color) 35%, transparent);
+  }
+
+  @media (max-width: $small-tablet-viewport-start) {
+    --offer-form-header-offset: calc(#{$topbar-height-mobile} + var(--admin-topbar-height));
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  // Header
+  .offer-form--top {
+    margin: 0 0 18px;
+  }
+
+  .offer-form--page-title {
+    margin: 12px 0 6px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+
+    @media (max-width: $mobile-viewport-start) {
+      font-size: 24px;
+    }
+  }
+
+  .offer-form--intro {
+    max-width: 65ch;
+    margin: 0;
+    color: var(--offer-form-muted);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  // Section chips: stay at the top while scrolling and tick off what is done.
+  .offer-form--nav {
+    position: sticky;
+    top: var(--offer-form-header-offset);
+    z-index: 20;
+    margin: 0 0 24px;
+    padding: 10px 0;
+    // The colour of the page, slightly see-through, so the bar does not show
+    // as a box of its own and the cards slide softly beneath it.
+    background: rgba(244, 244, 244, 0.92);
+    backdrop-filter: blur(6px);
+  }
+
+  .offer-form--steps {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+
+    li {
+      flex: none;
+      margin: 0;
+    }
+  }
+
+  a.offer-form--step {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px 14px 6px 7px;
+    border: 1px solid var(--offer-form-line);
+    border-radius: 999px;
+    background: #fff;
+    color: $main-text-color;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--brand-color);
+    }
+  }
+
+  .offer-form--step-number {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #f1f3f1;
+    color: var(--offer-form-muted);
+    font-size: 13px;
+    font-weight: 700;
+
+    i {
+      display: none;
+    }
+  }
+
+  .offer-form--step-tag {
+    color: var(--offer-form-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  a.offer-form--step.-complete {
+    .offer-form--step-number {
+      background: var(--brand-color);
+      color: #fff;
+
+      i {
+        display: block;
+        font-size: 12px;
+      }
+    }
+
+    .offer-form--step-digit,
+    .offer-form--step-tag {
+      display: none;
+    }
+  }
+
+  .offer-form--layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 32px;
+    align-items: start;
+
+    @media (max-width: $medium-tablet-viewport-start) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+  }
+
+  // Section cards
+  .offer-form--section {
+    margin-bottom: 20px;
+    padding: 28px;
+    border: 1px solid var(--offer-form-line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--offer-form-shadow);
+    scroll-margin-top: var(--offer-form-top-offset);
+
+    @media (max-width: $mobile-viewport-start) {
+      padding: 20px 16px;
+    }
+  }
+
+  .offer-form--section-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .offer-form--section-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--offer-form-soft);
+    color: var(--brand-color);
+    font-weight: 700;
+  }
+
+  .offer-form--section-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .offer-form--section-subline {
+    margin: 0;
+    color: var(--offer-form-muted);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  // Written like the "(Pflichtfeld)" of a field: grey, in brackets.
+  .offer-form--optional {
+    align-self: flex-start;
+    margin: 4px 0 0 auto;
+    color: var(--offer-form-muted);
+    font-size: 15px;
+    font-weight: 400;
+    white-space: nowrap;
+
+    &::before {
+      content: "(";
+    }
+
+    &::after {
+      content: ")";
+    }
+  }
+
+  // Fields
+  .offer-form--field {
+    margin-bottom: 22px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    > label,
+    .offer-form--label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      padding: 0;
+      color: $main-text-color;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    // A hint that only explains the expected format follows the field.
+    &.-hint-below {
+      display: flex;
+      flex-direction: column;
+
+      .help-text {
+        order: 3;
+        margin: 6px 0 0;
+      }
+    }
+  }
+
+  fieldset.offer-form--field {
+    margin-right: 0;
+    margin-left: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  // A required field says so in plain words at the right end of its label
+  // row, where a section says "(optional)": (Pflichtfeld).
+  .offer-form--field label:has(.offer-form--required) {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .offer-form--required {
+    margin-left: auto;
+    color: var(--offer-form-muted);
+    font-size: 15px;
+    font-weight: 400;
+
+    &::before {
+      content: "(";
+    }
+
+    &::after {
+      content: ")";
+    }
+  }
+
+  .help-text,
+  .offer-form--hint {
+    display: block;
+    margin: 0 0 8px;
+    color: var(--offer-form-muted);
+    font-size: 14px;
+    font-style: normal;
+    line-height: 1.45;
+  }
+
+  // Inputs: taller, rounder and with a ring in the brand colour on focus. The
+  // selector outweighs the shared rule of the new design, which fixes 37px.
+  .custom-new-design &.offer-form input[type=text],
+  .custom-new-design &.offer-form input[type=tel],
+  .custom-new-design &.offer-form input[type=url],
+  .custom-new-design &.offer-form input[type=email],
+  .custom-new-design &.offer-form input[type=date],
+  .custom-new-design &.offer-form input[type=time],
+  .custom-new-design &.offer-form select,
+  .custom-new-design &.offer-form textarea {
+    height: 48px;
+    max-height: none;
+    margin: 0;
+    padding: 0 14px;
+    border: 1.5px solid var(--offer-form-input-border);
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: none;
+    font-size: 16px;
+    line-height: 1.4;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &:hover {
+      border-color: #5f5f5f;
+    }
+
+    &:focus,
+    &:focus-visible {
+      border-color: var(--brand-color);
+      outline: none;
+      box-shadow: var(--offer-form-ring);
+    }
+
+    &::placeholder {
+      color: #767676;
+      opacity: 1;
+    }
+  }
+
+  .custom-new-design &.offer-form select {
+    padding-right: 36px;
+  }
+
+  .custom-new-design &.offer-form textarea {
+    height: auto;
+    min-height: 76px;
+    padding: 12px 14px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .custom-new-design &.offer-form input.offer-form--title-input {
+    height: 56px;
+    font-size: 19px;
+  }
+
+  // Counters below title and short description: a recommendation, no limit.
+  .offer-form--counter {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 6px 0 0;
+    color: var(--offer-form-muted);
+    font-size: 13px;
+    line-height: 1.4;
+
+    .js-offer-form-count {
+      flex: none;
+      font-variant-numeric: tabular-nums;
+
+      &.-over {
+        color: #a33b00;
+        font-weight: 700;
+      }
+    }
+  }
+
+  // Rich text editor in the frame of the other fields.
+  .offer-form--short-description {
+    .ck.ck-editor {
+      overflow: hidden;
+      border: 1.5px solid var(--offer-form-input-border);
+      border-radius: 10px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+
+      &:focus-within {
+        border-color: var(--brand-color);
+        box-shadow: var(--offer-form-ring);
+      }
+    }
+
+    .ck.ck-editor__top .ck-sticky-panel .ck-toolbar {
+      border: 0;
+      border-bottom: 1px solid var(--offer-form-line);
+      border-radius: 0;
+      background: #fafbfa;
+    }
+
+    .ck.ck-editor__main > .ck-editor__editable {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  .ck-editor__editable_inline,
+  .ck-source-editing-area {
+    min-height: 160px;
+    margin-bottom: 0;
+  }
+
+  .form-error.is-visible {
+    margin: 6px 0 0;
+  }
+
+  // Provider: a small badge with the initials and the name.
+  .offer-form--provider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 22px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f5f7f5;
+
+    p {
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    small {
+      display: block;
+      color: var(--offer-form-muted);
+      font-size: 13px;
+    }
+
+    strong {
+      color: $main-text-color;
+    }
+  }
+
+  .offer-form--provider-logo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--offer-form-line);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--brand-color);
+    font-weight: 700;
+  }
+
+  // Image: the upload area on the left, notice, AI marker and credits beside it.
+  .offer-form--image {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    width: auto;
+
+    @media (max-width: $big-tablet-viewport-start) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .direct-image-upload {
+      height: auto;
+      min-height: 230px;
+      aspect-ratio: 49 / 29;
+      overflow: hidden;
+      border: 2px dashed color-mix(in srgb, var(--brand-color) 45%, #fff);
+      border-radius: 12px;
+      background-color: var(--offer-form-soft);
+
+      &:focus-within {
+        outline: $input-focus-outline;
+        outline-offset: 2px;
+      }
+    }
+
+    .direct-image-upload--inner,
+    .user-resource-image-upload--placeholder {
+      border-radius: 10px;
+    }
+
+    .user-resource-image-upload--placeholder {
+      padding: 16px;
+      background: transparent;
+
+      // On a phone the hint on size and formats keeps to one line.
+      @media (max-width: $mobile-viewport-start) {
+        padding: 16px 8px;
+      }
+
+      &:hover {
+        background-color: color-mix(in srgb, var(--brand-color) 14%, #fff);
+      }
+    }
+
+    .user-resource-image-upload--placeholder-inner {
+      justify-content: center;
+      text-align: center;
+    }
+
+    // Symbol and title stand apart from the two lines below them, which
+    // belong together.
+    .user-resource-image-upload--label-title {
+      order: 2;
+      margin: 14px 0 10px;
+      color: $main-text-color;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .user-resource-image-upload--text {
+      order: 3;
+      color: var(--offer-form-muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .user-resource-image-upload--label {
+      display: contents;
+    }
+
+    // The plus sign of the shared upload area becomes an upload symbol on a
+    // white circle.
+    .user-resource-image-upload--plus {
+      display: inline-flex;
+      order: 1;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      margin: 0;
+      border-radius: 50%;
+      background-color: #fff;
+      color: var(--brand-color);
+      font-size: 0;
+      line-height: 1;
+
+      &::before {
+        content: "\f093";
+        font-family: "Font Awesome 5 Free";
+        font-size: 20px;
+        font-weight: 900;
+      }
+    }
+
+    .user-resource-image-upload--hint {
+      order: 4;
+      margin-top: 2px;
+      padding: 0;
+      color: var(--offer-form-muted);
+      font-size: 13px;
+      line-height: 1.4;
+
+      @media (max-width: $mobile-viewport-start) {
+        font-size: 12px;
+      }
+    }
+
+    // The copyright notice before the file dialog fills the same area: the
+    // title, the text, and below them the two choices side by side.
+    .direct-image-upload--confirmation-step .user-resource-image-upload--placeholder {
+      padding: 18px 20px;
+      background-color: #fff;
+
+      &:hover {
+        background-color: #fff;
+      }
+
+      .user-resource-image-upload--placeholder-inner {
+        flex-flow: row wrap;
+        align-content: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .user-resource-image-upload--label-title,
+      .user-resource-image-upload--text {
+        flex: 0 0 100%;
+        order: 0;
+        margin: 0;
+      }
+
+      .user-resource-image-upload--label-title {
+        font-size: 16px;
+
+        &::before {
+          content: "\f05a";
+          margin-right: 8px;
+          color: var(--brand-color);
+          font-family: "Font Awesome 5 Free";
+          font-weight: 900;
+        }
+      }
+
+      .user-resource-image-upload--text {
+        margin-bottom: 4px;
+        color: $main-text-color;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .button,
+      .js-direct-image-upload--cancel-confirmation {
+        display: inline-flex;
+        order: 1;
+        align-items: center;
+        min-height: 40px;
+        margin: 0;
+        padding: 0 16px;
+        border: 2px solid var(--brand-color);
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .js-direct-image-upload--cancel-confirmation {
+        background-color: #fff;
+        color: var(--brand-color);
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+          background-color: var(--offer-form-soft);
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+
+  .offer-form--image-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .offer-form--notice {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fff8e6;
+    color: #5c4400;
+    font-size: 14px;
+    line-height: 1.45;
+
+    i {
+      margin-top: 3px;
+    }
+  }
+
+  // Categories: every value is a pill; a chosen one is filled and ticked.
+  .offer-form--kind {
+    margin: 0;
+    padding: 22px 0;
+    border: 0;
+    border-top: 1px solid var(--offer-form-line);
+    scroll-margin-top: var(--offer-form-top-offset);
+
+    &:first-of-type {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    &:last-of-type {
+      padding-bottom: 0;
+    }
+  }
+
+  .offer-form--legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    float: left;
+    width: 100%;
+    margin: 0 0 4px;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    + .offer-form--hint {
+      clear: both;
+      margin-bottom: 12px;
+    }
+  }
+
+  .offer-form--chips,
+  .offer-form--days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .offer-form--days {
+    gap: 6px;
+  }
+
+  label.offer-form--chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1.5px solid var(--offer-form-input-border);
+    border-radius: 999px;
+    background-color: #fff;
+    color: $main-text-color;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.12s, border-color 0.12s;
+
+    &:hover {
+      border-color: var(--brand-color);
+    }
+
+    input[type=checkbox] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      opacity: 0;
+    }
+
+    &:has(input:checked) {
+      border-color: var(--brand-color);
+      background-color: var(--brand-color);
+      color: #fff;
+
+      &::before {
+        content: "\f00c";
+        font-family: "Font Awesome 5 Free";
+        font-size: 13px;
+        font-weight: 900;
+      }
+    }
+
+    &:has(input:focus-visible) {
+      outline: $input-focus-outline;
+      outline-offset: 2px;
+    }
+
+    &.-day {
+      justify-content: center;
+      min-width: 50px;
+      padding: 0 12px;
+
+      &::before {
+        content: none !important;
+      }
+    }
+  }
+
+  // Segmented choice: one option out of a few, like tabs.
+  .offer-form--segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--offer-form-line);
+    border-radius: 12px;
+    background: #f1f3f1;
+  }
+
+  label.offer-form--segment {
+    position: relative;
+    margin: 0;
+
+    input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      opacity: 0;
+    }
+
+    span {
+      display: block;
+      padding: 9px 16px;
+      border-radius: 9px;
+      color: #4a4a4a;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    input:checked + span {
+      background: #fff;
+      color: $main-text-color;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), inset 0 0 0 1.5px var(--brand-color);
+    }
+
+    input:focus-visible + span {
+      outline: $input-focus-outline;
+      outline-offset: 2px;
+    }
+  }
+
+  .offer-form--reveal {
+    margin-top: 14px;
+  }
+
+  // Location
+  .offer-form--online-note {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0 0;
+
+    i {
+      margin-top: 3px;
+      color: var(--brand-color);
+    }
+  }
+
+  .offer-form--place {
+    margin-top: 22px;
+  }
+
+  .offer-form--address {
+    position: relative;
+
+    > i {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      z-index: 1;
+      color: var(--offer-form-muted);
+      pointer-events: none;
+    }
+
+  }
+
+  // Beats the general input rule of the form, which sets the padding all round.
+  .custom-new-design &.offer-form .offer-form--address input[type=text] {
+    padding-left: 40px;
+  }
+
+  .offer-form--suggestions {
+    position: absolute;
+    top: 52px;
+    right: 0;
+    left: 0;
+    z-index: 600;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--offer-form-line);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    list-style: none;
+
+    li {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1.35;
+
+      small {
+        display: block;
+        color: var(--offer-form-muted);
+        font-size: 13px;
+      }
+
+      &:hover,
+      &.-active {
+        background: var(--offer-form-soft);
+      }
+    }
+  }
+
+  .offer-form--map {
+    margin-top: 22px;
+
+    .margin-bottom {
+      margin-bottom: 0;
+    }
+
+    .map_location:not(.expanded) {
+      height: 300px;
+      border-radius: 12px;
+    }
+
+    // The field "Adresse" above already searches the map, so the search box
+    // of the map itself would only be a second address input.
+    .leaflet-control-geosearch {
+      display: none;
+    }
+  }
+
+  // Details
+  .offer-form--time-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+
+    label {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    &.offer-form--time-row input[type=time] {
+      width: 130px;
+    }
+
+    .custom-switch {
+      margin-left: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+  }
+
+  .offer-form--date {
+    padding-top: 22px;
+    border-top: 1px solid var(--offer-form-line);
+
+    &.offer-form--date input[type=date] {
+      max-width: 220px;
+    }
+  }
+
+  // Contact
+  .offer-form--fill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--brand-color);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--brand-color);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+
+    small {
+      display: block;
+      color: var(--offer-form-muted);
+      font-size: 13px;
+      font-weight: 400;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: var(--offer-form-soft);
+    }
+  }
+
+  .offer-form--columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+    align-items: start;
+
+    .offer-form--field {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Beside the sections: the card as in the list, then what is still missing.
+  .offer-form--side {
+    position: sticky;
+    top: var(--offer-form-top-offset);
+
+    @media (max-width: $medium-tablet-viewport-start) {
+      position: static;
+      margin-bottom: 24px;
+      scroll-margin-top: var(--offer-form-top-offset);
+    }
+  }
+
+  .offer-form--side-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    color: var(--offer-form-muted);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .offer-form--live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-color);
+    box-shadow: 0 0 0 4px var(--offer-form-soft);
+  }
+
+  // The card of the list, shown at the width of the column and never linked.
+  .offer-form--preview {
+    margin: 0;
+
+    .resources-list--inner {
+      display: block;
+      margin: 0;
+    }
+
+    .resource-item {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    // The list evens out its cards with a fixed height; a single card has
+    // nothing to line up with and would show an empty band instead.
+    .resource-item--body-and-author,
+    .resource-item--body {
+      min-height: 0;
+    }
+
+    .resource-item--additional-body-section:has(> [hidden]) {
+      display: none;
+    }
+
+    .resource-item--title.-placeholder,
+    .resource-item--description.-placeholder {
+      color: #8a8a8a;
+    }
+  }
+
+  .offer-form--progress {
+    margin-top: 18px;
+    padding: 20px;
+    border: 1px solid var(--offer-form-line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--offer-form-shadow);
+  }
+
+  .offer-form--progress-head {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .offer-form--bar {
+    height: 8px;
+    margin: 10px 0 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #eceeec;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--brand-color);
+      transition: width 0.3s;
+    }
+  }
+
+  .offer-form--required-list {
+    margin: 0 0 18px;
+    padding: 0;
+    font-size: 15px;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      padding: 4px 0;
+
+      i {
+        width: 16px;
+        color: #767676;
+        text-align: center;
+      }
+
+      a {
+        color: $main-text-color;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+          color: var(--brand-color);
+          text-decoration: underline;
+        }
+      }
+
+      &.-done {
+        i {
+          color: var(--brand-color);
+        }
+
+        a {
+          color: var(--offer-form-muted);
+          text-decoration: line-through;
+        }
+      }
+    }
+  }
+
+  .offer-form--side-provider {
+    margin: 0 0 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--offer-form-line);
+
+    .help-text {
+      font-size: 13px;
+    }
+  }
+
+  .offer-form--submit {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .offer-form--side-note {
+    margin: 10px 0 0;
+    color: var(--offer-form-muted);
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  // On a phone the button to publish stays at the bottom of the screen.
+  .offer-form--mobile-bar {
+    display: none;
+  }
+
+  @media (max-width: $medium-tablet-viewport-start) {
+    padding-bottom: 84px;
+
+    .offer-form--progress .offer-form--submit,
+    .offer-form--side-note {
+      display: none;
+    }
+
+    .offer-form--mobile-bar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 60;
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: #fff;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+
+      .button {
+        min-height: 52px;
+        margin: 0;
+        border-radius: 12px;
+        font-weight: 700;
+      }
+
+      .offer-form--mobile-preview {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        padding: 0 18px;
+        border-width: 1.5px;
+      }
+
+      .offer-form--submit {
+        flex: 1;
+        width: auto;
+      }
+    }
+  }
+}

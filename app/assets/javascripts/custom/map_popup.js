@@ -58,62 +58,110 @@ App.MapPopup = {
     }
   },
 
-  standardResourcePopupContent: function(data, resourceType, hasMasterportalContext) {
-    var url = this.getResourceUrl(data, resourceType)
+  // Popups of points of interest and of Masterportal pins keep their own layout.
+  cardResourceType: function(resourceType) {
+    return resourceType !== "projekt_point_of_interest_pin" && resourceType !== "masterportal_pin";
+  },
 
-    if (data.projekt_phase_id) {
-      url += "?projekt_phase_id=" + data.projekt_phase_id;
+  // The card (see App.MapPopupCard) of a proposal, idea, deficiency report,
+  // investment or projekt.
+  standardResourceCard: function(data, resourceType, hasMasterportalContext) {
+    var url = this.getResourceUrl(data, resourceType);
+
+    if (url && data.projekt_phase_id) {
+      url += "?projekt_phase_id=" + encodeURIComponent(data.projekt_phase_id);
     }
 
-    var popupHtml;
-
-    if (url && url.length > 0) {
-      popupHtml = "<h5><a href='" + url + "'>" + data.title + "</a></h5>"; //title
-    }
-    else {
-      popupHtml = "<h5>" + data.title + "</h5>"; //title
-    }
-
-    if (hasMasterportalContext) {
-      popupHtml += this.sourceCaption(false);
-    }
+    var card = {
+      title: data.title,
+      url: url,
+      caption: hasMasterportalContext ? "Nutzerbeitrag" : null,
+      tagsHtml: this.taggingsHtml(data),
+      moreLabel: this.mapLabel("popupMoreLabel")
+    };
 
     if (data.image_url) {
-      popupHtml += "<span class='resource-map-popup-image-wrap'>";
-      popupHtml += "<img class='resource-map-popup-image' src='" + data.image_url + "' </img>"; //image
-      popupHtml += data.image_ai_label_html || "";
-      popupHtml += data.image_credit_html || "";
-      popupHtml += "</span>";
+      card.image = {
+        url: data.image_url,
+        aiLabelHtml: data.image_ai_label_html,
+        creditHtml: data.image_credit_html
+      };
     }
 
-    if ((data.labels || data.sentiments) && (data.labels.length || Object.keys(data.sentiment).length)) {
-      popupHtml += "<div class='resource-map-popup-details resource-taggings'>";
+    return card;
+  },
 
-      if (data.labels.length) {
-        var labels = "<div class='projekt-labels'>";
-        data.labels.forEach(function(label) {
-          labels += "<span class='projekt-label selected'>"
-          labels += "<i class='fas fa-" + label.icon + "' style='margin-right:4px;'></i>"
-          labels += label.name
-          labels += "</span>";
-        });
-        labels += "</div>";
-        popupHtml += labels;
-      }
+  standardResourcePopupContent: function(data, resourceType, hasMasterportalContext) {
+    return App.MapPopupCard.html(this.standardResourceCard(data, resourceType, hasMasterportalContext));
+  },
 
-      if (Object.keys(data.sentiment).length) {
-        var sentiments = "<div class='sentiments'>";
-        sentiments += "<span class='sentiment' style='background-color:" + data.sentiment.backgroundColor + ";color:" + data.sentiment.color + "'>" + data.sentiment.name + "</span>";
-        sentiments += "</div>";
-        popupHtml += sentiments;
-      }
-
-      popupHtml += "</div>";
+  // Class names for the popup that shows the card, nothing for the other popups.
+  cardPopupClass: function(data, resourceType) {
+    if (!this.cardResourceType(resourceType)) {
+      return null;
     }
 
-    popupHtml = "<div class='proposal-map-popup-content'>" + popupHtml + "</div>"
+    return App.MapPopupCard.popupClass(this.standardResourceCard(data, resourceType));
+  },
 
-    return popupHtml;
+  // Labels and sentiment of a contribution as chips.
+  taggingsHtml: function(data) {
+    var escape = App.MapPopupCard.escapeHtml;
+    var labels = Array.isArray(data.labels) ? data.labels : [];
+    var sentiment = data.sentiment && data.sentiment.name ? data.sentiment : null;
+
+    if (!labels.length && !sentiment) {
+      return "";
+    }
+
+    var html = "<div class=\"map-popup-card--tags resource-taggings\">";
+
+    if (labels.length) {
+      html += "<div class=\"projekt-labels\">";
+
+      labels.forEach(function(label) {
+        html += "<span class=\"projekt-label selected\">" +
+          "<i class=\"fas fa-" + App.MapPopupCard.iconName(label.icon) + "\" aria-hidden=\"true\"></i>" +
+          escape(label.name) +
+          "</span>";
+      });
+
+      html += "</div>";
+    }
+
+    if (sentiment) {
+      var style = "";
+      var background = this.cssColor(sentiment.backgroundColor);
+      var color = this.cssColor(sentiment.color);
+
+      if (background) {
+        style += "background-color:" + background + ";";
+      }
+
+      if (color) {
+        style += "color:" + color + ";";
+      }
+
+      html += "<div class=\"sentiments\">" +
+        "<span class=\"sentiment\" style=\"" + style + "\">" + escape(sentiment.name) + "</span>" +
+        "</div>";
+    }
+
+    return html + "</div>";
+  },
+
+  // Colours end up in a style attribute, so only plain colour values pass.
+  cssColor: function(value) {
+    var color = String(value === undefined || value === null ? "" : value).trim();
+
+    return /^(#[0-9a-f]{3,8}|[a-z]+|rgba?\([0-9., %]+\))$/i.test(color) ? color : null;
+  },
+
+  // The shared maps carry the texts of their popups as data attributes.
+  mapLabel: function(name) {
+    var map = document.querySelector("[data-map][data-popup-more-label]");
+
+    return map ? map.dataset[name] : null;
   },
 
   pointOfInterestPopupContent: function(data, properties) {

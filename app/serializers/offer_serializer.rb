@@ -13,6 +13,7 @@ class OfferSerializer < BaseSerializer
       times: offer.times,
       costs: offer.costs,
       registration: offer.registration,
+      location_type: offer.location_type,
       address: offer.address,
       contact_name: offer.contact_name,
       contact_phone: offer.contact_phone,
@@ -48,8 +49,9 @@ class OfferSerializer < BaseSerializer
       { latitude: pin[:latitude], longitude: pin[:longitude] }
     end
 
+    # While images are switched off for offers, the public pages show none, so the API returns none either.
     def serialize_image
-      return if offer.image.blank?
+      return if offer.image.blank? || Setting["offers.images"].blank?
 
       ImageSerializer.new(offer.image, include_variants: false).serialize
     end

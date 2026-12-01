@@ -182,6 +182,7 @@ var initialize_modules = function() {
   App.PollMapResults.initialize();
   App.MunicipalPlansMap.initialize();
   App.OffersMap.initialize();
+  App.OfferForm.initialize();
   App.Polls.initialize();
   App.Sortable.initialize();
   App.TableSortable.initialize();
@@ -246,6 +247,7 @@ var destroy_non_idempotent_modules = function() {
   App.Map.destroy();
   App.MunicipalPlansMap.destroy();
   App.OffersMap.destroy();
+  App.OfferForm.destroy();
   App.SocialShare.destroy();
   App.StikyHeader.destroy();
   App.PollsCustom.destroy();

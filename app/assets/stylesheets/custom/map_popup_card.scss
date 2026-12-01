@@ -1,0 +1,176 @@
+// Popup of a map marker (App.MapPopupCard): a small card with the image (if
+// any), a line above the title, the title, further lines and a pointer to the
+// page of the entry. Used by every map of the public site.
+
+// The popup around the card. The shared popup styles of the maps remove the
+// padding of a popup, so the card brings its own.
+.map.map_location .map-popup-card .leaflet-popup-content-wrapper,
+.map-popup-card .mapboxgl-popup-content {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.map.map_location .map-popup-card .leaflet-popup-content {
+  margin: 0;
+  padding: 0;
+}
+
+.map-popup-card .mapboxgl-popup-content {
+  width: 280px;
+}
+
+// Above the link that covers the card.
+.leaflet-container .map-popup-card a.leaflet-popup-close-button,
+.map-popup-card .mapboxgl-popup-close-button,
+#vc-popup .popup-close-button {
+  z-index: 2;
+}
+
+.leaflet-container .map-popup-card a.leaflet-popup-close-button,
+.map-popup-card .mapboxgl-popup-close-button {
+  top: 6px;
+  right: 6px;
+}
+
+// On top of the image the close button needs a background of its own.
+.leaflet-container .map-popup-card.-with-image a.leaflet-popup-close-button,
+.map-popup-card.-with-image .mapboxgl-popup-close-button {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #333;
+
+  &:hover,
+  &:focus {
+    background: white;
+  }
+}
+
+// The card itself
+.map-popup-card--content {
+  position: relative;
+  color: $main-text-color;
+  font-family: $new-body-font-family;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.map-popup-card--image {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+
+.map-popup-card--body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  // Without an image the close button sits next to the first lines.
+  padding: 14px 44px 14px 18px;
+}
+
+.resource-map-popup-image-wrap + .map-popup-card--body {
+  padding-right: 18px;
+}
+
+// Line above the title, title, rows and button follow the tiles of the lists.
+.map-popup-card--eyebrow {
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.leaflet-container a.map-popup-card--title,
+.map-popup-card--title {
+  color: $main-text-color;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.map-popup-card--title {
+  // The title is the only link and covers the whole card.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+}
+
+// The whole card is the link, so the focus ring goes around the card. Inside
+// the popup, which cuts off whatever sticks out.
+.map-popup-card--content:has(.map-popup-card--title:focus-visible) {
+  outline: $outline-focus;
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+.map-popup-card--content a.map-popup-card--title:focus-visible {
+  outline: none !important;
+}
+
+.map-popup-card--caption {
+  color: #595959;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.map-popup-card--meta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 18px;
+  border-top: 1px solid $border-color;
+  font-size: 14px;
+}
+
+.map-popup-card--tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+
+  .projekt-labels,
+  .sentiments {
+    display: contents;
+  }
+
+  // The gap of the row spaces the chips, also where the lists of a page give
+  // them margins of their own.
+  .projekt-labels .projekt-label,
+  .sentiments .sentiment {
+    margin: 0;
+  }
+
+  .projekt-labels .projekt-label i {
+    margin-right: 4px;
+  }
+}
+
+.map-popup-card--footer {
+  display: flex;
+  justify-content: center;
+  padding: 10px 18px 12px;
+  border-top: 1px solid $border-color;
+}
+
+.map-popup-card--more {
+  padding: 7px 20px;
+  border-radius: 7px;
+  background: $grey-button-color;
+  color: black;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.map-popup-card--content:hover .map-popup-card--more {
+  background: lighten($grey-button-color, 5%);
+}

@@ -1,8 +1,8 @@
 (function() {
   "use strict";
 
-  var MARKER_LIFT = 10;
   var FIT_PADDING = 20;
+  var CLUSTER_SOURCE_ID = "offers-markers";
 
   App.OffersMap = {
     maps: [],
@@ -32,11 +32,8 @@
         return;
       }
 
+      // A filter or search without matches leaves the map on the page, just without markers.
       var markers = App.OffersMap.parseCollection(container.dataset.markers);
-
-      if (markers.features.length === 0) {
-        return;
-      }
 
       container.dataset.initialized = "true";
 
@@ -61,6 +58,9 @@
         zoom: parseFloat(data.zoom),
         mapboxToken: data.mapboxToken,
         mapboxStyle: data.mapboxStyle,
+        closePopupLabel: data.closePopupLabel,
+        toOfferLabel: data.toOfferLabel,
+        providerLabel: data.providerLabel,
         tileLayer: App.OffersMap.parseJson(data.tileLayer)
       };
     },
@@ -80,19 +80,29 @@
       return collection && Array.isArray(collection.features) ? collection : empty;
     },
 
-    escapeHtml: function(value) {
-      return String(value === undefined || value === null ? "" : value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    },
+    // The card of an offer (see App.MapPopupCard): image (if any), kinds of
+    // offer, title and provider.
+    popupCard: function(properties, settings) {
+      var card = {
+        title: properties.title,
+        url: properties.url,
+        eyebrow: properties.offer_types,
+        moreLabel: settings.toOfferLabel
+      };
 
-    popupHtml: function(properties) {
-      var escape = App.OffersMap.escapeHtml;
+      if (properties.image_url) {
+        card.image = {
+          url: properties.image_url,
+          aiLabelHtml: properties.image_ai_label_html,
+          creditHtml: properties.image_credit_html
+        };
+      }
 
-      return "<a href=\"" + escape(properties.url) + "\">" + escape(properties.title) + "</a>";
+      if (properties.provider) {
+        card.meta = { icon: "building", label: settings.providerLabel, text: properties.provider };
+      }
+
+      return card;
     },
 
     leaflet: {
@@ -101,6 +111,12 @@
         var bounds = settings.bounds;
 
         entry.map = map;
+
+        map.on("popupopen", function(event) {
+          App.MapPopupCard.labelCloseButton(
+            event.popup.getElement(), ".leaflet-popup-close-button", settings.closePopupLabel
+          );
+        });
 
         if (bounds) {
           map.fitBounds(
@@ -112,7 +128,7 @@
         }
 
         App.OffersMap.leaflet.baseLayer(settings.tileLayer).addTo(map);
-        App.OffersMap.leaflet.addMarkers(map, markers);
+        App.OffersMap.leaflet.addMarkers(map, markers, settings);
       },
 
       baseLayer: function(item) {
@@ -144,7 +160,9 @@
         });
       },
 
-      addMarkers: function(map, markers) {
+      addMarkers: function(map, markers, settings) {
+        var clusters = App.MapMarkerClusters.leafletGroup(map);
+
         markers.features.forEach(function(feature) {
           var coordinates = feature.geometry && feature.geometry.coordinates;
           if (!coordinates) {
@@ -152,13 +170,14 @@
           }
 
           var properties = feature.properties || {};
-          var title = App.OffersMap.escapeHtml(properties.title);
+          var title = App.MapPopupCard.escapeHtml(properties.title);
+          var card = App.OffersMap.popupCard(properties, settings);
 
           L.marker([coordinates[1], coordinates[0]], {
             icon: App.Utils.getLeafletMarkerHTML(null, null, title)
           })
-            .bindPopup(App.OffersMap.popupHtml(properties), { offset: L.point(0, -30) })
-            .addTo(map);
+            .bindPopup(App.MapPopupCard.html(card), App.MapPopupCard.leafletOptions(card))
+            .addTo(clusters);
         });
       }
     },
@@ -199,32 +218,37 @@
           map.addControl(new window.mapboxgl.NavigationControl({ showCompass: false }));
 
           map.once("load", function() {
-            App.OffersMap.mapbox.addMarkers(map, markers);
+            App.OffersMap.mapbox.addMarkers(map, markers, settings);
           });
         });
       },
 
-      addMarkers: function(map, markers) {
-        markers.features.forEach(function(feature) {
-          var coordinates = feature.geometry && feature.geometry.coordinates;
-          if (!coordinates) {
-            return;
-          }
-
-          var properties = feature.properties || {};
-
-          var popup = new window.mapboxgl.Popup({ offset: 30 })
-            .setHTML(App.OffersMap.popupHtml(properties));
-
-          new window.mapboxgl.Marker({
-            element: App.OffersMap.mapbox.markerElement(properties.title),
-            anchor: "bottom",
-            offset: [0, -MARKER_LIFT]
-          })
-            .setLngLat([coordinates[0], coordinates[1]])
-            .setPopup(popup)
-            .addTo(map);
+      addMarkers: function(map, markers, settings) {
+        App.MapMarkerClusters.mapbox(map, CLUSTER_SOURCE_ID, markers, function(feature) {
+          return App.OffersMap.mapbox.marker(feature, settings);
         });
+      },
+
+      marker: function(feature, settings) {
+        var coordinates = feature.geometry.coordinates;
+        var properties = feature.properties || {};
+        var card = App.OffersMap.popupCard(properties, settings);
+
+        var popup = new window.mapboxgl.Popup(App.MapPopupCard.mapboxOptions(card))
+          .setHTML(App.MapPopupCard.html(card));
+
+        popup.on("open", function() {
+          App.MapPopupCard.labelCloseButton(
+            popup.getElement(), ".mapboxgl-popup-close-button", settings.closePopupLabel
+          );
+        });
+
+        return new window.mapboxgl.Marker({
+          element: App.OffersMap.mapbox.markerElement(properties.title),
+          anchor: "center"
+        })
+          .setLngLat([coordinates[0], coordinates[1]])
+          .setPopup(popup);
       },
 
       markerElement: function(title) {

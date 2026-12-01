@@ -106,7 +106,7 @@
 
       this.map.pm.setGlobalOptions({
         markerStyle: {
-          icon: App.Utils.getLeafletPinMarkerHTML(this.defaultFeatureColor),
+          icon: App.Utils.getLeafletMarkerHTML(this.defaultFeatureColor),
         },
         pathOptions: {
           weight: 2,
@@ -198,7 +198,7 @@
         this.placeCenterMarker([lat, lng])
       } else {
         const marker = L.marker([lat, lng], {
-          icon: App.Utils.getLeafletPinMarkerHTML(this.defaultFeatureColor)
+          icon: App.Utils.getLeafletMarkerHTML(this.defaultFeatureColor)
         });
         marker.addTo(this.map);
         this.map.fire('pm:create', { layer: marker, shape: 'Marker' });
@@ -726,24 +726,18 @@
             icon = App.Utils.getMasterportalDotMarker(feature.properties.feature_color || self.defaultFeatureColor);
           } else {
             var markerColor = feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor;
+            var rating = self.pinRating(feature.properties);
 
-            if (self.editable) {
-              // On a map a person edits, an entry is a pin with a tip.
-              icon = App.Utils.getLeafletPinMarkerHTML(markerColor, feature.properties.feature_icon_name, markerTitle);
-            } else {
-              var rating = self.pinRating(feature.properties);
+            icon = App.Utils.getLeafletMarkerHTML(markerColor, feature.properties.feature_icon_name, markerTitle, rating);
 
-              icon = App.Utils.getLeafletMarkerHTML(markerColor, feature.properties.feature_icon_name, markerTitle, rating);
+            if (rating) {
+              var ratedMarker = L.marker(latlng, { icon: icon });
 
-              if (rating) {
-                var ratedMarker = L.marker(latlng, { icon: icon });
+              self.rememberRatedPin(feature.properties.id, ratedMarker, function(newRating) {
+                return App.Utils.getLeafletMarkerHTML(markerColor, feature.properties.feature_icon_name, markerTitle, newRating);
+              });
 
-                self.rememberRatedPin(feature.properties.id, ratedMarker, function(newRating) {
-                  return App.Utils.getLeafletMarkerHTML(markerColor, feature.properties.feature_icon_name, markerTitle, newRating);
-                });
-
-                return ratedMarker;
-              }
+              return ratedMarker;
             }
           }
 
@@ -1163,7 +1157,7 @@
 
       const centerMarker = L.marker(centerLatLng, {
         draggable: true,
-        icon: App.Utils.getLeafletPinMarkerHTML()
+        icon: App.Utils.getLeafletMarkerHTML()
       })
 
       this.centerMarker = centerMarker;

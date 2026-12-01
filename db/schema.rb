@@ -2437,6 +2437,7 @@ ActiveRecord::Schema.define(version: 2026_12_02_090000) do
     t.bigint "context_id"
     t.boolean "randomize_answers", default: false, null: false
     t.boolean "randomize_position", default: false, null: false
+    t.boolean "answers_in_columns", default: false, null: false
     t.index ["author_id"], name: "index_poll_questions_on_author_id"
     t.index ["context_id"], name: "index_poll_questions_on_context_id"
     t.index ["contexted_clone_of_poll_question_id"], name: "index_poll_questions_on_contexted_clone_of_poll_question_id"
@@ -3778,6 +3779,7 @@ ActiveRecord::Schema.define(version: 2026_12_02_090000) do
     t.string "unsubscribe_token"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_unregistered_newsletter_subscribers_on_email", unique: true
   end
 
   create_table "user_individual_group_values", force: :cascade do |t|

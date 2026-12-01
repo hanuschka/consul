@@ -54,6 +54,32 @@ describe "Plain registration", type: :request do
     end
   end
 
+  describe "malformed addresses" do
+    %w[a..b@gmail.com .ab@gmail.com ab.@gmail.com].each do |malformed|
+      it "refuses #{malformed} without creating an account or sending a mail" do
+        expect { register(email: malformed) }.not_to have_enqueued_mail
+
+        expect(User.find_by(email: malformed)).to be_nil
+      end
+    end
+
+    it "accepts a single dot before the @" do
+      register(email: "a.b@gmail.com")
+
+      expect(User.find_by(email: "a.b@gmail.com")).to be_present
+    end
+
+    it "lets an existing account with such an address sign in and change its profile" do
+      user = create(:user, password: password, password_confirmation: password)
+      user.update_column(:email, "a..b@gmail.com")
+
+      sign_in_with("a..b@gmail.com", password)
+
+      expect(signed_in?).to be true
+      expect(user.reload.update(username: "Neuer Name")).to be true
+    end
+  end
+
   describe "right after submitting" do
     it "does not sign the user in" do
       register

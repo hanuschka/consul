@@ -26,6 +26,50 @@ export function hexToRgba(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
+// A round dot with a white ring in the given colour, as an image for 3D maps. With the hex
+// code of a Font Awesome symbol it carries that symbol, like the dots on the other maps.
+// Twin of App.Utils.getVirtualcityMarkerHTML (app/assets/javascripts/custom/utils.js).
+export function dotMarkerImage(color, iconUnicode) {
+  const size = 30
+  const canvas = document.createElement("canvas")
+  canvas.width = size
+  canvas.height = size
+  const context = canvas.getContext("2d")
+
+  context.beginPath()
+  context.arc(size / 2, size / 2, 13, 0, 2 * Math.PI)
+  context.fillStyle = "#ffffff"
+  context.fill()
+  context.beginPath()
+  context.arc(size / 2, size / 2, 10, 0, 2 * Math.PI)
+  context.fillStyle = color || getBrandColor()
+  context.fill()
+
+  const font = "900 11px 'Font Awesome 5 Free'"
+  if (iconUnicode && document.fonts?.check(font)) {
+    context.font = font
+    context.fillStyle = "#ffffff"
+    context.textAlign = "center"
+    context.textBaseline = "middle"
+    context.fillText(String.fromCharCode(parseInt(iconUnicode, 16)), size / 2, size / 2)
+  }
+
+  return canvas.toDataURL("image/png")
+}
+
+// The round dot as an element for Mapbox markers, centred on its location.
+export function dotMarkerElement(color, iconName = "circle", title = "Kartenmarkierung") {
+  const element = document.createElement("div")
+  element.className = "map-marker"
+  const icon = document.createElement("div")
+  icon.className = `map-icon icon-${iconName}`
+  icon.setAttribute("role", "img")
+  icon.setAttribute("aria-label", title)
+  icon.style.backgroundColor = color || getBrandColor()
+  element.appendChild(icon)
+  return element
+}
+
 /**
  * Map Popup utilities for generating popup content and URLs
  */

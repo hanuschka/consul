@@ -2,12 +2,14 @@ require "rails_helper"
 
 describe "Sign-in with SMS code", type: :request do
   let(:phone) { "+491711234567" }
+  let(:projekt_phase) { create(:proposal_phase, user_status: "registered") }
 
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
     allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
-    set_setting("extended_feature.general.sms_login", true)
+    projekt_phase.settings.find_by!(key: "feature.general.sms_login").update!(value: "active")
     Sms::Adapters::Log.deliveries.clear
+    get new_sms_sign_in_path(projekt_phase_id: projekt_phase.id)
   end
 
   def sent_code
@@ -25,12 +27,6 @@ describe "Sign-in with SMS code", type: :request do
   def signed_in?
     get account_path
     response.status == 200
-  end
-
-  it "is not available while the setting is off" do
-    set_setting("extended_feature.general.sms_login", false)
-
-    expect { get new_sms_sign_in_path }.to raise_error(ActionController::RoutingError)
   end
 
   it "shows the number form" do

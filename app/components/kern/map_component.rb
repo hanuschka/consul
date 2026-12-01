@@ -130,7 +130,7 @@ class Kern::MapComponent < ApplicationComponent
                    MapLayer.default
                end
 
-      serialized = layers.filter_map { |layer| serialize_layer(layer) }
+      serialized = layers.to_a.sort_by(&:id).filter_map { |layer| serialize_layer(layer) }
 
       (masterportal_wms_layer_injection + serialized).to_json
     end

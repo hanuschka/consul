@@ -1,6 +1,6 @@
 import BaseAdapter from "./base_adapter"
 import { loadMapbox } from "../map_vendor_assets"
-import { getBrandColor, hexToRgba, MapPopup, numberOrDefault } from "./map_utils"
+import { dotMarkerElement, getBrandColor, hexToRgba, MapPopup, numberOrDefault } from "./map_utils"
 
 /**
  * Mapbox GL JS Adapter
@@ -835,7 +835,7 @@ export default class MapboxAdapter extends BaseAdapter {
     const mapboxgl = window.mapboxgl
     const color = options.color || this.defaultFeatureColor
 
-    return new mapboxgl.Marker({ color })
+    return new mapboxgl.Marker({ element: dotMarkerElement(color), anchor: "center" })
       .setLngLat([latlng.lng, latlng.lat])
       .addTo(this.map)
   }

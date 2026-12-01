@@ -1,6 +1,7 @@
 <% scope = "adm.projekts.phases.mitmachbox_survey" %>
 <% overview_scope = "adm.projekts.phases.mitmachbox_overview" %>
 <% rounds_scope = "adm.projekts.phases.mitmachbox_rounds" %>
+<% row = "adm/projekts/phases/mitmachbox_survey/setting_row" %>
 <% state = @survey["state"].to_s %>
 <% archived = state == "archived" %>
 <% planned = @survey["planned"] == true && @survey["starts_on"].present? %>
@@ -9,6 +10,7 @@
 <% badge_variants = { "open" => "kern-badge--success", "closed" => "kern-badge--warning", "draft" => "kern-badge--info" } %>
 <% badge_icons = { "open" => "radio_button_checked", "closed" => "pause_circle", "draft" => "radio_button_unchecked", "archived" => "inventory_2" } %>
 <% responses = t("#{scope}.responses_count", count: @survey["responses_count"].to_i) %>
+<% lifecycle_action = state == "open" || (state.in?(%w[draft closed]) && !planned) %>
 
 <% format_date = ->(iso) { iso.present? ? l(Date.parse(iso), format: :date_only) : nil } %>
 <% starts_on = format_date.call(@survey["starts_on"]) %>
@@ -34,7 +36,7 @@
 <% repair = !last_round && later_phase.nil? && series.last["published"] != true && series.last["round_number"].present? %>
 
 <section>
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <h2 class="kern-title kern-title--small fs-4 mb-0"><%= t("#{scope}.survey_section_title") %></h2>
 
     <% if planned %>
@@ -50,43 +52,8 @@
     <% end %>
   </div>
 
-  <div class="kern-card kern-card--hug p-4">
-    <dl class="kern-description-list mb-4">
-      <div class="kern-description-list-item">
-        <dt class="kern-description-list-item__key"><%= t("#{overview_scope}.schedule_row_title") %></dt>
-        <dd class="kern-description-list-item__value">
-          <span class="d-inline-flex flex-wrap align-items-center gap-3">
-            <span><%= schedule_text %></span>
-            <%= link_to t("#{overview_scope}.schedule_change"),
-                  duration_adm_projekts_phase_path(@projekt_phase),
-                  class: "kern-link" %>
-          </span>
-        </dd>
-      </div>
-      <div class="kern-description-list-item">
-        <dt class="kern-description-list-item__key"><%= t("#{rounds_scope}.row_title") %></dt>
-        <dd class="kern-description-list-item__value">
-          <% if series.empty? %>
-            <strong aria-current="true"><%= t("#{rounds_scope}.round", n: @survey["round_number"] || 1) %></strong>
-          <% else %>
-            <% series.each_with_index do |round, index| %>
-              <% label = t("#{rounds_scope}.round", n: round["round_number"]) %>
-              <% phase = round_phases[round["id"].to_s] %>
-              <%= " · " if index.positive? %>
-              <% if round["id"].to_s == @survey["id"].to_s %>
-                <strong aria-current="true"><%= label %></strong>
-              <% elsif phase %>
-                <%= link_to label, mitmachbox_overview_adm_projekts_phase_path(phase) %>
-              <% else %>
-                <%= label %>
-              <% end %>
-            <% end %>
-          <% end %>
-        </dd>
-      </div>
-    </dl>
-
-    <div class="d-flex flex-wrap align-items-center gap-3">
+  <% if lifecycle_action %>
+    <%= render layout: row, locals: { title: t("#{scope}.status_row_title"), text: t("#{scope}.status_row_text") } do %>
       <% if state == "open" %>
         <%= form_with url: mitmachbox_survey_state_adm_projekts_phase_path(@projekt_phase, state: "closed"),
               method: :patch,
@@ -95,7 +62,7 @@
                 text: t("#{scope}.close_button"),
                 icon: "stop_circle" %>
         <% end %>
-      <% elsif state.in?(%w[draft closed]) && !planned %>
+      <% else %>
         <% reopen = state == "closed" %>
         <%= form_with url: mitmachbox_survey_state_adm_projekts_phase_path(@projekt_phase, state: "open"),
               method: :patch,
@@ -105,15 +72,54 @@
                 icon: "play_circle",
                 disabled: open_disabled %>
         <% end %>
+        <% if open_disabled %>
+          <p class="kern-body kern-body--small mt-2 mb-0"><%= t("#{scope}.open_requires_published_hint") %></p>
+        <% end %>
       <% end %>
+    <% end %>
+    <hr class="kern-divider mb-4" aria-hidden="true" />
+  <% end %>
 
-      <%= kern_link_button mitmachbox_preview_adm_projekts_phase_path(@projekt_phase),
-            text: t("#{overview_scope}.preview_button"),
-            icon: "open_in_new",
-            style: :secondary,
-            target: "_blank",
-            rel: "noopener" %>
+  <%= render layout: row, locals: { title: t("#{overview_scope}.schedule_row_title"), text: t("#{overview_scope}.schedule_row_text") } do %>
+    <p class="kern-body fw-semibold mb-2"><%= schedule_text %></p>
+    <%= kern_link_button duration_adm_projekts_phase_path(@projekt_phase),
+          text: t("#{overview_scope}.schedule_change"),
+          icon: "edit_calendar",
+          style: :secondary %>
+  <% end %>
+  <hr class="kern-divider mb-4" aria-hidden="true" />
 
+  <%= render layout: row, locals: { title: t("#{overview_scope}.preview_title"), text: t("#{overview_scope}.preview_text") } do %>
+    <%= kern_link_button mitmachbox_preview_adm_projekts_phase_path(@projekt_phase),
+          text: t("#{overview_scope}.preview_button"),
+          icon: "open_in_new",
+          style: :secondary,
+          target: "_blank",
+          rel: "noopener" %>
+  <% end %>
+  <hr class="kern-divider mb-4" aria-hidden="true" />
+
+  <%= render layout: row, locals: { title: t("#{rounds_scope}.title"), text: t("#{rounds_scope}.intro") } do %>
+    <p class="kern-body mb-2" data-mitmachbox-rounds>
+      <% if series.empty? %>
+        <strong aria-current="true"><%= t("#{rounds_scope}.round", n: @survey["round_number"] || 1) %></strong>
+      <% else %>
+        <% series.each_with_index do |round, index| %>
+          <% label = t("#{rounds_scope}.round", n: round["round_number"]) %>
+          <% phase = round_phases[round["id"].to_s] %>
+          <%= " · " if index.positive? %>
+          <% if round["id"].to_s == @survey["id"].to_s %>
+            <strong aria-current="true"><%= label %></strong>
+          <% elsif phase %>
+            <%= link_to label, mitmachbox_overview_adm_projekts_phase_path(phase) %>
+          <% else %>
+            <%= label %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </p>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
       <%= form_with url: mitmachbox_start_round_adm_projekts_phase_path(@projekt_phase),
             method: :post,
             data: { turbo_confirm: t("#{rounds_scope}.start_confirm", n: next_number) } do %>
@@ -123,46 +129,38 @@
               style: :secondary,
               disabled: !published || !last_round %>
       <% end %>
+
+      <% if repair %>
+        <%= form_with url: mitmachbox_discard_last_round_adm_projekts_phase_path(@projekt_phase),
+              method: :delete,
+              data: { turbo_confirm: t("#{rounds_scope}.discard_last_confirm", n: series.last["round_number"]) } do %>
+          <%= hidden_field_tag :survey_id, series.last["id"], id: nil %>
+          <%= kern_button type: :submit,
+                text: t("#{rounds_scope}.discard_last", n: series.last["round_number"]),
+                icon: "delete",
+                style: :danger,
+                class: "kern-btn--secondary kern-btn--small" %>
+        <% end %>
+      <% end %>
+
+      <% if discardable %>
+        <%= form_with url: mitmachbox_discard_round_adm_projekts_phase_path(@projekt_phase),
+              method: :delete,
+              data: { turbo_confirm: t("#{rounds_scope}.discard_confirm", n: @survey["round_number"]) } do %>
+          <%= kern_button type: :submit,
+                text: t("#{rounds_scope}.discard"),
+                icon: "delete",
+                style: :danger,
+                class: "kern-btn--secondary kern-btn--small" %>
+        <% end %>
+      <% end %>
     </div>
 
-    <% if repair || discardable %>
-      <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
-        <% if repair %>
-          <%= form_with url: mitmachbox_discard_last_round_adm_projekts_phase_path(@projekt_phase),
-                method: :delete,
-                data: { turbo_confirm: t("#{rounds_scope}.discard_last_confirm", n: series.last["round_number"]) } do %>
-            <%= hidden_field_tag :survey_id, series.last["id"], id: nil %>
-            <%= kern_button type: :submit,
-                  text: t("#{rounds_scope}.discard_last", n: series.last["round_number"]),
-                  icon: "delete",
-                  style: :danger,
-                  class: "kern-btn--secondary kern-btn--small" %>
-          <% end %>
-        <% end %>
-
-        <% if discardable %>
-          <%= form_with url: mitmachbox_discard_round_adm_projekts_phase_path(@projekt_phase),
-                method: :delete,
-                data: { turbo_confirm: t("#{rounds_scope}.discard_confirm", n: @survey["round_number"]) } do %>
-            <%= kern_button type: :submit,
-                  text: t("#{rounds_scope}.discard"),
-                  icon: "delete",
-                  style: :danger,
-                  class: "kern-btn--secondary kern-btn--small" %>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
-
-    <%# Why a button is disabled: one short line each, no paragraphs. %>
-    <% lifecycle_hint = open_disabled && state.in?(%w[draft closed]) && !planned %>
-    <% if lifecycle_hint %>
-      <p class="kern-body kern-body--small mt-3 mb-0"><%= t("#{scope}.open_requires_published_hint") %></p>
-    <% elsif last_round && !published %>
-      <p class="kern-body kern-body--small mt-3 mb-0"><%= t("#{rounds_scope}.requires_published") %></p>
+    <% if last_round && !published %>
+      <p class="kern-body kern-body--small mt-2 mb-0"><%= t("#{rounds_scope}.requires_published") %></p>
     <% end %>
     <% unless last_round %>
-      <p class="kern-body kern-body--small mt-3 mb-0">
+      <p class="kern-body kern-body--small mt-2 mb-0">
         <%= t("#{rounds_scope}.later_round", n: series.last["round_number"]) %>
         <% if later_phase %>
           <%= link_to t("#{rounds_scope}.to_round", n: series.last["round_number"]),
@@ -170,9 +168,5 @@
         <% end %>
       </p>
     <% end %>
-  </div>
-
-  <% unless archived %>
-    <p class="kern-body kern-body--small text-muted mt-2 mb-0"><%= t("#{scope}.survey_scope_note") %></p>
   <% end %>
 </section>

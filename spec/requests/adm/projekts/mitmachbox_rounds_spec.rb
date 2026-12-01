@@ -49,8 +49,8 @@ describe "Adm Mitmachbox rounds", type: :request do
     it "offers Neue Runde starten for a published survey that is the last of its series" do
       page = card
 
-      expect(page).to have_css("dt", text: t_rounds("row_title"))
-      expect(page.find("dt", text: t_rounds("row_title")).sibling("dd").text.squish).to eq "Runde 1"
+      expect(page).to have_text(t_rounds("title"))
+      expect(page.find("[data-mitmachbox-rounds]").text.squish).to eq "Runde 1"
       expect(page).to have_css("button.kern-btn--secondary:not([disabled])", text: t_rounds("start"))
       expect(page).not_to have_text t_rounds("requires_published")
     end
@@ -117,7 +117,7 @@ describe "Adm Mitmachbox rounds", type: :request do
 
       it "shows the series row: mapped rounds link to their phase, the current one and unmapped ones do not" do
         page = card
-        row = page.find("dt", text: t_rounds("row_title")).sibling("dd")
+        row = page.find("[data-mitmachbox-rounds]")
 
         expect(row.text.squish).to eq "Runde 1 · Runde 2 · Runde 3"
         expect(row).to have_link "Runde 2", href: mitmachbox_overview_adm_projekts_phase_path(second_phase)

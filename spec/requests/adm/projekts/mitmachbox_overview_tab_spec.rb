@@ -156,11 +156,10 @@ describe "Adm Mitmachbox overview tab", type: :request do
       I18n.t("adm.projekts.phases.mitmachbox_rounds.#{key}", **options)
     end
 
-    it "is one card under one heading, with the status and the answer count in one badge on the right" do
+    it "has one heading, with the status and the answer count in one badge on the right" do
       page = tab
 
       expect(page).to have_css("h2", text: t_tab("survey_section_title"), count: 1)
-      expect(page).to have_css(".kern-card", count: 1)
       expect(page).to have_css(".kern-badge", text: "#{t_tab("status_badges.open")} · #{t_tab("responses_count", count: 29)}")
     end
 
@@ -178,13 +177,19 @@ describe "Adm Mitmachbox overview tab", type: :request do
       expect(I18n.t("adm.projekts.phases.mitmachbox_survey.responses_count", count: 2, locale: :de)).to eq "2 Antworten"
     end
 
-    it "lists the run dates and the round in a compact definition list" do
+    it "shows status, Laufzeit, Vorschau and Runden as rows with the explanation left and the button right" do
       page = tab
-      items = page.all("dl.kern-description-list .kern-description-list-item")
 
-      expect(items.map { |item| item.find("dt").text }).to eq [t_overview("schedule_row_title"), t_rounds("row_title")]
-      expect(items.last.find("dd").text.squish).to eq t_rounds("round", n: 1)
-      expect(items.first).to have_link(t_overview("schedule_change"), href: duration_adm_projekts_phase_path(projekt_phase))
+      expect(page.all(".kern-title--small.mb-0").map(&:text)).to eq [
+        t_tab("survey_section_title"), t_tab("status_row_title"), t_overview("schedule_row_title"),
+        t_overview("preview_title"), t_rounds("title")
+      ]
+      expect(page).to have_text(t_overview("schedule_row_text"))
+      expect(page).to have_text(t_overview("preview_text"))
+      expect(page).to have_text(t_rounds("intro"))
+      expect(page.find("[data-mitmachbox-rounds]").text.squish).to eq t_rounds("round", n: 1)
+      expect(page).to have_css("a.kern-btn--secondary[href='#{duration_adm_projekts_phase_path(projekt_phase)}']",
+                               text: t_overview("schedule_change"))
     end
 
     it "has exactly one primary button, the one that closes the survey" do
@@ -196,27 +201,24 @@ describe "Adm Mitmachbox overview tab", type: :request do
       expect(page).to have_css("button.kern-btn--secondary", text: t_rounds("start"))
     end
 
-    it "says in one muted line below the card that closing takes effect on all devices" do
+    it "says next to the close button that it takes effect on all devices and keeps the answers" do
       page = tab
 
-      expect(page).to have_css("p.text-muted", text: t_tab("survey_scope_note"))
-      expect(t_tab("survey_scope_note")).to eq "Closing takes effect immediately on all devices and the online survey."
-      expect(I18n.t("adm.projekts.phases.mitmachbox_survey.survey_scope_note", locale: :de))
-        .to eq "Schließen wirkt sofort auf alle Geräte und die Online-Umfrage."
+      expect(page).to have_text(t_tab("status_row_text"))
+      expect(I18n.t("adm.projekts.phases.mitmachbox_survey.status_row_text", locale: :de))
+        .to eq "Gilt sofort für alle Mitmachbox-Geräte und die Online-Umfrage auf der Projektseite. " \
+               "Beim Schließen bleiben die Antworten erhalten."
     end
 
     it "shows no pills and none of the removed explanation paragraphs" do
       page = tab
 
       expect(page).not_to have_css(".kern-badge--small")
+      expect(page).not_to have_css(".kern-card")
       expect(page).not_to have_text(t_tab("archive_row_text"))
-      %w[survey_scope_pill status_row_title status_row_text].each do |key|
+      %w[survey_scope_pill survey_scope_note].each do |key|
         expect(I18n).not_to exist("adm.projekts.phases.mitmachbox_survey.#{key}", :de)
       end
-      %w[schedule_row_text preview_title preview_text].each do |key|
-        expect(I18n).not_to exist("adm.projekts.phases.mitmachbox_overview.#{key}", :de)
-      end
-      expect(I18n).not_to exist("adm.projekts.phases.mitmachbox_rounds.intro", :de)
     end
 
     it "carries the explanations in the confirm texts of the buttons" do
@@ -308,7 +310,7 @@ describe "Adm Mitmachbox overview tab", type: :request do
 
       expect(page).to have_text(t_overview("schedule_row_title"))
       expect(page).to have_text(t_overview("schedule_not_set"))
-      expect(page).to have_link(t_overview("schedule_change"), href: duration_adm_projekts_phase_path(projekt_phase))
+      expect(page).to have_css("a[href='#{duration_adm_projekts_phase_path(projekt_phase)}']", text: t_overview("schedule_change"))
     end
 
     context "with run dates" do
@@ -318,7 +320,7 @@ describe "Adm Mitmachbox overview tab", type: :request do
         page = tab
 
         expect(page).to have_text("01.12.2026 – 31.12.2026")
-        expect(page).to have_link(t_overview("schedule_change"), href: duration_adm_projekts_phase_path(projekt_phase))
+        expect(page).to have_css("a[href='#{duration_adm_projekts_phase_path(projekt_phase)}']", text: t_overview("schedule_change"))
       end
     end
 
@@ -392,7 +394,7 @@ describe "Adm Mitmachbox overview tab", type: :request do
       expect(page).to have_css(".kern-badge", text: t_tab("status_badges.archived"))
       expect(page).not_to have_css(".kern-btn--primary")
       expect(page).not_to have_css("button", text: t_tab("archive_button"))
-      expect(page).not_to have_text(t_tab("survey_scope_note"))
+      expect(page).not_to have_text(t_tab("status_row_text"))
     end
   end
 

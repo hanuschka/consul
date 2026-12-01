@@ -11,14 +11,17 @@ de:
           go_to_overview: Zum Überblick
           planned_badge: Geplant ab %{date}
           schedule_row_title: Laufzeit
+          schedule_row_text: Zu diesen Terminen öffnet und schließt sich die Umfrage von selbst.
           schedule_not_set: nicht festgelegt
           schedule_from: ab %{date}
           schedule_until: bis %{date}
-          schedule_change: Ändern
+          schedule_change: Laufzeit ändern
           save_button: Speichern
           box_participation_title: Teilnahmezahlen auf der Box
           box_participation_text: Die Box zeigt nach dem Danke, wie viele Personen schon mitgemacht haben.
           box_participation_label: Teilnahmezahlen auf der Box nach dem Danke zeigen
+          preview_title: Vorschau
+          preview_text: Zeigt die Umfrage in einem neuen Tab so, wie Teilnehmende sie sehen.
           preview_button: Vorschau öffnen
           protection_title: Schutz vor Mehrfachstimmen
           protection_text: Legt fest, wer mitzählt und wie verhindert wird, dass jemand mehrfach abstimmt.
@@ -133,10 +136,11 @@ de:
           preview_overflow_hint: Ist ein Text zu lang für die Tafel, nennt der PDF-Download den Grund.
         mitmachbox_rounds:
           start: Neue Runde starten
-          row_title: Runde
+          title: Runden
+          intro: Eine neue Runde ist eine weitere Mitmachbox-Phase mit den Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit kommen nicht mit; in der Auswertung lassen sich die Runden vergleichen.
           start_confirm: "Runde %{n} als neue Phase anlegen? Sie bekommt die Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit werden nicht übernommen."
           requires_published: Erst möglich, wenn die Fragen veröffentlicht sind.
-          later_round: "Die Reihe geht schon bis Runde %{n}."
+          later_round: "Eine neue Runde startet aus der letzten Runde, hier Runde %{n}."
           to_round: "Zu Runde %{n}"
           round: "Runde %{n}"
           phase_name: "%{title} – Runde %{n}"
@@ -163,7 +167,8 @@ de:
           create_survey_button: Umfrage jetzt anlegen
           recreate_survey_button: Neue Umfrage anlegen
           survey_section_title: Umfrage
-          survey_scope_note: Schließen wirkt sofort auf alle Geräte und die Online-Umfrage.
+          status_row_title: Status der Umfrage
+          status_row_text: Gilt sofort für alle Mitmachbox-Geräte und die Online-Umfrage auf der Projektseite. Beim Schließen bleiben die Antworten erhalten.
           responses_count:
             one: "%{count} Antwort"
             other: "%{count} Antworten"

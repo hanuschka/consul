@@ -65,7 +65,7 @@ describe "Adm Mitmachbox questions tab", type: :request do
   it "does not show the survey card or the end section, which live on the overview and the settings" do
     page = tab
 
-    expect(page).not_to have_text(t_tab("survey_scope_note"))
+    expect(page).not_to have_text(t_tab("status_row_text"))
     expect(page).not_to have_text(t_tab("archive_row_text"))
   end
 

@@ -11,14 +11,17 @@ en:
           go_to_overview: Go to overview
           planned_badge: Planned from %{date}
           schedule_row_title: Run dates
+          schedule_row_text: The survey opens and closes on these dates by itself.
           schedule_not_set: not set
           schedule_from: from %{date}
           schedule_until: until %{date}
-          schedule_change: Change
+          schedule_change: Change duration
           save_button: Save
           box_participation_title: Participation numbers on the box
           box_participation_text: After the thank-you, the box shows how many people have already taken part.
           box_participation_label: Show participation numbers on the box after the thank-you
+          preview_title: Preview
+          preview_text: Shows the survey in a new tab the way participants see it.
           preview_button: Open preview
           protection_title: Protection against repeat votes
           protection_text: Sets who counts and how the survey prevents someone from voting more than once.
@@ -133,10 +136,11 @@ en:
           preview_overflow_hint: If a text is too long for the board, the PDF download names the reason.
         mitmachbox_rounds:
           start: Start new round
-          row_title: Round
+          title: Rounds
+          intro: A new round is another Mitmachbox phase with the questions of the published version. Answers, boxes and duration are not copied; the evaluation compares the rounds.
           start_confirm: "Create round %{n} as a new phase? It gets the questions of the published version. Answers, boxes and run dates are not carried over."
           requires_published: Only possible once the questions are published.
-          later_round: "The series already goes up to round %{n}."
+          later_round: "A new round starts from the last round, here round %{n}."
           to_round: "Go to round %{n}"
           round: "Round %{n}"
           phase_name: "%{title} – Round %{n}"
@@ -163,7 +167,8 @@ en:
           create_survey_button: Create survey now
           recreate_survey_button: Create new survey
           survey_section_title: Survey
-          survey_scope_note: Closing takes effect immediately on all devices and the online survey.
+          status_row_title: Survey status
+          status_row_text: Takes effect immediately on all Mitmachbox devices and the online survey on the project page. Closing keeps the answers.
           responses_count:
             one: "%{count} response"
             other: "%{count} responses"

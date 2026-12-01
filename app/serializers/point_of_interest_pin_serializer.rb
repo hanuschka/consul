@@ -21,7 +21,10 @@ class PointOfInterestPinSerializer < BaseSerializer
       ]
     )
 
+    rating_counts = pin.rating_counts
     pin_data.merge!(
+      rating_up: rating_counts[:up],
+      rating_down: rating_counts[:down],
       translations: serialize_translations(pin),
       map_location: serialize_map_location(pin.map_location),
       **serialize_external_reference(pin)

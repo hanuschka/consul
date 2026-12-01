@@ -15,11 +15,23 @@ describe CoverVideo do
     expect(cover_video_with("cover_video.mp4", "video/mp4")).to be_valid
   end
 
-  it "starts in processing" do
+  it "is processed after the upload" do
     cover_video = cover_video_with("cover_video.mp4", "video/mp4")
     cover_video.save!
 
-    expect(cover_video).to be_processing
+    expect(cover_video.reload).to be_ready
+  end
+
+  it "is processed again after a new upload" do
+    cover_video = cover_video_with("cover_video.mp4", "video/mp4")
+    cover_video.save!
+    cover_video.update_columns(status: "failed")
+
+    cover_video.update!(
+      attachment: Rack::Test::UploadedFile.new(file_fixture("cover_video.mp4"), "video/mp4")
+    )
+
+    expect(cover_video.reload).to be_ready
   end
 
   it "rejects a file that is not a video" do

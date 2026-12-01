@@ -11,6 +11,9 @@ class CoverVideo < ApplicationRecord
 
   validates :user_id, presence: true
 
+  before_save :restart_processing, if: :new_upload?
+  after_save_commit :process_later, if: -> { @process_upload }, prepend: true
+
   def self.max_file_size
     MAX_FILE_SIZE
   end
@@ -29,5 +32,19 @@ class CoverVideo < ApplicationRecord
 
     def association_name
       :cover_videoable
+    end
+
+    def new_upload?
+      attachment_changes.key?("attachment") && !status_changed?
+    end
+
+    def restart_processing
+      self.status = :processing
+      @process_upload = true
+    end
+
+    def process_later
+      @process_upload = false
+      CoverVideos::ProcessJob.perform_later(self)
     end
 end

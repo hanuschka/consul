@@ -37,20 +37,6 @@
 
 <section aria-label="<%= t("#{scope}.survey_section_title") %>">
   <%= render layout: row, locals: { title: t("#{scope}.status_row_title"), text: t("#{scope}.status_row_text") } do %>
-    <p class="mb-2" data-mitmachbox-status>
-      <% if planned %>
-        <span class="kern-badge kern-badge--info">
-          <span class="material-symbols-outlined" aria-hidden="true">event</span>
-          <span class="kern-label"><%= t("#{overview_scope}.planned_badge", date: l(Date.parse(@survey["starts_on"]), format: :date_only)) %> · <%= responses %></span>
-        </span>
-      <% else %>
-        <span class="kern-badge <%= badge_variants[state] %>">
-          <span class="material-symbols-outlined" aria-hidden="true"><%= badge_icons[state] %></span>
-          <span class="kern-label"><%= t("#{scope}.status_badges.#{state}") %> · <%= responses %></span>
-        </span>
-      <% end %>
-    </p>
-
     <% if lifecycle_action %>
       <% if state == "open" %>
         <%= form_with url: mitmachbox_survey_state_adm_projekts_phase_path(@projekt_phase, state: "closed"),
@@ -70,10 +56,23 @@
                 icon: "play_circle",
                 disabled: open_disabled %>
         <% end %>
-        <% if open_disabled %>
-          <p class="kern-body kern-body--small mt-2 mb-0"><%= t("#{scope}.open_requires_published_hint") %></p>
-        <% end %>
       <% end %>
+    <% end %>
+    <p class="<%= lifecycle_action ? "mt-3" : "" %> mb-0" data-mitmachbox-status>
+      <% if planned %>
+        <span class="kern-badge kern-badge--info">
+          <span class="material-symbols-outlined" aria-hidden="true">event</span>
+          <span class="kern-label"><%= t("#{overview_scope}.planned_badge", date: l(Date.parse(@survey["starts_on"]), format: :date_only)) %> · <%= responses %></span>
+        </span>
+      <% else %>
+        <span class="kern-badge <%= badge_variants[state] %>">
+          <span class="material-symbols-outlined" aria-hidden="true"><%= badge_icons[state] %></span>
+          <span class="kern-label"><%= t("#{scope}.status_badges.#{state}") %> · <%= responses %></span>
+        </span>
+      <% end %>
+    </p>
+    <% if lifecycle_action && state != "open" && open_disabled %>
+      <p class="kern-body kern-body--small mt-2 mb-0"><%= t("#{scope}.open_requires_published_hint") %></p>
     <% end %>
   <% end %>
   <hr class="kern-divider mb-4" aria-hidden="true" />

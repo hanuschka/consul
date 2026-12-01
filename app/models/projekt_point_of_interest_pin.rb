@@ -51,8 +51,10 @@ class ProjektPointOfInterestPin < ApplicationRecord
     errors.add(:description, :too_long, count: SHORT_TEXT_MAX_LENGTH)
   end
 
+  # The limit is for citizens setting new pins; editing a pin and places set by
+  # the administration do not count against it.
   def require_user_pin_limit?
-    masterportal_pin_id.blank?
+    new_record? && !created_by_staff? && masterportal_pin_id.blank?
   end
 
   def validate_max_point_of_interest_pins_per_user

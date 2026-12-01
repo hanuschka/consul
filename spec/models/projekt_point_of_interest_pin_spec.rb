@@ -54,6 +54,35 @@ describe ProjektPointOfInterestPin do
     end
   end
 
+  describe "pin limit per user" do
+    let(:author) { create(:user) }
+
+    before do
+      phase.settings.find_or_initialize_by(key: "option.general.max_number_of_pins_per_user")
+           .update!(value: "1")
+    end
+
+    it "still stops a citizen from setting a second pin" do
+      build_pin(author: author).save!
+
+      expect(build_pin(author: author)).not_to be_valid
+    end
+
+    it "lets a citizen pin at the limit be edited" do
+      pin = build_pin(author: author).tap(&:save!)
+
+      pin.description = "Bank im Schatten"
+
+      expect(pin).to be_valid
+    end
+
+    it "does not limit pins set by the administration" do
+      build_pin(author: author, created_by_staff: true).save!
+
+      expect(build_pin(author: author, created_by_staff: true)).to be_valid
+    end
+  end
+
   describe "origin" do
     it "counts as citizen pin by default" do
       expect(build_pin.created_by_staff).to be false

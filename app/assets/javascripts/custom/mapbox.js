@@ -712,8 +712,7 @@
       var styledMarker = this.getStyledMarker(color, iconClass);
       var markerOptions = {
         element: styledMarker.element,
-        anchor: 'bottom',
-        offset: [0, -10],
+        anchor: 'center',
         draggable: this.editable
       };
 

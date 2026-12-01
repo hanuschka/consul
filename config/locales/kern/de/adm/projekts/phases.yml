@@ -306,6 +306,17 @@ de:
             category: Kategorie
             created_at: Erstellt am
             actions: Aktionen
+            title: Titel
+            origin: Herkunft
+          create_button: Neuer Ort
+          origin:
+            staff: Verwaltung
+            citizen: Bürger
+          filter:
+            label: Herkunft filtern
+            all: Alle
+            staff: Verwaltung
+            citizen: Bürger
         map_resources_overview:
           title: Kartenübersicht
           not_yet_implemented: Diese Funktion wird in Kürze implementiert.

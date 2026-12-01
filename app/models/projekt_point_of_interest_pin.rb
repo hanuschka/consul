@@ -1,8 +1,12 @@
 class ProjektPointOfInterestPin < ApplicationRecord
   include Mappable
   include MarkedAreasValidation
+  include Imageable
 
-  translates :description, touch: true
+  # Citizens describe their pin in a short text, staff without a limit.
+  SHORT_TEXT_MAX_LENGTH = 150
+
+  translates :title, :description, touch: true
   include Globalizable
 
   belongs_to :projekt_phase
@@ -18,16 +22,47 @@ class ProjektPointOfInterestPin < ApplicationRecord
   }
   scope :masterportal_linked, -> { where.not(masterportal_pin_id: nil) }
   scope :user_created, -> { where(masterportal_pin_id: nil) }
+  scope :staff_created, -> { where(created_by_staff: true) }
+  scope :citizen_created, -> { where(created_by_staff: false) }
 
   validates :author, presence: true
+  validate :validate_short_text_length, unless: :created_by_staff?
+  validate :validate_category_of_phase, if: :projekt_point_of_interest_category
   validate :validate_max_point_of_interest_pins_per_user, if: :require_user_pin_limit?
   validates :external_source, presence: true, if: :external_id?
   validates :external_id, uniqueness: { scope: [:projekt_phase_id, :external_source] }, allow_nil: true
 
+  # Extra feature properties for the GeoJSON download in /adm; the map payload
+  # stays without them.
+  def geojson_export_properties
+    {
+      "title" => title.presence,
+      "address" => address.presence,
+      "description" => description.presence,
+      "category" => projekt_point_of_interest_category&.name,
+      "created_by_staff" => created_by_staff
+    }.compact
+  end
+
   private
 
+  def validate_category_of_phase
+    return if projekt_point_of_interest_category.projekt_phase_id == projekt_phase_id
+
+    errors.add(:projekt_point_of_interest_category, :inclusion)
+  end
+
+  def validate_short_text_length
+    # Browsers send a line break as CRLF but count it as one character.
+    return if description.to_s.gsub("\r\n", "\n").length <= SHORT_TEXT_MAX_LENGTH
+
+    errors.add(:description, :too_long, count: SHORT_TEXT_MAX_LENGTH)
+  end
+
+  # The limit is for citizens setting new pins; editing a pin and places set by
+  # the administration do not count against it.
   def require_user_pin_limit?
-    masterportal_pin_id.blank?
+    new_record? && !created_by_staff? && masterportal_pin_id.blank?
   end
 
   def validate_max_point_of_interest_pins_per_user

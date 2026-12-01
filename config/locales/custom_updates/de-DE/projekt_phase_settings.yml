@@ -271,6 +271,8 @@ de:
           general:
             users_can_create_pins: Pins setzen
             users_can_create_pins_description: Nutzer können Pins erstellen 
+            users_can_add_pin_short_text: Kurztext zum Pin
+            users_can_add_pin_short_text_description: Bürger können zu ihrem Pin einen Kurztext schreiben (höchstens 150 Zeichen)
         option:
           general:
             max_number_of_pins_per_user: Maximale Anzahl an Pins pro Nutzer

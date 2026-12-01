@@ -132,6 +132,20 @@ a.map-popup-card--title {
   font-size: 14px;
 }
 
+// A short text of the entry, below the address if there is one.
+.map-popup-card--text {
+  padding: 9px 18px 14px;
+  border-top: 1px solid $border-color;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.map-popup-card--meta + .map-popup-card--text {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .map-popup-card--tags {
   display: flex;
   flex-wrap: wrap;

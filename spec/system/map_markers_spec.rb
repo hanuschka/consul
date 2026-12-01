@@ -36,7 +36,7 @@ describe "Markers on the maps", type: :system do
       visit offers_path
 
       expect(page).to have_css("#{map} .marker-cluster", exact_text: "2", count: 1)
-      expect(page).to have_css("#{map} .map-marker:not(.-pin) .map-icon", count: 1)
+      expect(page).to have_css("#{map} .map-marker .map-icon", count: 1)
     end
 
     it "takes a bundle apart on a click, so each of its offers can be opened" do
@@ -93,14 +93,29 @@ describe "Markers on the maps", type: :system do
       login_as(create(:administrator).user)
     end
 
-    it "shows the marker a person places as a pin with a tip" do
+    it "shows the marker a person places as the same round dot, without a tip" do
       visit new_offer_path
       expect(page).to have_css(".offer-form .leaflet-pm-toolbar .leaflet-buttons-control-button", minimum: 1)
 
       find(".offer-form .map_location").click(x: 80, y: 80)
 
-      expect(page).to have_css(".offer-form .leaflet-marker-pane .map-marker.-pin .map-icon")
-      expect(page).not_to have_css(".offer-form .leaflet-marker-pane .map-marker:not(.-pin)")
+      expect(page).to have_css(".offer-form .leaflet-marker-pane .map-marker .map-icon")
+      expect(page).not_to have_css(".offer-form .leaflet-marker-pane .-pin")
+    end
+
+    it "gives a placed marker the colour and symbol of the chosen category" do
+      create(:deficiency_report_category, name: "Streetlight", color: "#e30613", icon: "lightbulb")
+      set_setting("process.deficiency_reports", "active")
+
+      visit new_deficiency_report_path
+      find("#deficiency_report_deficiency_report_category_id").select("Streetlight")
+      find("[data-map]").click
+
+      marker = ".deficiency-report-form .leaflet-marker-pane .map-marker .map-icon.icon-lightbulb"
+      expect(page).to have_css(marker)
+      icon_style = "getComputedStyle(document.querySelector('#{marker}')"
+      expect(page.evaluate_script("#{icon_style}).backgroundColor")).to eq "rgb(227, 6, 19)"
+      expect(page.evaluate_script("#{icon_style}, '::before').content")).not_to eq "none"
     end
   end
 end

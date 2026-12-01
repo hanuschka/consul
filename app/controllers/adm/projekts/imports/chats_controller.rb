@@ -22,6 +22,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
     @chat_user_image_url = chat_user_image_url(@chat_user)
     @created_projekts = ordered_created_projekts
     @import_warnings = import_warning_messages
+    @saved_prompts = ::ProjektImportPrompt.ordered.select(:id, :name)
 
     @breadcrumbs = [
       { name: t("adm.projekts.home.title"), url: adm_projekts_root_path },

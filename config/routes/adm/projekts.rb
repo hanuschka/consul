@@ -268,6 +268,8 @@ namespace :adm do
       resource :from_file, only: [:new, :create], controller: "from_files"
       resource :from_url, only: [:new, :create], controller: "from_urls"
       resource :from_consul_projekt, only: [:new, :create], controller: "from_consul_projekts"
+      resources :prompts, controller: "prompts"
+      resource :guidelines, only: [:update], controller: "guidelines"
     end
 
     resources :imports, only: [:index, :show, :destroy],

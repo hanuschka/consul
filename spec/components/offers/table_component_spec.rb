@@ -76,6 +76,16 @@ describe Offers::TableComponent, type: :component do
     expect(page.find("tbody th")).to have_text "Deactivated"
   end
 
+  it "keeps the table semantics for screen readers when the rows stack on small screens" do
+    create(:offer, title: "Schwimmen", categories: [offer_type, north])
+    render_table(Offer.all)
+
+    expect(page).to have_css("table[role=table]")
+    expect(page).to have_css("thead[role=rowgroup] tr[role=row] th[role=columnheader]", count: 5)
+    expect(page).to have_css("tbody[role=rowgroup] tr[role=row] th[role=rowheader]", count: 1)
+    expect(page).to have_css("tbody tr[role=row] td[role=cell]", count: 4)
+  end
+
   it "shows the online location of an offer" do
     offer = create(:offer, title: "Online-Kurs", location_type: "online", categories: [offer_type, north])
 

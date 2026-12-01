@@ -326,7 +326,7 @@ en:
         Sets whether providers can add an image to their offers. When the setting is active, the form shows the image field, and the overview and the detail page show the image or a placeholder area. Switch the setting off if offers should be shown without images.
       map_collapsed: Collapse the map of the offers overview by default
       map_collapsed_description: >
-        Sets whether the map above the overview of offers is collapsed on a first visit. Visitors can show or hide the map at any time with the button above it, and their browser remembers that choice for later visits. While the setting is off, the map is visible on a first visit.
+        Sets whether the map above the overview of offers is collapsed on a first visit. Visitors can show or hide the map at any time with the “Hide map” button in the top right corner of the map, and their browser remembers that choice for later visits. While the setting is off, the map is visible on a first visit.
       reminder_interval: Provider reminder
       reminder_interval_description: >
         Sets how often providers are asked by e-mail to check that their offers are up to date. The e-mail lists all of the provider's offers with a direct link to edit each one. Choose an interval that matches how often the offers change, for example quarterly.

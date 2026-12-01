@@ -320,6 +320,12 @@ de:
       procedure_steps: Verfahrensschritte verwenden
       procedure_steps_description: >
         Bietet im Formular eines Vorhabens die im Verwaltungsbereich gepflegten Verfahrensschritte zur Auswahl an, in der dort festgelegten Reihenfolge. Die öffentliche Detailseite zeigt dann den Verfahrensschritt statt der Versionsnummer; im Verwaltungsbereich bleibt die Versionsnummer sichtbar. Aktivieren Sie diese Funktion, wenn Ihre Vorhaben ein förmliches Verfahren mit festen Schritten durchlaufen, etwa Bauleitplanverfahren nach dem BauGB.
+      default_view: Startansicht der Vorhabenliste
+      default_view_description: >
+        Legt fest, ob die Vorhabenliste und ihr Archiv beim ersten Aufruf als Liste oder als Kacheln erscheinen. Wer die Ansicht über den Umschalter neben „Sortieren nach“ wechselt, behält diese Wahl beim nächsten Besuch. Wählen Sie die Kacheln, wenn Ihre Vorhaben vor allem über Bilder und Kurzbeschreibungen wirken sollen.
+      default_view_options:
+        list: Liste
+        tiles: Kacheln
     offers:
       feature_name: Name des Moduls
       feature_name_description: >
@@ -330,6 +336,12 @@ de:
       map_collapsed: Karte der Angebotsübersicht standardmäßig eingeklappt
       map_collapsed_description: >
         Legt fest, ob die Karte über der Übersicht der Angebote beim ersten Besuch eingeklappt ist. Besucher können die Karte jederzeit über den Knopf „Karte ausblenden“ oben rechts auf der Karte ein- und ausblenden, ihr Browser merkt sich diese Wahl für weitere Besuche. Ist die Einstellung deaktiviert, ist die Karte beim ersten Besuch sichtbar.
+      default_view: Startansicht der Angebotsübersicht
+      default_view_description: >
+        Legt fest, ob die Angebotsübersicht beim ersten Aufruf als Liste oder als Kacheln erscheint. Wer die Ansicht über den Umschalter neben „Sortieren nach“ wechselt, behält diese Wahl beim nächsten Besuch. Wählen Sie die Liste, wenn Ihre Angebote vor allem über Titel und Eckdaten gefunden werden.
+      default_view_options:
+        list: Liste
+        tiles: Kacheln
       reminder_interval: Erinnerung an Anbieter
       reminder_interval_description: >
         Legt fest, in welchem Abstand Anbieter per E-Mail gebeten werden, ihre Angebote auf Aktualität zu prüfen. Die E-Mail listet alle Angebote des Anbieters mit einem Direktlink zum Bearbeiten auf. Wählen Sie einen Abstand, der zur Änderungshäufigkeit der Angebote passt, zum Beispiel vierteljährlich.

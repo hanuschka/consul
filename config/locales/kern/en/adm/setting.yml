@@ -317,6 +317,12 @@ en:
       procedure_steps: Use procedure steps
       procedure_steps_description: >
         Offers the procedure steps maintained in the administration area for selection in the plan form, in the order set there. The public detail page then shows the procedure step instead of the version number; the administration area keeps showing the version number. Enable this when your plans go through a formal procedure with fixed steps, such as land-use planning procedures under the BauGB.
+      default_view: Start view of the plan list
+      default_view_description: >
+        Sets whether the plan list and its archive open as a list or as cards on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the cards if your plans are best presented through images and short descriptions.
+      default_view_options:
+        list: List
+        tiles: Cards
     offers:
       feature_name: Name of the module
       feature_name_description: >
@@ -327,6 +333,12 @@ en:
       map_collapsed: Collapse the map of the offers overview by default
       map_collapsed_description: >
         Sets whether the map above the overview of offers is collapsed on a first visit. Visitors can show or hide the map at any time with the “Hide map” button in the top right corner of the map, and their browser remembers that choice for later visits. While the setting is off, the map is visible on a first visit.
+      default_view: Start view of the offers overview
+      default_view_description: >
+        Sets whether the offers overview opens as a list or as cards on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the list if your offers are mainly found by title and key facts.
+      default_view_options:
+        list: List
+        tiles: Cards
       reminder_interval: Provider reminder
       reminder_interval_description: >
         Sets how often providers are asked by e-mail to check that their offers are up to date. The e-mail lists all of the provider's offers with a direct link to edit each one. Choose an interval that matches how often the offers change, for example quarterly.

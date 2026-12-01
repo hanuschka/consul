@@ -1162,6 +1162,47 @@ describe "Vorhabenliste", type: :request do
       expect(document.at_css(".resources-list")).to be_present
     end
 
+    it "opens the table in the archive on the first visit" do
+      cookies.delete("municipal_plans_wide")
+
+      get archive_municipal_plans_path
+
+      expect(document.at_css(".resources-list.-wide")).to be_present
+    end
+
+    it "opens the tiles on the first visit while the setting says tiles" do
+      Setting["municipal_plans.default_view"] = "tiles"
+      cookies.delete("municipal_plans_wide")
+      plan
+
+      get municipal_plans_path
+
+      expect(document.at_css(".resources-list")).to be_present
+      expect(document.at_css(".resources-list.-wide")).to be_nil
+      button = document.at_css(".resources-list .js-resource-list-switch-view-button")
+      expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-list")
+    end
+
+    it "opens the tiles in the archive too while the setting says tiles" do
+      Setting["municipal_plans.default_view"] = "tiles"
+      cookies.delete("municipal_plans_wide")
+
+      get archive_municipal_plans_path
+
+      expect(document.at_css(".resources-list")).to be_present
+      expect(document.at_css(".resources-list.-wide")).to be_nil
+    end
+
+    it "keeps the table for a visitor who chose it, although the setting says tiles" do
+      Setting["municipal_plans.default_view"] = "tiles"
+      cookies["municipal_plans_wide"] = "true"
+      plan
+
+      get municipal_plans_path
+
+      expect(document.at_css(".resources-list.-wide")).to be_present
+    end
+
     it "ignores the view cookie shared by the other lists" do
       cookies["municipal_plans_wide"] = "false"
       cookies["wide_resources"] = "true"

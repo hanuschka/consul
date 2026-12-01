@@ -86,7 +86,7 @@ en:
             changed_unnamed: "Some questions can no longer be compared with earlier rounds because their text or answers were changed. Please check the comparison questions."
         mitmachbox_insights:
           title: Key figures
-          intro: "Up to four figures that sum up the result of this phase. Released key figures are available for the result board in the “Tafel” tab."
+          intro: 'Up to four figures that sum up the result of this phase. The result board under “Press & publication” takes them over once they are released; until then there is no result board there.'
           value: Figure
           label: Label
           add: Add figure
@@ -98,6 +98,7 @@ en:
           suggested: Suggested from the evaluation. Please check and adjust.
           save: Save
           approve: Release
+          approve_changes: 'Release changes'
           withdraw: Withdraw release
           status_draft: Draft, not released yet
           status_approved: Released on %{date}

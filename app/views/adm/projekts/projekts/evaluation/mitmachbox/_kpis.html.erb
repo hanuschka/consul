@@ -1,5 +1,7 @@
 <%# The header of the phase and its figures. Locals: phase, stats, accent, accent_light, empty_state, admin_tools, pdf_mode, projekt, exportable, regenerate_url. %>
 <% scope = "adm.projekts.projekts.evaluation.mitmachbox" %>
+<% pdf_item = exportable && projekt.present? %>
+<% csv_item = admin_tools && phase["phase_id"].present? && !empty_state.in?(%i[unlinked unpublished]) %>
 <div class="phase-header">
   <div class="phase-icon-title">
     <div class="phase-icon" style="background:<%= accent_light %>;color:<%= accent %>">
@@ -13,18 +15,20 @@
       <%= render "adm/projekts/projekts/evaluation/regenerate_phase_button", regenerate_url: regenerate_url %>
     <% end %>
   </div>
+  <%# The number of answers is the first tile below, so the header carries only the export menu: the report as PDF and, on the admin page, the answers as CSV. %>
   <div class="phase-header-aside">
-    <div class="phase-meta">
-      <div class="meta-item">
-        <div class="meta-value" style="color:<%= accent %>"><%= mitmachbox_number(stats["responses_total"].to_i) %></div>
-        <div class="meta-label"><%= t("#{scope}.kpis.responses") %></div>
-      </div>
-      <div class="meta-divider"></div>
-    </div>
-
-    <% if exportable && projekt.present? %>
+    <% if pdf_item || csv_item %>
       <%= render layout: "adm/projekts/projekts/evaluation/export_dropdown" do %>
-        <%= render "adm/projekts/projekts/evaluation/export_pdf_item", projekt: projekt, phase: phase %>
+        <% if pdf_item %>
+          <%= render "adm/projekts/projekts/evaluation/export_pdf_item", projekt: projekt, phase: phase %>
+        <% end %>
+        <% if csv_item %>
+          <%= link_to mitmachbox_results_export_adm_projekts_phase_path(phase["phase_id"]), data: { turbo: false } do %>
+            <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">download</span>
+            <i class="fas fa-download projekt-evaluation-icon-fa" aria-hidden="true"></i>
+            <%= t("adm.projekts.phases.mitmachbox_results.export_button") %>
+          <% end %>
+        <% end %>
       <% end %>
     <% end %>
   </div>
@@ -56,14 +60,4 @@
     <p class="phase-empty-note"><%= t("#{scope}.empty.no_answers") %></p>
   <% end %>
 
-  <% if admin_tools && phase["phase_id"].present? %>
-    <p class="mt-3">
-      <%= link_to mitmachbox_results_export_adm_projekts_phase_path(phase["phase_id"]),
-        class: "kern-link", data: { turbo: false } do %>
-        <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">download</span>
-        <i class="fas fa-download projekt-evaluation-icon-fa" aria-hidden="true"></i>
-        <%= t("adm.projekts.phases.mitmachbox_results.export_button") %>
-      <% end %>
-    </p>
-  <% end %>
 <% end %>

@@ -1,19 +1,20 @@
 <% scope = "adm.projekts.phases.mitmachbox_insights" %>
 <% limits = Adm::Projekts::MitmachboxInsightsActions::INSIGHTS_LIMITS %>
 
+<%# The figures the result board takes over once released. No box of its own: a section like the others, closed by a line above the evaluation it summarizes. %>
 <section class="kern-container mb-5" id="mitmachbox-insights">
   <%= render "adm/projekts/phases/mitmachbox_survey/section_header", title: t("#{scope}.title") %>
 
-  <div class="kern-card kern-card--hug p-4">
+  <div>
     <% if @mitmachbox_insights_unreachable %>
       <p class="kern-body mb-0"><%= t("#{scope}.unreachable") %></p>
     <% else %>
       <% card = @mitmachbox_insights %>
       <% filled = card[:figures].count { |figure| figure["value"].present? || figure["label"].present? } %>
 
-      <p class="kern-body mb-3"><%= t("#{scope}.intro") %></p>
+      <p class="kern-body kern-body--small kern-body--muted mb-3"><%= t("#{scope}.intro") %></p>
 
-      <p class="kern-body kern-body--small mb-3">
+      <p class="kern-label mb-3">
         <% if card[:status] == "approved" %>
           <%= card[:approved_on] ? t("#{scope}.status_approved", date: l(card[:approved_on], format: "%d.%m.%Y")) : t("#{scope}.status_approved_undated") %>
         <% elsif card[:status] == "draft" %>
@@ -61,7 +62,7 @@
         </div>
 
         <div class="d-flex flex-wrap gap-3">
-          <%= kern_button type: :submit, text: t("#{scope}.approve"), icon: "check_circle",
+          <%= kern_button type: :submit, text: t(card[:status] == "approved" ? "#{scope}.approve_changes" : "#{scope}.approve"), icon: "check_circle",
                 name: "commit_action", value: "approve" %>
           <%# An approved set has no plain save: it would withdraw the release, as withdraw does. %>
           <% if card[:status] == "approved" %>
@@ -75,4 +76,6 @@
       <% end %>
     <% end %>
   </div>
+
+  <hr class="kern-divider mt-5 mb-0" aria-hidden="true" />
 </section>

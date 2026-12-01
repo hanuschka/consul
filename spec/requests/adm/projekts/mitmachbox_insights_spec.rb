@@ -65,7 +65,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
       get tab_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include(t_ins("title"), t_ins("intro"), t_ins("suggested"))
+      expect(response.body).to include(t_ins("title"), ERB::Util.html_escape(t_ins("intro")), t_ins("suggested"))
       expect(figure_inputs(response.body).first(3)).to eq(
         [["412", t_ins("suggestions.responses")], ["3", t_ins("suggestions.places")], ["9", t_ins("suggestions.days")]]
       )
@@ -112,7 +112,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
         buttons = Nokogiri::HTML(response.body).css("#mitmachbox-insights button[name=commit_action]")
         expect(buttons.map { |button| button["value"] }).to eq(%w[approve withdraw])
-        expect(buttons.map(&:text).join).to include(t_ins("approve"), t_ins("withdraw"))
+        expect(buttons.map(&:text).join).to include(t_ins("approve_changes"), t_ins("withdraw"))
         expect(buttons.map(&:text).join).not_to include(t_ins("save"))
       end
 

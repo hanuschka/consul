@@ -15,12 +15,27 @@ module Adm::Projekts::MitmachboxPhaseActions
   MITMACHBOX_PUBLISH_MISSING_LIMIT = 10
   MITMACHBOX_PUBLISH_MISSING_TEXT_LENGTH = 60
   MITMACHBOX_PUBLISH_CHANGED_TEXT_LENGTH = 80
+  # The actions that save a setting of the settings tab: a platform error in
+  # them lands back there, every other one on the overview.
+  MITMACHBOX_SETTINGS_ACTIONS = %w[mitmachbox_box_participation mitmachbox_protection
+                                   mitmachbox_confirmation_level mitmachbox_access_codes
+                                   mitmachbox_access_code_batch mitmachbox_access_code_pdf].freeze
 
   def mitmachbox_overview
     authorize_phase(:update?)
     @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
 
     load_mitmachbox_survey
+  end
+
+  # The survey's settings (online and box participation, free-text AI,
+  # duplicate protection, confirmation level, access codes), split off the
+  # Überblick.
+  def mitmachbox_settings
+    authorize_phase(:update?)
+    @breadcrumbs = mitmachbox_breadcrumbs(t(".title"))
+
+    load_mitmachbox_survey(round_phases: false, access_codes: true)
   end
 
   def mitmachbox_questions
@@ -79,7 +94,7 @@ module Adm::Projekts::MitmachboxPhaseActions
     mitmachbox_client.surveys.update(@projekt_phase.mitmachbox_survey_id,
                                      box_participation: params[:box_participation] == "true")
 
-    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+    redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.settings_saved")
   end
 
@@ -102,7 +117,7 @@ module Adm::Projekts::MitmachboxPhaseActions
     level = params[:duplicate_protection]
 
     unless MITMACHBOX_DUPLICATE_PROTECTION_LEVELS.include?(level)
-      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+      redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
         alert: t("adm.projekts.mitmachbox.errors.invalid_duplicate_protection") and return
     end
 
@@ -112,7 +127,7 @@ module Adm::Projekts::MitmachboxPhaseActions
     # The citizen form reads the protection from the cached survey.
     Mitmachbox::PublicSurveyService.expire!(@projekt_phase.mitmachbox_survey_id)
 
-    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+    redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.settings_saved")
   end
 
@@ -123,7 +138,7 @@ module Adm::Projekts::MitmachboxPhaseActions
     level = params[:confirmation_level]
 
     unless ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVELS.include?(level)
-      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+      redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
         alert: t("adm.projekts.mitmachbox.errors.generic") and return
     end
 
@@ -131,7 +146,7 @@ module Adm::Projekts::MitmachboxPhaseActions
       .find_or_initialize_by(key: ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVEL_KEY)
       .update!(value: level)
 
-    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+    redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.settings_saved")
   end
 
@@ -140,13 +155,13 @@ module Adm::Projekts::MitmachboxPhaseActions
     count = Integer(params[:count].to_s, 10, exception: false)
 
     unless count&.between?(1, MITMACHBOX_ACCESS_CODES_MAX)
-      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+      redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
         alert: t("adm.projekts.mitmachbox.errors.invalid_count") and return
     end
 
     mitmachbox_client.access_codes.create(@projekt_phase.mitmachbox_survey_id, count: count)
 
-    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+    redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.access_codes_created")
   end
 
@@ -156,7 +171,7 @@ module Adm::Projekts::MitmachboxPhaseActions
 
     mitmachbox_client.access_codes.destroy(@projekt_phase.mitmachbox_survey_id, batch)
 
-    redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+    redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.access_code_batch_deleted")
   end
 
@@ -322,7 +337,13 @@ module Adm::Projekts::MitmachboxPhaseActions
 
   private
 
-    def load_mitmachbox_survey
+    def mitmachbox_error_redirect_path
+      return mitmachbox_settings_adm_projekts_phase_path(@projekt_phase) if MITMACHBOX_SETTINGS_ACTIONS.include?(action_name)
+
+      super
+    end
+
+    def load_mitmachbox_survey(round_phases: true, access_codes: false)
       return unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
 
       begin
@@ -332,8 +353,8 @@ module Adm::Projekts::MitmachboxPhaseActions
       rescue Mitmachbox::Error => e
         @mitmachbox_error = e
       else
-        load_mitmachbox_round_phases
-        load_mitmachbox_access_codes
+        load_mitmachbox_round_phases if round_phases
+        load_mitmachbox_access_codes if access_codes
       end
     end
 
@@ -434,7 +455,7 @@ module Adm::Projekts::MitmachboxPhaseActions
     end
 
     # Only the codes level shows the block. A failure here stays inside the
-    # block so the rest of the Überblick still renders.
+    # block so the rest of the settings tab still renders.
     def load_mitmachbox_access_codes
       return unless @survey.dig("project", "duplicate_protection") == "codes"
 
@@ -444,12 +465,12 @@ module Adm::Projekts::MitmachboxPhaseActions
     end
 
     # Batches are numbered on the platform; anything else is not one and is
-    # answered on the overview as not found, without a request.
+    # answered on the settings tab as not found, without a request.
     def mitmachbox_access_code_batch_param
       batch = params[:batch].to_s
       return batch if batch.match?(/\A\d+\z/)
 
-      redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase),
+      redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
         alert: t("adm.projekts.mitmachbox.errors.not_found")
       nil
     end

@@ -601,6 +601,7 @@ de:
           comments: Kommentare
           email_templates: System-E-Mails
           mitmachbox_overview: Überblick
+          mitmachbox_settings: Einstellungen
           mitmachbox_questions: Fragen
           mitmachbox_deployments: Boxen & Zeitplan
           mitmachbox_tafel: Tafel

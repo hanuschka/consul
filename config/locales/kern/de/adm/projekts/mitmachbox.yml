@@ -72,6 +72,8 @@ de:
             marktplatz: Marktplatz
             fussgaengerzone: Fußgängerzone
             park: Park
+        mitmachbox_settings:
+          title: Einstellungen
         mitmachbox_questions:
           title: Fragen
           hint_text: Hier legen Sie die Fragen der Umfrage und ihre Reihenfolge fest.

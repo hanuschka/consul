@@ -26,20 +26,7 @@
     <%= render "adm/projekts/phases/mitmachbox_survey/lifecycle" %>
     <section class="mt-5">
       <%= render "adm/projekts/phases/mitmachbox_survey/schedule_row" %>
-      <%= render Adm::AttributeEditorComponent.new(@projekt_phase.settings.find_by!(key: "feature.general.answer_survey_online"), :value, :boolean) %>
-      <% ai_setting = @projekt_phase.settings.find_by(key: ProjektPhase::MitmachboxPhase::AI_OPEN_ANSWERS_KEY) %>
-      <% if ai_setting && ::Ai::Settings.ai_available? %>
-        <%= render Adm::AttributeEditorComponent.new(ai_setting, :value, :boolean) %>
-      <% end %>
-      <%= render "adm/projekts/phases/mitmachbox_overview/box_participation" %>
       <%= render "adm/projekts/phases/mitmachbox_overview/preview_link" %>
-      <%= render "adm/projekts/phases/mitmachbox_overview/protection" %>
-      <% protection = @survey.dig("project", "duplicate_protection") %>
-      <% if protection == "confirmation" %>
-        <%= render "adm/projekts/phases/mitmachbox_overview/confirmation_level" %>
-      <% elsif protection == "codes" %>
-        <%= render "adm/projekts/phases/mitmachbox_overview/access_codes" %>
-      <% end %>
     </section>
     <%= render "adm/projekts/phases/mitmachbox_overview/rounds" %>
     <%= render "adm/projekts/phases/mitmachbox_survey/end_section" %>

@@ -15,7 +15,7 @@ class ProjektPhase::MitmachboxPhase < ProjektPhase
   end
 
   def admin_nav_bar_items
-    %w[mitmachbox_overview duration naming mitmachbox_questions
+    %w[mitmachbox_overview mitmachbox_settings duration naming mitmachbox_questions
        mitmachbox_deployments mitmachbox_tafel mitmachbox_results evaluation]
   end
 

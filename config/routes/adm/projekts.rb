@@ -56,6 +56,7 @@ namespace :adm do
 
         # Mitmachbox
         get :mitmachbox_overview
+        get :mitmachbox_settings
         get :mitmachbox_questions
         get :mitmachbox_survey
         post :mitmachbox_create_survey

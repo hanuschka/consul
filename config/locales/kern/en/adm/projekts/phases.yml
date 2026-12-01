@@ -601,6 +601,7 @@ en:
           comments: Comments
           email_templates: System emails
           mitmachbox_overview: Overview
+          mitmachbox_settings: Settings
           mitmachbox_questions: Questions
           mitmachbox_deployments: Boxes & schedule
           mitmachbox_tafel: Board

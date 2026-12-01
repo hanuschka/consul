@@ -73,6 +73,7 @@ module AdmHelper
     "age_ranges_for_stats" => "pie_chart",
     "email_templates" => "mail",
     "mitmachbox_overview" => "ballot",
+    "mitmachbox_settings" => "tune",
     "mitmachbox_questions" => "quiz",
     "mitmachbox_deployments" => "devices",
     "mitmachbox_tafel" => "print",

@@ -14,7 +14,10 @@ describe "Adm Mitmachbox overview tab", type: :request do
   end
   let(:surveys) { instance_double(Mitmachbox::Resources::Surveys, find: survey) }
   let(:versions) { instance_double(Mitmachbox::Resources::Versions) }
-  let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, versions: versions) }
+  let(:preview_links) do
+    instance_double(Mitmachbox::Resources::PreviewLinks, find: { "url" => "https://app.mitmachboxen.de/p/abc" })
+  end
+  let(:client) { instance_double(Mitmachbox::Client, surveys: surveys, versions: versions, preview_links: preview_links) }
   let(:configured) { true }
 
   before do
@@ -38,18 +41,31 @@ describe "Adm Mitmachbox overview tab", type: :request do
     I18n.t("adm.projekts.phases.mitmachbox_overview.#{key}", **options)
   end
 
+  def platform_error(code, klass: Mitmachbox::ValidationError)
+    klass.new(api_code: code, api_message: "platform text", http_status: 422)
+  end
+
   describe "phase tabs" do
-    let(:actions) { %w[mitmachbox_overview duration naming mitmachbox_questions mitmachbox_deployments mitmachbox_results] }
+    let(:actions) do
+      %w[mitmachbox_overview mitmachbox_settings duration naming mitmachbox_questions mitmachbox_deployments mitmachbox_results]
+    end
     let(:tab_labels) { actions.map { |action| I18n.t("adm.projekts.phases.projekt_phase.#{action}") } }
 
-    it "names the Mitmachbox tabs Überblick, Fragen, Boxen & Zeitplan and Ergebnisse" do
+    it "names the Mitmachbox tabs Überblick, Einstellungen, Fragen, Boxen & Zeitplan and Ergebnisse" do
       german = (actions - %w[duration naming]).map { |action| I18n.t("adm.projekts.phases.projekt_phase.#{action}", locale: :de) }
 
-      expect(german).to eq ["Überblick", "Fragen", "Boxen & Zeitplan", "Ergebnisse"]
+      expect(german).to eq ["Überblick", "Einstellungen", "Fragen", "Boxen & Zeitplan", "Ergebnisse"]
     end
 
     it "opens the phase on the Überblick tab" do
       expect(projekt_phase.admin_nav_bar_items.first).to eq "mitmachbox_overview"
+    end
+
+    it "orders every tab of the phase" do
+      expect(projekt_phase.admin_nav_bar_items).to eq %w[
+        mitmachbox_overview mitmachbox_settings duration naming mitmachbox_questions
+        mitmachbox_deployments mitmachbox_tafel mitmachbox_results evaluation
+      ]
     end
 
     it "shows those tabs in that order" do
@@ -142,10 +158,59 @@ describe "Adm Mitmachbox overview tab", type: :request do
     expect(page).to have_css("button", text: t_tab("archive_button"))
   end
 
-  it "shows the online answering toggle moved here from the general settings" do
-    label = I18n.t("projekt_phase_setting.mitmachbox_phase.feature.general.answer_survey_online")
+  it "leaves the settings to the settings tab" do
+    page = tab
+    online_label = I18n.t("projekt_phase_setting.mitmachbox_phase.feature.general.answer_survey_online")
 
-    expect(tab).to have_text(label)
+    expect(page).not_to have_text(online_label)
+    expect(page).not_to have_text(t_overview("box_participation_title"))
+    expect(page).not_to have_text(t_overview("protection_title"))
+    expect(page).not_to have_css("form[action='#{mitmachbox_box_participation_adm_projekts_phase_path(projekt_phase)}']")
+    expect(page).not_to have_css("form[action='#{mitmachbox_protection_adm_projekts_phase_path(projekt_phase)}']")
+  end
+
+  %w[confirmation codes].each do |level|
+    context "with the protection on #{level}" do
+      let(:survey_extras) { { "project" => { "id" => 3, "duplicate_protection" => level } } }
+
+      it "shows neither the confirmation level nor the access codes" do
+        page = tab
+
+        expect(page).not_to have_text(t_overview("confirmation_title"))
+        expect(page).not_to have_text(t_overview("codes_title"))
+      end
+    end
+  end
+
+  describe "preview link" do
+    it "stays on the overview and opens in a new tab" do
+      expect(tab).to have_css("a[href='#{mitmachbox_preview_adm_projekts_phase_path(projekt_phase)}'][target='_blank']",
+                              text: t_overview("preview_button"))
+    end
+
+    it "redirects to the url the platform returns" do
+      get mitmachbox_preview_adm_projekts_phase_path(projekt_phase)
+
+      expect(preview_links).to have_received(:find).with(projekt_phase.mitmachbox_survey_id)
+      expect(response).to redirect_to("https://app.mitmachboxen.de/p/abc")
+    end
+
+    it "does not follow a url that is not http(s)" do
+      allow(preview_links).to receive(:find).and_return({ "url" => "javascript:alert(1)" })
+
+      get mitmachbox_preview_adm_projekts_phase_path(projekt_phase)
+
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+    end
+
+    it "shows a platform error on the overview" do
+      allow(preview_links).to receive(:find).and_raise(platform_error("foreign_project", klass: Mitmachbox::ForbiddenError))
+
+      get mitmachbox_preview_adm_projekts_phase_path(projekt_phase)
+
+      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+      expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.foreign_project")
+    end
   end
 
   describe "schedule row" do

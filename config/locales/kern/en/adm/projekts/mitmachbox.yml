@@ -72,6 +72,8 @@ en:
             marktplatz: Market square
             fussgaengerzone: Pedestrian zone
             park: Park
+        mitmachbox_settings:
+          title: Settings
         mitmachbox_questions:
           title: Questions
           hint_text: Set the survey's questions and their order here.

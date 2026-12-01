@@ -1,8 +1,8 @@
 require "rails_helper"
 
-# Überblick controls beyond the lifecycle: box participation numbers, preview
-# link, duplicate protection, the Consul confirmation basis and access codes.
-describe "Adm Mitmachbox overview settings", type: :request do
+# The settings tab: online and box participation, AI analysis of free texts,
+# duplicate protection, the Consul confirmation basis and access codes.
+describe "Adm Mitmachbox settings tab", type: :request do
   let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
   let(:projekt_phase) { create(:mitmachbox_phase) }
   let(:survey_id) { projekt_phase.mitmachbox_survey_id }
@@ -27,15 +27,12 @@ describe "Adm Mitmachbox overview settings", type: :request do
   let(:surveys) do
     instance_double(Mitmachbox::Resources::Surveys, find: survey, update: survey, update_protection: survey)
   end
-  let(:preview_links) do
-    instance_double(Mitmachbox::Resources::PreviewLinks, find: { "url" => "https://app.mitmachboxen.de/p/abc" })
-  end
   let(:access_codes) do
     instance_double(Mitmachbox::Resources::AccessCodes,
                     list: codes_summary, create: codes_summary, destroy: nil, pdf: "%PDF-1.4 fake")
   end
   let(:client) do
-    instance_double(Mitmachbox::Client, surveys: surveys, preview_links: preview_links, access_codes: access_codes)
+    instance_double(Mitmachbox::Client, surveys: surveys, access_codes: access_codes)
   end
 
   before do
@@ -47,12 +44,8 @@ describe "Adm Mitmachbox overview settings", type: :request do
   end
 
   def tab
-    get mitmachbox_overview_adm_projekts_phase_path(projekt_phase)
+    get mitmachbox_settings_adm_projekts_phase_path(projekt_phase)
     Capybara.string(response.body)
-  end
-
-  def t_overview(key, **options)
-    I18n.t("adm.projekts.phases.mitmachbox_overview.#{key}", locale: :de, **options)
   end
 
   def platform_error(code, klass: Mitmachbox::ValidationError)
@@ -63,55 +56,101 @@ describe "Adm Mitmachbox overview settings", type: :request do
     projekt_phase.reload.settings.find_by!(key: "feature.mitmachbox.confirmation_level").value
   end
 
+  describe "phase tab" do
+    it "is the second tab, labelled Einstellungen" do
+      expect(projekt_phase.admin_nav_bar_items.first(2)).to eq %w[mitmachbox_overview mitmachbox_settings]
+      expect(I18n.t("adm.projekts.phases.projekt_phase.mitmachbox_settings", locale: :de)).to eq "Einstellungen"
+      expect(I18n.t("adm.projekts.phases.projekt_phase.mitmachbox_settings", locale: :en)).to eq "Settings"
+      expect(tab).to have_css("a[href='#{mitmachbox_settings_adm_projekts_phase_path(projekt_phase)}']", text: "Einstellungen")
+    end
+
+    it "renders the moved rows in order: online, box participation, AI, protection" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+      html = tab.native.to_html
+      online = html.index(I18n.t("projekt_phase_setting.mitmachbox_phase.feature.general.answer_survey_online", locale: :de))
+      box = html.index("Teilnahmezahlen auf der Box nach dem Danke zeigen")
+      ai = html.index("Freitexte mit KI auswerten")
+      protection = html.index(mitmachbox_protection_adm_projekts_phase_path(projekt_phase))
+
+      expect([online, box, ai, protection]).to all(be_present)
+      expect([online, box, ai, protection]).to eq [online, box, ai, protection].sort
+    end
+
+    it "does not show what stays on the overview" do
+      page = tab
+
+      expect(page).not_to have_text("Vorschau öffnen")
+      expect(page).not_to have_text(I18n.t("adm.projekts.phases.mitmachbox_survey.status_row_text", locale: :de))
+      expect(page).not_to have_text(I18n.t("adm.projekts.phases.mitmachbox_overview.schedule_row_text", locale: :de))
+    end
+
+    it "refuses a user without permission like the overview" do
+      login_as(create(:user))
+
+      get mitmachbox_settings_adm_projekts_phase_path(projekt_phase)
+      settings_status = response.status
+      get mitmachbox_overview_adm_projekts_phase_path(projekt_phase)
+
+      expect(settings_status).not_to eq 200
+      expect(settings_status).to eq response.status
+    end
+
+    context "when Mitmachbox is not configured" do
+      before { allow(Mitmachbox).to receive(:configured?).and_return(false) }
+
+      it "shows the unconfigured state" do
+        expect(tab).to have_text(I18n.t("adm.projekts.phases.mitmachbox_survey.unconfigured_title", locale: :de))
+      end
+    end
+
+    context "when the phase has no survey yet" do
+      let(:projekt_phase) { create(:mitmachbox_phase, mitmachbox_survey_id: nil) }
+
+      it "offers to create the survey" do
+        expect(tab).to have_text(I18n.t("adm.projekts.phases.mitmachbox_survey.missing_title", locale: :de))
+      end
+    end
+
+    context "when the survey no longer exists on the platform" do
+      before { allow(surveys).to receive(:find).and_raise(Mitmachbox::NotFoundError) }
+
+      it "offers a new survey" do
+        expect(tab).to have_text(I18n.t("adm.projekts.phases.mitmachbox_survey.lost_title", locale: :de))
+      end
+    end
+
+    it "shows a platform error from loading the survey on the tab" do
+      allow(surveys).to receive(:find).and_raise(platform_error("codes_off"))
+
+      expect(tab).to have_text(I18n.t("adm.projekts.mitmachbox.errors.codes_off", locale: :de))
+    end
+  end
+
   describe "box participation numbers" do
     it "offers the toggle with its German label" do
       expect(tab).to have_text("Teilnahmezahlen auf der Box nach dem Danke zeigen")
     end
 
-    it "sends box_participation to the platform and returns to the overview" do
+    it "sends box_participation to the platform and returns to the settings tab" do
       patch mitmachbox_box_participation_adm_projekts_phase_path(projekt_phase), params: { box_participation: "true" }
 
       expect(surveys).to have_received(:update).with(survey_id, box_participation: true)
-      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
+    end
+
+    it "returns to the settings tab when the platform refuses" do
+      allow(surveys).to receive(:update).and_raise(platform_error("foreign_project", klass: Mitmachbox::ForbiddenError))
+
+      patch mitmachbox_box_participation_adm_projekts_phase_path(projekt_phase), params: { box_participation: "true" }
+
+      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
+      expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.foreign_project", locale: :de)
     end
 
     it "sends false when switched off" do
       patch mitmachbox_box_participation_adm_projekts_phase_path(projekt_phase), params: { box_participation: "false" }
 
       expect(surveys).to have_received(:update).with(survey_id, box_participation: false)
-    end
-  end
-
-  describe "preview link" do
-    it "offers a button that opens in a new tab" do
-      page = tab
-
-      expect(page).to have_css("a[href='#{mitmachbox_preview_adm_projekts_phase_path(projekt_phase)}'][target='_blank']",
-                               text: "Vorschau öffnen")
-    end
-
-    it "redirects to the url the platform returns" do
-      get mitmachbox_preview_adm_projekts_phase_path(projekt_phase)
-
-      expect(preview_links).to have_received(:find).with(survey_id)
-      expect(response).to redirect_to("https://app.mitmachboxen.de/p/abc")
-    end
-
-    it "does not follow a url that is not http(s)" do
-      allow(preview_links).to receive(:find).and_return({ "url" => "javascript:alert(1)" })
-
-      get mitmachbox_preview_adm_projekts_phase_path(projekt_phase)
-
-      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
-    end
-
-    it "shows a platform error on the overview" do
-      allow(preview_links).to receive(:find).and_raise(platform_error("foreign_project", klass: Mitmachbox::ForbiddenError))
-
-      get mitmachbox_preview_adm_projekts_phase_path(projekt_phase)
-
-      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
-      expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.foreign_project", locale: :de)
     end
   end
 
@@ -136,7 +175,7 @@ describe "Adm Mitmachbox overview settings", type: :request do
 
       expect(surveys).to have_received(:update_protection)
         .with(survey_id, duplicate_protection: "codes", count_unconfirmed: true)
-      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
     end
 
     it "drops the cached citizen form so it asks for the new protection at once" do
@@ -161,7 +200,7 @@ describe "Adm Mitmachbox overview settings", type: :request do
             params: { duplicate_protection: "bogus", count_unconfirmed: "0" }
 
       expect(surveys).not_to have_received(:update_protection)
-      expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
     end
 
     context "when the survey is running" do
@@ -192,7 +231,7 @@ describe "Adm Mitmachbox overview settings", type: :request do
 
         expect(Mitmachbox::PublicSurveyService).not_to have_received(:expire!)
 
-        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+        expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
         follow_redirect!
         expect(response.body).to include("Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.")
       end
@@ -215,7 +254,7 @@ describe "Adm Mitmachbox overview settings", type: :request do
 
         expect(confirmation_value).to eq "verified"
         expect(projekt_phase.reload.confirmation_level).to eq "verified"
-        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+        expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
       end
 
       it "shows the saved choice" do
@@ -226,6 +265,8 @@ describe "Adm Mitmachbox overview settings", type: :request do
 
       it "ignores an unknown value" do
         patch mitmachbox_confirmation_level_adm_projekts_phase_path(projekt_phase), params: { confirmation_level: "bogus" }
+
+        expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
 
         expect(confirmation_value).not_to eq "bogus"
         expect(projekt_phase.reload.confirmation_level).to eq "registered"
@@ -290,7 +331,7 @@ describe "Adm Mitmachbox overview settings", type: :request do
       expect(description.text).to match(/Auftragsverarbeitungsvertrag \(AVV\).*KI-Anbieter dieser Instanz: Mistral AI/m)
       expect(description).to have_css("span.d-block", text: "KI-Anbieter dieser Instanz: Mistral AI")
       expect(row).not_to have_text("Teilnahmezahlen auf der Box")
-      expect(page.native.to_html).to match(/KI-Anbieter dieser Instanz: Mistral AI.*Teilnahmezahlen auf der Box/m)
+      expect(page.native.to_html).to match(/Teilnahmezahlen auf der Box.*KI-Anbieter dieser Instanz: Mistral AI/m)
     end
 
     it "does not render the provider line as a loose paragraph outside the row" do
@@ -427,14 +468,14 @@ describe "Adm Mitmachbox overview settings", type: :request do
         post mitmachbox_access_codes_adm_projekts_phase_path(projekt_phase), params: { count: "40" }
 
         expect(access_codes).to have_received(:create).with(survey_id, count: 40)
-        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+        expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
       end
 
       it "does not send a count outside 1..2000" do
         ["0", "2001", "", "abc"].each do |count|
           post mitmachbox_access_codes_adm_projekts_phase_path(projekt_phase), params: { count: count }
 
-          expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+          expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
         end
 
         expect(access_codes).not_to have_received(:create)
@@ -461,19 +502,19 @@ describe "Adm Mitmachbox overview settings", type: :request do
         delete mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: 2)
 
         expect(access_codes).to have_received(:destroy).with(survey_id, "2")
-        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+        expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
       end
 
       it "does not pass on a batch that is not a number" do
         ["..", ".", "1/2", "abc", ""].each do |batch|
           delete mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: batch)
 
-          expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+          expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
           expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.not_found", locale: :de)
 
           get mitmachbox_access_code_pdf_adm_projekts_phase_path(projekt_phase, batch: batch)
 
-          expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+          expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
           expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.not_found", locale: :de)
         end
 
@@ -486,7 +527,7 @@ describe "Adm Mitmachbox overview settings", type: :request do
 
         delete mitmachbox_access_code_batch_adm_projekts_phase_path(projekt_phase, batch: 1)
 
-        expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
+        expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
         expect(flash[:alert]).to eq "Dieser Stapel wurde schon verwendet und bleibt erhalten."
       end
     end

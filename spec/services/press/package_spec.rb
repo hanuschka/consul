@@ -62,12 +62,14 @@ describe Press::Package do
 
   describe "#social" do
     it "zips the four squares under their filenames" do
-      result = travel_to(Time.zone.local(2026, 11, 30, 10)) { package.social }
+      travel_to(Time.zone.local(2026, 11, 30, 10)) do
+        result = package.social
 
-      expect(result.filename).to eq "social-media-neue-bibliothek-2026-11-30.zip"
-      expect(result.missing).to eq []
-      expect(entries(result).keys).to match_array(Press::Graphics::SOCIAL.map { |variant| graphics.filename(variant) })
-      expect(entries(result)[graphics.filename("kennzahl")]).to eq "\x89PNG-kennzahl".b
+        expect(result.filename).to eq "social-media-neue-bibliothek-2026-11-30.zip"
+        expect(result.missing).to eq []
+        expect(entries(result).keys).to match_array(Press::Graphics::SOCIAL.map { |variant| graphics.filename(variant) })
+        expect(entries(result)[graphics.filename("kennzahl")]).to eq "\x89PNG-kennzahl".b
+      end
     end
 
     it "offers only the available variants" do

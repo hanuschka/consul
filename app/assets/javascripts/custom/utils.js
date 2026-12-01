@@ -18,18 +18,6 @@ App.Utils = {
     });
   },
 
-  // The pin for maps on which a person places an entry: its tip marks the
-  // spot, 8px below the dot. The marker itself ends above the spot, so a
-  // click there still reaches the map.
-  getLeafletPinMarkerHTML(color, iconClass, title) {
-    return L.divIcon({
-      className: "map-marker -pin",
-      iconSize: [30, 30],
-      iconAnchor: [15, 38],
-      html: App.Utils.markerIconHTML(color, iconClass, title)
-    });
-  },
-
   markerIconHTML(color, iconClass, title) {
     color = color || App.Utils.getBrandColor();
     iconClass = iconClass || "circle";

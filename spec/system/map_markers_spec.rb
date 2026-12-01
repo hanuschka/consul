@@ -36,7 +36,7 @@ describe "Markers on the maps", type: :system do
       visit offers_path
 
       expect(page).to have_css("#{map} .marker-cluster", exact_text: "2", count: 1)
-      expect(page).to have_css("#{map} .map-marker:not(.-pin) .map-icon", count: 1)
+      expect(page).to have_css("#{map} .map-marker .map-icon", count: 1)
     end
 
     it "takes a bundle apart on a click, so each of its offers can be opened" do
@@ -93,14 +93,14 @@ describe "Markers on the maps", type: :system do
       login_as(create(:administrator).user)
     end
 
-    it "shows the marker a person places as a pin with a tip" do
+    it "shows the marker a person places as the same round dot, without a tip" do
       visit new_offer_path
       expect(page).to have_css(".offer-form .leaflet-pm-toolbar .leaflet-buttons-control-button", minimum: 1)
 
       find(".offer-form .map_location").click(x: 80, y: 80)
 
-      expect(page).to have_css(".offer-form .leaflet-marker-pane .map-marker.-pin .map-icon")
-      expect(page).not_to have_css(".offer-form .leaflet-marker-pane .map-marker:not(.-pin)")
+      expect(page).to have_css(".offer-form .leaflet-marker-pane .map-marker .map-icon")
+      expect(page).not_to have_css(".offer-form .leaflet-marker-pane .-pin")
     end
   end
 end

@@ -25,4 +25,23 @@ describe "Switching phases in the projekt page footer", type: :system do
     expect(page).to have_no_css("#footer-content #new_comments_component")
     expect(page).to have_current_path(/projekt_phase_id=#{proposal_phase.id}/)
   end
+
+  it "keeps the page where it is while switching phases" do
+    visit page_path(projekt.page.slug)
+    expect(page).to have_css("li#filter-subnav-#{comment_phase.id}.is-active")
+
+    page.execute_script("document.body.style.paddingBottom = '3000px'")
+    page.execute_script("window.scrollTo(0, document.querySelector('#filter-subnav').getBoundingClientRect().top + window.scrollY - 300)")
+    before = page.evaluate_script("window.scrollY")
+    expect(before).to be > 0
+    page.execute_script("window.__scrolls = []; window.addEventListener('scroll', function() { window.__scrolls.push(window.scrollY) })")
+
+    find("#filter-subnav-#{proposal_phase.id} a.projekt-footer-phase-link").click
+
+    expect(page).to have_css("#footer-content", text: "More trees on the square")
+    sleep 0.8
+
+    expect(page.evaluate_script("window.scrollY")).to be_within(2).of(before)
+    expect(page.evaluate_script("window.__scrolls")).to all(be_within(2).of(before))
+  end
 end

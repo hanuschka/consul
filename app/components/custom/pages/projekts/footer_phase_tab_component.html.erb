@@ -7,7 +7,7 @@
   <%= link_to tab_url,
     role: "tab",
     aria: { selected: phase.id == params[:projekt_phase_id] },
-    onclick: "$('#footer-content').addClass('show-loader');",
+    onclick: "var footer = $('#footer-content'); footer.css('min-height', footer.outerHeight()); footer.addClass('show-loader');",
     class: "projekt-footer-phase-link js-remote-link-push-state",
     data: {
       remote: true,

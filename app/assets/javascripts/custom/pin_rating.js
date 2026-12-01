@@ -68,7 +68,8 @@
       return count > App.PinRating.BADGE_MAX ? App.PinRating.BADGE_MAX + "+" : String(count);
     },
 
-    // Badges for a Leaflet marker; up above down, hidden from screen readers
+    // Badges for a Leaflet marker, each a thumb with its count; up above down,
+    // hidden from screen readers
     // because the popup carries the counts.
     badgesHtml: function(rating) {
       if (!rating) {
@@ -83,8 +84,8 @@
       }
 
       return "<span class=\"map-marker--rating-badges\" aria-hidden=\"true\">" +
-        (up ? "<span class=\"map-marker--rating-badge -up\">" + up + "</span>" : "") +
-        (down ? "<span class=\"map-marker--rating-badge -down\">" + down + "</span>" : "") +
+        (up ? "<span class=\"map-marker--rating-badge -up\"><i class=\"fas fa-thumbs-up\"></i>" + up + "</span>" : "") +
+        (down ? "<span class=\"map-marker--rating-badge -down\"><i class=\"fas fa-thumbs-down\"></i>" + down + "</span>" : "") +
         "</span>";
     },
 

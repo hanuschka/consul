@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_29_140000) do
+ActiveRecord::Schema.define(version: 2026_12_01_150000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
@@ -2930,6 +2930,7 @@ ActiveRecord::Schema.define(version: 2026_11_29_140000) do
     t.bigint "projekt_point_of_interest_pin_id", null: false
     t.string "locale", null: false
     t.text "description"
+    t.string "title"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["locale"], name: "index_projekt_point_of_interest_pin_translations_on_locale"
@@ -2945,6 +2946,8 @@ ActiveRecord::Schema.define(version: 2026_11_29_140000) do
     t.bigint "masterportal_pin_id"
     t.string "external_source"
     t.string "external_id"
+    t.string "address"
+    t.boolean "created_by_staff", default: false, null: false
     t.index ["author_id"], name: "index_projekt_point_of_interest_pins_on_author_id"
     t.index ["masterportal_pin_id"], name: "index_projekt_point_of_interest_pins_on_masterportal_pin_id"
     t.index ["projekt_phase_id", "external_source", "external_id"], name: "index_poi_pins_on_phase_and_external_id", unique: true, where: "(external_id IS NOT NULL)"

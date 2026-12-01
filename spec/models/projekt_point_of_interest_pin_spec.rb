@@ -1,0 +1,70 @@
+require "rails_helper"
+
+describe ProjektPointOfInterestPin do
+  let(:phase) { create(:point_of_interest_phase) }
+
+  def build_pin(**attributes)
+    phase.projekt_point_of_interest_pins.new(
+      { author: create(:user), map_location_attributes: { latitude: 50.928, longitude: 11.589, zoom: 15 }}
+        .merge(attributes)
+    )
+  end
+
+  describe "details" do
+    it "stores title, address and description" do
+      pin = build_pin(title: "Rats-Apotheke", address: "Markt 2, 07743 Jena",
+                      description: "Am Tresen fragen.", created_by_staff: true)
+
+      expect(pin.save).to be true
+      expect(pin.reload).to have_attributes(
+        title: "Rats-Apotheke", address: "Markt 2, 07743 Jena", description: "Am Tresen fragen."
+      )
+    end
+
+    it "translates the title" do
+      pin = build_pin(created_by_staff: true)
+      Globalize.with_locale(:de) { pin.title = "Rats-Apotheke" }
+      Globalize.with_locale(:en) { pin.title = "Council pharmacy" }
+      pin.save!
+
+      expect(Globalize.with_locale(:en) { pin.reload.title }).to eq "Council pharmacy"
+    end
+
+    it "can have an image" do
+      pin = build_pin(created_by_staff: true)
+
+      expect(pin.build_image).to be_a(Image)
+    end
+  end
+
+  describe "short text of citizen pins" do
+    it "allows 150 characters" do
+      expect(build_pin(description: "a" * 150)).to be_valid
+    end
+
+    it "rejects 151 characters" do
+      pin = build_pin(description: "a" * 151)
+
+      expect(pin).not_to be_valid
+      expect(pin.errors[:description]).to be_present
+    end
+
+    it "does not limit the description of staff pins" do
+      expect(build_pin(description: "a" * 151, created_by_staff: true)).to be_valid
+    end
+  end
+
+  describe "origin" do
+    it "counts as citizen pin by default" do
+      expect(build_pin.created_by_staff).to be false
+    end
+
+    it "splits pins by who set them" do
+      staff_pin = build_pin(created_by_staff: true).tap(&:save!)
+      citizen_pin = build_pin.tap(&:save!)
+
+      expect(described_class.staff_created).to eq [staff_pin]
+      expect(described_class.citizen_created).to eq [citizen_pin]
+    end
+  end
+end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_30_163508) do
+ActiveRecord::Schema.define(version: 2026_12_01_091039) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
@@ -3700,6 +3700,15 @@ ActiveRecord::Schema.define(version: 2026_11_30_163508) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["name"], name: "index_site_customization_videos_on_name", unique: true
+  end
+
+  create_table "sms_delivery_counts", force: :cascade do |t|
+    t.date "day", null: false
+    t.integer "deliveries", default: 0, null: false
+    t.datetime "limit_reported_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["day"], name: "index_sms_delivery_counts_on_day", unique: true
   end
 
   create_table "stats_versions", id: :serial, force: :cascade do |t|

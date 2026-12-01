@@ -57,6 +57,14 @@ describe PhoneSignInCode do
       expect(PhoneSignInCode.count).to eq 0
     end
 
+    it "keeps no code and sends no SMS once the SMS limit is reached" do
+      SmsDeliveryCount.create!(day: Date.current, deliveries: Sms::Gateway::DEFAULT_DAILY_LIMIT)
+
+      expect(PhoneSignInCode.issue(phone: phone, ip: ip)).to eq :limit_reached
+      expect(PhoneSignInCode.count).to eq 0
+      expect(Sms::Adapters::Log.deliveries).to be_empty
+    end
+
     it "deletes codes older than a day" do
       travel_to(2.days.ago) { PhoneSignInCode.issue(phone: "+4915112345678", ip: ip) }
 

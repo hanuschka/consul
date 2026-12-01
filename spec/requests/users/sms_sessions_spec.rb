@@ -116,6 +116,16 @@ describe "Sign-in with SMS code", type: :request do
     expect(response.body).not_to include("aria-invalid")
   end
 
+  it "says sign-in by SMS code is unavailable once the SMS limit is reached" do
+    SmsDeliveryCount.create!(day: Date.current, deliveries: Sms::Gateway::DEFAULT_DAILY_LIMIT)
+
+    request_code
+
+    expect(response).to have_http_status(:service_unavailable)
+    expect(response.body).to include I18n.t("sms_sign_in.errors.unavailable")
+    expect(Sms::Adapters::Log.deliveries).to be_empty
+  end
+
   it "shows the code form once a code was sent" do
     request_code
     get sms_sign_in_code_path

@@ -174,12 +174,51 @@ describe "Adm point-of-interest pins", type: :request do
       expect(list_queries.call).to eq with_two_pins
     end
 
+    it "shows thumbs up and down per pin when ratings are on" do
+      phase.settings.find_by!(key: "feature.general.pin_ratings").update!(value: "active")
+      2.times { staff_pin.rate!(create(:user), "up") }
+      staff_pin.rate!(create(:user), "down")
+
+      get pins_path
+
+      expect(response.body).to include(I18n.t("#{list_scope}.table.rating_up"))
+      expect(response.body).to include(I18n.t("#{list_scope}.table.rating_down"))
+      row = response.body[/<tr id="projekt_point_of_interest_pin_#{staff_pin.id}".*?<\/tr>/m]
+      expect(row).to include(">2<").and include(">1<")
+    end
+
+    it "shows no thumbs down column when only thumbs up is offered" do
+      phase.settings.find_by!(key: "feature.general.pin_ratings").update!(value: "active")
+      phase.settings.find_by!(key: "feature.general.pin_ratings_up_only").update!(value: "active")
+
+      get pins_path
+
+      expect(response.body).to include(I18n.t("#{list_scope}.table.rating_up"))
+      expect(response.body).not_to include(I18n.t("#{list_scope}.table.rating_down"))
+    end
+
+    it "shows no rating columns while ratings are off" do
+      get pins_path
+
+      expect(response.body).not_to include(I18n.t("#{list_scope}.table.rating_up"))
+    end
+
     def list_scope
       "adm.projekts.phases.projekt_point_of_interest_pins"
     end
 
     def dom_id_for(pin)
       "id=\"projekt_point_of_interest_pin_#{pin.id}\""
+    end
+  end
+
+  describe "settings" do
+    it "offers both rating switches" do
+      get general_settings_adm_projekts_phase_path(phase)
+
+      scope = "projekt_phase_setting.point_of_interest_phase.feature.general"
+      expect(response.body).to include(CGI.escapeHTML(I18n.t("#{scope}.pin_ratings")))
+      expect(response.body).to include(CGI.escapeHTML(I18n.t("#{scope}.pin_ratings_up_only")))
     end
   end
 

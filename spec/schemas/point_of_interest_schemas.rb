@@ -68,6 +68,8 @@ module Schemas
         description: { type: :string, nullable: true, description: 'Description in the current language. For a pin set by a citizen this is their short text (at most 150 characters).', example: 'Main public library with reading rooms' },
         address: { type: :string, nullable: true, description: 'Address shown in the popup. Display only, the position comes from map_location.', example: 'Engelplatz 2, 07743 Jena' },
         created_by_staff: { type: :boolean, description: 'True when the pin was set by the administration (via /adm or the API), false when a citizen set it. Read-only.', example: true },
+        rating_up: { type: :integer, description: "Number of thumbs up. Read-only.", example: 3 },
+        rating_down: { type: :integer, nullable: true, description: "Number of thumbs down; null while the phase offers thumbs up only. Read-only.", example: 1 },
         image: { '$ref' => '#/components/schemas/ImageResponse' },
         translations: Schemas::Miscellaneous.translations_schema(%w[title description]),
         projekt_point_of_interest_category_id: { type: :integer, nullable: true, description: 'ID of the point of interest category', example: 5 },

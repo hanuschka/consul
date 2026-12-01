@@ -711,6 +711,37 @@ describe "Angebote provider form", type: :request do
           expect(document.at_css(".resources-list.-wide")).to be_nil
         end
 
+        it "opens the list on the first visit while the setting says list" do
+          Setting["offers.default_view"] = "list"
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(document.at_css(".resources-list.-wide")).to be_present
+          button = document.at_css(".resources-list .js-resource-list-switch-view-button")
+          expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
+        end
+
+        it "keeps the cards for a visitor who chose them, although the setting says list" do
+          Setting["offers.default_view"] = "list"
+          cookies["offers_wide"] = "false"
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(document.at_css(".resources-list.-wide")).to be_nil
+        end
+
+        it "keeps the list for a visitor who chose it, although the setting says cards" do
+          Setting["offers.default_view"] = "tiles"
+          cookies["offers_wide"] = "true"
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(document.at_css(".resources-list.-wide")).to be_present
+        end
+
         it "shows the same offers in list and cards for a search and a filter, in the chosen order" do
           north = create(:offer_category, :social_area, name: "Nord")
           south = create(:offer_category, :social_area, name: "Süd")

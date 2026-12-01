@@ -18,6 +18,7 @@
   //   caption              one line right below the title
   //   meta                 { icon, label, text }: a line with a Font Awesome
   //                        icon; the label is read out by screen readers only
+  //   text                 a short text below the meta line
   //   tagsHtml             chips below the text, already escaped by the caller
   //   moreLabel            text of the button at the bottom
   // Every text of a card is escaped here.
@@ -73,6 +74,10 @@
           (card.meta.label ? "<span class=\"show-for-sr\">" + escape(card.meta.label) + ": </span>" : "") +
           "<span>" + escape(card.meta.text) + "</span>" +
           "</div>";
+      }
+
+      if (card.text) {
+        html += "<div class=\"map-popup-card--text\">" + escape(card.text) + "</div>";
       }
 
       // Looks like the button of a list tile; the link itself is the title.

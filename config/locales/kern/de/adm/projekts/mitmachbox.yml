@@ -139,7 +139,7 @@ de:
           title: Runden
           intro: Eine neue Runde ist eine weitere Mitmachbox-Phase mit den Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit kommen nicht mit; in der Auswertung lassen sich die Runden vergleichen.
           start_confirm: "Runde %{n} als neue Phase anlegen? Sie bekommt die Fragen der veröffentlichten Version. Antworten, Boxen und Laufzeit werden nicht übernommen."
-          requires_published: Erst möglich, wenn die Fragen veröffentlicht sind.
+          to_questions: Erst die Fragen veröffentlichen
           later_round: "Eine neue Runde startet aus der letzten Runde, hier Runde %{n}."
           to_round: "Zu Runde %{n}"
           round: "Runde %{n}"

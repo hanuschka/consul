@@ -125,14 +125,25 @@
     </ol>
 
     <div class="d-flex flex-wrap align-items-center gap-3">
-      <%= form_with url: mitmachbox_start_round_adm_projekts_phase_path(@projekt_phase),
-            method: :post,
-            data: { turbo_confirm: t("#{rounds_scope}.start_confirm", n: next_number) } do %>
-        <%= kern_button type: :submit,
-              text: t("#{rounds_scope}.start"),
-              icon: "add_circle",
-              style: :secondary,
-              disabled: !published || !last_round %>
+      <% if later_phase %>
+        <%= kern_link_button mitmachbox_overview_adm_projekts_phase_path(later_phase),
+              text: t("#{rounds_scope}.to_round", n: series.last["round_number"]),
+              icon: "arrow_forward",
+              style: :secondary %>
+      <% elsif last_round && !published %>
+        <%= kern_link_button mitmachbox_questions_adm_projekts_phase_path(@projekt_phase),
+              text: t("#{rounds_scope}.to_questions"),
+              icon: "arrow_forward",
+              style: :secondary %>
+      <% elsif last_round %>
+        <%= form_with url: mitmachbox_start_round_adm_projekts_phase_path(@projekt_phase),
+              method: :post,
+              data: { turbo_confirm: t("#{rounds_scope}.start_confirm", n: next_number) } do %>
+          <%= kern_button type: :submit,
+                text: t("#{rounds_scope}.start"),
+                icon: "add_circle",
+                style: :secondary %>
+        <% end %>
       <% end %>
 
       <% if repair %>
@@ -161,17 +172,9 @@
       <% end %>
     </div>
 
-    <% if last_round && !published %>
-      <p class="kern-body kern-body--small mt-2 mb-0"><%= t("#{rounds_scope}.requires_published") %></p>
-    <% end %>
-    <% unless last_round %>
-      <p class="kern-body kern-body--small mt-2 mb-0">
-        <%= t("#{rounds_scope}.later_round", n: series.last["round_number"]) %>
-        <% if later_phase %>
-          <%= link_to t("#{rounds_scope}.to_round", n: series.last["round_number"]),
-                mitmachbox_overview_adm_projekts_phase_path(later_phase) %>
-        <% end %>
-      </p>
+    <%# Rare repair case: the last round has no phase here, so there is no button to go there. %>
+    <% if !last_round && later_phase.nil? %>
+      <p class="kern-body kern-body--small mt-2 mb-0"><%= t("#{rounds_scope}.later_round", n: series.last["round_number"]) %></p>
     <% end %>
   <% end %>
 </section>

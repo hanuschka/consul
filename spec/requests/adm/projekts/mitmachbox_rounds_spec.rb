@@ -52,7 +52,7 @@ describe "Adm Mitmachbox rounds", type: :request do
       expect(page).to have_text(t_rounds("title"))
       expect(page.find("[data-mitmachbox-rounds]").text.squish).to eq "Runde 1"
       expect(page).to have_css("button.kern-btn--secondary:not([disabled])", text: t_rounds("start"))
-      expect(page).not_to have_text t_rounds("requires_published")
+      expect(page).not_to have_css("button[disabled]")
     end
 
     it "asks to confirm the number of the round that would be created" do
@@ -68,11 +68,12 @@ describe "Adm Mitmachbox rounds", type: :request do
     context "without a published version" do
       let(:current_version) { nil }
 
-      it "disables the button and says why" do
+      it "offers no disabled button but a way to the questions tab instead" do
         page = card
 
-        expect(page).to have_css("button[disabled]", text: t_rounds("start"))
-        expect(page).to have_text t_rounds("requires_published")
+        expect(page).not_to have_css("button", text: t_rounds("start"))
+        expect(page).to have_css("a.kern-btn--secondary[href='#{mitmachbox_questions_adm_projekts_phase_path(projekt_phase)}']",
+                                 text: t_rounds("to_questions"))
       end
     end
 
@@ -82,12 +83,13 @@ describe "Adm Mitmachbox rounds", type: :request do
 
       before { survey_extras["round_number"] = 2 }
 
-      it "disables the button, names the last round and links to its phase" do
+      it "offers no disabled button but a button to the phase of the last round, without an extra line" do
         page = card
 
-        expect(page).to have_css("button[disabled]", text: t_rounds("start"))
-        expect(page).to have_text t_rounds("later_round", n: 3)
-        expect(page).to have_link t_rounds("to_round", n: 3), href: mitmachbox_overview_adm_projekts_phase_path(later_phase)
+        expect(page).not_to have_css("button", text: t_rounds("start"))
+        expect(page).not_to have_text t_rounds("later_round", n: 3)
+        expect(page).to have_css("a.kern-btn--secondary[href='#{mitmachbox_overview_adm_projekts_phase_path(later_phase)}']",
+                                 text: t_rounds("to_round", n: 3))
       end
     end
 
@@ -428,7 +430,7 @@ describe "Adm Mitmachbox rounds", type: :request do
         source_survey = survey.merge("series" => [round(7, 1)])
       end
 
-      expect(card).to have_css("button[disabled]", text: t_rounds("start"))
+      expect(card).not_to have_css("button", text: t_rounds("start"))
 
       delete delete_path
 

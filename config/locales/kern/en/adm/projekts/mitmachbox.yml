@@ -139,7 +139,7 @@ en:
           title: Rounds
           intro: A new round is another Mitmachbox phase with the questions of the published version. Answers, boxes and duration are not copied; the evaluation compares the rounds.
           start_confirm: "Create round %{n} as a new phase? It gets the questions of the published version. Answers, boxes and run dates are not carried over."
-          requires_published: Only possible once the questions are published.
+          to_questions: Publish the questions first
           later_round: "A new round starts from the last round, here round %{n}."
           to_round: "Go to round %{n}"
           round: "Round %{n}"

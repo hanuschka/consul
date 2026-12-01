@@ -119,7 +119,8 @@ describe "Adm Mitmachbox rounds", type: :request do
         page = card
         row = page.find("[data-mitmachbox-rounds]")
 
-        expect(row.text.squish).to eq "Runde 1 · Runde 2 · Runde 3"
+        expect(row.all(".kern-label").map(&:text)).to eq ["Runde 1", "Runde 2", "Runde 3"]
+        expect(row).to have_css ".kern-badge--primary[aria-current='step']", text: "Runde 3"
         expect(row).to have_link "Runde 2", href: mitmachbox_overview_adm_projekts_phase_path(second_phase)
         expect(row).not_to have_link "Runde 1"
         expect(row).not_to have_link "Runde 3"

@@ -11,7 +11,7 @@ de:
           go_to_overview: Zum Überblick
           planned_badge: Geplant ab %{date}
           schedule_row_title: Laufzeit
-          schedule_row_text: Zu diesen Terminen öffnet und schließt sich die Umfrage von selbst.
+          schedule_row_text: Zu diesen Terminen öffnet und schließt sich die Umfrage von selbst, auf allen Mitmachbox-Geräten und in der Online-Umfrage. Die Termine legen Sie im Tab Laufzeit fest.
           schedule_not_set: nicht festgelegt
           schedule_from: ab %{date}
           schedule_until: bis %{date}
@@ -21,7 +21,7 @@ de:
           box_participation_text: Die Box zeigt nach dem Danke, wie viele Personen schon mitgemacht haben.
           box_participation_label: Teilnahmezahlen auf der Box nach dem Danke zeigen
           preview_title: Vorschau
-          preview_text: Zeigt die Umfrage in einem neuen Tab so, wie Teilnehmende sie sehen.
+          preview_text: Zeigt die Umfrage in einem neuen Tab so, wie Teilnehmende sie sehen. Die Vorschau nutzt den aktuellen Bearbeitungsstand der Fragen, so lassen sich Texte und Reihenfolge schon vor dem Veröffentlichen prüfen.
           preview_button: Vorschau öffnen
           protection_title: Schutz vor Mehrfachstimmen
           protection_text: Legt fest, wer mitzählt und wie verhindert wird, dass jemand mehrfach abstimmt.
@@ -168,7 +168,7 @@ de:
           recreate_survey_button: Neue Umfrage anlegen
           survey_section_title: Umfrage
           status_row_title: Status der Umfrage
-          status_row_text: Gilt sofort für alle Mitmachbox-Geräte und die Online-Umfrage auf der Projektseite. Beim Schließen bleiben die Antworten erhalten.
+          status_row_text: Öffnen und Schließen gilt sofort für alle Mitmachbox-Geräte und die Online-Umfrage auf der Projektseite. Beim Schließen bleiben die gesammelten Antworten erhalten, die Umfrage lässt sich später wieder öffnen.
           responses_count:
             one: "%{count} Antwort"
             other: "%{count} Antworten"

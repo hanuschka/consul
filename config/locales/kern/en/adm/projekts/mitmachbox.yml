@@ -11,7 +11,7 @@ en:
           go_to_overview: Go to overview
           planned_badge: Planned from %{date}
           schedule_row_title: Run dates
-          schedule_row_text: The survey opens and closes on these dates by itself.
+          schedule_row_text: The survey opens and closes on these dates by itself, on all Mitmachbox devices and in the online survey. You set the dates in the Duration tab.
           schedule_not_set: not set
           schedule_from: from %{date}
           schedule_until: until %{date}
@@ -21,7 +21,7 @@ en:
           box_participation_text: After the thank-you, the box shows how many people have already taken part.
           box_participation_label: Show participation numbers on the box after the thank-you
           preview_title: Preview
-          preview_text: Shows the survey in a new tab the way participants see it.
+          preview_text: Shows the survey in a new tab the way participants see it. The preview uses the current editing state of the questions, so texts and order can be checked before publishing.
           preview_button: Open preview
           protection_title: Protection against repeat votes
           protection_text: Sets who counts and how the survey prevents someone from voting more than once.
@@ -168,7 +168,7 @@ en:
           recreate_survey_button: Create new survey
           survey_section_title: Survey
           status_row_title: Survey status
-          status_row_text: Takes effect immediately on all Mitmachbox devices and the online survey on the project page. Closing keeps the answers.
+          status_row_text: Opening and closing take effect immediately on all Mitmachbox devices and the online survey on the project page. Closing keeps the collected answers, and the survey can be reopened later.
           responses_count:
             one: "%{count} response"
             other: "%{count} responses"

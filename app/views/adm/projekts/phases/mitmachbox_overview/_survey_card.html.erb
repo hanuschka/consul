@@ -35,25 +35,23 @@
 <%# The series goes on with a last round no visible phase here carries (its phase was removed the old way): offer to drop it on the platform. The platform still refuses a round with answers or a published version. %>
 <% repair = !last_round && later_phase.nil? && series.last["published"] != true && series.last["round_number"].present? %>
 
-<section>
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <h2 class="kern-title kern-title--small fs-4 mb-0"><%= t("#{scope}.survey_section_title") %></h2>
+<section aria-label="<%= t("#{scope}.survey_section_title") %>">
+  <%= render layout: row, locals: { title: t("#{scope}.status_row_title"), text: t("#{scope}.status_row_text") } do %>
+    <p class="mb-2" data-mitmachbox-status>
+      <% if planned %>
+        <span class="kern-badge kern-badge--info">
+          <span class="material-symbols-outlined" aria-hidden="true">event</span>
+          <span class="kern-label"><%= t("#{overview_scope}.planned_badge", date: l(Date.parse(@survey["starts_on"]), format: :date_only)) %> · <%= responses %></span>
+        </span>
+      <% else %>
+        <span class="kern-badge <%= badge_variants[state] %>">
+          <span class="material-symbols-outlined" aria-hidden="true"><%= badge_icons[state] %></span>
+          <span class="kern-label"><%= t("#{scope}.status_badges.#{state}") %> · <%= responses %></span>
+        </span>
+      <% end %>
+    </p>
 
-    <% if planned %>
-      <span class="kern-badge kern-badge--info">
-        <span class="material-symbols-outlined" aria-hidden="true">event</span>
-        <span class="kern-label"><%= t("#{overview_scope}.planned_badge", date: l(Date.parse(@survey["starts_on"]), format: :date_only)) %> · <%= responses %></span>
-      </span>
-    <% else %>
-      <span class="kern-badge <%= badge_variants[state] %>">
-        <span class="material-symbols-outlined" aria-hidden="true"><%= badge_icons[state] %></span>
-        <span class="kern-label"><%= t("#{scope}.status_badges.#{state}") %> · <%= responses %></span>
-      </span>
-    <% end %>
-  </div>
-
-  <% if lifecycle_action %>
-    <%= render layout: row, locals: { title: t("#{scope}.status_row_title"), text: t("#{scope}.status_row_text") } do %>
+    <% if lifecycle_action %>
       <% if state == "open" %>
         <%= form_with url: mitmachbox_survey_state_adm_projekts_phase_path(@projekt_phase, state: "closed"),
               method: :patch,
@@ -77,8 +75,8 @@
         <% end %>
       <% end %>
     <% end %>
-    <hr class="kern-divider mb-4" aria-hidden="true" />
   <% end %>
+  <hr class="kern-divider mb-4" aria-hidden="true" />
 
   <%= render layout: row, locals: { title: t("#{overview_scope}.schedule_row_title"), text: t("#{overview_scope}.schedule_row_text") } do %>
     <p class="kern-body fw-semibold mb-2"><%= schedule_text %></p>
@@ -100,24 +98,31 @@
   <hr class="kern-divider mb-4" aria-hidden="true" />
 
   <%= render layout: row, locals: { title: t("#{rounds_scope}.title"), text: t("#{rounds_scope}.intro") } do %>
-    <p class="kern-body mb-2" data-mitmachbox-rounds>
-      <% if series.empty? %>
-        <strong aria-current="true"><%= t("#{rounds_scope}.round", n: @survey["round_number"] || 1) %></strong>
-      <% else %>
-        <% series.each_with_index do |round, index| %>
-          <% label = t("#{rounds_scope}.round", n: round["round_number"]) %>
-          <% phase = round_phases[round["id"].to_s] %>
-          <%= " · " if index.positive? %>
-          <% if round["id"].to_s == @survey["id"].to_s %>
-            <strong aria-current="true"><%= label %></strong>
-          <% elsif phase %>
-            <%= link_to label, mitmachbox_overview_adm_projekts_phase_path(phase) %>
-          <% else %>
-            <%= label %>
+    <% steps = series.empty? ? [{ "id" => @survey["id"], "round_number" => @survey["round_number"] || 1 }] : series %>
+    <%# Existing resources only: kern-badge (primary for the current round), Material icon as separator, utility classes. %>
+    <ol class="list-unstyled d-flex flex-wrap align-items-center gap-2 mb-3 ps-0" data-mitmachbox-rounds>
+      <% steps.each_with_index do |round, index| %>
+        <% label = t("#{rounds_scope}.round", n: round["round_number"]) %>
+        <% phase = round_phases[round["id"].to_s] %>
+        <% current = round["id"].to_s == @survey["id"].to_s %>
+        <li class="d-flex align-items-center gap-2">
+          <% if index.positive? %>
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
           <% end %>
-        <% end %>
+          <% if current %>
+            <span class="kern-badge kern-badge--primary" aria-current="step">
+              <strong class="kern-label"><%= label %></strong>
+            </span>
+          <% elsif phase %>
+            <%= link_to mitmachbox_overview_adm_projekts_phase_path(phase), class: "kern-badge" do %>
+              <span class="kern-label"><%= label %></span>
+            <% end %>
+          <% else %>
+            <span class="kern-badge"><span class="kern-label"><%= label %></span></span>
+          <% end %>
+        </li>
       <% end %>
-    </p>
+    </ol>
 
     <div class="d-flex flex-wrap align-items-center gap-3">
       <%= form_with url: mitmachbox_start_round_adm_projekts_phase_path(@projekt_phase),

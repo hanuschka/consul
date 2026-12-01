@@ -156,10 +156,12 @@ describe "Adm Mitmachbox overview tab", type: :request do
       I18n.t("adm.projekts.phases.mitmachbox_rounds.#{key}", **options)
     end
 
-    it "has one heading, with the status and the answer count in one badge on the right" do
+    it "has no heading and shows the status and the answer count in one badge in the status row" do
       page = tab
 
-      expect(page).to have_css("h2", text: t_tab("survey_section_title"), count: 1)
+      expect(page).not_to have_css("h2", text: t_tab("survey_section_title"))
+      expect(page).to have_css("[data-mitmachbox-status] .kern-badge",
+                               text: "#{t_tab("status_badges.open")} · #{t_tab("responses_count", count: 29)}")
       expect(page).to have_css(".kern-badge", text: "#{t_tab("status_badges.open")} · #{t_tab("responses_count", count: 29)}")
     end
 
@@ -181,7 +183,7 @@ describe "Adm Mitmachbox overview tab", type: :request do
       page = tab
 
       expect(page.all(".kern-title--small.mb-0").map(&:text)).to eq [
-        t_tab("survey_section_title"), t_tab("status_row_title"), t_overview("schedule_row_title"),
+        t_tab("status_row_title"), t_overview("schedule_row_title"),
         t_overview("preview_title"), t_rounds("title")
       ]
       expect(page).to have_text(t_overview("schedule_row_text"))
@@ -206,8 +208,8 @@ describe "Adm Mitmachbox overview tab", type: :request do
 
       expect(page).to have_text(t_tab("status_row_text"))
       expect(I18n.t("adm.projekts.phases.mitmachbox_survey.status_row_text", locale: :de))
-        .to eq "Gilt sofort für alle Mitmachbox-Geräte und die Online-Umfrage auf der Projektseite. " \
-               "Beim Schließen bleiben die Antworten erhalten."
+        .to eq "Öffnen und Schließen gilt sofort für alle Mitmachbox-Geräte und die Online-Umfrage auf der Projektseite. " \
+               "Beim Schließen bleiben die gesammelten Antworten erhalten, die Umfrage lässt sich später wieder öffnen."
     end
 
     it "shows no pills and none of the removed explanation paragraphs" do
@@ -394,7 +396,6 @@ describe "Adm Mitmachbox overview tab", type: :request do
       expect(page).to have_css(".kern-badge", text: t_tab("status_badges.archived"))
       expect(page).not_to have_css(".kern-btn--primary")
       expect(page).not_to have_css("button", text: t_tab("archive_button"))
-      expect(page).not_to have_text(t_tab("status_row_text"))
     end
   end
 

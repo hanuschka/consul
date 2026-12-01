@@ -31,7 +31,7 @@
 
       if (showReason) {
         // Comes rendered and sanitised from the server; it may hold a sign-in link.
-        html += "<div class=\"map-popup-card--rating-reason\" id=\"" + reasonId + "\">" +
+        html += "<div class=\"map-popup-card--rating-reason\" id=\"" + reasonId + "\" tabindex=\"-1\">" +
           rating.reason_html + "</div>";
       }
 
@@ -140,8 +140,14 @@
 
       var button = newRow.querySelector("button[data-value='" + focusValue + "']");
 
+      // A refused rating disables the buttons; the reason then takes the focus,
+      // so that keyboard users stay in the popup and hear why.
+      var reason = newRow.querySelector(".map-popup-card--rating-reason");
+
       if (button && !button.disabled) {
         button.focus();
+      } else if (reason) {
+        reason.focus();
       }
 
       var status = newRow.querySelector("[role='status']");

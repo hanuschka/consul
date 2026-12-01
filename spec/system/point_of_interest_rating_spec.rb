@@ -116,6 +116,19 @@ describe "Rating a point-of-interest pin in its popup", type: :system do
     expect(page).to have_css("#{marker} .map-marker--rating-badge.-up", text: "1")
   end
 
+  it "keeps the keyboard focus on the reason when a rating is refused" do
+    create_pin
+    login_as(user)
+    open_popup
+    expect(page).to have_css("#{row} button:not([disabled])", count: 2)
+    phase.update!(start_date: 2.weeks.ago, end_date: 1.day.ago)
+
+    rating_button(up_label).click
+
+    expect(page).to have_css("#{row} .map-popup-card--rating-reason")
+    expect(page.evaluate_script("document.activeElement.className")).to eq "map-popup-card--rating-reason"
+  end
+
   it "asks visitors to sign in" do
     create_pin
     open_popup

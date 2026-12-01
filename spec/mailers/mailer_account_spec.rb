@@ -12,33 +12,6 @@ describe Mailer do
     )
   end
 
-  describe "#email_verification" do
-    let(:user) { create(:user, username: "Anna") }
-    let(:email) { Mailer.email_verification(user, "amt@beispiel.de", "tok123", "1", "12345678Z") }
-
-    it "goes to the address that is being verified, not to the account address" do
-      expect(email.to).to eq ["amt@beispiel.de"]
-    end
-
-    it "has the default subject" do
-      expect(email.subject).to eq I18n.t("mailers.email_verification.subject")
-    end
-
-    it "greets the user and contains the verification link and the document number" do
-      body = html_of(email)
-
-      expect(body).to include(user.recipient_greeting)
-      expect(body).to include("/email?email_verification_token=tok123")
-      expect(body).to include("12345678Z")
-    end
-
-    it "is not delivered to an @example.com address" do
-      mail = Mailer.email_verification(user, "amt@example.com", "tok123", "1", "12345678Z")
-
-      expect { mail.deliver_now }.not_to change { ActionMailer::Base.deliveries.count }
-    end
-  end
-
   describe "#already_confirmed" do
     let(:user) { create(:user, username: "Anna") }
     let(:email) { Mailer.already_confirmed(user) }

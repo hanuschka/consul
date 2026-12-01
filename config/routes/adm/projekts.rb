@@ -196,6 +196,7 @@ namespace :adm do
         member do
           get :similar_contributions
           delete :exclude_similar_contribution
+          delete :cover_video, action: :destroy_cover_video
           patch :toggle_admin_accepted
           patch :update_official_answer
           put :hide

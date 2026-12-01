@@ -20,6 +20,9 @@ class ProjektEvent < ApplicationRecord
   before_validation :nullify_zero_max_attendees
   before_validation :clear_max_attendees_without_registration
 
+  after_destroy :update_end_date_of_event_phases
+  after_save :update_end_date_of_event_phases
+
   default_scope { order(datetime: :asc) }
 
   scope :sort_by_all, -> {
@@ -74,5 +77,11 @@ class ProjektEvent < ApplicationRecord
 
     def clear_max_attendees_without_registration
       self.max_attendees = nil unless registration_enabled?
+    end
+
+    def update_end_date_of_event_phases
+      phase_ids = [projekt_phase_id, projekt_phase_id_before_last_save].compact.uniq
+
+      ProjektPhase::EventPhase.where(id: phase_ids).find_each(&:update_end_date_from_events)
     end
 end

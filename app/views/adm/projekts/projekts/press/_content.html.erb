@@ -10,14 +10,15 @@
 %>
 
 <section class="mb-5" id="press-content" aria-labelledby="press-content-title">
-  <h2 id="press-content-title" class="kern-title kern-title--small fs-4 mb-3"><%= t(".title") %></h2>
+  <h2 id="press-content-title" class="kern-title kern-title--small fs-4 mb-2"><%= t(".title") %></h2>
+  <p class="kern-body kern-body--muted mb-3"><%= t(".hint") %></p>
 
   <% if prefilled %>
     <p class="kern-body mb-3"><%= t(".suggested") %></p>
   <% end %>
 
   <div class="kern-row">
-    <div class="kern-col-12 kern-col-md-8">
+    <div class="kern-col-12 kern-col-lg-10">
       <%= form_with url: update_press_content_adm_projekts_projekt_path(@projekt), method: :patch,
             data: { controller: "adm--mitmachbox-result-tafel" } do %>
         <% %w[headline dank].each do |key| %>
@@ -32,24 +33,23 @@
           <legend class="kern-label mb-2"><%= t(".fields.kennzahlen") %></legend>
           <% max_figures.times do |index| %>
             <% figure = figures[index] || {} %>
-            <%# hidden sits on a plain wrapper: display utilities would override it. %>
-            <div data-result-tafel-row data-adm--mitmachbox-result-tafel-target="row" <%= "hidden" if index >= shown %>>
-              <div class="kern-card kern-card--hug p-3 mb-3">
-                <div class="d-flex flex-wrap align-items-end gap-3">
-                  <div>
-                    <%= label_tag "press_content_value_#{index}", t(".fields.value"), class: "kern-label" %>
-                    <%= text_field_tag "content[kennzahlen][][value]", figure["value"].to_s, id: "press_content_value_#{index}",
-                          maxlength: limits["value"], size: 10, class: "kern-form-input__input" %>
-                  </div>
-                  <div class="flex-grow-1">
-                    <%= label_tag "press_content_label_#{index}", t(".fields.label"), class: "kern-label" %>
-                    <%= text_field_tag "content[kennzahlen][][label]", figure["label"].to_s, id: "press_content_label_#{index}",
-                          maxlength: limits["label"], class: "kern-form-input__input" %>
-                  </div>
+            <%# hidden sits on a plain wrapper: display utilities would override it. One row per figure; the first row is always shown and carries the visible labels, the others keep theirs for screen readers. %>
+            <% label_class = index.zero? ? "kern-label" : "kern-label kern-sr-only" %>
+            <div class="w-100" data-result-tafel-row data-adm--mitmachbox-result-tafel-target="row" <%= "hidden" if index >= shown %>>
+              <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+                <div style="width: 7rem;">
+                  <%= label_tag "press_content_value_#{index}", t(".fields.value"), class: label_class %>
+                  <%= text_field_tag "content[kennzahlen][][value]", figure["value"].to_s, id: "press_content_value_#{index}",
+                        maxlength: limits["value"], class: "kern-form-input__input w-100" %>
+                </div>
+                <div style="flex: 1 1 0; min-width: 12rem;">
+                  <%= label_tag "press_content_label_#{index}", t(".fields.label"), class: label_class %>
+                  <%= text_field_tag "content[kennzahlen][][label]", figure["label"].to_s, id: "press_content_label_#{index}",
+                        maxlength: limits["label"], class: "kern-form-input__input" %>
                 </div>
                 <% if options.any? %>
-                  <div class="mt-2">
-                    <%= label_tag "press_content_take_over_#{index}", t(".take_over"), class: "kern-label" %>
+                  <div style="width: 18rem;">
+                    <%= label_tag "press_content_take_over_#{index}", t(".take_over"), class: "kern-label kern-sr-only" %>
                     <div class="kern-form-input__select-wrapper">
                       <select id="press_content_take_over_<%= index %>" class="kern-form-input__select"
                               data-action="change->adm--mitmachbox-result-tafel#takeOver">

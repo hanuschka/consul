@@ -308,8 +308,10 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       get path
 
       form = page.find("form[action='#{tab_form_action}']")
-      expect(form).to have_css("input[type=checkbox][name^='projekt_phase_evaluation_visibilities[#{proposal.id}]']")
-      expect(form).to have_css("input[type=checkbox][name^='projekt_phase_evaluation_visibilities[#{budget.id}]']")
+      expect(form).to have_css("input[type=checkbox][name^='projekt_phase_evaluation_visibilities[#{proposal.id}]']", visible: :all)
+      expect(form).to have_css("input[type=checkbox][name^='projekt_phase_evaluation_visibilities[#{budget.id}]']", visible: :all)
+      expect(form).to have_css("details.evaluation-visibility-group", count: 2, visible: :all)
+      expect(form).to have_no_css("details.evaluation-visibility-group[open]", visible: :all)
       expect(form["data-controller"]).to include("adm--visibility-autosave")
       expect(page).to have_text(t_de("publish.title"))
       expect(page).to have_text(t_de("publish.hint"))
@@ -322,6 +324,7 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       expect(page).to have_css("form[action='#{update_evaluation_visibility_adm_projekts_projekt_path(projekt)}'] " \
                                "input[type=checkbox][name^='projekt_phase_evaluation_visibilities[#{proposal.id}]']")
       expect(page).to have_css("button[data-on-label='Alle aus'][data-off-label='Alle ein']", minimum: 1)
+      expect(page).to have_css("details.evaluation-visibility-group[open]", minimum: 1)
     end
 
     it "leaves the other switches as they were when one is changed from the tab's form (regression)" do
@@ -331,7 +334,7 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       get path
       form = page.find("form[action='#{tab_form_action}']")
       fields = {}
-      form.all("input[type=checkbox]").each do |box|
+      form.all("input[type=checkbox]", visible: :all).each do |box|
         fields[box[:name]] = box[:checked].present? ? "1" : "0"
       end
       expect(fields["projekt_phase_evaluation_visibilities[#{proposal.id}][show_kpis]"]).to eq("1")

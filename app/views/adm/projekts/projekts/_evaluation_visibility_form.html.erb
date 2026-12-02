@@ -1,4 +1,4 @@
-<%# The publication switches of all given phases, autosaved to update_evaluation_visibility. Locals: projekt, projekt_phases, phase_visibilities (phase id => visibility), phase_id (optional, only passed on to the redirect of a non-JS save), return_to (optional, "press": a non-JS save returns to the press tab). The save sends the FULL form state, so every phase the page should keep must be listed. %>
+<%# The publication switches of all given phases, autosaved to update_evaluation_visibility. Locals: projekt, projekt_phases, phase_visibilities (phase id => visibility), phase_id (optional, only passed on to the redirect of a non-JS save), return_to (optional, "press": a non-JS save returns to the press tab), collapsed (optional: the phases start folded, as on the press tab). The save sends the FULL form state, so every phase the page should keep must be listed. %>
 <%= form_with(
   url: update_evaluation_visibility_adm_projekts_projekt_path(projekt, phase_id: phase_id, return_to: local_assigns[:return_to]),
   method: :patch,
@@ -21,7 +21,7 @@
     <details
       class="evaluation-visibility-group"
       data-controller="adm--visibility-group"
-      open
+      <%= "open" unless local_assigns[:collapsed] %>
     >
       <summary class="evaluation-visibility-group__header">
         <span class="evaluation-visibility-group__title">

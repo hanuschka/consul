@@ -31,6 +31,7 @@ de:
               one: "Danke für %{number} Teilnahme!"
               other: "Danke für %{number} Teilnahmen!"
           content:
+            hint: 'Überschrift, Dank, bis zu vier Kennzahlen und der nächste Schritt. Daraus entstehen die Bilder für Social Media, die Infografik und die Textentwürfe; sie zeigen immer den zuletzt gespeicherten Stand.'
             title: Zahlen für Grafiken und Texte
             naechste_schritte_hint: Was mit den Ergebnissen passiert und wann. Die KI schlägt hier nichts vor.
             take_over: Aus der Auswertung übernehmen

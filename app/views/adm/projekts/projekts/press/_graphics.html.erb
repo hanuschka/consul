@@ -3,13 +3,13 @@
 
 <section class="mb-5" id="press-graphics" aria-labelledby="press-graphics-title">
   <h2 id="press-graphics-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
-  <p class="kern-body mb-3"><%= t("#{scope}.hint") %></p>
+  <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.hint") %></p>
 
   <% social_entries = @press_graphics.entries(Press::Graphics::SOCIAL) %>
   <div class="kern-row">
     <% social_entries.each do |entry| %>
       <%= render "adm/projekts/projekts/press/graphic_card", entry: entry,
-            name: t("#{scope}.variants.#{entry["variant"]}"), column: "kern-col-12 kern-col-md-6 kern-col-lg-3" %>
+            name: t("#{scope}.variants.#{entry["variant"]}"), column: "kern-col-12 kern-col-md-6" %>
     <% end %>
   </div>
 

@@ -275,13 +275,13 @@ de:
               by: aufgeteilt nach
               preview: Vorschau
               pin: Anheften
-              unpin: Lösen
+              unpin: Aus dem Bericht entfernen
               max_hint: "Höchstens %{max} Kreuztabellen können angeheftet werden."
               dropped:
                 one: "1 angeheftete Kreuztabelle passt nicht mehr zu den aktuellen Fragen und wird nicht angezeigt."
                 other: "%{count} angeheftete Kreuztabellen passen nicht mehr zu den aktuellen Fragen und werden nicht angezeigt."
               pinned: Kreuztabelle angeheftet.
-              unpinned: Kreuztabelle gelöst.
+              unpinned: Kreuztabelle aus dem Bericht entfernt.
               invalid: Diese Kreuztabelle lässt sich mit den aktuellen Fragen nicht bilden.
               too_many: "Es sind schon %{max} Kreuztabellen angeheftet."
             rounds:

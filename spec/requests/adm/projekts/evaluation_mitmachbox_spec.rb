@@ -196,7 +196,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       it "shows the admin tools to a user who may change it" do
         page = page()
 
-        expect(page).to have_button "Lösen"
+        expect(page).to have_button "Aus dem Bericht entfernen"
         expect(page).to have_css(".evaluation-stat-card.mitmachbox-crosstab", text: "Wie gefällt Ihnen der Platz?")
         expect(page).to have_css("select[name='question']")
         expect(page).to have_link "Freitexte anzeigen"
@@ -211,7 +211,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
         expect(response).to have_http_status(:ok)
         expect(page).to have_css("h4", text: "Wie gefällt Ihnen der Platz? nach Erhebungsort")
         expect(page).to have_text "5 Freitexte"
-        expect(page).not_to have_button "Lösen"
+        expect(page).not_to have_button "Aus dem Bericht entfernen"
         expect(page).not_to have_css("select[name='question']")
         expect(page).not_to have_link "Freitexte anzeigen"
         expect(page).not_to have_css("a[href*='mitmachbox_results']")

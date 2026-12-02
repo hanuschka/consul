@@ -272,13 +272,13 @@ en:
               by: split by
               preview: Preview
               pin: Pin
-              unpin: Remove
+              unpin: Remove from report
               max_hint: "At most %{max} cross tabs can be pinned."
               dropped:
                 one: "1 pinned cross tab no longer fits the current questions and is not shown."
                 other: "%{count} pinned cross tabs no longer fit the current questions and are not shown."
               pinned: Cross tab pinned.
-              unpinned: Cross tab removed.
+              unpinned: Cross tab removed from the report.
               invalid: This cross tab cannot be built with the current questions.
               too_many: "%{max} cross tabs are already pinned."
             rounds:

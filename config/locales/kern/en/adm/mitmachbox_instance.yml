@@ -8,7 +8,7 @@ en:
       not_connected: "This instance is not connected to the Mitmachbox."
       unavailable: "The Mitmachbox cannot be reached right now. Please try again later."
       pages:
-        overview: "Start page"
+        overview: "Home"
         alerts: "Notices"
         boxes: "Boxes & loans"
         dauertafel: "Permanent board"

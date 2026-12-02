@@ -8,7 +8,7 @@ de:
       not_connected: "Diese Instanz ist nicht mit der Mitmachbox verbunden."
       unavailable: "Die Mitmachbox ist derzeit nicht erreichbar. Bitte später noch einmal versuchen."
       pages:
-        overview: "Startseite"
+        overview: "Home"
         alerts: "Hinweise"
         boxes: "Boxen & Leihe"
         dauertafel: "Dauertafel"

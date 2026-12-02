@@ -7,7 +7,8 @@ require_relative "support/mail_matrix"
 # place that sends one or a scheduled job was added, moved or removed. Update
 # spec/mail_matrix.yml (on a client branch: spec/mail_matrix.client.yml) so it
 # says when the email goes out, to whom and under which condition, and name the
-# spec that proves it.
+# spec that proves it. How a client branch adds, changes and removes rows is
+# described in spec/support/mail_matrix.rb.
 describe "Mail matrix" do
   let(:scanner) { MailMatrix::Scanner.new }
   let(:matrix) { MailMatrix.load }
@@ -182,6 +183,166 @@ describe "Mail matrix" do
       end
 
       expect(uncovered.map { |site| name_of(site) }).to be_empty
+    end
+  end
+
+  describe "client file" do
+    let(:overview) do
+      {
+        "mails" => {
+          "Mailer#welcome" => {
+            "summary" => "A new account is greeted.",
+            "status" => "active",
+            "sites" => [
+              { "file" => "app/models/user.rb", "timing" => "immediate" },
+              { "file" => "app/controllers/users_controller.rb", "timing" => "immediate" }
+            ]
+          },
+          "Mailer#goodbye" => { "status" => "active", "sites" => [{ "via" => "devise" }] }
+        },
+        "devise" => {
+          "settings" => { "modules" => %w[confirmable trackable], "reconfirmable" => true }
+        },
+        "scheduled_jobs" => {
+          "rake reminders:send" => { "sends_email" => true }
+        }
+      }
+    end
+
+    def matrix_with(client_file)
+      MailMatrix::Matrix.new(overview, YAML.safe_load(client_file))
+    end
+
+    it "only removes rows that are listed in #{MailMatrix::FILE}" do
+      unmatched = matrix.unmatched_removals
+
+      expect(unmatched).to be_empty, "Entries under \"#{MailMatrix::REMOVE_KEY}\" in " \
+                                     "#{MailMatrix::CLIENT_FILE} that match nothing:\n  " \
+                                     "#{unmatched.map(&:inspect).join("\n  ")}"
+    end
+
+    it "adds emails, send sites and scheduled jobs" do
+      matrix = matrix_with(<<~YAML)
+        mails:
+          "Mailer#residence_confirmed":
+            status: active
+            sites:
+              - file: app/services/check.rb
+          "Mailer#welcome":
+            sites:
+              - file: app/services/invite.rb
+        scheduled_jobs:
+          "rake members:sync":
+            sends_email: true
+      YAML
+
+      expect(matrix.mail_names).to eq ["Mailer#goodbye", "Mailer#residence_confirmed", "Mailer#welcome"]
+      expect(matrix.send_sites).to eq [["Mailer#residence_confirmed", "app/services/check.rb"],
+                                       ["Mailer#welcome", "app/controllers/users_controller.rb"],
+                                       ["Mailer#welcome", "app/models/user.rb"],
+                                       ["Mailer#welcome", "app/services/invite.rb"]]
+      expect(matrix.scheduled_jobs).to eq ["rake members:sync", "rake reminders:send"]
+      expect(matrix.unmatched_removals).to be_empty
+    end
+
+    it "replaces a single value" do
+      matrix = matrix_with(<<~YAML)
+        mails:
+          "Mailer#welcome":
+            status: legacy
+        devise:
+          settings:
+            reconfirmable: false
+      YAML
+
+      expect(matrix.mails["Mailer#welcome"]).to include("status" => "legacy",
+                                                        "summary" => "A new account is greeted.")
+      expect(matrix.devise_settings["reconfirmable"]).to be false
+    end
+
+    it "removes an email" do
+      matrix = matrix_with(<<~YAML)
+        remove:
+          - [mails, "Mailer#goodbye"]
+      YAML
+
+      expect(matrix.mail_names).to eq ["Mailer#welcome"]
+      expect(matrix.unmatched_removals).to be_empty
+    end
+
+    it "removes one send site of an email and keeps the others" do
+      matrix = matrix_with(<<~YAML)
+        remove:
+          - [mails, "Mailer#welcome", sites, { file: app/controllers/users_controller.rb }]
+          - [mails, "Mailer#goodbye", sites, { via: devise }]
+      YAML
+
+      expect(matrix.send_sites).to eq [["Mailer#welcome", "app/models/user.rb"]]
+      expect(matrix.mail_names).to eq ["Mailer#goodbye", "Mailer#welcome"]
+      expect(matrix.unmatched_removals).to be_empty
+    end
+
+    it "removes a value of a list and a scheduled job" do
+      matrix = matrix_with(<<~YAML)
+        remove:
+          - [devise, settings, modules, trackable]
+          - [scheduled_jobs, "rake reminders:send"]
+      YAML
+
+      expect(matrix.devise_settings["modules"]).to eq ["confirmable"]
+      expect(matrix.scheduled_jobs).to be_empty
+      expect(matrix.unmatched_removals).to be_empty
+    end
+
+    it "changes a row when it is removed and listed again" do
+      matrix = matrix_with(<<~YAML)
+        mails:
+          "Mailer#welcome":
+            sites:
+              - file: app/models/user.rb
+                timing: delayed
+        remove:
+          - [mails, "Mailer#welcome", sites, { file: app/models/user.rb }]
+      YAML
+
+      sites = matrix.mails["Mailer#welcome"]["sites"]
+
+      expect(sites).to eq [{ "file" => "app/controllers/users_controller.rb", "timing" => "immediate" },
+                           { "file" => "app/models/user.rb", "timing" => "delayed" }]
+    end
+
+    it "reports every removal that matches nothing" do
+      matrix = matrix_with(<<~YAML)
+        remove:
+          - [mails, "Mailer#gone"]
+          - [mails, "Mailer#welcome", sites, { file: app/models/admin.rb }]
+          - [mails, "Mailer#welcome", sites, {}]
+          - [mails, "Mailer#welcome", summary, greeted]
+          - [devise, settings, modules, lockable]
+          - [exports, "rake exports:send"]
+      YAML
+
+      expect(matrix.unmatched_removals).to eq [
+        ["mails", "Mailer#gone"],
+        ["mails", "Mailer#welcome", "sites", { "file" => "app/models/admin.rb" }],
+        ["mails", "Mailer#welcome", "sites", {}],
+        ["mails", "Mailer#welcome", "summary", "greeted"],
+        ["devise", "settings", "modules", "lockable"],
+        ["exports", "rake exports:send"]
+      ]
+      expect(matrix.mail_names).to eq ["Mailer#goodbye", "Mailer#welcome"]
+      expect(matrix.data).not_to have_key(MailMatrix::REMOVE_KEY)
+    end
+
+    it "does not change what was read from #{MailMatrix::FILE}" do
+      matrix_with(<<~YAML)
+        remove:
+          - [mails, "Mailer#welcome", sites, { file: app/models/user.rb }]
+          - [devise, settings, modules, trackable]
+      YAML
+
+      expect(overview["mails"]["Mailer#welcome"]["sites"].size).to eq 2
+      expect(overview["devise"]["settings"]["modules"]).to eq %w[confirmable trackable]
     end
   end
 end

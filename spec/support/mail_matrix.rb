@@ -9,10 +9,30 @@
 # spec. It looks at app/, lib/ and config/.
 module MailMatrix
   FILE = "spec/mail_matrix.yml".freeze
-  # Optional, only on client branches: emails and send sites a client branch
-  # has on top of new-connection. Keeps spec/mail_matrix.yml free of merge
-  # conflicts.
+  # Optional, only on client branches: what a client branch does differently
+  # from new-connection. Keeps spec/mail_matrix.yml free of merge conflicts.
+  #
+  # Everything in the file is added to spec/mail_matrix.yml: new emails, new
+  # send sites of an email, new scheduled jobs. A single value (a status, a
+  # summary) replaces the one from spec/mail_matrix.yml.
+  #
+  # The list under "remove" takes out rows the client branch does not have.
+  # Every entry is the path to a row; its last step names what goes: a key, a
+  # value of a list or the fields that identify a row of a list.
+  #
+  #   remove:
+  #     # an email the branch does not have at all
+  #     - [mails, "Mailer#welcome"]
+  #     # one send site of an email
+  #     - [mails, "Mailer#welcome", sites, { file: app/models/custom/user.rb }]
+  #     # a Devise module the branch switched off
+  #     - [devise, settings, modules, trackable]
+  #
+  # Rows are removed first and added second: to change a row, remove it and
+  # list the new one. An entry under "remove" that matches nothing fails the
+  # suite, so the file cannot go stale.
   CLIENT_FILE = "spec/mail_matrix.client.yml".freeze
+  REMOVE_KEY = "remove".freeze
 
   def self.load
     Matrix.new(read(FILE), read(CLIENT_FILE))
@@ -212,10 +232,12 @@ module MailMatrix
     # A caller without a spec of its own says why: one of the statuses that need no spec.
     CALLER_MARKERS = %w[legacy unreachable].freeze
 
-    attr_reader :data
+    # unmatched_removals: entries under "remove" in the client file that found nothing to remove.
+    attr_reader :data, :unmatched_removals
 
     def initialize(data, client_data = {})
-      @data = deep_merge(data, client_data)
+      @unmatched_removals = []
+      @data = deep_merge(without(data, client_data[REMOVE_KEY]), client_data.except(REMOVE_KEY))
     end
 
     def mails
@@ -291,6 +313,36 @@ module MailMatrix
     end
 
     private
+
+      # The overview without the rows a client branch does not have.
+      def without(data, paths)
+        Array.wrap(paths).each_with_object(data.deep_dup) do |path, kept|
+          *steps, target = Array.wrap(path)
+          container = steps.reduce(kept) { |node, step| node[step] if node.is_a?(Hash) }
+
+          unmatched_removals << path unless remove_from(container, target)
+        end
+      end
+
+      def remove_from(container, target)
+        case container
+        when Hash
+          container.key?(target).tap { container.delete(target) }
+        when Array
+          rows = container.select { |row| same_row?(row, target) }
+
+          rows.any?.tap { container.reject! { |row| rows.include?(row) } }
+        else
+          false
+        end
+      end
+
+      # A row of a list is named by some of its fields, e.g. the file of a send site.
+      def same_row?(row, target)
+        return row == target unless row.is_a?(Hash) && target.is_a?(Hash)
+
+        target.any? && target.all? { |key, value| row[key] == value }
+      end
 
       def deep_merge(base, extra)
         base.merge(extra) do |_, old, new|

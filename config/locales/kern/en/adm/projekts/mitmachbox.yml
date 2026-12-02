@@ -276,9 +276,8 @@ en:
         mitmachbox_results:
           title: Results
           overview_hint: 'All answers to the current questions, from the Mitmachboxen and online.'
+          overview_hint_published: 'All answers to the current questions (published on %{date}), from the Mitmachboxen and online.'
           latency_hint: 'The boxes send in batches, new answers can appear up to one day later.'
-          version_label: Current questions
-          published_at_label: published on %{date}
           count_label: Count
           option_label: Option
           source_device_label: Mitmachbox

@@ -5,36 +5,30 @@
   language_shares = mitmachbox_language_shares(results)
 %>
 <div id="mitmachbox-results-summary" class="mb-5">
-  <div class="d-flex flex-wrap gap-5 mb-3">
-    <div>
-      <p class="kern-title kern-title--medium mb-0"><%= mitmachbox_answers_text(total) %></p>
-      <p class="kern-body kern-body--small kern-body--muted mb-0"><%= mitmachbox_channel_split(results) %></p>
-    </div>
-
-    <div>
-      <p class="kern-title kern-title--medium mb-0"><%= period || "–" %></p>
-      <p class="kern-body kern-body--small kern-body--muted mb-0"><%= t(".period_label") %></p>
-    </div>
-
-    <% if language_shares %>
-      <div>
-        <p class="kern-title kern-title--medium mb-0"><%= language_shares %></p>
-        <p class="kern-body kern-body--small kern-body--muted mb-0"><%= t(filter.active? ? ".languages_label_filtered" : ".languages_label") %></p>
+  <%# The tiles of the evaluation page (phase-key-metrics-card), in the Mitmachbox colours there. %>
+  <% colors = evaluation_phase_palette["ProjektPhase::MitmachboxPhase"] %>
+  <% tiles = [["forum", "fa-comments", mitmachbox_answers_text(total), mitmachbox_channel_split(results)],
+              ["calendar_today", "fa-calendar-day", period || "–", t(".period_label")]] %>
+  <% tiles << ["translate", "fa-language", language_shares, t(filter.active? ? ".languages_label_filtered" : ".languages_label")] if language_shares %>
+  <div class="phase-key-metrics-grid mb-3">
+    <% tiles.each do |icon, fa_icon, value, label| %>
+      <div class="phase-key-metrics-card">
+        <div class="phase-key-metrics-card__icon" style="color: <%= colors[:accent] %>; background: <%= colors[:accent_light] %>;" aria-hidden="true">
+          <span class="phase-key-metrics-card__icon-material material-symbols-outlined"><%= icon %></span>
+          <i class="phase-key-metrics-card__icon-fa fas <%= fa_icon %>"></i>
+        </div>
+        <div class="phase-key-metrics-card__content">
+          <div class="phase-key-metrics-card__value"><%= value %></div>
+          <div class="phase-key-metrics-card__label"><%= label %></div>
+        </div>
       </div>
     <% end %>
   </div>
 
-  <p class="kern-body kern-body--small kern-body--muted mb-0">
-    <%= t("adm.projekts.phases.mitmachbox_results.version_label") %>
-    <% if results.dig("version", "published_at").present? %>
-      (<%= t("adm.projekts.phases.mitmachbox_results.published_at_label",
-             date: l(Time.zone.parse(results["version"]["published_at"]), format: :short)) %>)
-    <% end %>
-  </p>
-
   <% if total.positive? && total < Adm::Projekts::MitmachboxResultsHelper::FEW_RESPONSES %>
-    <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0">
-      <%= t(".few_answers", count: total, n: mitmachbox_number(total), points: mitmachbox_few_answers_points(total)) %>
+    <p class="mmb-few-answers d-flex align-items-start gap-2 kern-body kern-body--small mb-0">
+      <span class="kern-icon kern-icon--info flex-shrink-0" aria-hidden="true"></span>
+      <span><%= t(".few_answers", count: total, n: mitmachbox_number(total), points: mitmachbox_few_answers_points(total)) %></span>
     </p>
   <% end %>
 </div>

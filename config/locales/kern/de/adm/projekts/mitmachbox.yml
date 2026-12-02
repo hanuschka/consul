@@ -278,9 +278,8 @@ de:
         mitmachbox_results:
           title: Ergebnisse
           overview_hint: 'Alle Antworten auf die aktuellen Fragen, über die Mitmachboxen und online.'
+          overview_hint_published: 'Alle Antworten auf die aktuellen Fragen (veröffentlicht am %{date}), über die Mitmachboxen und online.'
           latency_hint: 'Die Boxen übertragen gebündelt, neue Antworten können bis zu einem Tag später erscheinen.'
-          version_label: Aktuelle Fragen
-          published_at_label: veröffentlicht am %{date}
           count_label: Anzahl
           option_label: Antwortoption
           source_device_label: Mitmachbox

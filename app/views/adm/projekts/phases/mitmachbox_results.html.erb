@@ -22,7 +22,11 @@
       <%# Every section of the tab: heading, one muted sentence, then the content; dividers between sections. %>
       <h2 class="kern-title kern-title--small fs-4 mb-2"><%= t(".summary.title") %></h2>
       <p class="kern-body kern-body--muted mb-4">
-        <%= t(".overview_hint") %>
+        <% if @results.dig("version", "published_at").present? %>
+          <%= t(".overview_hint_published", date: l(Time.zone.parse(@results["version"]["published_at"]), format: :short)) %>
+        <% else %>
+          <%= t(".overview_hint") %>
+        <% end %>
         <% unless @results["live_now"] %><%= t(".latency_hint") %><% end %>
       </p>
 

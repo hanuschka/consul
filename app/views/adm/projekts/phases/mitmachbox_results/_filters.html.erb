@@ -1,4 +1,4 @@
-<%# The filters: a GET form to the tab, kern selects in one row. The selects submit on change; the button is for use without JavaScript. The view and the day of the timeline are carried along. mmb-results-filters only marks the form. %>
+<%# The filters: a GET form to the tab, kern selects in one row. The selects submit on change; the button is for use without JavaScript and takes no room otherwise. The view and the day of the timeline are carried along. mmb-results-filters only marks the form. %>
 <%= form_with url: mitmachbox_results_adm_projekts_phase_path(@projekt_phase),
       method: :get,
       class: "mmb-results-filters d-flex flex-wrap align-items-end gap-3 mb-4",
@@ -29,7 +29,7 @@
   <% end %>
 
   <div class="d-flex align-items-center gap-3">
-    <%= kern_button type: :submit, text: t(".submit"), style: :secondary, name: nil %>
+    <noscript><%= kern_button type: :submit, text: t(".submit"), style: :secondary, name: nil %></noscript>
     <% if filter.active? %>
       <%= link_to t(".reset"), mitmachbox_results_path_for(Mitmachbox::ResultsFilter.new), class: "kern-link" %>
     <% end %>

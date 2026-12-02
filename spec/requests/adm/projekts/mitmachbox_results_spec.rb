@@ -178,6 +178,23 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(tab).not_to have_css("#mitmachbox-results-empty")
     end
 
+    it "shows answers, period and languages as tiles of the evaluation page, each once, all inside the summary" do
+      allow(results_resource).to receive(:find).and_return(results.merge("languages" => [{ "language" => "de", "count" => 30 }, { "language" => "tr", "count" => 10 }]))
+
+      summary = tab.find("#mitmachbox-results-summary")
+
+      labels = summary.all(".phase-key-metrics-grid .phase-key-metrics-card__label").map(&:text)
+      expect(labels.size).to eq 3
+      expect(labels.last(2)).to eq ["Zeitraum", "Sprachen"]
+      expect(summary.all(".phase-key-metrics-card__icon").map { |icon| icon[:style] }.uniq).to eq ["color: #0E7490; background: #CFFAFE;"]
+      expect(summary).to have_text("Zeitraum", count: 1)
+      expect(summary).not_to have_text("veröffentlicht am")
+    end
+
+    it "names in the overview hint when the current questions were published" do
+      expect(tab).to have_css("p.kern-body--muted", text: "Alle Antworten auf die aktuellen Fragen (veröffentlicht am 20. November")
+    end
+
     it "titles the language tile plainly without a filter" do
       allow(results_resource).to receive(:find).and_return(results.merge("languages" => [{ "language" => "de", "count" => 30 }, { "language" => "tr", "count" => 10 }]))
 
@@ -323,7 +340,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(form[:method]).to eq "get"
       expect(form[:action]).to eq tab_path
       expect(form["data-action"]).to include "change->shared--auto-submit-form#submit"
-      expect(form).to have_button(t_res("filters.submit"))
+      expect(form).to have_css("noscript button[type=submit]", text: t_res("filters.submit"), visible: :all)
     end
 
     it "offers the reset link only while a filter is set" do

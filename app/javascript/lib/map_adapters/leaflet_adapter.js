@@ -472,9 +472,12 @@ export default class LeafletAdapter extends BaseAdapter {
                       feature.properties?.color ||
                       instance.defaultFeatureColor
         var markerTitle = feature.properties?.feature_category_name || "Kartenmarkierung"
-        return L.marker(latlng, {
-          icon: instance.createMarkerIcon(color, feature.properties?.feature_icon_name, markerTitle, feature)
-        })
+        // A marker that can be moved keeps the colour and symbol of its category,
+        // also where Masterportal markers are plain dots.
+        const iconFeature = editable && !feature.properties?.feature_icon_url ? null : feature
+        const icon = instance.createMarkerIcon(color, feature.properties?.feature_icon_name, markerTitle, iconFeature)
+
+        return L.marker(latlng, { icon })
       },
 
       style(feature) {
@@ -576,16 +579,24 @@ export default class LeafletAdapter extends BaseAdapter {
       return this.masterportalDotIcon(dotColor)
     }
 
+    // The round dot of an entry, centred on its location. Popups open 30px
+    // above the anchor of their marker; the popup anchor brings that down to
+    // the upper edge of the dot.
+    return L.divIcon({
+      className: "map-marker",
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, 15],
+      html: this.markerIconHtml(color, iconName, title)
+    })
+  }
+
+  markerIconHtml(color, iconName, title) {
     color = color || getBrandColor()
     iconName = iconName || "circle"
     title = title || "Kartenmarkierung"
 
-    return L.divIcon({
-      className: "map-marker",
-      iconSize: [30, 30],
-      iconAnchor: [15, 40],
-      html: `<div class="map-icon icon-${iconName}" role="img" aria-label="${title}" title="${title}" style="background-color: ${color}"></div>`
-    })
+    return `<div class="map-icon icon-${iconName}" role="img" aria-label="${title}" title="${title}" style="background-color: ${color}"></div>`
   }
 
   isMasterportalFeature(feature) {
@@ -638,8 +649,10 @@ export default class LeafletAdapter extends BaseAdapter {
     if (!route) return
 
     fetch(route)
-      .then(response => response.json())
+      .then(response => (response.ok ? response.json() : null))
       .then(data => {
+        if (!data) return
+
         const finalOptions = Object.assign({}, popupOptions)
 
         if (resourceType === "masterportal_pin") {

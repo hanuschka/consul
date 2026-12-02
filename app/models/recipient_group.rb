@@ -55,7 +55,7 @@ class RecipientGroup < ApplicationRecord
       end
 
       if access_method == "all_newsletter_subscriber_ids"
-        [User.where(id: user_ids).pluck(:email) + UnregisteredNewsletterSubscriber.all.pluck(:email)]
+        [User.where(id: user_ids).pluck(:email) + UnregisteredNewsletterSubscriber.confirmed.pluck(:email)]
           .flatten.compact.uniq
       else
         User.where(id: user_ids).pluck(:email).compact.uniq

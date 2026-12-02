@@ -5,17 +5,26 @@ App.Utils = {
     return style.getPropertyValue('--brand-color').trim() || '#004a83';
   },
 
-  getLeafletMarkerHTML(color, iconClass, title) {
+  // The round dot of an entry, centred on its location. The popups of the
+  // maps open 30px above the anchor of their marker; the popup anchor brings
+  // that down to the upper edge of the dot.
+  // A rating ({ up, down }) adds the badges of a rated point of interest.
+  getLeafletMarkerHTML(color, iconClass, title, rating) {
+    return L.divIcon({
+      className: "map-marker",
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, 15],
+      html: App.Utils.markerIconHTML(color, iconClass, title) + App.PinRating.badgesHtml(rating)
+    });
+  },
+
+  markerIconHTML(color, iconClass, title) {
     color = color || App.Utils.getBrandColor();
     iconClass = iconClass || "circle";
     title = title || "Kartenmarkierung";
 
-    return L.divIcon({
-      className: "map-marker",
-      iconSize: [30, 30],
-      iconAnchor: [15, 40],
-      html: '<div class="map-icon icon-' + iconClass + '" role="img" aria-label="' + title + '" style="background-color: ' + color + '"></div>'
-    });
+    return '<div class="map-icon icon-' + iconClass + '" role="img" aria-label="' + title + '" style="background-color: ' + color + '"></div>';
   },
 
   getMasterportalDotMarker(color) {
@@ -33,14 +42,43 @@ App.Utils = {
     });
   },
 
-  getVirtualcityMarkerHTML(color, iconClass) {
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 -10 384 522">' +
-                 '<path fill="' + this.hexToRgba(color, 0.8) + '" stroke="#fff" stroke-width="20" d="M172.3 501.7C27 291 0 269.4 0 192 0 86 86 0 192 0s192 86 192 192c0 77.4-27 99-172.3 309.7-9.5 13.8-29.9 13.8-39.5 0z" />' +
-              '</svg>';
+  // The round dot as an element for Mapbox markers, centred on its location.
+  markerElement(color, iconClass, title) {
+    var element = document.createElement("div");
+    element.className = "map-marker";
+    element.innerHTML = App.Utils.markerIconHTML(color, iconClass, title);
+    return element;
+  },
 
-    var encodedSvg = btoa(unescape(encodeURIComponent(svg)));
+  // A round dot with a white ring in the given colour, as an image for 3D maps. With the hex
+  // code of a Font Awesome symbol it carries that symbol, like the dots on the other maps.
+  // ES-module twin: dotMarkerImage in app/javascript/lib/map_adapters/map_utils.js.
+  getVirtualcityMarkerHTML(color, iconUnicode) {
+    var size = 30;
+    var canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    var context = canvas.getContext("2d");
 
-    return 'data:image/svg+xml;base64,' + encodedSvg;
+    context.beginPath();
+    context.arc(size / 2, size / 2, 13, 0, 2 * Math.PI);
+    context.fillStyle = "#ffffff";
+    context.fill();
+    context.beginPath();
+    context.arc(size / 2, size / 2, 10, 0, 2 * Math.PI);
+    context.fillStyle = color || App.Utils.getBrandColor();
+    context.fill();
+
+    var font = "900 11px 'Font Awesome 5 Free'";
+    if (iconUnicode && document.fonts && document.fonts.check(font)) {
+      context.font = font;
+      context.fillStyle = "#ffffff";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(String.fromCharCode(parseInt(iconUnicode, 16)), size / 2, size / 2);
+    }
+
+    return canvas.toDataURL("image/png");
   },
 
   hexToRgba(hex, alpha) {

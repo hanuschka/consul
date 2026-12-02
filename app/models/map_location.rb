@@ -1,5 +1,6 @@
 class MapLocation < ApplicationRecord
-  MAP_POPUP_STANDARD_IMAGE_SIZE = [250, 170].freeze
+  # Twice the size the popup card shows the image in, so it stays sharp on dense screens.
+  MAP_POPUP_STANDARD_IMAGE_SIZE = [560, 320].freeze
   RESOURCE_TYPE_MAPPING = {
     Projekt: "projekt",
     ProjektPhase: "projekt_phase",

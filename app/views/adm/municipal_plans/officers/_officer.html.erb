@@ -1,6 +1,15 @@
 <tr class="kern-table__row" id="<%= dom_id(officer) %>">
   <th scope="row" class="kern-table__header" data-field="name"><%= officer.name %></th>
   <td class="kern-table__cell" data-field="email"><%= officer.user&.email %></td>
+  <td class="kern-table__cell" data-field="manage_all">
+    <% if officer.persisted? %>
+      <%= render Adm::AttributeEditors::BooleanComponent.new(
+        officer,
+        :manage_all?,
+        path: toggle_manage_all_adm_municipal_plans_officer_path(officer)
+      ) %>
+    <% end %>
+  </td>
   <td class="kern-table__cell">
     <% if officer.persisted? %>
       <%= render Kern::Table::ActionsComponent.new do |actions| %>

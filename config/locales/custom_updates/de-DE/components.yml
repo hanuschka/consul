@@ -66,6 +66,6 @@ de:
       contact_person_component:
         title: "Ansprechperson"
         phone: "Telefon"
-        email: "E-Mail"
-        write: "schreiben"
-        email_to_name: "E-Mail an %{name}"
+        website: "Website"
+        write_email: "E-Mail schreiben"
+        to_name: "an %{name}"

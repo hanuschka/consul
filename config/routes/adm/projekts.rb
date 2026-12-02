@@ -141,6 +141,7 @@ namespace :adm do
         post :send_notifications, on: :collection
       end
       resources :projekt_point_of_interest_categories, except: %i[index show]
+      resources :projekt_point_of_interest_pins, only: %i[new create edit update]
       resources :milestones, controller: "milestones/phases", except: %i[index show]
       resources :progress_bars, controller: "progress_bars/phases", except: %i[index show]
       resources :legislation_draft_versions, except: %i[index show] do
@@ -267,6 +268,8 @@ namespace :adm do
       resource :from_file, only: [:new, :create], controller: "from_files"
       resource :from_url, only: [:new, :create], controller: "from_urls"
       resource :from_consul_projekt, only: [:new, :create], controller: "from_consul_projekts"
+      resources :prompts, controller: "prompts"
+      resource :guidelines, only: [:update], controller: "guidelines"
     end
 
     resources :imports, only: [:index, :show, :destroy],

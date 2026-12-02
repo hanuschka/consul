@@ -4,19 +4,21 @@ class Adm::Offers::MenuComponent < Adm::BaseMenuComponent
   end
 
   def menu_items
-    [offers_item, imports_item, categories_item, providers_item, managers_item, settings_item].compact
+    # Same order as the other areas: Home, Team, Konfiguration, then the area's own items.
+    [home_item, managers_item, settings_item, categories_item, providers_item, imports_item].compact
   end
 
   private
 
-    def offers_item
+    # The start page of the area, with the table of offers on it.
+    def home_item
       return unless Adm::Offers::OfferPolicy.new(current_user, nil).index?
 
       {
-        label: t("adm.offers.menu.items.offers"),
-        icon: Adm::Section::ICONS["offers"][:material],
+        label: t("adm.offers.menu.items.home"),
+        icon: "home",
         path: adm_offers_root_path,
-        active_pattern: %r{\A/adm/offers(/\d+(/.*)?)?\z}
+        active_pattern: %r{\A/adm/offers(/list|/\d+(/.*)?)?\z}
       }
     end
 
@@ -47,7 +49,7 @@ class Adm::Offers::MenuComponent < Adm::BaseMenuComponent
 
       {
         label: t("adm.offers.menu.items.providers"),
-        icon: "badge",
+        icon: "storefront",
         path: adm_offers_providers_path,
         active_prefix: "/adm/offers/providers"
       }
@@ -58,7 +60,7 @@ class Adm::Offers::MenuComponent < Adm::BaseMenuComponent
 
       {
         label: t("adm.offers.menu.items.managers"),
-        icon: "admin_panel_settings",
+        icon: "badge",
         path: adm_offers_managers_path,
         active_prefix: "/adm/offers/managers"
       }

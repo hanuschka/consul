@@ -87,6 +87,7 @@ en:
         provider: "Provider"
         provider_id: "Provider"
         expires_on: "Expiry date"
+        location_type: "Type of location"
       offer/provider:
         name: "Name"
         email_list: "E-mail addresses"

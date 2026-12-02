@@ -1,9 +1,6 @@
 (function() {
   "use strict";
 
-  // Leaflet anchors the 30px marker 40px below its top edge, so the circle floats
-  // 10px above the actual coordinate. Mapbox markers are offset to match.
-  var MARKER_LIFT = 10;
   var MAP_WAIT_INTERVAL = 50;
   var MAP_WAIT_ATTEMPTS = 200;
 
@@ -146,8 +143,7 @@
 
         var marker = new mapboxgl.Marker({
           element: element,
-          anchor: "bottom",
-          offset: [0, -MARKER_LIFT]
+          anchor: "center"
         }).setLngLat([longitude, latitude]).addTo(state.map);
 
         state.markers.push(marker);

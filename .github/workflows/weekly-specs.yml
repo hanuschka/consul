@@ -1,0 +1,256 @@
+name: Weekly specs on new-connection
+
+# Runs every Monday 01:17 UTC. The run always finishes green and the public
+# log shows no results: failures go only to Jira (CON) through an Automation
+# incoming webhook. Secrets: JIRA_WEBHOOK_URL, JIRA_WEBHOOK_SECRET.
+
+on:
+  schedule:
+    - cron: "17 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-specs
+  cancel-in-progress: true
+
+jobs:
+  rspec:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      RAILS_ENV: test
+      TZ: Europe/Berlin
+
+    steps:
+      - id: checkout
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: new-connection
+
+      - id: system
+        name: Install system packages
+        continue-on-error: true
+        run: sudo apt-get update && sudo apt-get install -y imagemagick libpq-dev libgeos-dev
+
+      - id: ruby
+        uses: ruby/setup-ruby@v1
+        continue-on-error: true
+        with:
+          bundler-cache: true
+          cache-version: 1
+
+      - id: node
+        uses: actions/setup-node@v4
+        continue-on-error: true
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - id: assets
+        name: Build /adm assets
+        continue-on-error: true
+        run: |
+          npm ci
+          npm run build
+          npm run build:css
+
+      - id: config
+        name: Write config files
+        continue-on-error: true
+        run: |
+          cat > config/database.yml <<'YAML'
+          test:
+            adapter: postgresql
+            encoding: unicode
+            host: localhost
+            username: postgres
+            password: postgres
+            pool: 5
+            database: consul_test
+          YAML
+          cp config/secrets.yml.example config/secrets.yml
+          cat >> config/secrets.yml <<'YAML'
+
+          test:
+            secret_key_base: "weekly-specs-dummy-secret-key-base-00000000000000000000000000000000000000000"
+            server_name: "localhost"
+            force_ssl: false
+            delay_jobs: false
+            email_interceptor_recipients: ""
+            http_basic_username: ""
+            http_basic_password: ""
+            authentication_logs: false
+            devise_lockable: false
+            managers_url: ""
+            managers_application_key: ""
+            multitenancy: false
+            swagger_host_url: "http://localhost:3000"
+            security:
+              last_sign_in: false
+              password_complexity: false
+              devise_confirm_within_days: 3
+              devise_timeout_in_minutes: 30
+            <<: *maps
+            <<: *mapbox
+            <<: *masterportal
+            <<: *apis
+            <<: *dt
+            <<: *ai
+            <<: *mitmachbox
+            <<: *deepl
+            <<: *kobil
+            <<: *whatsapp
+          YAML
+
+      - id: database
+        name: Prepare database
+        continue-on-error: true
+        run: bin/rails db:create db:schema:load
+
+      # No spec output reaches the public log: progress and JSON go to files.
+      - id: rspec
+        name: Run specs
+        if: steps.database.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          bundle exec rspec \
+            --format progress --out rspec.log \
+            --format json --out rspec.json > /dev/null 2>&1 || true
+          echo "Specs finished."
+
+      - name: Report to Jira
+        if: always()
+        env:
+          WEBHOOK_URL: ${{ secrets.JIRA_WEBHOOK_URL }}
+          WEBHOOK_SECRET: ${{ secrets.JIRA_WEBHOOK_SECRET }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SETUP_OUTCOMES: >-
+            checkout=${{ steps.checkout.outcome }}
+            system_packages=${{ steps.system.outcome }}
+            ruby=${{ steps.ruby.outcome }}
+            node=${{ steps.node.outcome }}
+            asset_build=${{ steps.assets.outcome }}
+            config_files=${{ steps.config.outcome }}
+            database=${{ steps.database.outcome }}
+        run: |
+          set +e
+          DATE=$(date +%Y-%m-%d)
+          HEAD=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+          FOOTER=$(printf '%s\n' \
+            "" \
+            "New behaviour and fixes should be covered by RSpec specs." \
+            "" \
+            "h2. Dependencies" \
+            "Please check:" \
+            "* Whether a spec fails only in CI (time zone, missing secrets, order dependence) or because of a real regression." \
+            "* Specs of /adm and the public site separately, both use their own asset builds.")
+
+          FAILED_STEP=""
+          for outcome in $SETUP_OUTCOMES; do
+            if [ "${outcome#*=}" = "failure" ]; then FAILED_STEP=${outcome%%=*}; break; fi
+          done
+
+          if [ -n "$FAILED_STEP" ]; then
+            SUMMARY="[Technical improvement] Weekly spec run on new-connection stops at setup step ${FAILED_STEP} (${DATE})"
+            BODY=$(printf '%s\n' \
+              "*Requested by:* Technical" \
+              "*Instance:* new-connection (all instances)" \
+              "*Release:* open" \
+              "" \
+              "The weekly spec run on ${DATE} (commit ${HEAD}) stopped at the setup step ${FAILED_STEP}, so no specs ran. The setup log is in the run: ${RUN_URL}" \
+              "" \
+              "We need the weekly spec run to get through setup and run all specs again." \
+              "" \
+              "h2. To do" \
+              "* Fix the setup step ${FAILED_STEP} in .github/workflows/weekly-specs.yml or in the code it builds." \
+              "" \
+              "*Visible to users*" \
+              "* Nothing." \
+              "" \
+              "h2. Acceptance Criteria" \
+              "* [ ] A manual run of the weekly spec workflow gets past ${FAILED_STEP} and runs the specs." \
+              "$FOOTER")
+          elif [ ! -s rspec.json ]; then
+            SUMMARY="[Technical improvement] Weekly spec run on new-connection crashes before reporting results (${DATE})"
+            TAIL=$(tail -30 rspec.log 2>/dev/null | cut -c1-200)
+            BODY=$(printf '%s\n' \
+              "*Requested by:* Technical" \
+              "*Instance:* new-connection (all instances)" \
+              "*Release:* open" \
+              "" \
+              "The weekly spec run on ${DATE} (commit ${HEAD}) ended without a result file. Last lines of the RSpec output:" \
+              "{noformat}" "${TAIL:-no output}" "{noformat}" \
+              "" \
+              "We need RSpec to run through and report its results." \
+              "" \
+              "h2. To do" \
+              "* Find and fix what stops RSpec before it writes its results." \
+              "" \
+              "*Visible to users*" \
+              "* Nothing." \
+              "" \
+              "h2. Acceptance Criteria" \
+              "* [ ] A manual run of the weekly spec workflow finishes RSpec and writes a result file." \
+              "$FOOTER")
+          else
+            FAILURES=$(jq '.summary.failure_count' rspec.json)
+            OUTSIDE=$(jq '.summary.errors_outside_of_examples_count // 0' rspec.json)
+            EXAMPLES=$(jq '.summary.example_count' rspec.json)
+            if [ "$FAILURES" = "0" ] && [ "$OUTSIDE" = "0" ]; then
+              echo "Done."
+              exit 0
+            fi
+            LIST=$(jq -r '[.examples[] | select(.status == "failed")
+                | "rspec ./\(.file_path | ltrimstr("./")):\(.line_number)  \((.exception.message // "") | gsub("[[:space:]]+"; " ") | .[0:140])"]
+                | (.[0:80] | join("\n")) + (if length > 80 then "\n… and \(length - 80) more" else "" end)' rspec.json)
+            SUMMARY="[Technical improvement] Fix ${FAILURES} failing specs on new-connection (${DATE})"
+            BODY=$(printf '%s\n' \
+              "*Requested by:* Technical" \
+              "*Instance:* new-connection (all instances)" \
+              "*Release:* open" \
+              "" \
+              "The weekly spec run on ${DATE} (commit ${HEAD}) finished with ${EXAMPLES} examples, ${FAILURES} failures and ${OUTSIDE} errors outside examples." \
+              "" \
+              "We need every spec on new-connection to pass in the weekly run." \
+              "" \
+              "h2. To do" \
+              "* Fix the code or the spec for each failing spec below; remove a spec only when the behaviour it tests no longer exists." \
+              "{noformat}" "${LIST}" "{noformat}" \
+              "" \
+              "*Visible to users*" \
+              "* Nothing." \
+              "" \
+              "h2. Acceptance Criteria" \
+              "* [ ] Every spec listed above passes on new-connection, or is removed with the reason in a comment on this ticket." \
+              "* [ ] The next weekly spec run lists none of these specs." \
+              "$FOOTER")
+          fi
+
+          jq -n --arg summary "$SUMMARY" --arg description "$BODY" \
+            '{summary: $summary, description: $description}' \
+            | curl -s -o /dev/null -X POST "$WEBHOOK_URL" \
+                -H "Content-Type: application/json" \
+                -H "X-Automation-Webhook-Token: ${WEBHOOK_SECRET}" \
+                -d @-
+          echo "Done."
+          exit 0

@@ -24,6 +24,7 @@ class Polls::Questions::AnswersComponent < ApplicationComponent
 
     else
       classes.push("regular")
+      classes.push("answers-in-columns") if question&.show_answers_in_columns?
     end
 
     classes.join(" ")

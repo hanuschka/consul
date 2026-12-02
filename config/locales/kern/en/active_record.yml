@@ -57,6 +57,7 @@ en:
         answer_mandatory: Required question
         show_images: Show images on answer options
         randomize_answers: Randomize answer order
+        answers_in_columns: Show answers in columns
         randomize_position: Randomize question position
         contextualize_by_poll_question_id: Contextualization
       votation_type:

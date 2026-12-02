@@ -31,4 +31,24 @@ FactoryBot.define do
   factory :offer_manager do
     user
   end
+
+  factory :valuator do
+    user
+  end
+
+  factory :landing_page_manager do
+    user
+  end
+
+  factory :officing_manager do
+    user
+  end
+
+  factory :deficiency_report_manager do
+    user
+  end
+
+  factory :idea_manager do
+    user
+  end
 end

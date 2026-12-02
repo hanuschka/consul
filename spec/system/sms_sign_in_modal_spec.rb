@@ -11,13 +11,13 @@ describe "Signing in with an SMS code in the modal", type: :system do
   end
 
   before do
-    set_setting("extended_feature.general.sms_login", true)
     Sms::Adapters::Log.deliveries.clear
 
     phase = proposal.projekt_phase
     phase.update!(active: true, start_date: 1.day.ago, end_date: 1.day.from_now)
     phase.projekt.update!(activated: true)
     ProjektPhaseSetting.create!(projekt_phase: phase, key: "feature.resource.show_comments", value: "active")
+    ProjektPhaseSetting.create!(projekt_phase: phase, key: "feature.general.sms_login", value: "active")
   end
 
   it "signs the visitor in and stays on the page" do

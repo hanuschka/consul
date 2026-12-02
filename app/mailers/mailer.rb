@@ -46,18 +46,6 @@ class Mailer < ApplicationMailer
     end
   end
 
-  def email_verification(user, recipient, token, document_type, document_number)
-    @user = user
-    @email_to = recipient
-    @token = token
-    @document_type = document_type
-    @document_number = document_number
-
-    with_user(user) do
-      mail(to: @email_to, subject: t("mailers.email_verification.subject"))
-    end
-  end
-
   def direct_message_for_receiver(direct_message)
     @direct_message = direct_message
     @receiver = @direct_message.receiver

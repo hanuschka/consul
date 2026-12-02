@@ -308,6 +308,11 @@ User.class_eval do
     municipal_plan_officer.present?
   end
 
+  # An officer with management rights runs the Vorhabenliste area like an administrator.
+  def municipal_plan_manager?
+    municipal_plan_officer&.manage_all? || false
+  end
+
   def idea_officer?
     idea_officer.present?
   end

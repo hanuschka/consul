@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_26_170152) do
+ActiveRecord::Schema.define(version: 2026_12_02_090000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
@@ -1969,6 +1969,7 @@ ActiveRecord::Schema.define(version: 2026_11_26_170152) do
     t.bigint "user_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.boolean "manage_all", default: false, null: false
     t.index ["user_id"], name: "index_municipal_plan_officers_on_user_id", unique: true
   end
 
@@ -2194,6 +2195,7 @@ ActiveRecord::Schema.define(version: 2026_11_26_170152) do
     t.datetime "suspended_at"
     t.date "expires_on"
     t.datetime "deactivated_at"
+    t.string "location_type", default: "on_site", null: false
     t.index ["author_id"], name: "index_offers_on_author_id"
     t.index ["provider_id"], name: "index_offers_on_provider_id"
     t.index ["review_status"], name: "index_offers_on_review_status"
@@ -2435,6 +2437,7 @@ ActiveRecord::Schema.define(version: 2026_11_26_170152) do
     t.bigint "context_id"
     t.boolean "randomize_answers", default: false, null: false
     t.boolean "randomize_position", default: false, null: false
+    t.boolean "answers_in_columns", default: false, null: false
     t.index ["author_id"], name: "index_poll_questions_on_author_id"
     t.index ["context_id"], name: "index_poll_questions_on_context_id"
     t.index ["contexted_clone_of_poll_question_id"], name: "index_poll_questions_on_contexted_clone_of_poll_question_id"
@@ -2653,6 +2656,16 @@ ActiveRecord::Schema.define(version: 2026_11_26_170152) do
     t.text "admin_emails"
     t.boolean "registration_enabled", default: false, null: false
     t.index ["projekt_phase_id"], name: "index_projekt_events_on_projekt_phase_id"
+  end
+
+  create_table "projekt_import_prompts", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "body", null: false
+    t.bigint "user_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index "lower((name)::text)", name: "index_projekt_import_prompts_on_lower_name", unique: true
+    t.index ["user_id"], name: "index_projekt_import_prompts_on_user_id"
   end
 
   create_table "projekt_imports", force: :cascade do |t|
@@ -2928,6 +2941,7 @@ ActiveRecord::Schema.define(version: 2026_11_26_170152) do
     t.bigint "projekt_point_of_interest_pin_id", null: false
     t.string "locale", null: false
     t.text "description"
+    t.string "title"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["locale"], name: "index_projekt_point_of_interest_pin_translations_on_locale"
@@ -2943,6 +2957,11 @@ ActiveRecord::Schema.define(version: 2026_11_26_170152) do
     t.bigint "masterportal_pin_id"
     t.string "external_source"
     t.string "external_id"
+    t.string "address"
+    t.boolean "created_by_staff", default: false, null: false
+    t.integer "cached_votes_total", default: 0, null: false
+    t.integer "cached_votes_up", default: 0, null: false
+    t.integer "cached_votes_down", default: 0, null: false
     t.index ["author_id"], name: "index_projekt_point_of_interest_pins_on_author_id"
     t.index ["masterportal_pin_id"], name: "index_projekt_point_of_interest_pins_on_masterportal_pin_id"
     t.index ["projekt_phase_id", "external_source", "external_id"], name: "index_poi_pins_on_phase_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
@@ -3770,6 +3789,7 @@ ActiveRecord::Schema.define(version: 2026_11_26_170152) do
     t.string "unsubscribe_token"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_unregistered_newsletter_subscribers_on_email", unique: true
   end
 
   create_table "user_individual_group_values", force: :cascade do |t|

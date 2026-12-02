@@ -66,6 +66,23 @@ describe CoverVideos::ProcessService do
     expect(streams_of(cover_video)["video"]).to include("width" => 1280, "height" => 720)
   end
 
+  it "removes the recording location from the video" do
+    path = recording(
+      "IMG_0002.MOV",
+      size: "320x240",
+      video: ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-metadata", "location=+52.5200+013.4050/"]
+    )
+
+    cover_video = upload(path, "video/quicktime")
+    tags = cover_video.attachment.open do |file|
+      output, = Open3.capture2("ffprobe", "-v", "error", "-print_format", "json", "-show_format", file.path)
+      JSON.parse(output).dig("format", "tags").to_h
+    end
+
+    expect(cover_video).to be_ready
+    expect(tags.keys.grep(/location/)).to be_empty
+  end
+
   it "marks a broken file as failed and reports it without the file name" do
     path = File.join(dir, "Mein Video.mp4")
     File.binwrite(path, Random.bytes(2048))

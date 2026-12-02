@@ -2,7 +2,7 @@ class CoverVideos::ProcessJob < ApplicationJob
   queue_as :default
 
   self.max_run_time = 20.minutes
-  self.max_attempts = 1
+  self.max_attempts = 3
 
   discard_on ActiveJob::DeserializationError
 

@@ -54,7 +54,7 @@ class CoverVideos::ProcessService < ApplicationService
     def convert(input_path, output_path, arguments)
       result = GuardedCommand.run(
         "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", input_path,
-        "-map", "0:v:0", "-map", "0:a:0?", *arguments,
+        "-map", "0:v:0", "-map", "0:a:0?", "-map_metadata", "-1", "-map_chapters", "-1", *arguments,
         "-movflags", "+faststart", output_path,
         timeout: CONVERT_TIMEOUT, memory_limit: MEMORY_LIMIT
       )

@@ -65,7 +65,7 @@
       var acceptedTypes = component.dataset.acceptedTypes.split(",");
       var acceptedExtensions = component.dataset.acceptedExtensions.split(",");
       var extension = (file.name || "").split(".").pop().toLowerCase();
-      var validType = file.type ? acceptedTypes.indexOf(file.type) !== -1 : acceptedExtensions.indexOf(extension) !== -1;
+      var validType = acceptedTypes.indexOf(file.type) !== -1 || acceptedExtensions.indexOf(extension) !== -1;
 
       if (!validType) {
         return component.dataset.typeError;

@@ -8,17 +8,9 @@
   padding: 0.25rem;
 }
 
-// The year's figures as stat pills, the years beside them as one bar of the
-// same height and look.
-.mmb-instance-loan-stats__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 0.5rem 1rem;
-
-  .adm-dashboard__stat-pills {
-    margin-bottom: 0;
-  }
+// The years as one bar in the look of the stat pills, above the year's figures.
+.mmb-instance-loan-stats .adm-dashboard__stat-pills {
+  margin-bottom: 0;
 }
 
 .mmb-instance-years {

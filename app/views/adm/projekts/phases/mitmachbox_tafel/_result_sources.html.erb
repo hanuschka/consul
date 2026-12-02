@@ -5,7 +5,7 @@
     <% sources.each do |source| %>
       <div class="kern-form-check mb-2">
         <%= check_box_tag "survey_ids[]", source["survey_id"], source["selected"].present?,
-              id: "result_source_#{source['survey_id']}", class: "kern-form-check__input" %>
+              id: "result_source_#{source['survey_id']}", class: "kern-form-check__checkbox" %>
         <%= label_tag "result_source_#{source['survey_id']}", source["title"].to_s, class: "kern-label" %>
       </div>
     <% end %>

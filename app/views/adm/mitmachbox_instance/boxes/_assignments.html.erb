@@ -9,7 +9,8 @@
     the admin, typed in and stored nowhere in Consul. %>
 <% scope = "adm.mitmachbox_instance.boxes" %>
 <section class="mb-5" aria-labelledby="mmb-instance-assignments-title">
-  <h2 id="mmb-instance-assignments-title" class="kern-heading-medium mb-3"><%= t("#{scope}.assignments") %></h2>
+  <h2 id="mmb-instance-assignments-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.assignments") %></h2>
+  <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.assignments_hint") %></p>
 
   <% if assignments.nil? %>
     <%= render "adm/mitmachbox_instance/unavailable" %>

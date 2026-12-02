@@ -2,7 +2,8 @@
 
 <div class="kern-container my-3 mmb-instance">
   <section class="mb-5" aria-labelledby="mmb-instance-alerts">
-    <h2 id="mmb-instance-alerts" class="kern-heading-medium mb-3"><%= t("adm.mitmachbox_instance.alerts.title") %></h2>
+    <h2 id="mmb-instance-alerts" class="kern-title kern-title--small fs-4 mb-2"><%= t("adm.mitmachbox_instance.alerts.title") %></h2>
+    <p class="kern-body kern-body--muted mb-4"><%= t("adm.mitmachbox_instance.alerts.hint") %></p>
 
     <% if @alerts.nil? %>
       <%= render "adm/mitmachbox_instance/unavailable" %>
@@ -16,6 +17,8 @@
       </ul>
     <% end %>
   </section>
+
+  <hr class="kern-divider mb-5" aria-hidden="true" />
 
   <%= render "adm/mitmachbox_instance/alerts/notifications", settings: @notification_settings %>
 </div>

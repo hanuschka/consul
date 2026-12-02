@@ -31,7 +31,7 @@
               <% stock.each_with_index do |key, index| %>
                 <div class="kern-form-check mb-2">
                   <%= radio_button_tag "backdrop", key, backdrops["current"] == key, id: "result_backdrop_#{index}",
-                        class: "kern-form-check__input" %>
+                        class: "kern-form-check__radio" %>
                   <%= label_tag "result_backdrop_#{index}", known.include?(key) ? t("#{scope}.backdrops.#{key}") : key,
                         class: "kern-label" %>
                 </div>

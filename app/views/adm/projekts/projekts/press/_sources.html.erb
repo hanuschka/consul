@@ -19,7 +19,7 @@
         <% selectable.each do |phase| %>
           <div class="kern-form-check mb-2">
             <%= check_box_tag "phase_ids[]", phase.id, selected.include?(phase),
-                  id: "press_phase_#{phase.id}", class: "kern-form-check__input" %>
+                  id: "press_phase_#{phase.id}", class: "kern-form-check__checkbox" %>
             <%= label_tag "press_phase_#{phase.id}", phase.title.to_s, class: "kern-label" %>
           </div>
         <% end %>

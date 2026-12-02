@@ -1,16 +1,5 @@
-// The instance page /adm/mitmachbox: figures of a running survey and the
-// 14-day answer trend as plain CSS bars (the bar height is set inline).
-.mmb-instance-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 1rem;
-  margin: 0;
-
-  dd {
-    margin: 0;
-  }
-}
-
+// The instance page /adm/mitmachbox: the 14-day answer trend as plain CSS
+// bars (the bar height is set inline).
 .mmb-instance-trend__days {
   display: flex;
   align-items: flex-end;

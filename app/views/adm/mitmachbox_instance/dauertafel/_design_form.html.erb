@@ -8,26 +8,44 @@
 <% palette = @dauertafel.is_a?(Hash) && @dauertafel["palette"].is_a?(Hash) ? @dauertafel["palette"] : {} %>
 <% swatches = palette.values.select { |value| value.is_a?(String) && value.match?(/\A#\h{6}\z/) }.uniq %>
 <% counter_template = t("#{tafel_scope}.fields.counter", count: "%{count}", max: "%{max}") %>
+<% current_direction = directions.find { |direction| direction["key"] == form_values["template"] } %>
+<% direction_label = ->(direction) { direction["label"].is_a?(String) && direction["label"].present? ? direction["label"] : direction["key"] } %>
+<% legend = "kern-title kern-title--small fs-4 mb-2" %>
 
 <%= form_with url: adm_mitmachbox_dauertafel_path, method: :patch, id: "mmb-instance-dauertafel-design",
       class: "mb-5", data: { turbo: false } do %>
-  <fieldset class="kern-fieldset mb-4">
-    <legend class="kern-title kern-title--small mb-3"><%= t("#{scope}.fields.template") %></legend>
+  <%# Folded to the chosen template like the style on the Tafel tab of a phase; open while none is chosen. %>
+  <fieldset class="kern-fieldset mb-5">
+    <legend class="<%= legend %>"><%= t("#{scope}.fields.template") %></legend>
+    <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.fields.template_hint") %></p>
     <% if directions.any? %>
-      <div class="kern-fieldset__body mmb-instance-templates">
+      <div class="kern-accordion-group">
+        <details class="kern-accordion" <%= "open" unless current_direction %>>
+          <summary class="kern-accordion__header">
+            <span class="kern-label">
+              <span data-dauertafel-template-label><%= current_direction ? direction_label.call(current_direction) : t("#{tafel_scope}.style.choose") %></span>
+              · <%= t("#{tafel_scope}.style.change") %>
+            </span>
+          </summary>
+          <div class="kern-accordion__body">
+      <div class="kern-fieldset__body mmb-instance-templates"
+           onchange="if (event.target.dataset.label) this.closest('details').querySelector('[data-dauertafel-template-label]').textContent = event.target.dataset.label;">
         <% directions.each do |direction| %>
           <% key = direction["key"] %>
-          <% label = direction["label"].is_a?(String) && direction["label"].present? ? direction["label"] : key %>
+          <% label = direction_label.call(direction) %>
           <% description = direction["description"].is_a?(String) ? direction["description"] : "" %>
           <% description_id = "dauertafel_template_#{key.parameterize}_description" %>
           <div class="kern-form-check">
             <%= radio_button_tag "dauertafel[template]", key, form_values["template"] == key,
                   id: "dauertafel_template_#{key}", class: "kern-form-check__radio",
-                  aria: { describedby: description_id } %>
+                  aria: { describedby: description_id }, data: { label: label } %>
             <%= label_tag "dauertafel_template_#{key}", label, class: "kern-label" %>
             <p id="<%= description_id %>" class="kern-body kern-body--small mb-2 mmb-form-check__description"><%= description %></p>
           </div>
         <% end %>
+      </div>
+          </div>
+        </details>
       </div>
     <% else %>
       <%= hidden_field_tag "dauertafel[template]", form_values["template"], id: nil %>
@@ -35,38 +53,11 @@
     <% end %>
   </fieldset>
 
-  <% if swatches.any? %>
-    <div class="mb-4">
-      <p class="kern-label mb-1"><%= t("#{scope}.fields.palette") %></p>
-      <ul class="mmb-instance-palette" aria-label="<%= t("#{scope}.fields.palette") %>">
-        <% swatches.each do |hex| %>
-          <li><span class="mmb-instance-palette__swatch" style="background-color: <%= hex %>;" title="<%= hex %>"></span><span class="kern-body--small"><%= hex %></span></li>
-        <% end %>
-      </ul>
-      <p class="kern-body kern-body--small kern-body--muted mb-0"><%= t("#{scope}.fields.palette_hint") %></p>
-    </div>
-  <% end %>
+  <hr class="kern-divider mb-5" aria-hidden="true" />
 
-  <% if texts %>
-    <% %w[kopfzeile claim].each do |key| %>
-      <% value = form_values[key].to_s %>
-      <% max = dauertafel_limit(key) %>
-      <div class="mb-4" data-controller="adm--mitmachbox-counter"
-           data-adm--mitmachbox-counter-max-value="<%= max %>"
-           data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
-        <%= label_tag "dauertafel_#{key}", t("#{scope}.fields.#{key}"), class: "kern-label" %>
-        <%= text_field_tag "dauertafel[#{key}]", value, id: "dauertafel_#{key}", maxlength: max,
-              required: key == "kopfzeile", class: "kern-form-input__input",
-              data: { "adm--mitmachbox-counter-target": "input", action: "input->adm--mitmachbox-counter#update" } %>
-        <% if max %>
-          <p class="kern-body kern-body--small mt-1 mb-0" data-adm--mitmachbox-counter-target="output"><%= t("#{tafel_scope}.fields.counter", count: value.length, max: max) %></p>
-        <% end %>
-      </div>
-    <% end %>
-  <% end %>
-
-  <fieldset class="kern-fieldset mb-4">
-    <legend class="kern-title kern-title--small mb-3"><%= t("#{scope}.fields.brand_colors") %></legend>
+  <fieldset class="kern-fieldset mb-5">
+    <legend class="<%= legend %>"><%= t("#{scope}.fields.brand_colors") %></legend>
+    <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.fields.brand_colors_hint") %></p>
     <% %w[primary secondary].each do |key| %>
       <div class="mb-3" data-controller="adm--mitmachbox-color">
         <%= label_tag "dauertafel_#{key}", t("#{tafel_scope}.colors.#{key}"), class: "kern-label" %>
@@ -80,7 +71,43 @@
         </div>
       </div>
     <% end %>
+
+    <% if swatches.any? %>
+      <div class="mt-4">
+        <p class="kern-label mb-1"><%= t("#{scope}.fields.palette") %></p>
+        <ul class="mmb-instance-palette" aria-label="<%= t("#{scope}.fields.palette") %>">
+          <% swatches.each do |hex| %>
+            <li><span class="mmb-instance-palette__swatch" style="background-color: <%= hex %>;" title="<%= hex %>"></span><span class="kern-body--small"><%= hex %></span></li>
+          <% end %>
+        </ul>
+        <p class="kern-body kern-body--small kern-body--muted mb-0"><%= t("#{scope}.fields.palette_hint") %></p>
+      </div>
+    <% end %>
   </fieldset>
+
+  <% if texts %>
+    <hr class="kern-divider mb-5" aria-hidden="true" />
+
+    <fieldset class="kern-fieldset mb-5">
+    <legend class="<%= legend %>"><%= t("#{scope}.fields.texts") %></legend>
+    <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.fields.texts_hint") %></p>
+    <% %w[kopfzeile claim].each do |key| %>
+      <% value = form_values[key].to_s %>
+      <% max = dauertafel_limit(key) %>
+      <div class="kern-form-input mb-4" data-controller="adm--mitmachbox-counter"
+           data-adm--mitmachbox-counter-max-value="<%= max %>"
+           data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
+        <%= label_tag "dauertafel_#{key}", t("#{scope}.fields.#{key}"), class: "kern-label" %>
+        <%= text_field_tag "dauertafel[#{key}]", value, id: "dauertafel_#{key}", maxlength: max,
+              required: key == "kopfzeile", class: "kern-form-input__input",
+              data: { "adm--mitmachbox-counter-target": "input", action: "input->adm--mitmachbox-counter#update" } %>
+        <% if max %>
+          <p class="kern-body kern-body--small mt-1 mb-0" data-adm--mitmachbox-counter-target="output"><%= t("#{tafel_scope}.fields.counter", count: value.length, max: max) %></p>
+        <% end %>
+      </div>
+    <% end %>
+    </fieldset>
+  <% end %>
 
   <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save" %>
 <% end %>

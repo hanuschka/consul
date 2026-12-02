@@ -12,12 +12,17 @@ en:
         print_orders: "Print orders"
       overview:
         running: "Running surveys"
+        running_hint: 'Every survey that is taking answers right now, with its boxes. “online” is the share of answers given online instead of at a box.'
         none: "No survey is running right now."
         today: "Today"
         last_7_days: "Last 7 days"
         total: "Total"
         web: "of which online"
         trend: "Answers of the last 14 days"
+        trend_hint: 'The answers of all surveys added up per day. Each bar is one day; the day with the most answers fills the full height.'
+        trend_range:
+          one: '%{from} to %{to}, 1 answer in total'
+          other: '%{from} to %{to}, %{number} answers in total'
         trend_day:
           one: "%{date}: 1 answer"
           other: "%{date}: %{count} answers"
@@ -33,6 +38,7 @@ en:
       alerts:
         title: "Notices"
         none: "No open notices."
+        hint: 'What needs attention shows here: a box does not report or counts no answers, a battery runs low, a loan ends or a survey has closed.'
         kinds:
           silent_box: "Box %{box} has not reported for %{since}."
           quiet_box: "Box %{box} has counted no answers for %{since}."
@@ -48,13 +54,14 @@ en:
           other: "%{count} days"
       notifications:
         title: "My notifications"
-        hint: "The mails go to %{email}."
+        hint: 'The mails go to %{email}. Everyone in the administration decides for themselves whether they get notices by mail and the weekly report.'
         alert_emails: "Notices by mail"
         weekly_report: "Weekly report on Mondays"
         save: "Save"
         saved: "Saved."
       boxes:
         loans: "Loans"
+        loans_hint: 'Answers and costs of the loaned boxes in the chosen year. Earlier years open from the year links; the next return is shown below the figures.'
         year: "Year"
         responses: "Answers"
         costs: "Costs"
@@ -67,6 +74,7 @@ en:
           other: "%{count} days"
         next_return: "Next return: box %{box} until %{date} (%{days} left)"
         assignments: "Loaned boxes"
+        assignments_hint: 'The boxes that are on loan or scheduled for you. In the last 14 days of a loan you create the DHL return label here; the sender is filled in.'
         assignment_columns: "Box · Period · Status"
         assignments_none: "No box is on loan right now."
         assignment_statuses:
@@ -94,7 +102,9 @@ en:
             email: "Email"
         request:
           title_order: "Order a box"
+          order_hint: 'The request goes to the Mitmachbox team. The confirmation comes to you by mail; afterwards the state is shown above under “Requests”.'
           title_extension: "Extend a loan"
+          extension_hint: 'For a running loan with an end date. The request goes to the Mitmachbox team, the confirmation comes by mail, the state is shown above under “Requests”.'
           fields:
             assignment: "Box"
             quantity: "Quantity"
@@ -112,6 +122,7 @@ en:
           sending: "Sending …"
           sent: "Your request has been received. The confirmation goes to %{email}."
         requests: "Requests"
+        requests_hint: 'Your orders and extensions, newest first. The Mitmachbox team confirms or declines; a note on it is shown with the status.'
         requests_none: "No requests yet."
         request_columns: "Kind · Box or quantity · Wanted · Status · Received on"
         request_kinds:
@@ -123,6 +134,7 @@ en:
           abgelehnt: "declined"
       print_orders:
         none: "No print orders yet."
+        hint: 'Boards and foils printed through the Mitmachbox platform, with their state. They are ordered in the phase, tab “Board”, section “Print”.'
         columns: "Number · Project · Kind · Quantity · Status · Ordered on"
         statuses:
           bestellt: "ordered"
@@ -133,17 +145,23 @@ en:
         none: "There is no Dauertafel yet."
         source:
           title: "How is the plate made?"
+          hint: 'Design: template, colours, texts and logo are set here and the platform builds the plate from them. Upload: an agency delivers the finished plate as PDF and the platform checks it.'
           design: "Design"
           upload: "Upload a finished PDF"
         fields:
           template: "Template"
+          template_hint: 'The template sets layout, type and tone of the plate. The foils of the projects take over template and colours so plate and changing field match.'
           palette: "Colour scheme"
           palette_hint: "The colour scheme follows from template and brand colours."
           kopfzeile: "Header line"
           claim: "Claim"
+          texts: 'Texts'
+          texts_hint: 'Header and claim stay on the plate for good, the same for every participation. The counter below each field shows how many characters the template allows.'
           brand_colors: "Brand colours"
+          brand_colors_hint: 'Main and second colour of the municipality as hex value, for example from the corporate design. Together with the template they make the colour scheme of the plate.'
         assets:
           title: "Logo and pictures"
+          hint: 'Logo and pictures as PNG, JPEG or SVG up to 10 MB. A file goes into the plate at once and reloads the page, so save changes above first.'
           role: "Use"
           logo: "Logo"
           image: "Picture"
@@ -157,10 +175,14 @@ en:
         saved: "Saved."
         preview: "Preview"
         plate_pdf: "Print file of the plate (PDF)"
-        plate_pdf_hint: "Downloading counts as a print."
+        plate_pdf_title: 'Print file'
+        plate_pdf_text: 'The print-ready plate for the print shop. Downloading counts as a print; if the plate changes afterwards, a note appears with the preview.'
+        template_pdf_title: 'Template for agencies'
+        template_pdf_text: 'For an agency that designs the plate itself. The finished file then comes back to the platform through “Upload a finished PDF”.'
         template_pdf: "Template for agencies (PDF)"
         upload:
           submit: "Upload"
+          hint: 'The platform checks the PDF before taking it over, which takes up to two minutes. The report shows bleed and notes; a refused file leaves the earlier plate as it was.'
           remove: "Remove upload"
           report: "Check report"
           checking: "Checking …"

@@ -1,81 +1,95 @@
 <%= render "adm/mitmachbox_instance/tabs", active: :overview %>
+<% scope = "adm.mitmachbox_instance.overview" %>
 
+<%# Two sections, each with a title and one sentence: the running surveys (figures in one row, boxes below) and the answers of the last 14 days. %>
 <div class="kern-container my-3 mmb-instance">
   <section class="mb-5" aria-labelledby="mmb-instance-running">
-    <h2 id="mmb-instance-running" class="kern-heading-medium mb-3"><%= t("adm.mitmachbox_instance.overview.running") %></h2>
+    <h2 id="mmb-instance-running" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.running") %></h2>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.running_hint") %></p>
 
     <% if @surveys.nil? %>
       <%= render "adm/mitmachbox_instance/unavailable" %>
     <% elsif @surveys.empty? %>
-      <p class="kern-body"><%= t("adm.mitmachbox_instance.overview.none") %></p>
+      <p class="kern-body"><%= t("#{scope}.none") %></p>
     <% else %>
-      <% @surveys.each do |survey| %>
+      <% @surveys.each_with_index do |survey, index| %>
         <% boxes = Array.wrap(survey["boxes"]).select { |box| box.is_a?(Hash) } %>
-        <article class="kern-card mb-4 mmb-instance-survey">
-          <div class="kern-card__container">
-            <h3 class="kern-heading-small mb-3"><%= mitmachbox_instance_value(survey["title"].to_s) %></h3>
+        <% if index.positive? %>
+          <hr class="kern-divider my-4" aria-hidden="true" />
+        <% end %>
+        <article class="mmb-instance-survey">
+          <h3 class="kern-label mb-3"><%= mitmachbox_instance_value(survey["title"].to_s) %></h3>
 
-            <dl class="mmb-instance-stats">
-              <% [[:today, mitmachbox_instance_number(survey["today"])],
-                  [:last_7_days, mitmachbox_instance_number(survey["last_7_days"])],
-                  [:total, mitmachbox_instance_number(survey["total"])],
-                  [:web, mitmachbox_instance_web_share(survey)]].each do |key, value| %>
-                <div class="mmb-instance-stat">
-                  <dt class="kern-body--small kern-body--muted"><%= t("adm.mitmachbox_instance.overview.#{key}") %></dt>
-                  <dd class="kern-heading-small"><%= value %></dd>
-                </div>
-              <% end %>
-            </dl>
-
-            <% if boxes.any? %>
-              <h4 class="kern-body kern-body--bold mt-4 mb-2"><%= t("adm.mitmachbox_instance.overview.boxes") %></h4>
-              <div class="kern-table-responsive" tabindex="0">
-                <table class="kern-table">
-                  <thead class="kern-table__head">
-                    <tr class="kern-table__row">
-                      <% t("adm.mitmachbox_instance.overview.box_columns").split(" · ").each do |column| %>
-                        <th scope="col" class="kern-table__header"><%= column %></th>
-                      <% end %>
-                    </tr>
-                  </thead>
-                  <tbody class="kern-table__body">
-                    <% boxes.each do |box| %>
-                      <tr class="kern-table__row">
-                        <td class="kern-table__cell"><%= mitmachbox_instance_value(box["serial"].to_s) %></td>
-                        <td class="kern-table__cell"><%= mitmachbox_instance_value(box["location"].to_s) %></td>
-                        <td class="kern-table__cell"><%= mitmachbox_instance_number(box["today"]) %></td>
-                        <td class="kern-table__cell">
-                          <%= mitmachbox_instance_time(box["last_synced_at"]) %>
-                          <span class="d-block kern-body--small kern-body--muted"><%= mitmachbox_instance_sync_state(box["sync_state"]) %></span>
-                        </td>
-                        <td class="kern-table__cell"><%= mitmachbox_instance_percent(box["battery_percent"]) %></td>
-                      </tr>
-                    <% end %>
-                  </tbody>
-                </table>
+          <dl class="d-flex flex-wrap gap-5 mb-0">
+            <% [[:today, mitmachbox_instance_number(survey["today"])],
+                [:last_7_days, mitmachbox_instance_number(survey["last_7_days"])],
+                [:total, mitmachbox_instance_number(survey["total"])],
+                [:web, mitmachbox_instance_web_share(survey)]].each do |key, value| %>
+              <div class="mmb-instance-stat">
+                <dt class="kern-body kern-body--small kern-body--muted"><%= t("#{scope}.#{key}") %></dt>
+                <dd class="kern-title kern-title--medium" style="margin: 0;"><%= value %></dd>
               </div>
             <% end %>
-          </div>
+          </dl>
+
+          <% if boxes.any? %>
+            <h4 class="kern-label mt-4 mb-2"><%= t("#{scope}.boxes") %></h4>
+            <div class="kern-table-responsive" tabindex="0">
+              <table class="kern-table">
+                <thead class="kern-table__head">
+                  <tr class="kern-table__row">
+                    <% t("#{scope}.box_columns").split(" · ").each do |column| %>
+                      <th scope="col" class="kern-table__header"><%= column %></th>
+                    <% end %>
+                  </tr>
+                </thead>
+                <tbody class="kern-table__body">
+                  <% boxes.each do |box| %>
+                    <tr class="kern-table__row">
+                      <td class="kern-table__cell"><%= mitmachbox_instance_value(box["serial"].to_s) %></td>
+                      <td class="kern-table__cell"><%= mitmachbox_instance_value(box["location"].to_s) %></td>
+                      <td class="kern-table__cell"><%= mitmachbox_instance_number(box["today"]) %></td>
+                      <td class="kern-table__cell">
+                        <%= mitmachbox_instance_time(box["last_synced_at"]) %>
+                        <span class="d-block kern-body--small kern-body--muted"><%= mitmachbox_instance_sync_state(box["sync_state"]) %></span>
+                      </td>
+                      <td class="kern-table__cell"><%= mitmachbox_instance_percent(box["battery_percent"]) %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% end %>
         </article>
       <% end %>
     <% end %>
   </section>
 
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+
   <section class="mmb-instance-trend" aria-labelledby="mmb-instance-trend">
-    <h2 id="mmb-instance-trend" class="kern-heading-medium mb-3"><%= t("adm.mitmachbox_instance.overview.trend") %></h2>
+    <h2 id="mmb-instance-trend" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.trend") %></h2>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.trend_hint") %></p>
 
     <% if @trend.nil? %>
       <%= render "adm/mitmachbox_instance/unavailable" %>
     <% else %>
       <% max = @trend.map { |day| day[:count] }.max.to_i %>
+      <% sum = @trend.sum { |day| day[:count] } %>
       <ol class="mmb-instance-trend__days">
         <% @trend.each do |day| %>
           <li class="mmb-instance-trend__day">
             <span class="mmb-instance-trend__bar" style="height: <%= mitmachbox_instance_bar_height(day[:count], max) %>%" aria-hidden="true"></span>
-            <span class="kern-sr-only"><%= t("adm.mitmachbox_instance.overview.trend_day", date: mitmachbox_instance_date(day[:date]), count: day[:count]) %></span>
+            <span class="kern-sr-only"><%= t("#{scope}.trend_day", date: mitmachbox_instance_date(day[:date]), count: day[:count]) %></span>
           </li>
         <% end %>
       </ol>
+      <% if @trend.any? %>
+        <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0">
+          <%= t("#{scope}.trend_range", from: mitmachbox_instance_date(@trend.first[:date]), to: mitmachbox_instance_date(@trend.last[:date]),
+                count: sum, number: mitmachbox_instance_number(sum)) %>
+        </p>
+      <% end %>
     <% end %>
   </section>
 </div>

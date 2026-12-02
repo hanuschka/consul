@@ -5,12 +5,15 @@
 <% tafel_scope = "adm.projekts.phases.mitmachbox_tafel" %>
 <% roles = roles.reject { |role| role == "strip_logo" && dauertafel_strip_full?(plate) } %>
 
+<hr class="kern-divider mb-5" aria-hidden="true" />
+
 <section class="mb-5 mmb-instance-assets" aria-labelledby="mmb-instance-dauertafel-assets">
-  <h2 id="mmb-instance-dauertafel-assets" class="kern-heading-small mb-3"><%= t("#{scope}.assets.title") %></h2>
+  <h2 id="mmb-instance-dauertafel-assets" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.assets.title") %></h2>
 
   <% if plate.nil? || !dauertafel_design_template?(plate) %>
-    <p class="kern-body"><%= t("#{scope}.assets.save_first") %></p>
+    <p class="kern-body kern-body--muted mb-0"><%= t("#{scope}.assets.save_first") %></p>
   <% else %>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.assets.hint") %></p>
     <% rows = dauertafel_asset_rows(plate) %>
     <% if rows.any? %>
       <ul class="kern-list d-flex flex-column gap-2 mb-4">

@@ -99,8 +99,8 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
       expect(page).to have_text(t_page("none"))
       expect(page).to have_field("dauertafel[kopfzeile]", with: "Stadt Musterstadt")
       expect(page).to have_field("dauertafel[primary]", with: "#aa0000")
-      expect(page).to have_checked_field("dauertafel_template_klar")
-      expect(page).to have_unchecked_field("dauertafel_template_karte")
+      expect(page).to have_checked_field("dauertafel_template_klar", visible: :all)
+      expect(page).to have_unchecked_field("dauertafel_template_karte", visible: :all)
       expect(page).to have_css("input[name='dauertafel[kopfzeile]'][maxlength='40']")
     end
 
@@ -144,7 +144,7 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(page).not_to have_text(t_page("none"))
-      expect(page).to have_checked_field("dauertafel_template_klar")
+      expect(page).to have_checked_field("dauertafel_template_klar", visible: :all)
       expect(page).to have_text("Klar")
       expect(page).to have_text("Mit Stadtplan")
       expect(page).to have_text(t_page("fields.palette"))
@@ -194,7 +194,7 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
       page = page_body
 
       expect(page).to have_css("a[href='#{adm_mitmachbox_dauertafel_plate_pdf_path}']", text: t_page("plate_pdf"))
-      expect(page).to have_text(t_page("plate_pdf_hint"))
+      expect(page).to have_text(t_page("plate_pdf_text"))
       expect(page).to have_css("a[href='#{adm_mitmachbox_dauertafel_template_pdf_path}']", text: t_page("template_pdf"))
     end
 
@@ -357,7 +357,7 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
       expect(page).to have_field("dauertafel[kopfzeile]", with: "Neue Kopfzeile")
       expect(page).to have_field("dauertafel[claim]", with: "Mein <Claim>")
       expect(page).to have_field("dauertafel[primary]", with: "#112233")
-      expect(page).to have_checked_field("dauertafel_template_karte")
+      expect(page).to have_checked_field("dauertafel_template_karte", visible: :all)
     end
 
     it "re-renders with 422 and the German text on tafel_text_overflow" do
@@ -481,7 +481,7 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
 
       page = page_body
 
-      expect(page).to have_checked_field("dauertafel_template_klar")
+      expect(page).to have_checked_field("dauertafel_template_klar", visible: :all)
       expect(page).to have_field("dauertafel[primary]")
       expect(page).not_to have_field("dauertafel[kopfzeile]")
     end

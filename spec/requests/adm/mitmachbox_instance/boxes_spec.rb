@@ -147,8 +147,8 @@ describe "Adm Mitmachbox instance boxes", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(page).to have_css(".mmb-instance-stat", text: t_page("boxes.responses"))
-      expect(page).not_to have_text(t_page("boxes.costs"))
-      expect(page).not_to have_text(t_page("boxes.cost_per_response"))
+      expect(page).not_to have_css(".mmb-instance-stat", text: t_page("boxes.costs"))
+      expect(page).not_to have_css(".mmb-instance-stat", text: t_page("boxes.cost_per_response"))
     end
 
     it "shows no next return when there is none" do

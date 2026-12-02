@@ -2,7 +2,7 @@
 <% scope = "adm.mitmachbox_instance.dauertafel" %>
 
 <div class="kern-container my-3 mmb-instance">
-  <p class="kern-body mb-4"><%= t("#{scope}.intro") %></p>
+  <p class="kern-body kern-body--muted mb-5"><%= t("#{scope}.intro") %></p>
 
   <% if @dauertafel_unavailable %>
     <%= render "adm/mitmachbox_instance/unavailable" %>
@@ -29,9 +29,12 @@
     <% end %>
 
     <%# Saved at once when the platform can take it (an upload needs a stored plate); else only the view changes. %>
+    <section class="mb-5" aria-labelledby="mmb-instance-dauertafel-source">
+    <h2 id="mmb-instance-dauertafel-source" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.source.title") %></h2>
+    <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.source.hint") %></p>
     <%= form_with url: adm_mitmachbox_dauertafel_path, method: :patch, data: { turbo: false } do %>
       <fieldset class="kern-fieldset">
-        <legend class="kern-label mb-2"><%= t("#{scope}.source.title") %></legend>
+        <legend class="kern-sr-only"><%= t("#{scope}.source.title") %></legend>
         <div class="kern-fieldset__body">
           <% Adm::MitmachboxInstance::DauertafelController::SOURCES.each do |key| %>
             <div class="kern-form-check">
@@ -45,13 +48,17 @@
         <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save", style: :secondary %>
       </div>
     <% end %>
+    </section>
 
-    <div class="kern-row mt-5">
+    <hr class="kern-divider mb-5" aria-hidden="true" />
+
+    <div class="kern-row">
       <div class="kern-col-12 kern-col-md-7 mb-5">
         <% if @source == "upload" %>
           <%= render "adm/mitmachbox_instance/dauertafel/upload", upload: upload %>
           <% if upload %>
             <%# The foils of the projects take style and colours from here; the uploaded plate brings its own texts. %>
+            <hr class="kern-divider mb-5" aria-hidden="true" />
             <%= render "adm/mitmachbox_instance/dauertafel/design_form", texts: false %>
             <%= render "adm/mitmachbox_instance/dauertafel/assets", plate: plate, roles: %w[logo] %>
           <% end %>
@@ -62,7 +69,9 @@
       </div>
 
       <div class="kern-col-12 kern-col-md-5 mb-5">
-        <%= render "adm/mitmachbox_instance/dauertafel/preview", plate: plate %>
+        <div style="position: sticky; top: calc(var(--kern-adm-header-height) + 1.5rem);">
+          <%= render "adm/mitmachbox_instance/dauertafel/preview", plate: plate %>
+        </div>
       </div>
     </div>
   <% end %>

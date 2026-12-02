@@ -2,7 +2,8 @@
 
 <div class="kern-container my-3 mmb-instance">
   <section class="mb-5" aria-labelledby="mmb-instance-print-orders-title">
-    <h2 id="mmb-instance-print-orders-title" class="kern-heading-medium mb-3"><%= t("adm.mitmachbox_instance.tabs.print_orders") %></h2>
+    <h2 id="mmb-instance-print-orders-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("adm.mitmachbox_instance.tabs.print_orders") %></h2>
+    <p class="kern-body kern-body--muted mb-4"><%= t("adm.mitmachbox_instance.print_orders.hint") %></p>
 
     <% if @orders.nil? %>
       <%= render "adm/mitmachbox_instance/unavailable" %>

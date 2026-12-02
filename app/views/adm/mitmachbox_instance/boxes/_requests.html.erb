@@ -3,7 +3,8 @@
     platform's text and escaped like everything else. %>
 <% scope = "adm.mitmachbox_instance.boxes" %>
 <section class="mb-5" aria-labelledby="mmb-instance-requests-title">
-  <h2 id="mmb-instance-requests-title" class="kern-heading-medium mb-3"><%= t("#{scope}.requests") %></h2>
+  <h2 id="mmb-instance-requests-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.requests") %></h2>
+  <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.requests_hint") %></p>
 
   <% if requests.nil? %>
     <%= render "adm/mitmachbox_instance/unavailable" %>

@@ -12,11 +12,11 @@
     <% stats << [:cost_per_response, mitmachbox_instance_money(costs["cost_per_response_cents"])] %>
   <% end %>
 
-  <dl class="mmb-instance-stats">
+  <dl class="d-flex flex-wrap gap-5 mb-0">
     <% stats.each do |key, value| %>
       <div class="mmb-instance-stat">
-        <dt class="kern-body--small kern-body--muted"><%= t("#{scope}.#{key}") %></dt>
-        <dd class="kern-heading-small"><%= value %></dd>
+        <dt class="kern-body kern-body--small kern-body--muted"><%= t("#{scope}.#{key}") %></dt>
+        <dd class="kern-title kern-title--medium" style="margin: 0;"><%= value %></dd>
       </div>
     <% end %>
   </dl>

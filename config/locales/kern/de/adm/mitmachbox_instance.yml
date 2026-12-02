@@ -12,12 +12,17 @@ de:
         print_orders: "Druckaufträge"
       overview:
         running: "Laufende Umfragen"
+        running_hint: 'Jede Umfrage, die gerade Antworten annimmt, mit ihren Boxen. „davon online“ ist der Anteil der Antworten, die online statt an einer Box abgegeben wurden.'
         none: "Gerade läuft keine Umfrage."
         today: "Heute"
         last_7_days: "Letzte 7 Tage"
         total: "Gesamt"
         web: "davon online"
         trend: "Antworten der letzten 14 Tage"
+        trend_hint: 'Die Antworten aller Umfragen je Tag zusammengezählt. Jeder Balken ist ein Tag, der Tag mit den meisten Antworten füllt die volle Höhe.'
+        trend_range:
+          one: '%{from} bis %{to}, zusammen 1 Antwort'
+          other: '%{from} bis %{to}, zusammen %{number} Antworten'
         trend_day:
           one: "%{date}: 1 Antwort"
           other: "%{date}: %{count} Antworten"
@@ -33,6 +38,7 @@ de:
       alerts:
         title: "Hinweise"
         none: "Keine offenen Hinweise."
+        hint: 'Hier erscheint, was Aufmerksamkeit braucht: eine Box meldet sich nicht oder zählt keine Antworten, ein Akku wird schwach, eine Leihe endet oder eine Umfrage ist beendet.'
         kinds:
           silent_box: "Box %{box} meldet sich seit %{since} nicht."
           quiet_box: "Box %{box} hat seit %{since} keine Antworten gezählt."
@@ -48,13 +54,14 @@ de:
           other: "%{count} Tagen"
       notifications:
         title: "Meine Benachrichtigungen"
-        hint: "Die Mails gehen an %{email}."
+        hint: 'Die Mails gehen an %{email}. Jede Person in der Verwaltung stellt für sich selbst ein, ob sie Hinweise per Mail und den Wochenbericht bekommt.'
         alert_emails: "Hinweise per Mail"
         weekly_report: "Wochenbericht montags"
         save: "Speichern"
         saved: "Gespeichert."
       boxes:
         loans: "Leihe"
+        loans_hint: 'Antworten und Kosten der geliehenen Boxen im gewählten Jahr. Frühere Jahre lassen sich über die Jahreszahlen aufrufen, die nächste Rückgabe steht unter den Zahlen.'
         year: "Jahr"
         responses: "Antworten"
         costs: "Kosten"
@@ -67,6 +74,7 @@ de:
           other: "%{count} Tage"
         next_return: "Nächste Rückgabe: Box %{box} bis %{date} (noch %{days})"
         assignments: "Geliehene Boxen"
+        assignments_hint: 'Die Boxen, die gerade geliehen oder für Sie eingeplant sind. In den letzten 14 Tagen einer Leihe erstellen Sie hier den DHL-Rücksendeschein, der Absender ist vorausgefüllt.'
         assignment_columns: "Box · Zeitraum · Status"
         assignments_none: "Gerade ist keine Box verliehen."
         assignment_statuses:
@@ -94,7 +102,9 @@ de:
             email: "E-Mail"
         request:
           title_order: "Box bestellen"
+          order_hint: 'Die Anfrage geht an das Mitmachbox-Team. Die Bestätigung kommt per Mail an Sie, den Stand sehen Sie danach oben unter „Anfragen“.'
           title_extension: "Leihe verlängern"
+          extension_hint: 'Für eine laufende Leihe mit Enddatum. Die Anfrage geht an das Mitmachbox-Team, die Bestätigung kommt per Mail, der Stand steht oben unter „Anfragen“.'
           fields:
             assignment: "Box"
             quantity: "Anzahl"
@@ -112,6 +122,7 @@ de:
           sending: "Wird gesendet …"
           sent: "Ihre Anfrage ist eingegangen. Die Bestätigung kommt an %{email}."
         requests: "Anfragen"
+        requests_hint: 'Ihre Bestellungen und Verlängerungen, die neueste oben. Das Mitmachbox-Team bestätigt oder lehnt ab; eine Notiz dazu steht beim Status.'
         requests_none: "Noch keine Anfragen."
         request_columns: "Art · Box oder Anzahl · Gewünscht · Status · Eingegangen am"
         request_kinds:
@@ -123,6 +134,7 @@ de:
           abgelehnt: "abgelehnt"
       print_orders:
         none: "Noch keine Druckaufträge."
+        hint: 'Tafeln und Folien, die über die Mitmachbox-Plattform gedruckt werden, mit ihrem Stand. Bestellt wird in der Phase im Reiter „Tafel“ im Abschnitt „Druck“.'
         columns: "Nummer · Projekt · Art · Menge · Status · Bestellt am"
         statuses:
           bestellt: "bestellt"
@@ -133,17 +145,23 @@ de:
         none: "Es gibt noch keine Dauertafel."
         source:
           title: "Wie entsteht die Platte?"
+          hint: 'Gestalten: Vorlage, Farben, Texte und Logo stellen Sie hier ein, die Plattform setzt daraus die Platte. Hochladen: Eine Agentur liefert die fertige Platte als PDF, die Plattform prüft sie.'
           design: "Gestalten"
           upload: "Fertige PDF hochladen"
         fields:
           template: "Vorlage"
+          template_hint: 'Die Vorlage bestimmt Aufbau, Schrift und Wirkung der Platte. Die Folien der Projekte übernehmen Vorlage und Farben, damit Platte und Wechselfeld zusammenpassen.'
           palette: "Farbschema"
           palette_hint: "Das Farbschema ergibt sich aus Vorlage und Markenfarben."
           kopfzeile: "Kopfzeile"
           claim: "Claim"
+          texts: 'Texte'
+          texts_hint: 'Kopfzeile und Claim stehen dauerhaft auf der Platte, für alle Beteiligungen gleich. Der Zähler unter jedem Feld zeigt, wie viele Zeichen die Vorlage zulässt.'
           brand_colors: "Markenfarben"
+          brand_colors_hint: 'Haupt- und Zweitfarbe der Kommune als Hex-Wert, etwa aus dem Corporate Design. Zusammen mit der Vorlage ergibt sich daraus das Farbschema der Platte.'
         assets:
           title: "Logo und Bilder"
+          hint: 'Logo und Bilder als PNG, JPEG oder SVG bis 10 MB. Eine Datei geht sofort in die Platte ein und lädt die Seite neu, deshalb Änderungen oben vorher speichern.'
           role: "Verwendung"
           logo: "Logo"
           image: "Bild"
@@ -157,10 +175,14 @@ de:
         saved: "Gespeichert."
         preview: "Vorschau"
         plate_pdf: "Druckdatei der Platte (PDF)"
-        plate_pdf_hint: "Das Herunterladen zählt als Druck."
+        plate_pdf_title: 'Druckdatei'
+        plate_pdf_text: 'Die druckfertige Platte für die Druckerei. Das Herunterladen zählt als Druck; ändert sich die Platte danach, erscheint bei der Vorschau ein Hinweis.'
+        template_pdf_title: 'Vorlage für Agenturen'
+        template_pdf_text: 'Für eine Agentur, die die Platte selbst gestaltet. Die fertige Datei kommt danach über „Fertige PDF hochladen“ auf die Plattform zurück.'
         template_pdf: "Vorlage für Agenturen (PDF)"
         upload:
           submit: "Hochladen"
+          hint: 'Die Plattform prüft die PDF vor der Übernahme, das dauert bis zu zwei Minuten. Der Prüfbericht zeigt Beschnitt und Hinweise; eine abgelehnte Datei lässt die bisherige Platte stehen.'
           remove: "Upload entfernen"
           report: "Prüfbericht"
           checking: "Wird geprüft …"

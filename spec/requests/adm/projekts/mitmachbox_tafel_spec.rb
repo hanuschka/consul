@@ -256,7 +256,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(page).to have_select("design[image_asset_id]", selected: "kopfbild.jpg",
                                                             with_options: ["Kein Bild"])
       expect(I18n.t("adm.projekts.phases.mitmachbox_tafel.assets.no_logo", locale: :en)).to eq "No logo"
-      expect(page).to have_field("file", type: "file")
+      expect(page).to have_field("file", type: "file", visible: :all)
       expect(page).to have_css("button", text: t_tafel("assets.upload"))
       expect(page).to have_css("button", text: t_tafel("assets.remove"), count: 2)
     end
@@ -559,13 +559,14 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
   describe "style cards" do
     let(:style_path) { mitmachbox_tafel_style_preview_adm_projekts_phase_path(projekt_phase, style: "klar") }
 
-    it "shows every style with its card, loaded lazily" do
+    it "shows every style with its card, loaded one after another by the controller" do
       page = tab
 
-      images = page.all("details.kern-accordion img[src*='mitmachbox_tafel_style_preview']", visible: :all)
+      images = page.all("details.kern-accordion img[data-src*='mitmachbox_tafel_style_preview']", visible: :all)
       expect(images.size).to eq project["style_directions"].size
-      expect(images.map { |image| image[:loading] }.uniq).to eq ["lazy"]
-      expect(images.first[:src]).to include("style=#{project["style_directions"].first["key"]}")
+      expect(images.map { |image| image[:src] }.compact).to be_empty
+      expect(images.first["data-src"]).to include("style=#{project["style_directions"].first["key"]}")
+      expect(images.first["data-adm--mitmachbox-tafel-target"]).to eq "card"
     end
 
     it "proxies the card of the style inline and lets the browser keep it" do
@@ -831,8 +832,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       it "offers the file field, the check button, the removal and the agency template" do
         page = tab
 
-        expect(page).to have_field(t_tafel("upload.file"), type: "file")
-        expect(page).to have_css("input[type=file][accept*='pdf']")
+        expect(page).to have_field(t_tafel("upload.file"), type: "file", visible: :all)
+        expect(page).to have_css("input[type=file][accept*='pdf']", visible: :all)
         expect(page).to have_css("form[action='#{upload_path}'] button", text: t_tafel("upload.submit"))
         expect(page).to have_css("form[action='#{upload_path}'] button", text: t_tafel("upload.remove"))
         expect(page).to have_css("a", text: t_tafel("download.template"))
@@ -860,7 +861,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
           page = tab
 
           expect(page).not_to have_text(t_tafel("upload.report_title"))
-          expect(page).to have_field(t_tafel("upload.file"), type: "file")
+          expect(page).to have_field(t_tafel("upload.file"), type: "file", visible: :all)
         end
       end
     end
@@ -871,7 +872,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       it "shows the design and no upload" do
         page = tab
 
-        expect(page).not_to have_field(t_tafel("upload.file"), type: "file")
+        expect(page).not_to have_field(t_tafel("upload.file"), type: "file", visible: :all)
         expect(page).to have_field("content[headline]")
       end
 
@@ -879,7 +880,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         get tab_path, params: { choose: "upload" }
         page = Capybara.string(response.body)
 
-        expect(page).to have_field(t_tafel("upload.file"), type: "file")
+        expect(page).to have_field(t_tafel("upload.file"), type: "file", visible: :all)
         expect(page).to have_checked_field(t_tafel("source.upload"))
         expect(page).to have_text(t_tafel("upload.pending"))
         expect(page).not_to have_field("content[headline]")
@@ -1020,7 +1021,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         page = tab
 
         expect(page).to have_css("form[action='#{upload_path}'] input[name=kind][value=foil]", visible: :all)
-        expect(page).to have_field(t_tafel("upload.file"), type: "file")
+        expect(page).to have_field(t_tafel("upload.file"), type: "file", visible: :all)
       end
 
       context "when the foil is an upload" do

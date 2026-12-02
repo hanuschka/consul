@@ -167,8 +167,11 @@ module Adm::Projekts::MitmachboxTafelActions
     return head :service_unavailable unless Mitmachbox.configured? && @projekt_phase.remote_survey_created?
     return head :not_found unless params[:style].to_s.match?(/\A[a-z_]+\z/)
 
-    client = mitmachbox_client
-    png = client.projects.style_png(tafel_project_id(client), params[:style].to_s)
+    cache_key = ["mitmachbox_tafel_style", @projekt_phase.id, params[:style].to_s, params[:v].to_s]
+    png = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
+      client = mitmachbox_client
+      client.projects.style_png(tafel_project_id(client), params[:style].to_s)
+    end
 
     expires_in 1.hour, public: false
     send_data png, type: "image/png", disposition: "inline"

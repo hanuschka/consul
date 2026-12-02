@@ -432,6 +432,7 @@ en:
             title: Style
             change: Change
             choose: Choose a style
+            card_unavailable: Preview not available right now
             missing: Please choose a style.
           colors:
             title: Colours

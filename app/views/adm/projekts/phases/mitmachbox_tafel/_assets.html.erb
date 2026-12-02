@@ -4,10 +4,9 @@
 <%= render layout: "adm/projekts/phases/mitmachbox_tafel/action_row",
            locals: { title: t("#{scope}.assets.upload_title"), text: t("#{scope}.assets.upload_hint") } do %>
   <%= form_with url: mitmachbox_tafel_asset_adm_projekts_phase_path(@projekt_phase), method: :post, multipart: true do %>
-    <%= label_tag :file, t("#{scope}.assets.file_label"), class: "kern-label kern-sr-only" %>
-    <%= file_field_tag :file, accept: ".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml",
-          class: "kern-form-input__input mb-2", required: true %>
-    <%= kern_button type: :submit, text: t("#{scope}.assets.upload"), icon: "upload", style: :secondary %>
+    <%= render "adm/projekts/phases/mitmachbox_tafel/file_button", field_id: "tafel_asset_file",
+          label: t("#{scope}.assets.file_label"), text: t("#{scope}.assets.upload"),
+          accept: ".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" %>
   <% end %>
 
   <% if assets.any? %>

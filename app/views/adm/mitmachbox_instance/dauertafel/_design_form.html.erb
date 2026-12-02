@@ -19,8 +19,8 @@
     <legend class="<%= legend %>"><%= t("#{scope}.fields.template") %></legend>
     <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.fields.template_hint") %></p>
     <% if directions.any? %>
-      <div class="kern-accordion-group">
-        <details class="kern-accordion" <%= "open" unless current_direction %>>
+      <div class="kern-accordion-group w-100">
+        <details class="kern-accordion w-100" <%= "open" unless current_direction %>>
           <summary class="kern-accordion__header">
             <span class="kern-label">
               <span data-dauertafel-template-label><%= current_direction ? direction_label.call(current_direction) : t("#{tafel_scope}.style.choose") %></span>

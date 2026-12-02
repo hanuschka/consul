@@ -41,13 +41,9 @@
                   class: "kern-form-input__select" %>
           </div>
         </div>
-        <div class="mb-3">
-          <%= label_tag "dauertafel_asset_file", t("#{tafel_scope}.assets.file_label"), class: "kern-label" %>
-          <%= file_field_tag :file, id: "dauertafel_asset_file",
-                accept: ".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml",
-                class: "kern-form-input__input", required: true %>
-        </div>
-        <%= kern_button type: :submit, text: t("#{tafel_scope}.assets.upload"), icon: "upload", style: :secondary,
+        <%= render "adm/projekts/phases/mitmachbox_tafel/file_button", field_id: "dauertafel_asset_file",
+              label: t("#{tafel_scope}.assets.file_label"), text: t("#{tafel_scope}.assets.upload"),
+              accept: ".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml",
               data: { "adm--mitmachbox-submit-guard-target": "submit" } %>
       <% end %>
     <% end %>

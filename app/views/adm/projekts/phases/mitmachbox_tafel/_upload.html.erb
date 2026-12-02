@@ -13,11 +13,8 @@
   <%= form_with url: mitmachbox_tafel_upload_adm_projekts_phase_path(@projekt_phase), method: :post,
         multipart: true, class: "mb-4" do %>
     <%= hidden_field_tag :kind, "foil", id: nil if foil %>
-    <%= label_tag field_id, t("#{scope}.upload.file"), class: "kern-label" %>
-    <%= file_field_tag :file, id: field_id, accept: ".pdf,application/pdf", class: "kern-form-input__input", required: true %>
-    <div class="mt-3">
-      <%= kern_button type: :submit, text: t("#{scope}.upload.submit"), icon: "upload", style: :secondary %>
-    </div>
+    <%= render "adm/projekts/phases/mitmachbox_tafel/file_button", field_id: field_id,
+          label: t("#{scope}.upload.file"), text: t("#{scope}.upload.submit"), accept: ".pdf,application/pdf" %>
   <% end %>
 
   <% if upload.present? %>

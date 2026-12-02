@@ -12,13 +12,9 @@
         data: { turbo: false, controller: "adm--mitmachbox-submit-guard",
                 action: "submit->adm--mitmachbox-submit-guard#disable",
                 "adm--mitmachbox-submit-guard-busy-text-value": t("#{scope}.upload.checking") } do %>
-    <%= label_tag "dauertafel_upload_file", t("#{tafel_scope}.upload.file"), class: "kern-label" %>
-    <%= file_field_tag :file, id: "dauertafel_upload_file", accept: ".pdf,application/pdf",
-          class: "kern-form-input__input", required: true %>
-    <div class="mt-3">
-      <%= kern_button type: :submit, text: t("#{scope}.upload.submit"), icon: "upload", style: :secondary,
-            data: { "adm--mitmachbox-submit-guard-target": "submit" } %>
-    </div>
+    <%= render "adm/projekts/phases/mitmachbox_tafel/file_button", field_id: "dauertafel_upload_file",
+          label: t("#{tafel_scope}.upload.file"), text: t("#{scope}.upload.submit"), accept: ".pdf,application/pdf",
+          data: { "adm--mitmachbox-submit-guard-target": "submit" } %>
   <% end %>
 
   <% if upload %>

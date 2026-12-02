@@ -434,6 +434,7 @@ de:
             title: Stil
             change: Ändern
             choose: Stil wählen
+            card_unavailable: Vorschau gerade nicht verfügbar
             missing: Bitte einen Stil wählen.
           colors:
             title: Farben

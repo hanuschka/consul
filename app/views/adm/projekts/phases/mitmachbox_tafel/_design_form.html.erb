@@ -37,8 +37,9 @@
 <fieldset class="kern-fieldset mb-5">
   <legend class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.style.title")) %></legend>
   <%# Collapsed to the chosen style like on the platform; open while none is chosen. %>
-  <div class="kern-accordion-group">
-    <details class="kern-accordion" <%= "open" unless current_direction %>>
+  <div class="kern-accordion-group w-100">
+    <details class="kern-accordion w-100" <%= "open" unless current_direction %>
+             data-action="toggle->adm--mitmachbox-tafel#loadCards">
       <summary class="kern-accordion__header">
         <span class="kern-label">
           <span data-adm--mitmachbox-tafel-target="styleLabel"><%= current_direction ? current_direction["label"] : t("#{scope}.style.choose") %></span>
@@ -49,12 +50,12 @@
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem;">
           <% directions.each do |direction| %>
             <% key = direction["key"].to_s %>
-            <div class="kern-form-check">
+            <div class="kern-form-check" style="border: 1px solid var(--kern-color-layout-border); border-radius: 8px; padding: 1rem;">
               <label for="style_direction_<%= key %>" class="d-block mb-3" style="grid-column: 1 / -1; cursor: pointer;" aria-hidden="true">
                 <span class="d-block" style="<%= card_frame %>">
-                  <img src="<%= mitmachbox_tafel_style_preview_adm_projekts_phase_path(@projekt_phase, style: key, v: card_version) %>"
-                       alt="" loading="lazy" style="<%= card_image %>"
-                       onerror="this.parentElement.style.visibility = 'hidden';">
+                  <img data-src="<%= mitmachbox_tafel_style_preview_adm_projekts_phase_path(@projekt_phase, style: key, v: card_version) %>"
+                       alt="" style="<%= card_image %>" data-adm--mitmachbox-tafel-target="card">
+                  <span class="kern-body kern-body--small kern-body--muted d-block p-3" hidden><%= t("#{scope}.style.card_unavailable") %></span>
                 </span>
               </label>
               <%= radio_button_tag :style_direction, key, form_values[:style] == key, form: design_form, class: "kern-form-check__radio",

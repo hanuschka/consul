@@ -58,6 +58,39 @@ module Adm::MitmachboxInstanceHelper
   end
 
   # The height of a trend bar in percent of the busiest day.
+  PHASE_STATES = %w[running planned inactive finished].freeze
+
+  # Where a Mitmachbox phase stands in Consul: not activated, finished (its end
+  # has passed), planned (its start is ahead) or running.
+  def mitmachbox_instance_phase_state(phase)
+    today = Time.zone.today
+    return "inactive" unless phase.active?
+    return "finished" if phase.end_date.present? && phase.end_date < today
+    return "planned" if phase.start_date.present? && phase.start_date > today
+
+    "running"
+  end
+
+  # "01.12.2026 bis 31.12.2026", "ab …", "bis …" or "ohne Zeitraum".
+  def mitmachbox_instance_phase_period(phase)
+    scope = "adm.mitmachbox_instance.overview.phase_period"
+    from = phase.start_date&.strftime("%d.%m.%Y")
+    to = phase.end_date&.strftime("%d.%m.%Y")
+
+    if from && to then t("#{scope}.both", from: from, to: to)
+    elsif from then t("#{scope}.from", from: from)
+    elsif to then t("#{scope}.to", to: to)
+    else t("#{scope}.none")
+    end
+  end
+
+  # The last day of the next return as "dd.mm.yyyy" (see
+  # mitmachbox_instance_next_return), a dash when it reads as no date.
+  def mitmachbox_instance_next_return_day(next_return)
+    last_day = mitmachbox_instance_to_date(next_return["last_day"]) || mitmachbox_instance_last_day(next_return["ends_at"])
+    last_day ? last_day.strftime("%d.%m.%Y") : MITMACHBOX_MISSING
+  end
+
   # { labels: ["Mo 30.11.", ...], values: [ints] }: the 14 days of the trend for
   # the bar chart, labelled like the timeline of the evaluation.
   def mitmachbox_instance_trend_chart(trend)

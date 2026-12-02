@@ -57,10 +57,10 @@ module Adm
           Array.wrap(value).select { |entry| entry.is_a?(Hash) }
         end
 
-        # The page belongs to the main admin area: its menu, header title and
-        # help link, not a section of its own named after the module.
+        # An area of its own in the icon rail, with its own menu
+        # (Adm::MitmachboxInstance::MenuComponent) and header title.
         def current_adm_section_namespace
-          "Adm"
+          "Adm::MitmachboxInstance"
         end
     end
   end

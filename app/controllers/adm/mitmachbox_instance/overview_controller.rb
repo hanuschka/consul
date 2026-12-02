@@ -1,6 +1,7 @@
-# Tab Übersicht: the running surveys of the organisation with their boxes, and
-# the answers of the last 14 days. Each is its own section: one failing read
-# leaves the other on the page.
+# The start page of the Mitmachbox area: four figures (answers today, boxes in
+# use, open alerts, next return), the running surveys, their boxes, the answers
+# of the last 14 days and every Mitmachbox phase of the instance. Each platform
+# read is its own section: one failing read leaves the rest on the page.
 module Adm
   module MitmachboxInstance
     class OverviewController < BaseController
@@ -11,9 +12,36 @@ module Adm
         @trend = section_data do
           trend_days(hash_of(mitmachbox_client.response_activity.find(days: TREND_DAYS)))
         end
+        @open_alerts = section_data { open_alerts_count }
+        # { value: } so that "no return due" (value nil) differs from a failed read (nil).
+        @next_return = section_data { { value: next_return } }
+        @phases = mitmachbox_phases
       end
 
       private
+
+        # The number of open alerts from the meta of a one-entry page; nil when
+        # the platform sends none.
+        def open_alerts_count
+          total = hash_of(hash_of(mitmachbox_client.alerts.list(page: 1, per_page: 1))["meta"])["total_count"]
+          total.is_a?(Integer) ? total : nil
+        end
+
+        # The loan summary's next return of this year (as the tab Boxen & Leihe
+        # reads it), nil when none is due.
+        def next_return
+          value = hash_of(mitmachbox_client.loan_summary.find(year: ::Mitmachbox.time_zone.today.year))["next_return"]
+          value.is_a?(Hash) ? value : nil
+        end
+
+        # Every Mitmachbox phase of the instance: running first, then planned,
+        # not activated and finished, each by its start.
+        def mitmachbox_phases
+          ProjektPhase::MitmachboxPhase.joins(:projekt).includes(:projekt).to_a.sort_by do |phase|
+            state = helpers.mitmachbox_instance_phase_state(phase)
+            [Adm::MitmachboxInstanceHelper::PHASE_STATES.index(state), phase.start_date || Date.new(9999), phase.id]
+          end
+        end
 
         # [{ date:, count: }] for each day, oldest first: the answers of all
         # surveys summed per day. The days run from "from"; without it they end

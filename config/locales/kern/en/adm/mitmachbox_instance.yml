@@ -2,11 +2,13 @@ en:
   adm:
     mitmachbox_instance:
       title: "Mitmachbox"
-      intro: "Everything about the Mitmachbox that concerns the whole instance: running surveys, alerts and mails, boxes and loans, the permanent board and the print orders. What concerns a single phase is in the tabs of the phase."
+      intro: "The Mitmachbox of the whole instance at a glance: key figures, running surveys, boxes in use and every Mitmachbox phase. Alerts, loans, the permanent board and the print orders are in the menu on the left; what concerns a single phase is in the tabs of the phase."
+      menu:
+        aria_label: "Mitmachbox menu"
       not_connected: "This instance is not connected to the Mitmachbox."
       unavailable: "The Mitmachbox cannot be reached right now. Please try again later."
-      tabs:
-        overview: "Overview"
+      pages:
+        overview: "Start page"
         alerts: "Notices"
         boxes: "Boxes & loans"
         dauertafel: "Permanent board"
@@ -32,6 +34,27 @@ en:
         boxes_hint: "Every box currently counting for a running survey, with its last sync."
         no_boxes: "No box is counting right now; the surveys run online only."
         box_columns: "Survey · Box · Location · Answers today · Last sync · Battery"
+        stats:
+          answers_today: "Answers today"
+          boxes: "Boxes in use"
+          open_alerts: "open alerts"
+          next_return: "Next return"
+          next_return_box: "Next return · box %{box}"
+          next_return_none: "none"
+        phases: "All Mitmachbox phases"
+        phases_hint: "Every Mitmachbox phase of the instance across all projects, the running ones first. The name leads into the phase."
+        no_phases: "There is no Mitmachbox phase yet. It is added to a project as a phase."
+        phase_columns: "Phase · Project · Period · State"
+        phase_states:
+          running: "running"
+          planned: "planned"
+          inactive: "not activated"
+          finished: "finished"
+        phase_period:
+          both: "%{from} to %{to}"
+          from: "from %{from}"
+          to: "until %{to}"
+          none: "no period"
         sync_states:
           ok: "Sync in order"
           late: "Some syncs late"

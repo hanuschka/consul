@@ -1,9 +1,10 @@
 require "rails_helper"
 
-# The instance page /adm/mitmachbox, tab Übersicht: the running surveys of the
-# whole organisation with their boxes and the answer trend, read from the
-# platform. Administrators only; without a configured Mitmachbox the page says
-# so and the menu leaves it out.
+# The start page of the Mitmachbox area /adm/mitmachbox: four figures, the
+# running surveys of the whole organisation, their boxes and the answer trend,
+# read from the platform, and every Mitmachbox phase of the instance.
+# Administrators only; without a configured Mitmachbox the page says so and the
+# icon rail leaves the area out.
 describe "Adm Mitmachbox instance overview", type: :request do
   let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
   let(:box) do
@@ -23,8 +24,16 @@ describe "Adm Mitmachbox instance overview", type: :request do
   end
   let(:running_surveys) { instance_double(Mitmachbox::Resources::RunningSurveys, find: running) }
   let(:response_activity) { instance_double(Mitmachbox::Resources::ResponseActivity, find: activity) }
+  let(:alerts_page) { { "data" => [{ "id" => 1 }], "meta" => { "page" => 1, "per_page" => 1, "total_count" => 3, "total_pages" => 3 } } }
+  let(:alerts) { instance_double(Mitmachbox::Resources::Alerts, list: alerts_page) }
+  let(:summary) do
+    { "next_return" => { "assignment_id" => 7, "serial" => "0042", "ends_at" => "2026-12-15T00:00:00+01:00",
+                         "last_day" => "2026-12-14", "days_left" => 14 } }
+  end
+  let(:loan_summary) { instance_double(Mitmachbox::Resources::LoanSummary, find: summary) }
   let(:client) do
-    instance_double(Mitmachbox::Client, running_surveys: running_surveys, response_activity: response_activity)
+    instance_double(Mitmachbox::Client, running_surveys: running_surveys, response_activity: response_activity,
+                                        alerts: alerts, loan_summary: loan_summary)
   end
   let(:configured) { true }
 
@@ -45,8 +54,8 @@ describe "Adm Mitmachbox instance overview", type: :request do
     I18n.t("adm.mitmachbox_instance.#{key}", locale: :de, **options)
   end
 
-  def menu_link(page)
-    page.first("nav.adm-menu a[href='#{adm_mitmachbox_path}']", minimum: 0)
+  def rail_link(page)
+    page.first("nav.adm-icon-rail a[href='#{adm_mitmachbox_path}']", minimum: 0)
   end
 
   describe "rights" do
@@ -75,10 +84,28 @@ describe "Adm Mitmachbox instance overview", type: :request do
       expect(response).to redirect_to(root_path)
     end
 
-    it "shows the menu item to an administrator" do
-      page = page_body
+    it "is an area of its own in the icon rail, marked current on its pages" do
+      link = rail_link(page_body)
 
-      expect(menu_link(page)&.text).to include(I18n.t("adm.menu.items.mitmachbox", locale: :de))
+      expect(link["aria-label"]).to eq "Mitmachbox"
+      expect(link[:class]).to include("active")
+    end
+
+    it "shows the area in the icon rail and on the home page, but not in the main admin menu" do
+      get adm_root_path
+      page = Capybara.string(response.body)
+
+      expect(rail_link(page)).to be_present
+      expect(page).to have_css(".adm-module-bento a[href='#{adm_mitmachbox_path}']")
+      expect(page.first("nav.adm-menu a[href='#{adm_mitmachbox_path}']", minimum: 0)).to be_nil
+    end
+
+    it "leaves the area out of the icon rail of a projekt manager" do
+      login_as(create(:projekt_manager).user)
+
+      get adm_projekts_root_path
+
+      expect(rail_link(Capybara.string(response.body))).to be_nil
     end
 
     it "explains the page in the hint next to the title" do
@@ -94,7 +121,7 @@ describe "Adm Mitmachbox instance overview", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(page).to have_text(t_page("not_connected"))
-      expect(menu_link(page)).to be_nil
+      expect(rail_link(page)).to be_nil
       expect(Mitmachbox::Client).not_to have_received(:new)
     end
   end
@@ -247,12 +274,107 @@ describe "Adm Mitmachbox instance overview", type: :request do
     end
   end
 
-  describe "tabs" do
-    it "marks Übersicht current and links Hinweise" do
+  describe "menu of the area" do
+    it "lists the start page and the pages for the whole instance, the start page current" do
+      page = page_body
+      labels = page.all("nav.adm-menu > ul > li > a").map do |link|
+        link.text.squish.delete_prefix(link.find(".material-symbols-outlined").text)
+      end
+
+      expect(labels.first(5)).to eq %w[overview alerts boxes dauertafel print_orders].map { |key| t_page("pages.#{key}") }
+      expect(page).to have_css("nav.adm-menu li.active", text: t_page("pages.overview"))
+      expect(page).to have_css("nav.adm-menu a[href='#{adm_mitmachbox_alerts_path}']", text: t_page("pages.alerts"))
+      expect(page).not_to have_css(".adm-tab")
+    end
+
+    it "names the area in the header and explains it in the hint next to the title" do
       page = page_body
 
-      expect(page).to have_css(".adm-tab.active", text: t_page("tabs.overview"))
-      expect(page).to have_link(t_page("tabs.alerts"), href: adm_mitmachbox_alerts_path)
+      expect(page).to have_css("h1", text: t_page("title"))
+      expect(page).to have_css(".adm-hint .adm-hint__text", text: t_page("intro"))
+    end
+  end
+
+  describe "figures" do
+    def stats(page)
+      page.all(".mmb-instance-stats .adm-stat-pill").map do |pill|
+        "#{pill.find(".adm-stat-pill__value").text} #{pill.find(".adm-stat-pill__label").text}".squish
+      end
+    end
+
+    it "shows answers today, boxes in use, open alerts and the next return" do
+      expect(stats(page_body)).to eq [
+        "12 #{t_page("overview.stats.answers_today")}",
+        "1 #{t_page("overview.stats.boxes")}",
+        "3 #{t_page("overview.stats.open_alerts")}",
+        "14.12.2026 #{t_page("overview.stats.next_return_box", box: "0042")}"
+      ]
+      expect(alerts).to have_received(:list).with(page: 1, per_page: 1)
+    end
+
+    it "says none when no return is due" do
+      summary["next_return"] = nil
+
+      expect(stats(page_body).last).to eq "#{t_page("overview.stats.next_return_none")} #{t_page("overview.stats.next_return")}"
+    end
+
+    it "shows a dash for a figure whose read fails and keeps the others" do
+      allow(alerts).to receive(:list).and_raise(Mitmachbox::ConnectionError, "down")
+      allow(loan_summary).to receive(:find).and_raise(Mitmachbox::ApiError.new(http_status: 500))
+
+      page = page_body
+
+      expect(response).to have_http_status(:ok)
+      expect(stats(page)).to eq [
+        "12 #{t_page("overview.stats.answers_today")}",
+        "1 #{t_page("overview.stats.boxes")}",
+        "– #{t_page("overview.stats.open_alerts")}",
+        "– #{t_page("overview.stats.next_return")}"
+      ]
+    end
+
+    it "shows a dash for open alerts when the platform sends no count" do
+      alerts_page.delete("meta")
+
+      expect(stats(page_body)[2]).to eq "– #{t_page("overview.stats.open_alerts")}"
+    end
+  end
+
+  describe "all Mitmachbox phases" do
+    def rows(page)
+      page.all(".mmb-instance-phases tbody tr").map { |row| row.all("th, td").map { |cell| cell.text.squish } }
+    end
+
+    it "lists every Mitmachbox phase across projekts, running first, with link, projekt, period and state" do
+      travel_to(Date.new(2026, 12, 2)) do
+        finished = create(:mitmachbox_phase, active: true, start_date: Date.new(2026, 10, 1), end_date: Date.new(2026, 10, 31),
+                                             projekt: create(:projekt, name: "Alter Markt"))
+        running = create(:mitmachbox_phase, active: true, start_date: Date.new(2026, 11, 20), end_date: nil,
+                                            projekt: create(:projekt, name: "Neuer Marktplatz"))
+        create(:mitmachbox_phase, active: true, start_date: Date.new(2027, 1, 10), end_date: Date.new(2027, 2, 10),
+                                  projekt: create(:projekt, name: "Spielplatz"))
+        create(:mitmachbox_phase, active: false, start_date: nil, end_date: nil, projekt: create(:projekt, name: "Radweg"))
+        create(:proposal_phase, active: true)
+
+        page = page_body
+        states = "overview.phase_states"
+
+        expect(page).to have_css("hr.kern-divider + section h2", text: t_page("overview.phases"))
+        expect(rows(page)).to eq [
+          [running.title, "Neuer Marktplatz", "ab 20.11.2026", t_page("#{states}.running")],
+          [running.title, "Spielplatz", "10.01.2027 bis 10.02.2027", t_page("#{states}.planned")],
+          [running.title, "Radweg", "ohne Zeitraum", t_page("#{states}.inactive")],
+          [finished.title, "Alter Markt", "01.10.2026 bis 31.10.2026", t_page("#{states}.finished")]
+        ]
+        expect(page).to have_link(running.title, href: mitmachbox_overview_adm_projekts_phase_path(running))
+      end
+    end
+
+    it "says so when the instance has no Mitmachbox phase" do
+      page = page_body
+
+      expect(page).to have_text(t_page("overview.no_phases"))
+      expect(page).not_to have_css(".mmb-instance-phases")
     end
   end
 end

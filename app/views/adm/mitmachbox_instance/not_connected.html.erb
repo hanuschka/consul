@@ -1,11 +1,11 @@
 <%# Every read of /adm/mitmachbox renders this while the instance has no
-    Mitmachbox configured (Mitmachbox.configured?). No tabs: none of them can
-    show anything without the connection. %>
+    Mitmachbox configured (Mitmachbox.configured?). The icon rail leaves the
+    area out then; opened by its address, the page says why it is empty. %>
 <%= content_for :title, t("adm.mitmachbox_instance.title") %>
 
 <%= render Adm::HeaderComponent.new(
   title: t("adm.mitmachbox_instance.title"),
-  breadcrumbs: [{ name: t("adm.mitmachbox_instance.title"), icon: "how_to_vote" }]
+  breadcrumbs: [{ name: t("adm.mitmachbox_instance.title"), icon: "inventory_2" }]
 ) %>
 
 <div class="kern-container my-3">

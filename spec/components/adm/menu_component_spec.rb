@@ -17,28 +17,11 @@ describe Adm::MenuComponent, type: :component, controller: Adm::BaseController d
     page.first("a[href='/adm/mitmachbox']", minimum: 0)
   end
 
-  describe "Mitmachbox item" do
-    it "is a top-level item for an administrator of a connected instance" do
+  describe "Mitmachbox" do
+    it "is not an item of the main admin menu: it is an area of its own in the icon rail" do
       render_menu_for(create(:administrator).user)
 
-      expect(mitmachbox_link&.text).to include(I18n.t("adm.menu.items.mitmachbox"))
-      expect(page).to have_css("nav.adm-menu > ul > li > a[href='/adm/mitmachbox']")
-    end
-
-    it "is absent for a user who is not an administrator" do
-      render_menu_for(create(:moderator).user)
-
       expect(mitmachbox_link).to be_nil
-    end
-
-    context "without a configured Mitmachbox" do
-      let(:configured) { false }
-
-      it "is absent for an administrator" do
-        render_menu_for(create(:administrator).user)
-
-        expect(mitmachbox_link).to be_nil
-      end
     end
   end
 end

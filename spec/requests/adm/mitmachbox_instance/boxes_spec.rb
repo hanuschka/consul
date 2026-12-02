@@ -861,7 +861,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
   end
 
   it "marks Boxen & Leihe current" do
-    expect(page_body).to have_css(".adm-tab.active", text: t_page("tabs.boxes"))
+    expect(page_body).to have_css("nav.adm-menu li.active", text: t_page("pages.boxes"))
   end
 
   it "is not available to a projekt manager" do

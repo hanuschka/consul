@@ -99,7 +99,7 @@ describe "Adm Mitmachbox instance alerts", type: :request do
   end
 
   it "marks Hinweise current" do
-    expect(page_body).to have_css(".adm-tab.active", text: t_page("tabs.alerts"))
+    expect(page_body).to have_css("nav.adm-menu li.active", text: t_page("pages.alerts"))
   end
 
   describe "my notifications" do

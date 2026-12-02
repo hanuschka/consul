@@ -47,7 +47,6 @@ de:
           overview: Consul
           matomo: Matomo
         apps: Apps
-        mitmachbox: Mitmachbox
         api: API
         api_subitems:
           api_clients: API-Clients

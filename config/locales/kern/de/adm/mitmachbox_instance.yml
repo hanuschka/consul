@@ -2,11 +2,13 @@ de:
   adm:
     mitmachbox_instance:
       title: "Mitmachbox"
-      intro: "Alles zur Mitmachbox, was die ganze Instanz betrifft: laufende Umfragen, Hinweise und Mails, Boxen und Leihe, die Dauertafel und die Druckaufträge. Was eine einzelne Phase betrifft, steht in den Reitern der Phase."
+      intro: "Die Mitmachbox der ganzen Instanz auf einen Blick: Kennzahlen, laufende Umfragen, Boxen im Einsatz und alle Mitmachbox-Phasen. Hinweise, Leihe, Dauertafel und Druckaufträge stehen links im Menü; was eine einzelne Phase betrifft, steht in den Reitern der Phase."
+      menu:
+        aria_label: "Menü Mitmachbox"
       not_connected: "Diese Instanz ist nicht mit der Mitmachbox verbunden."
       unavailable: "Die Mitmachbox ist derzeit nicht erreichbar. Bitte später noch einmal versuchen."
-      tabs:
-        overview: "Übersicht"
+      pages:
+        overview: "Startseite"
         alerts: "Hinweise"
         boxes: "Boxen & Leihe"
         dauertafel: "Dauertafel"
@@ -32,6 +34,27 @@ de:
         boxes_hint: "Jede Box, die gerade für eine laufende Umfrage zählt, mit ihrem letzten Abgleich."
         no_boxes: "Gerade zählt keine Box, die Umfragen laufen nur online."
         box_columns: "Umfrage · Box · Standort · Antworten heute · Letzter Abgleich · Akku"
+        stats:
+          answers_today: "Antworten heute"
+          boxes: "Boxen im Einsatz"
+          open_alerts: "offene Hinweise"
+          next_return: "Nächste Rückgabe"
+          next_return_box: "Nächste Rückgabe · Box %{box}"
+          next_return_none: "keine"
+        phases: "Alle Mitmachbox-Phasen"
+        phases_hint: "Jede Mitmachbox-Phase der Instanz über alle Projekte, die laufenden zuerst. Der Name führt in die Phase."
+        no_phases: "Noch gibt es keine Mitmachbox-Phase. Sie wird in einem Projekt als Phase angelegt."
+        phase_columns: "Phase · Projekt · Zeitraum · Stand"
+        phase_states:
+          running: "läuft"
+          planned: "geplant"
+          inactive: "nicht aktiviert"
+          finished: "beendet"
+        phase_period:
+          both: "%{from} bis %{to}"
+          from: "ab %{from}"
+          to: "bis %{to}"
+          none: "ohne Zeitraum"
         sync_states:
           ok: "Abgleich in Ordnung"
           late: "Einzelne Abgleiche verspätet"

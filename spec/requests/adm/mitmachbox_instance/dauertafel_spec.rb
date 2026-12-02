@@ -286,7 +286,7 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(page).to have_text(I18n.t("adm.mitmachbox_instance.unavailable", locale: :de))
-      expect(page).to have_css(".adm-tab.active", text: I18n.t("adm.mitmachbox_instance.tabs.dauertafel", locale: :de))
+      expect(page).to have_css("nav.adm-menu li.active", text: I18n.t("adm.mitmachbox_instance.pages.dauertafel", locale: :de))
     end
 
     it "shows the form with the options' templates when the options cannot be read" do
@@ -786,9 +786,9 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
   end
 
   it "marks Dauertafel current" do
-    tab = I18n.t("adm.mitmachbox_instance.tabs.dauertafel", locale: :de)
+    label = I18n.t("adm.mitmachbox_instance.pages.dauertafel", locale: :de)
 
-    expect(page_body).to have_css(".adm-tab.active", text: tab)
+    expect(page_body).to have_css("nav.adm-menu li.active", text: label)
   end
 
   it "shows the intro" do

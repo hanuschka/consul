@@ -110,7 +110,7 @@ describe "Adm Mitmachbox instance print orders", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(page).to have_text(t_page("unavailable"))
-    expect(page).to have_css(".adm-tab.active", text: t_page("tabs.print_orders"))
+    expect(page).to have_css("nav.adm-menu li.active", text: t_page("pages.print_orders"))
   end
 
   it "is not available to a projekt manager" do

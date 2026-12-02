@@ -1,14 +1,14 @@
-<%= render "adm/mitmachbox_instance/header", page: :alerts %>
+<% scope = "adm.mitmachbox_instance.alerts" %>
+<%= render "adm/mitmachbox_instance/header", page: :alerts,
+      hint: safe_join([t("#{scope}.hint"), " ",
+                       t("#{scope}.mail_hint_html", link: link_to(t("#{scope}.mail_link"), account_path, class: "kern-link"))]) %>
 
 <div class="kern-container my-3 mmb-instance">
-  <section class="mb-5" aria-labelledby="mmb-instance-alerts">
-    <h2 id="mmb-instance-alerts" class="kern-title kern-title--small fs-4 mb-2"><%= t("adm.mitmachbox_instance.alerts.title") %></h2>
-    <p class="kern-body kern-body--muted mb-4"><%= t("adm.mitmachbox_instance.alerts.hint") %></p>
-
+  <section aria-label="<%= t("adm.mitmachbox_instance.pages.alerts") %>">
     <% if @alerts.nil? %>
       <%= render "adm/mitmachbox_instance/unavailable" %>
     <% elsif @alerts.empty? %>
-      <p class="kern-body"><%= t("adm.mitmachbox_instance.alerts.none") %></p>
+      <%= empty_state(title: t("#{scope}.none"), description: t("#{scope}.none_hint"), icon: "notifications_off") %>
     <% else %>
       <ul class="kern-body mmb-instance-alerts">
         <% @alerts.each do |alert| %>
@@ -17,8 +17,4 @@
       </ul>
     <% end %>
   </section>
-
-  <hr class="kern-divider mb-5" aria-hidden="true" />
-
-  <%= render "adm/mitmachbox_instance/alerts/notifications", settings: @notification_settings %>
 </div>

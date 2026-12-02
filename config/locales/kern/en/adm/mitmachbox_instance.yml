@@ -64,9 +64,11 @@ en:
           outside_window: "Outside the time window"
           unknown: "Status unknown"
       alerts:
-        title: "Notices"
-        none: "No open notices."
+        none: "No open notices"
+        none_hint: "As soon as a box needs attention, a loan ends or a survey has closed, it shows here."
         hint: 'What needs attention shows here: a box does not report or counts no answers, a battery runs low, a loan ends or a survey has closed.'
+        mail_hint_html: "Whether you get notices by mail is set in %{link}."
+        mail_link: "your account"
         kinds:
           silent_box: "Box %{box} has not reported for %{since}."
           quiet_box: "Box %{box} has counted no answers for %{since}."
@@ -81,8 +83,8 @@ en:
           one: "one day"
           other: "%{count} days"
       notifications:
-        title: "My notifications"
-        hint: 'The mails go to %{email}. Everyone in the administration decides for themselves whether they get notices by mail and the weekly report.'
+        title: "Mitmachbox notifications"
+        hint: 'The mails go to %{email}.'
         alert_emails: "Notices by mail"
         weekly_report: "Weekly report on Mondays"
         save: "Save"

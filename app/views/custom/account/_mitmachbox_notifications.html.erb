@@ -1,0 +1,26 @@
+<%# The admin's own switches for the Mitmachbox mails (alert mails, weekly
+    report), read and written on the platform as the acting admin. Only for
+    administrators of an instance connected to the Mitmachbox. `settings` is
+    nil when the read failed. Each switch always sends a value: the hidden "0"
+    stands for an unchecked box. %>
+<% scope = "adm.mitmachbox_instance.notifications" %>
+<% description = settings && settings["email"].present? ? t("#{scope}.hint", email: settings["email"].to_s) : nil %>
+<%= render Shared::SidebarCardComponent.new(title: t("#{scope}.title"), description: description, icon_name: "box") do %>
+  <% if settings.nil? %>
+    <p><%= t("adm.mitmachbox_instance.unavailable") %></p>
+  <% else %>
+    <%= form_with url: adm_mitmachbox_notifications_path, method: :patch, local: true do %>
+      <% %w[alert_emails weekly_report].each do |switch| %>
+        <div>
+          <label class="checkbox-label checkbox-label--aligned" for="mitmachbox_<%= switch %>">
+            <%= hidden_field_tag switch, "0", id: nil %>
+            <%= check_box_tag switch, "1", settings[switch] == true, id: "mitmachbox_#{switch}", class: "checkbox-label--aligned" %>
+            <span class="checkbox"><%= t("#{scope}.#{switch}") %></span>
+          </label>
+        </div>
+      <% end %>
+
+      <%= submit_tag t("custom.account.show.save_settings"), class: "button margin-top", name: nil %>
+    <% end %>
+  <% end %>
+<% end %>

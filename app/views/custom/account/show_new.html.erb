@@ -181,6 +181,10 @@
         <% end %>
       <% end %>
 
+      <% if @mitmachbox_notifications_shown %>
+        <%= render "account/mitmachbox_notifications", settings: @mitmachbox_notification_settings %>
+      <% end %>
+
       <% if @account_individial_groups_soft.any? %>
         <%= form_for @account, as: :account, url: account_path do |f| %>
           <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.soft_user_groups_title"), icon_name: "user-friends") do |c| %>

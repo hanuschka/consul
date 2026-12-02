@@ -1,8 +1,8 @@
 require "rails_helper"
 
-# The instance page /adm/mitmachbox, tab Hinweise: the organisation's open
-# alerts as the platform's scan found them, plus the admin's own switches for
-# the alert mails and the weekly report.
+# The page Hinweise of the Mitmachbox area: the organisation's open alerts as
+# the platform's scan found them. The admin's own mail switches are on /account
+# (spec/requests/account_mitmachbox_notifications_spec.rb).
 describe "Adm Mitmachbox instance alerts", type: :request do
   let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
   let(:alert_rows) do
@@ -19,12 +19,8 @@ describe "Adm Mitmachbox instance alerts", type: :request do
     ]
   end
   let(:alerts_page) { { "data" => alert_rows, "meta" => { "page" => 1, "total_pages" => 1 } } }
-  let(:settings) { { "alert_emails" => true, "weekly_report" => false, "email" => "anna@beispiel.de" } }
   let(:alerts) { instance_double(Mitmachbox::Resources::Alerts, list: alerts_page) }
-  let(:notification_settings) do
-    instance_double(Mitmachbox::Resources::NotificationSettings, find: settings, update: settings)
-  end
-  let(:client) { instance_double(Mitmachbox::Client, alerts: alerts, notification_settings: notification_settings) }
+  let(:client) { instance_double(Mitmachbox::Client, alerts: alerts) }
 
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
@@ -82,46 +78,40 @@ describe "Adm Mitmachbox instance alerts", type: :request do
     expect(response.body).to include("&lt;script&gt;alert(1)&lt;/script&gt;")
   end
 
-  it "says so when there is no open alert" do
+  it "shows an empty state when there is no open alert" do
     alert_rows.clear
 
-    expect(page_body).to have_text(t_page("alerts.none"))
+    page = page_body
+
+    expect(page).to have_css(".adm-empty-state .adm-empty-state__title", text: "Keine offenen Hinweise")
+    expect(page).to have_css(".adm-empty-state .adm-empty-state__description", text: t_page("alerts.none_hint"))
+    expect(page).not_to have_css(".mmb-instance-alerts")
   end
 
-  it "shows unavailable for the list when its read fails, and still the switches" do
+  it "shows unavailable for the list when its read fails" do
     allow(alerts).to receive(:list).and_raise(Mitmachbox::ConnectionError, "down")
 
     page = page_body
 
     expect(response).to have_http_status(:ok)
     expect(page).to have_text(t_page("unavailable"))
-    expect(page).to have_field("alert_emails", checked: true)
+    expect(page).not_to have_css(".adm-empty-state")
   end
 
   it "marks Hinweise current" do
     expect(page_body).to have_css("nav.adm-menu li.active", text: t_page("pages.alerts"))
   end
 
-  describe "my notifications" do
-    it "shows the switches in their current state and where the mails go" do
-      page = page_body
+  it "names the page once and points to the account for the mails in the hint next to the title" do
+    page = page_body
 
-      expect(page).to have_css("h2", text: t_page("notifications.title"))
-      expect(page).to have_field(t_page("notifications.alert_emails"), checked: true)
-      expect(page).to have_field(t_page("notifications.weekly_report"), checked: false)
-      expect(page).to have_text(t_page("notifications.hint", email: "anna@beispiel.de"))
-      expect(page).to have_css("form[action='#{adm_mitmachbox_notifications_path}']")
-    end
+    expect(page).to have_css("h1", text: t_page("pages.alerts"))
+    expect(page).not_to have_css("h2", text: t_page("pages.alerts"))
+    expect(page).to have_css(".adm-hint .adm-hint__text", text: t_page("alerts.hint"))
+    expect(page).to have_css(".adm-hint .adm-hint__text a[href='#{account_path}']", text: t_page("alerts.mail_link"))
+  end
 
-    it "shows unavailable instead of the switches when their read fails, and still the alerts" do
-      allow(notification_settings).to receive(:find).and_raise(Mitmachbox::ApiError.new(http_status: 502))
-
-      page = page_body
-
-      expect(response).to have_http_status(:ok)
-      expect(page).to have_text(t_page("unavailable"))
-      expect(page).not_to have_field("alert_emails")
-      expect(page).to have_text("Box 0042 meldet sich seit 26 Stunden nicht.")
-    end
+  it "has no mail switches any more" do
+    expect(page_body).not_to have_field("alert_emails")
   end
 end

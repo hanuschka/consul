@@ -1,7 +1,8 @@
 <%# The head of every page of the Mitmachbox area (/adm/mitmachbox): title and
     breadcrumbs; the start page also explains the area in the hint next to the
-    title. The pages are in the area's menu. `page` is one of :overview,
-    :alerts, :boxes, :dauertafel, :print_orders. %>
+    title, a sub page may pass its own `hint` (HTML). The pages are in the
+    area's menu. `page` is one of :overview, :alerts, :boxes, :dauertafel,
+    :print_orders. %>
 <% scope = "adm.mitmachbox_instance" %>
 <% start = page.to_sym == :overview %>
 <% title = start ? t("#{scope}.title") : t("#{scope}.pages.#{page}") %>
@@ -12,9 +13,10 @@
   breadcrumbs: [{ name: t("#{scope}.title"), icon: "inventory_2", url: (adm_mitmachbox_path unless start) }] +
     (start ? [] : [{ name: title }])
 ) do |header| %>
-  <% if start %>
+  <% hint = start ? t("#{scope}.intro") : local_assigns[:hint] %>
+  <% if hint.present? %>
     <% header.with_hint do %>
-      <p class="adm-hint__text"><%= t("#{scope}.intro") %></p>
+      <p class="adm-hint__text"><%= hint %></p>
     <% end %>
   <% end %>
 <% end %>

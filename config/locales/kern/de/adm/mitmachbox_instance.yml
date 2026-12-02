@@ -64,9 +64,11 @@ de:
           outside_window: "Außerhalb des Zeitfensters"
           unknown: "Stand unbekannt"
       alerts:
-        title: "Hinweise"
-        none: "Keine offenen Hinweise."
+        none: "Keine offenen Hinweise"
+        none_hint: "Sobald eine Box Aufmerksamkeit braucht, eine Leihe endet oder eine Umfrage beendet ist, steht es hier."
         hint: 'Hier erscheint, was Aufmerksamkeit braucht: eine Box meldet sich nicht oder zählt keine Antworten, ein Akku wird schwach, eine Leihe endet oder eine Umfrage ist beendet.'
+        mail_hint_html: "Ob Sie Hinweise per Mail bekommen, stellen Sie in %{link} ein."
+        mail_link: "Ihrem Konto"
         kinds:
           silent_box: "Box %{box} meldet sich seit %{since} nicht."
           quiet_box: "Box %{box} hat seit %{since} keine Antworten gezählt."
@@ -81,8 +83,8 @@ de:
           one: "einem Tag"
           other: "%{count} Tagen"
       notifications:
-        title: "Meine Benachrichtigungen"
-        hint: 'Die Mails gehen an %{email}. Jede Person in der Verwaltung stellt für sich selbst ein, ob sie Hinweise per Mail und den Wochenbericht bekommt.'
+        title: "Mitmachbox-Benachrichtigungen"
+        hint: 'Die Mails gehen an %{email}.'
         alert_emails: "Hinweise per Mail"
         weekly_report: "Wochenbericht montags"
         save: "Speichern"

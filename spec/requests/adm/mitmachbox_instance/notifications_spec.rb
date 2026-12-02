@@ -1,7 +1,7 @@
 require "rails_helper"
 
-# The admin's own mail switches on the Hinweise tab: written to the platform
-# with PATCH /membership as the acting Consul admin.
+# The admin's own mail switches, on /account: written to the platform with
+# PATCH /membership as the acting Consul admin, every answer back to /account.
 describe "Adm Mitmachbox instance notifications", type: :request do
   let(:admin) { create(:administrator).user.tap { |user| user.update_column(:locale, "de") } }
   let(:settings) { { "alert_emails" => true, "weekly_report" => false, "email" => "anna@beispiel.de" } }
@@ -24,12 +24,12 @@ describe "Adm Mitmachbox instance notifications", type: :request do
     I18n.t("adm.mitmachbox_instance.#{key}", locale: :de, **options)
   end
 
-  it "writes both switches as the acting admin and returns to Hinweise with the saved note" do
+  it "writes both switches as the acting admin and returns to the account with the saved note" do
     patch adm_mitmachbox_notifications_path, params: { alert_emails: "1", weekly_report: "0" }
 
     expect(Mitmachbox::Client).to have_received(:new).with(acting_user: admin)
     expect(notification_settings).to have_received(:update).with(alert_emails: true, weekly_report: false)
-    expect(response).to redirect_to(adm_mitmachbox_alerts_path)
+    expect(response).to redirect_to(account_path)
     expect(flash[:notice]).to eq t_page("notifications.saved")
   end
 
@@ -45,16 +45,16 @@ describe "Adm Mitmachbox instance notifications", type: :request do
 
     patch adm_mitmachbox_notifications_path, params: { alert_emails: "1", weekly_report: "1" }
 
-    expect(response).to redirect_to(adm_mitmachbox_alerts_path)
+    expect(response).to redirect_to(account_path)
     expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.email_required", locale: :de)
   end
 
-  it "returns to Hinweise with an alert when the platform is down" do
+  it "returns to the account with an alert when the platform is down" do
     allow(notification_settings).to receive(:update).and_raise(Mitmachbox::ConnectionError, "down")
 
     patch adm_mitmachbox_notifications_path, params: { alert_emails: "0", weekly_report: "0" }
 
-    expect(response).to redirect_to(adm_mitmachbox_alerts_path)
+    expect(response).to redirect_to(account_path)
     expect(flash[:alert]).to be_present
   end
 

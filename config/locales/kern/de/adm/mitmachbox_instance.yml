@@ -165,8 +165,41 @@ de:
           abgelehnt: "abgelehnt"
       print_orders:
         none: "Noch keine Druckaufträge."
-        hint: 'Tafeln und Folien, die über die Mitmachbox-Plattform gedruckt werden, mit ihrem Stand. Bestellt wird in der Phase im Reiter „Tafel“ im Abschnitt „Druck“.'
-        columns: "Nummer · Projekt · Art · Menge · Status · Bestellt am"
+        none_hint: 'Bestellt wird in einer Mitmachbox-Phase im Tab „Tafel“, Abschnitt „Druck“.'
+        to_phases: "Zu den Mitmachbox-Phasen"
+        none_filtered:
+          bestellt: "Gerade ist kein Auftrag in Arbeit."
+          versendet: "Kein Auftrag ist versendet."
+          storniert: "Kein Auftrag ist storniert."
+        filtered:
+          bestellt: "Nur Aufträge in Arbeit."
+          versendet: "Nur versendete Aufträge."
+          storniert: "Nur stornierte Aufträge."
+          all: "Alle zeigen"
+        hint: 'Folien und Tafeln, die über die Mitmachbox-Plattform gedruckt werden, mit ihrem Stand; bestellt wird in der Phase im Tab „Tafel“.'
+        stats:
+          open: "in Arbeit"
+          year_count: "bestellt %{year}"
+          year_total: "Summe %{year}, netto"
+        columns:
+          number: "Nummer"
+          project: "Projekt"
+          kind: "Art"
+          total: "Summe"
+          status: "Status"
+          ordered_by: "Bestellt von"
+        pieces: "%{quantity} × %{kind}"
+        details:
+          toggle: "Details"
+          delivery_address: "Lieferadresse"
+          contact: "Ansprechperson"
+          billing_address: "Abweichende Rechnungsadresse"
+          order_reference: "Eigene Bestellnummer"
+          message: "Nachricht"
+        pages: "Seiten"
+        page_of: "Seite %{page} von %{pages}"
+        previous: "Zurück"
+        next: "Weiter"
         statuses:
           bestellt: "bestellt"
           versendet: "versendet"

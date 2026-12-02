@@ -1,7 +1,7 @@
 <%# The print order as a row of the section "Druck": the dialog (_order_dialog) that orders the board (or the foil), then previous orders. Prices, labels and the delivery time come from the platform's options, never from Consul. %>
 <% orders_scope = "#{scope}.orders" %>
 <% options = @tafel_order_options %>
-<% money = ->(cents) { number_to_currency(cents.to_i / 100.0, locale: :de) } %>
+<% money = ->(cents) { mitmachbox_instance_money(cents.to_i) } %>
 
 <%= render layout: row, locals: { title: t("#{orders_scope}.title"), text: t("#{orders_scope}.hint") } do %>
   <% if @tafel_orders_error.present? %>

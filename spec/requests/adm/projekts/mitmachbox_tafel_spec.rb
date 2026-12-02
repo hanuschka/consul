@@ -1288,8 +1288,10 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       allow(print_orders).to receive(:create).and_return(created_order)
     end
 
+    # German, with the euro sign behind: "298,00 €", never "$298.00".
     def money(cents)
-      ActionController::Base.helpers.number_to_currency(cents / 100.0, locale: :de)
+      euros, rest = format("%.2f", cents / 100.0).split(".")
+      "#{euros.reverse.scan(/\d{1,3}/).join(".").reverse},#{rest} €"
     end
 
     def order_dialog(page)

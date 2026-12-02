@@ -9,10 +9,17 @@ class Mitmachbox::Resources::PrintOrders < Mitmachbox::Resources::Base
     client.get(base_path(project_id))
   end
 
-  # The orders of the whole organisation, newest first, { "data", "meta" }.
-  # The platform shows the integration only the orders of its own projects.
-  def list_all(page: 1)
-    client.get("/print-orders", query: { page: page })
+  # The orders of the whole organisation, newest first, PER_PAGE at a time,
+  # { "data", "meta" }; the meta carries a summary of all of them (open, this
+  # year, net sum), each order the survey ids of its project. The platform
+  # shows the integration only the orders of its own projects. `status`
+  # narrows the page, never the summary.
+  PER_PAGE = 25
+
+  def list_all(page: 1, status: nil)
+    query = { page: page, per_page: PER_PAGE }
+    query[:status] = status if status
+    client.get("/print-orders", query: query)
   end
 
   def create(project_id, attributes)

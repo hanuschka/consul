@@ -115,3 +115,39 @@
 .kern-form-check:has(> .mmb-form-check__description) {
   align-content: start;
 }
+
+// Druckaufträge: the operator's note under the status, the folded order details.
+.mmb-instance-order-note {
+  white-space: pre-line;
+  min-width: 11rem;
+  max-width: 18rem;
+}
+
+.mmb-instance-order-details {
+  max-width: 22rem;
+
+  summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+
+  &__list {
+    display: grid;
+    gap: 0.5rem;
+
+    dt { font-weight: 600; }
+    dd { margin: 0; white-space: pre-line; }
+  }
+
+  &__mark {
+    border-left: 3px solid var(--kern-color-feedback-warning, #c47f00);
+    padding-left: 0.5rem;
+  }
+}
+
+.mmb-instance-empty {
+  border: 1px dashed var(--kern-color-layout-border, #ccc);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  max-width: 40rem;
+}

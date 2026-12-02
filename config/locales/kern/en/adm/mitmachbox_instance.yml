@@ -165,8 +165,41 @@ en:
           abgelehnt: "declined"
       print_orders:
         none: "No print orders yet."
-        hint: 'Boards and foils printed through the Mitmachbox platform, with their state. They are ordered in the phase, tab “Board”, section “Print”.'
-        columns: "Number · Project · Kind · Quantity · Status · Ordered on"
+        none_hint: 'Orders are placed in a Mitmachbox phase, tab “Board”, section “Print”.'
+        to_phases: "To the Mitmachbox phases"
+        none_filtered:
+          bestellt: "No order is in progress."
+          versendet: "No order has been shipped."
+          storniert: "No order has been cancelled."
+        filtered:
+          bestellt: "Only orders in progress."
+          versendet: "Only shipped orders."
+          storniert: "Only cancelled orders."
+          all: "Show all"
+        hint: 'Foils and boards printed through the Mitmachbox platform, with their state; orders are placed in the phase, tab “Board”.'
+        stats:
+          open: "in progress"
+          year_count: "ordered %{year}"
+          year_total: "Total %{year}, net"
+        columns:
+          number: "Number"
+          project: "Project"
+          kind: "Kind"
+          total: "Total"
+          status: "Status"
+          ordered_by: "Ordered by"
+        pieces: "%{quantity} × %{kind}"
+        details:
+          toggle: "Details"
+          delivery_address: "Delivery address"
+          contact: "Contact person"
+          billing_address: "Different billing address"
+          order_reference: "Own order number"
+          message: "Message"
+        pages: "Pages"
+        page_of: "Page %{page} of %{pages}"
+        previous: "Back"
+        next: "Next"
         statuses:
           bestellt: "ordered"
           versendet: "shipped"

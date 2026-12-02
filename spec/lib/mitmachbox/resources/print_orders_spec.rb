@@ -17,11 +17,19 @@ describe Mitmachbox::Resources::PrintOrders do
     allow(client).to receive(:get).and_return(answer)
 
     expect(print_orders.list_all).to eq(answer)
-    expect(client).to have_received(:get).with("/print-orders", query: { page: 1 })
+    expect(client).to have_received(:get).with("/print-orders", query: { page: 1, per_page: 25 })
 
     print_orders.list_all(page: 3)
 
-    expect(client).to have_received(:get).with("/print-orders", query: { page: 3 })
+    expect(client).to have_received(:get).with("/print-orders", query: { page: 3, per_page: 25 })
+  end
+
+  it "narrows the organisation's orders to a status" do
+    allow(client).to receive(:get).and_return({})
+
+    print_orders.list_all(page: 2, status: "bestellt")
+
+    expect(client).to have_received(:get).with("/print-orders", query: { page: 2, per_page: 25, status: "bestellt" })
   end
 
   it "creates an order" do

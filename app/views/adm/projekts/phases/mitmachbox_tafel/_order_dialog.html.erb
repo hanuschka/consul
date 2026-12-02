@@ -3,7 +3,7 @@
 <% kind_info = @tafel_order_options.to_h["kinds"].to_h[kind] %>
 <% if kind_info.present? %>
   <% orders_scope = "#{scope}.orders" %>
-  <% money = ->(cents) { number_to_currency(cents.to_i / 100.0, locale: :de) } %>
+  <% money = ->(cents) { mitmachbox_instance_money(cents.to_i) } %>
   <% prefix = result ? "result_order" : "tafel_order" %>
   <% dialog_id = result ? "mitmachbox-result-order-dialog" : "mitmachbox-tafel-order-dialog" %>
   <% own = @tafel_order_result == result %>

@@ -4,8 +4,8 @@
 <% width, height, = Press::Graphics::VARIANTS.fetch(variant) %>
 
 <div class="<%= column %> mb-4" data-press-graphic="<%= variant %>">
-  <div class="kern-card kern-card--hug p-3 h-100">
-    <h3 class="kern-title kern-title--small fs-5 mb-2"><%= name %></h3>
+  <div class="evaluation-stat-card h-100">
+    <h3 class="kern-title kern-title--small mb-2"><%= name %></h3>
 
     <% if entry["available"] %>
       <details class="mb-3">

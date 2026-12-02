@@ -67,8 +67,8 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
       expect(response).to have_http_status(:ok)
       labels = [t_ins("suggestions.responses"), t_ins("suggestions.places"), t_ins("suggestions.days")].join(", ")
-      expect(response.body).to include(t_ins("title", phase: phase.title), ERB::Util.html_escape(t_ins("intro")),
-                                       ERB::Util.html_escape(t_ins("suggested", labels: labels)))
+      expect(Capybara.string(response.body)).to have_css(".mitmachbox-insights h3", text: phase.title)
+      expect(response.body).to include(ERB::Util.html_escape(t_ins("suggested", labels: labels)))
       expect(figure_inputs(response.body).first(3)).to eq(
         [["412", t_ins("suggestions.responses")], ["3", t_ins("suggestions.places")], ["9", t_ins("suggestions.days")]]
       )
@@ -82,7 +82,10 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
       get press_adm_projekts_projekt_path(projekt)
 
-      frame = Capybara.string(response.body).find("turbo-frame#mitmachbox_insights_#{phase.id}")
+      section = Capybara.string(response.body).find("section#press-insights")
+      expect(section).to have_css("h2", text: t_ins("title"))
+      expect(section).to have_css("p.kern-body--muted", text: t_ins("intro"))
+      frame = section.find("turbo-frame#mitmachbox_insights_#{phase.id}")
       expect(frame["src"]).to eq(tab_path)
       expect(frame["loading"]).to eq("lazy")
 
@@ -204,7 +207,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
       get tab_path
 
-      expect(response.body).not_to include(t_ins("title", phase: phase.title))
+      expect(response.body).not_to include("mitmachbox-insights")
       expect(reports_resource).not_to have_received(:find)
     end
   end

@@ -85,8 +85,8 @@ de:
             changed: "Diese Vergleichsfragen weichen von einer anderen Runde ab: %{questions}. Zum Veröffentlichen diese Fragen löschen, sie werden dann nicht mehr verglichen."
             changed_unnamed: "Einige Fragen lassen sich nicht mehr mit früheren Runden vergleichen, weil Text oder Antworten geändert wurden. Bitte prüfen Sie die Vergleichsfragen."
         mitmachbox_insights:
-          title: 'Kernaussagen: %{phase}'
-          intro: 'Bis zu vier Zahlen, die das Ergebnis dieser Phase auf den Punkt bringen. Freigegeben lassen sie sich unten in die Kennzahlen für die Presse und in die Ergebnis-Tafel übernehmen; die Ergebnis-Tafel gibt es erst nach der Freigabe.'
+          title: Kernaussagen
+          intro: 'Je Mitmachbox-Phase bis zu vier Zahlen, die ihr Ergebnis auf den Punkt bringen. Freigegeben lassen sie sich unten in die Kennzahlen für die Presse und in die Ergebnis-Tafel übernehmen; die Ergebnis-Tafel gibt es erst nach der Freigabe.'
           value: Zahl
           label: Beschriftung
           add: Zahl hinzufügen

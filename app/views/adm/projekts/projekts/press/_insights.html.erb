@@ -1,7 +1,16 @@
-<%# The key figures of each Mitmachbox phase, each loaded from its phase when it scrolls into view. They come before the press figures and the result board, which take them over. %>
-<% @insights_phases.each do |phase| %>
-  <%= turbo_frame_tag Adm::Projekts::MitmachboxInsightsActions.frame_id(phase),
-        src: mitmachbox_insights_section_adm_projekts_phase_path(phase), loading: :lazy, class: "d-block" do %>
-    <p class="kern-body kern-body--muted mb-5"><%= t("adm.projekts.projekts.press.insights_loading") %></p>
-  <% end %>
+<%# The key figures of each Mitmachbox phase, each loaded from its phase when it scrolls into view. They come before the press figures and the result board, which take them over. One heading and one sentence for all phases; each phase brings its own sub-heading. %>
+<% if @insights_phases.any? %>
+  <% scope = "adm.projekts.phases.mitmachbox_insights" %>
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+  <section class="mb-5" id="press-insights" aria-labelledby="press-insights-title">
+    <h2 id="press-insights-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.intro") %></p>
+
+    <% @insights_phases.each do |phase| %>
+      <%= turbo_frame_tag Adm::Projekts::MitmachboxInsightsActions.frame_id(phase),
+            src: mitmachbox_insights_section_adm_projekts_phase_path(phase), loading: :lazy, class: "d-block" do %>
+        <p class="kern-body kern-body--muted mb-4"><%= t("adm.projekts.projekts.press.insights_loading") %></p>
+      <% end %>
+    <% end %>
+  </section>
 <% end %>

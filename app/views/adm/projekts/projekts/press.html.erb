@@ -5,13 +5,16 @@
   breadcrumbs: @breadcrumbs,
   frontend_url: projekt_path(@projekt),
   compact: true
-) %>
+) do |header| %>
+  <%# What the tab is for, as the hint next to the title like the other tabs. %>
+  <% header.with_hint do %>
+    <p class="adm-hint__text"><%= t(".intro") %></p>
+  <% end %>
+<% end %>
 
 <%= render Adm::Projekts::ProjektTabsComponent.new(projekt: @projekt, current_action: "press") %>
 
 <div class="kern-container mb-5">
-  <p class="kern-body mb-4"><%= t(".intro") %></p>
-
   <% if @press_failure.present? %>
     <div class="mb-4">
       <%= kern_alert(title: @press_failure, style: :danger) %>
@@ -34,9 +37,10 @@
 
   <%# The Mitmachbox result board, loaded from its phase when it scrolls into view. %>
   <% if @result_tafel_phase %>
+    <hr class="kern-divider mb-5" aria-hidden="true" />
     <%= turbo_frame_tag Adm::Projekts::MitmachboxResultTafelActions::RESULT_TAFEL_FRAME,
           src: mitmachbox_result_tafel_section_adm_projekts_phase_path(@result_tafel_phase), loading: :lazy,
-          class: "d-block mt-5" do %>
+          class: "d-block" do %>
       <p class="kern-body kern-body--muted"><%= t(".result_tafel_loading") %></p>
     <% end %>
   <% end %>

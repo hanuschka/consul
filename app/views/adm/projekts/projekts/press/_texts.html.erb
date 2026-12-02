@@ -2,9 +2,10 @@
 <% if Ai::Settings.ai_available? %>
   <% scope = "adm.projekts.projekts.press.texts" %>
 
+  <hr class="kern-divider mb-5" aria-hidden="true" />
   <section class="mb-5" id="press-texts" aria-labelledby="press-texts-title">
     <h2 id="press-texts-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
-    <p class="kern-body mb-3"><%= t("#{scope}.hint") %></p>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.hint") %></p>
 
     <% Press::TextDraft::KINDS.each do |kind, range| %>
       <%
@@ -26,8 +27,8 @@
         end
       %>
 
-      <div class="kern-card kern-card--hug p-3 mb-4" id="press-text-<%= kind %>" data-press-text="<%= kind %>" data-status="<%= status %>">
-        <h3 class="kern-title kern-title--small fs-5 mb-3"><%= name %></h3>
+      <div class="evaluation-stat-card mb-4" id="press-text-<%= kind %>" data-press-text="<%= kind %>" data-status="<%= status %>">
+        <h3 class="kern-title kern-title--small mb-3"><%= name %></h3>
 
         <% if status == "failed" %>
           <div class="mb-3">

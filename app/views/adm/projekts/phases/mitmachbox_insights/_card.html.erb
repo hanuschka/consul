@@ -1,9 +1,9 @@
 <% scope = "adm.projekts.phases.mitmachbox_insights" %>
 <% limits = Adm::Projekts::MitmachboxInsightsActions::INSIGHTS_LIMITS %>
 
-<%# The figures of one phase that the press figures and the result board take over once released. A section of the press page like the others there, one per Mitmachbox phase; the form leaves the frame, because a release changes the page below it. %>
-<section class="mb-5 mitmachbox-insights" aria-labelledby="mitmachbox-insights-title-<%= @projekt_phase.id %>">
-  <h2 id="mitmachbox-insights-title-<%= @projekt_phase.id %>" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title", phase: @projekt_phase.title) %></h2>
+<%# The figures of one phase that the press figures and the result board take over once released. One block per Mitmachbox phase in the section "Kernaussagen" of the press page, which brings the heading and the explanation; the form leaves the frame, because a release changes the page below it. %>
+<div class="mb-5 mitmachbox-insights" role="group" aria-labelledby="mitmachbox-insights-title-<%= @projekt_phase.id %>">
+  <h3 id="mitmachbox-insights-title-<%= @projekt_phase.id %>" class="kern-title kern-title--small mb-3"><%= @projekt_phase.title %></h3>
 
   <div>
     <% if @mitmachbox_insights_unreachable %>
@@ -11,8 +11,6 @@
     <% else %>
       <% card = @mitmachbox_insights %>
       <% filled = card[:figures].count { |figure| figure["value"].present? || figure["label"].present? } %>
-
-      <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.intro") %></p>
 
       <p class="kern-body kern-body--small mb-3">
         <% if card[:status] == "approved" %>
@@ -77,4 +75,4 @@
     <% end %>
   </div>
 
-</section>
+</div>

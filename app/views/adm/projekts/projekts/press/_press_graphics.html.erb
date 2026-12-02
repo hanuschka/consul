@@ -1,9 +1,10 @@
 <%# The infographic for press and Amtsblatt, also in greyscale, with the caption and the credit to copy (Decision 8). %>
 <% scope = "adm.projekts.projekts.press.press" %>
 
+<hr class="kern-divider mb-5" aria-hidden="true" />
 <section class="mb-5" id="press-press-graphics" aria-labelledby="press-press-graphics-title">
   <h2 id="press-press-graphics-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
-  <p class="kern-body mb-3"><%= t("#{scope}.hint") %></p>
+  <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.hint") %></p>
 
   <% press_entries = @press_graphics.entries(Press::Graphics::PRESS) %>
   <div class="kern-row">
@@ -15,10 +16,10 @@
 
   <dl class="kern-body mb-0">
     <dt class="kern-label"><%= t("#{scope}.caption") %></dt>
-    <dd class="mb-3"><%= @press_graphics.caption %></dd>
+    <dd class="mb-3" style="margin-left: 0;"><%= @press_graphics.caption %></dd>
     <% if @press_graphics.credit %>
       <dt class="kern-label"><%= t("#{scope}.credit") %></dt>
-      <dd class="mb-0"><%= @press_graphics.credit %></dd>
+      <dd class="mb-0" style="margin-left: 0;"><%= @press_graphics.credit %></dd>
     <% end %>
   </dl>
 

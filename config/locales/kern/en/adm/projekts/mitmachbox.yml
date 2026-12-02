@@ -85,8 +85,8 @@ en:
             changed: "These comparison questions differ from another round: %{questions}. To publish, delete these questions; they are then no longer compared."
             changed_unnamed: "Some questions can no longer be compared with earlier rounds because their text or answers were changed. Please check the comparison questions."
         mitmachbox_insights:
-          title: 'Key figures: %{phase}'
-          intro: 'Up to four figures that sum up the result of this phase. Once released, the press figures and the result board below can take them over; the result board exists only after the release.'
+          title: Key figures
+          intro: 'Up to four figures per Mitmachbox phase that sum up its result. Once released, the press figures and the result board below can take them over; the result board exists only after the release.'
           value: Figure
           label: Label
           add: Add figure

@@ -61,6 +61,19 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       expect(page).to have_css("a[aria-current='page']", text: "Presse & Veröffentlichung")
     end
 
+    it "explains the tab in the hint next to the title and parts the sections with dividers" do
+      admin = create(:administrator)
+      admin.user.update_column(:locale, "de")
+      login_as(admin.user)
+
+      get path
+
+      expect(page).to have_css(".adm-hint .adm-hint__text", text: t_de("intro"), visible: :all)
+      expect(page).not_to have_css(".kern-container > p.kern-body", text: t_de("intro"))
+      expect(page).to have_css("hr.kern-divider + section#press-publish")
+      expect(page).to have_css("hr.kern-divider + section#press-content")
+    end
+
     it "links the tab from the evaluation page" do
       get evaluation_adm_projekts_projekt_path(projekt)
 

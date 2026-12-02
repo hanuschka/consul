@@ -5,7 +5,7 @@
 <% tafel_scope = "adm.projekts.phases.mitmachbox_tafel" %>
 
 <section class="mb-5" aria-labelledby="mmb-instance-dauertafel-upload">
-  <h2 id="mmb-instance-dauertafel-upload" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.source.upload") %></h2>
+  <h2 id="mmb-instance-dauertafel-upload" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.upload.title")) %></h2>
   <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.upload.hint") %></p>
 
   <%= form_with url: adm_mitmachbox_dauertafel_upload_path, method: :post, multipart: true, class: "mb-4",

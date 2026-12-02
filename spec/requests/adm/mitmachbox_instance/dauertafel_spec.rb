@@ -38,7 +38,8 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
   let(:dauertafel) do
     instance_double(Mitmachbox::Resources::Dauertafel,
                     find: plate, options: options, update: plate, plate_pdf: "%PDF-1.4 plate",
-                    template_pdf: "%PDF-1.4 template", plate_png: "\x89PNG preview".b, upload_plate: plate,
+                    template_pdf: "%PDF-1.4 template", plate_png: "\x89PNG preview".b,
+                    style_png: "\x89PNG card".b, upload_plate: plate,
                     delete_plate_upload: plate, upload_asset: plate.merge("asset_id" => 14), delete_asset: plate)
   end
   let(:client) { instance_double(Mitmachbox::Client, dauertafel: dauertafel) }
@@ -70,6 +71,18 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
   def page_body(**params)
     get adm_mitmachbox_dauertafel_path(params)
     Capybara.string(response.body)
+  end
+
+  # The numbered headings of the sections left of the preview.
+  def section_titles(page)
+    page.all(".kern-col-md-7 legend, .kern-col-md-7 h2").map { |heading| heading.text.strip }
+  end
+
+  # The picture upload form for one role, found by its hidden role field.
+  def asset_form(page, role)
+    page.all("form[action='#{adm_mitmachbox_dauertafel_assets_path}']").find do |form|
+      form.has_css?("input[name='role'][value='#{role}']", visible: :all)
+    end
   end
 
   def upload_file(content, name:, type:)
@@ -253,10 +266,55 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
       expect(note).to have_css("button", text: t_page("source.use_upload"))
     end
 
-    it "puts the colours before the style, as on the Tafel tab of a phase" do
-      legends = page_body.all("form#mmb-instance-dauertafel-design legend").map(&:text)
+    it "numbers the sections like the Tafel tab of a phase" do
+      expect(section_titles(page_body)).to eq [
+        "1. #{t_page('fields.brand_colors')}", "2. #{t_page('fields.template')}", "3. #{t_page('assets.title')}",
+        "4. #{t_page('fields.texts')}", "5. #{t_page('print')}"
+      ]
+    end
 
-      expect(legends.first(2)).to eq [t_page("fields.brand_colors"), t_page("fields.template")]
+    it "joins every field to the one empty design form, which saves with the save hint" do
+      page = page_body
+      form = page.find("form#mmb-instance-dauertafel-design", visible: :all)
+
+      expect(form).not_to have_css("input[type='text'], input[type='radio']", visible: :all)
+      %w[dauertafel_primary dauertafel_secondary dauertafel_template_klar dauertafel_kopfzeile dauertafel_claim].each do |id|
+        expect(page.find("##{id}", visible: :all)["form"]).to eq "mmb-instance-dauertafel-design"
+      end
+      expect(page.find("button[form='mmb-instance-dauertafel-design']")).to have_text(t_page("save"))
+      expect(page).to have_text(t_page("save_hint"))
+    end
+
+    it "shows every style as a card the platform draws, loaded once the accordion opens" do
+      page = page_body
+      cards = page.all("img[data-adm--mitmachbox-tafel-target='card']", visible: :all)
+
+      expect(cards.size).to eq 2
+      expect(cards.first["data-src"]).to start_with(adm_mitmachbox_dauertafel_style_preview_path(style: "klar"))
+      expect(cards.first["data-src"]).to include("v=")
+      expect(cards.first[:src]).to be_nil
+      expect(page).to have_css("details[data-action='toggle->adm--mitmachbox-tafel#loadCards']")
+      expect(page).to have_css("[data-controller='adm--mitmachbox-tafel'] #dauertafel_template_karte" \
+                               "[data-adm--mitmachbox-tafel-target='style']", visible: :all)
+    end
+
+    it "loads new cards after a save of colours, texts or pictures, not of the style" do
+      first = page_body.all("img[data-adm--mitmachbox-tafel-target='card']", visible: :all).first["data-src"]
+      plate["design"]["template"] = "karte"
+      same = page_body.all("img[data-adm--mitmachbox-tafel-target='card']", visible: :all).first["data-src"]
+      plate["brand_colors"]["primary"] = "#aa0000"
+      changed = page_body.all("img[data-adm--mitmachbox-tafel-target='card']", visible: :all).first["data-src"]
+
+      expect(same).to eq first
+      expect(changed).not_to eq first
+    end
+
+    it "gives the preview the targets that show an unsaved style's card" do
+      page = page_body
+
+      expect(page).to have_css("img.mmb-instance-preview[data-adm--mitmachbox-tafel-target='preview']", visible: :all)
+      expect(page).to have_css("p[data-adm--mitmachbox-tafel-target='previewNote'][hidden]",
+                               text: t_page("unsaved_style"), visible: :all)
     end
 
     it "lists design errors and print warnings escaped" do
@@ -270,28 +328,45 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
       expect(response.body).not_to include("<b>Kopfzeile")
     end
 
-    it "lists the pictures by their use, the unused ones too, each with a remove button" do
+    it "gives logo, picture and logo strip a row each, the unused pictures too, with remove buttons" do
       page = page_body
 
-      expect(page).to have_css(".mmb-instance-assets li", text: t_page("assets.logo"))
-      expect(page).to have_css(".mmb-instance-assets li", text: "#{t_page('assets.strip_logo')} 1")
-      expect(page).to have_css(".mmb-instance-assets li", text: t_page("assets.unused"))
-      expect(page).to have_css("form[action='#{adm_mitmachbox_dauertafel_asset_path(11)}']")
-      expect(page).to have_css("form[action='#{adm_mitmachbox_dauertafel_asset_path(13)}']")
-      expect(page).to have_select("role", options: %w[logo image strip_logo].map { |role| t_page("assets.#{role}") })
+      expect(page).to have_css(".mmb-instance-assets p.kern-label", text: t_page("assets.logo"))
+      expect(page).to have_css(".mmb-instance-assets p.kern-label", text: t_page("assets.strip_title"))
+      expect(page).to have_css(".mmb-instance-assets li", text: t_page("assets.strip_item", n: 1))
+      expect(page).to have_css(".mmb-instance-assets p.kern-label", text: t_page("assets.unused_title"))
+      expect(page).to have_css(".mmb-instance-assets li", text: t_page("assets.unused_item", n: 1))
+      [11, 12, 13].each do |asset_id|
+        expect(page).to have_css("form[action='#{adm_mitmachbox_dauertafel_asset_path(asset_id)}']")
+      end
     end
 
-    it "guards the picture upload with Stimulus" do
-      form = page_body.find("form[action='#{adm_mitmachbox_dauertafel_assets_path}']")
+    it "offers one upload per row: replace the logo, upload a picture, add a strip logo" do
+      page = page_body
 
-      expect(form["data-controller"]).to eq "adm--mitmachbox-submit-guard"
-      expect(form["data-adm--mitmachbox-submit-guard-busy-text-value"]).to eq t_page("assets.uploading")
+      expect(asset_form(page, "logo")).to have_css("button", text: t_page("assets.replace_logo"))
+      expect(asset_form(page, "image")).to have_css("button", text: t_page("assets.upload_image"))
+      expect(asset_form(page, "strip_logo")).to have_css("button", text: t_page("assets.add_strip_logo"))
+      expect(page).to have_text(t_page("assets.strip_hint", count: 4))
+    end
+
+    it "guards every picture upload with Stimulus" do
+      forms = page_body.all("form[action='#{adm_mitmachbox_dauertafel_assets_path}']")
+
+      expect(forms.size).to eq 3
+      forms.each do |form|
+        expect(form["data-controller"]).to eq "adm--mitmachbox-submit-guard"
+        expect(form["data-adm--mitmachbox-submit-guard-busy-text-value"]).to eq t_page("assets.uploading")
+      end
     end
 
     it "offers no strip logo once the strip is full" do
       plate["design"]["strip_logo_asset_ids"] = [12, 13, 15, 16]
 
-      expect(page_body).to have_select("role", options: [t_page("assets.logo"), t_page("assets.image")])
+      page = page_body
+
+      expect(asset_form(page, "strip_logo")).to be_nil
+      expect(page).to have_css(".mmb-instance-assets li", text: t_page("assets.strip_item", n: 4))
     end
 
     it "escapes what the platform sends" do
@@ -545,6 +620,22 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
       expect(page).to have_checked_field("dauertafel_template_klar", visible: :all)
       expect(page).to have_field("dauertafel[primary]")
       expect(page).not_to have_field("dauertafel[kopfzeile]")
+      expect(page).not_to have_css("img[data-adm--mitmachbox-tafel-target='card']", visible: :all)
+      expect(page).to have_text(t_page("save_hint_upload"))
+    end
+
+    it "numbers the sections of an uploaded plate and offers only the logo for the foils" do
+      plate["source"] = "upload"
+      plate["plate_upload"] = { "filename" => "platte.pdf" }
+
+      page = page_body
+
+      expect(section_titles(page)).to eq [
+        "1. #{t_page('upload.title')}", "2. #{t_page('fields.foil_style')}", "3. #{t_page('fields.brand_colors')}",
+        "4. #{t_page('assets.logo')}", "5. #{t_page('print')}"
+      ]
+      expect(page.all("form[action='#{adm_mitmachbox_dauertafel_assets_path}']").size).to eq 1
+      expect(page).to have_text(t_page("assets.logo_hint_upload"))
     end
 
     it "answers upload_busy with its German alert" do
@@ -834,6 +925,28 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
 
       expect(response).to have_http_status(:not_found)
       expect(response.body).to be_empty
+    end
+
+    it "sends a style card inline as PNG for the browser to keep" do
+      get adm_mitmachbox_dauertafel_style_preview_path(style: "karte", v: "abc")
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq "image/png"
+      expect(response.headers["Content-Disposition"]).to include("inline")
+      expect(response.headers["Cache-Control"]).to include("max-age=3600", "private")
+      expect(response.body.b).to eq "\x89PNG card".b
+      expect(dauertafel).to have_received(:style_png).with("karte")
+    end
+
+    it "answers a style card with 404 without a Dauertafel and 503 when the platform cannot draw it" do
+      allow(dauertafel).to receive(:style_png).and_raise(Mitmachbox::NotFoundError.new(http_status: 404))
+      get adm_mitmachbox_dauertafel_style_preview_path(style: "klar")
+      expect(response).to have_http_status(:not_found)
+
+      allow(dauertafel).to receive(:style_png)
+        .and_raise(Mitmachbox::ApiError.new(api_code: "pdf_unavailable", http_status: 503))
+      get adm_mitmachbox_dauertafel_style_preview_path(style: "klar")
+      expect(response).to have_http_status(:service_unavailable)
     end
 
     it "answers the preview with 503 when the platform cannot render it" do

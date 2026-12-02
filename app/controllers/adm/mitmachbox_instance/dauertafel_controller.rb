@@ -26,8 +26,12 @@ module Adm
       # a gateway that gave up, says nothing about whether the plate was stored.
       UPLOAD_LOST_STATUSES = [502, 504].freeze
 
-      helper_method :dauertafel_limit, :dauertafel_strip_full?, :dauertafel_design_template?,
-                    :dauertafel_asset_rows, :dauertafel_preview_version
+      # Style keys as the platform names them (TafelTemplates::PLATE_READY).
+      STYLE_KEY = /\A[a-z_]+\z/
+
+      helper_method :dauertafel_limit, :dauertafel_strip_limit, :dauertafel_design_template?,
+                    :dauertafel_asset_groups, :dauertafel_preview_version, :dauertafel_card_version,
+                    :dauertafel_frame_styles
 
       def show
         load_dauertafel_page
@@ -140,6 +144,24 @@ module Adm
         png = mitmachbox_client.dauertafel.plate_png
         return head :service_unavailable if png.blank?
 
+        send_data png, type: "image/png", disposition: "inline"
+      rescue ::Mitmachbox::NotFoundError
+        head :not_found
+      rescue ::Mitmachbox::Error
+        head :service_unavailable
+      end
+
+      # One style card of the Stil section. The platform caches the card per
+      # saved state; the page asks with that state as cache buster (v), so the
+      # browser may keep it.
+      def style_preview
+        style = params[:style].to_s
+        return head :not_found unless style.match?(STYLE_KEY)
+
+        png = mitmachbox_client.dauertafel.style_png(style)
+        return head :service_unavailable if png.blank?
+
+        expires_in 1.hour, public: false
         send_data png, type: "image/png", disposition: "inline"
       rescue ::Mitmachbox::NotFoundError
         head :not_found
@@ -368,11 +390,13 @@ module Adm
           positive_limit(hash_of(@options)["limits"], key)
         end
 
-        # Whether the logo strip of the Dauertafel (a payload) is full.
-        def dauertafel_strip_full?(plate)
-          limit = positive_limit(hash_of(plate)["limits"], "strip_logos") || FALLBACK_STRIP_LOGOS
+        # How many logos the strip of the Dauertafel (a payload) takes.
+        def dauertafel_strip_limit(plate)
+          positive_limit(hash_of(plate)["limits"], "strip_logos") || FALLBACK_STRIP_LOGOS
+        end
 
-          design_ids(plate)[:strip_logo_asset_ids].size >= limit
+        def dauertafel_strip_full?(plate)
+          design_ids(plate)[:strip_logo_asset_ids].size >= dauertafel_strip_limit(plate)
         end
 
         def positive_limit(limits, key)
@@ -385,22 +409,35 @@ module Adm
           design_ids(plate)[:template].present?
         end
 
-        # [asset id, label] of the pictures: by their use in the design, then
-        # the stored files the design does not use (they count against the
+        # The asset ids of the pictures by their use in the design, and the
+        # stored files the design does not use (they count against the
         # platform's six files and can be removed).
-        def dauertafel_asset_rows(plate)
-          scope = "adm.mitmachbox_instance.dauertafel.assets"
+        def dauertafel_asset_groups(plate)
           ids = design_ids(plate)
-          rows = []
-          rows << [ids[:logo_asset_id], t("#{scope}.logo")] if ids[:logo_asset_id]
-          rows << [ids[:image_asset_id], t("#{scope}.image")] if ids[:image_asset_id]
-          ids[:strip_logo_asset_ids].each_with_index do |asset_id, index|
-            rows << [asset_id, "#{t("#{scope}.strip_logo")} #{index + 1}"]
-          end
-
+          used = [ids[:logo_asset_id], ids[:image_asset_id], *ids[:strip_logo_asset_ids]].compact
           stored = hash_of(hash_of(plate)["assets"]).keys.filter_map { |key| Integer(key.to_s, 10, exception: false) }
-          (stored - rows.map(&:first)).each { |asset_id| rows << [asset_id, t("#{scope}.unused")] }
-          rows
+
+          {
+            logo: Array(ids[:logo_asset_id]),
+            image: Array(ids[:image_asset_id]),
+            strip_logo: ids[:strip_logo_asset_ids],
+            unused: stored - used
+          }
+        end
+
+        # What the style cards show besides the style: saved colours, texts,
+        # pictures. A save of any of them loads new cards.
+        def dauertafel_card_version(plate)
+          shown = plate.slice("brand_colors", "content", "assets")
+                       .merge("design" => hash_of(plate["design"]).except("template"))
+          Digest::SHA256.hexdigest(shown.to_json).first(16)
+        end
+
+        # [frame style, image style] of the preview and the style cards, drawn
+        # like the Tafel tab of a phase: a designed plate comes with its bleed,
+        # an uploaded one is shown as it is.
+        def dauertafel_frame_styles(uploaded: false)
+          Adm::Projekts::MitmachboxTafelActions.frame_styles(hash_of(@options)["geometry"], uploaded: uploaded)
         end
 
         # The platform's updated_at when it sends one; else a digest of what

@@ -184,7 +184,9 @@ de:
           use_upload: "Hochgeladene PDF verwenden"
         fields:
           template: "Stil"
-          template_hint: 'Der Stil bestimmt Aufbau, Schrift und Wirkung der Platte, die Folien der Projekte übernehmen ihn.'
+          template_hint: 'Jede Karte zeigt die Platte in diesem Stil, die Folien der Projekte übernehmen ihn.'
+          foil_style: "Folienstil"
+          foil_style_hint: 'Die Folien zu Ihrer Platte entstehen in diesem Stil.'
           palette: "Farbschema"
           palette_hint: "Das Farbschema ergibt sich aus Stil und Farben."
           kopfzeile: "Kopfzeile"
@@ -196,18 +198,32 @@ de:
         assets:
           title: "Logo und Bilder"
           hint: 'PNG, JPEG oder SVG bis 10 MB; eine Datei geht sofort in die Platte ein, Änderungen oben deshalb vorher speichern.'
-          role: "Verwendung"
           logo: "Logo"
+          logo_hint: 'Das Logo der Kommune, es steht auch auf den Folien der Projekte.'
+          logo_hint_upload: 'Für die Folien der Projekte, auf der hochgeladenen Platte steht Ihr eigenes.'
+          upload_logo: "Logo hochladen"
+          replace_logo: "Logo ersetzen"
           image: "Bild"
-          strip_logo: "Logo in der Leiste"
-          unused: "Nicht verwendetes Bild"
+          image_hint: 'Ein Foto oder eine Grafik vom Ort für die Bildfläche der Platte.'
+          upload_image: "Bild hochladen"
+          replace_image: "Bild ersetzen"
+          strip_title: "Logoleiste"
+          strip_hint: 'Bis zu %{count} Logos von Partnern, nebeneinander in einer Leiste.'
+          strip_item: "Logo %{n}"
+          add_strip_logo: "Logo hinzufügen"
+          unused_title: "Nicht verwendet"
+          unused_hint: 'Gespeicherte Bilder ohne Verwendung, sie zählen gegen die sechs Dateien der Plattform.'
+          unused_item: "Bild %{n}"
           remove: "Entfernen"
           uploading: "Wird hochgeladen …"
           wrong_type: "Bitte eine Bilddatei hochladen (PNG, JPG oder SVG)."
           save_first: "Logo und Bilder lassen sich hochladen, sobald die Dauertafel gespeichert ist."
         save: "Speichern"
+        save_hint: 'Speichert Farben, Stil und Texte auf einmal.'
+        save_hint_upload: 'Speichert Folienstil und Farben auf einmal.'
         saved: "Gespeichert."
         preview: "Vorschau"
+        unsaved_style: "Vorschau des gewählten Stils mit Ihren gespeicherten Farben, Bildern und Texten. Übernommen wird er mit „Speichern“ unter den Texten."
         print: "Druck"
         plate_pdf: "Druckdatei der Platte (PDF)"
         plate_pdf_title: 'Druckdatei'
@@ -216,6 +232,7 @@ de:
         template_pdf_text: 'Für eine Agentur, die die Platte selbst gestaltet und über „Fertige PDF“ zurückgibt.'
         template_pdf: "Vorlage für Agenturen (PDF)"
         upload:
+          title: "Platte"
           submit: "Hochladen"
           hint: 'Die Plattform prüft die PDF bis zu zwei Minuten, danach gilt sie für die Platte; eine abgelehnte Datei ändert nichts.'
           foils: "Die Folien der Projekte übernehmen Farben, Stil und Logo von hier."

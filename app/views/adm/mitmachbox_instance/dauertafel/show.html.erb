@@ -10,6 +10,13 @@
   <% upload = plate && plate["plate_upload"].is_a?(Hash) ? plate["plate_upload"] : nil %>
   <%# What the plate is made of on the platform; nil while there is no Dauertafel. %>
   <% saved = plate && (Adm::MitmachboxInstance::DauertafelController::SOURCES.include?(plate["source"]) ? plate["source"] : "design") %>
+  <% design_tab = @source == "design" %>
+  <%# The form fields sit in sections between other forms (picture uploads), so they join this form by its id. %>
+  <% design_form = "mmb-instance-dauertafel-design" %>
+  <% with_form = design_tab || upload %>
+  <% number = 0 %>
+  <% section_title = ->(text) { number += 1; "#{number}. #{text}" } %>
+  <% divider = tag.hr(class: "kern-divider mb-5", "aria-hidden": "true") %>
 
   <%# One tab per way to make the plate; the tab only changes the view, the label marks the one in force. %>
   <% tabs = Adm::MitmachboxInstance::DauertafelController::SOURCES.map do |key|
@@ -20,12 +27,12 @@
   <%= render Adm::TabsComponent.new(tabs: tabs) %>
 
   <div class="kern-container mb-3 mmb-instance">
-    <% if plate.nil? %>
-      <p class="kern-body mb-4"><%= t("#{scope}.none") %></p>
-    <% end %>
+    <div class="d-flex flex-column gap-3 mb-4">
+      <% if plate.nil? %>
+        <p class="kern-body mb-0"><%= t("#{scope}.none") %></p>
+      <% end %>
 
-    <% if @failure.present? %>
-      <div class="mb-4">
+      <% if @failure.present? %>
         <%= kern_alert(title: @failure.first, style: :danger) do %>
           <% if @failure.size > 1 %>
             <ul class="kern-list">
@@ -35,36 +42,51 @@
             </ul>
           <% end %>
         <% end %>
-      </div>
-    <% end %>
+      <% end %>
 
-    <%# The other way is in force: say so and offer to switch, which the platform takes only with an uploaded plate. %>
-    <% if saved && saved != @source && (@source == "design" || upload) %>
-      <div class="mmb-instance-source-note d-flex flex-wrap align-items-center gap-3 mb-5">
-        <p class="kern-body mb-0"><%= t("#{scope}.source.in_force_#{saved}") %></p>
-        <%= form_with url: adm_mitmachbox_dauertafel_path, method: :patch, data: { turbo: false } do %>
-          <%= hidden_field_tag :source, @source, id: nil %>
-          <%= kern_button type: :submit, text: t("#{scope}.source.use_#{@source}"), icon: "swap_horiz", style: :secondary %>
-        <% end %>
-      </div>
-    <% end %>
-
-    <div class="kern-row">
-      <div class="kern-col-12 kern-col-md-7 mb-5">
-        <% if @source == "upload" %>
-          <%= render "adm/mitmachbox_instance/dauertafel/upload", upload: upload %>
-          <% if upload %>
-            <hr class="kern-divider mb-5" aria-hidden="true" />
-            <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.upload.foils") %></p>
-            <%= render "adm/mitmachbox_instance/dauertafel/design_form", texts: false %>
-            <%= render "adm/mitmachbox_instance/dauertafel/assets", plate: plate, roles: %w[logo] %>
+      <%# The other way is in force: say so and offer to switch, which the platform takes only with an uploaded plate. %>
+      <% if saved && saved != @source && (design_tab || upload) %>
+        <div class="mmb-instance-source-note d-flex flex-wrap align-items-center gap-3">
+          <p class="kern-body mb-0"><%= t("#{scope}.source.in_force_#{saved}") %></p>
+          <%= form_with url: adm_mitmachbox_dauertafel_path, method: :patch, data: { turbo: false } do %>
+            <%= hidden_field_tag :source, @source, id: nil %>
+            <%= kern_button type: :submit, text: t("#{scope}.source.use_#{@source}"), icon: "swap_horiz", style: :secondary %>
           <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Numbered sections like the Tafel tab of a phase; the preview stays in view on the right. %>
+    <div class="kern-row" data-controller="adm--mitmachbox-tafel">
+      <div class="kern-col-12 kern-col-md-7 mb-5">
+        <% if design_tab %>
+          <%= render "adm/mitmachbox_instance/dauertafel/colors", section_title: section_title, design_form: design_form %>
+          <%= divider %>
+          <%= render "adm/mitmachbox_instance/dauertafel/style", section_title: section_title, design_form: design_form, plate: plate, cards: true %>
+          <%= divider %>
+          <%= render "adm/mitmachbox_instance/dauertafel/assets", section_title: section_title, plate: plate,
+                     roles: Adm::MitmachboxInstance::DauertafelController::ASSET_ROLES %>
+          <%= divider %>
+          <%= render "adm/mitmachbox_instance/dauertafel/texts", section_title: section_title, design_form: design_form %>
         <% else %>
-          <%= render "adm/mitmachbox_instance/dauertafel/design_form", texts: true %>
-          <%= render "adm/mitmachbox_instance/dauertafel/assets", plate: plate, roles: Adm::MitmachboxInstance::DauertafelController::ASSET_ROLES %>
+          <%= render "adm/mitmachbox_instance/dauertafel/upload", section_title: section_title, upload: upload %>
+          <% if upload %>
+            <%# The foils of the projects take style, colours and logo from here; the uploaded plate brings its own texts. %>
+            <%= divider %>
+            <%= render "adm/mitmachbox_instance/dauertafel/style", section_title: section_title, design_form: design_form, plate: plate, cards: false %>
+            <%= divider %>
+            <%= render "adm/mitmachbox_instance/dauertafel/colors", section_title: section_title, design_form: design_form %>
+            <div class="mb-5">
+              <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save", form: design_form %>
+              <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0"><%= t("#{scope}.save_hint_upload") %></p>
+            </div>
+            <%= divider %>
+            <%= render "adm/mitmachbox_instance/dauertafel/assets", section_title: section_title, plate: plate, roles: %w[logo] %>
+          <% end %>
         <% end %>
 
-        <%= render "adm/mitmachbox_instance/dauertafel/print", plate: plate %>
+        <%= divider %>
+        <%= render "adm/mitmachbox_instance/dauertafel/print", section_title: section_title, plate: plate %>
       </div>
 
       <div class="kern-col-12 kern-col-md-5 mb-5">
@@ -73,5 +95,11 @@
         </div>
       </div>
     </div>
+
+    <%# Without Turbo: a refusal comes back as the rendered page (422), which Turbo Drive drops for a form. %>
+    <% if with_form %>
+      <%= form_with url: adm_mitmachbox_dauertafel_path, method: :patch, id: design_form, data: { turbo: false } do %>
+      <% end %>
+    <% end %>
   </div>
 <% end %>

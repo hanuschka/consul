@@ -181,6 +181,8 @@ namespace :adm do
       get "platte.pdf", to: "dauertafel#plate_pdf", as: :plate_pdf
       get "vorlage.pdf", to: "dauertafel#template_pdf", as: :template_pdf
       get "platte.png", to: "dauertafel#preview", as: :preview
+      get "style-previews/:style", to: "dauertafel#style_preview", as: :style_preview,
+                                   constraints: { style: /[a-z_]+/ }
     end
   end
   resource :connection, controller: "connection", only: [:show]

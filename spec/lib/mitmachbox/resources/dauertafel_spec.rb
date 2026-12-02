@@ -60,6 +60,14 @@ describe Mitmachbox::Resources::Dauertafel do
       expect(client).to have_received(:get_raw).with("/dauertafel/vorlage.pdf", read_timeout: 90)
       expect(client).to have_received(:get_raw).with("/dauertafel/platte.png", read_timeout: 90)
     end
+
+    it "reads a style card by its escaped style key" do
+      expect(dauertafel.style_png("klar")).to eq("BYTES")
+      dauertafel.style_png("a b")
+
+      expect(client).to have_received(:get_raw).with("/dauertafel/style-previews/klar", read_timeout: 90)
+      expect(client).to have_received(:get_raw).with("/dauertafel/style-previews/a%20b", read_timeout: 90)
+    end
   end
 
   describe "uploads" do

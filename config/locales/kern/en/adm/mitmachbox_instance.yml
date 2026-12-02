@@ -184,7 +184,9 @@ en:
           use_upload: "Use the uploaded PDF"
         fields:
           template: "Style"
-          template_hint: 'The style sets layout, type and tone of the plate; the foils of the projects take it over.'
+          template_hint: 'Each card shows the plate in this style; the foils of the projects take it over.'
+          foil_style: "Foil style"
+          foil_style_hint: 'The foils for your plate are made in this style.'
           palette: "Colour scheme"
           palette_hint: "The colour scheme follows from style and colours."
           kopfzeile: "Header line"
@@ -196,18 +198,32 @@ en:
         assets:
           title: "Logo and pictures"
           hint: 'PNG, JPEG or SVG up to 10 MB; a file goes into the plate at once, so save changes above first.'
-          role: "Use"
           logo: "Logo"
+          logo_hint: 'The logo of the municipality; it is on the foils of the projects as well.'
+          logo_hint_upload: 'For the foils of the projects; the uploaded plate carries your own.'
+          upload_logo: "Upload logo"
+          replace_logo: "Replace logo"
           image: "Picture"
-          strip_logo: "Logo in the strip"
-          unused: "Unused picture"
+          image_hint: 'A photo or graphic of the place for the picture area of the plate.'
+          upload_image: "Upload picture"
+          replace_image: "Replace picture"
+          strip_title: "Logo strip"
+          strip_hint: 'Up to %{count} logos of partners, side by side in a strip.'
+          strip_item: "Logo %{n}"
+          add_strip_logo: "Add logo"
+          unused_title: "Not used"
+          unused_hint: 'Stored pictures without a use; they count against the platform''s six files.'
+          unused_item: "Picture %{n}"
           remove: "Remove"
           uploading: "Uploading …"
           wrong_type: "Please upload an image file (PNG, JPG or SVG)."
           save_first: "Logo and pictures can be uploaded once the Dauertafel is saved."
         save: "Save"
+        save_hint: 'Saves colours, style and texts at once.'
+        save_hint_upload: 'Saves foil style and colours at once.'
         saved: "Saved."
         preview: "Preview"
+        unsaved_style: "Preview of the chosen style with your saved colours, pictures and texts. It is taken over with “Save” below the texts."
         print: "Print"
         plate_pdf: "Print file of the plate (PDF)"
         plate_pdf_title: 'Print file'
@@ -216,6 +232,7 @@ en:
         template_pdf_text: 'For an agency that designs the plate itself and returns it through “Finished PDF”.'
         template_pdf: "Template for agencies (PDF)"
         upload:
+          title: "Plate"
           submit: "Upload"
           hint: 'The platform checks the PDF for up to two minutes, then it is the plate; a refused file changes nothing.'
           foils: "The foils of the projects take colours, style and logo from here."

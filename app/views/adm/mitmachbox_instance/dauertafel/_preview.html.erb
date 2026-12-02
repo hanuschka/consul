@@ -3,8 +3,8 @@
     the payload or nil. %>
 <% scope = "adm.mitmachbox_instance.dauertafel" %>
 <% tafel_scope = "adm.projekts.phases.mitmachbox_tafel" %>
-<%# Framed like the preview on the Tafel tab of a phase (round corners, hairline, shadow). %>
-<% frame = "overflow: hidden; background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 18%), 0 10px 22px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 22%);" %>
+<%# Drawn like the preview on the Tafel tab of a phase: cut at the trim with the plate's round corners. %>
+<% frame, image = dauertafel_frame_styles(uploaded: plate.is_a?(Hash) && plate["source"] == "upload") %>
 
 <section aria-labelledby="mmb-instance-dauertafel-preview">
   <h2 id="mmb-instance-dauertafel-preview" class="kern-title kern-title--small fs-4 mb-3"><%= t("#{scope}.preview") %></h2>
@@ -15,10 +15,13 @@
     <div class="mb-4">
       <div style="<%= frame %>">
         <img class="mmb-instance-preview" src="<%= adm_mitmachbox_dauertafel_preview_path(v: dauertafel_preview_version(plate)) %>"
-             alt="<%= t("#{scope}.preview") %>" style="max-width: 100%; height: auto; display: block;"
+             alt="<%= t("#{scope}.preview") %>" style="<%= image %>" data-adm--mitmachbox-tafel-target="preview"
              onerror="this.parentElement.hidden = true; this.parentElement.nextElementSibling.hidden = false;">
       </div>
       <p class="kern-body" hidden><%= t("#{tafel_scope}.preview.unavailable") %></p>
+      <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0" data-adm--mitmachbox-tafel-target="previewNote" hidden>
+        <%= t("#{scope}.unsaved_style") %>
+      </p>
     </div>
 
     <% if plate["plate_changed_since_print"] == true %>

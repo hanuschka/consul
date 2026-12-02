@@ -8,6 +8,34 @@
 # mitmachbox_breadcrumbs and authorize_phase it uses.
 module Adm::Projekts::MitmachboxTafelActions
   extend ActiveSupport::Concern
+
+  # [frame style, image style] for a picture of the board drawn like the
+  # platform's preview, from the platform's geometry (TafelGeometry.to_h);
+  # see tafel_frame_styles.
+  def self.frame_styles(geometry, foil: false, uploaded: false)
+    geometry = geometry.to_h
+    trim = (foil ? geometry["field"] : geometry["trim"]).to_h
+    radius = (foil ? geometry["field_radius"] : geometry["radius"]).to_f
+    bleed = geometry["bleed"].to_f
+    width = trim["w"].to_f
+    height = trim["h"].to_f
+
+    frame = "overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 12%), " \
+            "0 1px 2px rgb(0 0 0 / 18%), 0 10px 22px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 22%);"
+    image = "max-width: 100%; height: auto; display: block;"
+    return ["#{frame} border-radius: 8px;", image] unless width.positive? && height.positive?
+
+    frame += " border-radius: #{(radius / width * 100).round(3)}% / #{(radius / height * 100).round(3)}%;"
+    return [frame, image] if uploaded
+
+    # Margins in percent refer to the width, so both offsets divide by it.
+    offset = (-bleed / width * 100).round(3)
+    frame += " aspect-ratio: #{width} / #{height};"
+    image = "display: block; max-width: none; height: auto; " \
+            "width: #{((width + 2 * bleed) / width * 100).round(3)}%; margin: #{offset}% 0 0 #{offset}%;"
+    [frame, image]
+  end
+
   include Adm::Projekts::MitmachboxErrorHandling
 
   TAFEL_SOURCES = %w[design upload foil].freeze
@@ -501,27 +529,7 @@ module Adm::Projekts::MitmachboxTafelActions
     # bleed, which the frame cuts off; an uploaded file is shown as it is.
     # [frame style, image style].
     def tafel_frame_styles(foil: false, uploaded: false)
-      geometry = @tafel_project["geometry"].to_h
-      trim = (foil ? geometry["field"] : geometry["trim"]).to_h
-      radius = (foil ? geometry["field_radius"] : geometry["radius"]).to_f
-      bleed = geometry["bleed"].to_f
-      width = trim["w"].to_f
-      height = trim["h"].to_f
-
-      frame = "overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 12%), " \
-              "0 1px 2px rgb(0 0 0 / 18%), 0 10px 22px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 22%);"
-      image = "max-width: 100%; height: auto; display: block;"
-      return ["#{frame} border-radius: 8px;", image] unless width.positive? && height.positive?
-
-      frame += " border-radius: #{(radius / width * 100).round(3)}% / #{(radius / height * 100).round(3)}%;"
-      return [frame, image] if uploaded
-
-      # Margins in percent refer to the width, so both offsets divide by it.
-      offset = (-bleed / width * 100).round(3)
-      frame += " aspect-ratio: #{width} / #{height};"
-      image = "display: block; max-width: none; height: auto; " \
-              "width: #{((width + 2 * bleed) / width * 100).round(3)}%; margin: #{offset}% 0 0 #{offset}%;"
-      [frame, image]
+      Adm::Projekts::MitmachboxTafelActions.frame_styles(@tafel_project["geometry"].to_h, foil: foil, uploaded: uploaded)
     end
 
     # Blank texts go as empty strings: the platform clears the field then.

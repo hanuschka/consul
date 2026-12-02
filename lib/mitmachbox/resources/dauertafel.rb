@@ -30,6 +30,10 @@ class Mitmachbox::Resources::Dauertafel < Mitmachbox::Resources::Base
 
   def plate_png = download("platte.png")
 
+  # One style card: the plate in that style with the saved colours,
+  # pictures and texts (the platform's style-previews).
+  def style_png(style) = download("style-previews/#{segment(style)}")
+
   # A finished plate PDF; the answer carries the platform check report.
   def upload_plate(file:, filename:)
     client.post_multipart("/dauertafel/plate-upload", file: file, filename: filename, content_type: PDF_MIME_TYPE)

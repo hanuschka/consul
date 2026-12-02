@@ -1,7 +1,7 @@
 require "rails_helper"
 require "mitmachbox/error"
 
-# The card „Kernaussagen“ in the evaluation tab of a Mitmachbox phase: up to
+# The card „Kernaussagen“ of a Mitmachbox phase on the project's press page: up to
 # four figures (value and label) the admin writes by hand and releases. They
 # live on the platform as the survey's key figures (insights.headline) and
 # make the result board available.
@@ -11,7 +11,8 @@ describe "Mitmachbox key figures of a phase", type: :request do
   let!(:phase) { create(:mitmachbox_phase, projekt: projekt, active: true) }
   let(:survey_id) { phase.mitmachbox_survey_id }
 
-  let(:tab_path) { evaluation_adm_projekts_phase_path(phase) }
+  let(:tab_path) { mitmachbox_insights_section_adm_projekts_phase_path(phase) }
+  let(:return_path) { press_adm_projekts_projekt_path(projekt, anchor: "mitmachbox_insights_#{phase.id}") }
   let(:save_path) { mitmachbox_insights_adm_projekts_phase_path(phase) }
 
   let(:no_insights) { { "insights" => { "status" => "none" } } }
@@ -58,7 +59,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
     end
   end
 
-  describe "the card in the evaluation tab" do
+  describe "the card in its frame on the press page" do
     it "suggests figures from the stored evaluation while none exist" do
       create_row("responses_total" => 412, "places_count" => 3, "days_count" => 9)
 
@@ -66,25 +67,30 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
       expect(response).to have_http_status(:ok)
       labels = [t_ins("suggestions.responses"), t_ins("suggestions.places"), t_ins("suggestions.days")].join(", ")
-      expect(response.body).to include(t_ins("title"), ERB::Util.html_escape(t_ins("intro")),
+      expect(response.body).to include(t_ins("title", phase: phase.title), ERB::Util.html_escape(t_ins("intro")),
                                        ERB::Util.html_escape(t_ins("suggested", labels: labels)))
       expect(figure_inputs(response.body).first(3)).to eq(
         [["412", t_ins("suggestions.responses")], ["3", t_ins("suggestions.places")], ["9", t_ins("suggestions.days")]]
       )
     end
 
-    it "explains the tab in the hint next to the title and closes it with the card, below the report" do
+    it "is offered on the press page before the press figures and no longer in the evaluation tab" do
       row = create_row("responses_total" => 412, "places_count" => 3, "days_count" => 9)
       row.update!(status: :completed)
       row.projekt_evaluation.update!(status: :completed)
       allow(client).to receive(:results).and_raise(Mitmachbox::ConnectionError, "down")
 
-      get tab_path
+      get press_adm_projekts_projekt_path(projekt)
 
-      body = response.body
-      intro = I18n.t("adm.projekts.phases.evaluation.mitmachbox_intro.insights", locale: :de)
-      expect(Capybara.string(body)).to have_css(".adm-hint .adm-hint__text", text: intro, visible: :all)
-      expect(body.index("adm-evaluation-phase-container")).to be < body.index(%(id="mitmachbox-insights"))
+      frame = Capybara.string(response.body).find("turbo-frame#mitmachbox_insights_#{phase.id}")
+      expect(frame["src"]).to eq(tab_path)
+      expect(frame["loading"]).to eq("lazy")
+
+      get evaluation_adm_projekts_phase_path(phase)
+
+      hint = I18n.t("adm.projekts.phases.evaluation.mitmachbox_intro.insights", locale: :de)
+      expect(Capybara.string(response.body)).to have_css(".adm-hint .adm-hint__text", text: hint, visible: :all)
+      expect(response.body).not_to include("insights[figures][][value]")
     end
 
     it "leaves out the places suggestion without places" do
@@ -126,7 +132,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
       it "offers release and withdraw only, because a plain save would withdraw the release" do
         get tab_path
 
-        buttons = Nokogiri::HTML(response.body).css("#mitmachbox-insights button[name=commit_action]")
+        buttons = Nokogiri::HTML(response.body).css(".mitmachbox-insights button[name=commit_action]")
         expect(buttons.map { |button| button["value"] }).to eq(%w[approve withdraw])
         expect(buttons.map(&:text).join).to include(t_ins("approve_changes"), t_ins("withdraw"))
         expect(buttons.map(&:text).join).not_to include(t_ins("save"))
@@ -156,7 +162,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
         expect(response.body).to include(t_ins("status_draft"))
         expect(response.body).not_to include(t_ins("withdraw"))
-        buttons = Nokogiri::HTML(response.body).css("#mitmachbox-insights button[name=commit_action]")
+        buttons = Nokogiri::HTML(response.body).css(".mitmachbox-insights button[name=commit_action]")
         expect(buttons.map { |button| button["value"] }).to eq(%w[approve save])
         expect(figure_inputs(response.body).first).to eq(%w[5 Orte])
       end
@@ -198,7 +204,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
       get tab_path
 
-      expect(response.body).not_to include(t_ins("title"))
+      expect(response.body).not_to include(t_ins("title", phase: phase.title))
       expect(reports_resource).not_to have_received(:find)
     end
   end
@@ -216,7 +222,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
       patch save_path, params: { insights: { figures: two_rows }, commit_action: "approve" }
 
       expect(reports_resource).to have_received(:update_insights).with(survey_id, headline: two_figures, approve: true)
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(return_path)
       expect(flash[:notice]).to eq(t_ins("approved"))
     end
 
@@ -267,7 +273,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
       patch save_path, params: { insights: { figures: [{ value: "", label: "" }] }, commit_action: "approve" }
 
       expect(reports_resource).not_to have_received(:update_insights)
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(return_path)
       expect(flash[:alert]).to eq(t_ins("empty"))
     end
 
@@ -279,7 +285,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
       expect(flash[:alert]).to eq(t_ins("empty"))
 
       patch save_path, params: { insights: "x", commit_action: "approve" }
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(return_path)
       expect(flash[:alert]).to eq(t_ins("empty"))
 
       expect(reports_resource).not_to have_received(:update_insights)
@@ -292,7 +298,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
       patch save_path, params: { insights: { figures: two_rows }, commit_action: "approve" }
 
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(return_path)
       expect(flash[:alert]).to be_present
       expect(flash[:alert]).not_to eq("Forbidden")
     end
@@ -313,7 +319,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
       patch save_path, params: { insights: { figures: [{ value: "1", label: "x" }] }, commit_action: "approve" }
       expect(response).to have_http_status(:found)
-      expect(response).not_to redirect_to(tab_path)
+      expect(response).not_to redirect_to(return_path)
       expect(flash[:alert]).to be_present
 
       expect(reports_resource).not_to have_received(:update_insights)

@@ -14,7 +14,7 @@ export default class extends Controller {
     regularLabel: String,
     aiLabel: String,
     aiRegenBlocked: Boolean,
-    // The plain Mitmachbox view has no phase header above the key figures, so the tabs stay on top of the report.
+    // The plain Mitmachbox view has no phase header above the key figures, so the tabs open the report.
     barFirst: Boolean
   }
 
@@ -69,7 +69,13 @@ export default class extends Controller {
   }
 
   moveTabsBelowPhaseHeader() {
-    if (!this.hasBarTarget || this.barFirstValue) return
+    if (!this.hasBarTarget) return
+
+    if (this.barFirstValue) {
+      // Inside the report, so the bar lines up with its padding.
+      this.element.querySelector(".adm-projekt-evaluation-report")?.prepend(this.barTarget)
+      return
+    }
 
     const kpis = this.element.querySelector('[data-section="kpis"]')
 

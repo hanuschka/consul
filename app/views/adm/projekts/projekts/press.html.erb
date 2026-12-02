@@ -21,6 +21,7 @@
   <% if @press_content.evaluation_ready? %>
     <%= render "adm/projekts/projekts/press/sources" %>
     <%= render "adm/projekts/projekts/press/publish" %>
+    <%= render "adm/projekts/projekts/press/insights" %>
     <%= render "adm/projekts/projekts/press/content" %>
     <%= render "adm/projekts/projekts/press/graphics" %>
     <%= render "adm/projekts/projekts/press/texts" %>
@@ -28,6 +29,7 @@
     <div class="adm-empty-state">
       <p><%= t(".no_evaluation") %></p>
     </div>
+    <%= render "adm/projekts/projekts/press/insights" %>
   <% end %>
 
   <%# The Mitmachbox result board, loaded from its phase when it scrolls into view. %>

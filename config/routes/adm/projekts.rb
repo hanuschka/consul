@@ -98,6 +98,7 @@ namespace :adm do
         get :mitmachbox_results_export
         get :mitmachbox_crosstab
         patch :mitmachbox_insights
+        get :mitmachbox_insights_section
         patch :mitmachbox_crosstab_pins
 
         # Evaluation of the phase (all evaluable phase types)

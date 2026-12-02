@@ -85,8 +85,8 @@ en:
             changed: "These comparison questions differ from another round: %{questions}. To publish, delete these questions; they are then no longer compared."
             changed_unnamed: "Some questions can no longer be compared with earlier rounds because their text or answers were changed. Please check the comparison questions."
         mitmachbox_insights:
-          title: Key figures for the result board
-          intro: 'Up to four figures that sum up the result of this phase. The result board under “Press & publication” takes them over as its figures; it can only be made once the key figures are released here.'
+          title: 'Key figures: %{phase}'
+          intro: 'Up to four figures that sum up the result of this phase. Once released, the press figures and the result board below can take them over; the result board exists only after the release.'
           value: Figure
           label: Label
           add: Add figure
@@ -95,7 +95,7 @@ en:
             responses: Responses
             places: Survey locations
             days: Days with responses
-          suggested: 'Suggested from the figures of the evaluation above (%{labels}). Please check and adjust.'
+          suggested: 'Suggested from the figures of the evaluation (%{labels}). Please check and adjust.'
           save: Save
           approve: Release
           approve_changes: 'Release changes'
@@ -111,7 +111,7 @@ en:
         mitmachbox_result_tafel:
           title: Result board
           title_foil: Result foil
-          unavailable: "The result board is available once the key figures of a Mitmachbox phase are released in the “Auswertung” tab."
+          unavailable: "The result board is available once the key figures of a Mitmachbox phase are released above."
           unreachable: "The result board cannot be reached right now. Please try again later."
           sources: These surveys are included
           save_sources: Save selection

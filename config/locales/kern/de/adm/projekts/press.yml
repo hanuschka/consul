@@ -14,6 +14,7 @@ de:
           intro: "Was nach der Beteiligung veröffentlicht wird: Zahlen, Grafiken und Texte für Presse, Amtsblatt und Social Media. Es wird nichts versendet."
           no_evaluation: Sobald die Auswertung des Projekts erstellt ist, entstehen hier Grafiken und Texte.
           result_tafel_loading: Ergebnis-Tafel wird geladen …
+          insights_loading: Kernaussagen werden geladen …
           sources:
             title: Phasen
             hint: Diese Phasen fließen in Zahlen, Grafiken und Texte ein.

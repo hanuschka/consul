@@ -1,0 +1,7 @@
+<%# The key figures of each Mitmachbox phase, each loaded from its phase when it scrolls into view. They come before the press figures and the result board, which take them over. %>
+<% @insights_phases.each do |phase| %>
+  <%= turbo_frame_tag Adm::Projekts::MitmachboxInsightsActions.frame_id(phase),
+        src: mitmachbox_insights_section_adm_projekts_phase_path(phase), loading: :lazy, class: "d-block" do %>
+    <p class="kern-body kern-body--muted mb-5"><%= t("adm.projekts.projekts.press.insights_loading") %></p>
+  <% end %>
+<% end %>

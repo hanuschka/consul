@@ -14,6 +14,7 @@ en:
           intro: "What is published after the participation: figures, graphics and texts for press, official gazette and social media. Nothing is sent."
           no_evaluation: Graphics and texts appear here as soon as the project evaluation has been generated.
           result_tafel_loading: Loading the result board …
+          insights_loading: Loading the key figures …
           sources:
             title: Phases
             hint: These phases feed the figures, graphics and texts.

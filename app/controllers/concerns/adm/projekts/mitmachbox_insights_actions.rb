@@ -1,11 +1,14 @@
 # The key figures („Kernaussagen“) of a Mitmachbox phase: up to four figures,
 # each a value and a label, that sum up the phase's result. They live on the
 # platform as the survey's key figures (insights.headline); once released
-# they make the result board in the Tafel tab available.
+# the press figures and the result board can take them over, and the result
+# board becomes available.
 #
-# Included by PhasesController. The card sits in the phase's evaluation tab
-# and is read live from the platform; saving needs the phase's update right.
-# No AI: the admin writes the figures, prefilled from the stored evaluation.
+# Included by PhasesController. The card sits on the project's press page,
+# one frame per Mitmachbox phase, next to the press figures and the result
+# board that use it; it is read live from the platform, and showing and
+# saving need the phase's update right. No AI: the admin writes the figures,
+# prefilled from the stored evaluation.
 module Adm::Projekts::MitmachboxInsightsActions
   extend ActiveSupport::Concern
   include Adm::Projekts::MitmachboxErrorHandling
@@ -17,33 +20,61 @@ module Adm::Projekts::MitmachboxInsightsActions
   INSIGHTS_LIMITS = { "value" => 10, "label" => 70 }.freeze
   INSIGHTS_COMMANDS = %w[save approve withdraw].freeze
 
+  # The id of the phase's frame on the press page, also the anchor a save
+  # returns to.
+  def self.frame_id(phase)
+    "mitmachbox_insights_#{phase.id}"
+  end
+
+  # The card on its own, for its frame on the press page. Without a survey on
+  # the platform the frame stays empty.
+  def mitmachbox_insights_section
+    authorize_phase(:update?)
+
+    if insights_survey_ready?
+      @phase_row = stored_phase_row
+      load_mitmachbox_insights
+    end
+
+    render :mitmachbox_insights_section, layout: false
+  end
+
   def mitmachbox_insights
     authorize_phase(:update?)
-    return redirect_to(evaluation_adm_projekts_phase_path(@projekt_phase)) unless insights_survey_ready?
+    return redirect_to(insights_return_path) unless insights_survey_ready?
 
     figures = insights_figures_from_params
-    if figures.empty?
-      return redirect_to(evaluation_adm_projekts_phase_path(@projekt_phase), alert: t("#{INSIGHTS_SCOPE}.empty"))
-    end
+    return redirect_to(insights_return_path, alert: t("#{INSIGHTS_SCOPE}.empty")) if figures.empty?
 
     approve = insights_command == "approve"
     mitmachbox_client.reports.update_insights(@projekt_phase.mitmachbox_survey_id, headline: figures, approve: approve)
 
-    redirect_to evaluation_adm_projekts_phase_path(@projekt_phase),
-                notice: t("#{INSIGHTS_SCOPE}.#{approve ? 'approved' : 'saved'}")
+    redirect_to insights_return_path, notice: t("#{INSIGHTS_SCOPE}.#{approve ? 'approved' : 'saved'}")
   rescue Mitmachbox::Error => e
     Rails.logger.warn("[Mitmachbox] Saving key figures for phase ##{@projekt_phase.id} failed: #{e.class}")
-    redirect_to evaluation_adm_projekts_phase_path(@projekt_phase), alert: mitmachbox_error_message(e)
+    redirect_to insights_return_path, alert: mitmachbox_error_message(e)
   end
 
   private
+
+    # The whole press page: a release changes the press figures' choices and
+    # the result board below, not only the card.
+    def insights_return_path
+      press_adm_projekts_projekt_path(@projekt_phase.projekt,
+                                      anchor: Adm::Projekts::MitmachboxInsightsActions.frame_id(@projekt_phase))
+    end
+
+    # The phase's stored evaluation, for the suggestions only.
+    def stored_phase_row
+      @projekt_phase.projekt.projekt_evaluation&.projekt_phase_evaluations&.find_by(projekt_phase_id: @projekt_phase.id)
+    end
 
     def insights_survey_ready?
       Mitmachbox.configured? && @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase) &&
         @projekt_phase.remote_survey_created?
     end
 
-    # For the evaluation tab: sets @mitmachbox_insights (the card's data) when
+    # For the card: sets @mitmachbox_insights (the card's data) when
     # the phase has a survey and the user may update it, or
     # @mitmachbox_insights_unreachable when the platform does not answer.
     def load_mitmachbox_insights

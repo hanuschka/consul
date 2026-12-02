@@ -565,7 +565,7 @@ en:
           empty_button: Generate evaluation
           mitmachbox_intro:
             text: 'This is where the report of this phase comes together: the same answers as under "Results", as charts and tables. Under "Visibility" you choose which sections appear publicly in the project footer, the report as a PDF is under "Export".'
-            insights: At the end of the page you release the key figures for the result board.
+            insights: You release the key figures for the press and the result board under "Press & publication".
         projekt_phase:
           duration: Duration
           naming: Naming

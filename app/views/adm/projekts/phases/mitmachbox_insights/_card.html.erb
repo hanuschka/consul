@@ -1,10 +1,9 @@
 <% scope = "adm.projekts.phases.mitmachbox_insights" %>
 <% limits = Adm::Projekts::MitmachboxInsightsActions::INSIGHTS_LIMITS %>
 
-<%# The figures the result board takes over once released. No box of its own: the last section of the tab, below the evaluation it sums up, with the line above like every section. %>
-<section class="kern-container mb-5" id="mitmachbox-insights">
-  <hr class="kern-divider mb-5" aria-hidden="true" />
-  <h2 class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
+<%# The figures of one phase that the press figures and the result board take over once released. A section of the press page like the others there, one per Mitmachbox phase; the form leaves the frame, because a release changes the page below it. %>
+<section class="mb-5 mitmachbox-insights" aria-labelledby="mitmachbox-insights-title-<%= @projekt_phase.id %>">
+  <h2 id="mitmachbox-insights-title-<%= @projekt_phase.id %>" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title", phase: @projekt_phase.title) %></h2>
 
   <div>
     <% if @mitmachbox_insights_unreachable %>
@@ -27,7 +26,7 @@
       </p>
 
       <%= form_with url: mitmachbox_insights_adm_projekts_phase_path(@projekt_phase), method: :patch,
-            data: { controller: "adm--mitmachbox-insights" } do %>
+            data: { controller: "adm--mitmachbox-insights", turbo_frame: "_top" } do %>
         <% card[:figures].each_with_index do |figure, index| %>
           <% hidden = index >= [filled, 1].max %>
           <%# hidden sits on a plain wrapper: d-flex (display: flex !important) would override it. %>

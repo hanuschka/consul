@@ -3,15 +3,13 @@
 <%# Never from Turbo's snapshot cache: the page shows live figures and, for a Mitmachbox phase, the citizens' free texts. %>
 <% turbo_exempts_page_from_cache %>
 
-<% insights = @mitmachbox_insights || @mitmachbox_insights_unreachable %>
-
 <%= render Adm::HeaderComponent.new(title: @projekt_phase.title, breadcrumbs: @breadcrumbs) do |header| %>
   <% if @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase) %>
     <%# What the tab is for, as the hint next to the title like the other Mitmachbox tabs: the report of the phase, not the working view of "Ergebnisse". %>
     <% header.with_hint do %>
       <p class="adm-hint__text">
         <%= t(".mitmachbox_intro.text") %>
-        <% if insights %><%= t(".mitmachbox_intro.insights") %><% end %>
+        <%= t(".mitmachbox_intro.insights") %>
       </p>
     <% end %>
   <% end %>
@@ -74,9 +72,4 @@
       </div>
     </div>
   </div>
-<% end %>
-
-<%# The key figures sum up the evaluation above, so they close the page. %>
-<% if insights %>
-  <%= render "adm/projekts/phases/mitmachbox_insights/card" %>
 <% end %>

@@ -263,6 +263,7 @@ module Adm::Projekts::PressActions
       @projekt_phases = @projekt.projekt_phases.sorted.includes(:projekt_phase_evaluation_visibility)
       @phase_visibilities = build_phase_visibility_map(@projekt_phases)
       @result_tafel_phase = press_result_tafel_phase
+      @insights_phases = press_insights_phases
 
       @breadcrumbs = [
         { name: @projekt.page&.title || @projekt.name, url: details_adm_projekts_projekt_path(@projekt) },
@@ -276,6 +277,16 @@ module Adm::Projekts::PressActions
       return unless Mitmachbox.configured?
 
       ProjektPhase::MitmachboxPhase.where(projekt_id: @projekt.id).order(:id).find(&:remote_survey_created?)
+    end
+
+    # The Mitmachbox phases whose key figures the page offers: those with a
+    # survey on the platform the user may change.
+    def press_insights_phases
+      return [] unless Mitmachbox.configured?
+
+      ProjektPhase::MitmachboxPhase.where(projekt_id: @projekt.id).order(:id).select do |phase|
+        phase.remote_survey_created? && Adm::Projekts::ProjektPhasePolicy.new(current_user, phase).update?
+      end
     end
 
     # An array of ids (strings from a form, integers from JSON); anything else

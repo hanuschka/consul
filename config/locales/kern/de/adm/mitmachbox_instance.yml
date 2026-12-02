@@ -96,8 +96,8 @@ de:
         costs: "Kosten"
         cost_per_response: "Kosten je Antwort"
         unpriced:
-          one: "1 Leihe ohne Preis"
-          other: "%{count} Leihen ohne Preis"
+          one: "Leihe ohne Preis"
+          other: "Leihen ohne Preis"
         assignments: "Geliehene Boxen"
         assignments_hint: "Die Boxen, die gerade geliehen oder für Sie eingeplant sind, mit Verlängern und Rücksendeschein je Box."
         assignment_columns: "Box · Zeitraum · Status"

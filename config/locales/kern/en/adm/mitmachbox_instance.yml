@@ -96,8 +96,8 @@ en:
         costs: "Costs"
         cost_per_response: "Cost per answer"
         unpriced:
-          one: "1 loan without a price"
-          other: "%{count} loans without a price"
+          one: "loan without a price"
+          other: "loans without a price"
         assignments: "Loaned boxes"
         assignments_hint: "The boxes that are on loan or scheduled for you, with extending and the return label per box."
         assignment_columns: "Box · Period · Status"

@@ -9,7 +9,7 @@
 }
 
 // The year's figures as stat pills, the years beside them as one bar of the
-// same height and look, the note on unpriced loans small below.
+// same height and look.
 .mmb-instance-loan-stats__row {
   display: flex;
   flex-wrap: wrap;
@@ -55,12 +55,6 @@
       }
     }
   }
-}
-
-.mmb-instance-loan-stats__note {
-  margin: 0.5rem 0 0;
-  font-size: 0.875rem;
-  color: var(--kern-color-layout-text-muted, #5b6170);
 }
 
 .mmb-instance-shipper__fields {

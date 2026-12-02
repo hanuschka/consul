@@ -1,6 +1,8 @@
 <%# The figures of one year as stat pills, the years beside them. `summary` is
     nil when the read failed. The costs are there only when the platform sent
-    costs; unknown or malformed values show as a dash. %>
+    costs; unknown or malformed values show as a dash. Loans without a price
+    are not in the costs: when there are some, a pill of their own says how
+    many. %>
 <% scope = "adm.mitmachbox_instance.boxes" %>
 <div class="mb-5 mmb-instance-loan-stats">
   <div class="mmb-instance-loan-stats__row">
@@ -12,6 +14,10 @@
       <% if costs %>
         <% stats << { icon: "euro", value: mitmachbox_instance_money(costs["total_cents"]), label: t("#{scope}.costs") } %>
         <% stats << { icon: "calculate", value: mitmachbox_instance_money(costs["cost_per_response_cents"]), label: t("#{scope}.cost_per_response") } %>
+        <% unpriced = costs["unpriced_loans"] %>
+        <% if unpriced.is_a?(Integer) && unpriced.positive? %>
+          <% stats << { icon: "info", value: unpriced, label: t("#{scope}.unpriced", count: unpriced) } %>
+        <% end %>
       <% end %>
       <%= render Adm::Dashboard::StatPillsComponent.new(stats: stats) %>
     <% end %>
@@ -26,9 +32,4 @@
       <% end %>
     </nav>
   </div>
-
-  <% costs = summary && summary["costs"].is_a?(Hash) ? summary["costs"] : nil %>
-  <% if costs && costs["unpriced_loans"].is_a?(Integer) && costs["unpriced_loans"].positive? %>
-    <p class="kern-body kern-body--small kern-body--muted mmb-instance-loan-stats__note"><%= t("#{scope}.unpriced", count: costs["unpriced_loans"]) %></p>
-  <% end %>
 </div>

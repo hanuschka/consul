@@ -101,7 +101,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       expect(response).to have_http_status(:ok)
       expect(loan_summary).to have_received(:find).with(year: current_year)
       expect(stats(page)).to eq ["#{t_page('boxes.responses')} 1.234", "#{t_page('boxes.costs')} 1.234,56 €",
-                                 "#{t_page('boxes.cost_per_response')} 10,50 €"]
+                                 "#{t_page('boxes.cost_per_response')} 10,50 €", "Leihen ohne Preis 2"]
     end
 
     it "reads another year from ?year= and offers the years as links" do
@@ -121,14 +121,14 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       end
     end
 
-    it "counts the loans without a price when there are some" do
-      expect(page_body).to have_text(t_page("boxes.unpriced", count: 2))
+    it "counts the loans without a price in a pill of their own when there are some" do
+      expect(stats(page_body)).to include("Leihen ohne Preis 2")
     end
 
     it "says one loan in the singular" do
       summary["costs"]["unpriced_loans"] = 1
 
-      expect(page_body).to have_text("1 Leihe ohne Preis")
+      expect(stats(page_body)).to include("Leihe ohne Preis 1")
     end
 
     it "leaves the unpriced note out when every loan has a price" do

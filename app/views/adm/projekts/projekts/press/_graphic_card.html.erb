@@ -1,4 +1,4 @@
-<%# One graphic on the tab: its name, a preview loaded only when opened, the download (outside Turbo), or the reason it is not available. Locals: entry, name, column. %>
+<%# One graphic on the tab: its name, the preview (always shown; the browser loads it only when it scrolls into view, because every preview is rendered on request), the download (outside Turbo), or the reason it is not available. Locals: entry, name, column. %>
 <% scope = "adm.projekts.projekts.press.graphics" %>
 <% variant = entry["variant"] %>
 <% width, height, = Press::Graphics::VARIANTS.fetch(variant) %>
@@ -8,12 +8,9 @@
     <h3 class="kern-title kern-title--small mb-2"><%= name %></h3>
 
     <% if entry["available"] %>
-      <details class="mb-3">
-        <summary class="kern-link"><%= t("#{scope}.preview") %></summary>
-        <%= image_tag press_graphic_adm_projekts_projekt_path(@projekt, variant: variant, preview: 1),
-              alt: name, loading: "lazy", width: width, height: height,
-              class: "d-block mt-2 border", style: "max-width: 100%; height: auto;" %>
-      </details>
+      <%= image_tag press_graphic_adm_projekts_projekt_path(@projekt, variant: variant, preview: 1),
+            alt: t("#{scope}.preview_alt", name: name), loading: "lazy", width: width, height: height,
+            class: "d-block w-100 border mb-3", style: "height: auto; background: var(--er-bg);" %>
       <%= kern_link_button press_graphic_adm_projekts_projekt_path(@projekt, variant: variant),
             text: t("#{scope}.download"), icon: "download", style: :secondary, data: { turbo: false } %>
     <% else %>

@@ -197,7 +197,7 @@ describe "Project tab Presse & Veröffentlichung, graphics", type: :request do
       expect(press).to have_css("h3", text: "Infografik in Graustufen")
     end
 
-    it "links each available graphic for download outside Turbo and previews it only on demand" do
+    it "links each available graphic for download outside Turbo and always shows its preview, loaded lazily" do
       get tab_path
 
       card = page.find("[data-press-graphic='ergebnis']")
@@ -205,10 +205,11 @@ describe "Project tab Presse & Veröffentlichung, graphics", type: :request do
       expect(link[:href]).to eq graphic_path("ergebnis")
       expect(link["data-turbo"]).to eq "false"
 
-      preview = card.find("details img", visible: :all)
+      preview = card.find("img")
       expect(preview[:loading]).to eq "lazy"
       expect(preview[:src]).to eq graphic_path("ergebnis", preview: 1)
-      expect(card).to have_css("details:not([open])")
+      expect(card).not_to have_css("details")
+      expect(page.find("[data-press-graphic='infografik']")).to have_css("img[loading='lazy']")
     end
 
     it "shows the reason instead of a link for an unavailable graphic" do

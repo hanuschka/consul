@@ -64,7 +64,7 @@ en:
               participations:
                 one: participation
                 other: participations
-            preview: Show preview
+            preview_alt: "Preview: %{name}"
             download: Download
             download_all: Download all (ZIP)
             reasons:

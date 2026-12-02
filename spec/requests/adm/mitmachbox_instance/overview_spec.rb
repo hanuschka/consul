@@ -80,6 +80,10 @@ describe "Adm Mitmachbox instance overview", type: :request do
 
       expect(menu_link(page)&.text).to include(I18n.t("adm.menu.items.mitmachbox", locale: :de))
     end
+
+    it "explains the page in the hint next to the title" do
+      expect(page_body).to have_css(".adm-hint .adm-hint__text", text: t_page("intro"))
+    end
   end
 
   describe "without a configured Mitmachbox" do
@@ -96,39 +100,49 @@ describe "Adm Mitmachbox instance overview", type: :request do
   end
 
   describe "running surveys" do
-    it "shows title, today, last 7 days, total and the online share" do
+    it "shows one table row per survey with title, today, last 7 days, total and the online share" do
       page = page_body
-      card = page.find(".mmb-instance-survey")
+      row = page.find(".mmb-instance-surveys tbody tr.mmb-instance-survey")
+      headers = page.all(".mmb-instance-surveys thead th").map { |cell| cell.text.squish }
 
       expect(page).to have_css("h2", text: t_page("overview.running"))
-      expect(card).to have_css("h3", text: "Neuer Marktplatz")
-      expect(card).to have_css(".mmb-instance-stat", text: "#{t_page("overview.today")} 12", normalize_ws: true)
-      expect(card).to have_css(".mmb-instance-stat", text: "#{t_page("overview.last_7_days")} 1.234", normalize_ws: true)
-      expect(card).to have_css(".mmb-instance-stat", text: "#{t_page("overview.total")} 300", normalize_ws: true)
-      expect(card).to have_css(".mmb-instance-stat", text: "#{t_page("overview.web")} 40 %", normalize_ws: true)
+      expect(headers).to eq %w[survey today last_7_days total web].map { |key| t_page("overview.#{key}") }
+      expect(row.find("th").text.squish).to eq "Neuer Marktplatz"
+      expect(row.all("td").map { |cell| cell.text.squish }).to eq ["12", "1.234", "300", "40 %"]
     end
 
-    it "shows a box row with serial, location, today, last sync, sync state and battery" do
-      row = page_body.find(".mmb-instance-survey tbody tr")
+    it "lists the boxes of all running surveys in their own section, with the survey of each" do
+      page = page_body
+      row = page.find(".mmb-instance-boxes tbody tr")
 
+      expect(page).to have_css("hr.kern-divider + section h2", text: t_page("overview.boxes"))
       expect(row.all("td").map { |cell| cell.text.squish }).to eq [
-        "0042", "Rathaus", "5",
+        "Neuer Marktplatz", "0042", "Rathaus", "5",
         "30.11.2026 09:15 #{t_page("overview.sync_states.ok")}", "76 %"
       ]
     end
 
     it "labels the box table columns" do
-      headers = page_body.all(".mmb-instance-survey thead th").map(&:text).map(&:squish)
+      headers = page_body.all(".mmb-instance-boxes thead th").map(&:text).map(&:squish)
 
       expect(headers).to eq t_page("overview.box_columns").split(" · ")
+    end
+
+    it "says so when no box counts for the running surveys" do
+      survey["boxes"] = []
+
+      page = page_body
+
+      expect(page).to have_text(t_page("overview.no_boxes"))
+      expect(page).not_to have_css(".mmb-instance-boxes")
     end
 
     it "reads an unknown sync state and missing values tolerantly" do
       box.merge!("sync_state" => "exploded", "last_synced_at" => nil, "battery_percent" => nil, "location" => nil)
 
-      cells = page_body.all(".mmb-instance-survey tbody td").map { |cell| cell.text.squish }
+      cells = page_body.all(".mmb-instance-boxes tbody td").map { |cell| cell.text.squish }
 
-      expect(cells).to eq ["0042", "–", "5", "– #{t_page("overview.sync_states.unknown")}", "–"]
+      expect(cells).to eq ["Neuer Marktplatz", "0042", "–", "5", "– #{t_page("overview.sync_states.unknown")}", "–"]
     end
 
     it "names every sync state of the platform" do
@@ -141,13 +155,16 @@ describe "Adm Mitmachbox instance overview", type: :request do
     it "shows a dash for the online share without answers" do
       survey.merge!("total" => 0, "web_total" => 0)
 
-      expect(page_body).to have_css(".mmb-instance-stat", text: "#{t_page("overview.web")} –", normalize_ws: true)
+      expect(page_body.all(".mmb-instance-surveys tbody td").last.text.squish).to eq "–"
     end
 
     it "says so when no survey runs" do
       running["surveys"] = []
 
-      expect(page_body).to have_text(t_page("overview.none"))
+      page = page_body
+
+      expect(page).to have_text(t_page("overview.none"))
+      expect(page).not_to have_css(".mmb-instance-boxes")
     end
 
     it "escapes a title and a location from the platform" do
@@ -173,7 +190,7 @@ describe "Adm Mitmachbox instance overview", type: :request do
   end
 
   describe "trend" do
-    it "renders one bar per day with an accessible label" do
+    it "names each day of the chart for screen readers" do
       page = page_body
       days = page.all(".mmb-instance-trend__day")
 
@@ -183,11 +200,17 @@ describe "Adm Mitmachbox instance overview", type: :request do
       expect(days.last.text.squish).to eq t_page("overview.trend_day", date: "30.11.2026", count: 14)
     end
 
-    it "scales the bars to the busiest day" do
-      bars = page_body.all(".mmb-instance-trend__bar")
+    it "draws the days as the bar chart of the evaluation, in the backend blue" do
+      chart = page_body.find(".mmb-instance-trend [data-controller='adm-charts'] [data-bar-chart]")
+      labels = JSON.parse(chart["data-chart-labels"])
+      values = JSON.parse(chart["data-chart-values"])
 
-      expect(bars.last[:style]).to include("height: 100%")
-      expect(bars.first[:style]).to include("height: 7%")
+      expect(labels.size).to eq 14
+      expect(labels.first).to eq "Di 17.11."
+      expect(labels.last).to eq "Mo 30.11."
+      expect(values.first).to eq 1
+      expect(values.last).to eq 14
+      expect(JSON.parse(chart["data-chart-colors"])).to eq "#1A3CA3"
     end
 
     it "reads a count that is an object or a list as 0 instead of failing" do
@@ -220,7 +243,7 @@ describe "Adm Mitmachbox instance overview", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(page).to have_text(t_page("unavailable"))
-      expect(page).to have_css("h3", text: "Neuer Marktplatz")
+      expect(page).to have_css(".mmb-instance-surveys th", text: "Neuer Marktplatz")
     end
   end
 

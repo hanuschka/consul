@@ -16,7 +16,12 @@
 <%= render Adm::HeaderComponent.new(
   title: t("#{scope}.title"),
   breadcrumbs: [{ name: t("#{scope}.title"), icon: "how_to_vote" }, { name: t("#{scope}.tabs.#{active}") }]
-) %>
+) do |header| %>
+  <%# What the page is for, as the hint next to the title like the tabs of a phase. %>
+  <% header.with_hint do %>
+    <p class="adm-hint__text"><%= t("#{scope}.intro") %></p>
+  <% end %>
+<% end %>
 
 <%= render Adm::TabsComponent.new(tabs: tabs.map { |key, route|
   { label: t("#{scope}.tabs.#{key}"), url: public_send(route), current: key == active.to_sym }

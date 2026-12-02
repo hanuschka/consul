@@ -58,10 +58,18 @@ module Adm::MitmachboxInstanceHelper
   end
 
   # The height of a trend bar in percent of the busiest day.
-  def mitmachbox_instance_bar_height(count, max)
-    return 0 unless max.positive?
+  # { labels: ["Mo 30.11.", ...], values: [ints] }: the 14 days of the trend for
+  # the bar chart, labelled like the timeline of the evaluation.
+  def mitmachbox_instance_trend_chart(trend)
+    weekdays = t("date.abbr_day_names")
+    labels = trend.map do |day|
+      date = day[:date].is_a?(Date) ? day[:date] : Date.iso8601(day[:date].to_s)
+      "#{weekdays[date.wday]} #{date.strftime('%d.%m.')}"
+    rescue Date::Error
+      MITMACHBOX_MISSING
+    end
 
-    (count * 100.0 / max).round
+    { labels: labels, values: trend.map { |day| day[:count].to_i } }
   end
 
   # The German line of an alert, built from its payload with the keys the

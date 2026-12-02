@@ -2,6 +2,7 @@ en:
   adm:
     mitmachbox_instance:
       title: "Mitmachbox"
+      intro: "Everything about the Mitmachbox that concerns the whole instance: running surveys, alerts and mails, boxes and loans, the permanent board and the print orders. What concerns a single phase is in the tabs of the phase."
       not_connected: "This instance is not connected to the Mitmachbox."
       unavailable: "The Mitmachbox cannot be reached right now. Please try again later."
       tabs:
@@ -12,22 +13,25 @@ en:
         print_orders: "Print orders"
       overview:
         running: "Running surveys"
-        running_hint: 'Every survey that is taking answers right now, with its boxes. “online” is the share of answers given online instead of at a box.'
+        running_hint: 'Every survey that is taking answers right now. “online” is the share of answers given online instead of at a box.'
         none: "No survey is running right now."
+        survey: "Survey"
         today: "Today"
         last_7_days: "Last 7 days"
         total: "Total"
         web: "of which online"
         trend: "Answers of the last 14 days"
-        trend_hint: 'The answers of all surveys added up per day. Each bar is one day; the day with the most answers fills the full height.'
+        trend_hint: 'The answers of all surveys added up per day.'
         trend_range:
           one: '%{from} to %{to}, 1 answer in total'
           other: '%{from} to %{to}, %{number} answers in total'
         trend_day:
           one: "%{date}: 1 answer"
           other: "%{date}: %{count} answers"
-        boxes: "Boxes"
-        box_columns: "Box · Location · Answers today · Last sync · Battery"
+        boxes: "Boxes in use"
+        boxes_hint: "Every box currently counting for a running survey, with its last sync."
+        no_boxes: "No box is counting right now; the surveys run online only."
+        box_columns: "Survey · Box · Location · Answers today · Last sync · Battery"
         sync_states:
           ok: "Sync in order"
           late: "Some syncs late"

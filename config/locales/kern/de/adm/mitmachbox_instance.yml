@@ -2,6 +2,7 @@ de:
   adm:
     mitmachbox_instance:
       title: "Mitmachbox"
+      intro: "Alles zur Mitmachbox, was die ganze Instanz betrifft: laufende Umfragen, Hinweise und Mails, Boxen und Leihe, die Dauertafel und die Druckaufträge. Was eine einzelne Phase betrifft, steht in den Reitern der Phase."
       not_connected: "Diese Instanz ist nicht mit der Mitmachbox verbunden."
       unavailable: "Die Mitmachbox ist derzeit nicht erreichbar. Bitte später noch einmal versuchen."
       tabs:
@@ -12,22 +13,25 @@ de:
         print_orders: "Druckaufträge"
       overview:
         running: "Laufende Umfragen"
-        running_hint: 'Jede Umfrage, die gerade Antworten annimmt, mit ihren Boxen. „davon online“ ist der Anteil der Antworten, die online statt an einer Box abgegeben wurden.'
+        running_hint: 'Jede Umfrage, die gerade Antworten annimmt. „davon online“ ist der Anteil der Antworten, die online statt an einer Box abgegeben wurden.'
         none: "Gerade läuft keine Umfrage."
+        survey: "Umfrage"
         today: "Heute"
         last_7_days: "Letzte 7 Tage"
         total: "Gesamt"
         web: "davon online"
         trend: "Antworten der letzten 14 Tage"
-        trend_hint: 'Die Antworten aller Umfragen je Tag zusammengezählt. Jeder Balken ist ein Tag, der Tag mit den meisten Antworten füllt die volle Höhe.'
+        trend_hint: 'Die Antworten aller Umfragen je Tag zusammengezählt.'
         trend_range:
           one: '%{from} bis %{to}, zusammen 1 Antwort'
           other: '%{from} bis %{to}, zusammen %{number} Antworten'
         trend_day:
           one: "%{date}: 1 Antwort"
           other: "%{date}: %{count} Antworten"
-        boxes: "Boxen"
-        box_columns: "Box · Standort · Antworten heute · Letzter Abgleich · Akku"
+        boxes: "Boxen im Einsatz"
+        boxes_hint: "Jede Box, die gerade für eine laufende Umfrage zählt, mit ihrem letzten Abgleich."
+        no_boxes: "Gerade zählt keine Box, die Umfragen laufen nur online."
+        box_columns: "Umfrage · Box · Standort · Antworten heute · Letzter Abgleich · Akku"
         sync_states:
           ok: "Abgleich in Ordnung"
           late: "Einzelne Abgleiche verspätet"

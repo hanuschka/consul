@@ -1,48 +1,37 @@
-<%# The filter bar: a GET form to the tab. The selects submit on change; the button is for use without JavaScript. The view and the day of the timeline are carried along. %>
+<%# The filters: a GET form to the tab, kern selects in one row. The selects submit on change; the button is for use without JavaScript. The view and the day of the timeline are carried along. mmb-results-filters only marks the form. %>
 <%= form_with url: mitmachbox_results_adm_projekts_phase_path(@projekt_phase),
       method: :get,
-      class: "adm-filter-bar -labeled mb-4",
+      class: "mmb-results-filters d-flex flex-wrap align-items-end gap-3 mb-4",
       data: { controller: "shared--auto-submit-form",
               action: "change->shared--auto-submit-form#submit" } do %>
   <% filter.to_h.slice(:view, :day).each do |name, value| %>
     <%= hidden_field_tag name, value, id: nil %>
   <% end %>
 
+  <% fields = [] %>
   <% if mitmachbox_show_basis_filter?(results, filter) %>
-    <div class="adm-filter-bar--field">
-      <%= label_tag "mitmachbox-results-basis", t(".basis_label"), class: "adm-filter-bar--label" %>
-      <%= select_tag :basis,
-            options_for_select(mitmachbox_basis_options(results), filter.basis.to_s),
-            id: "mitmachbox-results-basis",
-            class: "adm-filter-bar--input" %>
-    </div>
+    <% fields << [:basis, "mitmachbox-results-basis", t(".basis_label"), mitmachbox_basis_options(results), filter.basis.to_s] %>
   <% end %>
-
   <% if mitmachbox_show_channel_filter?(results) %>
-    <div class="adm-filter-bar--field">
-      <%= label_tag "mitmachbox-results-channel", t(".channel_label"), class: "adm-filter-bar--label" %>
-      <%= select_tag :channel,
-            options_for_select(mitmachbox_channel_options(results, filter), filter.channel.to_s),
-            id: "mitmachbox-results-channel",
-            class: "adm-filter-bar--input" %>
-    </div>
+    <% fields << [:channel, "mitmachbox-results-channel", t(".channel_label"), mitmachbox_channel_options(results, filter), filter.channel.to_s] %>
   <% end %>
-
   <% if mitmachbox_show_language_filter?(results, filter) %>
-    <div class="adm-filter-bar--field">
-      <%= label_tag "mitmachbox-results-language", t(".language_label"), class: "adm-filter-bar--label" %>
-      <%= select_tag :language,
-            options_for_select(mitmachbox_language_options(results, filter), filter.language.to_s),
-            id: "mitmachbox-results-language",
-            class: "adm-filter-bar--input" %>
+    <% fields << [:language, "mitmachbox-results-language", t(".language_label"), mitmachbox_language_options(results, filter), filter.language.to_s] %>
+  <% end %>
+
+  <% fields.each do |name, id, label, options, selected| %>
+    <div style="min-width: 17rem;">
+      <%= label_tag id, label, class: "kern-label" %>
+      <div class="kern-form-input__select-wrapper">
+        <%= select_tag name, options_for_select(options, selected), id: id, class: "kern-form-input__select" %>
+      </div>
     </div>
   <% end %>
 
-  <div class="adm-filter-bar--actions">
-    <%= submit_tag t(".submit"), name: nil, class: "adm-filter-bar--submit-button" %>
+  <div class="d-flex align-items-center gap-3">
+    <%= kern_button type: :submit, text: t(".submit"), style: :secondary, name: nil %>
     <% if filter.active? %>
-      <%= link_to t(".reset"), mitmachbox_results_path_for(Mitmachbox::ResultsFilter.new),
-            class: "adm-filter-bar--reset-button" %>
+      <%= link_to t(".reset"), mitmachbox_results_path_for(Mitmachbox::ResultsFilter.new), class: "kern-link" %>
     <% end %>
   </div>
 <% end %>

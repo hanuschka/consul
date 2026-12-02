@@ -275,7 +275,8 @@ en:
             ended: Ended
         mitmachbox_results:
           title: Results
-          latency_hint: Results are transferred from the devices in batches and may appear with a delay of up to one day.
+          overview_hint: 'All answers to the current questions, from the Mitmachboxen and online.'
+          latency_hint: 'The boxes send in batches, new answers can appear up to one day later.'
           version_label: Current questions
           published_at_label: published on %{date}
           count_label: Count
@@ -353,8 +354,10 @@ en:
             none: no responses
           questions:
             title: 'Answers per question'
+            hint: 'Per question the spread of the answers, split into Mitmachbox and online. Answers people wrote themselves sit folded under the question.'
           downloads:
             title: 'Download'
+            hint: 'The results as files to work with.'
             answers_title: 'All answers'
             answers_hint: 'One row per run, one column per question, plus date, source, box, location and language. Answers to earlier versions of the questions are included, for Excel or an analysis of your own.'
             open_title: 'Own answers'

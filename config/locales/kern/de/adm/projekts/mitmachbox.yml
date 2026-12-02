@@ -277,7 +277,8 @@ de:
             ended: Beendet
         mitmachbox_results:
           title: Ergebnisse
-          latency_hint: Ergebnisse werden von den Geräten gebündelt übertragen und können bis zu einem Tag verzögert erscheinen.
+          overview_hint: 'Alle Antworten auf die aktuellen Fragen, über die Mitmachboxen und online.'
+          latency_hint: 'Die Boxen übertragen gebündelt, neue Antworten können bis zu einem Tag später erscheinen.'
           version_label: Aktuelle Fragen
           published_at_label: veröffentlicht am %{date}
           count_label: Anzahl
@@ -355,8 +356,10 @@ de:
             none: keine Antworten
           questions:
             title: 'Antworten je Frage'
+            hint: 'Je Frage die Verteilung der Antworten, getrennt nach Mitmachbox und online. Frei geschriebene Antworten stehen eingeklappt unter der Frage.'
           downloads:
             title: 'Herunterladen'
+            hint: 'Die Ergebnisse als Dateien zum Weiterarbeiten.'
             answers_title: 'Alle Antworten'
             answers_hint: 'Eine Zeile je Durchlauf, eine Spalte je Frage, dazu Datum, Quelle, Box, Standort und Sprache. Auch Antworten auf frühere Fassungen der Fragen sind dabei, für Excel oder eine eigene Auswertung.'
             open_title: 'Eigene Antworten'

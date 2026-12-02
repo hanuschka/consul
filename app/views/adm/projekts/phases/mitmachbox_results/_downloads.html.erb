@@ -2,7 +2,8 @@
 <% row = "adm/projekts/phases/mitmachbox_tafel/action_row" %>
 <section id="mitmachbox-results-downloads" class="mb-5" aria-labelledby="mitmachbox-results-downloads-title">
   <hr class="kern-divider mb-5" aria-hidden="true" />
-  <h2 id="mitmachbox-results-downloads-title" class="kern-title kern-title--small fs-4 mb-4"><%= t(".title") %></h2>
+  <h2 id="mitmachbox-results-downloads-title" class="kern-title kern-title--small fs-4 mb-2"><%= t(".title") %></h2>
+  <p class="kern-body kern-body--muted mb-4"><%= t(".hint") %></p>
 
   <%= render layout: row, locals: { title: t(".answers_title"), text: t(".answers_hint") } do %>
     <%= kern_link_button mitmachbox_results_export_adm_projekts_phase_path(@projekt_phase),

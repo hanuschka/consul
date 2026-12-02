@@ -16,15 +16,16 @@
   <% else %>
     <%= render "adm/projekts/phases/mitmachbox_results/live", results: @results, filter: @filter %>
 
-    <% unless @results["live_now"] %>
-      <div class="mb-4">
-        <%= kern_alert(title: t(".latency_hint"), style: :info) %>
-      </div>
-    <% end %>
-
     <% if @results["version"].nil? %>
       <%= empty_state(title: t(".empty_title"), description: t(".empty_text"), icon: "bar_chart") %>
     <% else %>
+      <%# Every section of the tab: heading, one muted sentence, then the content; dividers between sections. %>
+      <h2 class="kern-title kern-title--small fs-4 mb-2"><%= t(".summary.title") %></h2>
+      <p class="kern-body kern-body--muted mb-4">
+        <%= t(".overview_hint") %>
+        <% unless @results["live_now"] %><%= t(".latency_hint") %><% end %>
+      </p>
+
       <% if mitmachbox_show_filters?(@results, @filter) %>
         <%= render "adm/projekts/phases/mitmachbox_results/filters", results: @results, filter: @filter %>
       <% else %>

@@ -122,7 +122,7 @@ describe "Adm Mitmachbox results tab", type: :request do
     it "draws the 14 days of the timeline as a bar chart on its card" do
       page = tab
 
-      card = page.find("#mitmachbox-results-timeline.adm-chart-card[data-controller='adm-charts']")
+      card = page.find("#mitmachbox-results-timeline[data-controller='adm-charts']")
       chart = card.find("[data-bar-chart]")
       expect(JSON.parse(chart["data-chart-labels"]).size).to eq 14
       expect(JSON.parse(chart["data-chart-values"])).to eq([0] * 11 + [3, 2, 35])
@@ -651,7 +651,7 @@ describe "Adm Mitmachbox results tab", type: :request do
       it "stays out of the filter form, the chips, the day links and the CSV link" do
         page = tab("language=de&view=hourly&day=2026-11-26&refresh=1")
 
-        expect(page.all("form.adm-filter-bar input[type='hidden']", visible: :all).map { |input| input[:name] }).not_to include "refresh"
+        expect(page.all("form.mmb-results-filters input[type='hidden']", visible: :all).map { |input| input[:name] }).not_to include "refresh"
         expect(page).to have_no_css("[name='refresh']", visible: :all)
         links = page.all("a[href]").map { |link| link[:href] }.select { |href| href.include?(tab_path) || href.include?("export") }
         expect(links).to be_present
@@ -683,7 +683,7 @@ describe "Adm Mitmachbox results tab", type: :request do
     it "leaves the filter bar and the free-text frames alone, and brings question cards only into the placeholder" do
       refresh
 
-      expect(response.body).not_to include "adm-filter-bar"
+      expect(response.body).not_to include "mmb-results-filters"
       expect(response.body).not_to include "shared--auto-submit-form"
       expect(response.body).not_to include "mitmachbox-open-answers-"
       expect(streams.map { |stream| stream[:target] }).not_to include("mitmachbox-results-questions", "mitmachbox-results-body")
@@ -1343,7 +1343,7 @@ describe "Adm Mitmachbox results tab", type: :request do
 
           expect(page).to have_css("#mitmachbox-results-filters", visible: :all)
           expect(page.find("#mitmachbox-results-filters", visible: :all).text).to be_blank
-          expect(page).to have_no_css(".adm-filter-bar")
+          expect(page).to have_no_css(".mmb-results-filters")
         end
       end
 
@@ -1353,13 +1353,13 @@ describe "Adm Mitmachbox results tab", type: :request do
         page = tab
 
         expect(page).to have_no_css("#mitmachbox-results-filters", visible: :all)
-        expect(page).to have_css("form.adm-filter-bar")
+        expect(page).to have_css("form.mmb-results-filters")
       end
 
       it "adds the wrapper to a page that has answers from one place only, and no bar" do
         page = tab
 
-        expect(page).to have_css(".adm-filter-bar", count: 0)
+        expect(page).to have_css(".mmb-results-filters", count: 0)
         expect(page).to have_css("#mitmachbox-results-summary")
         expect(page.find("#mitmachbox-results-filters", visible: :all).text).to be_blank
         expect(page.all("#mitmachbox-results-filters", visible: :all).size).to eq 1
@@ -1386,7 +1386,7 @@ describe "Adm Mitmachbox results tab", type: :request do
         filters = streams.select { |stream| stream[:target] == "mitmachbox-results-filters" }
         expect(filters.size).to eq 1
         bar = Capybara.string(filters.first[:html])
-        expect(bar).to have_css("form.adm-filter-bar")
+        expect(bar).to have_css("form.mmb-results-filters")
         expect(bar).to have_select("mitmachbox-results-channel")
         expect(bar).to have_no_css("#mitmachbox-results-filters", visible: :all)
       end
@@ -1435,14 +1435,14 @@ describe "Adm Mitmachbox results tab", type: :request do
 
       before { allow(results_resource).to receive(:find).and_return(results.merge("questions" => [new_type_question])) }
 
-      it "renders the card like a single choice question, without a type badge" do
+      it "renders the card like a single choice question, without a type" do
         page = tab
 
         expect(response).to have_http_status(:ok)
         section = page.find("section", text: "Wie gefällt Ihnen der Platz?")
         expect(section).to have_text "75 %"
         expect(section).to have_text "40 von 40 haben geantwortet."
-        expect(section.all(".kern-badge").map(&:text)).to eq ["Pflicht"]
+        expect(section.find(".mmb-question-meta").text).to eq "Pflicht"
       end
 
       it "refreshes the figures" do

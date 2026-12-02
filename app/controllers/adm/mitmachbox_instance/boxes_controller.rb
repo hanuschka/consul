@@ -1,9 +1,10 @@
-# Tab Boxen & Leihe: the loan figures of a year, the active loans with their
-# DHL return label, the requests for a new box or a longer loan, and the
-# organisation's earlier requests. Each read is its own section: one failing
-# call shows the unavailable hint and leaves the rest on the page. Consul
-# stores nothing of it; the shipper's address is typed in and goes to the
-# platform only.
+# Page Boxen & Leihe: the loan figures of a year, the active loans and the
+# organisation's requests. Each read is its own section: one failing call
+# shows the unavailable hint and leaves the rest on the page. What can be
+# asked for has a page of its own: a new box (new_order), a longer loan and
+# the DHL return label of one loan (new_extension, new_return_label, both
+# reached from the loan's row). Consul stores nothing of it; the shipper's
+# address is typed in and goes to the platform only.
 module Adm
   module MitmachboxInstance
     class BoxesController < BaseController
@@ -30,6 +31,24 @@ module Adm
         load_boxes_page
       end
 
+      def new_order; end
+
+      # The loan is read for its box and period. One without an end cannot be
+      # extended (the platform refuses it): back to the list with the reason.
+      def new_extension
+        load_loan(params[:assignment_id])
+        return if helpers.mitmachbox_instance_ends_at(@loan)
+
+        redirect_to adm_mitmachbox_boxes_path, alert: t("adm.projekts.mitmachbox.errors.loan_unbounded")
+      end
+
+      # The form is offered from the loan's row only where the platform will
+      # accept it; on this page the platform's answer decides.
+      def new_return_label
+        load_loan(params[:assignment_id])
+        @shipper_defaults = shipper_defaults
+      end
+
       def create_request
         @request_kind = request_kind
         @request_values = request_values(@request_kind)
@@ -38,20 +57,24 @@ module Adm
         redirect_to adm_mitmachbox_boxes_path, notice: t("adm.mitmachbox_instance.boxes.request.sent", email: current_user.email)
       rescue ::Mitmachbox::ValidationError => e
         @request_error = mitmachbox_error_message(e)
-        load_boxes_page
-        render :show, status: :unprocessable_entity
+        if @request_kind == "extension"
+          load_loan(@request_values["assignment_id"])
+          render :new_extension, status: :unprocessable_entity
+        else
+          render :new_order, status: :unprocessable_entity
+        end
       end
 
       def create_return_label
         mitmachbox_client.return_labels.create(params[:assignment_id], shipper: shipper_params)
 
-        redirect_to adm_mitmachbox_boxes_path
+        redirect_to adm_mitmachbox_boxes_path, notice: t("adm.mitmachbox_instance.boxes.return_label.created")
       rescue ::Mitmachbox::ValidationError => e
         raise unless SHIPPER_FORM_ERROR_CODES.include?(e.api_code)
 
         @shipper_form = shipper_form_state(e)
-        load_boxes_page
-        render :show, status: :unprocessable_entity
+        load_loan(params[:assignment_id])
+        render :new_return_label, status: :unprocessable_entity
       rescue ::Mitmachbox::Error => e
         raise unless return_label_maybe_created?(e)
 
@@ -80,7 +103,12 @@ module Adm
             list_of(hash_of(mitmachbox_client.assignments.list(status: "active"))["data"])
           end
           @requests = section_data { list_of(hash_of(mitmachbox_client.box_requests.list(page: 1))["data"]) }
-          @shipper_defaults = shipper_defaults
+        end
+
+        # The one loan a form page is about. A failing read returns to the
+        # list with the platform's reason (ErrorHandling).
+        def load_loan(id)
+          @loan = hash_of(mitmachbox_client.assignments.find(id))
         end
 
         # The year of ?year=, or the current one for anything that is not a

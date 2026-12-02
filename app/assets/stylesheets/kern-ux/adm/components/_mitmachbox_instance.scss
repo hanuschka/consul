@@ -1,25 +1,11 @@
-// Tab Boxen & Leihe: the year links and the shipper form of a return label.
-.mmb-instance-years {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin: 0 0 0 1rem;
-  padding: 0;
-  list-style: none;
-}
-
-.mmb-instance-label-links {
-  margin: 0 0 0.5rem;
-  padding: 0;
-  list-style: none;
-}
-
+// Page Boxen & Leihe: the shipper form of a return label, the slim small
+// buttons (years, row actions).
 .mmb-instance-shipper {
   max-width: 28rem;
+}
 
-  summary {
-    cursor: pointer;
-  }
+.mmb-instance .kern-btn--xs .kern-label {
+  padding: 0.25rem;
 }
 
 .mmb-instance-shipper__fields {

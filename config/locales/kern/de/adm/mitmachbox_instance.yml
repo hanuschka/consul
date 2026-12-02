@@ -90,8 +90,7 @@ de:
         save: "Speichern"
         saved: "Gespeichert."
       boxes:
-        loans: "Leihe"
-        loans_hint: 'Antworten und Kosten der geliehenen Boxen im gewählten Jahr. Frühere Jahre lassen sich über die Jahreszahlen aufrufen, die nächste Rückgabe steht unter den Zahlen.'
+        hint: "Die geliehenen Boxen mit Antworten und Kosten je Jahr und Ihre Anfragen an das Mitmachbox-Team."
         year: "Jahr"
         responses: "Antworten"
         costs: "Kosten"
@@ -99,14 +98,12 @@ de:
         unpriced:
           one: "1 Leihe ohne Preis"
           other: "%{count} Leihen ohne Preis"
-        days:
-          one: "1 Tag"
-          other: "%{count} Tage"
-        next_return: "Nächste Rückgabe: Box %{box} bis %{date} (noch %{days})"
         assignments: "Geliehene Boxen"
-        assignments_hint: 'Die Boxen, die gerade geliehen oder für Sie eingeplant sind. In den letzten 14 Tagen einer Leihe erstellen Sie hier den DHL-Rücksendeschein, der Absender ist vorausgefüllt.'
+        assignments_hint: "Die Boxen, die gerade geliehen oder für Sie eingeplant sind, mit Verlängern und Rücksendeschein je Box."
         assignment_columns: "Box · Zeitraum · Status"
-        assignments_none: "Gerade ist keine Box verliehen."
+        actions: "Aktionen"
+        assignments_none: "Gerade ist keine Box verliehen"
+        assignments_none_hint: "Eine Box bestellen Sie oben rechts über „Box bestellen“."
         assignment_statuses:
           active: "Läuft"
           scheduled: "Geplant"
@@ -114,10 +111,11 @@ de:
         period: "%{from} bis %{to}"
         period_open: "ab %{from}"
         return_label:
-          heading: "Rücksendeschein"
           create: "Rücksendeschein erstellen"
+          hint: "Der DHL-Rücksendeschein für diese Box, möglich in den letzten 14 Tagen der Leihe. Der Absender ist vorausgefüllt."
+          created: "Der Rücksendeschein ist erstellt. PDF und QR-Code stehen in der Zeile der Box."
           creating: "Wird erstellt …"
-          later: "Den Rücksendeschein können Sie ab %{date} erstellen."
+          later: "Rücksendeschein ab %{date}"
           download: "Rücksendeschein (PDF)"
           qr: "QR-Code für die Filiale"
           shipper: "Absender"
@@ -132,9 +130,11 @@ de:
             email: "E-Mail"
         request:
           title_order: "Box bestellen"
-          order_hint: 'Die Anfrage geht an das Mitmachbox-Team. Die Bestätigung kommt per Mail an Sie, den Stand sehen Sie danach oben unter „Anfragen“.'
+          order_hint: "Die Anfrage geht an das Mitmachbox-Team, die Bestätigung kommt per Mail an Sie. Den Stand sehen Sie danach unter „Anfragen“."
           title_extension: "Leihe verlängern"
-          extension_hint: 'Für eine laufende Leihe mit Enddatum. Die Anfrage geht an das Mitmachbox-Team, die Bestätigung kommt per Mail, der Stand steht oben unter „Anfragen“.'
+          extension_hint: "Die Anfrage geht an das Mitmachbox-Team, die Bestätigung kommt per Mail an Sie. Den Stand sehen Sie danach unter „Anfragen“."
+          extend: "Verlängern"
+          cancel: "Abbrechen"
           fields:
             assignment: "Box"
             quantity: "Anzahl"
@@ -152,8 +152,9 @@ de:
           sending: "Wird gesendet …"
           sent: "Ihre Anfrage ist eingegangen. Die Bestätigung kommt an %{email}."
         requests: "Anfragen"
-        requests_hint: 'Ihre Bestellungen und Verlängerungen, die neueste oben. Das Mitmachbox-Team bestätigt oder lehnt ab; eine Notiz dazu steht beim Status.'
-        requests_none: "Noch keine Anfragen."
+        requests_hint: "Ihre Bestellungen und Verlängerungen, die neueste oben, mit der Notiz des Mitmachbox-Teams beim Status."
+        requests_none: "Noch keine Anfragen"
+        requests_none_hint: "Bestellungen und Verlängerungen erscheinen hier, sobald Sie eine senden."
         request_columns: "Art · Box oder Anzahl · Gewünscht · Status · Eingegangen am"
         request_kinds:
           order: "Bestellung"

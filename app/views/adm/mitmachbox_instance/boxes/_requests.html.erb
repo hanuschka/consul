@@ -9,7 +9,7 @@
   <% if requests.nil? %>
     <%= render "adm/mitmachbox_instance/unavailable" %>
   <% elsif requests.empty? %>
-    <p class="kern-body"><%= t("#{scope}.requests_none") %></p>
+    <%= empty_state(title: t("#{scope}.requests_none"), description: t("#{scope}.requests_none_hint"), icon: "outgoing_mail") %>
   <% else %>
     <div class="kern-table-responsive" tabindex="0">
       <table id="mmb-instance-requests" class="kern-table">

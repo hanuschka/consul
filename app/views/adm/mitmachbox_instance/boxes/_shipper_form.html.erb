@@ -3,17 +3,15 @@
     a second label: the Stimulus guard disables the button on submit (the page
     loads no jquery-ujs, so data-disable-with would do nothing). `shipper`
     holds the prefilled name, organisation and email; the rest is typed in.
-    `refused` is the state of a refused attempt for this loan (typed values,
-    alert, messages per field) or nil; the form then comes back open. Only the
-    limits the platform states are set as maxlength (name2) or pattern (PLZ). %>
+    `refused` is the state of a refused attempt (typed values, alert,
+    messages per field) or nil. Only the limits the platform states are set as
+    maxlength (name2) or pattern (PLZ). %>
 <% scope = "adm.mitmachbox_instance.boxes.return_label" %>
 <% prefix = "mmb-instance-shipper-#{assignment_id}" %>
 <% values = refused ? refused[:values] : shipper %>
 <% field_errors = refused ? refused[:field_errors] : {} %>
 <% input_limits = { "name2" => { maxlength: 50 }, "postal_code" => { pattern: "\\d{5}", inputmode: "numeric", maxlength: 5 } } %>
-<details class="mmb-instance-shipper" <%= "open" if refused %>>
-  <summary class="kern-link"><%= t("#{scope}.create") %></summary>
-
+<div class="mmb-instance-shipper">
   <%= form_with url: adm_mitmachbox_return_label_path(assignment_id), method: :post,
         data: { turbo: false, controller: "adm--mitmachbox-submit-guard",
                 action: "submit->adm--mitmachbox-submit-guard#disable",
@@ -56,7 +54,10 @@
       <p class="kern-body kern-body--small kern-body--muted mb-2"><%= t("#{scope}.germany_only") %></p>
     </fieldset>
 
-    <%= kern_button(text: t("#{scope}.create"), type: :submit,
-          data: { "adm--mitmachbox-submit-guard-target": "submit" }) %>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <%= kern_button(text: t("#{scope}.create"), type: :submit,
+            data: { "adm--mitmachbox-submit-guard-target": "submit" }) %>
+      <%= link_to t("adm.mitmachbox_instance.boxes.request.cancel"), adm_mitmachbox_boxes_path, class: "kern-link" %>
+    </div>
   <% end %>
-</details>
+</div>

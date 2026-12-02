@@ -1,39 +1,17 @@
-<%= render "adm/mitmachbox_instance/header", page: :boxes %>
+<% scope = "adm.mitmachbox_instance.boxes" %>
+<%= render "adm/mitmachbox_instance/header", page: :boxes, hint: t("#{scope}.hint"),
+      actions: kern_link_button(adm_mitmachbox_box_order_path, icon: "add", text: t("#{scope}.request.title_order"), style: :primary) %>
 
-<%# What is there first (the year's figures, the loaned boxes, the requests), then what can be asked for (a new box, a longer loan). %>
+<%# What is there: the year's figures, the loaned boxes with what can be done for each, the requests. %>
 <div class="kern-container my-3 mmb-instance">
-  <section class="mb-5" aria-labelledby="mmb-instance-loans">
-    <h2 id="mmb-instance-loans" class="kern-title kern-title--small fs-4 mb-2"><%= t("adm.mitmachbox_instance.boxes.loans") %></h2>
-    <p class="kern-body kern-body--muted mb-3"><%= t("adm.mitmachbox_instance.boxes.loans_hint") %></p>
-
-    <nav class="mb-4" aria-label="<%= t("adm.mitmachbox_instance.boxes.year") %>">
-      <span class="kern-body kern-body--bold"><%= t("adm.mitmachbox_instance.boxes.year") %></span>
-      <ul class="mmb-instance-years">
-        <% @years.each do |year| %>
-          <li>
-            <% if year == @year %>
-              <span class="kern-body kern-body--bold" aria-current="page"><%= year %></span>
-            <% else %>
-              <%= link_to year, adm_mitmachbox_boxes_path(year: year), class: "kern-link" %>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    </nav>
-
-    <%= render "adm/mitmachbox_instance/boxes/loan_summary", summary: @summary %>
-  </section>
+  <%= render "adm/mitmachbox_instance/boxes/loan_summary", summary: @summary, years: @years, year: @year %>
 
   <hr class="kern-divider mb-5" aria-hidden="true" />
 
-  <%= render "adm/mitmachbox_instance/boxes/assignments", assignments: @assignments, shipper: @shipper_defaults,
+  <%= render "adm/mitmachbox_instance/boxes/assignments", assignments: @assignments,
                                                                 return_labels_available: (@summary || {})["return_labels_available"] %>
 
   <hr class="kern-divider mb-5" aria-hidden="true" />
 
   <%= render "adm/mitmachbox_instance/boxes/requests", requests: @requests %>
-
-  <hr class="kern-divider mb-5" aria-hidden="true" />
-
-  <%= render "adm/mitmachbox_instance/boxes/request_form", assignments: @assignments %>
 </div>

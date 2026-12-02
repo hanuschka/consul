@@ -1,22 +1,30 @@
 <%# The head of every page of the Mitmachbox area (/adm/mitmachbox): title and
     breadcrumbs; the start page also explains the area in the hint next to the
-    title, a sub page may pass its own `hint` (HTML). The pages are in the
+    title, a sub page may pass its own `hint` (HTML) and `actions` (HTML, top
+    right). A form page below a page passes its `subtitle`: it becomes the
+    title and the last breadcrumb, the page links back. The pages are in the
     area's menu. `page` is one of :overview, :alerts, :boxes, :dauertafel,
     :print_orders. %>
 <% scope = "adm.mitmachbox_instance" %>
 <% start = page.to_sym == :overview %>
-<% title = start ? t("#{scope}.title") : t("#{scope}.pages.#{page}") %>
-<%= content_for :title, t("#{scope}.pages.#{page}") %>
+<% subtitle = local_assigns[:subtitle] %>
+<% page_title = t("#{scope}.pages.#{page}") %>
+<% title = start ? t("#{scope}.title") : (subtitle || page_title) %>
+<%= content_for :title, subtitle || page_title %>
+<% crumbs = [{ name: t("#{scope}.title"), icon: "inventory_2", url: (adm_mitmachbox_path unless start) }] %>
+<% crumbs << { name: page_title, url: (url_for(controller: "/adm/mitmachbox_instance/#{page}", action: :show) if subtitle) } unless start %>
+<% crumbs << { name: subtitle } if subtitle %>
 
-<%= render Adm::HeaderComponent.new(
-  title: title,
-  breadcrumbs: [{ name: t("#{scope}.title"), icon: "inventory_2", url: (adm_mitmachbox_path unless start) }] +
-    (start ? [] : [{ name: title }])
-) do |header| %>
+<%= render Adm::HeaderComponent.new(title: title, breadcrumbs: crumbs) do |header| %>
   <% hint = start ? t("#{scope}.intro") : local_assigns[:hint] %>
   <% if hint.present? %>
     <% header.with_hint do %>
       <p class="adm-hint__text"><%= hint %></p>
+    <% end %>
+  <% end %>
+  <% if local_assigns[:actions].present? %>
+    <% header.with_actions do %>
+      <div class="ml-auto d-flex flex-wrap align-items-center gap-2"><%= local_assigns[:actions] %></div>
     <% end %>
   <% end %>
 <% end %>

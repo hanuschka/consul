@@ -84,8 +84,8 @@ module Adm::MitmachboxInstanceHelper
     end
   end
 
-  # The last day of the next return as "dd.mm.yyyy" (see
-  # mitmachbox_instance_next_return), a dash when it reads as no date.
+  # The last day of the next return as "dd.mm.yyyy" (Home: the last day,
+  # else the end of the loan), a dash when it reads as no date.
   def mitmachbox_instance_next_return_day(next_return)
     last_day = mitmachbox_instance_to_date(next_return["last_day"]) || mitmachbox_instance_last_day(next_return["ends_at"])
     last_day ? last_day.strftime("%d.%m.%Y") : MITMACHBOX_MISSING
@@ -225,24 +225,6 @@ module Adm::MitmachboxInstanceHelper
     return [:offer] if offer_from <= now
 
     [:later, offer_from.in_time_zone(::Mitmachbox::TIME_ZONE).to_date]
-  end
-
-  # "1 Tag" / "14 Tage", a dash for anything but a number.
-  def mitmachbox_instance_days(value)
-    return MITMACHBOX_MISSING unless value.is_a?(Numeric)
-
-    t("adm.mitmachbox_instance.boxes.days", count: value.round)
-  end
-
-  # "Nächste Rückgabe: Box 0042 bis 14.12.2026 (noch 14 Tage)" from the
-  # loan summary's next_return; the last day, else the end of the loan.
-  def mitmachbox_instance_next_return(next_return)
-    last_day = mitmachbox_instance_to_date(next_return["last_day"]) || mitmachbox_instance_last_day(next_return["ends_at"])
-
-    t("adm.mitmachbox_instance.boxes.next_return",
-      box: mitmachbox_instance_text(next_return["serial"]),
-      date: mitmachbox_instance_day(last_day),
-      days: mitmachbox_instance_days(next_return["days_left"]))
   end
 
   # The German word of a platform status, the status as sent for one this

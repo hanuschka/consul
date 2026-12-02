@@ -90,8 +90,7 @@ en:
         save: "Save"
         saved: "Saved."
       boxes:
-        loans: "Loans"
-        loans_hint: 'Answers and costs of the loaned boxes in the chosen year. Earlier years open from the year links; the next return is shown below the figures.'
+        hint: "The loaned boxes with answers and costs per year, and your requests to the Mitmachbox team."
         year: "Year"
         responses: "Answers"
         costs: "Costs"
@@ -99,14 +98,12 @@ en:
         unpriced:
           one: "1 loan without a price"
           other: "%{count} loans without a price"
-        days:
-          one: "1 day"
-          other: "%{count} days"
-        next_return: "Next return: box %{box} until %{date} (%{days} left)"
         assignments: "Loaned boxes"
-        assignments_hint: 'The boxes that are on loan or scheduled for you. In the last 14 days of a loan you create the DHL return label here; the sender is filled in.'
+        assignments_hint: "The boxes that are on loan or scheduled for you, with extending and the return label per box."
         assignment_columns: "Box · Period · Status"
-        assignments_none: "No box is on loan right now."
+        actions: "Actions"
+        assignments_none: "No box is on loan right now"
+        assignments_none_hint: "You order a box top right with “Order a box”."
         assignment_statuses:
           active: "Running"
           scheduled: "Planned"
@@ -114,10 +111,11 @@ en:
         period: "%{from} to %{to}"
         period_open: "from %{from}"
         return_label:
-          heading: "Return label"
           create: "Create return label"
+          hint: "The DHL return label for this box, possible in the last 14 days of the loan. The sender is filled in."
+          created: "The return label has been created. PDF and QR code are in the row of the box."
           creating: "Creating …"
-          later: "You can create the return label from %{date}."
+          later: "Return label from %{date}"
           download: "Return label (PDF)"
           qr: "QR code for the branch"
           shipper: "Sender"
@@ -132,9 +130,11 @@ en:
             email: "Email"
         request:
           title_order: "Order a box"
-          order_hint: 'The request goes to the Mitmachbox team. The confirmation comes to you by mail; afterwards the state is shown above under “Requests”.'
+          order_hint: "The request goes to the Mitmachbox team, the confirmation comes to you by mail. Afterwards the state is shown under “Requests”."
           title_extension: "Extend a loan"
-          extension_hint: 'For a running loan with an end date. The request goes to the Mitmachbox team, the confirmation comes by mail, the state is shown above under “Requests”.'
+          extension_hint: "The request goes to the Mitmachbox team, the confirmation comes to you by mail. Afterwards the state is shown under “Requests”."
+          extend: "Extend"
+          cancel: "Cancel"
           fields:
             assignment: "Box"
             quantity: "Quantity"
@@ -152,8 +152,9 @@ en:
           sending: "Sending …"
           sent: "Your request has been received. The confirmation goes to %{email}."
         requests: "Requests"
-        requests_hint: 'Your orders and extensions, newest first. The Mitmachbox team confirms or declines; a note on it is shown with the status.'
-        requests_none: "No requests yet."
+        requests_hint: "Your orders and extensions, newest first, with the Mitmachbox team's note at the status."
+        requests_none: "No requests yet"
+        requests_none_hint: "Orders and extensions show here as soon as you send one."
         request_columns: "Kind · Box or quantity · Wanted · Status · Received on"
         request_kinds:
           order: "Order"

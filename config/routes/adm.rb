@@ -159,11 +159,16 @@ namespace :adm do
     get "alerts", to: "alerts#show", as: :alerts
     patch "notifications", to: "notifications#update", as: :notifications
     get "boxes", to: "boxes#show", as: :boxes
-    post "box-requests", to: "boxes#create_request", as: :box_requests
-    scope "boxes/:assignment_id/return-label", constraints: { assignment_id: /\d+/ }, format: false do
-      post "/", to: "boxes#create_return_label", as: :return_label
-      get "label.pdf", to: "boxes#return_label_pdf", as: :return_label_pdf
-      get "qr.png", to: "boxes#return_label_qr", as: :return_label_qr
+    get "boxes/order", to: "boxes#new_order", as: :box_order
+    post "boxes/requests", to: "boxes#create_request", as: :box_requests
+    scope "boxes/:assignment_id", constraints: { assignment_id: /\d+/ }, format: false do
+      get "extension", to: "boxes#new_extension", as: :box_extension
+      scope "return-label" do
+        get "/", to: "boxes#new_return_label", as: :new_return_label
+        post "/", to: "boxes#create_return_label", as: :return_label
+        get "label.pdf", to: "boxes#return_label_pdf", as: :return_label_pdf
+        get "qr.png", to: "boxes#return_label_qr", as: :return_label_qr
+      end
     end
     get "print-orders", to: "print_orders#show", as: :print_orders
     get "dauertafel", to: "dauertafel#show", as: :dauertafel

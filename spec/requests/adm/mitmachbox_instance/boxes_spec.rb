@@ -1,8 +1,9 @@
 require "rails_helper"
 
-# The instance page /adm/mitmachbox, tab Boxen & Leihe: the loan figures of a
-# year, the active loans with their DHL return label, the requests for a new
-# box or a longer loan, and the organisation's earlier requests.
+# The page Boxen & Leihe of the Mitmachbox area: the loan figures of a year, the
+# active loans with their actions (extend, DHL return label) and the
+# organisation's requests. Ordering a box, extending a loan and the return label
+# of a loan each have a page of their own below it.
 describe "Adm Mitmachbox instance boxes", type: :request do
   let(:admin) do
     create(:administrator).user.tap { |user| user.update_columns(locale: "de", username: "Anna Beispiel", email: "anna@beispiel.de") }
@@ -82,8 +83,15 @@ describe "Adm Mitmachbox instance boxes", type: :request do
     Capybara.string(response.body)
   end
 
+  # "Antworten 1.234": label and value of each stat pill, without the icon.
   def stats(page)
-    page.all(".mmb-instance-stat").map { |stat| stat.text.squish }
+    page.all(".mmb-instance-loan-stats .adm-stat-pill").map do |pill|
+      "#{pill.find('.adm-stat-pill__label').text} #{pill.find('.adm-stat-pill__value').text}".squish
+    end
+  end
+
+  def create_link_css(id)
+    "a[href='#{adm_mitmachbox_new_return_label_path(id)}']"
   end
 
   describe "the loan summary" do
@@ -92,7 +100,6 @@ describe "Adm Mitmachbox instance boxes", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(loan_summary).to have_received(:find).with(year: current_year)
-      expect(page).to have_css("h2", text: t_page("boxes.loans"))
       expect(stats(page)).to eq ["#{t_page('boxes.responses')} 1.234", "#{t_page('boxes.costs')} 1.234,56 €",
                                  "#{t_page('boxes.cost_per_response')} 10,50 €"]
     end
@@ -130,30 +137,18 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       expect(page_body).not_to have_text("ohne Preis")
     end
 
-    it "shows the next return with box, date and days" do
-      expect(page_body).to have_text(t_page("boxes.next_return", box: "0042", date: "14.12.2026", days: "14 Tage"))
-    end
-
-    it "says one day in the singular" do
-      summary["next_return"]["days_left"] = 1
-
-      expect(page_body).to have_text("noch 1 Tag)")
-    end
-
     it "shows no costs block when the platform sends no costs" do
       summary.delete("costs")
 
       page = page_body
 
       expect(response).to have_http_status(:ok)
-      expect(page).to have_css(".mmb-instance-stat", text: t_page("boxes.responses"))
-      expect(page).not_to have_css(".mmb-instance-stat", text: t_page("boxes.costs"))
-      expect(page).not_to have_css(".mmb-instance-stat", text: t_page("boxes.cost_per_response"))
+      expect(page).to have_css(".adm-stat-pill", text: t_page("boxes.responses"))
+      expect(page).not_to have_css(".adm-stat-pill", text: t_page("boxes.costs"))
+      expect(page).not_to have_css(".adm-stat-pill", text: t_page("boxes.cost_per_response"))
     end
 
-    it "shows no next return when there is none" do
-      summary["next_return"] = nil
-
+    it "shows no next return line, Home has it" do
       expect(page_body).not_to have_text("Nächste Rückgabe")
     end
 
@@ -189,6 +184,18 @@ describe "Adm Mitmachbox instance boxes", type: :request do
     end
   end
 
+  describe "the page" do
+    it "names itself once with a one-sentence hint and offers ordering a box top right" do
+      page = page_body
+
+      expect(page).to have_css("h1", text: t_page("pages.boxes"))
+      expect(page).to have_css(".adm-hint .adm-hint__text", text: t_page("boxes.hint"))
+      expect(page).to have_css(".adm-page-title-row a.kern-btn--primary[href='#{adm_mitmachbox_box_order_path}']", text: t_page("boxes.request.title_order"))
+      expect(page).not_to have_css("form#mmb-instance-order-form")
+      expect(page).not_to have_css("form#mmb-instance-extension-form")
+    end
+  end
+
   describe "the loans" do
     it "lists the active loans with box, period and status" do
       page = page_body
@@ -216,7 +223,23 @@ describe "Adm Mitmachbox instance boxes", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(page).to have_text(t_page("unavailable"))
-      expect(page).to have_css(".mmb-instance-stat", text: t_page("boxes.responses"))
+      expect(page).to have_css(".adm-stat-pill", text: t_page("boxes.responses"))
+    end
+
+    it "offers extending in the row of a loan with an end only" do
+      page = page_body
+
+      expect(page).to have_link(t_page("boxes.request.extend"), href: adm_mitmachbox_box_extension_path(7))
+      expect(page).not_to have_link(href: adm_mitmachbox_box_extension_path(8))
+    end
+
+    it "shows an empty state when no box is on loan" do
+      assignment_rows.clear
+
+      page = page_body
+
+      expect(page).to have_css(".adm-empty-state__title", text: t_page("boxes.assignments_none"))
+      expect(page).not_to have_css("#mmb-instance-assignments")
     end
 
     it "reads a loan list that is not a list as empty" do
@@ -229,10 +252,28 @@ describe "Adm Mitmachbox instance boxes", type: :request do
   end
 
   describe "the return label" do
-    it "offers to create it for a loan without one, prefilled with organisation, name and email" do
+    def label_page(id = 7)
+      get adm_mitmachbox_new_return_label_path(id)
+      Capybara.string(response.body)
+    end
+
+    it "offers creating it in the row as a button to its own page" do
+      expect(page_body).to have_css(create_link_css(7), text: t_page("boxes.return_label.create"))
+    end
+
+    it "has its own page with the box, the way back and the form, prefilled with organisation, name and email" do
       Setting["org_name"] = "Stadt Beispiel"
 
-      page = page_body
+      page = label_page
+
+      expect(response).to have_http_status(:ok)
+      expect(assignments).to have_received(:find).with("7")
+      expect(page).to have_css("h1", text: t_page("boxes.return_label.create"))
+      expect(page).to have_css(".adm-hint .adm-hint__text", text: t_page("boxes.return_label.hint"))
+      expect(page).to have_link(t_page("pages.boxes"), href: adm_mitmachbox_boxes_path)
+      expect(page).to have_link(t_page("boxes.request.cancel"), href: adm_mitmachbox_boxes_path)
+      expect(page).to have_text("Box 0042")
+      expect(page).not_to have_css("details")
       form = page.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
 
       expect(form.text(:all)).to include(t_page("boxes.return_label.shipper"))
@@ -245,7 +286,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
     it "prefills the name from first and last name when the account has both" do
       admin.update_columns(first_name: "Anna", last_name: "Muster", username: "amuster")
 
-      form = page_body.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
+      form = label_page.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
 
       expect(form.find_field("shipper[name1]", visible: :all).value).to eq "Anna Muster"
     end
@@ -253,7 +294,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
     it "falls back to the username when first or last name is missing" do
       admin.update_columns(first_name: "Anna", last_name: nil, username: "amuster")
 
-      form = page_body.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
+      form = label_page.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
 
       expect(form.find_field("shipper[name1]", visible: :all).value).to eq "amuster"
     end
@@ -261,7 +302,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
     it "cuts the organisation to the platform's 50 characters and sets the platform's limits on the fields" do
       Setting["org_name"] = "Stadtverwaltung der sehr langen Beispielgemeinde am Fluss und See"
 
-      form = page_body.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
+      form = label_page.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
       name2 = form.find_field("shipper[name2]", visible: :all)
       postal_code = form.find_field("shipper[postal_code]", visible: :all)
 
@@ -272,7 +313,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
     end
 
     it "guards the submit with Stimulus, as the platform buys a label per request" do
-      form = page_body.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
+      form = label_page.find("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
       button = form.find("button[type='submit']", visible: :all)
 
       expect(form["data-controller"]).to eq "adm--mitmachbox-submit-guard"
@@ -284,11 +325,29 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       expect(button["data-disable-with"]).to be_nil
     end
 
-    describe "when the platform would refuse the create form" do
-      let(:hint_pattern) { /Den Rücksendeschein können Sie ab/ }
+    it "returns to the list with the platform's reason when the loan cannot be read" do
+      allow(assignments).to receive(:find).and_raise(Mitmachbox::NotFoundError.new(http_status: 404))
+
+      get adm_mitmachbox_new_return_label_path(99)
+
+      expect(response).to redirect_to(adm_mitmachbox_boxes_path)
+      expect(flash[:alert]).to be_present
+    end
+
+    it "is not available to a projekt manager" do
+      login_as(create(:projekt_manager).user)
+
+      get adm_mitmachbox_new_return_label_path(7)
+
+      expect(response).to redirect_to(root_path)
+      expect(Mitmachbox::Client).not_to have_received(:new)
+    end
+
+    describe "when the platform would refuse it, the button in the row" do
+      let(:hint_pattern) { /Rücksendeschein ab/ }
 
       def create_form_css(id)
-        "form[action='#{adm_mitmachbox_return_label_path(id)}']"
+        create_link_css(id)
       end
 
       it "offers it with 13 days left, without a hint" do
@@ -360,14 +419,14 @@ describe "Adm Mitmachbox instance boxes", type: :request do
         page = page_body
 
         expect(page).not_to have_css(create_form_css(7), visible: :all)
-        expect(page).to have_text("Den Rücksendeschein können Sie ab 18.12.2026 erstellen.")
+        expect(page).to have_text("Rücksendeschein ab 18.12.2026")
       end
 
       it "names the day in the platform's time zone" do
         # 14 days before 31.12. 23:30 Berlin is 17.12. 23:30 Berlin (22:30 UTC).
         assignment_rows.first["ends_at"] = "2026-12-31T22:30:00Z"
 
-        expect(page_body).to have_text("ab 17.12.2026 erstellen")
+        expect(page_body).to have_text("Rücksendeschein ab 17.12.2026")
       end
 
       it "offers it when the loan summary is unavailable" do
@@ -400,25 +459,25 @@ describe "Adm Mitmachbox instance boxes", type: :request do
         admin.update_columns(locale: "en")
         assignment_rows.first["ends_at"] = "2027-01-01T00:00:00+01:00"
 
-        expect(page_body).to have_text("You can create the return label from 18.12.2026.")
+        expect(page_body).to have_text("Return label from 18.12.2026")
       end
     end
 
-    it "offers the downloads for a loan that has one, and no create form" do
+    it "offers the downloads for a loan that has one, and no create button" do
       page = page_body
 
       expect(page).to have_link(t_page("boxes.return_label.download"), href: adm_mitmachbox_return_label_pdf_path(8))
       expect(page).to have_link(t_page("boxes.return_label.qr"), href: adm_mitmachbox_return_label_qr_path(8))
-      expect(page).not_to have_css("form[action='#{adm_mitmachbox_return_label_path(8)}']")
+      expect(page).not_to have_css(create_link_css(8))
       expect(page).not_to have_link(href: adm_mitmachbox_return_label_pdf_path(7))
     end
 
-    it "offers both create form and downloads when the list does not say whether a label exists" do
+    it "offers both create button and downloads when the list does not say whether a label exists" do
       assignment_rows.each { |row| row.delete("return_label") }
 
       page = page_body
 
-      expect(page).to have_css("form[action='#{adm_mitmachbox_return_label_path(7)}']", visible: :all)
+      expect(page).to have_css(create_link_css(7))
       expect(page).to have_link(href: adm_mitmachbox_return_label_pdf_path(7))
     end
 
@@ -428,11 +487,12 @@ describe "Adm Mitmachbox instance boxes", type: :request do
           "postal_code" => "12345", "city" => "Beispielstadt", "email" => "anna@beispiel.de" }
       end
 
-      it "creates the label with the shipper fields and returns to the boxes tab" do
+      it "creates the label with the shipper fields and returns to the list with the note where it is" do
         post adm_mitmachbox_return_label_path(7), params: { shipper: shipper.merge("ignored" => "x") }
 
         expect(return_labels).to have_received(:create).with("7", shipper: shipper)
         expect(response).to redirect_to(adm_mitmachbox_boxes_path)
+        expect(flash[:notice]).to eq t_page("boxes.return_label.created")
       end
 
       {
@@ -461,7 +521,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
           page.find("form[action='#{adm_mitmachbox_return_label_path(id)}']", visible: :all)
         end
 
-        it "re-renders with 422, the typed values, the open form and the field messages for shipper_invalid" do
+        it "re-renders its page with 422, the typed values and the field messages for shipper_invalid" do
           refuse_with("shipper_invalid", { "name1" => "Bitte Vor- und Nachname angeben.", "postal_code" => "Bitte eine fünfstellige Postleitzahl angeben." })
 
           post adm_mitmachbox_return_label_path(7), params: { shipper: shipper.merge("name1" => "Anna", "postal_code" => "123") }
@@ -472,12 +532,11 @@ describe "Adm Mitmachbox instance boxes", type: :request do
           expect(form.find_field("shipper[name1]", visible: :all).value).to eq "Anna"
           expect(form.find_field("shipper[postal_code]", visible: :all).value).to eq "123"
           expect(form.find_field("shipper[street]", visible: :all).value).to eq "Hauptstraße"
-          expect(page).to have_css("details.mmb-instance-shipper[open]", visible: :all)
+          expect(page).to have_css("h1", text: t_page("boxes.return_label.create"))
+          expect(page).to have_text("Box 0042")
           expect(form.text(:all)).to include(t_error("shipper_invalid"), "Bitte Vor- und Nachname angeben.",
                                              "Bitte eine fünfstellige Postleitzahl angeben.")
           expect(form).to have_css("#mmb-instance-shipper-7-name1-error", visible: :all)
-          expect(page).to have_css(".mmb-instance-stat", text: t_page("boxes.responses"))
-          expect(page).not_to have_css("details[open] form[action='#{adm_mitmachbox_return_label_path(8)}']", visible: :all)
         end
 
         it "re-renders with 422 and DHL's messages for dhl_rejected" do
@@ -489,7 +548,6 @@ describe "Adm Mitmachbox instance boxes", type: :request do
           expect(response).to have_http_status(:unprocessable_entity)
           expect(refused_form(page).find_field("shipper[city]", visible: :all).value).to eq "Beispielstadt"
           expect(refused_form(page).text(:all)).to include(t_error("dhl_rejected"), "Straße nicht gefunden", "PLZ passt nicht")
-          expect(page).to have_css("details.mmb-instance-shipper[open]", visible: :all)
         end
 
         it "escapes the field messages, DHL's messages and the typed values" do
@@ -521,15 +579,16 @@ describe "Adm Mitmachbox instance boxes", type: :request do
           expect(flash[:alert]).to eq t_error("return_label_too_early")
         end
 
-        it "shows the form of a refusal only for the loan it was sent for" do
+        it "shows only the form of the loan it was sent for" do
           refuse_with("shipper_invalid", { "name1" => "Bitte Vor- und Nachname angeben." })
-          assignment_rows[1].merge!("return_label" => false, "ends_at" => "2026-12-15T00:00:00+01:00")
+          allow(assignments).to receive(:find).with("8").and_return(assignment_rows.second)
 
-          post adm_mitmachbox_return_label_path(7), params: { shipper: shipper }
+          post adm_mitmachbox_return_label_path(8), params: { shipper: shipper }
           page = Capybara.string(response.body)
 
-          expect(refused_form(page, 8).ancestor("details", visible: :all)[:open]).to be_nil
-          expect(refused_form(page, 8).text(:all)).not_to include("Bitte Vor- und Nachname angeben.")
+          expect(refused_form(page, 8).text(:all)).to include("Bitte Vor- und Nachname angeben.")
+          expect(page).to have_text("Box 0043")
+          expect(page).not_to have_css("form[action='#{adm_mitmachbox_return_label_path(7)}']")
         end
       end
 
@@ -647,42 +706,62 @@ describe "Adm Mitmachbox instance boxes", type: :request do
     end
   end
 
-  describe "the request forms" do
-    it "offers ordering a box and extending a loan, the extension with a select of the active loans" do
-      page = page_body
-      order = page.find("form#mmb-instance-order-form[action='#{adm_mitmachbox_box_requests_path}']")
-      extension = page.find("form#mmb-instance-extension-form[action='#{adm_mitmachbox_box_requests_path}']")
+  describe "the request pages" do
+    def order_page
+      get adm_mitmachbox_box_order_path
+      Capybara.string(response.body)
+    end
 
-      expect(page).to have_css("h2", text: t_page("boxes.request.title_order"))
-      expect(page).to have_css("h2", text: t_page("boxes.request.title_extension"))
+    def extension_page(id = 7)
+      get adm_mitmachbox_box_extension_path(id)
+      Capybara.string(response.body)
+    end
+
+    it "has a page for ordering a box with the way back, reading nothing" do
+      page = order_page
+      order = page.find("form#mmb-instance-order-form[action='#{adm_mitmachbox_box_requests_path}']")
+
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_css("h1", text: t_page("boxes.request.title_order"))
+      expect(page).to have_link(t_page("pages.boxes"), href: adm_mitmachbox_boxes_path)
+      expect(page).to have_link(t_page("boxes.request.cancel"), href: adm_mitmachbox_boxes_path)
       expect(order).to have_field(t_page("boxes.request.fields.package"))
       expect(order).to have_field(t_page("boxes.request.fields.delivery_address"))
-      expect(extension).to have_select(t_page("boxes.request.fields.assignment"), options: ["0042"])
-      expect(extension).to have_button(t_page("boxes.request.submit"))
+      expect(order).to have_button(t_page("boxes.request.submit"))
+      expect(loan_summary).not_to have_received(:find)
+      expect(assignments).not_to have_received(:list)
     end
 
-    it "lists only loans with an end in the extension select" do
-      page = page_body
-      extension = page.find("form#mmb-instance-extension-form")
-
-      expect(extension).to have_select(t_page("boxes.request.fields.assignment"), options: ["0042"])
-      expect(extension).not_to have_css("option[value='8']")
+    it "keeps Boxen & Leihe current in the menu on its pages" do
+      expect(order_page).to have_css("nav.adm-menu li.active", text: t_page("pages.boxes"))
+      expect(extension_page).to have_css("nav.adm-menu li.active", text: t_page("pages.boxes"))
     end
 
-    it "leaves the extension form out when no active loan has an end" do
-      assignment_rows.first["ends_at"] = nil
+    it "has a page for extending one loan, naming its box and period" do
+      page = extension_page
+      extension = page.find("form#mmb-instance-extension-form[action='#{adm_mitmachbox_box_requests_path}']")
 
-      page = page_body
+      expect(response).to have_http_status(:ok)
+      expect(assignments).to have_received(:find).with("7")
+      expect(page).to have_css("h1", text: t_page("boxes.request.title_extension"))
+      expect(page).to have_text("Box 0042")
+      expect(page).to have_text("15.11.2026 bis 14.12.2026")
+      expect(extension.find("input[name='box_request[assignment_id]']", visible: :all).value).to eq "7"
+      expect(extension).to have_field(t_page("boxes.request.fields.wanted_until"))
+      expect(page).to have_link(t_page("boxes.request.cancel"), href: adm_mitmachbox_boxes_path)
+    end
 
-      expect(page).to have_css("h2", text: t_page("boxes.request.title_order"))
-      expect(page).not_to have_css("h2", text: t_page("boxes.request.title_extension"))
-      expect(page).not_to have_css("form#mmb-instance-extension-form")
+    it "returns to the list with the reason for a loan without an end" do
+      allow(assignments).to receive(:find).with("8").and_return(assignment_rows.second)
+
+      get adm_mitmachbox_box_extension_path(8)
+
+      expect(response).to redirect_to(adm_mitmachbox_boxes_path)
+      expect(flash[:alert]).to eq t_error("loan_unbounded")
     end
 
     it "guards the order and the extension form against a double submit" do
-      page = page_body
-
-      %w[mmb-instance-order-form mmb-instance-extension-form].each do |id|
+      [[order_page, "mmb-instance-order-form"], [extension_page, "mmb-instance-extension-form"]].each do |page, id|
         form = page.find("form##{id}")
         button = form.find("button[type='submit']")
 
@@ -695,13 +774,12 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       end
     end
 
-    it "leaves the extension form out when no loan is active" do
-      assignment_rows.clear
+    it "is not available to a projekt manager" do
+      login_as(create(:projekt_manager).user)
 
-      page = page_body
+      get adm_mitmachbox_box_order_path
 
-      expect(page).to have_css("h2", text: t_page("boxes.request.title_order"))
-      expect(page).not_to have_css("h2", text: t_page("boxes.request.title_extension"))
+      expect(response).to redirect_to(root_path)
     end
 
     describe "ordering a box" do
@@ -730,7 +808,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
         expect(box_requests).to have_received(:create).with(order_params)
       end
 
-      it "re-renders with 422 and keeps the values on email_required" do
+      it "re-renders its page with 422 and keeps the values on email_required" do
         allow(box_requests).to receive(:create)
           .and_raise(Mitmachbox::ValidationError.new(api_code: "email_required", http_status: 422))
 
@@ -742,7 +820,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
         expect(page.find_field(t_page("boxes.request.fields.delivery_address")).value).to include("Hauptstraße 1")
         expect(page.find_field(t_page("boxes.request.fields.quantity")).value).to eq "2"
         expect(page.find_field(t_page("boxes.request.fields.order_reference")).value).to eq "B-42"
-        expect(page).to have_css(".mmb-instance-stat", text: t_page("boxes.responses"))
+        expect(page).to have_css("h1", text: t_page("boxes.request.title_order"))
       end
 
       it "re-renders with 422 and the platform's message when a field is refused" do
@@ -807,7 +885,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
         expect(flash[:notice]).to eq t_page("boxes.request.sent", email: "anna@beispiel.de")
       end
 
-      it "re-renders with 422 and keeps the selected loan" do
+      it "re-renders its page with 422 and keeps the loan and the date" do
         allow(box_requests).to receive(:create).and_raise(
           Mitmachbox::ValidationError.new(api_code: "unprocessable_entity", http_status: 422, api_message: "Bis-Datum zu früh")
         )
@@ -818,7 +896,10 @@ describe "Adm Mitmachbox instance boxes", type: :request do
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(page).to have_text("Bis-Datum zu früh")
-        expect(page).to have_select(t_page("boxes.request.fields.assignment"), selected: "0042")
+        expect(page).to have_css("h1", text: t_page("boxes.request.title_extension"))
+        expect(page).to have_text("Box 0042")
+        expect(page.find("input[name='box_request[assignment_id]']", visible: :all).value).to eq "7"
+        expect(page.find_field(t_page("boxes.request.fields.wanted_until")).value).to eq "2026-01-01"
       end
     end
   end
@@ -841,6 +922,12 @@ describe "Adm Mitmachbox instance boxes", type: :request do
       expect(rows.second).to include("bestätigt")
     end
 
+    it "shows an empty state when there is no request yet" do
+      request_rows.clear
+
+      expect(page_body).to have_css(".adm-empty-state__title", text: t_page("boxes.requests_none"))
+    end
+
     it "escapes the operator's note" do
       request_rows.first["operator_note"] = "<script>alert(1)</script>"
 
@@ -856,7 +943,7 @@ describe "Adm Mitmachbox instance boxes", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(page).to have_text(t_page("unavailable"))
-      expect(page).to have_css(".mmb-instance-stat", text: t_page("boxes.responses"))
+      expect(page).to have_css(".adm-stat-pill", text: t_page("boxes.responses"))
     end
   end
 

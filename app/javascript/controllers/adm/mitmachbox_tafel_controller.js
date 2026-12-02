@@ -4,9 +4,10 @@ import { Controller } from "@hotwired/stimulus"
 // so the picture choice gives way to a note for the others. The collapsed
 // style section names the chosen style. The platform draws every card in a
 // browser of its own, so the cards load one after another once the section is
-// open, not all at once.
+// open, not all at once. A chosen but unsaved style shows its card in the
+// preview until the saved style is chosen again.
 export default class extends Controller {
-  static targets = ["style", "pictureField", "noPicture", "styleLabel", "card"]
+  static targets = ["style", "pictureField", "noPicture", "styleLabel", "card", "preview", "previewNote"]
 
   connect() {
     this.togglePicture()
@@ -47,5 +48,23 @@ export default class extends Controller {
     if (selected?.dataset.label) {
       this.styleLabelTargets.forEach((element) => { element.textContent = selected.dataset.label })
     }
+    this.showStyleInPreview(selected)
+  }
+
+  showStyleInPreview(selected) {
+    if (!this.hasPreviewTarget || !selected) return
+
+    const preview = this.previewTarget
+    preview.dataset.savedSrc ||= preview.getAttribute("src")
+    const card = selected.closest(".kern-form-check")?.querySelector("img[data-src]")
+    const unsaved = !selected.defaultChecked && card
+    const src = unsaved ? (card.getAttribute("src") || card.dataset.src) : preview.dataset.savedSrc
+
+    if (preview.getAttribute("src") !== src) {
+      preview.parentElement.hidden = false
+      preview.parentElement.nextElementSibling.hidden = true
+      preview.src = src
+    }
+    this.previewNoteTargets.forEach((note) => { note.hidden = !unsaved })
   }
 }

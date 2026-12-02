@@ -11,10 +11,13 @@
   <div class="mb-4">
     <div style="<%= frame_style %>">
       <img src="<%= mitmachbox_tafel_preview_adm_projekts_phase_path(@projekt_phase, **file_params, v: @tafel_project["updated_at"]) %>"
-           alt="<%= t("#{scope}.preview.title") %>" style="<%= image_style %>"
+           alt="<%= t("#{scope}.preview.title") %>" style="<%= image_style %>" data-adm--mitmachbox-tafel-target="preview"
            onerror="this.parentElement.hidden = true; this.parentElement.nextElementSibling.hidden = false;">
     </div>
     <p class="kern-body" hidden><%= t("#{scope}.preview.unavailable") %></p>
+    <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0" data-adm--mitmachbox-tafel-target="previewNote" hidden>
+      <%= t("#{scope}.preview.unsaved_style") %>
+    </p>
   </div>
 
   <% if problems.any? %>

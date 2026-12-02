@@ -7,7 +7,7 @@
   <h2 id="<%= title_id %>" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t(foil ? "#{scope}.source.foil" : "#{scope}.source.upload")) %></h2>
   <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.upload.hint") %></p>
   <% if local_assigns[:pending] %>
-    <%= kern_alert(title: t("#{scope}.upload.pending"), style: :info) %>
+    <p class="kern-body mb-4"><%= t("#{scope}.upload.pending") %></p>
   <% end %>
 
   <%= form_with url: mitmachbox_tafel_upload_adm_projekts_phase_path(@projekt_phase), method: :post,

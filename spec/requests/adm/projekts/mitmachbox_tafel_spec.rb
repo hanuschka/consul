@@ -567,6 +567,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(images.map { |image| image[:src] }.compact).to be_empty
       expect(images.first["data-src"]).to include("style=#{project["style_directions"].first["key"]}")
       expect(images.first["data-adm--mitmachbox-tafel-target"]).to eq "card"
+      expect(page).to have_css(".kern-row[data-controller='adm--mitmachbox-tafel'] img[data-adm--mitmachbox-tafel-target='preview']")
+      expect(page).to have_css("[data-adm--mitmachbox-tafel-target='previewNote'][hidden]", text: t_tafel("preview.unsaved_style"), visible: :all)
     end
 
     it "proxies the card of the style inline and lets the browser keep it" do

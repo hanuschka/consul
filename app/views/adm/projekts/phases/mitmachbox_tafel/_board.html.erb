@@ -31,8 +31,8 @@
 </div>
 
 <%# Numbered sections like the platform's Tafel tab; the preview stays in view on the right. %>
-<div class="kern-row">
-  <div class="kern-col-12 kern-col-md-7 mb-5" data-controller="adm--mitmachbox-tafel">
+<div class="kern-row" data-controller="adm--mitmachbox-tafel">
+  <div class="kern-col-12 kern-col-md-7 mb-5">
     <section class="mb-5" aria-labelledby="tafel-section-source">
       <h2 id="tafel-section-source" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.source.title")) %></h2>
       <%= render "adm/projekts/phases/mitmachbox_tafel/source", scope: scope, source: source %>

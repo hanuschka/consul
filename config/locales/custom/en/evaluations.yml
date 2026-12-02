@@ -230,7 +230,20 @@ en:
               places: Survey locations
               days: Days with responses
               open_texts: Free texts
+            hints:
+              kpis: 'Counted across all Mitmachboxen and the online survey of this phase.'
+              timeline: 'How many answers came in on which day.'
+              channels: 'Where people answered, online or at the place of a Mitmachbox.'
+              hours: 'At which time of day people answered, split into Mitmachbox and online.'
+              languages: 'In which language the survey was answered.'
+              questions: 'Per question the spread of the answers, split into Mitmachbox and online.'
+              rounds: 'How the answers changed against earlier rounds of the same survey.'
+              crosstabs: 'One question split by a feature, for example by place. Pinned tables are part of the report too.'
+              open_responses: 'The answers people wrote themselves, per question as a word cloud. The texts themselves never appear in the report.'
+              open_answer_themes: 'Themes the AI found in the answers people wrote themselves. Only here and in the PDF, never public.'
             titles:
+              kpis: Key figures
+              open_answer_themes: Themes from own answers
               timeline: Responses over time
               channels: Survey locations
               hours: Times of day
@@ -248,6 +261,7 @@ en:
               show: Show free texts
               pdf_hint: The free texts are in the phase's CSV export.
             crosstabs:
+              add_title: Add a cross tab
               title: "%{question} by %{feature}"
               channel: Survey location
               group: Group

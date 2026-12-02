@@ -65,10 +65,27 @@ describe "Mitmachbox key figures of a phase", type: :request do
       get tab_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include(t_ins("title"), ERB::Util.html_escape(t_ins("intro")), t_ins("suggested"))
+      labels = [t_ins("suggestions.responses"), t_ins("suggestions.places"), t_ins("suggestions.days")].join(", ")
+      expect(response.body).to include(t_ins("title"), ERB::Util.html_escape(t_ins("intro")),
+                                       ERB::Util.html_escape(t_ins("suggested", labels: labels)))
       expect(figure_inputs(response.body).first(3)).to eq(
         [["412", t_ins("suggestions.responses")], ["3", t_ins("suggestions.places")], ["9", t_ins("suggestions.days")]]
       )
+    end
+
+    it "explains the tab on top and closes it with the card, below the report" do
+      row = create_row("responses_total" => 412, "places_count" => 3, "days_count" => 9)
+      row.update!(status: :completed)
+      row.projekt_evaluation.update!(status: :completed)
+      allow(client).to receive(:results).and_raise(Mitmachbox::ConnectionError, "down")
+
+      get tab_path
+
+      body = response.body
+      intro = I18n.t("adm.projekts.phases.evaluation.mitmachbox_intro.insights", locale: :de)
+      expect(body).to include(I18n.t("adm.projekts.phases.evaluation.mitmachbox_intro.title", locale: :de), intro)
+      expect(body.index(%(id="mitmachbox-evaluation-intro"))).to be < body.index("adm-evaluation-phase-container")
+      expect(body.index("adm-evaluation-phase-container")).to be < body.index(%(id="mitmachbox-insights"))
     end
 
     it "leaves out the places suggestion without places" do
@@ -100,7 +117,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
         expect(figure_inputs(response.body).first(2)).to eq([["412", "Teilnahmen"], ["73 %", "wollen mehr Schatten"]])
         expect(response.body).to include(t_ins("status_approved", date: "28.11.2026"), t_ins("withdraw"))
-        expect(response.body).not_to include(t_ins("suggested"))
+        expect(response.body).not_to include(t_ins("suggested", labels: "").split("(").first)
 
         rows = Nokogiri::HTML(response.body).css("[data-mitmachbox-insights-row]")
         expect(rows[0].text).not_to include(t_ins("unverified"))

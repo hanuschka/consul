@@ -85,8 +85,8 @@ en:
             changed: "These comparison questions differ from another round: %{questions}. To publish, delete these questions; they are then no longer compared."
             changed_unnamed: "Some questions can no longer be compared with earlier rounds because their text or answers were changed. Please check the comparison questions."
         mitmachbox_insights:
-          title: Key figures
-          intro: 'Up to four figures that sum up the result of this phase. The result board under “Press & publication” takes them over once they are released; until then there is no result board there.'
+          title: Key figures for the result board
+          intro: 'Up to four figures that sum up the result of this phase. The result board under “Press & publication” takes them over as its figures; it can only be made once the key figures are released here.'
           value: Figure
           label: Label
           add: Add figure
@@ -95,7 +95,7 @@ en:
             responses: Responses
             places: Survey locations
             days: Days with responses
-          suggested: Suggested from the evaluation. Please check and adjust.
+          suggested: 'Suggested from the figures of the evaluation above (%{labels}). Please check and adjust.'
           save: Save
           approve: Release
           approve_changes: 'Release changes'

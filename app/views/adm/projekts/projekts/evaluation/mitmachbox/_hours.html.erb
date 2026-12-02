@@ -1,27 +1,33 @@
-<%# The answers per hour of the day, stacked by source. Locals: report, accent. %>
+<%# The answers per hour of the day, stacked by source. Locals: report, accent, plain (the chart alone, without the card). %>
 <% hours = mitmachbox_evaluation_hours(report) %>
 <% series = [
   { label: t("adm.projekts.projekts.evaluation.mitmachbox.series.device"), values: hours[:device], color: accent },
   { label: t("adm.projekts.projekts.evaluation.mitmachbox.series.web"), values: hours[:web], color: "#67E8F9" }
 ] %>
-<div class="phase-segments-card evaluation-stat-card" data-controller="adm-charts">
-  <div class="phase-segments-card__header">
-    <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">schedule</span>
-    <i class="fas fa-clock projekt-evaluation-icon-fa" aria-hidden="true"></i>
-    <span class="phase-segments-card__title"><%= t("adm.projekts.projekts.evaluation.mitmachbox.titles.hours") %></span>
+<% title = t("adm.projekts.projekts.evaluation.mitmachbox.titles.hours") %>
+<% chart = capture do %>
+  <div
+    class="phase-segments-card__chart"
+    data-bar-chart
+    data-chart-max-bar-thickness="24"
+    data-chart-stacked="true"
+    data-chart-labels="<%= hours[:labels].to_json %>"
+    data-chart-series="<%= series.to_json %>"
+  >
+    <canvas role="img" aria-label="<%= title %>"></canvas>
   </div>
-  <div class="phase-segments-card__grid">
-    <div class="phase-segments-card__panel -full-width">
-      <div
-        class="phase-segments-card__chart"
-        data-bar-chart
-        data-chart-max-bar-thickness="24"
-        data-chart-stacked="true"
-        data-chart-labels="<%= hours[:labels].to_json %>"
-        data-chart-series="<%= series.to_json %>"
-      >
-        <canvas role="img" aria-label="<%= t("adm.projekts.projekts.evaluation.mitmachbox.titles.hours") %>"></canvas>
-      </div>
+<% end %>
+<% if local_assigns.fetch(:plain, false) %>
+  <div data-controller="adm-charts"><%= chart %></div>
+<% else %>
+  <div class="phase-segments-card evaluation-stat-card" data-controller="adm-charts">
+    <div class="phase-segments-card__header">
+      <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">schedule</span>
+      <i class="fas fa-clock projekt-evaluation-icon-fa" aria-hidden="true"></i>
+      <span class="phase-segments-card__title"><%= title %></span>
+    </div>
+    <div class="phase-segments-card__grid">
+      <div class="phase-segments-card__panel -full-width"><%= chart %></div>
     </div>
   </div>
-</div>
+<% end %>

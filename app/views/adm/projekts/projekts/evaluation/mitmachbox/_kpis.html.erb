@@ -1,7 +1,30 @@
-<%# The header of the phase and its figures. Locals: phase, stats, accent, accent_light, empty_state, admin_tools, pdf_mode, projekt, exportable, regenerate_url. %>
+<%# The header of the phase and its figures. Locals: phase, stats, accent, accent_light, empty_state, admin_tools, pdf_mode, projekt, exportable, regenerate_url, plain (the admin views of the phase: a section heading with the export menu instead of the phase header, which the page title already names). %>
 <% scope = "adm.projekts.projekts.evaluation.mitmachbox" %>
 <% pdf_item = exportable && projekt.present? %>
 <% csv_item = admin_tools && phase["phase_id"].present? && !empty_state.in?(%i[unlinked unpublished]) %>
+<% export_menu = capture do %>
+  <% if pdf_item || csv_item %>
+    <%= render layout: "adm/projekts/projekts/evaluation/export_dropdown" do %>
+      <% if pdf_item %>
+        <%= render "adm/projekts/projekts/evaluation/export_pdf_item", projekt: projekt, phase: phase %>
+      <% end %>
+      <% if csv_item %>
+        <%= link_to mitmachbox_results_export_adm_projekts_phase_path(phase["phase_id"]), data: { turbo: false } do %>
+          <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">download</span>
+          <i class="fas fa-download projekt-evaluation-icon-fa" aria-hidden="true"></i>
+          <%= t("adm.projekts.phases.mitmachbox_results.export_button") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+<% if local_assigns.fetch(:plain, false) %>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-2">
+  <h2 class="kern-title kern-title--small fs-4 mb-0"><%= t("#{scope}.titles.kpis") %></h2>
+  <div class="phase-header-aside"><%= export_menu %></div>
+</div>
+<p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.hints.kpis") %></p>
+<% else %>
 <div class="phase-header">
   <div class="phase-icon-title">
     <div class="phase-icon" style="background:<%= accent_light %>;color:<%= accent %>">
@@ -16,23 +39,9 @@
     <% end %>
   </div>
   <%# The number of answers is the first tile below, so the header carries only the export menu: the report as PDF and, on the admin page, the answers as CSV. %>
-  <div class="phase-header-aside">
-    <% if pdf_item || csv_item %>
-      <%= render layout: "adm/projekts/projekts/evaluation/export_dropdown" do %>
-        <% if pdf_item %>
-          <%= render "adm/projekts/projekts/evaluation/export_pdf_item", projekt: projekt, phase: phase %>
-        <% end %>
-        <% if csv_item %>
-          <%= link_to mitmachbox_results_export_adm_projekts_phase_path(phase["phase_id"]), data: { turbo: false } do %>
-            <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">download</span>
-            <i class="fas fa-download projekt-evaluation-icon-fa" aria-hidden="true"></i>
-            <%= t("adm.projekts.phases.mitmachbox_results.export_button") %>
-          <% end %>
-        <% end %>
-      <% end %>
-    <% end %>
-  </div>
+  <div class="phase-header-aside"><%= export_menu %></div>
 </div>
+<% end %>
 
 <% if empty_state.in?(%i[unlinked unpublished]) %>
   <p class="phase-empty-note"><%= t("#{scope}.empty.#{empty_state}") %></p>

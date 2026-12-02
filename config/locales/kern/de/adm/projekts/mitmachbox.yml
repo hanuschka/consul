@@ -85,17 +85,17 @@ de:
             changed: "Diese Vergleichsfragen weichen von einer anderen Runde ab: %{questions}. Zum Veröffentlichen diese Fragen löschen, sie werden dann nicht mehr verglichen."
             changed_unnamed: "Einige Fragen lassen sich nicht mehr mit früheren Runden vergleichen, weil Text oder Antworten geändert wurden. Bitte prüfen Sie die Vergleichsfragen."
         mitmachbox_insights:
-          title: Kernaussagen
-          intro: 'Bis zu vier Zahlen, die das Ergebnis dieser Phase zusammenfassen. Die Ergebnis-Tafel unter „Presse & Veröffentlichung“ übernimmt sie, sobald sie freigegeben sind; vorher gibt es dort keine Ergebnis-Tafel.'
+          title: Kernaussagen für die Ergebnis-Tafel
+          intro: 'Bis zu vier Zahlen, die das Ergebnis dieser Phase auf den Punkt bringen. Die Ergebnis-Tafel unter „Presse & Veröffentlichung“ übernimmt sie als Kennzahlen; erstellen lässt sie sich erst, wenn die Kernaussagen hier freigegeben sind.'
           value: Zahl
           label: Beschriftung
           add: Zahl hinzufügen
           remove: Entfernen
           suggestions:
-            responses: Teilnahmen
+            responses: Antworten
             places: Erhebungsorte
             days: Tage mit Antworten
-          suggested: Vorschlag aus der Auswertung. Bitte prüfen und anpassen.
+          suggested: 'Vorgeschlagen aus den Kennzahlen der Auswertung oben (%{labels}). Bitte prüfen und anpassen.'
           save: Speichern
           approve: Freigeben
           approve_changes: 'Änderungen freigeben'

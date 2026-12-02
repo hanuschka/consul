@@ -1,37 +1,43 @@
-<%# The answers per place: online and each place of a box. Locals: results, accent, shades. %>
+<%# The answers per place: online and each place of a box. Locals: results, accent, shades, plain (the bars alone, without the card and without the pie, which shows the same numbers). %>
 <% channels = mitmachbox_evaluation_channels(results) %>
 <% labels = channels.map { |channel| channel[:label] } %>
 <% values = channels.map { |channel| channel[:count] } %>
-<div class="phase-segments-card evaluation-stat-card" data-controller="adm-charts">
-  <div class="phase-segments-card__header">
-    <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">location_on</span>
-    <i class="fas fa-map-marker-alt projekt-evaluation-icon-fa" aria-hidden="true"></i>
-    <span class="phase-segments-card__title"><%= t("adm.projekts.projekts.evaluation.mitmachbox.titles.channels") %></span>
+<% title = t("adm.projekts.projekts.evaluation.mitmachbox.titles.channels") %>
+<% bars = capture do %>
+  <div
+    class="phase-segments-card__chart"
+    data-bar-chart
+    data-chart-orientation="horizontal"
+    data-chart-labels="<%= labels.to_json %>"
+    data-chart-values="<%= values.to_json %>"
+    data-chart-colors="<%= accent.to_json %>"
+  >
+    <canvas role="img" aria-label="<%= title %>"></canvas>
   </div>
-  <div class="phase-segments-card__grid">
-    <div class="phase-segments-card__panel">
-      <div
-        class="phase-segments-card__chart"
-        data-pie-chart
-        data-chart-labels="<%= labels.to_json %>"
-        data-chart-values="<%= values.to_json %>"
-        data-chart-colors="<%= evaluation_chart_colors(values, shades).to_json %>"
-      >
-        <canvas role="img" aria-label="<%= t("adm.projekts.projekts.evaluation.mitmachbox.titles.channels") %>"></canvas>
-      </div>
+<% end %>
+<% if local_assigns.fetch(:plain, false) %>
+  <div data-controller="adm-charts"><%= bars %></div>
+<% else %>
+  <div class="phase-segments-card evaluation-stat-card" data-controller="adm-charts">
+    <div class="phase-segments-card__header">
+      <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">location_on</span>
+      <i class="fas fa-map-marker-alt projekt-evaluation-icon-fa" aria-hidden="true"></i>
+      <span class="phase-segments-card__title"><%= title %></span>
     </div>
+    <div class="phase-segments-card__grid">
+      <div class="phase-segments-card__panel">
+        <div
+          class="phase-segments-card__chart"
+          data-pie-chart
+          data-chart-labels="<%= labels.to_json %>"
+          data-chart-values="<%= values.to_json %>"
+          data-chart-colors="<%= evaluation_chart_colors(values, shades).to_json %>"
+        >
+          <canvas role="img" aria-label="<%= title %>"></canvas>
+        </div>
+      </div>
 
-    <div class="phase-segments-card__panel">
-      <div
-        class="phase-segments-card__chart"
-        data-bar-chart
-        data-chart-orientation="horizontal"
-        data-chart-labels="<%= labels.to_json %>"
-        data-chart-values="<%= values.to_json %>"
-        data-chart-colors="<%= accent.to_json %>"
-      >
-        <canvas role="img" aria-label="<%= t("adm.projekts.projekts.evaluation.mitmachbox.titles.channels") %>"></canvas>
-      </div>
+      <div class="phase-segments-card__panel"><%= bars %></div>
     </div>
   </div>
-</div>
+<% end %>

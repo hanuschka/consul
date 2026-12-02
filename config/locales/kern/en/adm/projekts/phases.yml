@@ -563,6 +563,10 @@ en:
           empty_title: No evaluation yet
           empty_text: The evaluation summarises the results of this phase and can be published on the project page.
           empty_button: Generate evaluation
+          mitmachbox_intro:
+            title: Report of this phase
+            text: 'This is where the report of this phase comes together: the same answers as under "Results", as charts and tables. Under "Visibility" you choose which sections appear publicly in the project footer, the report as a PDF is under "Export".'
+            insights: At the end of the page you release the key figures for the result board.
         projekt_phase:
           duration: Duration
           naming: Naming

@@ -1,6 +1,6 @@
-<%# One cross tab: the title, a row per group with its base n and the share of each option, the mark for a small group and the sentence for the largest difference. Locals: table (the display hash of mitmachbox_evaluation_crosstab). Every label is the platform's text and is escaped. %>
+<%# One cross tab: the title, a row per group with its base n and the share of each option, the mark for a small group and the sentence for the largest difference. Locals: table (the display hash of mitmachbox_evaluation_crosstab), plain (without the card). Every label is the platform's text and is escaped. %>
 <% scope = "adm.projekts.projekts.evaluation.mitmachbox.crosstabs" %>
-<div class="evaluation-stat-card mitmachbox-crosstab mb-4">
+<div class="<%= "evaluation-stat-card " unless local_assigns.fetch(:plain, false) %>mitmachbox-crosstab mb-4">
   <h4 class="kern-title kern-title--small mb-2"><%= table[:title] %></h4>
 
   <div class="mitmachbox-crosstab__scroll">

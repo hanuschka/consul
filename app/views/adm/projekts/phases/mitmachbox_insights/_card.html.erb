@@ -1,9 +1,10 @@
 <% scope = "adm.projekts.phases.mitmachbox_insights" %>
 <% limits = Adm::Projekts::MitmachboxInsightsActions::INSIGHTS_LIMITS %>
 
-<%# The figures the result board takes over once released. No box of its own: a section like the others, closed by a line above the evaluation it summarizes. %>
+<%# The figures the result board takes over once released. No box of its own: the last section of the tab, below the evaluation it sums up, with the line above like every section. %>
 <section class="kern-container mb-5" id="mitmachbox-insights">
-  <%= render "adm/projekts/phases/mitmachbox_survey/section_header", title: t("#{scope}.title") %>
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+  <h2 class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
 
   <div>
     <% if @mitmachbox_insights_unreachable %>
@@ -12,16 +13,16 @@
       <% card = @mitmachbox_insights %>
       <% filled = card[:figures].count { |figure| figure["value"].present? || figure["label"].present? } %>
 
-      <p class="kern-body kern-body--small kern-body--muted mb-3"><%= t("#{scope}.intro") %></p>
+      <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.intro") %></p>
 
-      <p class="kern-label mb-3">
+      <p class="kern-body kern-body--small mb-3">
         <% if card[:status] == "approved" %>
           <%= card[:approved_on] ? t("#{scope}.status_approved", date: l(card[:approved_on], format: "%d.%m.%Y")) : t("#{scope}.status_approved_undated") %>
         <% elsif card[:status] == "draft" %>
           <%= t("#{scope}.status_draft") %>
         <% end %>
         <% if card[:suggested] %>
-          <%= t("#{scope}.suggested") %>
+          <%= t("#{scope}.suggested", labels: card[:figures].map { |figure| figure["label"] }.compact_blank.join(", ")) %>
         <% end %>
       </p>
 
@@ -32,7 +33,7 @@
           <%# hidden sits on a plain wrapper: d-flex (display: flex !important) would override it. %>
           <div data-mitmachbox-insights-row data-adm--mitmachbox-insights-target="row" <%= "hidden" if hidden %>>
           <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
-            <div>
+            <div style="width: 9rem;">
               <%= label_tag "insights_value_#{index}", t("#{scope}.value"), class: "kern-label" %>
               <%= text_field_tag "insights[figures][][value]", figure["value"], id: "insights_value_#{index}",
                     maxlength: limits["value"], size: 10, class: "kern-form-input__input",
@@ -77,5 +78,4 @@
     <% end %>
   </div>
 
-  <hr class="kern-divider mt-5 mb-0" aria-hidden="true" />
 </section>

@@ -233,7 +233,20 @@ de:
               places: Erhebungsorte
               days: Tage mit Antworten
               open_texts: Freitexte
+            hints:
+              kpis: 'Gezählt über alle Mitmachboxen und die Online-Umfrage dieser Phase.'
+              timeline: 'Wie viele Antworten an welchem Tag eingegangen sind.'
+              channels: 'Wo geantwortet wurde, online oder am Standort einer Mitmachbox.'
+              hours: 'Zu welcher Tageszeit geantwortet wurde, getrennt nach Mitmachbox und online.'
+              languages: 'In welcher Sprache die Umfrage beantwortet wurde.'
+              questions: 'Je Frage die Verteilung der Antworten, getrennt nach Mitmachbox und online.'
+              rounds: 'Wie sich die Antworten gegenüber früheren Runden derselben Umfrage verändert haben.'
+              crosstabs: 'Eine Frage aufgeteilt nach einem Merkmal, etwa nach Erhebungsort. Angeheftete Tabellen stehen auch im Bericht.'
+              open_responses: 'Die frei geschriebenen Antworten je Frage als Wortwolke. Die Texte selbst erscheinen nie im Bericht.'
+              open_answer_themes: 'Themen, die die KI in den frei geschriebenen Antworten erkannt hat. Nur hier und im PDF, nie öffentlich.'
             titles:
+              kpis: Kennzahlen
+              open_answer_themes: Themen aus eigenen Antworten
               timeline: Verlauf der Antworten
               channels: Erhebungsorte
               hours: Uhrzeiten
@@ -251,6 +264,7 @@ de:
               show: Freitexte anzeigen
               pdf_hint: Die Freitexte stehen im CSV-Export der Phase.
             crosstabs:
+              add_title: Kreuztabelle hinzufügen
               title: "%{question} nach %{feature}"
               channel: Erhebungsort
               group: Gruppe

@@ -88,6 +88,20 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       expect(results_resource).to have_received(:find).with(survey_id)
     end
 
+    it "shows every section like the tab Ergebnisse: heading and one sentence, no cards, the tabs on top" do
+      page = page()
+      scope = "adm.projekts.projekts.evaluation.mitmachbox"
+
+      %w[kpis channels questions].each do |key|
+        expect(page).to have_css("h2.kern-title", text: I18n.t("#{scope}.titles.#{key}", locale: :de), count: 1)
+        expect(page).to have_css("p.kern-body--muted", text: I18n.t("#{scope}.hints.#{key}", locale: :de), count: 1)
+      end
+      expect(page).not_to have_css(".phase-header")
+      expect(page).not_to have_css(".phase-segments-card")
+      expect(page).not_to have_css(".evaluation-stat-card")
+      expect(page).to have_css("custom-tabs[data-adm--evaluation-tabs-bar-first-value='true']")
+    end
+
     it "links the CSV export of the results" do
       expect(page).to have_css(
         "a[href='#{mitmachbox_results_export_adm_projekts_phase_path(phase)}']", text: "Als CSV herunterladen"
@@ -286,6 +300,9 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       chunks = page.all("[data-pdf-chunk]").map { |node| node["data-pdf-chunk"] }
       expect(chunks).to include("phase:#{phase.id}:kpis", "phase:#{phase.id}:timeline", "phase:#{phase.id}:questions")
       expect(page).to have_css(".phase-key-metrics-card__value", text: "40")
+      expect(page).to have_css(".phase-header")
+      expect(page).to have_css(".phase-segments-card")
+      expect(page).not_to have_text(I18n.t("adm.projekts.projekts.evaluation.mitmachbox.hints.timeline", locale: :de))
       expect(page).not_to have_css("a[href*='mitmachbox_results']")
       expect(Mitmachbox::Client).not_to have_received(:new)
     end

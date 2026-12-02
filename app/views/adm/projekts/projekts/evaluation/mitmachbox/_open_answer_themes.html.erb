@@ -1,13 +1,16 @@
-<%# The themes and the tone of a Mitmachbox phase's own free texts, in the KI tab and the admin PDF (never public). Locals: themes (Adm::Projekts::MitmachboxEvaluationHelper#mitmachbox_evaluation_open_answer_themes), accent, accent_light. Title, summary and prompt are plain escaped text; no free text, question id or theme content goes into an id or a data attribute. %>
+<%# The themes and the tone of a Mitmachbox phase's own free texts, in the KI tab and the admin PDF (never public). Locals: themes (Adm::Projekts::MitmachboxEvaluationHelper#mitmachbox_evaluation_open_answer_themes), accent, accent_light, plain (without the own header and the cards; the block brings the heading). Title, summary and prompt are plain escaped text; no free text, question id or theme content goes into an id or a data attribute. %>
 <% scope = "adm.projekts.projekts.evaluation.mitmachbox.themes" %>
+<% plain = local_assigns.fetch(:plain, false) %>
 <div class="phase-findings">
-  <div class="er-section-header">
-    <div class="er-section-icon" style="background:<%= accent_light %>;color:<%= accent %>">
-      <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">category</span>
-      <i class="fas fa-tags projekt-evaluation-icon-fa" aria-hidden="true"></i>
+  <% unless plain %>
+    <div class="er-section-header">
+      <div class="er-section-icon" style="background:<%= accent_light %>;color:<%= accent %>">
+        <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">category</span>
+        <i class="fas fa-tags projekt-evaluation-icon-fa" aria-hidden="true"></i>
+      </div>
+      <span class="er-section-title"><%= t("#{scope}.title") %></span>
     </div>
-    <span class="er-section-title"><%= t("#{scope}.title") %></span>
-  </div>
+  <% end %>
 
   <% if themes[:tone].present? %>
     <div class="phase-tone-grid">
@@ -25,8 +28,8 @@
   <% end %>
 
   <% themes[:questions].each do |question| %>
-    <div class="evaluation-stat-card mb-4">
-      <h4 class="kern-title kern-title--small mb-1"><%= question[:prompt] %></h4>
+    <div class="<%= plain ? "mb-5" : "evaluation-stat-card mb-4" %>">
+      <%= content_tag(plain ? :h3 : :h4, question[:prompt], class: "kern-title kern-title--small mb-1") %>
 
       <% if question[:too_few] %>
         <p class="phase-empty-note"><%= t("#{scope}.too_few") %></p>

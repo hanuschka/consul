@@ -13,7 +13,9 @@ export default class extends Controller {
     aiUrl: String,
     regularLabel: String,
     aiLabel: String,
-    aiRegenBlocked: Boolean
+    aiRegenBlocked: Boolean,
+    // The plain Mitmachbox view has no phase header above the key figures, so the tabs stay on top of the report.
+    barFirst: Boolean
   }
 
   connect() {
@@ -67,7 +69,7 @@ export default class extends Controller {
   }
 
   moveTabsBelowPhaseHeader() {
-    if (!this.hasBarTarget) return
+    if (!this.hasBarTarget || this.barFirstValue) return
 
     const kpis = this.element.querySelector('[data-section="kpis"]')
 

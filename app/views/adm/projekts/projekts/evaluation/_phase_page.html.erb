@@ -61,6 +61,7 @@
     data-adm--evaluation-tabs-regular-label-value="<%= t('adm.projekts.projekts.evaluation.regenerate_regular_stats_button') %>"
     data-adm--evaluation-tabs-ai-label-value="<%= t('adm.projekts.projekts.evaluation.regenerate_ai_stats_button') %>"
     data-adm--evaluation-tabs-ai-regen-blocked-value="<%= ai_regen_blocked %>"
+    data-adm--evaluation-tabs-bar-first-value="<%= phase["phase_type"] == "ProjektPhase::MitmachboxPhase" %>"
   >
     <% if !@phase_row.processing? && !@phase_row.failed? %>
       <div class="adm-evaluation-view-tabs-wrap" data-adm--evaluation-tabs-target="bar">
@@ -254,7 +255,8 @@
         accent_light_color: color[:accent_light],
         accent_shades: color[:shades],
         selection: @selection,
-        tabbed: !@phase_row.processing? && !@phase_row.failed? %>
+        tabbed: !@phase_row.processing? && !@phase_row.failed?,
+        plain: phase["phase_type"] == "ProjektPhase::MitmachboxPhase" %>
     </div>
 
     <% if @poll_stats_entries.present? && !@phase_row.processing? && !@phase_row.failed? %>

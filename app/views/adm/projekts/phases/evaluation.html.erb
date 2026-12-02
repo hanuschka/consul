@@ -7,8 +7,17 @@
 
 <%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase)) %>
 
-<% if @mitmachbox_insights || @mitmachbox_insights_unreachable %>
-  <%= render "adm/projekts/phases/mitmachbox_insights/card" %>
+<% insights = @mitmachbox_insights || @mitmachbox_insights_unreachable %>
+
+<% if @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase) %>
+  <%# What the tab is for, above everything else: the report of the phase, not the working view of "Ergebnisse". %>
+  <section class="kern-container mb-4" id="mitmachbox-evaluation-intro">
+    <h2 class="kern-title kern-title--small fs-4 mb-2"><%= t(".mitmachbox_intro.title") %></h2>
+    <p class="kern-body kern-body--muted mb-0">
+      <%= t(".mitmachbox_intro.text") %>
+      <% if insights %><%= t(".mitmachbox_intro.insights") %><% end %>
+    </p>
+  </section>
 <% end %>
 
 <% if @evaluation_loaded %>
@@ -66,4 +75,9 @@
       </div>
     </div>
   </div>
+<% end %>
+
+<%# The key figures sum up the evaluation above, so they close the page. %>
+<% if insights %>
+  <%= render "adm/projekts/phases/mitmachbox_insights/card" %>
 <% end %>

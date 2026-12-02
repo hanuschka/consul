@@ -1,15 +1,18 @@
-<%# The free texts block: per question its count and the word cloud (aggregated words, stored). Only the admin page (admin_tools) lists the texts, loaded live in 6a's lazy frame on demand; the footer and the PDF never get a text. Locals: phase, results, report, admin_tools, pdf_mode. %>
+<%# The free texts block: per question its count and the word cloud (aggregated words, stored). Only the admin page (admin_tools) lists the texts, loaded live in 6a's lazy frame on demand; the footer and the PDF never get a text. Locals: phase, results, report, admin_tools, pdf_mode, plain (without the own header and the cards; the block brings the heading). %>
 <% scope = "adm.projekts.projekts.evaluation.mitmachbox" %>
-<div class="phase-segments-card__header">
-  <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">edit_note</span>
-  <i class="fas fa-pen projekt-evaluation-icon-fa" aria-hidden="true"></i>
-  <span class="phase-segments-card__title"><%= t("#{scope}.titles.open_responses") %></span>
-</div>
+<% plain = local_assigns.fetch(:plain, false) %>
+<% unless plain %>
+  <div class="phase-segments-card__header">
+    <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">edit_note</span>
+    <i class="fas fa-pen projekt-evaluation-icon-fa" aria-hidden="true"></i>
+    <span class="phase-segments-card__title"><%= t("#{scope}.titles.open_responses") %></span>
+  </div>
+<% end %>
 
 <% mitmachbox_evaluation_open_responses(results, report).each do |question| %>
-  <div class="evaluation-stat-card mb-4">
-    <h4 class="kern-title kern-title--small mb-1"><%= question[:prompt] %></h4>
-    <p class="mb-2"><%= t("#{scope}.open_responses.count", count: question[:count], n: mitmachbox_number(question[:count])) %></p>
+  <div class="<%= plain ? "mb-5" : "evaluation-stat-card mb-4" %>">
+    <%= content_tag(plain ? :h3 : :h4, question[:prompt], class: "kern-title kern-title--small mb-1") %>
+    <p class="<%= plain ? "kern-body kern-body--small kern-body--muted mb-3" : "mb-2" %>"><%= t("#{scope}.open_responses.count", count: question[:count], n: mitmachbox_number(question[:count])) %></p>
 
     <%= render "adm/projekts/projekts/evaluation/mitmachbox/wordcloud", wordcloud: question[:wordcloud] %>
 

@@ -9,6 +9,9 @@
   tabbed = local_assigns.fetch(:tabbed, false)
   pdf_mode = local_assigns.fetch(:pdf_mode, false)
   admin_tools = local_assigns.fetch(:admin_tools, false) && !pdf_mode
+  # plain: the admin views of the phase. Every block opens with a divider, a heading and one muted sentence, without
+  # the cards; the overview of all phases, the footer and the PDF keep the cards.
+  plain = local_assigns.fetch(:plain, false) && !pdf_mode
   empty_state = mitmachbox_evaluation_empty_state(stats)
   ai_available = Ai::Settings.ai_available?
 
@@ -51,7 +54,7 @@
   themes_view = themes_on && themes_shown ? mitmachbox_evaluation_open_answer_themes(phase["open_answer_themes"]) : nil
   block_locals = ->(key) {
     { phase: phase, key: key, tabbed: tabbed, hidden: section_hidden.call(key), visibility_toggle: visibility_toggle,
-      toggle_url: visibility_toggle_url }
+      toggle_url: visibility_toggle_url, plain: plain }
   }
 %>
 
@@ -60,7 +63,7 @@
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("kpis") do %>
       <%= render "adm/projekts/projekts/evaluation/mitmachbox/kpis",
         phase: phase, stats: stats, accent: accent, accent_light: accent_light, empty_state: empty_state,
-        admin_tools: admin_tools, pdf_mode: pdf_mode,
+        admin_tools: admin_tools, pdf_mode: pdf_mode, plain: plain,
         projekt: local_assigns[:projekt], exportable: local_assigns.fetch(:exportable, false),
         regenerate_url: local_assigns[:regenerate_url] %>
     <% end %>
@@ -68,51 +71,51 @@
 
   <% if show_block.call("timeline") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("timeline") do %>
-      <%= render "adm/projekts/projekts/evaluation/mitmachbox/timeline", results: results, accent: accent %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/timeline", results: results, accent: accent, plain: plain %>
     <% end %>
   <% end %>
 
   <% if show_block.call("channels") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("channels") do %>
-      <%= render "adm/projekts/projekts/evaluation/mitmachbox/channels", results: results, accent: accent, shades: accent_shades %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/channels", results: results, accent: accent, shades: accent_shades, plain: plain %>
     <% end %>
   <% end %>
 
   <% if show_block.call("hours") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("hours") do %>
-      <%= render "adm/projekts/projekts/evaluation/mitmachbox/hours", report: report, accent: accent, accent_light: accent_light %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/hours", report: report, accent: accent, accent_light: accent_light, plain: plain %>
     <% end %>
   <% end %>
 
   <% if show_block.call("languages") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("languages") do %>
-      <%= render "adm/projekts/projekts/evaluation/mitmachbox/languages", results: results %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/languages", results: results, plain: plain %>
     <% end %>
   <% end %>
 
   <% if show_block.call("questions") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("questions") do %>
-      <%= render "adm/projekts/projekts/evaluation/mitmachbox/questions", phase_id: phase_id, results: results, stats: stats %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/questions", phase_id: phase_id, results: results, stats: stats, plain: plain %>
     <% end %>
   <% end %>
 
   <% if show_block.call("rounds") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("rounds") do %>
-      <%= render "adm/projekts/projekts/evaluation/mitmachbox/rounds", rounds: mitmachbox_evaluation_rounds(report["comparison"]) %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/rounds", rounds: mitmachbox_evaluation_rounds(report["comparison"]), plain: plain %>
     <% end %>
   <% end %>
 
   <% if show_crosstabs %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("crosstabs") do %>
       <%= render "adm/projekts/projekts/evaluation/mitmachbox/crosstabs",
-        phase: phase, results: results, report: report, admin_tools: admin_tools %>
+        phase: phase, results: results, report: report, admin_tools: admin_tools, plain: plain %>
     <% end %>
   <% end %>
 
   <% if show_block.call("open_responses") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("open_responses") do %>
       <%= render "adm/projekts/projekts/evaluation/mitmachbox/open_responses",
-        phase: phase, results: results, report: report, admin_tools: admin_tools, pdf_mode: pdf_mode %>
+        phase: phase, results: results, report: report, admin_tools: admin_tools, pdf_mode: pdf_mode, plain: plain %>
     <% end %>
   <% end %>
 
@@ -126,7 +129,7 @@
   <% if themes_view %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("open_answer_themes") do %>
       <%= render "adm/projekts/projekts/evaluation/mitmachbox/open_answer_themes",
-        themes: themes_view, accent: accent, accent_light: accent_light %>
+        themes: themes_view, accent: accent, accent_light: accent_light, plain: plain %>
     <% end %>
   <% elsif show_themes_hint %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block",

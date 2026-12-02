@@ -41,10 +41,11 @@ de:
           next_return: "Nächste Rückgabe"
           next_return_box: "Nächste Rückgabe · Box %{box}"
           next_return_none: "keine"
+          next_return_none_label: "Rückgabe fällig"
         phases: "Alle Mitmachbox-Phasen"
-        phases_hint: "Jede Mitmachbox-Phase der Instanz über alle Projekte, die laufenden zuerst. Der Name führt in die Phase."
+        phases_hint: "Jede Mitmachbox-Phase der Instanz über alle Projekte, die laufenden zuerst. Das Projekt führt in seine Mitmachbox-Phase, ein eigener Phasenname steht darunter."
         no_phases: "Noch gibt es keine Mitmachbox-Phase. Sie wird in einem Projekt als Phase angelegt."
-        phase_columns: "Phase · Projekt · Zeitraum · Stand"
+        phase_columns: "Projekt · Zeitraum · Stand"
         phase_states:
           running: "läuft"
           planned: "geplant"

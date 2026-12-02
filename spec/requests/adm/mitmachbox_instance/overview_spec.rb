@@ -312,10 +312,19 @@ describe "Adm Mitmachbox instance overview", type: :request do
       expect(alerts).to have_received(:list).with(page: 1, per_page: 1)
     end
 
-    it "says none when no return is due" do
+    it "leads from open alerts to Hinweise and from the next return to Boxen & Leihe, the counts stay plain" do
+      page = page_body
+      links = page.all(".mmb-instance-stats a.adm-stat-pill").map { |pill| pill[:href] }
+
+      expect(links).to eq [adm_mitmachbox_alerts_path, adm_mitmachbox_boxes_path]
+      expect(page).to have_css(".mmb-instance-stats div.adm-stat-pill", count: 2)
+      expect(page).to have_css(".mmb-instance-stats a.adm-stat-pill .adm-stat-pill__icon", text: "arrow_forward", count: 2)
+    end
+
+    it "says no return due when none is" do
       summary["next_return"] = nil
 
-      expect(stats(page_body).last).to eq "#{t_page("overview.stats.next_return_none")} #{t_page("overview.stats.next_return")}"
+      expect(stats(page_body).last).to eq "keine Rückgabe fällig"
     end
 
     it "shows a dash for a figure whose read fails and keeps the others" do
@@ -345,12 +354,12 @@ describe "Adm Mitmachbox instance overview", type: :request do
       page.all(".mmb-instance-phases tbody tr").map { |row| row.all("th, td").map { |cell| cell.text.squish } }
     end
 
-    it "lists every Mitmachbox phase across projekts, running first, with link, projekt, period and state" do
+    it "lists every Mitmachbox phase across projekts, running first, with projekt as link, period and state" do
       travel_to(Date.new(2026, 12, 2)) do
         finished = create(:mitmachbox_phase, active: true, start_date: Date.new(2026, 10, 1), end_date: Date.new(2026, 10, 31),
                                              projekt: create(:projekt, name: "Alter Markt"))
         running = create(:mitmachbox_phase, active: true, start_date: Date.new(2026, 11, 20), end_date: nil,
-                                            projekt: create(:projekt, name: "Neuer Marktplatz"))
+                                            phase_tab_name: "Marktfest", projekt: create(:projekt, name: "Neuer Marktplatz"))
         create(:mitmachbox_phase, active: true, start_date: Date.new(2027, 1, 10), end_date: Date.new(2027, 2, 10),
                                   projekt: create(:projekt, name: "Spielplatz"))
         create(:mitmachbox_phase, active: false, start_date: nil, end_date: nil, projekt: create(:projekt, name: "Radweg"))
@@ -361,13 +370,35 @@ describe "Adm Mitmachbox instance overview", type: :request do
 
         expect(page).to have_css("hr.kern-divider + section h2", text: t_page("overview.phases"))
         expect(rows(page)).to eq [
-          [running.title, "Neuer Marktplatz", "ab 20.11.2026", t_page("#{states}.running")],
-          [running.title, "Spielplatz", "10.01.2027 bis 10.02.2027", t_page("#{states}.planned")],
-          [running.title, "Radweg", "ohne Zeitraum", t_page("#{states}.inactive")],
-          [finished.title, "Alter Markt", "01.10.2026 bis 31.10.2026", t_page("#{states}.finished")]
+          ["Neuer Marktplatz Marktfest", "ab 20.11.2026", t_page("#{states}.running")],
+          ["Spielplatz", "10.01.2027 bis 10.02.2027", t_page("#{states}.planned")],
+          ["Radweg", "ohne Zeitraum", t_page("#{states}.inactive")],
+          ["Alter Markt", "01.10.2026 bis 31.10.2026", t_page("#{states}.finished")]
         ]
-        expect(page).to have_link(running.title, href: mitmachbox_overview_adm_projekts_phase_path(running))
+        expect(page).to have_css(".mmb-instance-phases a.kern-link[href='#{mitmachbox_overview_adm_projekts_phase_path(running)}']",
+                                 text: "Neuer Marktplatz")
+        expect(page).to have_css(".mmb-instance-phases a.kern-link[href='#{mitmachbox_overview_adm_projekts_phase_path(finished)}']",
+                                 text: "Alter Markt")
       end
+    end
+
+    it "links a running survey to the phase that carries it, in both tables, and leaves others plain" do
+      phase = create(:mitmachbox_phase, mitmachbox_survey_id: "7")
+      create(:mitmachbox_phase, mitmachbox_survey_id: "7")
+      path = mitmachbox_overview_adm_projekts_phase_path(phase)
+
+      page = page_body
+
+      expect(page).to have_css("a.kern-link[href='#{path}']", text: "Neuer Marktplatz", minimum: 2)
+    end
+
+    it "shows the survey title without a link when no phase carries the survey" do
+      create(:mitmachbox_phase, mitmachbox_survey_id: "99")
+
+      page = page_body
+
+      expect(page).to have_text("Neuer Marktplatz")
+      expect(page).not_to have_css("a", text: "Neuer Marktplatz")
     end
 
     it "says so when the instance has no Mitmachbox phase" do

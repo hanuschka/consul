@@ -16,6 +16,7 @@ module Adm
         # { value: } so that "no return due" (value nil) differs from a failed read (nil).
         @next_return = section_data { { value: next_return } }
         @phases = mitmachbox_phases
+        @survey_phases = survey_phases(@phases)
       end
 
       private
@@ -32,6 +33,13 @@ module Adm
         def next_return
           value = hash_of(mitmachbox_client.loan_summary.find(year: ::Mitmachbox.time_zone.today.year))["next_return"]
           value.is_a?(Hash) ? value : nil
+        end
+
+        # The phase of each platform survey, by its id as the phase stores it:
+        # { "7" => phase }. Of two phases with the same survey the older one.
+        def survey_phases(phases)
+          phases.select { |phase| phase.mitmachbox_survey_id.present? }
+                .sort_by(&:id).reverse.index_by { |phase| phase.mitmachbox_survey_id.to_s }
         end
 
         # Every Mitmachbox phase of the instance: running first, then planned,

@@ -73,7 +73,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
       )
     end
 
-    it "explains the tab on top and closes it with the card, below the report" do
+    it "explains the tab in the hint next to the title and closes it with the card, below the report" do
       row = create_row("responses_total" => 412, "places_count" => 3, "days_count" => 9)
       row.update!(status: :completed)
       row.projekt_evaluation.update!(status: :completed)
@@ -83,8 +83,7 @@ describe "Mitmachbox key figures of a phase", type: :request do
 
       body = response.body
       intro = I18n.t("adm.projekts.phases.evaluation.mitmachbox_intro.insights", locale: :de)
-      expect(body).to include(I18n.t("adm.projekts.phases.evaluation.mitmachbox_intro.title", locale: :de), intro)
-      expect(body.index(%(id="mitmachbox-evaluation-intro"))).to be < body.index("adm-evaluation-phase-container")
+      expect(Capybara.string(body)).to have_css(".adm-hint .adm-hint__text", text: intro, visible: :all)
       expect(body.index("adm-evaluation-phase-container")).to be < body.index(%(id="mitmachbox-insights"))
     end
 

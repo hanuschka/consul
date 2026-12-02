@@ -197,6 +197,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
         page = page()
 
         expect(page).to have_button "Lösen"
+        expect(page).to have_css(".evaluation-stat-card.mitmachbox-crosstab", text: "Wie gefällt Ihnen der Platz?")
         expect(page).to have_css("select[name='question']")
         expect(page).to have_link "Freitexte anzeigen"
         expect(page).to have_css("a[href='#{mitmachbox_results_export_adm_projekts_phase_path(phase)}']")

@@ -462,7 +462,7 @@ en:
           preview:
             title: Preview
             unavailable: The preview is not available right now.
-            unsaved_style: 'Preview of the chosen style. It is applied only with “Save” at the bottom of the form.'
+            unsaved_style: 'Preview of the chosen style with example texts. It is applied with “Save” at the bottom of the form, then with your texts.'
           problems:
             title: "To sort out before printing:"
           download:

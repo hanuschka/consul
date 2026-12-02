@@ -464,7 +464,7 @@ de:
           preview:
             title: Vorschau
             unavailable: Die Vorschau ist gerade nicht verfügbar.
-            unsaved_style: 'Vorschau des gewählten Stils. Übernommen wird er erst mit „Speichern“ unten im Formular.'
+            unsaved_style: 'Vorschau des gewählten Stils mit Beispieltexten. Übernommen wird er mit „Speichern“ unten im Formular, dann mit Ihren Texten.'
           problems:
             title: "Vor dem Druck noch klären:"
           download:

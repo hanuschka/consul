@@ -3,7 +3,7 @@
     costs; unknown or malformed values show as a dash. %>
 <% scope = "adm.mitmachbox_instance.boxes" %>
 <div class="mb-5 mmb-instance-loan-stats">
-  <div class="d-flex flex-wrap align-items-center gap-3">
+  <div class="mmb-instance-loan-stats__row">
     <% if summary.nil? %>
       <div style="flex: 1 1 auto;"><%= render "adm/mitmachbox_instance/unavailable" %></div>
     <% else %>
@@ -16,12 +16,12 @@
       <%= render Adm::Dashboard::StatPillsComponent.new(stats: stats) %>
     <% end %>
 
-    <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="<%= t("#{scope}.year") %>">
+    <nav class="mmb-instance-years" aria-label="<%= t("#{scope}.year") %>">
       <% years.each do |each_year| %>
         <% if each_year == year %>
-          <span class="kern-btn kern-btn--primary kern-btn--xs" aria-current="page"><span class="kern-label"><%= each_year %></span></span>
+          <span class="mmb-instance-years__item mmb-instance-years__item--current" aria-current="page"><%= each_year %></span>
         <% else %>
-          <%= kern_link_button(adm_mitmachbox_boxes_path(year: each_year), text: each_year.to_s, style: :secondary, class: "kern-btn--xs") %>
+          <%= link_to each_year, adm_mitmachbox_boxes_path(year: each_year), class: "mmb-instance-years__item" %>
         <% end %>
       <% end %>
     </nav>
@@ -29,6 +29,6 @@
 
   <% costs = summary && summary["costs"].is_a?(Hash) ? summary["costs"] : nil %>
   <% if costs && costs["unpriced_loans"].is_a?(Integer) && costs["unpriced_loans"].positive? %>
-    <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0"><%= t("#{scope}.unpriced", count: costs["unpriced_loans"]) %></p>
+    <p class="kern-body kern-body--small kern-body--muted mmb-instance-loan-stats__note"><%= t("#{scope}.unpriced", count: costs["unpriced_loans"]) %></p>
   <% end %>
 </div>

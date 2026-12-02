@@ -8,6 +8,61 @@
   padding: 0.25rem;
 }
 
+// The year's figures as stat pills, the years beside them as one bar of the
+// same height and look, the note on unpriced loans small below.
+.mmb-instance-loan-stats__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem 1rem;
+
+  .adm-dashboard__stat-pills {
+    margin-bottom: 0;
+  }
+}
+
+.mmb-instance-years {
+  display: inline-flex;
+  overflow: hidden;
+  background: oklch(0.97 0.01 var(--kern-darkblue-700-hue, 265.1));
+  border: 1px solid var(--kern-color-layout-border, #e4e7ec);
+  border-radius: var(--kern-metric-border-radius-large, 8px);
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    color: var(--kern-typography-color-default, #222);
+    text-decoration: none;
+
+    & + & {
+      border-left: 1px solid var(--kern-color-layout-border, #e4e7ec);
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &--current {
+      font-weight: 600;
+      color: #fff;
+      background: var(--kern-color-action-default, #26358c);
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+}
+
+.mmb-instance-loan-stats__note {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--kern-color-layout-text-muted, #5b6170);
+}
+
 .mmb-instance-shipper__fields {
   margin: 0.75rem 0;
   padding: 0;

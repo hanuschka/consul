@@ -12,6 +12,9 @@
   # plain: the admin views of the phase. Every block opens with a divider, a heading and one muted sentence, without
   # the cards; the overview of all phases, the footer and the PDF keep the cards.
   plain = local_assigns.fetch(:plain, false) && !pdf_mode
+  if plain
+    accent, accent_light, accent_shades = evaluation_backend_palette.values_at(:accent, :accent_light, :shades)
+  end
   empty_state = mitmachbox_evaluation_empty_state(stats)
   ai_available = Ai::Settings.ai_available?
 
@@ -83,7 +86,8 @@
 
   <% if show_block.call("hours") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("hours") do %>
-      <%= render "adm/projekts/projekts/evaluation/mitmachbox/hours", report: report, accent: accent, accent_light: accent_light, plain: plain %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/hours", report: report, accent: accent, accent_light: accent_light,
+        web_color: plain ? accent_shades[3] : nil, plain: plain %>
     <% end %>
   <% end %>
 

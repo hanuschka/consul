@@ -102,6 +102,14 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       expect(page).to have_css("custom-tabs[data-adm--evaluation-tabs-bar-first-value='true']")
     end
 
+    it "draws the figures and charts in the backend blue instead of the phase colour" do
+      page = page()
+
+      expect(page).to have_css(".phase-key-metrics-card__icon[style*='#1A3CA3']")
+      expect(page).to have_css(".mitmachbox-evaluation[style*='#1A3CA3']")
+      expect(page).not_to have_css("[style*='#0E7490']")
+    end
+
     it "links the CSV export of the results" do
       expect(page).to have_css(
         "a[href='#{mitmachbox_results_export_adm_projekts_phase_path(phase)}']", text: "Als CSV herunterladen"
@@ -303,6 +311,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       expect(page).to have_css(".phase-key-metrics-card__value", text: "40")
       expect(page).to have_css(".phase-header")
       expect(page).to have_css(".phase-segments-card")
+      expect(page).to have_css(".mitmachbox-evaluation[style*='#0E7490']")
       expect(page).not_to have_text(I18n.t("adm.projekts.projekts.evaluation.mitmachbox.hints.timeline", locale: :de))
       expect(page).not_to have_css("a[href*='mitmachbox_results']")
       expect(Mitmachbox::Client).not_to have_received(:new)

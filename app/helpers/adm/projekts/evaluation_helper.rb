@@ -92,6 +92,16 @@ module Adm::Projekts::EvaluationHelper
     palette
   end
 
+  # The admin view of a single phase uses the backend blue (the KERN action colour) instead of the phase colour;
+  # the project page, the PDF and the overview of all phases keep the phase colours.
+  def evaluation_backend_palette
+    {
+      accent: "#1A3CA3",
+      accent_light: "#E4E8F4",
+      shades: ["#1A3CA3", "#3D5BC0", "#6580D2", "#8FA3E0", "#B9C6EC", "#E4E8F4"]
+    }
+  end
+
   def evaluation_phase_kpi_config
     ::ProjektEvaluations::AggregateStatistics::PHASE_KPI_CONFIG
   end

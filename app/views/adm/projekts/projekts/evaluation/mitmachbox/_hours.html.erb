@@ -1,8 +1,8 @@
-<%# The answers per hour of the day, stacked by source. Locals: report, accent, plain (the chart alone, without the card). %>
+<%# The answers per hour of the day, stacked by source. Locals: report, accent, web_color (the online series; cyan unless given), plain (the chart alone, without the card). %>
 <% hours = mitmachbox_evaluation_hours(report) %>
 <% series = [
   { label: t("adm.projekts.projekts.evaluation.mitmachbox.series.device"), values: hours[:device], color: accent },
-  { label: t("adm.projekts.projekts.evaluation.mitmachbox.series.web"), values: hours[:web], color: "#67E8F9" }
+  { label: t("adm.projekts.projekts.evaluation.mitmachbox.series.web"), values: hours[:web], color: local_assigns[:web_color] || "#67E8F9" }
 ] %>
 <% title = t("adm.projekts.projekts.evaluation.mitmachbox.titles.hours") %>
 <% chart = capture do %>

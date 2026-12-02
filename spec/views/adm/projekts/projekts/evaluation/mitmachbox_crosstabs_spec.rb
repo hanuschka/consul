@@ -142,7 +142,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section cross tabs"
 
         expect(block).to have_css("table")
         expect(block).not_to have_css("form")
-        expect(block).not_to have_button "Lösen"
+        expect(block).not_to have_button "Aus dem Bericht entfernen"
         expect(block).not_to have_text "Höchstens"
         expect(block).not_to have_text "aufgeteilt nach"
       end
@@ -220,7 +220,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section cross tabs"
       expect(forms.size).to eq 2
       first = forms.first
       expect(first["action"]).to eq mitmachbox_crosstab_pins_adm_projekts_phase_path(phase_id)
-      expect(first).to have_button "Lösen"
+      expect(first).to have_button "Aus dem Bericht entfernen"
       expect(first.find("input[name='_method']", visible: :all)["value"]).to eq "patch"
       expect(first.find("input[name='question']", visible: :all)["value"]).to eq "k-place"
       expect(first.find("input[name='by']", visible: :all)["value"]).to eq "channel"
@@ -236,7 +236,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section cross tabs"
       block = crosstabs_block(render_section)
 
       expect(block).to have_text "1 angeheftete Kreuztabelle passt nicht mehr zu den aktuellen Fragen und wird nicht angezeigt."
-      expect(block).to have_button "Lösen"
+      expect(block).to have_button "Aus dem Bericht entfernen"
     end
 
     it "says how many pinned tables no longer fit" do

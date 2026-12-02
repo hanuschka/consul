@@ -172,27 +172,30 @@ en:
           versendet: "shipped"
           storniert: "cancelled"
       dauertafel:
-        intro: "The fixed plate for all Mitmachbox participations. You design the exchange field (foil) in the phase, tab “Board”."
+        intro: "The fixed plate for all Mitmachbox participations; you design the exchange field in the phase, tab “Board”."
         none: "There is no Dauertafel yet."
         source:
-          title: "How is the plate made?"
-          hint: 'Design: template, colours, texts and logo are set here and the platform builds the plate from them. Upload: an agency delivers the finished plate as PDF and the platform checks it.'
           design: "Design"
-          upload: "Upload a finished PDF"
+          upload: "Finished PDF"
+          current: "in force"
+          in_force_design: "The plate is currently made from the design."
+          in_force_upload: "The plate is currently the uploaded PDF."
+          use_design: "Design instead"
+          use_upload: "Use the uploaded PDF"
         fields:
-          template: "Template"
-          template_hint: 'The template sets layout, type and tone of the plate. The foils of the projects take over template and colours so plate and changing field match.'
+          template: "Style"
+          template_hint: 'The style sets layout, type and tone of the plate; the foils of the projects take it over.'
           palette: "Colour scheme"
-          palette_hint: "The colour scheme follows from template and brand colours."
+          palette_hint: "The colour scheme follows from style and colours."
           kopfzeile: "Header line"
           claim: "Claim"
           texts: 'Texts'
-          texts_hint: 'Header and claim stay on the plate for good, the same for every participation. The counter below each field shows how many characters the template allows.'
-          brand_colors: "Brand colours"
-          brand_colors_hint: 'Main and second colour of the municipality as hex value, for example from the corporate design. Together with the template they make the colour scheme of the plate.'
+          texts_hint: 'Header and claim stay on the plate for good; the counter shows how many characters the style allows.'
+          brand_colors: "Colours"
+          brand_colors_hint: 'Main and second colour of the municipality as hex value, for example from the corporate design.'
         assets:
           title: "Logo and pictures"
-          hint: 'Logo and pictures as PNG, JPEG or SVG up to 10 MB. A file goes into the plate at once and reloads the page, so save changes above first.'
+          hint: 'PNG, JPEG or SVG up to 10 MB; a file goes into the plate at once, so save changes above first.'
           role: "Use"
           logo: "Logo"
           image: "Picture"
@@ -205,15 +208,17 @@ en:
         save: "Save"
         saved: "Saved."
         preview: "Preview"
+        print: "Print"
         plate_pdf: "Print file of the plate (PDF)"
         plate_pdf_title: 'Print file'
-        plate_pdf_text: 'The print-ready plate for the print shop. Downloading counts as a print; if the plate changes afterwards, a note appears with the preview.'
+        plate_pdf_text: 'For the print shop; downloading counts as a print.'
         template_pdf_title: 'Template for agencies'
-        template_pdf_text: 'For an agency that designs the plate itself. The finished file then comes back to the platform through “Upload a finished PDF”.'
+        template_pdf_text: 'For an agency that designs the plate itself and returns it through “Finished PDF”.'
         template_pdf: "Template for agencies (PDF)"
         upload:
           submit: "Upload"
-          hint: 'The platform checks the PDF before taking it over, which takes up to two minutes. The report shows bleed and notes; a refused file leaves the earlier plate as it was.'
+          hint: 'The platform checks the PDF for up to two minutes, then it is the plate; a refused file changes nothing.'
+          foils: "The foils of the projects take colours, style and logo from here."
           remove: "Remove upload"
           report: "Check report"
           checking: "Checking …"

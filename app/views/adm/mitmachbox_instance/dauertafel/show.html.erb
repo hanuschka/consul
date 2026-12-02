@@ -1,15 +1,25 @@
-<%= render "adm/mitmachbox_instance/header", page: :dauertafel %>
 <% scope = "adm.mitmachbox_instance.dauertafel" %>
+<%= render "adm/mitmachbox_instance/header", page: :dauertafel, hint: t("#{scope}.intro") %>
 
-<div class="kern-container my-3 mmb-instance">
-  <p class="kern-body kern-body--muted mb-5"><%= t("#{scope}.intro") %></p>
-
-  <% if @dauertafel_unavailable %>
+<% if @dauertafel_unavailable %>
+  <div class="kern-container my-3 mmb-instance">
     <%= render "adm/mitmachbox_instance/unavailable" %>
-  <% else %>
-    <% plate = @dauertafel %>
-    <% upload = plate && plate["plate_upload"].is_a?(Hash) ? plate["plate_upload"] : nil %>
+  </div>
+<% else %>
+  <% plate = @dauertafel %>
+  <% upload = plate && plate["plate_upload"].is_a?(Hash) ? plate["plate_upload"] : nil %>
+  <%# What the plate is made of on the platform; nil while there is no Dauertafel. %>
+  <% saved = plate && (Adm::MitmachboxInstance::DauertafelController::SOURCES.include?(plate["source"]) ? plate["source"] : "design") %>
 
+  <%# One tab per way to make the plate; the tab only changes the view, the label marks the one in force. %>
+  <% tabs = Adm::MitmachboxInstance::DauertafelController::SOURCES.map do |key|
+       label = t("#{scope}.source.#{key}")
+       label = safe_join([label, " ", tag.span(t("#{scope}.source.current"), class: "mmb-instance-tab-badge")]) if saved == key
+       { label: label, url: adm_mitmachbox_dauertafel_path(source: key), current: @source == key }
+     end %>
+  <%= render Adm::TabsComponent.new(tabs: tabs) %>
+
+  <div class="kern-container mb-3 mmb-instance">
     <% if plate.nil? %>
       <p class="kern-body mb-4"><%= t("#{scope}.none") %></p>
     <% end %>
@@ -28,37 +38,24 @@
       </div>
     <% end %>
 
-    <%# Saved at once when the platform can take it (an upload needs a stored plate); else only the view changes. %>
-    <section class="mb-5" aria-labelledby="mmb-instance-dauertafel-source">
-    <h2 id="mmb-instance-dauertafel-source" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.source.title") %></h2>
-    <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.source.hint") %></p>
-    <%= form_with url: adm_mitmachbox_dauertafel_path, method: :patch, data: { turbo: false } do %>
-      <fieldset class="kern-fieldset">
-        <legend class="kern-sr-only"><%= t("#{scope}.source.title") %></legend>
-        <div class="kern-fieldset__body">
-          <% Adm::MitmachboxInstance::DauertafelController::SOURCES.each do |key| %>
-            <div class="kern-form-check">
-              <%= radio_button_tag :source, key, @source == key, class: "kern-form-check__radio" %>
-              <%= label_tag "source_#{key}", t("#{scope}.source.#{key}"), class: "kern-label" %>
-            </div>
-          <% end %>
-        </div>
-      </fieldset>
-      <div class="mt-2">
-        <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save", style: :secondary %>
+    <%# The other way is in force: say so and offer to switch, which the platform takes only with an uploaded plate. %>
+    <% if saved && saved != @source && (@source == "design" || upload) %>
+      <div class="mmb-instance-source-note d-flex flex-wrap align-items-center gap-3 mb-5">
+        <p class="kern-body mb-0"><%= t("#{scope}.source.in_force_#{saved}") %></p>
+        <%= form_with url: adm_mitmachbox_dauertafel_path, method: :patch, data: { turbo: false } do %>
+          <%= hidden_field_tag :source, @source, id: nil %>
+          <%= kern_button type: :submit, text: t("#{scope}.source.use_#{@source}"), icon: "swap_horiz", style: :secondary %>
+        <% end %>
       </div>
     <% end %>
-    </section>
-
-    <hr class="kern-divider mb-5" aria-hidden="true" />
 
     <div class="kern-row">
       <div class="kern-col-12 kern-col-md-7 mb-5">
         <% if @source == "upload" %>
           <%= render "adm/mitmachbox_instance/dauertafel/upload", upload: upload %>
           <% if upload %>
-            <%# The foils of the projects take style and colours from here; the uploaded plate brings its own texts. %>
             <hr class="kern-divider mb-5" aria-hidden="true" />
+            <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.upload.foils") %></p>
             <%= render "adm/mitmachbox_instance/dauertafel/design_form", texts: false %>
             <%= render "adm/mitmachbox_instance/dauertafel/assets", plate: plate, roles: %w[logo] %>
           <% end %>
@@ -66,6 +63,8 @@
           <%= render "adm/mitmachbox_instance/dauertafel/design_form", texts: true %>
           <%= render "adm/mitmachbox_instance/dauertafel/assets", plate: plate, roles: Adm::MitmachboxInstance::DauertafelController::ASSET_ROLES %>
         <% end %>
+
+        <%= render "adm/mitmachbox_instance/dauertafel/print", plate: plate %>
       </div>
 
       <div class="kern-col-12 kern-col-md-5 mb-5">
@@ -74,5 +73,5 @@
         </div>
       </div>
     </div>
-  <% end %>
-</div>
+  </div>
+<% end %>

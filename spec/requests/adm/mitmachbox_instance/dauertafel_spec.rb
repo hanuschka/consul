@@ -63,6 +63,10 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
     I18n.t("adm.projekts.mitmachbox.errors.#{key}", locale: :de, **options)
   end
 
+  def tab_path(source)
+    adm_mitmachbox_dauertafel_path(source: source)
+  end
+
   def page_body(**params)
     get adm_mitmachbox_dauertafel_path(params)
     Capybara.string(response.body)
@@ -104,19 +108,22 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
       expect(page).to have_css("input[name='dauertafel[kopfzeile]'][maxlength='40']")
     end
 
-    it "offers design and upload as the source, design chosen" do
+    it "offers design and upload as tabs, design shown, none marked as in force" do
       page = page_body
 
-      expect(page).to have_checked_field("source_design")
-      expect(page).to have_unchecked_field("source_upload")
-      expect(page).to have_text(t_page("source.design"))
-      expect(page).to have_text(t_page("source.upload"))
+      expect(page).to have_css("nav.adm-tabs a.adm-tab.active[aria-current='page'][href='#{tab_path('design')}']",
+                               text: t_page("source.design"))
+      expect(page).to have_css("nav.adm-tabs a.adm-tab:not(.active)[href='#{tab_path('upload')}']",
+                               text: t_page("source.upload"))
+      expect(page).not_to have_css(".mmb-instance-tab-badge")
+      expect(page).not_to have_field("source")
+      expect(page).not_to have_css(".mmb-instance-source-note")
     end
 
-    it "shows the upload form when the upload is chosen as the view" do
+    it "shows the upload form when the upload tab is chosen" do
       page = page_body(source: "upload")
 
-      expect(page).to have_checked_field("source_upload")
+      expect(page).to have_css("nav.adm-tabs a.adm-tab.active[href='#{tab_path('upload')}']")
       expect(page).to have_css("button", text: t_page("upload.submit"))
       expect(page).not_to have_field("dauertafel[kopfzeile]")
     end
@@ -190,12 +197,66 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
       expect(page_body).to have_text(t_page("changed_since_print"))
     end
 
-    it "offers the print file with its hint and the template for agencies" do
+    it "offers the print file with its hint and the template for agencies in the print section" do
+      section = page_body.find("section.mmb-instance-print")
+
+      expect(section).to have_css("h2", text: t_page("print"))
+      expect(section).to have_css("a[href='#{adm_mitmachbox_dauertafel_plate_pdf_path}']", text: t_page("plate_pdf"))
+      expect(section).to have_text(t_page("plate_pdf_text"))
+      expect(section).to have_css("a[href='#{adm_mitmachbox_dauertafel_template_pdf_path}']", text: t_page("template_pdf"))
+    end
+
+    it "puts the print section below the form, not with the preview" do
       page = page_body
 
-      expect(page).to have_css("a[href='#{adm_mitmachbox_dauertafel_plate_pdf_path}']", text: t_page("plate_pdf"))
-      expect(page).to have_text(t_page("plate_pdf_text"))
-      expect(page).to have_css("a[href='#{adm_mitmachbox_dauertafel_template_pdf_path}']", text: t_page("template_pdf"))
+      expect(page).to have_css(".kern-col-md-7 section.mmb-instance-print")
+      expect(page).not_to have_css(".kern-col-md-5 section.mmb-instance-print")
+    end
+
+    it "marks the design tab as in force and offers no switch while it is shown" do
+      page = page_body
+
+      expect(page).to have_css("a.adm-tab[href='#{tab_path('design')}'] .mmb-instance-tab-badge",
+                               text: t_page("source.current"))
+      expect(page).not_to have_css("a.adm-tab[href='#{tab_path('upload')}'] .mmb-instance-tab-badge")
+      expect(page).not_to have_css(".mmb-instance-source-note")
+    end
+
+    it "offers no switch on the upload tab before a plate is uploaded" do
+      page = page_body(source: "upload")
+
+      expect(page).not_to have_css(".mmb-instance-source-note")
+      expect(page).to have_text(t_page("upload.hint"))
+    end
+
+    it "offers to switch back to the design when the uploaded plate is in force" do
+      plate["source"] = "upload"
+      plate["plate_upload"] = { "filename" => "platte.pdf" }
+
+      page = page_body(source: "design")
+      note = page.find(".mmb-instance-source-note")
+
+      expect(page).to have_css("a.adm-tab[href='#{tab_path('upload')}'] .mmb-instance-tab-badge")
+      expect(note).to have_text(t_page("source.in_force_upload"))
+      expect(note).to have_css("form[action='#{adm_mitmachbox_dauertafel_path}'] input[name='source'][value='design']",
+                               visible: :all)
+      expect(note).to have_css("button", text: t_page("source.use_design"))
+    end
+
+    it "offers to use an uploaded plate while the design is in force" do
+      plate["plate_upload"] = { "filename" => "platte.pdf" }
+
+      note = page_body(source: "upload").find(".mmb-instance-source-note")
+
+      expect(note).to have_text(t_page("source.in_force_design"))
+      expect(note).to have_css("input[name='source'][value='upload']", visible: :all)
+      expect(note).to have_css("button", text: t_page("source.use_upload"))
+    end
+
+    it "puts the colours before the style, as on the Tafel tab of a phase" do
+      legends = page_body.all("form#mmb-instance-dauertafel-design legend").map(&:text)
+
+      expect(legends.first(2)).to eq [t_page("fields.brand_colors"), t_page("fields.template")]
     end
 
     it "lists design errors and print warnings escaped" do
@@ -791,8 +852,8 @@ describe "Adm Mitmachbox instance Dauertafel", type: :request do
     expect(page_body).to have_css("nav.adm-menu li.active", text: label)
   end
 
-  it "shows the intro" do
-    expect(page_body).to have_text(t_page("intro"))
+  it "shows the intro in the hint next to the title" do
+    expect(page_body).to have_css(".adm-hint__text", text: t_page("intro"))
   end
 
   describe "a projekt manager" do

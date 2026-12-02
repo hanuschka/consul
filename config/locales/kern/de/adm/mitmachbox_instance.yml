@@ -172,27 +172,30 @@ de:
           versendet: "versendet"
           storniert: "storniert"
       dauertafel:
-        intro: "Die feste Platte für alle Mitmachbox-Beteiligungen. Das Wechselfeld (Folie) gestalten Sie in der Phase im Tab „Tafel“."
+        intro: "Die feste Platte für alle Mitmachbox-Beteiligungen, das Wechselfeld gestalten Sie in der Phase im Tab „Tafel“."
         none: "Es gibt noch keine Dauertafel."
         source:
-          title: "Wie entsteht die Platte?"
-          hint: 'Gestalten: Vorlage, Farben, Texte und Logo stellen Sie hier ein, die Plattform setzt daraus die Platte. Hochladen: Eine Agentur liefert die fertige Platte als PDF, die Plattform prüft sie.'
           design: "Gestalten"
-          upload: "Fertige PDF hochladen"
+          upload: "Fertige PDF"
+          current: "gilt"
+          in_force_design: "Für die Platte gilt gerade die Gestaltung."
+          in_force_upload: "Für die Platte gilt gerade die hochgeladene PDF."
+          use_design: "Stattdessen gestalten"
+          use_upload: "Hochgeladene PDF verwenden"
         fields:
-          template: "Vorlage"
-          template_hint: 'Die Vorlage bestimmt Aufbau, Schrift und Wirkung der Platte. Die Folien der Projekte übernehmen Vorlage und Farben, damit Platte und Wechselfeld zusammenpassen.'
+          template: "Stil"
+          template_hint: 'Der Stil bestimmt Aufbau, Schrift und Wirkung der Platte, die Folien der Projekte übernehmen ihn.'
           palette: "Farbschema"
-          palette_hint: "Das Farbschema ergibt sich aus Vorlage und Markenfarben."
+          palette_hint: "Das Farbschema ergibt sich aus Stil und Farben."
           kopfzeile: "Kopfzeile"
           claim: "Claim"
           texts: 'Texte'
-          texts_hint: 'Kopfzeile und Claim stehen dauerhaft auf der Platte, für alle Beteiligungen gleich. Der Zähler unter jedem Feld zeigt, wie viele Zeichen die Vorlage zulässt.'
-          brand_colors: "Markenfarben"
-          brand_colors_hint: 'Haupt- und Zweitfarbe der Kommune als Hex-Wert, etwa aus dem Corporate Design. Zusammen mit der Vorlage ergibt sich daraus das Farbschema der Platte.'
+          texts_hint: 'Kopfzeile und Claim stehen dauerhaft auf der Platte, der Zähler zeigt, wie viele Zeichen der Stil zulässt.'
+          brand_colors: "Farben"
+          brand_colors_hint: 'Haupt- und Zweitfarbe der Kommune als Hex-Wert, etwa aus dem Corporate Design.'
         assets:
           title: "Logo und Bilder"
-          hint: 'Logo und Bilder als PNG, JPEG oder SVG bis 10 MB. Eine Datei geht sofort in die Platte ein und lädt die Seite neu, deshalb Änderungen oben vorher speichern.'
+          hint: 'PNG, JPEG oder SVG bis 10 MB; eine Datei geht sofort in die Platte ein, Änderungen oben deshalb vorher speichern.'
           role: "Verwendung"
           logo: "Logo"
           image: "Bild"
@@ -205,15 +208,17 @@ de:
         save: "Speichern"
         saved: "Gespeichert."
         preview: "Vorschau"
+        print: "Druck"
         plate_pdf: "Druckdatei der Platte (PDF)"
         plate_pdf_title: 'Druckdatei'
-        plate_pdf_text: 'Die druckfertige Platte für die Druckerei. Das Herunterladen zählt als Druck; ändert sich die Platte danach, erscheint bei der Vorschau ein Hinweis.'
+        plate_pdf_text: 'Für die Druckerei, das Herunterladen zählt als Druck.'
         template_pdf_title: 'Vorlage für Agenturen'
-        template_pdf_text: 'Für eine Agentur, die die Platte selbst gestaltet. Die fertige Datei kommt danach über „Fertige PDF hochladen“ auf die Plattform zurück.'
+        template_pdf_text: 'Für eine Agentur, die die Platte selbst gestaltet und über „Fertige PDF“ zurückgibt.'
         template_pdf: "Vorlage für Agenturen (PDF)"
         upload:
           submit: "Hochladen"
-          hint: 'Die Plattform prüft die PDF vor der Übernahme, das dauert bis zu zwei Minuten. Der Prüfbericht zeigt Beschnitt und Hinweise; eine abgelehnte Datei lässt die bisherige Platte stehen.'
+          hint: 'Die Plattform prüft die PDF bis zu zwei Minuten, danach gilt sie für die Platte; eine abgelehnte Datei ändert nichts.'
+          foils: "Die Folien der Projekte übernehmen Farben, Stil und Logo von hier."
           remove: "Upload entfernen"
           report: "Prüfbericht"
           checking: "Wird geprüft …"

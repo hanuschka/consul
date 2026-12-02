@@ -1,0 +1,21 @@
+<%# The files in rows like the print section of a phase: what it is, one sentence, the download. The
+    plate PDF is the print file, its download counts as the print; the template for agencies needs
+    no Dauertafel. `plate` is the payload or nil. %>
+<% scope = "adm.mitmachbox_instance.dauertafel" %>
+<% row = "adm/projekts/phases/mitmachbox_tafel/action_row" %>
+
+<hr class="kern-divider mb-5" aria-hidden="true" />
+
+<section class="mmb-instance-print" aria-labelledby="mmb-instance-dauertafel-print">
+  <h2 id="mmb-instance-dauertafel-print" class="kern-title kern-title--small fs-4 mb-3"><%= t("#{scope}.print") %></h2>
+  <% if plate %>
+    <%= render layout: row, locals: { title: t("#{scope}.plate_pdf_title"), text: t("#{scope}.plate_pdf_text") } do %>
+      <%= kern_link_button adm_mitmachbox_dauertafel_plate_pdf_path, text: t("#{scope}.plate_pdf"), icon: "download",
+            style: :secondary, data: { turbo: false } %>
+    <% end %>
+  <% end %>
+  <%= render layout: row, locals: { title: t("#{scope}.template_pdf_title"), text: t("#{scope}.template_pdf_text") } do %>
+    <%= kern_link_button adm_mitmachbox_dauertafel_template_pdf_path, text: t("#{scope}.template_pdf"), icon: "download",
+          style: :secondary, data: { turbo: false } %>
+  <% end %>
+</section>

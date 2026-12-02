@@ -1,4 +1,4 @@
-<%# Style, brand colours and (for a designed plate, `texts`) Kopfzeile and Claim, saved together. The
+<%# Brand colours, style and (for a designed plate, `texts`) Kopfzeile and Claim, saved together. The
     platform derives the colour scheme from style and brand colours; it is shown, not edited. Without
     Turbo: a refusal comes back as the rendered page (422), which Turbo Drive drops for a form. %>
 <% scope = "adm.mitmachbox_instance.dauertafel" %>
@@ -14,6 +14,38 @@
 
 <%= form_with url: adm_mitmachbox_dauertafel_path, method: :patch, id: "mmb-instance-dauertafel-design",
       class: "mb-5", data: { turbo: false } do %>
+  <fieldset class="kern-fieldset mb-5">
+    <legend class="<%= legend %>"><%= t("#{scope}.fields.brand_colors") %></legend>
+    <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.fields.brand_colors_hint") %></p>
+    <% %w[primary secondary].each do |key| %>
+      <div class="mb-3" data-controller="adm--mitmachbox-color">
+        <%= label_tag "dauertafel_#{key}", t("#{tafel_scope}.colors.#{key}"), class: "kern-label" %>
+        <div class="d-flex align-items-center gap-2">
+          <input type="color" value="<%= form_values[key].to_s.match?(/\A#\h{6}\z/) ? form_values[key] : "#000000" %>"
+                 aria-hidden="true" tabindex="-1"
+                 data-adm--mitmachbox-color-target="picker" data-action="input->adm--mitmachbox-color#pick">
+          <%= text_field_tag "dauertafel[#{key}]", form_values[key], id: "dauertafel_#{key}", placeholder: "#rrggbb",
+                maxlength: 7, class: "kern-form-input__input", style: "max-width: 10rem;",
+                data: { "adm--mitmachbox-color-target": "text", action: "input->adm--mitmachbox-color#type" } %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if swatches.any? %>
+      <div class="mt-4">
+        <p class="kern-label mb-1"><%= t("#{scope}.fields.palette") %></p>
+        <ul class="mmb-instance-palette" aria-label="<%= t("#{scope}.fields.palette") %>">
+          <% swatches.each do |hex| %>
+            <li><span class="mmb-instance-palette__swatch" style="background-color: <%= hex %>;" title="<%= hex %>"></span><span class="kern-body--small"><%= hex %></span></li>
+          <% end %>
+        </ul>
+        <p class="kern-body kern-body--small kern-body--muted mb-0"><%= t("#{scope}.fields.palette_hint") %></p>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+
   <%# Folded to the chosen template like the style on the Tafel tab of a phase; open while none is chosen. %>
   <fieldset class="kern-fieldset mb-5">
     <legend class="<%= legend %>"><%= t("#{scope}.fields.template") %></legend>
@@ -50,38 +82,6 @@
     <% else %>
       <%= hidden_field_tag "dauertafel[template]", form_values["template"], id: nil %>
       <%= render "adm/mitmachbox_instance/unavailable" %>
-    <% end %>
-  </fieldset>
-
-  <hr class="kern-divider mb-5" aria-hidden="true" />
-
-  <fieldset class="kern-fieldset mb-5">
-    <legend class="<%= legend %>"><%= t("#{scope}.fields.brand_colors") %></legend>
-    <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.fields.brand_colors_hint") %></p>
-    <% %w[primary secondary].each do |key| %>
-      <div class="mb-3" data-controller="adm--mitmachbox-color">
-        <%= label_tag "dauertafel_#{key}", t("#{tafel_scope}.colors.#{key}"), class: "kern-label" %>
-        <div class="d-flex align-items-center gap-2">
-          <input type="color" value="<%= form_values[key].to_s.match?(/\A#\h{6}\z/) ? form_values[key] : "#000000" %>"
-                 aria-hidden="true" tabindex="-1"
-                 data-adm--mitmachbox-color-target="picker" data-action="input->adm--mitmachbox-color#pick">
-          <%= text_field_tag "dauertafel[#{key}]", form_values[key], id: "dauertafel_#{key}", placeholder: "#rrggbb",
-                maxlength: 7, class: "kern-form-input__input", style: "max-width: 10rem;",
-                data: { "adm--mitmachbox-color-target": "text", action: "input->adm--mitmachbox-color#type" } %>
-        </div>
-      </div>
-    <% end %>
-
-    <% if swatches.any? %>
-      <div class="mt-4">
-        <p class="kern-label mb-1"><%= t("#{scope}.fields.palette") %></p>
-        <ul class="mmb-instance-palette" aria-label="<%= t("#{scope}.fields.palette") %>">
-          <% swatches.each do |hex| %>
-            <li><span class="mmb-instance-palette__swatch" style="background-color: <%= hex %>;" title="<%= hex %>"></span><span class="kern-body--small"><%= hex %></span></li>
-          <% end %>
-        </ul>
-        <p class="kern-body kern-body--small kern-body--muted mb-0"><%= t("#{scope}.fields.palette_hint") %></p>
-      </div>
     <% end %>
   </fieldset>
 

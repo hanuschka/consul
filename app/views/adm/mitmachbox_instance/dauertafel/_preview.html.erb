@@ -1,9 +1,8 @@
 <%# The preview the platform renders on request (it never counts as a print), loaded once per page
-    view; the saved state is the cache buster. The plate PDF is the print file: its download counts
-    as the print. The template for agencies needs no Dauertafel. `plate` is the payload or nil. %>
+    view; the saved state is the cache buster. The downloads are in the print section. `plate` is
+    the payload or nil. %>
 <% scope = "adm.mitmachbox_instance.dauertafel" %>
 <% tafel_scope = "adm.projekts.phases.mitmachbox_tafel" %>
-<% row = "adm/projekts/phases/mitmachbox_tafel/action_row" %>
 <%# Framed like the preview on the Tafel tab of a phase (round corners, hairline, shadow). %>
 <% frame = "overflow: hidden; background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 18%), 0 10px 22px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 22%);" %>
 
@@ -39,18 +38,4 @@
       </div>
     <% end %>
   <% end %>
-
-  <%# The files in rows like the print section of a phase: what it is, one sentence, the download. %>
-  <div class="mt-4">
-    <% if plate %>
-      <%= render layout: row, locals: { title: t("#{scope}.plate_pdf_title"), text: t("#{scope}.plate_pdf_text") } do %>
-        <%= kern_link_button adm_mitmachbox_dauertafel_plate_pdf_path, text: t("#{scope}.plate_pdf"), icon: "download",
-              style: :secondary, data: { turbo: false } %>
-      <% end %>
-    <% end %>
-    <%= render layout: row, locals: { title: t("#{scope}.template_pdf_title"), text: t("#{scope}.template_pdf_text") } do %>
-      <%= kern_link_button adm_mitmachbox_dauertafel_template_pdf_path, text: t("#{scope}.template_pdf"), icon: "download",
-            style: :secondary, data: { turbo: false } %>
-    <% end %>
-  </div>
 </section>

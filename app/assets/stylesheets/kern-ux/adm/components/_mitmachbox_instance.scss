@@ -8,6 +8,28 @@
   padding: 0.25rem;
 }
 
+// Dauertafel: the label on the tab of the way the plate is made now, and the
+// note offering to switch to the way of the tab shown.
+.mmb-instance-tab-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: middle;
+  color: #fff;
+  background: var(--kern-color-feedback-success, #2f7a1f);
+  border-radius: 999px;
+}
+
+.mmb-instance-source-note {
+  padding: 0.75rem 1rem;
+  background: oklch(0.97 0.01 var(--kern-darkblue-700-hue, 265.1));
+  border: 1px solid var(--kern-color-layout-border, #e4e7ec);
+  border-radius: var(--kern-metric-border-radius-large, 8px);
+}
+
 // The years as one bar in the look of the stat pills, above the year's figures.
 .mmb-instance-loan-stats .adm-dashboard__stat-pills {
   margin-bottom: 0;

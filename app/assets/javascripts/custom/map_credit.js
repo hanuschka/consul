@@ -53,9 +53,12 @@
       this.wrapper.appendChild(this.knob);
       this.wrapper.appendChild(this.line);
 
-      // A click on the knob must not set a marker on the map below it.
-      L.DomEvent.disableClickPropagation(this.wrapper);
-      L.DomEvent.disableScrollPropagation(this.wrapper);
+      // A click on the knob must not set a marker on the map below it. On a map of
+      // another library (custom/map_knobs.js) the knob stands beside what it listens to.
+      if (window.L) {
+        L.DomEvent.disableClickPropagation(this.wrapper);
+        L.DomEvent.disableScrollPropagation(this.wrapper);
+      }
     }
 
     bind() {

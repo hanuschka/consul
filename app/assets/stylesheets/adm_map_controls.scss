@@ -8,8 +8,9 @@ $dt-map-root: "body.kern-light";
 // custom/_1_variables.scss, which also sets up the pages of the citizens
 $small-tablet-viewport-start: 750px;
 
-// The hint cards speak in the font of the backend.
-$new-body-font-family: inherit;
+// The hint cards speak in the font of the backend. Not inherit: inside a map that is the
+// Helvetica of the map library.
+$new-body-font-family: var(--kern-typography-font-family-default, "Fira Sans"), sans-serif;
 
 @import "mixins/signs";
 @import "custom_new_design/components/map_controls";
@@ -19,7 +20,7 @@ body.kern-light {
   // drawing tools would win over ours without the root in front.
   @import "custom/leaflet_tool_icons";
 
-  .leaflet-container {
+  :is(.leaflet-container, .dt-map-knobbed) {
     // The colour of the instance, in the name the knobs know it by.
     --dt-brand: var(--brand-color, #004a83);
 

@@ -1,5 +1,5 @@
 import BaseAdapter from "./base_adapter"
-import { loadMapbox } from "../map_vendor_assets"
+import { loadLeafletStyles, loadMapbox } from "../map_vendor_assets"
 import { dotMarkerElement, getBrandColor, hexToRgba, MapPopup, numberOrDefault } from "./map_utils"
 
 /**
@@ -20,6 +20,8 @@ export default class MapboxAdapter extends BaseAdapter {
     this.defaultFeatureColor = this.getDefaultFeatureColor(this.adminEditor)
     this.featuresLimit = options.featuresLimit || 1
     this.draw = null
+    this.geocoder = null
+    this.knobs = null
     this.layerControl = null
     this.instructionOverlay = null
 
@@ -47,6 +49,10 @@ export default class MapboxAdapter extends BaseAdapter {
       this._geojsonLegends.forEach(legend => legend.remove())
       this._geojsonLegends = []
     }
+    if (this.knobs) {
+      this.knobs.release()
+      this.knobs = null
+    }
     if (this.map) {
       this.map.remove()
       this.map = null
@@ -61,6 +67,8 @@ export default class MapboxAdapter extends BaseAdapter {
    * Load Mapbox GL and all plugins asynchronously
    */
   loadScripts() {
+    loadLeafletStyles()
+
     return loadMapbox()
   }
 
@@ -84,10 +92,11 @@ export default class MapboxAdapter extends BaseAdapter {
       pitch: this.initialPitch,
       preserveDrawingBuffer: true,
       style: options.mapboxStyleId || "mapbox://styles/mapbox/streets-v12",
+      // The wheel and the fingers as on every map (custom/map_gestures.js).
       cooperativeGestures: true,
-      locale: {
+      locale: window.App?.MapGestures ? window.App.MapGestures.mapboxLocale() : {
         "ScrollZoomBlocker.CtrlMessage": "Zum Zoomen der Karte Strg + Scrollen verwenden",
-        "ScrollZoomBlocker.CmdMessage": "⌘ gedrückt halten und scrollen, um die Karte zu zoomen",
+        "ScrollZoomBlocker.CmdMessage": "Zum Zoomen der Karte ⌘ + Scrollen verwenden",
         "TouchPanBlocker.Message": "Zum Verschieben der Karte zwei Finger verwenden"
       }
     })
@@ -149,6 +158,7 @@ export default class MapboxAdapter extends BaseAdapter {
 
         const button = document.createElement("button")
         button.type = "button"
+        button.className = "mapbox-reset-view-control-button"
         button.innerHTML = '<span class="material-symbols-outlined">home</span>'
         button.title = "Ansicht zurücksetzen"
 
@@ -519,13 +529,14 @@ export default class MapboxAdapter extends BaseAdapter {
     const MapboxGeocoder = window.MapboxGeocoder
 
     if (MapboxGeocoder) {
-      this.map.addControl(new MapboxGeocoder({
+      this.geocoder = new MapboxGeocoder({
         accessToken: mapboxgl.accessToken,
         mapboxgl: mapboxgl,
         countries: "DE",
         marker: false,
         placeholder: "Nach Adresse suchen"
-      }), "top-left")
+      })
+      this.map.addControl(this.geocoder, "top-left")
 
       const searchInput = this.container.querySelector(".mapboxgl-ctrl-geocoder--input")
       if (searchInput) {
@@ -1069,6 +1080,26 @@ export default class MapboxAdapter extends BaseAdapter {
     }
 
     this.map.addControl(new SetCenterControl(), "top-right")
+  }
+
+  // The knobs of the redesigned pages in place of the controls of Mapbox, which stay
+  // in the page and do the work (app/assets/javascripts/custom/map_knobs.js). Layers
+  // and tools come with the loaded map, so the knobs wait for it as well.
+  arrangeControls() {
+    const look = window.App || {}
+
+    if (!look.MapKnobs || !look.MapKnobs.applies(this.container)) return
+
+    this.mapLoaded.then(() => {
+      if (!this.map || this.knobs) return
+
+      this.knobs = look.MapKnobs.mapbox({
+        element: this.container,
+        draw: this.draw,
+        geocoder: this.geocoder,
+        editable: Boolean(this.draw)
+      })
+    })
   }
 
   rearrangeEditingControls() {

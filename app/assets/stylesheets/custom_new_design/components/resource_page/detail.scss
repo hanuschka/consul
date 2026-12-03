@@ -395,6 +395,13 @@ body.custom-new-design main {
       max-width: calc(100vw - 28px);
     }
 
+    // A Mapbox map has its logo in that corner, and the logo has to stay in sight.
+    &:is(.dt-detail-place:has(.mapboxgl-map) *) {
+      @media (min-width: $small-tablet-viewport-start + 1) {
+        bottom: calc(6vh + 46px);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       animation: none;
     }

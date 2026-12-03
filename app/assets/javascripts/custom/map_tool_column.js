@@ -12,6 +12,7 @@
   // that follows the pointer rests while the pointer is on a control.
   //
   // The map itself is set up in maps/leaflet.js, which calls this once its tools exist.
+  // A map of another library gets the same column through custom/map_knobs.js.
   // The look lives in custom_new_design/components/map_controls.scss.
 
   // Where the knobs of the redesigned pages are in use: on the pages of the citizens and
@@ -42,6 +43,16 @@
   };
 
   let count = 0;
+
+  // A press on a control must not reach the map below it. Leaflet hears the presses on
+  // the whole map and has to be told; on a map of another library (custom/map_knobs.js)
+  // the controls stand beside what that library listens to.
+  const shield = (element) => {
+    if (!window.L) return;
+
+    L.DomEvent.disableClickPropagation(element);
+    L.DomEvent.disableScrollPropagation(element);
+  };
 
   // The name of a tool. custom/map_hints.js moves the titles of the controls into an
   // attribute of its own, so the name is looked up in both places.
@@ -123,8 +134,7 @@
       wrapper.appendChild(toolbar);
 
       // A click on the knob must not set a marker on the map below it.
-      L.DomEvent.disableClickPropagation(wrapper);
-      L.DomEvent.disableScrollPropagation(wrapper);
+      shield(wrapper);
 
       const group = { kind, label, wrapper, toggle, toolbar, icon, shown: null };
 
@@ -231,12 +241,13 @@
       button.setAttribute("aria-label", SEARCH_LABEL);
       button.setAttribute("aria-expanded", "false");
       container.appendChild(button);
-      L.DomEvent.disableClickPropagation(container);
+      shield(container);
       this.corner.insertBefore(container, this.corner.firstChild);
 
       this.searchKnob = button;
       this.searchInput = this.searchBar.querySelector("input");
-      this.searchReset = this.searchBar.querySelector("button.reset");
+      // The cross of the field: of the search of Leaflet, or of the search of Mapbox.
+      this.searchReset = this.searchBar.querySelector("button.reset, .mapboxgl-ctrl-geocoder--button");
 
       // An address is no text to proofread.
       if (this.searchInput) {
@@ -333,8 +344,7 @@
       element.parentNode.insertBefore(status, element.nextSibling);
 
       // A click on the bar must not set a point on the map below it.
-      L.DomEvent.disableClickPropagation(element);
-      L.DomEvent.disableScrollPropagation(element);
+      shield(element);
 
       this.bar = {
         element,
@@ -435,8 +445,10 @@
 
       rail.className = "dt-map-rail";
       container.insertBefore(rail, container.firstChild);
-      // A press there sets nothing; the map can still be moved from there.
-      L.DomEvent.on(rail, "click dblclick contextmenu", L.DomEvent.stopPropagation);
+      // A press there sets nothing; a Leaflet map can still be moved from there.
+      if (window.L) {
+        L.DomEvent.on(rail, "click dblclick contextmenu", L.DomEvent.stopPropagation);
+      }
 
       this.pointerOnControls = false;
 

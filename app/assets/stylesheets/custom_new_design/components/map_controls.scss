@@ -1,4 +1,4 @@
-// The controls of every Leaflet map on the pages of the citizens: round white buttons
+// The controls of every map on the pages of the citizens: round white buttons
 // without a frame, a soft shadow, thin signs in the colour of the text. Zooming in and out
 // share one pill, and so do the tools for drawing. Searching for an address is a pill at
 // the top centre. Everything else stands at the right edge.
@@ -14,14 +14,21 @@
 // - every map: the credits in the lower right corner, a line that folds into a small knob
 //   (custom/map_credit.js); the names of the knobs as hints beside them (custom/map_hints.js)
 // The strip of the detail page (resource_page/detail.scss) leaves out what it has no room for.
+//
+// A map that Leaflet does not draw (Mapbox, VirtualCity) gets the same knobs in the same
+// markup through custom/map_knobs.js (.dt-map-knobbed); what differs stands at the end.
 
 $dt-map-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 3px 10px rgba(0, 0, 0, 0.16);
 
 // Where the look applies. The backend sets a root of its own (adm_map_controls.scss).
 $dt-map-root: "body.custom-new-design" !default;
 
-#{$dt-map-root} .leaflet-container {
+#{$dt-map-root} :is(.leaflet-container, .dt-map-knobbed) {
   --dt-map-knob: 40px;
+
+  // Everything written on a map in the font of the house, not in the Helvetica the map
+  // libraries bring along: bars, hints, popups, the credits.
+  font-family: $new-body-font-family;
 
   @media (pointer: coarse), (max-width: $small-tablet-viewport-start) {
     --dt-map-knob: 44px;
@@ -524,7 +531,8 @@ $dt-map-root: "body.custom-new-design" !default;
     }
 
     // The choice of layers takes a row of its own and opens towards the middle of the map.
-    > .leaflet-control-layers {
+    > .leaflet-control-layers,
+    > .dt-map-layers {
       grid-column: 1 / -1;
       justify-self: end;
     }
@@ -545,7 +553,7 @@ $dt-map-root: "body.custom-new-design" !default;
     }
   }
 
-  &:not(:has(.leaflet-pm-toolbar)):has(.leaflet-top.leaflet-right > .leaflet-control-layers:not([style*="none"])) .leaflet-top.leaflet-left {
+  &:not(:has(.leaflet-pm-toolbar)):has(.leaflet-top.leaflet-right > :is(.leaflet-control-layers, .dt-map-layers):not([style*="none"])) .leaflet-top.leaflet-left {
     top: calc(14px + (var(--dt-map-knob) * 2) + 16px);
   }
 
@@ -1034,6 +1042,190 @@ $dt-map-root: "body.custom-new-design" !default;
   }
 }
 
+// A map that Leaflet does not draw, with the knobs of custom/map_knobs.js.
+#{$dt-map-root} .map_location.map.dt-map-knobbed {
+  // The controls of the map library stay in the page; the knobs press them.
+  .dt-map-native {
+    display: none !important;
+  }
+
+  // The choice of layers of a Mapbox map: a knob. Its list opens towards the middle of
+  // the map, like the tools of a map to draw on.
+  .dt-map-layers {
+    position: relative;
+    z-index: 801;
+    overflow: visible;
+
+    .control-button {
+      border-radius: 50%;
+    }
+
+    .mapbox-layer-control-dropdown {
+      top: 0;
+      right: calc(100% + 8px);
+      min-width: 220px;
+      margin: 0;
+      padding: 8px 0;
+      background: #fff;
+      border: 0;
+      border-radius: 14px;
+      box-shadow: $dt-map-shadow;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--dt-ink, #1b1f24);
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonText;
+      }
+    }
+
+    .mapbox-layer-select-section-title {
+      margin: 0 16px 4px;
+      padding: 4px 0 6px;
+      border-bottom: 1px solid var(--dt-line, #dde1e6);
+      font-size: 14.5px;
+      color: var(--dt-ink, #1b1f24);
+    }
+
+    .mapbox-layer-checkbox-label {
+      min-height: 36px;
+      margin: 0;
+      padding: 4px 16px;
+      font-size: 14.5px;
+      color: var(--dt-ink, #1b1f24);
+
+      input {
+        flex: 0 0 auto;
+        margin: 0 10px 0 0;
+      }
+
+      span {
+        white-space: normal;
+      }
+    }
+  }
+
+  // The address search of a Mapbox map, in the pill of the search of a Leaflet map.
+  .leaflet-control-container > .dt-map-geocoder {
+    .mapboxgl-ctrl-geocoder {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      background: #fff;
+      border-radius: calc(var(--dt-map-knob) / 2);
+      box-shadow: $dt-map-shadow;
+      font: inherit;
+      line-height: 1.35;
+      transition: none;
+
+      &:focus-within {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonText;
+      }
+    }
+
+    .mapboxgl-ctrl-geocoder--icon-search {
+      top: 50%;
+      left: 14px;
+      width: 18px;
+      height: 18px;
+      fill: var(--dt-muted, #5b6470);
+      transform: translateY(-50%);
+    }
+
+    .mapboxgl-ctrl-geocoder--input {
+      height: var(--dt-map-knob);
+      margin: 0;
+      padding: 0 40px 0 42px;
+      background: transparent;
+      border: 0;
+      border-radius: calc(var(--dt-map-knob) / 2);
+      box-shadow: none;
+      font-size: 16px;
+      color: var(--dt-ink, #1b1f24);
+
+      // With a mouse the size of the hints. Under a finger 16px: below that, phones
+      // zoom into the page as soon as the field is entered.
+      @media (hover: hover) and (pointer: fine) {
+        font-size: 14px;
+      }
+
+      // The ring is drawn around the whole pill.
+      &:focus {
+        outline: 0;
+        box-shadow: none;
+      }
+
+      &::placeholder {
+        color: var(--dt-muted, #5b6470);
+      }
+    }
+
+    .mapboxgl-ctrl-geocoder--pin-right > * {
+      top: 50%;
+      right: 6px;
+      transform: translateY(-50%);
+    }
+
+    .mapboxgl-ctrl-geocoder--button {
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background: transparent;
+      border-radius: 50%;
+
+      &[style*="block"] {
+        display: flex !important;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: -3px;
+      }
+    }
+
+    .mapboxgl-ctrl-geocoder--icon-close {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      fill: var(--dt-muted, #5b6470);
+    }
+
+    .mapboxgl-ctrl-geocoder--icon-loading {
+      width: 22px;
+      height: 22px;
+      margin: 0 6px 0 0;
+    }
+
+    .suggestions {
+      top: calc(100% + 6px);
+      border-radius: 14px;
+      box-shadow: $dt-map-shadow;
+      font-size: 14.5px;
+      line-height: 1.35;
+
+      > li > a {
+        padding: 9px 16px;
+        color: var(--dt-ink, #1b1f24);
+      }
+
+      // A long address runs over a second line instead of being cut.
+      .mapboxgl-ctrl-geocoder--suggestion-title,
+      .mapboxgl-ctrl-geocoder--suggestion-address {
+        overflow: visible;
+        text-overflow: clip;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+}
+
 // A map to draw on is a field of its form. Frame and height are those of the proposal form,
 // in every module (budget investments, deficiency reports, ideas, offers, points of interest).
 // The larger view (.expanded) keeps the height of the window.
@@ -1047,5 +1239,70 @@ body.custom-new-design main .map_location.map[data-editable="true"] {
 @media (min-width: 851px) {
   body.custom-new-design main .map_location.map[data-editable="true"]:not(.expanded) {
     height: 440px;
+  }
+}
+
+// The hint across a map when the wheel alone or one finger would move it
+// (custom/map_gestures.js): one look on a map of Leaflet, of Mapbox and of VirtualCity.
+@mixin dt-map-gesture-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-family: $new-body-font-family;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+
+  @media (max-width: $small-tablet-viewport-start) {
+    font-size: 1.125rem;
+  }
+}
+
+// Leaflet and Mapbox have a hint of their own; it gets the same look.
+#{$dt-map-root} {
+  .leaflet-container::after,
+  .mapboxgl-scroll-zoom-blocker,
+  .mapboxgl-touch-pan-blocker {
+    @include dt-map-gesture-hint;
+  }
+
+  // Mapbox sets the size of its hint in the element itself, after the width of the map.
+  .mapboxgl-scroll-zoom-blocker,
+  .mapboxgl-touch-pan-blocker {
+    font-size: 1.375rem !important;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      font-size: 1.125rem !important;
+    }
+  }
+}
+
+// VirtualCity has none; custom/map_gestures.js puts this one in.
+.dt-map-gesture-hint {
+  @include dt-map-gesture-hint;
+  position: absolute;
+  inset: 0;
+  z-index: 461;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0s 0.3s;
+
+  &.-shown {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &.-shown {
+      transition: none;
+    }
   }
 }

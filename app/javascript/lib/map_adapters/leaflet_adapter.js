@@ -117,8 +117,12 @@ export default class LeafletAdapter extends BaseAdapter {
     this.initialCenter = center
     this.initialZoom = options.zoom
 
+    // The wheel and the fingers as on every map (custom/map_gestures.js).
+    const gestures = window.App?.MapGestures
+
     this.map = L.map(container, {
       gestureHandling: options.gestureHandling !== false,
+      ...(gestures ? { gestureHandlingOptions: gestures.leaflet() } : {}),
       maxZoom: window.App.MapZoom.MAX,
       zoomControl: false
     }).setView(center, options.zoom)

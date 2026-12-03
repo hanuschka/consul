@@ -29,14 +29,14 @@ en:
             open: Open
             confirmation: Confirmation
             codes: Participation codes
-          protection_confirmation_hint: Answers from signed-in people are counted; depending on the setting, only verified ones.
+          protection_confirmation_hint: Answers from signed-in people are counted.
           protection_count_unconfirmed: Also count unconfirmed answers
           protection_count_unconfirmed_on: Unconfirmed answers are counted
+          protection_count_unconfirmed_hint: Answers without a confirmation or code count in the results too, otherwise only confirmed ones.
           confirmation_title: Who counts as confirmed
-          confirmation_text: "Sets which accounts count at the Confirmation level: all registered accounts or only verified ones. The choice applies to answers from signed-in people."
           confirmation_levels:
-            registered: registered
-            verified: verified
+            registered: Registered accounts
+            verified: Verified accounts only
           codes_title: Participation codes
           codes_text: With a code, one person can take part once. Download the codes as a PDF and hand them out. Batches from which no code has been used yet can be deleted again.
           codes_summary: "%{total} codes, %{used} used (box %{device}, online %{web})"

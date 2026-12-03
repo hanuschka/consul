@@ -110,6 +110,7 @@ en:
           verify: Your answer only counts once your account is verified.
           sign_in: Sign in so that your answer is counted.
         verify_link: Verify my account
+        sign_in_link: Sign in
         language_label: Language
         machine_note: Machine translated
         language_change: Change language

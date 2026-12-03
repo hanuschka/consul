@@ -161,8 +161,38 @@ describe "Adm Mitmachbox settings tab", type: :request do
       expect(page).to have_field("Offen", type: "radio")
       expect(page).to have_field("Bestätigung", type: "radio")
       expect(page).to have_field("Teilnahmecodes", type: "radio")
-      expect(page).to have_field("Unbestätigte Antworten mitzählen", type: "checkbox")
-      expect(page).to have_text("Gezählt werden Antworten von angemeldeten Personen; je nach Einstellung nur verifizierte.")
+      expect(page).to have_field("Unbestätigte Antworten mitzählen", type: "checkbox", visible: :all)
+      expect(page).to have_text("Gezählt werden Antworten angemeldeter Personen.")
+      hint = "Auch Antworten ohne Bestätigung oder Code zählen im Ergebnis, sonst nur bestätigte."
+      expect(page).to have_css("#count_unconfirmed_hint", visible: :all, text: hint)
+    end
+
+    # The script shows each wrapper only for the levels in its data-show-for.
+    def wrapper(page, field)
+      page.find_field(field, visible: :all).ancestor("[data-show-for]", visible: :all)
+    end
+
+    {
+      "open" => { stage: true, count: true },
+      "confirmation" => { stage: false, count: false },
+      "codes" => { stage: true, count: false }
+    }.each do |level, hidden|
+      context "with the protection on #{level}" do
+        let(:protection) { level }
+
+        shown = ->(off) { off ? "hidden" : "shown" }
+
+        it "renders the stage #{shown.call(hidden[:stage])}, the counting #{shown.call(hidden[:count])}" do
+          page = tab
+          stage = wrapper(page, "Registrierte Konten")
+          count = wrapper(page, "Unbestätigte Antworten mitzählen")
+
+          expect(stage["data-show-for"]).to eq "confirmation"
+          expect(stage["hidden"].nil?).to be !hidden[:stage]
+          expect(count["data-show-for"]).to eq "confirmation codes"
+          expect(count["hidden"].nil?).to be !hidden[:count]
+        end
+      end
     end
 
     it "checks the current level" do
@@ -238,7 +268,8 @@ describe "Adm Mitmachbox settings tab", type: :request do
 
         expect(page).to have_css("form[action='#{mitmachbox_protection_adm_projekts_phase_path(projekt_phase)}']")
         expect(page).to have_field("Offen", type: "radio", disabled: false)
-        expect(page).to have_field("Unbestätigte Antworten mitzählen", type: "checkbox", disabled: false)
+        expect(page).to have_field("Unbestätigte Antworten mitzählen", type: "checkbox", disabled: false,
+                                                                         visible: :all)
         expect(page).to have_css("button", text: "Speichern")
         expect(page).not_to have_text("Der Schutz lässt sich nur ändern, solange die Umfrage nicht läuft.")
       end
@@ -288,56 +319,94 @@ describe "Adm Mitmachbox settings tab", type: :request do
   end
 
   describe "confirmation basis" do
-    context "with the protection on confirmation" do
-      let(:protection) { "confirmation" }
+    let(:protection) { "confirmation" }
+    let(:protection_path) { mitmachbox_protection_adm_projekts_phase_path(projekt_phase) }
 
-      it "offers registered and verified, registered by default" do
-        page = tab
+    def save_protection(level, stage)
+      patch protection_path,
+            params: { duplicate_protection: level, count_unconfirmed: "0", confirmation_level: stage }
+    end
 
-        expect(page).to have_checked_field("registriert")
-        expect(page).to have_field("verifiziert", type: "radio")
-      end
+    it "asks under Bestätigung, in the same form, which accounts count, registered by default" do
+      form = tab.find("form[action='#{protection_path}']")
 
-      it "persists the choice in the phase setting" do
-        patch mitmachbox_confirmation_level_adm_projekts_phase_path(projekt_phase), params: { confirmation_level: "verified" }
+      stage = form.find("[data-show-for='confirmation'] fieldset", text: "Wer gilt als bestätigt")
+      expect(stage).to have_checked_field("Registrierte Konten", visible: :all)
+      expect(stage).to have_field("Nur verifizierte Konten", type: "radio", visible: :all)
+      expect(tab).to have_css("form button", text: "Speichern", count: 1)
+    end
 
-        expect(confirmation_value).to eq "verified"
-        expect(projekt_phase.reload.confirmation_level).to eq "verified"
-        expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
-      end
+    it "saves the stage together with the protection" do
+      save_protection("confirmation", "verified")
 
-      it "shows the saved choice" do
-        projekt_phase.settings.find_by!(key: "feature.mitmachbox.confirmation_level").update!(value: "verified")
+      expect(surveys).to have_received(:update_protection)
+        .with(survey_id, duplicate_protection: "confirmation", count_unconfirmed: false)
+      expect(confirmation_value).to eq "verified"
+      expect(projekt_phase.reload.confirmation_level).to eq "verified"
+      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
+    end
 
-        expect(tab).to have_checked_field("verifiziert")
-      end
+    it "shows the saved choice" do
+      projekt_phase.settings.find_by!(key: "feature.mitmachbox.confirmation_level").update!(value: "verified")
 
-      it "ignores an unknown value" do
-        patch mitmachbox_confirmation_level_adm_projekts_phase_path(projekt_phase), params: { confirmation_level: "bogus" }
+      expect(tab).to have_checked_field("Nur verifizierte Konten", visible: :all)
+    end
 
-        expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
+    it "keeps the stage when another level is saved" do
+      save_protection("codes", "verified")
 
-        expect(confirmation_value).not_to eq "bogus"
-        expect(projekt_phase.reload.confirmation_level).to eq "registered"
-      end
+      expect(projekt_phase.reload.confirmation_level).to eq "registered"
+    end
 
-      it "creates the setting for a phase that predates it" do
-        projekt_phase.settings.where(key: "feature.mitmachbox.confirmation_level").delete_all
+    it "sends nothing for an unknown stage" do
+      save_protection("confirmation", "bogus")
 
-        expect(tab).to have_checked_field("registriert")
-        patch mitmachbox_confirmation_level_adm_projekts_phase_path(projekt_phase), params: { confirmation_level: "verified" }
+      expect(surveys).not_to have_received(:update_protection)
+      expect(confirmation_value).not_to eq "bogus"
+      expect(projekt_phase.reload.confirmation_level).to eq "registered"
+      expect(response).to redirect_to(mitmachbox_settings_adm_projekts_phase_path(projekt_phase))
+    end
 
-        expect(confirmation_value).to eq "verified"
+    it "keeps the stage when the platform refuses the protection" do
+      allow(surveys).to receive(:update_protection).and_raise(platform_error("duplicate_protection_locked"))
+
+      save_protection("confirmation", "verified")
+
+      expect(projekt_phase.reload.confirmation_level).to eq "registered"
+    end
+
+    it "creates the setting for a phase that predates it" do
+      projekt_phase.settings.where(key: "feature.mitmachbox.confirmation_level").delete_all
+
+      expect(tab).to have_checked_field("Registrierte Konten", visible: :all)
+      save_protection("confirmation", "verified")
+
+      expect(confirmation_value).to eq "verified"
+    end
+
+    it "has no form of its own any more" do
+      expect(tab).to have_css("form[action='#{protection_path}']", count: 1)
+      expect(tab).not_to have_text("Bestimmt, welche Konten bei der Stufe Bestätigung zählen")
+    end
+
+    context "when the survey is running" do
+      let(:locked) { true }
+
+      it "shows the stage read-only beside the protection" do
+        projekt_phase.settings.find_by!(key: "feature.mitmachbox.confirmation_level")
+                     .update!(value: "verified")
+
+        expect(tab).to have_css("p.kern-body", text: "Wer gilt als bestätigt: Nur verifizierte Konten")
+        expect(tab).not_to have_field("Nur verifizierte Konten", visible: :all)
       end
     end
 
-    %w[open codes].each do |level|
-      context "with the protection on #{level}" do
-        let(:protection) { level }
+    context "when the survey is running on codes" do
+      let(:locked) { true }
+      let(:protection) { "codes" }
 
-        it "hides the choice" do
-          expect(tab).not_to have_field("verifiziert")
-        end
+      it "does not name a stage" do
+        expect(tab).not_to have_text("Wer gilt als bestätigt")
       end
     end
 

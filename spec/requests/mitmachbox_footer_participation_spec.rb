@@ -792,14 +792,19 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       expect(hint).to be_nil
     end
 
-    it "asks an anonymous visitor to sign in" do
-      expect(hint.text).to include(phase_t("confirmation_hint.sign_in"))
+    it "asks an anonymous visitor to sign in, with a link" do
+      note = hint
+
+      expect(note.text).to include(phase_t("confirmation_hint.sign_in"))
+      expect(note.at_css("a[href='#{new_user_session_path}']").text).to eq(phase_t("sign_in_link"))
     end
 
-    it "asks a guest to sign in" do
+    # A guest is signed in already: the sign-in page would only send it back.
+    it "asks a guest to sign in, without the link" do
       login_as(create(:user, guest: true))
 
       expect(hint.text).to include(phase_t("confirmation_hint.sign_in"))
+      expect(hint.at_css("a[href='#{new_user_session_path}']")).to be_nil
     end
   end
 

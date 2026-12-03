@@ -295,6 +295,9 @@ application.register("shared--dropdown-select-menu", SharedDropdownSelectMenuCon
 import AdmMitmachboxConditionController from "./adm/mitmachbox_condition_controller"
 application.register("adm--mitmachbox-condition", AdmMitmachboxConditionController)
 
+import AdmMitmachboxProtectionController from "./adm/mitmachbox_protection_controller"
+application.register("adm--mitmachbox-protection", AdmMitmachboxProtectionController)
+
 import AdmMitmachboxBoxController from "./adm/mitmachbox_box_controller"
 application.register("adm--mitmachbox-box", AdmMitmachboxBoxController)
 

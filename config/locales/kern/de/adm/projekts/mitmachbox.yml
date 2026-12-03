@@ -29,14 +29,14 @@ de:
             open: Offen
             confirmation: Bestätigung
             codes: Teilnahmecodes
-          protection_confirmation_hint: Gezählt werden Antworten von angemeldeten Personen; je nach Einstellung nur verifizierte.
+          protection_confirmation_hint: Gezählt werden Antworten angemeldeter Personen.
           protection_count_unconfirmed: Unbestätigte Antworten mitzählen
           protection_count_unconfirmed_on: Unbestätigte Antworten zählen mit
+          protection_count_unconfirmed_hint: Auch Antworten ohne Bestätigung oder Code zählen im Ergebnis, sonst nur bestätigte.
           confirmation_title: Wer gilt als bestätigt
-          confirmation_text: "Bestimmt, welche Konten bei der Stufe Bestätigung zählen: alle registrierten Konten oder nur verifizierte. Die Auswahl gilt für Antworten angemeldeter Personen."
           confirmation_levels:
-            registered: registriert
-            verified: verifiziert
+            registered: Registrierte Konten
+            verified: Nur verifizierte Konten
           codes_title: Teilnahmecodes
           codes_text: Mit einem Code kann eine Person einmal teilnehmen. Laden Sie die Codes als PDF herunter und geben Sie sie aus. Stapel, aus denen noch kein Code verwendet wurde, lassen sich wieder löschen.
           codes_summary: "%{total} Codes, davon %{used} verwendet (Box %{device}, online %{web})"

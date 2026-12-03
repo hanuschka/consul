@@ -64,7 +64,6 @@ namespace :adm do
         patch :mitmachbox_box_participation
         get :mitmachbox_preview
         patch :mitmachbox_protection
-        patch :mitmachbox_confirmation_level
         post :mitmachbox_access_codes
         delete :mitmachbox_access_code_batch
         get :mitmachbox_access_code_pdf

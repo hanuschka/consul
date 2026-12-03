@@ -17,8 +17,7 @@ module Adm::Projekts::MitmachboxPhaseActions
   MITMACHBOX_PUBLISH_CHANGED_TEXT_LENGTH = 80
   # The actions that save a setting of the settings tab: a platform error in
   # them lands back there, every other one on the overview.
-  MITMACHBOX_SETTINGS_ACTIONS = %w[mitmachbox_box_participation mitmachbox_protection
-                                   mitmachbox_confirmation_level mitmachbox_access_codes
+  MITMACHBOX_SETTINGS_ACTIONS = %w[mitmachbox_box_participation mitmachbox_protection mitmachbox_access_codes
                                    mitmachbox_access_code_batch mitmachbox_access_code_pdf].freeze
 
   def mitmachbox_overview
@@ -112,39 +111,33 @@ module Adm::Projekts::MitmachboxPhaseActions
     end
   end
 
+  # With "confirmation" also which accounts count as confirmed: Consul-side
+  # only, a phase setting, saved once the platform took the protection.
   def mitmachbox_protection
     authorize_phase(:update?)
     level = params[:duplicate_protection]
+    stage = params[:confirmation_level] if level == "confirmation"
 
     unless MITMACHBOX_DUPLICATE_PROTECTION_LEVELS.include?(level)
       redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
         alert: t("adm.projekts.mitmachbox.errors.invalid_duplicate_protection") and return
     end
 
-    mitmachbox_client.surveys.update_protection(@projekt_phase.mitmachbox_survey_id,
-                                                duplicate_protection: level,
-                                                count_unconfirmed: params[:count_unconfirmed] == "1")
-    # The citizen form reads the protection from the cached survey.
-    Mitmachbox::PublicSurveyService.expire!(@projekt_phase.mitmachbox_survey_id)
-
-    redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
-      notice: t("adm.projekts.mitmachbox.survey.settings_saved")
-  end
-
-  # Consul-side only: which accounts the "confirmation" protection treats as
-  # confirmed. Lives in a phase setting, not on the platform.
-  def mitmachbox_confirmation_level
-    authorize_phase(:update?)
-    level = params[:confirmation_level]
-
-    unless ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVELS.include?(level)
+    if stage && ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVELS.exclude?(stage)
       redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
         alert: t("adm.projekts.mitmachbox.errors.generic") and return
     end
 
-    @projekt_phase.settings
-      .find_or_initialize_by(key: ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVEL_KEY)
-      .update!(value: level)
+    mitmachbox_client.surveys.update_protection(@projekt_phase.mitmachbox_survey_id,
+                                                duplicate_protection: level,
+                                                count_unconfirmed: params[:count_unconfirmed] == "1")
+    if stage
+      @projekt_phase.settings
+        .find_or_initialize_by(key: ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVEL_KEY)
+        .update!(value: stage)
+    end
+    # The citizen form reads the protection from the cached survey.
+    Mitmachbox::PublicSurveyService.expire!(@projekt_phase.mitmachbox_survey_id)
 
     redirect_to mitmachbox_settings_adm_projekts_phase_path(@projekt_phase),
       notice: t("adm.projekts.mitmachbox.survey.settings_saved")

@@ -24,9 +24,7 @@
       <% end %>
       <%= render "adm/projekts/phases/mitmachbox_overview/protection" %>
       <% protection = @survey.dig("project", "duplicate_protection") %>
-      <% if protection == "confirmation" %>
-        <%= render "adm/projekts/phases/mitmachbox_overview/confirmation_level" %>
-      <% elsif protection == "codes" %>
+      <% if protection == "codes" %>
         <%= render "adm/projekts/phases/mitmachbox_overview/access_codes" %>
       <% end %>
     </section>

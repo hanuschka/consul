@@ -57,6 +57,8 @@
             <%= t("custom.projekt_phases.mitmachbox_phase.confirmation_hint.#{@mitmachbox_confirmation_hint}") %>
             <% if @mitmachbox_confirmation_hint == "verify" %>
               <%= link_to t("custom.projekt_phases.mitmachbox_phase.verify_link"), verification_path %>
+            <% elsif current_user.nil? %>
+              <%= link_to t("custom.projekt_phases.mitmachbox_phase.sign_in_link"), new_user_session_path %>
             <% end %>
           </div>
         <% end %>

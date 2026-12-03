@@ -138,7 +138,14 @@ export const MapPopup = {
 
     // Image
     if (data.image_url) {
-      popupHtml += `<img class="resource-map-popup-image" src="${data.image_url}" />`
+      if (data.cover_video === true) {
+        popupHtml += '<span style="position:relative;display:block;">'
+        popupHtml += `<img class="resource-map-popup-image" src="${data.image_url}" />`
+        popupHtml += '<span class="material-symbols-outlined" aria-hidden="true" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-size:32px;pointer-events:none;">play_arrow</span>'
+        popupHtml += "</span>"
+      } else {
+        popupHtml += `<img class="resource-map-popup-image" src="${data.image_url}" />`
+      }
     }
 
     // Labels and sentiments

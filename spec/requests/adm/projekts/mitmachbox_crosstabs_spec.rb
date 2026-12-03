@@ -359,12 +359,12 @@ describe "Mitmachbox cross tabs of a phase", type: :request do
     it "answers too_many_pinned_crosstabs with the general text when the platform reported no limit" do
       allow(reports_resource).to receive(:find).and_return(platform_report.merge("settings" => {}))
       allow(reports_resource).to receive(:pin_crosstabs).and_raise(
-        Mitmachbox::ValidationError.new(http_status: 422, api_code: "too_many_pinned_crosstabs", api_message: "English")
+        Mitmachbox::ValidationError.new(http_status: 422, api_code: "too_many_pinned_crosstabs", api_message: "Zu viele")
       )
 
       pin
 
-      expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.validation", locale: :de, message: "English")
+      expect(flash[:alert]).to eq I18n.t("adm.projekts.mitmachbox.errors.validation", locale: :de, message: "Zu viele")
     end
 
     it "answers another failure of the PUT with the general text of the error" do

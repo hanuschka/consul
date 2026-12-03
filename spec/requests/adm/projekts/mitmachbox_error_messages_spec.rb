@@ -278,6 +278,37 @@ describe "Adm Mitmachbox error messages", type: :request do
     expect(message_for("something_new")).to include("platform text")
   end
 
+  describe "the platform's own message in the status-based text" do
+    def raw_message_for(text, klass = Mitmachbox::ValidationError, locale: :de)
+      I18n.with_locale(locale) do
+        handler.send(:mitmachbox_error_message, klass.new(api_code: "unprocessable_entity", api_message: text))
+      end
+    end
+
+    it "keeps a German message" do
+      expect(raw_message_for("Die Beteiligung ist beendet."))
+        .to eq "Die Eingaben wurden von der Mitmachbox-Plattform nicht akzeptiert: Die Beteiligung ist beendet."
+      expect(raw_message_for("Es gibt nichts zu veröffentlichen.", Mitmachbox::ConflictError))
+        .to eq "Die Aktion ist derzeit nicht möglich: Es gibt nichts zu veröffentlichen."
+    end
+
+    it "leaves out an English message in the German text" do
+      ["Title can't be blank", "Open answer is already set on another option of this question",
+       "Device is retired"].each do |text|
+        expect(raw_message_for(text)).to eq "Die Eingaben wurden von der Mitmachbox-Plattform nicht akzeptiert."
+      end
+      expect(raw_message_for("Record already exists", Mitmachbox::ConflictError))
+        .to eq "Die Aktion ist derzeit nicht möglich."
+    end
+
+    it "keeps an English message in the English text and leaves out a German one" do
+      expect(raw_message_for("Title can't be blank", locale: :en))
+        .to eq "The input was not accepted by the Mitmachbox platform: Title can't be blank"
+      expect(raw_message_for("Die Beteiligung ist beendet.", locale: :en))
+        .to eq "The input was not accepted by the Mitmachbox platform."
+    end
+  end
+
   it "has an English text for every new code" do
     I18n.with_locale(:en) do
       %w[survey_not_started translations_incomplete project_archived invalid_project foreign_project

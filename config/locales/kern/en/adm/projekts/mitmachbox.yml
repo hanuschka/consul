@@ -822,6 +822,8 @@ en:
           not_found: The requested record was not found on the Mitmachbox platform.
           conflict: "This action is currently not possible: %{message}"
           validation: "The input was not accepted by the Mitmachbox platform: %{message}"
+          conflict_plain: This action is currently not possible.
+          validation_plain: The input was not accepted by the Mitmachbox platform.
           generic: An error occurred while communicating with the Mitmachbox platform.
           branch_order: "This order cannot be saved: a follow-up question must come after the question that branches to it."
           condition_order: "This order cannot be saved: a question with a display condition must come after the question it depends on."

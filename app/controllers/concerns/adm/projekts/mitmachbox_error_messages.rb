@@ -103,9 +103,9 @@ module Adm::Projekts::MitmachboxErrorMessages
       when Mitmachbox::NotFoundError
         t("adm.projekts.mitmachbox.errors.not_found")
       when Mitmachbox::ConflictError
-        t("adm.projekts.mitmachbox.errors.conflict", message: error.api_message)
+        text_with_platform_message("conflict", error.api_message)
       when Mitmachbox::ValidationError
-        t("adm.projekts.mitmachbox.errors.validation", message: error.api_message)
+        text_with_platform_message("validation", error.api_message)
       else
         t("adm.projekts.mitmachbox.errors.generic")
       end
@@ -151,10 +151,39 @@ module Adm::Projekts::MitmachboxErrorMessages
 
     # The platform has no code of its own for a second free-text option: it
     # answers with a plain record validation on the open_answer attribute.
+    # Its only other refusal there is the rating question, and Consul never
+    # sends open_answer for one (MitmachboxOptionsController), so any message
+    # on that attribute means the second option, whatever its wording.
     def second_open_answer?(error)
       return false unless error.is_a?(Mitmachbox::ValidationError)
 
       messages = error.details.is_a?(Hash) ? Array(error.details["open_answer"]) : []
-      messages.any? { |message| message.to_s.include?("already set") }
+      messages.any?(&:present?)
+    end
+
+    # Words that tell a German platform message from an English one. The
+    # platform writes most of its own messages in German, but Rails' record
+    # validations and some older ones come in English.
+    GERMAN_WORDS = /[äöüß]|\b(der|die|das|den|dem|des|nicht|bitte|ist|sind|ein|eine|einen|es|gibt|noch|kann|
+                    wurde|und|mit|für|zuerst|kein|keine|sie|schon|zu)\b/xi
+    ENGLISH_WORDS = /\b(the|is|are|was|a|of|this|that|cannot|can't|must|already|only|first|be|has|not|no|to|
+                     on|and|with|for|yet|exists)\b/xi
+
+    # The status-based text with the platform's own message, when that message
+    # is in the admin's language; otherwise the same text without it, rather
+    # than an English sentence inside a German one (or the other way round).
+    def text_with_platform_message(key, message)
+      return t("adm.projekts.mitmachbox.errors.#{key}", message: message) if message_in_locale?(message.to_s)
+
+      t("adm.projekts.mitmachbox.errors.#{key}_plain")
+    end
+
+    # A message without telling words counts as German, the platform's
+    # language; it is left out only when English words outnumber German ones.
+    def message_in_locale?(message)
+      return false if message.strip.empty?
+
+      english = message.scan(ENGLISH_WORDS).size > message.scan(GERMAN_WORDS).size
+      I18n.locale.to_s.start_with?("en") ? english : !english
     end
 end

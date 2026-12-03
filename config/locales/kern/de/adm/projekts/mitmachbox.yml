@@ -833,6 +833,8 @@ de:
           not_found: Der angeforderte Datensatz wurde auf der Mitmachbox-Plattform nicht gefunden.
           conflict: "Die Aktion ist derzeit nicht möglich: %{message}"
           validation: "Die Eingaben wurden von der Mitmachbox-Plattform nicht akzeptiert: %{message}"
+          conflict_plain: Die Aktion ist derzeit nicht möglich.
+          validation_plain: Die Eingaben wurden von der Mitmachbox-Plattform nicht akzeptiert.
           generic: Bei der Kommunikation mit der Mitmachbox-Plattform ist ein Fehler aufgetreten.
           branch_order: "Die Reihenfolge kann so nicht gespeichert werden: Eine Folgefrage muss hinter der Frage liegen, die auf sie verzweigt."
           condition_order: "Die Reihenfolge kann so nicht gespeichert werden: Eine Frage mit Anzeigebedingung muss hinter der Frage liegen, von der sie abhängt."

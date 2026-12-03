@@ -224,6 +224,20 @@ describe "Adm Mitmachbox editor flags", type: :request do
       end
     end
 
+    it "explains a second free-text option whatever words the platform uses" do
+      allow(options_resource).to receive(:create).and_raise(
+        Mitmachbox::ValidationError.new(
+          http_status: 422, api_code: "unprocessable_entity",
+          api_message: "Freitext ist bei einer anderen Option dieser Frage schon gesetzt",
+          details: { "open_answer" => ["ist bei einer anderen Option dieser Frage schon gesetzt"] }
+        )
+      )
+
+      alert = alert_after { post options_path(1), params: option_params(open_answer: "1") }
+
+      expect(alert).to eq label_for("errors.single_open_answer")
+    end
+
     it "explains a second free-text option" do
       allow(options_resource).to receive(:create).and_raise(
         Mitmachbox::ValidationError.new(

@@ -20,15 +20,15 @@ App.Utils = {
   },
 
   markerIconHTML(color, iconClass, title) {
-    color = color || App.Utils.getBrandColor();
-    iconClass = iconClass || "circle";
-    title = title || "Kartenmarkierung";
+    color = App.MapPopup.cssColor(color) || App.Utils.getBrandColor();
+    iconClass = App.MapPopupCard.iconName(iconClass);
+    title = App.MapPopupCard.escapeHtml(title || "Kartenmarkierung");
 
     return '<div class="map-icon icon-' + iconClass + '" role="img" aria-label="' + title + '" style="background-color: ' + color + '"></div>';
   },
 
   getMasterportalDotMarker(color) {
-    color = color || App.Utils.getBrandColor();
+    color = App.MapPopup.cssColor(color) || App.Utils.getBrandColor();
     const size = 20;
     const half = size / 2;
     const title = "Masterportal-Pin";

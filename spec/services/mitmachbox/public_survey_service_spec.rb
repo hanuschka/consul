@@ -116,11 +116,29 @@ describe Mitmachbox::PublicSurveyService do
     expect(Mitmachbox::PublicSurveyService.call(projekt_phase)).to be_nil
   end
 
-  it "does not cache a failed lookup" do
-    allow(surveys).to receive(:find).and_raise(Mitmachbox::Error, "boom")
+  it "asks the platform with short timeouts, so a hanging platform does not hold the page" do
+    Mitmachbox::PublicSurveyService.call(projekt_phase)
+
+    expect(Mitmachbox::Client).to have_received(:new).with(open_timeout: 2, read_timeout: 5)
+  end
+
+  it "remembers a failed lookup for a minute instead of asking again on every page view" do
+    allow(surveys).to receive(:find).and_raise(Mitmachbox::ConnectionError, "timeout")
+    2.times { expect(Mitmachbox::PublicSurveyService.call(projekt_phase)).to be_nil }
+    expect(surveys).to have_received(:find).once
+
+    allow(surveys).to receive(:find).and_return(survey)
+    travel 61.seconds do
+      expect(Mitmachbox::PublicSurveyService.call(projekt_phase)["version_id"]).to eq(42)
+    end
+  end
+
+  it "forgets a failed lookup once the survey is expired" do
+    allow(surveys).to receive(:find).and_raise(Mitmachbox::ConnectionError, "timeout")
     Mitmachbox::PublicSurveyService.call(projekt_phase)
 
     allow(surveys).to receive(:find).and_return(survey)
+    Mitmachbox::PublicSurveyService.expire!(projekt_phase.mitmachbox_survey_id)
     expect(Mitmachbox::PublicSurveyService.call(projekt_phase)["version_id"]).to eq(42)
   end
 

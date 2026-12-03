@@ -2,6 +2,12 @@ class Mitmachbox::PublicSurveyService
   # Short, because changes on the platform (publishing, schedule, closing)
   # do not expire it; a refused submission expires it at once.
   CACHE_TTL = 1.minute
+  # A failed lookup is remembered this long, so a hanging platform costs one
+  # page view a short wait instead of every page view.
+  FAILURE_TTL = 1.minute
+  # The citizen page waits at most this long (connect, then read).
+  OPEN_TIMEOUT = 2
+  READ_TIMEOUT = 5
 
   def self.call(projekt_phase)
     new(projekt_phase).call
@@ -11,8 +17,15 @@ class Mitmachbox::PublicSurveyService
     "mitmachbox/public_survey/#{survey_id}"
   end
 
+  def self.failure_key(survey_id)
+    "mitmachbox/public_survey_failed/#{survey_id}"
+  end
+
   def self.expire!(survey_id)
-    Rails.cache.delete(cache_key(survey_id)) if survey_id.present?
+    return if survey_id.blank?
+
+    Rails.cache.delete(cache_key(survey_id))
+    Rails.cache.delete(failure_key(survey_id))
   end
 
   def initialize(projekt_phase)
@@ -21,10 +34,12 @@ class Mitmachbox::PublicSurveyService
 
   def call
     return if survey_id.blank? || !Mitmachbox.configured?
+    return if Rails.cache.read(self.class.failure_key(survey_id))
 
     Rails.cache.fetch(self.class.cache_key(survey_id), expires_in: CACHE_TTL) { fetch }
   rescue Mitmachbox::Error => e
     Rails.logger.warn("[Mitmachbox] public survey unavailable for phase #{@projekt_phase.id}: #{e.message}")
+    Rails.cache.write(self.class.failure_key(survey_id), true, expires_in: FAILURE_TTL)
     nil
   end
 
@@ -81,6 +96,6 @@ class Mitmachbox::PublicSurveyService
     end
 
     def client
-      @client ||= Mitmachbox::Client.new
+      @client ||= Mitmachbox::Client.new(open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT)
     end
 end

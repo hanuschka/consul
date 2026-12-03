@@ -5,6 +5,10 @@ class Mitmachbox::Client
 
   open_timeout 5
   read_timeout 15
+  # Net::HTTP repeats a GET, PUT or DELETE once on its own after a timeout:
+  # a hanging platform then holds a thread twice as long, and a repeated
+  # DELETE answers 404 although the first one went through.
+  default_options[:max_retries] = 0
 
   # The platform checks an uploaded PDF before it answers, which can take up to
   # 110 seconds.
@@ -24,9 +28,14 @@ class Mitmachbox::Client
     OpenSSL::SSL::SSLError
   ].freeze
 
-  def initialize(acting_user: nil, anonymous: false)
+  # open_timeout/read_timeout replace the class's 5 and 15 seconds for every
+  # call of this client (the citizen page asks with short ones); a read_timeout
+  # given to a single call still wins.
+  def initialize(acting_user: nil, anonymous: false, open_timeout: nil, read_timeout: nil)
     @acting_user = acting_user
     @anonymous = anonymous
+    @open_timeout = open_timeout
+    @read_timeout = read_timeout
   end
 
   def surveys
@@ -203,6 +212,8 @@ class Mitmachbox::Client
       request_options = { headers: headers_for(verb, json: multipart.nil?, acting:) }
       request_options[:query] = query if query.present?
       request_options[:body] = body.to_json unless body.nil?
+      request_options[:open_timeout] = @open_timeout if @open_timeout
+      read_timeout ||= @read_timeout
       request_options[:read_timeout] = read_timeout if read_timeout
 
       if multipart

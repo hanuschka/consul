@@ -109,6 +109,37 @@ describe Mitmachbox::Client do
     end
   end
 
+  describe "connection settings" do
+    it "never lets Net::HTTP repeat a request on its own" do
+      http = HTTParty::ConnectionAdapter.call(URI("https://box.test/x"), described_class.default_options)
+
+      expect(http.max_retries).to eq(0)
+    end
+
+    it "keeps the class timeouts unless built with its own" do
+      allow(described_class).to receive(:get).and_return(ok_response)
+      client.get("/surveys/7")
+
+      expect(described_class).to have_received(:get) do |_url, **options|
+        expect(options).not_to have_key(:open_timeout)
+        expect(options).not_to have_key(:read_timeout)
+      end
+    end
+
+    it "uses the timeouts it was built with, unless a call asks for another" do
+      allow(described_class).to receive(:get).and_return(ok_response)
+      quick = described_class.new(open_timeout: 2, read_timeout: 5)
+      quick.get("/surveys/7")
+      quick.get_raw("/projects/7/tafel.png", read_timeout: 90)
+
+      expect(described_class).to have_received(:get).twice
+      expect(described_class).to have_received(:get)
+        .with(anything, hash_including(open_timeout: 2, read_timeout: 5))
+      expect(described_class).to have_received(:get)
+        .with(anything, hash_including(open_timeout: 2, read_timeout: 90))
+    end
+  end
+
   describe "#get_raw" do
     let(:raw_response) { instance_double(HTTParty::Response, code: 200, success?: true, body: "PNGBYTES") }
 

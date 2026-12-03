@@ -33,10 +33,10 @@ describe "Proposal cover video", type: :request do
 
   after { InvisibleCaptcha.timestamp_enabled = true }
 
-  def upload(fixture, content_type)
+  def upload(fixture, content_type, relation: "cover_video")
     post direct_uploads_path,
          params: {
-           direct_upload: { resource_type: "Proposal", resource_relation: "cover_video" },
+           direct_upload: { resource_type: "Proposal", resource_relation: relation },
            attachment: Rack::Test::UploadedFile.new(file_fixture(fixture), content_type)
          }
   end
@@ -81,6 +81,28 @@ describe "Proposal cover video", type: :request do
     expect(Proposal.last.cover_video).to be nil
   end
 
+  it "saves a cover image and a cover video together" do
+    image_setting = projekt_phase.settings.find_or_initialize_by(key: "feature.form.allow_attached_image")
+    image_setting.update!(value: "active")
+    upload("clippy.jpg", "image/jpeg", relation: "image")
+    image_attachment = response.parsed_body["cached_attachment"]
+    upload("cover_video.mp4", "video/mp4")
+    video_attachment = response.parsed_body["cached_attachment"]
+
+    params = proposal_params.deep_merge(
+      proposal: {
+        image_attributes: { user_id: user.id, cached_attachment: image_attachment },
+        cover_video_attributes: { user_id: user.id, cached_attachment: video_attachment }
+      }
+    )
+
+    expect { post proposals_path, params: params }.to change(Proposal, :count).by(1)
+
+    proposal = Proposal.last
+    expect(proposal.image.attachment.filename.to_s).to eq "clippy.jpg"
+    expect(proposal.cover_video.attachment.filename.to_s).to eq "cover_video.mp4"
+  end
+
   describe "map popup data" do
     let(:proposal) { create(:proposal, projekt_phase: projekt_phase) }
 
@@ -99,6 +121,18 @@ describe "Proposal cover video", type: :request do
 
       expect(response.parsed_body).to include("cover_video" => true)
       expect(response.parsed_body["image_url"]).to be_present
+    end
+
+    it "shows the cover image and no play symbol when the proposal has both" do
+      image = proposal.build_image(user: proposal.author)
+      image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      image.save!(validate: false)
+      perform_enqueued_jobs { add_cover_video }
+
+      get json_data_proposal_path(proposal), as: :json
+
+      expect(response.parsed_body).to include("cover_video" => false)
+      expect(response.parsed_body["image_url"]).to end_with "clippy.jpg"
     end
 
     it "shows no still frame while the video is being converted" do

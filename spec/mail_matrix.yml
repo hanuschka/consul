@@ -144,9 +144,10 @@ mails:
           /admin); the background import adds the matching accounts and then sends the mail.
         recipient: The administrator who uploaded the file (only administrators may upload).
         condition: >-
-          Not sent when no file is chosen, when the file name does not end in .csv (only checked in
-          /adm), or when somebody who is not an administrator tries it. The job mails even when the stored file is
-          gone and nobody was added. Not delivered to placeholder addresses.
+          Not sent when no file is chosen, when somebody who is not an administrator tries it, or when the
+          import adds no address (stored file gone, no "Email"/"E-Mail" column, no valid address). /adm also
+          rejects files not ending in .csv, without an "Email"/"E-Mail" column (any letter case) or without a valid
+          address at upload, with an alert instead of queuing the job. Not delivered to placeholder addresses.
         timing: immediate
         specs:
           sent: spec/requests/adm/user_group_csv_import_emails_spec.rb

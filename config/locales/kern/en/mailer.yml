@@ -89,7 +89,7 @@ en:
       description: Sent to the user when a requested file is ready for download.
     individual_group_value_users_added:
       title: Group assignment
-      description: Sent to the user when they have been assigned to a group.
+      description: Sent to the person who uploaded a CSV list once its addresses were added to the group.
     existing_stamp_notify_existing_user:
       title: Duplicate registration notice
       description: Sent to the already-registered user when someone tries to register with the same identity data.

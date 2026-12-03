@@ -101,15 +101,14 @@ module Adm
     def add_from_csv
       authorize [:adm, @individual_group_value]
       redirect_path = adm_individual_group_value_path(@individual_group, @individual_group_value)
+      file = params[:file]
 
-      if params[:file].nil?
+      if !file.is_a?(ActionDispatch::Http::UploadedFile)
         redirect_to redirect_path, alert: t(".no_file")
-      elsif !params[:file].original_filename.ends_with?(".csv")
+      elsif !file.original_filename.downcase.end_with?(".csv")
         redirect_to redirect_path, alert: t(".invalid_format")
       else
-        new_file_path = save_file_in_tmp(params[:file])
-        CsvJobs::AddUsersToIndividualGroupValues.perform_later(current_user.id, @individual_group_value.id, new_file_path)
-        redirect_to redirect_path, notice: t(".success")
+        import_csv(file, redirect_path)
       end
     end
 
@@ -140,6 +139,31 @@ module Adm
 
       def individual_group_value_params
         params.require(:individual_group_value).permit(:individual_group_id, :name, :email_pattern)
+      end
+
+      def import_csv(file, redirect_path)
+        csv_emails = ::IndividualGroupValues::CsvEmails.call(file.path)
+
+        if csv_emails.error.present?
+          redirect_to redirect_path, alert: t("adm.individual_group_values.add_from_csv.#{csv_emails.error}")
+        else
+          CsvJobs::AddUsersToIndividualGroupValues.perform_later(
+            current_user.id, @individual_group_value.id, save_file_in_tmp(file)
+          )
+
+          redirect_to redirect_path, notice: csv_import_notice(csv_emails)
+        end
+      end
+
+      def csv_import_notice(csv_emails)
+        scope = "adm.individual_group_values.add_from_csv"
+        notices = [t("#{scope}.success", count: csv_emails.emails.size)]
+
+        if csv_emails.invalid_count.positive?
+          notices << t("#{scope}.skipped_invalid", count: csv_emails.invalid_count)
+        end
+
+        notices.join(" ")
       end
 
       def save_file_in_tmp(uploaded_file)

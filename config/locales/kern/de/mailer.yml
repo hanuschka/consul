@@ -89,7 +89,7 @@ de:
       description: Wird an den Nutzer gesendet, wenn eine angeforderte Datei zum Download bereitsteht.
     individual_group_value_users_added:
       title: Gruppenzuordnung
-      description: Wird an den Nutzer gesendet, wenn er einer Gruppe zugeordnet wurde.
+      description: Wird an die Person gesendet, die eine CSV-Liste hochgeladen hat, sobald die Adressen der Gruppe hinzugefügt wurden.
     existing_stamp_notify_existing_user:
       title: Hinweis auf doppelte Registrierung
       description: Wird an den bereits registrierten Nutzer gesendet, wenn jemand versucht, sich mit denselben Identitätsdaten zu registrieren.

@@ -27,9 +27,14 @@ describe Mitmachbox::ResultsFilter do
       expect(result.day).to eq(Date.new(2026, 11, 26))
     end
 
-    it "accepts language tags with a region" do
-      expect(filter(language: "pt-BR").language).to eq("pt-BR")
-      expect(filter(language: "fil").language).to eq("fil")
+    it "accepts German, Leichte Sprache and the survey languages the platform knows" do
+      codes = %w[de ls en tr uk cs]
+
+      expect(codes.map { |code| filter(language: code).language }).to eq(codes)
+    end
+
+    it "drops a language the platform does not filter by, instead of asking it for a 400" do
+      expect(%w[pt-BR fil ar da en-GB].map { |code| filter(language: code).language }).to all(be_nil)
     end
 
     it "accepts a plain hash with string keys" do

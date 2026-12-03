@@ -8,7 +8,9 @@
 class Mitmachbox::ResultsFilter
   BASES = %w[all confirmed].freeze
   VIEWS = %w[daily hourly].freeze
-  LANGUAGE = /\A[a-z]{2,3}(-[A-Za-z0-9]+)*\z/
+  # German and SurveyVersion::LANGUAGES on the platform: the only languages
+  # its results and open answers accept as a filter (anything else is a 400).
+  LANGUAGES = %w[de ls en tr uk ru pl ro hr sq bg it fr es nl cs].freeze
   ISO_DAY = /\A\d{4}-\d{2}-\d{2}\z/
 
   attr_reader :channel, :language, :basis, :view, :day
@@ -77,7 +79,7 @@ class Mitmachbox::ResultsFilter
   end
 
   def clean_language(value)
-    value if value.is_a?(String) && value.match?(LANGUAGE)
+    value if LANGUAGES.include?(value)
   end
 
   def clean_choice(value, allowed)

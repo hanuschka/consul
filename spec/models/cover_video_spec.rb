@@ -39,7 +39,7 @@ describe CoverVideo do
 
     expect(cover_video).not_to be_valid
     expect(cover_video.errors.full_messages)
-      .to include "Video has the wrong format. Allowed are MP4, MOV."
+      .to include "Video has the wrong format. Allowed are MP4, MOV, WebM, M4V."
   end
 
   it "rejects a video over 100 MB" do

@@ -1,7 +1,7 @@
 class CoverVideo < ApplicationRecord
   include Attachable
 
-  ACCEPTED_CONTENT_TYPES = %w[video/mp4 video/quicktime].freeze
+  ACCEPTED_CONTENT_TYPES = %w[video/mp4 video/quicktime video/webm].freeze
   MAX_FILE_SIZE = 100
 
   enum :status, { processing: "processing", ready: "ready", failed: "failed" }
@@ -23,7 +23,7 @@ class CoverVideo < ApplicationRecord
   end
 
   def self.humanized_accepted_content_types
-    "MP4, MOV"
+    "MP4, MOV, WebM, M4V"
   end
 
   delegate :max_file_size, :accepted_content_types, to: :class

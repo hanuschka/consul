@@ -53,7 +53,7 @@ describe "Proposal cover video", type: :request do
     upload("clippy.pdf", "application/pdf")
 
     expect(response).to have_http_status(:unprocessable_entity)
-    expect(response.parsed_body["errors"]).to include "Video has the wrong format. Allowed are MP4, MOV."
+    expect(response.parsed_body["errors"]).to include "Video has the wrong format. Allowed are MP4, MOV, WebM, M4V."
   end
 
   it "saves the uploaded video with the proposal and starts converting it" do

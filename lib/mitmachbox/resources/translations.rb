@@ -13,13 +13,21 @@ class Mitmachbox::Resources::Translations < Mitmachbox::Resources::Base
     client.patch(path, body: body)
   end
 
-  # Stores many texts of one language in one call. texts maps "q:<id>" /
-  # "o:<id>" to the text. Answers { "stored", "errors", "version" }.
+  # Mirrors MAX_BULK_TEXTS on the platform, which refuses a larger call.
+  MAX_BULK_TEXTS = 200
+
+  # Stores many texts of one language. texts maps "q:<id>" / "o:<id>" to
+  # the text. Sends them in calls of at most MAX_BULK_TEXTS and answers
+  # { "stored", "errors", "version" } for all of them, with the version
+  # as the last call left it.
   def bulk_update(survey_id, version_id, lang, texts)
-    client.put(
-      "/surveys/#{segment(survey_id)}/versions/#{segment(version_id)}/translations/#{language(lang)}",
-      body: { texts: texts }
-    )
+    path = "/surveys/#{segment(survey_id)}/versions/#{segment(version_id)}/translations/#{language(lang)}"
+    answers = texts.each_slice(MAX_BULK_TEXTS).map { |slice| client.put(path, body: { texts: slice.to_h }) }
+    return client.put(path, body: { texts: texts }) if answers.empty?
+
+    { "stored" => answers.flat_map { |answer| Array(answer["stored"]) },
+      "errors" => answers.reduce({}) { |errors, answer| errors.merge(Hash(answer["errors"])) },
+      "version" => answers.last["version"] }
   end
 
   private

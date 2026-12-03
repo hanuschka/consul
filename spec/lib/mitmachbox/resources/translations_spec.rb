@@ -61,6 +61,25 @@ describe Mitmachbox::Resources::Translations do
       expect(result).to eq({ "stored" => [], "errors" => {}, "version" => {} })
     end
 
+    it "sends more than 200 texts in calls of at most 200 and merges the answers" do
+      texts = (1..450).to_h { |i| ["q:#{i}", "Text #{i}"] }
+      calls = []
+      allow(client).to receive(:put) do |_path, body:|
+        calls << body[:texts]
+        first = body[:texts].keys.first
+        { "stored" => body[:texts].keys - [first], "errors" => { first => { "message" => "too long" } },
+          "version" => { "call" => calls.size } }
+      end
+
+      result = translations.bulk_update(3, 5, "tr", texts)
+
+      expect(calls.map(&:size)).to eq([200, 200, 50])
+      expect(calls.reduce(:merge)).to eq(texts)
+      expect(result["stored"].size).to eq(447)
+      expect(result["errors"].keys).to eq(["q:1", "q:201", "q:401"])
+      expect(result["version"]).to eq({ "call" => 3 })
+    end
+
     it "refuses an invalid language" do
       expect { translations.bulk_update(3, 5, "../x", {}) }.to raise_error(ArgumentError)
       expect(client).not_to have_received(:put)

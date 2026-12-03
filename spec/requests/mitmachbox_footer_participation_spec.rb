@@ -62,7 +62,8 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
         ],
         access_code: nil,
         duplicate_protection: nil,
-        language: "de"
+        language: "de",
+        client_digest: a_string_matching(/\A\h{32}\z/)
       )
 
       submit("1" => "10", "2" => %w[20 21])
@@ -71,6 +72,15 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
         page_path(projekt.page.slug, projekt_phase_id: projekt_phase.id, anchor: "projekt-footer")
       )
       expect(flash_notice).to eq(I18n.t("custom.projekt_phases.mitmachbox_phase.thank_you"))
+    end
+
+    it "sends a day digest of the participant's connection and browser for the duplicate check" do
+      allow(Mitmachbox::WebDigest).to receive(:for).with("127.0.0.1", "Testbrowser/1.0").and_return("d" * 32)
+      expect(Mitmachbox::SubmitWebResponseService).to receive(:call)
+        .with(hash_including(client_digest: "d" * 32))
+
+      post mitmachbox_response_projekt_phase_path(projekt_phase),
+           params: { mitmachbox_answers: { "1" => "10" } }, headers: { "User-Agent" => "Testbrowser/1.0" }
     end
 
     it "keeps only one option for a single_choice question" do

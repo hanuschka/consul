@@ -77,7 +77,8 @@ class MitmachboxResponsesController < ApplicationController
         answers: answers,
         access_code: access_code,
         duplicate_protection: survey["duplicate_protection"],
-        language: @form_language
+        language: @form_language,
+        client_digest: Mitmachbox::WebDigest.for(request.remote_ip, request.user_agent)
       )
 
       thanks = status == "not_counted" ? "thank_you_not_counted" : "thank_you"

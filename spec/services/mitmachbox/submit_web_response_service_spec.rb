@@ -11,10 +11,10 @@ describe Mitmachbox::SubmitWebResponseService do
     allow(Mitmachbox::Client).to receive(:new).with(anonymous: true).and_return(client)
   end
 
-  def submit(version_id: 42, access_code: nil, protection: "confirmation", language: nil)
+  def submit(version_id: 42, access_code: nil, protection: "confirmation", language: nil, client_digest: nil)
     Mitmachbox::SubmitWebResponseService.call(projekt_phase: projekt_phase, user: user,
                          survey_version_id: version_id, answers: answers, access_code: access_code,
-                         duplicate_protection: protection, language: language)
+                         duplicate_protection: protection, language: language, client_digest: client_digest)
   end
 
   def foreign_project
@@ -31,7 +31,8 @@ describe Mitmachbox::SubmitWebResponseService do
       answers: answers,
       confirmation: "consul_account",
       access_code: nil,
-      language: nil
+      language: nil,
+      client_digest: nil
     ).and_return("status" => "created", "id" => 9)
 
     expect(submit).to eq("created")
@@ -43,6 +44,14 @@ describe Mitmachbox::SubmitWebResponseService do
       .and_return("status" => "created")
 
     submit(language: "tr")
+  end
+
+  it "sends the digest of connection and browser" do
+    expect(responses).to receive(:create)
+      .with(anything, hash_including(client_digest: "d" * 32))
+      .and_return("status" => "created")
+
+    submit(client_digest: "d" * 32)
   end
 
   context "with a free-text answer" do

@@ -1,13 +1,15 @@
 class Mitmachbox::SubmitWebResponseService
   def self.call(projekt_phase:, user:, survey_version_id:, answers:, access_code: nil,
-                duplicate_protection: nil, language: nil)
+                duplicate_protection: nil, language: nil, client_digest: nil)
     new(projekt_phase: projekt_phase, user: user, survey_version_id: survey_version_id,
         answers: answers, access_code: access_code, duplicate_protection: duplicate_protection,
-        language: language).call
+        language: language, client_digest: client_digest).call
   end
 
+  # client_digest: Mitmachbox::WebDigest of the participant's connection and
+  # browser, for the platform's duplicate check.
   def initialize(projekt_phase:, user:, survey_version_id:, answers:, access_code: nil,
-                 duplicate_protection: nil, language: nil)
+                 duplicate_protection: nil, language: nil, client_digest: nil)
     @projekt_phase = projekt_phase
     @user = user
     @survey_version_id = survey_version_id
@@ -15,6 +17,7 @@ class Mitmachbox::SubmitWebResponseService
     @access_code = access_code
     @duplicate_protection = duplicate_protection
     @language = language
+    @client_digest = client_digest
   end
 
   # On a project with Teilnahmecodes the platform takes the code together
@@ -66,7 +69,8 @@ class Mitmachbox::SubmitWebResponseService
         answers: @answers,
         confirmation: confirmation,
         access_code: @access_code,
-        language: @language
+        language: @language,
+        client_digest: @client_digest
       )
     end
 

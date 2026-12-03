@@ -16,6 +16,15 @@ describe Mitmachbox::Resources::Responses do
     )
   end
 
+  it "sends the client digest when given" do
+    responses.create(3, **base_args, client_digest: "d" * 32)
+
+    expect(client).to have_received(:post).with(
+      "/surveys/3/responses",
+      body: { participant_key: "k", survey_version_id: 5, answers: [], client_digest: "d" * 32 }
+    )
+  end
+
   it "leaves the language out when not given" do
     responses.create(3, **base_args)
 

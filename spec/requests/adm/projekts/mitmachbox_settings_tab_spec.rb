@@ -607,13 +607,22 @@ describe "Adm Mitmachbox settings tab", type: :request do
         expect(flash[:alert]).to eq "Teilnahmecodes sind nur bei der Stufe Teilnahmecodes möglich."
       end
 
-      it "downloads a batch as a PDF" do
+      it "downloads a batch as a PDF that sends people to the survey on this platform" do
+        projekt_phase.settings.find_by!(key: "feature.general.answer_survey_online").update!(value: "active")
+
         get mitmachbox_access_code_pdf_adm_projekts_phase_path(projekt_phase, batch: 2)
 
-        expect(access_codes).to have_received(:pdf).with(survey_id, "2")
+        page_link = page_url(projekt_phase.projekt.page.slug, projekt_phase_id: projekt_phase.id)
+        expect(access_codes).to have_received(:pdf).with(survey_id, "2", online_url: page_link)
         expect(response.media_type).to eq "application/pdf"
         expect(response.headers["Content-Disposition"]).to include("attachment")
         expect(response.body).to eq "%PDF-1.4 fake"
+      end
+
+      it "prints no online address while the survey is not answered online" do
+        get mitmachbox_access_code_pdf_adm_projekts_phase_path(projekt_phase, batch: 2)
+
+        expect(access_codes).to have_received(:pdf).with(survey_id, "2", online_url: nil)
       end
 
       it "deletes an unused batch" do

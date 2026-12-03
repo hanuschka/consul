@@ -171,7 +171,8 @@ module Adm::Projekts::MitmachboxPhaseActions
   def mitmachbox_access_code_pdf
     authorize_phase(:update?)
     batch = mitmachbox_access_code_batch_param or return
-    pdf = mitmachbox_client.access_codes.pdf(@projekt_phase.mitmachbox_survey_id, batch)
+    pdf = mitmachbox_client.access_codes.pdf(@projekt_phase.mitmachbox_survey_id, batch,
+                                             online_url: mitmachbox_survey_page_url)
 
     send_data pdf,
       filename: "teilnahmecodes-#{@projekt_phase.id}-#{batch}.pdf",
@@ -331,6 +332,15 @@ module Adm::Projekts::MitmachboxPhaseActions
   end
 
   private
+
+    # Where the code slips send people to answer online: the phase on this
+    # platform, or nowhere while the survey is not answered online.
+    def mitmachbox_survey_page_url
+      page = @projekt_phase.projekt.page
+      return unless @projekt_phase.online_answering_enabled? && page
+
+      page_url(page.slug, projekt_phase_id: @projekt_phase.id)
+    end
 
     def mitmachbox_error_redirect_path
       return mitmachbox_settings_adm_projekts_phase_path(@projekt_phase) if MITMACHBOX_SETTINGS_ACTIONS.include?(action_name)

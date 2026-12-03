@@ -45,18 +45,20 @@ class FormularAnswersController < ApplicationController
 
     if @formular_follow_up_letter_recipient.blank?
       authorize! :update, @formular_answer
+    elsif @formular_follow_up_letter_recipient.formular_answer_id != @formular_answer.id
+      raise CanCan::AccessDenied
     end
 
-    @formular_answer.answers = @formular_answer.answers.merge(formular_answer_params["answers"].to_h)
-
     @formular_fields = @formular_answer.formular.formular_fields.follow_up.each(&:set_custom_attributes)
+    follow_up_answers = formular_answer_params["answers"].to_h.slice(*@formular_fields.map(&:key))
+    @formular_answer.answers = @formular_answer.answers.merge(follow_up_answers)
     validate_answer(@formular_answer)
 
     if @formular_answer.answer_errors.none? && @formular_answer.save
       @success_notification = t("custom.formular_answer.notifications.success")
       render :update_success
     else
-      remder :update
+      render :update
     end
   end
 

@@ -162,6 +162,7 @@
               id: translations_form.field_id(:description),
               placeholder: description_placeholder,
               class: "html-area #{helpers.ck_editor_class(current_user)} js-user-resource-form-description js-sheet-description",
+              data: { editor_language: editor_language },
               aria: field_aria(:description, required: true) %>
             <%= error_line(:description) %>
           </div>
@@ -254,17 +255,46 @@
           <% end %>
 
           <% if show_external_video_input? %>
-            <div class="dt-field dt-field-video js-sheet-field" data-sheet-field="video">
+            <div class="dt-field dt-field-video js-sheet-field<%= " dt-has-video" if video_added? %>" data-sheet-field="video">
               <%= label_tag f.field_id(:video_url), class: "dt-label" do %>
                 <%= t("custom.user_resources.sheet.video_label") %>
                 <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
               <% end %>
-              <p class="dt-help" id="sheet_video_hint"><%= t("custom.user_resources.sheet.video_hint") %></p>
-              <%= url_field_tag f.field_name(:video_url), resource.video_url,
-                id: f.field_id(:video_url),
-                class: "dt-input#{" dt-invalid" if field_errors[:video]}",
-                placeholder: "https://",
-                aria: field_aria(:video, describedby: "sheet_video_hint") %>
+
+              <%# The frame of "Dokumente": the link is entered right inside it and
+                  stands there as a chip once it is added. The link field stays the
+                  one that is sent. Nothing is asked of YouTube or Vimeo. %>
+              <div class="dt-upload dt-upload-field">
+                <span class="dt-upload-tile" aria-hidden="true"><i class="fas fa-play"></i></span>
+                <div class="dt-upload-text">
+                  <%= url_field_tag f.field_name(:video_url), resource.video_url,
+                    id: f.field_id(:video_url),
+                    class: "dt-input js-sheet-video-input#{" dt-invalid" if field_errors[:video]}",
+                    placeholder: t("custom.user_resources.sheet.video_placeholder"),
+                    aria: field_aria(:video, describedby: "sheet_video_hint") %>
+                  <div class="dt-video-chip">
+                    <i class="far fa-play-circle" aria-hidden="true"></i>
+                    <span class="dt-video-chip-text">
+                      <span class="dt-video-chip-name js-sheet-video-provider"><%= video_provider_name if video_added? %></span>
+                      <span class="dt-video-chip-link js-sheet-video-link"><%= video_short_link if video_added? %></span>
+                    </span>
+                    <%= button_tag type: "button", class: "dt-video-remove js-sheet-video-remove",
+                          title: t("custom.user_resources.sheet.video_remove"),
+                          aria: { label: t("custom.user_resources.sheet.video_remove") } do %>
+                      <i class="fas fa-trash" aria-hidden="true"></i>
+                    <% end %>
+                  </div>
+                </div>
+                <%= button_tag t("custom.user_resources.sheet.video_button"),
+                      type: "button", class: "dt-upload-button js-sheet-video-add" %>
+                <%= link_to video_watch_url || "#", class: "dt-video-watch js-sheet-video-watch",
+                      target: "_blank", rel: "noopener", hidden: video_watch_url.blank? do %>
+                  <%= t("custom.user_resources.sheet.video_watch") %><span class="show-for-sr"><%= t("shared.target_blank") %></span>
+                <% end %>
+              </div>
+
+              <p class="show-for-sr" id="sheet_video_hint"><%= t("custom.user_resources.sheet.video_hint") %></p>
+              <span class="show-for-sr js-sheet-video-status" role="status"></span>
               <%= error_line(:video) %>
             </div>
           <% end %>

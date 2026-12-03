@@ -37,6 +37,11 @@ class UserResources::FormComponent < ApplicationComponent
     editing? ? t("custom.user_resources.sheet.edit.submit_button") : t("custom.user_resources.form.submit_button")
   end
 
+  # The editor names its tools in the language of the page ("pt-BR" is "pt" to it).
+  def editor_language
+    I18n.locale.to_s.split("-").first
+  end
+
   # The tile names who wrote the entry. On the edit page that need not be the one who
   # edits: an official account shares its entries with its level.
   def preview_author
@@ -214,6 +219,31 @@ class UserResources::FormComponent < ApplicationComponent
     projekt_phase_feature?(projekt_phase, "form.enable_external_video")
   end
 
+  # A stored link stands in the field as a chip. One the server turned down
+  # comes back the way it was typed, next to what is wrong with it.
+  def video_added?
+    resource.video_url.present? && field_errors[:video].blank?
+  end
+
+  def video_provider_name
+    t("custom.user_resources.sheet.video_#{video_provider}")
+  end
+
+  def video_short_link
+    resource.video_url.to_s.strip.sub(%r{\Ahttps?://}i, "").sub(/\Awww\./i, "").chomp("/")
+  end
+
+  # Where "Video ansehen" leads. Only a web address becomes a link: the check
+  # of the model also lets other kinds of addresses through.
+  def video_watch_url
+    return unless video_added?
+
+    link = resource.video_url.to_s.strip
+    link = "https://#{link}" unless link.match?(/\A[a-z][a-z0-9+.-]*:/i)
+
+    link if link.match?(%r{\Ahttps?://}i)
+  end
+
   def show_image_input?
     return true if resource.is_a?(Idea)
 
@@ -373,6 +403,7 @@ class UserResources::FormComponent < ApplicationComponent
       short_open: t("#{scope}.checklist.short_open"),
       short_errors: t("#{scope}.checklist.short_errors"),
       drop_here: t("#{scope}.drop_here"),
+      video: video_texts,
       errors: UserResourceFormErrors.client_messages(title_min_length: title_min_length)
     }
   end
@@ -413,6 +444,27 @@ class UserResources::FormComponent < ApplicationComponent
 
     def error_id(field)
       "sheet_error_#{field}"
+    end
+
+    # The same order as on the detail page: a link that names Vimeo is Vimeo.
+    def video_provider
+      resource.video_url.to_s.match?(EmbedVideosHelper::VIMEO_REGEX) ? :vimeo : :youtube
+    end
+
+    # The browser checks a link by the patterns of the model itself, so the two
+    # checks cannot drift apart.
+    def video_texts
+      scope = "custom.user_resources.sheet"
+
+      {
+        patterns: {
+          vimeo: EmbedVideosHelper::VIMEO_REGEX.source,
+          youtube: EmbedVideosHelper::YOUTUBE_REGEX.source
+        },
+        names: { vimeo: t("#{scope}.video_vimeo"), youtube: t("#{scope}.video_youtube") },
+        added: t("#{scope}.video_added", name: "%{name}"),
+        removed: t("#{scope}.video_removed")
+      }
     end
 
     # Not every contribution type knows labels or sentiments.

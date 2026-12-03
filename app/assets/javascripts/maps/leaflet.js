@@ -24,6 +24,16 @@
       this.toggleControlVisibility();
       this.setupEventListenersForUpdatingMapCenter();
 
+      // On the redesigned pages the credits of the map fold into a knob (custom/map_credit.js).
+      if (App.MapCredit && App.MapCredit.applies(this)) {
+        this.credit = App.MapCredit.setup(this);
+      }
+
+      // There the knobs are named by hints in the look of the pages (custom/map_hints.js).
+      if (App.MapHints && App.MapHints.applies(this)) {
+        this.hints = App.MapHints.setup(this);
+      }
+
       this.placeCenterMarker = this.placeCenterMarker.bind(this)
 
       if (!this.editable) {
@@ -614,8 +624,11 @@
     }
 
     setupPlugins() {
+      // The plugin's own waiting sign needs its stylesheet, which is not loaded: without
+      // a sign of ours the button would be empty while the position is being looked up.
       var locateControl = L.control.locate({
         icon: 'fa fa-map-marker',
+        iconLoading: 'fa fa-spinner fa-spin',
         strings: {
           title: 'Meine Position anzeigen'
         }
@@ -875,8 +888,35 @@
 
       const self = this;
 
-      // The stock German hint addresses the user informally ("Platziere …").
-      this.map.pm.setLang('de', { tooltips: { placeMarker: 'Marker per Klick platzieren' } }, 'de');
+      // The stock German texts address the user informally ("Platziere …") and speak
+      // of "Vertex", "Layer" and "Polyline".
+      this.map.pm.setLang('de', {
+        tooltips: {
+          placeMarker: 'Marker per Klick platzieren',
+          firstVertex: 'Ersten Punkt per Klick setzen',
+          continueLine: 'Nächsten Punkt per Klick setzen',
+          finishLine: 'Zum Abschließen den letzten Punkt noch einmal anklicken',
+          finishPoly: 'Zum Abschließen den ersten Punkt anklicken',
+          finishRect: 'Per Klick abschließen',
+          startCircle: 'Mittelpunkt per Klick setzen',
+          finishCircle: 'Kreis per Klick abschließen'
+        },
+        actions: {
+          finish: 'Fertig',
+          cancel: 'Abbrechen',
+          removeLastVertex: 'Letzten Punkt entfernen'
+        },
+        buttonTitles: {
+          drawMarkerButton: 'Marker setzen',
+          drawLineButton: 'Linie zeichnen',
+          drawRectButton: 'Rechteck zeichnen',
+          drawPolyButton: 'Fläche zeichnen',
+          drawCircleButton: 'Kreis zeichnen',
+          editButton: 'Form bearbeiten',
+          cutButton: 'Fläche ausschneiden',
+          rotateButton: 'Form drehen'
+        }
+      }, 'de');
 
       this.map.pm.Toolbar.setBlockPosition('custom', 'topright');
       this.map.pm.Toolbar.setBlockPosition('draw', 'topright');
@@ -950,6 +990,13 @@
 
       this.rearrangeEditingControls();
       this.labelEditingControls();
+
+      // On the redesigned pages every control stands in one column at the right edge
+      // and the tools fold into a knob per group (custom/map_tool_column.js).
+      if (App.MapToolColumn && App.MapToolColumn.applies(this)) {
+        this.toolColumn = App.MapToolColumn.setup(this);
+      }
+
       App.Map.setupEventListenersForMarkerStyleChanges(this);
       this.setupEventListenersForNewFeatures();
     }
@@ -1438,15 +1485,17 @@
       const locateControl = this.element.querySelector('.leaflet-control-locate');
       const geoSearchControl = this.element.querySelector('.leaflet-control-container > .leaflet-control-geosearch.leaflet-geosearch-bar');
 
-      if ( this.element.offsetWidth < 700 ) {
-        [layerControl, locateControl, geoSearchControl].forEach(control => {
-          if (control) control.style.display = 'none';
-        });
-      } else {
-        [layerControl, locateControl, geoSearchControl].forEach(control => {
-          if (control) control.style.display = '';
-        });
-      }
+      const narrow = this.element.offsetWidth < 700;
+
+      // The column of a map to draw on keeps "Meine Position" on a narrow map and
+      // folds the address search into a knob there.
+      const controls = this.toolColumn ? [layerControl] : [layerControl, locateControl, geoSearchControl];
+
+      controls.forEach(control => {
+        if (control) control.style.display = narrow ? 'none' : '';
+      });
+
+      if (this.toolColumn) this.toolColumn.fit(narrow);
     }
 
     setupEventListenersForUpdatingMapCenter() {

@@ -39,12 +39,17 @@ describe UserResourceFormErrors do
     expect(UserResourceFormErrors.new(proposal).to_h).to eq(title: sentence(:title_blank))
   end
 
+  it "says what is wrong with a link that leads to no video" do
+    errors = errors_of(build(:proposal, video_url: "not a video"))
+
+    expect(errors).to eq(video: sentence(:video_invalid))
+  end
+
   it "keeps the model's message for an error that has no sentence of its own" do
-    proposal = build(:proposal, video_url: "not a video")
+    proposal = build(:proposal)
+    proposal.errors.add(:video_url, :too_long, count: 5)
 
-    errors = errors_of(proposal)
-
-    expect(errors).to eq(video: proposal.errors[:video_url].first)
+    expect(UserResourceFormErrors.new(proposal).to_h).to eq(video: proposal.errors[:video_url].first)
   end
 
   it "collects what belongs to no field of the form" do
@@ -62,6 +67,7 @@ describe UserResourceFormErrors do
         title_blank: sentence(:title_blank),
         title_too_short: sentence(:title_too_short, count: 4),
         terms_accepted: sentence(:terms_accepted),
+        video_invalid: sentence(:video_invalid),
         general: sentence(:general)
       )
     end

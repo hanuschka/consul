@@ -78,6 +78,14 @@ de:
           other: "Mehr als %{count} Dokumente sind nicht möglich. Entfernen Sie eines, um ein anderes hinzuzufügen."
         video_label: Video
         video_hint: Link zu einem Video auf YouTube oder Vimeo.
+        video_placeholder: Link von YouTube oder Vimeo einfügen
+        video_button: Video hinzufügen
+        video_youtube: YouTube-Video
+        video_vimeo: Vimeo-Video
+        video_remove: Video entfernen
+        video_watch: Video ansehen
+        video_added: "%{name} hinzugefügt."
+        video_removed: Video entfernt.
         preview_title: Vorschau
         preview_context: in der Übersicht
         checklist:
@@ -105,4 +113,5 @@ de:
           labels_blank: Bitte wählen Sie mindestens ein Thema.
           sentiment_blank: Bitte wählen Sie eine Option.
           terms_accepted: Bitte bestätigen Sie die Nutzungsbedingungen und die Datenschutzerklärung.
+          video_invalid: "Das ist kein Link zu einem Video auf YouTube oder Vimeo. Bitte prüfen Sie den Link."
           general: "Ihr Beitrag wurde noch nicht gesendet. Ihre Eingaben bleiben erhalten, bitte versuchen Sie es noch einmal."

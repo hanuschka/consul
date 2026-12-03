@@ -43,6 +43,7 @@
       this.bindChecklist();
       this.bindSide();
       this.bindOtherFields();
+      this.bindVideo();
       this.bindPlace();
       this.bindDocument();
 
@@ -231,6 +232,92 @@
           wrapper.addEventListener("change", () => this.clearError(name));
         }
       });
+    },
+
+    // --- Video -----------------------------------------------------------
+
+    // The link is entered inside the frame and, once added, stands there as a
+    // chip like a document does. The link field stays the one that is sent, so
+    // a link that was typed but never added still arrives. Nothing is asked of
+    // YouTube or Vimeo.
+    bindVideo: function() {
+      this.video = this.field("video");
+      this.videoInput = this.video ? this.video.querySelector(".js-sheet-video-input") : null;
+
+      if (!this.videoInput) {
+        return;
+      }
+
+      this.video.querySelector(".js-sheet-video-add").addEventListener("click", () => this.addVideo());
+      this.video.querySelector(".js-sheet-video-remove").addEventListener("click", () => this.removeVideo());
+
+      // Enter adds the video instead of sending the whole form.
+      this.videoInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          this.addVideo();
+        }
+      });
+    },
+
+    // Which provider a link belongs to, by the patterns of the model's own check.
+    videoProvider: function(link) {
+      const patterns = this.texts.video.patterns;
+
+      return ["vimeo", "youtube"].find((name) => new RegExp(patterns[name]).test(link)) || null;
+    },
+
+    // Only a web address becomes a link to follow: the check of the model also
+    // lets other kinds of addresses through.
+    videoAddress: function(link) {
+      const full = /^[a-z][a-z0-9+.-]*:/i.test(link) ? link : "https://" + link;
+
+      return /^https?:\/\//i.test(full) ? full : null;
+    },
+
+    addVideo: function() {
+      const link = this.videoInput.value.trim();
+      const provider = this.videoProvider(link);
+
+      // Nothing entered yet: the button leads into the field.
+      if (link === "") {
+        this.videoInput.focus();
+        return;
+      }
+
+      if (!provider) {
+        this.setError("video", this.texts.errors.video_invalid);
+        this.videoInput.focus();
+        return;
+      }
+
+      const watch = this.video.querySelector(".js-sheet-video-watch");
+      const address = this.videoAddress(link);
+
+      this.clearError("video");
+      this.videoInput.value = link;
+      this.video.querySelector(".js-sheet-video-provider").textContent = this.texts.video.names[provider];
+      this.video.querySelector(".js-sheet-video-link").textContent =
+        link.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "");
+      watch.hidden = !address;
+      watch.setAttribute("href", address || "#");
+      this.video.classList.add("dt-has-video");
+      this.sayVideo(this.fill(this.texts.video.added, { name: this.texts.video.names[provider] }));
+
+      // The button is gone now; the focus goes on to what took its place.
+      (address ? watch : this.video.querySelector(".js-sheet-video-remove")).focus();
+    },
+
+    removeVideo: function() {
+      this.videoInput.value = "";
+      this.video.classList.remove("dt-has-video");
+      this.clearError("video");
+      this.sayVideo(this.texts.video.removed);
+      this.videoInput.focus();
+    },
+
+    sayVideo: function(text) {
+      this.video.querySelector(".js-sheet-video-status").textContent = text;
     },
 
     // --- Image -----------------------------------------------------------
@@ -1234,6 +1321,11 @@
           found[name] = messages[name + "_blank"];
         }
       });
+
+      // A link that was typed but not added is checked here at the latest.
+      if (this.videoInput && this.videoInput.value.trim() !== "" && !this.videoProvider(this.videoInput.value.trim())) {
+        found.video = messages.video_invalid;
+      }
 
       return found;
     },

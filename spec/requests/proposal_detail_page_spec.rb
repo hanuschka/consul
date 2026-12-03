@@ -76,6 +76,49 @@ describe "The detail page of a proposal" do
                              text: proposal.title, visible: :all)
   end
 
+  describe "with a video" do
+    before { proposal.update!(video_url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ") }
+
+    it "keeps the video in the text of the sheet and loads nothing before the consent" do
+      Setting["extended_feature.gdpr.two_click_iframe_solution"] = "active"
+
+      main = detail_page
+
+      expect(main).to have_css(".dt-detail-sheet .dt-detail-text .dt-detail-video " \
+                               ".dt-video.iframe-wrapper", count: 1)
+      expect(main).to have_css(".dt-video-consent.js-iframe-consent-explainer .dt-video-name",
+                               text: I18n.t("custom.shared.external_video.from", provider: "YouTube"))
+      expect(main).to have_css(".dt-video-consent .dt-video-text",
+                               text: I18n.t("shared.two_click_iframes.explainer_text"))
+      expect(main).to have_css(".dt-video-consent button[type='button'].js-iframe-consent-button",
+                               text: I18n.t("custom.shared.external_video.load"))
+      expect(main).to have_css(".dt-video-consent + iframe.external-video-player[src='']" \
+                               "[data-src*='aqz-KE-bpKQ'][title]", visible: :all)
+      expect(main).to have_no_css("iframe[src*='youtu']", visible: :all)
+      expect(main).to have_css("iframe", count: 1, visible: :all)
+    end
+
+    it "shows the video right away where the instance asks for no consent" do
+      Setting["extended_feature.gdpr.two_click_iframe_solution"] = ""
+
+      main = detail_page
+
+      expect(main).to have_css(".dt-detail-text .dt-video > iframe.external-video-player" \
+                               "[src*='aqz-KE-bpKQ']", visible: :all)
+      expect(main).to have_no_css(".dt-video-consent")
+      expect(main).to have_no_css(".dt-video.iframe-wrapper")
+    end
+
+    it "has no video field where the phase shows the video as a link" do
+      feature("resource.show_video_as_link")
+
+      main = detail_page
+
+      expect(main).to have_no_css(".dt-video", visible: :all)
+      expect(main).to have_no_css("iframe", visible: :all)
+    end
+  end
+
   it "has no strip for a place where the entry has none" do
     feature("form.show_map")
 

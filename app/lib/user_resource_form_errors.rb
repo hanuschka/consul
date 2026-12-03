@@ -31,6 +31,7 @@ class UserResourceFormErrors
       labels_blank: I18n.t("#{SCOPE}.labels_blank"),
       sentiment_blank: I18n.t("#{SCOPE}.sentiment_blank"),
       terms_accepted: I18n.t("#{SCOPE}.terms_accepted"),
+      video_invalid: I18n.t("#{SCOPE}.video_invalid"),
       general: I18n.t("#{SCOPE}.general")
     }
   end

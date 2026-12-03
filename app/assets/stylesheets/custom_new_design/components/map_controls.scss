@@ -1,13 +1,18 @@
 // The controls of every Leaflet map on the pages of the citizens: round white buttons
 // without a frame, a soft shadow, thin signs in the colour of the text. Zooming in and out
 // share one pill, and so do the tools for drawing. Searching for an address is a pill at
-// the top left.
+// the top centre. Everything else stands at the right edge.
 //
 // Where everything sits (maps of maps/leaflet.js, .map_location.map):
-// - top right, one row: back to the first view, beside it the larger view
-// - a map to look at: below that row zooming and finding oneself
-// - a map to draw on: below that row the tools, in two pills side by side; zooming and
-//   finding oneself stay at the left, below the search
+// - a map to look at: top right one row with the first view and, beside it, the larger
+//   view; below that row zooming and finding oneself
+// - a map to draw on (custom/map_tool_column.js): one column at the right edge with the
+//   larger view, the first view, zooming, finding oneself, drawing and editing. Drawing
+//   and editing are a knob each, their tools open as a row to the left of it. On a narrow
+//   map the search folds into a knob left of the larger view. While a tool with a way out
+//   is in use, a bar at the foot of the map holds what it offers.
+// - every map: the credits in the lower right corner, a line that folds into a small knob
+//   (custom/map_credit.js); the names of the knobs as hints beside them (custom/map_hints.js)
 // The strip of the detail page (resource_page/detail.scss) leaves out what it has no room for.
 
 $dt-map-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 3px 10px rgba(0, 0, 0, 0.16);
@@ -55,6 +60,7 @@ body.custom-new-design .leaflet-container {
     color: var(--dt-ink, #1b1f24);
     font-size: 0;
     line-height: 1;
+    text-decoration: none;
     text-indent: 0;
     cursor: pointer;
     transition: background-color 160ms ease, color 160ms ease;
@@ -63,10 +69,12 @@ body.custom-new-design .leaflet-container {
       transition: none;
     }
 
+    // Zoom and locate are links: no line under their signs.
     &:hover,
     &:focus {
       background: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff);
       color: var(--dt-brand, #004a83);
+      text-decoration: none;
     }
 
     &:focus-visible {
@@ -79,6 +87,17 @@ body.custom-new-design .leaflet-container {
   .leaflet-control-locate a > span {
     font-size: 15px;
     color: inherit;
+  }
+
+  // The position is being looked up, then shown: the button says so.
+  .leaflet-control-locate a > .fa-spin {
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  .leaflet-control-locate.active a {
+    color: var(--dt-brand, #004a83);
   }
 
   .control-container .control-button > .fa-expand {
@@ -275,6 +294,174 @@ body.custom-new-design .leaflet-container {
     }
   }
 
+  // The hint that names a knob (custom/map_hints.js): the white card of the other hints of
+  // the pages (rich-tooltip), beside the knob it belongs to.
+  .dt-map-hint {
+    position: absolute;
+    z-index: 1100;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: unquote("min(260px, calc(100% - 12px))");
+    padding: 7px 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.12);
+    font-family: $new-body-font-family;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #222;
+    cursor: default;
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 120ms ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &.-shown {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  // The edge along the column of a map to draw on (custom/map_tool_column.js): it belongs
+  // to the knobs. A press beside or between them sets nothing on the map.
+  .dt-map-rail {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    // The level of the corners (layout.scss): it comes before them, so the knobs lie above it.
+    z-index: 4;
+    width: calc(var(--dt-map-knob) + 24px);
+    cursor: default;
+    pointer-events: auto;
+  }
+
+  // The marker that follows the pointer, and its label, rest while the pointer is on a control.
+  :is(.leaflet-marker-icon, .leaflet-tooltip).dt-map-pointer-rests {
+    visibility: hidden;
+  }
+
+  // The credits of the map (custom/map_credit.js): a quiet line beside a small knob in
+  // the lower right corner. The line folds into the knob once the map is in use.
+  .leaflet-bottom.leaflet-right .dt-map-credit {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 6px;
+    align-items: flex-end;
+    margin: 0 10px 10px 0;
+
+    &:has(.leaflet-control-attribution:empty) {
+      display: none;
+    }
+  }
+
+  .dt-map-credit-knob {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: $dt-map-shadow;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 28px;
+    color: var(--dt-ink, #1b1f24);
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    // A finger gets the room of a full button around the small knob.
+    &::after {
+      position: absolute;
+      inset: -8px;
+      content: "";
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff);
+      color: var(--dt-brand, #004a83);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  // The line is on show: the knob is dark, like a button that is held down.
+  .dt-map-credit.-open .dt-map-credit-knob {
+    background: var(--dt-ink, #1b1f24);
+    color: #fff;
+  }
+
+  .dt-map-credit .leaflet-control-attribution {
+    box-sizing: border-box;
+    float: none;
+    min-height: 28px;
+    margin: 0;
+    padding: 5px 12px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: $dt-map-shadow;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--dt-muted, #5b6470);
+    text-align: right;
+
+    &[hidden] {
+      display: none;
+    }
+
+    // On a phone the line wraps and grows into the height of the knobs at the right: it
+    // ends left of their column, so that it covers none of them.
+    @media (max-width: $small-tablet-viewport-start) {
+      margin-right: 22px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+
+      &:hover,
+      &:focus {
+        color: var(--dt-brand, #004a83);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .dt-map-credit-knob,
+    .dt-map-credit .leaflet-control-attribution {
+      border: 1px solid ButtonText;
+    }
+
+    .dt-map-credit.-open .dt-map-credit-knob {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
   // Choosing between several maps and their layers.
   .leaflet-control-layers {
     background: #fff;
@@ -333,33 +520,6 @@ body.custom-new-design .map_location.map {
       grid-area: 1 / 1;
     }
 
-    > .leaflet-pm-draw {
-      grid-area: 2 / 2;
-    }
-
-    > .leaflet-pm-edit {
-      grid-area: 2 / 1;
-    }
-
-    // The actions of a tool open beside both pills, not across the other one. On a
-    // narrow map they stand one below the other.
-    > .leaflet-pm-draw .leaflet-pm-actions-container {
-      right: calc(100% + var(--dt-map-knob) + 8px);
-    }
-
-    @media (max-width: $small-tablet-viewport-start) {
-      > .leaflet-pm-toolbar .button-container.active .leaflet-pm-actions-container {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        align-items: flex-end;
-
-        .leaflet-pm-action {
-          margin-left: 0;
-        }
-      }
-    }
-
     // The choice of layers takes a row of its own and opens towards the middle of the map.
     > .leaflet-control-layers {
       grid-column: 1 / -1;
@@ -386,33 +546,16 @@ body.custom-new-design .map_location.map {
     top: calc(14px + (var(--dt-map-knob) * 2) + 16px);
   }
 
-  // A map to draw on: the right side belongs to the tools, zooming and finding oneself
-  // stay at the left, below the search where there is one.
-  &:has(.leaflet-pm-toolbar) .leaflet-top.leaflet-left {
-    top: 14px;
-
-    .leaflet-control {
-      margin: 0 0 0 14px;
-    }
-
-    .leaflet-control + .leaflet-control {
-      margin-top: 8px;
-    }
-  }
-
-  &:has(.leaflet-pm-toolbar):has(.leaflet-control-container > .leaflet-geosearch-bar:not([style*="none"])) .leaflet-top.leaflet-left {
-    top: calc(14px + var(--dt-map-knob) + 8px);
-  }
-
-  // Searching for an address: a pill at the top left.
+  // Searching for an address: a pill at the top centre, clear of the buttons at the right.
   .leaflet-control-container > .leaflet-geosearch-bar {
     position: absolute;
     top: 14px;
-    left: 14px;
+    left: 50%;
     z-index: 1000 !important;
     width: 300px !important;
-    max-width: calc(100% - 28px - (var(--dt-map-knob) * 2) - 30px);
+    max-width: calc(100% - (2 * ((var(--dt-map-knob) * 2) + 36px)));
     margin: 0 !important;
+    transform: translateX(-50%);
 
     form {
       padding: 0;
@@ -481,6 +624,365 @@ body.custom-new-design .map_location.map {
         font-size: 14.5px;
         line-height: 1.35;
       }
+    }
+  }
+}
+
+// A map to draw on: one column at the right edge (custom/map_tool_column.js).
+body.custom-new-design .map_location.map.dt-map-one-column {
+  .leaflet-top.leaflet-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  // Drawing and editing: a knob each. It shows the tool in use; its tools open as a row
+  // to the left of it.
+  .dt-map-tools {
+    position: relative;
+    width: var(--dt-map-knob);
+    height: var(--dt-map-knob);
+  }
+
+  .dt-map-tools-toggle {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--dt-map-knob);
+    height: var(--dt-map-knob);
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: $dt-map-shadow;
+    color: var(--dt-ink, #1b1f24);
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: -3px;
+    }
+  }
+
+  .dt-map-tools-sign {
+    display: block;
+    width: 20px;
+    height: 20px;
+
+    // The picture of the drawing tool in use, taken from the tool itself.
+    > span {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .dt-map-tools.-edit .dt-map-tools-sign {
+    @include dt-sign($dt-sign-pencil);
+  }
+
+  // A tool of the group is in use: the tint and the ring of the tool itself.
+  .dt-map-tools.-active .dt-map-tools-toggle {
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 16%, #fff);
+    box-shadow: inset 0 0 0 2px var(--dt-brand, #004a83), $dt-map-shadow;
+  }
+
+  // The row is open: the knob turns dark, like a button that is held down.
+  .dt-map-tools.-open .dt-map-tools-toggle {
+    background: var(--dt-ink, #1b1f24);
+    box-shadow: $dt-map-shadow;
+    color: #fff;
+  }
+
+  // The pictures of the drawing tools are dark: white on the dark knob.
+  .dt-map-tools.-draw.-open .dt-map-tools-sign {
+    filter: brightness(0) invert(1);
+  }
+
+  .dt-map-tools > .leaflet-pm-toolbar.leaflet-bar {
+    position: absolute;
+    top: 0;
+    right: calc(100% + 8px);
+    display: flex;
+    width: auto;
+    margin: 0;
+  }
+
+  .dt-map-tools > .leaflet-pm-toolbar .button-container {
+    flex: 0 0 auto;
+
+    + .button-container a.leaflet-buttons-control-button {
+      border-top: 0;
+      border-left: 1px solid #e3e6ea;
+    }
+
+    &:first-child a.leaflet-buttons-control-button {
+      border-radius: calc(var(--dt-map-knob) / 2) 0 0 calc(var(--dt-map-knob) / 2);
+    }
+
+    &:last-child a.leaflet-buttons-control-button {
+      border-radius: 0 calc(var(--dt-map-knob) / 2) calc(var(--dt-map-knob) / 2) 0;
+    }
+  }
+
+  // Closed: the tools are away and out of reach of the keyboard.
+  .dt-map-tools:not(.-open) > .leaflet-pm-toolbar.leaflet-bar {
+    display: none;
+  }
+
+  // What a tool offers while it is in use ("Fertig", "Abbrechen") stands in the bar at
+  // the foot of the map. The tool's own buttons stay in the page, out of sight, for the
+  // bar to press.
+  .leaflet-pm-toolbar .leaflet-pm-actions-container {
+    display: none !important;
+  }
+
+  .dt-map-bar {
+    position: absolute;
+    // Clear of the knob of the credits in the corner.
+    bottom: 46px;
+    left: 50%;
+    z-index: 1000;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    align-items: center;
+    justify-content: flex-end;
+    width: max-content;
+    max-width: calc(100% - 20px);
+    padding: 6px 6px 6px 16px;
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.2);
+    cursor: default;
+    pointer-events: auto;
+    transform: translateX(-50%);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .dt-map-bar-what {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    align-items: center;
+    min-width: 0;
+    margin: 0 10px 0 0;
+    font-size: 14.5px;
+    line-height: 1.3;
+    color: var(--dt-ink, #1b1f24);
+
+    strong {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  }
+
+  .dt-map-bar-hint {
+    color: var(--dt-muted, #5b6470);
+  }
+
+  // The picture of the tool in use, taken from the tool itself.
+  .dt-map-bar-sign {
+    flex: none;
+    width: 20px;
+    height: 20px;
+
+    > span {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .dt-map-bar-actions {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    margin-left: auto;
+  }
+
+  .dt-map-bar-action {
+    height: 36px;
+    margin: 0;
+    padding: 0 14px;
+    background: transparent;
+    border: 0;
+    border-radius: 18px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 36px;
+    color: var(--dt-ink, #1b1f24);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    @media (pointer: coarse), (max-width: $small-tablet-viewport-start) {
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 22px;
+      line-height: 44px;
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+
+    // What completes the shape stands out.
+    &.-main {
+      background: var(--dt-ink, #1b1f24);
+      color: #fff;
+
+      &:hover,
+      &:focus {
+        background: var(--dt-brand, #004a83);
+      }
+    }
+  }
+
+  // The bar says what to do: the hint at the pointer rests meanwhile.
+  &.dt-map-drawing .leaflet-tooltip-pane > .leaflet-tooltip-bottom {
+    display: none;
+  }
+
+  // On a narrow map the bar runs from edge to edge: the name of the tool, what to do with
+  // it, and the buttons in one row below. It is kept low enough to stand between the knobs
+  // at the right and the knob of the credits. It needs the room of the knobs for drawing
+  // and editing meanwhile.
+  &.dt-map-narrow .dt-map-bar {
+    right: 10px;
+    left: 10px;
+    gap: 2px 0;
+    width: auto;
+    max-width: none;
+    padding: 6px 8px 5px;
+    border-radius: 18px;
+    transform: none;
+  }
+
+  &.dt-map-narrow .dt-map-bar-what {
+    flex-basis: 100%;
+    gap: 0 8px;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  &.dt-map-narrow .dt-map-bar-sign {
+    width: 18px;
+    height: 18px;
+  }
+
+  // One line for what to do: a longer one is cut short, the bar must not grow into the knobs.
+  &.dt-map-narrow .dt-map-bar-hint {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &.dt-map-narrow .dt-map-bar-actions {
+    flex: 1 1 100%;
+    gap: 0;
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  // Forty pixels to look at, forty-four to touch.
+  &.dt-map-narrow .dt-map-bar-action {
+    position: relative;
+    height: 40px;
+    padding: 0 8px;
+    border-radius: 20px;
+    font-size: 13.5px;
+    line-height: 40px;
+
+    &::after {
+      position: absolute;
+      inset: -2px 0;
+      content: "";
+    }
+
+    &.-main {
+      padding: 0 16px;
+    }
+  }
+
+  &.dt-map-narrow.dt-map-drawing .leaflet-top.leaflet-right > :is(.dt-map-tools, .leaflet-pm-toolbar) {
+    visibility: hidden;
+  }
+
+  // The search on a narrow map: a knob left of the larger view opens the field across
+  // the map. The two buttons below the open field are out of reach meanwhile.
+  .dt-map-search-knob {
+    position: absolute;
+    top: 14px;
+    right: calc(14px + var(--dt-map-knob) + 8px);
+  }
+
+  &:not(.dt-map-narrow) .dt-map-search-knob {
+    display: none;
+  }
+
+  .control-button > .dt-map-search-sign {
+    @include dt-sign($dt-sign-search);
+  }
+
+  &.dt-map-search-open .leaflet-top.leaflet-right > .control-container:has(.js-map-search-toggle, .js-map-expand-toggle) {
+    visibility: hidden;
+  }
+
+  &.dt-map-narrow .leaflet-control-container > .leaflet-geosearch-bar {
+    right: 14px;
+    left: 14px;
+    width: auto !important;
+    max-width: none;
+    transform: none;
+  }
+
+  @media (forced-colors: active) {
+    .dt-map-tools-toggle,
+    .dt-map-bar,
+    .dt-map-bar-action.-main {
+      border: 1px solid ButtonText;
+    }
+
+    .dt-map-tools.-active .dt-map-tools-toggle,
+    .dt-map-tools.-open .dt-map-tools-toggle {
+      outline: 3px solid Highlight;
+      outline-offset: -3px;
+    }
+
+    .dt-map-tools.-draw.-open .dt-map-tools-sign {
+      filter: none;
     }
   }
 }

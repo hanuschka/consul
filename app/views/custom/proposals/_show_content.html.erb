@@ -100,6 +100,13 @@
           <% if proposal.masterportal_pin.blank? %>
             <%= auto_link_already_sanitized_html wysiwyg(proposal.description) %>
           <% end %>
+
+          <%# The video belongs to the description: it stands below it, in the width of the text. %>
+          <% if proposal.video_url.present? && !projekt_phase_feature?(proposal.projekt_phase, "resource.show_video_as_link") %>
+            <div class="dt-detail-video">
+              <%= render Shared::ExternalVideoPlayer.new(url: proposal.video_url, preview: true) %>
+            </div>
+          <% end %>
         <% end %>
 
         <% if proposal.masterportal_pin.present? %>
@@ -114,12 +121,6 @@
               mappable: proposal,
               masterportal_focus_view: true
             ) %>
-          </div>
-        <% end %>
-
-        <% if proposal.video_url.present? && !projekt_phase_feature?(proposal.projekt_phase, "resource.show_video_as_link") %>
-          <div class="proposal-resources-section">
-            <%= render(Shared::ExternalVideoPlayer.new(url: proposal.video_url)) %>
           </div>
         <% end %>
 

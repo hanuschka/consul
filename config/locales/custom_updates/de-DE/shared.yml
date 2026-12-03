@@ -31,6 +31,10 @@ de:
         reply_gate_html: "Um zu antworten, bitte %{sign_in} oder %{sign_up}."
         reply_gate_sign_in: anmelden
         reply_gate_sign_up: registrieren
+      external_video:
+        from: "Video von %{provider}"
+        name: "Video"
+        load: "Akzeptieren und Video laden"
       detail:
         place: Ort
         own_entry: Ihr Beitrag

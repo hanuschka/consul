@@ -31,6 +31,10 @@ en:
         reply_gate_html: "To reply, please %{sign_in} or %{sign_up}."
         reply_gate_sign_in: sign in
         reply_gate_sign_up: sign up
+      external_video:
+        from: "Video from %{provider}"
+        name: "Video"
+        load: "Accept and load video"
       detail:
         place: Place
         own_entry: Your entry

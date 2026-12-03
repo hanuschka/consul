@@ -356,6 +356,115 @@ describe "Proposal sheet form", type: :request do
     end
   end
 
+  describe "the video" do
+    before { switch_on("form.enable_external_video") }
+
+    def video_field
+      form.find(".dt-field-video", visible: :all)
+    end
+
+    def changes(video_url)
+      { proposal: { video_url: video_url } }
+    end
+
+    it "asks for the link inside a frame like the one of the documents" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).not_to have_css(".dt-field-video.dt-has-video", visible: :all)
+      expect(video_field).to have_css(".dt-upload.dt-upload-field input.js-sheet-video-input[type='url']" \
+                                      "[name='proposal[video_url]'][aria-describedby='sheet_video_hint']" \
+                                      "[placeholder='#{sheet_text("video_placeholder")}']", visible: :all)
+      expect(video_field).to have_css("label[for='proposal_video_url']", text: sheet_text("video_label"), visible: :all)
+      expect(video_field).to have_css("#sheet_video_hint", text: sheet_text("video_hint"), visible: :all)
+      expect(video_field).to have_css("button.dt-upload-button.js-sheet-video-add[type='button']",
+                                      exact_text: sheet_text("video_button"), visible: :all)
+      expect(video_field).to have_css("[role='status'].js-sheet-video-status", visible: :all)
+    end
+
+    it "leaves the field out when the phase takes no videos" do
+      projekt_phase.settings.find_by(key: "feature.form.enable_external_video").update!(value: "")
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).not_to have_css(".dt-field-video", visible: :all)
+    end
+
+    it "hands the browser the patterns the model checks a link by" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      texts = JSON.parse(form["data-sheet-texts"])
+
+      expect(texts["video"]["patterns"]).to eq("vimeo" => EmbedVideosHelper::VIMEO_REGEX.source,
+                                               "youtube" => EmbedVideosHelper::YOUTUBE_REGEX.source)
+      expect(texts["video"]["names"]).to eq("vimeo" => sheet_text("video_vimeo"),
+                                            "youtube" => sheet_text("video_youtube"))
+      expect(texts["errors"]["video_invalid"]).to eq sheet_text("errors.video_invalid")
+    end
+
+    it "shows a stored video as a chip with a link to watch it" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase,
+                                   video_url: "https://www.youtube.com/watch?v=a1B2c3D4e5")
+
+      get edit_proposal_path(proposal)
+
+      expect(form).to have_css(".dt-field-video.dt-has-video", visible: :all)
+      expect(video_field).to have_css(".dt-video-chip .js-sheet-video-provider",
+                                      exact_text: sheet_text("video_youtube"), visible: :all)
+      expect(video_field).to have_css(".dt-video-chip .js-sheet-video-link",
+                                      exact_text: "youtube.com/watch?v=a1B2c3D4e5", visible: :all)
+      expect(video_field).to have_css("button.js-sheet-video-remove[type='button']" \
+                                      "[aria-label='#{sheet_text("video_remove")}']", visible: :all)
+      expect(video_field).to have_css("a.js-sheet-video-watch[href='https://www.youtube.com/watch?v=a1B2c3D4e5']" \
+                                      "[target='_blank'][rel='noopener']:not([hidden])",
+                                      text: sheet_text("video_watch"), visible: :all)
+      expect(video_field).to have_css("input.js-sheet-video-input[value='https://www.youtube.com/watch?v=a1B2c3D4e5']",
+                                      visible: :all)
+    end
+
+    it "names Vimeo and completes a link that was stored without its beginning" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase, video_url: "vimeo.com/123456789")
+
+      get edit_proposal_path(proposal)
+
+      expect(video_field).to have_css(".js-sheet-video-provider", exact_text: sheet_text("video_vimeo"), visible: :all)
+      expect(video_field).to have_css("a.js-sheet-video-watch[href='https://vimeo.com/123456789']", visible: :all)
+    end
+
+    it "offers no link to follow for an address that is no web address" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase)
+      proposal.update_column(:video_url, "javascript:alert(1)//youtu.be/a1B2c3D4e5")
+
+      get edit_proposal_path(proposal)
+
+      expect(form).to have_css(".dt-field-video.dt-has-video", visible: :all)
+      expect(video_field).to have_css("a.js-sheet-video-watch[hidden][href='#']", visible: :all)
+      expect(video_field).not_to have_css("a[href^='javascript']", visible: :all)
+    end
+
+    it "saves a link that was sent with the form" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase)
+
+      patch proposal_path(proposal), params: changes("https://youtu.be/a1B2c3D4e5")
+
+      expect(response).to redirect_to(proposal_path(proposal))
+      expect(proposal.reload.video_url).to eq "https://youtu.be/a1B2c3D4e5"
+    end
+
+    it "shows a link the server turned down the way it was typed, with what is wrong" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase)
+
+      patch proposal_path(proposal), params: changes("https://example.org/film")
+
+      expect(response).to have_http_status(:ok)
+      expect(form).not_to have_css(".dt-field-video.dt-has-video", visible: :all)
+      expect(video_field).to have_css("input.js-sheet-video-input.dt-invalid[value='https://example.org/film']" \
+                                      "[aria-invalid='true']", visible: :all)
+      expect(video_field).to have_css(".dt-error-text", text: sheet_text("errors.video_invalid"), visible: :all)
+      expect(video_field).to have_css("a.js-sheet-video-watch[hidden]", visible: :all)
+      expect(proposal.reload.video_url).to be_blank
+    end
+  end
+
   describe "the editor of the description" do
     it "gives citizens the short toolbar" do
       get new_proposal_path(projekt_phase_id: projekt_phase.id)
@@ -380,6 +489,16 @@ describe "Proposal sheet form", type: :request do
       get new_proposal_path(projekt_phase_id: projekt_phase.id)
 
       expect(form).to have_css("#sheet_field_description.dt-editor-short")
+    end
+
+    it "tells the editor the language of the page" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css("textarea.js-sheet-description[data-editor-language='en']", visible: :all)
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id, locale: "de")
+
+      expect(form).to have_css("textarea.js-sheet-description[data-editor-language='de']", visible: :all)
     end
   end
 

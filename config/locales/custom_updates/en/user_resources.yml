@@ -78,6 +78,14 @@ en:
           other: "More than %{count} documents are not possible. Remove one to add another."
         video_label: Video
         video_hint: Link to a video on YouTube or Vimeo.
+        video_placeholder: Paste a link from YouTube or Vimeo
+        video_button: Add video
+        video_youtube: YouTube video
+        video_vimeo: Vimeo video
+        video_remove: Remove video
+        video_watch: Watch video
+        video_added: "%{name} added."
+        video_removed: Video removed.
         preview_title: Preview
         preview_context: in the overview
         checklist:
@@ -105,4 +113,5 @@ en:
           labels_blank: Please choose at least one topic.
           sentiment_blank: Please choose one option.
           terms_accepted: Please confirm the terms of use and the privacy policy.
+          video_invalid: "This is not a link to a video on YouTube or Vimeo. Please check the link."
           general: "Your contribution has not been sent yet. Your entries are kept, please try again."

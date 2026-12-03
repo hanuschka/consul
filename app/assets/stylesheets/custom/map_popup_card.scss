@@ -188,3 +188,61 @@ a.map-popup-card--title {
 .map-popup-card--content:hover .map-popup-card--more {
   background: lighten($grey-button-color, 5%);
 }
+
+// Thumbs up and thumbs down of a point of interest (App.PinRating), centred
+// at the bottom and shaped like the button of a card.
+.map-popup-card--rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.map-popup-card--rating-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.map-popup-card--rating-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 7px 14px;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  background: $grey-button-color;
+  color: black;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover:not([disabled]) {
+    background: lighten($grey-button-color, 5%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-color, #004a83);
+    outline-offset: 2px;
+  }
+
+  &.-active {
+    border-color: var(--brand-color, #004a83);
+    background: var(--brand-color, #004a83);
+    color: $white;
+  }
+
+  &[disabled] {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+}
+
+.map-popup-card--rating-reason {
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+}

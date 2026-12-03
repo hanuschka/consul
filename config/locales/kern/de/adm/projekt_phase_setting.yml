@@ -120,6 +120,10 @@ de:
           users_can_create_pins_description: "Erlaubt es registrierten Nutzern, eigene Pins auf der Karte der Phase zu setzen und damit ortsbezogene Hinweise oder Vorschläge einzureichen. Im Frontend wird ein Erstellen-Button auf der Kartenansicht angezeigt. Deaktivieren Sie diese Option, wenn Pins ausschliesslich von der Verwaltung gesetzt werden sollen und keine Nutzereingaben auf der Karte."
           users_can_add_pin_short_text: Kurztext zum Pin
           users_can_add_pin_short_text_description: "Bürger können zu ihrem Pin einen Kurztext schreiben (höchstens 150 Zeichen). Er erscheint im Popup des Pins. Wirkt nur, wenn „Pins setzen“ aktiv ist."
+          pin_ratings: Bürger können Orte bewerten (Daumen hoch / Daumen runter)
+          pin_ratings_description: "Zeigt im Popup jedes Pins Daumen hoch und Daumen runter mit der Anzahl der Bewertungen, am Pin erscheinen die Zahlen als kleine Abzeichen. Wer bewerten darf, richtet sich nach den Teilnahmebedingungen und der Laufzeit der Phase; „Pins setzen“ und die Höchstzahl an Pins spielen keine Rolle."
+          pin_ratings_up_only: Nur Daumen hoch anbieten (Daumen runter ausblenden)
+          pin_ratings_up_only_description: "Bietet nur Daumen hoch an. Bereits abgegebene Daumen runter bleiben gespeichert, werden aber nicht angezeigt und nicht gezählt. Wirkt nur, wenn „Bürger können Orte bewerten“ aktiv ist."
         form:
           restrict_map_features_to_marked_areas: Markierungen nur in markierten Flächen erlauben
           restrict_map_features_to_marked_areas_description: "Wenn aktiviert, können Nutzer Pins und Formen nur vollständig innerhalb der Flächen setzen, die im Tab „Karte“ dieser Phase eingezeichnet sind. Markierungen außerhalb werden abgelehnt. Sind dort keine Flächen eingezeichnet, bleibt die Karte unbeschränkt."

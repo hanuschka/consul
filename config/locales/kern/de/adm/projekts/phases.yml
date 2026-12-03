@@ -308,6 +308,8 @@ de:
             actions: Aktionen
             title: Titel
             origin: Herkunft
+            rating_up: Daumen hoch
+            rating_down: Daumen runter
           create_button: Neuer Ort
           origin:
             staff: Verwaltung

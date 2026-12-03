@@ -1,8 +1,6 @@
 (function() {
   "use strict";
 
-  // The tip of a pin reaches 8px below its dot.
-  var PIN_TIP = 8;
   var MAP_WAIT_INTERVAL = 50;
   var MAP_WAIT_ATTEMPTS = 200;
 
@@ -90,10 +88,8 @@
       },
 
       addMarker: function(state, latitude, longitude, hint, onRemove) {
-        // A point the participant can still change is a pin with a tip.
-        var markerHTML = onRemove ? App.Utils.getLeafletPinMarkerHTML : App.Utils.getLeafletMarkerHTML;
         var marker = L.marker([latitude, longitude], {
-          icon: markerHTML(null, null, hint),
+          icon: App.Utils.getLeafletMarkerHTML(null, null, hint),
           keyboard: true,
           title: hint
         });
@@ -147,8 +143,7 @@
 
         var marker = new mapboxgl.Marker({
           element: element,
-          anchor: onRemove ? "bottom" : "center",
-          offset: onRemove ? [0, -PIN_TIP] : [0, 0]
+          anchor: "center"
         }).setLngLat([longitude, latitude]).addTo(state.map);
 
         state.markers.push(marker);
@@ -163,7 +158,7 @@
 
     markerElement: function(hint, removable) {
       var element = document.createElement("div");
-      element.className = removable ? "map-marker -pin" : "map-marker";
+      element.className = "map-marker";
 
       var icon = document.createElement("div");
       icon.className = "map-icon icon-circle";

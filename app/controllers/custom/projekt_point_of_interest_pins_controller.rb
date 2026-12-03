@@ -3,9 +3,12 @@ class ProjektPointOfInterestPinsController < ApplicationController
   include GuestUsers
   include LandingPageResolvable
 
-  before_action :set_projekt_phase, except: [:json_data]
+  before_action :set_projekt_phase, except: [:json_data, :rate, :unrate]
+  before_action :set_rateable_pin, only: [:rate, :unrate]
 
-  skip_authorization_check only: [:json_data]
+  # Who may rate is the phase's question (rating_permission_problem), asked in
+  # set_rateable_pin, the same rule the popup shows its buttons by.
+  skip_authorization_check only: [:json_data, :rate, :unrate]
 
   def new
     @pin = @projekt_phase.projekt_point_of_interest_pins.build
@@ -34,7 +37,7 @@ class ProjektPointOfInterestPinsController < ApplicationController
 
     head :not_found and return unless pin_visible?
 
-    render json: {
+    data = {
       resource_type: "projekt_point_of_interest_pin",
       id: @pin.id,
       title: @pin.title.presence,
@@ -46,9 +49,35 @@ class ProjektPointOfInterestPinsController < ApplicationController
       image_ai_label_html: helpers.ai_image_label_html(@pin.image),
       image_credit_html: helpers.image_credit_html(@pin.image)
     }
+    rating = helpers.pin_rating_data(@pin, current_user)
+    data[:rating] = rating if rating
+
+    render json: data
+  end
+
+  def rate
+    @pin.rate!(current_user, params[:value].to_s)
+    render json: helpers.pin_rating_data(@pin.reload, current_user)
+  rescue ArgumentError
+    render json: helpers.pin_rating_data(@pin, current_user), status: :unprocessable_entity
+  end
+
+  def unrate
+    @pin.withdraw_rating!(current_user)
+    render json: helpers.pin_rating_data(@pin.reload, current_user)
   end
 
   private
+
+    def set_rateable_pin
+      @pin = ProjektPointOfInterestPin.find(params[:id])
+
+      head :not_found and return unless pin_visible? && @pin.projekt_phase.ratings_enabled?
+
+      if @pin.projekt_phase.rating_permission_problem(current_user).present?
+        render json: helpers.pin_rating_data(@pin, current_user), status: :forbidden
+      end
+    end
 
     def set_projekt_phase
       @projekt_phase = ProjektPhase.find(params[:projekt_phase_id])

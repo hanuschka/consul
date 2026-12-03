@@ -17,10 +17,20 @@
     color: #595959;
   }
 
-  &:focus {
+  &:focus,
+  &:focus-visible {
     border: none;
     box-shadow: none;
+    // The site-wide input ring (custom_new_design/_forms.scss) is more specific.
+    outline: none !important;
   }
+}
+
+// The input sits inset inside the rounded search box, so a ring on the input
+// looks crooked. The ring goes around the whole box instead.
+.leaflet-control-geosearch form:focus-within {
+  outline: $input-focus-outline;
+  outline-offset: 2px;
 }
 
 .leaflet-touch .leaflet-control-geosearch button.reset {

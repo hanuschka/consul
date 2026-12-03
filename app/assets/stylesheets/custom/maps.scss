@@ -1,8 +1,7 @@
 // Map pins
 //
-// A round dot marks an entry on a map. Where a person places an entry, the
-// marker is a pin (.map-marker.-pin): the same dot with a tip that points at
-// the exact spot.
+// A round dot marks an entry on a map, centred on its location. A marker a
+// person places or moves is the same dot.
 .map-marker {
   width: 30px;
   height: 30px;
@@ -41,42 +40,8 @@
 }
 
 // A dot without a category symbol stays plain.
-.map-marker:not(.-pin) .map-icon.icon-circle::before {
+.map-marker .map-icon.icon-circle::before {
   content: none;
-}
-
-.map-marker.-pin .map-icon {
-  width: 30px;
-  height: 30px;
-  margin: 0;
-}
-
-.map-marker.-pin .map-icon::before {
-  font-size: 12px;
-}
-
-.map-marker.-pin .map-icon.icon-circle::before {
-  font-size: 8px;
-}
-
-// The tip of a pin, in the colour of the pin. It ends on the spot itself and
-// lets a click there through to the map.
-.map-marker.-pin .map-icon::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  left: 50%;
-  bottom: -9px;
-  box-sizing: border-box;
-  width: 11px;
-  height: 11px;
-  margin: 0;
-  border: 0 solid $white;
-  border-right-width: 3px;
-  border-bottom-width: 3px;
-  border-radius: 0 0 3px;
-  background: inherit;
-  transform: translateX(-50%) rotate(45deg);
 }
 
 // Map layers
@@ -207,5 +172,45 @@
   span {
     position: relative;
     top: -2px;
+  }
+}
+
+// Counts of a rated point of interest at the top right of its dot, thumbs up
+// above thumbs down, each a white pill with its thumb (App.PinRating.badgesHtml).
+.map-marker .map-marker--rating-badges {
+  position: absolute;
+  top: -10px;
+  left: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.map-marker .map-marker--rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px 1px 5px;
+  border: 1px solid #cfcfcf;
+  border-radius: 999px;
+  background: $white;
+  color: #1f1f1f;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+
+  i {
+    font-size: 10px;
+    color: #2e7d32;
+  }
+
+  // The thumbs-down glyph carries its weight at the top; one pixel down lines it up with the count.
+  &.-down i {
+    color: #b3261e;
+    transform: translateY(1px);
   }
 }

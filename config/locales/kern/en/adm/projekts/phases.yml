@@ -308,6 +308,8 @@ en:
             actions: Actions
             title: Title
             origin: Origin
+            rating_up: Thumbs up
+            rating_down: Thumbs down
           create_button: New place
           origin:
             staff: Administration

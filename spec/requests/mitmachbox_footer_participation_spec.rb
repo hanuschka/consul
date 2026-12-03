@@ -829,6 +829,20 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       expect(MitmachboxParticipation.where(user: user).count).to eq(1)
     end
 
+    it "says so when the platform does not count the answer sent without the confirmation" do
+      allow(responses).to receive(:create)
+        .with(projekt_phase.mitmachbox_survey_id, hash_including(confirmation: "consul_account"))
+        .and_raise(Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project"))
+      allow(responses).to receive(:create)
+        .with(projekt_phase.mitmachbox_survey_id, hash_including(confirmation: nil))
+        .and_return("status" => "created", "counted" => false)
+
+      submit("1" => "10")
+
+      expect(flash_notice).to eq(phase_t("thank_you_not_counted"))
+      expect(MitmachboxParticipation.where(user: user).count).to eq(1)
+    end
+
     it "sends no confirmation at all on an open survey" do
       survey["duplicate_protection"] = "open"
       expect(responses).to receive(:create).once

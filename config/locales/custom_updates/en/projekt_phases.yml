@@ -89,6 +89,7 @@ en:
         required: Required
         multiple_hint: Multiple answers possible
         thank_you: Thank you for taking part!
+        thank_you_not_counted: Thank you, your answer has arrived. It is currently not counted because the survey now sits in another project of the municipality.
         already_answered: You have already taken part in this survey. Thank you!
         closed: This survey is currently not open for participation.
         manager_preview:

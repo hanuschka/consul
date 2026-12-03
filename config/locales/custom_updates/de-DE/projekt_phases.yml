@@ -89,6 +89,7 @@ de:
         required: Pflichtfrage
         multiple_hint: Mehrfachauswahl möglich
         thank_you: Vielen Dank für Ihre Teilnahme!
+        thank_you_not_counted: Vielen Dank, Ihre Antwort ist eingegangen. Sie wird derzeit nicht mitgezählt, weil die Umfrage inzwischen in einem anderen Projekt der Kommune liegt.
         already_answered: Sie haben an dieser Umfrage bereits teilgenommen. Vielen Dank!
         closed: Diese Umfrage ist derzeit nicht für die Teilnahme geöffnet.
         manager_preview:

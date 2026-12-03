@@ -27,20 +27,26 @@ class Mitmachbox::SubmitWebResponseService
   # integration's own. A survey moved into a team project fails that with
   # 403 foreign_project; the answer is then sent once more without the
   # confirmation and arrives unconfirmed, so plain answers keep working.
+  # Where that project counts confirmed responses only, the platform's receipt
+  # says counted: false and this answers "not_counted" instead of the
+  # receipt's status ("created" or "duplicate"), so the citizen is told.
   def call
     vouched = confirmation
+    fell_back = false
     receipt =
       begin
         create_response(vouched)
       rescue Mitmachbox::ForbiddenError => e
         raise unless e.api_code == "foreign_project" && vouched && @access_code.blank?
 
+        fell_back = true
         create_response(nil)
       end
     refuse_spent_code! if @access_code.present? && receipt["status"] == "duplicate"
     record_participation!
 
-    receipt["status"]
+    # Only an explicit false: a platform without the field counts as before.
+    fell_back && receipt["counted"] == false ? "not_counted" : receipt["status"]
   end
 
   private

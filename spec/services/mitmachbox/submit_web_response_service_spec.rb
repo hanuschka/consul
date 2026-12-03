@@ -86,6 +86,27 @@ describe Mitmachbox::SubmitWebResponseService do
       expect(MitmachboxParticipation.count).to eq(1)
     end
 
+    it "answers not_counted when the platform keeps the plain answer out of the figures" do
+      expect(responses).to receive(:create)
+        .with(anything, hash_including(confirmation: "consul_account")).ordered.and_raise(foreign_project)
+      expect(responses).to receive(:create)
+        .with(anything, hash_including(confirmation: nil)).ordered
+        .and_return("status" => "created", "counted" => false)
+
+      expect(submit).to eq("not_counted")
+      expect(MitmachboxParticipation.count).to eq(1)
+    end
+
+    it "answers created when the plain answer counts there too" do
+      allow(responses).to receive(:create)
+        .with(anything, hash_including(confirmation: "consul_account")).and_raise(foreign_project)
+      allow(responses).to receive(:create)
+        .with(anything, hash_including(confirmation: nil))
+        .and_return("status" => "created", "counted" => true)
+
+      expect(submit).to eq("created")
+    end
+
     it "gives up when the retry is refused as well" do
       allow(responses).to receive(:create).and_raise(foreign_project)
 
@@ -107,6 +128,13 @@ describe Mitmachbox::SubmitWebResponseService do
       expect { submit(protection: "open") }.to raise_error(Mitmachbox::ForbiddenError)
       expect(responses).to have_received(:create).once
     end
+  end
+
+  it "answers created for an answer sent unconfirmed from the start, whatever the platform counts" do
+    allow(Mitmachbox::ConfirmationFor).to receive(:call).and_return(nil)
+    allow(responses).to receive(:create).and_return("status" => "created", "counted" => false)
+
+    expect(submit).to eq("created")
   end
 
   it "vouches for a verified user as consul_verified" do

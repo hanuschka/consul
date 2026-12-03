@@ -70,7 +70,7 @@ class MitmachboxResponsesController < ApplicationController
   private
 
     def submit(survey, answers, access_code)
-      Mitmachbox::SubmitWebResponseService.call(
+      status = Mitmachbox::SubmitWebResponseService.call(
         projekt_phase: @projekt_phase,
         user: current_user,
         survey_version_id: survey["version_id"],
@@ -80,7 +80,8 @@ class MitmachboxResponsesController < ApplicationController
         language: @form_language
       )
 
-      redirect_to footer_path, notice: mitmachbox_t("thank_you")
+      thanks = status == "not_counted" ? "thank_you_not_counted" : "thank_you"
+      redirect_to footer_path, notice: mitmachbox_t(thanks)
     rescue Mitmachbox::Error => e
       if access_code && ACCESS_CODE_REFUSALS.include?(e.api_code)
         access_code_throttle.record_failure!

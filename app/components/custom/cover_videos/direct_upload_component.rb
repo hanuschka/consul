@@ -1,5 +1,5 @@
 class CoverVideos::DirectUploadComponent < ApplicationComponent
-  ACCEPTED_EXTENSIONS = %w[mp4 mov].freeze
+  ACCEPTED_EXTENSIONS = %w[mp4 mov webm m4v].freeze
 
   attr_reader :f
 

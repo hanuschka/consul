@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_12_01_120000) do
+ActiveRecord::Schema.define(version: 2026_12_02_090000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
@@ -704,6 +704,17 @@ ActiveRecord::Schema.define(version: 2026_12_01_120000) do
   create_table "communities", id: :serial, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "cover_videos", force: :cascade do |t|
+    t.string "cover_videoable_type"
+    t.bigint "cover_videoable_id"
+    t.bigint "user_id"
+    t.string "status", default: "processing", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cover_videoable_type", "cover_videoable_id"], name: "index_cover_videos_on_cover_videoable"
+    t.index ["user_id"], name: "index_cover_videos_on_user_id"
   end
 
   create_table "dashboard_actions", id: :serial, force: :cascade do |t|
@@ -2931,6 +2942,7 @@ ActiveRecord::Schema.define(version: 2026_12_01_120000) do
     t.bigint "projekt_point_of_interest_pin_id", null: false
     t.string "locale", null: false
     t.text "description"
+    t.string "title"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["locale"], name: "index_projekt_point_of_interest_pin_translations_on_locale"
@@ -2946,6 +2958,11 @@ ActiveRecord::Schema.define(version: 2026_12_01_120000) do
     t.bigint "masterportal_pin_id"
     t.string "external_source"
     t.string "external_id"
+    t.string "address"
+    t.boolean "created_by_staff", default: false, null: false
+    t.integer "cached_votes_total", default: 0, null: false
+    t.integer "cached_votes_up", default: 0, null: false
+    t.integer "cached_votes_down", default: 0, null: false
     t.index ["author_id"], name: "index_projekt_point_of_interest_pins_on_author_id"
     t.index ["masterportal_pin_id"], name: "index_projekt_point_of_interest_pins_on_masterportal_pin_id"
     t.index ["projekt_phase_id", "external_source", "external_id"], name: "index_poi_pins_on_phase_and_external_id", unique: true, where: "(external_id IS NOT NULL)"

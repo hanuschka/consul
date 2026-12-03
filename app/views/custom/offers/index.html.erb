@@ -23,7 +23,10 @@
       <% end %>
 
       <div class="offers-list">
-        <%= render Resources::List::BaseComponent.new(view_cookie: "offers_wide") do |c| %>
+        <%= render Resources::List::BaseComponent.new(
+          view_cookie: "offers_wide",
+          wide_by_default: Setting["offers.default_view"] == "list"
+        ) do |c| %>
           <% c.with_toolbar(
             i18n_namespace: "custom.offers.index",
             filters: @valid_orders,

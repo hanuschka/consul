@@ -49,13 +49,14 @@ jobs:
       - id: system
         name: Install system packages
         continue-on-error: true
-        run: sudo apt-get update && sudo apt-get install -y imagemagick libpq-dev
+        run: sudo apt-get update && sudo apt-get install -y imagemagick libpq-dev libgeos-dev ffmpeg
 
       - id: ruby
         uses: ruby/setup-ruby@v1
         continue-on-error: true
         with:
           bundler-cache: true
+          cache-version: 1
 
       - id: node
         uses: actions/setup-node@v4

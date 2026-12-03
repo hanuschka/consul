@@ -751,11 +751,14 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def projekt_point_of_interest_pins
     authorize_phase(:update?)
+    @origin = params[:origin].presence_in(%w[staff citizen])
     base_scope = @projekt_phase.projekt_point_of_interest_pins.ordered
+    base_scope = base_scope.public_send("#{@origin}_created") if @origin
 
     respond_to do |format|
       format.html do
-        @pagy, @pins = pagy(base_scope)
+        @pagy, @pins = pagy(base_scope.includes(:translations, :author, :map_location,
+                                                :projekt_point_of_interest_category))
 
         @breadcrumbs = [
           { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
@@ -764,7 +767,9 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
         ]
       end
       format.geojson do
-        send_data GeoServices::MappablesGeojsonExporter.call(base_scope.preload(:masterportal_pin)),
+        send_data GeoServices::MappablesGeojsonExporter.call(
+                    base_scope.preload(:masterportal_pin, :projekt_point_of_interest_category, :translations)
+                  ),
                   filename: "projekt_point_of_interest_pins-#{@projekt_phase.id}-#{Time.zone.today}.geojson",
                   type: "application/geo+json"
       end

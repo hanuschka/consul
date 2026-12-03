@@ -300,7 +300,7 @@
         if (instance.element.classList.contains("leaflet")) {
           instance.map.pm.setGlobalOptions({
             markerStyle: {
-              icon: App.Utils.getLeafletPinMarkerHTML(instance.featureColor || instance.defaultFeatureColor, instance.featureIconName || 'circle'),
+              icon: App.Utils.getLeafletMarkerHTML(instance.featureColor || instance.defaultFeatureColor, instance.featureIconName || 'circle'),
             }
           });
         }
@@ -326,7 +326,7 @@
         if (instance.element.classList.contains("leaflet")) {
           instance.map.pm.setGlobalOptions({
             markerStyle: {
-              icon: App.Utils.getLeafletPinMarkerHTML(instance.featureColor || instance.defaultFeatureColor, instance.featureIconName || 'circle'),
+              icon: App.Utils.getLeafletMarkerHTML(instance.featureColor || instance.defaultFeatureColor, instance.featureIconName || 'circle'),
             }
           });
         }

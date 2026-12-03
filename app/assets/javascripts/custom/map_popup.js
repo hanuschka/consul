@@ -11,7 +11,7 @@ App.MapPopup = {
     } else if (resourceType == "projekt") {
       return this.standardResourcePopupContent(data, resourceType, hasMasterportalContext);
     } else if (resourceType == "projekt_point_of_interest_pin") {
-      return this.pointOfInterestPopupContent(data, properties);
+      return App.MapPopupCard.html(this.pointOfInterestCard(data));
     } else if (resourceType == "masterportal_pin") {
       return this.masterportalPinPopupContent(data, hasMasterportalContext);
     } else {
@@ -58,9 +58,9 @@ App.MapPopup = {
     }
   },
 
-  // Popups of points of interest and of Masterportal pins keep their own layout.
+  // Popups of Masterportal pins keep their own layout.
   cardResourceType: function(resourceType) {
-    return resourceType !== "projekt_point_of_interest_pin" && resourceType !== "masterportal_pin";
+    return resourceType !== "masterportal_pin";
   },
 
   // The card (see App.MapPopupCard) of a proposal, idea, deficiency report,
@@ -84,7 +84,8 @@ App.MapPopup = {
       card.image = {
         url: data.image_url,
         aiLabelHtml: data.image_ai_label_html,
-        creditHtml: data.image_credit_html
+        creditHtml: data.image_credit_html,
+        coverVideo: data.cover_video === true
       };
     }
 
@@ -99,6 +100,10 @@ App.MapPopup = {
   cardPopupClass: function(data, resourceType) {
     if (!this.cardResourceType(resourceType)) {
       return null;
+    }
+
+    if (resourceType === "projekt_point_of_interest_pin") {
+      return App.MapPopupCard.popupClass(this.pointOfInterestCard(data));
     }
 
     return App.MapPopupCard.popupClass(this.standardResourceCard(data, resourceType));
@@ -164,13 +169,27 @@ App.MapPopup = {
     return map ? map.dataset[name] : null;
   },
 
-  pointOfInterestPopupContent: function(data, properties) {
-    var popupHtml = "<h5 style='color:" + properties.feature_color + "'>";
-    popupHtml += "<i style='margin-right: 7px' class='icon-" + properties.feature_icon_name + "'></i>"
-    popupHtml += properties.feature_category_name || "Point of Interest";
-    popupHtml += "</h5>";
+  // The card of a point of interest shows only what is filled in. It has no
+  // page of its own, so the title is plain text and there is no button; where
+  // the phase offers ratings, the thumbs sit at the bottom instead.
+  pointOfInterestCard: function(data) {
+    var card = {
+      title: data.title || data.category_name || "Ort",
+      eyebrow: data.title && data.category_name ? [data.category_name] : [],
+      meta: data.address ? { icon: "map-marker-alt", label: "Adresse", text: data.address } : null,
+      text: data.description,
+      footerHtml: data.rating ? App.PinRating.html(data.id, data.rating) : null
+    };
 
-    return popupHtml;
+    if (data.image_url) {
+      card.image = {
+        url: data.image_url,
+        aiLabelHtml: data.image_ai_label_html,
+        creditHtml: data.image_credit_html
+      };
+    }
+
+    return card;
   },
 
   masterportalPinPopupContent: function(data, hasMasterportalContext) {

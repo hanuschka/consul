@@ -141,6 +141,7 @@ namespace :adm do
         post :send_notifications, on: :collection
       end
       resources :projekt_point_of_interest_categories, except: %i[index show]
+      resources :projekt_point_of_interest_pins, only: %i[new create edit update]
       resources :milestones, controller: "milestones/phases", except: %i[index show]
       resources :progress_bars, controller: "progress_bars/phases", except: %i[index show]
       resources :legislation_draft_versions, except: %i[index show] do
@@ -195,6 +196,7 @@ namespace :adm do
         member do
           get :similar_contributions
           delete :exclude_similar_contribution
+          delete :cover_video, action: :destroy_cover_video
           patch :toggle_admin_accepted
           patch :update_official_answer
           put :hide

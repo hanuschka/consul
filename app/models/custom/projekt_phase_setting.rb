@@ -89,6 +89,7 @@ class ProjektPhaseSetting < ApplicationRecord
           "selectable_setting.general.default_order": "random",
 
           "feature.form.allow_attached_image": "active",
+          "feature.form.allow_cover_video": "",
           "feature.form.labels": "",
           "feature.form.use_masterportal_collections_as_labels": "",
           "feature.form.sentiments": "",
@@ -229,6 +230,9 @@ class ProjektPhaseSetting < ApplicationRecord
         "ProjektPhase::PointOfInterestPhase" => {
           "feature.general.sms_login": "",
           "feature.general.users_can_create_pins": "active",
+          "feature.general.users_can_add_pin_short_text": "",
+          "feature.general.pin_ratings": "",
+          "feature.general.pin_ratings_up_only": "",
           "feature.form.use_masterportal_collections_as_labels": "",
           "feature.form.restrict_map_features_to_marked_areas": "",
           "option.general.max_number_of_pins_per_user": "",

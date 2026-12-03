@@ -118,6 +118,12 @@ en:
           sms_login_description: "Shows signed-out visitors the \"participate with SMS code\" link in this phase's sign-in hint. They sign in with a mobile number and SMS code; if the number has no account, one is created without an email address. German numbers only; requires an SMS provider. Has no effect if the phase requires verified users."
           users_can_create_pins: Place pins
           users_can_create_pins_description: "Allows registered users to place their own pins on the phase's map, thereby submitting location-based notes or suggestions. A Create button is shown on the map view on the frontend. Disable this option when pins should only be placed by the administration and no user input on the map is desired."
+          users_can_add_pin_short_text: Short text on the pin
+          users_can_add_pin_short_text_description: "Citizens can add a short text to their pin (at most 150 characters). It is shown in the pin popup. Only applies when Place pins is on."
+          pin_ratings: Citizens can rate places (thumbs up / thumbs down)
+          pin_ratings_description: "Shows thumbs up and thumbs down with their counts in the popup of every pin; the counts appear as small badges on the pin. Who may rate follows the participation requirements and dates of the phase; creating pins and the pin limit do not matter."
+          pin_ratings_up_only: Offer thumbs up only (hide thumbs down)
+          pin_ratings_up_only_description: "Offers thumbs up only. Thumbs down already given stay stored but are neither shown nor counted. Only applies when rating is switched on."
         form:
           restrict_map_features_to_marked_areas: Only allow map entries inside marked areas
           restrict_map_features_to_marked_areas_description: "When enabled, users can only place pins and shapes entirely inside the areas drawn on this phase's Map tab. Entries outside are refused. If no areas are drawn there, the map stays unrestricted."
@@ -169,6 +175,8 @@ en:
           restrict_map_features_to_marked_areas_description: "When enabled, users can only place pins and shapes entirely inside the areas drawn on this phase's Map tab. Entries outside are refused. If no areas are drawn there, the map stays unrestricted."
           allow_attached_image: Cover image
           allow_attached_image_description: "Lets users upload a cover image when creating a proposal. The image is prominently displayed in the detail view on the frontend and as a preview image in the list overview. Disable this option if visual content from users is not desired or if the moderation effort for image review should be reduced."
+          allow_cover_video: Cover video
+          allow_cover_video_description: "Lets participants upload their own video as a cover video when creating a proposal, in the same place as the cover image. The video appears at the top of the proposal page instead of the cover image. In the overview and in the map popup a still frame from the video is shown, as long as there is no cover image. Enable this feature for formats in which citizens should submit their own videos instead of or in addition to photos."
           labels: Labels
           labels_description: "Enables the label feature for proposals, with which administrators can assign thematic categories or keywords. Labels are displayed as icons on proposals on the frontend and make thematic filtering easier. Use this feature to better structure projects with many proposals."
           use_masterportal_collections_as_labels: Use masterportal collections instead of labels

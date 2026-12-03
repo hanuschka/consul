@@ -4,14 +4,6 @@ describe Mitmachbox::Resources::Windows do
   let(:client) { instance_double(Mitmachbox::Client) }
   let(:windows) { described_class.new(client) }
 
-  it "lists the windows of a deployment" do
-    answer = { "data" => [] }
-    allow(client).to receive(:get).and_return(answer)
-
-    expect(windows.list(7)).to eq(answer)
-    expect(client).to have_received(:get).with("/deployments/7/windows")
-  end
-
   it "creates a window" do
     attributes = { kind: "weekly", weekdays: [1, 2], start_minute: 540, end_minute: 720, interval: "normal" }
     allow(client).to receive(:post).and_return({ "id" => 3 })
@@ -45,7 +37,7 @@ describe Mitmachbox::Resources::Windows do
   end
 
   it "refuses dot segments before any request" do
-    expect { windows.list("..") }.to raise_error(Mitmachbox::NotFoundError)
+    expect { windows.create("..", {}) }.to raise_error(Mitmachbox::NotFoundError)
     expect { windows.update(7, ".", {}) }.to raise_error(Mitmachbox::NotFoundError)
   end
 end

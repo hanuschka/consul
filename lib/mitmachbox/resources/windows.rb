@@ -1,9 +1,4 @@
 class Mitmachbox::Resources::Windows < Mitmachbox::Resources::Base
-  # { "data" => [windows] } of one deployment.
-  def list(deployment_id)
-    client.get(base_path(deployment_id))
-  end
-
   def create(deployment_id, attributes)
     client.post(base_path(deployment_id), body: attributes)
   end

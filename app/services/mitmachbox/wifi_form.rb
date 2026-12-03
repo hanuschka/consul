@@ -1,7 +1,7 @@
 # Form object of one Wi-Fi network of a box's loan: the network name (SSID),
 # a write-only password and the open-network checkbox. The SSID is set on
-# create only (the platform never lets it change); an update carries just the
-# password or the open flag. Lengths (SSID up to 32 bytes, password 8 to 63
+# create only: Consul offers no rename (the platform would take one), so an
+# update carries just the password or the open flag. Lengths (SSID up to 32 bytes, password 8 to 63
 # characters) are the platform's to judge, its sentence comes back verbatim.
 class Mitmachbox::WifiForm
   include ActiveModel::Model

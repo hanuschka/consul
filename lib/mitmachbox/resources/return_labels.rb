@@ -4,16 +4,6 @@ class Mitmachbox::Resources::ReturnLabels < Mitmachbox::Resources::Base
   # second label, so the first one waits longer than the worst DHL path.
   CREATE_READ_TIMEOUT = 120
 
-  # Nil while the assignment has no label yet (404 no_return_label). Any other
-  # error, including a 404 for an unknown assignment, is raised.
-  def find(assignment_id)
-    client.get(base_path(assignment_id))
-  rescue Mitmachbox::NotFoundError => e
-    raise unless e.api_code == "no_return_label"
-
-    nil
-  end
-
   def create(assignment_id, shipper:)
     client.post(base_path(assignment_id), body: { shipper: shipper }, read_timeout: CREATE_READ_TIMEOUT)
   end

@@ -342,8 +342,8 @@ body.custom-new-design .leaflet-container {
     pointer-events: auto;
   }
 
-  // The marker that follows the pointer, and its label, rest while the pointer is on a control.
-  :is(.leaflet-marker-icon, .leaflet-tooltip).dt-map-pointer-rests {
+  // The marker that follows the pointer rests while the pointer is on a control.
+  .leaflet-marker-icon.dt-map-pointer-rests {
     visibility: hidden;
   }
 
@@ -547,15 +547,36 @@ body.custom-new-design .map_location.map {
   }
 
   // Searching for an address: a pill at the top centre, clear of the buttons at the right.
+  // At rest it is short and quiet; in use, or with an address in it, it is wide enough
+  // for the addresses it finds.
   .leaflet-control-container > .leaflet-geosearch-bar {
     position: absolute;
     top: 14px;
     left: 50%;
     z-index: 1000 !important;
-    width: 300px !important;
+    width: 224px !important;
     max-width: calc(100% - (2 * ((var(--dt-map-knob) * 2) + 36px)));
     margin: 0 !important;
     transform: translateX(-50%);
+    transition: width 180ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &:focus-within,
+    &:has(input:not(:placeholder-shown)) {
+      width: 520px !important;
+    }
+
+    // Nothing to put back in an empty field, and no room kept for it.
+    form:has(input:placeholder-shown) button.reset {
+      visibility: hidden;
+    }
+
+    form:has(input:placeholder-shown) input {
+      padding-right: 16px;
+    }
 
     form {
       padding: 0;
@@ -581,6 +602,11 @@ body.custom-new-design .map_location.map {
       border-radius: calc(var(--dt-map-knob) / 2);
       font-size: 15px;
       color: var(--dt-ink, #1b1f24);
+
+      // With a mouse the size of the hints; a finger keeps the larger one.
+      @media (hover: hover) and (pointer: fine) {
+        font-size: 14px;
+      }
 
       &::placeholder {
         color: var(--dt-muted, #5b6470);
@@ -618,11 +644,17 @@ body.custom-new-design .map_location.map {
         display: none;
       }
 
+      // A long address runs over a second line instead of being cut.
       > * {
+        height: auto;
         padding: 9px 16px;
+        overflow: visible;
         border: 0;
         font-size: 14.5px;
         line-height: 1.35;
+        text-overflow: clip;
+        white-space: normal;
+        overflow-wrap: anywhere;
       }
     }
   }
@@ -867,8 +899,9 @@ body.custom-new-design .map_location.map.dt-map-one-column {
     }
   }
 
-  // The bar says what to do: the hint at the pointer rests meanwhile.
-  &.dt-map-drawing .leaflet-tooltip-pane > .leaflet-tooltip-bottom {
+  // No word at the pointer (Geoman): the marker that follows the pointer shows what a
+  // press does, and the bar says what to do with the other tools.
+  .leaflet-tooltip-pane > .leaflet-tooltip-bottom {
     display: none;
   }
 
@@ -966,6 +999,16 @@ body.custom-new-design .map_location.map.dt-map-one-column {
     width: auto !important;
     max-width: none;
     transform: none;
+    transition: none;
+
+    // There the knob in the field closes the search: it stays.
+    form button.reset {
+      visibility: visible;
+    }
+
+    form input {
+      padding-right: 40px;
+    }
   }
 
   @media (forced-colors: active) {

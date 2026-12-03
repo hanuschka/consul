@@ -235,6 +235,11 @@
       this.searchInput = this.searchBar.querySelector("input");
       this.searchReset = this.searchBar.querySelector("button.reset");
 
+      // An address is no text to proofread.
+      if (this.searchInput) {
+        this.searchInput.spellcheck = false;
+      }
+
       button.addEventListener("click", () => this.openSearch());
 
       // On a narrow map the cross of the field also puts the field away again.
@@ -453,14 +458,8 @@
       draw.shapes.forEach((shape) => {
         const marker = draw[shape] && draw[shape]._hintMarker;
 
-        const label = marker && marker.getTooltip && marker.getTooltip();
-
         if (marker && marker._icon) {
           marker._icon.classList.toggle("dt-map-pointer-rests", rest);
-        }
-
-        if (label && label._container) {
-          label._container.classList.toggle("dt-map-pointer-rests", rest);
         }
       });
     }

@@ -55,6 +55,50 @@ describe Mitmachbox::CopyRemoteSurveyService do
     expect(Rails.logger).to have_received(:warn).with(/run dates/)
   end
 
+  context "when the platform does not answer in time" do
+    let(:title) { Mitmachbox::SurveyAttributes.new(copy_phase).title }
+
+    before do
+      allow(surveys).to receive(:copy).and_raise(Mitmachbox::ConnectionError.new)
+      allow(surveys).to receive(:update)
+    end
+
+    def drafts(*surveys)
+      { "data" => surveys, "meta" => {} }
+    end
+
+    it "binds the copy the platform made anyway, found by its title, and gives it the run dates" do
+      allow(surveys).to receive(:latest_drafts)
+        .and_return(drafts({ "id" => 57, "title" => "Andere" }, { "id" => 56, "title" => title }))
+
+      expect(call).to include("id" => 56)
+
+      expect(copy_phase.reload.mitmachbox_survey_id).to eq "56"
+      expect(surveys).to have_received(:update).with("56", anything)
+    end
+
+    it "raises the timeout when there is no such draft" do
+      allow(surveys).to receive(:latest_drafts).and_return(drafts({ "id" => 57, "title" => "Andere" }))
+
+      expect { call }.to raise_error(Mitmachbox::ConnectionError)
+
+      expect(copy_phase.reload.mitmachbox_survey_id).to be_blank
+    end
+
+    it "does not take a draft another phase already carries" do
+      create(:mitmachbox_phase, mitmachbox_survey_id: 56)
+      allow(surveys).to receive(:latest_drafts).and_return(drafts({ "id" => 56, "title" => title }))
+
+      expect { call }.to raise_error(Mitmachbox::ConnectionError)
+    end
+
+    it "raises the timeout when the drafts cannot be read either" do
+      allow(surveys).to receive(:latest_drafts).and_raise(Mitmachbox::ApiError.new(http_status: 500))
+
+      expect { call }.to raise_error(Mitmachbox::ConnectionError)
+    end
+  end
+
   it "leaves the copied phase untouched when the platform refuses" do
     allow(surveys).to receive(:copy).and_raise(Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project"))
 

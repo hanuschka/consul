@@ -13,11 +13,7 @@ class Mitmachbox::CopyRemoteSurveyService < ApplicationService
   def call
     attributes = Mitmachbox::SurveyAttributes.new(@copy_phase)
 
-    survey = client.surveys.copy(
-      @source_phase.mitmachbox_survey_id,
-      project: attributes.project,
-      title: attributes.title
-    )
+    survey = copy(attributes)
 
     @copy_phase.update_columns(mitmachbox_survey_id: survey["id"].to_s)
     apply_schedule(attributes)
@@ -26,6 +22,15 @@ class Mitmachbox::CopyRemoteSurveyService < ApplicationService
   end
 
   private
+
+    # Without an answer the copy may exist anyway: then it is bound instead of
+    # the caller falling back to a second, empty survey.
+    def copy(attributes)
+      client.surveys.copy(@source_phase.mitmachbox_survey_id,
+                          project: attributes.project, title: attributes.title)
+    rescue Mitmachbox::ConnectionError => e
+      Mitmachbox::FindCreatedSurveyService.call(surveys: client.surveys, title: attributes.title) || raise(e)
+    end
 
     def apply_schedule(attributes)
       client.surveys.update(@copy_phase.mitmachbox_survey_id, attributes.schedule)

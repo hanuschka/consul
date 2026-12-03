@@ -7,7 +7,7 @@ class Mitmachbox::CreateRemoteSurveyService < ApplicationService
   end
 
   def call
-    survey = client.surveys.create(**Mitmachbox::SurveyAttributes.new(@projekt_phase).to_h)
+    survey = create(Mitmachbox::SurveyAttributes.new(@projekt_phase).to_h)
 
     @projekt_phase.update_columns(mitmachbox_survey_id: survey["id"].to_s)
 
@@ -15,6 +15,15 @@ class Mitmachbox::CreateRemoteSurveyService < ApplicationService
   end
 
   private
+
+    # Without an answer the survey may exist anyway: then it is bound, so a
+    # second attempt does not leave an orphan on the platform.
+    def create(attributes)
+      client.surveys.create(**attributes)
+    rescue Mitmachbox::ConnectionError => e
+      found = Mitmachbox::FindCreatedSurveyService.call(surveys: client.surveys, title: attributes[:title])
+      found || raise(e)
+    end
 
     def client
       @client ||= Mitmachbox::Client.new(acting_user: @acting_user)

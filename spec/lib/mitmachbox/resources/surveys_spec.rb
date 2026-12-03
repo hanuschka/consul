@@ -28,6 +28,20 @@ describe Mitmachbox::Resources::Surveys do
     instance_double(HTTParty::Response, code: status, success?: status < 300, parsed_response: parsed, body: parsed.to_json)
   end
 
+  describe "#latest_drafts" do
+    it "reads the newest drafts of the organisation, one page" do
+      page = { "data" => [{ "id" => 9, "title" => "T" }], "meta" => {} }
+      allow(Mitmachbox::Client).to receive(:get).and_return(api_response(200, page))
+
+      expect(surveys.latest_drafts).to eq(page)
+
+      expect(Mitmachbox::Client).to have_received(:get) do |url, **options|
+        expect(url).to eq("#{base}/surveys")
+        expect(options[:query]).to eq({ state: "draft", per_page: 50 })
+      end
+    end
+  end
+
   describe "#start_round" do
     it "posts the title to the rounds path as the acting user and returns the new survey" do
       answer = { "id" => 42, "round_number" => 2, "previous_round_id" => 7, "series" => [] }

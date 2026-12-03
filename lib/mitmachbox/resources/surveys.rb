@@ -9,6 +9,13 @@ class Mitmachbox::Resources::Surveys < Mitmachbox::Resources::Base
     client.get("#{BASE_PATH}/#{segment(survey_id)}")
   end
 
+  # The organisation's newest drafts, one page ({ "data" => [...], "meta" => ... }).
+  # Mitmachbox::FindCreatedSurveyService looks there for a survey whose
+  # creation timed out.
+  def latest_drafts
+    client.get(BASE_PATH, query: { state: "draft", per_page: 50 })
+  end
+
   # A platform copy of the survey with its questions, filed under the given
   # project. Refused with 403 foreign_project unless the source belongs to this
   # integration.

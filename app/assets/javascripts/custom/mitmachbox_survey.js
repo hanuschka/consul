@@ -14,6 +14,8 @@
     // form instead of on the drawn box.
     SMALL_SCREEN: "(max-width: 39.9375em)",
     VIEWS: ["tafel", "formular"],
+    // Room kept above and below the box on the page, so it fits on screen.
+    TAFEL_MARGIN: 64,
 
     initialize: function() {
       var $forms = $(".js-mitmachbox-survey-form");
@@ -115,11 +117,71 @@
         });
       }
 
+      this.setupFullscreen($form, state);
+
+      $(window).on("resize.mitmachboxTafel", function() {
+        self.fitTafel($form, state);
+      });
+
       $(document).one("turbolinks:before-cache", function() {
+        $(window).off(".mitmachboxTafel");
+        $(document).off(".mitmachboxTafel");
         if (state.tafel.box) state.tafel.box.destroy();
       });
 
       this.setView($form, state, this.initialView());
+    },
+
+    // Full screen shows the whole form, so the keys, the text field of an
+    // open answer and the buttons stay at hand. Offered only where the
+    // browser can do it (not on an iPhone, for one).
+    setupFullscreen: function($form, state) {
+      var self = this;
+      var form = $form[0];
+      var $button = state.tafel.$el.find(".js-mitmachbox-fullscreen");
+      var label = $button.text();
+
+      if (!$button.length || !document.fullscreenEnabled || !form.requestFullscreen) return;
+
+      $button.prop("hidden", false).on("click", function() {
+        if (document.fullscreenElement === form) {
+          document.exitFullscreen();
+        } else {
+          form.requestFullscreen();
+        }
+      });
+
+      $(document).on("fullscreenchange.mitmachboxTafel", function() {
+        var full = document.fullscreenElement === form;
+
+        $form.toggleClass("is-fullscreen", full);
+        $button.text(full ? $button.data("label-exit") : label);
+        self.fitTafel($form, state);
+      });
+    },
+
+    // The box as large as there is room for: the column's width, the
+    // screen's height less the rest of the form in full screen; a little
+    // smaller where that shows the box's pixels sharp (BoxScreen.crispWidth).
+    fitTafel: function($form, state) {
+      if (!this.tafelShown(state) || !window.MitmachboxBoxScreen) return;
+
+      var $tafel = state.tafel.$el;
+      var $box = $tafel.find(".adm-mitmachbox-box");
+      var full = document.fullscreenElement === $form[0];
+      var maxHeight = window.innerHeight - this.TAFEL_MARGIN;
+
+      if (full) {
+        maxHeight = window.innerHeight - ($form.innerHeight() - $form.height()) -
+          ($tafel.outerHeight(true) - $box.outerHeight(true));
+        $form.children(":visible").not($tafel).each(function() {
+          maxHeight -= $(this).outerHeight(true);
+        });
+      }
+
+      var width = window.MitmachboxBoxScreen.crispWidth($form.width(), Math.max(maxHeight, 0));
+
+      $form[0].style.setProperty("--mitmachbox-box-width", width + "px");
     },
 
     // A view chosen before a language change wins, else the screen decides.
@@ -190,6 +252,7 @@
         selection: this.selection($inputs)
       });
       this.updateKeys($form, state);
+      this.fitTafel($form, state);
     },
 
     selectOnTafel: function($form, state) {

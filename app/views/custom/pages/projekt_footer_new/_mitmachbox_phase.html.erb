@@ -150,6 +150,13 @@
                   </button>
                 <% end %>
               <% end %>
+              <%# Shown by the script where the browser can show the form full screen. %>
+              <%= tag.button t("custom.projekt_phases.mitmachbox_phase.fullscreen"),
+                             type: "button", hidden: true,
+                             class: "mitmachbox-survey-fullscreen js-mitmachbox-fullscreen",
+                             data: {
+                               label_exit: t("custom.projekt_phases.mitmachbox_phase.fullscreen_exit")
+                             } %>
             <% end %>
             <%= javascript_include_tag "mitmachbox_public", type: "module" %>
           <% end %>

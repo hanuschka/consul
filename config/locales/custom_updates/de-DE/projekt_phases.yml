@@ -116,6 +116,8 @@ de:
         view_label: Ansicht
         view_tafel: Tafel
         view_form: Formular
+        fullscreen: Vollbild
+        fullscreen_exit: Vollbild beenden
       permission_problem:
         new_button_component:
           shared:

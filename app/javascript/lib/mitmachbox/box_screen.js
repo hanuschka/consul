@@ -10,6 +10,12 @@ const PAPER = [232, 231, 225]
 const FULL_REFRESH_FRAME_MS = 150
 const PARTIAL_REFRESH_FLASH_MS = 110
 const KEY_COUNT = 5
+// The drawn box's proportions and the screen's share of its width
+// (.adm-mitmachbox-box and .adm-mitmachbox-box__screen in mitmachbox/_box.scss).
+const BOX_ASPECT = 244 / 189
+const SCREEN_SHARE = 0.66885
+// A sharp screen may cost the box at most 15 % of its width.
+const CRISP_SHRINK_LIMIT = 0.85
 
 // The last frame on any box of the page: a new screen flashes over the old
 // one, as the panel does, also when the test run swaps in a new canvas.
@@ -20,6 +26,20 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 
 export class BoxScreen {
+  // The width (CSS pixels) for the drawn box (.adm-mitmachbox-box) in the
+  // room given: as large as fits, but a little smaller where that lays the
+  // 800-pixel screen on a whole number of device pixels per screen pixel, so
+  // the box's bitmap fonts show sharp. Shrinking a screen below its 800
+  // pixels blurs it whatever the size, so a small box stays as large as it can.
+  static crispWidth(maxWidth, maxHeight = Infinity, ratio = window.devicePixelRatio || 1) {
+    const width = Math.min(maxWidth, maxHeight * BOX_ASPECT)
+    const scale = Math.floor((width * SCREEN_SHARE * ratio) / W)
+    if (scale < 1) return width
+
+    const crisp = (scale * W) / ratio / SCREEN_SHARE
+    return crisp >= width * CRISP_SHRINK_LIMIT ? crisp : width
+  }
+
   // canvas: the screen element; fontsUrl: the u8g2 font file; language: the
   // code to draw in (German where it is not one of languages); uiTexts: the
   // platform's screen texts per language ({ lang: { key: text } }).

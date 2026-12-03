@@ -79,6 +79,59 @@ describe "The Tafel view of a Mitmachbox survey in the projekt footer", type: :s
       expect_box_painted
     end
 
+    context "in a tall window" do
+      before { page.driver.browser.manage.window.resize_to(1200, 1200) }
+      after { page.driver.browser.manage.window.resize_to(1200, 800) }
+
+      it "draws the box as wide as the survey column" do
+        expect_box_painted
+
+        expect(rendered_width(".js-mitmachbox-tafel .adm-mitmachbox-box"))
+          .to be_within(1).of(rendered_width(".js-mitmachbox-survey-form"))
+      end
+    end
+
+    it "keeps the whole box on screen in a low window" do
+      expect_box_painted
+
+      box_height = page.evaluate_script(
+        "document.querySelector('.js-mitmachbox-tafel .adm-mitmachbox-box').getBoundingClientRect().height"
+      )
+      expect(box_height).to be < page.evaluate_script("window.innerHeight")
+      expect(rendered_width(".js-mitmachbox-tafel .adm-mitmachbox-box"))
+        .to be < rendered_width(".js-mitmachbox-survey-form")
+    end
+
+    it "sizes the box so the screen shows the box's pixels one to one where there is room" do
+      crisp_width = lambda do |*args|
+        page.evaluate_script("window.MitmachboxBoxScreen.crispWidth(#{args.join(", ")})")
+      end
+      screen_pixels = ->(box_width, ratio) { (box_width * 0.66885 * ratio).round }
+
+      expect(screen_pixels.call(crisp_width.call(1400, 1000, 1), 1)).to eq(800)
+      expect(screen_pixels.call(crisp_width.call(1100, 800, 1.25), 1.25)).to eq(800)
+      expect(screen_pixels.call(crisp_width.call(2600, 1900, 1), 1)).to eq(1600)
+      # Too small for one to one, or more than 15 % smaller to get there: as large as there is room.
+      expect(crisp_width.call(763, 680, 1)).to be_within(0.5).of(763)
+      expect(crisp_width.call(1400, 1000, 1.25)).to be_within(0.5).of(1000 * 244 / 189.0)
+    end
+
+    it "shows the box full screen and back" do
+      click_button phase_t("fullscreen")
+
+      expect(page).to have_button(phase_t("fullscreen_exit"))
+      expect(page.evaluate_script("document.fullscreenElement.className"))
+        .to include("js-mitmachbox-survey-form")
+
+      press_key(1)
+      expect(option_input(10)).to be_checked
+
+      click_button phase_t("fullscreen_exit")
+
+      expect(page).to have_button(phase_t("fullscreen"))
+      expect(page.evaluate_script("document.fullscreenElement")).to be_nil
+    end
+
     it "answers with the keys and goes on with key 6" do
       press_key(1)
 

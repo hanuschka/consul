@@ -940,6 +940,15 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       expect(page.at_css("script[type=module][src*='mitmachbox_public']")).to be_present
     end
 
+    it "offers a full-screen button, shown by the script where the browser can do it" do
+      button = tafel(footer_page).at_css("button.js-mitmachbox-fullscreen")
+
+      expect(button["type"]).to eq("button")
+      expect(button["hidden"]).not_to be_nil
+      expect(button.text.strip).to eq(phase_t("fullscreen"))
+      expect(button["data-label-exit"]).to eq(phase_t("fullscreen_exit"))
+    end
+
     it "hands the box German and no screen texts for a survey without translations" do
       page = footer_page
 

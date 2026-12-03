@@ -116,6 +116,8 @@ en:
         view_label: View
         view_tafel: Board
         view_form: Form
+        fullscreen: Full screen
+        fullscreen_exit: Exit full screen
       permission_problem:
         new_button_component:
           shared:

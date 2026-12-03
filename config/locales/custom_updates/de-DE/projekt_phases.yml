@@ -112,6 +112,10 @@ de:
         verify_link: Mein Konto verifizieren
         language_label: Sprache
         machine_note: Maschinell übersetzt
+        language_change: Sprache wechseln
+        view_label: Ansicht
+        view_tafel: Tafel
+        view_form: Formular
       permission_problem:
         new_button_component:
           shared:

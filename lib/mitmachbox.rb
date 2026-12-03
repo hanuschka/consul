@@ -3,6 +3,10 @@ module Mitmachbox
   # platform).
   OPEN_ANSWER_TEXT_MAX = 500
 
+  # The answer keys under the box's screen. A question with more options
+  # cannot be answered on the drawn box, so its survey offers no Tafel view.
+  BOX_KEYS = 5
+
   # The wall clock of every box: time windows, dates and the next-sync note
   # are in German time, whatever the instance's own time zone.
   TIME_ZONE = "Europe/Berlin".freeze

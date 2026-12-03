@@ -909,6 +909,71 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
     end
   end
 
+  context "with the Tafel view" do
+    before { login_as(user) }
+
+    def tafel(page)
+      page.at_css(".js-mitmachbox-tafel")
+    end
+
+    it "offers the drawn box and the form as two views, shown by the script" do
+      page = footer_page
+
+      views = page.at_css(".js-mitmachbox-views")
+      expect(views["hidden"]).not_to be_nil
+      expect(views["role"]).to eq("group")
+      expect(views["aria-label"]).to eq(phase_t("view_label"))
+      expect(views.css("button.js-mitmachbox-view").map { |button| [button["data-view"], button.text.strip] })
+        .to eq([["tafel", phase_t("view_tafel")], ["formular", phase_t("view_form")]])
+      expect(views.css("button").map { |button| button["type"] }).to eq(%w[button button])
+    end
+
+    it "draws the box inside the form, hidden until the script starts it" do
+      page = footer_page
+
+      expect(page.at_css(".js-mitmachbox-survey-form .js-mitmachbox-tafel")).to be_present
+      expect(tafel(page)["hidden"]).not_to be_nil
+      expect(tafel(page)["data-fonts-url"]).to end_with(".json")
+      expect(tafel(page).at_css("canvas.adm-mitmachbox-box__screen")["aria-hidden"]).to eq("true")
+      expect(tafel(page).css("button.js-mitmachbox-key").map { |key| key["data-key"] }).to eq(%w[1 2 3 4 5 6])
+      expect(tafel(page).css("button.js-mitmachbox-key").map { |key| key["tabindex"] }.uniq).to eq(["-1"])
+      expect(page.at_css("script[type=module][src*='mitmachbox_public']")).to be_present
+    end
+
+    it "hands the box German and no screen texts for a survey without translations" do
+      page = footer_page
+
+      expect(tafel(page)["data-language"]).to eq("de")
+      expect(JSON.parse(tafel(page)["data-ui-texts"])).to eq({})
+    end
+
+    it "hands the box the form language and the platform's screen texts" do
+      survey["languages"] = %w[tr]
+      survey["ui_texts"] = { "tr" => { "next" => "İleri" } }
+
+      page = footer_page(mitmachbox_lang: "tr")
+
+      expect(tafel(page)["data-language"]).to eq("tr")
+      expect(JSON.parse(tafel(page)["data-ui-texts"])).to eq("tr" => { "next" => "İleri" })
+    end
+
+    it "offers no Tafel when a question has more options than the box has keys" do
+      survey["questions"][1]["options"] = (1..6).map { |n| { "id" => 100 + n, "label" => "Option #{n}" } }
+
+      page = footer_page
+
+      expect(page.at_css(".js-mitmachbox-views")).to be_nil
+      expect(tafel(page)).to be_nil
+      expect(page.at_css("script[src*='mitmachbox_public']")).to be_nil
+    end
+
+    it "offers the Tafel for five options" do
+      survey["questions"][1]["options"] = (1..5).map { |n| { "id" => 100 + n, "label" => "Option #{n}" } }
+
+      expect(tafel(footer_page)).to be_present
+    end
+  end
+
   context "in the survey's languages" do
     let(:tr_prompt) { { "text" => "Kütüphaneyi kullanıyor musunuz?", "by" => "edit", "state" => "current" } }
 
@@ -927,12 +992,16 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       login_as(user)
     end
 
-    def language_links(page)
-      page.css(".mitmachbox-survey-languages a")
+    def language_form(page)
+      page.at_css("form.mitmachbox-survey-languages")
+    end
+
+    def language_options(page)
+      page.css(".mitmachbox-survey-languages select[name='mitmachbox_lang'] option")
     end
 
     def current_language(page)
-      language_links(page).select { |link| link["aria-current"] == "true" }.map { |link| link.text.strip }
+      language_options(page).select { |option| option["selected"] }.map { |option| option.text.strip }
     end
 
     def machine_note(page)
@@ -949,24 +1018,33 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       expect(machine_note(page)).to be_nil
     end
 
-    it "shows a row of links with the current language marked" do
+    it "shows a labelled list of the languages with the current one selected" do
       page = footer_page(mitmachbox_lang: "tr")
 
-      expect(language_links(page).map { |link| link.text.strip })
+      expect(language_options(page).map { |option| option.text.strip })
         .to eq(["Deutsch", "Türkçe", "English", "Leichte Sprache"])
+      expect(language_options(page).map { |option| option["value"] }).to eq(%w[de tr en ls])
       expect(current_language(page)).to eq(["Türkçe"])
-      expect(page.at_css(".mitmachbox-survey-languages").text).to include(phase_t("language_label"))
+      select_id = language_form(page).at_css("select")["id"]
+      expect(language_form(page).at_css("label[for='#{select_id}']").text.strip)
+        .to eq(phase_t("language_label"))
     end
 
-    it "links to the same page and phase for each language, keeping the form anchor" do
-      page = footer_page(mitmachbox_lang: "tr")
+    it "switches the language on the same page and phase, keeping the anchor, also without JavaScript" do
+      form = language_form(footer_page(mitmachbox_lang: "tr"))
 
-      expect(language_links(page).map { |link| link["href"] }).to eq(
-        %w[de tr en ls].map do |lang|
-          page_path(projekt.page.slug, projekt_phase_id: projekt_phase.id, mitmachbox_lang: lang,
-                    anchor: "projekt-footer")
-        end
-      )
+      expect(form["method"]).to eq("get")
+      expect(form["action"]).to eq(page_path(projekt.page.slug, anchor: "projekt-footer"))
+      expect(form.at_css("input[type=hidden][name='projekt_phase_id']")["value"]).to eq(projekt_phase.id.to_s)
+      expect(form.at_css("button[type=submit]").text.strip).to eq(phase_t("language_change"))
+    end
+
+    it "keeps the chosen view when switching the language" do
+      expect(language_form(footer_page).at_css("input[name='mitmachbox_view']")["value"]).to be_blank
+      expect(language_form(footer_page(mitmachbox_view: "formular"))
+               .at_css("input[name='mitmachbox_view']")["value"]).to eq("formular")
+      expect(language_form(footer_page(mitmachbox_view: "<b>"))
+               .at_css("input[name='mitmachbox_view']")["value"]).to be_blank
     end
 
     it "starts with the Consul language when the survey has it" do
@@ -987,11 +1065,10 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       expect(page.at_css("input[name='language']")["value"]).to eq("tr")
     end
 
-    it "marks the language of the links and of every translated text, not of German fallbacks" do
+    it "marks the language of the language names and of every translated text, not of German fallbacks" do
       page = footer_page(mitmachbox_lang: "tr")
 
-      expect(language_links(page).map { |link| [link["lang"], link["hreflang"]] })
-        .to eq([%w[de de], %w[tr tr], %w[en en], %w[de de]])
+      expect(language_options(page).map { |option| option["lang"] }).to eq(%w[de tr en de])
       expect(page.at_css(".js-mitmachbox-question-prompt")["lang"]).to eq("tr")
       expect(page.at_css("label[for='mitmachbox_question_1_option_10']")["lang"]).to eq("tr")
       expect(page.at_css("label[for='mitmachbox_question_1_option_11']")["lang"]).to be_nil

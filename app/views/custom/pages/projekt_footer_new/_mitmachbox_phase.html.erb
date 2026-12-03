@@ -66,32 +66,61 @@
 
         <% form_language = @mitmachbox_language || Mitmachbox::FormLanguage::GERMAN %>
         <% extra_languages = @mitmachbox_survey["languages"] || [] %>
-        <% if extra_languages.any? %>
-          <% language_names = @mitmachbox_survey["language_names"] || {} %>
-          <div class="mitmachbox-survey-languages">
-            <p class="mitmachbox-survey-languages-label" id="mitmachbox_languages_label">
-              <%= t("custom.projekt_phases.mitmachbox_phase.language_label") %>
-            </p>
-            <ul class="no-bullet mitmachbox-survey-languages-list" aria-labelledby="mitmachbox_languages_label">
-              <% [Mitmachbox::FormLanguage::GERMAN, *extra_languages].each do |code| %>
-                <li>
-                  <%= link_to language_names[code].presence || code,
-                        page_path(@projekt_phase.projekt.page.slug, projekt_phase_id: @projekt_phase.id,
-                                  mitmachbox_lang: code, anchor: "projekt-footer"),
-                        class: "button hollow small mitmachbox-survey-language",
-                        lang: Mitmachbox::FormLanguage.html_lang(code),
-                        hreflang: Mitmachbox::FormLanguage.html_lang(code),
-                        aria: { current: ("true" if code == form_language) } %>
-                </li>
+        <%# The drawn box has five answer keys; a question with more options can only be answered
+            in the form. %>
+        <% tafel_possible = @mitmachbox_survey["questions"].all? do |question|
+             Array(question["options"]).size <= Mitmachbox::BOX_KEYS
+           end %>
+        <% chosen_view = params[:mitmachbox_view].presence_in(%w[tafel formular]) %>
+
+        <% if tafel_possible || extra_languages.any? %>
+          <div class="mitmachbox-survey-toolbar">
+            <% if tafel_possible %>
+              <div class="mitmachbox-survey-views js-mitmachbox-views" role="group" hidden
+                   aria-label="<%= t("custom.projekt_phases.mitmachbox_phase.view_label") %>">
+                <% { "tafel" => "view_tafel", "formular" => "view_form" }.each do |view, label_key| %>
+                  <button type="button" class="mitmachbox-survey-view js-mitmachbox-view"
+                          data-view="<%= view %>" aria-pressed="false">
+                    <%= t("custom.projekt_phases.mitmachbox_phase.#{label_key}") %>
+                  </button>
+                <% end %>
+              </div>
+            <% end %>
+
+            <% if extra_languages.any? %>
+              <% language_names = @mitmachbox_survey["language_names"] || {} %>
+              <%# A plain GET form, so the language also changes without JavaScript; the script submits
+                  it on change. %>
+              <%= form_with url: page_path(@projekt_phase.projekt.page.slug, anchor: "projekt-footer"),
+                            method: :get, local: true,
+                            class: "mitmachbox-survey-languages js-mitmachbox-language-form" do %>
+                <%= hidden_field_tag :projekt_phase_id, @projekt_phase.id, id: nil %>
+                <%= hidden_field_tag :mitmachbox_view, chosen_view,
+                      id: nil, class: "js-mitmachbox-view-field" %>
+                <%= label_tag "mitmachbox_language_select",
+                      t("custom.projekt_phases.mitmachbox_phase.language_label"),
+                      class: "mitmachbox-survey-languages-label" %>
+                <select name="mitmachbox_lang" id="mitmachbox_language_select"
+                        class="mitmachbox-survey-language-select js-mitmachbox-language-select">
+                  <% [Mitmachbox::FormLanguage::GERMAN, *extra_languages].each do |code| %>
+                    <%= tag.option language_names[code].presence || code, value: code,
+                          lang: Mitmachbox::FormLanguage.html_lang(code), selected: code == form_language %>
+                  <% end %>
+                </select>
+                <button type="submit" class="button hollow small mitmachbox-survey-language-submit
+                                             js-mitmachbox-language-submit">
+                  <%= t("custom.projekt_phases.mitmachbox_phase.language_change") %>
+                </button>
               <% end %>
-            </ul>
-            <% if Mitmachbox::FormLanguage.machine_note?(form_language) %>
-              <p class="help-text js-mitmachbox-machine-note">
-                <%= @mitmachbox_survey.dig("machine_notes", form_language).presence ||
-                      t("custom.projekt_phases.mitmachbox_phase.machine_note") %>
-              </p>
             <% end %>
           </div>
+        <% end %>
+
+        <% if Mitmachbox::FormLanguage.machine_note?(form_language) %>
+          <p class="help-text js-mitmachbox-machine-note">
+            <%= @mitmachbox_survey.dig("machine_notes", form_language).presence ||
+                  t("custom.projekt_phases.mitmachbox_phase.machine_note") %>
+          </p>
         <% end %>
 
         <%= form_with url: mitmachbox_response_projekt_phase_path(@projekt_phase),
@@ -106,6 +135,24 @@
               <span class="meter js-mitmachbox-progress-bar"></span>
             </div>
           </div>
+
+          <% if tafel_possible %>
+            <%# The Tafel view: the box as the admin test run draws it. The keys only press the options of the
+                question on screen, which stay in the form for keyboards and screen readers. %>
+            <%= tag.div class: "mitmachbox-survey-tafel js-mitmachbox-tafel", hidden: true,
+                        data: { fonts_url: asset_path("mitmachbox/u8g2_fonts.json"), language: form_language,
+                                ui_texts: (@mitmachbox_survey["ui_texts"] || {}).to_json } do %>
+              <%= render layout: "shared/mitmachbox_box" do %>
+                <% (1..Mitmachbox::BOX_KEYS + 1).each do |number| %>
+                  <button type="button" tabindex="-1" aria-hidden="true" data-key="<%= number %>"
+                          class="js-mitmachbox-key adm-mitmachbox-box__key
+                                 adm-mitmachbox-box__key--<%= number %>">
+                  </button>
+                <% end %>
+              <% end %>
+            <% end %>
+            <%= javascript_include_tag "mitmachbox_public", type: "module" %>
+          <% end %>
 
           <% @mitmachbox_survey["questions"].each do |question| %>
             <% multiple = question["question_type"] == "multiple_choice" %>

@@ -112,6 +112,10 @@ en:
         verify_link: Verify my account
         language_label: Language
         machine_note: Machine translated
+        language_change: Change language
+        view_label: View
+        view_tafel: Board
+        view_form: Form
       permission_problem:
         new_button_component:
           shared:

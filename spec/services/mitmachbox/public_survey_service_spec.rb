@@ -69,12 +69,22 @@ describe Mitmachbox::PublicSurveyService do
     expect(result["questions"].last["prompt_i18n"]).to eq("tr" => { "text" => "Ikinci", "state" => "current" })
   end
 
+  it "passes on the box's screen texts per language for the Tafel view" do
+    ui_texts = { "de" => { "start" => "Start" }, "tr" => { "start" => "Başla" } }
+    version_detail.merge!("languages" => %w[tr], "ui_texts" => ui_texts)
+
+    result = Mitmachbox::PublicSurveyService.call(projekt_phase)
+
+    expect(result["ui_texts"]).to eq(ui_texts)
+  end
+
   it "has no languages for a survey without translations" do
     result = Mitmachbox::PublicSurveyService.call(projekt_phase)
 
     expect(result["languages"]).to eq([])
     expect(result["language_names"]).to eq({})
     expect(result["machine_notes"]).to eq({})
+    expect(result["ui_texts"]).to eq({})
   end
 
   it "caches the payload so a second call performs no further requests" do

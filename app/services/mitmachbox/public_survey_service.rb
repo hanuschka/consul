@@ -70,6 +70,9 @@ class Mitmachbox::PublicSurveyService
         "languages" => languages(detail),
         "language_names" => detail["language_names"] || {},
         "machine_notes" => machine_notes(detail),
+        # The box's screen texts per language ({ lang => { key => text } }),
+        # which the Tafel view draws like the admin test run.
+        "ui_texts" => detail["ui_texts"] || {},
         "questions" => sorted_questions(detail)
       }
     end

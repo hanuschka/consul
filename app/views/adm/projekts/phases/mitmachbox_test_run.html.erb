@@ -60,7 +60,7 @@
         <%= hidden_field_tag "started", 1, id: nil %>
         <p class="kern-sr-only"><%= t(".welcome", start: start_label) %></p>
 
-        <%= render layout: "adm/projekts/phases/mitmachbox_test_run/box" do %>
+        <%= render layout: "shared/mitmachbox_box" do %>
           <% key_count.times do |index| %>
             <span class="adm-mitmachbox-box__key adm-mitmachbox-box__key--<%= index + 1 %>" aria-hidden="true"></span>
           <% end %>
@@ -79,7 +79,7 @@
                     "adm--mitmachbox-box-screen-value" => "thanks" }.merge(box_language_data) do %>
         <h4 class="kern-sr-only" tabindex="-1"<% if stepped %> autofocus<% end %>><%= t(".finished") %></h4>
 
-        <%= render layout: "adm/projekts/phases/mitmachbox_test_run/box" do %>
+        <%= render layout: "shared/mitmachbox_box" do %>
           <% (1..6).each do |number| %>
             <span class="adm-mitmachbox-box__key adm-mitmachbox-box__key--<%= number %>" aria-hidden="true"></span>
           <% end %>
@@ -146,7 +146,7 @@
 
         <p class="kern-sr-only" role="alert"><%= t(".required") if missing %></p>
 
-        <%= render layout: "adm/projekts/phases/mitmachbox_test_run/box" do %>
+        <%= render layout: "shared/mitmachbox_box" do %>
           <% key_count.times do |index| %>
             <% option = options[index] %>
             <% if option %>

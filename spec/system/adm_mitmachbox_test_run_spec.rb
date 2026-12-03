@@ -79,10 +79,17 @@ describe "Mitmachbox test run on the drawn box", type: :system do
     mitmachbox_questions_adm_projekts_phase_path(projekt_phase)
   end
 
+  # The button's text starts with its icon's ligature ("visibility"), so the
+  # exact label alone does not find it.
+  def open_test_run
+    find("button[aria-controls='mitmachbox-test-run-dialog']",
+         text: I18n.t("adm.projekts.phases.mitmachbox_survey.test_run_button")).click
+  end
+
   def visit_test_run
     visit questions_tab_path
     expect(page).not_to have_css("dialog[open]")
-    click_button I18n.t("adm.projekts.phases.mitmachbox_survey.test_run_button")
+    open_test_run
     expect(page).to have_css("dialog[open] .adm-mitmachbox-box__screen")
   end
 
@@ -124,7 +131,7 @@ describe "Mitmachbox test run on the drawn box", type: :system do
     click_button I18n.t("adm.projekts.phases.mitmachbox_survey.test_run_close_button")
     expect(page).not_to have_css("dialog[open]")
 
-    click_button I18n.t("adm.projekts.phases.mitmachbox_survey.test_run_button")
+    open_test_run
     expect(page).to have_css("dialog[open] .adm-mitmachbox-box__screen")
     expect(page).not_to have_css("dialog[open] legend", visible: :all)
   end
@@ -181,7 +188,7 @@ describe "Mitmachbox test run on the drawn box", type: :system do
                                                       version: "draft",
                                                       answered: 1,
                                                       answers: { "1" => ["12"] })
-    restart_path = mitmachbox_test_run_adm_projekts_phase_path(projekt_phase, version: "draft")
+    restart_path = mitmachbox_test_run_adm_projekts_phase_path(projekt_phase, version: "draft", lang: "de")
 
     expect(page).to have_link(href: restart_path)
     expect(settled_ink(124, 240, 342, 458)).to be > ink_in(124, 240, 0, 116) + 1000

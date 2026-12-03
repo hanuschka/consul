@@ -27,8 +27,8 @@
     <% assignments = @assignments || [] %>
     <% available_assignments = assignments.reject { |assignment| assignment["status"] == "ended" } %>
     <% deployments = @deployments || [] %>
-    <% all_deployments = @all_deployments || [] %>
-    <% servable_deployments_by_assignment = all_deployments.select do |deployment|
+    <% open_deployments = @open_deployments || [] %>
+    <% servable_deployments_by_assignment = open_deployments.select do |deployment|
          deployment["ends_at"].blank? || Time.zone.parse(deployment["ends_at"]).future?
        end.group_by { |deployment| deployment["assignment_id"].to_s } %>
 

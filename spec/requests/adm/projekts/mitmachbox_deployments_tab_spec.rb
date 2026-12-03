@@ -120,4 +120,37 @@ describe "Adm Mitmachbox deployments tab", type: :request do
       expect(row).to have_css "a[href='#{new_adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, assignment_id: 42)}'][aria-label='#{t_tab("deploy_button")}']"
     end
   end
+
+  describe "what it asks the platform for" do
+    let(:survey_id) { projekt_phase.mitmachbox_survey_id }
+    let(:own) do
+      { "id" => 1, "survey_id" => survey_id.to_i, "assignment_id" => 42, "status" => "ended",
+        "location" => "Rathaus", "starts_at" => "2026-10-01T00:00:00Z", "ends_at" => "2026-10-31T00:00:00Z" }
+    end
+    let(:running) do
+      { "id" => 2, "survey_id" => 99, "survey_title" => "Radwege", "assignment_id" => 42,
+        "status" => "active", "starts_at" => "2026-11-01T00:00:00Z", "ends_at" => nil }
+    end
+
+    before do
+      allow(deployments).to receive(:list) do |survey_id: nil, status: nil, **|
+        data = if survey_id then [own]
+               elsif status == "active" then [running]
+               else []
+               end
+        { "data" => data, "meta" => { "total_pages" => 1 } }
+      end
+    end
+
+    it "reads this survey's deployments and the running and upcoming ones, not the whole history" do
+      body = tab
+
+      expect(deployments).to have_received(:list).with(survey_id: survey_id, page: 1, per_page: 200)
+      expect(deployments).to have_received(:list).with(status: "active", page: 1, per_page: 200)
+      expect(deployments).to have_received(:list).with(status: "scheduled", page: 1, per_page: 200)
+      expect(deployments).not_to have_received(:list).with(page: 1, per_page: 200)
+      expect(body).to have_text "Rathaus"
+      expect(body.find("tr[data-mitmachbox-assignment] td[data-field='survey']")).to have_text "Radwege"
+    end
+  end
 end

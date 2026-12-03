@@ -322,13 +322,15 @@ module Adm::Projekts::MitmachboxPhaseActions
 
     begin
       @assignments = mitmachbox_fetch_all { |page, per_page| mitmachbox_client.assignments.list(page: page, per_page: per_page) }
-      # All org deployments, not just this survey's — the devices table needs to
-      # know what each box is currently showing.
-      @all_deployments = mitmachbox_fetch_all do |page, per_page|
-        mitmachbox_client.deployments.list(page: page, per_page: per_page)
+      @deployments = mitmachbox_fetch_all do |page, per_page|
+        mitmachbox_client.deployments.list(survey_id: @projekt_phase.mitmachbox_survey_id, page:, per_page:)
       end
-      @deployments = @all_deployments.select do |deployment|
-        deployment["survey_id"].to_s == @projekt_phase.mitmachbox_survey_id.to_s
+      # The running and upcoming deployments of every survey of the org, not
+      # its whole history: the devices table shows what each box serves now.
+      @open_deployments = %w[active scheduled].flat_map do |status|
+        mitmachbox_fetch_all do |page, per_page|
+          mitmachbox_client.deployments.list(status:, page:, per_page:)
+        end
       end
     rescue Mitmachbox::Error => e
       @mitmachbox_error = e

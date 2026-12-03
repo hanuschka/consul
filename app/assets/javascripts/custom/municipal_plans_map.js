@@ -149,11 +149,7 @@
         var zoomLimits = App.MapZoom;
 
         if (!item) {
-          return L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; <a href=\"http://osm.org/copyright\">OpenStreetMap</a> contributors",
-            maxZoom: zoomLimits.MAX,
-            maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-          });
+          return App.MapTiles.standardLayer();
         }
 
         if (item.protocol === "wms") {
@@ -167,11 +163,11 @@
           });
         }
 
-        return L.tileLayer(item.provider, {
+        return App.MapTiles.guard(L.tileLayer(item.provider, {
           attribution: item.attribution,
           maxZoom: zoomLimits.MAX,
-          maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-        });
+          maxNativeZoom: zoomLimits.nativeTileLimit(item.provider)
+        }));
       },
 
       render: function(map, areas, markers, settings) {

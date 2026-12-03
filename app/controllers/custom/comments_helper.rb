@@ -9,6 +9,39 @@ module CommentsHelper
     end
   end
 
+  # The comment block in the look of the redesigned detail pages: all comments on one
+  # sheet, a writing line that opens on click, the rating as two pills. It comes module
+  # by module, each with its detail page.
+  def comment_sheet?(commentable)
+    commentable.is_a?(Proposal)
+  end
+
+  # Who is not signed in sees "Reply" too, where signing in is all that is missing. It
+  # tells them to sign in or sign up first.
+  def comment_sheet_reply_gate?(commentable)
+    return false if current_user.present?
+
+    phase = commentable.try(:projekt_phase)
+
+    phase.present? && phase.feature?("resource.show_comments") &&
+      phase.permission_problem(nil) == :not_logged_in
+  end
+
+  # Back to the comment somebody wanted to answer, once they are signed in.
+  def comment_sheet_return_path(comment)
+    CGI.escape("#{polymorphic_path(comment.commentable)}##{dom_id(comment)}")
+  end
+
+  def comment_sheet_date(comment)
+    "#{l(comment.created_at, format: :date_only)}, #{l(comment.created_at, format: "%H:%M")}"
+  end
+
+  def comment_sheet_submit_text(parent_id)
+    return t("custom.shared.comment_sheet.submit_reply") if parent_id.present?
+
+    @projekt_phase&.comment_form_button.presence || t("custom.shared.comment_sheet.submit")
+  end
+
   def comment_tree_title_text(commentable)
     if commentable.class == Legislation::Question
       t("legislation.questions.comments.comments_title")

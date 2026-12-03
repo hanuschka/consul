@@ -1,4 +1,12 @@
-<% if count > 0 %>
+<% if comment_sheet?(comment.commentable) %>
+  <% if count > 0 %>
+    <%= button_tag type: "button",
+                   class: "js-toggle-children#{hide_comment_replies_by_default?} dt-comment--link -quiet" do %>
+      <span class="show-children"><%= t("custom.shared.comment_sheet.replies_show", count: count) %></span>
+      <span class="collapse-children"><%= t("custom.shared.comment_sheet.replies_hide", count: count) %></span>
+    <% end %>
+  <% end %>
+<% elsif count > 0 %>
   <%= button_tag "", class: "js-toggle-children#{hide_comment_replies_by_default?} link_to_button" do %>
     <span class="show-children"
           aria-expanded="false" aria-controls=<%= "tree_for_comment_#{comment.id || 'root'}"  %> 

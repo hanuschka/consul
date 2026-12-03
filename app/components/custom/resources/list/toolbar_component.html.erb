@@ -29,16 +29,21 @@
   <% end %>
 
   <% if show_view_mode_button? %>
-    <div class="resources-list--switch-view-button js-resource-list-switch-view-button"
-         role="button"
-         tabindex="0"
-         aria-label="<%= switch_view_mode_label %>"
-         title="<%= switch_view_mode_label %>"
-         data-label-to-list="<%= t('custom.accessibility.shared.switch-view-button.to-list') %>"
-         data-label-to-tile="<%= t('custom.accessibility.shared.switch-view-button.to-tile') %>"
-         onkeydown="if (event.key === 'Enter') { this.click(); }"
-         >
-      <i class="fa <%= switch_view_mode_icon %>"></i>
-    </div>
+    <%# One button, two halves: the half of the view in use is dark (the list says which by
+        its class). A click on the other half switches, the keyboard switches with the
+        button, its name says where to. %>
+    <button type="button"
+            class="resources-list--switch-view-button js-resource-list-switch-view-button"
+            aria-label="<%= switch_view_mode_label %>"
+            title="<%= switch_view_mode_label %>"
+            data-label-to-list="<%= t('custom.accessibility.shared.switch-view-button.to-list') %>"
+            data-label-to-tile="<%= t('custom.accessibility.shared.switch-view-button.to-tile') %>">
+      <span class="resources-list--switch-view-option" data-view-mode="tiles">
+        <i class="fas fa-th-large" aria-hidden="true"></i>
+      </span>
+      <span class="resources-list--switch-view-option" data-view-mode="list">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </span>
+    </button>
   <% end %>
 </div>

@@ -1,4 +1,4 @@
-<li class="resource-item <%= component_class_name %>">
+<li class="resource-item <%= component_class_name %>" <%= tag.attributes(data: map_credit_data) %>>
   <% if header.present? %>
     <div class="resource-item--header" style="<%= @header_style %>">
       <%= header %>
@@ -54,6 +54,12 @@
           <div class="resource-item--description">
             <%= description_text %>
           </div>
+
+          <% if topics? %>
+            <div class="resource-item--topics">
+              <%= topics %>
+            </div>
+          <% end %>
         </div>
 
         <% if additional_body_sections.any? %>
@@ -67,11 +73,19 @@
         <%= author %>
 
       </div>
-      <% if footer_sections.any? %>
+      <% if footer_sections.any? || follow? %>
         <div class="resource-item--footer">
           <% footer_sections.each do |footer_section| %>
             <div class="resource-item--footer-section">
               <%= footer_section %>
+            </div>
+          <% end %>
+
+          <% if follow? %>
+            <%# After the title and the support: whoever reads the card by ear or by keyboard
+                learns what the entry is before it offers to follow it. %>
+            <div class="resource-item--follow">
+              <%= follow %>
             </div>
           <% end %>
         </div>

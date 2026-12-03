@@ -59,11 +59,7 @@ export default class extends Controller {
       maxZoom: zoomLimits.MAX
     }).setView(center, zoom)
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>",
-      maxZoom: zoomLimits.MAX,
-      maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-    }).addTo(this.map)
+    window.App.MapTiles.standardLayer().addTo(this.map)
 
     L.heatLayer(this.coordinatesValue, HEAT_OPTIONS).addTo(this.map)
 

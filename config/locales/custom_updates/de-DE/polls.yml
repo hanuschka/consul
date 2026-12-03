@@ -28,6 +28,7 @@ de:
         phase_expired_button: Ergebnisse
         phase_current_button: Teilnehmen
         phase_not_started_button: Vorschau
+        participated: Teilgenommen
       questions:
         prev_question: "Vorherige Frage"
         next_question: "Nächste Frage"

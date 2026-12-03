@@ -1,23 +1,28 @@
-<% content_for :wrapper_class, "has-custom-fixed-tabs" %>
 <% preview = false unless local_assigns.has_key? :preview %>
 <% in_projekt_footer = local_assigns[:in_projekt_footer] %>
+<% comments_shown = projekt_phase_feature?(proposal.projekt_phase, "resource.show_comments") || proposal.comments.exists? %>
+<% voting_offered = projekt_phase_feature?(proposal.projekt_phase, "resource.allow_voting") %>
+<% sharing_offered = projekt_phase_feature?(proposal.projekt_phase, "resource.show_social_share_buttons") %>
+<% author_shown = !proposal.submitted_anonymously? %>
+<% map_shown = projekt_phase_feature?(proposal.projekt_phase, "form.show_map") && proposal.map_location.present? %>
+<%# A pin of the Masterportal brings its own block of properties; there the map stays below it. %>
+<% map_in_sheet = map_shown && proposal.masterportal_pin.blank? %>
+<% content_for :wrapper_class, "has-custom-fixed-tabs" if comments_shown %>
 
-<main class="resource-page">
-  <div class="custom-fixed-tabs margin-bottom">
-    <div class="custom-fixed-tabs--content">
-      <div class="js-scroll-link custom-tab" data-anchor-id="proposal-content">
-        <%= t("custom.common.fixed_tabs.content") %>
-      </div>
-      <% if projekt_phase_feature?(proposal.projekt_phase, "resource.show_comments") || proposal.comments.exists? %>
+<main class="resource-page dt-detail">
+  <%# The author stands in the sheet or beside it; the tabs of a phone lead to what is left. %>
+  <% if comments_shown %>
+    <div class="custom-fixed-tabs margin-bottom">
+      <div class="custom-fixed-tabs--content">
+        <div class="js-scroll-link custom-tab" data-anchor-id="proposal-content">
+          <%= t("custom.common.fixed_tabs.content") %>
+        </div>
         <div class="js-scroll-link custom-tab" data-anchor-id="proposal-comments">
           <%= t("custom.common.fixed_tabs.comments") %>
         </div>
-      <% end %>
-      <div class="js-scroll-link custom-tab" data-anchor-id="proposal-author">
-        <%= t("custom.common.fixed_tabs.author") %>
       </div>
     </div>
-  </div>
+  <% end %>
   <div id="<%= dom_id(proposal) %>">
     <div class="flex-layout">
       <div class="main-column" id="proposal-content">
@@ -55,19 +60,55 @@
             <%= auto_link_already_sanitized_html wysiwyg(proposal.official_answer) %>
           </div>
         <% end %>
-        <%= render ResourcePage::BannerComponent.new(resource: proposal) %>
+        <%# Inside a project page the page has its heading already. %>
+        <%= render ResourcePage::SheetComponent.new(
+          resource: proposal,
+          date: proposal.published_at,
+          heading_level: in_projekt_footer ? 2 : 1,
+          author_in_side: true
+        ) do |sheet| %>
+          <% if proposal.sentiment.present? %>
+            <% sheet.with_pills do %>
+              <div class="resource-item--sentiment-pill" style="--dt-sentiment: <%= proposal.sentiment.color %>">
+                <%= proposal.sentiment.name %>
+              </div>
+            <% end %>
+          <% end %>
+
+          <% if author_shown %>
+            <% sheet.with_author do %>
+              <%= render Resources::ListItem::AuthorComponent.new(resource: proposal, date: proposal.published_at) %>
+            <% end %>
+          <% end %>
+
+          <% if proposal.labels_available? && proposal.projekt_labels.any? %>
+            <% sheet.with_topics do %>
+              <%= render Shared::ProjektLabelsComponent.new(resource: proposal, compact: true, limit: nil) %>
+            <% end %>
+          <% end %>
+
+          <% if map_in_sheet %>
+            <% sheet.with_place do %>
+              <%= render Shared::MapComponent.new(
+                mappable: proposal,
+                masterportal_focus_view: true,
+                keyboard_controls: true
+              ) %>
+            <% end %>
+          <% end %>
+
+          <% if proposal.masterportal_pin.blank? %>
+            <%= auto_link_already_sanitized_html wysiwyg(proposal.description) %>
+          <% end %>
+        <% end %>
 
         <% if proposal.masterportal_pin.present? %>
           <%= render Shared::MasterportalPinPropertiesComponent.new(
             masterportal_pin: proposal.masterportal_pin
           ) %>
-        <% else %>
-          <div class="resource-page--description new-card main-content-card -full-bleed-on-phone">
-            <%= auto_link_already_sanitized_html wysiwyg(proposal.description) %>
-          </div>
         <% end %>
 
-        <% if projekt_phase_feature?(proposal.projekt_phase, "form.show_map") && proposal.map_location.present? %>
+        <% if map_shown && !map_in_sheet %>
           <div class="margin-bottom not-print">
             <%= render Shared::MapComponent.new(
               mappable: proposal,
@@ -134,88 +175,50 @@
 
             <% if projekt_phase_feature?(proposal.projekt_phase, "resource.show_comments") || proposal.comments.exists? %>
               <div id="proposal-comments" class="proposal-resources-section">
-                <%= render Shared::NewCommentsComponent.new(proposal, comment_tree) %>
+                <%= render Shared::NewCommentsComponent.new(proposal, comment_tree,
+                                                            heading_level: in_projekt_footer ? 3 : 2) %>
               </div>
             <% end %>
           <% end %>
         </div>
       </div>
 
-      <aside class="sidebar" id="proposal-author">
-        <%= render Sidebar::ResourceAuthorComponent.new(resource: proposal) %>
-        <% if can?(:dashboard, proposal) || proposal.editable_by?(current_user) %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("proposals.show.author"), icon_name: "user-edit")) do |c| %>
-            <div class="u-flex u-flex-column">
-              <% if can?(:dashboard, proposal) %>
-                <%= link_to proposal_dashboard_path(proposal),
-                  class: "button hollow u-full-width",
-                  id: "proposal-dashboard-#{proposal.id}" do %>
-                  <span class="icon icon-edit"></span>
-                  <%= t("proposals.show.dashboard_proposal_link") %>
-                <% end %>
-              <% end %>
-
-              <% if current_editable?(proposal) %>
-                <%= link_to edit_proposal_path(proposal),
-                  target: "_blank",
-                  class: "button hollow u-full-width" do %>
-                  <i class="fas fa-edit"></i>
-                  <%= t("dashboard.index.edit_proposal_link") %>
-                <% end %>
-              <% end %>
-
-              <% if !proposal.retired? && can?(:retire, proposal) %>
-                <%= link_to t("dashboard.index.retire"),
-                  retire_form_proposal_path(proposal),
-                  class: "button hollow u-full-width alert",
-                  target: "_blank" %>
-              <% end %>
-
-              <% if can?(:publish, proposal) %>
-                <%= link_to t("dashboard.index.publish"),
-                  publish_proposal_path(proposal),
-                  class: "button hollow u-full-width",
-                  method: :patch %>
-              <% end %>
-            </div>
-          <% end %>
-        <% end %>
-        <%# <% if can?(:dashboard, proposal) || current_editable?(proposal) %>
-        <%#   <%= render(Shared::SidebarCardComponent.new(title: t("proposals.show.author"), icon_name: "vote-yea", opened_on_mobile: true)) do |c| %>
-        <%#     <div class="show-actions-menu">
-        <%#       <% if can?(:dashboard, proposal) %>
-        <%#         <%= link_to proposal_dashboard_path(proposal),
-        <%#           class: "button hollow expanded",
-        <%#           id: "proposal-dashboard-#{proposal.id}" do %>
-        <%#           <span class="icon-edit"></span>
-        <%#           <%= t("proposals.show.dashboard_proposal_link") %>
-        <%#         <% end %>
-        <%#       <% end %>
-        <%#
-        <%#       <% if current_editable?(proposal) %>
-        <%#         <%= link_to edit_proposal_path(proposal),
-        <%#           target: "_blank",
-        <%#           class: "button hollow expanded" do %>
-        <%#           <span class="icon-edit"></span>
-        <%#           <%= t("dashboard.index.edit_proposal_link") %>
-        <%#         <% end %>
-        <%#       <% end %>
-        <%#     </div>
-        <%#   <% end %>
-        <%# <% end %>
-
-        <% if projekt_phase_feature?(proposal.projekt_phase, "resource.allow_voting") %>
-          <%= render(Mobile::FixedBottomActionComponent.new) do %>
-            <%= render(Shared::SidebarCardComponent.new(
-              title: proposal.projekt_phase.projekt.page.slug == "themenwahl-2025" ? t("custom.proposals.show.objection_card_title") : t("custom.proposals.show.support_card_title"),
-              icon_name: "vote-yea",
-              opened_on_mobile: true
-            )) do |c| %>
-              <div class="proposal-page--votes">
-                <%= render "proposals/support_status", proposal: proposal %>
+      <%# The side column: who brought the entry in and what a visitor can do, then the rest;
+          the buttons of the author stand below the documents. %>
+      <aside class="sidebar">
+        <% if author_shown || voting_offered || sharing_offered %>
+          <section class="dt-detail-card dt-detail-action">
+            <% if author_shown %>
+              <%# On a phone this column follows the text; there the head of the sheet names the author. %>
+              <div class="dt-detail-who">
+                <%= render Resources::ListItem::AuthorComponent.new(resource: proposal, date: proposal.published_at) %>
               </div>
             <% end %>
-          <% end %>
+
+            <% if voting_offered %>
+              <div class="dt-detail-support">
+                <h2 class="dt-sr">
+                  <%= proposal.projekt_phase.projekt.page.slug == "themenwahl-2025" ? t("custom.proposals.show.objection_card_title") : t("custom.proposals.show.support_card_title") %>
+                </h2>
+                <%= render(Mobile::FixedBottomActionComponent.new) do %>
+                  <div class="proposal-page--votes">
+                    <%= render "proposals/detail_support", proposal: proposal %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+
+            <% if sharing_offered %>
+              <div class="dt-detail-share">
+                <h2 class="dt-detail-share--title"><%= t("proposals.show.share") %></h2>
+                <%= render "shared/social_share",
+                      title: proposal.title,
+                      url: proposal_url(proposal),
+                      description: proposal.title,
+                      mobile: proposal.title %>
+              </div>
+            <% end %>
+          </section>
         <% end %>
 
         <% if can?(:show, proposal.community) %>
@@ -271,6 +274,44 @@
           <% end %>
         <% end %>
 
+        <%# What the author may do with the entry follows what everybody sees and may open. %>
+        <% if can?(:dashboard, proposal) || proposal.editable_by?(current_user) %>
+          <section class="dt-detail-card dt-detail-own">
+            <h2 class="dt-detail-card--title"><%= t("custom.shared.detail.own_entry") %></h2>
+            <div class="dt-detail-own--links">
+              <% if current_editable?(proposal) %>
+                <%= link_to edit_proposal_path(proposal), target: "_blank", class: "dt-detail-button" do %>
+                  <i class="fas fa-pen" aria-hidden="true"></i>
+                  <%= t("custom.shared.detail.edit") %>
+                <% end %>
+              <% end %>
+
+              <% if can?(:dashboard, proposal) %>
+                <%= link_to proposal_dashboard_path(proposal),
+                      class: "dt-detail-button",
+                      id: "proposal-dashboard-#{proposal.id}" do %>
+                  <i class="fas fa-chart-line" aria-hidden="true"></i>
+                  <%= t("proposals.show.dashboard_proposal_link") %>
+                <% end %>
+              <% end %>
+
+              <% if can?(:publish, proposal) %>
+                <%= link_to t("dashboard.index.publish"),
+                      publish_proposal_path(proposal),
+                      class: "dt-detail-button",
+                      method: :patch %>
+              <% end %>
+
+              <% if !proposal.retired? && can?(:retire, proposal) %>
+                <%= link_to t("custom.shared.detail.retire"),
+                      retire_form_proposal_path(proposal),
+                      class: "dt-detail-button -quiet",
+                      target: "_blank" %>
+              <% end %>
+            </div>
+          </section>
+        <% end %>
+
         <% if current_user && !current_user&.guest? && projekt_phase_feature?(proposal.projekt_phase, "resource.show_follow_button_in_proposal_sidebar") %>
           <%= render(Shared::SidebarCardComponent.new(title: t("shared.follow"), icon_name: "star")) do |c| %>
             <p><%= t("custom.shared.show.follow_text") %></p>
@@ -280,18 +321,7 @@
 
         <% if projekt_phase_feature?(proposal.projekt_phase, "resource.show_report_button_in_sidebar") && (show_flag_action?(proposal) || show_unflag_action?(proposal)) && !current_user&.guest? %>
           <%= render(Shared::SidebarCardComponent.new(title: t("custom.shared.show.report_title"), icon_name: "flag")) do  %>
-            <%= render "shared/participation/flag", resource: proposal %>
-          <% end %>
-        <% end %>
-
-        <% if projekt_phase_feature?(proposal.projekt_phase, "resource.show_social_share_buttons") %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("proposals.show.share"), icon_name: "share")) do |c| %>
-            <%= render "shared/social_share",
-              share_title: t("proposals.show.share"),
-              title: proposal.title,
-              url: proposal_url(proposal),
-              description: proposal.title,
-              mobile: proposal.title %>
+            <%= render "shared/participation/detail_flag", resource: proposal %>
           <% end %>
         <% end %>
 
@@ -299,7 +329,7 @@
           <div class="js-studio-hide-on-preview">
             <%= render(Shared::SidebarCardComponent.new(title: t("custom.shared.show.admin"), icon_name: "user-cog")) do |c| %>
               <div class="js-moderator-proposal-actions">
-                <%= render "proposals/actions", proposal: proposal %>
+                <%= render "proposals/actions", proposal: proposal, button_class: "dt-detail-button" %>
               </div>
             <% end %>
           </div>

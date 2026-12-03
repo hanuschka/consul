@@ -12,7 +12,8 @@ class Shared::MapComponent < ApplicationComponent
     map_data_url: nil,
     lazy_load_threshold: LAZY_LOAD_THRESHOLD,
     masterportal_focus_view: false,
-    instance_suffix: nil
+    instance_suffix: nil,
+    keyboard_controls: false
   )
     @mappable = mappable
     @features = features
@@ -25,6 +26,13 @@ class Shared::MapComponent < ApplicationComponent
     @lazy_load_threshold = lazy_load_threshold
     @masterportal_focus_view = masterportal_focus_view
     @instance_suffix = instance_suffix
+    @keyboard_controls = keyboard_controls
+  end
+
+  # The map itself stays out of reach for keyboard and screen reader (see the note above
+  # it), but its buttons (larger view, zooming) can be reached and are announced.
+  def keyboard_controls?
+    !@editable && @keyboard_controls
   end
 
   def lazy_load_map_data?
@@ -56,7 +64,7 @@ class Shared::MapComponent < ApplicationComponent
     content_tag :div, "",
                 id: map_id,
                 class: "map_location map #{rendering_library}",
-                role: "application",
+                role: keyboard_controls? ? "group" : "application",
                 aria: { label: I18n.t("custom.accessibility.map.region_label") },
                 data: prepare_map_settings
   end
@@ -117,6 +125,9 @@ class Shared::MapComponent < ApplicationComponent
 
       options[:popup_more_label] = I18n.t("custom.map.popup.more")
       options[:popup_close_label] = I18n.t("custom.map.popup.close")
+      options[:expand_label] = I18n.t("custom.map.expand")
+      options[:collapse_label] = I18n.t("custom.map.collapse")
+      options[:keyboard_controls] = true if keyboard_controls?
 
       options[:admin_features] = admin_features
 

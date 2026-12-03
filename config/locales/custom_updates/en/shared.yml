@@ -9,6 +9,74 @@ en:
         comments: Comments
       participate_as_guest: participate as a guest
       conditional_vote_note: "Your vote will only be counted after successful verification."
+      author:
+        submitted_on: Submitted on
+      comment_sheet:
+        reply: Reply
+        submit: Comment
+        submit_reply: Reply
+        cancel: Cancel
+        replies_show:
+          one: "Show %{count} reply"
+          other: "Show %{count} replies"
+        replies_hide:
+          one: "Hide %{count} reply"
+          other: "Hide %{count} replies"
+        sign_in_hint: "Sign in to join the discussion."
+        sign_up_hint: "No account yet?"
+        sign_up: Sign up
+        sign_in: Sign in
+        empty: No comments yet.
+        published: Your comment has been published.
+        reply_gate_html: "To reply, please %{sign_in} or %{sign_up}."
+        reply_gate_sign_in: sign in
+        reply_gate_sign_up: sign up
+      detail:
+        place: Place
+        own_entry: Your entry
+        edit: Edit
+        retire: Withdraw
+        following: Following
+        flagged: You have reported this entry.
+      cast_vote:
+        offer: Vote
+        unsupport: Withdraw
+        supported: Voted
+        unsupport_title: Withdraw vote
+        supports_count:
+          one: "%{count} vote"
+          other: "%{count} votes"
+        supported_live: "Voted. %{supports}."
+        unsupported_live: "Vote withdrawn. %{supports}."
+        supported_plain_live: Voted.
+        unsupported_plain_live: Vote withdrawn.
+      support:
+        unsupport: Withdraw
+        supported_plain_live: Supported.
+        unsupported_plain_live: Support withdrawn.
+        supported: Supported
+        unsupport_title: Withdraw support
+        supports_count:
+          one: "%{count} support"
+          other: "%{count} supports"
+        supported_live: "Supported. %{supports}."
+        unsupported_live: "Support withdrawn. %{supports}."
+        support_failed: That did not work. Please try again.
+        quorum_text: "%{count} of %{needed}"
+        quorum_label: "%{count} of %{needed} supports needed"
+        quorum_words_html: "<strong>%{count}</strong> of %{needed} <span class=\"dt-support-quorum--unit\">supports</span>"
+        quorum_reached: Goal reached
+        quorum_reached_label: "Goal reached: %{count} of %{needed} supports"
+      rating:
+        group: Rating
+        agree_count:
+          one: "%{count} vote in favour"
+          other: "%{count} votes in favour"
+        disagree_count:
+          one: "%{count} vote against"
+          other: "%{count} votes against"
+        agree_live: "Counted in favour. %{agree}, %{disagree}."
+        disagree_live: "Counted against. %{agree}, %{disagree}."
       enter_missing_user_data: additional data to your account
       save_form: Save
       destroy_confirmation: Are you sure?

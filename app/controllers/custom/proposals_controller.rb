@@ -288,15 +288,24 @@ class ProposalsController
     Flags::NotifyModerationJob.perform_later(flag.id) if flag
     @proposal.update!(ignored_flag_at: nil)
 
-    redirect_to @proposal
+    refresh_flag_actions
   end
 
   def unflag
     Flag.unflag(current_user, @proposal)
-    redirect_to @proposal
+    refresh_flag_actions
   end
 
   private
+
+    # A link sends the visitor back to the page. A button of the redesign asks by script
+    # and gets its block swapped, so the page stays where it is.
+    def refresh_flag_actions
+      respond_to do |format|
+        format.html { redirect_to @proposal }
+        format.js { render "shared/_refresh_flag_actions", locals: { flaggable: @proposal } }
+      end
+    end
 
     # A proposal awaiting moderation is hidden from the portal, but not from the
     # person who wrote it: they are the one party who already knows it exists and
@@ -336,6 +345,8 @@ class ProposalsController
       # The card sends this back so the re-render keeps the share popup it had. Only list cards
       # carry one; the show page renders the same component without it.
       @show_share_popup = params[:show_share_popup] == "true"
+      # The detail page sends this back so its support area keeps the wide button.
+      @counter = params[:counter] == "true"
 
       return if params[:proposals_ids].blank?
       return unless projekt_phase&.supports_limit_applies?

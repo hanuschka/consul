@@ -1,77 +1,74 @@
 <%= render(Resources::ListItemComponent.new(**component_attributes)) do |c| %>
-  <% c.with_author(resource: budget_investment) %>
+  <% c.with_author(resource: budget_investment, date: budget_investment.created_at,
+                   count: support_count, count_label: support_count_label) %>
 
   <% if helpers.form_attached_image_visible?(budget_investment) %>
-    <% c.with_image(image: budget_investment.image, image_placeholder_icon_class: "fa-euro-sign", resource: budget_investment) %>
+    <% c.with_image(image: budget_investment.image, image_placeholder_icon_class: "fa-euro-sign",
+                    resource: budget_investment, map_image: map_image, map_marker: map_marker) %>
   <% end %>
 
-  <% c.with_header do %>
-    <div></div>
-    <div>
-      <%= l(budget_investment.created_at, format: :date_only) %>
-    </div>
+  <%# The status stands as a pill over the image, next to the sentiment. %>
+  <% if status.present? || sentiment.present? %>
+    <% c.with_header do %>
+      <div class="resource-item--pills">
+        <% if status == :winner %>
+          <div class="resource-item--pill -winner" style="--dt-pill-symbol: var(--dt-brand, #004a83)">
+            <i class="fas fa-star" aria-hidden="true"></i>
+            <%= status_text %>
+          </div>
+        <% elsif status.present? %>
+          <div class="resource-item--pill -dot" style="--dt-sentiment: <%= status_color %>">
+            <%= status_text %>
+          </div>
+        <% end %>
+
+        <% if sentiment.present? %>
+          <div class="resource-item--sentiment-pill" style="--dt-sentiment: <%= sentiment.color %>">
+            <%= sentiment.name %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if show_topics? %>
+    <% c.with_topics do %>
+      <%= render Shared::ProjektLabelsComponent.new(resource: budget_investment, compact: true) %>
+    <% end %>
   <% end %>
 
   <% if budget_investment.feasible? %>
-
-    <% if budget_investment.should_show_vote_count? %>
+    <% if show_votes? %>
       <% c.with_footer_section do %>
-        <div id="<%= dom_id(budget_investment) %>_votes"
-             class="small-12 medium-3 column show-votes-count-section">
-          <span class="total-voters">
-            <%= t("budgets.investments.investment.supports",
-                count: budget_investment.total_votes) %>
-          </span>
-        </div>
-      <% end %>
-    <% end %>
-
-    <% if budget_investment.should_show_price? %>
-      <% c.with_footer_section do %>
-        <div id="<%= dom_id(budget_investment) %>_price"
-             class="small-12 medium-3 column price-section">
-          <span class="total-price">
-            <%= budget_investment.formatted_price %>
-          </span>
-        </div>
-      <% end %>
-    <% end %>
-
-    <% if budget_investment.should_show_ballots_count? %>
-      <% c.with_footer_section do %>
-        <strong>
-          <%= t("custom.budgets.investments.investment.qualified_supports", count: budget_investment.total_ballot_votes) %>
-        </strong>
-      <% end %>
-    <% end %>
-
-    <% if budget_investment.should_show_votes? && location_allows_votes? %>
-      <% c.with_footer_section do %>
-        <div id="<%= dom_id(budget_investment) %>_votes"
-             class="small-12 medium-3 column votes-section">
-             <%= render Budgets::Investments::VotesComponent.new(budget_investment,
-                   investment_ids: budget_investment_ids) %>
+        <div id="<%= dom_id(budget_investment) %>_votes" class="supports-container">
+          <%= render Budgets::Investments::VotesComponent.new(budget_investment,
+                investment_ids: budget_investment_ids, card: true) %>
         </div>
       <% end %>
 
-    <% elsif budget_investment.should_show_ballots? && location_allows_ballots? && ballot.present? %>
+    <% elsif show_ballot? %>
       <% c.with_footer_section do %>
-        <div id="<%= dom_id(budget_investment) %>_ballot"
-             class="small-12 medium-3 column text-center ballot-section">
-              <%= render "/budgets/investments/ballot",
+        <div id="<%= dom_id(budget_investment) %>_ballot" class="supports-container js-support-holder">
+          <%= render "/budgets/investments/ballot",
                 investment: budget_investment,
                 investment_ids: budget_investment_ids,
-                ballot: ballot %>
+                ballot: ballot,
+                card: true %>
         </div>
       <% end %>
-    <% end %>
-  <% end %>
 
-  <% if investment_status_callout.present? %>
-    <% c.with_footer_section do %>
-      <div class="callot-section">
-        <%= investment_status_callout %>
-      </div>
+    <% elsif price_fact.present? || votes_fact.present? %>
+      <%# Nothing to do here: the price and the votes in one row. %>
+      <% c.with_footer_section do %>
+        <div class="dt-card-facts">
+          <% if price_fact.present? %>
+            <strong class="dt-card-facts--price"><%= price_fact %></strong>
+          <% end %>
+          <% if votes_fact.present? %>
+            <span class="dt-card-facts--votes"><%= votes_fact %></span>
+          <% end %>
+        </div>
+      <% end %>
     <% end %>
   <% end %>
 <% end %>

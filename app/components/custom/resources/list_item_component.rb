@@ -7,18 +7,30 @@ class Resources::ListItemComponent < ApplicationComponent
   renders_one :header
   renders_one :subheading
   renders_one :author, Resources::ListItem::AuthorComponent
-  renders_one :image, ->(image:, resource:, image_placeholder_icon_class: "fa-file") do
+  renders_one :image, ->(image:, resource:, image_placeholder_icon_class: "fa-file", map_image: nil,
+                         map_marker: nil) do
     @image_credits = image&.credits if helpers.show_image_thumbnail?(resource)
+
+    if map_image.present?
+      @map_credit = map_image.metadata["attribution"]
+      @map_credit_html = map_image.metadata["attribution_html"]
+    end
 
     Shared::ResourceImageComponent.new(
       image_url: image_variant(image, IMAGE_THUMB_SIZE),
       image_url_2x: image_variant(image, IMAGE_THUMB_SIZE_2X),
       image_placeholder_icon_class: image_placeholder_icon_class,
       resource: resource,
-      ai_generated: image&.ai_generated?
+      ai_generated: image&.ai_generated?,
+      map_image: map_image,
+      map_marker: map_marker
     )
   end
   renders_one :image_overlay_item
+  # The topics of the entry, in the text below the description.
+  renders_one :topics
+  # The way to follow the entry: in the corner of a tile, next to the support of a row.
+  renders_one :follow
   renders_many :additional_body_sections
   renders_many :footer_sections
 
@@ -53,6 +65,20 @@ class Resources::ListItemComponent < ApplicationComponent
     class_name += " -no-image" if image.blank?
 
     class_name
+  end
+
+  # The credit of the map crop is not printed on the card: one line below the
+  # list names it once for all its cards (custom/map_credits.js), unless a map
+  # on the page already shows it.
+  def map_credit_data
+    return {} if @map_credit.blank?
+
+    {
+      map_credit: @map_credit,
+      map_credit_html: sanitize(@map_credit_html.presence || ERB::Util.html_escape(@map_credit),
+                                tags: %w[a], attributes: %w[href title]),
+      map_credit_label: t("components.shared.map_credits.label")
+    }
   end
 
   def date

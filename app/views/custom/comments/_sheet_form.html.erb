@@ -1,0 +1,55 @@
+<%# The writing line of the comment sheet (comment_sheet?): one line that opens on click,
+    then the buttons appear. A reply opens the same field below its comment. Ids and
+    fields are those of comments/_form, App.Comments and comments/new.js.erb rely on them. %>
+<% valuation = local_assigns.fetch(:valuation, false) %>
+<% css_id = parent_or_commentable_dom_id(parent_id, commentable) %>
+<% label = parent_id.present? ? t("custom.comments.reply_form.leave_comment") : leave_comment_text(commentable) %>
+<div id="js-comment-form-<%= css_id %>"
+     class="comment-form dt-comment-form js-comment-sheet-form<%= " -reply" if parent_id.present? %>">
+  <%= form_for Comment.new, remote: true, html: { id: "new_comment_#{css_id}" } do |f| %>
+    <div class="dt-comment-form--line">
+      <span class="dt-comment--avatar" aria-hidden="true"><%= current_user.first_letter_of_name %></span>
+      <div class="dt-comment-form--field">
+        <%= label_tag "comment-body-#{css_id}", label, class: "show-for-sr" %>
+        <%= text_area_tag "comment[body]", nil,
+              id: "comment-body-#{css_id}",
+              maxlength: Comment.body_max_length,
+              rows: 1,
+              class: "autoexpand",
+              placeholder: label %>
+      </div>
+    </div>
+
+    <%= f.hidden_field :commentable_type, value: commentable.class.name, id: "comment_commentable_type_#{css_id}" %>
+    <%= f.hidden_field :commentable_id, value: commentable.id, id: "comment_commentable_id_#{css_id}" %>
+    <%= f.hidden_field :parent_id, value: parent_id, id: "comment_parent_id_#{css_id}" %>
+    <%= f.hidden_field :valuation, value: valuation, id: "comment_valuation_#{css_id}" %>
+
+    <div class="dt-comment-form--actions">
+      <% if can?(:comment_as_moderator, commentable) || can?(:comment_as_administrator, commentable) %>
+        <div class="comment-form-actions--roles">
+          <% if can? :comment_as_moderator, commentable %>
+            <div>
+              <%= f.check_box :as_moderator,
+                label: t("comments.form.comment_as_moderator"),
+                id: "comment-as-moderator-#{css_id}" %>
+            </div>
+          <% end %>
+          <% if can? :comment_as_administrator, commentable %>
+            <div>
+              <%= f.check_box :as_administrator,
+                label: t("comments.form.comment_as_admin"),
+                id: "comment-as-administrator-#{css_id}" %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <button type="button" class="dt-comment-form--cancel js-comment-sheet-cancel">
+        <%= t("custom.shared.comment_sheet.cancel") %>
+      </button>
+      <%= f.submit comment_sheet_submit_text(parent_id),
+            class: "dt-comment-form--submit", id: "publish_comment_#{css_id}" %>
+    </div>
+  <% end %>
+</div>

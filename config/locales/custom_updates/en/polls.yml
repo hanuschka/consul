@@ -27,6 +27,7 @@ en:
         phase_expired_button: Results
         phase_current_button: Participate
         phase_not_started_button: Preview
+        participated: Participated
       questions:
         prev_question: "Previous question"
         next_question: "Next question"

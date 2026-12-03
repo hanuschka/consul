@@ -53,10 +53,15 @@
       App.NotifyReviewers.initialize();
       App.LoaderSpinner.initialize();
       App.AccountUsernameEditComponent.initialize();
+      App.UserResourcesSheetForm.initialize();
+      App.ResourceImageMap.initialize();
+      App.MapCredits.initialize();
+      App.SupportButton.initialize();
       App.SimilarContributionsCheck.initialize();
       App.MitmachboxSurvey.initialize();
       App.TagFilter.initialize();
       App.SmsSignInModal.initialize();
+      App.CommentSheetForm.initialize();
     }
   };
 }).call(this);

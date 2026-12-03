@@ -102,7 +102,17 @@
     selectCategory: function(categoryId, shouldScroll) {
       var categorySelectElement = document.querySelector(".js-user-resource-select-category");
 
-      if (!categorySelectElement) return;
+      // The sheet form offers the categories of an idea as chips.
+      if (!categorySelectElement) {
+        var categoryChip = document.querySelector("#idea_category_selector input[type='radio'][value='" + categoryId + "'] + label");
+
+        if (categoryChip) {
+          categoryChip.click();
+          this.highlightAndScrollToContentCard(categoryChip.closest("#idea_category_selector"), shouldScroll);
+        }
+
+        return;
+      }
 
       categorySelectElement.value = categoryId;
       categorySelectElement.dispatchEvent(new Event("change", { bubbles: true }));

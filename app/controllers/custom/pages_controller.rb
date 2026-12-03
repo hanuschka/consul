@@ -422,8 +422,9 @@ class PagesController < ApplicationController
         @investment_coordinates = MapLocation.with_investment_associations
   .where(mappable_id: @investment_ids).map(&:features_json_data)
         @investment_coordinates += MasterportalPin.standalone_features_for_phase(@projekt_phase)
-        @investments = @investments.perform_sort_by(@current_order,
-  session[:random_seed]).page(params[:page]).per(24)
+        @investments = @investments.perform_sort_by(@current_order, session[:random_seed])
+                                   .preload(map_location: { card_image_attachment: :blob })
+                                   .page(params[:page]).per(24)
       end
 
       if helpers.browse_mode_in_projekt_footer_tab?(@projekt_phase)

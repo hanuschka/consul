@@ -1,0 +1,907 @@
+// The detail page of an entry (main.dt-detail). It continues the card: the image on top with
+// the pill over it, below it project, title, topics and text on one sheet, and where the
+// entry has a place the map as a strip at its foot (ResourcePage::SheetComponent). The side
+// column names the author and holds what a visitor can do. On a phone the author stands
+// below the title and the support stays in reach as one slim bar at the lower edge.
+
+@keyframes dt-detail-larger-view {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dt-detail-larger-view-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+// While the larger view of the map is open the page behind it stays where it is.
+html:has(body.custom-new-design main.dt-detail .dt-detail-place .map_location.map.expanded) {
+  overflow: hidden;
+}
+
+body.custom-new-design main.dt-detail {
+  .dt-detail-sheet {
+    margin-bottom: 20px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06);
+  }
+
+  // The image opens the sheet, the map closes it: both are one band of the same height.
+  .dt-detail-sheet {
+    --dt-detail-band: 320px;
+  }
+
+  .dt-detail-hero {
+    position: relative;
+    height: var(--dt-detail-band);
+    background: #dcdcdc;
+  }
+
+  .dt-detail-hero--link {
+    display: block;
+    height: 100%;
+    // The magnifier of the system is tiny and looks dated; the round button says what happens.
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: -3px;
+    }
+  }
+
+  // The whole image opens the full view; the round button at the top right says so. Dark
+  // and without words, so it holds on a bright and on a dark photo alike.
+  .dt-detail-hero {
+    --dt-detail-knob: 40px;
+
+    @media (pointer: coarse), (max-width: $small-tablet-viewport-start) {
+      --dt-detail-knob: 44px;
+    }
+  }
+
+  .dt-detail-hero .image-maximize-button {
+    top: 14px;
+    right: 14px;
+    bottom: auto;
+    width: var(--dt-detail-knob);
+    height: var(--dt-detail-knob);
+    background: rgba(20, 24, 28, 0.62);
+    backdrop-filter: blur(6px);
+    transition: background-color 160ms ease, transform 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    i {
+      @include dt-sign($dt-sign-expand);
+
+      @media (forced-colors: active) {
+        background: #fff;
+      }
+    }
+  }
+
+  .dt-detail-hero--link:hover .image-maximize-button,
+  .dt-detail-hero--link:focus-visible .image-maximize-button {
+    background: rgba(20, 24, 28, 0.86);
+    transform: scale(1.08);
+  }
+
+  // The note on a generated image makes room for the button.
+  .dt-detail-hero .ai-image-label {
+    top: 18px;
+    right: calc(14px + var(--dt-detail-knob) + 8px);
+    max-width: calc(100% - 28px - var(--dt-detail-knob) - 8px);
+  }
+
+  // Who took the photo: a quiet pill at the lower left, in the tone of the button.
+  .dt-detail-hero .image-credit-label {
+    bottom: 12px;
+    left: 14px;
+    max-width: calc(100% - 28px);
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: rgba(20, 24, 28, 0.62);
+    backdrop-filter: blur(6px);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  // The pills of the card, over the image.
+  .dt-detail-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 30;
+    max-width: calc(100% - 32px);
+    pointer-events: none;
+
+    > * {
+      max-width: 100%;
+      pointer-events: auto;
+    }
+
+    &.-inline {
+      position: static;
+      max-width: none;
+      margin-bottom: 14px;
+
+      > * {
+        box-shadow: none;
+        border: 1px solid var(--dt-line, #dde1e6);
+      }
+    }
+  }
+
+  .dt-detail-body {
+    padding: 26px 32px 32px;
+  }
+
+  .dt-detail-kicker {
+    display: inline-block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--dt-muted, #5b6470);
+
+    &:hover,
+    &:focus {
+      color: var(--dt-brand, #004a83);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .dt-detail-title {
+    margin: 0 0 16px;
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--dt-ink, #1b1f24);
+    overflow-wrap: anywhere;
+  }
+
+  // The author line of the card, without the rule and the room a card gives it.
+  .dt-detail-author,
+  .dt-detail-who {
+    display: flex;
+
+    .resource-item--author {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    a.resource-item--author:hover {
+      background-color: transparent;
+    }
+  }
+
+  .dt-detail-date {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  .dt-detail-topics {
+    margin-top: 16px;
+
+    .resource-topics {
+      flex-wrap: wrap;
+    }
+  }
+
+  // The text keeps a line a reader can follow.
+  .dt-detail-text {
+    max-width: 68ch;
+    margin-top: 24px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: #2b3138;
+    overflow-wrap: anywhere;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+
+  // The place of the entry closes the sheet: a strip from edge to edge, flush with the
+  // lower edge. A map needs no name; searching and finding oneself wait in the full view.
+  .dt-detail-place {
+    border-top: 1px solid var(--dt-line, #dde1e6);
+  }
+
+  .dt-detail-place .map_location.map:not(.expanded) {
+    height: var(--dt-detail-band);
+    margin-bottom: 0;
+    border-radius: 0;
+
+    .leaflet-control-geosearch,
+    .leaflet-control-locate,
+    .control-container:has(.fa-home) {
+      display: none;
+    }
+  }
+
+  // The larger view of the map grows out of the strip into a rounded sheet with a soft
+  // shadow; the page behind it turns light and blurred. The strip keeps its place
+  // meanwhile, so the page does not jump. The movement is in custom/map_larger_view.js;
+  // a click beside the map, Escape and the button close the view. On a phone the map
+  // takes the whole screen.
+  .dt-detail-place {
+    min-height: var(--dt-detail-band);
+
+    &:has(.map_location.map.expanded) {
+      &::before,
+      &::after {
+        position: fixed;
+        z-index: 4999;
+        content: "";
+        animation: dt-detail-larger-view 340ms ease both;
+
+        @media (prefers-reduced-motion: reduce) {
+          animation: none;
+        }
+      }
+
+      // The page behind the map.
+      &::before {
+        inset: 0;
+        background: rgba(243, 244, 246, 0.5);
+        -webkit-backdrop-filter: blur(11px) saturate(0.9);
+        backdrop-filter: blur(11px) saturate(0.9);
+        cursor: pointer;
+
+        @media (forced-colors: active) {
+          background: Canvas;
+        }
+      }
+
+      // The shadow of the sheet: the map itself is cut to shape while it grows, and a
+      // shadow of its own would be cut away with it.
+      &::after {
+        inset: 6vh 5vw;
+        border-radius: 18px;
+        box-shadow: 0 2px 6px rgba(20, 24, 28, 0.12), 0 30px 90px rgba(20, 24, 28, 0.34);
+        pointer-events: none;
+
+        @media (max-width: $small-tablet-viewport-start) {
+          display: none;
+        }
+      }
+
+      &.is-shrinking::before,
+      &.is-shrinking::after {
+        animation: dt-detail-larger-view-out 240ms ease both;
+
+        @media (prefers-reduced-motion: reduce) {
+          animation: none;
+        }
+      }
+    }
+  }
+
+  .dt-detail-place .map_location.map.expanded {
+    top: 6vh;
+    right: 5vw;
+    bottom: 6vh;
+    left: 5vw;
+    width: auto;
+    height: auto;
+    margin: 0;
+    border-radius: 18px !important;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      border-radius: 0 !important;
+    }
+
+    @media (forced-colors: active) {
+      border: 2px solid CanvasText;
+    }
+  }
+
+  // In the larger view: which entry the map belongs to.
+  .dt-detail-place-label {
+    display: none;
+  }
+
+  .dt-detail-place:has(.map_location.map.expanded):not(.is-shrinking) .dt-detail-place-label {
+    position: fixed;
+    bottom: calc(6vh + 14px);
+    left: calc(5vw + 14px);
+    z-index: 5001;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    max-width: unquote("min(520px, calc(90vw - 290px))");
+    height: 38px;
+    margin: 0;
+    padding: 0 16px 0 12px;
+    background: #fff;
+    border-radius: 19px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 3px 10px rgba(0, 0, 0, 0.16);
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--dt-ink, #1b1f24);
+    pointer-events: none;
+    animation: dt-detail-larger-view 240ms ease 200ms both;
+
+    @media (max-width: 1240px) {
+      // Above the credits of the map: label and credit line do not fit side by side.
+      bottom: calc(6vh + 32px);
+    }
+
+    @media (max-width: $small-tablet-viewport-start) {
+      // Above the credits of the map, which take two lines on a narrow screen.
+      bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+      left: 14px;
+      max-width: calc(100vw - 28px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+    }
+
+    > i {
+      flex: none;
+      font-size: 14px;
+      color: var(--dt-brand, #004a83);
+    }
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+  }
+
+  // What follows the sheet (comments, notifications, milestones) belongs to the entry
+  // and stays close to it.
+  .proposal-resources-sections {
+    margin-top: 28px;
+
+    > .proposal-resources-section:first-child {
+      margin-top: 0;
+    }
+  }
+
+  // The actions of the administration in the side column, one below the other.
+  .js-moderator-proposal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  // The cards of the side column.
+  .dt-detail-card {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 14px;
+  }
+
+  .dt-detail-card--title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  .dt-detail-own--links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  // What the author may do with the entry: quiet buttons, the support stays the one in colour.
+  .dt-detail-button {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 12px;
+    background: #fff;
+    border: 1.5px solid #d5dae0;
+    border-radius: 10px;
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    color: var(--dt-ink, #1b1f24);
+    transition: background-color 160ms ease, border-color 160ms ease;
+
+    i {
+      flex: none;
+      margin: 0;
+      font-size: 14px;
+      color: var(--dt-brand, #004a83);
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+      border-color: var(--dt-brand, #004a83);
+      color: var(--dt-ink, #1b1f24);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+
+    // Taking the entry back is no everyday step: words only, no frame.
+    &.-quiet {
+      min-height: 36px;
+      background: transparent;
+      border-color: transparent;
+      font-weight: 500;
+      color: var(--dt-muted, #5b6470);
+
+      &:hover,
+      &:focus {
+        background: transparent;
+        border-color: transparent;
+        color: #b3261e;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+
+  // "Report" in its side card: one sentence, one button. Once reported the card says so
+  // with a check and offers the way back in quiet words.
+  .dt-detail-flag {
+    p {
+      margin: 0 0 12px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .dt-detail-flag--form {
+      margin: 0;
+    }
+
+    .dt-detail-button {
+      width: 100%;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .dt-detail-button.-plain {
+      width: auto;
+      min-height: 44px;
+      margin-left: -12px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:hover,
+      &:focus {
+        color: var(--dt-ink, #1b1f24);
+      }
+    }
+  }
+
+  .dt-detail-flag--done {
+    display: flex;
+    gap: 9px;
+    align-items: baseline;
+    margin-bottom: 6px !important;
+    font-weight: 600;
+    color: var(--dt-ink, #1b1f24);
+
+    i {
+      flex: none;
+      font-size: 14px;
+      color: var(--dt-brand, #004a83);
+    }
+  }
+
+  // The sentence above "follow" in its side card.
+  .sidebar .sidebar-card--section > p {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  // "Copy link" answers the click: the circle takes the colour of the client, a check in
+  // place of the chain, and a small label above it says what happened.
+  .dt-detail-share .social-share-button .ssb-icon.ssb-copy-link {
+    position: relative;
+
+    &.-copied {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 10%, #fff) !important;
+      border-color: var(--dt-brand, #004a83);
+      color: var(--dt-brand, #004a83) !important;
+
+      &::before {
+        -webkit-mask-image: $dt-sign-check;
+        mask-image: $dt-sign-check;
+      }
+
+      &::after {
+        position: absolute;
+        right: -2px;
+        bottom: calc(100% + 8px);
+        z-index: 5;
+        padding: 5px 10px;
+        background: #1b1f24;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.2;
+        font-weight: 600;
+        white-space: nowrap;
+        color: #fff;
+        content: attr(data-copied-text);
+        pointer-events: none;
+      }
+    }
+  }
+
+  // The support area of the card (list_item_support.scss), at home in the side column.
+  .dt-detail-action .mobile-fixed-on-bottom-action,
+  .dt-detail-action .proposal-page--votes {
+    width: 100%;
+  }
+
+  .dt-detail-action .supports.-counter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+  }
+
+  .dt-detail-note {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--dt-muted, #5b6470);
+
+    &.-success {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      font-weight: 700;
+      color: #2f7a1f;
+    }
+
+    i {
+      margin: 0;
+      font-size: 12px;
+    }
+  }
+
+  .dt-support-total + .dt-detail-note {
+    margin-top: 4px;
+  }
+
+  // One card: who brought the entry in, where it stands with the button, and sharing.
+  // A rule between the parts.
+  .dt-detail-action > * + * {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--dt-line, #dde1e6);
+  }
+
+  .dt-detail-share--title {
+    margin: 0 0 10px;
+    font-size: 13.5px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  .dt-detail-share .social-share-button {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 3px;
+  }
+
+  // Sharing is an offer, no call: quiet circles in one colour, the colour of the client
+  // answers the pointer. The button to support stays the one thing in colour. At this
+  // size all seven stand in one row of the card.
+  .dt-detail-share .social-share-button .ssb-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px !important;
+    height: 32px !important;
+    margin: 0 !important;
+    background: #fff !important;
+    border: 1.5px solid #d5dae0;
+    border-radius: 50%;
+    color: #4a525c !important;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+
+    &::before {
+      margin: 0 !important;
+      font-size: 15px !important;
+      line-height: 1 !important;
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff) !important;
+      border-color: var(--dt-brand, #004a83);
+      color: var(--dt-brand, #004a83) !important;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+
+    @media (pointer: coarse) {
+      width: 44px !important;
+      height: 44px !important;
+    }
+  }
+
+  // The cards a phase may add below (documents, follow, report) speak the same language:
+  // the frame of the card above, its small label as the heading, no tile around an icon.
+  .sidebar .sidebar-card {
+    margin-bottom: 16px;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 14px;
+    box-shadow: none;
+
+    &:hover {
+      box-shadow: none;
+    }
+  }
+
+  .sidebar .sidebar-card--title {
+    padding: 18px 20px 0;
+    font-size: 13.5px !important;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--dt-muted, #5b6470);
+
+    .sidebar--icon {
+      display: none;
+    }
+  }
+
+  .sidebar .sidebar-card--section,
+  .sidebar .sidebar-card--section:first-child {
+    padding: 10px 20px 18px;
+  }
+
+  .sidebar .document-list.-detailed {
+    .document-list--link {
+      gap: 10px;
+      padding: 6px 10px;
+      color: var(--dt-ink, #1b1f24);
+    }
+
+    .document-list--icon {
+      width: 20px;
+      height: auto;
+      background: transparent;
+      font-size: 18px;
+    }
+
+    .document-list--name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+  }
+}
+
+// Beside the text the side column stays in view while text and comments pass by. Where
+// it is taller than the window it scrolls in itself.
+@media (min-width: $small-tablet-viewport-start + 1) {
+  body.custom-new-design main.dt-detail .flex-layout > .sidebar {
+    position: sticky;
+    top: 100px;
+    align-self: flex-start;
+    max-height: calc(100vh - 116px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  body.custom-new-design main.dt-detail {
+    // The side column names the author; the head of the sheet goes from the title
+    // straight to topics and text.
+    .dt-detail-author.-in-side {
+      display: none;
+
+      + .dt-detail-topics {
+        margin-top: 0;
+      }
+
+      + .dt-detail-text {
+        margin-top: 8px;
+      }
+    }
+
+    // Where the support stands: the number large, the words beside it, the bar below.
+    .dt-detail-action .dt-support-quorum {
+      gap: 10px;
+    }
+
+    .dt-detail-action .dt-support-quorum--words {
+      justify-content: flex-start;
+      font-size: 14px;
+
+      strong {
+        margin-right: 4px;
+        font-size: 30px;
+        line-height: 1;
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+@media (max-width: $small-tablet-viewport-start) {
+  body.custom-new-design main.dt-detail {
+
+    // Below the text the head of the sheet names the author already.
+    .dt-detail-who {
+      display: none;
+    }
+
+    .dt-detail-action > * + * {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .dt-detail-sheet {
+      --dt-detail-band: 210px;
+    }
+
+    .dt-detail-body {
+      padding: 20px 18px 24px;
+    }
+
+    .dt-detail-title {
+      margin-bottom: 14px;
+      font-size: 25px;
+    }
+
+    .dt-detail-text {
+      margin-top: 20px;
+      font-size: 16px;
+    }
+
+    // The support leaves the card for the lower edge of the screen; what is left of the
+    // card (sharing) keeps the frame.
+    .dt-detail-action {
+      padding: 0;
+      background: transparent;
+      border: 0;
+    }
+
+    .dt-detail-action > .dt-detail-share {
+      margin-top: 0;
+      padding: 16px 18px;
+      background: #fff;
+      border: 1px solid var(--dt-line, #dde1e6);
+      border-radius: 14px;
+    }
+
+    // One row: where the support stands on the left, the button on the right. A note for
+    // whoever may not support takes a row of its own below.
+    .dt-detail-action .mobile-fixed-on-bottom-action {
+      display: block;
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(27, 31, 36, 0.14);
+    }
+
+    .dt-detail-action .mobile-fixed-on-bottom-action .supports.-counter {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+
+      .dt-support-quorum {
+        flex: 1 1 0;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      .dt-support-quorum--words {
+        flex-wrap: nowrap;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .dt-support-quorum--bar {
+        height: 6px;
+      }
+
+      .dt-support-row {
+        flex: none;
+      }
+
+      // The two buttons of a rating share the row.
+      .dt-support-row.-pair {
+        flex: 1 1 100%;
+      }
+
+      .dt-support-button {
+        width: auto;
+        padding: 6px 18px;
+      }
+
+      .dt-support-note,
+      .participation-not-allowed,
+      .dt-support-error {
+        flex: 1 1 100%;
+      }
+
+      // Without a goal the count stands on the left in words, the button says what to do.
+      &:not(:has(.dt-support-quorum)):has(.dt-support-button) {
+        .dt-support-total {
+          display: block;
+          flex: 1 1 0;
+          order: -1;
+          min-width: 0;
+        }
+
+        .dt-support-button--count {
+          display: none;
+        }
+      }
+    }
+  }
+}

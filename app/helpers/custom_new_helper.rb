@@ -1,8 +1,9 @@
 module CustomNewHelper
-  def resources_back_link(fallback_path:)
+  # A caller that knows the project can name it: the link then says where it leads.
+  def resources_back_link(fallback_path:, projekt_text: nil)
     if params[:origin] == "projekt" && params[:projekt_phase_id].present?
-      link_to(url_to_footer_tab, class: "back") do
-        tag.span(class: "icon-angle-left") + t("shared.back")
+      link_to(url_to_footer_tab, class: ["back", ("dt-back-link" if projekt_text.present?)]) do
+        tag.span(class: "icon-angle-left") + (projekt_text.presence || t("shared.back"))
       end
     else
       back_path =

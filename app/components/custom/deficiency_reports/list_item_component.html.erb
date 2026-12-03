@@ -1,32 +1,29 @@
 <%= render(Resources::ListItemComponent.new(**component_attributes)) do |c| %>
-  <% c.with_author(resource: deficiency_report) %>
+  <% c.with_author(resource: deficiency_report, date: deficiency_report.created_at) %>
 
   <% c.with_subheading do %>
     <%= subline %>
   <% end %>
 
-  <% c.with_image(image: deficiency_report.image, image_placeholder_icon_class: "fa-lightbulb", resource: deficiency_report) %>
+  <% c.with_image(image: deficiency_report.image, image_placeholder_icon_class: "fa-lightbulb",
+                  resource: deficiency_report, map_image: map_image, map_marker: map_marker) %>
 
-  <% c.with_header do %>
-    <div>
-    </div>
-
-    <div>
-      <%= l(deficiency_report.created_at, format: :new_date_with_year) %>
-    </div>
-  <% end %>
-
-  <% c.with_footer_section do %>
-    <div class="deficiency-report-footer-status" style="color:<%= deficiency_report.status&.color %>;">
-      <i class="fas fa-<%= deficiency_report.status&.icon %>"></i>
-      <%= deficiency_report.status&.title %>
-    </div>
+  <%# The status stands as a pill over the image, the way a proposal shows its sentiment. %>
+  <% if status.present? %>
+    <% c.with_header do %>
+      <div class="resource-item--pill<%= " -dot" if status.icon.blank? %>"<% if status.color.present? %> style="--dt-sentiment: <%= status.color %>; --dt-pill-symbol: <%= status.color %>"<% end %>>
+        <% if status.icon.present? %>
+          <i class="fas fa-<%= status.icon %>" aria-hidden="true"></i>
+        <% end %>
+        <%= status.title %>
+      </div>
+    <% end %>
   <% end %>
 
   <% if helpers.deficiency_reports_feature?("allow_voting") %>
     <% c.with_footer_section do %>
-      <div id="<%= dom_id(deficiency_report) %>_votes">
-        <%= render "deficiency_reports/votes", deficiency_report: deficiency_report %>
+      <div id="<%= dom_id(deficiency_report) %>_votes" class="supports-container">
+        <%= render DeficiencyReports::VotesComponent.new(deficiency_report, card: true) %>
       </div>
     <% end %>
   <% end %>

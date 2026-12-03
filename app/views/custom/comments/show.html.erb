@@ -1,0 +1,24 @@
+<div class="row">
+  <div class="small-12 column margin-top">
+    <%= back_link_to commentable_path(@comment),
+                     "#{t("comments.show.return_to_commentable")} #{@comment.commentable&.title}".strip unless @commentable.class == Poll %>
+  </div>
+</div>
+
+<main class="comments">
+  <div class="row">
+    <% if comment_sheet?(@comment.commentable) %>
+      <div id="comments" class="small-12 column dt-comments">
+        <div class="dt-comments--sheet">
+          <ul class="no-bullet comment-list">
+            <li><%= render @comment %></li>
+          </ul>
+        </div>
+      </div>
+    <% else %>
+      <div id="comments" class="small-12 column">
+        <%= render @comment %>
+      </div>
+    <% end %>
+  </div>
+</main>

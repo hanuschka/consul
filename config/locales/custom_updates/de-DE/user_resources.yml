@@ -29,3 +29,71 @@ de:
         ownership_notice_body: "Bitte laden Sie nur Bilder hoch, an denen Sie selbst die Rechte besitzen oder für die Sie eine ausdrückliche Erlaubnis zur Veröffentlichung haben."
         ownership_notice_confirm: "Bild auswählen"
         ownership_notice_cancel: "Abbrechen"
+      sheet:
+        back_to_projekt: "Zurück zum Projekt %{name}"
+        optional: optional
+        title_label: Titel Ihres Beitrags
+        image_label: Bild zum Beitrag
+        image_empty_title: Noch kein Bild ausgewählt
+        image_limits: "%{formats}, höchstens %{size} MB."
+        image_button: Bild auswählen
+        image_alt: Ihr gewähltes Bild
+        image_credits_label: Bildnachweis
+        image_credits_placeholder: Wer hat das Bild gemacht?
+        image_ai_label: Mit KI erstellt oder bearbeitet
+        image_replace: Ersetzen
+        image_remove: Entfernen
+        drop_here: Hier loslassen
+        description_label: Beschreibung
+        tips_summary: Tipps zum Schreiben
+        tips:
+          start: "Beginnen Sie mit dem Wichtigsten: Worum geht es und was soll sich ändern?"
+          place: "Nennen Sie den Ort oder den Anlass, damit alle wissen, was gemeint ist."
+          reason: "Begründen Sie kurz, warum Ihnen das wichtig ist und wem es nützt."
+          sentences: "Schreiben Sie kurze Sätze und höchstens drei Absätze. So bleibt der Text auch am Handy gut lesbar."
+          lists: "Bei mehreren Punkten hilft eine Aufzählung."
+          personal: "Lassen Sie persönliche Daten wie Telefonnummer oder Anschrift weg. Ihr Beitrag ist öffentlich sichtbar."
+        labels_default_name: Themen
+        labels_hint: Wählen Sie mindestens ein Thema aus.
+        sentiments_default_name: Stimmung
+        sentiments_hint: Wählen Sie eine Option aus.
+        documents_label: Dokumente
+        documents_empty_title: Noch kein Dokument ausgewählt
+        documents_limits:
+          one: "Eine %{formats}-Datei, höchstens %{size} MB."
+          other: "Bis zu %{count} %{formats}-Dateien, je höchstens %{size} MB."
+        documents_button: Dokument hinzufügen
+        documents_upload_failed: "„%{name}“ wurde nicht hinzugefügt. %{limits}"
+        documents_max_reached:
+          one: "Mehr als ein Dokument ist nicht möglich. Entfernen Sie es, um ein anderes hinzuzufügen."
+          other: "Mehr als %{count} Dokumente sind nicht möglich. Entfernen Sie eines, um ein anderes hinzuzufügen."
+        video_label: Video
+        video_hint: Link zu einem Video auf YouTube oder Vimeo.
+        preview_title: Vorschau
+        preview_context: in der Übersicht
+        checklist:
+          title: Vor dem Einreichen
+          count: "%{done} von %{total} Pflichtangaben"
+          progress_label: "Fortschritt: %{done} von %{total} Pflichtangaben ausgefüllt"
+          done_state: " (ausgefüllt)"
+          open_state: " (fehlt noch)"
+          error_state: " (bitte prüfen)"
+          note_open: "Einreichen geht, sobald alle Pflichtangaben ausgefüllt sind."
+          note_complete: Alles da. Sie können einreichen.
+          note_errors:
+            one: Eine Angabe ist noch zu prüfen.
+            other: "%{count} Angaben sind noch zu prüfen."
+          short_open: Noch offen
+          short_errors: Bitte prüfen
+          items:
+            title: Titel
+            description: Beschreibung
+            terms: Einwilligung
+        errors:
+          title_blank: Bitte geben Sie einen Titel ein.
+          title_too_short: "Der Titel braucht mindestens %{count} Zeichen."
+          description_blank: Bitte beschreiben Sie Ihren Beitrag.
+          labels_blank: Bitte wählen Sie mindestens ein Thema.
+          sentiment_blank: Bitte wählen Sie eine Option.
+          terms_accepted: Bitte bestätigen Sie die Nutzungsbedingungen und die Datenschutzerklärung.
+          general: "Ihr Beitrag wurde noch nicht gesendet. Ihre Eingaben bleiben erhalten, bitte versuchen Sie es noch einmal."

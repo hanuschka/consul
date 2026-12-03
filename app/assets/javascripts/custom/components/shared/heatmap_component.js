@@ -29,11 +29,7 @@
         maxZoom: zoomLimits.MAX
       }).setView(center, zoom);
 
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: zoomLimits.MAX,
-        maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-      }).addTo(map);
+      App.MapTiles.standardLayer().addTo(map);
 
       const boostedCoordinates = coordinates.map((coord) => {
         return [coord[0], coord[1], 1];

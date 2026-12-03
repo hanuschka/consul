@@ -2,9 +2,16 @@ class Budgets::Investments::VotesComponent < ApplicationComponent
   attr_reader :investment, :investment_ids
   delegate :namespace, :current_user, :image_absolute_url, :link_to_verify_account, to: :helpers
 
-  def initialize(investment, investment_ids: nil)
+  # card: the look of the cards of a list (Resources::SupportComponent). The page of an
+  # investment keeps its own.
+  def initialize(investment, investment_ids: nil, card: false)
     @investment = investment
     @investment_ids = investment_ids
+    @card = card
+  end
+
+  def card?
+    @card
   end
 
   # The ids of the cards currently on screen travel with the support and withdraw requests as
@@ -39,6 +46,43 @@ class Budgets::Investments::VotesComponent < ApplicationComponent
     else
       budget_investment_vote_path(investment.budget, investment, vote)
     end
+  end
+
+  # What the shared support area of a card needs to know about this investment. card travels
+  # with the request, so the answer keeps the look (budgets/investments/votes/show.js.erb).
+  def support_attributes
+    voted = user_voted_for? ? true : false
+
+    {
+      count: investment.total_votes,
+      voted: voted,
+      button: voted || voting_allowed?,
+      vote_url: support_path,
+      unvote_url: (remove_support_path if voted),
+      unvote_method: :delete,
+      button_text: support_button_text,
+      fields: refresh_params.merge(card: true),
+      share: { title: investment.title, url: budget_investment_url(investment.budget, investment) },
+      sign_in_url: (new_user_session_path unless current_user),
+      form_id: (support_form_id if weight_choice?)
+    }
+  end
+
+  def support_button_text
+    investment.budget.projekt_phase&.support_button_text.presence || t("custom.proposals.proposal.support")
+  end
+
+  # A budget whose supporters hand out points asks for their number before the support.
+  def weight_choice?
+    investment.budget.distributed_voting? && current_user.present? && !user_voted_for?
+  end
+
+  def support_form_id
+    dom_id(investment, :support_form)
+  end
+
+  def weight_field_id
+    dom_id(investment, :vote_weight)
   end
 
   private

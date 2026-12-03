@@ -49,10 +49,6 @@ class Resources::List::ToolbarComponent < ApplicationComponent
     @wide
   end
 
-  def switch_view_mode_icon
-    wide? ? "fa-grip-vertical" : "fa-bars"
-  end
-
   def switch_view_mode_label
     if wide?
       t("custom.accessibility.shared.switch-view-button.to-tile")

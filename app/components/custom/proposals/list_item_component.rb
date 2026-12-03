@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Proposals::ListItemComponent < ApplicationComponent
+  include Resources::PlaceOnCard
+
   delegate :projekt_phase_feature?, to: :helpers
   attr_reader :proposal, :proposal_ids
 
@@ -17,22 +19,37 @@ class Proposals::ListItemComponent < ApplicationComponent
       projekt: proposal.projekt,
       title: proposal.title,
       description: proposal.description,
-      header_style: header_style,
       url: proposal_path
     }
+  end
+
+  # Where the phase offers it. The sentiment stands in the header of the card,
+  # a card without one renders no header.
+  def show_follow_icon?
+    helpers.resource_follow_icon_visible?(proposal)
+  end
+
+  # The topics stand in the text of the card, the image stays free.
+  def show_topics?
+    proposal.labels_available? && proposal.projekt_labels.any?
   end
 
   def proposal_path
     helpers.proposal_path(proposal)
   end
 
+  # The crop of the map a proposal with a place shows where it has no photo.
+  def map_image
+    card_map_image(proposal)
+  end
+
+  def map_marker
+    card_marker_by_topics(proposal)
+  end
+
   def date_formated
     return if proposal.published_at.nil?
 
     l(proposal.published_at, format: :date_only)
-  end
-
-  def header_style
-    helpers.sentiment_color_style(@sentiment)
   end
 end

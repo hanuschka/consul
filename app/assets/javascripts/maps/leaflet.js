@@ -48,6 +48,8 @@
       this.adminFeatures = $element.data("admin-features");
       this.masterportalPinsLayerLabel = $element.data("masterportal-pins-layer-label") || "Masterportal-Pins";
       this.masterportalDefaultIconUrl = $element.data("masterportal-default-icon-url");
+      this.expandLabel = $element.data("expand-label") || "Karte vergrößern";
+      this.collapseLabel = $element.data("collapse-label") || "Karte verkleinern";
       this.masterportalImageIcons = {};
       this.masterportalPinsClusterGroup = null;
       this.hasMasterportalPins = false;
@@ -222,8 +224,9 @@
           let button = document.createElement('button');
           button.type = 'button';
           button.className = 'control-button js-map-expand-toggle';
-          button.innerHTML = '<i class="fas fa-expand"></i>';
-          button.title = 'Vollbild-Modus';
+          button.innerHTML = '<i class="fas fa-expand" aria-hidden="true"></i>';
+          button.title = instance.expandLabel;
+          button.setAttribute('aria-label', instance.expandLabel);
 
           container.appendChild(button);
 
@@ -262,22 +265,44 @@
       this.updateExpandButton(true);
       this.map.invalidateSize();
       this.toggleControlVisibility();
+
+      if (this.growsFromItsPlace()) {
+        App.MapLargerView.grow(this.element);
+      }
     }
 
     collapseMap() {
       if (!this.element.classList.contains('expanded')) return;
 
-      this.element.classList.remove('expanded');
-      this.updateExpandButton(false);
-      this.map.invalidateSize();
-      this.toggleControlVisibility();
+      const collapse = () => {
+        this.element.classList.remove('expanded');
+        this.updateExpandButton(false);
+        this.map.invalidateSize();
+        this.toggleControlVisibility();
+      };
+
+      if (this.growsFromItsPlace()) {
+        App.MapLargerView.shrink(this.element, collapse);
+      } else {
+        collapse();
+      }
+    }
+
+    // On the redesigned detail page the map does not cover the whole screen at once: it
+    // grows out of its strip and shrinks back into it (custom/map_larger_view.js).
+    growsFromItsPlace() {
+      return !!(App.MapLargerView && App.MapLargerView.handles(this.element));
     }
 
     updateExpandButton(expanded) {
       if (!this.expandButton) return;
 
       const iconClass = expanded ? 'fa-compress' : 'fa-expand';
-      this.expandButton.innerHTML = `<i class="fas ${iconClass}"></i>`;
+      const label = expanded ? this.collapseLabel : this.expandLabel;
+
+      this.expandButton.innerHTML = `<i class="fas ${iconClass}" aria-hidden="true"></i>`;
+      this.expandButton.title = label;
+      this.expandButton.setAttribute('aria-label', label);
     }
 
     addResetViewControl() {
@@ -376,11 +401,11 @@
       } else if (item.protocol === 'geojson') {
         layer = this.createGeoJsonOverlay(item);
       } else {
-        layer = L.tileLayer(item.provider, {
+        layer = App.MapTiles.guard(L.tileLayer(item.provider, {
           attribution: item.attribution,
           maxZoom: zoomLimits.MAX,
-          maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-        });
+          maxNativeZoom: zoomLimits.nativeTileLimit(item.provider)
+        }));
       }
 
       if (item.base) {
@@ -501,12 +526,7 @@
 
     ensureBaseLayerExistence() {
       if (Object.keys(this.baseLayers).length === 0) {
-        const defaultLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
-          maxZoom: App.MapZoom.MAX,
-          maxNativeZoom: App.MapZoom.MAX_NATIVE_TILE
-        });
-        this.baseLayers['defaultLayer'] = defaultLayer;
+        this.baseLayers['defaultLayer'] = App.MapTiles.standardLayer();
       }
     }
 

@@ -1,6 +1,8 @@
 <%= render(Resources::ListItemComponent.new(**component_attributes)) do |c| %>
   <% c.with_header do %>
-    <%= header_label %>
+    <div class="resource-item--pill">
+      <%= header_label %>
+    </div>
   <% end %>
 
   <% if topics.any? %>

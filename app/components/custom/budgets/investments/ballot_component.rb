@@ -4,8 +4,11 @@ class Budgets::Investments::BallotComponent < ApplicationComponent
   delegate :link_to_signin, :link_to_signup, :link_to_sms_signin, :link_to_verify_account,
            :link_to_enter_missing_user_data, :projekt_phase_feature?, to: :helpers
 
+  # card: the look of the cards of a list (Resources::SupportComponent). The page of an
+  # investment keeps its own. ballot is missing for visitors, who are led to the sign-in.
   def initialize(investment:, investment_ids:, ballot:,
-                 top_level_active_projekts:, top_level_archived_projekts:)
+                 top_level_active_projekts:, top_level_archived_projekts:, card: false)
+    @card = card
     @investment = investment
     @investment_ids = investment_ids
     @ballot = ballot
@@ -14,7 +17,95 @@ class Budgets::Investments::BallotComponent < ApplicationComponent
     @projekt_phase = @investment.budget.projekt_phase
   end
 
+  def card?
+    @card
+  end
+
+  # What the shared area of a card needs to know to cast a vote for this investment. card
+  # travels with the request, so the answer keeps the look of every card it redraws
+  # (budgets/ballot/lines/_refresh_ballots.js.erb).
+  def support_attributes
+    {
+      count: investment.total_ballot_votes,
+      show_count: !projekt_phase_feature?(investment.projekt_phase, "resource.hide_ballots_count"),
+      voted: voted?,
+      button: investment.should_show_ballots?(controller_path: controller_path, current_user: current_user),
+      disabled: blocked?,
+      vote_url: budget_ballot_lines_path(investment_id: investment.id, **line_params),
+      unvote_url: budget_ballot_line_path(id: investment.id, **line_params),
+      unvote_method: :delete,
+      button_text: t("custom.shared.cast_vote.offer"),
+      words: :cast_vote,
+      icon: nil,
+      sign_in_url: (new_user_session_path unless current_user),
+      form_id: (line_form_id if weight_choice?)
+    }
+  end
+
+  # The price stands above the button: a vote spends it.
+  def price
+    investment.formatted_price if investment.should_show_price?
+  end
+
+  # A budget whose voters hand out points asks for their number before the vote.
+  def weight_choice?
+    ballot.present? && ballot.budget.distributed_voting? && !voted? && !blocked? &&
+      ballot.amount_available(investment.heading) > 0
+  end
+
+  def line_form_id
+    dom_id(investment, :ballot_form)
+  end
+
+  def line_weight_field_id
+    dom_id(investment, :line_weight)
+  end
+
+  # The button stays in sight, but a vote is out of reach: the notice says why.
+  def blocked?
+    current_user.present? && !voted? && notice?
+  end
+
+  def notice?
+    notice_text.present?
+  end
+
+  # Why somebody cannot vote. Staff who enter votes for others see none, and neither does
+  # a voter whose votes wait for verification.
+  def notice_text
+    return @notice_text if defined?(@notice_text)
+
+    @notice_text =
+      if staff_entering_votes? || ballot&.conditional?
+        nil
+      elsif reason.blank? || I18n.exists?(path_to_key)
+        cannot_vote_text
+      end
+  end
+
   private
+
+    def voted?
+      ballot.present? && ballot.has_investment?(investment)
+    end
+
+    def staff_entering_votes?
+      (current_user&.administrator? || current_user&.officing_manager?) &&
+        controller_path.in?(["officing/budgets", "budgets/ballot/lines"])
+    end
+
+    def line_params
+      {
+        budget_id: investment.budget_id,
+        investments_ids: investment_ids,
+        offline_user_id: params[:offline_user_id],
+        filter: params[:filter],
+        projekt_phase_id: params[:projekt_phase_id],
+        top_level_active_projekt_ids: (@top_level_active_projekts || []).pluck(:id),
+        top_level_archived_projekt_ids: (@top_level_archived_projekts || []).pluck(:id),
+        card: true
+      }
+    end
 
     def user
       if (current_user&.administrator? || current_user&.officing_manager?) &&

@@ -16,6 +16,32 @@ class Shared::CommentsFormComponent < ApplicationComponent
       helpers.projekt_phase_feature?(record.projekt_phase, "resource.show_comments")
     end
 
+    def sheet?
+      helpers.comment_sheet?(record)
+    end
+
+    # Nothing went wrong for a visitor who is not signed in: they get an invitation
+    # instead of a warning.
+    def gate?
+      permission_problem_key == :not_logged_in
+    end
+
+    def return_path
+      CGI.escape(helpers.polymorphic_path(record))
+    end
+
+    def sign_in_path
+      helpers.new_user_session_path(intended_path: return_path)
+    end
+
+    def sign_up_path
+      helpers.new_user_registration_path(intended_path: return_path)
+    end
+
+    def sms_hint
+      link_to_sms_signin(projekt_phase: projekt_phase, intended_path: return_path)
+    end
+
     def projekt_phase
       return nil if record.is_a?(Projekt)
       return record if record.is_a?(ProjektPhase)

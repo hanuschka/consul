@@ -1,0 +1,108 @@
+<%= tag.div(id: html_id, class: ["supports", "-counter", ("-voted" if voted?)],
+            data: { support_live: live_text, support_error: support_t("support_failed") }) do %>
+  <% if goal? %>
+    <%= tag.div(class: ["dt-support-quorum", ("-reached" if goal_reached?)], title: goal_hint.presence) do %>
+      <p class="dt-support-quorum--words" aria-hidden="true">
+        <% if goal_reached? %>
+          <span class="dt-support-quorum--reached">
+            <i class="fas fa-check" aria-hidden="true"></i>
+            <%= support_t("quorum_reached") %>
+          </span>
+          <span class="dt-support-quorum--numbers"><%= support_t("quorum_text", **goal_texts) %></span>
+        <% else %>
+          <span><%= support_t("quorum_words_html", **goal_texts) %></span>
+        <% end %>
+      </p>
+      <span class="dt-support-quorum--bar" role="progressbar" aria-valuemin="0"
+            aria-valuemax="<%= needed %>"
+            aria-valuenow="<%= [count, needed].min %>"
+            aria-label="<%= goal_label %>">
+        <span class="dt-support-quorum--fill<%= " -started" if count.positive? %>"
+              style="width: <%= progress %>%"></span>
+      </span>
+    <% end %>
+  <% end %>
+
+  <%= lead if lead? %>
+
+  <% if row? %>
+    <div class="dt-support-row">
+      <% if button? %>
+        <% offer = capture do %>
+          <span class="dt-support-button--label">
+            <% if icon.present? %>
+              <i class="<%= icon %>" aria-hidden="true"></i>
+            <% end %>
+            <%= button_text %>
+          </span>
+          <% if count_in_button? %>
+            <span class="dt-support-button--count" aria-hidden="true"><%= number_with_delimiter(count) %></span>
+          <% end %>
+          <% if show_count? %>
+            <span class="dt-sr"><%= supports_text %></span>
+          <% end %>
+        <% end %>
+
+        <% if voted? %>
+          <%= button_to unvote_url,
+                class: "dt-support-button -voted js-support-button",
+                form_class: "button_to dt-support-form",
+                method: unvote_method, remote: true, params: fields do %>
+            <span class="dt-support-button--label -state">
+              <i class="fas fa-check" aria-hidden="true"></i>
+              <%= support_t("supported") %>
+            </span>
+            <span class="dt-support-button--label -undo" aria-hidden="true">
+              <%= undo_text %>
+            </span>
+            <span class="dt-sr"><%= support_t("unsupport_title") %>.</span>
+            <% if count_in_button? %>
+              <span class="dt-support-button--count" aria-hidden="true"><%= number_with_delimiter(count) %></span>
+            <% end %>
+            <% if show_count? %>
+              <span class="dt-sr"><%= supports_text %></span>
+            <% end %>
+          <% end %>
+        <% elsif sign_in_url.present? %>
+          <%# Nobody can support without an account: the button leads to the sign-in. %>
+          <%= link_to sign_in_url, class: "dt-support-button" do %>
+            <%= offer %>
+          <% end %>
+        <% elsif disabled? %>
+          <%# In sight, but out of reach: the block below says why. %>
+          <button type="button" class="dt-support-button -off" disabled>
+            <%= offer %>
+          </button>
+        <% else %>
+          <%= button_to vote_url,
+                class: "dt-support-button js-support-button",
+                form_class: "button_to dt-support-form", form: form_options,
+                method: "post", remote: true, params: fields do %>
+            <%= offer %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% if voted? && share.present? %>
+        <div class="dt-support-share js-support-share">
+          <button type="button" class="dt-support-share--toggle js-support-share-toggle"
+                  aria-expanded="false" title="<%= share_text %>">
+            <i class="fas fa-share-alt" aria-hidden="true"></i>
+            <span class="dt-support-share--text"><%= share_text %></span>
+          </button>
+          <div class="dt-support-share--panel vote-share-popup-container--dropdown-links" hidden>
+            <%= render "shared/social_share", title: share[:title], url: share[:url],
+                                              description: share[:title] %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# Stands in for the count once there is no button to carry it. A goal says it above. %>
+  <% if !goal? && show_count? %>
+    <p class="dt-support-total"><%= supports_text %></p>
+  <% end %>
+
+  <%= content %>
+<% end %>

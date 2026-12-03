@@ -29,3 +29,71 @@ en:
         ownership_notice_body: "Please only upload images that you own the rights to, or for which you have explicit permission to publish."
         ownership_notice_confirm: "Choose image"
         ownership_notice_cancel: "Cancel"
+      sheet:
+        back_to_projekt: "Back to the project %{name}"
+        optional: optional
+        title_label: Title of your contribution
+        image_label: Image for your contribution
+        image_empty_title: No image chosen yet
+        image_limits: "%{formats}, %{size} MB at most."
+        image_button: Choose image
+        image_alt: The image you chose
+        image_credits_label: Image credit
+        image_credits_placeholder: Who took the picture?
+        image_ai_label: Created or edited with AI
+        image_replace: Replace
+        image_remove: Remove
+        drop_here: Drop it here
+        description_label: Description
+        tips_summary: Writing tips
+        tips:
+          start: "Start with the main point: what is it about and what should change?"
+          place: "Name the place or the occasion so everyone knows what you mean."
+          reason: "Say briefly why this matters to you and who benefits."
+          sentences: "Write short sentences and three paragraphs at most. That keeps the text easy to read on a phone."
+          lists: "A list helps when there are several points."
+          personal: "Leave out personal data such as a phone number or address. Your contribution is visible to the public."
+        labels_default_name: Topics
+        labels_hint: Choose at least one topic.
+        sentiments_default_name: Sentiment
+        sentiments_hint: Choose one option.
+        documents_label: Documents
+        documents_empty_title: No document chosen yet
+        documents_limits:
+          one: "One %{formats} file, %{size} MB at most."
+          other: "Up to %{count} %{formats} files, %{size} MB each at most."
+        documents_button: Add document
+        documents_upload_failed: "“%{name}” was not added. %{limits}"
+        documents_max_reached:
+          one: "More than one document is not possible. Remove it to add another one."
+          other: "More than %{count} documents are not possible. Remove one to add another."
+        video_label: Video
+        video_hint: Link to a video on YouTube or Vimeo.
+        preview_title: Preview
+        preview_context: in the overview
+        checklist:
+          title: Before you submit
+          count: "%{done} of %{total} required entries"
+          progress_label: "Progress: %{done} of %{total} required entries filled in"
+          done_state: " (filled in)"
+          open_state: " (still missing)"
+          error_state: " (please check)"
+          note_open: You can submit as soon as all required entries are filled in.
+          note_complete: Everything is there. You can submit.
+          note_errors:
+            one: One entry still needs checking.
+            other: "%{count} entries still need checking."
+          short_open: Still open
+          short_errors: Please check
+          items:
+            title: Title
+            description: Description
+            terms: Consent
+        errors:
+          title_blank: Please enter a title.
+          title_too_short: "The title needs at least %{count} characters."
+          description_blank: Please describe your contribution.
+          labels_blank: Please choose at least one topic.
+          sentiment_blank: Please choose one option.
+          terms_accepted: Please confirm the terms of use and the privacy policy.
+          general: "Your contribution has not been sent yet. Your entries are kept, please try again."

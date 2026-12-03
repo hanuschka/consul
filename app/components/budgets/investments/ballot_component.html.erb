@@ -1,3 +1,37 @@
+<% if card? %>
+  <%= render Resources::SupportComponent.new(**support_attributes) do |support| %>
+    <% support.with_lead do %>
+      <% if price.present? %>
+        <p class="dt-support-price">
+          <span class="dt-sr"><%= t("budgets.investments.show.price") %>:</span>
+          <%= price %>
+        </p>
+      <% end %>
+
+      <% if weight_choice? %>
+        <div class="dt-support-weight">
+          <%= label_tag line_weight_field_id, t("custom.budgets.investments.investment.line_weight_label") %>
+          <%= select_tag :line_weight, options_for_select(line_weight_options_for_select),
+                         id: line_weight_field_id, form: line_form_id %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if voted? && ballot.conditional? %>
+      <p class="dt-support-note">
+        <% if ballot.user.data_complete? %>
+          <%= t("custom.budgets.investments.investment.unverified_note") %>
+        <% else %>
+          <%= t("custom.budgets.investments.investment.unverified_note_no_data_html", verify_account: link_to_verify_account) %>
+        <% end %>
+      </p>
+    <% end %>
+
+    <% if notice? %>
+      <%= render Shared::ParticipationNotAllowedComponent.new(investment, cannot_vote_text: notice_text) %>
+    <% end %>
+  <% end %>
+<% else %>
 <div class="supports ballot <%= voting_kind_klass %>">
   <% if voted? %>
     <div class="remove supported">
@@ -112,3 +146,4 @@
     <% end %>
   <% end %>
 </div>
+<% end %>

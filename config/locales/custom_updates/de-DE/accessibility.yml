@@ -7,6 +7,9 @@ de:
           to-tile: "Zur Kachelansicht wechseln"
         missing-image:
           aria-label: "Kein Bild verfügbar"
+        map-image:
+          alt: "Kartenausschnitt mit dem Ort des Beitrags"
+          toggle: "Ort auf der Karte zeigen"
       search:
         search_input:
           aria-label: "Suchfeld. Geben Sie hier Ihren Suchbegriff ein."
@@ -52,6 +55,7 @@ de:
         linkedin: "Auf LinkedIn teilen"
         email: "Per E-Mail teilen"
         copy-link: "Link kopieren"
+        link-copied: "Link kopiert"
       sidebar:
         user_avatar_title: "Profil von %{name} öffnen"
       map:
@@ -83,6 +87,8 @@ de:
         extend: "Sitzung verlängern"
         logout: "Jetzt abmelden"
     map:
+      expand: Karte vergrößern
+      collapse: Karte verkleinern
       popup:
         more: Details ansehen
         close: Popup schließen

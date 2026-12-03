@@ -1,0 +1,74 @@
+<article class="dt-detail-sheet">
+  <% if image? %>
+    <div class="dt-detail-hero">
+      <%= link_to large_image_url,
+            target: "_blank",
+            class: "glightbox dt-detail-hero--link",
+            role: "button",
+            data: { alt: full_view_alt },
+            aria: { label: t("custom.accessibility.banner-image.glightbox-aria-label") } do %>
+        <%= render Shared::ResourceImageComponent.new(
+          image_url: image_url,
+          image_url_2x: large_image_url,
+          image_placeholder_icon_class: "fa-image",
+          resource: resource,
+          ai_generated: resource.image.ai_generated?,
+          credits: resource.image.credits
+        ) %>
+        <span class="image-maximize-button" aria-hidden="true">
+          <i class="fas fa-expand"></i>
+        </span>
+      <% end %>
+
+      <% if pills? %>
+        <div class="dt-detail-pills"><%= pills %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="dt-detail-body">
+    <%# Without an image there is nothing to float over: the pills stand above the title. %>
+    <% if pills? && !image? %>
+      <div class="dt-detail-pills -inline"><%= pills %></div>
+    <% end %>
+
+    <% if show_projekt_link? %>
+      <%= link_to projekt_path(resource.projekt), class: "dt-detail-kicker" do %>
+        <span class="dt-sr"><%= t("custom.resource_page.banner_component.related_projekt") %></span>
+        <%= resource.projekt.name %>
+      <% end %>
+    <% end %>
+
+    <%= content_tag heading_tag, resource.title, class: "dt-detail-title" %>
+
+    <% if author? %>
+      <%= tag.div(author, class: author_classes) %>
+    <% elsif show_date? %>
+      <p class="dt-detail-date">
+        <%= t("custom.shared.author.submitted_on") %>
+        <time datetime="<%= date.to_date.iso8601 %>"><%= l(date, format: :date_only) %></time>
+      </p>
+    <% end %>
+
+    <% if topics? %>
+      <div class="dt-detail-topics"><%= topics %></div>
+    <% end %>
+
+    <% if content.present? %>
+      <div class="dt-detail-text"><%= content %></div>
+    <% end %>
+  </div>
+
+  <% if place? %>
+    <%# Where the entry is at home: a strip from edge to edge at the foot of the sheet. %>
+    <div class="dt-detail-place not-print">
+      <%# The map speaks for itself; the heading is there for who does not see it. %>
+      <%= content_tag place_heading_tag, t("custom.shared.detail.place"), class: "dt-sr" %>
+      <%= place %>
+      <%# In the larger view of the map: which entry it belongs to. The title is on the page already. %>
+      <p class="dt-detail-place-label" aria-hidden="true">
+        <i class="fas fa-map-marker-alt"></i><span><%= resource.title %></span>
+      </p>
+    </div>
+  <% end %>
+</article>

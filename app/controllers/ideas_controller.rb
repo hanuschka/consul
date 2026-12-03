@@ -29,6 +29,7 @@ class IdeasController < ApplicationController
     @ideas_coordinates = all_idea_map_locations(@ideas)
 
     @ideas = @ideas.send("sort_by_#{@current_order}")
+                   .preload(map_location: { card_image_attachment: :blob })
                    .page(params[:page])
   end
 

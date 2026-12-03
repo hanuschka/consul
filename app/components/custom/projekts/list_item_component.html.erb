@@ -19,7 +19,10 @@
   <% end %>
 
   <% c.with_header do %>
-    <%= date_formated %>
+    <div class="resource-item--pill">
+      <i class="far fa-clock" aria-hidden="true"></i>
+      <%= date_formated %>
+    </div>
   <% end %>
 
   <% if @projekt.related_sdgs.present? %>

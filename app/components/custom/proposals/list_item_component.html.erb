@@ -1,27 +1,30 @@
 <%= render(Resources::ListItemComponent.new(**component_attributes)) do |c| %>
   <% if !proposal.submitted_anonymously? %>
-    <% c.with_author(resource: proposal) %>
+    <% c.with_author(resource: proposal, date: proposal.published_at) %>
   <% end %>
 
   <% if helpers.form_attached_image_visible?(proposal) %>
-    <% c.with_image(image: proposal.image, image_placeholder_icon_class: "fa-lightbulb", resource: proposal) %>
+    <% c.with_image(image: proposal.image, image_placeholder_icon_class: "fa-lightbulb", resource: proposal,
+                    map_image: map_image, map_marker: map_marker) %>
   <% end %>
 
-  <% c.with_header do %>
-    <div>
-      <% if @sentiment.present? %>
+  <% if @sentiment.present? %>
+    <% c.with_header do %>
+      <div class="resource-item--sentiment-pill" style="--dt-sentiment: <%= @sentiment.color %>">
         <%= @sentiment.name %>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
+  <% end %>
 
-    <% if helpers.resource_follow_icon_visible?(proposal) %>
+  <% if show_follow_icon? %>
+    <% c.with_follow do %>
       <%= render Shared::FollowIconComponent.new(resource: proposal) %>
     <% end %>
   <% end %>
 
-  <% if proposal.labels_available? %>
-    <% c.with_image_overlay_item do %>
-      <%= render Shared::ProjektLabelsComponent.new(resource: proposal) %>
+  <% if show_topics? %>
+    <% c.with_topics do %>
+      <%= render Shared::ProjektLabelsComponent.new(resource: proposal, compact: true) %>
     <% end %>
   <% end %>
 
@@ -33,7 +36,7 @@
 
   <% if helpers.show_proposal_votes? && (proposal.successful? || proposal.archived? ||  helpers.projekt_phase_feature?(proposal.projekt_phase, "resource.allow_voting")) %>
     <% c.with_footer_section do %>
-      <div id="<%= dom_id(proposal) %>_votes" class="small-12 xlarge-10 small-centered column supports-container">
+      <div id="<%= dom_id(proposal) %>_votes" class="supports-container">
         <% if proposal.successful? && false # CON-1947 %>
           <div class="supports text-center">
             <%= render "proposals/supports", proposal: proposal %>

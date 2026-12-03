@@ -124,6 +124,15 @@ en:
           implementation_user_text: "Implementation: %{author} will assist with the implementation"
           user_cost_estimate_text: "User cost estimate: %{user_cost_estimate}"
         statuses:
+          card:
+            submitted: Submitted
+            in_review: Under review
+            counting: Votes are being counted
+            feasible: Meets the criteria
+            feasible_with_changes: Meets the criteria, changed
+            unfeasible: Does not meet the criteria
+            not_selected: Not put to the vote
+            winner: Winner
           phases:
             accepting: The investment proposal was successfully submitted.
             reviewing: The feasibility of the investment proposal is currently evaluated.

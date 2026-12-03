@@ -10,6 +10,37 @@ describe Shared::MapComponent, type: :component do
     expect(map["data-popup-close-label"]).to eq I18n.t("custom.map.popup.close")
   end
 
+  it "names the button of the larger view in both states" do
+    render_inline(Shared::MapComponent.new(process: "proposals"))
+
+    map = page.find("#proposals_map")
+
+    expect(map["data-expand-label"]).to eq I18n.t("custom.map.expand")
+    expect(map["data-collapse-label"]).to eq I18n.t("custom.map.collapse")
+  end
+
+  it "keeps a map for reading out of reach of keyboard and screen reader" do
+    render_inline(Shared::MapComponent.new(process: "proposals"))
+
+    expect(page).to have_css(".map-accessibility-hidden[aria-hidden='true'] #proposals_map[role='application']")
+    expect(page).not_to have_css("[data-keyboard-controls]")
+  end
+
+  it "leaves the buttons of the map within reach where a page asks for it" do
+    render_inline(Shared::MapComponent.new(process: "proposals", keyboard_controls: true))
+
+    expect(page).to have_css("p.show-for-sr", text: I18n.t("custom.map.not_accessible_note_listing"))
+    expect(page).to have_css(".map-accessibility-hidden:not([aria-hidden]) " \
+                             "#proposals_map[role='group'][data-keyboard-controls='true']")
+  end
+
+  it "never asks for keyboard buttons on a map somebody draws on" do
+    render_inline(Shared::MapComponent.new(process: "proposals", editable: true, keyboard_controls: true))
+
+    expect(page).to have_css("#proposals_map[role='application']")
+    expect(page).not_to have_css("[data-keyboard-controls]")
+  end
+
   it "lists the map layers in the order they were created" do
     phase = create(:projekt_phase)
     layers = %w[Basis Hitze Schulen].map do |name|

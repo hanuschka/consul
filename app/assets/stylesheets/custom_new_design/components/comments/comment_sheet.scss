@@ -1,0 +1,985 @@
+// The comment block of the redesigned detail pages (Shared::NewCommentsComponent where
+// comment_sheet? holds): all comments on one sheet like the text of the entry above
+// them, fine lines between them, replies on a rule below their comment. The head is the
+// first row of the sheet (heading, count as a pill, sorting), below it one writing line
+// that opens on click. The rating: two small pills with their count.
+//
+// App.Comments keeps working on the ids and on the classes comment, comment-list,
+// comment-form and responses-count. The look hangs on the dt- classes alone.
+
+body.custom-new-design .dt-comments {
+  --dt-comment-against: #a3271f;
+
+  padding-bottom: 20px;
+  color: var(--dt-ink, #1b1f24);
+
+  // The head, first row of the sheet: heading and count on the left, the sorting at the
+  // right end. On a phone the sorting stands below the heading.
+  .dt-comments--head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--dt-line, #dde1e6);
+  }
+
+  .dt-comments--title {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  .dt-comments--count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 24px;
+    padding: 0 8px;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 12%, #fff);
+    border-radius: 999px;
+    font-size: 13.5px;
+    line-height: 1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--dt-brand, #004a83);
+  }
+
+  .dt-comments--intro {
+    padding: 18px 24px 0;
+  }
+
+  // The sorting: one quiet button that says what is chosen. Its label carries the words
+  // "sort by" for screen readers, so the line before it can go.
+  .dt-comments--sort {
+    margin-left: auto;
+
+    .resources-list--filter {
+      position: static;
+      display: block;
+      height: auto;
+      margin: 0;
+    }
+
+    .resources-list--filter-title {
+      display: none;
+    }
+
+    .dropdown-select-container {
+      --dropdown-toggle-bg: #fff;
+      --dropdown-toggle-bg-hover: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+      --dropdown-toggle-border: 1.5px solid #d5dae0;
+      --dropdown-toggle-radius: 999px;
+      --dropdown-toggle-padding: 0 30px 0 36px;
+      --dropdown-toggle-color: #3a424c;
+
+      margin: 0;
+
+      // The mixins for icons are not loaded in this sheet; the sign for sorting comes
+      // straight from the icon font.
+      &::before {
+        position: absolute;
+        top: 50%;
+        left: 14px;
+        z-index: 1;
+        margin: 0;
+        font-family: "Font Awesome 5 Free";
+        font-size: 13px;
+        line-height: 1;
+        font-weight: 900;
+        content: "\f160";
+        color: var(--dt-muted, #5b6470);
+        transform: translateY(-50%);
+        pointer-events: none;
+      }
+    }
+
+    // The new design strips ground and frame from every such button; this one keeps them.
+    .dropdown-select-container .dropdown-select-menu-toggle {
+      min-height: 36px;
+      background: var(--dropdown-toggle-bg);
+      border: var(--dropdown-toggle-border);
+      font-size: 14px;
+      line-height: 1.2;
+      font-weight: 600;
+
+      &:hover {
+        background: var(--dropdown-toggle-bg-hover);
+        border-color: var(--dt-brand, #004a83);
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+      }
+    }
+
+    .dropdown-select-menu--list {
+      font-size: 14.5px;
+    }
+  }
+
+  .dt-comments--sheet {
+    background: #fff;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: var(--dt-radius, 14px);
+  }
+
+  .dt-comments--write {
+    padding: 18px 24px;
+  }
+
+  .dt-comments--empty {
+    margin: 0;
+    padding: 18px 24px;
+    font-size: 15px;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  .dt-comments--write + .dt-comments--empty {
+    padding-top: 0;
+  }
+
+  // The first comment sent from this page arrives without a reload.
+  .dt-comments--sheet:has(.comment-list li) .dt-comments--empty {
+    display: none;
+  }
+
+  .comment-list {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    list-style: none;
+  }
+
+  // Below, the row of actions brings its own room.
+  .dt-comments--sheet > .comment-list > li {
+    padding: 18px 24px 12px;
+  }
+
+  .dt-comments--sheet > .comment-list > li + li,
+  .dt-comments--sheet > .dt-comments--write + .comment-list:has(> li) {
+    border-top: 1px solid var(--dt-line, #dde1e6);
+  }
+
+  .comment-list > li:has(> .dt-comment.-gone) {
+    display: none;
+  }
+
+  .pagination {
+    margin-top: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .dt-comments--sort {
+      flex: 1 1 100%;
+      margin-left: 0;
+
+      .dropdown-select-container {
+        width: max-content;
+      }
+
+      // The button stands on the left here; the list opens from its left edge.
+      .dropdown-select-menu--list {
+        right: auto;
+        left: 0;
+      }
+    }
+
+    .dt-comments--head,
+    .dt-comments--intro,
+    .dt-comments--write,
+    .dt-comments--empty,
+    .dt-comments--sheet > .comment-list > li {
+      padding-right: 16px;
+      padding-left: 16px;
+    }
+  }
+}
+
+// The comment somebody just wrote (App.Comments.point_out): a tint in the colour of the
+// client and a bar in front of it, both fading. Without motion they stand still until
+// the script takes the class away.
+@keyframes dt-comment-fresh {
+  0%,
+  55% {
+    background-color: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff);
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff), -3px 0 0 10px var(--dt-brand, #004a83);
+  }
+
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 10px transparent, -3px 0 0 10px transparent;
+  }
+}
+
+body.custom-new-design .comment.dt-comment.-fresh {
+  border-radius: 4px;
+  animation: dt-comment-fresh 3.8s ease-out both;
+
+  @media (prefers-reduced-motion: reduce) {
+    background-color: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff);
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff), -3px 0 0 10px var(--dt-brand, #004a83);
+    animation: none;
+  }
+}
+
+// A comment: the circle in front, beside it who and when, the text, the row of actions
+// and the replies.
+body.custom-new-design .comment.dt-comment {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 12px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 16px;
+  color: var(--dt-ink, #1b1f24);
+
+  > * {
+    grid-column: 2;
+  }
+
+  > .dt-comment--avatar {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: start;
+  }
+
+  .dt-comment--who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    align-items: baseline;
+    padding-top: 1px;
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+
+  .dt-comment--name {
+    font-weight: 600;
+    color: var(--dt-ink, #1b1f24);
+
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+
+  .dt-comment--badge,
+  .dt-comment--who .label {
+    display: inline-block;
+    margin: 0;
+    padding: 1px 9px;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 10%, #fff);
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--dt-brand, #004a83);
+  }
+
+  .dt-comment--date {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--dt-muted, #5b6470);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .dt-comment--text {
+    max-width: 68ch;
+    margin-top: 5px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #2b3138;
+    overflow-wrap: anywhere;
+
+    p {
+      margin: 0 0 8px;
+      font-size: inherit;
+      line-height: inherit;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    a {
+      color: var(--dt-brand, #004a83);
+    }
+  }
+
+  .dt-comment--deleted {
+    margin: 0;
+    padding-top: 7px;
+    font-size: 15px;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  // Left what continues the conversation, right what judges the comment.
+  .dt-comment--row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    align-items: center;
+    margin-top: 6px;
+    font-size: 14px;
+  }
+
+  .dt-comment--links {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    align-items: center;
+  }
+
+  .dt-comment--link {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 32px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--dt-brand, #004a83);
+    cursor: pointer;
+
+    i {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    &.-quiet {
+      font-weight: 500;
+      color: var(--dt-muted, #5b6470);
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .responses-count {
+    display: inline-flex;
+
+    &:not(:has(button)) {
+      display: none;
+    }
+
+    &.collapsed .collapse-children,
+    &:not(.collapsed) .show-children {
+      display: none;
+    }
+  }
+
+  .dt-comment--tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-left: auto;
+
+    .divider {
+      display: none;
+    }
+  }
+
+  .dt-comment-votes {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+
+    form {
+      display: inline-flex;
+      margin: 0;
+    }
+  }
+
+  .dt-comment-vote {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 11px;
+    background: #fff;
+    border: 1.5px solid #d5dae0;
+    border-radius: 999px;
+    font-size: 13.5px;
+    line-height: 1;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #3a424c;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    -webkit-tap-highlight-color: transparent;
+
+    i {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--dt-brand, #004a83);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+
+    &.-on {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff);
+      border-color: var(--dt-brand, #004a83);
+      color: var(--dt-brand, #004a83);
+    }
+
+    &.-down:hover:not(:disabled) {
+      border-color: var(--dt-comment-against);
+    }
+
+    &.-down.-on {
+      background: color-mix(in srgb, var(--dt-comment-against) 7%, #fff);
+      border-color: color-mix(in srgb, var(--dt-comment-against) 45%, #fff);
+      color: var(--dt-comment-against);
+    }
+
+    &:disabled {
+      opacity: 1;
+      cursor: default;
+    }
+  }
+
+  // Reporting is a quiet flag at the edge.
+  .flag-content button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0 0 0 4px;
+    padding: 0;
+    border-radius: 50%;
+    color: #7a828c;
+    cursor: pointer;
+
+    &:hover {
+      background: #f1f3f5;
+      color: var(--dt-ink, #1b1f24);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+
+    .flag-disable {
+      color: inherit;
+    }
+  }
+
+  // Its small menu is as wide as its one entry.
+  .flag-content .dropdown-pane {
+    width: max-content;
+    min-width: 120px;
+    padding: 4px 14px;
+    border-color: var(--dt-line, #dde1e6);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(27, 31, 36, 0.12);
+    font-size: 14.5px;
+
+    a {
+      display: flex;
+      align-items: center;
+      min-height: 36px;
+      color: var(--dt-ink, #1b1f24);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+
+  .js-moderation-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    align-items: center;
+
+    form {
+      display: inline-flex;
+      margin: 0;
+    }
+
+    a,
+    .delete-comment {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      margin: 0 0 0 12px;
+      padding: 0;
+      background: none;
+      border: 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--dt-muted, #5b6470);
+      text-decoration: none;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--dt-ink, #1b1f24);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+
+  // Replies hang on a rule below their comment.
+  > .comment-list {
+    margin-top: 12px;
+    padding-left: 16px;
+    border-left: 2px solid var(--dt-line, #dde1e6);
+
+    &:not(:has(li)) {
+      display: none;
+    }
+
+    > li {
+      padding: 10px 0;
+
+      &:first-child {
+        padding-top: 2px;
+      }
+
+      &:last-child {
+        padding-bottom: 2px;
+      }
+    }
+  }
+
+  // A reply is a size smaller; from the third level on the replies start below the
+  // circle of their comment, so a long conversation keeps its width.
+  .comment-list .dt-comment {
+    grid-template-columns: 30px minmax(0, 1fr);
+
+    > .comment-list {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .comment-list .dt-comment--avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    column-gap: 10px;
+
+    > .comment-list {
+      grid-column: 1 / -1;
+    }
+  }
+
+  // Nobody can answer and nobody did: the rating needs no row of its own, it stands at
+  // the foot of the text.
+  @media (min-width: 641px) {
+    &.-bare {
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+
+      > .dt-comment--who {
+        grid-column: 2 / -1;
+      }
+
+      > .dt-comment--text {
+        grid-row: 2;
+      }
+
+      > .dt-comment--row {
+        grid-column: 3;
+        grid-row: 2;
+        align-self: end;
+        margin-top: 0;
+      }
+    }
+
+    .comment-list .dt-comment.-bare {
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .dt-comment--link,
+    .dt-comment-vote,
+    .js-moderation-actions a,
+    .js-moderation-actions .delete-comment {
+      min-height: 40px;
+    }
+
+    .flag-content button {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dt-comment-vote {
+      transition: none;
+    }
+  }
+}
+
+// The circle of who writes: the tint of the client colour, as in the author line.
+body.custom-new-design .dt-comment--avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--dt-tint, #eef3f7);
+  border-radius: 50%;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--dt-brand, #004a83);
+
+  i {
+    margin: 0;
+    font-size: 0.9em;
+  }
+
+  &.-quiet {
+    background: #f1f3f5;
+    color: var(--dt-muted, #5b6470);
+  }
+}
+
+// The writing line. Closed it is one line high; with the focus in it, or once something
+// was written, it is a field with its buttons.
+body.custom-new-design .comment-form.dt-comment-form {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 16px;
+  color: var(--dt-ink, #1b1f24);
+
+  form {
+    margin: 0;
+  }
+
+  .dt-comment-form--line {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .dt-comment-form--field {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 9px 14px;
+    background: #fff;
+    border: 1.5px solid #cfd5dc;
+    border-radius: 10px;
+    box-shadow: none;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--dt-ink, #1b1f24);
+    resize: none;
+    transition: min-height 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+
+    &::placeholder {
+      color: #6b7480;
+      opacity: 1;
+    }
+
+    &:focus {
+      border-color: var(--dt-brand, #004a83);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--dt-brand, #004a83) 18%, transparent);
+      outline: none;
+    }
+  }
+
+  &.is-open textarea,
+  &:focus-within textarea {
+    min-height: 104px;
+    resize: vertical;
+  }
+
+  .dt-comment-form--actions {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+
+  &.is-open .dt-comment-form--actions,
+  &:focus-within .dt-comment-form--actions {
+    display: flex;
+  }
+
+  .comment-form-actions--roles {
+    margin-right: auto;
+    font-size: 14px;
+
+    label {
+      margin: 0;
+    }
+  }
+
+  .dt-comment-form--submit {
+    min-height: 42px;
+    margin: 0;
+    padding: 0 20px;
+    background: var(--dt-brand, #004a83);
+    border: 0;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: filter 160ms ease;
+
+    &:hover {
+      filter: brightness(0.92);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: progress;
+    }
+  }
+
+  .dt-comment-form--cancel {
+    min-height: 42px;
+    margin: 0;
+    padding: 0 4px;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--dt-muted, #5b6470);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--dt-ink, #1b1f24);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  // What the server did not take stands right below the field.
+  .callout {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    background: #fbefee;
+    border: 0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #a3271f;
+  }
+
+  @media (max-width: 640px) {
+    .dt-comment-form--line {
+      gap: 10px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    textarea,
+    .dt-comment-form--submit {
+      transition: none;
+    }
+  }
+}
+
+body.custom-new-design .dt-comments--write > .comment-form.dt-comment-form {
+  display: block;
+}
+
+// The line of a reply: opened below its comment by "Reply", so it starts as a field.
+body.custom-new-design .dt-comment--row > .comment-form.dt-comment-form {
+  display: none;
+  flex: 1 1 100%;
+  margin-top: 8px;
+
+  textarea {
+    min-height: 76px;
+    resize: vertical;
+  }
+
+  .dt-comment-form--actions {
+    display: flex;
+  }
+
+  .dt-comment--avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+}
+
+// "Reply" for who is not signed in: one quiet sentence with the two ways in.
+body.custom-new-design .dt-comment--row > .dt-comment-reply-gate {
+  .dt-comment-reply-gate--text {
+    margin: 0;
+    padding: 10px 14px;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+    border-radius: 10px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--dt-ink, #1b1f24);
+
+    &:focus {
+      outline: none;
+    }
+
+    a {
+      font-weight: 600;
+      color: var(--dt-brand, #004a83);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:focus-visible {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+      }
+    }
+  }
+}
+
+// Not signed in: an invitation in the tint of the client colour, no warning.
+body.custom-new-design .dt-comment-gate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 14px 18px;
+  background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--dt-ink, #1b1f24);
+
+  .dt-comment-gate--text {
+    flex: 1 1 200px;
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+
+    small {
+      display: block;
+      font-size: 14px;
+      color: var(--dt-muted, #5b6470);
+    }
+
+    a {
+      font-weight: 600;
+      color: var(--dt-brand, #004a83);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .dt-comment-gate--button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 20px;
+    background: #fff;
+    border: 1.5px solid var(--dt-brand, #004a83);
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dt-brand, #004a83);
+    text-decoration: none;
+
+    &:hover {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+}
+
+// Signed in, but this phase does not take a comment from this visitor.
+body.custom-new-design .dt-comment-note {
+  margin: 0;
+  padding: 14px 18px;
+  background: #f5f6f8;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--dt-ink, #1b1f24);
+
+  a {
+    font-weight: 600;
+    color: var(--dt-brand, #004a83);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

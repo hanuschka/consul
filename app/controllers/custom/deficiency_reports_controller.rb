@@ -53,7 +53,9 @@ class DeficiencyReportsController < ApplicationController
       return
     end
 
-    @deficiency_reports = @deficiency_reports.send("sort_by_#{@current_order}").page(params[:page])
+    @deficiency_reports = @deficiency_reports.send("sort_by_#{@current_order}")
+                                             .preload(map_location: { card_image_attachment: :blob })
+                                             .page(params[:page])
 
     @deficiency_reports_map_pin_count = deficiency_report_map_locations_count(@deficiency_reports)
 

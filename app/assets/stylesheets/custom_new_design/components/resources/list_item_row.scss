@@ -1,0 +1,460 @@
+// The row view of a list (.resources-list.-wide, chosen with the switch of the toolbar): every
+// card lies down as a compact row with a small picture. A row measures the list it stands in,
+// not the window. Narrow (a phone) it shows picture, title and author, the support in one line
+// below. From 520px it adds the description and the way to follow, from 760px the support
+// stands as its own column on the right.
+// The markup is the one of the tile (Resources::ListItemComponent): the wrappers of the tile
+// step aside (display: contents) and what they hold takes its place in the grid of the row.
+
+body.custom-new-design .resources-list.-wide .resources-list--inner {
+  container-type: inline-size;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 10px;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+body.custom-new-design .resources-list.-wide .resources-list--inner > li.resource-item {
+  --dt-row-picture-width: 88px;
+  --dt-row-picture-height: 88px;
+  --dt-row-button: 44px;
+
+  display: grid;
+  // Picture, pill, the rest. The pill gives way before it pushes the row wider than the list.
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr);
+  grid-template-rows: unquote("[top] 1fr [meta] auto [kicker] auto [title] auto [text] auto [extra] auto [author] auto [bottom] 1fr [foot] auto [end]");
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: 12px;
+  // The places to share to open above the row.
+  overflow: visible;
+  box-shadow: 0 1px 2px rgba(27, 31, 36, 0.05);
+
+  .resource-item--content,
+  .resource-item--body-wrapper,
+  .resource-item--body-and-author,
+  .resource-item--body {
+    display: contents;
+  }
+
+  // --- Picture: the photo, else the crop of the map, else the dotted field ---
+
+  > .resource-item--image-container {
+    grid-column: 1;
+    grid-row: unquote("top / foot");
+    align-self: start;
+    width: var(--dt-row-picture-width);
+    height: var(--dt-row-picture-height);
+    margin: 0 12px 0 0;
+    border-radius: 9px;
+  }
+
+  .resource-image--main {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+  }
+
+  // The map behind a photo is for the tile and the page of the entry.
+  .resource-image--map-toggle,
+  .resource-image--map-layer {
+    display: none;
+  }
+
+  .image-credit-label {
+    bottom: 4px;
+    left: 4px;
+    max-width: calc(100% - 8px);
+  }
+
+  // --- First line: the pill of the header and the topics as plain words ---
+
+  > .resource-item--header {
+    position: static;
+    grid-column: 2;
+    grid-row: meta;
+    min-width: 0;
+    height: auto;
+    margin: 0 8px 0 0;
+  }
+
+  // Two pills take the line of a phone, the topics stand on the page of the entry.
+  > .resource-item--header:has(.resource-item--pills > * + *) ~ .resource-item--content .resource-item--topics {
+    display: none;
+  }
+
+  .resource-item--sentiment-pill,
+  .resource-item--pill {
+    height: 24px;
+    background: #f1f3f5;
+    box-shadow: none;
+    font-size: 12.5px;
+    // A click on the row opens the entry, the pill does not stand in its way.
+    pointer-events: none;
+  }
+
+  .resource-item--topics {
+    grid-column: 3;
+    grid-row: meta;
+    align-self: center;
+    min-height: 24px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .resource-topics {
+    gap: 0;
+  }
+
+  .resource-topic {
+    height: auto;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--dt-muted, #5b6470);
+
+    i {
+      display: none;
+    }
+
+    + .resource-topic::before {
+      content: "\00b7";
+      margin-left: 6px;
+    }
+  }
+
+  // --- Text ---
+
+  .resource-item--body-heading {
+    grid-column: unquote("2 / 4");
+    grid-row: kicker;
+    min-height: 0;
+    margin: 0;
+
+    > * {
+      margin-top: 4px;
+    }
+
+    &:not(:has(*)) {
+      display: none;
+    }
+  }
+
+  .resource-item--title-heading {
+    grid-column: unquote("2 / 4");
+    grid-row: title;
+    min-width: 0;
+  }
+
+  .resource-item--title {
+    margin: 5px 0 0;
+    font-size: 16.5px;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+
+  .resource-item--description {
+    display: none;
+    grid-column: unquote("2 / 4");
+    grid-row: text;
+    min-width: 0;
+    // Its one line counts for the height of the row: a clipped box alone counts as nothing,
+    // and the spare rows above and below the text would grow by it.
+    min-height: 1.45em;
+    margin-top: 2px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  .resource-item--additional-body-section {
+    grid-column: unquote("2 / 4");
+    grid-row: extra;
+    min-width: 0;
+    margin-top: 6px;
+    padding: 0;
+    border-top: 0;
+  }
+
+  // --- Author: name and date in one quiet line, no picture ---
+
+  .resource-item--author,
+  .resource-item--author-row {
+    grid-column: unquote("2 / 4");
+    grid-row: author;
+    justify-self: start;
+    max-width: 100%;
+    margin-top: 3px;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .resource-item--author {
+    min-height: 24px;
+  }
+
+  .resource-item--author-row {
+    gap: 12px;
+
+    > .resource-item--author {
+      margin-top: 0;
+    }
+  }
+
+  a.resource-item--author:focus-visible {
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .resource-item--author-photo {
+    display: none;
+  }
+
+  .resource-item--author-name {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .resource-item--author .resource-item--author-full-name {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  .resource-item--author-date {
+    flex: none;
+    flex-wrap: nowrap;
+    height: auto;
+    overflow: visible;
+    font-size: 12.5px;
+
+    &::before {
+      content: "\00b7";
+      margin: 0 2px 0 6px;
+    }
+
+    // "Eingereicht am" stays for the ear.
+    > span {
+      @include element-invisible;
+    }
+  }
+
+  // --- Support: the count and its bar take the room, the buttons follow in the same line ---
+
+  .resource-item--footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    grid-column: unquote("1 / -1");
+    grid-row: foot;
+    min-width: 0;
+    margin: 10px 0 0;
+
+    &:not(:has(.resource-item--footer-section)) {
+      margin: 0;
+    }
+  }
+
+  .resource-item--footer-section {
+    grid-column: 1;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border-top: 0;
+    text-align: left;
+
+    + .resource-item--footer-section {
+      margin-top: 8px;
+    }
+  }
+
+  .resource-item--footer-section .supports.-counter {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+
+    > * {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+
+    > .dt-support-quorum {
+      flex: 1 1 96px;
+    }
+
+    > .dt-support-price {
+      flex: 1 1 auto;
+    }
+
+    > .dt-support-row {
+      flex: 0 1 auto;
+    }
+
+    &:not(:has(.dt-support-quorum, .dt-support-price)) > .dt-support-row {
+      flex: 1 1 auto;
+    }
+  }
+
+  // A phone has no room for the word behind the numbers.
+  .dt-support-quorum--unit {
+    display: none;
+  }
+
+  .dt-support-quorum--bar {
+    height: 6px;
+  }
+
+  .dt-support-button,
+  .dt-card-action,
+  .dt-rate-button {
+    min-height: var(--dt-row-button);
+    padding: 4px 14px;
+    font-size: 14.5px;
+  }
+
+  .dt-support-share--toggle {
+    width: var(--dt-row-button);
+    min-height: var(--dt-row-button);
+  }
+
+  // Following is offered on the page of the entry where the row is this narrow.
+  .resource-item--follow {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: 1;
+    display: none;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin-left: 8px;
+
+    a {
+      width: var(--dt-row-button);
+      height: var(--dt-row-button);
+      border: 1.5px solid #d5dae0;
+      border-radius: 10px;
+      box-shadow: none;
+      font-size: 16px;
+      color: var(--dt-brand, #004a83) !important;
+      transition: background-color 160ms ease, border-color 160ms ease;
+
+      // The button is large enough here, the wider area of the tile would reach its neighbour.
+      &::after {
+        content: none;
+      }
+
+      &:hover {
+        background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+        border-color: var(--dt-brand, #004a83);
+      }
+    }
+  }
+
+  // A row with its places to share open stands above its neighbours.
+  &:has(.dt-support-share--toggle[aria-expanded="true"]) {
+    z-index: 5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .resource-item--follow a {
+      transition: none;
+    }
+  }
+}
+
+// A list on the page of its project does not repeat the name of the project in every row.
+body.custom-new-design .projekt-footer .resources-list.-wide .resource-item--head-title-projekt-breadcrumbs {
+  display: none;
+}
+
+@container (min-width: 520px) {
+  body.custom-new-design .resources-list.-wide .resources-list--inner > li.resource-item {
+    --dt-row-picture-width: 124px;
+    --dt-row-picture-height: 92px;
+
+    .resource-item--description {
+      display: -webkit-box;
+    }
+
+    > .resource-item--header:has(.resource-item--pills > * + *) ~ .resource-item--content .resource-item--topics {
+      display: block;
+    }
+
+    .dt-support-quorum--unit {
+      display: inline;
+    }
+
+    .resource-item--follow {
+      display: block;
+    }
+  }
+}
+
+@container (min-width: 760px) {
+  body.custom-new-design .resources-list.-wide .resources-list--inner > li.resource-item {
+    --dt-row-picture-width: 148px;
+    --dt-row-picture-height: 106px;
+    --dt-row-button: 40px;
+
+    padding: 12px 18px 12px 12px;
+
+    // What can be done with the entry gets its own column, a row without it keeps none free.
+    &:has(.resource-item--footer) {
+      grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) 232px;
+    }
+
+    > .resource-item--image-container {
+      align-self: center;
+      margin-right: 18px;
+    }
+
+    .resource-item--title {
+      font-size: 18.5px;
+    }
+
+    .resource-item--footer {
+      grid-column: 4;
+      grid-row: unquote("top / foot");
+      align-self: center;
+      margin: 0 0 0 18px;
+    }
+
+    // The count and its bar above the buttons, as on the tile.
+    .resource-item--footer-section .supports.-counter {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 7px;
+      align-items: stretch;
+
+      > *,
+      > .dt-support-quorum,
+      > .dt-support-price,
+      > .dt-support-row {
+        flex: 0 0 auto;
+      }
+    }
+
+    // They run on above the button that offers to follow.
+    .resource-item--footer:has(.resource-item--follow) .dt-support-quorum {
+      margin-right: -48px;
+    }
+
+    .dt-support-button,
+    .dt-card-action,
+    .dt-rate-button {
+      padding: 4px 10px;
+      font-size: 15px;
+    }
+  }
+}

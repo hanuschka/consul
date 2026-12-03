@@ -205,11 +205,11 @@ export default class LeafletAdapter extends BaseAdapter {
     } else if (item.protocol === "geojson") {
       layer = this.createGeoJsonOverlay(item)
     } else {
-      layer = L.tileLayer(item.provider, {
+      layer = window.App.MapTiles.guard(L.tileLayer(item.provider, {
         attribution: item.attribution,
         maxZoom: zoomLimits.MAX,
-        maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-      })
+        maxNativeZoom: zoomLimits.nativeTileLimit(item.provider)
+      }))
     }
 
     if (item.base) {
@@ -334,18 +334,8 @@ export default class LeafletAdapter extends BaseAdapter {
   }
 
   ensureBaseLayerExists() {
-    const L = window.L
-    const zoomLimits = window.App.MapZoom
-
     if (Object.keys(this.baseLayers).length === 0) {
-      this.baseLayers["OpenStreetMap"] = L.tileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-          attribution: '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
-          maxZoom: zoomLimits.MAX,
-          maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-        }
-      )
+      this.baseLayers["OpenStreetMap"] = window.App.MapTiles.standardLayer()
     }
   }
 

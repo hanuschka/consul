@@ -122,6 +122,15 @@ de:
           implementation_user_text: "Umsetzung: %{author} unterstützt bei der Durchführung"
           user_cost_estimate_text: "Preisliche Einschätzung des Nutzers: %{user_cost_estimate}"
         statuses:
+          card:
+            submitted: Eingereicht
+            in_review: Wird geprüft
+            counting: Wird ausgezählt
+            feasible: Entspricht den Kriterien
+            feasible_with_changes: Entspricht den Kriterien, geändert
+            unfeasible: Entspricht nicht den Kriterien
+            not_selected: Nicht zur Wahl gestellt
+            winner: Gewinner
           phases:
             accepting: Der Vorschlag wurde erfolgreich eingereicht.
             reviewing: Der Vorschlag wird geprüft.

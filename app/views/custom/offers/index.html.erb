@@ -79,13 +79,15 @@
                   <% item.with_header do %>
                     <% if unpublished_states.any? %>
                       <% unpublished_states.each do |state, (icon, _)| %>
-                        <div>
+                        <div class="resource-item--pill">
                           <i class="fas fa-<%= icon %>" aria-hidden="true"></i>
                           <%= t("custom.offers.index.#{state}_label") %>
                         </div>
                       <% end %>
                     <% else %>
-                      <%= t("custom.offers.index.updated_on", date: l(offer.updated_at.to_date, format: "%d.%m.%Y")) %>
+                      <div class="resource-item--pill">
+                        <%= t("custom.offers.index.updated_on", date: l(offer.updated_at.to_date, format: "%d.%m.%Y")) %>
+                      </div>
                     <% end %>
                   <% end %>
 

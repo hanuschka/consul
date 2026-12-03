@@ -1,0 +1,715 @@
+// The foot of a card, the support area of a detail page (.dt-detail-action) and the support under a
+// match in the list of similar entries of the form (.similar-contributions-match--support): one wide button. Where an entry is supported it carries
+// the count (Resources::SupportComponent); where the card leads somewhere, the
+// same button is a link (.dt-card-action, see the end of the first block).
+// States of the support: resting, hover,
+// pressed, keyboard focus, sending, just answered, supported, failed, and the
+// note for whoever may not support.
+
+@keyframes dt-support-count-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes dt-support-check-in {
+  0% { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes dt-support-share-in {
+  0% { opacity: 0; transform: scale(0.6); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes dt-support-panel-in {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: none; }
+}
+
+body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contributions-match--support) {
+  .resource-item--footer-section:has(.supports.-counter),
+  .resource-item--footer-section:has(.dt-card-actions) {
+    align-items: stretch;
+    min-height: 0;
+    padding: 14px 22px 16px;
+    text-align: left;
+  }
+
+  .resource-item--footer-section .supports-container:has(.supports.-counter) {
+    display: block;
+    width: 100%;
+  }
+
+  .resource-item--footer-section .supports.-counter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+  }
+
+  // The button and, once supported, the way to share next to it: the card
+  // keeps its height when somebody supports.
+  .dt-support-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    position: relative;
+
+    &:not(:has(*)) {
+      display: none;
+    }
+  }
+
+  .supports.-counter form {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .dt-support-button,
+  .dt-card-action {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 6px 14px;
+    background: $orange-button-color;
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    font-size: 16px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--dt-ink, #1b1f24);
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease,
+      box-shadow 160ms ease, transform 120ms ease;
+    -webkit-tap-highlight-color: transparent;
+
+    &:hover {
+      background: lighten($orange-button-color, 5%);
+      box-shadow: 0 6px 14px -8px rgba(179, 98, 0, 0.75);
+    }
+
+    &:active {
+      transform: scale(0.98);
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+
+    &.-busy {
+      opacity: 0.7;
+      cursor: progress;
+    }
+  }
+
+  // Signed out, the button is a link to the sign-in.
+  a.dt-support-button,
+  a.dt-card-action {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-decoration: none;
+
+    &:hover,
+    &:focus,
+    &:active {
+      color: var(--dt-ink, #1b1f24);
+      text-decoration: none;
+    }
+  }
+
+  .dt-support-button--label,
+  .dt-card-action--label {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+
+    i {
+      flex: none;
+      margin: 0;
+      font-size: 15px;
+    }
+  }
+
+  .dt-support-button--count {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 26px;
+    padding: 0 9px;
+    // A very pale orange on the orange button: the number reads at a glance
+    // without standing out like a white spot.
+    background: mix($orange-button-color, #fff, 28%);
+    border-radius: 999px;
+    font-size: 14.5px;
+    line-height: 1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  // Supported: the calm look of a chosen chip in the form, a check instead of
+  // the thumb.
+  .dt-support-button.-voted {
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+    border-color: var(--dt-brand, #004a83);
+
+    &:hover {
+      box-shadow: none;
+    }
+
+    .dt-support-button--count {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 16%, #fff);
+    }
+
+    .dt-support-button--label.-undo {
+      display: none;
+    }
+  }
+
+  // The button offers to withdraw when somebody reaches for it, but not in the
+  // moment after the click that made it (support_button.js lifts -settling).
+  .supports.-counter:not(.-settling) .dt-support-button.-voted:focus-visible {
+    background: #fff;
+    border-color: var(--dt-muted, #5b6470);
+
+    .dt-support-button--label.-state {
+      display: none;
+    }
+
+    .dt-support-button--label.-undo {
+      display: inline-flex;
+    }
+
+    .dt-support-button--count {
+      background: #eef1f4;
+    }
+  }
+
+  @media (hover: hover) {
+    .supports.-counter:not(.-settling) .dt-support-button.-voted:hover {
+      background: #fff;
+      border-color: var(--dt-muted, #5b6470);
+
+      .dt-support-button--label.-state {
+        display: none;
+      }
+
+      .dt-support-button--label.-undo {
+        display: inline-flex;
+      }
+
+      .dt-support-button--count {
+        background: #eef1f4;
+      }
+    }
+  }
+
+  // Just answered: the count pops, the check lands.
+  .supports.-counter.-fresh {
+    .dt-support-button--count,
+    .dt-support-quorum--words strong {
+      animation: dt-support-count-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dt-support-button.-voted .dt-support-button--label.-state i {
+      animation: dt-support-check-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
+
+  // A quorum: one line that says where the support stands, the bar below it,
+  // then the button. Reached is said in words and with a check, the colour of
+  // the full bar alone would say nothing where the brand colour is green.
+  .dt-support-quorum {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .dt-support-quorum--words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--dt-muted, #5b6470);
+
+    strong {
+      display: inline-block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--dt-ink, #1b1f24);
+    }
+  }
+
+  .dt-support-quorum--reached {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    font-weight: 700;
+    color: #2f7a1f;
+
+    i {
+      margin: 0;
+      font-size: 12px;
+    }
+  }
+
+  .dt-support-quorum--bar {
+    display: block;
+    height: 8px;
+    overflow: hidden;
+    background: #e6e9ed;
+    border-radius: 999px;
+  }
+
+  .dt-support-quorum--fill {
+    display: block;
+    height: 100%;
+    background: var(--dt-brand, #004a83);
+    border-radius: 999px;
+    transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    // The first support of a large quorum still shows.
+    &.-started {
+      min-width: 8px;
+    }
+  }
+
+  .dt-support-quorum.-reached .dt-support-quorum--fill {
+    background: #2f7a1f;
+  }
+
+  // The count on its own, where no button carries it.
+  .dt-support-total {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  .supports.-counter:has(.dt-support-button) .dt-support-total {
+    display: none;
+  }
+
+  .dt-support-share {
+    display: flex;
+    flex: none;
+  }
+
+  .dt-support-share--toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    min-height: 46px;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    border: 1.5px solid #d5dae0;
+    border-radius: 10px;
+    font-size: 16px;
+    color: var(--dt-brand, #004a83);
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+    -webkit-tap-highlight-color: transparent;
+
+    i {
+      margin: 0;
+    }
+
+    // The word is for screen readers.
+    .dt-support-share--text {
+      @include element-invisible;
+    }
+
+    &:hover,
+    &[aria-expanded="true"] {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+      border-color: var(--dt-brand, #004a83);
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  // The places to share to, above the row and a little wider than it.
+  .dt-support-share--panel {
+    position: absolute;
+    right: -10px;
+    bottom: calc(100% + 8px);
+    left: -10px;
+    z-index: 10;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #dfe3e8;
+    border-radius: 12px;
+    box-shadow: 0 10px 24px -10px rgba(27, 31, 36, 0.35);
+    animation: dt-support-panel-in 160ms ease-out;
+
+    &[hidden] {
+      display: none;
+    }
+
+    .social-share-full,
+    .social-share-button {
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+
+    .ssb-icon {
+      flex: none;
+      width: 32px !important;
+      height: 32px !important;
+      margin: 0;
+      line-height: 32px !important;
+
+      &:focus-visible {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .supports.-counter.-fresh .dt-support-share--toggle {
+    animation: dt-support-share-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 120ms backwards;
+  }
+
+  .dt-support-note,
+  .supports.-counter .participation-not-allowed {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 10px 12px;
+    background: #fff6e5;
+    border: 0;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--dt-ink, #1b1f24);
+    text-align: left;
+
+    a {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    &:focus {
+      outline: 2px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-support-error {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: #b3261e;
+  }
+
+  // The same button as a link, for cards whose foot leads somewhere (a poll).
+  // Orange asks to act now. Done wears the calm look of a given support, what
+  // only shows something stays quiet.
+  .dt-card-actions {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    width: 100%;
+    margin: 0;
+  }
+
+  a.dt-card-action.-done {
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+    border-color: var(--dt-brand, #004a83);
+
+    &:hover {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 12%, #fff);
+      box-shadow: none;
+    }
+  }
+
+  a.dt-card-action.-results,
+  a.dt-card-action.-preview {
+    background: #fff;
+    border-color: #d5dae0;
+    color: var(--dt-brand, #004a83);
+
+    &:hover,
+    &:focus,
+    &:active {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+      border-color: var(--dt-brand, #004a83);
+      box-shadow: none;
+      color: var(--dt-brand, #004a83);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dt-support-button,
+    .dt-card-action,
+    .dt-support-quorum--fill {
+      transition: none;
+    }
+
+    .dt-support-button:active,
+    .dt-card-action:active {
+      transform: none;
+    }
+
+    .supports.-counter.-fresh .dt-support-button--count,
+    .supports.-counter.-fresh .dt-support-quorum--words strong,
+    .supports.-counter.-fresh .dt-support-button.-voted .dt-support-button--label.-state i,
+    .supports.-counter.-fresh .dt-support-share--toggle,
+    .dt-support-share--panel {
+      animation: none;
+    }
+  }
+}
+
+// Rated in favour or against (Resources::RatingComponent): two buttons of equal
+// weight in the shape of the wide button. They stay quiet, neither answer is
+// the one the card asks for. The side taken wears the calm look of a given
+// support. Against leans to red, so the sides differ by more than the direction
+// of a thumb; the thumb still says it without the colour.
+body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contributions-match--support) {
+  --dt-rate-against: #b3261e;
+
+  .dt-support-row.-pair {
+    form,
+    > a {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  .dt-rate-button {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 6px 12px;
+    background: #fff;
+    border: 1.5px solid #d5dae0;
+    border-radius: 10px;
+    font-size: 15.5px;
+    line-height: 1.2;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--dt-ink, #1b1f24);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+    -webkit-tap-highlight-color: transparent;
+
+    i {
+      flex: none;
+      margin: 0;
+      font-size: 16px;
+    }
+
+    &:hover,
+    &:focus,
+    &.-chosen {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+      border-color: var(--dt-brand, #004a83);
+      color: var(--dt-ink, #1b1f24);
+      text-decoration: none;
+    }
+
+    &.-chosen i {
+      color: var(--dt-brand, #004a83);
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+
+    &.-busy {
+      opacity: 0.7;
+      cursor: progress;
+    }
+
+    // Out of reach for whoever may not rate, the note below says why.
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    &:disabled:hover,
+    &:disabled:focus {
+      background: #fff;
+      border-color: #d5dae0;
+    }
+
+    &:disabled:active {
+      transform: none;
+    }
+  }
+
+  // Rating is switched off: the counts stay to be read, nothing answers a pointer.
+  span.dt-rate-button.-static {
+    flex: 1 1 0;
+    min-width: 0;
+    background: #f5f6f8;
+    border-color: transparent;
+    cursor: default;
+
+    &:hover,
+    &.-chosen {
+      background: #f5f6f8;
+      border-color: transparent;
+    }
+
+    &:active {
+      transform: none;
+    }
+  }
+
+  .dt-rate-button.-disagree {
+    border-color: color-mix(in srgb, var(--dt-rate-against) 26%, #d5dae0);
+
+    i,
+    &.-chosen i {
+      color: var(--dt-rate-against);
+    }
+
+    &:hover,
+    &:focus,
+    &.-chosen {
+      background: color-mix(in srgb, var(--dt-rate-against) 6%, #fff);
+      border-color: var(--dt-rate-against);
+    }
+  }
+
+  // Just answered: the count of the side taken pops.
+  .supports.-counter.-fresh .dt-rate-button.-chosen .dt-rate-button--count {
+    display: inline-block;
+    animation: dt-support-count-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dt-rate-button {
+      transition: none;
+    }
+
+    .dt-rate-button:active {
+      transform: none;
+    }
+
+    .supports.-counter.-fresh .dt-rate-button.-chosen .dt-rate-button--count {
+      animation: none;
+    }
+  }
+}
+
+// What a module asks before the support (the points of a budget): the question
+// and its field in one row above the button.
+body.custom-new-design li.resource-item .dt-support-weight {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+
+  label {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  select {
+    flex: none;
+    width: auto;
+    min-width: 76px;
+    height: 40px;
+    margin: 0;
+    border-radius: 8px;
+  }
+}
+
+// What a vote spends stands above its button: the price of an investment.
+body.custom-new-design li.resource-item .dt-support-price {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--dt-ink, #1b1f24);
+}
+
+// In sight, but out of reach (the budget of the voter is spent): grey, and the
+// notice below says why.
+body.custom-new-design li.resource-item .dt-support-button.-off {
+  background: #f1f3f5;
+  border-color: #e1e5ea;
+  color: var(--dt-muted, #5b6470);
+  cursor: not-allowed;
+
+  &:hover {
+    background: #f1f3f5;
+    box-shadow: none;
+  }
+
+  &:active {
+    transform: none;
+  }
+
+  .dt-support-button--count {
+    background: #e3e7eb;
+    color: inherit;
+  }
+}
+
+// Under a match in the list of similar entries of the form the area is stacked like in the
+// foot of a card, and no wider than a card: the window of the check is wide on a desktop.
+body.custom-new-design .similar-contributions-match--support .supports.-counter {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 10px;
+  align-items: stretch;
+  max-width: 420px;
+}
+
+body.custom-new-design .similar-contributions-match--support .supports.-counter > * {
+  flex: 0 0 auto;
+}

@@ -1,0 +1,269 @@
+require "rails_helper"
+
+describe "Proposal sheet form", type: :request do
+  let(:user) { create(:user) }
+
+  let(:projekt_phase) do
+    create(:proposal_phase, active: true, start_date: 1.day.ago, end_date: 1.day.from_now).tap do |phase|
+      phase.projekt.update!(activated: true)
+    end
+  end
+
+  let(:invalid_params) do
+    {
+      proposal: {
+        projekt_phase_id: projekt_phase.id,
+        resource_terms: "0",
+        translations_attributes: {
+          "0" => {
+            locale: I18n.default_locale,
+            title: "",
+            description: "Damit man sich auf dem Weg ausruhen kann."
+          }
+        }
+      }
+    }
+  end
+
+  def sheet_text(key, **options)
+    I18n.t("custom.user_resources.sheet.#{key}", **options)
+  end
+
+  def form
+    Capybara.string(response.body).find("main.user-resources-form.-sheet")
+  end
+
+  def switch_on(feature)
+    projekt_phase.settings.find_or_initialize_by(key: "feature.#{feature}").update!(value: "active")
+  end
+
+  before do
+    InvisibleCaptcha.timestamp_enabled = false
+    login_as(user)
+  end
+
+  after { InvisibleCaptcha.timestamp_enabled = true }
+
+  describe "new" do
+    it "shows the checklist and the preview tile next to the sheet" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css("aside.dt-sheet-side .dt-checklist", text: sheet_text("checklist.items.title"))
+      expect(form).to have_css("aside.dt-sheet-side li.resource-item.proposal-list-item")
+      expect(form).to have_css("#sheet_field_title[data-sheet-field='title']")
+      expect(form).not_to have_css(".dt-error-text")
+    end
+
+    it "names the project in the back link when the form was opened from a project" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id, origin: "projekt")
+
+      expect(form).to have_css("a.back.dt-back-link",
+                               text: sheet_text("back_to_projekt", name: projekt_phase.projekt.name))
+    end
+
+    it "offers the image field with its own wording for the AI switch" do
+      switch_on("form.allow_attached_image")
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css(".js-sheet-image-drop button.dt-upload-button",
+                               text: sheet_text("image_button"))
+      expect(form).to have_css(".dt-image-card custom-switch[label='#{sheet_text("image_ai_label")}']")
+      expect(form).not_to have_css(".banner-editor-image-attachment.dt-has-image")
+    end
+
+    it "shows a placeholder in the description only when the phase defines one" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css("textarea.js-sheet-description")
+      expect(form).not_to have_css("textarea.js-sheet-description[placeholder]")
+
+      projekt_phase.update!(resource_form_description_placeholder: "Describe the place")
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css("textarea.js-sheet-description[placeholder='Describe the place']")
+    end
+
+    it "shows the description counter with the limit of the phase" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css(".js-sheet-description-counter[data-max='6000']", exact_text: "0 / 6000")
+
+      projekt_phase.settings.find_or_initialize_by(key: "option.form.description_max_length")
+                   .update!(value: "500")
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css(".js-sheet-description-counter[data-max='500']", exact_text: "0 / 500")
+    end
+
+    it "keeps the documents, the button for one more and the limits in one line" do
+      switch_on("form.allow_attached_documents")
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css(".js-sheet-documents-drop .dt-upload-text #nested-documents")
+      expect(form).not_to have_css(".dt-field-documents.dt-documents-full")
+      expect(form).to have_css(".dt-documents-line .js-sheet-documents-drop a#new_document_link",
+                               text: sheet_text("documents_button"))
+      expect(form).not_to have_css(".dt-field-documents.dt-has-documents")
+      expect(form).to have_css(".dt-field-documents[data-upload-failed-text*='%{name}']")
+      max_reached = sheet_text("documents_max_reached", count: Proposal.max_documents_allowed)
+
+      expect(form).to have_css("#max-documents-notice.hide", text: max_reached)
+    end
+
+    it "holds a place for the labels in the preview tile when the phase asks for labels" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).not_to have_css(".js-sheet-preview-labels", visible: :all)
+
+      switch_on("form.labels")
+      ProjektLabel.create!(projekt_phase: projekt_phase, name: "Parks", icon: "tree")
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css(".dt-preview .resource-item--body " \
+                               ".resource-item--topics.js-sheet-preview-labels[hidden] .resource-topics",
+                               visible: :all)
+      expect(form).not_to have_css(".dt-preview .resource-item--image-overlay-item", visible: :all)
+    end
+  end
+
+  describe "create with an empty title and without consent" do
+    it "shows the message at both fields instead of a summary" do
+      expect { post proposals_path, params: invalid_params }.not_to change(Proposal, :count)
+
+      expect(form).to have_css("#sheet_error_title", text: sheet_text("errors.title_blank"))
+      expect(form).to have_css("#sheet_error_terms", text: sheet_text("errors.terms_accepted"))
+      expect(form).to have_css(".dt-error-text", count: 2)
+      expect(form).not_to have_css(".callout.alert")
+    end
+
+    it "answers the request of the similarity check with one message per field" do
+      post proposals_path, params: invalid_params, headers: { "Accept" => "application/json" }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body).to include(
+        "status" => "invalid",
+        "field_errors" => {
+          "title" => sheet_text("errors.title_blank"),
+          "terms" => sheet_text("errors.terms_accepted")
+        }
+      )
+      expect(response.parsed_body["errors_html"]).to be_present
+    end
+  end
+
+  describe "edit" do
+    it "shows the image card with the stored credit" do
+      switch_on("form.allow_attached_image")
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase)
+      image = proposal.build_image(user: user, credits: "Photo: City of Sample Town")
+      image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      image.save!(validate: false)
+
+      get edit_proposal_path(proposal)
+
+      expect(form).to have_css(".banner-editor-image-attachment.dt-has-image .dt-image-name",
+                               text: "clippy.jpg")
+      expect(form).to have_css("label[for='proposal_image_attributes_credits']",
+                               text: sheet_text("image_credits_label"))
+      expect(form).to have_css("input#proposal_image_attributes_credits[value='Photo: City of Sample Town']")
+      expect(form).not_to have_css("#sheet_field_terms")
+    end
+
+    it "counts the stored description the way it is measured on save" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase,
+                                   description: "<p>Two benches</p><p>Tom &amp; Anna</p>")
+
+      get edit_proposal_path(proposal)
+
+      expect(form).to have_css(".js-sheet-description-counter", exact_text: "22 / 6000")
+    end
+  end
+
+  describe "settings of the phase" do
+    it "shows no author in the preview tile when the phase keeps its authors anonymous" do
+      switch_on("form.anonimize_authors")
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css(".dt-preview li.resource-item", visible: :all)
+      expect(form).not_to have_css(".dt-preview .resource-item--author", visible: :all)
+    end
+
+    it "shows the author in the preview tile otherwise" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css(".dt-preview .resource-item--author", visible: :all)
+      expect(form).to have_css(".dt-preview .resource-item--author.-dated time[datetime='#{Date.current.iso8601}']",
+                               visible: :all)
+    end
+
+    it "shows an intro of the phase that only holds a picture" do
+      projekt_phase.update!(resource_form_intro: '<p><img src="/plan.png" alt="Lageplan"></p>')
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css(".user-resources-form--description img[alt='Lageplan']", visible: :all)
+    end
+  end
+
+  describe "the editor of the description" do
+    it "gives citizens the short toolbar" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css("#sheet_field_description.dt-editor-short textarea.html-area", visible: :all)
+    end
+
+    it "leaves the full editor to administrators while the setting grants it" do
+      Setting["extended_feature.general.extended_editor_for_admins"] = "active"
+      login_as(create(:administrator).user)
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css("#sheet_field_description textarea.html-area.extended-a", visible: :all)
+      expect(form).not_to have_css("#sheet_field_description.dt-editor-short")
+    end
+
+    it "gives administrators the short toolbar once the setting is switched off" do
+      Setting["extended_feature.general.extended_editor_for_admins"] = ""
+      login_as(create(:administrator).user)
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css("#sheet_field_description.dt-editor-short")
+    end
+  end
+
+  describe "the same sheet for ideas" do
+    before { Setting["process.ideas"] = "active" }
+
+    it "shows no description counter, because nothing limits the description of an idea" do
+      get new_idea_path
+
+      expect(form).to have_css("#sheet_field_description")
+      expect(form).not_to have_css(".js-sheet-description-counter")
+    end
+
+    it "offers the categories as chips, one to choose and none chosen" do
+      category = Idea::Category.create!(name: "Green spaces", color: "#2e7d32", icon: "tree")
+
+      get new_idea_path
+
+      selector = form.find("#idea_category_selector[role='radiogroup']")
+      expect(selector).to have_css("input[type='hidden'][name='idea[idea_category_id]'][value='']", visible: :all)
+      expect(selector).to have_css("input[type='radio'][name='idea[idea_category_id]'][value='#{category.id}']",
+                                   visible: :all)
+      expect(selector).not_to have_css("input[type='radio'][checked]", visible: :all)
+      expect(selector).to have_css("label.projekt-label.js-map-change-feature-style[data-feature-color='#2e7d32']",
+                                   text: "Green spaces")
+      expect(form).not_to have_css("select.js-user-resource-select-category")
+    end
+
+    it "shows the preview as a tile of the idea list, without the place of the idea" do
+      get new_idea_path
+
+      expect(form).to have_css(".js-sheet-preview[data-sheet-place='off'] li.resource-item.idea-list-item")
+    end
+  end
+end

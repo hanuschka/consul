@@ -16,14 +16,18 @@
       this.initialized = true;
     },
 
-    switchViewModeButton: function() {
-      return $(".js-resource-list-switch-view-button");
-    },
-
     switchResourcesViewMode: function(e) {
       var switchButton = e.currentTarget;
       var resourcesList = switchButton.closest(".js-resources-list");
       var currentViewModeWide = this.isResourcesListInWideMode(resourcesList);
+      var half = e.target.closest("[data-view-mode]");
+
+      // A click on the half of the view in use changes nothing. The keyboard
+      // presses the button as a whole and switches.
+      if (half && (half.dataset.viewMode === "list") === currentViewModeWide) {
+        return;
+      }
+
       var cookieValue = currentViewModeWide ? "false" : "true";
       var viewCookie = resourcesList.dataset.viewCookie;
 
@@ -54,11 +58,6 @@
       var switchButton = resourcesList.querySelector(".js-resource-list-switch-view-button");
 
       if (switchButton) {
-        var switchButtonIcon = switchButton.querySelector("i");
-
-        switchButtonIcon.classList.toggle("fa-grip-vertical");
-        switchButtonIcon.classList.toggle("fa-bars");
-
         var isNowWide = this.isResourcesListInWideMode(resourcesList);
         var newLabel = isNowWide ? switchButton.dataset.labelToTile : switchButton.dataset.labelToList;
 

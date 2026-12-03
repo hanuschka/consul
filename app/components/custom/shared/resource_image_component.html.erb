@@ -1,5 +1,5 @@
-<div class="resource-image">
-  <% if @image_url.present? && show_image_thumbnail?(@resource) %>
+<div class="resource-image<%= " -map" if show_map_image? %><%= " -with-map" if show_map_toggle? %>">
+  <% if show_image? %>
     <%= image_tag(@image_url, class: "resource-image--main", alt: alt_text,
           srcset: @image_url_2x.present? ? "#{url_for(@image_url)} 1x, #{url_for(@image_url_2x)} 2x" : nil) %>
     <%= image_tag(@image_url, class: "resource-image--blur", "aria-hidden": "true") %>
@@ -7,6 +7,17 @@
       <%= render Shared::AiImageLabelComponent.new %>
     <% end %>
     <%= render Shared::ImageCreditComponent.new(credits: @credits) %>
+    <% if show_map_toggle? %>
+      <div class="resource-image--map-layer">
+        <%= tag.img(class: "resource-image--map-image", alt: t("custom.accessibility.shared.map-image.alt"),
+              data: { src: url_for(@map_image) }) %>
+        <%= map_pin %>
+      </div>
+    <% end %>
+  <% elsif show_map_image? %>
+    <%= image_tag(@map_image, class: "resource-image--main", loading: "lazy",
+          alt: t("custom.accessibility.shared.map-image.alt")) %>
+    <%= map_pin %>
   <% else %>
     <div class="resource-image--missing-image-placeholder" role="img" aria-label="<%= t('custom.accessibility.shared.missing-image.aria-label') %>">
       <i class="resource-image--missing-image-placeholder-icon fa <%= @image_placeholder_icon_class %>" aria-hidden="true"></i>
@@ -18,3 +29,10 @@
     </div>
   <% end %>
 </div>
+<% if show_map_toggle? %>
+  <button type="button" class="resource-image--map-toggle js-resource-image-map-toggle" aria-pressed="false"
+          aria-label="<%= t("custom.accessibility.shared.map-image.toggle") %>"
+          title="<%= t("custom.accessibility.shared.map-image.toggle") %>">
+    <i class="far fa-map" aria-hidden="true"></i>
+  </button>
+<% end %>

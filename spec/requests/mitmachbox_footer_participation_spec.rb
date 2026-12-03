@@ -1097,4 +1097,18 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       expect(orders.first.first).not_to eq([1, 2, 3, 4])
     end
   end
+
+  describe "the answers in the log" do
+    it "filters the free texts and the access code, nested like the form sends them" do
+      filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+
+      filtered = filter.filter("mitmachbox_answers" => { "11" => "21" },
+                               "mitmachbox_open_answers" => { "31" => "Mein Name ist Erika" },
+                               "access_code" => "4711 0815")
+
+      expect(filtered["mitmachbox_open_answers"]).to eq "[FILTERED]"
+      expect(filtered["access_code"]).to eq "[FILTERED]"
+      expect(filtered["mitmachbox_answers"]).to eq("11" => "21")
+    end
+  end
 end

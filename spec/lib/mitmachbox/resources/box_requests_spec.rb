@@ -14,6 +14,10 @@ describe Mitmachbox::Resources::BoxRequests do
     box_requests.list(page: 2)
 
     expect(client).to have_received(:get).with("/box-requests", query: { page: 2 })
+
+    box_requests.list(page: 3, per_page: 200)
+
+    expect(client).to have_received(:get).with("/box-requests", query: { page: 3, per_page: 200 })
   end
 
   it "creates a request" do

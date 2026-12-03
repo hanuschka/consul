@@ -100,9 +100,13 @@ module Adm
           @years = year_links(@year)
           @summary = section_data { hash_of(mitmachbox_client.loan_summary.find(year: @year)) }
           @assignments = section_data do
-            list_of(hash_of(mitmachbox_client.assignments.list(status: "active"))["data"])
+            all_pages do |page, per_page|
+              mitmachbox_client.assignments.list(status: "active", page:, per_page:)
+            end
           end
-          @requests = section_data { list_of(hash_of(mitmachbox_client.box_requests.list(page: 1))["data"]) }
+          @requests = section_data do
+            all_pages { |page, per_page| mitmachbox_client.box_requests.list(page:, per_page:) }
+          end
         end
 
         # The one loan a form page is about. A failing read returns to the

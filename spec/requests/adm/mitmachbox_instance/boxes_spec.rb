@@ -200,11 +200,23 @@ describe "Adm Mitmachbox instance boxes", type: :request do
     it "lists the active loans with box, period and status" do
       page = page_body
 
-      expect(assignments).to have_received(:list).with(status: "active")
+      expect(assignments).to have_received(:list).with(status: "active", page: 1, per_page: 200)
       expect(page).to have_css("h2", text: t_page("boxes.assignments"))
       rows = page.all("#mmb-instance-assignments tbody tr").map { |row| row.text.squish }
       expect(rows.first).to include("0042", "15.11.2026 bis 14.12.2026", t_page("boxes.assignment_statuses.active"))
       expect(rows.second).to include("0043", "ab 01.10.2026")
+    end
+
+    it "reads every page of the active loans, not only the first" do
+      first = { "data" => [assignment_rows.first], "meta" => { "total_pages" => 2 } }
+      second = { "data" => [assignment_rows.second], "meta" => { "total_pages" => 2 } }
+      allow(assignments).to receive(:list).with(status: "active", page: 1, per_page: 200).and_return(first)
+      allow(assignments).to receive(:list).with(status: "active", page: 2, per_page: 200).and_return(second)
+
+      rows = page_body.all("#mmb-instance-assignments tbody tr").map { |row| row.text.squish }
+
+      expect(rows.size).to eq 2
+      expect(rows.second).to include("0043")
     end
 
     it "escapes what the platform sends" do
@@ -908,11 +920,23 @@ describe "Adm Mitmachbox instance boxes", type: :request do
     it "lists kind, box or quantity, period, status and the operator's note" do
       page = page_body
 
-      expect(box_requests).to have_received(:list).with(page: 1)
+      expect(box_requests).to have_received(:list).with(page: 1, per_page: 200)
       expect(page).to have_css("h2", text: t_page("boxes.requests"))
       rows = page.all("#mmb-instance-requests tbody tr").map { |row| row.text.squish }
       expect(rows.first).to include("Bestellung", "2", "31.12.2026", "20.11.2026")
       expect(rows.second).to include("Verlängerung", "0042", "15.01.2027", "Gern, bis Mitte Januar.")
+    end
+
+    it "reads every page of the requests, not only the first" do
+      first = { "data" => [request_rows.first], "meta" => { "total_pages" => 2 } }
+      second = { "data" => [request_rows.second], "meta" => "kaputt" }
+      allow(box_requests).to receive(:list).with(page: 1, per_page: 200).and_return(first)
+      allow(box_requests).to receive(:list).with(page: 2, per_page: 200).and_return(second)
+
+      rows = page_body.all("#mmb-instance-requests tbody tr").map { |row| row.text.squish }
+
+      expect(rows.size).to eq 2
+      expect(rows.second).to include("Verlängerung")
     end
 
     it "translates the status values" do

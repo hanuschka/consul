@@ -57,6 +57,17 @@ module Adm
           Array.wrap(value).select { |entry| entry.is_a?(Hash) }
         end
 
+        # The entries of every page of a paged list, read as tolerantly as
+        # list_of. The platform answers at most 200 per page; 25 pages bound a
+        # broken total_pages.
+        def all_pages(per_page: 200, max_pages: 25)
+          (1..max_pages).each_with_object([]) do |page, entries|
+            answer = hash_of(yield(page, per_page))
+            entries.concat(list_of(answer["data"]))
+            break entries if page >= hash_of(answer["meta"])["total_pages"].to_i
+          end
+        end
+
         # An area of its own in the icon rail, with its own menu
         # (Adm::MitmachboxInstance::MenuComponent) and header title.
         def current_adm_section_namespace

@@ -31,6 +31,15 @@ de:
         ownership_notice_cancel: "Abbrechen"
       sheet:
         back_to_projekt: "Zurück zum Projekt %{name}"
+        edit:
+          title: Beitrag bearbeiten
+          back: Zurück zum Beitrag
+          submit_button: Änderungen speichern
+          saved: Ihre Änderungen sind gespeichert.
+          checklist:
+            title: Vor dem Speichern
+            note_open: "Speichern geht, sobald alle Pflichtangaben ausgefüllt sind."
+            note_complete: Alles da. Sie können speichern.
         optional: optional
         title_label: Titel Ihres Beitrags
         image_label: Bild zum Beitrag

@@ -318,7 +318,7 @@
             </div>
 
             <% if !similar_contributions_check_running? %>
-              <%= f.submit(t("custom.user_resources.form.submit_button"),
+              <%= f.submit(submit_label,
                            class: "button js-user-resource-submit") %>
             <% end %>
 
@@ -410,12 +410,12 @@
                                 <div class="resource-item--author -dated">
                                   <div class="resource-item--author-photo">
                                     <div class="resource-item--author-photo--placeholder">
-                                      <%= current_user.first_letter_of_name %>
+                                      <%= preview_author.first_letter_of_name %>
                                     </div>
                                   </div>
                                   <div class="resource-item--author-name">
                                     <div class="resource-item--author-head">
-                                      <div class="resource-item--author-full-name"><%= current_user.name %></div>
+                                      <div class="resource-item--author-full-name"><%= preview_author.name %></div>
                                     </div>
                                     <div class="resource-item--author-date">
                                       <span><%= t("custom.shared.author.submitted_on") %></span>
@@ -435,8 +435,8 @@
             <% end %>
 
             <% if show_checklist? %>
-              <section class="dt-checklist js-sheet-checklist" aria-label="<%= t("custom.user_resources.sheet.checklist.title") %>">
-                <span class="dt-checklist-title"><%= t("custom.user_resources.sheet.checklist.title") %></span>
+              <section class="dt-checklist js-sheet-checklist" aria-label="<%= sheet_wording("checklist.title") %>">
+                <span class="dt-checklist-title"><%= sheet_wording("checklist.title") %></span>
                 <span class="dt-checklist-count js-sheet-count"><%= checklist_count_text(0) %></span>
                 <span class="dt-checklist-progress js-sheet-progress" role="progressbar"
                       aria-valuemin="0" aria-valuemax="<%= checklist_items.size %>" aria-valuenow="0"
@@ -455,7 +455,7 @@
                 </ul>
 
                 <p class="dt-checklist-note js-sheet-note" role="status">
-                  <%= t("custom.user_resources.sheet.checklist.note_open") %>
+                  <%= sheet_wording("checklist.note_open") %>
                 </p>
               </section>
             <% end %>

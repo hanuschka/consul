@@ -52,6 +52,9 @@ describe "Proposal sheet form", type: :request do
       expect(form).to have_css("aside.dt-sheet-side li.resource-item.proposal-list-item")
       expect(form).to have_css("#sheet_field_title[data-sheet-field='title']")
       expect(form).not_to have_css(".dt-error-text")
+      expect(form).to have_css("input.js-user-resource-submit[value='#{I18n.t("custom.user_resources.form.submit_button")}']")
+      expect(form).to have_css(".dt-checklist .dt-checklist-title", exact_text: sheet_text("checklist.title"))
+      expect(response.body).to include("<title>#{I18n.t("proposals.new.start_new")}")
     end
 
     it "names the project in the back link when the form was opened from a project" do
@@ -178,6 +181,151 @@ describe "Proposal sheet form", type: :request do
       get edit_proposal_path(proposal)
 
       expect(form).to have_css(".js-sheet-description-counter", exact_text: "22 / 6000")
+    end
+
+    it "speaks of saving and leads back to the entry" do
+      projekt_phase.update!(resource_form_title: "Your idea for the park",
+                            resource_form_intro: "<p>Send in your idea.</p>")
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase)
+
+      get edit_proposal_path(proposal)
+
+      expect(form).to have_css("h1.user-resources-form--title", text: /\A\s*#{sheet_text("edit.title")}\s*\z/)
+      expect(form).not_to have_css(".user-resources-form--description")
+      expect(form).not_to have_content("Send in your idea.")
+      expect(form).to have_css("a.back.dt-back-link[href='#{proposal_path(proposal)}']",
+                               text: sheet_text("edit.back"))
+      expect(form).to have_css("input.js-user-resource-submit[type='submit']" \
+                               "[value='#{sheet_text("edit.submit_button")}']")
+      expect(form).to have_css(".dt-checklist .dt-checklist-title", exact_text: sheet_text("edit.checklist.title"))
+      expect(form).to have_css(".js-sheet-note", text: sheet_text("edit.checklist.note_open"))
+      expect(form["data-sheet-texts"]).to include(sheet_text("edit.checklist.note_complete"))
+      expect(form["data-sheet-texts"]).not_to include(sheet_text("checklist.note_complete"))
+      expect(response.body).to include("<title>#{sheet_text("edit.title")}: #{proposal.title}")
+    end
+
+    it "names the author in the preview tile, not the one who edits" do
+      author = create(:user, official_level: 1)
+      user.update!(official_level: 1)
+      proposal = create(:proposal, author: author, projekt_phase: projekt_phase)
+
+      get edit_proposal_path(proposal)
+
+      expect(form).to have_css(".dt-preview .resource-item--author-full-name",
+                               exact_text: author.name, visible: :all)
+    end
+  end
+
+  describe "replacing the image on the edit page" do
+    let(:proposal) { create(:proposal, author: user, projekt_phase: projekt_phase) }
+
+    let!(:image) do
+      proposal.build_image(user: user, credits: "Photo: City of Sample Town").tap do |stored|
+        stored.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+        stored.save!(validate: false)
+      end
+    end
+
+    def upload_another_image
+      post direct_uploads_path, params: {
+        attachment: fixture_file_upload("clippy.png", "image/png"),
+        direct_upload: { resource_type: "Proposal", resource_id: proposal.id, resource_relation: "image" }
+      }
+    end
+
+    before { switch_on("form.allow_attached_image") }
+
+    it "keeps the stored image as long as the form is not saved" do
+      upload_another_image
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["cached_attachment"]).to be_present
+      expect(Image.where(id: image.id)).to exist
+      expect(proposal.reload.image.attachment.filename.to_s).to eq "clippy.jpg"
+    end
+
+    it "puts the uploaded image in place when the form is saved" do
+      upload_another_image
+
+      patch proposal_path(proposal), params: {
+        proposal: {
+          image_attributes: {
+            id: image.id,
+            user_id: user.id,
+            cached_attachment: response.parsed_body["cached_attachment"],
+            credits: "Photo: City of Sample Town"
+          }
+        }
+      }
+
+      expect(response).to redirect_to(proposal_path(proposal))
+      expect(Image.where(imageable: proposal).count).to eq 1
+      expect(proposal.reload.image.attachment.filename.to_s).to eq "clippy.png"
+      expect(proposal.image.credits).to eq "Photo: City of Sample Town"
+    end
+
+    it "removes the stored image when the form is saved with its mark, whatever was uploaded in between" do
+      upload_another_image
+
+      patch proposal_path(proposal), params: {
+        proposal: { image_attributes: { id: image.id, user_id: user.id, cached_attachment: "", _destroy: "1" } }
+      }
+
+      expect(response).to redirect_to(proposal_path(proposal))
+      expect(proposal.reload.image).to be_nil
+    end
+
+    it "leaves the stored image alone when the form is saved with nothing but its own fields" do
+      patch proposal_path(proposal), params: {
+        proposal: {
+          image_attributes: { id: image.id, user_id: user.id, cached_attachment: "", _destroy: "0",
+                              credits: "Photo: Parks department" }
+        }
+      }
+
+      expect(response).to redirect_to(proposal_path(proposal))
+      expect(proposal.reload.image.attachment.filename.to_s).to eq "clippy.jpg"
+      expect(proposal.image.credits).to eq "Photo: Parks department"
+    end
+  end
+
+  describe "update" do
+    let(:proposal) { create(:proposal, author: user, projekt_phase: projekt_phase) }
+
+    def changes(title:)
+      {
+        proposal: {
+          translations_attributes: {
+            "0" => {
+              id: proposal.translations.first.id,
+              locale: I18n.default_locale,
+              title: title,
+              description: "So that there is a place to rest on the way."
+            }
+          }
+        }
+      }
+    end
+
+    it "saves the changes and leads back to the entry" do
+      patch proposal_path(proposal), params: changes(title: "Benches along the river path")
+
+      expect(proposal.reload.title).to eq "Benches along the river path"
+      expect(response).to redirect_to(proposal_path(proposal))
+      expect(flash[:notice]).to eq sheet_text("edit.saved")
+    end
+
+    it "shows the edit page again with what is wrong when the changes cannot be saved" do
+      title = proposal.title
+
+      patch proposal_path(proposal), params: changes(title: "")
+
+      expect(response).to have_http_status(:ok)
+      expect(form).to have_css("h1.user-resources-form--title", text: /\A\s*#{sheet_text("edit.title")}\s*\z/)
+      expect(form).to have_css("#sheet_field_title .dt-error-text", text: sheet_text("errors.title_blank"))
+      expect(form).to have_css("input.js-user-resource-submit[value='#{sheet_text("edit.submit_button")}']")
+      expect(form).not_to have_css("#sheet_field_terms")
+      expect(proposal.reload.title).to eq title
     end
   end
 

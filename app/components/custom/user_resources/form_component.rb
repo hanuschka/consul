@@ -12,11 +12,35 @@ class UserResources::FormComponent < ApplicationComponent
     (resource.try(:published_at) || resource.created_at || Time.current).to_date
   end
 
-  def initialize(resource, url:, title:, embbeded_in_ai_flow: false)
+  # editing: the page changes a stored entry. Said by the view and not read from the
+  # entry, because a draft that waits for its check is stored and still being sent in.
+  def initialize(resource, url:, title:, embbeded_in_ai_flow: false, editing: false)
     @resource = resource
     @title = title
     @url = url
     @embbeded_in_ai_flow = embbeded_in_ai_flow
+    @editing = editing
+  end
+
+  def editing?
+    @editing
+  end
+
+  # The sentences that speak of sending in have a twin that speaks of saving.
+  def sheet_wording(key)
+    scope = "custom.user_resources.sheet"
+
+    editing? ? t("#{scope}.edit.#{key}") : t("#{scope}.#{key}")
+  end
+
+  def submit_label
+    editing? ? t("custom.user_resources.sheet.edit.submit_button") : t("custom.user_resources.form.submit_button")
+  end
+
+  # The tile names who wrote the entry. On the edit page that need not be the one who
+  # edits: an official account shares its entries with its level.
+  def preview_author
+    (resource.author if editing? && resource.respond_to?(:author)) || current_user
   end
 
   # The AI flow's step-2 loader hangs off the form it wraps, so the hook only
@@ -45,6 +69,8 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   def back_link
+    return edit_back_link if editing?
+
     case @resource
     when Debate
       debates_back_link_path
@@ -120,7 +146,11 @@ class UserResources::FormComponent < ApplicationComponent
     class_name
   end
 
+  # The title and the intro of the phase invite to send in an entry. The edit page
+  # says what it does instead.
   def form_title
+    return @title if editing?
+
     projekt_phase&.resource_form_title&.presence || @title
   end
 
@@ -134,6 +164,8 @@ class UserResources::FormComponent < ApplicationComponent
   # An empty block that an admin can edit in place still has to be rendered,
   # and so does an intro that only holds a picture or a frame.
   def form_intro?
+    return false if editing?
+
     helpers.strip_tags(form_intro).present? ||
       form_intro.match?(/<(img|iframe|video|figure)\b/i) ||
       form_intro.include?("js-site-content-block")
@@ -334,8 +366,8 @@ class UserResources::FormComponent < ApplicationComponent
       done_state: t("#{scope}.checklist.done_state"),
       open_state: t("#{scope}.checklist.open_state"),
       error_state: t("#{scope}.checklist.error_state"),
-      note_open: t("#{scope}.checklist.note_open"),
-      note_complete: t("#{scope}.checklist.note_complete"),
+      note_open: sheet_wording("checklist.note_open"),
+      note_complete: sheet_wording("checklist.note_complete"),
       note_errors_one: t("#{scope}.checklist.note_errors.one"),
       note_errors_other: t("#{scope}.checklist.note_errors.other", count: "%{count}"),
       short_open: t("#{scope}.checklist.short_open"),
@@ -354,6 +386,13 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   private
+
+    # The edit page leads back to the entry it changes, not to a list.
+    def edit_back_link
+      link_to(polymorphic_path(resource), class: "back dt-back-link") do
+        tag.span(class: "icon-angle-left") + t("custom.user_resources.sheet.edit.back")
+      end
+    end
 
     def back_to_projekt_text
       return if projekt_phase.blank?

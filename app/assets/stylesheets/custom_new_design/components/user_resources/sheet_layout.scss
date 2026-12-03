@@ -565,6 +565,13 @@ body.custom-new-design main.user-resources-form.-sheet a.back.dt-back-link {
   text-align: left;
 }
 
+// On a phone the way back is as easy to hit as a button.
+@media (max-width: 640px) {
+  body.custom-new-design main.user-resources-form.-sheet a.back.dt-back-link {
+    min-height: 44px;
+  }
+}
+
 body.custom-new-design main.user-resources-form.-sheet a.back.dt-back-link .icon-angle-left {
   flex: 0 0 auto;
 }

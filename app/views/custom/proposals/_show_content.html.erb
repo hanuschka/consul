@@ -280,7 +280,7 @@
             <h2 class="dt-detail-card--title"><%= t("custom.shared.detail.own_entry") %></h2>
             <div class="dt-detail-own--links">
               <% if current_editable?(proposal) %>
-                <%= link_to edit_proposal_path(proposal), target: "_blank", class: "dt-detail-button" do %>
+                <%= link_to edit_proposal_path(proposal), class: "dt-detail-button" do %>
                   <i class="fas fa-pen" aria-hidden="true"></i>
                   <%= t("custom.shared.detail.edit") %>
                 <% end %>

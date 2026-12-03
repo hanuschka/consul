@@ -31,6 +31,15 @@ en:
         ownership_notice_cancel: "Cancel"
       sheet:
         back_to_projekt: "Back to the project %{name}"
+        edit:
+          title: Edit your contribution
+          back: Back to the contribution
+          submit_button: Save changes
+          saved: Your changes have been saved.
+          checklist:
+            title: Before you save
+            note_open: You can save as soon as all required entries are filled in.
+            note_complete: Everything is there. You can save.
         optional: optional
         title_label: Title of your contribution
         image_label: Image for your contribution

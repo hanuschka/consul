@@ -143,21 +143,15 @@ class ProposalsController
   end
 
   def edit
-    @selected_projekt = @proposal&.projekt_phase&.projekt
-
-    params[:projekt_phase_id] = @proposal&.projekt_phase&.id
-    params[:projekt_id] = @selected_projekt&.id
-
-    if @selected_projekt.present?
-      resolve_landing_page_for_projekt(@selected_projekt)
-    end
+    prepare_edit_form
   end
 
   def update
     if resource.update(proposal_params)
       NotificationServices::NewProposalNotifier.new(resource.id).call if resource.published?
-      redirect_to resource, notice: t("flash.actions.update.#{resource_name.underscore}")
+      redirect_to resource, notice: t("custom.user_resources.sheet.edit.saved")
     else
+      prepare_edit_form
       render :edit
     end
   end
@@ -431,6 +425,19 @@ class ProposalsController
 
           render json: { status: "published", redirect_url: proposal_path(@proposal) }
         end
+      end
+    end
+
+    # What the edit page needs around its form, also when it comes back with errors:
+    # the project of the entry and the colours of its landing page.
+    def prepare_edit_form
+      @selected_projekt = @proposal&.projekt_phase&.projekt
+
+      params[:projekt_phase_id] = @proposal&.projekt_phase&.id
+      params[:projekt_id] = @selected_projekt&.id
+
+      if @selected_projekt.present?
+        resolve_landing_page_for_projekt(@selected_projekt)
       end
     end
 

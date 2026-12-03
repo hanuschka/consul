@@ -245,9 +245,14 @@
       this.uploader = this.image.querySelector(".js-direct-image-upload");
       this.imageInput = this.image.querySelector(".js-direct-image-upload--input");
       this.imageChosen = this.image.classList.contains("dt-has-image");
+      this.storedImage = this.storedImageId() && this.imageChosen ? {
+        url: this.image.querySelector(".js-sheet-image-large").getAttribute("src"),
+        name: this.image.querySelector(".js-sheet-image-name").textContent
+      } : null;
 
       $(this.image).on("fileuploaddone", (event, data) => {
         this.imageChosen = true;
+        this.markStoredImage(false);
         this.image.querySelector(".js-sheet-image-large").src = data.result.attachment_url;
         this.image.querySelector(".js-sheet-image-name").textContent = data.result.filename;
         this.image.classList.add("dt-has-image");
@@ -259,10 +264,20 @@
       $(this.image).on("fileuploadfail", (event, data) => {
         const response = data.jqXHR && data.jqXHR.responseJSON;
 
-        // A failed upload leaves no image behind: the uploader forgets a freshly
-        // chosen one, and the server has already dropped a stored one.
-        this.imageChosen = false;
-        this.image.classList.remove("dt-has-image");
+        // A failed upload changes nothing on the server. The uploader forgets a
+        // freshly chosen image; a stored one still stands and is shown again.
+        this.image.classList.remove("dt-replacing");
+
+        if (this.storedImageStands()) {
+          this.image.querySelector(".js-sheet-image-large").src = this.storedImage.url;
+          this.image.querySelector(".js-sheet-image-name").textContent = this.storedImage.name;
+          this.imageChosen = true;
+          this.image.classList.add("dt-has-image");
+        } else {
+          this.imageChosen = false;
+          this.image.classList.remove("dt-has-image");
+        }
+
         this.setError("image", (response && response.errors) || this.texts.errors.general);
         this.refresh();
       });
@@ -356,6 +371,40 @@
       $(this.imageInput).fileupload("add", { files: [file] });
     },
 
+    // The server keeps a stored image until the form is saved, so the form says
+    // itself what becomes of it. Cocoon's own mark sits next to its link, which
+    // an upload replaces: the mark is set here, wherever it is.
+    storedImageId: function() {
+      const id = this.uploader.querySelector(".js-direct-image-upload--id");
+
+      return id && id.value ? id : null;
+    },
+
+    markStoredImage: function(remove) {
+      const id = this.storedImageId();
+
+      if (!id) {
+        return;
+      }
+
+      let mark = this.uploader.querySelector("input[name$='[_destroy]']");
+
+      if (!mark) {
+        mark = document.createElement("input");
+        mark.type = "hidden";
+        mark.name = id.name.replace(/\[id\]$/, "[_destroy]");
+        id.after(mark);
+      }
+
+      mark.value = remove ? "1" : "0";
+    },
+
+    storedImageStands: function() {
+      const mark = this.uploader.querySelector("input[name$='[_destroy]']");
+
+      return Boolean(this.storedImage && this.storedImageId() && !(mark && mark.value === "1"));
+    },
+
     // A stored image is marked for removal by cocoon, a freshly uploaded one by
     // the uploader. The "dynamic" link of an empty uploader would take the file
     // input out of the page, so it is never followed.
@@ -366,6 +415,7 @@
         removeLink.click();
       }
 
+      this.markStoredImage(true);
       this.uploader.querySelector(".js-direct-image-upload--cached-attachment").value = "";
       this.imageChosen = false;
       this.image.classList.remove("dt-has-image");

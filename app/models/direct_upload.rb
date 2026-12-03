@@ -24,7 +24,7 @@ class DirectUpload
                      ((@attachment.present? && !@attachment.content_type.match(/pdf/)) || @cached_attachment.present?)
                     @resource.images.send("build", relation_attributtes)
                   elsif @resource.class.reflections[@resource_relation].macro == :has_one
-                    @resource.send("build_#{resource_relation}", relation_attributtes)
+                    build_has_one_relation(@resource.class.reflections[@resource_relation])
                   else
                     @resource.send(@resource_relation).build(relation_attributtes)
                   end
@@ -50,6 +50,13 @@ class DirectUpload
       if @relation.errors.key? :attachment
         errors.add(:attachment, @relation.errors.full_messages_for(:attachment))
       end
+    end
+
+    def build_has_one_relation(reflection)
+      owner_name = reflection.options[:as]
+      return @resource.send("build_#{resource_relation}", relation_attributtes) if owner_name.blank?
+
+      reflection.klass.new(relation_attributtes.merge(owner_name => @resource))
     end
 
     def relation_attributtes

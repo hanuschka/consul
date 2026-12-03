@@ -706,6 +706,17 @@ ActiveRecord::Schema.define(version: 2026_12_02_090000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "cover_videos", force: :cascade do |t|
+    t.string "cover_videoable_type"
+    t.bigint "cover_videoable_id"
+    t.bigint "user_id"
+    t.string "status", default: "processing", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cover_videoable_type", "cover_videoable_id"], name: "index_cover_videos_on_cover_videoable"
+    t.index ["user_id"], name: "index_cover_videos_on_user_id"
+  end
+
   create_table "dashboard_actions", id: :serial, force: :cascade do |t|
     t.string "title", limit: 80
     t.text "description"

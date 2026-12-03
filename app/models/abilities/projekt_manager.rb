@@ -74,10 +74,6 @@ module Abilities
           can?(:edit, wc.cardable.projekt)
       end
 
-      # Moderation: Users
-      can :block, User
-      cannot :block, User, id: user.id
-
       # Moderation: Proposals
       can :moderate, Proposal do |proposal|
         user.projekt_manager.allowed_to?("moderate", proposal.projekt)

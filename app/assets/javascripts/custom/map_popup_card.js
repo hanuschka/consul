@@ -42,8 +42,9 @@
 
       if (card.image && card.image.url) {
         // The image is decorative next to the title.
-        html += "<span class=\"resource-map-popup-image-wrap\">" +
+        html += "<span class=\"resource-map-popup-image-wrap" + (card.image.coverVideo ? " -cover-video" : "") + "\">" +
           "<img class=\"map-popup-card--image\" src=\"" + escape(card.image.url) + "\" alt=\"\">" +
+          (card.image.coverVideo ? "<span class=\"cover-video-play-icon\" aria-hidden=\"true\"><i class=\"fas fa-play\"></i></span>" : "") +
           (card.image.aiLabelHtml || "") +
           (card.image.creditHtml || "") +
           "</span>";

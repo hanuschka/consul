@@ -8,6 +8,7 @@
       App.ResourcesListComponent.initialize();
       App.StikyHeader.initialize();
       App.DirectUploadComponent.initialize();
+      App.CoverVideoDirectUploadComponent.initialize();
       App.ImageUploadComponent.initialize();
       App.TextSearchFormComponent.initialize();
       App.CollapseComponent.initialize();

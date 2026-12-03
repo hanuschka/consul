@@ -96,11 +96,11 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   def debates_back_link_path
-    helpers.resources_back_link(fallback_path: debates_path, projekt_text: back_to_projekt_text)
+    helpers.resources_back_link(fallback_path: debates_path, projekt: projekt_phase&.projekt)
   end
 
   def proposals_back_link_path
-    helpers.resources_back_link(fallback_path: proposals_path, projekt_text: back_to_projekt_text)
+    helpers.resources_back_link(fallback_path: proposals_path, projekt: projekt_phase&.projekt)
   end
 
   def title_max_length
@@ -423,12 +423,6 @@ class UserResources::FormComponent < ApplicationComponent
       link_to(polymorphic_path(resource), class: "back dt-back-link") do
         tag.span(class: "icon-angle-left") + t("custom.user_resources.sheet.edit.back")
       end
-    end
-
-    def back_to_projekt_text
-      return if projekt_phase.blank?
-
-      t("custom.user_resources.sheet.back_to_projekt", name: projekt_phase.projekt.title)
     end
 
     def checklist_label(key)

@@ -29,7 +29,7 @@
         <% unless in_projekt_footer %>
           <% fallback_path = proposal.projekt_phase.present? ? page_path(proposal.projekt_phase.projekt.page.slug, projekt_phase_id: proposal.projekt_phase.id, anchor: "filter-subnav") : proposals_path %>
 
-          <%= resources_back_link(fallback_path: fallback_path) %>
+          <%= resources_back_link(fallback_path: fallback_path, projekt: proposal.projekt_phase&.projekt) %>
         <% end %>
 
         <% if proposal.retired? %>

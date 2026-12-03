@@ -36,6 +36,16 @@ describe "The detail page of a proposal" do
     expect(main).to have_css(".dt-detail-sheet .dt-detail-text")
   end
 
+  it "names the project in the link back to it" do
+    link = detail_page.find("a.back.dt-back-link", exact_text: I18n.t(
+      "custom.user_resources.sheet.back_to_projekt", name: projekt_phase.projekt.name
+    ))
+
+    expect(link[:href]).to start_with(page_path(projekt_phase.projekt.page.slug))
+    expect(link[:href]).to include("projekt_phase_id=#{projekt_phase.id}")
+    expect(link).to have_css("span.icon-angle-left[aria-hidden='true']", visible: :all)
+  end
+
   it "names the author on top of the card in the side column" do
     feature("resource.allow_voting")
 

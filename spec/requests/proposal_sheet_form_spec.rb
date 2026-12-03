@@ -64,6 +64,15 @@ describe "Proposal sheet form", type: :request do
                                text: sheet_text("back_to_projekt", name: projekt_phase.projekt.name))
     end
 
+    it "names the project in the back link wherever the way back ends on its page" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      link = form.find("a.back.dt-back-link",
+                       text: sheet_text("back_to_projekt", name: projekt_phase.projekt.name))
+
+      expect(link[:href]).to start_with(page_path(projekt_phase.projekt.page.slug))
+    end
+
     it "offers the image field with its own wording for the AI switch" do
       switch_on("form.allow_attached_image")
 

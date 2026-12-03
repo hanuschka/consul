@@ -1,22 +1,33 @@
 module CustomNewHelper
-  # A caller that knows the project can name it: the link then says where it leads.
-  def resources_back_link(fallback_path:, projekt_text: nil)
-    if params[:origin] == "projekt" && params[:projekt_phase_id].present?
-      link_to(url_to_footer_tab, class: ["back", ("dt-back-link" if projekt_text.present?)]) do
-        tag.span(class: "icon-angle-left") + (projekt_text.presence || t("shared.back"))
+  # The link says where it leads. A caller that knows the project of the entry passes it:
+  # wherever the way back ends on the page of that project, the link names the project.
+  def resources_back_link(fallback_path:, projekt: nil)
+    back_path =
+      if params[:origin] == "projekt" && params[:projekt_phase_id].present?
+        url_to_footer_tab
+      elsif session[:back_path].present? && session[:back_path] != request.fullpath
+        session[:back_path]
+      elsif fallback_path.present?
+        fallback_path
+      else
+        :back
+      end
+
+    if back_path_to_projekt?(back_path, projekt)
+      link_to(back_path, class: "back dt-back-link") do
+        tag.span(class: "icon-angle-left", "aria-hidden": "true") +
+          t("custom.user_resources.sheet.back_to_projekt", name: projekt.title)
       end
     else
-      back_path =
-        if session[:back_path].present? && session[:back_path] != request.fullpath
-          session[:back_path]
-        elsif fallback_path.present?
-          fallback_path
-        else
-          :back
-        end
-
       back_link_to(back_path)
     end
+  end
+
+  # Filters and the open phase travel in the query; only the page itself decides.
+  def back_path_to_projekt?(back_path, projekt)
+    return false unless back_path.is_a?(String) && projekt&.page.present?
+
+    back_path.split(/[?#]/).first == page_path(projekt.page.slug)
   end
 
   def flyout_item_icon(icon_set:, material:, font_awesome:)

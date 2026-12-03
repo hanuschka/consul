@@ -24,7 +24,7 @@
       <div class="main-column" id="investment-content">
         <% unless in_projekt_footer %>
           <% fallback_path = @investment.projekt_phase.present? ? page_path(@investment.projekt_phase.projekt.page.slug, projekt_phase_id: @investment.projekt_phase.id, anchor: "filter-subnav") : budgets_path %>
-          <%= resources_back_link(fallback_path: fallback_path) %>
+          <%= resources_back_link(fallback_path: fallback_path, projekt: @investment.projekt_phase&.projekt) %>
         <% end %>
 
         <div class="common-page-description">

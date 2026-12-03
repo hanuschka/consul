@@ -1,0 +1,8 @@
+<div class="resource-image cover-video-still-frame">
+  <%= image_tag(@image_url, class: "resource-image--main", alt: alt_text,
+        srcset: "#{url_for(@image_url)} 1x, #{url_for(@image_url_2x)} 2x") %>
+  <%= image_tag(@image_url, class: "resource-image--blur", alt: "", "aria-hidden": "true") %>
+  <span class="cover-video-play-icon" aria-hidden="true">
+    <i class="fas fa-play"></i>
+  </span>
+</div>

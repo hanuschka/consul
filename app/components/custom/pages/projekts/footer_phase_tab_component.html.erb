@@ -7,7 +7,7 @@
   <%= link_to tab_url,
     role: "tab",
     aria: { selected: phase.id == params[:projekt_phase_id] },
-    onclick: "$('#footer-content').addClass('show-loader');",
+    onclick: "var footer = $('#footer-content'); footer.css('min-height', footer.outerHeight()); footer.addClass('show-loader');",
     class: "projekt-footer-phase-link js-remote-link-push-state",
     data: {
       remote: true,
@@ -23,8 +23,8 @@
         <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.milestones.last.publication_date.to_date) %></span>
       <% elsif phase.is_a?(ProjektPhase::ProjektNotificationPhase) && phase.projekt_notifications.any? %>
         <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_notifications.last.updated_at.to_date) %></span>
-      <% elsif phase.is_a?(ProjektPhase::EventPhase) && phase.projekt_events.sort_by_incoming.any? %>
-        <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_events.sort_by_incoming.first.datetime.to_date) %></span>
+      <% elsif phase.is_a?(ProjektPhase::EventPhase) && phase.tab_date.present? %>
+        <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.tab_date) %></span>
       <% elsif phase.is_a?(ProjektPhase::LivestreamPhase) && phase.projekt_livestreams.any? %>
         <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_livestreams.order(starts_at: :desc).first.starts_at&.to_date) %></span>
       <% elsif phase.is_a?(ProjektPhase::BudgetPhase) && phase.budget.present? %>
@@ -46,11 +46,6 @@
     </div>
   <% end %>
 
-  <% if phase.subscribable? && projekt_feature?(phase.projekt, "sidebar.show_notification_subscription_toggler") %>
-    <div class="phase-subscription">
-      <%= render "custom/projekts/partials/phase_subscription", phase: phase %>
-    </div>
-  <% end %>
   <% if helpers.show_admin_controls_for_projekt?(phase.projekt) %>
     <div class="projekt-phase--actions">
       <div class="projekt-phase--actions-first-block d-flex">

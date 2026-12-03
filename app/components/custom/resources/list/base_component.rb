@@ -2,6 +2,7 @@
 
 class Resources::List::BaseComponent < ApplicationComponent
   DEFAULT_VIEW_COOKIE = "wide_resources"
+  VIEW_MODES = %w[list tiles].freeze
 
   renders_one :toolbar, ->(**options) { Resources::List::ToolbarComponent.new(wide: wide?, **options) }
   renders_one :items

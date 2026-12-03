@@ -34,7 +34,10 @@
       <div class="main-column">
         <% if rich_text_present.call(@municipal_plan.short_description) %>
           <div class="new-card main-content-card municipal-plan-block municipal-plan-intro">
-            <h2 class="municipal-plan-block--eyebrow"><%= t("custom.municipal_plans.show.intro.title") %></h2>
+            <div class="municipal-plan-block--heading">
+              <span class="municipal-plan-block--icon" aria-hidden="true"><i class="fas fa-align-left"></i></span>
+              <h2 class="municipal-plan-block--title"><%= t("custom.municipal_plans.show.intro.title") %></h2>
+            </div>
             <div class="municipal-plan-block--text">
               <%= auto_link_already_sanitized_html municipal_plan_text(@municipal_plan.short_description) %>
             </div>
@@ -64,14 +67,7 @@
             </h2>
 
             <div class="new-card main-content-card municipal-plan-location--card">
-              <div class="municipal-plan-location--map not-print">
-                <%= render Shared::MapComponent.new(
-                  mappable: @municipal_plan,
-                  features: map_location.features_json_data
-                ) %>
-              </div>
-
-              <div class="municipal-plan-location--footer">
+              <div class="municipal-plan-location--head">
                 <span class="municipal-plan-location--icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
                 <div>
                   <h3 class="municipal-plan-location--label"><%= t("custom.municipal_plans.show.location.approximate") %></h3>
@@ -83,6 +79,13 @@
                     <% end %>
                   </p>
                 </div>
+              </div>
+
+              <div class="municipal-plan-location--map not-print">
+                <%= render Shared::MapComponent.new(
+                  mappable: @municipal_plan,
+                  features: map_location.features_json_data
+                ) %>
               </div>
             </div>
           </section>

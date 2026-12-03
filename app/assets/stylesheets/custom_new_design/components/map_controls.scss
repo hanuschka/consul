@@ -17,7 +17,10 @@
 
 $dt-map-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 3px 10px rgba(0, 0, 0, 0.16);
 
-body.custom-new-design .leaflet-container {
+// Where the look applies. The backend sets a root of its own (adm_map_controls.scss).
+$dt-map-root: "body.custom-new-design" !default;
+
+#{$dt-map-root} .leaflet-container {
   --dt-map-knob: 40px;
 
   @media (pointer: coarse), (max-width: $small-tablet-viewport-start) {
@@ -498,7 +501,7 @@ body.custom-new-design .leaflet-container {
 }
 
 // Where the controls sit on the maps of maps/leaflet.js.
-body.custom-new-design .map_location.map {
+#{$dt-map-root} .map_location.map {
   .leaflet-top.leaflet-right {
     display: grid;
     grid-template-columns: var(--dt-map-knob) var(--dt-map-knob);
@@ -600,10 +603,11 @@ body.custom-new-design .map_location.map {
       padding: 0 40px 0 42px;
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E") 14px center / 18px 18px no-repeat !important;
       border-radius: calc(var(--dt-map-knob) / 2);
-      font-size: 15px;
+      font-size: 16px;
       color: var(--dt-ink, #1b1f24);
 
-      // With a mouse the size of the hints; a finger keeps the larger one.
+      // With a mouse the size of the hints. Under a finger 16px: below that, phones
+      // zoom into the page as soon as the field is entered.
       @media (hover: hover) and (pointer: fine) {
         font-size: 14px;
       }
@@ -661,7 +665,7 @@ body.custom-new-design .map_location.map {
 }
 
 // A map to draw on: one column at the right edge (custom/map_tool_column.js).
-body.custom-new-design .map_location.map.dt-map-one-column {
+#{$dt-map-root} .map_location.map.dt-map-one-column {
   .leaflet-top.leaflet-right {
     display: flex;
     flex-direction: column;
@@ -1027,5 +1031,21 @@ body.custom-new-design .map_location.map.dt-map-one-column {
     .dt-map-tools.-draw.-open .dt-map-tools-sign {
       filter: none;
     }
+  }
+}
+
+// A map to draw on is a field of its form. Frame and height are those of the proposal form,
+// in every module (budget investments, deficiency reports, ideas, offers, points of interest).
+// The larger view (.expanded) keeps the height of the window.
+body.custom-new-design main .map_location.map[data-editable="true"] {
+  border: 1px solid var(--dt-field-border, #8a94a0);
+  border-radius: var(--dt-field-radius, 10px);
+  box-shadow: var(--dt-field-shadow, 0 1px 2px rgba(27, 31, 36, 0.08));
+  overflow: hidden;
+}
+
+@media (min-width: 851px) {
+  body.custom-new-design main .map_location.map[data-editable="true"]:not(.expanded) {
+    height: 440px;
   }
 }

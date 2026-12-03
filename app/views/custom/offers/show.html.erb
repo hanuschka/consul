@@ -149,9 +149,11 @@
               <% end %>
 
               <% if map_location.present? %>
-                <div class="municipal-plan-location--map not-print">
-                  <%= render Shared::MapComponent.new(
-                    mappable: @offer,
+                <div class="municipal-plan-location--map">
+                  <%= render ResourcePage::PlaceComponent.new(
+                    resource: @offer,
+                    framed: false,
+                    heading: false,
                     features: map_location.features_json_data
                   ) %>
                 </div>

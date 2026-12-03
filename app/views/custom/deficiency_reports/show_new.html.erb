@@ -53,12 +53,10 @@
         </div>
 
         <% if @deficiency_report.map_location.present? %>
-          <div class="margin-bottom not-print">
-            <%= render Shared::MapComponent.new(
-              mappable: @deficiency_report,
-              features: @deficiency_report.map_location.features_json_data
-            ) %>
-          </div>
+          <%= render ResourcePage::PlaceComponent.new(
+            resource: @deficiency_report,
+            features: @deficiency_report.map_location.features_json_data
+          ) %>
         <% end %>
 
         <div id="comments" class="footer-anchor">

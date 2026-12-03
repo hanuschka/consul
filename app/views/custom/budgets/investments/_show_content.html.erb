@@ -105,13 +105,16 @@
           </div>
         <% end %>
 
-        <% if @investment.map_location.present? %>
+        <%# A pin of the Masterportal brings its own block of properties; there the map stays as it was. %>
+        <% if @investment.map_location.present? && @investment.masterportal_pin.present? %>
           <div class="margin-bottom not-print">
             <%= render Shared::MapComponent.new(
               mappable: @investment,
               masterportal_focus_view: true
             ) %>
           </div>
+        <% elsif @investment.map_location.present? %>
+          <%= render ResourcePage::PlaceComponent.new(resource: @investment, masterportal_focus_view: true) %>
         <% end %>
 
         <% if @investment.video_url.present? && !projekt_phase_feature?(@investment.projekt_phase, "resource.show_video_as_link") %>

@@ -44,12 +44,10 @@
         </div>
 
         <% if @idea.map_location.present? %>
-          <div class="margin-bottom not-print">
-            <%= render Shared::MapComponent.new(
-              mappable: @idea,
-              features: @idea.map_location&.features_json_data
-            ) %>
-          </div>
+          <%= render ResourcePage::PlaceComponent.new(
+            resource: @idea,
+            features: @idea.map_location&.features_json_data
+          ) %>
         <% end %>
 
         <div id="comments" class="footer-anchor">

@@ -14,6 +14,9 @@
   // The map itself is set up in maps/leaflet.js, which calls this once its tools exist.
   // The look lives in custom_new_design/components/map_controls.scss.
 
+  // Where the knobs of the redesigned pages are in use: on the pages of the citizens and
+  // in the backend (/adm, which loads them through adm_map_controls.js).
+  const PAGES = ".custom-new-design, .kern-light";
   const SEARCH_LABEL = "Adresse suchen";
   const SEARCH_CLOSE_LABEL = "Suche schließen";
   const SEARCH_RESET_LABEL = "Suche zurücksetzen";
@@ -483,13 +486,20 @@
       };
 
       document.addEventListener("pointerdown", onPress, true);
+      this.onPress = onPress;
+    }
+
+    // The map is taken down while its element stays in the page: the backend changes
+    // the map library in place.
+    release() {
+      document.removeEventListener("pointerdown", this.onPress, true);
     }
   }
 
   App.MapToolColumn = {
     applies(controller) {
       return Boolean(controller.editable) &&
-        document.body.classList.contains("custom-new-design") &&
+        document.body.matches(PAGES) &&
         controller.element.classList.contains("map_location");
     },
 

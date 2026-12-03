@@ -25,7 +25,7 @@
 }
 
 // While the larger view of the map is open the page behind it stays where it is.
-html:has(body.custom-new-design main.dt-detail .dt-detail-place .map_location.map.expanded) {
+html:has(body.custom-new-design main .dt-detail-place .map_location.map.expanded) {
   overflow: hidden;
 }
 
@@ -235,9 +235,32 @@ body.custom-new-design main.dt-detail {
   }
 
   // The place of the entry closes the sheet: a strip from edge to edge, flush with the
-  // lower edge. A map needs no name; searching and finding oneself wait in the full view.
+  // lower edge.
   .dt-detail-place {
     border-top: 1px solid var(--dt-line, #dde1e6);
+  }
+}
+
+// The strip of the map. It closes the sheet of a proposal and stands on the detail pages
+// of the other modules as a card of its own (ResourcePage::PlaceComponent) or inside the
+// card of the place (plans, offers). A map needs no name; searching and finding oneself
+// wait in the full view.
+body.custom-new-design main {
+  .dt-detail-place {
+    --dt-detail-band: 320px;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      --dt-detail-band: 210px;
+    }
+  }
+
+  .dt-detail-place.-alone {
+    margin-bottom: 20px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06);
   }
 
   .dt-detail-place .map_location.map:not(.expanded) {
@@ -393,7 +416,9 @@ body.custom-new-design main.dt-detail {
       line-height: 1.3;
     }
   }
+}
 
+body.custom-new-design main.dt-detail {
   // What follows the sheet (comments, notifications, milestones) belongs to the entry
   // and stays close to it.
   .proposal-resources-sections {

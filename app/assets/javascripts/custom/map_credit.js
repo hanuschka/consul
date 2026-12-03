@@ -9,6 +9,9 @@
   // The map itself is set up in maps/leaflet.js, which calls this once the map exists.
   // The look lives in custom_new_design/components/map_controls.scss.
 
+  // Where the knobs of the redesigned pages are in use: on the pages of the citizens and
+  // in the backend (/adm, which loads them through adm_map_controls.js).
+  const PAGES = ".custom-new-design, .kern-light";
   const LABEL = "Quellenangabe der Karte";
   const STAY = 5000;
 
@@ -147,7 +150,7 @@
   App.MapCredit = {
     applies(controller) {
       return Boolean(controller.map.attributionControl) &&
-        document.body.classList.contains("custom-new-design");
+        document.body.matches(PAGES);
     },
 
     setup(controller) {

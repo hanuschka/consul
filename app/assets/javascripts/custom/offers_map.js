@@ -184,7 +184,7 @@
 
     leaflet: {
       create: function(entry, settings, markers) {
-        var map = L.map(entry.container, { gestureHandling: true, zoomControl: true });
+        var map = L.map(entry.container, { gestureHandling: true, zoomControl: false });
         var bounds = settings.bounds;
 
         entry.map = map;
@@ -206,6 +206,7 @@
 
         App.OffersMap.leaflet.baseLayer(settings.tileLayer).addTo(map);
         App.OffersMap.leaflet.addMarkers(map, markers, settings);
+        App.MapDress.apply(entry.container, map);
       },
 
       baseLayer: function(item) {

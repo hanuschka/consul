@@ -55,11 +55,14 @@ export default class extends Controller {
 
     this.map = L.map(this.element, {
       scrollWheelZoom: false,
-      zoomControl: true,
+      zoomControl: false,
       maxZoom: zoomLimits.MAX
     }).setView(center, zoom)
 
     window.App.MapTiles.standardLayer().addTo(this.map)
+
+    // Zoom knobs, credits and hints as on every other map (adm_map_controls.js).
+    window.App.MapDress.apply(this.element, this.map)
 
     L.heatLayer(this.coordinatesValue, HEAT_OPTIONS).addTo(this.map)
 

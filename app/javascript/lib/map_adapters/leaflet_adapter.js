@@ -2,11 +2,52 @@ import BaseAdapter from "./base_adapter"
 import { loadLeaflet } from "../map_vendor_assets"
 import { getBrandColor, MapPopup, numberOrDefault } from "./map_utils"
 
+// The stock German texts of the drawing tools address the user informally ("Platziere …")
+// and speak of "Vertex", "Layer" and "Polyline". The same words as on the pages of the
+// citizens (app/assets/javascripts/maps/leaflet.js).
+const DRAWING_TEXTS = {
+  tooltips: {
+    placeMarker: "Marker per Klick platzieren",
+    firstVertex: "Ersten Punkt per Klick setzen",
+    continueLine: "Nächsten Punkt per Klick setzen",
+    finishLine: "Zum Abschließen den letzten Punkt noch einmal anklicken",
+    finishPoly: "Zum Abschließen den ersten Punkt anklicken",
+    finishRect: "Per Klick abschließen",
+    startCircle: "Mittelpunkt per Klick setzen",
+    finishCircle: "Kreis per Klick abschließen"
+  },
+  actions: {
+    finish: "Fertig",
+    cancel: "Abbrechen",
+    removeLastVertex: "Letzten Punkt entfernen"
+  },
+  buttonTitles: {
+    drawMarkerButton: "Marker setzen",
+    drawLineButton: "Linie zeichnen",
+    drawRectButton: "Rechteck zeichnen",
+    drawPolyButton: "Fläche zeichnen",
+    drawCircleButton: "Kreis zeichnen",
+    editButton: "Form bearbeiten",
+    cutButton: "Fläche ausschneiden",
+    rotateButton: "Form drehen"
+  }
+}
+
+const EXPAND_LABEL = "Karte vergrößern"
+const COLLAPSE_LABEL = "Karte verkleinern"
+const RESET_VIEW_LABEL = "Ansicht zurücksetzen"
+const LOCATE_LABEL = "Meine Position anzeigen"
+const SET_CENTER_LABEL = "Kartenmitte per Klick setzen"
+
 /**
  * Leaflet Map Adapter
  *
  * Implements the BaseAdapter interface for Leaflet maps.
  * Scripts are loaded asynchronously on first use.
+ *
+ * The knobs have the markup of the maps of the citizens (app/assets/javascripts/maps/leaflet.js),
+ * so that the same scripts (adm_map_controls.js) and the same look (adm_map_controls.scss)
+ * serve both.
  */
 export default class LeafletAdapter extends BaseAdapter {
   static searchCountryCodes = "de"
@@ -24,6 +65,8 @@ export default class LeafletAdapter extends BaseAdapter {
     this.masterportalDefaultIconUrl = options.masterportalDefaultIconUrl || null
     this.defaultFeatureColor = this.getDefaultFeatureColor(this.adminEditor)
     this.featuresLimit = options.featuresLimit || 1
+    this.editing = false
+    this.toolColumn = null
     this.clusterGroup = null
     this.deflateFeatures = null
     this._geojsonLegends = []
@@ -40,6 +83,7 @@ export default class LeafletAdapter extends BaseAdapter {
 
   destroy() {
     this.stopObservingContainerResize()
+    this.releaseControls()
 
     if (this._geojsonLegends) {
       this._geojsonLegends.forEach(legend => legend.remove())
@@ -92,34 +136,47 @@ export default class LeafletAdapter extends BaseAdapter {
     const ExpandControl = L.Control.extend({
       options: { position: "topright" },
 
-      onAdd(map) {
-        const container = L.DomUtil.create("div", "leaflet-bar leaflet-control")
-        const button = L.DomUtil.create("a", "leaflet-control-expand", container)
-        button.innerHTML = '<span class="material-symbols-outlined">fullscreen</span>'
-        button.href = "#"
-        button.title = "Vollbild-Modus"
-        button.role = "button"
+      onAdd() {
+        const container = L.DomUtil.create("div", "control-container")
+        const button = L.DomUtil.create("button", "control-button js-map-expand-toggle", container)
+        button.type = "button"
+
+        instance.expandButton = button
+        instance.updateExpandButton(false)
 
         L.DomEvent.disableClickPropagation(container)
-        L.DomEvent.on(button, "click", L.DomEvent.preventDefault)
-        L.DomEvent.on(button, "click", () => {
-          const mapContainer = instance.container
-          if (mapContainer.classList.contains("expanded")) {
-            mapContainer.classList.remove("expanded")
-            button.innerHTML = '<span class="material-symbols-outlined">fullscreen</span>'
-          } else {
-            mapContainer.classList.add("expanded")
-            button.innerHTML = '<span class="material-symbols-outlined">fullscreen_exit</span>'
-          }
-          map.invalidateSize()
-          instance.toggleControlVisibility()
-        })
+        L.DomEvent.on(button, "click", () => instance.toggleExpand())
 
         return container
       }
     })
 
     new ExpandControl().addTo(this.map)
+
+    // Esc leaves the larger view.
+    this._collapseOnEscape = (event) => {
+      if (event.key === "Escape" && this.container.classList.contains("expanded")) {
+        this.toggleExpand()
+      }
+    }
+    document.addEventListener("keydown", this._collapseOnEscape)
+  }
+
+  toggleExpand() {
+    const expanded = this.container.classList.toggle("expanded")
+
+    this.updateExpandButton(expanded)
+    this.map.invalidateSize()
+    this.toggleControlVisibility()
+  }
+
+  updateExpandButton(expanded) {
+    const label = expanded ? COLLAPSE_LABEL : EXPAND_LABEL
+    const sign = expanded ? "fa-compress" : "fa-expand"
+
+    this.expandButton.innerHTML = `<i class="fas ${sign}" aria-hidden="true"></i>`
+    this.expandButton.title = label
+    this.expandButton.setAttribute("aria-label", label)
   }
 
   addResetViewControl() {
@@ -130,15 +187,14 @@ export default class LeafletAdapter extends BaseAdapter {
       options: { position: "topright" },
 
       onAdd() {
-        const container = L.DomUtil.create("div", "leaflet-bar leaflet-control")
-        const button = L.DomUtil.create("a", "leaflet-control-reset-view", container)
-        button.innerHTML = '<span class="material-symbols-outlined">home</span>'
-        button.href = "#"
-        button.title = "Ansicht zurücksetzen"
-        button.role = "button"
+        const container = L.DomUtil.create("div", "control-container")
+        const button = L.DomUtil.create("button", "control-button leaflet-control-reset-view", container)
+        button.type = "button"
+        button.innerHTML = '<i class="fas fa-home" aria-hidden="true"></i>'
+        button.title = RESET_VIEW_LABEL
+        button.setAttribute("aria-label", RESET_VIEW_LABEL)
 
         L.DomEvent.disableClickPropagation(container)
-        L.DomEvent.on(button, "click", L.DomEvent.preventDefault)
         L.DomEvent.on(button, "click", () => {
           instance.map.setView(instance.initialCenter, instance.initialZoom, { animate: true })
         })
@@ -151,16 +207,82 @@ export default class LeafletAdapter extends BaseAdapter {
   }
 
   toggleControlVisibility() {
-    const controls = [
-      this.container.querySelector(".leaflet-control-layers"),
-      this.container.querySelector(".leaflet-control-locate"),
-      this.container.querySelector(".leaflet-control-geosearch")
-    ]
+    const layers = this.container.querySelector(".leaflet-control-layers")
+    const locate = this.container.querySelector(".leaflet-control-locate")
+    const search = this.container.querySelector(".leaflet-control-container > .leaflet-control-geosearch")
 
-    const isSmall = this.container.offsetWidth < 700
+    const narrow = this.container.offsetWidth < 700
+
+    // The column of a map to draw on keeps "Meine Position" on a narrow map and folds
+    // the address search into a knob there.
+    const controls = this.toolColumn ? [layers] : [layers, locate, search]
+
     controls.forEach(control => {
-      if (control) control.style.display = isSmall ? "none" : ""
+      if (control) control.style.display = narrow ? "none" : ""
     })
+
+    if (this.toolColumn) this.toolColumn.fit(narrow)
+  }
+
+  // The knobs of the redesigned pages (adm_map_controls.js): on a map to draw on every
+  // control stands in one column and the tools fold into a knob per group, the credits
+  // fold into a knob, and the knobs are named by hint cards. Called once every control
+  // is on the map.
+  arrangeControls() {
+    const look = window.App || {}
+    const controller = { element: this.container, map: this.map, editable: this.editing }
+
+    if (look.MapToolColumn && look.MapToolColumn.applies(controller)) {
+      this.toolColumn = look.MapToolColumn.setup(controller)
+      this.placeSetCenterControl()
+    }
+
+    this.toggleControlVisibility()
+    this.watchContainerWidth()
+
+    if (look.MapCredit && look.MapCredit.applies(controller)) {
+      controller.credit = look.MapCredit.setup(controller)
+    }
+
+    if (look.MapHints && look.MapHints.applies(controller)) {
+      look.MapHints.setup(controller)
+    }
+  }
+
+  // A map in a tab or a folded section is set up before it has a width.
+  watchContainerWidth() {
+    if (typeof ResizeObserver === "undefined" || this._widthObserver) return
+
+    this._widthObserver = new ResizeObserver(() => {
+      if (this.map && this.container.offsetWidth > 0) this.toggleControlVisibility()
+    })
+    this._widthObserver.observe(this.container)
+  }
+
+  // The element of the map stays in the page when the map library is changed: nothing
+  // of the knobs stays behind on it.
+  releaseControls() {
+    if (this._collapseOnEscape) {
+      document.removeEventListener("keydown", this._collapseOnEscape)
+      this._collapseOnEscape = null
+    }
+
+    if (this._widthObserver) {
+      this._widthObserver.disconnect()
+      this._widthObserver = null
+    }
+
+    if (this.toolColumn) {
+      this.toolColumn.release()
+      this.toolColumn = null
+    }
+
+    if (!this.container) return
+
+    this.container.classList.remove(
+      "expanded", "dt-map-one-column", "dt-map-narrow", "dt-map-search-open", "dt-map-drawing"
+    )
+    this.container.querySelectorAll(":scope > .dt-map-hint").forEach(card => card.remove())
   }
 
   // ===========================================================================
@@ -364,19 +486,19 @@ export default class LeafletAdapter extends BaseAdapter {
   addLocateControl() {
     const L = window.L
 
-    L.control.locate({
-      icon: "material-symbols-outlined",
-      iconLoading: "material-symbols-outlined",
-      iconElementTag: "span",
-      createButtonCallback: (container, options) => {
-        const link = L.DomUtil.create("a", "leaflet-bar-part leaflet-bar-part-single", container)
-        link.title = options.strings.title
-        const icon = L.DomUtil.create(options.iconElementTag, options.icon, link)
-        icon.textContent = "my_location"
-        return { link, icon }
-      },
-      strings: { title: "Meine Position anzeigen" }
+    // The plugin's own waiting sign needs its stylesheet, which is not loaded: without
+    // a sign of ours the button would be empty while the position is being looked up.
+    const control = L.control.locate({
+      icon: "fa fa-map-marker",
+      iconLoading: "fa fa-spinner fa-spin",
+      strings: { title: LOCATE_LABEL }
     }).addTo(this.map)
+
+    const link = control.getContainer().querySelector("a")
+    if (link) {
+      link.setAttribute("aria-label", LOCATE_LABEL)
+      link.querySelector(".fa")?.setAttribute("aria-hidden", "true")
+    }
   }
 
   addSearchControl() {
@@ -686,11 +808,19 @@ export default class LeafletAdapter extends BaseAdapter {
       rotateMode: enableShapes
     })
 
+    // Marker drawing is switched on from the start, so its "Abbrechen" action would be
+    // on screen before anything has been started. Esc, the button itself and the
+    // selection mode still leave the drawing mode.
+    this.map.pm.Toolbar.changeActionsOfControl("drawMarker", [])
+
     this.map.pm.enableDraw("Marker")
 
     this.addClearMapControl()
     this.addCustomDragModeControl(enableShapes)
+    this.labelEditingControls()
     this.setupNewFeatureListeners()
+
+    this.editing = true
 
     if (this.featuresLimit > 1) {
       this.showFeatureLimitHint(this.featuresLimit)
@@ -721,7 +851,7 @@ export default class LeafletAdapter extends BaseAdapter {
       name: "customDragMode",
       className: "control-icon leaflet-pm-icon-custom-drag",
       block: "edit",
-      title: "Auswahl modus",
+      title: "Auswahlmodus",
       disableGlobalEditMode: true
     })
 
@@ -733,6 +863,20 @@ export default class LeafletAdapter extends BaseAdapter {
     if (customDragButton) {
       editToolbar.insertBefore(customDragButton, editToolbar.firstChild)
     }
+  }
+
+  // The toolbar buttons are icon-only links; their name sits on the wrapping element,
+  // where neither screen readers nor keyboard users get it.
+  labelEditingControls() {
+    this.container.querySelectorAll(".leaflet-pm-toolbar .button-container").forEach(wrapper => {
+      const button = wrapper.querySelector(".leaflet-buttons-control-button")
+      const title = wrapper.getAttribute("title")
+
+      if (button && title) {
+        button.setAttribute("title", title)
+        button.setAttribute("aria-label", title)
+      }
+    })
   }
 
   addSetCenterControl() {
@@ -750,19 +894,20 @@ export default class LeafletAdapter extends BaseAdapter {
       options: { position: "topright" },
 
       onAdd(map) {
-        const container = L.DomUtil.create("div", "leaflet-bar leaflet-control leaflet-set-center-control")
-        const button = L.DomUtil.create("a", "leaflet-control-set-center", container)
-        button.innerHTML = '<span class="material-symbols-outlined">my_location</span>'
-        button.href = "#"
-        button.title = "Kartenmitte per Klick setzen"
-        button.role = "button"
+        const container = L.DomUtil.create("div", "control-container leaflet-set-center-control")
+        const button = L.DomUtil.create("button", "control-button leaflet-control-set-center", container)
+        button.type = "button"
+        button.innerHTML = '<i class="fas fa-crosshairs" aria-hidden="true"></i>'
+        button.title = SET_CENTER_LABEL
+        button.setAttribute("aria-label", SET_CENTER_LABEL)
+        button.setAttribute("aria-pressed", "false")
 
         instance.setCenterMode = false
 
         L.DomEvent.disableClickPropagation(container)
-        L.DomEvent.on(button, "click", L.DomEvent.preventDefault)
         L.DomEvent.on(button, "click", () => {
           instance.setCenterMode = !instance.setCenterMode
+          button.setAttribute("aria-pressed", String(instance.setCenterMode))
 
           if (instance.setCenterMode) {
             button.classList.add("active")
@@ -797,6 +942,7 @@ export default class LeafletAdapter extends BaseAdapter {
           // Exit set center mode
           instance.setCenterMode = false
           button.classList.remove("active")
+          button.setAttribute("aria-pressed", "false")
           map.getContainer().style.cursor = ""
         })
 
@@ -807,11 +953,16 @@ export default class LeafletAdapter extends BaseAdapter {
     const control = new SetCenterControl()
     control.addTo(this.map)
 
-    // Move the set center control right after the expand control
-    const expandControl = this.container.querySelector(".leaflet-control-expand")?.parentElement
+    this.placeSetCenterControl()
+  }
+
+  // The centre of the map belongs to its view: the knob stands after the first view.
+  placeSetCenterControl() {
+    const firstView = this.container.querySelector(".leaflet-control-reset-view")?.parentElement
     const setCenterControl = this.container.querySelector(".leaflet-set-center-control")
-    if (expandControl && setCenterControl) {
-      expandControl.after(setCenterControl)
+
+    if (firstView && setCenterControl) {
+      firstView.after(setCenterControl)
     }
   }
 
@@ -866,7 +1017,7 @@ export default class LeafletAdapter extends BaseAdapter {
   }
 
   configureGeoman() {
-    this.map.pm.setLang("de")
+    this.map.pm.setLang("de", DRAWING_TEXTS, "de")
     this.map.pm.setGlobalOptions({
       markerStyle: {
         icon: this.createMarkerIcon(this.defaultFeatureColor)

@@ -25,11 +25,12 @@
 
       const map = L.map(container, {
         gestureHandling: true,
-        zoomControl: true,
+        zoomControl: false,
         maxZoom: zoomLimits.MAX
       }).setView(center, zoom);
 
       App.MapTiles.standardLayer().addTo(map);
+      App.MapDress.apply(container, map);
 
       const boostedCoordinates = coordinates.map((coord) => {
         return [coord[0], coord[1], 1];

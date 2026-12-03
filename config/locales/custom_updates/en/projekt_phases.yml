@@ -97,7 +97,8 @@ en:
         unavailable: The survey is currently unavailable. Please try again later.
         no_answers: Please select at least one answer.
         missing_required: Please answer all required questions.
-        submit_failed: Your answer could not be saved. Please try again later.
+        submit_failed: Your answer could not be saved just now. Your entries are still here, please send them again.
+        survey_changed: The survey has just been changed. Please check your answers and send them again.
         access_code_label: Your participation code (8 digits from 1 to 5)
         access_code_required: Please enter your participation code.
         access_code_invalid: This participation code is invalid or has already been used.

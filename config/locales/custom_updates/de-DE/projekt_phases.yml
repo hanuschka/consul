@@ -97,7 +97,8 @@ de:
         unavailable: Die Umfrage ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.
         no_answers: Bitte wählen Sie mindestens eine Antwort aus.
         missing_required: Bitte beantworten Sie alle Pflichtfragen.
-        submit_failed: Ihre Antwort konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.
+        submit_failed: Ihre Antwort konnte gerade nicht gespeichert werden. Ihre Eingaben sind noch da, bitte senden Sie sie noch einmal.
+        survey_changed: Die Umfrage wurde gerade geändert. Bitte prüfen Sie Ihre Antworten und senden Sie sie noch einmal.
         access_code_label: Ihr Teilnahmecode (8 Ziffern von 1 bis 5)
         access_code_required: Bitte geben Sie Ihren Teilnahmecode ein.
         access_code_invalid: Dieser Teilnahmecode ist ungültig oder wurde schon verwendet.

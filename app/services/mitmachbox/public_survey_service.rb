@@ -1,5 +1,7 @@
 class Mitmachbox::PublicSurveyService
-  CACHE_TTL = 5.minutes
+  # Short, because changes on the platform (publishing, schedule, closing)
+  # do not expire it; a refused submission expires it at once.
+  CACHE_TTL = 1.minute
 
   def self.call(projekt_phase)
     new(projekt_phase).call

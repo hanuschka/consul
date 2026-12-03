@@ -430,6 +430,67 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
     end
   end
 
+  context "when the platform refuses the answers or does not answer" do
+    before do
+      survey["questions"][0]["options"] << { "id" => 12, "label" => "Etwas anderes", "open_answer" => true }
+      login_as(user)
+    end
+
+    def submit_with_texts(answers, texts)
+      post mitmachbox_response_projekt_phase_path(projekt_phase),
+           params: { mitmachbox_answers: answers, mitmachbox_open_answers: texts }
+    end
+
+    def expect_answers_kept
+      follow_redirect!
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("#mitmachbox_question_1_option_12")["checked"]).to be_present
+      expect(page.at_css("#mitmachbox_question_2_option_21")["checked"]).to be_present
+      expect(page.at_css("#mitmachbox_question_2_option_20")["checked"]).to be_nil
+      expect(page.at_css("textarea[name='mitmachbox_open_answers[12]']").text.strip).to eq("Mehr Sitzplätze")
+    end
+
+    # Built lazily: the error classes share lib/mitmachbox/error.rb, which is
+    # only autoloaded once Mitmachbox::Error is referenced.
+    {
+      "a timeout" => -> { Mitmachbox::ConnectionError.new("execution expired") },
+      "a survey closed meanwhile (422)" => -> { Mitmachbox::ValidationError.new(http_status: 422) },
+      "a platform error (500)" => -> { Mitmachbox::ApiError.new(http_status: 500) }
+    }.each do |label, error|
+      it "keeps the answers after #{label} and fetches the survey afresh" do
+        allow(Mitmachbox::SubmitWebResponseService).to receive(:call).and_raise(error.call)
+        expect(Mitmachbox::PublicSurveyService).to receive(:expire!).with(projekt_phase.mitmachbox_survey_id)
+
+        submit_with_texts({ "1" => "12", "2" => "21" }, { "12" => "Mehr Sitzplätze" })
+
+        expect(flash_alert).to eq(phase_t("submit_failed"))
+        expect(MitmachboxParticipation.count).to eq(0)
+        expect_answers_kept
+      end
+    end
+
+    it "says the survey changed and keeps the answers when a new version was published meanwhile (409)" do
+      allow(Mitmachbox::SubmitWebResponseService).to receive(:call)
+        .and_raise(Mitmachbox::ConflictError.new(http_status: 409, api_code: "version_superseded"))
+
+      submit_with_texts({ "1" => "12", "2" => "21" }, { "12" => "Mehr Sitzplätze" })
+
+      expect(flash_alert).to eq(phase_t("survey_changed"))
+      expect_answers_kept
+    end
+
+    it "keeps the answers when a required question is missing" do
+      expect(Mitmachbox::SubmitWebResponseService).not_to receive(:call)
+
+      submit_with_texts({ "2" => "21" }, {})
+
+      expect(flash_alert).to eq(phase_t("missing_required"))
+      follow_redirect!
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("#mitmachbox_question_2_option_21")["checked"]).to be_present
+    end
+  end
+
   context "with Teilnahmecodes" do
     before do
       survey["duplicate_protection"] = "codes"

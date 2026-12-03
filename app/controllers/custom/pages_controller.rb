@@ -518,8 +518,8 @@ class PagesController < ApplicationController
       @mitmachbox_confirmation_hint = mitmachbox_confirmation_hint
     end
 
-    # The answers of a submission refused over its Teilnahmecode
-    # (MitmachboxResponsesController#refuse_code), shown once.
+    # The answers of a refused or failed submission
+    # (MitmachboxResponsesController#keep_answers), shown once.
     def take_mitmachbox_draft
       draft = session[:mitmachbox_draft]
       return unless draft.is_a?(Hash) && draft["phase_id"] == @projekt_phase.id

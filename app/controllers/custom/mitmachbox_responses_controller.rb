@@ -10,6 +10,11 @@ class MitmachboxResponsesController < ApplicationController
   # measured as serialized JSON (escaping of & < > " inflates a text up to
   # sixfold), so the cookie never overflows; choices are always kept.
   DRAFT_TEXT_BYTES = 1500
+  # Refusals with their own message; every other error reads submit_failed.
+  SUBMIT_REFUSALS = {
+    "access_code_required" => "access_code_required",
+    "version_superseded" => "survey_changed"
+  }.freeze
 
   def create
     @projekt_phase = ProjektPhase.find(params[:id])
@@ -45,7 +50,7 @@ class MitmachboxResponsesController < ApplicationController
     answers = path.on_path(submitted_answers(survey))
 
     if missing_required_questions(survey, answers, path).any?
-      return redirect_to(footer_path, alert: mitmachbox_t("missing_required"))
+      return keep_answers("missing_required", answers)
     end
 
     if answers.empty?
@@ -55,8 +60,8 @@ class MitmachboxResponsesController < ApplicationController
     access_code = nil
     if survey["duplicate_protection"] == "codes"
       access_code = params[:access_code].to_s.gsub(/\s/, "")
-      return refuse_code("access_code_required", answers) if access_code.empty?
-      return refuse_code("access_code_throttled", answers) if access_code_throttle.blocked?
+      return keep_answers("access_code_required", answers) if access_code.empty?
+      return keep_answers("access_code_throttled", answers) if access_code_throttle.blocked?
     end
 
     submit(survey, answers, access_code)
@@ -79,19 +84,19 @@ class MitmachboxResponsesController < ApplicationController
     rescue Mitmachbox::Error => e
       if access_code && ACCESS_CODE_REFUSALS.include?(e.api_code)
         access_code_throttle.record_failure!
-        return refuse_code("access_code_invalid", answers)
+        return keep_answers("access_code_invalid", answers)
       end
-      # Anything else, including a code demanded where the cached survey had
-      # no codes yet: fetch the survey afresh for the next render.
+      # Anything else (a timeout, a new version or a closed survey since the
+      # form was cached, a code demanded where the cached survey had none):
+      # fetch the survey afresh for the next render and keep the answers, so
+      # sending again is one click.
       Mitmachbox::PublicSurveyService.expire!(@projekt_phase.mitmachbox_survey_id)
-      return refuse_code("access_code_required", answers) if e.api_code == "access_code_required"
-
-      redirect_to footer_path, alert: mitmachbox_t("submit_failed")
+      keep_answers(SUBMIT_REFUSALS.fetch(e.api_code, "submit_failed"), answers)
     end
 
     # Back to the form with the answers kept (read once by the footer, see
     # PagesController#set_mitmachbox_phase_footer_tab_variables).
-    def refuse_code(key, answers)
+    def keep_answers(key, answers)
       session[:mitmachbox_draft] = draft(answers)
       redirect_to footer_path, alert: mitmachbox_t(key)
     end

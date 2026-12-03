@@ -94,6 +94,16 @@ describe Mitmachbox::PublicSurveyService do
     Mitmachbox::PublicSurveyService.call(projekt_phase)
   end
 
+  it "fetches the survey afresh after a minute, so changes on the platform show soon" do
+    Mitmachbox::PublicSurveyService.call(projekt_phase)
+
+    travel 61.seconds do
+      expect(surveys).to receive(:find).and_return(survey)
+      expect(versions).to receive(:find).and_return(version_detail)
+      Mitmachbox::PublicSurveyService.call(projekt_phase)
+    end
+  end
+
   it "returns nil when the survey has no published version" do
     allow(surveys).to receive(:find).and_return(survey.merge("current_version" => nil))
 

@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
-# The few fields of an account a restriction of a phase asks for (postcode, date of birth),
-# filled in where the citizen wants to take part (the window of Polls::GateComponent).
-# Only what the account has left empty is written: what is there changes through the
-# verification, which checks it.
+# What an account lacks, filled in where the citizen stands (Users::MissingDataFormComponent):
+# under a poll the postcode and the date of birth a restriction of the phase asks for, on
+# "Mein Konto" also the name and the address.
+# Only what the account has left empty is written: what is there changes through the form
+# "Daten aktualisieren" and the verification, which checks it.
 class Users::MissingDataForm
   include ActiveModel::Model
 
@@ -13,8 +14,12 @@ class Users::MissingDataForm
   # 27 3 1985, 27/03/1985, 27031985 from a number pad, and 1985-03-27 as a browser fills it in.
   DATE_DAY_FIRST = [/\A(\d{1,2})[.\/\-\s,]+(\d{1,2})[.\/\-\s,]+(\d{4})\z/, /\A(\d{2})(\d{2})(\d{4})\z/].freeze
   DATE_YEAR_FIRST = /\A(\d{4})-(\d{1,2})-(\d{1,2})\z/
+  # Plain text fields with the most they take.
+  TEXT_FIELDS = { first_name: 120, last_name: 120, street_name: 120, street_number: 20, city_name: 120 }.freeze
+  # "12a" is the house number 12 with the addition a, which the account keeps apart.
+  NUMBER_WITH_ADDITION = /\A(\d+)\s*([[:alpha:]].*)\z/
 
-  attr_accessor :user, :plz, :birth_date
+  attr_accessor :user, :plz, :birth_date, *TEXT_FIELDS.keys
 
   validate :something_given
   validate :plz_format, if: -> { fill?(:plz) && plz.present? }
@@ -45,7 +50,7 @@ class Users::MissingDataForm
   private
 
     def attributes_to_fill
-      attributes = {}
+      attributes = text_attributes
 
       if fill?(:plz) && plz.present?
         attributes[:plz] = plz.strip
@@ -54,6 +59,22 @@ class Users::MissingDataForm
       attributes[:date_of_birth] = date_of_birth.in_time_zone.to_datetime if fill?(:date_of_birth) && date_of_birth
 
       attributes
+    end
+
+    def text_attributes
+      attributes = TEXT_FIELDS.each_with_object({}) do |(field, limit), given|
+        text = public_send(field).to_s.squish.first(limit)
+        given[field] = text if fill?(field) && text.present?
+      end
+
+      split_street_number(attributes)
+    end
+
+    def split_street_number(attributes)
+      parts = attributes[:street_number].to_s.match(NUMBER_WITH_ADDITION)
+      return attributes unless parts && fill?(:street_number_extension)
+
+      attributes.merge(street_number: parts[1], street_number_extension: parts[2])
     end
 
     def something_given

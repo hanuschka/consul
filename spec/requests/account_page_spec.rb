@@ -260,9 +260,45 @@ describe "Account page", type: :request do
         expect(open.first.text.squish)
           .to eq("#{I18n.t("custom.account.show.state.missing", fields: missing)} #{I18n.t("custom.account.show.state.add")}")
         expect(open.first["href"]).to eq(verification_path)
+        expect(open.first["class"].split).to include("js-poll-gate-open")
+        expect(open.first["aria-haspopup"]).to eq("dialog")
+        expect(open.last["class"].split).not_to include("js-poll-gate-open")
         expect(open.last.text.squish)
           .to eq("#{I18n.t("custom.account.show.not_verified_account")} #{I18n.t("custom.account.show.state.verify")}")
         expect(open.last["href"]).to eq(verification_path)
+      end
+
+      it "open the window that asks for what is missing, and for nothing else" do
+        user.update_columns(date_of_birth: 30.years.ago, plz: nil, street_name: nil, street_number: nil,
+                            city_name: "Musterstadt")
+
+        get account_path
+
+        window = page.at_css("dialog.js-poll-gate#account-data-gate")
+        expect(window.css("input[type='text']").map { |input| input["name"] })
+          .to eq(%w[missing_data[street_name] missing_data[street_number] missing_data[plz]])
+        expect(window.at_css("input[name='return_to']")["value"]).to eq(account_path)
+        expect(page.css("dialog.js-poll-gate").size).to eq(1)
+      end
+
+      it "leave the address to the form where the instance keeps a register of addresses" do
+        create(:registered_address)
+        user.update_columns(first_name: nil, date_of_birth: 30.years.ago, plz: nil, street_name: nil,
+                            street_number: nil, city_name: nil)
+
+        get account_path
+
+        window = page.at_css("dialog.js-poll-gate#account-data-gate")
+        expect(window.css("input[type='text']").map { |input| input["name"] }).to eq(%w[missing_data[first_name]])
+        expect(window.at_css(".dt-poll-gate--note.-after a")["href"]).to eq(verification_path)
+
+        user.update_columns(first_name: "Anna")
+        get account_path
+
+        expect(page.at_css("dialog.js-poll-gate")).to be_nil
+        mark = page.at_css("a.users-profile-banner--state.-open")
+        expect(mark["class"].split).not_to include("js-poll-gate-open")
+        expect(mark["aria-haspopup"]).to be_nil
       end
 
       it "give the number where more than three things are missing" do
@@ -291,6 +327,7 @@ describe "Account page", type: :request do
         get account_path
 
         expect(page.css("a.users-profile-banner--state")).to be_empty
+        expect(page.at_css("dialog.js-poll-gate")).to be_nil
         expect(page.css("span.users-profile-banner--state.-ok").map { |s| s.text.squish })
           .to eq([I18n.t("custom.account.show.data_complete"), I18n.t("account.show.verified_account")])
       end
@@ -302,6 +339,7 @@ describe "Account page", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(page.css("a.users-profile-banner--state")).to be_empty
+        expect(page.at_css("dialog.js-poll-gate")).to be_nil
         expect(page.at_css(".users-profile-banner--state.-open").text.squish)
           .to eq(I18n.t("custom.account.show.data_missing"))
       end

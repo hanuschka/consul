@@ -62,13 +62,15 @@ class AccountController < ApplicationController
     end
   end
 
-  # The postcode or the date of birth a restriction asks for, sent from the page where the
-  # citizen wants to take part (Users::MissingDataForm). The window on that page asks for
-  # JSON and stays; without scripts the form leads back to the page.
+  # What the account lacks, sent from the page where the citizen stands: the postcode or the
+  # date of birth a restriction asks for under a poll, name and address on "Mein Konto"
+  # (Users::MissingDataForm). The window on that page asks for JSON and stays; without
+  # scripts the form leads back to the page.
   def update_missing_data
     form = Users::MissingDataForm.new(missing_data_params.merge(user: @account))
 
     if form.save
+      check_completed_account
       flash[:notice] = t("custom.account.missing_data.saved")
 
       respond_to do |format|
@@ -183,7 +185,22 @@ class AccountController < ApplicationController
     end
 
     def missing_data_params
-      params.fetch(:missing_data, {}).permit(:plz, :birth_date).to_h.symbolize_keys
+      params.fetch(:missing_data, {})
+            .permit(:plz, :birth_date, :first_name, :last_name, :street_name, :street_number, :city_name)
+            .to_h.symbolize_keys
+    end
+
+    # Where the instance checks accounts against the register of residents, an account that
+    # has all its data now is checked right away, as after the form "Daten aktualisieren".
+    # A verified account stays as it is: the window only fills what was empty. The area the
+    # postcode gave stays where the check does not confirm the account.
+    def check_completed_account
+      return if Setting["feature.melderegister"].blank?
+      return if @account.verified? || !@account.data_complete?
+
+      geozone_id = @account.geozone_id
+      @account.reverify!
+      @account.update_columns(geozone_id: geozone_id) unless @account.verified?
     end
 
     # Back to where the form stood: a path of this platform, nothing else.

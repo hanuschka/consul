@@ -3,6 +3,17 @@ en:
     account:
       missing_data:
         saved: Your details have been saved.
+        window:
+          title: Add your details
+          text: These details are still missing in your account. You can also fill in only some of them.
+          address: "You choose your address in the form:"
+          address_link: Add address
+        fields:
+          first_name: First name
+          last_name: Last name
+          street_name: Street
+          street_number: House number
+          city_name: Town
         errors:
           blank: Please fill in the fields.
           plz: Please enter a postcode of five digits.

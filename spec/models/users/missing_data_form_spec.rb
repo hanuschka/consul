@@ -70,6 +70,33 @@ describe Users::MissingDataForm do
     expect(entry.errors.map(&:message)).to eq [I18n.t("verification.residence.new.error_not_allowed_age")]
   end
 
+  it "fills in the name and the address" do
+    entry = form(first_name: " Anna ", last_name: "Beispiel", street_name: "Am  Markt", street_number: "7",
+                 city_name: "Musterstadt")
+
+    expect(entry.save).to be true
+
+    user.reload
+    expect([user.first_name, user.last_name]).to eq %w[Anna Beispiel]
+    expect([user.street_name, user.street_number, user.street_number_extension]).to eq ["Am Markt", "7", nil]
+    expect(user.city_name).to eq "Musterstadt"
+  end
+
+  it "keeps the addition of a house number apart" do
+    expect(form(street_number: "12 a").save).to be true
+
+    expect([user.reload.street_number, user.street_number_extension]).to eq %w[12 a]
+  end
+
+  it "leaves a name and an address that are there" do
+    user.update_columns(first_name: "Anna", street_name: "Weg")
+
+    expect(form(first_name: "Eve", last_name: "Beispiel", street_name: "Gasse").save).to be true
+
+    user.reload
+    expect([user.first_name, user.last_name, user.street_name]).to eq %w[Anna Beispiel Weg]
+  end
+
   it "asks for something to save" do
     entry = form({})
 

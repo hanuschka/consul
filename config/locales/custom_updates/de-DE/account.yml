@@ -3,6 +3,17 @@ de:
     account:
       missing_data:
         saved: Ihre Angaben sind gespeichert.
+        window:
+          title: Angaben ergänzen
+          text: Diese Angaben fehlen noch in Ihrem Konto. Sie können auch nur einen Teil ausfüllen.
+          address: "Ihre Adresse wählen Sie im Formular aus:"
+          address_link: Adresse ergänzen
+        fields:
+          first_name: Vorname
+          last_name: Nachname
+          street_name: Straße
+          street_number: Hausnummer
+          city_name: Ort
         errors:
           blank: Bitte füllen Sie die Felder aus.
           plz: Bitte geben Sie eine Postleitzahl mit fünf Ziffern ein.

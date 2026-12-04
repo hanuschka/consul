@@ -6,13 +6,16 @@
 # where the account stands as marks.
 #
 # The marks follow the two settings of the backend (data completeness, verification). On
-# the own account the mark of missing data names the fields and leads to the form; on a
-# public profile it only says that data is missing, as before.
+# the own account the mark of missing data names the fields and opens the window in which
+# they are given (Users::MissingDataWindowComponent); on a public profile it only says that
+# data is missing, as before.
 class Users::ProfileBannerComponent < ApplicationComponent
   # What User#data_complete? asks for, in the order of the form.
   DATA_FIELDS = %i[first_name last_name date_of_birth street_name street_number plz city_name].freeze
   # Street, number and town are named as one: the address.
   ADDRESS_FIELDS = %i[street_name street_number city_name].freeze
+  # What an instance with a register of addresses takes from the register.
+  REGISTER_FIELDS = (ADDRESS_FIELDS + %i[plz]).freeze
   # So many missing things the mark names; with more it gives the number of fields.
   NAMED = 3
 
@@ -59,9 +62,40 @@ class Users::ProfileBannerComponent < ApplicationComponent
     end
   end
 
-  # Where the missing data is given: the form of the account where the instance has the
-  # extended registration, else the data match that the card "Verifizierung" leads to.
+  # What is given right on the page, in the window the mark opens: everything that is
+  # missing. Where the instance keeps a register of addresses the address is chosen from
+  # it in the form, so the window asks for the rest and points there.
+  def window_fields
+    @window_fields ||= address_register? ? missing_fields - REGISTER_FIELDS : missing_fields
+  end
+
+  def window?
+    own? && data_state? && window_fields.any?
+  end
+
+  # The way to the address where the window does not take it.
+  def address_path
+    complete_path if address_register? && (missing_fields & REGISTER_FIELDS).any?
+  end
+
+  def complete_link_options
+    return { class: "users-profile-banner--state -open" } unless window?
+
+    { class: "users-profile-banner--state -open js-poll-gate-open", aria: { haspopup: "dialog" } }
+  end
+
+  # Where the missing data is given without the window (no scripts, or only an address of
+  # the register is missing): the form of the account where the instance has the extended
+  # registration, else the data match that the card "Verifizierung" leads to.
   def complete_path
     @user.extended_registration? ? edit_details_account_path : verification_path
   end
+
+  private
+
+    def address_register?
+      return @address_register if defined?(@address_register)
+
+      @address_register = RegisteredAddress.any?
+    end
 end

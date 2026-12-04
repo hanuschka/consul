@@ -101,7 +101,7 @@
                 <span><%= t("custom.account.show.data_complete") %></span>
               </span>
             <% elsif own? %>
-              <%= link_to complete_path, class: "users-profile-banner--state -open" do %>
+              <%= link_to complete_path, **complete_link_options do %>
                 <span><%= missing_text %></span>
                 <span class="users-profile-banner--state-action"><%= t("custom.account.show.state.add") %></span>
               <% end %>
@@ -129,6 +129,10 @@
           </li>
         <% end %>
       </ul>
+    <% end %>
+
+    <% if window? %>
+      <%= render Users::MissingDataWindowComponent.new(fields: window_fields, address_path: address_path) %>
     <% end %>
 
     <%= render Shared::OfficialPositionBadgeComponent.new(user: @user) %>

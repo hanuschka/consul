@@ -11,6 +11,13 @@ User.class_eval do
   SORTING_OPTIONS = { id: "id", name: "username", email: "email", city_name: "city_name",
     created_at: "created_at", verified_at: "verified_at" }.freeze
 
+  def User.client_erased_personal_data
+    %i[
+      house_number location bam_street_id bam_unique_stamp
+      bam_letter_verification_code bam_letter_verification_code_sent_at
+    ]
+  end
+
   devise :database_authenticatable, :registerable, :confirmable, :recoverable, :rememberable,
          :timeoutable,
          :validatable, :omniauthable, :password_expirable, :secure_validatable,

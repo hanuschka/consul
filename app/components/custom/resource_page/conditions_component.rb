@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-# Who may take part, in the sheet of a detail page below the text: one line per condition
-# the phase of the entry sets (where one lives, the address, the age, a group), the account
+# Who may take part: one line per condition the phase of the entry sets (where one lives, the address, the age, a group), the account
 # it asks for, the time it runs and the area the project concerns. Only what is set is
 # listed; account and time always stand. It is read before one takes part (answers a poll,
 # supports a proposal), on a phone as on a wide screen, so that nobody starts who may not.
 #
-# The sheet (ResourcePage::SheetComponent) shows it for every entry that belongs to a phase;
-# entries without a phase have no conditions.
+# The side column (ResourcePage::AsideComponent) shows it below the support, for every entry
+# that belongs to a phase, so that the text of the entry stays undisturbed; entries without a
+# phase have no conditions. The poll page says it in its head, before the first question.
 class ResourcePage::ConditionsComponent < ApplicationComponent
   # So many streets the line names; the rest it counts.
   STREETS_LISTED = 6
@@ -17,9 +17,15 @@ class ResourcePage::ConditionsComponent < ApplicationComponent
 
   attr_reader :resource
 
-  def initialize(resource:, heading_level: 2)
+  # side: the slim form of the side column, one line below the other
+  def initialize(resource:, heading_level: 2, side: false)
     @resource = resource
     @heading_level = heading_level
+    @side = side
+  end
+
+  def classes
+    ["dt-detail-conditions", ("-side" if @side)]
   end
 
   # After the end nobody takes part any more.

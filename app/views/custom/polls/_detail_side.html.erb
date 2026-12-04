@@ -12,6 +12,7 @@
 <% detail.with_aside(
      resource: @poll,
      author: false,
+     conditions: false,
      share: { share_title: t("shared.share"), title: @poll.name, url: poll_url(@poll),
               description: @poll.name, mobile: @poll.name }
    ) do |aside| %>

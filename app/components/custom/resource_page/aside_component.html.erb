@@ -33,6 +33,8 @@
         </div>
       <% end %>
 
+      <%= render conditions if conditions? %>
+
       <% if module_area? %>
         <div class="dt-detail-module">
           <%= module_area %>

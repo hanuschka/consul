@@ -51,12 +51,11 @@ class ResourcePage::SheetComponent < ApplicationComponent
   # comments:       the entry has comments; on a phone a chip beside the topics leads there
   # author:         false where the page names nobody, although the entry has an author
   # image:          false where the module does not show images
-  # conditions:     false where the page says elsewhere who may take part, or nobody does
   # chips_label:    what the chips are, for who does not see them
   # text_title:     the heading of the text, for who does not see that it is the summary
   def initialize(resource:, date: nil, heading_level: 1, author_in_side: false, video: true,
                  place: false, map_options: {}, comments: false, author: true, image: true,
-                 conditions: true, chips_label: nil, text_title: nil)
+                 chips_label: nil, text_title: nil)
     @resource = resource
     @date = date
     @heading_level = heading_level
@@ -67,7 +66,6 @@ class ResourcePage::SheetComponent < ApplicationComponent
     @comments = comments
     @author = author
     @image = image
-    @conditions = conditions
     @chips_label = chips_label
     @text_title = text_title
   end
@@ -99,16 +97,6 @@ class ResourcePage::SheetComponent < ApplicationComponent
 
   def pills
     @pills ||= Resources::PillsComponent.new(resource: resource)
-  end
-
-  # Who may take part, below the text: for every entry that belongs to a phase.
-  def conditions
-    @conditions_part ||= ResourcePage::ConditionsComponent.new(resource: resource,
-                                                               heading_level: @heading_level + 1)
-  end
-
-  def conditions?
-    @conditions && resource.respond_to?(:projekt_phase)
   end
 
   def image?

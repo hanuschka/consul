@@ -1,4 +1,4 @@
-<section class="dt-detail-conditions" aria-labelledby="<%= title_id %>">
+<%= tag.section class: classes, aria: { labelledby: title_id } do %>
   <%= content_tag heading_tag, t("custom.shared.detail.conditions.title"), id: title_id, class: "dt-detail-conditions--title" %>
   <ul class="dt-detail-conditions--list">
     <% rows.each do |row| %>
@@ -8,4 +8,4 @@
       </li>
     <% end %>
   </ul>
-</section>
+<% end %>

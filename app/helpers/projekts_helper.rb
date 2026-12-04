@@ -1,5 +1,5 @@
 module ProjektsHelper
-  def breadcrumbs_links(base_projekt, divider = '/', home_page_link = true)
+  def breadcrumbs_links(base_projekt, divider = '/', home_page_link = true, landmark: true)
     divider_tag = content_tag(:span, " #{divider} ", class: 'breadcrumbs-divider', "aria-hidden": "true")
 
     items = []
@@ -22,6 +22,9 @@ module ProjektsHelper
     end
 
     list = content_tag(:ol, safe_join(list_items), class: 'breadcrumbs-list')
+    # Inside a card the path is no landmark: a list would carry one navigation per card.
+    return content_tag(:div, list, class: 'custom-breadcrumbs') unless landmark
+
     content_tag(:nav, list, class: 'custom-breadcrumbs', "aria-label": "Breadcrumb")
   end
 

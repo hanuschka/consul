@@ -1,4 +1,10 @@
 <aside class="sidebar">
+  <% if lead? %>
+    <section class="dt-detail-card dt-detail-lead">
+      <%= lead %>
+    </section>
+  <% end %>
+
   <% if action_card? %>
     <section class="dt-detail-card dt-detail-action">
       <% if show_author? %>
@@ -18,6 +24,12 @@
               <%= support %>
             </div>
           <% end %>
+        </div>
+      <% end %>
+
+      <% if module_area? %>
+        <div class="dt-detail-module">
+          <%= module_area %>
         </div>
       <% end %>
 

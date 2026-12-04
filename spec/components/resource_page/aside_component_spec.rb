@@ -20,6 +20,39 @@ describe ResourcePage::AsideComponent, type: :component do
     expect(page).to have_css(".dt-detail-action .dt-detail-share h2", text: I18n.t("proposals.show.share"))
   end
 
+  it "takes a card of the module itself in first, and what the module adds between support and sharing" do
+    render_inline(described_class.new(resource: report, share: share)) do |aside|
+      aside.with_lead { "where the poll stands" }
+      aside.with_support { "the support area" }
+      aside.with_module_area { "what the module adds" }
+    end
+
+    expect(page).to have_css("aside.sidebar > section.dt-detail-card.dt-detail-lead:first-child",
+                             text: "where the poll stands")
+    expect(page).to have_css(".dt-detail-lead + .dt-detail-action")
+    expect(page).to have_css(".dt-detail-action > .dt-detail-support + .dt-detail-module + .dt-detail-share")
+    expect(page).to have_css(".dt-detail-module", text: "what the module adds")
+    # Unlike the support it stays in the card on a phone.
+    expect(page).not_to have_css(".dt-detail-module .mobile-fixed-on-bottom-action")
+    expect(page).not_to have_css(".dt-detail-module .proposal-page--votes")
+  end
+
+  it "keeps the first card where only the module adds something, and names nobody where the page does not" do
+    render_inline(described_class.new(resource: report, author: false)) do |aside|
+      aside.with_module_area { "what the module adds" }
+    end
+
+    expect(page).to have_css(".dt-detail-action > .dt-detail-module:only-child")
+    expect(page).not_to have_css(".dt-detail-who")
+    expect(page).not_to have_css(".dt-detail-lead")
+  end
+
+  it "has no first card without an author, a support, an addition or sharing" do
+    render_inline(described_class.new(resource: report, author: false))
+
+    expect(page).not_to have_css(".dt-detail-action")
+  end
+
   it "offers no sharing where the module does not" do
     render_inline(described_class.new(resource: report))
 

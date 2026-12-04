@@ -39,6 +39,14 @@ describe Resources::ListItemComponent, type: :component do
     expect(page).not_to have_css(".image-credit-label")
   end
 
+  it "names the image once: the blurred copy behind it is decoration with an empty alt" do
+    render_tile
+
+    expect(page).to have_css("img.resource-image--main[alt]:not([alt=''])", count: 1)
+    expect(page).to have_css("img.resource-image--blur[alt=''][aria-hidden='true']", visible: :all, count: 1)
+    expect(page).not_to have_css("img:not([alt])", visible: :all)
+  end
+
   context "without a credit" do
     let(:credits) { nil }
 

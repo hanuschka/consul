@@ -10,8 +10,13 @@
 # A page hands in what its module offers; the order, the look and the conditions every module
 # shares (signed in, not a guest) live here.
 class ResourcePage::AsideComponent < ApplicationComponent
+  # A card of the module itself, above everything else (where a poll stands, for example).
+  renders_one :lead
   # The support area of the module: a button, a rating, a ballot or only a count.
   renders_one :support
+  # What the module adds to the first card, between the support and the sharing. Unlike the
+  # support it stays in the card on a phone.
+  renders_one :module_area
   # What the author may do with the entry: one row each, a sign in front. What takes the
   # entry away (danger) stands last in the page that hands it in. The word stays short;
   # who does not see the heading of the card hears it after the word.
@@ -42,8 +47,9 @@ class ResourcePage::AsideComponent < ApplicationComponent
   # documents:     the module shows attached documents
   # follow:        the phase offers to follow the entry
   # report:        the phase offers to report the entry
+  # author:        false where the page names nobody, although the entry has an author
   def initialize(resource:, date: nil, support_title: nil, share: nil, community: false,
-                 video_link: false, documents: false, follow: false, report: false)
+                 video_link: false, documents: false, follow: false, report: false, author: true)
     @resource = resource
     @date = date
     @support_title = support_title
@@ -53,10 +59,11 @@ class ResourcePage::AsideComponent < ApplicationComponent
     @documents = documents
     @follow = follow
     @report = report
+    @author = author
   end
 
   def show_author?
-    !resource.try(:submitted_anonymously?) && resource.try(:author).present?
+    @author && !resource.try(:submitted_anonymously?) && resource.try(:author).present?
   end
 
   def share?
@@ -64,7 +71,7 @@ class ResourcePage::AsideComponent < ApplicationComponent
   end
 
   def action_card?
-    show_author? || support? || share?
+    show_author? || support? || module_area? || share?
   end
 
   def community?

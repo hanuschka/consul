@@ -185,6 +185,17 @@ body.custom-new-design main.dt-detail {
     }
   }
 
+  // A link in this line is a target of its own: the padding makes it 24px tall
+  // (WCAG 2.5.8), the margin takes the same back, so the title keeps its place.
+  a.dt-detail-kicker {
+    margin: -4px 0 2px;
+    padding: 4px 0;
+  }
+
+  .dt-detail-kicker a {
+    padding: 4px 0;
+  }
+
   .dt-detail-title {
     margin: 0 0 16px;
     font-size: 32px;
@@ -1105,13 +1116,18 @@ body.custom-new-design main.dt-detail {
     }
 
     // The support leaves the card for the lower edge of the screen; what is left of the
-    // card (sharing) keeps the frame.
+    // card (what the module adds, sharing) keeps the frame, each part one of its own.
     .dt-detail-action {
       padding: 0;
       background: transparent;
       border: 0;
     }
 
+    .dt-detail-action > .dt-detail-module + .dt-detail-share {
+      margin-top: 16px;
+    }
+
+    .dt-detail-action > .dt-detail-module,
     .dt-detail-action > .dt-detail-share {
       margin-top: 0;
       padding: 16px 18px;

@@ -9,9 +9,11 @@ class ResourcePage::DetailComponent < ApplicationComponent
   renders_one :intro
   renders_one :aside, ResourcePage::AsideComponent
 
-  attr_reader :resource
+  attr_reader :resource, :html_class
 
-  def initialize(resource:)
+  # html_class: what a module adds to the frame, for the rules it keeps of its own
+  def initialize(resource:, html_class: nil)
     @resource = resource
+    @html_class = html_class
   end
 end

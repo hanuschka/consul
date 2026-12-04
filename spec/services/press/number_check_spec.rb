@@ -54,6 +54,35 @@ describe Press::NumberCheck do
     expect(unbacked("vom 13.10.2026 bis 02.11.2026", facts)).to eq(["13"])
   end
 
+  # The facts write a period in words, as the graphics do; an admin may still
+  # type its dates as digits in an edited text.
+  describe "a period written in words" do
+    it "backs its dates written as digits, with or without leading zeros" do
+      facts = { "zeitraum" => "12. Oktober bis 2. November 2026" }
+
+      expect(unbacked("vom 12.10.2026 bis 02.11.2026", facts)).to eq([])
+      expect(unbacked("vom 12.10.2026 bis 2.11.2026", facts)).to eq([])
+      expect(unbacked("vom 13.10.2026 bis 2.11.2026", facts)).to eq(%w[13 10])
+    end
+
+    it "takes month and year of the end for a start that leaves them out" do
+      facts = { "zeitraum" => "12. bis 30. November 2026" }
+
+      expect(unbacked("vom 12.11.2026 bis 30.11.2026", facts)).to eq([])
+      expect(unbacked("am 14.11.2026", facts)).to eq(%w[14 11])
+    end
+
+    it "backs one date and the open start or end of a period" do
+      expect(unbacked("am 2.11.2026", { "zeitraum" => "2. November 2026" })).to eq([])
+      expect(unbacked("seit 1.11.2026", { "zeitraum" => "ab 1. November 2026" })).to eq([])
+    end
+
+    it "does not take a numbered list item for a date" do
+      expect(unbacked("am 12.11.2026", { "text" => "Schritt 12. November ist kein Datum ohne Jahr" }))
+        .not_to eq([])
+    end
+  end
+
   it "compares decimals at one decimal place" do
     expect(unbacked("im Schnitt 3,5", { "schnitt" => 3.46 })).to eq([])
     expect(unbacked("im Schnitt 3,5", { "schnitt" => 3.4 })).to eq(["3,5"])

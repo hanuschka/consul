@@ -5,9 +5,10 @@
 #   Press::NumberCheck.new(facts).unbacked("1.240 Menschen, 81 %") # => ["81 %"]
 #
 # Fact numbers: every Numeric leaf of the facts plus every number written in a
-# String leaf or a hash key (a title „Linie 7“ backs a „7“). A date that
-# appears verbatim in a fact string ("12.10.2026") is removed from the text
-# before the check, so its parts are not read as numbers. Web addresses hold
+# String leaf or a hash key (a title „Linie 7“ backs a „7“). A date in the
+# text ("12.10.2026", "2.11.2026") that a fact string holds, as digits or in
+# words ("12. Oktober bis 2. November 2026"), is removed from the text before
+# the check, so its parts are not read as numbers. Web addresses hold
 # no figures: they are left out on both sides, so the digits of a link neither
 # back a number nor count as one.
 #
@@ -26,6 +27,13 @@ class Press::NumberCheck
   # stand before the sign.
   PERCENT_SUFFIX = /\A(?:[   ]?%|[   ]Prozent\b)/
   DATE = /(?<!\d)\d{1,2}\.\d{1,2}\.\d{4}(?!\d)/
+  MONTHS = %w[Januar Februar März April Mai Juni Juli August September Oktober November Dezember].freeze
+  MONTH = "(#{MONTHS.join('|')})".freeze
+  # "2. November 2026"
+  WORD_DATE = /(?<!\d)(\d{1,2})\.\s#{MONTH}\s(\d{4})(?!\d)/
+  # "12. bis 30. November 2026", "12. Oktober bis 2. November 2026": the start
+  # takes the month and year it leaves out from the end.
+  WORD_PERIOD = /(?<!\d)(\d{1,2})\.(?:\s#{MONTH})?(?:\s(\d{4}))?\sbis\s(\d{1,2})\.\s#{MONTH}\s(\d{4})(?!\d)/
   URL = %r{(?:\bhttps?://|\bwww\.)\S+}i
   # A web address without a scheme ("stadt.de/p/ab77"): its digits are no figures either.
   BARE_DOMAIN = %r{\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:de|com|org|net|eu|today|info|bayern|city)\b(?:/\S*)?}i
@@ -36,14 +44,14 @@ class Press::NumberCheck
     collect(facts)
     @strings.each { |string| @numbers.concat(self.class.numbers_in(self.class.without_links(string))) }
     @known = @numbers.to_set { |number| number.to_f.round(1) }
-    @dates = @strings.flat_map { |string| string.scan(DATE) }.uniq
+    @dates = @strings.flat_map { |string| self.class.dates_in(string) }.to_set
   end
 
   # The numbers in `text` the facts do not back, as written ("81 %", "3,5"),
   # each once, in order of appearance.
   def unbacked(text)
     text = self.class.without_links(text)
-    @dates.each { |date| text = text.gsub(date, " ") }
+    text = text.gsub(DATE) { |date| @dates.include?(self.class.digit_date(date)) ? " " : date }
     found = []
     text.scan(TOKEN) do
       match = Regexp.last_match
@@ -57,6 +65,25 @@ class Press::NumberCheck
   # `string` without its web addresses (with or without scheme).
   def self.without_links(string)
     string.to_s.gsub(URL, " ").gsub(BARE_DOMAIN, " ")
+  end
+
+  # The dates `string` holds, as [day, month, year], written as digits or in words.
+  def self.dates_in(string)
+    digits = string.scan(DATE).map { |date| digit_date(date) }
+    words = string.scan(WORD_DATE).map { |day, month, year| word_date(day, month, year) }
+    periods = string.scan(WORD_PERIOD).flat_map do |day, month, year, end_day, end_month, end_year|
+      [word_date(day, month || end_month, year || end_year), word_date(end_day, end_month, end_year)]
+    end
+    digits + words + periods
+  end
+
+  # "02.11.2026" -> [2, 11, 2026]
+  def self.digit_date(date)
+    date.split(".").map(&:to_i)
+  end
+
+  def self.word_date(day, month, year)
+    [day.to_i, MONTHS.index(month) + 1, year.to_i]
   end
 
   # Every number written in `string`, parsed.

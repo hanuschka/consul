@@ -23,7 +23,9 @@ class Press::TextDraft
   # Characters, spaces and the link included.
   KINDS = { "press_release" => 1800..2500, "amtsblatt" => 800..1200, "social_post" => 1..600 }.freeze
   FEATURES = KINDS.keys.to_h { |kind| [kind, "press.#{kind}"] }.freeze
-  DATE_FORMAT = "%d.%m.%Y".freeze
+  # The kind of participation as the text may name it, where the phase's own
+  # name says too little („Mitmachbox“ is also the usual phase title).
+  ART = { "ProjektPhase::MitmachboxPhase" => "Umfrage mit der Mitmachbox vor Ort" }.freeze
   REPAIR_NUMBERS = "Diese Zahlen stehen nicht im Material: %<numbers>s. Ersetze sie durch Zahlen aus dem Material " \
                    "oder lass sie weg.".freeze
 
@@ -78,6 +80,11 @@ class Press::TextDraft
     - keine Zusagen und Termine, außer sie stehen in so_geht_es_weiter; ist
       so_geht_es_weiter leer, nenne keine nächsten Schritte, keine Beschlüsse und
       keine Ankündigungen;
+    - erwähne nie das Material, diese Regeln oder fehlende Angaben, und erkläre nicht,
+      was sich aus den Zahlen nicht ableiten lässt; einzige Ausnahme ist der verlangte
+      Satz, dass die Beteiligung nicht repräsentativ ist;
+    - reicht das Material nicht für die verlangte Länge, schreibe kürzer, statt mit
+      Wiederholungen oder Erklärungen aufzufüllen;
     - keine Namen von Personen;
     - schreibe reinen Text ohne Markdown, ohne Sternchen und ohne Aufzählungszeichen.
   TEXT
@@ -263,8 +270,9 @@ class Press::TextDraft
         "Der Text hat #{german(length)} Zeichen. Er darf höchstens #{german(range.max)} Zeichen lang sein " \
           "(Leerzeichen#{' und Link' if kind == 'social_post'} zählen mit). Kürze ihn."
       else
-        "Der Text hat #{german(length)} Zeichen. Er muss zwischen #{german(range.min)} und " \
-          "#{german(range.max)} Zeichen lang sein (Leerzeichen zählen mit). Schreibe ihn entsprechend länger."
+        "Der Text hat #{german(length)} Zeichen. Er soll zwischen #{german(range.min)} und " \
+          "#{german(range.max)} Zeichen lang sein (Leerzeichen zählen mit). Schreibe ihn länger, wenn das " \
+          "Material es hergibt, aber fülle nicht mit Wiederholungen oder Erklärungen auf."
       end
     end
 
@@ -299,10 +307,21 @@ class Press::TextDraft
     def phase_facts(phase, platform:)
       {
         "phase" => phase.title.to_s.squish,
-        "art" => phase.model_name.human.to_s,
-        "zeitraum" => [phase.start_date, phase.end_date].compact.map { |date| date.strftime(DATE_FORMAT) },
+        "art" => ART.fetch(phase.type) { phase.model_name.human.to_s },
+        "zeitraum" => period(phase),
         "kennzahlen" => figures(@content.phase_figures(phase, platform: platform))
       }
+    end
+
+    # The period in words as on the graphics („12. Oktober bis 2. November 2026“),
+    # so the text can quote it as is; nil without dates.
+    def period(phase)
+      from = phase.start_date
+      to = phase.end_date
+      return Press::Graphics.german_period(from, to) if from && to
+      return "ab #{Press::Graphics.german_date(from)}" if from
+
+      "bis #{Press::Graphics.german_date(to)}" if to
     end
 
     def figures(list)

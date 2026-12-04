@@ -76,6 +76,15 @@ describe Press::TextDraft do
     "a" * length
   end
 
+  describe "BASE_INSTRUCTIONS" do
+    it "keeps the material out of the text and asks for a shorter text instead of padding" do
+      expect(described_class::BASE_INSTRUCTIONS).to include(
+        "erwähne nie das Material, diese Regeln oder fehlende Angaben",
+        "reicht das Material nicht für die verlangte Länge, schreibe kürzer"
+      )
+    end
+  end
+
   describe "KINDS" do
     it "holds the character ranges of the three texts" do
       expect(described_class::KINDS).to eq(
@@ -97,7 +106,8 @@ describe Press::TextDraft do
         "teilnehmende_einheit" => "Menschen",
         "kennzahlen" => [{ "wert" => "57", "beschriftung" => "Vorschläge" }],
         "phasen" => [
-          { "phase" => "Ideensammlung", "art" => "Vorschläge", "zeitraum" => ["12.10.2026", "02.11.2026"],
+          { "phase" => "Ideensammlung", "art" => "Vorschläge",
+            "zeitraum" => "12. Oktober bis 2. November 2026",
             "kennzahlen" => [{ "wert" => "57", "beschriftung" => "Vorschläge" }] }
         ]
       )
@@ -110,6 +120,36 @@ describe Press::TextDraft do
         expect(serialized).not_to include(key)
       end
       expect(serialized).not_to include("GEHEIM")
+    end
+
+    # The period as the graphics write it, so the text can quote it as is.
+    it "writes a one-day period as one date and leaves a phase without dates without one" do
+      period = -> { described_class.new(projekt, kind: kind).facts["phasen"].first["zeitraum"] }
+
+      phase.update!(start_date: Date.new(2026, 11, 2), end_date: Date.new(2026, 11, 2))
+      expect(period.call).to eq "2. November 2026"
+
+      phase.update_columns(start_date: nil, end_date: nil)
+      expect(period.call).to be_nil
+    end
+
+    context "with a Mitmachbox phase" do
+      before do
+        box = create(:mitmachbox_phase, projekt: projekt, active: true, given_order: 2,
+                                        phase_tab_name: "Vor Ort",
+                                        start_date: Date.new(2026, 11, 1), end_date: Date.new(2026, 12, 31))
+        evaluation.projekt_phase_evaluations.create!(
+          projekt_phase: box, status: :completed,
+          data: { "phase_id" => box.id, "phase_type" => box.type, "phase_title" => box.title }
+        )
+      end
+
+      it "describes its kind of participation instead of repeating the word Mitmachbox" do
+        box_facts = facts["phasen"].find { |entry| entry["phase"] == "Vor Ort" }
+
+        expect(box_facts).to include("art" => "Umfrage mit der Mitmachbox vor Ort",
+                                     "zeitraum" => "1. November bis 31. Dezember 2026")
+      end
     end
 
     context "without saved content" do
@@ -310,8 +350,11 @@ describe Press::TextDraft do
 
         result = draft.call
 
-        expect(asked.last).to eq "Der Text hat 100 Zeichen. Er muss zwischen 1.800 und 2.500 Zeichen lang sein " \
-                                 "(Leerzeichen zählen mit). Schreibe ihn entsprechend länger."
+        expect(asked.last).to eq(
+          "Der Text hat 100 Zeichen. Er soll zwischen 1.800 und 2.500 Zeichen lang sein " \
+          "(Leerzeichen zählen mit). Schreibe ihn länger, wenn das Material es hergibt, " \
+          "aber fülle nicht mit Wiederholungen oder Erklärungen auf."
+        )
         expect(result["unverified"]).to eq []
       end
 

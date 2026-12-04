@@ -15,6 +15,11 @@
     </p>
   <% end %>
 
+  <%# Who may take part: on the poll page, below the description. %>
+  <% if local_assigns[:conditions] %>
+    <%= render Polls::ConditionsComponent.new(poll: @poll) %>
+  <% end %>
+
   <% if local_assigns[:stamp].present? %>
     <p class="dt-poll-stamp">
       <i class="far fa-clock" aria-hidden="true"></i>

@@ -120,6 +120,22 @@ de:
             people: Wer so gewählt hat
             none: Zu dieser Antwort liegen keine weiteren Angaben vor.
         questions_heading: Fragen
+        conditions:
+          title: Wer mitmachen kann
+          place: Wohnort
+          address: Adresse
+          age: Alter
+          group: Gruppe
+          account: Konto
+          period: Zeitraum
+          concerns: Betrifft
+          citizens: "Bürgerinnen und Bürger von %{city}"
+          more: "%{list} und %{count} weitere"
+          account_guest: auch ohne Konto, als Gast
+          account_registered: mit Anmeldung
+          account_verified: mit verifiziertem Konto
+          period_range: "%{from} bis %{to}"
+          period_until: "bis %{to}"
         manage:
           title: Verwaltung
           public:

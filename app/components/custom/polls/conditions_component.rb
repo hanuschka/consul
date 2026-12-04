@@ -1,0 +1,102 @@
+# frozen_string_literal: true
+
+# Who may take part in a poll, in the head of its page below the description: one line per
+# condition the phase of the poll sets (where one lives, the address, the age, a group),
+# the account it asks for, the time it runs and the area the project concerns. Only what is
+# set is listed; account and time always stand. It is read before the first question, on a
+# phone as on a wide screen, so that nobody starts who may not take part.
+class Polls::ConditionsComponent < ApplicationComponent
+  # So many streets the line names; the rest it counts.
+  STREETS_LISTED = 6
+
+  Row = Struct.new(:icon, :label, :text, keyword_init: true)
+
+  attr_reader :poll
+
+  def initialize(poll:)
+    @poll = poll
+  end
+
+  # After the end the card of the end says what applies.
+  def render?
+    phase.present? && !poll.expired?
+  end
+
+  def rows
+    @rows ||= [place_row, address_row, age_row, group_row, account_row, period_row, concerns_row].compact
+  end
+
+  private
+
+    def phase
+      @phase ||= poll.projekt_phase
+    end
+
+    def row(key, icon, text)
+      return if text.blank?
+
+      Row.new(icon: icon, label: t("custom.polls.detail.conditions.#{key}"), text: text)
+    end
+
+    def place_row
+      text = case phase.geozone_restricted
+             when "only_citizens"
+               t("custom.polls.detail.conditions.citizens", city: Setting["org_name"])
+             when "only_geozones"
+               phase.geozone_restrictions_formatted
+             when "only_streets"
+               streets
+             end
+
+      row(:place, "fas fa-map-marker-alt", text)
+    end
+
+    def streets
+      names = phase.registered_address_streets.map(&:name).sort
+      listed = names.first(STREETS_LISTED).join(", ")
+      return listed if names.size <= STREETS_LISTED
+
+      t("custom.polls.detail.conditions.more", list: listed, count: names.size - STREETS_LISTED)
+    end
+
+    def address_row
+      key = phase.registered_address_grouping_restriction
+      return if key.blank? || key == "no_restriction"
+
+      row(:address, "fas fa-home", Array(phase.registered_address_grouping_restrictions.to_h[key]).join(", "))
+    end
+
+    # The name of the age range as the administration wrote it (age_restriction_formatted
+    # writes it in small letters, for the middle of a sentence).
+    def age_row
+      row(:age, "fas fa-user", phase.age_restriction&.name)
+    end
+
+    def group_row
+      row(:group, "fas fa-users", phase.individual_group_values.map(&:name).join(", "))
+    end
+
+    def account_row
+      row(:account, "fas fa-sign-in-alt", t("custom.polls.detail.conditions.account_#{phase.user_status.presence || "registered"}"))
+    end
+
+    def period_row
+      return if phase.end_date.blank?
+
+      to = l(phase.end_date.to_date, format: :long)
+      text = if phase.start_date.present?
+               t("custom.polls.detail.conditions.period_range", from: l(phase.start_date.to_date, format: :long), to: to)
+             else
+               t("custom.polls.detail.conditions.period_until", to: to)
+             end
+
+      row(:period, "far fa-calendar", text)
+    end
+
+    # Which area the project is about: not a condition, but what the old side column said.
+    def concerns_row
+      return if phase.projekt.blank?
+
+      row(:concerns, "far fa-map", helpers.prepare_geo_affiliation_name(poll))
+    end
+end

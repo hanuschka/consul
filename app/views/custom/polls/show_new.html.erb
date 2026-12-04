@@ -28,7 +28,7 @@
     <%= render "polls/detail_top" %>
   <% end %>
 
-  <%= render "polls/detail_sheet", question_count: question_count, hint: can_answer %>
+  <%= render "polls/detail_sheet", question_count: question_count, hint: can_answer, conditions: true %>
 
   <%# On a phone the side column is left out; the number and the links stand here. %>
   <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "vote") %>

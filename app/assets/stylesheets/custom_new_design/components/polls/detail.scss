@@ -6,6 +6,64 @@
 // citizen stands.
 
 body.custom-new-design main.dt-poll {
+  // Who may take part, in the head below the description (Polls::ConditionsComponent):
+  // a line per condition with a small round sign, in columns where the head is wide.
+  .dt-poll-conditions {
+    margin: 18px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--dt-line, #dde1e6);
+  }
+
+  .dt-poll-conditions--title {
+    margin: 0 0 10px;
+    color: #1b1f24;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .dt-poll-conditions--list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px 18px;
+    margin: 0;
+    padding: 0;
+    color: #3a424d;
+    font-size: 14.5px;
+    line-height: 1.4;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin: 0;
+    }
+
+    i {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      margin-top: -1px;
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 14%, #fff);
+      border-radius: 50%;
+      color: var(--dt-brand, #004a83);
+      font-size: 10.5px;
+    }
+
+    b {
+      color: #1b1f24;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
   // What the poll brings into the first card of the shared side column (project, pages
   // of the poll, administration, course): the same line between the parts as between
   // the parts of the card itself.

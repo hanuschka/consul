@@ -20,6 +20,7 @@
       App.NewSortable.initialize();
       App.DropdownMenuComponent.initialize();
       App.SidebarFilterComponent.initialize();
+      App.ListRefresh.initialize();
       App.SliderThumbsSync.initialize();
       App.SliderPeek.initialize();
       App.SliderFullwidth.initialize();

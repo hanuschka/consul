@@ -3,6 +3,7 @@
 
   // The filters of Sidebar::FilterBoxComponent: every choice reloads the list. The element
   // with data-identifier names the query param and holds every input of one filter.
+  // On a list page the list is exchanged without a page load (App.ListRefresh).
   // Inside a phase tab of a project page the box names two addresses (data-remote-url,
   // data-push-url): there only the tab is reloaded and the address bar follows.
   App.SidebarFilterComponent = {
@@ -46,7 +47,8 @@
     },
 
     // Reloads the list after one choice. change(url) edits the query of an address.
-    // options.hard: a full page load instead of a Turbolinks visit.
+    // options.hard: a full page load instead of a Turbolinks visit, on a page without
+    // a list to exchange.
     // options.keepFocus === false: the keyboard does not return to the control.
     visit: function(control, change, options) {
       var $box = $(control).closest(".filter-box--groups");
@@ -66,6 +68,11 @@
         change(remoteUrl);
         remoteUrl.searchParams.delete("page");
         App.SidebarFilterComponent.reloadTab(remoteUrl.toString(), address, control.id);
+        return;
+      }
+
+      if (App.ListRefresh.list()) {
+        App.ListRefresh.visit(address, { control: control, keepFocus: options.keepFocus });
         return;
       }
 

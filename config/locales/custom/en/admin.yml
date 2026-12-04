@@ -166,6 +166,8 @@ en:
           create: Create text
           title: Texts
   custom:
+    list_refresh:
+      updated: "The list was updated. Entries on this page: %{shown}"
     sidebar_filter:
       box:
         title: Filter
@@ -177,7 +179,7 @@ en:
           one: 1 selected
           other: "%{count} selected"
       checkbox:
-        updates_on_change: The list reloads with every selection.
+        updates_on_change: The list updates with every selection.
       my_posts:
         title: 'My posts'
         all: 'All'

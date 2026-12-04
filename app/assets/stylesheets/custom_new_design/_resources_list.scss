@@ -1,6 +1,17 @@
 .custom-new-design {
   .resources-list {
     margin-bottom: 40px;
+
+    // The start of the list takes the keyboard after a step to another page of it.
+    &:focus {
+      outline: none;
+    }
+  }
+
+  // Another selection is on its way without a page load (App.ListRefresh).
+  .resources-list.-refreshing .resources-list--body {
+    opacity: 0.5;
+    transition: opacity 0.15s ease 0.15s;
   }
 
   // The table of an overview (offers, plans) is no view for a narrow window: there its

@@ -14,6 +14,13 @@
     // stays, and the keyboard continues on the control that was used.
     visit: function(url, control) {
       url.searchParams.delete('page')
+
+      // On a list page the list is exchanged without a page load.
+      if (App.ListRefresh.list()) {
+        App.ListRefresh.visit(url.toString(), { control: control })
+        return
+      }
+
       App.SidebarFilterComponent.rememberFocus(control)
       window.history.pushState('', '', url)
       window.location.href = url;

@@ -81,6 +81,8 @@ de:
           cancelled: Generierung wurde abgebrochen
       destroy_all:
         success: Alle Inhaltsblöcke gelöscht
+    list_refresh:
+      updated: "Die Liste wurde aktualisiert. Einträge auf dieser Seite: %{shown}"
     sidebar_filter:
       box:
         title: Filter
@@ -92,7 +94,7 @@ de:
           one: 1 gewählt
           other: "%{count} gewählt"
       checkbox:
-        updates_on_change: Die Liste wird bei jeder Auswahl neu geladen.
+        updates_on_change: Die Liste wird bei jeder Auswahl aktualisiert.
       my_posts:
         title: 'Meine Beiträge'
         all: 'Alle'

@@ -177,6 +177,19 @@ body.custom-new-design .header--navigation .nav-element.top-level-item > ul.nav-
   height: 10px;
 }
 
+// The card of the account cuts off what stands out of it (its rounded surface), the bridge
+// above with it: here the entry itself carries the bridge, as wide as the card and only
+// while the card is open.
+body.custom-new-design .header--navigation .main-navigation-item-account--wrapper.top-level-item:hover::after,
+body.custom-new-design .header--navigation .main-navigation-item-account--wrapper.top-level-item:focus-within::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: 248px;
+  height: 10px;
+}
+
 // Deeper levels open beside the card as a card of their own
 body.custom-new-design .header--navigation ul.nav-flyout-block ul.nav-flyout-block {
   top: -7px !important;

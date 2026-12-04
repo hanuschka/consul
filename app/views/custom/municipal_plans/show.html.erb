@@ -153,37 +153,26 @@
              description: @municipal_plan.title, mobile: @municipal_plan.title }
   ) do |aside| %>
     <% aside.with_summary do %>
-      <h2 class="dt-detail-card--title"><%= t("custom.municipal_plans.show.at_a_glance.title") %></h2>
-      <dl class="dt-detail-glance">
-        <% if district_names.any? %>
-          <div class="dt-detail-glance--row">
-            <dt><%= t("custom.municipal_plans.show.at_a_glance.area") %><span class="dt-sr">:</span></dt>
-            <dd><%= district_names.join(", ") %></dd>
-          </div>
-        <% end %>
-        <% if @municipal_plan.costs.present? %>
-          <div class="dt-detail-glance--row">
-            <dt><%= t("custom.municipal_plans.show.at_a_glance.costs") %><span class="dt-sr">:</span></dt>
-            <dd><%= @municipal_plan.costs %></dd>
-          </div>
-        <% end %>
-        <% { formal: @municipal_plan.formal_participation?, informal: @municipal_plan.informal_participation? }.each do |kind, value| %>
-          <div class="dt-detail-glance--row">
-            <dt><%= t("custom.municipal_plans.show.at_a_glance.#{kind}") %><span class="dt-sr">:</span></dt>
+      <%# The list of facts of every detail page; a fact without a value has no line. %>
+      <%= render ResourcePage::FactsComponent.new(title: t("custom.municipal_plans.show.at_a_glance.title"),
+                                                  side: true, title_id: "municipal-plan-glance-title") do |facts| %>
+        <% facts.with_fact(icon: "fas fa-map-marker-alt", label: t("custom.municipal_plans.show.at_a_glance.area"),
+                           text: district_names.join(", ")) %>
+        <% facts.with_fact(icon: "fas fa-euro-sign", label: t("custom.municipal_plans.show.at_a_glance.costs"),
+                           text: @municipal_plan.costs) %>
+        <% { formal: [@municipal_plan.formal_participation?, "fas fa-landmark"],
+             informal: [@municipal_plan.informal_participation?, "fas fa-comments"] }.each do |kind, (value, icon)| %>
+          <% facts.with_fact(icon: icon, label: t("custom.municipal_plans.show.at_a_glance.#{kind}")) do %>
             <%# The explanation follows the value, so the term is read without interruption. %>
-            <dd>
-              <%= t("custom.municipal_plans.show.participation_block.#{value ? "status_yes" : "status_no"}") %>
-              <%= render MunicipalPlans::ParticipationInfoComponent.new(kind: kind) %>
-            </dd>
-          </div>
+            <%= t("custom.municipal_plans.show.participation_block.#{value ? "status_yes" : "status_no"}") %>
+            <%= render MunicipalPlans::ParticipationInfoComponent.new(kind: kind) %>
+          <% end %>
         <% end %>
-        <% if !MunicipalPlan.procedure_steps_enabled? && @municipal_plan.version.present? %>
-          <div class="dt-detail-glance--row">
-            <dt><%= t("custom.municipal_plans.show.banner.version") %><span class="dt-sr">:</span></dt>
-            <dd><%= @municipal_plan.version %></dd>
-          </div>
+        <% if !MunicipalPlan.procedure_steps_enabled? %>
+          <% facts.with_fact(icon: "fas fa-tag", label: t("custom.municipal_plans.show.banner.version"),
+                             text: @municipal_plan.version) %>
         <% end %>
-      </dl>
+      <% end %>
     <% end %>
 
     <% if @municipal_plan.published? %>

@@ -506,7 +506,7 @@ describe "Vorhabenliste", type: :request do
       get municipal_plan_path(city_wide)
 
       document = Nokogiri::HTML(response.body)
-      expect(document.at_css(".sidebar .dt-detail-summary .dt-detail-glance").text).to include(city_wide_label)
+      expect(document.at_css(".sidebar .dt-detail-summary .dt-detail-facts").text).to include(city_wide_label)
       expect(document.at_css(".dt-detail-place")).to be_nil
     end
   end
@@ -1806,9 +1806,18 @@ describe "Vorhabenliste", type: :request do
       document.at_css(".sidebar > section.dt-detail-action")
     end
 
+    # The facts at the top of the first card: a list of facts in the form of the side column.
+    def glance
+      action_card.at_css("> .dt-detail-summary > section.dt-detail-facts.-side")
+    end
+
+    def glance_lines
+      glance.css("> ul.dt-detail-facts--list > li")
+    end
+
     def glance_rows
-      card_titled("at_a_glance.title").css(".dt-detail-glance--row").map do |row|
-        "#{row.at_css("dt").text.strip} #{row.at_css("dd").xpath("text()").text.strip}"
+      glance_lines.map do |line|
+        "#{line.at_css("> span > b").text.strip}: #{line.at_css("> span").xpath("text()").text.strip}"
       end
     end
 
@@ -1903,7 +1912,7 @@ describe "Vorhabenliste", type: :request do
         expect(glance_rows.last)
           .to eq "#{show_key("at_a_glance.informal")}: #{show_key("participation_block.status_no")}"
         expect(glance_rows).not_to include a_string_starting_with("#{show_key("banner.version")}:")
-        expect(card_titled("at_a_glance.title").text).not_to include "2.0 Frühzeitige Unterrichtung"
+        expect(glance.text).not_to include "2.0 Frühzeitige Unterrichtung"
       end
 
       it "keeps the Version when Verfahrensschritte are not used" do
@@ -1928,17 +1937,27 @@ describe "Vorhabenliste", type: :request do
 
         get municipal_plan_path(plan)
 
-        rows = card_titled("at_a_glance.title").css(".dt-detail-glance--row")
         { formal: "status_yes", informal: "status_no" }.each do |kind, status|
-          row = rows.find { |r| r.at_css("dt").text.strip == "#{show_key("at_a_glance.#{kind}")}:" }
-          value = row.at_css("dd").children.reject { |node| node.text? && node.text.strip.empty? }
+          line = glance_lines.find { |l| l.at_css("> span > b").text.strip == show_key("at_a_glance.#{kind}") }
+          parts = line.at_css("> span").children.reject { |node| node.text? && node.text.strip.empty? }
 
-          expect(row.at_css("dt rich-tooltip")).to be_nil
-          expect(value.first.text.strip).to eq show_key("participation_block.#{status}")
-          expect(value.last.name).to eq "rich-tooltip"
-          expect_participation_info(row.at_css("dd"), kind)
+          expect(line.at_css("b rich-tooltip")).to be_nil
+          expect(parts.map(&:name)).to eq %w[b span text rich-tooltip]
+          expect(parts[2].text.strip).to eq show_key("participation_block.#{status}")
+          expect_participation_info(line, kind)
         end
-        expect(rows.count { |row| row.at_css("rich-tooltip") }).to eq 2
+        expect(glance_lines.count { |line| line.at_css("rich-tooltip") }).to eq 2
+      end
+
+      it "shows the facts as the list of facts of every detail page, under a title of its own" do
+        get municipal_plan_path(plan)
+
+        title = glance.at_css("> h2.dt-detail-facts--title")
+
+        expect(title.text.strip).to eq show_key("at_a_glance.title")
+        expect(glance["aria-labelledby"]).to eq title["id"]
+        expect(glance_lines).to all(satisfy { |line| line.at_css("> i[aria-hidden=true]").present? })
+        expect(document.at_css(".dt-detail-glance")).to be_nil
       end
     end
 
@@ -1965,7 +1984,7 @@ describe "Vorhabenliste", type: :request do
         expect(legend_items.map { |item| item["aria-current"] }).to eq [nil, nil, "step", nil, nil, nil]
         expect(legend_items[2]["class"]).to include "-current"
 
-        titles = document.css(".sidebar .dt-detail-card--title").map { |title| title.text.strip }
+        titles = document.css(".sidebar > section").map { |card| card.at_css("h2").text.strip }
         expect(titles[titles.index(show_key("at_a_glance.title")) + 1])
           .to eq show_key("procedure_steps_legend.title")
       end

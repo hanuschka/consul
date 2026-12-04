@@ -368,7 +368,8 @@ body.custom-new-design main.dt-detail {
       margin: 0;
     }
 
-    i {
+    // Only the sign in front of the term: a sign inside a value (an explanation) keeps its form.
+    > li > i {
       display: inline-flex;
       flex: none;
       align-items: center;

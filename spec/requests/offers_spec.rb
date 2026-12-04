@@ -1051,9 +1051,9 @@ describe "Angebote provider form", type: :request do
 
           get offer_path(offer)
 
-          header = Nokogiri::HTML(response.body).at_css("main .municipal-plan-hero")
-          expect(header.at_css("a.offer-hero--image img")).to be_present
-          expect(header.at_css("h1").text).to eq offer.title
+          sheet = Nokogiri::HTML(response.body).at_css("main .dt-detail-sheet")
+          expect(sheet.at_css(".dt-detail-hero a.glightbox img")).to be_present
+          expect(sheet.at_css(".dt-detail-hero + .dt-detail-body h1").text).to eq offer.title
         end
 
         it "shows neither image nor placeholder area while images are switched off" do
@@ -1150,11 +1150,15 @@ describe "Angebote provider form", type: :request do
         get offer_path(offer)
 
         page = Nokogiri::HTML(response.body)
-        expect(page.at_css("main .offer-about").text).to include("Im Hallenbad")
-        expect(page.at_css(".offer-about .municipal-plan-block--heading h2.municipal-plan-block--title").text.strip)
-          .to eq I18n.t("custom.offers.show.intro.title")
-        expect(page.css(".offer-about .municipal-plan-block--heading [aria-hidden='true'] > i").size).to eq 1
-        expect(page.at_css(".municipal-plan-hero .offer-hero--fact.-target-group").text.squish)
+        text = page.at_css("main .dt-detail-sheet .dt-detail-text")
+        expect(text.text).to include("Im Hallenbad")
+        # The heading of the text is there for who does not see that it is the summary.
+        expect(text.at_css("h2.dt-sr").text.strip).to eq I18n.t("custom.offers.show.intro.title")
+        expect(page.at_css(".dt-detail-chips .dt-sr").text.squish)
+          .to eq "#{I18n.t("activerecord.attributes.offer/category.kinds.offer_type")}:"
+        expect(page.css(".dt-detail-chips .dt-detail-chip").map { |chip| chip.text.squish })
+          .to eq [offer_type.name]
+        expect(page.at_css(".dt-detail-meta .offer-hero--fact.-target-group").text.squish)
           .to eq "#{I18n.t("activerecord.attributes.offer/category.kinds.target_group")}: Kinder"
         expect(page.css("aside .offer-details dt").map { |label| label.text.squish }).to eq [
           "#{Offer.human_attribute_name(:times)}:",
@@ -1164,22 +1168,26 @@ describe "Angebote provider form", type: :request do
           .to eq ["dienstags 15–17 Uhr", "ohne Anmeldung"]
       end
 
-      it "puts the facts before the contact and offers the e-mail address as a button" do
+      it "puts the contact before the facts and offers the e-mail address as a row" do
         provider = create(:offer_provider, name: "Volkshochschule")
         offer = create(:offer, provider: provider, contact_email: "kurse@vhs.example", times: "dienstags")
 
         get offer_path(offer)
 
         page = Nokogiri::HTML(response.body)
-        cards = page.css("aside .sidebar-card").map { |card| card["class"] }
-        expect(cards.index { |names| names.include?("offer-details") })
-          .to be < cards.index { |names| names.include?("sidebar-contact-person") }
+        cards = page.css("aside > section").map { |card| card["class"] }
+        expect(cards.index { |names| names.include?("sidebar-contact-person") })
+          .to be < cards.index { |names| names.include?("offer-details") }
+        expect(page.at_css("aside .offer-details h2.dt-detail-card--title").text.squish)
+          .to eq I18n.t("custom.offers.show.details.title")
 
         contact = page.at_css("aside .sidebar-contact-person")
         expect(contact.at_css(".sidebar-contact-person--initials i.fa-building")).to be_present
         expect(contact.at_css(".sidebar-contact-person--name").text.squish).to eq "Volkshochschule"
         expect(contact.at_css(".sidebar-contact-person--role").text.squish).to eq Offer.human_attribute_name(:provider)
-        expect(contact.at_css("a.button[href='mailto:kurse@vhs.example']")).to be_present
+        expect(contact.at_css("a.dt-detail-row[href='mailto:kurse@vhs.example']")).to be_present
+        # The provider stands above the title, as the project does above a proposal.
+        expect(page.at_css(".dt-detail-kicker .offer-provider")).to be_present
       end
 
       it "names a contact person by initials with the provider below" do
@@ -1204,9 +1212,12 @@ describe "Angebote provider form", type: :request do
 
         get offer_path(offer)
 
-        blocks = Nokogiri::HTML(response.body).css(".municipal-plan-location--card > div").map { |block| block["class"] }
-        expect(blocks.first).to include "municipal-plan-location--head"
-        expect(blocks.last).to include "municipal-plan-location--map"
+        place = Nokogiri::HTML(response.body).at_css(".dt-detail-sheet > .dt-detail-place")
+        blocks = place.css("> div").map { |block| block["class"].split.first }
+        expect(blocks).to eq %w[dt-detail-place-head dt-detail-place-map]
+        expect(place.at_css(".dt-detail-place-head--title").text.squish).to eq Offer.human_attribute_name(:address)
+        expect(place.at_css(".dt-detail-place-head--address").text.squish).to eq "Paradiespark, 07743 Jena"
+        expect(place.at_css(".dt-detail-place-map .map_location")).to be_present
       end
 
       it "names offers that take place online on the card and among the facts" do
@@ -1231,7 +1242,7 @@ describe "Angebote provider form", type: :request do
         page = Nokogiri::HTML(response.body)
         expect(page.css("aside .offer-details dd").map { |value| value.text.squish })
           .to include I18n.t("custom.offers.location_types.online")
-        expect(page.at_css(".municipal-plan-location--map")).to be_nil
+        expect(page.at_css(".dt-detail-place")).to be_nil
       end
 
       it "shows no facts for an offer without any" do
@@ -1240,7 +1251,7 @@ describe "Angebote provider form", type: :request do
         get offer_path(offer)
 
         page = Nokogiri::HTML(response.body)
-        expect(page.at_css(".offer-about")).to be_present
+        expect(page.at_css(".dt-detail-sheet .dt-detail-text")).to be_present
         expect(page.at_css(".offer-details")).to be_nil
       end
 
@@ -1442,9 +1453,16 @@ describe "Angebote provider form", type: :request do
 
       get offer_path(offer)
       expect(response.body).to include(I18n.t("custom.offers.show.deactivated_notice"))
-      expect(response.body).to include(%(action="#{activate_offer_path(offer)}"))
-      expect(response.body).to include(I18n.t("custom.offers.show.activate"))
-      expect(response.body).not_to include(%(action="#{deactivate_offer_path(offer)}"))
+      own = Nokogiri::HTML(response.body).at_css("aside .dt-detail-own")
+      expect(own.at_css("h2").text.squish).to eq I18n.t("custom.offers.show.own_title")
+      activate = own.at_css("a.dt-detail-row[href='#{activate_offer_path(offer)}'][data-method='patch']")
+      expect(activate.at_css(".dt-detail-row--text").text.squish)
+        .to eq "#{I18n.t("custom.offers.show.activate")}: #{I18n.t("custom.offers.show.own_title")}"
+      expect(activate["aria-describedby"]).to eq "offer-activation-hint"
+      expect(own.at_css(".dt-detail-card--note #offer-activation-hint").text.squish)
+        .to eq I18n.t("custom.offers.show.activate_hint")
+      expect(own.at_css("a[href='#{edit_offer_path(offer)}']")).to be_present
+      expect(response.body).not_to include(deactivate_offer_path(offer))
     end
 
     it "does not let other accounts take an offer offline" do

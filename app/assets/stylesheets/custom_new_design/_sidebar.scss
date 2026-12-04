@@ -139,13 +139,7 @@
 #sidebar-cta {
   width: 100%;
 
-  .sidebar-card {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-
-    &:hover {
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-    }
-  }
+  // The card is the one of every side column (shared/sidebar_card.scss): no shadow of its own.
 
   .button.-orange,
   .button.-green {

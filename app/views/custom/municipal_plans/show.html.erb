@@ -14,262 +14,234 @@
 <% rich_text_present = ->(value) { strip_tags(value.to_s).strip.present? } %>
 <% map_location = @municipal_plan.displayed_map_location %>
 <% projekts = @municipal_plan.visible_projekts_for(current_user).select(&:page) %>
+<% district_names = @municipal_plan.sorted_district_names %>
+<% status_label = municipal_plan_status_label(@municipal_plan) %>
+<% background = rich_text_present.call(@municipal_plan.further_information) %>
 
-<main>
-  <div class="resource-page">
-    <div class="flex-layout">
-      <div class="main-column">
-        <%# An archived Vorhaben is found in the archive, so the way back leads there. %>
-        <% if @municipal_plan.archived? %>
-          <%= resources_back_link(fallback_path: archive_municipal_plans_path,
-                                  list_name: t("custom.municipal_plans.index.archive_title")) %>
-        <% else %>
-          <%= resources_back_link(fallback_path: municipal_plans_path,
-                                  list_name: t("custom.municipal_plans.index.title")) %>
-        <% end %>
+<%= render ResourcePage::DetailComponent.new(resource: @municipal_plan, html_class: "dt-detail-municipal-plan") do |detail| %>
+  <% detail.with_intro do %>
+    <%# An archived Vorhaben is found in the archive, so the way back leads there. %>
+    <% if @municipal_plan.archived? %>
+      <%= resources_back_link(fallback_path: archive_municipal_plans_path,
+                              list_name: t("custom.municipal_plans.index.archive_title")) %>
+    <% else %>
+      <%= resources_back_link(fallback_path: municipal_plans_path,
+                              list_name: t("custom.municipal_plans.index.title")) %>
+    <% end %>
 
-        <div class="common-page-description">
-          <%= render_custom_block("municipal_plans_show_welcome_text") %>
-        </div>
-      </div>
-      <div class="sidebar-placeholder"></div>
+    <div class="common-page-description">
+      <%= render_custom_block("municipal_plans_show_welcome_text") %>
     </div>
+  <% end %>
 
-    <%= render MunicipalPlans::HeroComponent.new(municipal_plan: @municipal_plan) %>
+  <%= render ResourcePage::SheetComponent.new(
+    resource: @municipal_plan,
+    author: false,
+    chips_label: t("custom.municipal_plans.show.banner.topics"),
+    text_title: t("custom.municipal_plans.show.intro.title"),
+    place: (map_location.present? && {
+      heading_text: t("custom.municipal_plans.show.location.approximate"),
+      address: map_location.approximated_address.presence || t("custom.municipal_plans.show.map_address_missing")
+    }),
+    map_options: (map_location.present? ? { features: map_location.features_json_data } : {})
+  ) do |sheet| %>
+    <% sheet.with_kicker { t("custom.municipal_plans.index.title") } %>
 
-    <div class="flex-layout">
-      <div class="main-column">
-        <% if rich_text_present.call(@municipal_plan.short_description) %>
-          <div class="new-card main-content-card municipal-plan-block municipal-plan-intro">
-            <div class="municipal-plan-block--heading">
-              <span class="municipal-plan-block--icon" aria-hidden="true"><i class="fas fa-align-left"></i></span>
-              <h2 class="municipal-plan-block--title"><%= t("custom.municipal_plans.show.intro.title") %></h2>
-            </div>
-            <div class="municipal-plan-block--text">
-              <%= auto_link_already_sanitized_html municipal_plan_text(@municipal_plan.short_description) %>
-            </div>
+    <% sheet.with_status_chip { status_label } if status_label.present? %>
+    <% municipal_plan_sorted_topics(@municipal_plan).each do |topic| %>
+      <% sheet.with_chip(text: topic.name, url: municipal_plans_path(topics: [topic.id]), icon: "fas fa-tag",
+                         rel: "nofollow") %>
+    <% end %>
+
+    <% if district_names.any? %>
+      <% sheet.with_meta_item(icon: "map-marker-alt", text: district_names.join(", "),
+                              label: t("custom.municipal_plans.show.banner.districts")) %>
+    <% end %>
+    <% sheet.with_meta_item(icon: "calendar", text: municipal_plan_updated_on(@municipal_plan)) %>
+    <% if @municipal_plan.version.present? && !MunicipalPlan.procedure_steps_enabled? %>
+      <% sheet.with_meta_item(icon: "hashtag",
+                              text: "#{t("custom.municipal_plans.show.banner.version")} #{@municipal_plan.version}") %>
+    <% end %>
+
+    <% sheet.with_sections do %>
+      <% if background %>
+        <%= render ResourcePage::SectionComponent.new(title: t("custom.municipal_plans.show.background.title"),
+                                                      html_class: "municipal-plan-background") do %>
+          <div class="dt-detail-text">
+            <%= auto_link_already_sanitized_html municipal_plan_text(@municipal_plan.further_information) %>
           </div>
         <% end %>
+      <% end %>
 
-        <% if rich_text_present.call(@municipal_plan.further_information) %>
-          <div class="new-card main-content-card municipal-plan-block municipal-plan-background">
-            <div class="municipal-plan-block--heading">
-              <span class="municipal-plan-block--icon" aria-hidden="true"><i class="fas fa-book-open"></i></span>
-              <h2 class="municipal-plan-block--title"><%= t("custom.municipal_plans.show.background.title") %></h2>
-            </div>
-            <div class="municipal-plan-block--text">
-              <%= auto_link_already_sanitized_html municipal_plan_text(@municipal_plan.further_information) %>
-            </div>
-          </div>
-        <% end %>
+      <%= render MunicipalPlans::StatusTimelineComponent.new(municipal_plan: @municipal_plan) %>
 
-        <%= render MunicipalPlans::StatusTimelineComponent.new(municipal_plan: @municipal_plan) %>
+      <%= render MunicipalPlans::ParticipationComponent.new(municipal_plan: @municipal_plan, projekts: projekts) %>
+    <% end %>
 
-        <%= render MunicipalPlans::ParticipationComponent.new(municipal_plan: @municipal_plan, projekts: projekts) %>
+    <% if rich_text_present.call(@municipal_plan.short_description) %>
+      <%= auto_link_already_sanitized_html municipal_plan_text(@municipal_plan.short_description) %>
+    <% end %>
+  <% end %>
 
-        <% if map_location.present? %>
-          <section class="municipal-plan-block municipal-plan-location" aria-labelledby="municipal-plan-location-title">
-            <h2 id="municipal-plan-location-title" class="show-for-sr">
-              <%= t("custom.municipal_plans.show.location.title") %>
-            </h2>
+  <% if @municipal_plan.published? %>
+    <% plan_notice = @notice || MunicipalPlan::Notice.new %>
+    <% required_mark = tag.span("*", class: "dt-detail-form--required", aria: { hidden: true }) %>
+    <%# Like the comments below a proposal: an open sheet of its own below the Vorhaben. %>
+    <section class="dt-detail-form municipal-plan-notice" id="municipal-plan-notice-form" tabindex="-1"
+             aria-labelledby="municipal-plan-notice-title">
+      <div class="dt-detail-form--head">
+        <h2 id="municipal-plan-notice-title" class="dt-detail-form--title">
+          <%= t("custom.municipal_plans.notices.form.title") %>
+        </h2>
+        <p class="dt-detail-form--subline"><%= t("custom.municipal_plans.notices.form.subline") %></p>
+      </div>
 
-            <div class="new-card main-content-card municipal-plan-location--card">
-              <div class="municipal-plan-location--head">
-                <span class="municipal-plan-location--icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
-                <div>
-                  <h3 class="municipal-plan-location--label"><%= t("custom.municipal_plans.show.location.approximate") %></h3>
-                  <p class="municipal-plan-location--address">
-                    <% if map_location.approximated_address.present? %>
-                      <%= map_location.approximated_address %>
+      <div class="dt-detail-form--body">
+        <%= form_with model: plan_notice, url: municipal_plan_notices_path(@municipal_plan),
+              scope: :municipal_plan_notice, local: true do |f| %>
+          <% if plan_notice.errors.any? %>
+            <div class="callout alert" role="alert">
+              <h3><%= t("custom.municipal_plans.notices.form.error_title") %></h3>
+              <ul>
+                <% plan_notice.errors.each do |error| %>
+                  <li>
+                    <% if error.attribute.in?(%i[name email body]) %>
+                      <%= link_to error.full_message, "#municipal_plan_notice_#{error.attribute}" %>
                     <% else %>
-                      <%= t("custom.municipal_plans.show.map_address_missing") %>
+                      <%= error.full_message %>
                     <% end %>
-                  </p>
-                </div>
-              </div>
-
-              <div class="municipal-plan-location--map not-print">
-                <%= render ResourcePage::PlaceComponent.new(
-                  resource: @municipal_plan,
-                  framed: false,
-                  heading: false,
-                  features: map_location.features_json_data
-                ) %>
-              </div>
-            </div>
-          </section>
-        <% end %>
-
-        <% if @municipal_plan.published? %>
-          <% plan_notice = @notice || MunicipalPlan::Notice.new %>
-          <% required_mark = tag.span("*", class: "municipal-plan-notice--required", aria: { hidden: true }) %>
-          <section class="new-card main-content-card municipal-plan-block municipal-plan-notice"
-                   id="municipal-plan-notice-form" tabindex="-1" aria-labelledby="municipal-plan-notice-title">
-            <div class="municipal-plan-notice--header">
-              <span class="municipal-plan-notice--icon" aria-hidden="true"><i class="fas fa-envelope"></i></span>
-              <div>
-                <h2 id="municipal-plan-notice-title" class="municipal-plan-block--title municipal-plan-notice--title">
-                  <%= t("custom.municipal_plans.notices.form.title") %>
-                </h2>
-                <p class="municipal-plan-notice--subline"><%= t("custom.municipal_plans.notices.form.subline") %></p>
-              </div>
-            </div>
-
-            <div class="municipal-plan-notice--body">
-              <%= form_with model: plan_notice, url: municipal_plan_notices_path(@municipal_plan),
-                    scope: :municipal_plan_notice, local: true do |f| %>
-                <% if plan_notice.errors.any? %>
-                  <div class="callout alert" role="alert">
-                    <h3><%= t("custom.municipal_plans.notices.form.error_title") %></h3>
-                    <ul>
-                      <% plan_notice.errors.each do |error| %>
-                        <li>
-                          <% if error.attribute.in?(%i[name email body]) %>
-                            <%= link_to error.full_message,
-                                  "#municipal_plan_notice_#{error.attribute}" %>
-                          <% else %>
-                            <%= error.full_message %>
-                          <% end %>
-                        </li>
-                      <% end %>
-                    </ul>
-                  </div>
+                  </li>
                 <% end %>
-
-                <div class="municipal-plan-notice--row">
-                  <div class="municipal-plan-notice--field">
-                    <%= f.text_field :name, autocomplete: "name",
-                          label: t("custom.municipal_plans.notices.form.name") %>
-                  </div>
-
-                  <div class="municipal-plan-notice--field">
-                    <%= f.email_field :email, autocomplete: "email", required: true,
-                          label: safe_join([t("custom.municipal_plans.notices.form.email"), " ", required_mark]) %>
-                  </div>
-                </div>
-
-                <div class="municipal-plan-notice--field">
-                  <%= f.text_area :body, rows: 4, required: true,
-                        label: safe_join([t("custom.municipal_plans.notices.form.body"), " ", required_mark]) %>
-                </div>
-
-                <%= f.invisible_captcha :subtitle %>
-
-                <div class="municipal-plan-notice--footer">
-                  <p class="municipal-plan-notice--legend" aria-hidden="true">
-                    * <%= t("custom.municipal_plans.notices.form.required_legend") %>
-                  </p>
-                  <%= f.submit t("custom.municipal_plans.notices.form.submit"), class: "button municipal-plan-notice--submit" %>
-                </div>
-              <% end %>
+              </ul>
             </div>
-          </section>
+          <% end %>
+
+          <div class="dt-detail-form--row">
+            <div class="dt-detail-form--field">
+              <%= f.text_field :name, autocomplete: "name",
+                    label: t("custom.municipal_plans.notices.form.name") %>
+            </div>
+
+            <div class="dt-detail-form--field">
+              <%= f.email_field :email, autocomplete: "email", required: true,
+                    label: safe_join([t("custom.municipal_plans.notices.form.email"), " ", required_mark]) %>
+            </div>
+          </div>
+
+          <div class="dt-detail-form--field">
+            <%= f.text_area :body, rows: 4, required: true,
+                  label: safe_join([t("custom.municipal_plans.notices.form.body"), " ", required_mark]) %>
+          </div>
+
+          <%= f.invisible_captcha :subtitle %>
+
+          <div class="dt-detail-form--footer">
+            <p class="dt-detail-form--legend" aria-hidden="true">
+              * <%= t("custom.municipal_plans.notices.form.required_legend") %>
+            </p>
+            <%= f.submit t("custom.municipal_plans.notices.form.submit"), class: "button dt-detail-form--submit" %>
+          </div>
         <% end %>
       </div>
+    </section>
+  <% end %>
 
-      <aside class="sidebar">
-        <%= render Sidebar::ContactPersonComponent.new(
-              name: @municipal_plan.contact_name,
-              role: @municipal_plan.contact_role,
-              phone: @municipal_plan.contact_phone,
-              email: @municipal_plan.contact_email
-            ) %>
-
-        <%= render(Shared::SidebarCardComponent.new(title: t("custom.municipal_plans.show.at_a_glance.title"), icon_name: "info-circle")) do %>
-          <% district_names = @municipal_plan.sorted_district_names %>
-          <dl class="municipal-plan-glance">
-            <% if district_names.any? %>
-              <div class="municipal-plan-glance--row">
-                <dt><%= t("custom.municipal_plans.show.at_a_glance.area") %>:</dt>
-                <dd><%= district_names.join(", ") %></dd>
-              </div>
-            <% end %>
-            <% if @municipal_plan.costs.present? %>
-              <div class="municipal-plan-glance--row">
-                <dt><%= t("custom.municipal_plans.show.at_a_glance.costs") %>:</dt>
-                <dd><%= @municipal_plan.costs %></dd>
-              </div>
-            <% end %>
-            <% { formal: @municipal_plan.formal_participation?, informal: @municipal_plan.informal_participation? }.each do |kind, value| %>
-              <div class="municipal-plan-glance--row">
-                <dt><%= t("custom.municipal_plans.show.at_a_glance.#{kind}") %>:</dt>
-                <dd>
-                  <%= t("custom.municipal_plans.show.participation_block.#{value ? "status_yes" : "status_no"}") %>
-                  <%= render MunicipalPlans::ParticipationInfoComponent.new(kind: kind) %>
-                </dd>
-              </div>
-            <% end %>
-            <% if !MunicipalPlan.procedure_steps_enabled? && @municipal_plan.version.present? %>
-              <div class="municipal-plan-glance--row">
-                <dt><%= t("custom.municipal_plans.show.banner.version") %>:</dt>
-                <dd><%= @municipal_plan.version %></dd>
-              </div>
-            <% end %>
-          </dl>
+  <% detail.with_aside(
+    resource: @municipal_plan,
+    author: false,
+    support_title: t("custom.municipal_plans.show.notice_card.title"),
+    share: { title: @municipal_plan.title, url: municipal_plan_url(@municipal_plan),
+             description: @municipal_plan.title, mobile: @municipal_plan.title }
+  ) do |aside| %>
+    <% aside.with_summary do %>
+      <h2 class="dt-detail-card--title"><%= t("custom.municipal_plans.show.at_a_glance.title") %></h2>
+      <dl class="dt-detail-glance">
+        <% if district_names.any? %>
+          <div class="dt-detail-glance--row">
+            <dt><%= t("custom.municipal_plans.show.at_a_glance.area") %><span class="dt-sr">:</span></dt>
+            <dd><%= district_names.join(", ") %></dd>
+          </div>
         <% end %>
+        <% if @municipal_plan.costs.present? %>
+          <div class="dt-detail-glance--row">
+            <dt><%= t("custom.municipal_plans.show.at_a_glance.costs") %><span class="dt-sr">:</span></dt>
+            <dd><%= @municipal_plan.costs %></dd>
+          </div>
+        <% end %>
+        <% { formal: @municipal_plan.formal_participation?, informal: @municipal_plan.informal_participation? }.each do |kind, value| %>
+          <div class="dt-detail-glance--row">
+            <dt><%= t("custom.municipal_plans.show.at_a_glance.#{kind}") %><span class="dt-sr">:</span></dt>
+            <%# The explanation follows the value, so the term is read without interruption. %>
+            <dd>
+              <%= t("custom.municipal_plans.show.participation_block.#{value ? "status_yes" : "status_no"}") %>
+              <%= render MunicipalPlans::ParticipationInfoComponent.new(kind: kind) %>
+            </dd>
+          </div>
+        <% end %>
+        <% if !MunicipalPlan.procedure_steps_enabled? && @municipal_plan.version.present? %>
+          <div class="dt-detail-glance--row">
+            <dt><%= t("custom.municipal_plans.show.banner.version") %><span class="dt-sr">:</span></dt>
+            <dd><%= @municipal_plan.version %></dd>
+          </div>
+        <% end %>
+      </dl>
+    <% end %>
 
-        <% if MunicipalPlan.procedure_steps_enabled? && @municipal_plan.procedure_step.present? %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("custom.municipal_plans.show.procedure_steps_legend.title"), icon_name: "list-ol")) do %>
-            <ol class="municipal-plan-procedure-steps">
-              <% MunicipalPlan::ProcedureStep.includes(:translations).each do |step| %>
-                <% current = step.id == @municipal_plan.procedure_step_id %>
-                <%= tag.li step.name, class: ["municipal-plan-procedure-steps--step", ("-current" if current)],
-                                      aria: { current: ("step" if current) } %>
-              <% end %>
-            </ol>
+    <% if @municipal_plan.published? %>
+      <% aside.with_support do %>
+        <%# The one main action of the page, like the support of a proposal. %>
+        <%= link_to "#municipal-plan-notice-form", class: "dt-card-action municipal-plan-notice-link" do %>
+          <span class="dt-card-action--label">
+            <i class="fas fa-envelope" aria-hidden="true"></i>
+            <%= t("custom.municipal_plans.show.notice_card.button") %>
+          </span>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% aside.with_cards do %>
+      <%# The steps explain the facts above, so they follow them directly. %>
+      <% if MunicipalPlan.procedure_steps_enabled? && @municipal_plan.procedure_step.present? %>
+        <%= render ResourcePage::CardComponent.new(title: t("custom.municipal_plans.show.procedure_steps_legend.title"),
+                                                   html_class: "municipal-plan-procedure") do %>
+          <ol class="municipal-plan-procedure-steps">
+            <% MunicipalPlan::ProcedureStep.includes(:translations).each do |step| %>
+              <% current = step.id == @municipal_plan.procedure_step_id %>
+              <%= tag.li step.name, class: ["municipal-plan-procedure-steps--step", ("-current" if current)],
+                                    aria: { current: ("step" if current) } %>
+            <% end %>
+          </ol>
+        <% end %>
+      <% end %>
+
+      <%= render Sidebar::ContactPersonComponent.new(
+            name: @municipal_plan.contact_name,
+            role: @municipal_plan.contact_role,
+            phone: @municipal_plan.contact_phone,
+            email: @municipal_plan.contact_email
+          ) %>
+
+      <% if projekts.any? %>
+        <%= render ResourcePage::CardComponent.new(title: t("custom.municipal_plans.show.projekt_card.title"),
+                                                   html_class: "municipal-plan-projekt-card") do |card| %>
+          <% projekts.each do |projekt| %>
+            <% card.with_row(url: page_path(projekt.page.slug), icon: "fas fa-code-branch",
+                             text: t("custom.municipal_plans.show.projekt_card.row", title: projekt.title)) %>
+          <% end %>
+          <%= t("custom.municipal_plans.show.projekt_card.text") %>
+        <% end %>
+      <% end %>
+
+      <% if @municipal_plan.links.any? %>
+        <%= render ResourcePage::CardComponent.new(title: t("custom.municipal_plans.show.links"),
+                                                   html_class: "municipal-plan-links") do |card| %>
+          <% @municipal_plan.links.each do |link| %>
+            <% card.with_row(url: link.url, icon: "fas fa-link", text: link.title.presence || link.url,
+                             go: :external, suffix: " #{t("custom.municipal_plans.show.opens_in_new_tab")}",
+                             target: "_blank", rel: "noopener") %>
           <% end %>
         <% end %>
-
-        <% if @municipal_plan.links.any? %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("custom.municipal_plans.show.links"), icon_name: "link")) do %>
-            <ul class="municipal-plan-links">
-              <% @municipal_plan.links.each do |link| %>
-                <li>
-                  <%= link_to link.url, target: "_blank", rel: "noopener", class: "municipal-plan-links--link" do %>
-                    <span class="municipal-plan-links--title"><%= link.title.presence || link.url %></span>
-                    <span class="show-for-sr"><%= t("custom.municipal_plans.show.opens_in_new_tab") %></span>
-                    <i class="fas fa-external-link-alt municipal-plan-links--icon" aria-hidden="true"></i>
-                  <% end %>
-                </li>
-              <% end %>
-            </ul>
-          <% end %>
-        <% end %>
-
-        <% if @municipal_plan.published? %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("custom.municipal_plans.show.notice_card.title"), icon_name: "envelope")) do %>
-            <p><%= t("custom.municipal_plans.show.notice_card.text") %></p>
-            <%= link_to t("custom.municipal_plans.show.notice_card.button"), "#municipal-plan-notice-form",
-                  class: "button expanded municipal-plan-sidebar--button" %>
-          <% end %>
-        <% end %>
-
-        <% if projekts.any? %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("custom.municipal_plans.show.projekt_card.title"),
-                                                      icon_name: "code-branch", class_name: "municipal-plan-projekt-card")) do %>
-            <p><%= t("custom.municipal_plans.show.projekt_card.text") %></p>
-            <% projekts.each do |projekt| %>
-              <%= link_to page_path(projekt.page.slug), class: "button hollow expanded municipal-plan-sidebar--button" do %>
-                <% if projekts.size > 1 %>
-                  <%= projekt.title %>
-                <% else %>
-                  <%= t("custom.municipal_plans.show.participation_block.projekt_button") %>
-                  <span class="show-for-sr">: <%= projekt.title %></span>
-                <% end %>
-              <% end %>
-            <% end %>
-          <% end %>
-        <% end %>
-
-        <%= render(Shared::SidebarCardComponent.new(title: t("proposals.show.share"), icon_name: "share")) do |c| %>
-          <%= render "shared/social_share",
-            share_title: t("proposals.show.share"),
-            title: @municipal_plan.title,
-            url: municipal_plan_url(@municipal_plan),
-            description: @municipal_plan.title,
-            mobile: @municipal_plan.title %>
-        <% end %>
-      </aside>
-    </div>
-  </div>
-</main>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -106,4 +106,53 @@ describe ResourcePage::AsideComponent, type: :component do
 
     expect(page).not_to have_text(I18n.t("shared.follow"))
   end
+  describe "a module without an author" do
+    it "puts its key facts first into the card of the main action, and its own cards right after it" do
+      render_inline(described_class.new(resource: report, author: false, share: share)) do |aside|
+        aside.with_summary { "the key facts" }
+        aside.with_support { "the main action" }
+        aside.with_cards { "<section class='dt-detail-card further'>Contact</section>".html_safe }
+      end
+
+      expect(page).to have_css(".dt-detail-action > .dt-detail-summary:first-child", text: "the key facts")
+      expect(page).to have_css(".dt-detail-action > .dt-detail-summary + .dt-detail-support")
+      expect(page).not_to have_css(".dt-detail-who")
+      expect(page).to have_css("aside.sidebar > .dt-detail-action + section.further", text: "Contact")
+    end
+
+    it "opens the card of the main action for the key facts alone" do
+      render_inline(described_class.new(resource: report, author: false)) do |aside|
+        aside.with_summary { "the key facts" }
+      end
+
+      expect(page).to have_css(".dt-detail-action .dt-detail-summary", text: "the key facts")
+    end
+  end
+
+  describe "what the owner of the entry may do" do
+    it "names the card after the entry and explains the rows below them" do
+      render_inline(described_class.new(resource: report, own_title: "Your offer")) do |aside|
+        aside.with_own_link(url: "/offers/1/edit", text: "Edit", icon: "fas fa-pen")
+        aside.with_own_link(url: "/offers/1/deactivate", text: "Deactivate", icon: "fas fa-power-off",
+                            danger: true, "aria-describedby": "hint")
+        aside.with_own_note { "<span id='hint'>Hidden until you activate it again.</span>".html_safe }
+      end
+
+      card = page.find("section.dt-detail-card.dt-detail-own")
+      expect(card).to have_css("h2.dt-detail-card--title", text: "Your offer")
+      expect(card).to have_link "Edit: Your offer", href: "/offers/1/edit", exact: true
+      expect(card).to have_css("a.dt-detail-row.-danger[aria-describedby='hint']", text: "Deactivate")
+      expect(card).not_to have_css("a.-danger .dt-detail-row--go")
+      expect(card).to have_css("p.dt-detail-card--note span#hint", text: "Hidden until you activate it again.")
+    end
+
+    it "keeps the common name of the card where the module gives none" do
+      render_inline(described_class.new(resource: report)) do |aside|
+        aside.with_own_link(url: "/edit", text: "Edit", icon: "fas fa-pen")
+      end
+
+      expect(page).to have_css(".dt-detail-own h2", text: I18n.t("custom.shared.detail.own_entry"))
+      expect(page).not_to have_css(".dt-detail-own .dt-detail-card--note")
+    end
+  end
 end

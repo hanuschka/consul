@@ -41,8 +41,11 @@ en:
       errors:
         presence: Please select a project
       list_item:
+        in_projekt: "in the project %{title}"
         ongoing: Ongoing projekt
-        phases: Take part
+        phases_count:
+          one: 1 phase
+          other: "%{count} phases"
       index:
         current_projekts: Current projekts
         expired_projekts: Expired projekts

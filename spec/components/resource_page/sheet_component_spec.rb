@@ -126,4 +126,56 @@ describe ResourcePage::SheetComponent, type: :component do
       expect(page).not_to have_css(".dt-detail-video")
     end
   end
+  describe "what a module without an author hands in" do
+    it "shows a status and linked chips below the title, named for who does not see them" do
+      render_inline(described_class.new(resource: proposal, author: false, chips_label: "Topics")) do |sheet|
+        sheet.with_status_chip { "New" }
+        sheet.with_chip(text: "Mobility", url: "/plans?topics=1", icon: "fas fa-tag", rel: "nofollow")
+        sheet.with_chip(text: "Building")
+      end
+
+      expect(page).to have_css("h1.dt-detail-title + .dt-detail-chips")
+      expect(page).to have_css(".dt-detail-chips > span.dt-detail-chip.-status", text: "New")
+      expect(page).to have_css(".dt-detail-chips > .dt-sr", text: "Topics:")
+      expect(page).to have_css(".dt-detail-chips--list li a.dt-detail-chip[href='/plans?topics=1'][rel='nofollow']",
+                               text: "Mobility")
+      expect(page).to have_css(".dt-detail-chips--list li a .fa-tag[aria-hidden='true']")
+      expect(page).to have_css(".dt-detail-chips--list li span.dt-detail-chip", text: "Building")
+      expect(page).not_to have_css(".resource-item--author")
+    end
+
+    it "lists short facts with a symbol, the name of each said to who does not see the symbol" do
+      render_inline(described_class.new(resource: proposal, author: false)) do |sheet|
+        sheet.with_meta_item(icon: "map-marker-alt", text: "Lobeda", label: "Districts", class: "-district")
+        sheet.with_meta_item(icon: "calendar", text: "Updated on 14.03.2026")
+      end
+
+      items = page.all(".dt-detail-meta li")
+      expect(items.map { |item| item.text.squish }).to eq ["Districts: Lobeda", "Updated on 14.03.2026"]
+      expect(page).to have_css(".dt-detail-meta li.-district i.fas.fa-map-marker-alt[aria-hidden='true']")
+    end
+
+    it "names the text for who does not see that it is the summary" do
+      render_inline(described_class.new(resource: proposal, text_title: "Summary")) { "The text" }
+
+      expect(page).to have_css(".dt-detail-text > h2.dt-sr:first-child", text: "Summary")
+    end
+
+    it "puts further sections below the text and the place at the foot, the address above the map" do
+      create(:map_location, mappable: proposal)
+
+      render_inline(described_class.new(resource: proposal.reload,
+                                        place: { heading_text: "Approximate location", address: "Paradiesgasse 4" })) do |sheet|
+        sheet.with_sections { "<section class='further'>More</section>".html_safe }
+        "The text"
+      end
+
+      expect(page).to have_css(".dt-detail-sheet > .dt-detail-body + section.further + .dt-detail-place.-with-head")
+      expect(page).to have_css(".dt-detail-place-head h2.dt-detail-place-head--title", text: "Approximate location")
+      expect(page).to have_css(".dt-detail-place-head--address", text: "Paradiesgasse 4")
+      # The address prints, the map does not.
+      expect(page).not_to have_css(".dt-detail-place.not-print")
+      expect(page).to have_css(".dt-detail-place-head + .dt-detail-place-map.not-print .map_location", visible: :all)
+    end
+  end
 end

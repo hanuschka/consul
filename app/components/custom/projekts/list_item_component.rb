@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class Projekts::ListItemComponent < ApplicationComponent
-  PHASE_KINDS_SHOWN = 3
-
   attr_reader :projekt
 
   delegate :projekt_option, to: :helpers
@@ -31,27 +29,27 @@ class Projekts::ListItemComponent < ApplicationComponent
     @active_and_visible_projekt_phases ||= projekt.active_and_visible_projekt_phases
   end
 
-  # What runs in the project, every kind of phase once: five polls are one mark. A kind
-  # carries the name its phases were given as long as they agree on one, else its own.
-  def phase_kinds
-    @phase_kinds ||= active_and_visible_projekt_phases.group_by(&:class).map do |_kind, phases|
-      names = phases.map(&:title).uniq
-
-      { name: names.one? ? names.first : phases.first.model_name.human, icon: phase_icon_class(phases.first) }
-    end
-  end
-
-  def shown_phase_kinds
-    phase_kinds.first(PHASE_KINDS_SHOWN)
-  end
-
-  def more_phase_kinds
-    phase_kinds.drop(PHASE_KINDS_SHOWN)
-  end
-
   # A project that takes part elsewhere names no phases: they are not what the card leads to.
-  def show_phase_kinds?
-    phase_kinds.any? && !external?
+  def show_phases?
+    active_and_visible_projekt_phases.any? && !external?
+  end
+
+  # One row for each phase that runs, straight to where it runs.
+  def phase_row(phase)
+    ResourcePage::RowComponent.new(
+      text: phase.title,
+      icon: "fas #{phase_icon_class(phase)}",
+      url: phase_url(phase),
+      suffix: " #{t("custom.projekts.list_item.in_projekt", title: projekt.page.title)}"
+    )
+  end
+
+  # A voting phase opens its poll, as the card always did; every other phase its tab on the
+  # project page.
+  def phase_url(phase)
+    return poll_path(phase.poll) if phase.is_a?(ProjektPhase::VotingPhase) && phase.poll.present?
+
+    phase.url
   end
 
   def date_formated

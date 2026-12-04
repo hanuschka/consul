@@ -133,16 +133,15 @@ en:
         links: Links & documents
         opens_in_new_tab: (opens in a new tab)
         location:
-          title: Location
           approximate: Approximate location
         map_address_missing: No address is available for this plan. Its location is shown on the map only.
         updated_on: "Updated on %{date}"
         notice_card:
           title: Questions or comments?
-          text: Write directly to the responsible department about this plan.
           button: Submit a notice
         projekt_card:
           title: Participation project
+          row: To the project “%{title}”
           text: A participation process for this plan is running on this platform.
       projekt_sidebar:
         title: Related plan

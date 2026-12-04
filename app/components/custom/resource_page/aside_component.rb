@@ -12,25 +12,25 @@
 class ResourcePage::AsideComponent < ApplicationComponent
   # A card of the module itself, above everything else (where a poll stands, for example).
   renders_one :lead
+  # The short facts of the entry, first in the action card (a Vorhaben at a glance).
+  renders_one :summary
   # The support area of the module: a button, a rating, a ballot or only a count.
   renders_one :support
   # What the module adds to the first card, between the support and the sharing. Unlike the
   # support it stays in the card on a phone.
   renders_one :module_area
+  # Cards of the module right after the action card, the most important first (the contact
+  # person of a Vorhaben, its links); ResourcePage::CardComponent where they have rows.
+  renders_one :cards
   # What the author may do with the entry: one row each, a sign in front. What takes the
   # entry away (danger) stands last in the page that hands it in. The word stays short;
   # who does not see the heading of the card hears it after the word.
   renders_many :own_links, ->(url:, text:, icon:, danger: false, **options) do
-    link_to(url, class: ["dt-detail-row", ("-danger" if danger)], **options) do
-      safe_join([
-        tag.i(class: icon, aria: { hidden: true }),
-        tag.span(class: "dt-detail-row--text") do
-          safe_join([text, tag.span(": #{t("custom.shared.detail.own_entry")}", class: "dt-sr")])
-        end,
-        (tag.i(class: "fas fa-chevron-right dt-detail-row--go", aria: { hidden: true }) unless danger)
-      ].compact)
-    end
+    ResourcePage::RowComponent.new(url: url, text: text, icon: icon, danger: danger,
+                                   suffix: ": #{own_heading}", **options)
   end
+  # A sentence below those rows, e.g. what deactivating does.
+  renders_one :own_note
   # What the administration may do with the entry.
   renders_one :admin
 
@@ -48,8 +48,11 @@ class ResourcePage::AsideComponent < ApplicationComponent
   # follow:        the phase offers to follow the entry
   # report:        the phase offers to report the entry
   # author:        false where the page names nobody, although the entry has an author
+  # own_title:     the heading of the author's card where "Ihr Beitrag" does not fit
   def initialize(resource:, date: nil, support_title: nil, share: nil, community: false,
-                 video_link: false, documents: false, follow: false, report: false, author: true)
+                 video_link: false, documents: false, follow: false, report: false, author: true,
+                 own_title: nil)
+    @own_title = own_title
     @resource = resource
     @date = date
     @support_title = support_title
@@ -71,7 +74,11 @@ class ResourcePage::AsideComponent < ApplicationComponent
   end
 
   def action_card?
-    show_author? || support? || module_area? || share?
+    show_author? || summary? || support? || module_area? || share?
+  end
+
+  def own_heading
+    @own_title.presence || t("custom.shared.detail.own_entry")
   end
 
   def community?

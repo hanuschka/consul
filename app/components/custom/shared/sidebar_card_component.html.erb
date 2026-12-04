@@ -3,7 +3,7 @@
     <%= content_tag heading_tag, class: "sidebar-card--title-heading" do %>
       <span class="sidebar-card--title js-sidebar-card--title" aria-controls="<%= content_id %>">
         <span class="sidebar-card--title-inner">
-          <i class="fas sidebar--icon fa-<%= @icon_name %>"></i>
+          <i class="fas sidebar--icon fa-<%= @icon_name %>" aria-hidden="true"></i>
           <span class="sidebar-card--title-text"><%= @title %></span>
         </span>
         <span class="icon-chevron-down sidebar-collapse-icon"></span>

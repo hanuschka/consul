@@ -1,4 +1,4 @@
-<% if comment_sheet?(comment.commentable) %>
+<% if sheet_comment?(comment) %>
   <% if count > 0 %>
     <%= button_tag type: "button",
                    class: "js-toggle-children#{hide_comment_replies_by_default?} dt-comment--link -quiet" do %>

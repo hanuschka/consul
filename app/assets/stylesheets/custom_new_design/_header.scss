@@ -115,6 +115,36 @@ $homepage-image-header-max-width: 1920px;
     pointer-events: none;
   }
 
+  // Neither picture nor video: the head keeps its height and wears the surface of the
+  // placeholders. The home page brings every module together, so its pattern mixes their signs.
+  .homepage-image-header--placeholder {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    @include dt-placeholder-surface;
+
+    &::before {
+      @include dt-placeholder-mask(
+        dt-placeholder-mixed-tile(dot plus check ring triangle chevron diamond, 20),
+        140px, 140px, 0.3
+      );
+    }
+
+    // Only one of the two widths lacks its picture
+    &.-desktop {
+      @media (max-width: $small-tablet-viewport-start) {
+        display: none;
+      }
+    }
+
+    &.-mobile {
+      @media (min-width: $small-tablet-viewport-start + 1) {
+        display: none;
+      }
+    }
+  }
+
   .homepage-image-header--video--desktop {
     @media (max-width: $small-tablet-viewport-start) {
       display: none;

@@ -57,22 +57,7 @@ body.custom-new-design main.dt-detail {
   .dt-detail-hero.-band {
     height: 150px;
     overflow: hidden;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--dt-brand, #004a83) 11%, #fff) 0%,
-                color-mix(in srgb, var(--dt-brand, #004a83) 4%, #fff) 100%);
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--dt-brand, #004a83);
-      opacity: 0.3;
-      -webkit-mask-image: radial-gradient(circle, #000 1.3px, transparent 1.9px), linear-gradient(210deg, #000 10%, transparent 80%);
-      mask-image: radial-gradient(circle, #000 1.3px, transparent 1.9px), linear-gradient(210deg, #000 10%, transparent 80%);
-      -webkit-mask-size: 11px 11px, 100% 100%;
-      mask-size: 11px 11px, 100% 100%;
-      -webkit-mask-composite: source-in;
-      mask-composite: intersect;
-    }
+    @include dt-placeholder-surface;
 
     @media (max-width: $small-tablet-viewport-start) {
       height: 104px;

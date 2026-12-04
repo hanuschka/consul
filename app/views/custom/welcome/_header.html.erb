@@ -14,7 +14,13 @@
 <% end %>
 
 <% any_header_video = header_video_attachment&.attached? || mobile_header_video_attachment&.attached? %>
+<%# What fills the head at each width. Phones fall back to the picture of the desktop, not to its video. %>
+<% desktop_filled = header_image_attachment&.attached? || header_video_attachment&.attached? %>
+<% mobile_filled = header_image_attachment&.attached? || mobile_header_image_attachment&.attached? || mobile_header_video_attachment&.attached? %>
 <div class="homepage-image-header not-print <%= "-with-video" if any_header_video %>">
+  <% unless desktop_filled && mobile_filled %>
+    <%= tag.div class: ["homepage-image-header--placeholder", ("-desktop" if mobile_filled), ("-mobile" if desktop_filled)] %>
+  <% end %>
   <%= render Shared::HomepageHeaderImageComponent.new(
     desktop_attachment: header_image_attachment,
     mobile_attachment: mobile_header_image_attachment,

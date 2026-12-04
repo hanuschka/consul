@@ -9,11 +9,18 @@
   <%= render Pages::Projekts::BudgetsSubnavComponent.new(@budget, @projekt_phase) %>
 <% end %>
 
+<%# The button of the phase stands in the bar of the list while everybody may hand in. It
+    stays in the head of the phase where no list is shown (one entry at a time) and while
+    only the editors may still add. %>
+<% new_button_in_list = false %>
 <% if @budget.present? && (@budget.current_phase.kind == "accepting" || (@budget.current_phase.kind == "reviewing" && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt))) && !params[:section].in?(%w[results stats evaluation ai_evaluation key_metrics analysis]) %>
-  <% content_for :phase_head_action do %>
-    <div class="new-resource-cta <%= 'js-studio-hide-on-preview' if @budget.current_phase.kind == 'reviewing' %>">
-      <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
-    </div>
+  <% new_button_in_list = @budget.current_phase.kind == "accepting" && !browse_mode_in_projekt_footer_tab?(@projekt_phase) %>
+  <% unless new_button_in_list %>
+    <% content_for :phase_head_action do %>
+      <div class="new-resource-cta <%= 'js-studio-hide-on-preview' if @budget.current_phase.kind == 'reviewing' %>">
+        <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
+      </div>
+    <% end %>
   <% end %>
 <% end %>
 
@@ -56,39 +63,55 @@
           <%= render Resources::List::EmptyComponent.new(kind: :contributions, projekt_phase: @projekt_phase) %>
         <% end %>
       <% else %>
-        <% if projekt_phase_feature?(@projekt_phase, "form.show_map") %>
-          <%= render Shared::MapComponent.new(
-            mappable: @projekt_phase,
-            features: @investment_coordinates,
-            process: 'investments',
-            map_data_url: map_data_path(
-              source: "budget_phase",
-              projekt_phase_id: @projekt_phase.id,
-              filter: params[:filter],
-              search: params[:search],
-              projekt_label_ids: params[:projekt_label_ids],
-              sentiment_id: params[:sentiment_id]
-            )
-          ) %>
+        <% budget_investments_footer_url = projekt_phase_footer_tab_page_path(@projekt_phase.projekt.page, @projekt_phase.id) %>
+        <% map_switch = { id: "phase-map-panel-#{@projekt_phase.id}", cookie: "phase_map_collapsed" } %>
+        <% show_map = projekt_phase_feature?(@projekt_phase, "form.show_map") %>
+        <% new_button = (render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) if new_button_in_list) %>
+
+        <%= render Resources::List::ToolbarComponent.new(
+          i18n_namespace: "custom.budgets.investments.index",
+          filters: @valid_orders,
+          current_filter: @current_order,
+          param: "order",
+          text_search_enabled: true,
+          remote_url: budget_investments_footer_url,
+          in_projekt_footer_tab: true,
+          map: (map_switch if show_map),
+          count: @investments.total_count,
+          kind: :contributions,
+          action_on_phone: @projekt_phase.sidebar_cta_kind.blank?
+        ) do |toolbar| %>
+          <% if new_button.present? %>
+            <% toolbar.with_action do %>
+              <div class="new-resource-cta"><%= new_button %></div>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <% if show_map %>
+          <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
+            <%= render Shared::MapComponent.new(
+              mappable: @projekt_phase,
+              features: @investment_coordinates,
+              process: 'investments',
+              map_data_url: map_data_path(
+                source: "budget_phase",
+                projekt_phase_id: @projekt_phase.id,
+                filter: params[:filter],
+                search: params[:search],
+                projekt_label_ids: params[:projekt_label_ids],
+                sentiment_id: params[:sentiment_id]
+              )
+            ) %>
+          <% end %>
         <% end %>
 
         <div class="flex-layout">
-          <% budget_investments_footer_url = projekt_phase_footer_tab_page_path(@projekt_phase.projekt.page, @projekt_phase.id) %>
           <div class="main-column">
             <% investment_ids = @investments.pluck(:id) %>
             <%= render Resources::List::BaseComponent.new(
               empty: { kind: :contributions, projekt_phase: @projekt_phase }
             ) do |c| %>
-              <% c.with_toolbar(
-                i18n_namespace: "custom.budgets.investments.index",
-                filters: @valid_orders,
-                current_filter: @current_order,
-                param: "order",
-                text_search_enabled: true,
-                remote_url: budget_investments_footer_url,
-                in_projekt_footer_tab: true
-              ) %>
-
               <%# The same condition as the button above the list. %>
               <% if @budget.current_phase.kind == "accepting" || (@budget.current_phase.kind == "reviewing" && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt)) %>
                 <% c.with_empty_action do %>

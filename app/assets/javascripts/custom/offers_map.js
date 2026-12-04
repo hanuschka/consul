@@ -8,79 +8,11 @@
     maps: [],
 
     initialize: function() {
-      document.querySelectorAll(".js-offers-map").forEach(function(wrapper) {
-        App.OffersMap.bindToggle(wrapper);
-      });
-
-      // A collapsed map is only drawn once it is opened: a map drawn in a
-      // hidden area has no size and would show neither tiles nor markers.
+      // A hidden map is only drawn once the visitor shows it (App.ListToolbar): a map
+      // drawn in a hidden area has no size and would show neither tiles nor markers.
       document.querySelectorAll(".js-offers-map .js-offers-map-container").forEach(function(container) {
-        if (!container.closest(".js-offers-map-panel[hidden]")) {
+        if (!container.closest(".js-list-map-panel[hidden]")) {
           App.OffersMap.setup(container);
-        }
-      });
-    },
-
-    bindToggle: function(wrapper) {
-      var button = wrapper.querySelector(".js-offers-map-toggle");
-
-      if (!button || button.dataset.bound === "true") {
-        return;
-      }
-
-      button.dataset.bound = "true";
-
-      button.addEventListener("click", function() {
-        App.OffersMap.toggle(wrapper, button);
-      });
-    },
-
-    toggle: function(wrapper, button) {
-      var panel = wrapper.querySelector(".js-offers-map-panel");
-      var collapse = !wrapper.classList.contains("-collapsed");
-
-      // The label says what the button does ("Karte einblenden" or "Karte
-      // ausblenden") and so carries the state; aria-expanded on top of a
-      // changing label would make screen readers announce it twice.
-      panel.hidden = collapse;
-      wrapper.classList.toggle("-collapsed", collapse);
-      button.querySelector(".js-offers-map-toggle-label").textContent =
-        collapse ? button.dataset.showLabel : button.dataset.hideLabel;
-
-      App.OffersMap.rememberCollapsed(wrapper.dataset.cookie, collapse);
-
-      if (!collapse) {
-        App.OffersMap.reveal(panel.querySelector(".js-offers-map-container"));
-      }
-    },
-
-    rememberCollapsed: function(cookie, collapsed) {
-      if (cookie) {
-        document.cookie = cookie + "=" + collapsed + "; path=/; max-age=31536000; SameSite=Lax";
-      }
-    },
-
-    // The first opening draws the map with all markers in view. A map that was
-    // drawn before gets its size again, which it lost while it was hidden.
-    reveal: function(container) {
-      if (!container) {
-        return;
-      }
-
-      if (container.dataset.initialized !== "true") {
-        App.OffersMap.setup(container);
-        return;
-      }
-
-      App.OffersMap.maps.forEach(function(entry) {
-        if (entry.container !== container || !entry.map) {
-          return;
-        }
-
-        if (typeof entry.map.invalidateSize === "function") {
-          entry.map.invalidateSize();
-        } else if (typeof entry.map.resize === "function") {
-          entry.map.resize();
         }
       });
     },
@@ -97,11 +29,6 @@
       });
 
       App.OffersMap.maps = [];
-
-      // Turbolinks keeps a copy of the page without the click handlers.
-      document.querySelectorAll(".js-offers-map-toggle").forEach(function(button) {
-        delete button.dataset.bound;
-      });
     },
 
     setup: function(container) {
@@ -255,10 +182,10 @@
             return;
           }
 
-          // Closed again before Mapbox finished loading: a map built in the
-          // hidden area would fit its markers into no space. The next opening
+          // Hidden again before Mapbox finished loading: a map built in the
+          // hidden area would fit its markers into no space. The next showing
           // builds it anew.
-          if (entry.container.closest(".js-offers-map-panel[hidden]")) {
+          if (entry.container.closest(".js-list-map-panel[hidden]")) {
             delete entry.container.dataset.initialized;
             App.OffersMap.maps = App.OffersMap.maps.filter(function(other) {
               return other !== entry;
@@ -288,8 +215,7 @@
 
           entry.map = map;
 
-          // Top left like the Leaflet zoom buttons: the top right corner holds
-          // the button that hides the map.
+          // Top left like the Leaflet zoom buttons.
           map.addControl(new window.mapboxgl.NavigationControl({ showCompass: false }), "top-left");
 
           map.once("load", function() {

@@ -21,6 +21,7 @@
       App.DropdownMenuComponent.initialize();
       App.SidebarFilterComponent.initialize();
       App.ListRefresh.initialize();
+      App.ListToolbar.initialize();
       App.SliderThumbsSync.initialize();
       App.SliderPeek.initialize();
       App.SliderFullwidth.initialize();

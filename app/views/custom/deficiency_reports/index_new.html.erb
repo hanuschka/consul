@@ -43,7 +43,9 @@
           filters: @valid_orders,
           current_filter: @current_order,
           param: "order",
-          text_search_enabled: true
+          text_search_enabled: true,
+          count: @deficiency_reports.total_count,
+          kind: :reports
         ) %>
 
         <% if deficiency_reports_feature?("show_create_report_button") %>
@@ -74,14 +76,6 @@
           <%= render_custom_block "deficiency_reports_index_sidebar", default_content: t("custom.deficiency_reports.index.sidebar_information_default_text") %>
         </div>
 
-        <div class="resources--info-count margin-bottom-half">
-          <span>
-            <%= t("custom.deficiency_reports.index.count") %>
-          </span>
-          <span>
-            <%= @deficiency_reports.total_count %>
-          </span>
-        </div>
 
         <% if deficiency_reports_feature?("show_create_report_button") %>
           <div class="hide-on-mobile">

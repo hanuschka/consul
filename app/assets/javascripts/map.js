@@ -32,7 +32,11 @@
 
       $container.find('[data-map]').each(function() {
         App.Map.destroyMapForElementId(this.id);
-        App.Map.initializeMapForElementId(this.id);
+
+        // The map of a list the visitor hid is drawn when it is shown (App.ListToolbar).
+        if (!this.closest(".js-list-map-panel[hidden]")) {
+          App.Map.initializeMapForElementId(this.id);
+        }
       });
 
       var containerEl = $container[0];

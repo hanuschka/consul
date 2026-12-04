@@ -27,7 +27,9 @@
           filters: @valid_orders,
           current_filter: @current_order,
           param: "order",
-          text_search_enabled: true
+          text_search_enabled: true,
+          count: @debates.total_count,
+          kind: :contributions
         ) %>
 
         <% if @debates.present? %>
@@ -49,14 +51,6 @@
             <%= render_custom_block "debates_index_sidebar", default_content: t("custom.debates.index.sidebar_information_default_text") %>
           </div>
 
-          <div class="resources--info-count margin-bottom-half">
-            <span>
-              <%= t('custom.debates.index.count') %>
-            </span>
-            <span>
-              <%= @all_resources.count %>
-            </span>
-          </div>
 
         <% end %>
       </div>

@@ -1,7 +1,8 @@
 require "rails_helper"
 
-# On a narrow phone the sorting of a list goes below its label instead of pushing the page
-# sideways: content has to reflow at a width of 320 px.
+# On a phone the bar of a list keeps the search and the button "Filter"; the sorting and the
+# switches stand in a line of their own below it, the number of entries below them. Content
+# has to reflow at a width of 320 px.
 describe "Toolbar of a list on a narrow phone", type: :system do
   before do
     Setting["process.municipal_plans"] = "active"
@@ -14,25 +15,37 @@ describe "Toolbar of a list on a narrow phone", type: :system do
     page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
   end
 
+  def box(selector)
+    page.evaluate_script("(function(r) { return [r.top, r.bottom, r.left, r.right]; })" \
+                         "(document.querySelector('#{selector}').getBoundingClientRect())")
+  end
+
   it "does not scroll sideways with a long name of the chosen sorting" do
     page.driver.browser.manage.window.resize_to(320, 700)
 
     visit municipal_plans_path
 
-    expect(page).to have_css(".resources-list--filter .dropdown-select-menu-toggle")
+    expect(page).to have_css(".list-toolbar .dropdown-select-menu-toggle")
     page.execute_script(<<~JS)
-      document.querySelector(".resources-list--filter .dropdown-select-menu-toggle").textContent =
-        "Redaktionelle Reihenfolge";
+      document.querySelector(".list-toolbar .dropdown-select-menu-toggle").textContent =
+        "Redaktionelle Reihenfolge der Vorhaben";
     JS
 
     expect(sideways_overflow).to be <= 0
+  end
 
-    title = find(".resources-list--filter-title")
-    toggle = find(".resources-list--filter .dropdown-select-menu-toggle")
-    boxes = page.evaluate_script(<<~JS, title, toggle)
-      [arguments[0].getBoundingClientRect().bottom, arguments[1].getBoundingClientRect().top]
-    JS
+  it "puts the sorting below the search and the number of entries below the sorting" do
+    page.driver.browser.manage.window.resize_to(390, 800)
 
-    expect(boxes.last).to be >= boxes.first - 1
+    visit municipal_plans_path
+
+    expect(page).to have_css(".js-list-filter-button:not([hidden])")
+
+    search = box(".list-toolbar--main")
+    sorting = box(".list-toolbar--controls")
+    count = box(".list-toolbar--count")
+
+    expect(sorting[0]).to be >= search[1]
+    expect(count[0]).to be >= sorting[1] - 1
   end
 end

@@ -22,6 +22,7 @@
 
   // What can take the keyboard in the head of a list (toolbar, head of a table).
   var HEAD_CONTROLS = "a[href], button, input:not([type='hidden']), select, summary";
+  var DROPDOWNS = ".js-resources-list dropdown-select-menu, .js-list-head dropdown-select-menu";
 
   App.ListRefresh = {
     initialized: false,
@@ -36,9 +37,12 @@
         return;
       }
 
-      $(document).on("click", ".js-resources-list a[href], .pagination a[href], .filter-box a[href]",
+      $(document).on("click",
+        ".js-resources-list a[href], .js-list-head a[href], .pagination a[href], .filter-box a[href]",
         this.followLink.bind(this));
-      $(document).on("submit", ".js-resources-list form.js-text-search-form", this.followSearch.bind(this));
+      $(document).on("submit",
+        ".js-resources-list form.js-text-search-form, .js-list-head form.js-text-search-form",
+        this.followSearch.bind(this));
 
       // Before Turbolinks, which would load the whole page for a step back.
       window.addEventListener("popstate", this.followHistory.bind(this), true);
@@ -53,11 +57,19 @@
       var lists = (root || document).querySelectorAll("main .js-resources-list");
 
       if (lists.length !== 1 || lists[0].closest("#footer-content") ||
-          lists[0].querySelector(".resources-list--actions [data-remote]")) {
+          (root || document).querySelector("main .js-list-head [data-remote]")) {
         return null;
       }
 
       return lists[0];
+    },
+
+    // The head of the list where it stands on its own, above the map and the columns
+    // (Resources::List::ToolbarComponent). A head inside the list comes anew with the list.
+    head: function(root) {
+      return Array.prototype.filter.call((root || document).querySelectorAll("main .js-list-head"), function(head) {
+        return !head.closest(".js-resources-list");
+      })[0] || null;
     },
 
     row: function(list) {
@@ -97,11 +109,13 @@
 
       var row = this.row(list);
       var pager = this.pager(list);
+      var head = this.head();
       var filterBox = link.closest(".filter-box");
       var inPager = !!pager && pager.contains(link);
       var inBody = !!link.closest(".js-resources-list--body");
+      var inHead = !!head && head.contains(link);
 
-      if (!list.contains(link) && !inPager && !(filterBox && row && row.contains(filterBox))) {
+      if (!list.contains(link) && !inPager && !inHead && !(filterBox && row && row.contains(filterBox))) {
         return;
       }
 
@@ -238,6 +252,13 @@
         return false;
       }
 
+      var head = this.head();
+      var freshHead = this.head(fresh);
+
+      if (!head !== !freshHead) {
+        return false;
+      }
+
       var maps = this.pairMaps(row, fresh, freshRow);
 
       if (!maps) {
@@ -246,14 +267,19 @@
 
       var pager = this.pager(list);
       var focus = options.keepFocus === false ? null :
-        this.mark(document.activeElement, [list, pager, sidebar]);
+        this.mark(document.activeElement, [list, pager, sidebar, head]);
       var anchor = this.place(options.anchor);
       var anchorTop = anchor ? anchor.getBoundingClientRect().top : null;
 
       var newPager = this.swapPager(list, pager, freshList);
       var newList = document.importNode(freshList, true);
+      var newHead = head ? document.importNode(freshHead, true) : null;
 
       list.replaceWith(newList);
+
+      if (head) {
+        head.replaceWith(newHead);
+      }
 
       if (sidebar) {
         this.swapSidebar(sidebar, freshSidebar);
@@ -261,7 +287,7 @@
 
       document.title = fresh.title || document.title;
 
-      this.revive([newList, newPager, sidebar]);
+      this.revive([newHead, newList, newPager, sidebar]);
 
       maps.forEach(function(pair) {
         this.redrawMap(pair, this.row(newList));
@@ -339,22 +365,28 @@
         }
       });
 
-      document.querySelectorAll(".js-resources-list .js-text-search-form").forEach(function(form) {
-        App.TextSearchFormComponent.initializeFor(form);
-      });
+      document.querySelectorAll(".js-resources-list .js-text-search-form, .js-list-head .js-text-search-form")
+        .forEach(function(form) {
+          App.TextSearchFormComponent.initializeFor(form);
+        });
 
       App.SidebarCardComponent.updateTitlesInteractivity();
       App.Projekts.toggleProjektsInSidebarFilter();
       App.CollapseTextComponent.enableHoverButtons();
       App.Studio.SiteContentBlockEditor.initialize();
+      // Last: the head shows what the filter box of the new selection holds.
+      App.ListToolbar.refresh();
     },
 
+    // The controls of a head that stands on its own, then those in the head of the list.
     headControls: function() {
       var list = this.list();
+      var head = this.head();
+      var controls = head ? Array.prototype.slice.call(head.querySelectorAll(HEAD_CONTROLS)) : [];
 
-      return list ? Array.prototype.filter.call(list.querySelectorAll(HEAD_CONTROLS), function(control) {
+      return list ? controls.concat(Array.prototype.filter.call(list.querySelectorAll(HEAD_CONTROLS), function(control) {
         return !control.closest(".js-resources-list--body");
-      }) : [];
+      })) : [];
     },
 
     // How to find an element again after the exchange: by its id, the toggle of a
@@ -382,7 +414,7 @@
         }
       } else if (element.closest("dropdown-select-menu")) {
         mark.dropdown = Array.prototype.indexOf.call(
-          document.querySelectorAll(".js-resources-list dropdown-select-menu"),
+          document.querySelectorAll(DROPDOWNS),
           element.closest("dropdown-select-menu")
         );
       } else if (element.closest(".filter-box")) {
@@ -423,7 +455,7 @@
         return this.headControls()[mark.head] || null;
       }
 
-      var dropdown = document.querySelectorAll(".js-resources-list dropdown-select-menu")[mark.dropdown];
+      var dropdown = document.querySelectorAll(DROPDOWNS)[mark.dropdown];
 
       return dropdown ? dropdown.querySelector(".js-dropdown-select-menu-toggle") : null;
     },
@@ -464,10 +496,12 @@
       }
     },
 
+    // Below the menu, and below the bar of a head on its own that stays in view.
     showListStart: function(list) {
       var header = document.querySelector(".js-sticky-header");
+      var head = this.head();
       var top = list.getBoundingClientRect().top + window.pageYOffset -
-        (header ? header.offsetHeight : 0) - LIST_START_GAP;
+        (header ? header.offsetHeight : 0) - (head ? App.ListToolbar.stuckHeight(head) : 0) - LIST_START_GAP;
       var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       window.scrollTo({ top: Math.max(top, 0), behavior: calm ? "auto" : "smooth" });
@@ -555,15 +589,7 @@
           owner.destroy();
         },
         redraw: function() {
-          var bound = document.querySelectorAll(block + " [data-bound='true']");
-
           owner.destroy();
-
-          // The controls of the block stay on the page and keep their handlers.
-          bound.forEach(function(control) {
-            control.dataset.bound = "true";
-          });
-
           owner.initialize();
         }
       };
@@ -660,6 +686,12 @@
       this.mapData(pair.fresh).forEach(function(attribute) {
         element.setAttribute(attribute.name, attribute.value);
       });
+
+      // A map the visitor hid is drawn anew when it is shown again (App.ListToolbar).
+      if (element.closest(".js-list-map-panel[hidden]")) {
+        element.listMapStale = true;
+        return;
+      }
 
       kind.redraw(element);
 

@@ -588,29 +588,27 @@ describe "Vorhabenliste", type: :request do
 
       get municipal_plans_path
 
-      expect(document.at_css(".resources-list .js-resource-list-switch-view-button")).to be_present
+      expect(document.at_css(".list-head .js-resource-list-switch-view-button")).to be_present
     end
 
-    it "shows the result count in the sidebar information card as a status" do
+    it "shows the result count below the bar of the list" do
       plan
 
       get municipal_plans_path
 
-      count = document.at_css("#municipal-plans-sidebar .resources--info-count[role=status]")
-      expect(count.css("span").map { |node| node.text.strip })
-        .to eq [I18n.t("custom.municipal_plans.index.count"), "1"]
-      expect(document.css("[role=status]").size).to eq 1
+      expect(document.at_css(".list-head .list-toolbar--count").text.strip)
+        .to eq I18n.t("custom.list_toolbar.count.plans", count: 1)
+      expect(document.at_css("#municipal-plans-sidebar .resources--info-count")).to be_nil
     end
 
-    it "labels the result count in the archive as archived Vorhaben" do
+    it "counts the archived Vorhaben in the archive" do
       plan
       2.times { create(:municipal_plan, :published, responsible: officer).update!(status: "archived") }
 
       get archive_municipal_plans_path
 
-      count = document.at_css("#municipal-plans-sidebar .resources--info-count[role=status]")
-      expect(count.css("span").map { |node| node.text.strip })
-        .to eq [I18n.t("custom.municipal_plans.index.archive_count"), "2"]
+      expect(document.at_css(".list-head .list-toolbar--count").text.strip)
+        .to eq I18n.t("custom.list_toolbar.count.plans", count: 2)
     end
 
     it "shows every Ortsteil of a Vorhaben" do
@@ -983,8 +981,8 @@ describe "Vorhabenliste", type: :request do
       get municipal_plans_path(order: "topics")
 
       expect(row_titles).to eq ["Mit Kategorie", "Ohne Kategorie"]
-      expect(document.at_css("#municipal-plans-sidebar .resources--info-count span:last-child").text.strip)
-        .to eq "2"
+      expect(document.at_css(".list-toolbar--count").text.strip)
+        .to eq I18n.t("custom.list_toolbar.count.plans", count: 2)
     end
 
     it "shows every published plan without pagination" do
@@ -994,8 +992,8 @@ describe "Vorhabenliste", type: :request do
 
       expect(document.css(".municipal-plans-table tbody tr").size).to eq 30
       expect(document.at_css(".pagination")).to be_nil
-      expect(document.at_css("#municipal-plans-sidebar .resources--info-count span:last-child").text.strip)
-        .to eq "30"
+      expect(document.at_css(".list-toolbar--count").text.strip)
+        .to eq I18n.t("custom.list_toolbar.count.plans", count: 30)
     end
 
     it "shows the count for a search result too" do
@@ -1005,8 +1003,8 @@ describe "Vorhabenliste", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(row_titles).to eq ["Weiterentwicklung des Eichplatz-Areals"]
-      expect(document.at_css("#municipal-plans-sidebar .resources--info-count span:last-child").text.strip)
-        .to eq "1"
+      expect(document.at_css(".list-toolbar--count").text.strip)
+        .to eq I18n.t("custom.list_toolbar.count.plans", count: 1)
     end
 
     def badge_label(badge)
@@ -1195,7 +1193,7 @@ describe "Vorhabenliste", type: :request do
 
       expect(document.at_css(".resources-list")).to be_present
       expect(document.at_css(".resources-list.-wide")).to be_nil
-      button = document.at_css(".resources-list .js-resource-list-switch-view-button")
+      button = document.at_css(".list-head .js-resource-list-switch-view-button")
       expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-list")
     end
 
@@ -1235,7 +1233,7 @@ describe "Vorhabenliste", type: :request do
 
       get municipal_plans_path
 
-      button = document.at_css(".resources-list .js-resource-list-switch-view-button")
+      button = document.at_css(".list-head .js-resource-list-switch-view-button")
       expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
       expect(button["title"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
     end
@@ -1266,7 +1264,7 @@ describe "Vorhabenliste", type: :request do
 
       get municipal_plans_path(districts: [district.id], topics: [topic.id], order: "title")
 
-      search_form = document.at_css(".resources-list .text-search-form")
+      search_form = document.at_css(".list-head .text-search-form")
 
       expect(hidden_values(search_form, "districts[]")).to eq [district.id.to_s]
       expect(hidden_values(search_form, "topics[]")).to eq [topic.id.to_s]

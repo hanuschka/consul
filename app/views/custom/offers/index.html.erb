@@ -11,31 +11,39 @@
     </div>
   </div>
 
+  <% wide_by_default = Setting["offers.default_view"] == "list" %>
+
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.offers.index",
+    filters: @valid_orders,
+    current_filter: @current_order,
+    param: "order",
+    text_search_enabled: true,
+    view_cookie: "offers_wide",
+    wide_by_default: wide_by_default,
+    view_switch_on_narrow: false,
+    map: (Offers::OverviewMapComponent.map_switch if @overview_map.show?),
+    count: @offers.total_count,
+    kind: :offers
+  ) do |toolbar| %>
+    <% if can?(:create, Offer.new) %>
+      <% toolbar.with_action do %>
+        <%= link_to t("custom.offers.add_offer"), new_offer_path,
+          class: "button -orange", data: { turbolinks: false } %>
+      <% end %>
+    <% end %>
+  <% end %>
+
   <%= render Offers::OverviewMapComponent.new(overview_map: @overview_map) %>
 
   <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
     <div class="main-column">
-      <% if can?(:create, Offer.new) %>
-        <div class="show-on-small-tablet margin-bottom text-center">
-          <%= link_to t("custom.offers.add_offer"), new_offer_path,
-            class: "button -orange", data: { turbolinks: false } %>
-        </div>
-      <% end %>
-
       <div class="offers-list">
         <%= render Resources::List::BaseComponent.new(
           empty: (@offers.empty? ? { kind: :offers, filtered: @filters_active } : nil),
           view_cookie: "offers_wide",
-          wide_by_default: Setting["offers.default_view"] == "list"
+          wide_by_default: wide_by_default
         ) do |c| %>
-          <% c.with_toolbar(
-            i18n_namespace: "custom.offers.index",
-            filters: @valid_orders,
-            current_filter: @current_order,
-            param: "order",
-            text_search_enabled: true
-          ) %>
-
           <% if can?(:create, Offer.new) %>
             <% c.with_empty_action do %>
               <%= link_to t("custom.offers.add_offer"), new_offer_path,
@@ -125,25 +133,7 @@
 
     <div id="offers-sidebar" class="sidebar">
       <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do %>
-        <div class="margin-bottom-half">
-          <%= render_custom_block "offers_index_sidebar", default_content: t("custom.offers.index.sidebar_information") %>
-        </div>
-
-        <div class="resources--info-count margin-bottom-half" role="status">
-          <span>
-            <%= t("custom.offers.index.count") %>
-          </span>
-          <span>
-            <%= @offers.total_count %>
-          </span>
-        </div>
-
-        <% if can?(:create, Offer.new) %>
-          <div class="hide-on-mobile">
-            <%= link_to t("custom.offers.add_offer"), new_offer_path,
-              class: "button -orange", style: "display:inline-flex;", data: { turbolinks: false } %>
-          </div>
-        <% end %>
+        <%= render_custom_block "offers_index_sidebar", default_content: t("custom.offers.index.sidebar_information") %>
       <% end %>
 
       <%= render "offers/filters" %>

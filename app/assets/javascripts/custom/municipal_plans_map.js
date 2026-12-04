@@ -11,8 +11,12 @@
     maps: [],
 
     initialize: function() {
+      // A hidden map is only drawn once the visitor shows it (App.ListToolbar): a map
+      // drawn in a hidden area has no size and would show neither areas nor markers.
       document.querySelectorAll(".js-municipal-plans-map .js-municipal-plans-map-container").forEach(function(container) {
-        App.MunicipalPlansMap.setup(container);
+        if (!container.closest(".js-list-map-panel[hidden]")) {
+          App.MunicipalPlansMap.setup(container);
+        }
       });
     },
 
@@ -233,6 +237,15 @@
       create: function(entry, settings, areas, markers) {
         App.MapboxLoader.load(function() {
           if (entry.destroyed) {
+            return;
+          }
+
+          // Hidden again before Mapbox finished loading: the next showing builds the map.
+          if (entry.container.closest(".js-list-map-panel[hidden]")) {
+            delete entry.container.dataset.initialized;
+            App.MunicipalPlansMap.maps = App.MunicipalPlansMap.maps.filter(function(other) {
+              return other !== entry;
+            });
             return;
           }
 

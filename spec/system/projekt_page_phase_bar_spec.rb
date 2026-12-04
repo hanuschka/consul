@@ -57,8 +57,10 @@ describe "The phase bar of a projekt page", type: :system do
     within("#footer-content .phase-head") do
       expect(page).to have_css("h2", text: "Ideas")
       expect(page).to have_css(".phase-head--meta .time-icon")
-      expect(page).to have_css(".phase-head--action a.new-resource-button")
+      expect(page).to have_no_css(".phase-head--action")
     end
+    # The button stands in the bar of the list (decided 04.12.2026, galerie/phasenseite).
+    expect(page).to have_css("#footer-content .list-toolbar--action a.new-resource-button")
     expect(page).to have_css("#footer-content a.new-resource-button", count: 1)
   end
 
@@ -71,7 +73,7 @@ describe "The phase bar of a projekt page", type: :system do
     find("#filter-subnav-#{proposal_phase.id} a.projekt-footer-phase-link").click
 
     expect(page).to have_css("#footer-content .phase-head h2", text: "Ideas")
-    expect(page).to have_css("#footer-content .phase-head--action a.new-resource-button")
+    expect(page).to have_css("#footer-content .list-toolbar--action a.new-resource-button")
     expect(page).to have_css("#footer-content .phase-head", count: 1)
   end
 

@@ -2,6 +2,14 @@
 
 class MunicipalPlans::OverviewMapComponent < ApplicationComponent
   NOTE_ID = "municipal-plans-map-note"
+  PANEL_ID = "municipal-plans-map-panel"
+  COLLAPSED_COOKIE = "municipal_plans_map_collapsed"
+
+  # The switch "Karte" in the head of the list shows and hides the map
+  # (Resources::List::MapPanelComponent).
+  def self.map_switch
+    { id: PANEL_ID, cookie: COLLAPSED_COOKIE }
+  end
 
   attr_reader :overview_map
 

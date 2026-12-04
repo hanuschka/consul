@@ -168,6 +168,43 @@ en:
   custom:
     list_refresh:
       updated: "The list was updated. Entries on this page: %{shown}"
+    list_toolbar:
+      map: Map
+      sheet_close: Close filters
+      sheet_done: Done
+      chosen_filters: Chosen filters
+      remove_filter: "Remove filter: %{name}"
+      reset_filters: Reset filters
+      count:
+        entries:
+          one: "%{count} entry"
+          other: "%{count} entries"
+        contributions:
+          one: "%{count} contribution"
+          other: "%{count} contributions"
+        polls:
+          one: "%{count} poll"
+          other: "%{count} polls"
+        projekts:
+          one: "%{count} project"
+          other: "%{count} projects"
+        reports:
+          one: "%{count} report"
+          other: "%{count} reports"
+        plans:
+          one: "%{count} plan"
+          other: "%{count} plans"
+        offers:
+          one: "%{count} offer"
+          other: "%{count} offers"
+      count_of:
+        entries: "%{count} of %{total} entries"
+        contributions: "%{count} of %{total} contributions"
+        polls: "%{count} of %{total} polls"
+        projekts: "%{count} of %{total} projects"
+        reports: "%{count} of %{total} reports"
+        plans: "%{count} of %{total} plans"
+        offers: "%{count} of %{total} offers"
     sidebar_filter:
       box:
         title: Filter

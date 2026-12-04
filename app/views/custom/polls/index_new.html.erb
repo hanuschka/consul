@@ -32,7 +32,9 @@
           filters: @valid_orders,
           current_filter: @current_order,
           param: "order",
-          text_search_enabled: true
+          text_search_enabled: true,
+          count: @polls.total_count,
+          kind: :polls
         ) %>
 
         <% if @polls.present? %>
@@ -54,14 +56,6 @@
             <%= render_custom_block "polls_index_sidebar_information", default_content: t("custom.polls.index.sidebar_information_default_text") %>
           </div>
 
-          <div class="resources--info-count margin-bottom-half">
-            <span>
-              <%= t("custom.polls.index.count") %>
-            </span>
-            <span>
-              <%= @all_resources.count %>
-            </span>
-          </div>
         <% end %>
       </div>
 

@@ -16,10 +16,12 @@
       this.initialized = true;
     },
 
+    // The head of the list (Resources::List::ToolbarComponent) says which view is in use
+    // and which cookie keeps it. It stands inside the list or on its own above it.
     switchResourcesViewMode: function(e) {
       var switchButton = e.currentTarget;
-      var resourcesList = switchButton.closest(".js-resources-list");
-      var currentViewModeWide = this.isResourcesListInWideMode(resourcesList);
+      var head = switchButton.closest(".js-list-head");
+      var currentViewModeWide = head.classList.contains(this.WIDE_MODE_CLASS);
       var half = e.target.closest("[data-view-mode]");
 
       // A click on the half of the view in use changes nothing. The keyboard
@@ -29,7 +31,7 @@
       }
 
       var cookieValue = currentViewModeWide ? "false" : "true";
-      var viewCookie = resourcesList.dataset.viewCookie;
+      var viewCookie = head.dataset.viewCookie;
 
       if (viewCookie) {
         document.cookie = viewCookie + "=" + cookieValue + "; path=/; max-age=31536000; SameSite=Lax";
@@ -37,33 +39,23 @@
         document.cookie = "wide_resources=" + cookieValue;
       }
 
-      this.switchViewModeForAllResourcesLists();
+      this.showViewMode(!currentViewModeWide);
     },
 
-    switchViewModeForAllResourcesLists: function() {
-      var resourcesListsOnPage = Array.from(document.querySelectorAll(".js-resources-list"));
+    // Every list of the page and every head follow, and every switch says where it leads.
+    showViewMode: function(wide) {
+      var wideClass = this.WIDE_MODE_CLASS;
 
-      resourcesListsOnPage.forEach(function(resourcesList) {
-        this.switchResourceListViewMode(resourcesList);
-      }.bind(this));
-    },
+      document.querySelectorAll(".js-resources-list, .js-list-head").forEach(function(element) {
+        element.classList.toggle(wideClass, wide);
+      });
 
-    isResourcesListInWideMode: function(resourcesList) {
-      return resourcesList.classList.contains(this.WIDE_MODE_CLASS);
-    },
-
-    switchResourceListViewMode: function(resourcesList) {
-      resourcesList.classList.toggle(this.WIDE_MODE_CLASS);
-
-      var switchButton = resourcesList.querySelector(".js-resource-list-switch-view-button");
-
-      if (switchButton) {
-        var isNowWide = this.isResourcesListInWideMode(resourcesList);
-        var newLabel = isNowWide ? switchButton.dataset.labelToTile : switchButton.dataset.labelToList;
+      document.querySelectorAll(".js-resource-list-switch-view-button").forEach(function(switchButton) {
+        var newLabel = wide ? switchButton.dataset.labelToTile : switchButton.dataset.labelToList;
 
         switchButton.setAttribute("title", newLabel);
         switchButton.setAttribute("aria-label", newLabel);
-      }
+      });
     }
   };
 }).call(this);

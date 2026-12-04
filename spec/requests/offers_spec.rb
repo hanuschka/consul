@@ -688,7 +688,7 @@ describe "Angebote provider form", type: :request do
 
           get offers_path
 
-          button = document.at_css(".resources-list .js-resource-list-switch-view-button")
+          button = document.at_css(".list-head .js-resource-list-switch-view-button")
           expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-list")
         end
 
@@ -699,7 +699,7 @@ describe "Angebote provider form", type: :request do
           get offers_path, params: { search: "schwimmen", social_area: [social_area.id], order: "title_desc" }
 
           expect(document.at_css(".resources-list.-wide")).to be_present
-          button = document.at_css(".resources-list .js-resource-list-switch-view-button")
+          button = document.at_css(".list-head .js-resource-list-switch-view-button")
           expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
         end
 
@@ -719,7 +719,7 @@ describe "Angebote provider form", type: :request do
           get offers_path
 
           expect(document.at_css(".resources-list.-wide")).to be_present
-          button = document.at_css(".resources-list .js-resource-list-switch-view-button")
+          button = document.at_css(".list-head .js-resource-list-switch-view-button")
           expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
         end
 
@@ -849,8 +849,8 @@ describe "Angebote provider form", type: :request do
 
       describe "collapsible map" do
         let(:document) { Nokogiri::HTML(response.body) }
-        let(:button) { document.at_css(".js-offers-map .js-offers-map-toggle") }
-        let(:panel) { document.at_css(".js-offers-map .js-offers-map-panel") }
+        let(:button) { document.at_css(".list-head .js-list-map-switch") }
+        let(:panel) { document.at_css(".js-offers-map .js-list-map-panel") }
 
         before do
           pinned = create(:offer, title: "Lesecafé")
@@ -863,23 +863,22 @@ describe "Angebote provider form", type: :request do
         end
 
         def expect_expanded
-          expect(document.at_css(".js-offers-map.-collapsed")).to be_nil
-          expect(button.text.strip).to eq I18n.t("custom.offers.index.overview_map.hide")
+          expect(button["aria-pressed"]).to eq "true"
           expect(panel["hidden"]).to be_nil
         end
 
         def expect_collapsed
-          expect(document.at_css(".js-offers-map.-collapsed")).to be_present
-          expect(button.text.strip).to eq I18n.t("custom.offers.index.overview_map.show")
+          expect(button["aria-pressed"]).to eq "false"
           expect(panel).to have_attribute("hidden")
         end
 
-        it "shows the map with a button to hide it on the first visit" do
+        it "shows the map with the switch in the bar of the list on the first visit" do
           get offers_path
 
           expect_expanded
+          expect(button.text.strip).to eq I18n.t("custom.list_toolbar.map")
           expect(button["aria-controls"]).to eq panel["id"]
-          expect(document.at_css(".js-offers-map")["data-cookie"]).to eq "offers_map_collapsed"
+          expect(button["data-cookie"]).to eq "offers_map_collapsed"
           expect(panel.at_css(".js-offers-map-container")).to be_present
         end
 
@@ -1088,8 +1087,8 @@ describe "Angebote provider form", type: :request do
 
         get offers_path, params: { search: "schwimmen", social_area: [social_area.id] }
 
-        expect(Nokogiri::HTML(response.body).at_css(".resources--info-count").text.squish)
-          .to eq "#{I18n.t("custom.offers.index.count")} 2"
+        expect(Nokogiri::HTML(response.body).at_css(".list-toolbar--count").text.squish)
+          .to eq I18n.t("custom.list_toolbar.count.offers", count: 2)
         link = Nokogiri::HTML(response.body).css(".pagination a").find { |a| a["href"].include?("page=2") }
         query = Rack::Utils.parse_nested_query(URI.parse(link["href"]).query)
         expect(query).to include("search" => "schwimmen", "social_area" => [social_area.id.to_s], "page" => "2")

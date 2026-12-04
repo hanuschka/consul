@@ -15,25 +15,10 @@ class Offers::OverviewMapComponent < ApplicationComponent
     overview_map.show?
   end
 
-  # A visitor who collapsed or expanded the map keeps that choice in a cookie,
-  # like the switch between tiles and list. Until then the setting decides.
-  def collapsed?
-    return @collapsed if defined?(@collapsed)
-
-    choice = helpers.cookies[COLLAPSED_COOKIE]
-    @collapsed = %w[true false].include?(choice) ? choice == "true" : Setting["offers.map_collapsed"].present?
-  end
-
-  def toggle_label
-    collapsed? ? show_label : hide_label
-  end
-
-  def show_label
-    t("custom.offers.index.overview_map.show")
-  end
-
-  def hide_label
-    t("custom.offers.index.overview_map.hide")
+  # The switch "Karte" in the head of the list shows and hides the map
+  # (Resources::List::MapPanelComponent). Until a visitor chose, the setting decides.
+  def self.map_switch
+    { id: PANEL_ID, cookie: COLLAPSED_COOKIE, collapsed_by_default: Setting["offers.map_collapsed"].present? }
   end
 
   def rendering_library

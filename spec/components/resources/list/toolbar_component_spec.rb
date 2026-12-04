@@ -37,4 +37,82 @@ describe Resources::List::ToolbarComponent, type: :component do
       expect(page).not_to have_css(".js-resource-list-switch-view-button")
     end
   end
+
+  describe "the bar" do
+    it "is one card with the search and the controls, the number of entries below it" do
+      render_inline(described_class.new(i18n_namespace: "custom.proposals.index", text_search_enabled: true,
+                                        count: 6, kind: :contributions))
+
+      expect(page).to have_css(".list-head.js-list-head > .list-toolbar .list-toolbar--search[role='search']")
+      expect(page).to have_css(".list-head > .list-toolbar .list-toolbar--controls .js-resource-list-switch-view-button")
+      expect(page).to have_css(".list-head > .list-toolbar + .list-toolbar--under .list-toolbar--count",
+                               text: I18n.t("custom.list_toolbar.count.contributions", count: 6))
+    end
+
+    it "says how many entries of all the selection shows" do
+      render_inline(described_class.new(count: 1, total: 6, kind: :offers))
+
+      expect(page).to have_css(".list-toolbar--count",
+                               text: I18n.t("custom.list_toolbar.count_of.offers", count: 1, total: 6))
+
+      render_inline(described_class.new(count: 1, kind: :offers))
+
+      expect(page).to have_css(".list-toolbar--count", text: I18n.t("custom.list_toolbar.count.offers", count: 1))
+    end
+
+    it "keeps the button Filter and the chosen filters for the script" do
+      render_inline(described_class.new(i18n_namespace: "custom.proposals.index", text_search_enabled: true))
+
+      expect(page).to have_css("button.js-list-filter-button[hidden][aria-haspopup='dialog']", visible: :all)
+      expect(page).to have_css("ul.js-list-filter-chips[hidden]", visible: :all)
+      expect(page).to have_css("button.js-list-filter-reset[hidden]", visible: :all)
+    end
+
+    it "renders nothing where it has nothing to offer" do
+      render_inline(described_class.new(hide_view_mode_button: true))
+
+      expect(page).not_to have_css(".list-head")
+    end
+  end
+
+  describe "the switch of the map" do
+    let(:map) { { id: "phase-map-panel-1", cookie: "phase_map_collapsed" } }
+
+    it "says which map it shows and whether it is shown" do
+      render_inline(described_class.new(map: map))
+
+      expect(page).to have_css("button.js-list-map-switch[aria-controls='phase-map-panel-1'][aria-pressed='true']" \
+                               "[data-cookie='phase_map_collapsed']", text: I18n.t("custom.list_toolbar.map"))
+    end
+
+    it "is off where the visitor hid the map" do
+      with_request_url("/") do
+        vc_test_request.cookies["phase_map_collapsed"] = "true"
+        render_inline(described_class.new(map: map))
+      end
+
+      expect(page).to have_css(".js-list-map-switch[aria-pressed='false']")
+    end
+
+    it "stays away without a map" do
+      render_inline(described_class.new)
+
+      expect(page).not_to have_css(".js-list-map-switch")
+    end
+  end
+
+  describe "the button that creates an entry" do
+    it "becomes the fixed bar at the bottom of a phone" do
+      render_inline(described_class.new) { |toolbar| toolbar.with_action { "Create" } }
+
+      expect(page).to have_css(".list-toolbar .list-toolbar--action.mobile-fixed-on-bottom-action", text: "Create")
+    end
+
+    it "is left to the bar the page brings along on a phone" do
+      render_inline(described_class.new(action_on_phone: false)) { |toolbar| toolbar.with_action { "Create" } }
+
+      expect(page).to have_css(".list-toolbar--action.hide-on-small-tablet", text: "Create")
+      expect(page).not_to have_css(".mobile-fixed-on-bottom-action")
+    end
+  end
 end

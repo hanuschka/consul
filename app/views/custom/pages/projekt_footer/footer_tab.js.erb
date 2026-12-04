@@ -9,6 +9,7 @@ $("#footer-content").removeClass("show-loader");
 <% end %>
 $("#footer-content > .loader-spinner-wrapper > .loader-spinner-wrapper--content").html("<%= j phase_html %>");
 $("#footer-content").css("min-height", "");
+App.ListToolbar.refresh();
 App.Projekts.toggleDefaultProjekts()
 App.Projekts.toggleProjektsInSidebarFilter();
 App.Studio.SiteContentBlockEditor.initialize();

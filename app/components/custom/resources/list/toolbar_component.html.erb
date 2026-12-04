@@ -1,49 +1,108 @@
-<div class="resources-list--actions">
-  <% if @text_search_enabled && @i18n_namespace.present? %>
-    <div role="search" aria-label="<%= t('custom.accessibility.search.region_label') %>">
-      <%= render(
-        Shared::TextSearchFormComponent.new(
-          url: @remote_url,
-          remote: @remote_url.present?,
-          i18n_namespace: "#{@i18n_namespace}.search_form",
-        )
-      ) %>
-    </div>
-  <% end %>
+<%= tag.div class: head_classes, data: head_data do %>
+  <div class="list-toolbar">
+    <div class="list-toolbar--main">
+      <% if search? %>
+        <div class="list-toolbar--search" role="search" aria-label="<%= t('custom.accessibility.search.region_label') %>">
+          <%= render(
+            Shared::TextSearchFormComponent.new(
+              url: @remote_url,
+              remote: @remote_url.present?,
+              i18n_namespace: "#{@i18n_namespace}.search_form",
+            )
+          ) %>
+        </div>
+      <% end %>
 
-  <div class="items-list-line-divider">
+      <%# Phone: opens the filter box of the page as a sheet (App.ListToolbar). Stays away
+          without a filter box and without scripts, then the box stands in the page. %>
+      <button type="button"
+              class="list-toolbar--button list-toolbar--filter-button js-list-filter-button"
+              hidden
+              aria-haspopup="dialog"
+              data-close-label="<%= t("custom.list_toolbar.sheet_close") %>"
+              data-done-label="<%= t("custom.list_toolbar.sheet_done") %>">
+        <i class="fas fa-sliders-h" aria-hidden="true"></i>
+        <span><%= t("custom.sidebar_filter.box.title") %></span>
+        <span class="list-toolbar--badge js-list-filter-badge" hidden></span>
+      </button>
+    </div>
+
+    <% if controls? %>
+      <% if search? %>
+        <span class="list-toolbar--separator" aria-hidden="true"></span>
+      <% end %>
+
+      <div class="list-toolbar--controls">
+        <% if sorting? %>
+          <%= render(
+            Shared::FilterDropdownComponent.new(
+              title: filter_title,
+              options: @filters,
+              selected_option: selected_filter_option,
+              i18n_namespace: "#{@i18n_namespace}.#{@param&.pluralize || "filters"}",
+              url_param_name: @param,
+              remote_url: @remote_url,
+              in_projekt_footer_tab: @in_projekt_footer_tab
+            )
+          ) %>
+        <% end %>
+
+        <% if map_switch? %>
+          <%# The pressed button says that the map is shown. %>
+          <button type="button"
+                  class="list-toolbar--button list-toolbar--map-switch js-list-map-switch"
+                  aria-pressed="<%= !map_collapsed? %>"
+                  aria-controls="<%= @map[:id] %>"
+                  data-cookie="<%= @map[:cookie] %>">
+            <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+            <span class="list-toolbar--button-text"><%= t("custom.list_toolbar.map") %></span>
+          </button>
+        <% end %>
+
+        <% if show_view_mode_button? %>
+          <% if sorting? || map_switch? %>
+            <span class="list-toolbar--separator" aria-hidden="true"></span>
+          <% end %>
+
+          <%# One button, two halves: the half of the view in use is dark (the head says which
+              by its class). A click on the other half switches, the keyboard switches with
+              the button, its name says where to. %>
+          <button type="button"
+                  class="resources-list--switch-view-button js-resource-list-switch-view-button"
+                  aria-label="<%= switch_view_mode_label %>"
+                  title="<%= switch_view_mode_label %>"
+                  data-label-to-list="<%= t('custom.accessibility.shared.switch-view-button.to-list') %>"
+                  data-label-to-tile="<%= t('custom.accessibility.shared.switch-view-button.to-tile') %>">
+            <span class="resources-list--switch-view-option" data-view-mode="tiles">
+              <i class="fas fa-th-large" aria-hidden="true"></i>
+            </span>
+            <span class="resources-list--switch-view-option" data-view-mode="list">
+              <i class="fas fa-bars" aria-hidden="true"></i>
+            </span>
+          </button>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if action? %>
+      <div class="<%= action_classes %>">
+        <%= action %>
+      </div>
+    <% end %>
   </div>
 
-  <% if @filters.present? %>
-    <%= render(
-      Shared::FilterDropdownComponent.new(
-        title: filter_title,
-        options: @filters,
-        selected_option: selected_filter_option,
-        i18n_namespace: "#{@i18n_namespace}.#{@param&.pluralize || "filters"}",
-        url_param_name: @param,
-        remote_url: @remote_url,
-        in_projekt_footer_tab: @in_projekt_footer_tab
-      )
-    ) %>
-  <% end %>
+  <%# The chosen filters are written here by App.ListToolbar, from the filter box of the page. %>
+  <div class="list-toolbar--under">
+    <% if count_text %>
+      <p class="list-toolbar--count"><%= count_text %></p>
+    <% end %>
 
-  <% if show_view_mode_button? %>
-    <%# One button, two halves: the half of the view in use is dark (the list says which by
-        its class). A click on the other half switches, the keyboard switches with the
-        button, its name says where to. %>
-    <button type="button"
-            class="resources-list--switch-view-button js-resource-list-switch-view-button"
-            aria-label="<%= switch_view_mode_label %>"
-            title="<%= switch_view_mode_label %>"
-            data-label-to-list="<%= t('custom.accessibility.shared.switch-view-button.to-list') %>"
-            data-label-to-tile="<%= t('custom.accessibility.shared.switch-view-button.to-tile') %>">
-      <span class="resources-list--switch-view-option" data-view-mode="tiles">
-        <i class="fas fa-th-large" aria-hidden="true"></i>
-      </span>
-      <span class="resources-list--switch-view-option" data-view-mode="list">
-        <i class="fas fa-bars" aria-hidden="true"></i>
-      </span>
+    <ul class="list-toolbar--chips js-list-filter-chips" hidden
+        aria-label="<%= t("custom.list_toolbar.chosen_filters") %>"
+        data-remove-label="<%= t("custom.list_toolbar.remove_filter", name: "{name}") %>"></ul>
+
+    <button type="button" class="list-toolbar--reset js-list-filter-reset" hidden>
+      <%= t("custom.list_toolbar.reset_filters") %>
     </button>
-  <% end %>
-</div>
+  </div>
+<% end %>

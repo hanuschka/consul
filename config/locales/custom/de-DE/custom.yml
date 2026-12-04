@@ -83,6 +83,43 @@ de:
         success: Alle Inhaltsblöcke gelöscht
     list_refresh:
       updated: "Die Liste wurde aktualisiert. Einträge auf dieser Seite: %{shown}"
+    list_toolbar:
+      map: Karte
+      sheet_close: Filter schließen
+      sheet_done: Fertig
+      chosen_filters: Gewählte Filter
+      remove_filter: "Filter entfernen: %{name}"
+      reset_filters: Filter zurücksetzen
+      count:
+        entries:
+          one: "%{count} Eintrag"
+          other: "%{count} Einträge"
+        contributions:
+          one: "%{count} Beitrag"
+          other: "%{count} Beiträge"
+        polls:
+          one: "%{count} Abstimmung"
+          other: "%{count} Abstimmungen"
+        projekts:
+          one: "%{count} Projekt"
+          other: "%{count} Projekte"
+        reports:
+          one: "%{count} Meldung"
+          other: "%{count} Meldungen"
+        plans:
+          one: "%{count} Vorhaben"
+          other: "%{count} Vorhaben"
+        offers:
+          one: "%{count} Angebot"
+          other: "%{count} Angebote"
+      count_of:
+        entries: "%{count} von %{total} Einträgen"
+        contributions: "%{count} von %{total} Beiträgen"
+        polls: "%{count} von %{total} Abstimmungen"
+        projekts: "%{count} von %{total} Projekten"
+        reports: "%{count} von %{total} Meldungen"
+        plans: "%{count} von %{total} Vorhaben"
+        offers: "%{count} von %{total} Angeboten"
     sidebar_filter:
       box:
         title: Filter

@@ -15,7 +15,7 @@
 
   <p id="filter-box-hint" class="show-for-sr"><%= t("custom.sidebar_filter.checkbox.updates_on_change") %></p>
 
-  <%= tag.div class: "filter-box--groups", data: remote_data do %>
+  <%= tag.div class: "filter-box--groups", data: remote_data.merge(selected_count: selected_count) do %>
     <% rendered_groups.each do |_, html| %>
       <%= html %>
     <% end %>

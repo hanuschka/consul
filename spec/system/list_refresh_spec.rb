@@ -53,16 +53,16 @@ describe "A list page shows another selection without a page load", type: :syste
     page.execute_script("window.scrollTo(0, document.querySelector('.js-dropdown-select-menu-toggle')" \
                         ".getBoundingClientRect().top + window.scrollY - 150)")
 
-    find(".js-resources-list .js-dropdown-select-menu-toggle").click
-    expect(page).to have_css(".js-resources-list .js-dropdown-select-menu-item a", text: title_desc)
+    find(".js-list-head .js-dropdown-select-menu-toggle").click
+    expect(page).to have_css(".js-list-head .js-dropdown-select-menu-item a", text: title_desc)
     before = page.evaluate_script("window.scrollY")
     expect(before).to be > 0
 
-    find(".js-resources-list .js-dropdown-select-menu-item a", text: title_desc).click
+    find(".js-list-head .js-dropdown-select-menu-item a", text: title_desc).click
 
     expect(page).to have_current_path(/order=title_desc/)
     expect(page).to have_css(".resources-list--inner > li:first-child", text: "Sprechstunde")
-    expect(page).to have_css(".js-resources-list .js-dropdown-select-menu-toggle", text: title_desc)
+    expect(page).to have_css(".js-list-head .js-dropdown-select-menu-toggle", text: title_desc)
     expect(same_page?).to be true
     expect(page.evaluate_script("window.scrollY")).to be_within(2).of(before)
   end

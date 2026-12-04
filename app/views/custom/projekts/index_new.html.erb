@@ -47,7 +47,9 @@
             i18n_namespace: "custom.projekts",
             filters: @active_projekts_filters,
             current_filter: @current_projekts_filter,
-            text_search_enabled: true
+            text_search_enabled: true,
+            count: @projekts.total_count,
+            kind: :projekts
           ) %>
 
           <div class="margin-bottom">
@@ -78,15 +80,6 @@
     <aside class="sidebar" aria-label="<%= t('custom.accessibility.complementary.projekts') %>">
       <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
         <%= render_custom_block "projekt_overview_page_sidebar", default_content: t("custom.projekts.index.information_default_text") %>
-
-        <div class="resources--info-count margin-bottom-half">
-          <span>
-            <%= t("custom.projekts.index.count") %>
-          </span>
-          <span>
-            <%= @all_projekts.count %>
-          </span>
-        </div>
       <% end %>
 
       <%= render Sidebar::FilterBoxComponent.new do |box| %>

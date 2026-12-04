@@ -28,7 +28,9 @@
           filters: @valid_orders,
           current_filter: @current_order,
           param: "order",
-          text_search_enabled: true
+          text_search_enabled: true,
+          count: @ideas.total_count,
+          kind: :contributions
         ) %>
 
         <% c.with_empty_action do %>
@@ -51,15 +53,6 @@
       <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
         <div class="margin-bottom-half">
           <%= render_custom_block "ideas_index_sidebar", default_content: t("ideas.index.sidebar.information_default_text") %>
-        </div>
-
-        <div class="resources--info-count margin-bottom-half">
-          <span>
-            <%= t("ideas.index.sidebar.count") %>
-          </span>
-          <span>
-            <%= @ideas.total_count %>
-          </span>
         </div>
 
         <div class="hide-on-mobile">

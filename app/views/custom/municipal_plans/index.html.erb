@@ -2,7 +2,6 @@
 <% list_path = archive_view ? archive_municipal_plans_path : municipal_plans_path %>
 <% page_title = archive_view ? t("custom.municipal_plans.index.archive_title") : t("custom.municipal_plans.index.title") %>
 <% intro_text = archive_view ? t("custom.municipal_plans.index.archive_intro_text") : t("custom.municipal_plans.index.intro_text") %>
-<% count_label = archive_view ? t("custom.municipal_plans.index.archive_count") : t("custom.municipal_plans.index.count") %>
 
 <% provide :title do %><%= page_title %><% end %>
 
@@ -25,6 +24,22 @@
     </div>
   </div>
 
+  <% wide_by_default = Setting["municipal_plans.default_view"] != "tiles" %>
+
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.municipal_plans.index",
+    filters: @valid_orders,
+    current_filter: @current_order,
+    param: "order",
+    text_search_enabled: true,
+    view_cookie: "municipal_plans_wide",
+    wide_by_default: wide_by_default,
+    view_switch_on_narrow: false,
+    map: (MunicipalPlans::OverviewMapComponent.map_switch if @overview_map.show?),
+    count: @municipal_plans.to_a.size,
+    kind: :plans
+  ) %>
+
   <%= render MunicipalPlans::OverviewMapComponent.new(overview_map: @overview_map) %>
 
   <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
@@ -33,16 +48,8 @@
         <%= render Resources::List::BaseComponent.new(
           empty: (@municipal_plans.empty? ? { kind: (archive_view ? :plans_archive : :plans) } : nil),
           view_cookie: "municipal_plans_wide",
-          wide_by_default: Setting["municipal_plans.default_view"] != "tiles"
+          wide_by_default: wide_by_default
         ) do |c| %>
-          <% c.with_toolbar(
-            i18n_namespace: "custom.municipal_plans.index",
-            filters: @valid_orders,
-            current_filter: @current_order,
-            param: "order",
-            text_search_enabled: true
-          ) %>
-
           <% if @municipal_plans.present? %>
             <%= render MunicipalPlans::TableComponent.new(
               municipal_plans: @municipal_plans,
@@ -62,18 +69,7 @@
 
     <div id="municipal-plans-sidebar" class="sidebar">
       <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do %>
-        <div class="margin-bottom-half">
-          <%= render_custom_block "municipal_plans_index_sidebar", default_content: t("custom.municipal_plans.index.sidebar_information") %>
-        </div>
-
-        <div class="resources--info-count margin-bottom-half" role="status">
-          <span>
-            <%= count_label %>
-          </span>
-          <span>
-            <%= @municipal_plans.to_a.size %>
-          </span>
-        </div>
+        <%= render_custom_block "municipal_plans_index_sidebar", default_content: t("custom.municipal_plans.index.sidebar_information") %>
       <% end %>
 
       <%= render "municipal_plans/filters", form_url: list_path %>

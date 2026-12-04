@@ -7,15 +7,17 @@
   <%= render "custom/pages/projekt_footer_new/footer_evaluation_dispatch" %>
 
 <% else %>
-  <% content_for :phase_head_action do %>
-    <div class="new-resource-cta">
-      <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
-    </div>
-  <% end %>
-
-  <% proposal_footer_url = projekt_phase_footer_tab_page_path(@projekt_phase.projekt.page, @projekt_phase.id) %>
+  <%# The button of the phase: in the bar of the list, or in the head of the phase where one
+      entry is shown at a time. %>
+  <% new_button = render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
 
   <% if browse_mode_in_projekt_footer_tab?(@projekt_phase) %>
+    <% if new_button.present? %>
+      <% content_for :phase_head_action do %>
+        <div class="new-resource-cta"><%= new_button %></div>
+      <% end %>
+    <% end %>
+
     <div class="navigable-proposal-list">
       <% if @proposals.any? %>
         <div class="margin-bottom">
@@ -38,37 +40,53 @@
       <% end %>
     </div>
   <% else %>
-    <% if projekt_phase_feature?(@projekt_phase, "form.show_map") %>
-      <%= render Shared::MapComponent.new(
-        mappable: @projekt_phase,
-        features: @proposals_coordinates,
-        features_count: @proposals_map_pin_count,
-        process: 'proposals',
-        map_data_url: map_data_path(
-          source: "proposal_phase",
-          projekt_phase_id: @projekt_phase.id,
-          search: params[:search],
-          projekt_label_ids: params[:projekt_label_ids],
-          sentiment_id: params[:sentiment_id],
-          my_posts_filter: params[:my_posts_filter]
-        )
-      ) %>
+    <% map_switch = { id: "phase-map-panel-#{@projekt_phase.id}", cookie: "phase_map_collapsed" } %>
+    <% show_map = projekt_phase_feature?(@projekt_phase, "form.show_map") %>
+
+    <%= render Resources::List::ToolbarComponent.new(
+      i18n_namespace: "custom.proposals.index",
+      filters: @valid_orders,
+      current_filter: @current_order,
+      param: "order",
+      text_search_enabled: true,
+      remote_url: projekt_footer_phase_filter_url(@projekt_phase),
+      in_projekt_footer_tab: true,
+      map: (map_switch if show_map),
+      count: @proposals.total_count,
+      kind: :contributions,
+      action_on_phone: @projekt_phase.sidebar_cta_kind.blank?
+    ) do |toolbar| %>
+      <% if new_button.present? %>
+        <% toolbar.with_action do %>
+          <div class="new-resource-cta"><%= new_button %></div>
+        <% end %>
+      <% end %>
     <% end %>
+
+    <% if show_map %>
+      <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
+        <%= render Shared::MapComponent.new(
+          mappable: @projekt_phase,
+          features: @proposals_coordinates,
+          features_count: @proposals_map_pin_count,
+          process: 'proposals',
+          map_data_url: map_data_path(
+            source: "proposal_phase",
+            projekt_phase_id: @projekt_phase.id,
+            search: params[:search],
+            projekt_label_ids: params[:projekt_label_ids],
+            sentiment_id: params[:sentiment_id],
+            my_posts_filter: params[:my_posts_filter]
+          )
+        ) %>
+      <% end %>
+    <% end %>
+
     <div class="flex-layout flex-layout-reverse-on-mobile">
       <div class="main-column">
         <%= render Resources::List::BaseComponent.new(
           empty: { kind: :contributions, projekt_phase: @projekt_phase }
         ) do |c| %>
-          <% c.with_toolbar(
-            i18n_namespace: "custom.proposals.index",
-            filters: @valid_orders,
-            current_filter: @current_order,
-            param: "order",
-            text_search_enabled: true,
-            remote_url: projekt_footer_phase_filter_url(@projekt_phase),
-            in_projekt_footer_tab: true
-          ) %>
-
           <% c.with_empty_action do %>
             <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
           <% end %>

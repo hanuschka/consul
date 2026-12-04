@@ -4,7 +4,9 @@ class Resources::List::BaseComponent < ApplicationComponent
   DEFAULT_VIEW_COOKIE = "wide_resources"
   VIEW_MODES = %w[list tiles].freeze
 
-  renders_one :toolbar, ->(**options) { Resources::List::ToolbarComponent.new(wide: wide?, **options) }
+  renders_one :toolbar, ->(**options) {
+    Resources::List::ToolbarComponent.new(wide: wide?, view_cookie: @view_cookie, **options)
+  }
   renders_one :items
   renders_one :footer
   # The button that creates an entry, shown in the empty list that is not filtered.
@@ -22,9 +24,15 @@ class Resources::List::BaseComponent < ApplicationComponent
     @wide_by_default = wide_by_default
   end
 
+  # The view a visitor chose (cookie), until then the default of the page. Also asked by a
+  # toolbar that stands on its own above the list.
+  def self.wide?(cookies, view_cookie, wide_by_default)
+    value = cookies[view_cookie]
+    value.present? ? value == "true" : wide_by_default
+  end
+
   def wide?
-    value = helpers.cookies[@view_cookie]
-    value.present? ? value == "true" : @wide_by_default
+    self.class.wide?(helpers.cookies, @view_cookie, @wide_by_default)
   end
 
   def page_specific_view_cookie?

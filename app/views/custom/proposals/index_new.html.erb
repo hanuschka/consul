@@ -36,7 +36,9 @@
           filters: @valid_orders,
           current_filter: @current_order,
           param: "order",
-          text_search_enabled: true
+          text_search_enabled: true,
+          count: @proposals.total_count,
+          kind: :contributions
         ) %>
 
         <% if @proposals.present? %>
@@ -58,14 +60,6 @@
         <%= render Shared::SidebarCardComponent.new(title: t('custom.common.information'), icon_name: "info-circle", opened_on_mobile: true) do |c| %>
           <div class="margin-bottom-half">
             <%= render_custom_block 'proposals_index_sidebar', default_content: t("custom.proposals.index.sidebar_information_default_text") %>
-          </div>
-          <div class="resources--info-count margin-bottom-half">
-            <span>
-              <%= t('custom.proposals.index.count') %>
-            </span>
-            <span>
-              <%= @all_resources.count %>
-            </span>
           </div>
         <% end %>
       </div>

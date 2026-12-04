@@ -944,7 +944,7 @@ de:
           upload_busy: Gerade wird eine andere Datei geprüft. Bitte gleich noch einmal versuchen.
           dauertafel_missing: Für die Folie braucht die Organisation zuerst eine Dauertafel.
           print_orders_disabled: Bestellungen sind gerade nicht möglich.
-          email_required: Für die Bestellbestätigung fehlt eine E-Mail-Adresse in Ihrem Consul-Konto.
+          email_required: In Ihrem Consul-Konto fehlt eine E-Mail-Adresse, an die die Mitmachbox-Plattform schreiben kann.
           file_unavailable: Die Datei lässt sich derzeit nicht erzeugen. Bitte versuchen Sie es später erneut.
           tafel_foreign_project: Die Tafel gehört auf der Mitmachbox-Plattform zu einem anderen Projekt.
           not_configured: Die Mitmachbox-Integration ist auf dieser Instanz nicht konfiguriert.

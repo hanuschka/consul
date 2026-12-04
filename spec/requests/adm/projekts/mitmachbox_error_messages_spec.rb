@@ -28,7 +28,8 @@ describe "Adm Mitmachbox error messages", type: :request do
     "upload_busy" => "Gerade wird eine andere Datei geprüft. Bitte gleich noch einmal versuchen.",
     "dauertafel_missing" => "Für die Folie braucht die Organisation zuerst eine Dauertafel.",
     "print_orders_disabled" => "Bestellungen sind gerade nicht möglich.",
-    "email_required" => "Für die Bestellbestätigung fehlt eine E-Mail-Adresse in Ihrem Consul-Konto.",
+    "email_required" => "In Ihrem Consul-Konto fehlt eine E-Mail-Adresse, " \
+                         "an die die Mitmachbox-Plattform schreiben kann.",
     "image_unavailable" => file_unavailable,
     "pdf_unavailable" => file_unavailable,
     "schedule_unsupported" => "Diese Box braucht eine neuere Firmware für Zeitpläne.",
@@ -250,7 +251,8 @@ describe "Adm Mitmachbox error messages", type: :request do
 
     it "keeps the existing texts of codes the instance page shares with the phase tabs" do
       expect(message_for("email_required"))
-        .to eq("Für die Bestellbestätigung fehlt eine E-Mail-Adresse in Ihrem Consul-Konto.")
+        .to eq("In Ihrem Consul-Konto fehlt eine E-Mail-Adresse, an die die Mitmachbox-Plattform " \
+               "schreiben kann.")
       expect(message_for("tafel_text_overflow")).to eq("Ein Text ist für die Tafel zu lang. Bitte kürzen Sie ihn.")
       expect(message_for("pdf_unavailable")).to eq(message_for("image_unavailable"))
       expect(message_for("upload_busy")).to start_with("Gerade wird")

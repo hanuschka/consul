@@ -71,7 +71,10 @@ en:
         mail_link: "your account"
         kinds:
           silent_box: "Box %{box} has not reported for %{since}."
-          quiet_box: "Box %{box} has counted no answers for %{since}."
+          quiet_box_none: "Box %{box} has counted no answers in the last %{days} days."
+          quiet_box_few:
+            one: "Box %{box} has counted only 1 answer in the last %{days} days."
+            other: "Box %{box} has counted only %{count} answers in the last %{days} days."
           low_battery: "Battery of box %{box} at %{percent} %."
           loan_ending: "The loan of box %{box} ends on %{date}."
           survey_closed: "The survey “%{survey}” has ended."
@@ -79,9 +82,6 @@ en:
         since_hours:
           one: "one hour"
           other: "%{count} hours"
-        since_days:
-          one: "one day"
-          other: "%{count} days"
       notifications:
         title: "Mitmachbox notifications"
         hint: 'The mails go to %{email}.'

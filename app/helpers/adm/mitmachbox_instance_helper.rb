@@ -118,8 +118,11 @@ module Adm::MitmachboxInstanceHelper
       since = mitmachbox_instance_since(payload["hours"], "#{scope}.since_hours")
       t("#{scope}.kinds.silent_box", box: box, since: since)
     when "quiet_box"
-      since = mitmachbox_instance_since(payload["days"], "#{scope}.since_days")
-      t("#{scope}.kinds.quiet_box", box: box, since: since)
+      days = payload["days"].to_i.positive? ? payload["days"].to_i : 7
+      count = payload["responses_count"].to_i
+      return t("#{scope}.kinds.quiet_box_none", box: box, days: days) if count.zero?
+
+      t("#{scope}.kinds.quiet_box_few", box: box, days: days, count: count)
     when "low_battery"
       percent = mitmachbox_instance_number(payload["battery_percent"])
       t("#{scope}.kinds.low_battery", box: box, percent: percent)

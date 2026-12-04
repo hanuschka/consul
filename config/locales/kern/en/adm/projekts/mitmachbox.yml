@@ -933,7 +933,7 @@ en:
           upload_busy: Another file is being checked right now. Please try again in a moment.
           dauertafel_missing: The organisation needs a permanent board before it can order the foil.
           print_orders_disabled: Orders are not possible at the moment.
-          email_required: An email address is missing in your Consul account for the order confirmation.
+          email_required: Your Consul account has no email address the Mitmachbox platform can write to.
           file_unavailable: The file cannot be generated right now. Please try again later.
           tafel_foreign_project: On the Mitmachbox platform this board belongs to another project.
           not_configured: The Mitmachbox integration is not configured on this instance.

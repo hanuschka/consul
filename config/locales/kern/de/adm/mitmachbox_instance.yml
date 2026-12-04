@@ -71,7 +71,10 @@ de:
         mail_link: "Ihrem Konto"
         kinds:
           silent_box: "Box %{box} meldet sich seit %{since} nicht."
-          quiet_box: "Box %{box} hat seit %{since} keine Antworten gezählt."
+          quiet_box_none: "Box %{box} hat in den letzten %{days} Tagen keine Antworten gezählt."
+          quiet_box_few:
+            one: "Box %{box} hat in den letzten %{days} Tagen nur 1 Antwort gezählt."
+            other: "Box %{box} hat in den letzten %{days} Tagen nur %{count} Antworten gezählt."
           low_battery: "Akku von Box %{box} bei %{percent} %."
           loan_ending: "Die Leihe von Box %{box} endet am %{date}."
           survey_closed: "Die Umfrage „%{survey}“ ist beendet."
@@ -79,9 +82,6 @@ de:
         since_hours:
           one: "einer Stunde"
           other: "%{count} Stunden"
-        since_days:
-          one: "einem Tag"
-          other: "%{count} Tagen"
       notifications:
         title: "Mitmachbox-Benachrichtigungen"
         hint: 'Die Mails gehen an %{email}.'

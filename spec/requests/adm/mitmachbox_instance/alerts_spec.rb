@@ -50,10 +50,24 @@ describe "Adm Mitmachbox instance alerts", type: :request do
     expect(alerts).to have_received(:list).with(page: 1, per_page: 50)
   end
 
+  it "says no answers only when the quiet box counted none, one answer in the singular" do
+    alert_rows.replace([
+      { "kind" => "quiet_box", "key" => "q-1",
+        "payload" => { "serial" => "0050", "responses_count" => 0, "days" => 7 } },
+      { "kind" => "quiet_box", "key" => "q-2",
+        "payload" => { "serial" => "0051", "responses_count" => 1, "days" => 7 } }
+    ])
+
+    expect(alert_lines).to eq [
+      "Box 0050 hat in den letzten 7 Tagen keine Antworten gezählt.",
+      "Box 0051 hat in den letzten 7 Tagen nur 1 Antwort gezählt."
+    ]
+  end
+
   it "renders each kind's German line from the payload" do
     expect(alert_lines).to eq [
       "Box 0042 meldet sich seit 26 Stunden nicht.",
-      "Box 0043 hat seit 7 Tagen keine Antworten gezählt.",
+      "Box 0043 hat in den letzten 7 Tagen nur 2 Antworten gezählt.",
       "Akku von Box 0044 bei 15 %.",
       "Die Leihe von Box 0045 endet am 14.12.2026.",
       "Die Umfrage „Neuer Marktplatz“ ist beendet.",

@@ -6,28 +6,6 @@
 // citizen stands.
 
 body.custom-new-design main.dt-poll {
-  .dt-poll-pill {
-    display: inline-flex;
-    gap: 7px;
-    align-items: center;
-    padding: 4px 11px;
-    background: #fff;
-    border: 1px solid var(--dt-line, #dde1e6);
-    border-radius: 999px;
-    font-size: 13px;
-    line-height: 1.4;
-    font-weight: 700;
-    color: var(--dt-ink, #1b1f24);
-  }
-
-  .dt-poll-pill--dot {
-    flex: none;
-    width: 8px;
-    height: 8px;
-    background: #2e7d32;
-    border-radius: 50%;
-  }
-
   .dt-poll-hint {
     display: flex;
     gap: 9px;

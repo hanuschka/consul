@@ -1370,6 +1370,11 @@ body.custom-new-design main.dt-detail {
     }
   }
 
+  // Stacked without an icon in front of the term: the value starts at the edge of the card.
+  .dt-detail-glance.-stack.-plain .dt-detail-glance--row dd {
+    padding-left: 0;
+  }
+
   .dt-detail-card .dt-detail-glance--row:first-child {
     padding-top: 0;
     border-top: 0;

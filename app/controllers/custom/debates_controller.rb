@@ -50,14 +50,13 @@ class DebatesController < ApplicationController
     @resources = @resources.by_projekt_id(@scoped_projekt_ids)
     @all_resources = @resources
 
-    unless params[:search].present?
-      take_by_my_posts
-      # take_by_tag_names(related_projekts)
-      # take_by_sdgs(related_projekts)
-      take_by_geozone_affiliations
-      take_by_geozone_restrictions
-      take_by_projekts(@scoped_projekt_ids)
-    end
+    # Search term and filters narrow together.
+    take_by_my_posts
+    # take_by_tag_names(related_projekts)
+    # take_by_sdgs(related_projekts)
+    take_by_geozone_affiliations
+    take_by_geozone_restrictions
+    take_by_projekts(@scoped_projekt_ids)
 
     @debates = @resources.perform_sort_by(@current_order, session[:random_seed]).page(params[:page]).per(24)
 

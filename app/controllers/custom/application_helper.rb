@@ -17,7 +17,7 @@ module ApplicationHelper
     projekt_phase = ProjektPhase.find(params[:projekt_phase_id])
     permitted = params.permit(
       :page, :filter, :order, :sentiment_id, :section,
-      :annotation_id, :proposal_view_mode, :my_posts_filter,
+      :annotation_id, :proposal_view_mode, :my_posts_filter, :search,
       projekt_label_ids: [], category_ids: []
     )
     url_options = {
@@ -30,7 +30,9 @@ module ApplicationHelper
       section: section || permitted[:section],
       annotation_id: permitted[:annotation_id],
       proposal_view_mode: permitted[:proposal_view_mode],
-      my_posts_filter: permitted[:my_posts_filter]
+      my_posts_filter: permitted[:my_posts_filter],
+      # The search term stays while a filter, a sorting or a page is chosen.
+      search: permitted[:search].presence
     }
 
     url_options.reject! { |k, v| k == :sentiment_id && v == 0 }

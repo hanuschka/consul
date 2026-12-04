@@ -74,12 +74,11 @@ class ProposalsController
 
     @all_resources = @resources
 
-    unless params[:search].present?
-      take_by_my_posts
-      take_by_geozone_affiliations
-      take_by_geozone_restrictions
-      take_by_projekts(@scoped_projekt_ids)
-    end
+    # Search term and filters narrow together.
+    take_by_my_posts
+    take_by_geozone_affiliations
+    take_by_geozone_restrictions
+    take_by_projekts(@scoped_projekt_ids)
 
     if request.format.json?
       render json: JSON.generate(

@@ -71,22 +71,27 @@ class ProjektsController < ApplicationController
     @selected_geozone_affiliation = params[:geozone_affiliation] || "all_resources"
     @affiliated_districts = (params[:affiliated_districts] || "").split(",").map(&:to_i)
     @affiliated_geozones = (params[:affiliated_geozones] || "").split(",").map(&:to_i)
-    take_by_geozone_affiliations if @search_terms.blank?
+    # Search term and filters narrow together.
+    take_by_geozone_affiliations
 
+    # What is chosen stays on offer, also when no project matches it any more:
+    # a choice that left the side column could not be taken back there.
     @categories = ProjektIndexFacetsQuery.category_tags(@projekts)
-    take_only_by_tag_names if @search_terms.blank?
+    @categories = (@categories | Tag.category.where(name: params[:tags].to_s.split(",")).to_a).sort_by(&:id)
+    take_only_by_tag_names
 
     @used_phases = ProjektIndexFacetsQuery.phase_types(@projekts)
+    @used_phases |= [params[:phase_type]] if params[:phase_type].in?(ProjektPhase::PROJEKT_PHASES_TYPES)
     @phases = ProjektPhase.where(type: @used_phases).group_by(&:type).map { |type, phases| phases.first }.reject { |p| p.type == "ProjektPhase::DebatePhase" }.sort_by { |p| ProjektPhase::PROJEKT_PHASES_TYPES.index(p.type) || 999 }
     @selected_phase_type = params[:phase_type] || 'all_phases'
-    take_by_phase_type if @search_terms.blank?
+    take_by_phase_type
 
+    @filtered_goals = params[:sdg_goals].present? ? params[:sdg_goals].split(',').map{ |code| code.to_i } : nil
+    @filtered_targets = params[:sdg_targets].present? ? params[:sdg_targets].split(',')[0] : nil
     sdg_facet_projekts = @projekts.preload(SDG_FACET_PRELOADS).to_a
     @sdgs = (sdg_facet_projekts.map(&:sdg_goals).flatten.uniq.compact + SDG::Goal.where(code: @filtered_goals).to_a).uniq
     @sdg_targets = (sdg_facet_projekts.map(&:sdg_targets).flatten.uniq.compact + SDG::Target.where(code: @filtered_targets).to_a).uniq
-    @filtered_goals = params[:sdg_goals].present? ? params[:sdg_goals].split(',').map{ |code| code.to_i } : nil
-    @filtered_targets = params[:sdg_targets].present? ? params[:sdg_targets].split(',')[0] : nil
-    take_by_sdgs if @search_terms.blank?
+    take_by_sdgs
 
     @show_comments = Setting["extended_feature.projekts_overview_page_footer.show_in_#{@current_projekts_filter}"].present?
 

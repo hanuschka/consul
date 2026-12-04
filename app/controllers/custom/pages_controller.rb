@@ -174,12 +174,10 @@ class PagesController < ApplicationController
 
       @resources = @projekt_phase.debates.for_public_render
 
-      if params[:search].present?
-        @resources = @resources.search(params[:search])
-      else
-        take_by_projekt_labels
-        take_by_sentiment
-      end
+      # Search term and filters narrow together.
+      @resources = @resources.search(params[:search]) if params[:search].present?
+      take_by_projekt_labels
+      take_by_sentiment
 
       @debates = @resources.perform_sort_by(@current_order, session[:random_seed]).page(params[:page]).per(24)
     end
@@ -210,13 +208,11 @@ class PagesController < ApplicationController
       if params[:section].in?(["key_metrics", "analysis", "evaluation", "ai_evaluation"]) && can?(:read_stats, @projekt_phase) && can_view_stats_section?(params[:section], @projekt_phase)
         @stats = @projekt_phase
       else
-        if params[:search].present?
-          @resources = @resources.search(params[:search])
-        else
-          take_by_projekt_labels
-          take_by_sentiment
-          take_by_my_posts
-        end
+        # Search term and filters narrow together.
+        @resources = @resources.search(params[:search]) if params[:search].present?
+        take_by_projekt_labels
+        take_by_sentiment
+        take_by_my_posts
 
         @proposals_map_pin_count =
           proposal_map_pin_count_up_to(@resources, Shared::MapComponent::LAZY_LOAD_THRESHOLD,
@@ -410,12 +406,10 @@ class PagesController < ApplicationController
 
         @resources = @budget.investments
 
-        if params[:search].present?
-          @resources = @resources.search(params[:search])
-        else
-          take_by_projekt_labels
-          take_by_sentiment
-        end
+        # Search term and filters narrow together.
+        @resources = @resources.search(params[:search]) if params[:search].present?
+        take_by_projekt_labels
+        take_by_sentiment
 
         @investments = @resources.send(@current_filter)
         @investment_ids = @investments.ids

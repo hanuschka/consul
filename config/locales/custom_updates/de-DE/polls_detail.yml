@@ -25,6 +25,34 @@ de:
           sign_up: Registrieren
           title: Melden Sie sich an, um abzustimmen
           text: Ihre Antworten werden Ihrem Konto zugeordnet, damit jede Person nur einmal abstimmt.
+        gate:
+          close: Schließen
+          cancel: Abbrechen
+          back_note: Nach dem Speichern kommen Sie hierher zurück.
+          line:
+            sign_in: Zum Abstimmen bitte anmelden.
+            data: "Sie können noch nicht abstimmen: Es fehlen Angaben zu Ihrem Konto."
+            not_verified: "Sie können noch nicht abstimmen: Ihr Konto ist noch nicht verifiziert."
+            no_registered_address: "Sie können noch nicht abstimmen: Ihrem Konto fehlt eine Adresse."
+          action:
+            data: Angaben ergänzen
+            not_verified: Konto verifizieren
+            no_registered_address: Adresse ergänzen
+          title:
+            data: Es fehlen noch Angaben zu Ihrem Konto
+            not_verified: Ihr Konto ist noch nicht verifiziert
+            no_registered_address: Ihrem Konto fehlt eine Adresse
+            closed: Sie können an dieser Abstimmung nicht teilnehmen
+          data:
+            plz: Postleitzahl
+            plz_format: Fünf Ziffern
+            birth: Geburtsdatum
+            birth_placeholder: TT.MM.JJJJ
+            birth_format: Tag, Monat und Jahr, zum Beispiel 27.03.1985
+            stored: Die Angaben werden in Ihrem Konto gespeichert.
+            privacy: Datenschutzerklärung
+            save: Speichern
+            failed: Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal.
         join:
           title: Mitmachen
           text: Zum Abstimmen brauchen Sie ein Konto.
@@ -119,6 +147,7 @@ de:
             answers: Wie sie sonst geantwortet haben
             people: Wer so gewählt hat
             none: Zu dieser Antwort liegen keine weiteren Angaben vor.
+        questions_heading: Fragen
         manage:
           title: Verwaltung
           public:

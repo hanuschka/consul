@@ -212,6 +212,7 @@ var initialize_modules = function() {
   App.PollsCustom.initialize();
   App.PollFeedback.initialize();
   App.PollAnswerView.initialize();
+  App.PollGate.initialize();
   App.PollResults.initialize();
   App.RadioButtonFilter.initialize();
   App.DeficiencyReports.initialize();
@@ -261,6 +262,7 @@ var destroy_non_idempotent_modules = function() {
   App.PollsCustom.destroy();
   App.PollFeedback.destroy();
   App.PollAnswerView.destroy();
+  App.PollGate.destroy();
   App.PollResults.destroy();
   App.ResponsiveMenu.destroy();
   App.VoiceAssistantWidget.destroy();

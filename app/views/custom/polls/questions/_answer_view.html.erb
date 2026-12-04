@@ -30,7 +30,7 @@
     </button>
   </div>
 
-  <div class="dt-answer-view--body">
+  <div class="dt-answer-view--body<%= " -staged" if stage %>">
     <% if stage %>
       <div class="dt-answer-view--stage<%= " -frame" if answer.more_info_iframe.present? %>">
         <% if answer.more_info_iframe.present? %>

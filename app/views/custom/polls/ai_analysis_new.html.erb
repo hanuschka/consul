@@ -4,23 +4,20 @@
     the same sheet, beside it the same card with this page marked. The evaluation and
     its switch for the public come from the evaluation blocks, unchanged; as long as
     there is none, the page shows its own card (polls/_ai_evaluation). %>
-<main class="dt-detail dt-poll dt-poll-sub">
-  <div id="<%= dom_id(@poll) %>">
+<%= render ResourcePage::DetailComponent.new(resource: @poll, html_class: "dt-poll dt-poll-sub") do |detail| %>
+  <% detail.with_intro do %>
     <%= render "polls/detail_top" %>
+  <% end %>
 
-    <div class="flex-layout">
-      <div class="main-column">
-        <%= render "polls/detail_sheet" %>
+  <%= render "polls/detail_sheet" %>
 
-        <%# On a phone the side column is left out; the number and the links stand here. %>
-        <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "ai") %>
+  <%# On a phone the side column is left out; the number and the links stand here. %>
+  <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "ai") %>
 
-        <div class="dt-poll-ai">
-          <%= render "polls/ai_evaluation" %>
-        </div>
-      </div>
-
-      <%= render "polls/detail_side", current: "ai" %>
-    </div>
+  <div class="dt-poll-ai">
+    <%= render "polls/ai_evaluation" %>
   </div>
-</main>
+
+  <%# The side column: declared here, drawn by the frame beside the column above. %>
+  <% render "polls/detail_side", detail: detail, current: "ai" %>
+<% end %>

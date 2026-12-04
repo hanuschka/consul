@@ -39,6 +39,16 @@ class Polls::ResultsComponent < ApplicationComponent
       .count(:author_id)
   end
 
+  # What the administration wrote under a question, by the id of the question, for all
+  # questions in one query. Only where there is a text.
+  def descriptions
+    @descriptions ||= Poll::Question.where(id: question_ids).includes(:translations)
+      .each_with_object({}) do |record, texts|
+        text = record.description.to_s
+        texts[record.id] = text if helpers.strip_tags(text).strip.present?
+      end
+  end
+
   # "Details" at an answer: how the people who chose it answered elsewhere, and who
   # they are. Offered where the poll releases at least one of the two.
   def details?

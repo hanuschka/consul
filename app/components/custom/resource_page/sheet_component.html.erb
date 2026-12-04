@@ -1,5 +1,5 @@
-<article class="dt-detail-sheet">
-  <% if image? %>
+<%= tag.article class: classes do %>
+  <% if hero == :image %>
     <div class="dt-detail-hero">
       <%= link_to large_image_url,
             target: "_blank",
@@ -24,11 +24,33 @@
         <div class="dt-detail-pills"><%= render pills %></div>
       <% end %>
     </div>
+  <% elsif hero == :projekt %>
+    <%# Without a photo the picture of the project opens the sheet. %>
+    <div class="dt-detail-hero -projekt">
+      <%= render Shared::ResourceImageComponent.new(
+        image_url: nil,
+        image_placeholder_icon_class: "fa-image",
+        resource: resource,
+        fallback_image_url: projekt_image_url,
+        fallback_image_url_2x: projekt_image_url_2x,
+        fallback_credits: projekt_image.credits
+      ) %>
+      <% if pills.any? %>
+        <div class="dt-detail-pills"><%= render pills %></div>
+      <% end %>
+    </div>
+  <% elsif hero == :band %>
+    <%# Nothing to show: a band with the pattern of the module, as on the card. %>
+    <div class="dt-detail-hero -band">
+      <% if pills.any? %>
+        <div class="dt-detail-pills"><%= render pills %></div>
+      <% end %>
+    </div>
   <% end %>
 
   <div class="dt-detail-body">
-    <%# Without an image there is nothing to float over: the pills stand above the title. %>
-    <% if pills.any? && !image? %>
+    <%# Without a head (a module without images) the pills stand above the title. %>
+    <% if pills.any? && !hero? %>
       <div class="dt-detail-pills -inline"><%= render pills %></div>
     <% end %>
 
@@ -127,4 +149,4 @@
                                                 heading_level: place_heading_level,
                                                 **place_options, **map_options) %>
   <% end %>
-</article>
+<% end %>

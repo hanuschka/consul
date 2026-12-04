@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # The side column of a detail page, the same for proposals, budget investments, ideas and
-# deficiency reports. First one card with who brought the entry in, where its support stands
-# and the way to share it; on a phone the support leaves that card for a slim bar at the lower
+# deficiency reports. First one card with who brought the entry in, where its support stands,
+# who may take part and the way to share it; on a phone the support leaves that card for a slim bar at the lower
 # edge. Then what everybody may open (community, video, related content, documents), then
 # what the author may do with the entry, then following and reporting, and last what the
 # administration may do.
@@ -49,10 +49,12 @@ class ResourcePage::AsideComponent < ApplicationComponent
   # report:        the phase offers to report the entry
   # author:        false where the page names nobody, although the entry has an author
   # own_title:     the heading of the author's card where "Ihr Beitrag" does not fit
+  # conditions:    false where the page says elsewhere who may take part (the poll page)
   def initialize(resource:, date: nil, support_title: nil, share: nil, community: false,
                  video_link: false, documents: false, follow: false, report: false, author: true,
-                 own_title: nil)
+                 own_title: nil, conditions: true)
     @own_title = own_title
+    @conditions = conditions
     @resource = resource
     @date = date
     @support_title = support_title
@@ -74,7 +76,16 @@ class ResourcePage::AsideComponent < ApplicationComponent
   end
 
   def action_card?
-    show_author? || summary? || support? || module_area? || share?
+    show_author? || summary? || support? || conditions? || module_area? || share?
+  end
+
+  # Who may take part, below the support: for every entry whose phase still runs.
+  def conditions
+    @conditions_part ||= ResourcePage::ConditionsComponent.new(resource: resource, side: true)
+  end
+
+  def conditions?
+    @conditions && conditions.render?
   end
 
   def own_heading

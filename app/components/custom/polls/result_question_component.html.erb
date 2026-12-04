@@ -1,12 +1,14 @@
 <% if bundle? %>
   <%= content_tag level == :card ? :section : :div, class: "#{wrapper_class} -bundle" do %>
     <%= title_tag %>
+    <%= description_tag %>
     <% nested.each do |nested_question| %>
       <%= render Polls::ResultQuestionComponent.new(
             question: nested_question,
             respondents: respondents,
             poll_id: poll_id,
             details: details,
+            descriptions: descriptions,
             level: :nested,
             heading: heading + 1
           ) %>
@@ -15,6 +17,7 @@
 <% elsif map? %>
   <%= content_tag level == :card ? :section : :div, class: "#{wrapper_class} -map" do %>
     <%= title_tag %>
+    <%= description_tag %>
     <p class="dt-result-card--sub"><%= map_record.present? ? map_sub_line : t("custom.polls.detail.figures.map_none") %></p>
     <% if map_record.present? %>
       <div class="poll-map-results js-poll-map-results dt-result-map"
@@ -28,6 +31,7 @@
 <% else %>
   <%= content_tag level == :card ? :section : :div, class: wrapper_class do %>
     <%= title_tag %>
+    <%= description_tag %>
     <p class="dt-result-card--sub"><%= sub_line %></p>
 
     <% unless figures.open_only? %>

@@ -20,6 +20,42 @@ describe ResourcePage::AsideComponent, type: :component do
     expect(page).to have_css(".dt-detail-action .dt-detail-share h2", text: I18n.t("proposals.show.share"))
   end
 
+  context "with an entry that belongs to a phase" do
+    let(:proposal) { create(:proposal) }
+
+    before { proposal.projekt_phase.update!(active: true, start_date: 2.days.ago, end_date: 5.days.from_now) }
+
+    it "says below the support who may take part" do
+      render_inline(described_class.new(resource: proposal, share: share)) do |aside|
+        aside.with_support { "the support area" }
+      end
+
+      expect(page).to have_css(".dt-detail-action > .dt-detail-support + section.dt-detail-conditions.-side + .dt-detail-share")
+      expect(page).to have_css(".dt-detail-conditions h2", text: I18n.t("custom.shared.detail.conditions.title"))
+      expect(page).to have_css(".dt-detail-conditions li", text: I18n.t("custom.shared.detail.conditions.account"))
+    end
+
+    it "leaves it out where the page says it elsewhere" do
+      render_inline(described_class.new(resource: proposal, share: share, conditions: false))
+
+      expect(page).not_to have_css(".dt-detail-conditions")
+    end
+
+    it "leaves it out once the phase has ended" do
+      proposal.projekt_phase.update!(start_date: 10.days.ago, end_date: 2.days.ago)
+
+      render_inline(described_class.new(resource: proposal, share: share))
+
+      expect(page).not_to have_css(".dt-detail-conditions")
+    end
+  end
+
+  it "has no conditions for an entry without a phase" do
+    render_inline(described_class.new(resource: report, share: share))
+
+    expect(page).not_to have_css(".dt-detail-conditions")
+  end
+
   it "takes a card of the module itself in first, and what the module adds between support and sharing" do
     render_inline(described_class.new(resource: report, share: share)) do |aside|
       aside.with_lead { "where the poll stands" }

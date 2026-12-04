@@ -495,6 +495,10 @@
     box-shadow: 0 24px 60px rgba(15, 19, 24, 0.28);
     color: #1b1f24;
 
+    // How high the picture area is before it takes the room a window has left: three
+    // to two in the width of the window, less on a low screen.
+    --dt-answer-stage: #{unquote("min(calc((100vw - 32px) * 2 / 3), 480px, 58vh)")};
+
     &[open] {
       display: flex;
     }
@@ -535,6 +539,8 @@
       max-height: 94%;
       margin: auto 0 0;
       border-radius: 16px 16px 0 0;
+
+      --dt-answer-stage: #{unquote("min(calc(100vw * 2 / 3), 58vh)")};
     }
   }
 
@@ -588,14 +594,30 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    // With a picture area the body is a column, so the area can take what is left.
+    &.-staged {
+      display: flex;
+      flex-direction: column;
+
+      > * {
+        flex: none;
+      }
+
+      > .dt-answer-view--stage:not(.-frame) {
+        flex: 1 0 auto;
+      }
+    }
   }
 
-  // The picture stands whole on the same grey as in the card, in a stage of one size,
-  // so the arrows keep their place from answer to answer.
+  // The picture stands whole on the same grey as in the card. The windows of a
+  // question have one size, the largest any of them needs: where an answer brings less
+  // text than another, its picture area takes the room, so nothing white is left under
+  // the picture. The arrows stand at the height of the smallest area, the same in
+  // every window.
   .dt-answer-view--stage {
     position: relative;
-    aspect-ratio: 3 / 2;
-    max-height: 58vh;
+    height: var(--dt-answer-stage);
     background: #eef0f2;
 
     img {
@@ -607,8 +629,11 @@
     }
 
     &.-frame {
-      aspect-ratio: auto;
-      max-height: none;
+      height: auto;
+
+      .dt-answer-view--arrow {
+        top: 50%;
+      }
     }
 
     // An answer without a picture in a question with pictures.
@@ -630,7 +655,7 @@
 
     .dt-answer-view--arrow {
       position: absolute;
-      top: 50%;
+      top: calc(var(--dt-answer-stage) / 2);
       margin-top: -20px;
       background: rgba(255, 255, 255, 0.92);
       box-shadow: 0 1px 4px rgba(15, 19, 24, 0.22);
@@ -1560,75 +1585,42 @@
     cursor: progress;
   }
 
-  // "Ihr Stand": the mandatory questions as a checklist, like the check of the required
-  // fields beside the proposal form (dt-checklist in user_resources/sheet_layout.scss):
-  // a circle while a question is open, a tick once it is answered, the open ones bold.
+  // "Ihr Stand": the mandatory questions as a checklist. The list itself (a circle while
+  // a question is open, a tick once it is answered, the open ones bold) is the shared one
+  // of the proposal form (dt-checklist-list, taken in through dt-checklist-host, rules in
+  // user_resources/sheet_layout.scss). Here stands only what the poll adds to it.
   .dt-poll-progress--open {
     margin-top: 14px;
     padding-top: 12px;
     border-top: 1px solid #dfe3e8;
 
-    ul {
-      margin: 0;
-      padding: 0;
-      list-style: none;
+    a:focus-visible {
+      border-radius: 6px;
+      outline: 2px solid var(--dt-brand);
+      outline-offset: 2px;
     }
 
-    li {
-      margin: 0;
-      padding: 0;
-    }
-
-    a {
-      display: flex;
-      gap: 10px;
+    // A question can be long, the name of a field is not: over two lines the mark stays
+    // at the first one and the rows keep their distance, in the size of the side card.
+    &.dt-checklist-host ul.dt-checklist-list a {
       align-items: flex-start;
+      min-height: 0;
       padding: 7px 0;
-      color: #1b1f24;
       font-size: 0.9375rem;
-      font-weight: 600;
       line-height: 1.35;
-      text-decoration: none;
-
-      &:hover .dt-poll-progress--name {
-        text-decoration: underline;
-        text-underline-offset: 2px;
-      }
-
-      &:focus-visible {
-        border-radius: 6px;
-        outline: 2px solid var(--dt-brand);
-        outline-offset: 2px;
-      }
     }
 
-    li.-done a {
-      color: #5b6470;
-      font-weight: 400;
-    }
-
-    li.-done .dt-poll-progress--mark {
-      border: 0;
-      border-radius: 0;
-      background: #1b1f24;
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / contain no-repeat;
+    &.dt-checklist-host .dt-checklist-mark {
+      margin-top: 1px;
     }
   }
 
+  // And it is cut after two lines.
   .dt-poll-progress--name {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-  }
-
-  .dt-poll-progress--mark {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    margin-top: 1px;
-    border: 1.5px solid #9aa3ad;
-    border-radius: 50%;
   }
 
   .dt-poll-progress--open-title {

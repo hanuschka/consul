@@ -103,6 +103,42 @@ class ResourcePage::SheetComponent < ApplicationComponent
     @image && resource.respond_to?(:image) && show_image_thumbnail?(resource) && image_url.present?
   end
 
+  # What opens the sheet: the photo of the entry, else the picture of its project, else a
+  # band with the pattern of its module. Nothing where the module shows no images
+  # (image: false). The crop of the map, which the card shows, has no place here: the map
+  # itself closes the sheet.
+  def hero
+    @hero ||= if !@image then :none
+              elsif image? then :image
+              elsif projekt_image_url.present? then :projekt
+              else :band
+              end
+  end
+
+  def hero?
+    hero != :none
+  end
+
+  # The class of the sheet names the module: the band wears its pattern (list_item_placeholder.scss).
+  def classes
+    ["dt-detail-sheet", "-#{resource.class.model_name.param_key}"]
+  end
+
+  def projekt_image
+    return @projekt_image if defined?(@projekt_image)
+
+    projekt = resource.try(:projekt)
+    @projekt_image = (projekt.image if projekt.present? && show_image_thumbnail?(projekt))
+  end
+
+  def projekt_image_url
+    @projekt_image_url ||= projekt_image && variant_path([960, 700], projekt_image)
+  end
+
+  def projekt_image_url_2x
+    @projekt_image_url_2x ||= projekt_image && variant_path([1750, 900], projekt_image)
+  end
+
   def image_url
     @image_url ||= variant_path([960, 700])
   end
@@ -170,8 +206,8 @@ class ResourcePage::SheetComponent < ApplicationComponent
 
   private
 
-    def variant_path(limit)
-      polymorphic_path(resource.image.attachment_variant(
+    def variant_path(limit, image = resource.image)
+      polymorphic_path(image.attachment_variant(
         resize_to_limit: limit,
         saver: { quality: 80 },
         format: "jpeg"

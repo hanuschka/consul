@@ -36,6 +36,22 @@ en:
         name: "Video"
         load: "Accept and load video"
       detail:
+        conditions:
+          title: Who can take part
+          place: Residence
+          address: Address
+          age: Age
+          group: Group
+          account: Account
+          period: Period
+          concerns: Concerns
+          citizens: "Residents of %{city}"
+          more: "%{list} and %{count} more"
+          account_guest: also without an account, as a guest
+          account_registered: signed in
+          account_verified: with a verified account
+          period_range: "%{from} to %{to}"
+          period_until: "until %{to}"
         place: Place
         own_entry: Your entry
         edit: Edit

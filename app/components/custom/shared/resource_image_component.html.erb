@@ -1,4 +1,4 @@
-<div class="resource-image<%= " -map" if show_map_image? %><%= " -with-map" if show_map_toggle? %>">
+<div class="<%= classes %>">
   <% if show_image? %>
     <%= image_tag(@image_url, class: "resource-image--main", alt: alt_text,
           srcset: @image_url_2x.present? ? "#{url_for(@image_url)} 1x, #{url_for(@image_url_2x)} 2x" : nil) %>
@@ -18,6 +18,11 @@
     <%= image_tag(@map_image, class: "resource-image--main", loading: "lazy",
           alt: t("custom.accessibility.shared.map-image.alt")) %>
     <%= map_pin %>
+  <% elsif show_fallback_image? %>
+    <%= image_tag(@fallback_image_url, class: "resource-image--main", alt: "", loading: "lazy",
+          srcset: @fallback_image_url_2x.present? ? "#{url_for(@fallback_image_url)} 1x, #{url_for(@fallback_image_url_2x)} 2x" : nil) %>
+    <%= image_tag(@fallback_image_url, class: "resource-image--blur", alt: "", loading: "lazy", "aria-hidden": "true") %>
+    <%= render Shared::ImageCreditComponent.new(credits: @fallback_credits) %>
   <% else %>
     <div class="resource-image--missing-image-placeholder" role="img" aria-label="<%= t('custom.accessibility.shared.missing-image.aria-label') %>">
       <i class="resource-image--missing-image-placeholder-icon fa <%= @image_placeholder_icon_class %>" aria-hidden="true"></i>

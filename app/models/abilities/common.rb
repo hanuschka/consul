@@ -6,7 +6,8 @@ module Abilities
       merge Abilities::Everyone.new(user)
 
       can [:read, :update, :refresh_activities,
-           :update_username, :edit_details, :update_details, :disconnect_identity], User, id: user.id
+           :update_username, :edit_details, :update_details, :update_missing_data,
+           :disconnect_identity], User, id: user.id
 
       can :read, Debate
       can :update, Debate do |debate|

@@ -4,14 +4,15 @@
     <span style="width: <%= share %>%"></span>
   </div>
   <% if mandatory.any? %>
-    <div class="dt-poll-progress--open <%= "-complete" if open_mandatory.empty? %>">
+    <%# The list is the shared checklist (dt-checklist-list), as beside the proposal form. %>
+    <div class="dt-poll-progress--open dt-checklist-host <%= "-complete" if open_mandatory.empty? %>">
       <p class="dt-poll-progress--open-title"><%= mandatory_title %></p>
       <% if listed_mandatory.any? %>
-        <ul>
+        <ul class="dt-checklist-list">
           <% listed_mandatory.each do |question| %>
-            <li class="<%= open?(question) ? "-open" : "-done" %>">
+            <li class="<%= open?(question) ? "dt-open" : "dt-done" %>">
               <a href="<%= anchor_for(question) %>" class="js-poll-open-link">
-                <span class="dt-poll-progress--mark" aria-hidden="true"></span>
+                <span class="dt-checklist-mark" aria-hidden="true"></span>
                 <span class="dt-poll-progress--name"><%= question.title %></span>
                 <span class="show-for-sr"><%= t("custom.polls.detail.progress.#{open?(question) ? "state_open" : "state_done"}") %></span>
               </a>

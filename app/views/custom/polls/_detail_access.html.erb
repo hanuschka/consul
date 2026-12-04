@@ -1,7 +1,7 @@
-<%# What stands between the head and the first question when a visitor cannot answer yet:
-    a card that says why, and for a visitor who is not signed in the way in. The questions
-    below stay readable, dimmed. Who can answer sees nothing here; the hint that answers
-    can be changed is a quiet line in the head. %>
+<%# What stands between the head and the first question: after a vote at the booth and
+    after the end a card that says what applies. Who cannot answer yet for another reason
+    reads it in the head of the poll and in the window that opens when an answer is tapped
+    (Polls::GateLineComponent, Polls::GateComponent). %>
 <% if @poll.voted_in_booth?(current_user) %>
   <div class="dt-poll-access">
     <p class="dt-poll-access--text"><%= t("polls.show.already_voted_in_booth") %></p>
@@ -47,30 +47,4 @@
       <% end %>
     </div>
   </section>
-<% end %>
-
-<% unless can?(:answer, @poll) %>
-  <% reason = @poll.reason_for_not_being_answerable_by(current_user) %>
-
-  <% if reason.in?(%i[not_logged_in guest_not_logged_in]) %>
-    <section class="dt-poll-access -sign-in" aria-labelledby="poll-access-title">
-      <h2 id="poll-access-title" class="dt-poll-access--title"><%= t("custom.polls.detail.access.title") %></h2>
-      <p class="dt-poll-access--text"><%= t("custom.polls.detail.access.text") %></p>
-      <div class="dt-poll-access--actions">
-        <%= link_to t("custom.polls.detail.access.sign_in"), new_user_session_path, class: "button" %>
-        <%= link_to t("custom.polls.detail.access.sign_up"), new_user_registration_path, class: "button hollow" %>
-      </div>
-      <% other_ways = [
-           (link_to_guest_signin if reason == :guest_not_logged_in),
-           link_to_sms_signin(projekt_phase: @poll.projekt_phase)
-         ].compact %>
-      <% if other_ways.any? %>
-        <p class="dt-poll-access--other"><%= safe_join(other_ways, " · ") %></p>
-      <% end %>
-    </section>
-  <% elsif reason.present? && !(@poll.expired? && reason.in?(%i[phase_expired poll_expired])) %>
-    <div class="dt-poll-access">
-      <p class="dt-poll-access--text"><%= cannot_answer_callout_text(reason, @poll.projekt_phase) %></p>
-    </div>
-  <% end %>
 <% end %>

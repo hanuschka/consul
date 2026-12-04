@@ -34,6 +34,7 @@ describe "Card in the popup data of a map marker", type: :request do
       expect(data["url"]).to start_with("/proposals/#{proposal.id}")
       expect(data["eyebrow"]["text"]).to be_present
       expect(data["author"]).to include("name" => proposal.author_name)
+      expect(data["author"].keys - %w[name date]).to be_empty
       expect(data).not_to have_key("image")
       expect(data).not_to have_key("pills")
     end

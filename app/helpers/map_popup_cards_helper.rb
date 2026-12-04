@@ -13,7 +13,7 @@
 #   rows                  [{ icon, label, text, href, external }]: lines with a symbol
 #   details               [{ label, value }]: whatever else an entry carries
 #   chips, chips_label    [{ text, icon, kind, background, color }]
-#   author                { name, initial, image_url, date }
+#   author                { name, date }
 #   vote                  the state of the support or rating (map_popup_vote)
 #   more_label            the button at the bottom (more_short_label next to a support or
 #                         rating), close_label the close button
@@ -315,19 +315,13 @@ module MapPopupCardsHelper
            label: t("custom.map.popup.more_chips", count: chips.size - MAP_POPUP_CHIPS), kind: "more" }]
     end
 
-    # Name, picture and date the way the line of the author on a tile shows them
-    # (Resources::ListItem::AuthorComponent).
+    # Name and date as on the line of the author of a tile (Resources::ListItem::AuthorComponent);
+    # a card is too small for the picture.
     def map_popup_author(resource, date: nil)
-      author = resource.author
-      return if author.blank?
-
-      personal = resource.try(:on_behalf_of).blank? && !author.guest?
-      avatar = author.image&.variant(:popup) if personal
+      return if resource.author.blank?
 
       {
         name: resource.author_name,
-        initial: resource.author_initial,
-        image_url: (url_for(avatar) if avatar.present?),
         date: ("#{t("custom.shared.author.submitted_on")} #{l(date, format: :date_only)}" if date.present?)
       }.compact
     end

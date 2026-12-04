@@ -231,17 +231,13 @@
       }
 
       return "<div class=\"map-popup-card--author\">" +
-        (author.image_url ?
-          "<img class=\"map-popup-card--avatar\" src=\"" + escape(author.image_url) + "\" alt=\"\">" :
-          "<span class=\"map-popup-card--avatar\" aria-hidden=\"true\">" + escape(author.initial) + "</span>") +
-        "<span class=\"map-popup-card--author-text\">" +
         "<span class=\"map-popup-card--author-name\">" + escape(author.name) + "</span>" +
         (author.date ? "<span class=\"map-popup-card--author-date\">" + escape(author.date) + "</span>" : "") +
-        "</span></div>";
+        "</div>";
     },
 
-    // The support or rating on the left, on the right what looks like the
-    // button of a list tile; the link itself is the title.
+    // The support or rating on the left, on the right the pointer to the page
+    // of the entry as plain text; the link itself is the title.
     footerHtml: function(card) {
       var vote = card.vote ? App.MapPopupVote.html(card.vote) : "";
       var more = "";

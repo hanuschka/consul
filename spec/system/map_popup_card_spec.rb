@@ -78,6 +78,38 @@ describe "Popup of a marker on a map of the public site", type: :system do
       end
     end
 
+    # The calm form of the card: the facts stand below a line, and a frame or a filled
+    # ground belongs to what can be clicked only.
+    it "sets the facts apart by a line, names the author without a picture " \
+       "and keeps the pointer to the page and the close button plain" do
+      label = ProjektLabel.create!(projekt_phase: projekt_phase, name: "Traffic", color: "#e65100", icon: "bicycle")
+      projekt_phase.settings.find_by!(key: "feature.form.labels").update!(value: "active")
+      proposal.update!(projekt_labels: [label])
+
+      open_popup
+
+      expect(page).to have_css("#{popup} .map-popup-card--author", text: proposal.author_name)
+      expect(page).not_to have_css("#{popup} .map-popup-card--author :is(img, [aria-hidden])", visible: :all)
+
+      look = page.evaluate_script(<<~JS)
+        (function() {
+          var popup = document.querySelector(".leaflet-popup.map-popup-card");
+          var style = function(selector) { return getComputedStyle(popup.querySelector(selector)); };
+          var clear = function(colour) { return colour === "rgba(0, 0, 0, 0)" || colour === "transparent"; };
+
+          return {
+            line_above_chips: style(".map-popup-card--chips").borderTopWidth,
+            line_above_author: style(".map-popup-card--author").borderTopWidth,
+            more_is_text: clear(style(".map-popup-card--more").backgroundColor),
+            close_is_plain: clear(style(".leaflet-popup-close-button").backgroundColor)
+          };
+        })()
+      JS
+
+      expect(look).to eq("line_above_chips" => "1px", "line_above_author" => "0px",
+                         "more_is_text" => true, "close_is_plain" => true)
+    end
+
     it "shows the image of the proposal above the title" do
       image = proposal.build_image(user: proposal.author, title: "Bench")
       image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")

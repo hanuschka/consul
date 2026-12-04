@@ -10,7 +10,7 @@
       <%= t("polls.index.title") %>
     </h1>
   </div>
-  <div class="flex-layout">
+  <div class="flex-layout padding-on-mobile">
     <div class="main-column">
       <% if extended_feature?("polls.intro_text_for_polls") %>
         <div class="resource-page--intro-text">
@@ -20,7 +20,7 @@
     </div>
   </div>
 
-  <div class="flex-layout">
+  <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
     <div class="main-column">
       <%= render "shared/loader_spinner" %>
 
@@ -51,20 +51,22 @@
     </div>
 
     <div id="polls-sidebar" class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
-        <div class="margin-bottom-half">
-          <%= render_custom_block "polls_index_sidebar_information", default_content: t("custom.polls.index.sidebar_information_default_text") %>
-        </div>
+      <div class="hide-on-mobile">
+        <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle", opened_on_mobile: true) do |c| %>
+          <div class="margin-bottom-half">
+            <%= render_custom_block "polls_index_sidebar_information", default_content: t("custom.polls.index.sidebar_information_default_text") %>
+          </div>
 
-        <div class="resources--info-count margin-bottom-half">
-          <span>
-            <%= t("custom.polls.index.count") %>
-          </span>
-          <span>
-            <%= @all_resources.count %>
-          </span>
-        </div>
-      <% end %>
+          <div class="resources--info-count margin-bottom-half">
+            <span>
+              <%= t("custom.polls.index.count") %>
+            </span>
+            <span>
+              <%= @all_resources.count %>
+            </span>
+          </div>
+        <% end %>
+      </div>
 
       <%= render Sidebar::FilterBoxComponent.new do |box| %>
         <%= render "shared/sidebar_filter/box/radio", box: box,
@@ -72,7 +74,9 @@
               title: t("polls.index.filters.status"),
               all_label: t("polls.index.filters.all"),
               options: %w[current expired].map { |status| [t("polls.index.filters.#{status}"), status] } %>
-        <%= render "shared/sidebar_filter/box/projekts", box: box %>
+        <% if extended_feature?("polls.enable_projekt_filter") %>
+          <%= render "shared/sidebar_filter/box/projekts", box: box %>
+        <% end %>
         <%= render "shared/sidebar_filter/box/geozone_affiliation", box: box %>
         <%= render "shared/sidebar_filter/box/geozone_restriction", box: box %>
       <% end %>

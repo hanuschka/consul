@@ -6,15 +6,26 @@
 # question is the hash ProjektEvaluations::AggregateStatistics builds; level says where
 # it stands: :card on the page, :plain in the window, :nested inside a bundle.
 class Polls::ResultQuestionComponent < ApplicationComponent
-  attr_reader :question, :respondents, :poll_id, :details, :level, :heading
+  attr_reader :question, :respondents, :poll_id, :details, :level, :heading, :descriptions
 
-  def initialize(question:, respondents:, poll_id:, details: false, level: :card, heading: 2)
+  # descriptions: the texts under the questions by question id (the results page hands
+  # them in, the window "Details" does not).
+  def initialize(question:, respondents:, poll_id:, details: false, level: :card, heading: 2, descriptions: {})
     @question = question
     @respondents = respondents
     @poll_id = poll_id
     @details = details
     @level = level
     @heading = heading
+    @descriptions = descriptions
+  end
+
+  def description_tag
+    text = descriptions[question["id"]]
+    return if text.blank?
+
+    tag.div(helpers.auto_link_already_sanitized_html(AdminWYSIWYGSanitizer.new.sanitize(text)),
+            class: "dt-result-card--text")
   end
 
   def nested

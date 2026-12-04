@@ -975,6 +975,19 @@ body.custom-new-design main.dt-poll {
     overflow-wrap: anywhere;
   }
 
+  // What the administration wrote under the question.
+  .dt-result-card--text {
+    margin: 4px 0 6px;
+    color: #3a424d;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
   .dt-result-card--sub {
     margin: 2px 0 14px;
     color: #5b6470;

@@ -10,10 +10,15 @@ $home-sidebar-soft: var(--dt-soft, #f5f6f8);
 $home-sidebar-brand: var(--brand-color, #004a83);
 
 body.custom-new-design .home-sidebar {
-  // ---------- Users: light circles in the colour of the platform ----------
+  // ---------- Users: three light circles and a sentence that says what they mean ----------
   .homepage-users-list {
     display: flex;
     align-items: center;
+    gap: 12px;
+  }
+
+  .sidebar-users-list--images {
+    flex: none;
   }
 
   .sidebar-users-list--image {
@@ -27,10 +32,14 @@ body.custom-new-design .home-sidebar {
     font-weight: 700;
     text-decoration: none;
 
-    &:nth-child(2) { left: -10px; }
-    &:nth-child(3) { left: -20px; }
-    &:nth-child(4) { left: -30px; }
-    &:nth-child(5) { left: -40px; }
+    // The circles overlap by a margin, not by moving them, so no gap stays at the end.
+    &:nth-child(n) {
+      left: auto;
+    }
+
+    + .sidebar-users-list--image {
+      margin-left: -10px;
+    }
 
     &:focus-visible {
       outline: 3px solid $home-sidebar-brand;
@@ -39,17 +48,32 @@ body.custom-new-design .home-sidebar {
     }
   }
 
-  .sidebar-users-list--count {
-    position: relative;
-    top: auto;
-    left: -30px;
-    display: inline-flex;
-    align-items: center;
-    height: auto;
-    min-height: 24px;
+  .homepage-users-list--summary {
+    min-width: 0;
     color: $home-sidebar-ink;
     font-size: 15px;
-    font-weight: 600;
+    line-height: 1.35;
+
+    strong {
+      font-weight: 700;
+    }
+  }
+
+  a.homepage-users-list--summary {
+    text-decoration: underline;
+    text-decoration-color: $home-sidebar-line-strong;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: $home-sidebar-ink;
+      text-decoration-color: currentColor;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $home-sidebar-brand;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
   }
 
   .sign-in-button {
@@ -162,7 +186,14 @@ body.custom-new-design .home-sidebar {
     }
   }
 
-  // ---------- Newsletter, signed in: a switch with its name next to it ----------
+  // ---------- Newsletter, signed in: what it brings, then a switch with its name ----------
+  .home-newsletter-description {
+    margin: 0 0 10px;
+    color: $home-sidebar-muted;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
   .home-newsletter-switch {
     display: flex;
     align-items: center;

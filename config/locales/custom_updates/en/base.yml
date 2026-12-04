@@ -270,12 +270,16 @@ en:
         users:
           title: Users
           sign_in: Sign in
+          summary_html:
+            one: "<strong>%{number} person</strong> takes part"
+            other: "<strong>%{number} people</strong> take part"
         activity:
           title: Activity
         newsletter:
           title: Newsletter
+          description: News about projects and participation by email.
           cta: Not registered? Sign up now!
-          switch_label: Receive the newsletter by email
+          switch_label: Receive the newsletter
           submit: Sign up
 
     welcome_launch:

@@ -283,12 +283,16 @@ de:
         users:
           title: Nutzer*innen
           sign_in: Jetzt anmelden
+          summary_html:
+            one: "<strong>%{number} Mensch</strong> macht mit"
+            other: "<strong>%{number} Menschen</strong> machen mit"
         activity:
           title: Aktivität
         newsletter:
           title: Newsletter
+          description: Neuigkeiten zu Projekten und Beteiligungen per E-Mail.
           cta: Nicht registriert? Jetzt abonnieren
-          switch_label: Newsletter per E-Mail erhalten
+          switch_label: Newsletter erhalten
           submit: Anmelden
 
     welcome_launch:

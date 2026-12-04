@@ -66,6 +66,7 @@ describe "Homepage tiles and sidebar", type: :request do
 
       expect(page).to have_css(".home-newsletter-switch button[aria-pressed='true'][aria-label='#{label}']")
       expect(page).to have_css(".home-newsletter-switch--label[aria-hidden='true']", text: label)
+      expect(page).to have_css(".home-newsletter-description", text: I18n.t("custom.welcome.sidebar.newsletter.description"))
     end
   end
 

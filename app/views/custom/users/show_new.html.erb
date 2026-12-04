@@ -1,4 +1,10 @@
+<% page_title = t("custom.users.show.title", name: @user.name) %>
+<% provide :title do %><%= page_title %><% end %>
+
 <main class="user-page">
+  <%# Whose profile this is: said to a screen reader, the head with the name says it to the eye. %>
+  <h1 class="show-for-sr"><%= page_title %></h1>
+
   <div class="flex-layout">
     <div class="main-column">
       <%= render "shared/loader_spinner" %>

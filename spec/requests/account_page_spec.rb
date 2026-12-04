@@ -21,6 +21,16 @@ describe "Account page", type: :request do
     card.css("input.js-livesubmit-checkbox-value").map { |input| input["name"] }
   end
 
+  it "names whose profile it is on a public profile, in the page title and in the one main heading" do
+    other = create(:user, username: "Berta Beispiel")
+
+    get user_path(other)
+
+    expect(response).to have_http_status(:ok)
+    expect(page.at_css("title").text).to include(I18n.t("custom.users.show.title", name: "Berta Beispiel"))
+    expect(page.css("h1").map { |h| h.text.strip }).to eq([I18n.t("custom.users.show.title", name: "Berta Beispiel")])
+  end
+
   it "is headed by the name of the page, the notifications are a section of it" do
     get account_path
 

@@ -1560,35 +1560,79 @@
     cursor: progress;
   }
 
-  // "Ihr Stand": the mandatory questions still open, each a link.
+  // "Ihr Stand": the mandatory questions as a checklist, like the check of the required
+  // fields beside the proposal form (dt-checklist in user_resources/sheet_layout.scss):
+  // a circle while a question is open, a tick once it is answered, the open ones bold.
   .dt-poll-progress--open {
     margin-top: 14px;
     padding-top: 12px;
     border-top: 1px solid #dfe3e8;
 
     ul {
-      display: grid;
-      gap: 6px;
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
+    li {
+      margin: 0;
+      padding: 0;
+    }
+
     a {
-      display: -webkit-box;
-      overflow: hidden;
-      color: var(--dt-brand);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 7px 0;
+      color: #1b1f24;
       font-size: 0.9375rem;
+      font-weight: 600;
       line-height: 1.35;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
+      text-decoration: none;
+
+      &:hover .dt-poll-progress--name {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      &:focus-visible {
+        border-radius: 6px;
+        outline: 2px solid var(--dt-brand);
+        outline-offset: 2px;
+      }
+    }
+
+    li.-done a {
+      color: #5b6470;
+      font-weight: 400;
+    }
+
+    li.-done .dt-poll-progress--mark {
+      border: 0;
+      border-radius: 0;
+      background: #1b1f24;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / contain no-repeat;
     }
   }
 
+  .dt-poll-progress--name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .dt-poll-progress--mark {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border: 1.5px solid #9aa3ad;
+    border-radius: 50%;
+  }
+
   .dt-poll-progress--open-title {
-    margin: 0 0 6px;
+    margin: 0 0 4px;
     color: #1b1f24;
     font-size: 0.875rem;
     font-weight: 700;

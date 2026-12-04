@@ -75,4 +75,7 @@ de:
           open:
             one: 1 Pflichtfrage noch offen
             other: "%{count} Pflichtfragen noch offen"
+          open_none: Alle Pflichtfragen beantwortet
+          state_open: " (noch offen)"
+          state_done: " (beantwortet)"
           open_more: "und %{count} weitere"

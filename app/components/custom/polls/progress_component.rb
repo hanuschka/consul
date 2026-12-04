@@ -11,6 +11,9 @@
 # known in advance; the line then says only how many are answered and the bar is
 # read against the path as it stands.
 class Polls::ProgressComponent < ApplicationComponent
+  # So many mandatory questions the side card lists at most.
+  LISTED = 6
+
   attr_reader :poll, :user
 
   # order_seed: the participant order the page walks in (PollsHelper#poll_participant_order_seed)
@@ -77,9 +80,19 @@ class Polls::ProgressComponent < ApplicationComponent
       poll.questions.where.not(contextualize_by_poll_question_id: nil).exists?
   end
 
-  # The mandatory questions of the path still open, as the side card lists them with
-  # a link each (round 7). A bundle is listed under its heading. Only in the list: in
-  # the wizard the question asked is the only one on screen.
+  # The mandatory questions of the path, as the side card lists them with a mark and a
+  # link each: a checklist like the one beside the proposal form. A bundle is listed
+  # under its heading. Only in the list: in the wizard the question asked is the only
+  # one on screen.
+  def mandatory
+    return [] if compact? || poll.in_wizard_mode?
+
+    @mandatory ||= traversal.path.select do |root|
+      ([root] + root.nested_questions.to_a).any?(&:answer_mandatory?)
+    end
+  end
+
+  # Those of them still open.
   def open_mandatory
     return [] if compact? || poll.in_wizard_mode?
 
@@ -89,6 +102,28 @@ class Polls::ProgressComponent < ApplicationComponent
       traversal.path.select do |root|
         ([root] + root.nested_questions.to_a).any? { |question| owed.include?(question.id) }
       end
+    end
+  end
+
+  def open?(question)
+    open_mandatory.include?(question)
+  end
+
+  # What the card lists: every mandatory question while they are few, so the citizen
+  # sees them get their tick; with many only those still open, and of them the first.
+  def listed_mandatory
+    @listed_mandatory ||= (mandatory.size > LISTED ? open_mandatory : mandatory).first(LISTED)
+  end
+
+  def unlisted_open
+    (open_mandatory - listed_mandatory).size
+  end
+
+  def mandatory_title
+    if open_mandatory.any?
+      t("custom.polls.detail.progress.open", count: open_mandatory.size)
+    else
+      t("custom.polls.detail.progress.open_none")
     end
   end
 

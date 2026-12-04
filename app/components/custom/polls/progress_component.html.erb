@@ -3,16 +3,24 @@
   <div class="dt-poll-progress--bar" role="img" aria-label="<%= bar_label %>">
     <span style="width: <%= share %>%"></span>
   </div>
-  <% if open_mandatory.any? %>
-    <div class="dt-poll-progress--open">
-      <p class="dt-poll-progress--open-title"><%= t("custom.polls.detail.progress.open", count: open_mandatory.size) %></p>
-      <ul>
-        <% open_mandatory.first(5).each do |question| %>
-          <li><a href="<%= anchor_for(question) %>" class="js-poll-open-link"><%= question.title %></a></li>
-        <% end %>
-      </ul>
-      <% if open_mandatory.size > 5 %>
-        <p class="dt-poll-progress--open-more"><%= t("custom.polls.detail.progress.open_more", count: open_mandatory.size - 5) %></p>
+  <% if mandatory.any? %>
+    <div class="dt-poll-progress--open <%= "-complete" if open_mandatory.empty? %>">
+      <p class="dt-poll-progress--open-title"><%= mandatory_title %></p>
+      <% if listed_mandatory.any? %>
+        <ul>
+          <% listed_mandatory.each do |question| %>
+            <li class="<%= open?(question) ? "-open" : "-done" %>">
+              <a href="<%= anchor_for(question) %>" class="js-poll-open-link">
+                <span class="dt-poll-progress--mark" aria-hidden="true"></span>
+                <span class="dt-poll-progress--name"><%= question.title %></span>
+                <span class="show-for-sr"><%= t("custom.polls.detail.progress.#{open?(question) ? "state_open" : "state_done"}") %></span>
+              </a>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if unlisted_open.positive? %>
+        <p class="dt-poll-progress--open-more"><%= t("custom.polls.detail.progress.open_more", count: unlisted_open) %></p>
       <% end %>
     </div>
   <% end %>

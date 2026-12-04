@@ -74,4 +74,7 @@ en:
           open:
             one: 1 required question still open
             other: "%{count} required questions still open"
+          open_none: All required questions answered
+          state_open: " (still open)"
+          state_done: " (answered)"
           open_more: "and %{count} more"

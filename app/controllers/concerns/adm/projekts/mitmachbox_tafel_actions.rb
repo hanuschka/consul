@@ -57,7 +57,8 @@ module Adm::Projekts::MitmachboxTafelActions
   TAFEL_ORDER_GATEWAY_STATUSES = [502, 504].freeze
 
   included do
-    helper_method :mitmachbox_tafel_error_message, :tafel_picture_style?, :tafel_print_kind, :tafel_frame_styles
+    helper_method :mitmachbox_tafel_error_message, :tafel_picture_style?, :tafel_print_kind,
+                  :tafel_frame_styles, :tafel_problem_text
   end
 
   def mitmachbox_tafel
@@ -88,6 +89,8 @@ module Adm::Projekts::MitmachboxTafelActions
 
     client = mitmachbox_client
     project = client.projects.find(tafel_project_id(client))
+    return save_tafel_texts(client, project) if project["tafel_source"].to_s == "foil"
+
     style = params[:style_direction].to_s
 
     if style.blank?
@@ -131,8 +134,9 @@ module Adm::Projekts::MitmachboxTafelActions
     # The platform switches to a finished board only with its PDF (no_upload)
     # and switches by itself when one is uploaded: until then the tab only
     # shows the upload, the designed board stays in force.
-    if attributes[:tafel_source] == "upload" && client.projects.find(id)["tafel_upload"].blank?
-      redirect_to mitmachbox_tafel_adm_projekts_phase_path(@projekt_phase, choose: "upload") and return
+    if (attributes[:tafel_source] == "upload" && client.projects.find(id)["tafel_upload"].blank?) ||
+       (attributes[:foil_source] == "upload" && client.projects.find(id)["foil_upload"].blank?)
+      redirect_to tafel_upload_tab_path and return
     end
 
     client.projects.update(id, attributes)
@@ -257,7 +261,7 @@ module Adm::Projekts::MitmachboxTafelActions
 
     request.delete? ? remove_tafel_upload : add_tafel_upload
   rescue Mitmachbox::Error => e
-    redirect_to tafel_tab_path, alert: tafel_error_alert(e)
+    redirect_to request.delete? ? tafel_tab_path : tafel_upload_tab_path, alert: tafel_error_alert(e)
   end
 
   # Orders the print (board, or foil for a foil project) with the acting editor
@@ -300,6 +304,12 @@ module Adm::Projekts::MitmachboxTafelActions
 
     def tafel_tab_path
       mitmachbox_tafel_adm_projekts_phase_path(@projekt_phase)
+    end
+
+    # The tab with the upload area open, also while the design (or the
+    # generated foil) is still in force.
+    def tafel_upload_tab_path
+      mitmachbox_tafel_adm_projekts_phase_path(@projekt_phase, choose: "upload")
     end
 
     # The result board is ordered from its section on the press page.
@@ -373,6 +383,8 @@ module Adm::Projekts::MitmachboxTafelActions
       @tafel_project = project
       @tafel_form = form || tafel_form_from_project(project)
       @tafel_failure = failure
+      # A drafted or refused form holds values the platform does not have.
+      @tafel_form_unsaved = form.present?
       @tafel_shared = ProjektPhase::MitmachboxPhase.where(projekt_id: @projekt_phase.projekt_id).count > 1
       load_tafel_orders(project)
       @tafel_order_defaults = tafel_order_form_from_defaults
@@ -641,9 +653,9 @@ module Adm::Projekts::MitmachboxTafelActions
       pdf = file.respond_to?(:original_filename) && File.extname(file.original_filename.to_s).casecmp?(".pdf")
 
       if !pdf
-        redirect_to tafel_tab_path, alert: t("#{messages}.wrong_type") and return
+        redirect_to tafel_upload_tab_path, alert: t("#{messages}.wrong_type") and return
       elsif file.size > TAFEL_UPLOAD_MAX_BYTES
-        redirect_to tafel_tab_path, alert: t("#{messages}.too_big") and return
+        redirect_to tafel_upload_tab_path, alert: t("#{messages}.too_big") and return
       end
 
       client = mitmachbox_client
@@ -663,7 +675,21 @@ module Adm::Projekts::MitmachboxTafelActions
       id = tafel_project_id(client)
       tafel_foil? ? client.projects.delete_foil_upload(id) : client.projects.delete_tafel_upload(id)
 
+      removed = tafel_foil? ? "removed_foil" : "removed"
+      redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.upload.#{removed}")
+    end
+
+    # A foil prints the Dauertafel's look: only its texts belong to the
+    # project. A refusal renders the tab again with the typed texts.
+    def save_tafel_texts(client, project)
+      client.projects.update(project["id"], content: tafel_content_attributes)
+
       redirect_to tafel_tab_path, notice: t("adm.projekts.phases.mitmachbox_tafel.saved")
+    rescue Mitmachbox::ValidationError => e
+      @breadcrumbs = mitmachbox_breadcrumbs(t("adm.projekts.phases.mitmachbox_tafel.title"))
+      prepare_tafel(project, form: tafel_form_from_params(project["style_direction"].to_s),
+                             failure: tafel_failure_lines(e))
+      render :mitmachbox_tafel
     end
 
     def remove_tafel_asset
@@ -693,7 +719,31 @@ module Adm::Projekts::MitmachboxTafelActions
       return [message] if tafel_message_quotes_details?(error)
 
       reasons = error.details.is_a?(Hash) ? Array(error.details["errors"]).map(&:to_s).compact_blank : []
-      [message, *reasons]
+      [message, *reasons.map { |reason| tafel_problem_text(reason) }]
+    end
+
+    # The platform names the board's texts in its own words ("Thema"); the
+    # tab names them as its form does ("Worum es geht").
+    TAFEL_PLATFORM_FIELD_NAMES = {
+      "Kopfzeile" => "platform_header", "Überschrift" => "headline", "Thema" => "thema",
+      "Online-Hinweis" => "online_hinweis", "Gedruckte Adresse" => "printed_url"
+    }.freeze
+    TAFEL_MISSING_TEXT = /\A(?<name>.+?) fehlt: ohne sie lässt sich die Tafel nicht drucken\.\z/
+    TAFEL_TOO_LONG_TEXT = /\A(?<name>.+?) darf höchstens (?<limit>\d+) Zeichen lang sein\.\z/
+
+    # One line of the platform's open points or reasons, the field named as
+    # in the form; any other line as the platform sent it.
+    def tafel_problem_text(text)
+      text = text.to_s
+      scope = "adm.projekts.phases.mitmachbox_tafel"
+
+      if (match = TAFEL_MISSING_TEXT.match(text)) && (key = TAFEL_PLATFORM_FIELD_NAMES[match[:name]])
+        t("#{scope}.problems.missing", field: t("#{scope}.fields.#{key}"))
+      elsif (match = TAFEL_TOO_LONG_TEXT.match(text)) && (key = TAFEL_PLATFORM_FIELD_NAMES[match[:name]])
+        t("#{scope}.problems.too_long", field: t("#{scope}.fields.#{key}"), limit: match[:limit])
+      else
+        text
+      end
     end
 
     def tafel_message_quotes_details?(error)
@@ -703,9 +753,10 @@ module Adm::Projekts::MitmachboxTafelActions
 
     # Codes with a text of their own (for the result board) that the project
     # board still answers with the platform's message: it names the block
-    # that does not fit, or says that this project prints no foil (the
-    # result foil's text would name the wrong one).
-    PLATFORM_TEXT_CODES = %w[tafel_text_overflow not_a_foil_project].freeze
+    # that does not fit, says that this project prints no foil (the result
+    # foil's text would name the wrong one), or names the size of the refused
+    # page against the one the chosen kind needs.
+    PLATFORM_TEXT_CODES = %w[tafel_text_overflow not_a_foil_project tafel_format].freeze
 
     # The text of a known code (the board-specific one for a foreign project),
     # else the German message the platform sends for a 422, else the generic

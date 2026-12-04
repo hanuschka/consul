@@ -223,10 +223,10 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     it "labels the fields with the German copy" do
       page = tab
 
-      %w[platform_header headline thema leitfragen online_hinweis printed_url dauer_minuten].each do |key|
+      %w[platform_header headline thema online_hinweis printed_url dauer_minuten].each do |key|
         expect(page).to have_text(t_tafel("fields.#{key}"))
       end
-      expect(t_tafel("fields.leitfragen")).to eq "Leitfragen (höchstens 2)"
+      expect(page).to have_css("legend", exact_text: "Leitfragen (höchstens 2)")
     end
 
     it "offers two leitfragen fields, filled from the board" do
@@ -387,7 +387,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(page).to have_field("content[leitfragen][]", with: "Zwei?")
       expect(page).to have_field("brand_colors[primary]", with: "#112233")
       expect(page).to have_checked_field("Stil klar", visible: :all)
-      expect(page).to have_text("Überschrift darf höchstens 45 Zeichen lang sein.")
+      expect(page).to have_text("„Überschrift“ darf höchstens 45 Zeichen lang sein.")
       expect(page).to have_css("form[data-turbo='false']")
     end
 
@@ -448,7 +448,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       patch path, params: { tafel_source: "upload" }
 
       expect(projects).not_to have_received(:update)
-      expect(response).to redirect_to(mitmachbox_tafel_adm_projekts_phase_path(projekt_phase, choose: "upload"))
+      expect(response).to redirect_to(mitmachbox_tafel_adm_projekts_phase_path(projekt_phase,
+                                                                               choose: "upload"))
     end
 
     it "saves a choice as soon as it is made, without a button" do
@@ -572,7 +573,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(images.map { |image| image[:src] }.compact).to be_empty
       expect(images.first["data-src"]).to include("style=#{project["style_directions"].first["key"]}")
       expect(images.first["data-adm--mitmachbox-tafel-target"]).to eq "card"
-      expect(page).to have_css(".kern-row[data-controller='adm--mitmachbox-tafel'] img[data-adm--mitmachbox-tafel-target='preview']")
+      expect(page).to have_css(".kern-row[data-controller~='adm--mitmachbox-tafel'] " \
+                               "img[data-adm--mitmachbox-tafel-target='preview']")
       expect(page).to have_css("[data-adm--mitmachbox-tafel-target='previewNote'][hidden]", text: t_tafel("preview.unsaved_style"), visible: :all)
     end
 
@@ -613,7 +615,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       page = tab
 
       expect(page).to have_text(t_tafel("problems.title"))
-      expect(page).to have_css("li", text: "Überschrift fehlt: ohne sie lässt sich die Tafel nicht drucken.")
+      expect(page).to have_css("li", text: "„Überschrift“ fehlt. Ohne diesen Text lässt sich " \
+                                           "die Tafel nicht drucken.")
       expect(page).to have_css("li", text: "Das Logo ist sehr klein.")
     end
 
@@ -670,7 +673,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
       expect(response).to redirect_to(tab_path)
       expect(flash[:alert]).to eq ["Die Tafel kann so nicht gedruckt werden.",
-                                   "Überschrift fehlt: ohne sie lässt sich die Tafel nicht drucken."]
+                                   "„Überschrift“ fehlt. Ohne diesen Text lässt sich " \
+                                   "die Tafel nicht drucken."]
     end
 
     it "redirects with the platform's message for text that does not fit (tafel_text_overflow)" do
@@ -850,7 +854,9 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       end
 
       context "with a result without bleed, CMYK conversion, QR code and warnings" do
-        let(:tafel_upload) { report.merge("bleed" => false, "converted" => false, "qr_targets" => [], "warnings" => []) }
+        let(:tafel_upload) do
+          report.merge("bleed" => false, "converted" => false, "qr_targets" => [], "warnings" => [])
+        end
 
         it "shows the report, not an error" do
           page = tab
@@ -918,12 +924,14 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
         post upload_path, params: { file: pdf_upload }
 
-        expect(response).to redirect_to(tab_path)
-        expect(flash[:alert]).to eq t_err("tafel_format")
+        expect(response).to redirect_to(
+          mitmachbox_tafel_adm_projekts_phase_path(projekt_phase, choose: "upload")
+        )
+        expect(flash[:alert]).to eq "Plattform-Text"
 
         follow_redirect!
         page = Capybara.string(response.body)
-        expect(page).to have_text(t_err("tafel_format"))
+        expect(page).to have_text("Plattform-Text")
         expect(page).to have_text("agentur-tafel.pdf")
         expect(page).to have_text(t_tafel("upload.report_title"))
       end
@@ -943,7 +951,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
       post upload_path, params: { file: pdf_upload }
 
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(mitmachbox_tafel_adm_projekts_phase_path(projekt_phase,
+                                                                               choose: "upload"))
       expect(flash[:alert]).to eq t_err("upload_busy")
     end
 
@@ -953,7 +962,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       post upload_path, params: { file: pdf_upload("x" * (50.megabytes + 1)) }
 
       expect(projects).not_to have_received(:upload_tafel)
-      expect(response).to redirect_to(tab_path)
+      expect(response).to redirect_to(mitmachbox_tafel_adm_projekts_phase_path(projekt_phase,
+                                                                               choose: "upload"))
       expect(flash[:alert]).to eq t_tafel("upload.too_big")
     end
 
@@ -990,7 +1000,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
       expect(projects).to have_received(:delete_tafel_upload).with(3)
       expect(response).to redirect_to(tab_path)
-      expect(flash[:notice]).to eq "Gespeichert."
+      expect(flash[:notice]).to eq t_tafel("upload.removed")
     end
 
     it "shows the platform's refusal of the removal" do
@@ -1011,6 +1021,97 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
     end
 
+    describe "check report rows" do
+      let(:tafel_source) { "upload" }
+
+      it "marks each row as fine or as a warning" do
+        page = tab
+
+        expect(page).to have_css("li[data-status=ok]", text: t_tafel("upload.bleed_yes"))
+        expect(page).to have_css("li[data-status=ok]", text: t_tafel("upload.converted"))
+        expect(page).to have_css("li[data-status=ok]", text: "https://mmb.example/abc")
+        expect(page).to have_css("li[data-status=warning]", text: "Keine Schnittmarken gefunden.")
+        expect(page).to have_css("li[data-status] .kern-icon--check", count: 3)
+        expect(page).to have_css("li[data-status] .kern-icon--warning", count: 1)
+      end
+
+      context "without bleed and QR code" do
+        let(:tafel_upload) do
+          report.merge("bleed" => false, "converted" => false, "qr_targets" => [], "warnings" => [])
+        end
+
+        it "shows both as warnings" do
+          page = tab
+
+          expect(page).to have_css("li[data-status=warning]", text: t_tafel("upload.bleed_no"))
+          expect(page).to have_css("li[data-status=warning]", text: t_tafel("upload.no_qr"))
+        end
+      end
+
+      context "with a QR code that could not be checked, reported twice" do
+        let(:tafel_upload) do
+          report.merge("qr_targets" => [], "warnings" => ["Der QR-Code konnte nicht geprüft werden.",
+                                                          "Der QR-Code konnte nicht geprüft werden."])
+        end
+
+        it "says it once and not also that none was found" do
+          page = tab
+
+          expect(page).to have_css("li[data-status=warning]",
+                                   text: "Der QR-Code konnte nicht geprüft werden.", count: 1)
+          expect(page).not_to have_text(t_tafel("upload.no_qr"))
+        end
+      end
+    end
+
+    describe "a refused file" do
+      let(:upload_tab_path) { mitmachbox_tafel_adm_projekts_phase_path(projekt_phase, choose: "upload") }
+
+      it "passes the platform's measurement through" do
+        message = "Die Tafel muss 420 × 594 mm groß sein (mit Beschnitt 426 × 600 mm), " \
+                  "die hochgeladene Seite misst 209,9 × 297 mm."
+        allow(projects).to receive(:upload_tafel).and_raise(platform_error("tafel_format", message))
+
+        post upload_path, params: { file: pdf_upload }
+
+        expect(flash[:alert]).to eq message
+      end
+
+      it "stays in the upload area for the next try" do
+        allow(projects).to receive(:upload_tafel).and_raise(platform_error("tafel_format"))
+
+        post upload_path, params: { file: pdf_upload }
+
+        expect(response).to redirect_to(upload_tab_path)
+      end
+
+      it "stays in the upload area for a file of another type" do
+        post upload_path, params: { file: pdf_upload("PNG", name: "tafel.png", type: "image/png") }
+
+        expect(response).to redirect_to(upload_tab_path)
+      end
+    end
+
+    describe "removing an upload" do
+      let(:tafel_source) { "upload" }
+
+      it "asks first and names what prints afterwards" do
+        form = tab.find("form[action='#{upload_path}'][data-turbo-confirm]")
+
+        expect(form["data-turbo-confirm"]).to eq t_tafel("upload.remove_confirm")
+        expect(t_tafel("upload.remove_confirm"))
+          .to eq "Hochgeladene Tafel entfernen? Danach gilt wieder die gestaltete Tafel."
+      end
+
+      it "says that the designed board prints again" do
+        allow(projects).to receive(:delete_tafel_upload).and_return(project)
+
+        delete upload_path
+
+        expect(flash[:notice]).to eq "Entfernt, es gilt wieder die gestaltete Tafel."
+      end
+    end
+
     describe "foil" do
       let(:tafel_source) { "foil" }
       let(:foil_source) { "generated" }
@@ -1026,8 +1127,9 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         expect(page).to have_css("a", text: t_tafel("download.foil_pdf"))
       end
 
-      it "offers the foil upload with a kind marker" do
-        page = tab
+      it "offers the foil upload with a kind marker once an own foil is chosen" do
+        get tab_path, params: { choose: "upload" }
+        page = Capybara.string(response.body)
 
         expect(page).to have_css("form[action='#{upload_path}'] input[name=kind][value=foil]", visible: :all)
         expect(page).to have_field(t_tafel("upload.file"), type: "file", visible: :all)
@@ -1093,7 +1195,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
         expect(projects).to have_received(:delete_foil_upload).with(3)
         expect(projects).not_to have_received(:delete_tafel_upload)
-        expect(flash[:notice]).to eq "Gespeichert."
+        expect(flash[:notice]).to eq "Entfernt, es gilt wieder die erzeugte Folie."
       end
     end
   end
@@ -1439,7 +1541,11 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
         page = tab
 
-        expect(page).to have_text(t_tafel("orders.disabled"))
+        expect(page).to have_text(t_tafel("orders.disabled_hint"))
+        expect(t_tafel("orders.disabled_hint")).to eq "Die Bestellung über die Plattform ist für " \
+                                                      "dieses Projekt nicht freigeschaltet. " \
+                                                      "Die Druckdatei oben geht an jede Druckerei."
+        expect(page).not_to have_text(t_tafel("orders.hint"))
         expect(page).not_to have_css("button", text: t_tafel("orders.button_tafel"))
         expect(page).not_to have_css("dialog#mitmachbox-tafel-order-dialog", visible: :all)
         expect(page).to have_text("MB-2026-0005")
@@ -1819,6 +1925,185 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         expect(response).to redirect_to(mitmachbox_overview_adm_projekts_phase_path(projekt_phase))
         expect(print_orders).not_to have_received(:create)
       end
+    end
+  end
+
+  describe "texts of the design form" do
+    def limits(leitfragen)
+      { "platform_header" => 40, "headline" => 45, "leitfragen" => leitfragen, "leitfrage" => 90,
+        "thema" => 320, "online_hinweis" => 180, "printed_url" => 60 }
+    end
+
+    it "names a single Leitfrage field in the singular" do
+      allow(projects).to receive(:find).and_return(project.merge("content_limits" => limits(1)))
+
+      page = tab
+
+      expect(page).to have_css("legend", exact_text: "Leitfrage")
+      expect(page).to have_css("input[aria-label='Leitfrage 1']")
+      expect(page).not_to have_text("Leitfragen (höchstens")
+    end
+
+    it "names the number of Leitfragen the style allows" do
+      allow(projects).to receive(:find).and_return(project.merge("content_limits" => limits(3)))
+
+      page = tab
+
+      expect(page).to have_css("legend", exact_text: "Leitfragen (höchstens 3)")
+      expect(page).to have_css("input[aria-label='Leitfrage 3']")
+    end
+  end
+
+  describe "style cards layout" do
+    it "puts several small cards in a row" do
+      page = tab
+
+      expect(page).to have_css("[style*='minmax(9rem, 1fr)'] input[name=style_direction]",
+                               count: 12, visible: :all)
+    end
+  end
+
+  describe "colour fields" do
+    def color_field(page, name)
+      page.find("[data-controller=adm--mitmachbox-color]", text: t_tafel("colors.#{name}"))
+    end
+
+    it "shows an empty secondary colour as none, not as black" do
+      allow(projects).to receive(:find)
+        .and_return(project.merge("brand_colors" => { "primary" => "#005a9c" }))
+
+      field = color_field(tab, "secondary")
+
+      expect(field).to have_css("[data-adm--mitmachbox-color-target=empty]", text: t_tafel("colors.none"))
+      expect(field).to have_css("input[type=color][hidden]", visible: :all)
+    end
+
+    it "shows a set colour in the picker" do
+      field = color_field(tab, "primary")
+
+      expect(field).to have_css("input[type=color][value='#005a9c']:not([hidden])")
+      expect(field).to have_css("[data-adm--mitmachbox-color-target=empty][hidden]", visible: :all)
+    end
+  end
+
+  describe "unsaved changes" do
+    let(:path) { mitmachbox_tafel_design_adm_projekts_phase_path(projekt_phase) }
+
+    def guard(page)
+      page.find("[data-controller~='adm--unsaved-changes']")
+    end
+
+    it "watches the design form and asks before leaving it unsaved" do
+      element = guard(tab)
+
+      expect(element["data-adm--unsaved-changes-form-value"]).to eq "mitmachbox_tafel_design"
+      expect(element["data-adm--unsaved-changes-dirty-value"]).to eq "false"
+      expect(element["data-adm--unsaved-changes-message-value"]).to eq t_tafel("unsaved")
+    end
+
+    it "counts the typed values of a refused save as unsaved and puts the tab's address back" do
+      patch path, params: { content: { headline: "Neu" }, style_direction: "" }
+      page = Capybara.string(response.body)
+
+      expect(guard(page)["data-adm--unsaved-changes-dirty-value"]).to eq "true"
+      expect(page.find("[data-controller~='adm--mitmachbox-tafel']")["data-adm--mitmachbox-tafel-url-value"])
+        .to eq tab_path
+    end
+
+    it "leaves the address alone on the tab itself" do
+      element = tab.find("[data-controller~='adm--mitmachbox-tafel']")
+
+      expect(element["data-adm--mitmachbox-tafel-url-value"]).to be_blank
+    end
+  end
+
+  describe "problems in upload mode" do
+    let(:tafel_source) { "upload" }
+    let(:project_extras) do
+      { "design_errors" => ["Thema fehlt: ohne sie lässt sich die Tafel nicht drucken."],
+        "print_warnings" => ["Das Logo ist sehr klein."] }
+    end
+
+    it "lists nothing of the designed board, which does not print" do
+      page = tab
+
+      expect(page).not_to have_text(t_tafel("problems.title"))
+      expect(page).not_to have_text("Thema fehlt")
+    end
+  end
+
+  describe "problem texts" do
+    let(:project_extras) do
+      { "design_errors" => ["Thema fehlt: ohne sie lässt sich die Tafel nicht drucken.",
+                            "Kopfzeile darf höchstens 40 Zeichen lang sein.",
+                            "Das Logo fehlt."] }
+    end
+
+    it "names the fields as the form does" do
+      page = tab
+
+      expect(page).to have_css("li", text: "„Worum es geht“ fehlt. Ohne diesen Text lässt sich " \
+                                           "die Tafel nicht drucken.")
+      expect(page).to have_css("li", text: "„Kopfzeile“ darf höchstens 40 Zeichen lang sein.")
+      expect(page).to have_css("li", text: "Das Logo fehlt.")
+    end
+  end
+
+  describe "texts of a generated foil" do
+    let(:tafel_source) { "foil" }
+    let(:path) { mitmachbox_tafel_design_adm_projekts_phase_path(projekt_phase) }
+
+    it "edits the texts of the foil, while look and colours come from the Dauertafel" do
+      page = tab
+
+      expect(page).to have_field("content[headline]", with: "Neuer Marktplatz")
+      expect(page).to have_css("form#mitmachbox_tafel_design")
+      expect(page).to have_text(t_tafel("foil.look_hint"))
+      expect(page).to have_link(href: adm_mitmachbox_dauertafel_path)
+      expect(page).not_to have_field("brand_colors[primary]")
+      expect(page).not_to have_css("input[name=style_direction]")
+      expect(page).not_to have_field(t_tafel("upload.file"), type: "file", visible: :all)
+    end
+
+    it "saves only the texts" do
+      patch path, params: { content: { platform_header: "Stadt", headline: "Folie", thema: "Thema",
+                                       leitfragen: ["Eins?"] } }
+
+      attributes = updated_with
+      expect(attributes.keys).to eq [:content]
+      expect(attributes[:content]).to include(headline: "Folie", leitfragen: ["Eins?"])
+      expect(response).to redirect_to(tab_path)
+      expect(flash[:notice]).to eq "Gespeichert."
+    end
+
+    it "shows a refusal of the texts with the typed values" do
+      allow(projects).to receive(:update)
+        .and_raise(platform_error("invalid_content", "Die Texte passen nicht.",
+                                  details: { "errors" => ["zu lang"] }))
+
+      patch path, params: { content: { headline: "Getippt" } }
+
+      page = Capybara.string(response.body)
+      expect(page).to have_text("Die Texte passen nicht.")
+      expect(page).to have_field("content[headline]", with: "Getippt")
+    end
+
+    it "shows the foil upload once an own foil is chosen, the generated foil stays until a PDF passes" do
+      get tab_path, params: { choose: "upload" }
+      page = Capybara.string(response.body)
+
+      expect(page).to have_checked_field(t_tafel("foil.upload"))
+      expect(page).to have_field(t_tafel("upload.file"), type: "file", visible: :all)
+      expect(page).to have_text(t_tafel("upload.pending_foil"))
+      expect(page).not_to have_field("content[headline]")
+    end
+
+    it "shows the upload without a request while no foil is stored, which the platform would refuse" do
+      patch mitmachbox_tafel_source_adm_projekts_phase_path(projekt_phase), params: { foil_source: "upload" }
+
+      expect(projects).not_to have_received(:update)
+      expect(response).to redirect_to(mitmachbox_tafel_adm_projekts_phase_path(projekt_phase,
+                                                                               choose: "upload"))
     end
   end
 

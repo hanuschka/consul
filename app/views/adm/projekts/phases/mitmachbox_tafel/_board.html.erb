@@ -5,6 +5,12 @@
 <% source = upload_chosen ? "upload" : saved_source %>
 <% foil = source == "foil" %>
 <% design = source == "design" %>
+<%# A generated foil prints the project's texts in the Dauertafel's look. "Eigene Folie hochladen" %>
+<%# without a stored foil shows the upload; the generated foil stays in force until a PDF is accepted. %>
+<% saved_foil_source = @tafel_project["foil_source"].to_s %>
+<% foil_upload_chosen = foil && saved_foil_source != "upload" && params[:choose] == "upload" %>
+<% foil_texts = foil && saved_foil_source != "upload" && !foil_upload_chosen %>
+<% texts_form = design || foil_texts %>
 <% number = 0 %>
 <% section_title = ->(text) { number += 1; "#{number}. #{text}" } %>
 
@@ -31,21 +37,34 @@
 </div>
 
 <%# Numbered sections like the platform's Tafel tab; the preview stays in view on the right. %>
-<div class="kern-row" data-controller="adm--mitmachbox-tafel">
+<%# A tab rendered by a POST (draft, refusal) puts the tab's own address back, so a reload or a %>
+<%# bookmark opens the tab. Unsaved changes of the design form ask before the page is left. %>
+<% tab_url = mitmachbox_tafel_adm_projekts_phase_path(@projekt_phase) unless request.get? %>
+<% guard = "adm--unsaved-changes" %>
+<% guard_actions = ["input->#{guard}#change", "change->#{guard}#change", "submit@document->#{guard}#submit",
+                    "beforeunload@window->#{guard}#leave", "turbo:before-visit@document->#{guard}#visit"] %>
+<div class="kern-row" data-controller="adm--mitmachbox-tafel adm--unsaved-changes"
+     <% if tab_url %>data-adm--mitmachbox-tafel-url-value="<%= tab_url %>"<% end %>
+     data-adm--unsaved-changes-form-value="mitmachbox_tafel_design"
+     data-adm--unsaved-changes-dirty-value="<%= (texts_form && @tafel_form_unsaved).to_s %>"
+     data-adm--unsaved-changes-message-value="<%= t("#{scope}.unsaved") %>"
+     data-action="<%= guard_actions.join(" ") %>">
   <div class="kern-col-12 kern-col-md-7 mb-5">
     <section class="mb-5" aria-labelledby="tafel-section-source">
       <h2 id="tafel-section-source" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.source.title")) %></h2>
       <%= render "adm/projekts/phases/mitmachbox_tafel/source", scope: scope, source: source %>
-      <%= render "adm/projekts/phases/mitmachbox_tafel/foil_source", scope: scope if foil %>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/foil_source", scope: scope,
+                 foil_source: foil_upload_chosen ? "upload" : saved_foil_source if foil %>
     </section>
 
-    <% if design %>
-      <%= render "adm/projekts/phases/mitmachbox_tafel/design_form", scope: scope, section_title: section_title %>
+    <% if texts_form %>
+      <%= render "adm/projekts/phases/mitmachbox_tafel/design_form", scope: scope,
+                 section_title: section_title, texts_only: foil_texts %>
     <% else %>
       <hr class="kern-divider mb-5" aria-hidden="true" />
       <%= render "adm/projekts/phases/mitmachbox_tafel/upload", scope: scope, kind: foil ? "foil" : "tafel",
                  upload: @tafel_project[foil ? "foil_upload" : "tafel_upload"], section_title: section_title,
-                 pending: upload_chosen %>
+                 pending: upload_chosen || foil_upload_chosen %>
     <% end %>
 
     <hr class="kern-divider mb-5" aria-hidden="true" />
@@ -61,7 +80,7 @@
 
 <%# The design fields sit in their sections between other forms (draft, picture upload), so they join this form by its id. %>
 <%# Without Turbo: a platform refusal comes back as the rendered page (200), which Turbo Drive drops for a form. %>
-<% if design %>
+<% if texts_form %>
   <%= form_with url: mitmachbox_tafel_design_adm_projekts_phase_path(@projekt_phase), method: :patch,
         id: "mitmachbox_tafel_design", data: { turbo: false } do %>
   <% end %>

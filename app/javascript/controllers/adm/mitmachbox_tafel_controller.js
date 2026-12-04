@@ -5,11 +5,15 @@ import { Controller } from "@hotwired/stimulus"
 // style section names the chosen style. The platform draws every card in a
 // browser of its own, so the cards load one after another once the section is
 // open, not all at once. A chosen but unsaved style shows its card in the
-// preview until the saved style is chosen again.
+// preview until the saved style is chosen again. A tab rendered by a POST
+// (draft, refusal) carries the tab's own address, which replaces the POST's in
+// the address bar.
 export default class extends Controller {
   static targets = ["style", "pictureField", "noPicture", "styleLabel", "card", "preview", "previewNote"]
+  static values = { url: String }
 
   connect() {
+    if (this.urlValue) window.history.replaceState(window.history.state, "", this.urlValue)
     this.togglePicture()
     this.loadCards()
   }

@@ -438,7 +438,10 @@ en:
             platform_header: Header line
             headline: Headline
             thema: What it is about
-            leitfragen: Guiding questions (at most 2)
+            leitfragen:
+              one: Guiding question
+              other: "Guiding questions (at most %{count})"
+            leitfrage_number: "Guiding question %{number}"
             online_hinweis: Note on taking part online
             printed_url: Address on the board
             dauer_minuten: Duration in minutes
@@ -454,6 +457,7 @@ en:
             hint: 'The main and the second colour set the colours of the board; the second one is optional. Best take the colours of the municipality''s corporate design, as a value in the format #rrggbb or with the colour field.'
             primary: Main colour
             secondary: Second colour (optional)
+            none: none
           assets:
             title: Logo and picture
             logo: Logo
@@ -474,12 +478,16 @@ en:
             wrong_type: Please choose a PNG, JPEG or SVG file.
           save: Save
           save_hint: 'Saves colours, style, logo, picture and texts at once.'
+          save_hint_foil: Saves the texts of the foil.
+          unsaved: The changes to the board are not saved yet. Leave the page anyway?
           preview:
             title: Preview
             unavailable: The preview is not available right now.
             unsaved_style: 'Preview of the chosen style with example texts. It is applied with “Save” at the bottom of the form, then with your texts.'
           problems:
             title: "To sort out before printing:"
+            missing: "“%{field}” is missing. Without this text the board cannot be printed."
+            too_long: "“%{field}” may be at most %{limit} characters long."
           download:
             pdf: Download the board as PDF
             template: Download the template for agencies
@@ -492,6 +500,13 @@ en:
             remove: Remove
             report_title: Check report
             pending: The designed board stays in force until a PDF passes the check.
+            pending_foil: The generated foil stays in force until a PDF passes the check.
+            remove_confirm: Remove the uploaded board? The designed board applies again afterwards.
+            remove_confirm_foil: Remove the uploaded foil? The generated foil applies again afterwards.
+            removed: Removed, the designed board applies again.
+            removed_foil: Removed, the generated foil applies again.
+            status_ok: "Fine: "
+            status_warning: "Note: "
             bleed_yes: Bleed present
             bleed_no: No bleed
             converted: Converted to CMYK
@@ -502,6 +517,8 @@ en:
           foil:
             generated: Generate the foil
             upload: Upload an own foil
+            look_hint: Colours, style and logo of the foil come from the permanent board; only the texts are edited here.
+            look_link: To the permanent board
           draft:
             title: Draft with AI
             hint: 'From the project page and the questions of the survey, the AI suggests header line, headline, topic, guiding questions, note and duration, plus a style. The address on the board stays; nothing is saved until you click "Save".'
@@ -551,7 +568,7 @@ en:
             cancel: Cancel
             created: Order %{number} has been received. The confirmation goes to %{email}.
             maybe_created: The order may have been placed. Please check the list before ordering again.
-            disabled: Orders are not possible at the moment.
+            disabled_hint: Ordering through the platform is not enabled for this project. The print file above goes to any print shop.
             errors:
               required: Please enter the delivery address and a contact person.
               quantity: The quantity must be between 1 and 10.

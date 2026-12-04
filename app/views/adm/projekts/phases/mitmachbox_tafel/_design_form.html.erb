@@ -11,19 +11,36 @@
 <%# A card shows the saved colours, logo and Kopfzeile; they are its cache key. %>
 <% card_version = Digest::SHA1.hexdigest([form_values[:primary], form_values[:secondary], form_values[:logo_asset_id], content["platform_header"]].join("|"))[0, 12] %>
 <% card_frame, card_image = tafel_frame_styles %>
+<%# A generated foil takes colours, style and logo from the Dauertafel: only its texts are edited here. %>
+<% texts_only = local_assigns[:texts_only] %>
+<% swatch_style = ["display: inline-block; width: 3.25rem; line-height: 1.75rem; text-align: center;",
+                   "cursor: pointer; border: 1px solid var(--kern-color-layout-border); border-radius: 4px;",
+                   "background: repeating-linear-gradient(45deg, #fff 0 4px, #e6e6e6 4px 8px);"].join(" ") %>
+<% card_style = ["border: 1px solid var(--kern-color-layout-border); border-radius: 8px; padding: 0.75rem;",
+                 "min-width: 0; grid-template-columns: auto minmax(0, 1fr); hyphens: auto;",
+                 "overflow-wrap: break-word;"].join(" ") %>
 
+<% unless texts_only %>
 <hr class="kern-divider mb-5" aria-hidden="true" />
 
 <fieldset class="kern-fieldset mb-5">
   <legend class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.colors.title")) %></legend>
   <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.colors.hint") %></p>
   <% { primary: "primary", secondary: "secondary" }.each do |key, name| %>
+    <% color_set = form_values[key].match?(/\A#\h{6}\z/) %>
     <div class="mb-3" data-controller="adm--mitmachbox-color">
       <%= label_tag "brand_colors_#{name}", t("#{scope}.colors.#{name}"), class: "kern-label" %>
       <div class="d-flex align-items-center gap-2">
-        <input type="color" value="<%= form_values[key].match?(/\A#\h{6}\z/) ? form_values[key] : '#000000' %>"
-               aria-hidden="true" tabindex="-1"
+        <%# Without a colour a hatched "keine" stands in for the picker, which would show black. %>
+        <input type="color" value="<%= color_set ? form_values[key] : '#000000' %>"
+               aria-hidden="true" tabindex="-1" <%= "hidden" unless color_set %>
                data-adm--mitmachbox-color-target="picker" data-action="input->adm--mitmachbox-color#pick">
+        <span data-adm--mitmachbox-color-target="empty" data-action="click->adm--mitmachbox-color#choose"
+              aria-hidden="true" <%= "hidden" if color_set %>>
+          <span class="kern-body kern-body--small" style="<%= swatch_style %>">
+            <%= t("#{scope}.colors.none") %>
+          </span>
+        </span>
         <%= text_field_tag "brand_colors[#{name}]", form_values[key], placeholder: "#rrggbb", maxlength: 7,
               form: design_form, class: "kern-form-input__input", style: "max-width: 10rem;",
               data: { "adm--mitmachbox-color-target": "text", action: "input->adm--mitmachbox-color#type" } %>
@@ -47,12 +64,15 @@
         </span>
       </summary>
       <div class="kern-accordion__body">
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem;">
+        <%# Several small cards to a row, so twelve styles fit on a screen or two. %>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+                    gap: 0.75rem;">
           <% directions.each do |direction| %>
             <% key = direction["key"].to_s %>
-            <div class="kern-form-check" style="border: 1px solid var(--kern-color-layout-border); border-radius: 8px; padding: 1rem;">
-              <label for="style_direction_<%= key %>" class="d-block mb-3" style="grid-column: 1 / -1; cursor: pointer;" aria-hidden="true">
-                <span class="d-block" style="<%= card_frame %>">
+            <div class="kern-form-check" style="<%= card_style %>">
+              <label for="style_direction_<%= key %>" class="d-block mb-2" aria-hidden="true"
+                     style="grid-column: 1 / -1; width: 100%; min-width: 0; cursor: pointer;">
+                <span class="d-block" style="width: 100%; <%= card_frame %>">
                   <img data-src="<%= mitmachbox_tafel_style_preview_adm_projekts_phase_path(@projekt_phase, style: key, v: card_version) %>"
                        alt="" style="<%= card_image %>" data-adm--mitmachbox-tafel-target="card">
                   <span class="kern-body kern-body--small kern-body--muted d-block p-3" hidden><%= t("#{scope}.style.card_unavailable") %></span>
@@ -63,7 +83,9 @@
                     data: { picture: tafel_picture_style?(key).to_s, label: direction["label"],
                             "adm--mitmachbox-tafel-target": "style", action: "change->adm--mitmachbox-tafel#togglePicture" } %>
               <%= label_tag "style_direction_#{key}", direction["label"], class: "kern-label" %>
-              <p id="style_direction_<%= key %>_description" class="kern-body kern-body--small mb-2 mmb-form-check__description"><%= direction["description"] %></p>
+              <p id="style_direction_<%= key %>_description"
+                 class="kern-body kern-body--small mb-2 mmb-form-check__description"
+                 style="font-size: 0.8125rem; line-height: 1.35;"><%= direction["description"] %></p>
             </div>
           <% end %>
         </div>
@@ -104,6 +126,7 @@
 
   <%= render "adm/projekts/phases/mitmachbox_tafel/assets", scope: scope %>
 </section>
+<% end %>
 
 <% if Ai::Settings.ai_available? %>
   <hr class="kern-divider mb-5" aria-hidden="true" />
@@ -124,6 +147,14 @@
 <section class="mb-5" aria-labelledby="tafel-section-texts">
   <h2 id="tafel-section-texts" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.fields.title")) %></h2>
   <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.fields.hint") %></p>
+  <% if texts_only %>
+    <p class="kern-body mb-4">
+      <%= t("#{scope}.foil.look_hint") %>
+      <% if current_user.administrator? %>
+        <%= link_to t("#{scope}.foil.look_link"), adm_mitmachbox_dauertafel_path, class: "kern-link" %>
+      <% end %>
+    </p>
+  <% end %>
 
   <% { "platform_header" => :text, "headline" => :text, "thema" => :area }.each do |key, kind| %>
     <% value = content[key].to_s %>
@@ -145,8 +176,11 @@
     </div>
   <% end %>
 
+  <%# As many fields as the style prints, the legend in the singular for one. %>
+  <% leitfragen_count = form_values[:leitfragen].size %>
+  <% if leitfragen_count.positive? %>
   <fieldset class="kern-fieldset mb-4">
-    <legend class="kern-label mb-2"><%= t("#{scope}.fields.leitfragen") %></legend>
+    <legend class="kern-label mb-2"><%= t("#{scope}.fields.leitfragen", count: leitfragen_count) %></legend>
     <% leitfrage_max = limits["leitfrage"] %>
     <% form_values[:leitfragen].each_with_index do |question, index| %>
       <div class="kern-form-input mb-3" data-controller="adm--mitmachbox-counter"
@@ -154,7 +188,7 @@
            data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
         <%= text_field_tag "content[leitfragen][]", question, id: "content_leitfragen_#{index}", form: design_form,
               class: "kern-form-input__input",
-              aria: { label: "#{t("#{scope}.fields.leitfragen")} #{index + 1}" },
+              aria: { label: t("#{scope}.fields.leitfrage_number", number: index + 1) },
               data: { "adm--mitmachbox-counter-target": "input", action: "input->adm--mitmachbox-counter#update" } %>
         <% if leitfrage_max %>
           <p class="kern-body kern-body--small mt-1 mb-0" data-adm--mitmachbox-counter-target="output"><%= t("#{scope}.fields.counter", count: question.length, max: leitfrage_max) %></p>
@@ -162,6 +196,7 @@
       </div>
     <% end %>
   </fieldset>
+  <% end %>
 
   <% { "online_hinweis" => :text, "printed_url" => :text }.each do |key, _kind| %>
     <% value = content[key].to_s %>
@@ -185,5 +220,7 @@
   </div>
 
   <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save", form: design_form %>
-  <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0"><%= t("#{scope}.save_hint") %></p>
+  <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0">
+    <%= t("#{scope}.#{texts_only ? 'save_hint_foil' : 'save_hint'}") %>
+  </p>
 </section>

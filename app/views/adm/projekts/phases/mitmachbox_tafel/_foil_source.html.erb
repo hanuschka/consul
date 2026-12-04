@@ -1,5 +1,4 @@
 <%# Whether the foil project prints the generated foil or the uploaded one; the platform refuses the upload without a stored file. A choice saves at once. %>
-<% foil_source = @tafel_project["foil_source"].to_s %>
 
 <%= form_with url: mitmachbox_tafel_source_adm_projekts_phase_path(@projekt_phase), method: :patch, class: "mb-4",
       data: { controller: "shared--auto-submit-form", action: "change->shared--auto-submit-form#submit" } do %>

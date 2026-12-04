@@ -3,12 +3,13 @@
 <% options = @tafel_order_options %>
 <% money = ->(cents) { mitmachbox_instance_money(cents.to_i) } %>
 
-<%= render layout: row, locals: { title: t("#{orders_scope}.title"), text: t("#{orders_scope}.hint") } do %>
+<% disabled = @tafel_orders_error.blank? && !options.to_h["enabled"] %>
+
+<%= render layout: row, locals: { title: t("#{orders_scope}.title"),
+                                  text: t("#{orders_scope}.#{disabled ? 'disabled_hint' : 'hint'}") } do %>
   <% if @tafel_orders_error.present? %>
     <%= kern_alert(title: @tafel_orders_error, style: :danger) %>
-  <% elsif !options["enabled"] %>
-    <p class="kern-body mb-0"><%= t("#{orders_scope}.disabled") %></p>
-  <% else %>
+  <% elsif !disabled %>
     <%= render "adm/projekts/phases/mitmachbox_tafel/order_dialog", scope: scope, result: false %>
   <% end %>
 <% end %>

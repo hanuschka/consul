@@ -7,7 +7,7 @@
   <h2 id="<%= title_id %>" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t(foil ? "#{scope}.source.foil" : "#{scope}.source.upload")) %></h2>
   <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.upload.hint") %></p>
   <% if local_assigns[:pending] %>
-    <p class="kern-body mb-4"><%= t("#{scope}.upload.pending") %></p>
+    <p class="kern-body mb-4"><%= t("#{scope}.upload.#{foil ? 'pending_foil' : 'pending'}") %></p>
   <% end %>
 
   <%= form_with url: mitmachbox_tafel_upload_adm_projekts_phase_path(@projekt_phase), method: :post,
@@ -24,21 +24,34 @@
         <%= upload["filename"] %>
         <span class="kern-body--small">(<%= number_to_human_size(upload["byte_size"].to_i) %>)</span>
       </p>
-      <ul class="kern-list">
-        <li class="kern-body"><%= t("#{scope}.upload.#{upload["bleed"] == false ? "bleed_no" : "bleed_yes"}") %></li>
-        <% if upload["converted"] %>
-          <li class="kern-body"><%= t("#{scope}.upload.converted") %></li>
-        <% end %>
-        <% targets = Array(upload["qr_targets"]) %>
-        <li class="kern-body">
-          <%= targets.any? ? t("#{scope}.upload.qr", targets: targets.join(", ")) : t("#{scope}.upload.no_qr") %>
-        </li>
-        <% Array(upload["warnings"]).each do |warning| %>
-          <li class="kern-body"><%= warning %></li>
+      <%# Each row fine (check) or a warning; a warning the platform repeats shows once, and its %>
+      <%# own QR warning replaces "no QR code found". %>
+      <% warnings = Array(upload["warnings"]).map(&:to_s).compact_blank.uniq %>
+      <% targets = Array(upload["qr_targets"]) %>
+      <% no_bleed = upload["bleed"] == false %>
+      <% rows = [[no_bleed ? :warning : :ok, t("#{scope}.upload.#{no_bleed ? "bleed_no" : "bleed_yes"}")]] %>
+      <% rows << [:ok, t("#{scope}.upload.converted")] if upload["converted"] %>
+      <% if targets.any? %>
+        <% rows << [:ok, t("#{scope}.upload.qr", targets: targets.join(", "))] %>
+      <% elsif warnings.none? { |warning| warning.include?("QR-Code") } %>
+        <% rows << [:warning, t("#{scope}.upload.no_qr")] %>
+      <% end %>
+      <% rows.concat(warnings.map { |warning| [:warning, warning] }) %>
+      <ul class="list-unstyled mb-0">
+        <% rows.each do |status, text| %>
+          <li class="kern-body d-flex align-items-start gap-2 mb-1" data-status="<%= status %>">
+            <span class="kern-icon kern-icon--<%= status == :ok ? "check" : "warning" %>"
+                  aria-hidden="true"></span>
+            <span>
+              <span class="kern-sr-only"><%= t("#{scope}.upload.status_#{status}") %></span><%= text %>
+            </span>
+          </li>
         <% end %>
       </ul>
 
-      <%= form_with url: mitmachbox_tafel_upload_adm_projekts_phase_path(@projekt_phase), method: :delete, class: "mt-3" do %>
+      <% confirm = t("#{scope}.upload.#{foil ? 'remove_confirm_foil' : 'remove_confirm'}") %>
+      <%= form_with url: mitmachbox_tafel_upload_adm_projekts_phase_path(@projekt_phase), method: :delete,
+            class: "mt-3", data: { turbo_confirm: confirm } do %>
         <%= hidden_field_tag :kind, "foil", id: nil if foil %>
         <%= kern_button type: :submit, text: t("#{scope}.upload.remove"), icon: "delete", style: :secondary %>
       <% end %>

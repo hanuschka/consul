@@ -440,7 +440,10 @@ de:
             platform_header: Kopfzeile
             headline: Überschrift
             thema: Worum es geht
-            leitfragen: Leitfragen (höchstens 2)
+            leitfragen:
+              one: Leitfrage
+              other: "Leitfragen (höchstens %{count})"
+            leitfrage_number: "Leitfrage %{number}"
             online_hinweis: Hinweis zur Online-Teilnahme
             printed_url: Adresse auf der Tafel
             dauer_minuten: Dauer in Minuten
@@ -456,6 +459,7 @@ de:
             hint: 'Haupt- und Zweitfarbe bestimmen die Farben der Tafel, die Zweitfarbe ist optional. Am besten die Farben aus dem Erscheinungsbild der Kommune übernehmen, als Wert im Format #rrggbb oder über das Farbfeld.'
             primary: Hauptfarbe
             secondary: Zweitfarbe (optional)
+            none: keine
           assets:
             title: Logo und Bild
             logo: Logo
@@ -476,12 +480,16 @@ de:
             wrong_type: Bitte eine Datei im Format PNG, JPEG oder SVG auswählen.
           save: Speichern
           save_hint: 'Speichert Farben, Stil, Logo, Bild und Texte auf einmal.'
+          save_hint_foil: Speichert die Texte der Folie.
+          unsaved: Die Änderungen an der Tafel sind noch nicht gespeichert. Seite trotzdem verlassen?
           preview:
             title: Vorschau
             unavailable: Die Vorschau ist gerade nicht verfügbar.
             unsaved_style: 'Vorschau des gewählten Stils mit Beispieltexten. Übernommen wird er mit „Speichern“ unten im Formular, dann mit Ihren Texten.'
           problems:
             title: "Vor dem Druck noch klären:"
+            missing: "„%{field}“ fehlt. Ohne diesen Text lässt sich die Tafel nicht drucken."
+            too_long: "„%{field}“ darf höchstens %{limit} Zeichen lang sein."
           download:
             pdf: Tafel als PDF herunterladen
             template: Vorlage für Agenturen herunterladen
@@ -494,6 +502,13 @@ de:
             remove: Entfernen
             report_title: Prüfbericht
             pending: Bis ein PDF die Prüfung besteht, bleibt die gestaltete Tafel gültig.
+            pending_foil: Bis ein PDF die Prüfung besteht, bleibt die erzeugte Folie gültig.
+            remove_confirm: Hochgeladene Tafel entfernen? Danach gilt wieder die gestaltete Tafel.
+            remove_confirm_foil: Hochgeladene Folie entfernen? Danach gilt wieder die erzeugte Folie.
+            removed: Entfernt, es gilt wieder die gestaltete Tafel.
+            removed_foil: Entfernt, es gilt wieder die erzeugte Folie.
+            status_ok: "In Ordnung: "
+            status_warning: "Hinweis: "
             bleed_yes: Beschnitt vorhanden
             bleed_no: Ohne Beschnitt
             converted: In CMYK umgewandelt
@@ -504,6 +519,8 @@ de:
           foil:
             generated: Folie erzeugen
             upload: Eigene Folie hochladen
+            look_hint: Farben, Stil und Logo der Folie kommen von der Dauertafel, hier stehen nur die Texte.
+            look_link: Zur Dauertafel
           draft:
             title: Entwurf mit KI
             hint: 'Die KI schlägt aus der Projektseite und den Fragen der Umfrage Kopfzeile, Überschrift, Thema, Leitfragen, Hinweis und Dauer vor, dazu einen Stil. Die Adresse auf der Tafel bleibt, gespeichert wird erst mit „Speichern“.'
@@ -553,7 +570,7 @@ de:
             cancel: Abbrechen
             created: Die Bestellung %{number} ist eingegangen. Die Bestätigung geht an %{email}.
             maybe_created: Die Bestellung wurde möglicherweise angelegt. Bitte prüfen Sie die Liste, bevor Sie erneut bestellen.
-            disabled: Bestellungen sind gerade nicht möglich.
+            disabled_hint: Die Bestellung über die Plattform ist für dieses Projekt nicht freigeschaltet. Die Druckdatei oben geht an jede Druckerei.
             errors:
               required: Bitte Lieferadresse und Ansprechperson angeben.
               quantity: Die Anzahl muss zwischen 1 und 10 liegen.

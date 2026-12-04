@@ -309,6 +309,8 @@ application.register("adm--mitmachbox-counter", AdmMitmachboxCounterController)
 
 import AdmMitmachboxTafelController from "./adm/mitmachbox_tafel_controller"
 application.register("adm--mitmachbox-tafel", AdmMitmachboxTafelController)
+import AdmUnsavedChangesController from "./adm/unsaved_changes_controller"
+application.register("adm--unsaved-changes", AdmUnsavedChangesController)
 import AdmMitmachboxInsightsController from "./adm/mitmachbox_insights_controller"
 application.register("adm--mitmachbox-insights", AdmMitmachboxInsightsController)
 import AdmMitmachboxResultTafelController from "./adm/mitmachbox_result_tafel_controller"

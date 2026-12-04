@@ -5,9 +5,15 @@
 }
 
 // Translation page: each question with its options indented below it,
-// numbered as in the Fragen table.
+// numbered as in the Fragen table. The cell's own padding is KERN's
+// (!important in responsive tables), so the label inside is indented.
 .mmb-translation-table {
+  .mmb-translation-label {
+    display: flex;
+  }
+
   .mmb-translation-number {
+    flex: none;
     display: inline-block;
     min-width: 1.75rem;
     font-variant-numeric: tabular-nums;
@@ -18,8 +24,11 @@
   }
 
   .mmb-translation-option th {
-    padding-left: 2.25rem;
     font-weight: 400;
+  }
+
+  .mmb-translation-option .mmb-translation-label {
+    padding-left: 1.75rem;
   }
 
   textarea {

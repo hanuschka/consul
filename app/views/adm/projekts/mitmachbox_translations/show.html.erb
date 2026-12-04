@@ -95,8 +95,10 @@
             <tr class="kern-table__row <%= row_kind %>"
                 data-translation-key="<%= row[:key] %>">
               <th scope="row" class="kern-table__header">
-                <span class="mmb-translation-number"><%= question ? question_number : option_number %></span>
-                <span><%= row[:german] %></span>
+                <span class="mmb-translation-label">
+                  <span class="mmb-translation-number"><%= question ? question_number : option_number %></span>
+                  <span><%= row[:german] %></span>
+                </span>
               </th>
 
               <td class="kern-table__cell">

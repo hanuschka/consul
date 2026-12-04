@@ -1,340 +1,169 @@
 <% preview = false unless local_assigns.has_key? :preview %>
 <% in_projekt_footer = local_assigns[:in_projekt_footer] %>
-<% comments_shown = projekt_phase_feature?(proposal.projekt_phase, "resource.show_comments") || proposal.comments.exists? %>
-<% voting_offered = projekt_phase_feature?(proposal.projekt_phase, "resource.allow_voting") %>
-<% sharing_offered = projekt_phase_feature?(proposal.projekt_phase, "resource.show_social_share_buttons") %>
-<% author_shown = !proposal.submitted_anonymously? %>
-<% map_shown = projekt_phase_feature?(proposal.projekt_phase, "form.show_map") && proposal.map_location.present? %>
+<% phase = proposal.projekt_phase %>
+<% comments_shown = projekt_phase_feature?(phase, "resource.show_comments") || proposal.comments.exists? %>
+<% map_shown = projekt_phase_feature?(phase, "form.show_map") && proposal.map_location.present? %>
 <%# A pin of the Masterportal brings its own block of properties; there the map stays below it. %>
 <% map_in_sheet = map_shown && proposal.masterportal_pin.blank? %>
-<% content_for :wrapper_class, "has-custom-fixed-tabs" if comments_shown %>
+<% video_as_link = projekt_phase_feature?(phase, "resource.show_video_as_link") %>
 
-<main class="resource-page dt-detail">
-  <%# The author stands in the sheet or beside it; the tabs of a phone lead to what is left. %>
-  <% if comments_shown %>
-    <div class="custom-fixed-tabs margin-bottom">
-      <div class="custom-fixed-tabs--content">
-        <div class="js-scroll-link custom-tab" data-anchor-id="proposal-content">
-          <%= t("custom.common.fixed_tabs.content") %>
-        </div>
-        <div class="js-scroll-link custom-tab" data-anchor-id="proposal-comments">
-          <%= t("custom.common.fixed_tabs.comments") %>
-        </div>
+<%= render ResourcePage::DetailComponent.new(resource: proposal) do |detail| %>
+  <% detail.with_intro do %>
+    <% unless in_projekt_footer %>
+      <% fallback_path = phase.present? ? page_path(phase.projekt.page.slug, projekt_phase_id: phase.id, anchor: "filter-subnav") : proposals_path %>
+      <%= resources_back_link(fallback_path: fallback_path, projekt: phase&.projekt) %>
+    <% end %>
+
+    <% if proposal.retired? %>
+      <div class="callout alert margin-top proposal-retired">
+        <strong>
+          <%= t("proposals.show.retired_warning") %>
+        </strong><br>
+        <%= proposal.retired_explanation %>
       </div>
+    <% end %>
+
+    <div class="common-page-description">
+      <% if phase&.welcome_text_in_show.present? %>
+        <%= AdminWYSIWYGSanitizer.new.sanitize(phase&.welcome_text_in_show) %>
+      <% else %>
+        <% render_custom_block("proposals_show_welcome_text") %>
+      <% end %>
     </div>
   <% end %>
-  <div id="<%= dom_id(proposal) %>">
-    <div class="flex-layout">
-      <div class="main-column" id="proposal-content">
-        <% unless in_projekt_footer %>
-          <% fallback_path = proposal.projekt_phase.present? ? page_path(proposal.projekt_phase.projekt.page.slug, projekt_phase_id: proposal.projekt_phase.id, anchor: "filter-subnav") : proposals_path %>
 
-          <%= resources_back_link(fallback_path: fallback_path) %>
-        <% end %>
+  <%= render ResourcePage::OfficialAnswerComponent.new(resource: proposal) %>
 
-        <% if proposal.retired? %>
-          <div class="callout alert margin-top proposal-retired">
-            <strong>
-              <%= t("proposals.show.retired_warning") %>
-            </strong><br>
-            <%= proposal.retired_explanation %>
-          </div>
-        <% end %>
+  <%# Inside a project page the page has its heading already. %>
+  <%= render ResourcePage::SheetComponent.new(
+    resource: proposal,
+    date: proposal.published_at,
+    heading_level: in_projekt_footer ? 2 : 1,
+    author_in_side: true,
+    video: !video_as_link,
+    place: map_in_sheet,
+    map_options: { masterportal_focus_view: true },
+    comments: comments_shown && !preview
+  ) do %>
+    <% if proposal.masterportal_pin.blank? %>
+      <%= auto_link_already_sanitized_html wysiwyg(proposal.description) %>
+    <% end %>
+  <% end %>
 
-        <div class="common-page-description">
-          <% if proposal.projekt_phase&.welcome_text_in_show.present? %>
-            <%= AdminWYSIWYGSanitizer.new.sanitize(proposal.projekt_phase&.welcome_text_in_show) %>
-          <% else %>
-            <% render_custom_block("proposals_show_welcome_text") %>
-          <% end %>
-        </div>
+  <% if proposal.masterportal_pin.present? %>
+    <%= render Shared::MasterportalPinPropertiesComponent.new(
+      masterportal_pin: proposal.masterportal_pin
+    ) %>
+  <% end %>
 
-      </div>
-      <div class="sidebar-placeholder"></div>
+  <% if map_shown && !map_in_sheet %>
+    <div class="margin-bottom not-print">
+      <%= render Shared::MapComponent.new(
+        mappable: proposal,
+        masterportal_focus_view: true
+      ) %>
     </div>
+  <% end %>
 
-    <div class="flex-layout">
-      <div class="main-column">
-        <% if proposal.official_answer.present? %>
-          <div class="main-content-card -full-bleed-on-phone" style="background-color:#E3FCE7;">
-            <%= auto_link_already_sanitized_html wysiwyg(proposal.official_answer) %>
-          </div>
-        <% end %>
-        <%# Inside a project page the page has its heading already. %>
-        <%= render ResourcePage::SheetComponent.new(
-          resource: proposal,
-          date: proposal.published_at,
-          heading_level: in_projekt_footer ? 2 : 1,
-          author_in_side: true
-        ) do |sheet| %>
-          <% if proposal.sentiment.present? %>
-            <% sheet.with_pills do %>
-              <div class="resource-item--sentiment-pill" style="--dt-sentiment: <%= proposal.sentiment.color %>">
-                <%= proposal.sentiment.name %>
-              </div>
-            <% end %>
-          <% end %>
-
-          <% if author_shown %>
-            <% sheet.with_author do %>
-              <%= render Resources::ListItem::AuthorComponent.new(resource: proposal, date: proposal.published_at) %>
-            <% end %>
-          <% end %>
-
-          <% if proposal.labels_available? && proposal.projekt_labels.any? %>
-            <% sheet.with_topics do %>
-              <%= render Shared::ProjektLabelsComponent.new(resource: proposal, compact: true, limit: nil) %>
-            <% end %>
-          <% end %>
-
-          <% if map_in_sheet %>
-            <% sheet.with_place do %>
-              <%= render Shared::MapComponent.new(
-                mappable: proposal,
-                masterportal_focus_view: true,
-                keyboard_controls: true
-              ) %>
-            <% end %>
-          <% end %>
-
-          <% if proposal.masterportal_pin.blank? %>
-            <%= auto_link_already_sanitized_html wysiwyg(proposal.description) %>
-          <% end %>
-        <% end %>
-
-        <% if proposal.masterportal_pin.present? %>
-          <%= render Shared::MasterportalPinPropertiesComponent.new(
-            masterportal_pin: proposal.masterportal_pin
-          ) %>
-        <% end %>
-
-        <% if map_shown && !map_in_sheet %>
-          <div class="margin-bottom not-print">
-            <%= render Shared::MapComponent.new(
-              mappable: proposal,
-              masterportal_focus_view: true
-            ) %>
-          </div>
-        <% end %>
-
-        <% if proposal.video_url.present? && !projekt_phase_feature?(proposal.projekt_phase, "resource.show_video_as_link") %>
-          <div class="proposal-resources-section">
-            <%= render(Shared::ExternalVideoPlayer.new(url: proposal.video_url)) %>
-          </div>
-        <% end %>
-
-        <div id="comments" class="footer-anchor">
-        </div>
-
-        <div class="proposal-resources-sections">
-          <% if ((projekt_phase_feature?(proposal.projekt_phase, "resource.show_comments") || proposal.comments.exists? ||
-              projekt_phase_feature?(proposal.projekt_phase, "resource.enable_proposal_notifications_tab") ||
-              projekt_phase_feature?(proposal.projekt_phase, "resource.enable_proposal_milestones_tab")) && !preview) %>
-
-            <% if projekt_phase_feature?(proposal.projekt_phase, "resource.enable_proposal_notifications_tab") && @notifications.present? %>
-              <div class="proposal-resources-section">
-                <%= render Shared::NotificationsComponent.new(notifiable: proposal, author: proposal.author) %>
-              </div>
-            <% end %>
-
-            <% if projekt_phase_feature?(proposal.projekt_phase, "resource.enable_proposal_milestones_tab") && @milestones.present? %>
-              <div class="proposal-resources-section">
-                <%= render Shared::MilestonesComponent.new(milestones: @milestones, milestoneable: proposal) %>
-              </div>
-            <% end %>
-
-            <% if can?(:show, proposal.community) %>
-              <div class="proposal-resources-section">
-                <%= render Shared::CollapseComponent.new(opened_by_default: true) do |c| %>
-                  <% c.with_head do %>
-                    <h3>
-                      <%= t("custom.proposals.show.communities.topics.title", count: proposal.community.topics.count) %>
-                    </h3>
-                  <% end %>
-                  <% c.with_body do %>
-                    <% if can?(:create_topic, proposal.community) %>
-                      <%= link_to t("community.show.sidebar.new_topic"),
-                                  create_topic_link(proposal.community),
-                                  class: "button" %>
-                    <% end %>
-                    <%= render Resources::List::BaseComponent.new(
-                      empty_text: t("custom.topics.list.empty_list_text")
-                    ) do |c| %>
-                      <% if proposal.community.topics.present? %>
-                        <% c.with_items do %>
-                          <% proposal.community.topics.each do |topic| %>
-                            <%= render Topics::ListItemComponent.new(topic: topic) %>
-                          <% end %>
-                        <% end %>
-                      <% end %>
-                    <% end %>
-                  <% end %>
-                <% end %>
-              </div>
-            <% end %>
-
-            <% if projekt_phase_feature?(proposal.projekt_phase, "resource.show_comments") || proposal.comments.exists? %>
-              <div id="proposal-comments" class="proposal-resources-section">
-                <%= render Shared::NewCommentsComponent.new(proposal, comment_tree,
-                                                            heading_level: in_projekt_footer ? 3 : 2) %>
-              </div>
-            <% end %>
-          <% end %>
-        </div>
-      </div>
-
-      <%# The side column: who brought the entry in and what a visitor can do, then the rest;
-          the buttons of the author stand below the documents. %>
-      <aside class="sidebar">
-        <% if author_shown || voting_offered || sharing_offered %>
-          <section class="dt-detail-card dt-detail-action">
-            <% if author_shown %>
-              <%# On a phone this column follows the text; there the head of the sheet names the author. %>
-              <div class="dt-detail-who">
-                <%= render Resources::ListItem::AuthorComponent.new(resource: proposal, date: proposal.published_at) %>
-              </div>
-            <% end %>
-
-            <% if voting_offered %>
-              <div class="dt-detail-support">
-                <h2 class="dt-sr">
-                  <%= proposal.projekt_phase.projekt.page.slug == "themenwahl-2025" ? t("custom.proposals.show.objection_card_title") : t("custom.proposals.show.support_card_title") %>
-                </h2>
-                <%= render(Mobile::FixedBottomActionComponent.new) do %>
-                  <div class="proposal-page--votes">
-                    <%= render "proposals/detail_support", proposal: proposal %>
-                  </div>
-                <% end %>
-              </div>
-            <% end %>
-
-            <% if sharing_offered %>
-              <div class="dt-detail-share">
-                <h2 class="dt-detail-share--title"><%= t("proposals.show.share") %></h2>
-                <%= render "shared/social_share",
-                      title: proposal.title,
-                      url: proposal_url(proposal),
-                      description: proposal.title,
-                      mobile: proposal.title %>
-              </div>
-            <% end %>
-          </section>
-        <% end %>
-
-        <% if can?(:show, proposal.community) %>
-          <%= render(Shared::SidebarCardComponent.new(
-              title: t("custom.proposals.show.community_section.title"),
-              icon_name: "users")
-            ) do |c| %>
-            <% if proposal.community.topics.count > 0 %>
-              <div class="margin-bottom-10">
-                <%= t("custom.proposals.show.community_section.description") %>
-              </div>
-              <div>
-                <%= proposal.community.participants_count %>
-                <%= t("custom.proposals.show.community_section.particapated_users_count") %>
-              </div>
-              <div>
-                <%= proposal.community.topics.count %>
-                <%= t("custom.proposals.show.community_section.topics_count") %>
-              </div>
-              <div>
-                <%= proposal.community.comments_count %>
-                <%= t("custom.proposals.show.community_section.comments_count") %>
-              </div>
-              <%= render(Sidebar::UsersListComponent.new(users: proposal.community.participants)) %>
-              <%= link_to t("custom.community.sidebar.particapate"), community_path(proposal.community), class: "button u-full-width" %>
-            <% elsif can?(:create_topic, proposal.community) %>
-              <%= t("custom.proposals.show.community_section.description_create_first") %>
-              <%= link_to t("custom.community.sidebar.be_first"), community_path(proposal.community), class: "button u-full-width" %>
-            <% end %>
-          <% end %>
-        <% end %>
-
-        <% if proposal.video_url.present? && projekt_phase_feature?(proposal.projekt_phase, "resource.show_video_as_link") %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("proposals.show.title_video_url"), icon_name: "video")) do %>
-            <div class="video-link">
-              <%= sanitize_and_auto_link proposal.video_url %>
-            </div>
-          <% end %>
-        <% end %>
-
-        <% if show_related_contents_block?(proposal) %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("related_content.title"), icon_name: "link")) do %>
-            <p>
-              <%= t("related_content.description") %>
-            </p>
-            <%= render "relationable/related_content", relationable: proposal %>
-          <% end %>
-        <% end %>
-
-        <% if feature?(:allow_attached_documents) && proposal.documents.present? %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("documents.title"), icon_name: "file")) do |c| %>
-            <%= render(Sidebar::DocumentListComponent.new(documents: proposal.documents)) %>
-          <% end %>
-        <% end %>
-
-        <%# What the author may do with the entry follows what everybody sees and may open. %>
-        <% if can?(:dashboard, proposal) || proposal.editable_by?(current_user) %>
-          <section class="dt-detail-card dt-detail-own">
-            <h2 class="dt-detail-card--title"><%= t("custom.shared.detail.own_entry") %></h2>
-            <div class="dt-detail-own--links">
-              <% if current_editable?(proposal) %>
-                <%= link_to edit_proposal_path(proposal), target: "_blank", class: "dt-detail-button" do %>
-                  <i class="fas fa-pen" aria-hidden="true"></i>
-                  <%= t("custom.shared.detail.edit") %>
-                <% end %>
-              <% end %>
-
-              <% if can?(:dashboard, proposal) %>
-                <%= link_to proposal_dashboard_path(proposal),
-                      class: "dt-detail-button",
-                      id: "proposal-dashboard-#{proposal.id}" do %>
-                  <i class="fas fa-chart-line" aria-hidden="true"></i>
-                  <%= t("proposals.show.dashboard_proposal_link") %>
-                <% end %>
-              <% end %>
-
-              <% if can?(:publish, proposal) %>
-                <%= link_to t("dashboard.index.publish"),
-                      publish_proposal_path(proposal),
-                      class: "dt-detail-button",
-                      method: :patch %>
-              <% end %>
-
-              <% if !proposal.retired? && can?(:retire, proposal) %>
-                <%= link_to t("custom.shared.detail.retire"),
-                      retire_form_proposal_path(proposal),
-                      class: "dt-detail-button -quiet",
-                      target: "_blank" %>
-              <% end %>
-            </div>
-          </section>
-        <% end %>
-
-        <% if current_user && !current_user&.guest? && projekt_phase_feature?(proposal.projekt_phase, "resource.show_follow_button_in_proposal_sidebar") %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("shared.follow"), icon_name: "star")) do |c| %>
-            <p><%= t("custom.shared.show.follow_text") %></p>
-            <%= render "follows/follow_button", follow: find_or_build_follow(current_user, proposal) %>
-          <% end %>
-        <% end %>
-
-        <% if projekt_phase_feature?(proposal.projekt_phase, "resource.show_report_button_in_sidebar") && (show_flag_action?(proposal) || show_unflag_action?(proposal)) && !current_user&.guest? %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("custom.shared.show.report_title"), icon_name: "flag")) do  %>
-            <%= render "shared/participation/detail_flag", resource: proposal %>
-          <% end %>
-        <% end %>
-
-        <% if current_user.present? && current_user.administrator? %>
-          <div class="js-studio-hide-on-preview">
-            <%= render(Shared::SidebarCardComponent.new(title: t("custom.shared.show.admin"), icon_name: "user-cog")) do |c| %>
-              <div class="js-moderator-proposal-actions">
-                <%= render "proposals/actions", proposal: proposal, button_class: "dt-detail-button" %>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
-      </aside>
-    </div>
+  <div id="comments" class="footer-anchor">
   </div>
-</main>
+
+  <div class="proposal-resources-sections">
+    <% if ((projekt_phase_feature?(phase, "resource.show_comments") || proposal.comments.exists? ||
+        projekt_phase_feature?(phase, "resource.enable_proposal_notifications_tab") ||
+        projekt_phase_feature?(phase, "resource.enable_proposal_milestones_tab")) && !preview) %>
+
+      <% if projekt_phase_feature?(phase, "resource.enable_proposal_notifications_tab") && @notifications.present? %>
+        <div class="proposal-resources-section">
+          <%= render Shared::NotificationsComponent.new(notifiable: proposal, author: proposal.author) %>
+        </div>
+      <% end %>
+
+      <% if projekt_phase_feature?(phase, "resource.enable_proposal_milestones_tab") && @milestones.present? %>
+        <div class="proposal-resources-section">
+          <%= render Shared::MilestonesComponent.new(milestones: @milestones, milestoneable: proposal) %>
+        </div>
+      <% end %>
+
+      <% if can?(:show, proposal.community) %>
+        <div class="proposal-resources-section">
+          <%= render Shared::CollapseComponent.new(opened_by_default: true) do |c| %>
+            <% c.with_head do %>
+              <h3>
+                <%= t("custom.proposals.show.communities.topics.title", count: proposal.community.topics.count) %>
+              </h3>
+            <% end %>
+            <% c.with_body do %>
+              <% if can?(:create_topic, proposal.community) %>
+                <%= link_to t("community.show.sidebar.new_topic"),
+                            create_topic_link(proposal.community),
+                            class: "button" %>
+              <% end %>
+              <%= render Resources::List::BaseComponent.new(
+                empty_text: t("custom.topics.list.empty_list_text")
+              ) do |c| %>
+                <% if proposal.community.topics.present? %>
+                  <% c.with_items do %>
+                    <% proposal.community.topics.each do |topic| %>
+                      <%= render Topics::ListItemComponent.new(topic: topic) %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% if comments_shown %>
+        <div id="proposal-comments" class="proposal-resources-section">
+          <%= render Shared::NewCommentsComponent.new(proposal, comment_tree,
+                                                      heading_level: in_projekt_footer ? 3 : 2) %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% detail.with_aside(
+    resource: proposal,
+    date: proposal.published_at,
+    support_title: (phase&.projekt&.page&.slug == "themenwahl-2025" ? t("custom.proposals.show.objection_card_title") : t("custom.proposals.show.support_card_title")),
+    share: (if projekt_phase_feature?(phase, "resource.show_social_share_buttons")
+              { title: proposal.title, url: proposal_url(proposal), description: proposal.title, mobile: proposal.title }
+            end),
+    community: can?(:show, proposal.community),
+    video_link: video_as_link,
+    documents: feature?(:allow_attached_documents),
+    follow: projekt_phase_feature?(phase, "resource.show_follow_button_in_proposal_sidebar"),
+    report: projekt_phase_feature?(phase, "resource.show_report_button_in_sidebar")
+  ) do |aside| %>
+    <% if projekt_phase_feature?(phase, "resource.allow_voting") %>
+      <% aside.with_support do %>
+        <%= render "proposals/detail_support", proposal: proposal %>
+      <% end %>
+    <% end %>
+
+    <% if current_editable?(proposal) %>
+      <% aside.with_own_link(url: edit_proposal_path(proposal), text: t("custom.shared.detail.edit"), icon: "fas fa-pen") %>
+    <% end %>
+    <% if can?(:dashboard, proposal) %>
+      <% aside.with_own_link(url: proposal_dashboard_path(proposal), text: t("proposals.show.dashboard_proposal_link"),
+                             icon: "fas fa-chart-line", id: "proposal-dashboard-#{proposal.id}") %>
+    <% end %>
+    <% if can?(:publish, proposal) %>
+      <% aside.with_own_link(url: publish_proposal_path(proposal), text: t("dashboard.index.publish"), method: :patch) %>
+    <% end %>
+    <% if !proposal.retired? && can?(:retire, proposal) %>
+      <% aside.with_own_link(url: retire_form_proposal_path(proposal), text: t("custom.shared.detail.retire"),
+                             quiet: true, target: "_blank") %>
+    <% end %>
+
+    <% if current_user&.administrator? %>
+      <% aside.with_admin do %>
+        <div class="js-moderator-proposal-actions">
+          <%= render "proposals/actions", proposal: proposal, button_class: "dt-detail-button" %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

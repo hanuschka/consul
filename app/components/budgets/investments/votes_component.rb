@@ -2,16 +2,21 @@ class Budgets::Investments::VotesComponent < ApplicationComponent
   attr_reader :investment, :investment_ids
   delegate :namespace, :current_user, :image_absolute_url, :link_to_verify_account, to: :helpers
 
-  # card: the look of the cards of a list (Resources::SupportComponent). The page of an
-  # investment keeps its own.
-  def initialize(investment, investment_ids: nil, card: false)
+  # card:   the look of the cards (Resources::SupportComponent), on the list and the detail page.
+  # detail: the support of the detail page; its side column offers the sharing already.
+  def initialize(investment, investment_ids: nil, card: false, detail: false)
     @investment = investment
     @investment_ids = investment_ids
     @card = card
+    @detail = detail
   end
 
   def card?
     @card
+  end
+
+  def detail?
+    @detail
   end
 
   # The ids of the cards currently on screen travel with the support and withdraw requests as
@@ -61,8 +66,8 @@ class Budgets::Investments::VotesComponent < ApplicationComponent
       unvote_url: (remove_support_path if voted),
       unvote_method: :delete,
       button_text: support_button_text,
-      fields: refresh_params.merge(card: true),
-      share: { title: investment.title, url: budget_investment_url(investment.budget, investment) },
+      fields: refresh_params.merge(card: true).merge(detail? ? { detail: true } : {}),
+      share: (detail? ? nil : { title: investment.title, url: budget_investment_url(investment.budget, investment) }),
       sign_in_url: (new_user_session_path unless current_user),
       form_id: (support_form_id if weight_choice?)
     }

@@ -362,38 +362,40 @@ body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor .ck.ck-tool
 
 // The short toolbar: bold, italic, the two lists and the link. Only where the
 // field carries .dt-editor-short; the full editor of administrators keeps its tools.
+// The editor marks a tool by nothing but its name, so each is named in both
+// languages the editor speaks here.
 body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > * {
   display: none;
 }
 
-body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button[data-cke-tooltip-text^="Bold"],
-body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button[data-cke-tooltip-text^="Italic"],
-body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button[data-cke-tooltip-text="Bulleted List"],
-body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button[data-cke-tooltip-text="Numbered List"],
-body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button[data-cke-tooltip-text^="Link"] {
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text^="Bold"], [data-cke-tooltip-text^="Fett"]),
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text^="Italic"], [data-cke-tooltip-text^="Kursiv"]),
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Bulleted List"], [data-cke-tooltip-text="Aufzählungsliste"]),
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Numbered List"], [data-cke-tooltip-text="Nummerierte Liste"]),
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Link"], [data-cke-tooltip-text^="Link ("]) {
   display: inline-flex;
   min-width: 36px;
   min-height: 36px;
   justify-content: center;
 }
 
-body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button[data-cke-tooltip-text^="Bold"] {
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text^="Bold"], [data-cke-tooltip-text^="Fett"]) {
   order: 1;
 }
 
-body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button[data-cke-tooltip-text^="Italic"] {
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text^="Italic"], [data-cke-tooltip-text^="Kursiv"]) {
   order: 2;
 }
 
-body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button[data-cke-tooltip-text="Bulleted List"] {
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Bulleted List"], [data-cke-tooltip-text="Aufzählungsliste"]) {
   order: 3; margin-left: 10px;
 }
 
-body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button[data-cke-tooltip-text="Numbered List"] {
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Numbered List"], [data-cke-tooltip-text="Nummerierte Liste"]) {
   order: 4;
 }
 
-body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button[data-cke-tooltip-text^="Link"] {
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Link"], [data-cke-tooltip-text^="Link ("]) {
   order: 5; margin-left: 10px;
 }
 
@@ -453,8 +455,9 @@ body.custom-new-design main.user-resources-form.-sheet #map-container .map {
   overflow: hidden;
 }
 
+// The larger view (.expanded) keeps the height of the window.
 @media (min-width: 851px) {
-  body.custom-new-design main.user-resources-form.-sheet #map-container .map {
+  body.custom-new-design main.user-resources-form.-sheet #map-container .map:not(.expanded) {
     height: 440px;
   }
 }
@@ -565,6 +568,13 @@ body.custom-new-design main.user-resources-form.-sheet a.back.dt-back-link {
   text-align: left;
 }
 
+// On a phone the way back is as easy to hit as a button.
+@media (max-width: 640px) {
+  body.custom-new-design main.user-resources-form.-sheet a.back.dt-back-link {
+    min-height: 44px;
+  }
+}
+
 body.custom-new-design main.user-resources-form.-sheet a.back.dt-back-link .icon-angle-left {
   flex: 0 0 auto;
 }
@@ -597,7 +607,7 @@ body.custom-new-design main.user-resources-form.-sheet .projekt-sentiments-selec
   box-shadow: var(--dt-field-focus);
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label,
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment {
   display: inline-flex !important;
   align-items: center;
@@ -618,26 +628,26 @@ body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label
   transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label:hover,
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label:hover,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment:hover {
   border-color: var(--dt-field-border-hover) !important;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label i {
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label i {
   width: auto;
   margin: 0;
   font-size: 15px;
   color: var(--dt-brand);
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label.marked {
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label.marked {
   background: var(--dt-tint) !important;
   border-color: var(--dt-brand) !important;
   box-shadow: inset 0 0 0 1px var(--dt-brand);
   font-weight: 600;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label.marked::after,
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label.marked::after,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment.marked::before {
   content: "" !important;
   flex: 0 0 16px;
@@ -1664,17 +1674,17 @@ body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--con
   box-shadow: none;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label,
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment {
   transition: border-color 120ms ease, background-color 160ms ease, box-shadow 120ms ease, transform 80ms ease;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label:active,
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label:active,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment:active {
   transform: scale(0.97);
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label::after {
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label::after {
   content: "" !important;
   flex: 0 0 0;
   width: 0;
@@ -1689,7 +1699,7 @@ body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selec
   transition: flex-basis 160ms ease, width 160ms ease, margin-left 160ms ease, opacity 160ms ease;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label.marked::after {
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label.marked::after {
   flex: 0 0 16px;
   width: 16px;
   margin: 0;
@@ -1790,6 +1800,12 @@ body.custom-new-design main.user-resources-form.-sheet input.dt-input.dt-invalid
 body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--placeholder.dt-invalid {
   border-color: var(--dt-error);
   box-shadow: inset 0 0 0 1px var(--dt-error);
+}
+
+// A map that still needs its marker (reports with a required place).
+body.custom-new-design main.user-resources-form.-sheet [data-sheet-field="map"] .dt-invalid {
+  outline: 2px solid var(--dt-error);
+  outline-offset: 2px;
 }
 
 body.custom-new-design main.user-resources-form.-sheet #map-container .dt-invalid h2.rich-form-label .small:last-of-type {
@@ -2195,4 +2211,146 @@ body.custom-new-design main.user-resources-form.-sheet.-embbeded-in-ai-flow form
   border-radius: 0;
   box-shadow: none;
   background: transparent;
+}
+
+// --- Video ---------------------------------------------------------------
+// The frame of "Dokumente" with the link entered right inside it. Once added,
+// the link stands there as a chip like a document does, and "Video ansehen"
+// takes the place of the button.
+body.custom-new-design main.user-resources-form.-sheet .dt-field.dt-field-video {
+  .dt-upload-text {
+    display: flex;
+    align-items: center;
+  }
+
+  input.dt-input {
+    max-width: none;
+  }
+
+  &.dt-has-video input.dt-input,
+  &.dt-has-video .dt-upload-button,
+  &:not(.dt-has-video) .dt-video-chip,
+  &:not(.dt-has-video) .dt-video-watch,
+  .dt-video-watch[hidden] {
+    display: none;
+  }
+
+  .dt-upload-button {
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  .dt-upload-button:hover {
+    background: var(--dt-tint);
+  }
+
+  .dt-video-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    max-width: 320px;
+    height: 44px;
+    padding: 0 4px 0 12px;
+    background: var(--dt-field-background);
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-radius-s);
+
+    > i {
+      flex: 0 0 auto;
+      font-size: 16px;
+      color: var(--dt-muted);
+    }
+  }
+
+  .dt-video-chip-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  .dt-video-chip-name,
+  .dt-video-chip-link {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dt-video-chip-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dt-ink);
+  }
+
+  .dt-video-chip-link {
+    font-size: 13px;
+    color: var(--dt-muted);
+  }
+
+  .dt-video-remove {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    font-size: 14px;
+    color: var(--dt-muted);
+    cursor: pointer;
+  }
+
+  .dt-video-remove:hover,
+  .dt-video-remove:focus-visible {
+    background: var(--dt-soft);
+    color: var(--dt-error);
+  }
+
+  .dt-video-watch {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dt-brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  // Phones: like "Dokumente" without frame and tile. The link field comes
+  // first, the button below it; the chip takes the full width.
+  @media (max-width: 640px) {
+    .dt-upload-text {
+      order: 0;
+      font-size: 16px;
+    }
+
+    .dt-upload-button {
+      order: 1;
+      margin-top: 2px;
+    }
+
+    .dt-video-chip {
+      flex: 1 1 auto;
+      max-width: none;
+      height: 46px;
+      padding-right: 0;
+    }
+
+    .dt-video-remove {
+      width: 44px;
+      height: 44px;
+    }
+
+    .dt-video-watch {
+      order: 1;
+      align-self: flex-start;
+    }
+  }
 }

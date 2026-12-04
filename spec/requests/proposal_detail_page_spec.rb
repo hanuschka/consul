@@ -36,6 +36,16 @@ describe "The detail page of a proposal" do
     expect(main).to have_css(".dt-detail-sheet .dt-detail-text")
   end
 
+  it "names the project in the link back to it" do
+    link = detail_page.find("a.back.dt-back-link", exact_text: I18n.t(
+      "custom.user_resources.sheet.back_to_projekt", name: projekt_phase.projekt.name
+    ))
+
+    expect(link[:href]).to start_with(page_path(projekt_phase.projekt.page.slug))
+    expect(link[:href]).to include("projekt_phase_id=#{projekt_phase.id}")
+    expect(link).to have_css("span.icon-angle-left[aria-hidden='true']", visible: :all)
+  end
+
   it "names the author on top of the card in the side column" do
     feature("resource.allow_voting")
 
@@ -76,21 +86,66 @@ describe "The detail page of a proposal" do
                              text: proposal.title, visible: :all)
   end
 
+  describe "with a video" do
+    before { proposal.update!(video_url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ") }
+
+    it "keeps the video in the text of the sheet and loads nothing before the consent" do
+      Setting["extended_feature.gdpr.two_click_iframe_solution"] = "active"
+
+      main = detail_page
+
+      expect(main).to have_css(".dt-detail-sheet .dt-detail-text .dt-detail-video " \
+                               ".dt-video.iframe-wrapper", count: 1)
+      expect(main).to have_css(".dt-video-consent.js-iframe-consent-explainer .dt-video-name",
+                               text: I18n.t("custom.shared.external_video.from", provider: "YouTube"))
+      expect(main).to have_css(".dt-video-consent .dt-video-text",
+                               text: I18n.t("shared.two_click_iframes.explainer_text"))
+      expect(main).to have_css(".dt-video-consent button[type='button'].js-iframe-consent-button",
+                               text: I18n.t("custom.shared.external_video.load"))
+      expect(main).to have_css(".dt-video-consent + iframe.external-video-player[src='']" \
+                               "[data-src*='aqz-KE-bpKQ'][title]", visible: :all)
+      expect(main).to have_no_css("iframe[src*='youtu']", visible: :all)
+      expect(main).to have_css("iframe", count: 1, visible: :all)
+    end
+
+    it "shows the video right away where the instance asks for no consent" do
+      Setting["extended_feature.gdpr.two_click_iframe_solution"] = ""
+
+      main = detail_page
+
+      expect(main).to have_css(".dt-detail-text .dt-video > iframe.external-video-player" \
+                               "[src*='aqz-KE-bpKQ']", visible: :all)
+      expect(main).to have_no_css(".dt-video-consent")
+      expect(main).to have_no_css(".dt-video.iframe-wrapper")
+    end
+
+    it "has no video field where the phase shows the video as a link" do
+      feature("resource.show_video_as_link")
+
+      main = detail_page
+
+      expect(main).to have_no_css(".dt-video", visible: :all)
+      expect(main).to have_no_css("iframe", visible: :all)
+    end
+  end
+
   it "has no strip for a place where the entry has none" do
     feature("form.show_map")
 
     expect(detail_page).not_to have_css(".dt-detail-place")
   end
 
-  it "has no author box of its own in the side column and no tab leading to it" do
+  it "has no author box of its own and leads to the comments with a chip instead of tabs" do
     feature("resource.show_comments")
 
     main = detail_page
 
     expect(main).not_to have_css(".sidebar-resource-author")
     expect(main).not_to have_css("#proposal-author")
-    expect(main).to have_css(".custom-fixed-tabs .custom-tab", count: 2)
-    expect(main).to have_css(".custom-tab[data-anchor-id='proposal-comments']")
+    expect(main).not_to have_css(".custom-fixed-tabs")
+    expect(main).to have_css(".dt-detail-sheet a.dt-detail-comments-chip[href='#comments']",
+                             text: I18n.t("custom.shared.detail.comment_first"))
+    expect(main).to have_css("#comments.footer-anchor")
   end
 
   it "offers the support with the button of the card" do
@@ -161,7 +216,9 @@ describe "The detail page of a proposal" do
     main = detail_page
 
     expect(main).to have_css(".dt-detail-own .dt-detail-card--title", text: I18n.t("custom.shared.detail.own_entry"))
-    expect(main).to have_css(".dt-detail-own a.dt-detail-button", text: I18n.t("custom.shared.detail.edit"))
+    # The edit page opens in the same tab: it leads back here when it is done.
+    expect(main).to have_css(".dt-detail-own a.dt-detail-button:not([target])",
+                             text: I18n.t("custom.shared.detail.edit"))
     expect(main).to have_css(".dt-detail-own a.dt-detail-button.-quiet", text: I18n.t("custom.shared.detail.retire"))
   end
 

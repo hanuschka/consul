@@ -52,6 +52,9 @@ describe "Proposal sheet form", type: :request do
       expect(form).to have_css("aside.dt-sheet-side li.resource-item.proposal-list-item")
       expect(form).to have_css("#sheet_field_title[data-sheet-field='title']")
       expect(form).not_to have_css(".dt-error-text")
+      expect(form).to have_css("input.js-user-resource-submit[value='#{I18n.t("custom.user_resources.form.submit_button")}']")
+      expect(form).to have_css(".dt-checklist .dt-checklist-title", exact_text: sheet_text("checklist.title"))
+      expect(response.body).to include("<title>#{I18n.t("proposals.new.start_new")}")
     end
 
     it "names the project in the back link when the form was opened from a project" do
@@ -59,6 +62,15 @@ describe "Proposal sheet form", type: :request do
 
       expect(form).to have_css("a.back.dt-back-link",
                                text: sheet_text("back_to_projekt", name: projekt_phase.projekt.name))
+    end
+
+    it "names the project in the back link wherever the way back ends on its page" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      link = form.find("a.back.dt-back-link",
+                       text: sheet_text("back_to_projekt", name: projekt_phase.projekt.name))
+
+      expect(link[:href]).to start_with(page_path(projekt_phase.projekt.page.slug))
     end
 
     it "offers the image field with its own wording for the AI switch" do
@@ -179,6 +191,151 @@ describe "Proposal sheet form", type: :request do
 
       expect(form).to have_css(".js-sheet-description-counter", exact_text: "22 / 6000")
     end
+
+    it "speaks of saving and leads back to the entry" do
+      projekt_phase.update!(resource_form_title: "Your idea for the park",
+                            resource_form_intro: "<p>Send in your idea.</p>")
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase)
+
+      get edit_proposal_path(proposal)
+
+      expect(form).to have_css("h1.user-resources-form--title", text: /\A\s*#{sheet_text("edit.title")}\s*\z/)
+      expect(form).not_to have_css(".user-resources-form--description")
+      expect(form).not_to have_content("Send in your idea.")
+      expect(form).to have_css("a.back.dt-back-link[href='#{proposal_path(proposal)}']",
+                               text: sheet_text("edit.back"))
+      expect(form).to have_css("input.js-user-resource-submit[type='submit']" \
+                               "[value='#{sheet_text("edit.submit_button")}']")
+      expect(form).to have_css(".dt-checklist .dt-checklist-title", exact_text: sheet_text("edit.checklist.title"))
+      expect(form).to have_css(".js-sheet-note", text: sheet_text("edit.checklist.note_open"))
+      expect(form["data-sheet-texts"]).to include(sheet_text("edit.checklist.note_complete"))
+      expect(form["data-sheet-texts"]).not_to include(sheet_text("checklist.note_complete"))
+      expect(response.body).to include("<title>#{sheet_text("edit.title")}: #{proposal.title}")
+    end
+
+    it "names the author in the preview tile, not the one who edits" do
+      author = create(:user, official_level: 1)
+      user.update!(official_level: 1)
+      proposal = create(:proposal, author: author, projekt_phase: projekt_phase)
+
+      get edit_proposal_path(proposal)
+
+      expect(form).to have_css(".dt-preview .resource-item--author-full-name",
+                               exact_text: author.name, visible: :all)
+    end
+  end
+
+  describe "replacing the image on the edit page" do
+    let(:proposal) { create(:proposal, author: user, projekt_phase: projekt_phase) }
+
+    let!(:image) do
+      proposal.build_image(user: user, credits: "Photo: City of Sample Town").tap do |stored|
+        stored.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+        stored.save!(validate: false)
+      end
+    end
+
+    def upload_another_image
+      post direct_uploads_path, params: {
+        attachment: fixture_file_upload("clippy.png", "image/png"),
+        direct_upload: { resource_type: "Proposal", resource_id: proposal.id, resource_relation: "image" }
+      }
+    end
+
+    before { switch_on("form.allow_attached_image") }
+
+    it "keeps the stored image as long as the form is not saved" do
+      upload_another_image
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["cached_attachment"]).to be_present
+      expect(Image.where(id: image.id)).to exist
+      expect(proposal.reload.image.attachment.filename.to_s).to eq "clippy.jpg"
+    end
+
+    it "puts the uploaded image in place when the form is saved" do
+      upload_another_image
+
+      patch proposal_path(proposal), params: {
+        proposal: {
+          image_attributes: {
+            id: image.id,
+            user_id: user.id,
+            cached_attachment: response.parsed_body["cached_attachment"],
+            credits: "Photo: City of Sample Town"
+          }
+        }
+      }
+
+      expect(response).to redirect_to(proposal_path(proposal))
+      expect(Image.where(imageable: proposal).count).to eq 1
+      expect(proposal.reload.image.attachment.filename.to_s).to eq "clippy.png"
+      expect(proposal.image.credits).to eq "Photo: City of Sample Town"
+    end
+
+    it "removes the stored image when the form is saved with its mark, whatever was uploaded in between" do
+      upload_another_image
+
+      patch proposal_path(proposal), params: {
+        proposal: { image_attributes: { id: image.id, user_id: user.id, cached_attachment: "", _destroy: "1" } }
+      }
+
+      expect(response).to redirect_to(proposal_path(proposal))
+      expect(proposal.reload.image).to be_nil
+    end
+
+    it "leaves the stored image alone when the form is saved with nothing but its own fields" do
+      patch proposal_path(proposal), params: {
+        proposal: {
+          image_attributes: { id: image.id, user_id: user.id, cached_attachment: "", _destroy: "0",
+                              credits: "Photo: Parks department" }
+        }
+      }
+
+      expect(response).to redirect_to(proposal_path(proposal))
+      expect(proposal.reload.image.attachment.filename.to_s).to eq "clippy.jpg"
+      expect(proposal.image.credits).to eq "Photo: Parks department"
+    end
+  end
+
+  describe "update" do
+    let(:proposal) { create(:proposal, author: user, projekt_phase: projekt_phase) }
+
+    def changes(title:)
+      {
+        proposal: {
+          translations_attributes: {
+            "0" => {
+              id: proposal.translations.first.id,
+              locale: I18n.default_locale,
+              title: title,
+              description: "So that there is a place to rest on the way."
+            }
+          }
+        }
+      }
+    end
+
+    it "saves the changes and leads back to the entry" do
+      patch proposal_path(proposal), params: changes(title: "Benches along the river path")
+
+      expect(proposal.reload.title).to eq "Benches along the river path"
+      expect(response).to redirect_to(proposal_path(proposal))
+      expect(flash[:notice]).to eq sheet_text("edit.saved")
+    end
+
+    it "shows the edit page again with what is wrong when the changes cannot be saved" do
+      title = proposal.title
+
+      patch proposal_path(proposal), params: changes(title: "")
+
+      expect(response).to have_http_status(:ok)
+      expect(form).to have_css("h1.user-resources-form--title", text: /\A\s*#{sheet_text("edit.title")}\s*\z/)
+      expect(form).to have_css("#sheet_field_title .dt-error-text", text: sheet_text("errors.title_blank"))
+      expect(form).to have_css("input.js-user-resource-submit[value='#{sheet_text("edit.submit_button")}']")
+      expect(form).not_to have_css("#sheet_field_terms")
+      expect(proposal.reload.title).to eq title
+    end
   end
 
   describe "settings of the phase" do
@@ -208,6 +365,115 @@ describe "Proposal sheet form", type: :request do
     end
   end
 
+  describe "the video" do
+    before { switch_on("form.enable_external_video") }
+
+    def video_field
+      form.find(".dt-field-video", visible: :all)
+    end
+
+    def changes(video_url)
+      { proposal: { video_url: video_url } }
+    end
+
+    it "asks for the link inside a frame like the one of the documents" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).not_to have_css(".dt-field-video.dt-has-video", visible: :all)
+      expect(video_field).to have_css(".dt-upload.dt-upload-field input.js-sheet-video-input[type='url']" \
+                                      "[name='proposal[video_url]'][aria-describedby='sheet_video_hint']" \
+                                      "[placeholder='#{sheet_text("video_placeholder")}']", visible: :all)
+      expect(video_field).to have_css("label[for='proposal_video_url']", text: sheet_text("video_label"), visible: :all)
+      expect(video_field).to have_css("#sheet_video_hint", text: sheet_text("video_hint"), visible: :all)
+      expect(video_field).to have_css("button.dt-upload-button.js-sheet-video-add[type='button']",
+                                      exact_text: sheet_text("video_button"), visible: :all)
+      expect(video_field).to have_css("[role='status'].js-sheet-video-status", visible: :all)
+    end
+
+    it "leaves the field out when the phase takes no videos" do
+      projekt_phase.settings.find_by(key: "feature.form.enable_external_video").update!(value: "")
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).not_to have_css(".dt-field-video", visible: :all)
+    end
+
+    it "hands the browser the patterns the model checks a link by" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      texts = JSON.parse(form["data-sheet-texts"])
+
+      expect(texts["video"]["patterns"]).to eq("vimeo" => EmbedVideosHelper::VIMEO_REGEX.source,
+                                               "youtube" => EmbedVideosHelper::YOUTUBE_REGEX.source)
+      expect(texts["video"]["names"]).to eq("vimeo" => sheet_text("video_vimeo"),
+                                            "youtube" => sheet_text("video_youtube"))
+      expect(texts["errors"]["video_invalid"]).to eq sheet_text("errors.video_invalid")
+    end
+
+    it "shows a stored video as a chip with a link to watch it" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase,
+                                   video_url: "https://www.youtube.com/watch?v=a1B2c3D4e5")
+
+      get edit_proposal_path(proposal)
+
+      expect(form).to have_css(".dt-field-video.dt-has-video", visible: :all)
+      expect(video_field).to have_css(".dt-video-chip .js-sheet-video-provider",
+                                      exact_text: sheet_text("video_youtube"), visible: :all)
+      expect(video_field).to have_css(".dt-video-chip .js-sheet-video-link",
+                                      exact_text: "youtube.com/watch?v=a1B2c3D4e5", visible: :all)
+      expect(video_field).to have_css("button.js-sheet-video-remove[type='button']" \
+                                      "[aria-label='#{sheet_text("video_remove")}']", visible: :all)
+      expect(video_field).to have_css("a.js-sheet-video-watch[href='https://www.youtube.com/watch?v=a1B2c3D4e5']" \
+                                      "[target='_blank'][rel='noopener']:not([hidden])",
+                                      text: sheet_text("video_watch"), visible: :all)
+      expect(video_field).to have_css("input.js-sheet-video-input[value='https://www.youtube.com/watch?v=a1B2c3D4e5']",
+                                      visible: :all)
+    end
+
+    it "names Vimeo and completes a link that was stored without its beginning" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase, video_url: "vimeo.com/123456789")
+
+      get edit_proposal_path(proposal)
+
+      expect(video_field).to have_css(".js-sheet-video-provider", exact_text: sheet_text("video_vimeo"), visible: :all)
+      expect(video_field).to have_css("a.js-sheet-video-watch[href='https://vimeo.com/123456789']", visible: :all)
+    end
+
+    it "offers no link to follow for an address that is no web address" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase)
+      proposal.update_column(:video_url, "javascript:alert(1)//youtu.be/a1B2c3D4e5")
+
+      get edit_proposal_path(proposal)
+
+      expect(form).to have_css(".dt-field-video.dt-has-video", visible: :all)
+      expect(video_field).to have_css("a.js-sheet-video-watch[hidden][href='#']", visible: :all)
+      expect(video_field).not_to have_css("a[href^='javascript']", visible: :all)
+    end
+
+    it "saves a link that was sent with the form" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase)
+
+      patch proposal_path(proposal), params: changes("https://youtu.be/a1B2c3D4e5")
+
+      expect(response).to redirect_to(proposal_path(proposal))
+      expect(proposal.reload.video_url).to eq "https://youtu.be/a1B2c3D4e5"
+    end
+
+    it "shows a link the server turned down the way it was typed, with what is wrong" do
+      proposal = create(:proposal, author: user, projekt_phase: projekt_phase)
+
+      patch proposal_path(proposal), params: changes("https://example.org/film")
+
+      expect(response).to have_http_status(:ok)
+      expect(form).not_to have_css(".dt-field-video.dt-has-video", visible: :all)
+      expect(video_field).to have_css("input.js-sheet-video-input.dt-invalid[value='https://example.org/film']" \
+                                      "[aria-invalid='true']", visible: :all)
+      expect(video_field).to have_css(".dt-error-text", text: sheet_text("errors.video_invalid"), visible: :all)
+      expect(video_field).to have_css("a.js-sheet-video-watch[hidden]", visible: :all)
+      expect(proposal.reload.video_url).to be_blank
+    end
+  end
+
   describe "the editor of the description" do
     it "gives citizens the short toolbar" do
       get new_proposal_path(projekt_phase_id: projekt_phase.id)
@@ -233,6 +499,16 @@ describe "Proposal sheet form", type: :request do
 
       expect(form).to have_css("#sheet_field_description.dt-editor-short")
     end
+
+    it "tells the editor the language of the page" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).to have_css("textarea.js-sheet-description[data-editor-language='en']", visible: :all)
+
+      get new_proposal_path(projekt_phase_id: projekt_phase.id, locale: "de")
+
+      expect(form).to have_css("textarea.js-sheet-description[data-editor-language='de']", visible: :all)
+    end
   end
 
   describe "the same sheet for ideas" do
@@ -257,13 +533,15 @@ describe "Proposal sheet form", type: :request do
       expect(selector).not_to have_css("input[type='radio'][checked]", visible: :all)
       expect(selector).to have_css("label.projekt-label.js-map-change-feature-style[data-feature-color='#2e7d32']",
                                    text: "Green spaces")
+      expect(selector).to have_css("label", count: 1)
       expect(form).not_to have_css("select.js-user-resource-select-category")
     end
 
-    it "shows the preview as a tile of the idea list, without the place of the idea" do
+    it "shows the preview as a tile of the idea list, which draws the place like every card" do
       get new_idea_path
 
-      expect(form).to have_css(".js-sheet-preview[data-sheet-place='off'] li.resource-item.idea-list-item")
+      expect(form).to have_css(".js-sheet-preview li.resource-item.idea-list-item")
+      expect(form).not_to have_css("[data-sheet-place]")
     end
   end
 end

@@ -53,13 +53,20 @@ export default class extends Controller {
     const center = this.centerValue.length === 2 ? this.centerValue : DEFAULT_CENTER
     const zoom = this.zoomValue || DEFAULT_ZOOM
 
+    // The wheel and the fingers as on every map (custom/map_gestures.js).
+    const gestures = window.App.MapGestures
+
     this.map = L.map(this.element, {
-      scrollWheelZoom: false,
-      zoomControl: true,
+      gestureHandling: true,
+      ...(gestures ? { gestureHandlingOptions: gestures.leaflet() } : {}),
+      zoomControl: false,
       maxZoom: zoomLimits.MAX
     }).setView(center, zoom)
 
     window.App.MapTiles.standardLayer().addTo(this.map)
+
+    // Zoom knobs, credits and hints as on every other map (adm_map_controls.js).
+    window.App.MapDress.apply(this.element, this.map)
 
     L.heatLayer(this.coordinatesValue, HEAT_OPTIONS).addTo(this.map)
 

@@ -39,12 +39,32 @@ describe UserResourceFormErrors do
     expect(UserResourceFormErrors.new(proposal).to_h).to eq(title: sentence(:title_blank))
   end
 
+  it "asks for a title when a model only checks the length and the title is empty" do
+    proposal = build(:proposal, title: "")
+    proposal.errors.add(:title, :too_short, count: 4)
+
+    expect(UserResourceFormErrors.new(proposal).to_h).to eq(title: sentence(:title_blank))
+  end
+
+  it "asks a report for its category and its place" do
+    Setting["deficiency_reports.map_location_required"] = true
+    report = build(:deficiency_report, category: nil)
+    report.map_location = nil
+
+    expect(errors_of(report)).to eq(category: sentence(:category_blank), map: sentence(:map_blank))
+  end
+
+  it "says what is wrong with a link that leads to no video" do
+    errors = errors_of(build(:proposal, video_url: "not a video"))
+
+    expect(errors).to eq(video: sentence(:video_invalid))
+  end
+
   it "keeps the model's message for an error that has no sentence of its own" do
-    proposal = build(:proposal, video_url: "not a video")
+    proposal = build(:proposal)
+    proposal.errors.add(:video_url, :too_long, count: 5)
 
-    errors = errors_of(proposal)
-
-    expect(errors).to eq(video: proposal.errors[:video_url].first)
+    expect(UserResourceFormErrors.new(proposal).to_h).to eq(video: proposal.errors[:video_url].first)
   end
 
   it "collects what belongs to no field of the form" do
@@ -62,6 +82,9 @@ describe UserResourceFormErrors do
         title_blank: sentence(:title_blank),
         title_too_short: sentence(:title_too_short, count: 4),
         terms_accepted: sentence(:terms_accepted),
+        category_blank: sentence(:category_blank),
+        map_blank: sentence(:map_blank),
+        video_invalid: sentence(:video_invalid),
         general: sentence(:general)
       )
     end

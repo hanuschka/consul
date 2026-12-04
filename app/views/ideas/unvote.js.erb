@@ -1,1 +1,1 @@
-$("#<%= dom_id(@idea, :support) %>").replaceWith('<%= j render(Ideas::VotesComponent.new(@idea, card: params[:card].present?)) %>');
+$("#<%= dom_id(@idea, :support) %>").replaceWith('<%= j render(Ideas::VotesComponent.new(@idea, detail: params[:detail].present?)) %>');

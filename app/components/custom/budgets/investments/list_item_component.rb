@@ -3,19 +3,6 @@
 class Budgets::Investments::ListItemComponent < ApplicationComponent
   include Resources::PlaceOnCard
 
-  # The dot of a status pill. The word says it, the colour only helps.
-  STATUS_COLORS = {
-    submitted: "#5b6470", in_review: "#c98a04", counting: "#c98a04", feasible: "#2e7d32",
-    feasible_with_changes: "#2e7d32", unfeasible: "#b3261e", not_selected: "#5b6470"
-  }.freeze
-
-  # What the phase of the budget says about an investment the review has not closed.
-  PHASE_STATUS = {
-    "accepting" => :submitted, "valuating" => :in_review, "reviewing" => :in_review,
-    "reviewing_ballots" => :counting
-  }.freeze
-  UNDECIDED_STATUS = PHASE_STATUS.merge("selecting" => :in_review, "publishing_prices" => :not_selected).freeze
-
   attr_reader :budget_investment, :budget_investment_ids, :ballot
   delegate :management_controller?, to: :helpers
   delegate :budget, to: :budget_investment
@@ -36,8 +23,10 @@ class Budgets::Investments::ListItemComponent < ApplicationComponent
     }
   end
 
-  def sentiment
-    budget_investment.sentiment
+  # Where the review stands and the sentiment, as pills over the image; the detail page
+  # shows the same ones.
+  def pills
+    @pills ||= Resources::PillsComponent.new(resource: budget_investment)
   end
 
   # The topics stand in the text of the card, the image stays free.
@@ -56,26 +45,6 @@ class Budgets::Investments::ListItemComponent < ApplicationComponent
 
   def budget_investment_path
     helpers.url_for(budget_investment)
-  end
-
-  # Where the investment stands, as a pill over the image: the result of the review while the
-  # budget runs, the winners once it is finished.
-  def status
-    return @status if defined?(@status)
-
-    @status = winner? ? :winner : review_status
-  end
-
-  def status_text
-    t("custom.budgets.investments.statuses.card.#{status}")
-  end
-
-  def status_color
-    STATUS_COLORS[status]
-  end
-
-  def winner?
-    budget.finished? && budget_investment.winner?
   end
 
   def show_votes?
@@ -124,27 +93,6 @@ class Budgets::Investments::ListItemComponent < ApplicationComponent
       controller_name != "welcome" &&
       controller_name != "account"
   end
-
-  private
-
-    # The same cases the status note on the page of an investment tells in a sentence
-    # (budgets/investments/_investment_status_callout). A finished budget names its winners
-    # instead of repeating that an investment met the criteria.
-    def review_status
-      kind = budget.current_phase.kind
-
-      if budget_investment.feasible_with_changes? && !budget_investment.valuation_finished?
-        PHASE_STATUS[kind]
-      elsif budget_investment.feasible?
-        return if budget.finished?
-
-        budget_investment.feasible_with_changes? ? :feasible_with_changes : :feasible
-      elsif budget_investment.unfeasible?
-        :unfeasible
-      else
-        UNDECIDED_STATUS[kind]
-      end
-    end
 
   # def show_status_message?
   #   (

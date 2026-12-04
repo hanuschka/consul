@@ -31,11 +31,24 @@ en:
         reply_gate_html: "To reply, please %{sign_in} or %{sign_up}."
         reply_gate_sign_in: sign in
         reply_gate_sign_up: sign up
+      external_video:
+        from: "Video from %{provider}"
+        name: "Video"
+        load: "Accept and load video"
       detail:
         place: Place
         own_entry: Your entry
         edit: Edit
         retire: Withdraw
+        delete: Delete
+        administer: Administer
+        official_answer: Official answer
+        delete_confirmation: Do you really want to delete this entry?
+        comment_first: Comment
+        comments_count:
+          one: "%{count} comment"
+          other: "%{count} comments"
+        officer_notification: Notify the case officer about new comments
         following: Following
         flagged: You have reported this entry.
       cast_vote:

@@ -82,8 +82,10 @@
               </div>
 
               <div class="municipal-plan-location--map not-print">
-                <%= render Shared::MapComponent.new(
-                  mappable: @municipal_plan,
+                <%= render ResourcePage::PlaceComponent.new(
+                  resource: @municipal_plan,
+                  framed: false,
+                  heading: false,
                   features: map_location.features_json_data
                 ) %>
               </div>

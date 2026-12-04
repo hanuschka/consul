@@ -45,6 +45,9 @@
           $iframe.attr('src', $iframe.attr('data-src'));
 
           $(this).closest('.iframe-explainer').hide();
+
+          // The button is gone with its note: the keyboard goes on in what it loaded.
+          $iframe.trigger('focus');
         });
       }
     }

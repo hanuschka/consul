@@ -102,14 +102,9 @@
     selectCategory: function(categoryId, shouldScroll) {
       var categorySelectElement = document.querySelector(".js-user-resource-select-category");
 
-      // The sheet form offers the categories of an idea as chips.
+      // The sheet form offers the categories of an idea or a report as chips.
       if (!categorySelectElement) {
-        var categoryChip = document.querySelector("#idea_category_selector input[type='radio'][value='" + categoryId + "'] + label");
-
-        if (categoryChip) {
-          categoryChip.click();
-          this.highlightAndScrollToContentCard(categoryChip.closest("#idea_category_selector"), shouldScroll);
-        }
+        this.clickChoiceChip(".js-sheet-category-choice", categoryId, shouldScroll);
 
         return;
       }
@@ -264,10 +259,17 @@
     },
 
     selectImplementationPerformer: function(implementationPerformer, shouldScroll) {
-      var implementationPerformerElement = document.querySelector(".js-implementation-performer-select");
-      implementationPerformerElement.value = implementationPerformer;
-      implementationPerformerElement.dispatchEvent(new Event("change", { bubbles: true }));
-      this.highlightAndScrollToContentCard(implementationPerformerElement, shouldScroll);
+      this.clickChoiceChip(".js-implementation-performer-choice", implementationPerformer, shouldScroll);
+    },
+
+    // A choice of the sheet form is a group of chips: the label of the value is clicked.
+    clickChoiceChip: function(groupSelector, value, shouldScroll) {
+      var chip = document.querySelector(groupSelector + " input[type='radio'][value='" + value + "'] + label");
+
+      if (chip) {
+        chip.click();
+        this.highlightAndScrollToContentCard(chip.closest(groupSelector), shouldScroll);
+      }
     },
 
     updateImplementaionContribution: function(implementationContribution, shouldScroll) {

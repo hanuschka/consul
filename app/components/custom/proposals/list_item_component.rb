@@ -8,7 +8,6 @@ class Proposals::ListItemComponent < ApplicationComponent
 
   def initialize(proposal:, voted: nil, proposal_ids: nil)
     @proposal = proposal
-    @sentiment = proposal.sentiment
     @voted = voted
     @proposal_ids = proposal_ids
   end
@@ -23,8 +22,13 @@ class Proposals::ListItemComponent < ApplicationComponent
     }
   end
 
-  # Where the phase offers it. The sentiment stands in the header of the card,
-  # a card without one renders no header.
+  # The sentiment stands in the header of the card, a card without one renders no header.
+  # The detail page shows the same pill.
+  def pills
+    @pills ||= Resources::PillsComponent.new(resource: proposal)
+  end
+
+  # Where the phase offers it.
   def show_follow_icon?
     helpers.resource_follow_icon_visible?(proposal)
   end

@@ -13,17 +13,9 @@ describe Ideas::VotesComponent, type: :component do
     idea.update_column(:cached_votes_up, 5)
   end
 
-  it "keeps its own look on the page of an idea" do
-    render_inline(Ideas::VotesComponent.new(idea))
-
-    expect(page).to have_css("#support_idea_#{idea.id}.supports.idea .progress")
-    expect(page).to have_css(".supports.idea button.button-support")
-    expect(page).not_to have_css(".supports.-counter")
-  end
-
   describe "on a card" do
     def render_card
-      render_inline(Ideas::VotesComponent.new(idea, card: true))
+      render_inline(Ideas::VotesComponent.new(idea))
     end
 
     it "says how far the support has come and offers one button" do
@@ -37,7 +29,6 @@ describe Ideas::VotesComponent, type: :component do
       expect(page).to have_css(".dt-support-quorum--words strong", text: "5")
       expect(page).to have_css("form[data-remote='true'][action*='/ideas/#{idea.id}'][action*='/vote'] " \
                                "button.dt-support-button.js-support-button", text: I18n.t("ideas.support"))
-      expect(page).to have_css("input[type='hidden'][name='card'][value='true']", visible: :all)
       expect(page).not_to have_css(".dt-support-button--count")
       expect(page).not_to have_css(".dt-support-total")
       expect(page).not_to have_css(".button-support")
@@ -54,7 +45,6 @@ describe Ideas::VotesComponent, type: :component do
                                "button.dt-support-button.-voted")
       expect(page).to have_css(".dt-support-button--label.-state", text: text("supported"))
       expect(page).to have_css(".dt-support-button--label.-undo[aria-hidden='true']", text: text("unsupport"))
-      expect(page).to have_css("input[type='hidden'][name='card'][value='true']", visible: :all)
       expect(page).to have_css(".dt-support-row .dt-support-share button[aria-expanded='false']")
       expect(page).to have_css(".dt-support-share--panel[hidden] .ssb-icon", visible: :all, minimum: 5)
     end
@@ -80,6 +70,19 @@ describe Ideas::VotesComponent, type: :component do
                                text: I18n.t("ideas.support"))
       expect(page).to have_css(".dt-support-quorum--bar[aria-valuenow='5']")
       expect(page).not_to have_css("form")
+    end
+  end
+
+  describe "on the detail page" do
+    it "leaves the sharing to the side column and keeps the page in the answer" do
+      idea.vote_by(voter: user, vote: "yes")
+      idea.update_column(:cached_votes_up, 5)
+
+      render_inline(Ideas::VotesComponent.new(idea, detail: true))
+
+      expect(page).to have_css(".supports.-counter.-voted button.dt-support-button.-voted")
+      expect(page).to have_css("input[type='hidden'][name='detail'][value='true']", visible: :all)
+      expect(page).not_to have_css(".dt-support-share")
     end
   end
 end

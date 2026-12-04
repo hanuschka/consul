@@ -12,134 +12,95 @@
 <% content_for :canonical do %>
   <%= render "shared/canonical", href: deficiency_report_url(@deficiency_report) %>
 <% end %>
+<% comments_shown = deficiency_reports_feature?("enable_comments") %>
 
-<main>
-  <div class="resource-page">
-    <div class="flex-layout">
-      <div class='main-column'>
-        <%= back_link_to(deficiency_reports_path) %>
+<%= render ResourcePage::DetailComponent.new(resource: @deficiency_report) do |detail| %>
+  <% detail.with_intro do %>
+    <%= resources_back_link(fallback_path: deficiency_reports_path, list_name: deficiency_reports_feature_name) %>
 
-        <div class="common-page-description">
-          <%= render_custom_block("deficiency_report_show_welcome_text") %>
-        </div>
-      </div>
-      <div class="sidebar-placeholder"></div>
+    <div class="common-page-description">
+      <%= render_custom_block("deficiency_report_show_welcome_text") %>
     </div>
+  <% end %>
 
-    <div class="flex-layout">
-      <div class="main-column">
-        <% if @deficiency_report.official_answer.present? ||
-              @deficiency_report.official_answer_documents.attached? %>
-          <div class="resource-page--description new-card main-content-card -full-bleed-on-phone" style="background-color:#E3FCE7">
-            <h3><%= t("custom.deficiency_reports.show.official_answer.title") %></h3>
-            <%= AdminWYSIWYGSanitizer.new.sanitize(@deficiency_report.official_answer) %>
-            <% if @deficiency_report.official_answer_documents.attached? %>
-              <ul class="deficiency-report-official-answer--documents">
-                <% @deficiency_report.official_answer_documents.each do |attachment| %>
-                  <li>
-                    <%= link_to attachment.filename.to_s,
-                          rails_blob_path(attachment, disposition: "attachment"), target: :blank %>
-                  </li>
-                <% end %>
-              </ul>
-            <% end %>
-          </div>
-        <% end %>
+  <%= render ResourcePage::OfficialAnswerComponent.new(resource: @deficiency_report) %>
 
-        <%= render ResourcePage::BannerComponent.new(resource: @deficiency_report) %>
+  <%= render ResourcePage::SheetComponent.new(
+    resource: @deficiency_report,
+    date: @deficiency_report.created_at,
+    author_in_side: true,
+    video: deficiency_reports_feature?("external_video"),
+    place: @deficiency_report.map_location.present?,
+    map_options: { features: @deficiency_report.map_location&.features_json_data },
+    comments: comments_shown
+  ) do |sheet| %>
+    <% if @deficiency_report.category.present? %>
+      <% sheet.with_kicker do %>
+        <%= render Resources::CategoryComponent.new(resource: @deficiency_report) %>
+      <% end %>
+    <% end %>
 
-        <div class="resource-page--description new-card main-content-card -full-bleed-on-phone">
-          <%= auto_link_already_sanitized_html wysiwyg(@deficiency_report.description) %>
-        </div>
+    <%= auto_link_already_sanitized_html wysiwyg(@deficiency_report.description) %>
+  <% end %>
 
-        <% if @deficiency_report.map_location.present? %>
-          <div class="margin-bottom not-print">
-            <%= render Shared::MapComponent.new(
-              mappable: @deficiency_report,
-              features: @deficiency_report.map_location.features_json_data
-            ) %>
-          </div>
-        <% end %>
-
-        <div id="comments" class="footer-anchor">
-        </div>
-
-        <% if deficiency_reports_feature?('enable_comments') %>
-          <%= render Shared::NewCommentsComponent.new(@deficiency_report, @comment_tree) %>
-        <% end %>
-
-        <% if @deficiency_report.milestones.any? %>
-          <div class="proposal-resources-section">
-            <%= render Shared::MilestonesComponent.new(milestones: @deficiency_report.milestones, milestoneable: @deficiency_report) %>
-          </div>
-        <% end %>
-
-      </div>
-
-      <aside class="sidebar">
-        <%= render Sidebar::ResourceAuthorComponent.new(resource: @deficiency_report) %>
-
-        <% if deficiency_reports_feature?("allow_voting") %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("custom.deficiency_reports.show.sidebar.vote"), icon_name: "thumbs-up")) do %>
-            <div id="<%= dom_id(@deficiency_report) %>_votes">
-              <%= render "deficiency_reports/votes", deficiency_report: @deficiency_report %>
-            </div>
-          <% end %>
-        <% end %>
-
-        <% if feature?(:allow_attached_documents) && @deficiency_report.documents.present? %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("documents.title"), icon_name: "file")) do |c| %>
-            <%= render(Sidebar::DocumentListComponent.new(documents: @deficiency_report.documents)) %>
-          <% end %>
-        <% end %>
-
-        <% if @deficiency_report.video_url.present? %>
-          <%= render(Shared::SidebarCardComponent.new(title: t("custom.deficiency_reports.show.video.title"), icon_name: "video")) do %>
-            <div class="video-link">
-              <%= sanitize_and_auto_link @deficiency_report.video_url %>
-            </div>
-          <% end %>
-        <% end %>
-
-        <% if current_user&.administrator? %>
-          <%= render(Shared::SidebarCardComponent.new(
-            title: t("custom.deficiency_reports.show.officer_notification_title"),
-            icon_name: "envelope")) do |c| %>
-            <%= render Admin::LivesubmitCheckbox::Component.new(
-              url: notify_officer_about_new_comments_deficiency_report_path(@deficiency_report),
-              resource_name: "deficiency_report",
-              attribute_name: "notify_officer_about_new_comments",
-              record_id: @deficiency_report.id,
-              current_value: @deficiency_report.notify_officer_about_new_comments
-            ) %>
-          <% end %>
-        <% end %>
-
-        <% if current_user == @deficiency_report.author && can?(:destroy, @deficiency_report) %>
-          <%= render(Shared::SidebarCardComponent.new(
-            title: t("custom.deficiency_reports.show.author_actions.title"),
-            icon_name: "user-edit")) do |c| %>
-            <%= render "deficiency_reports/author_actions", deficiency_report: @deficiency_report %>
-          <% end %>
-        <% end %>
-
-        <% if can?(:edit, @deficiency_report) || can?(:audits, @deficiency_report) %>
-          <%= render(Shared::SidebarCardComponent.new(
-            title: t("custom.deficiency_reports.show.admin_actions.title"),
-            icon_name: "user-edit")) do |c| %>
-              <%= link_to "Administrieren", adm_deficiency_reports_deficiency_report_path(@deficiency_report), class: "button hollow alert" %>
-          <% end %>
-        <% end %>
-
-        <%= render(Shared::SidebarCardComponent.new(title: t("proposals.show.share"), icon_name: "share")) do |c| %>
-          <%= render "shared/social_share",
-            share_title: t("proposals.show.share"),
-            title: @deficiency_report.title,
-            url: deficiency_report_url(@deficiency_report),
-            description: @deficiency_report.title,
-            mobile: @deficiency_report.title %>
-        <% end %>
-      </aside>
-    </div>
+  <div id="comments" class="footer-anchor">
   </div>
-</main>
+
+  <div class="proposal-resources-sections">
+    <% if @deficiency_report.milestones.any? %>
+      <div class="proposal-resources-section">
+        <%= render Shared::MilestonesComponent.new(milestones: @deficiency_report.milestones, milestoneable: @deficiency_report) %>
+      </div>
+    <% end %>
+
+    <% if comments_shown %>
+      <div class="proposal-resources-section">
+        <%= render Shared::NewCommentsComponent.new(@deficiency_report, @comment_tree) %>
+      </div>
+    <% end %>
+  </div>
+
+  <% detail.with_aside(
+    resource: @deficiency_report,
+    date: @deficiency_report.created_at,
+    support_title: t("custom.deficiency_reports.show.sidebar.vote"),
+    share: { title: @deficiency_report.title, url: deficiency_report_url(@deficiency_report),
+             description: @deficiency_report.title, mobile: @deficiency_report.title },
+    documents: deficiency_reports_feature?("document_upload"),
+    video_link: false
+  ) do |aside| %>
+    <% if deficiency_reports_feature?("allow_voting") %>
+      <% aside.with_support do %>
+        <div id="<%= dom_id(@deficiency_report) %>_votes">
+          <%= render DeficiencyReports::VotesComponent.new(@deficiency_report, card: true) %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if current_user.present? && current_user == @deficiency_report.author && can?(:destroy, @deficiency_report) %>
+      <% aside.with_own_link(url: deficiency_report_path(@deficiency_report), text: t("custom.shared.detail.delete"),
+                             quiet: true, method: :delete,
+                             data: { confirm: t("custom.shared.detail.delete_confirmation") }) %>
+    <% end %>
+
+    <% if can?(:edit, @deficiency_report) || can?(:audits, @deficiency_report) || current_user&.administrator? %>
+      <% aside.with_admin do %>
+        <% if can?(:edit, @deficiency_report) || can?(:audits, @deficiency_report) %>
+          <%= link_to t("custom.shared.detail.administer"),
+                      adm_deficiency_reports_deficiency_report_path(@deficiency_report),
+                      class: "dt-detail-button" %>
+        <% end %>
+        <% if current_user&.administrator? %>
+          <p class="dt-detail-admin--label"><%= t("custom.shared.detail.officer_notification") %></p>
+          <%= render Admin::LivesubmitCheckbox::Component.new(
+            url: notify_officer_about_new_comments_deficiency_report_path(@deficiency_report),
+            resource_name: "deficiency_report",
+            attribute_name: "notify_officer_about_new_comments",
+            record_id: @deficiency_report.id,
+            current_value: @deficiency_report.notify_officer_about_new_comments
+          ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

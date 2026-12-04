@@ -6,7 +6,7 @@
   // card, one drop zone per upload field and the error line at each field.
   // Every sentence comes from the server (data-sheet-texts).
   App.UserResourcesSheetForm = {
-    FIELD_ORDER: ["title", "description", "labels", "sentiment", "terms"],
+    FIELD_ORDER: ["title", "description", "labels", "sentiment", "category", "map", "terms"],
     DESKTOP_QUERY: "(min-width: 851px)",
     SCROLLED_AFTER: 80,
     PREVIEW_LENGTH: 150,
@@ -43,6 +43,7 @@
       this.bindChecklist();
       this.bindSide();
       this.bindOtherFields();
+      this.bindVideo();
       this.bindPlace();
       this.bindDocument();
 
@@ -178,10 +179,10 @@
       return holder.textContent.replace(/\s+/g, " ").trim();
     },
 
-    // --- Topics, sentiment, consent --------------------------------------
+    // --- Topics, sentiment, category, consent ----------------------------
 
     bindChoices: function() {
-      ["labels", "sentiment", "terms"].forEach((name) => {
+      ["labels", "sentiment", "category", "terms"].forEach((name) => {
         const wrapper = this.field(name);
 
         if (wrapper) {
@@ -192,19 +193,82 @@
         }
       });
 
-      // The category of an idea: one chip to choose, the mark follows the choice.
-      const categories = this.root.querySelector("#idea_category_selector");
+      // Every choice of chips (category, subcategory, who carries it out): the
+      // mark follows the choice, a category can warn, a subcategory belongs to
+      // its category and a choice can bring in a field of its own.
+      this.root.querySelectorAll(".js-sheet-choice-chips").forEach((group) => {
+        group.addEventListener("change", (event) => {
+          this.markChosenChips(group);
 
-      if (categories) {
-        categories.addEventListener("change", () => {
-          categories.querySelectorAll("label").forEach((label) => {
-            const input = document.getElementById(label.htmlFor);
+          if (event.target.dataset.warningPopup) {
+            this.openWarning(event.target.dataset.warningPopup);
+          }
 
-            label.classList.toggle("marked", Boolean(input && input.checked));
-          });
-          this.refresh();
+          this.refreshDependentChoices();
         });
+      });
+
+      this.refreshDependentChoices();
+    },
+
+    markChosenChips: function(group) {
+      group.querySelectorAll("label").forEach((label) => {
+        const input = document.getElementById(label.htmlFor);
+
+        label.classList.toggle("marked", Boolean(input && input.checked));
+      });
+    },
+
+    openWarning: function(id) {
+      const popup = document.getElementById(id);
+
+      if (popup && window.jQuery && jQuery(popup).foundation) {
+        jQuery(popup).foundation("open");
       }
+    },
+
+    refreshDependentChoices: function() {
+      this.refreshSubcategories();
+
+      this.root.querySelectorAll(".js-sheet-reveal[data-reveal-when]").forEach((part) => {
+        const trigger = document.getElementById(part.dataset.revealWhen);
+
+        part.hidden = !(trigger && trigger.checked);
+      });
+    },
+
+    // A report offers only the subcategories of the category it is in; a
+    // subcategory of another category is let go.
+    refreshSubcategories: function() {
+      const group = this.root.querySelector(".js-sheet-subcategories");
+
+      if (!group) {
+        return;
+      }
+
+      const category = this.root.querySelector('[data-sheet-field="category"] input:checked');
+      let offered = 0;
+
+      group.querySelectorAll("input[type=radio]").forEach((input) => {
+        const label = group.querySelector('label[for="' + input.id + '"]');
+        const fits = Boolean(category) && input.dataset.categoryId === category.value;
+
+        input.hidden = !fits;
+        input.disabled = !fits;
+
+        if (label) {
+          label.hidden = !fits;
+        }
+
+        if (!fits && input.checked) {
+          input.checked = false;
+        }
+
+        offered += fits ? 1 : 0;
+      });
+
+      group.hidden = offered === 0;
+      this.markChosenChips(group);
     },
 
     checkedIn: function(name) {
@@ -233,6 +297,92 @@
       });
     },
 
+    // --- Video -----------------------------------------------------------
+
+    // The link is entered inside the frame and, once added, stands there as a
+    // chip like a document does. The link field stays the one that is sent, so
+    // a link that was typed but never added still arrives. Nothing is asked of
+    // YouTube or Vimeo.
+    bindVideo: function() {
+      this.video = this.field("video");
+      this.videoInput = this.video ? this.video.querySelector(".js-sheet-video-input") : null;
+
+      if (!this.videoInput) {
+        return;
+      }
+
+      this.video.querySelector(".js-sheet-video-add").addEventListener("click", () => this.addVideo());
+      this.video.querySelector(".js-sheet-video-remove").addEventListener("click", () => this.removeVideo());
+
+      // Enter adds the video instead of sending the whole form.
+      this.videoInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          this.addVideo();
+        }
+      });
+    },
+
+    // Which provider a link belongs to, by the patterns of the model's own check.
+    videoProvider: function(link) {
+      const patterns = this.texts.video.patterns;
+
+      return ["vimeo", "youtube"].find((name) => new RegExp(patterns[name]).test(link)) || null;
+    },
+
+    // Only a web address becomes a link to follow: the check of the model also
+    // lets other kinds of addresses through.
+    videoAddress: function(link) {
+      const full = /^[a-z][a-z0-9+.-]*:/i.test(link) ? link : "https://" + link;
+
+      return /^https?:\/\//i.test(full) ? full : null;
+    },
+
+    addVideo: function() {
+      const link = this.videoInput.value.trim();
+      const provider = this.videoProvider(link);
+
+      // Nothing entered yet: the button leads into the field.
+      if (link === "") {
+        this.videoInput.focus();
+        return;
+      }
+
+      if (!provider) {
+        this.setError("video", this.texts.errors.video_invalid);
+        this.videoInput.focus();
+        return;
+      }
+
+      const watch = this.video.querySelector(".js-sheet-video-watch");
+      const address = this.videoAddress(link);
+
+      this.clearError("video");
+      this.videoInput.value = link;
+      this.video.querySelector(".js-sheet-video-provider").textContent = this.texts.video.names[provider];
+      this.video.querySelector(".js-sheet-video-link").textContent =
+        link.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "");
+      watch.hidden = !address;
+      watch.setAttribute("href", address || "#");
+      this.video.classList.add("dt-has-video");
+      this.sayVideo(this.fill(this.texts.video.added, { name: this.texts.video.names[provider] }));
+
+      // The button is gone now; the focus goes on to what took its place.
+      (address ? watch : this.video.querySelector(".js-sheet-video-remove")).focus();
+    },
+
+    removeVideo: function() {
+      this.videoInput.value = "";
+      this.video.classList.remove("dt-has-video");
+      this.clearError("video");
+      this.sayVideo(this.texts.video.removed);
+      this.videoInput.focus();
+    },
+
+    sayVideo: function(text) {
+      this.video.querySelector(".js-sheet-video-status").textContent = text;
+    },
+
     // --- Image -----------------------------------------------------------
 
     bindImage: function() {
@@ -245,9 +395,14 @@
       this.uploader = this.image.querySelector(".js-direct-image-upload");
       this.imageInput = this.image.querySelector(".js-direct-image-upload--input");
       this.imageChosen = this.image.classList.contains("dt-has-image");
+      this.storedImage = this.storedImageId() && this.imageChosen ? {
+        url: this.image.querySelector(".js-sheet-image-large").getAttribute("src"),
+        name: this.image.querySelector(".js-sheet-image-name").textContent
+      } : null;
 
       $(this.image).on("fileuploaddone", (event, data) => {
         this.imageChosen = true;
+        this.markStoredImage(false);
         this.image.querySelector(".js-sheet-image-large").src = data.result.attachment_url;
         this.image.querySelector(".js-sheet-image-name").textContent = data.result.filename;
         this.image.classList.add("dt-has-image");
@@ -259,10 +414,20 @@
       $(this.image).on("fileuploadfail", (event, data) => {
         const response = data.jqXHR && data.jqXHR.responseJSON;
 
-        // A failed upload leaves no image behind: the uploader forgets a freshly
-        // chosen one, and the server has already dropped a stored one.
-        this.imageChosen = false;
-        this.image.classList.remove("dt-has-image");
+        // A failed upload changes nothing on the server. The uploader forgets a
+        // freshly chosen image; a stored one still stands and is shown again.
+        this.image.classList.remove("dt-replacing");
+
+        if (this.storedImageStands()) {
+          this.image.querySelector(".js-sheet-image-large").src = this.storedImage.url;
+          this.image.querySelector(".js-sheet-image-name").textContent = this.storedImage.name;
+          this.imageChosen = true;
+          this.image.classList.add("dt-has-image");
+        } else {
+          this.imageChosen = false;
+          this.image.classList.remove("dt-has-image");
+        }
+
         this.setError("image", (response && response.errors) || this.texts.errors.general);
         this.refresh();
       });
@@ -356,6 +521,40 @@
       $(this.imageInput).fileupload("add", { files: [file] });
     },
 
+    // The server keeps a stored image until the form is saved, so the form says
+    // itself what becomes of it. Cocoon's own mark sits next to its link, which
+    // an upload replaces: the mark is set here, wherever it is.
+    storedImageId: function() {
+      const id = this.uploader.querySelector(".js-direct-image-upload--id");
+
+      return id && id.value ? id : null;
+    },
+
+    markStoredImage: function(remove) {
+      const id = this.storedImageId();
+
+      if (!id) {
+        return;
+      }
+
+      let mark = this.uploader.querySelector("input[name$='[_destroy]']");
+
+      if (!mark) {
+        mark = document.createElement("input");
+        mark.type = "hidden";
+        mark.name = id.name.replace(/\[id\]$/, "[_destroy]");
+        id.after(mark);
+      }
+
+      mark.value = remove ? "1" : "0";
+    },
+
+    storedImageStands: function() {
+      const mark = this.uploader.querySelector("input[name$='[_destroy]']");
+
+      return Boolean(this.storedImage && this.storedImageId() && !(mark && mark.value === "1"));
+    },
+
     // A stored image is marked for removal by cocoon, a freshly uploaded one by
     // the uploader. The "dynamic" link of an empty uploader would take the file
     // input out of the page, so it is never followed.
@@ -366,6 +565,7 @@
         removeLink.click();
       }
 
+      this.markStoredImage(true);
       this.uploader.querySelector(".js-direct-image-upload--cached-attachment").value = "";
       this.imageChosen = false;
       this.image.classList.remove("dt-has-image");
@@ -632,6 +832,8 @@
         return this.titleValue().length >= Math.max(this.texts.title_min_length, 1);
       case "description":
         return this.descriptionText() !== "";
+      case "map":
+        return this.placeSet();
       default:
         return this.checkedIn(name);
       }
@@ -753,7 +955,7 @@
       this.previewImage(preview);
     },
 
-    // An idea card names the category of the idea above its title.
+    // The card of an idea or a report names its category above the title.
     previewCategory: function(preview) {
       const line = preview.querySelector(".js-sheet-preview-category");
 
@@ -761,10 +963,15 @@
         return;
       }
 
-      const input = this.root.querySelector("#idea_category_selector input:checked");
-      const label = input && this.root.querySelector('label[for="' + input.id + '"]');
+      const label = this.chosenCategory();
 
       line.textContent = label ? label.textContent.trim() : "";
+    },
+
+    chosenCategory: function() {
+      const input = this.root.querySelector('[data-sheet-field="category"] input:checked');
+
+      return input ? this.root.querySelector('label[for="' + input.id + '"]') : null;
     },
 
     previewText: function(element, text, barWidths) {
@@ -886,7 +1093,7 @@
       }
 
       const source = this.imageChosen ? this.image.querySelector(".js-sheet-image-large").src : "";
-      const place = preview.dataset.sheetPlace === "off" ? null : this.previewPlace();
+      const place = this.previewPlace();
       const shown = [source, place ? place.key : ""].join("|");
 
       if (frame.dataset.sheetShown !== shown) {
@@ -934,7 +1141,8 @@
     },
 
     // The marker on the crop follows the choices in the form the way the
-    // marker in the map does: colour of the sentiment, symbol of the label.
+    // marker in the map does: colour of the sentiment, symbol of the label,
+    // or both from the category of an idea or a report.
     previewPin: function(frame) {
       const pin = frame.querySelector(".resource-image--map-pin");
 
@@ -943,9 +1151,12 @@
       }
 
       const sentiment = this.chosenSentiment();
-      const color = (sentiment && sentiment.dataset.featureColor) || "";
+      const category = this.chosenCategory();
+      const color = (sentiment && sentiment.dataset.featureColor) ||
+        (category && category.dataset.featureColor) || "";
       const icons = this.chosenLabels().map((label) => label.dataset.featureIconName || "circle");
-      const icon = icons.length === 1 ? icons[0] : (icons.length > 1 ? "tags" : "circle");
+      const fallback = (category && category.dataset.featureIconName) || "circle";
+      const icon = icons.length === 1 ? icons[0] : (icons.length > 1 ? "tags" : fallback);
       const shown = color + "|" + icon;
 
       if (pin.dataset.sheetShown !== shown) {
@@ -975,7 +1186,10 @@
 
       const later = () => {
         clearTimeout(this.placeTimer);
-        this.placeTimer = setTimeout(() => this.refreshPreview(), this.MAP_DELAY);
+        this.placeTimer = setTimeout(() => {
+          this.revalidate("map");
+          this.refresh();
+        }, this.MAP_DELAY);
       };
 
       ["pointerup", "keyup"].forEach((type) => this.placeMap.addEventListener(type, later));
@@ -986,6 +1200,13 @@
       }
 
       later();
+    },
+
+    // A place counts once something stands on the map, a pin or a drawing. The
+    // latitude says nothing: it holds the middle of the map from the start, and
+    // the server drops a place without anything drawn (Mappable).
+    placeSet: function() {
+      return Boolean(this.placeInput && this.placeCenter());
     },
 
     // What the preview tile shows of the place, or nothing where there is no
@@ -1185,6 +1406,11 @@
         }
       });
 
+      // A link that was typed but not added is checked here at the latest.
+      if (this.videoInput && this.videoInput.value.trim() !== "" && !this.videoProvider(this.videoInput.value.trim())) {
+        found.video = messages.video_invalid;
+      }
+
       return found;
     },
 
@@ -1268,11 +1494,14 @@
       case "description":
         return { holder: wrapper, marked: this.editor ? this.editor.ui.view.element : this.description, described: null };
       case "labels":
-      case "sentiment": {
-        const group = wrapper.querySelector("[role=group]");
+      case "sentiment":
+      case "category": {
+        const group = wrapper.querySelector("[role=group], [role=radiogroup]");
 
         return { holder: group, marked: group, described: group };
       }
+      case "map":
+        return { holder: wrapper, marked: this.placeMap || null, described: null };
       case "terms":
         return {
           holder: wrapper,

@@ -23,8 +23,8 @@ class DirectUpload
       @relation = if @resource.respond_to?(:images) &&
                      ((@attachment.present? && !@attachment.content_type.match(/pdf/)) || @cached_attachment.present?)
                     @resource.images.send("build", relation_attributtes)
-                  elsif @resource.class.reflections[@resource_relation].macro == :has_one
-                    @resource.send("build_#{resource_relation}", relation_attributtes)
+                  elsif relation_reflection.macro == :has_one
+                    build_single_relation
                   else
                     @resource.send(@resource_relation).build(relation_attributtes)
                   end
@@ -43,6 +43,24 @@ class DirectUpload
   end
 
   private
+
+    def relation_reflection
+      @resource.class.reflections[@resource_relation]
+    end
+
+    # Building through the association of a stored record deletes the file that record
+    # holds at once (has_one, dependent: :destroy): long before the form is saved, and for
+    # good when the upload fails or the form is left. The upload for a stored record is
+    # therefore built next to it, saving the form puts it in place.
+    def build_single_relation
+      owner = relation_reflection.options[:as]
+
+      if @resource.persisted? && owner.present?
+        relation_reflection.klass.new({ owner => @resource }.merge(relation_attributtes))
+      else
+        @resource.send("build_#{resource_relation}", relation_attributtes)
+      end
+    end
 
     def parent_resource_attachment_validations
       @relation.valid?

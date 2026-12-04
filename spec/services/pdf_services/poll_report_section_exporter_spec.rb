@@ -63,4 +63,16 @@ describe PdfServices::PollReportSectionExporter do
       expect(text).to include("Empty section")
     end
   end
+
+  describe "characters beyond Western European" do
+    let(:report) { { "title" => "Bericht → Отчёт 😀", "content" => "<p>Pfeil → Кириллица „Grüße“ ß 😀</p>" } }
+
+    it "prints arrows, Cyrillic and German typography and leaves out emoji" do
+      text = pdf_text(described_class.new(poll, report).call)
+
+      expect(text).to include "Bericht → Отчёт"
+      expect(text).to include "Pfeil → Кириллица „Grüße“ ß"
+      expect(text).not_to include "😀"
+    end
+  end
 end

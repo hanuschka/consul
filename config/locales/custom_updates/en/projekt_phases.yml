@@ -69,6 +69,7 @@ en:
         first: "First proposal"
       cta:
         title: Participation
+        deadline_html: "You can take part until <strong>%{date}</strong>."
         voting_phase: Take part in the poll
         question_phase: Take part in the short survey
         budget_phase: Participate now

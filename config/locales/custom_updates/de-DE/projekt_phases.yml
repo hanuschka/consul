@@ -69,6 +69,7 @@ de:
         first: "Erster Vorschlag"
       cta:
         title: Beteiligung
+        deadline_html: "Noch bis <strong>%{date}</strong> können Sie mitmachen."
         voting_phase: An Abstimmung teilnehmen
         question_phase: An Kurzumfrage teilnehmen
         budget_phase: Jetzt mitmachen

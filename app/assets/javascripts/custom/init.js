@@ -52,6 +52,7 @@
       App.NotifyReviewers.initialize();
       App.LoaderSpinner.initialize();
       App.AccountUsernameEditComponent.initialize();
+      App.AccountPage.initialize();
       App.UserResourcesSheetForm.initialize();
       App.ResourceImageMap.initialize();
       App.MapCredits.initialize();

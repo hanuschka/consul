@@ -148,6 +148,7 @@ de:
             people: Wer so gewählt hat
             none: Zu dieser Antwort liegen keine weiteren Angaben vor.
         questions_heading: Fragen
+        no_questions: Zu dieser Abstimmung gibt es noch keine Fragen.
         manage:
           title: Verwaltung
           public:

@@ -36,6 +36,15 @@
 
   <%= render "polls/detail_access" %>
 
+  <%# A poll without questions has no step line, no back and next and nothing to close:
+      one line says so, unless the card of the ended poll already stands above. %>
+  <% if @questions.empty? %>
+    <% unless @poll.expired? %>
+      <div class="dt-poll-access -no-questions">
+        <p class="dt-poll-access--text"><%= t("custom.polls.detail.no_questions") %></p>
+      </div>
+    <% end %>
+  <% else %>
   <%# The questions are h3: this heading, read out only, stands between them and the h1. %>
   <h2 class="show-for-sr"><%= t("custom.polls.detail.questions_heading") %></h2>
 
@@ -115,6 +124,7 @@
       <% end %>
     <% end %>
   </div>
+  <% end %>
 
   <% @questions.each do |question| %>
     <% question.question_answers.each do |answer| %>

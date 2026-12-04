@@ -24,9 +24,11 @@ class AccountController < ApplicationController
     if @account.update(account_params)
       respond_to do |format|
         format.html do
-          redirect_to account_path, notice: t("flash.actions.save_changes.notice")
+          redirect_to account_path(view: account_view_param),
+                      notice: account_message || t("flash.actions.save_changes.notice")
         end
         format.js do
+          @account_message = account_message
           render
         end
       end
@@ -84,7 +86,7 @@ class AccountController < ApplicationController
   def disconnect_identity
     current_user.identities.where(provider: params[:provider]).destroy_all
 
-    redirect_to account_path, notice: t("custom.account.connected_accounts.disconnected")
+    redirect_to account_path(view: "settings"), notice: t("custom.account.connected_accounts.disconnected")
   end
 
   private
@@ -100,6 +102,27 @@ class AccountController < ApplicationController
         else
           current_user.notifications.unread
         end
+      @unread_notifications_count = current_user.notifications.where(read_at: nil).count
+      @read_notifications_count = current_user.notifications.where.not(read_at: nil).count
+      @account_view = account_view_param == "settings" ? :settings : :overview
+    end
+
+    # "Mein Konto" has two views: the overview and the settings.
+    def account_view_param
+      "settings" if params[:view] == "settings"
+    end
+
+    # What a changed picture answers; the switches answer in their own row (account_page.js).
+    def account_message
+      changes = params[:account] || {}
+
+      if changes[:background_image].present?
+        t("custom.account.show.feedback.background_saved")
+      elsif changes.dig(:image_attributes, :_destroy).to_s == "1"
+        t("custom.account.show.feedback.avatar_removed")
+      elsif changes[:image_attributes].present?
+        t("custom.account.show.feedback.avatar_saved")
+      end
     end
 
     def account_page_template

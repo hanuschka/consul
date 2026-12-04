@@ -119,29 +119,6 @@
   }
 }
 
-// Overview sidebar
-#offers-sidebar {
-  // The shared light grey of the filter labels only reaches 3.6:1 on white.
-  .sidebar-filter-checkbox label {
-    color: #595959;
-  }
-
-  // Full-width button between the information card and the filter cards.
-  .offers-reset-filters {
-    margin: 0 0 1rem;
-
-    .button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      margin: 0;
-      text-decoration: none;
-    }
-  }
-}
-
 // Detail page (ResourcePage::DetailComponent, see resource_page/detail.scss). The map only
 // shows where the offer takes place; nobody looks up another address on it, not even in
 // the larger view.

@@ -43,8 +43,10 @@
     };
   }
 
+  // The open larger view of a map whose buttons the keyboard reaches (keyboard_controls
+  // of Shared::MapComponent), wherever it stands: detail page, side column of a project.
   function expandedMap() {
-    return document.querySelector(".dt-detail-place .map_location.expanded");
+    return document.querySelector(".map_location.expanded[data-keyboard-controls='true']");
   }
 
   function collapse(expanded) {

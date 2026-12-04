@@ -1,13 +1,22 @@
 <section class="sidebar-card js-sidebar-card <%= class_name %>" >
   <% if @title.present? %>
-    <%= content_tag heading_tag, class: "sidebar-card--title-heading" do %>
+    <% heading = content_tag heading_tag, class: "sidebar-card--title-heading" do %>
       <span class="sidebar-card--title js-sidebar-card--title" aria-controls="<%= content_id %>">
         <span class="sidebar-card--title-inner">
           <i class="fas sidebar--icon fa-<%= @icon_name %>" aria-hidden="true"></i>
-          <span class="sidebar-card--title-text"><%= @title %></span>
+          <span class="sidebar-card--title-text"><%= @title %><% if @title_suffix.present? %><span class="sidebar-card--title-suffix"> <%= @title_suffix %></span><% end %></span>
         </span>
         <span class="icon-chevron-down sidebar-collapse-icon"></span>
       </span>
+    <% end %>
+
+    <% if title_action? %>
+      <div class="sidebar-card--head">
+        <%= heading %>
+        <div class="sidebar-card--title-action"><%= title_action %></div>
+      </div>
+    <% else %>
+      <%= heading %>
     <% end %>
   <% end %>
 

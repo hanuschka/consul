@@ -20,27 +20,22 @@
 
   <%= render "pages/projekt_footer_new/budget/my_ballot" %>
 
-  <% unless @budget.current_phase.kind == 'publishing_prices' && @budget.show_results_after_first_vote? # con-1036 %>
-    <% if params[:section].blank? || params[:section] == 'overview' %>
-      <% if valid_filters&.any? %>
-        <%= render Shared::SidebarCardComponent.new(title: "Filter", icon_name: "filter") do |c| %>
-          <%= render Budgets::Investments::FiltersComponent.new(@budget) %>
-        <% end %>
-      <% end %>
-    <% end %>
-  <% end %>
-
-  <% if !params[:section].in? %w[stats results] %>
-    <% if @budget.projekt_phase&.projekt_labels&.any? %>
-      <%= render Shared::SidebarCardComponent.new(title: @budget.projekt_phase.projekt_labels_label_text, icon_name: "tags") do |c| %>
-        <%= render Shared::ProjektLabelsComponent.new(projekt_phase_id: @budget.projekt_phase.id) %>
+  <%= render Sidebar::FilterBoxComponent.new(remote_url: url_to_footer_tab(remote: true), push_url: url_to_footer_tab) do |box| %>
+    <% unless @budget.current_phase.kind == 'publishing_prices' && @budget.show_results_after_first_vote? # con-1036 %>
+      <% if params[:section].blank? || params[:section] == 'overview' %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "filter",
+              title: t("custom.budgets.investments.index.filters.status.title"),
+              selected: current_filter,
+              all_label: t("budgets.investments.index.filters.all"),
+              options: (Array(valid_filters) - ["all"]).map { |filter|
+                [t("budgets.investments.index.filters.#{filter}", preselected_count: @budget.investments.preselected.count), filter]
+              } %>
       <% end %>
     <% end %>
 
-    <% if @budget.projekt_phase&.sentiments&.any? %>
-      <%= render Shared::SidebarCardComponent.new(title: @budget.projekt_phase.sentiment_label_text, icon_name: "heart") do |c| %>
-        <%= render Shared::SentimentsComponent.new(projekt_phase_id: @budget.projekt_phase.id) %>
-      <% end %>
+    <% if !params[:section].in?(%w[stats results]) && @budget.projekt_phase %>
+      <%= render "shared/sidebar_filter/box/phase_labels", box: box, projekt_phase: @budget.projekt_phase %>
     <% end %>
   <% end %>
 

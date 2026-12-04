@@ -86,12 +86,23 @@
         </div>
       <% end %>
 
-      <%# <%= render Mobile::FiltersComponent.new do %>
-        <%= render Sidebar::Filters::GeozoneAffiliationsCardComponent.new(districts: @districts, resource_name: @resource_name, selected_affiliated_districts: @affiliated_districts) %>
-        <%= render Sidebar::CategoriesCardComponent.new(categories: @categories) %>
-        <%= render Sidebar::SdgsCardComponent.new(sdgs: @sdgs, sdg_targets: @sdg_targets) %>
-        <%= render Sidebar::Filters::PhasesCardComponent.new(phases: @phases, selected_phase_type: @selected_phase_type) if @phases.any? %>
-      <%# <% end %>
+      <%= render Sidebar::FilterBoxComponent.new do |box| %>
+        <%= render "shared/sidebar_filter/box/geozone_affiliation", box: box %>
+        <% if @categories.present? && extended_feature?("modulewide.enable_categories") %>
+          <%= render "shared/sidebar_filter/box/chips", box: box,
+                identifier: "tags", join: ",", id_prefix: "projekt_category",
+                title: t("shared.tags_cloud.categories"),
+                options: @categories.map { |category| [category.name, category.name] } %>
+        <% end %>
+        <% if @phases.any? %>
+          <%= render "shared/sidebar_filter/box/radio", box: box,
+                identifier: "phase_type", all_value: "all_phases",
+                title: t("custom.projekts.sidebar_filter.phases.title"),
+                options: @phases.map { |phase| [phase.model_name.human, phase.type] } %>
+        <% end %>
+      <% end %>
+
+      <%= render Sidebar::SdgsCardComponent.new(sdgs: @sdgs, sdg_targets: @sdg_targets) %>
     </aside>
   </div>
 

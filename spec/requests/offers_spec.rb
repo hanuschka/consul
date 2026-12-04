@@ -918,18 +918,22 @@ describe "Angebote provider form", type: :request do
         end
       end
 
-      it "offers to reset the filters only while a filter or a search term is active" do
+      it "offers to reset the filters only while a filter is chosen and keeps order and search term" do
         create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
-        reset_link = -> { Nokogiri::HTML(response.body).at_css("a.js-offers-reset-filters") }
+        reset_link = -> { Nokogiri::HTML(response.body).at_css("a.filter-box--reset") }
 
         get offers_path
 
         expect(reset_link.call).to be_nil
 
-        get offers_path, params: { search: "lesen", order: "title_desc" }
+        get offers_path, params: { search: "lese", order: "title_desc" }
 
-        expect(reset_link.call.text.squish).to eq I18n.t("custom.offers.index.reset_filters")
-        expect(reset_link.call["href"]).to eq offers_path(order: "title_desc")
+        expect(reset_link.call).to be_nil
+
+        get offers_path, params: { social_area: [social_area.id], search: "lese", order: "title_desc" }
+
+        expect(reset_link.call.text.squish).to eq I18n.t("custom.sidebar_filter.box.reset")
+        expect(reset_link.call["href"]).to eq offers_path(order: "title_desc", search: "lese")
 
         get offers_path, params: { social_area: [social_area.id] }
 

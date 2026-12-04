@@ -170,15 +170,6 @@
         <% end %>
       <% end %>
 
-      <% if @filters_active %>
-        <p class="offers-reset-filters">
-          <%= link_to offers_path(order: params[:order].presence), class: "button -grey js-offers-reset-filters" do %>
-            <i class="fas fa-times" aria-hidden="true"></i>
-            <%= t("custom.offers.index.reset_filters") %>
-          <% end %>
-        </p>
-      <% end %>
-
       <%= render "offers/filters" %>
     </div>
   </div>

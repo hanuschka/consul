@@ -162,7 +162,7 @@ de:
             projekt_labels:
               title: Labels
             sentiments:
-              title: Sentiment
+              title: Art des Beitrags
           budget:
             investments_subtab: Vorschläge
         projekt_events_tab:

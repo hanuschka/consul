@@ -64,29 +64,20 @@
         </div>
       <% end %>
 
-      <%= render Sidebar::RadioFilterComponent.new(
-        identifier: :idea_category,
-        options: Idea::Category.all.map { |c| [c.name, c.id] },
-        title: t("ideas.index.sidebar.category_filter.title")
-      ) %>
-
-      <%= render Sidebar::RadioFilterComponent.new(
-        identifier: :status,
-        options: [
-          [t("ideas.index.sidebar.status_filter.active"), :active],
-          [t("ideas.index.sidebar.status_filter.archived"), :archived]
-        ],
-        title: t("ideas.index.sidebar.status_filter.title")
-      ) %>
-
-      <%= render Sidebar::RadioFilterComponent.new(
-        identifier: :quorum,
-        options: [
-          [t("ideas.index.sidebar.quorum_filter.reached"), :reached],
-          [t("ideas.index.sidebar.quorum_filter.not_reached"), :not_reached]
-        ],
-        title: t("ideas.index.sidebar.quorum_filter.title")
-      ) %>
+      <%= render Sidebar::FilterBoxComponent.new do |box| %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "idea_category",
+              title: t("ideas.index.sidebar.category_filter.title"),
+              options: Idea::Category.all.map { |category| [category.name, category.id] } %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "status",
+              title: t("ideas.index.sidebar.status_filter.title"),
+              options: %w[active archived].map { |status| [t("ideas.index.sidebar.status_filter.#{status}"), status] } %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "quorum",
+              title: t("ideas.index.sidebar.quorum_filter.title"),
+              options: %w[reached not_reached].map { |state| [t("ideas.index.sidebar.quorum_filter.#{state}"), state] } %>
+      <% end %>
 
       <div class="show-on-small-tablet">
         <%= render(Mobile::FixedBottomActionComponent.new) do %>

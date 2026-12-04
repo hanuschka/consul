@@ -278,8 +278,7 @@ en:
           message: Processing document...
       sidebar_filter:
         phases:
-          title: 'Phases'
-          all_phases: 'All phases'
+          title: 'Type of participation'
       sidebar_section:
         show: 'Show section'
         hide: 'Hide section'

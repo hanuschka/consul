@@ -82,12 +82,22 @@ de:
       destroy_all:
         success: Alle Inhaltsblöcke gelöscht
     sidebar_filter:
+      box:
+        title: Filter
+        reset: Zurücksetzen
+        reset_label: Alle Filter zurücksetzen
+        all: Alle
+        none: keine
+        selected:
+          one: 1 gewählt
+          other: "%{count} gewählt"
       checkbox:
         updates_on_change: Die Liste wird bei jeder Auswahl neu geladen.
       my_posts:
         title: 'Meine Beiträge'
         all: 'Alle'
         my_posts: 'Meine Beiträge'
+        only_mine: Nur meine
     welcome:
       active_projekt_cards:
         title: Aktive Beteiligungsprozesse
@@ -307,8 +317,7 @@ de:
         title_archived: 'Abgelaufene Projekte'
         filter_button: Nach Projekte filtern
         phases:
-          title: 'Phasen'
-          all_phases: 'Alle Phasen'
+          title: 'Art der Beteiligung'
       errors:
         presence: 'Bitte wählen Sie ein Projekt'
       backlink: Zur Projektübersicht

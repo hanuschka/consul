@@ -95,11 +95,16 @@ en:
           all_resources: All %{resource_name}
           entire_city: Citywide %{resource_name}
           entire_city_short: Citywide
+          filter:
+            all_resources: All areas
+            entire_city: Whole city
+            no_affiliation: No area assigned
+            only_geozones: Specific district
           filter_button: Filter by areas
           no_affiliation: No area allocation
           only_geozones: Allocation to district
           show_more: Show more
-          title: Districts
+          title: Area
         restrictions:
           filter_button: Filter by participation
           no_restriction: All users of the platform
@@ -107,7 +112,7 @@ en:
           only_geozones: Only citizens of the district
           only_streets: Only citizens of a street
           show_more: Show more
-          title: Area
+          title: Participation
     images:
       form:
         image_name: Title image name

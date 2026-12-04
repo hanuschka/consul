@@ -167,9 +167,19 @@ en:
           title: Texts
   custom:
     sidebar_filter:
+      box:
+        title: Filter
+        reset: Reset
+        reset_label: Reset all filters
+        all: All
+        none: none
+        selected:
+          one: 1 selected
+          other: "%{count} selected"
       checkbox:
         updates_on_change: The list reloads with every selection.
       my_posts:
         title: 'My posts'
         all: 'All'
         my_posts: 'My posts'
+        only_mine: Only mine

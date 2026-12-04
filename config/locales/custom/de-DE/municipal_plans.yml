@@ -30,13 +30,11 @@ de:
           button_title: Vorhaben durchsuchen
         sidebar_information: Die Vorhabenliste gibt einen Überblick über geplante und laufende Vorhaben der Stadt. Zu jedem Vorhaben können Sie über das Hinweisformular eine Anmerkung an die zuständige Stelle senden.
         sidebar:
-          apply: Filter anwenden
+          apply: Anwenden
           districts:
             title: Ortsteil
-            empty: Es sind keine Ortsteile hinterlegt.
           topics:
             title: Thema
-            empty: Es sind keine Themen hinterlegt.
           participation:
             title: Bürgerbeteiligung
             options:
@@ -45,10 +43,15 @@ de:
           recency:
             title: Kennzeichnung
           updated_range:
-            title: Aktualisierungsdatum
-            from_label: Aktualisiert ab
-            to_label: Aktualisiert bis
-            reset: Zeitraum zurücksetzen
+            title: Aktualisiert
+            any: Beliebig
+            quick:
+              days_7: Letzte 7 Tage
+              days_30: Letzte 30 Tage
+              months_12: Letzte 12 Monate
+            own: Eigener Zeitraum
+            from_label: Von
+            to_label: Bis
         table:
           caption: Vorhabenliste
           archive_caption: Archiv der Vorhabenliste

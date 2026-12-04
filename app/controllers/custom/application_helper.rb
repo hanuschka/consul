@@ -17,7 +17,7 @@ module ApplicationHelper
     projekt_phase = ProjektPhase.find(params[:projekt_phase_id])
     permitted = params.permit(
       :page, :filter, :order, :sentiment_id, :section,
-      :annotation_id, :proposal_view_mode,
+      :annotation_id, :proposal_view_mode, :my_posts_filter,
       projekt_label_ids: [], category_ids: []
     )
     url_options = {
@@ -29,7 +29,8 @@ module ApplicationHelper
       category_ids: category_ids || permitted[:category_ids],
       section: section || permitted[:section],
       annotation_id: permitted[:annotation_id],
-      proposal_view_mode: permitted[:proposal_view_mode]
+      proposal_view_mode: permitted[:proposal_view_mode],
+      my_posts_filter: permitted[:my_posts_filter]
     }
 
     url_options.reject! { |k, v| k == :sentiment_id && v == 0 }

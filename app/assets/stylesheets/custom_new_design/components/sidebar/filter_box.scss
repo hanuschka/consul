@@ -1,0 +1,543 @@
+// The one filter box of the list pages (Sidebar::FilterBoxComponent, decided 04.12.2026,
+// product-management/consul/design/galerie/seitenleiste/filterkasten.html, answer A/A):
+// collapsible groups with their state on the right, a two-part switch for "Meine
+// Beiträge", dot lists for a single choice, checkbox rows for names, chips for keywords.
+// Everything applies at once, so there is no button and no trash icon in here.
+$filter-box-ring: 2px solid var(--brand-color);
+$filter-box-control-border: #8a929c;
+
+.sidebar-card.filter-box {
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  input {
+    margin: 0;
+  }
+
+  ul {
+    list-style: none;
+    margin-bottom: 0;
+  }
+}
+
+// --- Groups ---------------------------------------------------------------------------
+
+.filter-box--group {
+  padding: 8px 0;
+  border-top: 1px solid $dt-card-line;
+
+  &:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.filter-box--row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: $dt-ink;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: $filter-box-ring;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+.filter-box--label {
+  margin-right: auto;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.filter-box--summary {
+  min-width: 0;
+  max-width: 60%;
+  overflow: hidden;
+  font-size: 13px;
+  color: $dt-muted;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// An open group shows its choices, so the state on the right is only read out.
+.filter-box--group[open] .filter-box--summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip: rect(0, 0, 0, 0);
+  max-width: none;
+}
+
+.filter-box--chevron {
+  flex-shrink: 0;
+  width: 14px;
+  font-size: 12px;
+  color: $dt-muted;
+  text-align: center;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 150ms ease;
+  }
+}
+
+.filter-box--group[open] .filter-box--chevron {
+  transform: rotate(180deg);
+}
+
+.filter-box--body {
+  padding: 4px 0 6px;
+}
+
+// --- Two-part switch ("Meine Beiträge") -----------------------------------------------
+
+.sidebar-card.filter-box .filter-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  background: #f5f6f8;
+  border: 1px solid $dt-card-line;
+  border-radius: 10px;
+}
+
+.filter-toggle--option {
+  position: relative;
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: $dt-ink;
+  text-align: center;
+  cursor: pointer;
+}
+
+.filter-toggle--input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.filter-toggle--text {
+  display: block;
+  padding: 6px 4px;
+  border-radius: 8px;
+}
+
+.filter-toggle--input:checked + .filter-toggle--text {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  font-weight: 600;
+}
+
+.filter-toggle--input:focus-visible + .filter-toggle--text {
+  outline: $filter-box-ring;
+  outline-offset: 2px;
+}
+
+// --- Dot list (single choice): every row dark, the chosen one bold ----------------------
+
+.sidebar-card.filter-box :is(.geozone-filter, .sidebar-radio-filter) {
+  ul {
+    margin-left: 25px;
+  }
+
+  // The older rule of the plain dot list paints the chosen dot in a fixed blue.
+  li.label-selected .checkmark::before {
+    color: inherit;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    margin-right: 0;
+    font-size: 15px;
+    line-height: 22px;
+    color: $dt-ink;
+  }
+
+  li.label-selected label,
+  li.label-selected label.toggle-geozones-list {
+    color: $dt-ink;
+    font-weight: 700;
+  }
+
+  label:has(input:focus-visible) {
+    outline: $filter-box-ring;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .checkmark,
+  .toggle-geozones-list::before {
+    position: absolute;
+    top: 50%;
+    left: -25px;
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 1;
+    color: $dt-muted;
+    transform: translateY(-50%);
+  }
+
+  // "Bestimmter Stadtteil" reads like the other rows and opens the districts below it:
+  // a dot in front, an arrow at the end.
+  .toggle-geozones-list::before {
+    content: "\f111";
+  }
+
+  li[aria-expanded="true"] .toggle-geozones-list::before {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .toggle-geozones-list::after {
+    content: "\f078";
+    margin-left: 8px;
+    font-family: "Font Awesome 5 Free";
+    font-size: 12px;
+    font-weight: 900;
+    color: $dt-muted;
+  }
+
+  li[aria-expanded="true"] .toggle-geozones-list::after {
+    transform: rotate(180deg);
+  }
+
+  li.label-selected .checkmark,
+  input:checked ~ .checkmark,
+  li.label-selected .toggle-geozones-list::before {
+    color: var(--brand-color);
+  }
+
+  li.label-selected .toggle-geozones-list::before {
+    content: "\f192";
+  }
+
+  .js-show-all-geozones {
+    font-size: 14px;
+    color: $dt-muted;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+// --- Fields behind the last row of a dot list ("Eigener Zeitraum"): the one button here --
+
+.sidebar-card.filter-box .filter-box--extra {
+  padding: 4px 0 6px;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.sidebar-card.filter-box .filter-box--range {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+
+  label {
+    display: block;
+    min-height: 0;
+    margin: 0 0 2px;
+    font-size: 13px;
+    font-weight: 400;
+    color: $dt-muted;
+  }
+
+  input[type="date"] {
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    padding: 6px 10px;
+    border: 1px solid $filter-box-control-border;
+    border-radius: 8px;
+    box-shadow: none;
+    font-size: 15px;
+    color: $dt-ink;
+
+    &:focus-visible {
+      outline: $filter-box-ring;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.sidebar-card.filter-box .filter-box--apply {
+  justify-self: start;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 14px;
+  background: #fff;
+  border: 1px solid $filter-box-control-border;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: $dt-ink;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--brand-color);
+  }
+
+  &:focus-visible {
+    outline: $filter-box-ring;
+    outline-offset: 2px;
+  }
+}
+
+// --- Checkbox rows (names, e.g. projects): 18px box, full name, count on the right ------
+
+@mixin filter-check-row {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  margin-right: 0;
+  padding: 4px 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 22px;
+  color: $dt-ink;
+  cursor: pointer;
+}
+
+.filter-check {
+  position: relative;
+}
+
+.filter-check--input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+// A plain list (Sidebar::CheckboxFilterComponent).
+.sidebar-card.filter-box .filter-check-list {
+  ul {
+    margin-left: 0;
+  }
+
+  .filter-check {
+    @include filter-check-row;
+  }
+
+  // A row with an explanation behind the name (i in a circle).
+  .filter-check-row.-with-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+
+    > :not(.filter-check) {
+      margin-top: 5px;
+    }
+  }
+}
+
+// The tree of projects (Sidebar::ProjektsFilterComponent). The older rules of the tree
+// hang on its id, so these do too.
+.sidebar-card.filter-box .filter-check-tree #filter-projekts-all {
+  margin-bottom: 0;
+
+  ul,
+  #filter-projekts-active > ul,
+  #filter-projekts-archived > ul {
+    margin-left: 0;
+  }
+
+  li > ul {
+    margin-left: 28px;
+  }
+
+  .projekt-tree-ul-vertical-line {
+    display: none;
+  }
+
+  .filter-check {
+    @include filter-check-row;
+  }
+
+  // Rows with sub-projects leave room for the arrow that opens them.
+  .filter-check:has(+ .toggle-arrow) {
+    padding-right: 26px;
+  }
+
+  li .toggle-arrow {
+    top: 3px;
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    color: $dt-muted;
+    text-align: center;
+
+    &:focus-visible {
+      outline: $filter-box-ring;
+      border-radius: 4px;
+    }
+  }
+
+  .sidebar-projekt-group-name {
+    margin: 8px 0 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: $dt-muted;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+}
+
+.filter-check--box {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  background: #fff;
+  border: 1.5px solid $filter-box-control-border;
+  border-radius: 4px;
+}
+
+.filter-check--input:checked ~ .filter-check--box {
+  background: var(--brand-color);
+  border-color: var(--brand-color);
+
+  &::before {
+    content: "\f00c";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Font Awesome 5 Free";
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    color: #fff;
+  }
+}
+
+.filter-check--input:focus-visible ~ .filter-check--box {
+  outline: $filter-box-ring;
+  outline-offset: 2px;
+}
+
+.filter-check--text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.filter-check--input:checked ~ .filter-check--text {
+  font-weight: 600;
+}
+
+// Symbol and colour of a project come from the backend and stay, also when chosen.
+.filter-check--icon {
+  margin-right: 4px;
+  font-size: 12px;
+  color: var(--brand-color);
+}
+
+.filter-check--count {
+  font-size: 14px;
+  color: $dt-muted;
+}
+
+// --- Chips (keywords: categories, labels, topics): chosen = light brand colour and a tick
+
+.sidebar-card.filter-box .filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: 0;
+}
+
+.filter-chip {
+  position: relative;
+  display: inline-flex;
+  margin: 0;
+  cursor: pointer;
+}
+
+.filter-chip--input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.filter-chip--body {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  background: #fff;
+  border: 1px solid $filter-box-control-border;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: $dt-ink;
+}
+
+.filter-chip--input:checked + .filter-chip--body {
+  background: color-mix(in srgb, var(--brand-color) 10%, #fff);
+  border-color: var(--brand-color);
+  font-weight: 600;
+
+  &::before {
+    content: "\f00c";
+    font-family: "Font Awesome 5 Free";
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    color: color-mix(in srgb, var(--brand-color) 70%, #000);
+  }
+}
+
+.filter-chip--input:focus-visible + .filter-chip--body {
+  outline: $filter-box-ring;
+  outline-offset: 2px;
+}
+
+// Symbol and colour of a category come from the backend and stay, also when chosen.
+.filter-chip--icon {
+  font-size: 12px;
+  color: $dt-muted;
+}
+
+.filter-chip--dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.filter-chip--text {
+  overflow-wrap: anywhere;
+}

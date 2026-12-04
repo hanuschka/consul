@@ -1,0 +1,23 @@
+<%= render Shared::SidebarCardComponent.new(
+      title: t("custom.sidebar_filter.box.title"),
+      icon_name: "filter",
+      class_name: "filter-box",
+      title_suffix: title_suffix
+    ) do |card| %>
+  <% if selected_count.positive? %>
+    <% card.with_title_action do %>
+      <%= link_to t("custom.sidebar_filter.box.reset"), reset_path,
+            class: "filter-box--reset",
+            data: reset_data,
+            "aria-label": t("custom.sidebar_filter.box.reset_label") %>
+    <% end %>
+  <% end %>
+
+  <p id="filter-box-hint" class="show-for-sr"><%= t("custom.sidebar_filter.checkbox.updates_on_change") %></p>
+
+  <%= tag.div class: "filter-box--groups", data: remote_data do %>
+    <% rendered_groups.each do |_, html| %>
+      <%= html %>
+    <% end %>
+  <% end %>
+<% end %>

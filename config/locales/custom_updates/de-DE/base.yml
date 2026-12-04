@@ -100,11 +100,16 @@ de:
           all_resources: Alle %{resource_name}
           entire_city: Stadtweite %{resource_name}
           entire_city_short: Stadtweit
+          filter:
+            all_resources: Alle Gebiete
+            entire_city: Ganze Stadt
+            no_affiliation: Ohne Gebiet zugeordnet
+            only_geozones: Bestimmter Stadtteil
           filter_button: Nach Gebiete filtern
           no_affiliation: Keine Gebietszuordnung
           only_geozones: Zuordnung zu Stadtteil
           show_more: Mehr anzeigen
-          title: Gebiete
+          title: Gebiet
         restrictions:
           filter_button: Nach Partizipation filtern
           no_restriction: Alle Nutzer:innen der Plattform
@@ -112,7 +117,7 @@ de:
           only_geozones: Nur Bürger:innen des Stadtteils
           only_streets: Nur Bürger:innen aus Straße
           show_more: Mehr anzeigen
-          title: Gebiet
+          title: Teilnahme
     images:
       form:
         image_name: Name des Titelbildes

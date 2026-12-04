@@ -88,30 +88,33 @@
         <% end %>
       <% end %>
 
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.deficiency_reports.index.sidebar.categories.title"), icon_name: "th-large") do |c| %>
-        <%= render "deficiency_reports/sidebar/categories" %>
-      <% end %>
-
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.deficiency_reports.index.sidebar.statuses.title"), icon_name: "check-circle") do |c| %>
-        <%= render "deficiency_reports/sidebar/statuses" %>
-      <% end %>
-
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.deficiency_reports.index.sidebar.archived_status.title"), icon_name: "check-circle") do |c| %>
-        <%= render "deficiency_reports/sidebar/archived_status" %>
-      <% end %>
-
-      <% if current_user &&
-          ( current_user.deficiency_report_officer? ||
-          current_user.administrator? ) %>
-        <%= render Shared::SidebarCardComponent.new(title: t("custom.deficiency_reports.index.sidebar.officer_filter.title"), icon_name: "highlighter") do |c| %>
-          <%= render "deficiency_reports/sidebar/officer_filter" %>
+      <% sidebar_scope = "custom.deficiency_reports.index.sidebar" %>
+      <%= render Sidebar::FilterBoxComponent.new do |box| %>
+        <% if current_user && extended_feature?('deficiency_reports.enable_my_posts_filter') %>
+          <%= render "shared/sidebar_filter/box/my_posts", box: box %>
         <% end %>
-      <% end %>
-
-      <% if current_user &&
-          extended_feature?('deficiency_reports.enable_my_posts_filter') %>
-        <%= render Shared::SidebarCardComponent.new(title: t("custom.deficiency_reports.index.sidebar.my_posts.title"), icon_name: "user-edit") do |c| %>
-          <%= render "shared/sidebar_filter/my_posts" %>
+        <%= render "shared/sidebar_filter/box/chips", box: box,
+              identifier: "dr_categories", join: ",", id_prefix: "dr_category",
+              title: t("#{sidebar_scope}.categories.title"),
+              options: @categories.map { |category|
+                [category.name, category.id, { icon: category.icon.presence || "circle", color: category.color }]
+              } %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "dr_status",
+              title: t("#{sidebar_scope}.statuses.title"),
+              all_label: t("#{sidebar_scope}.statuses.all_statuses"),
+              options: @statuses.map { |status| [status.title, status.id] } %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "dr_archived_status",
+              title: t("#{sidebar_scope}.archived_status.title"),
+              all_label: t("#{sidebar_scope}.archived_status.not_archived"),
+              options: [[t("#{sidebar_scope}.archived_status.only_archived"), "1"]] %>
+        <% if current_user && (current_user.deficiency_report_officer? || current_user.administrator?) %>
+          <%= render "shared/sidebar_filter/box/radio", box: box,
+                identifier: "dr_officer",
+                title: t("#{sidebar_scope}.officer_filter.title"),
+                all_label: t("#{sidebar_scope}.officer_filter.all_reports"),
+                options: [[t("#{sidebar_scope}.officer_filter.only_current_user"), "current_user"]] %>
         <% end %>
       <% end %>
 

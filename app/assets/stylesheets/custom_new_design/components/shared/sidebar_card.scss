@@ -1,10 +1,11 @@
 // The cards of the side column on every page (form A, decided 04.12.2026): a white card
-// with a fine line and no shadow, a dark title and a grey symbol without a tile.
+// with a fine line and the small shadow of the list tiles, a dark title and a grey
+// symbol without a tile.
 // Decision and measures: product-management/consul/design/galerie/seitenleiste.
 $sidebar-card-horizontal-padding: 20px;
-$sidebar-card-line: var(--dt-line, #dde1e6);
-$sidebar-card-ink: var(--dt-ink, #1b1f24);
-$sidebar-card-muted: var(--dt-muted, #5b6470);
+$sidebar-card-line: $dt-card-line;
+$sidebar-card-ink: $dt-ink;
+$sidebar-card-muted: $dt-muted;
 
 // Brand-Color-Tints (color-mix mit transparent) zentral als Variablen.
 // Vermeidet Duplikate von "color-mix(in srgb, var(--brand-color) X%, transparent)".
@@ -16,9 +17,9 @@ $brand-tint-24: color-mix(in srgb, var(--brand-color) 24%, transparent);
 .sidebar-card {
   position: relative;
   background: white;
-  border-radius: 14px;
+  border-radius: $dt-card-radius;
   border: 1px solid $sidebar-card-line;
-  box-shadow: none;
+  box-shadow: $dt-card-shadow;
   margin-bottom: 14px;
   color: $main-text-color;
   font-size: 15px;
@@ -224,6 +225,55 @@ $brand-tint-24: color-mix(in srgb, var(--brand-color) 24%, transparent);
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+// An addition to the title that only counts while the card is collapsed on phones,
+// e.g. "Filter (2)".
+.sidebar-card--title-suffix {
+  display: none;
+
+  @media (max-width: $medium-tablet-viewport-start) {
+    display: inline;
+  }
+}
+
+// A quiet link on the right of the title ("Zurücksetzen"). It sits beside the title,
+// not inside it: on phones the title is a button, and a link inside a button is invalid.
+.sidebar-card--head {
+  position: relative;
+}
+
+.sidebar-card--title-action {
+  position: absolute;
+  top: 10px;
+  right: $sidebar-card-horizontal-padding - 4px;
+
+  a {
+    display: inline-block;
+    padding: 6px 4px;
+    font-size: 14px;
+    line-height: 21px;
+    color: $sidebar-card-muted;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: $sidebar-card-ink;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-color);
+      outline-offset: 0;
+      border-radius: 4px;
+    }
+  }
+}
+
+// Left of the arrow while the card collapses.
+.sidebar-card.-collapsed-on-mobile .sidebar-card--title-action {
+  @media (max-width: $medium-tablet-viewport-start) {
+    right: $sidebar-card-horizontal-padding + 28px;
+  }
 }
 
 .sidebar-card--description {

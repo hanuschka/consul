@@ -8,7 +8,8 @@ class Sidebar::ProjektsFilterCheckboxComponent < ApplicationComponent
     scoped_projekt_ids:,
     group:,
     all_resources:,
-    current_projekt: nil
+    current_projekt: nil,
+    boxed: false
   )
     @f = f
     @projekt = projekt
@@ -16,6 +17,7 @@ class Sidebar::ProjektsFilterCheckboxComponent < ApplicationComponent
     @group = group
     @all_resources = all_resources
     @current_projekt = current_projekt
+    @boxed = boxed
   end
 
   private

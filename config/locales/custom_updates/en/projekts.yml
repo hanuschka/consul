@@ -164,7 +164,7 @@ en:
             projekt_labels:
               title: Labels
             sentiments:
-              title: Sentiment
+              title: Type of contribution
           budget:
             investments_subtab: Proposals
         projekt_events_tab:

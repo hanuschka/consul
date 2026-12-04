@@ -46,18 +46,16 @@
     </div>
 
     <div id="investments-sidebar" class="sidebar">
-      <%= render Sidebar::RadioFilterComponent.new(
-        identifier: :budget_id,
-        options: @budgets.map { |budget| [budget.name, budget.id] },
-        title: t("custom.budgets.investments.index.filters.budget.title"),
-        icon: "euro-sign"
-      ) %>
-
-      <%= render Sidebar::RadioFilterComponent.new(
-        identifier: :status,
-        options: @status_filter_options,
-        title: t("custom.budgets.investments.index.filters.status.title")
-      ) %>
+      <%= render Sidebar::FilterBoxComponent.new do |box| %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "budget_id",
+              title: t("custom.budgets.investments.index.filters.budget.title"),
+              options: @budgets.map { |budget| [budget.name, budget.id] } %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "status",
+              title: t("custom.budgets.investments.index.filters.status.title"),
+              options: @status_filter_options %>
+      <% end %>
     </div>
   </div>
 </main>

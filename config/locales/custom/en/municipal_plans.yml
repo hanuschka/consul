@@ -30,13 +30,11 @@ en:
           button_title: Search plans
         sidebar_information: The plan list gives an overview of the city's planned and ongoing plans. For each plan, you can send a note to the responsible office through the notice form.
         sidebar:
-          apply: Apply filters
+          apply: Apply
           districts:
             title: District
-            empty: No districts have been set up.
           topics:
             title: Topic
-            empty: No topics have been set up.
           participation:
             title: Citizen participation
             options:
@@ -45,10 +43,15 @@ en:
           recency:
             title: Label
           updated_range:
-            title: Updated on
-            from_label: Updated from
-            to_label: Updated until
-            reset: Reset date range
+            title: Updated
+            any: Any time
+            quick:
+              days_7: Last 7 days
+              days_30: Last 30 days
+              months_12: Last 12 months
+            own: Custom range
+            from_label: From
+            to_label: Until
         table:
           caption: Municipal plans
           archive_caption: Municipal plans archive

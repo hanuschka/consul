@@ -1,15 +1,32 @@
 <ul aria-live="polite" >
-  <li data-projekt-id=<%= projekt.id %> >
+  <li data-projekt-id=<%= projekt.id %> class="<%= "selected-option" if @boxed && checkbox_checked %>">
     <span class="projekt-tree-ul-vertical-line"></span>
-    <%= label_tag dom_id(projekt), class: label_class do %>
-      <%= check_box_tag "filter_projekt_ids[]", projekt.id, checkbox_checked, {id: dom_id(projekt), class: 'js-filter-projekt', tabindex: "-1" }  %>
-      <i class="projekt-filter-icon fas fa-<%= projekt.icon || "circle" %>" <%= "style=color:#{projekt.color}" if projekt.color.present? %> ></i>
-      <span class="projekt-number-in-label" aria-label="<%= t('custom.links.projekts_filter.resource_count', resource_count: resource_count) %>"> <%= "(#{resource_count})" %> </span>
-      <% projekt_title = (projekt.page.title&.size || 0) > 25 ? projekt.page.title : '' %>
-      <% if projekt.page.title.present? %>
-        <span class="projekt-name-in-label" title="<%= projekt_title %>" aria-label="<%= t('custom.links.projekts_filter.projekt_name', projekt_name: projekt.page.title ) %>" ><%= projekt.page.title %></span>
+    <% if @boxed %>
+      <%# In the filter box: a real, focusable checkbox, the full name and the count on the
+          right; the list reloads on change (sidebar_filter_component.js). %>
+      <%= label_tag dom_id(projekt), class: "filter-check" do %>
+        <%= check_box_tag "filter_projekt_ids[]", projekt.id, checkbox_checked,
+              { id: dom_id(projekt), class: "filter-check--input js-filter-projekt js-sidebar-checkbox-filter" } %>
+        <span class="filter-check--box mark" aria-hidden="true"></span>
+        <span class="filter-check--text">
+          <% if projekt.icon.present? || projekt.color.present? %>
+            <i class="filter-check--icon fas fa-<%= projekt.icon.presence || "circle" %>" aria-hidden="true" <%= "style=color:#{projekt.color}" if projekt.color.present? %>></i>
+          <% end %>
+          <%= projekt.page.title %>
+        </span>
+        <span class="filter-check--count"><span class="show-for-sr">, <%= t("custom.links.projekts_filter.resource_count", resource_count: resource_count) %></span><span aria-hidden="true"><%= resource_count %></span></span>
       <% end %>
-      <span class="checkmark mark focusable js-prevent-key-scroll js-access-toggle-projekt-filter-checkbox" tabindex="0"></span>
+    <% else %>
+      <%= label_tag dom_id(projekt), class: label_class do %>
+        <%= check_box_tag "filter_projekt_ids[]", projekt.id, checkbox_checked, {id: dom_id(projekt), class: 'js-filter-projekt', tabindex: "-1" }  %>
+        <i class="projekt-filter-icon fas fa-<%= projekt.icon || "circle" %>" <%= "style=color:#{projekt.color}" if projekt.color.present? %> ></i>
+        <span class="projekt-number-in-label" aria-label="<%= t('custom.links.projekts_filter.resource_count', resource_count: resource_count) %>"> <%= "(#{resource_count})" %> </span>
+        <% projekt_title = (projekt.page.title&.size || 0) > 25 ? projekt.page.title : '' %>
+        <% if projekt.page.title.present? %>
+          <span class="projekt-name-in-label" title="<%= projekt_title %>" aria-label="<%= t('custom.links.projekts_filter.projekt_name', projekt_name: projekt.page.title ) %>" ><%= projekt.page.title %></span>
+        <% end %>
+        <span class="checkmark mark focusable js-prevent-key-scroll js-access-toggle-projekt-filter-checkbox" tabindex="0"></span>
+      <% end %>
     <% end %>
 
     <% if selectable_children.any? %>
@@ -28,7 +45,8 @@
         scoped_projekt_ids: @scoped_projekt_ids,
         group: @group,
         all_resources: @all_resources,
-        current_projekt: @current_projekt
+        current_projekt: @current_projekt,
+        boxed: @boxed
       ) %>
     <% end %>
   </li>

@@ -19,7 +19,7 @@
       <%= render 'shared/loader_spinner' %>
 
       <%= render Resources::List::BaseComponent.new(
-        empty_text: t("custom.debates.index.empty_list_text")
+        empty: { kind: :contributions }
       ) do |c| %>
         <% c.with_toolbar(
           i18n_namespace: "custom.debates.index",
@@ -39,9 +39,6 @@
       <% end %>
     <%= paginate @debates %>
 
-      <div id="section_help" class="margin" data-magellan-target="section_help">
-        <%= render_custom_block "debates_help" %>
-      </div>
     </div>
 
     <div id="debates-sidebar" class="sidebar">

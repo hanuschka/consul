@@ -26,7 +26,8 @@
           ) %>
         <% end %>
       </div>
-      <%= render Projekts::ProjektEvents::List.new(projekt_events: @projekt_events, show_projekt_link: true) %>
+      <%= render Projekts::ProjektEvents::List.new(projekt_events: @projekt_events, show_projekt_link: true,
+            filtered: @current_filter != valid_filters.first) %>
       <%= paginate @projekt_events %>
     </div>
     <aside id="proposals-sidebar" class="sidebar">

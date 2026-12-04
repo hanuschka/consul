@@ -19,7 +19,7 @@
 
       <% investment_ids = @investments.pluck(:id) %>
       <%= render Resources::List::BaseComponent.new(
-        empty_text: t("custom.budgets.investments.index.empty_list_text")
+        empty: { kind: :contributions }
       ) do |c| %>
         <% c.with_toolbar(
           i18n_namespace: "custom.budgets.investments.index",

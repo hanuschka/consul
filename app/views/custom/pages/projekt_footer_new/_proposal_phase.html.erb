@@ -32,9 +32,11 @@
           <%= render "proposals/show_content", proposal: current_proposal, in_projekt_footer: true, comment_tree: @comment_tree %>
         </div>
       <% else %>
-        <div class="callout primary">
-          <%= t("custom.proposals.index.empty_list_text") %>
-        </div>
+        <%= render Resources::List::EmptyComponent.new(kind: :contributions, projekt_phase: @projekt_phase) do |empty| %>
+          <% empty.with_action do %>
+            <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
+          <% end %>
+        <% end %>
       <% end %>
     </div>
   <% else %>
@@ -57,7 +59,7 @@
     <div class="flex-layout flex-layout-reverse-on-mobile">
       <div class="main-column">
         <%= render Resources::List::BaseComponent.new(
-          empty_text: t("custom.proposals.index.empty_list_text")
+          empty: { kind: :contributions, projekt_phase: @projekt_phase }
         ) do |c| %>
           <% c.with_toolbar(
             i18n_namespace: "custom.proposals.index",
@@ -68,6 +70,10 @@
             remote_url: projekt_footer_phase_filter_url(@projekt_phase),
             in_projekt_footer_tab: true
           ) %>
+
+          <% c.with_empty_action do %>
+            <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
+          <% end %>
 
           <% if @proposals.present? %>
             <% proposal_ids = @proposals.map(&:id) %>

@@ -29,7 +29,7 @@
   <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
     <div class="main-column">
       <%= render Resources::List::BaseComponent.new(
-        empty_text: t("custom.proposals.index.empty_list_text")
+        empty: { kind: :contributions }
       ) do |c| %>
         <% c.with_toolbar(
           i18n_namespace: "custom.proposals.index",
@@ -51,9 +51,6 @@
       <% end %>
       <%= paginate @proposals %>
 
-      <div id="section_help" class="margin" data-magellan-target="section_help">
-        <%= render_custom_block "proposals_help" %>
-      </div>
     </div>
 
     <div id="proposals-sidebar" class="sidebar">

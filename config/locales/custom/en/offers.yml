@@ -9,17 +9,12 @@ en:
       index:
         title: Offers
         intro_text: Here you find offers from local associations, institutions and initiatives. The map shows where the offers take place. Use the filters and the search to narrow the selection, for example by type of offer, target group or social area. Select an offer to see times, costs and contact details.
-        empty_list_title: No offers yet
-        empty_list_text: Offers appear here as soon as they are published.
-        no_matches_title: No matching offers found
-        no_matches_text: Change the filters or the search to see more offers.
         to_offer: View offer
         updated_on: Updated on %{date}
         suspended_label: Hidden
         deactivated_label: Deactivated
         expired_label: Expired
         count: Number of offers
-        reset_filters: Reset all filters
         sidebar_information: Find offers from local providers. Use the filters to narrow down the list and the map.
         search_form:
           placeholder: e.g. swimming

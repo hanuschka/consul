@@ -25,7 +25,7 @@ describe "Map on the offers overview", type: :system do
   it "stays on the page without markers when the search matches no offer" do
     visit offers_path(search: "schwimmen")
 
-    expect(page).to have_content(I18n.t("custom.offers.index.no_matches_text"))
+    expect(page).to have_content(I18n.t("custom.empty_states.no_matches_text"))
     expect(page).to have_css("#{map}.leaflet-container")
     expect(page).not_to have_css("#{map} .leaflet-marker-icon")
   end

@@ -24,6 +24,7 @@
 
       <div class="offers-list">
         <%= render Resources::List::BaseComponent.new(
+          empty: (@offers.empty? ? { kind: :offers, filtered: @filters_active } : nil),
           view_cookie: "offers_wide",
           wide_by_default: Setting["offers.default_view"] == "list"
         ) do |c| %>
@@ -35,21 +36,11 @@
             text_search_enabled: true
           ) %>
 
-          <% if @offers.empty? %>
-            <% empty_state = @filters_active ? "no_matches" : "empty_list" %>
-            <div class="offers-empty-state js-offers-empty-state">
-              <span class="offers-empty-state--icon" aria-hidden="true">
-                <i class="fas fa-<%= @filters_active ? "search" : "hand-holding-heart" %>"></i>
-              </span>
-              <h2 class="offers-empty-state--title"><%= t("custom.offers.index.#{empty_state}_title") %></h2>
-              <p class="offers-empty-state--text"><%= t("custom.offers.index.#{empty_state}_text") %></p>
-              <% if @filters_active %>
-                <%= link_to offers_path(order: params[:order].presence), class: "button -grey js-offers-empty-state-reset" do %>
-                  <i class="fas fa-times" aria-hidden="true"></i>
-                  <%= t("custom.offers.index.reset_filters") %>
-                <% end %>
-              <% end %>
-            </div>
+          <% if can?(:create, Offer.new) %>
+            <% c.with_empty_action do %>
+              <%= link_to t("custom.offers.add_offer"), new_offer_path,
+                class: "button -orange", data: { turbolinks: false } %>
+            <% end %>
           <% end %>
 
           <% if @offers.present? %>

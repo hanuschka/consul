@@ -25,7 +25,7 @@
       <%= render "shared/loader_spinner" %>
 
       <%= render Resources::List::BaseComponent.new(
-        empty_text: t("custom.polls.index.empty_list_text")
+        empty: { kind: :polls }
       ) do |c| %>
         <% c.with_toolbar(
           i18n_namespace: "custom.polls.index",
@@ -45,9 +45,6 @@
       <% end %>
     <%= paginate @polls %>
 
-      <div id="section_help" class="margin" data-magellan-target="section_help">
-        <%= render_custom_block "polls_help" %>
-      </div>
     </div>
 
     <div id="polls-sidebar" class="sidebar">

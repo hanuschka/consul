@@ -37,8 +37,11 @@
         role="region"
         aria-label="<%= t('custom.accessibility.regions.projekts_list') %>"
       >
+        <%# The tabs of the toolbar are a selection too: every tab but "all" counts as filtered. %>
+        <% projekts_filtered = @current_projekts_filter != "index_order_all" ||
+             request.query_parameters.except("filter", *Resources::List::EmptyComponent::NEUTRAL_PARAMS).values.any?(&:present?) %>
         <%= render Resources::List::BaseComponent.new(
-          empty_text: t("custom.projekts.empty_list_text")
+          empty: { kind: :projekts, filtered: projekts_filtered }
         ) do |c| %>
           <% c.with_toolbar(
             i18n_namespace: "custom.projekts",

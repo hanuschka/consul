@@ -36,7 +36,7 @@
       <% end %>
 
       <%= render Resources::List::BaseComponent.new(
-        empty_text: t("custom.deficiency_reports.index.empty_list_text")
+        empty: { kind: :reports }
       ) do |c| %>
         <% c.with_toolbar(
           i18n_namespace: "custom.deficiency_reports.index",
@@ -45,6 +45,15 @@
           param: "order",
           text_search_enabled: true
         ) %>
+
+        <% if deficiency_reports_feature?("show_create_report_button") %>
+          <% c.with_empty_action do %>
+            <%= deficiency_report_create_cta_button(
+              css_class: "button -orange",
+              link_data: { turbolinks: false }
+            ) %>
+          <% end %>
+        <% end %>
 
         <% if @deficiency_reports.present? %>
           <% c.with_items do %>
@@ -57,9 +66,6 @@
 
       <%= paginate @deficiency_reports %>
 
-      <div id="section_help" class="margin" data-magellan-target="section_help">
-        <%= render_custom_block "deficiency_reports_help" %>
-      </div>
     </div>
 
     <div id="deficiency_reports-sidebar" class="sidebar">

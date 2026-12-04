@@ -93,6 +93,10 @@ describe "Adm Mitmachbox results tab", type: :request do
   end
 
   describe "unfiltered" do
+    it "explains the tab in a hint" do
+      expect(tab).to have_css(".adm-hint__text", text: t_res(:hint_text))
+    end
+
     it "asks the platform without any filter key" do
       tab
 

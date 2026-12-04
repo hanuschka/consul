@@ -91,6 +91,37 @@ describe "Adm Mitmachbox overview tab", type: :request do
     end
   end
 
+  describe "hint and the general phase tabs" do
+    it "says in the hint what the overview does and that the other parts have tabs of their own" do
+      expect(tab).to have_css(".adm-hint__text", text: t_overview(:hint_text))
+      expect(t_overview(:hint_text, locale: :de))
+        .to eq "Hier öffnen und schließen Sie die Umfrage, sehen ihre Laufzeit, starten eine neue Runde " \
+               "und archivieren sie. Einstellungen, Fragen, Boxen, Tafel und Ergebnisse haben je einen " \
+               "eigenen Tab."
+    end
+
+    it "says on the duration tab that the dates open and close the survey on the boxes and online" do
+      get duration_adm_projekts_phase_path(projekt_phase)
+
+      page = Capybara.string(response.body)
+
+      expect(page).to have_text(I18n.t("adm.projekts.phases.duration.dates_description_mitmachbox"))
+      expect(page).not_to have_text(I18n.t("adm.projekts.phases.duration.dates_description"))
+      expect(I18n.t("adm.projekts.phases.duration.dates_description_mitmachbox", locale: :de))
+        .to include("Zu diesen Terminen öffnet und schließt sie sich von selbst")
+    end
+
+    it "names the duration and naming tabs in the browser title" do
+      get duration_adm_projekts_phase_path(projekt_phase)
+      expect(Capybara.string(response.body).title)
+        .to include("#{projekt_phase.title} | #{I18n.t("adm.projekts.phases.duration.title")}")
+
+      get naming_adm_projekts_phase_path(projekt_phase)
+      expect(Capybara.string(response.body).title)
+        .to include("#{projekt_phase.title} | #{I18n.t("adm.projekts.phases.naming.title")}")
+    end
+  end
+
   describe "old survey tab links" do
     it "redirect permanently to the overview" do
       get mitmachbox_survey_adm_projekts_phase_path(projekt_phase)

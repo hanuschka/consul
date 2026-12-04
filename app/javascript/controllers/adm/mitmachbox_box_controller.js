@@ -18,7 +18,9 @@ export default class extends Controller {
     // the controller only draws the one it is given.
     languages: Array,
     language: { type: String, default: "de" },
-    uiTexts: Object
+    uiTexts: Object,
+    // The closing screen's second line in the test run, which saves nothing.
+    thanksNote: String
   }
 
   connect() {
@@ -34,7 +36,7 @@ export default class extends Controller {
     if (this.screenValue === "welcome") {
       this.box.welcome()
     } else if (this.screenValue === "thanks") {
-      this.box.thanks()
+      this.box.thanks(this.thanksNoteValue || null)
     } else {
       this.box.question({
         question: this.questionValue,

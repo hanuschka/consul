@@ -4,9 +4,7 @@ en:
       phases:
         mitmachbox_overview:
           title: Overview
-          hint_text: >
-            Set up the survey here, open and close it, and see its run dates.
-            Edit the questions in the Questions tab and the boxes in the Boxes & schedule tab.
+          hint_text: 'Open and close the survey here, see its run dates, start a new round and archive it. Settings, questions, boxes, board and results each have a tab of their own.'
           setup_first: Set up the survey in the Overview tab first.
           go_to_overview: Go to overview
           planned_badge: Planned from %{date}
@@ -74,6 +72,7 @@ en:
             park: Park
         mitmachbox_settings:
           title: Settings
+          hint_text: 'Choose here whether the survey also runs online, whether the box shows participation numbers, whether AI analyses free texts and how multiple votes are prevented.'
         mitmachbox_questions:
           title: Questions
           hint_text: Set the survey's questions and their order here.
@@ -229,6 +228,7 @@ en:
         mitmachbox_test_run:
           title: Test run
           hint: Click through the survey the way a respondent at the Mitmachbox would. Your answers are not saved.
+          nothing_saved: Nothing is saved in a test run.
           version_draft: "Test run with the unpublished changes"
           version_current: "Test run with the questions on the boxes"
           step: "Question %{current} of %{total}"
@@ -283,6 +283,7 @@ en:
             ended: Ended
         mitmachbox_results:
           title: Results
+          hint_text: 'All answers live, with filters, timeline and cross tables, plus the free texts and possible duplicates. The prepared report is in the Evaluation tab.'
           overview_hint: 'All answers to the current questions, from the Mitmachboxen and online.'
           overview_hint_published: 'All answers to the current questions (published on %{date}), from the Mitmachboxen and online.'
           latency_hint: 'The boxes send in batches, new answers can appear up to one day later.'
@@ -425,6 +426,7 @@ en:
             failed: The answers could not be removed.
         mitmachbox_tafel:
           title: Board
+          hint_text: 'Design the board for the box here or upload your own, check the PDF and order the print. After the survey, the results board is made here too.'
           saved: Saved.
           source:
             title: Board

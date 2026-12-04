@@ -95,6 +95,7 @@ en:
         duration:
           title: Duration
           dates_label: Phase duration
+          dates_description_mitmachbox: Defines the period during which the survey runs. On these dates it opens and closes by itself, on all Mitmachbox devices and in the online survey.
           dates_description: Defines the period during which this participation phase is active. Within this period, users can participate in the phase. Outside the period, the phase is shown as completed or not yet started. The duration is configurable independently of the overall project duration.
         naming:
           title: Naming

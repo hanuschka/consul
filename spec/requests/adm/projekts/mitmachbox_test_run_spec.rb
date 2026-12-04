@@ -73,6 +73,15 @@ current: 1))
     expect(body).not_to include("Wie oft?")
   end
 
+  it "says on the box's closing screen that the test run saves nothing" do
+    page = Capybara.string(test_run(answered: 1, answers: { "1" => ["12"] }))
+    box = page.find("[data-controller~='adm--mitmachbox-box']")
+
+    expect(box["data-adm--mitmachbox-box-thanks-note-value"]).to eq t_run(:nothing_saved)
+    expect(I18n.t("adm.projekts.phases.mitmachbox_test_run.nothing_saved", locale: :de))
+      .to eq "Im Probedurchlauf wird nichts gespeichert."
+  end
+
   it "shows the closing screen for an answer that ends the survey" do
     expect(test_run(answered: 1, answers: { "1" => ["12"] })).to include(t_run(:finished))
   end
@@ -191,6 +200,13 @@ current: 1))
 
     def box_data(page, name)
       JSON.parse(box_attribute(page, name))
+    end
+
+    it "styles the language select as a KERN select" do
+      page = Capybara.string(test_run(started: 1))
+
+      expect(page).to have_css(".kern-form-input__select-wrapper " \
+                               "select#mitmachbox-test-run-language.kern-form-input__select")
     end
 
     it "offers German and the version's languages in a select" do

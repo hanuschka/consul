@@ -78,8 +78,9 @@ export class BoxScreen {
     this.drawFull()
   }
 
-  thanks() {
-    this.screen = { kind: "thanks" }
+  // sub: a line in place of the box's "Ihre Antworten sind gespeichert.".
+  thanks(sub = null) {
+    this.screen = { kind: "thanks", sub }
     this.drawFull()
   }
 
@@ -141,7 +142,7 @@ export class BoxScreen {
     if (screen.kind === "welcome") {
       this.firmware.drawWelcome(g)
     } else if (screen.kind === "thanks") {
-      this.firmware.drawThanks(g)
+      this.firmware.drawThanks(g, screen.sub)
     } else {
       this.cardsTop = this.firmware.drawQuestion(g, screen.question, screen.step, screen.total, this.selection)
       if (this.missing) {

@@ -863,7 +863,8 @@ export class Firmware {
     }
   }
 
-  drawThanks(g) {
+  // sub: a line in place of "Ihre Antworten sind gespeichert." (the admin test run saves nothing).
+  drawThanks(g, sub = null) {
     g.fillScreen(WHITE)
     const cx = idiv(W, 2)
     const cy = 182
@@ -874,7 +875,7 @@ export class Firmware {
     g.setFont(this.font(FONT_PROMPT))
     g.printCentered(this.text("thanks", TXT_THANKS), cx, 306)
     g.setFont(this.font(FONT_TEXT))
-    g.printCentered(this.text("thanks_sub", TXT_THANKS_SUB), cx, 348)
+    g.printCentered(sub ?? this.text("thanks_sub", TXT_THANKS_SUB), cx, 348)
   }
 }
 

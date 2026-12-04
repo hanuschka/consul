@@ -3,7 +3,11 @@
 <%# Never from Turbo's snapshot cache: a restored tab would show minutes-old figures under the live badge, and a "Mehr laden" frame that was moved to page 2 would load that page into the list. It also keeps the citizens' texts out of the snapshots. %>
 <% turbo_exempts_page_from_cache %>
 
-<%= render Adm::HeaderComponent.new(title: @projekt_phase.title, breadcrumbs: @breadcrumbs) %>
+<%= render Adm::HeaderComponent.new(title: @projekt_phase.title, breadcrumbs: @breadcrumbs) do |header| %>
+  <% header.with_hint do %>
+    <p class="adm-hint__text"><%= t(".hint_text") %></p>
+  <% end %>
+<% end %>
 
 <%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase)) %>
 

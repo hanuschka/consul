@@ -39,11 +39,15 @@
         <%= hidden_field_tag "version", @test_run_version, id: nil %>
         <%= hidden_field_tag "started", 1, id: nil unless welcome %>
 
-        <label for="mitmachbox-test-run-language" class="kern-label me-2"><%= t(".language_label") %></label>
-        <%= select_tag "lang",
-              options_for_select(languages.map { |code| [language_names[code], code] }, language),
-              id: "mitmachbox-test-run-language",
-              class: "kern-select" %>
+        <div style="max-width: 20rem;">
+          <label for="mitmachbox-test-run-language" class="kern-label"><%= t(".language_label") %></label>
+          <div class="kern-form-input__select-wrapper">
+            <%= select_tag "lang",
+                  options_for_select(languages.map { |code| [language_names[code], code] }, language),
+                  id: "mitmachbox-test-run-language",
+                  class: "kern-form-input__select" %>
+          </div>
+        </div>
       <% end %>
     <% end %>
 
@@ -73,10 +77,13 @@
         <% end %>
       <% end %>
     <% elsif @test_run.finished? %>
+      <%# The box's "Ihre Antworten sind gespeichert." would be wrong here. %>
+      <% thanks_note = t(".nothing_saved") %>
       <%= tag.div class: "mb-4",
             data: { controller: "adm--mitmachbox-box",
                     "adm--mitmachbox-box-fonts-url-value" => fonts_url,
-                    "adm--mitmachbox-box-screen-value" => "thanks" }.merge(box_language_data) do %>
+                    "adm--mitmachbox-box-screen-value" => "thanks",
+                    "adm--mitmachbox-box-thanks-note-value" => thanks_note }.merge(box_language_data) do %>
         <h4 class="kern-sr-only" tabindex="-1"<% if stepped %> autofocus<% end %>><%= t(".finished") %></h4>
 
         <%= render layout: "shared/mitmachbox_box" do %>

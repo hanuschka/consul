@@ -1,7 +1,11 @@
 <%= content_for :title, [@projekt_phase.title, t(".title")].join(" | ") %>
 <% turbo_refreshes_with(method: :replace, scroll: :preserve) %>
 
-<%= render Adm::HeaderComponent.new(title: @projekt_phase.title, breadcrumbs: @breadcrumbs) %>
+<%= render Adm::HeaderComponent.new(title: @projekt_phase.title, breadcrumbs: @breadcrumbs) do |header| %>
+  <% header.with_hint do %>
+    <p class="adm-hint__text"><%= t(".hint_text") %></p>
+  <% end %>
+<% end %>
 
 <%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase)) %>
 

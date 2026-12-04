@@ -57,6 +57,11 @@ describe "Adm Mitmachbox settings tab", type: :request do
   end
 
   describe "phase tab" do
+    it "explains the tab in a hint" do
+      expect(tab).to have_css(".adm-hint__text",
+                              text: I18n.t("adm.projekts.phases.mitmachbox_settings.hint_text", locale: :de))
+    end
+
     it "is the second tab, labelled Einstellungen" do
       expect(projekt_phase.admin_nav_bar_items.first(2)).to eq %w[mitmachbox_overview mitmachbox_settings]
       expect(I18n.t("adm.projekts.phases.projekt_phase.mitmachbox_settings", locale: :de)).to eq "Einstellungen"

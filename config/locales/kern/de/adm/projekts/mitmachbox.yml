@@ -4,9 +4,7 @@ de:
       phases:
         mitmachbox_overview:
           title: Überblick
-          hint_text: >
-            Hier richten Sie die Umfrage ein, öffnen und schließen sie und sehen ihre Laufzeit.
-            Die Fragen bearbeiten Sie im Tab Fragen, die Boxen im Tab Boxen & Zeitplan.
+          hint_text: 'Hier öffnen und schließen Sie die Umfrage, sehen ihre Laufzeit, starten eine neue Runde und archivieren sie. Einstellungen, Fragen, Boxen, Tafel und Ergebnisse haben je einen eigenen Tab.'
           setup_first: Zuerst die Umfrage im Tab Überblick einrichten.
           go_to_overview: Zum Überblick
           planned_badge: Geplant ab %{date}
@@ -74,6 +72,7 @@ de:
             park: Park
         mitmachbox_settings:
           title: Einstellungen
+          hint_text: 'Hier legen Sie fest, ob die Umfrage auch online läuft, ob die Box Teilnahmezahlen zeigt, ob die KI Freitexte auswertet und wie Mehrfachstimmen verhindert werden.'
         mitmachbox_questions:
           title: Fragen
           hint_text: Hier legen Sie die Fragen der Umfrage und ihre Reihenfolge fest.
@@ -229,6 +228,7 @@ de:
         mitmachbox_test_run:
           title: Probedurchlauf
           hint: Klicken Sie sich durch die Umfrage wie an der Mitmachbox. Ihre Antworten werden nicht gespeichert.
+          nothing_saved: Im Probedurchlauf wird nichts gespeichert.
           version_draft: "Probedurchlauf mit den unveröffentlichten Änderungen"
           version_current: "Probedurchlauf mit den Fragen auf den Boxen"
           step: "Frage %{current} von %{total}"
@@ -285,6 +285,7 @@ de:
             ended: Beendet
         mitmachbox_results:
           title: Ergebnisse
+          hint_text: 'Hier sehen Sie alle Antworten live, mit Filtern, Verlauf und Kreuztabellen, dazu die Freitexte und mögliche Dubletten. Den aufbereiteten Bericht gibt es im Tab Auswertung.'
           overview_hint: 'Alle Antworten auf die aktuellen Fragen, über die Mitmachboxen und online.'
           overview_hint_published: 'Alle Antworten auf die aktuellen Fragen (veröffentlicht am %{date}), über die Mitmachboxen und online.'
           latency_hint: 'Die Boxen übertragen gebündelt, neue Antworten können bis zu einem Tag später erscheinen.'
@@ -427,6 +428,7 @@ de:
             failed: Die Antworten konnten nicht entfernt werden.
         mitmachbox_tafel:
           title: Tafel
+          hint_text: 'Hier gestalten Sie die Tafel zur Box oder laden eine eigene hoch, prüfen das PDF und bestellen den Druck. Nach der Umfrage entsteht hier auch die Ergebnis-Tafel.'
           saved: Gespeichert.
           source:
             title: Tafel

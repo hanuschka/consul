@@ -101,6 +101,10 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       expect(actions.index("mitmachbox_tafel")).to eq actions.index("mitmachbox_deployments") + 1
     end
 
+    it "explains the tab in a hint" do
+      expect(tab).to have_css(".adm-hint__text", text: t_tafel("hint_text"))
+    end
+
     it "links the tab from every Mitmachbox tab" do
       page = tab
 

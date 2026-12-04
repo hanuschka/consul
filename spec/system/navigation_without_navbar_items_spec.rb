@@ -75,4 +75,24 @@ describe "Main menu without navbar items", type: :system do
       expect(page).to have_css "li.top-level-item > .flyout-item-name > a .navbar-item-icon[aria-hidden='true'] svg"
     end
   end
+
+  # With a mouse the pointer enters the entry before the click: that alone must not open the submenu,
+  # otherwise the click closes it again.
+  it "opens a submenu of the phone menu with the first click on its arrow" do
+    parent = projekt_in_menu("Climate plan")
+    projekt_in_menu("Cycle paths", parent: parent)
+    page.driver.browser.manage.window.resize_to(390, 844)
+
+    visit proposals_path
+    find(".js-toggle-mobile-menu").click
+
+    within("#responsive-menu") do
+      expect(page).not_to have_link "Cycle paths"
+
+      find("li.top-level-item > button.js-toggle-mobile-flyout-item").click
+
+      expect(page).to have_link "Cycle paths"
+      expect(page).to have_css "li.top-level-item[aria-expanded='true'] > button[aria-expanded='true']"
+    end
+  end
 end

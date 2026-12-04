@@ -385,15 +385,22 @@
         App.ResponsiveMenu.closeMobileMenu();
       });
 
+      // In the bar the pointer opens and closes a card. In the phone menu only the arrow does:
+      // there the pointer would open the submenu on its way to the arrow, and the click would
+      // close it again.
+      function followsPointer(item) {
+        return !recentTouch && !$(item).closest("#responsive-menu").length;
+      }
+
       $("body").on("mouseenter", ".main-menu li.nav-element[aria-expanded]", function() {
-        if (!recentTouch) {
+        if (followsPointer(this)) {
           $(this).attr("aria-expanded", "true");
           $(this).children("[data-navbar-toggle]").attr("aria-expanded", "true");
         }
       });
 
       $("body").on("mouseleave", ".main-menu li.nav-element[aria-expanded]", function() {
-        if (!recentTouch) {
+        if (followsPointer(this)) {
           $(this).attr("aria-expanded", "false");
           $(this).children("[data-navbar-toggle]").attr("aria-expanded", "false");
         }

@@ -169,8 +169,8 @@ de:
         to_phases: "Zu den Mitmachbox-Phasen"
         none_filtered:
           bestellt: "Gerade ist kein Auftrag in Arbeit."
-          versendet: "Kein Auftrag ist versendet."
-          storniert: "Kein Auftrag ist storniert."
+          versendet: "Noch kein Auftrag versendet."
+          storniert: "Kein Auftrag storniert."
         filtered:
           bestellt: "Nur Aufträge in Arbeit."
           versendet: "Nur versendete Aufträge."
@@ -245,7 +245,7 @@ de:
           strip_item: "Logo %{n}"
           add_strip_logo: "Logo hinzufügen"
           unused_title: "Nicht verwendet"
-          unused_hint: 'Gespeicherte Bilder ohne Verwendung, sie zählen gegen die sechs Dateien der Plattform.'
+          unused_hint: 'Gespeicherte Bilder ohne Verwendung. Sie belegen Plätze: Je Dauertafel nimmt die Plattform höchstens sechs Dateien an.'
           unused_item: "Bild %{n}"
           remove: "Entfernen"
           uploading: "Wird hochgeladen …"
@@ -260,7 +260,7 @@ de:
         print: "Druck"
         plate_pdf: "Druckdatei der Platte (PDF)"
         plate_pdf_title: 'Druckdatei'
-        plate_pdf_text: 'Für die Druckerei, das Herunterladen zählt als Druck.'
+        plate_pdf_text: 'Für die Druckerei. Mit dem Herunterladen gilt die Platte als gedruckt.'
         template_pdf_title: 'Vorlage für Agenturen'
         template_pdf_text: 'Für eine Agentur, die die Platte selbst gestaltet und über „Fertige PDF“ zurückgibt.'
         template_pdf: "Vorlage für Agenturen (PDF)"

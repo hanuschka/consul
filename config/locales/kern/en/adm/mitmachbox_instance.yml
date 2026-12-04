@@ -169,8 +169,8 @@ en:
         to_phases: "To the Mitmachbox phases"
         none_filtered:
           bestellt: "No order is in progress."
-          versendet: "No order has been shipped."
-          storniert: "No order has been cancelled."
+          versendet: "No order shipped yet."
+          storniert: "No order cancelled."
         filtered:
           bestellt: "Only orders in progress."
           versendet: "Only shipped orders."
@@ -245,7 +245,7 @@ en:
           strip_item: "Logo %{n}"
           add_strip_logo: "Add logo"
           unused_title: "Not used"
-          unused_hint: 'Stored pictures without a use; they count against the platform''s six files.'
+          unused_hint: 'Stored pictures without a use. They take up slots: the platform accepts at most six files per Dauertafel.'
           unused_item: "Picture %{n}"
           remove: "Remove"
           uploading: "Uploading …"
@@ -260,7 +260,7 @@ en:
         print: "Print"
         plate_pdf: "Print file of the plate (PDF)"
         plate_pdf_title: 'Print file'
-        plate_pdf_text: 'For the print shop; downloading counts as a print.'
+        plate_pdf_text: 'For the print shop. Downloading marks the plate as printed.'
         template_pdf_title: 'Template for agencies'
         template_pdf_text: 'For an agency that designs the plate itself and returns it through “Finished PDF”.'
         template_pdf: "Template for agencies (PDF)"

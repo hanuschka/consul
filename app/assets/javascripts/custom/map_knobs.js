@@ -345,6 +345,8 @@
         if (this.setCenterKnob && this.homeKnob) {
           this.homeKnob.parentNode.insertAdjacentElement("afterend", this.setCenterKnob.parentNode);
         }
+      } else if (App.MapToolColumn) {
+        App.MapToolColumn.arrangeView(controller);
       }
 
       if (App.MapCredit && App.MapCredit.applies(controller)) {

@@ -239,6 +239,9 @@ export default class LeafletAdapter extends BaseAdapter {
     if (look.MapToolColumn && look.MapToolColumn.applies(controller)) {
       this.toolColumn = look.MapToolColumn.setup(controller)
       this.placeSetCenterControl()
+    } else if (look.MapToolColumn) {
+      // A map to look at: the same column, without the tools.
+      look.MapToolColumn.arrangeView(controller)
     }
 
     this.toggleControlVisibility()

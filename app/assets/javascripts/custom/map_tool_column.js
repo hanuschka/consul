@@ -60,6 +60,29 @@
     return element.getAttribute("title") || element.getAttribute("data-dt-hint") || "";
   };
 
+  // Larger view, first view, zooming, finding oneself, drawing, editing: one below the
+  // other, and in that order in the page as well. A map to look at has no tools and gets
+  // the rest in the same places.
+  const arrange = (element, corner) => {
+    const find = (selector) => element.querySelector(selector);
+    const control = (selector) => {
+      const inner = find(selector);
+
+      return inner ? inner.closest(".leaflet-control") : null;
+    };
+    const ordered = [
+      control(".js-map-expand-toggle"),
+      control(".control-container .fa-home"),
+      find(".leaflet-control-zoom"),
+      find(".leaflet-control-locate"),
+      find(".leaflet-pm-toolbar.leaflet-pm-draw"),
+      find(".leaflet-pm-toolbar.leaflet-pm-edit")
+    ].filter(Boolean);
+    const others = Array.from(corner.children).filter((child) => !ordered.includes(child));
+
+    ordered.concat(others).forEach((child) => corner.appendChild(child));
+  };
+
   class MapToolColumn {
     constructor(controller) {
       this.controller = controller;
@@ -80,26 +103,8 @@
       this.element.classList.add("dt-map-one-column");
     }
 
-    // Larger view, first view, zooming, finding oneself, drawing, editing: one below the
-    // other, and in that order in the page as well.
     arrange() {
-      const find = (selector) => this.element.querySelector(selector);
-      const control = (selector) => {
-        const inner = find(selector);
-
-        return inner ? inner.closest(".leaflet-control") : null;
-      };
-      const ordered = [
-        control(".js-map-expand-toggle"),
-        control(".control-container .fa-home"),
-        find(".leaflet-control-zoom"),
-        find(".leaflet-control-locate"),
-        find(".leaflet-pm-toolbar.leaflet-pm-draw"),
-        find(".leaflet-pm-toolbar.leaflet-pm-edit")
-      ].filter(Boolean);
-      const others = Array.from(this.corner.children).filter((child) => !ordered.includes(child));
-
-      ordered.concat(others).forEach((child) => this.corner.appendChild(child));
+      arrange(this.element, this.corner);
     }
 
     // A group with more than one tool gets a knob of its own; the tools open beside it.
@@ -517,6 +522,19 @@
 
     setup(controller) {
       return new MapToolColumn(controller);
+    },
+
+    // A map to look at: its knobs stand in the same column, in the same order, for the
+    // eye and for the keyboard. It has no tools to fold and nothing to draw.
+    arrangeView(controller) {
+      const corner = controller.element.querySelector(".leaflet-top.leaflet-right");
+
+      if (controller.editable || !corner || !document.body.matches(PAGES) ||
+          !controller.element.classList.contains("map_location")) {
+        return;
+      }
+
+      arrange(controller.element, corner);
     }
   };
 }).call(this);

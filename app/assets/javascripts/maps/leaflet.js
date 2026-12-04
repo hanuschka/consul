@@ -21,6 +21,12 @@
       this.setupEditingControls();
       this.setupEventListenersForUpdatingFormInputs();
       this.setupAddressInput();
+
+      // A map to look at has its knobs in the column of a map to draw on, without the tools.
+      if (App.MapToolColumn) {
+        App.MapToolColumn.arrangeView(this);
+      }
+
       this.toggleControlVisibility();
       this.setupEventListenersForUpdatingMapCenter();
 

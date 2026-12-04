@@ -38,7 +38,7 @@
     <div class="flex-layout">
       <div class="main-column">
         <% if Setting["process.offers"].present? %>
-          <%= back_link_to(offers_path, t("custom.offers.show.back")) %>
+          <%= resources_back_link(fallback_path: offers_path, list_name: offers_feature_name) %>
         <% end %>
 
         <% if @offer.suspended? %>

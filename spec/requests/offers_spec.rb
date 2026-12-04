@@ -952,6 +952,17 @@ describe "Angebote provider form", type: :request do
           .to eq "#{Offer.human_attribute_name(:provider)}: Jugendzentrum Nord"
       end
 
+      it "names the list in the way back from the page of an offer" do
+        offer = create(:offer, title: "Lesecafé")
+
+        get offer_path(offer)
+
+        back = Nokogiri::HTML(response.body).at_css("a.back.dt-back-link")
+        expect(back["href"]).to eq offers_path
+        expect(back.text.squish).to eq I18n.t("custom.user_resources.sheet.back_to_list",
+                                             name: I18n.t("custom.offers.index.title"))
+      end
+
       it "shows no provider label for an offer without a provider" do
         offer = create(:offer, title: "Lesecafé")
 

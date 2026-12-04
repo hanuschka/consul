@@ -42,7 +42,6 @@ en:
           show: Show map
           hide: Hide map
       show:
-        back: Back to the overview
         edit: Edit
         opens_in_new_tab: (opens in a new tab)
         suspended_notice: The administration has hidden this offer, so it is not publicly visible. You can still edit it.

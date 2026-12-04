@@ -420,6 +420,22 @@ describe "Vorhabenliste", type: :request do
       expect(response.body).to include("Abgeschlossenes Vorhaben")
     end
 
+    it "leads back to the list the Vorhaben stands in, and names it" do
+      get municipal_plan_path(MunicipalPlan.published.first)
+
+      back = Nokogiri::HTML(response.body).at_css("a.back.dt-back-link")
+      expect(back["href"]).to eq municipal_plans_path
+      expect(back.text.squish).to eq I18n.t("custom.user_resources.sheet.back_to_list",
+                                           name: I18n.t("custom.municipal_plans.index.title"))
+
+      get municipal_plan_path(archived)
+
+      back = Nokogiri::HTML(response.body).at_css("a.back.dt-back-link")
+      expect(back["href"]).to eq archive_municipal_plans_path
+      expect(back.text.squish).to eq I18n.t("custom.user_resources.sheet.back_to_list",
+                                           name: I18n.t("custom.municipal_plans.index.archive_title"))
+    end
+
     it "filters the archive the same way as the main list" do
       district = create(:registered_address_district)
       archived.district_assignments.destroy_all

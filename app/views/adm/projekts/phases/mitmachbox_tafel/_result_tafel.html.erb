@@ -43,6 +43,20 @@
       <div class="kern-col-12 kern-col-md-7 mb-5">
         <%= form_with url: mitmachbox_result_tafel_adm_projekts_phase_path(@projekt_phase), method: :patch,
               data: { controller: "adm--mitmachbox-result-tafel" } do %>
+          <% if @result_press_values %>
+            <div class="mb-4">
+              <button type="button" class="kern-btn kern-btn--secondary"
+                      data-press="<%= @result_press_values.to_json %>"
+                      data-action="adm--mitmachbox-result-tafel#fromPress"
+                      aria-describedby="result_tafel_from_press_hint">
+                <span class="kern-label material-symbols-outlined" aria-hidden="true">content_copy</span>
+                <span class="kern-label"><%= t("#{scope}.from_press") %></span>
+              </button>
+              <p class="kern-body kern-body--small mt-2 mb-0" id="result_tafel_from_press_hint">
+                <%= t("#{scope}.from_press_hint") %>
+              </p>
+            </div>
+          <% end %>
           <% text_fields = foil ? %w[headline dank] : %w[platform_header headline dank] %>
           <% text_fields.each do |key| %>
             <div class="kern-form-input mb-4">
@@ -79,7 +93,8 @@
                               data-action="change->adm--mitmachbox-result-tafel#takeOver">
                         <option value=""><%= t("#{scope}.take_over") %></option>
                         <% options.each_with_index do |option, position| %>
-                          <% title = option["survey_title"].presence %>
+                          <% title = @result_survey_titles.to_h[option["survey_id"].to_s].presence %>
+                          <% title ||= option["survey_title"].presence %>
                           <option value="<%= position %>" data-value="<%= option['value'] %>" data-label="<%= option['label'] %>"><%= [option["value"], option["label"]].compact_blank.join(" · ") %><%= " (#{title})" if title %></option>
                         <% end %>
                       </select>
@@ -116,9 +131,17 @@
                 text: t("#{scope}.download_foil_pdf"), icon: "download", style: :primary, data: { turbo: false } %>
         <% else %>
           <div class="mb-4">
+            <%# The platform renders the picture on request, which takes a while: the note stands until %>
+            <%# it is there. %>
+            <p class="kern-body kern-body--small" data-mitmachbox-preview-loading>
+              <%= t("#{scope}.preview_loading") %>
+            </p>
             <img src="<%= mitmachbox_result_tafel_preview_adm_projekts_phase_path(@projekt_phase, v: board["updated_at"]) %>"
                  alt="<%= t("#{scope}.title") %>" style="max-width: 100%; height: auto; display: block;"
-                 onerror="this.hidden = true; this.nextElementSibling.hidden = false; this.nextElementSibling.nextElementSibling.hidden = false;">
+                 onload="this.previousElementSibling.hidden = true;"
+                 onerror="this.previousElementSibling.hidden = true; this.hidden = true;
+                          this.nextElementSibling.hidden = false;
+                          this.nextElementSibling.nextElementSibling.hidden = false;">
             <p class="kern-body" hidden><%= t("adm.projekts.phases.mitmachbox_tafel.preview.unavailable") %></p>
             <p class="kern-body kern-body--small" hidden><%= t("#{scope}.preview_overflow_hint") %></p>
           </div>

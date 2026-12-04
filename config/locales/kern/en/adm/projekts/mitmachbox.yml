@@ -128,6 +128,9 @@ en:
             label: Label
           add: Add key figure
           take_over: Take over from the key figures
+          from_press: "Take over from “Figures for graphics and texts”"
+          from_press_hint: "Fills headline, thanks, figures and “What happens next” with the saved state from above. It is taken over only with “Save”."
+          preview_loading: Creating the preview …
           naechste_schritte_hint: "What happens with the results and when. Required."
           save: Save
           saved: Result board saved.

@@ -217,7 +217,8 @@ module Adm::Projekts::MitmachboxTafelActions
     id = tafel_project_id(client)
     pdf = tafel_foil? ? client.projects.foil_pdf(id) : client.projects.tafel_pdf(id)
 
-    send_data pdf, filename: "#{tafel_foil? ? 'folie' : 'tafel'}-#{@projekt_phase.id}.pdf", type: "application/pdf"
+    send_data pdf, filename: mitmachbox_download_filename(tafel_foil? ? "folie" : "tafel", "pdf"),
+                   type: "application/pdf"
   rescue Mitmachbox::Error => e
     redirect_to tafel_tab_path, alert: tafel_error_alert(e)
   end
@@ -230,7 +231,7 @@ module Adm::Projekts::MitmachboxTafelActions
     id = tafel_project_id(client)
     pdf = tafel_foil? ? client.projects.foil_template_pdf(id) : client.projects.tafel_template_pdf(id)
 
-    send_data pdf, filename: "#{tafel_foil? ? 'folien-vorlage' : 'vorlage'}-#{@projekt_phase.id}.pdf",
+    send_data pdf, filename: mitmachbox_download_filename(tafel_foil? ? "folien-vorlage" : "vorlage", "pdf"),
                    type: "application/pdf"
   rescue Mitmachbox::Error => e
     redirect_to tafel_tab_path, alert: tafel_error_alert(e)
@@ -327,6 +328,18 @@ module Adm::Projekts::MitmachboxTafelActions
 
       redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase)
       false
+    end
+
+    DOWNLOAD_UMLAUTS = {
+      "ä" => "ae", "ö" => "oe", "ü" => "ue", "Ä" => "Ae", "Ö" => "Oe", "Ü" => "Ue", "ß" => "ss"
+    }.freeze
+
+    # "pressefoto-spielplatz-sued-2026-12-04.png": what the file shows, the
+    # project and the German date, so a download still says what it is in a
+    # newsroom's inbox.
+    def mitmachbox_download_filename(stem, extension)
+      project = @projekt_phase.projekt.title.to_s.gsub(/[äöüÄÖÜß]/, DOWNLOAD_UMLAUTS).parameterize
+      "#{[stem, project.presence, Mitmachbox.time_zone.today.iso8601].compact.join('-')}.#{extension}"
     end
 
     # The files of a foil project are the foil's, not the A2 board's.

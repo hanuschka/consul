@@ -115,13 +115,73 @@ describe "Adm Mitmachbox result board", type: :request do
       expect(values.map { |input| input["maxlength"] }.uniq).to eq(["10"])
       expect(section(body).css("input[name='result_tafel[kennzahlen][][label]']").first["maxlength"]).to eq("70")
 
-      expect(section(body).css("option").map(&:text)).to include("412 · Teilnahmen (Spielplatz)", "9 · Tage (Spielplatz)")
+      expect(section(body).css("option").map(&:text))
+        .to include("412 · Teilnahmen (#{projekt_phase.title})", "9 · Tage (#{projekt_phase.title})")
       expect(section(body).at_css("img")["src"]).to start_with(preview_path)
       expect(section(body).text).to include(t_res("download_pdf"))
 
       # Downloads render on the platform: Turbo must neither prefetch nor fetch twice.
       expect(section(body).at_css("a[href='#{pdf_path}']")["data-turbo"]).to eq("false")
       expect(section(body).text).not_to include(t_res("sources"))
+    end
+
+    it "names a survey of no phase of this project by the platform's title" do
+      allow(project_results).to receive(:result_tafel).and_return(
+        result_tafel.merge("figure_options" => [{ "value" => "5", "label" => "Orte", "survey_id" => 99,
+                                                  "survey_title" => "Andere Umfrage" }])
+      )
+
+      get section_path
+
+      expect(section(response.body).css("option").map(&:text)).to include("5 · Orte (Andere Umfrage)")
+    end
+
+    # --- 71: the press figures as a starting point ---
+    context "with saved press figures" do
+      before do
+        ProjektPressSetting.for(projekt).update!(
+          content: { "headline" => "Ihre Stimme zählt", "dank" => "Danke an alle",
+                     "kennzahlen" => [{ "value" => "40", "label" => "Antworten" }],
+                     "naechste_schritte" => "Der Stadtrat berät im Februar." }
+        )
+      end
+
+      it "offers to take them over into the board, without saving" do
+        get section_path
+
+        button = section(response.body).at_css("button[data-action$='#fromPress']")
+        expect(button.text).to include(t_res("from_press"))
+        expect(button["type"]).to eq("button")
+        expect(JSON.parse(button["data-press"])).to include(
+          "headline" => "Ihre Stimme zählt", "dank" => "Danke an alle",
+          "kennzahlen" => [{ "value" => "40", "label" => "Antworten" }],
+          "naechste_schritte" => "Der Stadtrat berät im Februar."
+        )
+        expect(section(response.body).text).to include(t_res("from_press_hint"))
+      end
+    end
+
+    it "offers no take-over while no press figures are saved" do
+      get section_path
+
+      expect(section(response.body).at_css("button[data-action$='#fromPress']")).to be_nil
+    end
+
+    it "has the copy for the take-over in both languages" do
+      expect(t_res("from_press")).to eq("Aus „Zahlen für Grafiken und Texte“ übernehmen")
+      expect(I18n.t("adm.projekts.phases.mitmachbox_result_tafel.from_press", locale: :en))
+        .to eq("Take over from “Figures for graphics and texts”")
+    end
+
+    # --- 72: a note while the preview renders ---
+    it "says that the preview is being made until the picture is there" do
+      get section_path
+
+      loading = section(response.body).at_css("[data-mitmachbox-preview-loading]")
+      expect(loading.text.strip).to eq(t_res("preview_loading"))
+      expect(loading["hidden"]).to be_nil
+      expect(section(response.body).at_css("img")["onload"]).to include("previousElementSibling")
+      expect(section(response.body).at_css("img")["onerror"]).to include("previousElementSibling")
     end
 
     it "labels the empty option of the take-over select and tells where an overflow is named" do
@@ -446,14 +506,19 @@ describe "Adm Mitmachbox result board", type: :request do
       expect(response).to have_http_status(:service_unavailable)
     end
 
-    it "sends the result board and the result foil as PDF" do
-      get pdf_path
-      expect(response.media_type).to eq("application/pdf")
-      expect(response.headers["Content-Disposition"]).to include("ergebnis-tafel-#{projekt_phase.id}.pdf")
+    it "sends the result board and the result foil as PDF, named by project and date" do
+      allow_any_instance_of(Projekt).to receive(:title).and_return("Spielplatz Süd")
+      travel_to Time.zone.parse("2026-12-04 10:00") do
+        get pdf_path
+        expect(response.media_type).to eq("application/pdf")
+        expect(response.headers["Content-Disposition"])
+          .to include("ergebnis-tafel-spielplatz-sued-2026-12-04.pdf")
 
-      get pdf_path, params: { kind: "foil" }
-      expect(response.body).to eq("%PDF ergebnisfolie")
-      expect(response.headers["Content-Disposition"]).to include("ergebnis-folie-#{projekt_phase.id}.pdf")
+        get pdf_path, params: { kind: "foil" }
+        expect(response.body).to eq("%PDF ergebnisfolie")
+        expect(response.headers["Content-Disposition"])
+          .to include("ergebnis-folie-spielplatz-sued-2026-12-04.pdf")
+      end
     end
 
     it "goes back with the German reason when the PDF is refused" do
@@ -540,19 +605,26 @@ describe "Adm Mitmachbox result board", type: :request do
     end
 
     it "downloads the picture with box" do
-      get box_image_path
+      allow_any_instance_of(Projekt).to receive(:title).and_return("Spielplatz Süd")
+      travel_to(Time.zone.parse("2026-12-04 10:00")) { get box_image_path }
 
       expect(response.media_type).to eq("image/png")
       expect(response.body).to eq("RESULTPNG")
-      expect(response.headers["Content-Disposition"]).to include("attachment", "bild-mit-box-#{projekt_phase.id}.png")
+      expect(response.headers["Content-Disposition"])
+        .to include("attachment", "bild-mit-box-spielplatz-sued-2026-12-04.png")
     end
 
     it "downloads the press photo with a delivered backdrop" do
-      get press_photo_path, params: { backdrop: "park" }
+      allow_any_instance_of(Projekt).to receive(:title).and_return("Spielplatz Süd")
+      travel_to(Time.zone.parse("2026-12-04 23:30 UTC")) do
+        get press_photo_path, params: { backdrop: "park" }
+      end
 
       expect(project_results).to have_received(:social_graphic_png).with(3, "pressefoto", backdrop: "park")
       expect(response.body).to eq("PRESSPNG")
-      expect(response.headers["Content-Disposition"]).to include("attachment", "pressefoto-#{projekt_phase.id}.png")
+      # German date: half past eleven UTC is already the next day in Berlin.
+      expect(response.headers["Content-Disposition"])
+        .to include("attachment", "pressefoto-spielplatz-sued-2026-12-05.png")
     end
 
     it "drops the upload and unknown backdrops" do

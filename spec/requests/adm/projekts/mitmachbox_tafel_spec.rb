@@ -70,6 +70,11 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     Capybara.string(response.body)
   end
 
+  # The project and the German date, as in every download name.
+  def file_stem
+    "#{projekt_phase.projekt.title.parameterize}-#{Mitmachbox.time_zone.today.iso8601}"
+  end
+
   def t_tafel(key, **options)
     I18n.t("adm.projekts.phases.mitmachbox_tafel.#{key}", locale: :de, **options)
   end
@@ -489,7 +494,7 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
         get mitmachbox_tafel_pdf_adm_projekts_phase_path(projekt_phase, kind: "foil")
         expect(projects).to have_received(:foil_pdf).with(3)
         expect(response.body).to eq "%PDF folie"
-        expect(response.headers["Content-Disposition"]).to include("folie-#{projekt_phase.id}.pdf")
+        expect(response.headers["Content-Disposition"]).to include("folie-#{file_stem}.pdf")
 
         get mitmachbox_tafel_template_adm_projekts_phase_path(projekt_phase, kind: "foil")
         expect(projects).to have_received(:foil_template_pdf).with(3)
@@ -642,7 +647,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
 
       expect(response.body).to eq "%PDF tafel"
       expect(response.media_type).to eq "application/pdf"
-      expect(response.headers["Content-Disposition"]).to include("attachment").and include("tafel-#{projekt_phase.id}.pdf")
+      expect(response.headers["Content-Disposition"])
+        .to include("attachment").and include("tafel-#{file_stem}.pdf")
       expect(projects).to have_received(:tafel_pdf).with(3)
     end
 
@@ -650,7 +656,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
       get template_path
 
       expect(response.body).to eq "%PDF vorlage"
-      expect(response.headers["Content-Disposition"]).to include("attachment").and include("vorlage-#{projekt_phase.id}.pdf")
+      expect(response.headers["Content-Disposition"])
+        .to include("attachment").and include("vorlage-#{file_stem}.pdf")
     end
 
     it "redirects with the platform's reasons for a board that cannot be printed (tafel_invalid)" do

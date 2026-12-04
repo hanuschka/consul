@@ -27,18 +27,23 @@
             data: { controller: "adm--mitmachbox-insights", turbo_frame: "_top" } do %>
         <% card[:figures].each_with_index do |figure, index| %>
           <% hidden = index >= [filled, 1].max %>
+          <%# The press page shows one card per phase: ids carry the phase, so each label finds its own %>
+          <%# field. %>
+          <% row_id = "#{@projekt_phase.id}_#{index}" %>
           <%# hidden sits on a plain wrapper: d-flex (display: flex !important) would override it. %>
           <div data-mitmachbox-insights-row data-adm--mitmachbox-insights-target="row" <%= "hidden" if hidden %>>
           <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
             <div style="width: 9rem;">
-              <%= label_tag "insights_value_#{index}", t("#{scope}.value"), class: "kern-label" %>
-              <%= text_field_tag "insights[figures][][value]", figure["value"], id: "insights_value_#{index}",
+              <%= label_tag "insights_value_#{row_id}", t("#{scope}.value"), class: "kern-label" %>
+              <%= text_field_tag "insights[figures][][value]", figure["value"],
+                    id: "insights_value_#{row_id}",
                     maxlength: limits["value"], size: 10, class: "kern-form-input__input",
-                    aria: { describedby: ("insights_unverified_#{index}" if figure["unverified"]) } %>
+                    aria: { describedby: ("insights_unverified_#{row_id}" if figure["unverified"]) } %>
             </div>
             <div class="flex-grow-1">
-              <%= label_tag "insights_label_#{index}", t("#{scope}.label"), class: "kern-label" %>
-              <%= text_field_tag "insights[figures][][label]", figure["label"], id: "insights_label_#{index}",
+              <%= label_tag "insights_label_#{row_id}", t("#{scope}.label"), class: "kern-label" %>
+              <%= text_field_tag "insights[figures][][label]", figure["label"],
+                    id: "insights_label_#{row_id}",
                     maxlength: limits["label"], class: "kern-form-input__input" %>
             </div>
             <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-insights#remove"
@@ -46,7 +51,9 @@
               <span class="kern-label"><%= t("#{scope}.remove") %></span>
             </button>
             <% if figure["unverified"] %>
-              <p class="kern-body kern-body--small w-100 mb-0" id="insights_unverified_<%= index %>"><%= t("#{scope}.unverified") %></p>
+              <p class="kern-body kern-body--small w-100 mb-0" id="insights_unverified_<%= row_id %>">
+                <%= t("#{scope}.unverified") %>
+              </p>
             <% end %>
           </div>
           </div>

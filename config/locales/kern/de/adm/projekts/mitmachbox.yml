@@ -128,6 +128,9 @@ de:
             label: Beschriftung
           add: Kennzahl hinzufügen
           take_over: Aus den Kernaussagen übernehmen
+          from_press: "Aus „Zahlen für Grafiken und Texte“ übernehmen"
+          from_press_hint: "Füllt Überschrift, Dank, Kennzahlen und „So geht es weiter“ mit dem gespeicherten Stand von oben. Übernommen ist er erst mit „Speichern“."
+          preview_loading: Vorschau wird erstellt …
           naechste_schritte_hint: "Was mit den Ergebnissen passiert und wann. Pflichtfeld."
           save: Speichern
           saved: Ergebnis-Tafel gespeichert.

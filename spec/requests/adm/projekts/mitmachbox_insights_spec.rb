@@ -132,6 +132,16 @@ describe "Mitmachbox key figures of a phase", type: :request do
         expect(rows[1].text).to include(t_ins("unverified"))
       end
 
+      it "names its fields by phase, so two cards on the press page keep their labels apart" do
+        get tab_path
+
+        page = Nokogiri::HTML(response.body)
+        inputs = page.css(".mitmachbox-insights input[type=text]")
+        expect(inputs.map { |input| input["id"] }).to all(start_with("insights_value_#{phase.id}_")
+                                                          .or(start_with("insights_label_#{phase.id}_")))
+        inputs.each { |input| expect(page.css("label[for='#{input['id']}']").size).to eq(1) }
+      end
+
       it "offers release and withdraw only, because a plain save would withdraw the release" do
         get tab_path
 
@@ -145,10 +155,11 @@ describe "Mitmachbox key figures of a phase", type: :request do
         get tab_path
 
         rows = Nokogiri::HTML(response.body).css("[data-mitmachbox-insights-row]")
-        mark = rows[1].at_css("p[id='insights_unverified_1']")
+        mark = rows[1].at_css("p[id='insights_unverified_#{phase.id}_1']")
         expect(mark.text).to include(t_ins("unverified"))
-        expect(rows[1].at_css("#insights_value_1")["aria-describedby"]).to eq("insights_unverified_1")
-        expect(rows[0].at_css("#insights_value_0")["aria-describedby"]).to be_nil
+        expect(rows[1].at_css("#insights_value_#{phase.id}_1")["aria-describedby"])
+          .to eq("insights_unverified_#{phase.id}_1")
+        expect(rows[0].at_css("#insights_value_#{phase.id}_0")["aria-describedby"]).to be_nil
 
         labels = rows.map { |row| row.at_css("button[data-action$='remove']")["aria-label"] }
         expect(labels).to eq((1..4).map { |n| "#{t_ins('remove')} (#{n})" })

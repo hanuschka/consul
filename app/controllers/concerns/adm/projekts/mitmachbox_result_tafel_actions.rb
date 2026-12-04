@@ -108,8 +108,8 @@ module Adm::Projekts::MitmachboxResultTafelActions
     id = tafel_project_id(client)
     pdf = tafel_foil? ? client.project_results.result_foil_pdf(id) : client.project_results.result_tafel_pdf(id)
 
-    send_data pdf, filename: "#{tafel_foil? ? 'ergebnis-folie' : 'ergebnis-tafel'}-#{@projekt_phase.id}.pdf",
-                   type: "application/pdf"
+    stem = tafel_foil? ? "ergebnis-folie" : "ergebnis-tafel"
+    send_data pdf, filename: mitmachbox_download_filename(stem, "pdf"), type: "application/pdf"
   rescue Mitmachbox::Error => e
     redirect_to result_tafel_return_path, alert: mitmachbox_error_message(e)
   end
@@ -123,7 +123,7 @@ module Adm::Projekts::MitmachboxResultTafelActions
     client = mitmachbox_client
     png = client.project_results.result_tafel_png(tafel_project_id(client))
 
-    send_data png, filename: "bild-mit-box-#{@projekt_phase.id}.png", type: "image/png"
+    send_data png, filename: mitmachbox_download_filename("bild-mit-box", "png"), type: "image/png"
   rescue Mitmachbox::Error => e
     redirect_to result_tafel_return_path, alert: mitmachbox_error_message(e)
   end
@@ -139,7 +139,7 @@ module Adm::Projekts::MitmachboxResultTafelActions
     id = tafel_project_id(client)
     png = client.project_results.social_graphic_png(id, RESULT_PRESS_VARIANT, backdrop: result_press_backdrop(client, id))
 
-    send_data png, filename: "pressefoto-#{@projekt_phase.id}.png", type: "image/png"
+    send_data png, filename: mitmachbox_download_filename("pressefoto", "png"), type: "image/png"
   rescue Mitmachbox::Error => e
     redirect_to result_tafel_return_path, alert: mitmachbox_error_message(e)
   end
@@ -168,6 +168,8 @@ module Adm::Projekts::MitmachboxResultTafelActions
       @project_results = nil
       @result_social = nil
       @result_tafel_unreachable = false
+      @result_survey_titles = result_survey_titles
+      @result_press_values = result_press_values
 
       results = mitmachbox_client.project_results
       board = results.result_tafel(project["id"])
@@ -239,6 +241,21 @@ module Adm::Projekts::MitmachboxResultTafelActions
 
       social = result_optional_read("social graphics") { client.project_results.social_graphics(project_id) }
       result_stock_backdrops(social).include?(value) ? value : nil
+    end
+
+    # The Mitmachbox phases of this project by their platform survey: a key
+    # figure is named by the phase it comes from, as everywhere in Consul.
+    def result_survey_titles
+      @projekt_phase.projekt.projekt_phases.where(type: "ProjektPhase::MitmachboxPhase")
+                    .where.not(mitmachbox_survey_id: nil)
+                    .to_h { |phase| [phase.mitmachbox_survey_id.to_s, phase.title] }
+    end
+
+    # The figures saved on the press page („Zahlen für Grafiken und Texte“),
+    # offered as a starting point for the board; nil while none are saved.
+    def result_press_values
+      press = Press::Content.new(@projekt_phase.projekt)
+      press.values.slice("headline", "dank", "kennzahlen", "naechste_schritte") if press.saved?
     end
 
     def result_tafel_text(value)

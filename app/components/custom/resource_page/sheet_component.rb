@@ -10,6 +10,10 @@
 # entry has (pills, topics, video, place) the sheet finds itself; a page only says what its
 # module offers.
 class ResourcePage::SheetComponent < ApplicationComponent
+  include Resources::PlaceOnCard
+
+  # Where the map at the foot of the sheet starts: the crop of the map in the head leads there.
+  PLACE_ANCHOR = "detail-place".freeze
   # The line above the title, where it is not the project.
   renders_one :kicker
   # Where the entry stands, as the first chip below the title ("Neu", "Archiviert").
@@ -103,6 +107,64 @@ class ResourcePage::SheetComponent < ApplicationComponent
     @image && resource.respond_to?(:image) && show_image_thumbnail?(resource) && image_url.present?
   end
 
+  # What opens the sheet, as on the card the visitor came from: the photo of the entry, else
+  # the crop of its map, else the picture of its project, else a band with the pattern of its
+  # module. Nothing where the module shows no images (image: false).
+  def hero
+    @hero ||= if !@image then :none
+              elsif image? then :image
+              elsif map_image.present? then :map
+              elsif projekt_image_url.present? then :projekt
+              else :band
+              end
+  end
+
+  def hero?
+    hero != :none
+  end
+
+  # The class of the sheet names the module: the band wears its pattern (list_item_placeholder.scss).
+  def classes
+    ["dt-detail-sheet", "-#{resource.class.model_name.param_key}"]
+  end
+
+  def map_image
+    return @map_image if defined?(@map_image)
+
+    @map_image = (card_map_image(resource) if resource.respond_to?(:map_location))
+  end
+
+  # The marker of the map in the head, as on the card: ideas and deficiency reports by their
+  # category, proposals and budget investments by their topics and sentiment.
+  def map_marker
+    if resource.is_a?(Idea) || resource.is_a?(DeficiencyReport)
+      card_marker_by_category(resource)
+    elsif resource.respond_to?(:projekt_labels) && resource.respond_to?(:sentiment)
+      card_marker_by_topics(resource)
+    else
+      {}
+    end
+  end
+
+  def place_anchor
+    PLACE_ANCHOR
+  end
+
+  def projekt_image
+    return @projekt_image if defined?(@projekt_image)
+
+    projekt = resource.try(:projekt)
+    @projekt_image = (projekt.image if projekt.present? && show_image_thumbnail?(projekt))
+  end
+
+  def projekt_image_url
+    @projekt_image_url ||= projekt_image && variant_path([960, 700], projekt_image)
+  end
+
+  def projekt_image_url_2x
+    @projekt_image_url_2x ||= projekt_image && variant_path([1750, 900], projekt_image)
+  end
+
   def image_url
     @image_url ||= variant_path([960, 700])
   end
@@ -170,8 +232,8 @@ class ResourcePage::SheetComponent < ApplicationComponent
 
   private
 
-    def variant_path(limit)
-      polymorphic_path(resource.image.attachment_variant(
+    def variant_path(limit, image = resource.image)
+      polymorphic_path(image.attachment_variant(
         resize_to_limit: limit,
         saver: { quality: 80 },
         format: "jpeg"

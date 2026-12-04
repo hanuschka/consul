@@ -10,8 +10,10 @@ class ResourcePage::PlaceComponent < ApplicationComponent
   # heading:      the name of the block for who does not see the map; false where the page names it
   # heading_text: a visible name above the map ("Ungefähre Lage"), with the address below it
   # Everything else goes to the map (Shared::MapComponent).
+  # anchor:       the id of the block, where something on the page leads to it
   def initialize(resource:, framed: true, heading: true, heading_level: 2, heading_text: nil,
-                 address: nil, **map_options)
+                 address: nil, anchor: nil, **map_options)
+    @anchor = anchor
     @resource = resource
     @framed = framed
     @heading = heading

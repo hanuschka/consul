@@ -58,4 +58,34 @@ describe Resources::ListItemComponent, type: :component do
       expect(page).not_to have_css(".-with-credit")
     end
   end
+
+  context "without a photo of its own" do
+    let(:proposal) { create(:proposal) }
+
+    def render_proposal_tile
+      render_inline(described_class.new(title: proposal.title, description: "", resource: proposal)) do |c|
+        c.with_image(image: proposal.image, resource: proposal)
+      end
+    end
+
+    it "shows the picture of the project, as decoration and with its credit" do
+      image = proposal.projekt.page.build_image(user: create(:user), credits: "City archive", title: "Picture")
+      image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      image.save!(validate: false)
+      proposal.reload
+
+      render_proposal_tile
+
+      expect(page).to have_css(".resource-image.-fallback img.resource-image--main[alt='']")
+      expect(page).to have_css(".image-credit-label", count: 1, text: "City archive")
+      expect(page).not_to have_css(".resource-image--missing-image-placeholder")
+    end
+
+    it "keeps the pattern of the module where the project has no picture either" do
+      render_proposal_tile
+
+      expect(page).to have_css(".resource-image--missing-image-placeholder")
+      expect(page).not_to have_css(".resource-image.-fallback")
+    end
+  end
 end

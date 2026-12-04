@@ -35,8 +35,46 @@ describe ResourcePage::SheetComponent, type: :component do
     expect(page).not_to have_css("a.dt-detail-kicker")
   end
 
-  it "puts the pills of the card above the title while there is no image to float over" do
+  def attach_image(owner, credits)
+    image = owner.build_image(user: create(:user), credits: credits, title: "Picture")
+    image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+    image.save!(validate: false)
+  end
+
+  it "opens with a band in the pattern of the module where there is no picture at all" do
     render_inline(described_class.new(resource: report))
+
+    expect(page).to have_css("article.dt-detail-sheet.-deficiency_report > .dt-detail-hero.-band")
+    expect(page).to have_css(".dt-detail-hero.-band > .dt-detail-pills .resource-item--pill", text: "In progress")
+    expect(page).not_to have_css(".dt-detail-pills.-inline")
+    expect(page).not_to have_css(".dt-detail-hero img")
+  end
+
+  it "opens with the crop of the map where the entry has a place but no photo" do
+    report.category.update!(color: "#b45309", icon: "wrench")
+    report.map_location.card_image.attach(io: File.open(file_fixture("clippy.jpg")), filename: "map.jpg",
+                                          content_type: "image/jpeg")
+
+    render_inline(described_class.new(resource: report.reload, place: true))
+
+    expect(page).to have_css(".dt-detail-hero.-map a.dt-detail-hero--link[href='#detail-place'] .resource-image.-map img.resource-image--main")
+    expect(page).to have_css(".dt-detail-hero--jump", text: I18n.t("custom.shared.detail.to_map"))
+    expect(page).to have_css(".resource-image--map-pin .map-icon.icon-wrench", visible: :all)
+    expect(page).to have_css("#detail-place.dt-detail-place")
+  end
+
+  it "opens with the picture of the project where the entry has neither photo nor place" do
+    attach_image(proposal.projekt.page, "City archive")
+
+    render_inline(described_class.new(resource: proposal.reload))
+
+    expect(page).to have_css(".dt-detail-hero.-projekt .resource-image.-fallback img.resource-image--main[alt='']")
+    expect(page).to have_css(".dt-detail-hero.-projekt .image-credit-label", text: "City archive")
+    expect(page).not_to have_css(".dt-detail-hero a.glightbox")
+  end
+
+  it "puts the pills above the title where the module shows no images" do
+    render_inline(described_class.new(resource: report, image: false))
 
     expect(page).not_to have_css(".dt-detail-hero")
     expect(page).to have_css(".dt-detail-body .dt-detail-pills.-inline .resource-item--pill", text: "In progress")

@@ -16,6 +16,8 @@ class Resources::ListItemComponent < ApplicationComponent
       @map_credit_html = map_image.metadata["attribution_html"]
     end
 
+    fallback = projekt_image_of(resource)
+
     Shared::ResourceImageComponent.new(
       image_url: image_variant(image, IMAGE_THUMB_SIZE),
       image_url_2x: image_variant(image, IMAGE_THUMB_SIZE_2X),
@@ -23,7 +25,10 @@ class Resources::ListItemComponent < ApplicationComponent
       resource: resource,
       ai_generated: image&.ai_generated?,
       map_image: map_image,
-      map_marker: map_marker
+      map_marker: map_marker,
+      fallback_image_url: image_variant(fallback, IMAGE_THUMB_SIZE),
+      fallback_image_url_2x: image_variant(fallback, IMAGE_THUMB_SIZE_2X),
+      fallback_credits: fallback&.credits
     )
   end
   renders_one :image_overlay_item
@@ -110,6 +115,15 @@ class Resources::ListItemComponent < ApplicationComponent
   end
 
   private
+
+    # A card without its own photo and without a place wears the picture of its project
+    # (Tobias 04.12.: "karte auch aufs projektbild"); a project card has only its own.
+    def projekt_image_of(resource)
+      return if resource.blank? || resource.is_a?(Projekt)
+
+      projekt = resource.try(:projekt)
+      projekt.image if projekt.present? && helpers.show_image_thumbnail?(projekt)
+    end
 
     def image_variant(image, size)
       return if image.blank?

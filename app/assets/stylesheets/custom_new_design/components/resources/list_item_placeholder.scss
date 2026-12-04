@@ -5,9 +5,12 @@
 // projects, waves for events. One style throughout: the brand colour as a fine
 // line pattern that fades to the lower left. Only the tile, its size and its
 // weight change here, colour, fade and surface come from the default.
+// The band in the head of a detail sheet without any picture wears the same tile
+// (.dt-detail-sheet.-<module>, resource_page/detail.scss).
 
 @mixin dt-placeholder-pattern($tile, $width, $height, $opacity) {
-  .resource-image:has(.resource-image--missing-image-placeholder)::before {
+  .resource-image:has(.resource-image--missing-image-placeholder)::before,
+  .dt-detail-hero.-band::before {
     opacity: $opacity;
     -webkit-mask-image: $tile, linear-gradient(210deg, #000 10%, transparent 80%);
     mask-image: $tile, linear-gradient(210deg, #000 10%, transparent 80%);
@@ -17,7 +20,8 @@
 }
 
 // Ideas: plus signs
-body.custom-new-design li.resource-item.idea-list-item {
+body.custom-new-design li.resource-item.idea-list-item,
+body.custom-new-design main .dt-detail-sheet.-idea {
   @include dt-placeholder-pattern(
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15'%3E%3Cpath d='M7.5 4.6v5.8M4.6 7.5h5.8' stroke-width='1.3' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
     15px, 15px, 0.3
@@ -25,7 +29,8 @@ body.custom-new-design li.resource-item.idea-list-item {
 }
 
 // Polls: checks
-body.custom-new-design li.resource-item.poll-list-item {
+body.custom-new-design li.resource-item.poll-list-item,
+body.custom-new-design main .dt-detail-sheet.-poll {
   @include dt-placeholder-pattern(
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17'%3E%3Cpath d='M5 8.8l2.4 2.4 4.6-5' stroke-width='1.4' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
     17px, 17px, 0.3
@@ -33,7 +38,8 @@ body.custom-new-design li.resource-item.poll-list-item {
 }
 
 // Deficiency reports: hatching
-body.custom-new-design li.resource-item.deficiency_report-list-item {
+body.custom-new-design li.resource-item.deficiency_report-list-item,
+body.custom-new-design main .dt-detail-sheet.-deficiency_report {
   @include dt-placeholder-pattern(
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-1 1L1 -1M0 10L10 0M9 11L11 9' stroke-width='1.1' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
     10px, 10px, 0.24
@@ -41,7 +47,8 @@ body.custom-new-design li.resource-item.deficiency_report-list-item {
 }
 
 // Budget investments: rings
-body.custom-new-design li.resource-item[class*="investment-list-item"] {
+body.custom-new-design li.resource-item[class*="investment-list-item"],
+body.custom-new-design main .dt-detail-sheet.-budget_investment {
   @include dt-placeholder-pattern(
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='3.1' stroke-width='1.2' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
     16px, 16px, 0.3

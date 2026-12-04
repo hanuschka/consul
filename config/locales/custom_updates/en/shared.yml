@@ -36,6 +36,7 @@ en:
         name: "Video"
         load: "Accept and load video"
       detail:
+        to_map: To the map
         place: Place
         own_entry: Your entry
         edit: Edit

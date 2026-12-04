@@ -85,23 +85,8 @@
 
       button.addEventListener("click", open);
 
-      // Who leaves the larger view with the keyboard closes it: the focus never sits on
-      // something the map covers. Bound once, it looks for the map of the page on show.
-      if (!App.CustomPages.sidebarMapFocusBound) {
-        App.CustomPages.sidebarMapFocusBound = true;
-
-        document.addEventListener("focusin", function(event) {
-          var expanded = document.querySelector(".sidebar-projekt-map.-preview .map_location.expanded");
-
-          if (expanded && !expanded.contains(event.target)) {
-            var close = expanded.querySelector(".js-map-expand-toggle");
-
-            if (close) {
-              close.click();
-            }
-          }
-        });
-      }
+      // Leaving the larger view with the keyboard closes it: custom/map_larger_view.js does
+      // that for every map whose knobs the keyboard reaches.
 
       preview.addEventListener("click", function(event) {
         if (!event.target.closest("a, button")) {

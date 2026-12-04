@@ -2,9 +2,9 @@
 // the home page hold. The card itself (form A: line, title, symbol, padding) comes from
 // shared/sidebar_card.scss, the same on every page.
 
-$home-sidebar-ink: var(--dt-ink, #1b1f24);
-$home-sidebar-muted: var(--dt-muted, #5b6470);
-$home-sidebar-line: var(--dt-line, #dde1e6);
+$home-sidebar-ink: $dt-ink;
+$home-sidebar-muted: $dt-muted;
+$home-sidebar-line: $dt-card-line;
 $home-sidebar-line-strong: var(--dt-line-strong, #8a94a0);
 $home-sidebar-soft: var(--dt-soft, #f5f6f8);
 $home-sidebar-brand: var(--brand-color, #004a83);

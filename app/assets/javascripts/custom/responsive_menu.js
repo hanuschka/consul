@@ -354,6 +354,11 @@
           $("[data-navbar] li.nav-element[aria-expanded='true']").attr("aria-expanded", "false");
           $("[data-navbar] button[aria-expanded='true']").attr("aria-expanded", "false");
         }
+
+        if (!$(event.target).closest(".locale-menu").length) {
+          $(".locale-menu[aria-expanded='true']").attr("aria-expanded", "false")
+            .children("[data-navbar-toggle]").attr("aria-expanded", "false");
+        }
       });
 
       $(document).on("keydown", function(event) {

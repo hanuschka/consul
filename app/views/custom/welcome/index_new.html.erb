@@ -1,40 +1,8 @@
 <% content_for :body_class, "home-page" %>
 
-<% content_for :styles do %>
-  <style>
-    :root {
-      --homepage-nav-link-color: <%= Setting["extended_option.general.homepage_navigation_link_color"].presence || "#000000" %>;
-    }
-
-    .custom-new-design.home-page .top-bar .main-menu a,
-    .custom-new-design.home-page .top-bar .main-menu .projekt-name,
-    .custom-new-design.home-page .top-bar .main-menu .translate-widget-toggler,
-    .custom-new-design.home-page .top-bar .main-menu .translate-widget-toggler i {
-      color: var(--homepage-nav-link-color) !important;
-    }
-
-    .custom-new-design.home-page .top-bar .header--mobile-hamburger-menu .menu-icon::after {
-      background: var(--homepage-nav-link-color) !important;
-      box-shadow: 0 7px 0 var(--homepage-nav-link-color),
-        0 14px 0 var(--homepage-nav-link-color) !important;
-    }
-
-    .custom-new-design.home-page .sticky-header .header--mobile-hamburger-menu .menu-icon::after {
-      background: black !important;
-      box-shadow: 0 7px 0 black, 0 14px 0 black !important;
-    }
-
-    .custom-new-design.home-page .sticky-header .top-bar .translate-widget .translate-widget-toggler,
-    .custom-new-design.home-page .sticky-header .top-bar .translate-widget .translate-widget-toggler i {
-      color: unset !important;
-    }
-  </style>
-<% end %>
 
 <% if current_user&.administrator? %>
   <% content_for :admin_topbar_actions do %>
-    <%= render "welcome/topbar/admin_topbar_navigation_link_color_picker" %>
-
     <%= link_to adm_homepage_path,
           class: "button hollow studio-admin-topbar-button",
           title: t("custom.projekts.page.topbar.edit_homepage"),

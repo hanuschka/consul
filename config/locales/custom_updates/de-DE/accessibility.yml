@@ -125,6 +125,7 @@ de:
           arrow_admin: "Adminmenü umschalten. Steuerung mit den Pfeiltasten rauf und runter."
           arrow_archived_projekts: "Archivierte Projekte umschalten. Steuerung mit den Pfeiltasten rauf und runter."
           menu_label: Mobil Menü
+          greeting: "Hallo,"
       comments:
         expand_replies: Antworten anzeigen
         hide_replies: Antworten einklappen

@@ -30,6 +30,23 @@ module CustomNewHelper
     back_path.split(/[?#]/).first == page_path(projekt.page.slug)
   end
 
+  # Whether the user may open at least one administration area (devise/menu/_admin_items_new).
+  def adm_menu_access?(user = current_user)
+    return false if user.blank?
+
+    user.administrator? ||
+      user.projekt_manager? ||
+      user.landing_page_manager? ||
+      user.moderator? ||
+      (feature?(:budgets) && user.valuator?) ||
+      user.poll_officer? ||
+      user.officing_manager? ||
+      Adm::DeficiencyReports::DeficiencyReportPolicy.new(user, nil).index? ||
+      Adm::MunicipalPlans::MunicipalPlanPolicy.new(user, nil).index? ||
+      Adm::Ideas::IdeaPolicy.new(user, nil).index? ||
+      Adm::Offers::OfferPolicy.new(user, nil).index?
+  end
+
   def flyout_item_icon(icon_set:, material:, font_awesome:)
     if icon_set == :font_awesome
       tag.i(class: "fas #{font_awesome} fa-fw flyout-item--icon", aria: { hidden: true })

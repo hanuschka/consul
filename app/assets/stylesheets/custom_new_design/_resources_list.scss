@@ -178,6 +178,22 @@
       min-width: 0;
       height: auto;
       margin: 0;
+
+      // A long name of the chosen sorting goes below its label instead of pushing the page
+      // sideways; one longer than the line is cut.
+      flex-wrap: wrap;
+      row-gap: 2px;
+
+      .filter-dropdown-component--item {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .dropdown-select-menu-toggle {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
 
     .dropdown-menu {

@@ -95,4 +95,45 @@ describe "Main menu without navbar items", type: :system do
       expect(page).to have_css "li.top-level-item[aria-expanded='true'] > button[aria-expanded='true']"
     end
   end
+
+  # The pattern the help for content blocks gives: the arrow is a div with a label.
+  # A label needs a role, and what is announced as a button answers to Enter and Space.
+  it "treats the arrow of an entry written in a content block as a button" do
+    SiteCustomization::ContentBlock.create!(
+      name: "subnavigation_left_mobile",
+      locale: SiteCustomization::ContentBlock.canonical_locale,
+      body: <<~HTML
+        <li class="nav-element top-level-item js-access-top-level-menu js-prevent-key-scroll" aria-expanded="false">
+          <div class="flyout-item-name projekt-name">Your contributions</div>
+          <div class="nav-toggle-arrow js-toggle-mobile-flyout-item focusable" tabindex="0"
+               aria-label="Show your contributions" aria-expanded="false"></div>
+          <ul class="nav-flyout-block">
+            <li class="nav-element flyout-item"><a href="/proposals">All proposals</a></li>
+          </ul>
+        </li>
+      HTML
+    )
+    page.driver.browser.manage.window.resize_to(390, 844)
+
+    visit proposals_path
+    find(".js-toggle-mobile-menu").click
+
+    within("#responsive-menu") do
+      arrow = find("li.top-level-item > div.js-toggle-mobile-flyout-item[aria-label='Show your contributions']")
+
+      expect(arrow[:role]).to eq "button"
+      expect(arrow[:"aria-expanded"]).to eq "false"
+      expect(page).not_to have_link "All proposals"
+
+      arrow.send_keys(:enter)
+
+      expect(page).to have_link "All proposals"
+      expect(arrow[:"aria-expanded"]).to eq "true"
+
+      arrow.send_keys(:space)
+
+      expect(page).not_to have_link "All proposals"
+      expect(arrow[:"aria-expanded"]).to eq "false"
+    end
+  end
 end

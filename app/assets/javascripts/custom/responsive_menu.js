@@ -315,7 +315,22 @@
       this.navbarWidthObserver.observe(observedElement);
     },
 
+    // The arrow of a menu entry written in a content block is a div with a label (the pattern
+    // the help for content blocks gives). A label needs a role: the arrow gets the role and the
+    // state the arrows of the platform bring as buttons.
+    prepareContentBlockToggles: function() {
+      $(".js-toggle-mobile-flyout-item").not("button").each(function() {
+        var $arrow = $(this);
+        var open = $arrow.closest("li.nav-element").attr("aria-expanded") === "true";
+
+        $arrow.attr("role", "button");
+        if (!$arrow.attr("tabindex")) { $arrow.attr("tabindex", "0"); }
+        if (!$arrow.attr("aria-expanded")) { $arrow.attr("aria-expanded", String(open)); }
+      });
+    },
+
     initialize: function() {
+      this.prepareContentBlockToggles();
       this.bindBodyEvents();
       this.bindGlobalEvents();
       this.initPriorityPlus();
@@ -350,6 +365,14 @@
           App.ResponsiveMenu.toggleMenu($(this))
         }
 
+      });
+
+      // A button answers to Enter and Space by itself, the arrow of a content block does not
+      $("body").on("keydown", ".js-toggle-mobile-flyout-item:not(button)", function(event) {
+        if (event.which === 13 || event.which === 32) {
+          event.preventDefault();
+          App.ResponsiveMenu.toggleMenu($(this));
+        }
       });
 
       $("body").on("keydown", ".js-toggle-mobile-menu", App.ResponsiveMenu.handleToggleKey);

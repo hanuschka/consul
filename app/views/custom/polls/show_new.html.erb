@@ -36,6 +36,9 @@
 
         <%= render "polls/detail_access" %>
 
+        <%# The questions are h3: this heading, read out only, stands between them and the h1. %>
+        <h2 class="show-for-sr"><%= t("custom.polls.detail.questions_heading") %></h2>
+
         <div class="margin-bottom dt-poll-questions <%= "-locked" unless can_answer %> <%= "-ended" if @poll.expired? %>"
              data-feedback="<%= t("custom.polls.questions.feedback").to_json %>">
           <% if @poll.in_wizard_mode? %>

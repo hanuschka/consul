@@ -119,6 +119,7 @@ de:
             answers: Wie sie sonst geantwortet haben
             people: Wer so gewählt hat
             none: Zu dieser Antwort liegen keine weiteren Angaben vor.
+        questions_heading: Fragen
         manage:
           title: Verwaltung
           public:

@@ -119,6 +119,7 @@ en:
             answers: How they answered elsewhere
             people: Who chose this
             none: There is nothing more to show for this answer.
+        questions_heading: Questions
         manage:
           title: Administration
           public:

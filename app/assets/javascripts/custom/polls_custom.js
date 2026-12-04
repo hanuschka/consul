@@ -5,12 +5,19 @@
     openAnswerAutosaveTimers: new WeakMap(),
     openAnswerStatusTimers: new WeakMap(),
     openAnswerSavesPending: new WeakMap(),
+    openAnswerObserver: null,
+    openAnswerWidths: new WeakMap(),
 
     initialize: function() {
       this.destroy();
 
       App.PollsCustom.showOpenAnswers();
       App.PollsCustom.growOpenAnswers();
+
+      // A font that comes after the first measure breaks the text anew.
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(App.PollsCustom.growOpenAnswers);
+      }
 
       $("body").on("click.pollsCustom", ".js-show-open-answers", this.handleOpenAnswersToggle.bind(this));
       $("body").on("input.pollsCustom", ".js-poll-open-answer-autosave textarea", this.handleOpenAnswerInput.bind(this));
@@ -22,9 +29,11 @@
       }
     },
 
-    // The open answer grows with its text and says how long it is (round 7).
+    // The open answer grows with its text and says how long it is (round 7). A hidden
+    // field has no height to measure: it is measured once it is shown.
     growOpenAnswer: function(textarea) {
       if (!textarea || !textarea.closest(".dt-poll")) return;
+      if (textarea.getClientRects().length === 0) return;
 
       textarea.style.height = "auto";
       textarea.style.height = (textarea.scrollHeight + 3) + "px";
@@ -33,7 +42,29 @@
     growOpenAnswers: function() {
       document.querySelectorAll(".js-poll-open-answer-autosave textarea").forEach(function(textarea) {
         App.PollsCustom.growOpenAnswer(textarea);
+        App.PollsCustom.watchOpenAnswer(textarea);
       });
+    },
+
+    // A narrower field breaks its text into more lines: whenever its width changes (window
+    // made smaller, phone turned, field shown later) it is measured again. Only the width
+    // counts, so the height it takes itself sets nothing off.
+    watchOpenAnswer: function(textarea) {
+      if (!window.ResizeObserver) return;
+
+      if (!App.PollsCustom.openAnswerObserver) {
+        App.PollsCustom.openAnswerObserver = new ResizeObserver(function(entries) {
+          entries.forEach(function(entry) {
+            const width = Math.round(entry.contentRect.width);
+            if (App.PollsCustom.openAnswerWidths.get(entry.target) === width) return;
+
+            App.PollsCustom.openAnswerWidths.set(entry.target, width);
+            App.PollsCustom.growOpenAnswer(entry.target);
+          });
+        });
+      }
+
+      App.PollsCustom.openAnswerObserver.observe(textarea);
     },
 
     countOpenAnswer: function(form, textarea) {
@@ -106,6 +137,12 @@
       $("body").off(".pollsCustom");
       $(window).off(".pollsCustom");
       clearTimeout(App.PollsCustom.resizeDebounceTimer);
+
+      if (App.PollsCustom.openAnswerObserver) {
+        App.PollsCustom.openAnswerObserver.disconnect();
+        App.PollsCustom.openAnswerObserver = null;
+        App.PollsCustom.openAnswerWidths = new WeakMap();
+      }
     },
 
     showOpenAnswers: function() {

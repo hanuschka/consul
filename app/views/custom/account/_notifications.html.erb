@@ -1,5 +1,6 @@
-<%# The notifications of the account: one card of rows, unread and read as two views with
-    their numbers. account_page.js takes a row away once it is marked and moves the numbers
+<%# The notifications of the account: one card with its own head (the title, and unread and
+    read as two views with their numbers), the rows, and at the foot the button that marks
+    all of them. account_page.js takes a row away once it is marked and moves the numbers
     (here, in the head of the account and at the picture in the header). %>
 <% read_view = params[:notifications] == "read" %>
 <section
@@ -13,35 +14,29 @@
   data-failed-text="<%= t("custom.account.notifications.failed") %>"
 >
   <div class="account-notifications--head">
-    <h2 id="account-notifications-title" class="account-section-title accout-page-notifications-title">
-      <%= t("notifications.index.title") %>
+    <h2 id="account-notifications-title" class="account-notifications--title accout-page-notifications-title">
+      <i class="fas fa-bell" aria-hidden="true"></i>
+      <span><%= t("notifications.index.title") %></span>
     </h2>
 
-    <%# Only while something is unread; it changes something, so it is a button. %>
-    <%= button_to t("notifications.index.mark_all_as_read"),
-          mark_all_as_read_notifications_path(to: "account"),
-          method: :put,
-          class: "account-quiet-button",
-          form: { class: "account-notifications--all js-account-mark-all", hidden: @unread_notifications_count.zero? } %>
+    <%# Unread and read are two views of this page, each with its own address: links, not tabs. %>
+    <nav class="account-notifications-nav" aria-label="<%= t("custom.accessibility.account.notifications.tab_label") %>">
+      <ul>
+        <li>
+          <%= link_to account_path(anchor: "benachrichtigungen"), aria: { current: ("true" unless read_view) } do %>
+            <span><%= t("notifications.index.unread") %></span>
+            <span class="account-count"><span class="js-account-unread-number"><%= @unread_notifications_count %></span></span>
+          <% end %>
+        </li>
+        <li>
+          <%= link_to account_path(notifications: "read", anchor: "benachrichtigungen"), aria: { current: ("true" if read_view) } do %>
+            <span><%= t("notifications.index.read") %></span>
+            <span class="account-count -quiet"><span class="js-account-read-number"><%= @read_notifications_count %></span></span>
+          <% end %>
+        </li>
+      </ul>
+    </nav>
   </div>
-
-  <%# Unread and read are two views of this page, each with its own address: links, not tabs. %>
-  <nav class="account-notifications-nav" aria-label="<%= t("custom.accessibility.account.notifications.tab_label") %>">
-    <ul>
-      <li>
-        <%= link_to account_path(anchor: "benachrichtigungen"), aria: { current: ("true" unless read_view) } do %>
-          <span><%= t("notifications.index.unread") %></span>
-          <span class="account-count"><span class="js-account-unread-number"><%= @unread_notifications_count %></span></span>
-        <% end %>
-      </li>
-      <li>
-        <%= link_to account_path(notifications: "read", anchor: "benachrichtigungen"), aria: { current: ("true" if read_view) } do %>
-          <span><%= t("notifications.index.read") %></span>
-          <span class="account-count -quiet"><span class="js-account-read-number"><%= @read_notifications_count %></span></span>
-        <% end %>
-      </li>
-    </ul>
-  </nav>
 
   <%= tag.p class: "account-empty js-account-empty", hidden: @notifications.any? do %>
     <%= read_view ? t("custom.account.notifications.empty_read") : t("notifications.index.empty_notifications") %>
@@ -51,5 +46,16 @@
     <ul class="account-notifications--list js-account-notifications-list">
       <%= render Users::Account::NotificationComponent.with_collection(@notifications) %>
     </ul>
+  <% end %>
+
+  <%# Under the unread ones, which it acts on, and only while something is unread; it changes
+      something, so it is a button. %>
+  <% unless read_view %>
+    <%= tag.div class: "account-notifications--foot js-account-mark-all", hidden: @unread_notifications_count.zero? do %>
+      <%= button_to t("notifications.index.mark_all_as_read"),
+            mark_all_as_read_notifications_path(to: "account"),
+            method: :put,
+            class: "account-quiet-button" %>
+    <% end %>
   <% end %>
 </section>

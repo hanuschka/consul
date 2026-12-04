@@ -1,5 +1,5 @@
 // The page "Mein Konto" (account/show_new) with its two views: the overview (the head across,
-// under it the notifications and the activity, beside them the subscribed projects) and the
+// under it the card of the notifications and the activity, beside them the subscribed projects) and the
 // settings (the cards in columns). The card itself (line, title, symbol, padding) comes from
 // shared/sidebar_card.scss.
 
@@ -146,75 +146,61 @@ $account-switch-on: var(--brand-color, #004a83);
     margin-left: auto;
   }
 
-  // ---------- The notifications: one card of rows ----------
+  // ---------- The notifications: one card with its own head ----------
+  // The card as the cards of the side column (line, radius, shadow, dark title with a grey
+  // symbol). In the head the title and the switch between unread and read, then the rows,
+  // at the foot "Alles als gelesen markieren".
+  // Decision: product-management/consul/design/galerie/nutzerkonto.
   .account-notifications {
     // The header of the page stays at the top: a jump to the section lands under it.
     scroll-margin-top: 96px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid $dt-card-line;
+    border-radius: $dt-card-radius;
+    box-shadow: $dt-card-shadow;
   }
 
   .account-notifications--head {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 14px;
-    margin-bottom: 10px;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 11px 12px 11px 20px;
+
+    @media (max-width: $mobile-viewport-start) {
+      padding: 14px 14px 12px;
+    }
   }
 
-  // The same size as "Meine Aktivität" under it.
-  .account-section-title {
+  .account-notifications--title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0;
     color: $dt-ink;
-    font-size: 28px;
-    font-weight: 500;
+    font-size: 17px;
+    font-weight: 700;
     line-height: 1.25;
+    letter-spacing: -0.005em;
 
-    @media (max-width: $small-tablet-viewport-start) {
-      font-size: 24px;
+    i {
+      color: $dt-muted;
+      font-size: 15px;
     }
   }
 
-  .account-notifications--all {
-    margin: 0 0 0 auto;
-
-    &[hidden] {
-      display: none;
-    }
-  }
-
-  .account-quiet-button {
-    min-height: 28px;
-    margin: 0;
-    padding: 2px 0;
-    background: none;
-    border: 0;
-    color: var(--brand-color, #004a83);
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-
-    &:hover,
-    &:focus {
-      text-decoration-thickness: 2px;
-    }
-
-    &:focus-visible {
-      border-radius: 4px;
-      outline: 3px solid var(--brand-color, #004a83);
-      outline-offset: 2px;
-    }
-  }
-
+  // Unread and read: a switch of two, so it does not look like the views of the account
+  // right above it. The chosen one is white with a line that keeps 3:1 to both greys.
   .account-notifications-nav {
-    margin-bottom: 14px;
-    border-bottom: 1px solid #dfe3e8;
+    margin-left: auto;
 
     ul {
       display: flex;
-      gap: 12px;
-      margin: 0 -6px;
-      padding: 0;
+      margin: 0;
+      padding: 3px;
+      border-radius: 10px;
+      background: #eef0f2;
       list-style: none;
     }
 
@@ -222,24 +208,44 @@ $account-switch-on: var(--brand-color, #004a83);
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      min-height: 42px;
-      margin-bottom: -1px;
-      padding: 0 6px;
-      border-bottom: 3px solid transparent;
-      color: $dt-ink;
-      font-size: 16px;
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: #3d4650;
+      font-size: 14.5px;
       font-weight: 600;
       text-decoration: none;
 
+      &:hover,
+      &:focus {
+        color: $dt-ink;
+      }
+
       &[aria-current] {
-        border-bottom-color: var(--brand-color, #004a83);
-        color: var(--brand-color, #004a83);
+        background: #fff;
+        border-color: #6f7884;
+        color: $dt-ink;
       }
 
       &:focus-visible {
-        border-radius: 4px;
         outline: 3px solid var(--brand-color, #004a83);
-        outline-offset: -3px;
+        outline-offset: 1px;
+      }
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      flex: 1 0 100%;
+      margin-left: 0;
+
+      li {
+        flex: 1;
+      }
+
+      a {
+        justify-content: center;
+        width: 100%;
+        min-height: 40px;
       }
     }
   }
@@ -247,10 +253,6 @@ $account-switch-on: var(--brand-color, #004a83);
   .account-notifications--list {
     margin: 0;
     padding: 0;
-    overflow: hidden;
-    background: #fff;
-    border: 1px solid #dcdfe3;
-    border-radius: 14px;
     list-style: none;
 
     &[hidden] {
@@ -258,89 +260,49 @@ $account-switch-on: var(--brand-color, #004a83);
     }
   }
 
+  // A row: the title first, under it two lines of its text at most, then what it is and when.
   .account-notification {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    padding: 12px 12px 12px 20px;
     border-top: 1px solid #e8ebee;
 
-    &:first-child {
-      border-top: 0;
+    // Unread: a dot in the colour of the instance before the bold title.
+    &.-unread {
+      grid-template-columns: 10px minmax(0, 1fr) auto;
+
+      &::before {
+        content: "";
+        align-self: start;
+        width: 10px;
+        height: 10px;
+        margin-top: 8px;
+        border-radius: 50%;
+        background: var(--brand-color, #004a83);
+      }
     }
 
-    // Unread: a bar in the colour of the instance on the left.
-    &.-unread::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 4px;
-      background: var(--brand-color, #004a83);
-    }
-
-    &:not(.-unread) {
-      background: #fafbfc;
-
-      .account-notification--icon {
-        background: #eef0f2;
-        color: #5b6470;
-      }
-
-      .account-notification--title {
-        color: #3d4650;
-        font-weight: 500;
-      }
+    &:not(.-unread) .account-notification--title {
+      color: #3d4650;
+      font-weight: 500;
     }
 
     @media (max-width: $mobile-viewport-start) {
-      flex-wrap: wrap;
-      gap: 10px 12px;
-      padding: 14px;
+      gap: 0 10px;
+      padding: 12px 10px 12px 14px;
     }
-  }
-
-  .account-notification--icon {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--brand-color, #004a83) 12%, #fff);
-    color: var(--brand-color, #004a83);
-    font-size: 15px;
   }
 
   .account-notification--text {
-    flex: 1 1 auto;
     min-width: 0;
-
-    @media (max-width: $mobile-viewport-start) {
-      flex-basis: calc(100% - 50px);
-    }
-  }
-
-  .account-notification--meta {
-    margin: 0;
-    color: #5b6470;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.4;
-    letter-spacing: 0.02em;
-
-    time {
-      font-weight: 400;
-    }
   }
 
   .account-notification--title {
-    margin: 1px 0 2px;
-    color: #1b1f24;
-    font-size: 17px;
+    margin: 0;
+    color: $dt-ink;
+    font-size: 16.5px;
     font-weight: 700;
     line-height: 1.3;
     overflow-wrap: anywhere;
@@ -348,12 +310,18 @@ $account-switch-on: var(--brand-color, #004a83);
     &.-gone {
       color: #3d4650;
       font-weight: 500;
+
+      i {
+        margin-right: 6px;
+        color: $dt-muted;
+        font-size: 13px;
+      }
     }
 
     // At least 24px high, as every target of the page.
     a {
       display: inline-block;
-      padding: 1px 0;
+      padding: 2px 0;
       color: inherit;
       font-weight: inherit;
       text-decoration: none;
@@ -374,45 +342,64 @@ $account-switch-on: var(--brand-color, #004a83);
 
   .account-notification--body {
     display: -webkit-box;
-    margin: 0;
+    margin: 1px 0 0;
     overflow: hidden;
     color: #3d4650;
-    font-size: 15px;
+    font-size: 14.5px;
     line-height: 1.45;
     overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+
+    @media (max-width: $mobile-viewport-start) {
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+  }
+
+  .account-notification--meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 6px;
+    margin: 3px 0 0;
+    color: $dt-muted;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    i {
+      width: 14px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    time {
+      font-weight: 400;
+    }
   }
 
   .account-notification--mark {
-    flex: none;
     margin: 0;
-
-    @media (max-width: $mobile-viewport-start) {
-      margin-left: 50px;
-    }
   }
 
+  // Only the symbol, 40px, on a phone 44px.
   .account-notification--mark-button {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    min-height: 36px;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
     margin: 0;
-    padding: 0 12px;
+    padding: 0;
     background: #fff;
     border: 1px solid #b9c1c9;
-    border-radius: 18px;
-    color: #2c3640;
+    border-radius: 50%;
+    color: #3d4650;
     font-size: 14px;
-    font-weight: 600;
     line-height: 1;
     cursor: pointer;
-
-    i {
-      font-size: 12px;
-    }
 
     &:hover,
     &:focus {
@@ -424,18 +411,74 @@ $account-switch-on: var(--brand-color, #004a83);
       outline: 3px solid var(--brand-color, #004a83);
       outline-offset: 2px;
     }
+
+    @media (max-width: $mobile-viewport-start) {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .account-notifications--foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 20px 8px;
+    border-top: 1px solid #e8ebee;
+    background: #fafbfc;
+
+    &[hidden] {
+      display: none;
+    }
+
+    form {
+      margin: 0;
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      padding: 6px 14px 8px;
+    }
+  }
+
+  .account-quiet-button {
+    min-height: 28px;
+    margin: 0;
+    padding: 2px 0;
+    background: none;
+    border: 0;
+    color: var(--brand-color, #004a83);
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      text-decoration-thickness: 2px;
+    }
+
+    &:focus-visible {
+      border-radius: 4px;
+      outline: 3px solid var(--brand-color, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .account-empty {
+    margin: 0;
+    padding: 14px 20px 18px;
+    border-top: 1px solid #e8ebee;
+    color: $dt-muted;
+    font-size: 15px;
+
+    @media (max-width: $mobile-viewport-start) {
+      padding: 14px 14px 16px;
+    }
   }
 
   .account-settings-actions {
     list-style: none;
     padding: 0;
     margin: 0;
-  }
-
-  .account-empty {
-    margin: 16px 0 0;
-    color: $dt-muted;
-    font-size: 15px;
   }
 
   // ---------- Rows with an arrow; a dangerous one stands apart and in red ----------

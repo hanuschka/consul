@@ -56,9 +56,9 @@ en:
           username_blank: Please enter a username.
           username_failed: The username could not be saved.
       notifications:
-        mark_read: Read
+        mark_read: Mark as read
         mark_read_label: "Mark as read: %{title}"
-        mark_unread: Unread
+        mark_unread: Mark as unread
         mark_unread_label: "Mark as unread: %{title}"
         marked_read: Marked as read.
         marked_unread: Marked as unread.

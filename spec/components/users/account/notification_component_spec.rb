@@ -32,7 +32,11 @@ describe Users::Account::NotificationComponent, type: :component do
     expect(page).to have_link "A bench at the pond", href: "/notifications/#{notification.id}"
     expect(page.find("form")["action"]).to eq("/notifications/#{notification.id}/mark_as_read")
     expect(page).to have_button I18n.t("custom.account.notifications.mark_read_label", title: "A bench at the pond")
-    expect(page.find("button").text.strip).to eq(I18n.t("custom.account.notifications.mark_read"))
+    expect(page.find("button")["title"]).to eq(I18n.t("custom.account.notifications.mark_read"))
+    expect(page.find("button").text.strip).to be_empty
+    expect(page.all(".account-notification--text > *").map { |part| part[:class] })
+      .to eq(%w[account-notification--title account-notification--meta])
+    expect(page).to have_css ".account-notification--meta i.fa-lightbulb[aria-hidden='true']"
   end
 
   it "says when: today as a distance, yesterday with the time, before that the day" do
@@ -67,6 +71,7 @@ describe Users::Account::NotificationComponent, type: :component do
     expect(page).not_to have_css "li.-unread"
     expect(page.find("form")["action"]).to eq("/notifications/#{notification.id}/mark_as_unread")
     expect(page).to have_button I18n.t("custom.account.notifications.mark_unread_label", title: "A bench at the pond")
+    expect(page.find("button")["title"]).to eq(I18n.t("custom.account.notifications.mark_unread"))
   end
 
   it "only says that the thing is gone once it is hidden, and can still be marked" do
@@ -76,7 +81,7 @@ describe Users::Account::NotificationComponent, type: :component do
 
     row(Notification.find(notification.id))
 
-    expect(page.find(".account-notification--title").text).to eq(I18n.t("notifications.notification.notifiable_hidden"))
+    expect(page.find(".account-notification--title").text.strip).to eq(I18n.t("notifications.notification.notifiable_hidden"))
     expect(page).not_to have_css "time"
     expect(page).not_to have_link
     expect(page).to have_css "form.js-account-notification-mark"

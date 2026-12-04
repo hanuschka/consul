@@ -2,20 +2,8 @@
   id="<%= dom_id(notification) %>"
   class="account-notification js-account-notification <%= "-unread" if notification.unread? %>"
 >
-  <span class="account-notification--icon" aria-hidden="true">
-    <i class="fas fa-<%= available? ? icon : "eye-slash" %>"></i>
-  </span>
-
   <div class="account-notification--text">
     <% if available? %>
-      <p class="account-notification--meta">
-        <% if kind.present? %>
-          <span><%= kind %></span>
-          <span aria-hidden="true">·</span>
-        <% end %>
-        <%= time_tag notification.timestamp, time_text, title: l(notification.timestamp, format: :datetime) %>
-      </p>
-
       <h3 class="account-notification--title">
         <% if notification.link.present? %>
           <%= link_to title, notification.link %>
@@ -27,19 +15,32 @@
       <% if body.present? %>
         <p class="account-notification--body"><%= body %></p>
       <% end %>
+
+      <p class="account-notification--meta">
+        <i class="fas fa-<%= icon %>" aria-hidden="true"></i>
+        <% if kind.present? %>
+          <span><%= kind %></span>
+          <span aria-hidden="true">·</span>
+        <% end %>
+        <%= time_tag notification.timestamp, time_text, title: l(notification.timestamp, format: :datetime) %>
+      </p>
     <% else %>
-      <p class="account-notification--title -gone"><%= t("notifications.notification.notifiable_hidden") %></p>
+      <p class="account-notification--title -gone">
+        <i class="fas fa-eye-slash" aria-hidden="true"></i>
+        <%= t("notifications.notification.notifiable_hidden") %>
+      </p>
     <% end %>
   </div>
 
+  <%# Only the symbol: the name for screen readers says which one, the hint what it does. %>
   <%= button_to mark_path,
         method: :put,
         remote: true,
         class: "account-notification--mark-button",
+        title: mark_text,
         aria: { label: mark_label },
         form: { class: "account-notification--mark js-account-notification-mark",
                 data: { marks: (notification.unread? ? "read" : "unread") } } do %>
     <i class="fas fa-<%= notification.unread? ? "check" : "undo" %>" aria-hidden="true"></i>
-    <span><%= mark_text %></span>
   <% end %>
 </li>

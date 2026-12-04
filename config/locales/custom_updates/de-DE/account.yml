@@ -55,9 +55,9 @@ de:
           username_blank: Bitte geben Sie einen Nutzernamen ein.
           username_failed: Der Nutzername konnte nicht gespeichert werden.
       notifications:
-        mark_read: Gelesen
+        mark_read: Als gelesen markieren
         mark_read_label: "Als gelesen markieren: %{title}"
-        mark_unread: Ungelesen
+        mark_unread: Als ungelesen markieren
         mark_unread_label: "Als ungelesen markieren: %{title}"
         marked_read: Als gelesen markiert.
         marked_unread: Als ungelesen markiert.

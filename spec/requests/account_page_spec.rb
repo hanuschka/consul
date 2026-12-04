@@ -129,8 +129,10 @@ describe "Account page", type: :request do
         expect(mark.at_css("button")["aria-label"])
           .to eq(I18n.t("custom.account.notifications.mark_read_label", title: "A bench at the pond"))
 
-        all = page.at_css("form.js-account-mark-all")
-        expect(all["action"]).to eq(mark_all_as_read_notifications_path(to: "account"))
+        expect(page.css(".account-notifications--head > *").map(&:name)).to eq(%w[h2 nav])
+
+        all = page.at_css("ul.account-notifications--list + .account-notifications--foot.js-account-mark-all")
+        expect(all.at_css("form")["action"]).to eq(mark_all_as_read_notifications_path(to: "account"))
         expect(all["hidden"]).to be_nil
       end
 
@@ -141,6 +143,7 @@ describe "Account page", type: :request do
         expect(rows.map { |row| row["id"] }).to eq(["notification_#{read.id}"])
         expect(rows.first["class"]).not_to include("-unread")
         expect(rows.first.at_css("form")["action"]).to eq(mark_as_unread_notification_path(read))
+        expect(page.css(".js-account-mark-all")).to be_empty
       end
 
       it "are all marked as read at once, and the citizen is back on the account" do
@@ -157,7 +160,7 @@ describe "Account page", type: :request do
 
       expect(page.at_css(".account-views--link .account-count")["hidden"]).to be_present
       expect(page.css(".flyout-item--link .account-count").map { |chip| chip["hidden"] }).to all(be_present)
-      expect(page.at_css("form.js-account-mark-all")["hidden"]).to be_present
+      expect(page.at_css(".account-notifications--foot.js-account-mark-all")["hidden"]).to be_present
       expect(page.at_css(".account-empty")["hidden"]).to be_nil
       expect(page.css(".account-notifications--list")).to be_empty
     end

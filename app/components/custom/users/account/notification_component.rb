@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# A notification as a row of the card on "Mein Konto": a symbol for what it is about, the
-# kind and when, the title as the way to it, two lines of its text, and a button that marks
-# it as read (in the view of the read ones: as unread).
+# A notification as a row of the card on "Mein Konto": the title as the way to it, two
+# lines of its text at most, a symbol for what it is about with the kind and when, and a
+# button of one symbol that marks it as read (in the view of the read ones: as unread).
 class Users::Account::NotificationComponent < ApplicationComponent
   ICONS = {
     "Comment" => "comment",

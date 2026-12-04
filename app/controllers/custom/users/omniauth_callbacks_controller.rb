@@ -25,8 +25,8 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
       redirect_to new_user_registration_path(reason: "uh") and return
     end
 
-    if user = User.find_by(keycloak_link: keycloak_link, username: username, registering_with_oauth: true) #keycloak user logged in in the past but didn't finish registration
-      user.update_column(:keycloak_id_token, keycloak_id_token)
+    if user = User.find_by(keycloak_link: keycloak_link, registering_with_oauth: true) #keycloak user logged in in the past but didn't finish registration
+      user.update_columns(keycloak_id_token: keycloak_id_token, last_stork_level: authlevel)
       sign_in user
       redirect_to finish_signup_path
       return
@@ -57,9 +57,10 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
         redirect_to new_user_session_url(reason: "ee") and return
       else
         password = "#{SecureRandom.alphanumeric(20)}aA1!"
+        username_pending_elsewhere = User.with_hidden.exists?(username: username, registering_with_oauth: true)
         user = User.create!({
           email: email,
-          username: username,
+          username: (username unless username_pending_elsewhere),
           first_name: first_name,
           last_name: last_name,
           gender: gender,
@@ -74,11 +75,12 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
           password_confirmation: password,
           keycloak_link: keycloak_link,
           keycloak_id_token: keycloak_id_token,
+          last_stork_level: authlevel,
           confirmed_at: Time.zone.now,
           registering_with_oauth: true
         }.merge(registered_address_attributes_from(extra)))
 
-        if User.find_by(username: username, registering_with_oauth: false)
+        if username_pending_elsewhere || User.with_hidden.exists?(username: username, registering_with_oauth: false)
           sign_in user
           redirect_to finish_signup_path
           return

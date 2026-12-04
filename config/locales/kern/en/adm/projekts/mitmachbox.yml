@@ -593,6 +593,8 @@ en:
           machine_done: "%{count} texts translated."
           failed: "%{count} texts could not be saved:"
           machine_unavailable: Machine translation is not available right now. Please try again later.
+          easy_title: Review by people
+          machine_hint: "Questions and answers are sent to %{service} for this."
           easy_reviewed: Leichte Sprache checked
           easy_review: Mark as checked
           easy_withdraw: Withdraw the check

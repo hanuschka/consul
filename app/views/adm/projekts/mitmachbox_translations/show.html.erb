@@ -26,48 +26,54 @@
               icon: "translate",
               style: :secondary %>
       <% end %>
+      <p class="kern-body kern-body--small mb-0">
+        <%= t("adm.projekts.mitmachbox.translations.machine_hint",
+              service: engine == :deepl ? "DeepL" : Mitmachbox::AiProviderLabel.call) %>
+      </p>
     <% else %>
       <p class="kern-body kern-body--small mb-0"><%= t("adm.projekts.mitmachbox.translations.manual_only") %></p>
     <% end %>
   </div>
 
   <% if easy && review %>
-    <div class="mb-5">
-      <%= kern_alert(title: t("adm.projekts.mitmachbox.translations.easy_hint"), style: :info) do %>
-        <% if review["outdated"] %>
-          <p class="kern-body mb-3"><%= t("adm.projekts.mitmachbox.translations.easy_outdated") %></p>
+    <% review_path = easy_language_review_adm_projekts_phase_mitmachbox_translation_path(@projekt_phase,
+                                                                                          @lang) %>
+    <%= render layout: "adm/projekts/phases/mitmachbox_survey/setting_row",
+          locals: { title: t("adm.projekts.mitmachbox.translations.easy_title"),
+                    text: t("adm.projekts.mitmachbox.translations.easy_hint") } do %>
+      <% if review["outdated"] %>
+        <p class="kern-body mb-3"><%= t("adm.projekts.mitmachbox.translations.easy_outdated") %></p>
+      <% end %>
+      <% if review["reviewed"] %>
+        <% reviewed_at = easy_language_reviewed_at(review) %>
+        <p class="kern-body mb-3">
+          <span class="kern-badge kern-badge--success">
+            <%= t("adm.projekts.mitmachbox.translations.easy_reviewed") %>
+          </span>
+          <% if reviewed_at %>
+            <%= l(reviewed_at, format: "%d.%m.%Y") %>
+          <% end %>
+        </p>
+        <%= form_with url: review_path, method: :delete do %>
+          <%= kern_button type: :submit,
+                text: t("adm.projekts.mitmachbox.translations.easy_withdraw"),
+                style: :secondary %>
         <% end %>
-
-        <% review_path = easy_language_review_adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, @lang) %>
-        <% if review["reviewed"] %>
-          <% reviewed_at = easy_language_reviewed_at(review) %>
-          <p class="kern-body mb-3">
-            <span class="kern-badge kern-badge--success"><%= t("adm.projekts.mitmachbox.translations.easy_reviewed") %></span>
-            <% if reviewed_at %>
-              <%= l(reviewed_at, format: "%d.%m.%Y") %>
-            <% end %>
-          </p>
-          <%= form_with url: review_path, method: :delete do %>
-            <%= kern_button type: :submit,
-                  text: t("adm.projekts.mitmachbox.translations.easy_withdraw"),
-                  style: :secondary %>
-          <% end %>
-        <% else %>
-          <%= form_with url: review_path, method: :post do %>
-            <%= kern_button type: :submit,
-                  text: t("adm.projekts.mitmachbox.translations.easy_review"),
-                  icon: "check" %>
-          <% end %>
+      <% else %>
+        <%= form_with url: review_path, method: :post do %>
+          <%= kern_button type: :submit,
+                text: t("adm.projekts.mitmachbox.translations.easy_review"),
+                icon: "check" %>
         <% end %>
       <% end %>
-    </div>
+    <% end %>
   <% end %>
 
   <%# One form for every text of the language; "confirm" buttons in the table belong to their own forms below it (form attribute), so no form is nested. Without Turbo, as the machine run: refused texts come back in the rendered page (200). %>
   <%= form_with url: adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, @lang),
         method: :patch, id: "mitmachbox_translation_texts", data: { turbo: false } do %>
     <div class="kern-table-responsive mb-4" tabindex="0">
-      <table class="kern-table">
+      <table class="kern-table mmb-translation-table">
         <thead class="kern-table__head">
           <tr class="kern-table__row">
             <th scope="col" class="kern-table__header"><%= t("adm.projekts.mitmachbox.translations.col_german") %></th>
@@ -77,26 +83,36 @@
         </thead>
 
         <tbody class="kern-table__body">
+          <% question_number = 0 %>
+          <% option_number = 0 %>
           <% translation_rows.each do |row| %>
             <% question = row[:kind] == "question" %>
+            <% question ? (question_number += 1; option_number = 0) : option_number += 1 %>
             <% dom_key = row[:key].tr(":", "_") %>
             <% field_id = "translation_text_#{dom_key}" %>
             <% error_id = "#{field_id}_error" %>
-            <tr class="kern-table__row" data-translation-key="<%= row[:key] %>">
-              <th scope="row" class="kern-table__header" style="<%= 'padding-left: 2rem;' unless question %>">
-                <%= row[:german] %>
+            <% row_kind = question ? "mmb-translation-question" : "mmb-translation-option" %>
+            <tr class="kern-table__row <%= row_kind %>"
+                data-translation-key="<%= row[:key] %>">
+              <th scope="row" class="kern-table__header">
+                <span class="mmb-translation-number"><%= question ? question_number : option_number %></span>
+                <span><%= row[:german] %></span>
               </th>
 
               <td class="kern-table__cell">
                 <%= hidden_field_tag "originals[#{row[:key]}]", row[:stored], id: nil %>
-                <%= text_field_tag "texts[#{row[:key]}]", row[:text],
-                      id: field_id,
-                      class: "kern-form-input__input",
-                      maxlength: Mitmachbox::TextLimits::MAX.fetch(row[:kind]),
-                      lang: @lang,
-                      aria: { label: row[:german],
-                              invalid: ("true" if row[:error]),
-                              describedby: (error_id if row[:error]) } %>
+                <% field_options = { id: field_id,
+                                     class: "kern-form-input__input",
+                                     maxlength: Mitmachbox::TextLimits::MAX.fetch(row[:kind]),
+                                     lang: @lang,
+                                     aria: { label: row[:german],
+                                             invalid: ("true" if row[:error]),
+                                             describedby: (error_id if row[:error]) } } %>
+                <% if question %>
+                  <%= text_area_tag "texts[#{row[:key]}]", row[:text], rows: 2, **field_options %>
+                <% else %>
+                  <%= text_field_tag "texts[#{row[:key]}]", row[:text], **field_options %>
+                <% end %>
                 <% if row[:error] %>
                   <p class="kern-error mt-1 mb-0" id="<%= error_id %>">
                     <span class="kern-icon kern-icon--danger kern-icon--md" aria-hidden="true"></span>

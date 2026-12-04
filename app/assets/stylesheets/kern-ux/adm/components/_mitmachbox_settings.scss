@@ -3,3 +3,27 @@
 .mmb-protection-stage {
   margin: 0 0 1rem 2.75rem;
 }
+
+// Translation page: each question with its options indented below it,
+// numbered as in the Fragen table.
+.mmb-translation-table {
+  .mmb-translation-number {
+    display: inline-block;
+    min-width: 1.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mmb-translation-question th {
+    font-weight: 700;
+  }
+
+  .mmb-translation-option th {
+    padding-left: 2.25rem;
+    font-weight: 400;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 3.5rem;
+  }
+}

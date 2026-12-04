@@ -595,6 +595,8 @@ de:
           machine_done: "%{count} Texte übersetzt."
           failed: "%{count} Texte konnten nicht übernommen werden:"
           machine_unavailable: Die maschinelle Übersetzung ist gerade nicht erreichbar. Bitte später noch einmal versuchen.
+          easy_title: Prüfung durch Menschen
+          machine_hint: "Fragen und Antworten gehen dafür an %{service}."
           easy_reviewed: Leichte Sprache geprüft
           easy_review: Als geprüft markieren
           easy_withdraw: Prüfung zurücknehmen

@@ -195,16 +195,29 @@ describe "Adm Mitmachbox translations", type: :request do
     it "puts all texts into one form with one save button and the stored text beside each field" do
       get translation_path("en")
 
-      forms = page.all("form").select { |form| form.has_css?("input[name^='texts[']") }
+      forms = page.all("form").select { |form| form.has_css?("[name^='texts[']") }
       expect(forms.size).to eq 1
       expect(forms.first["action"]).to eq translation_path("en")
       expect(forms.first["data-turbo"]).to eq "false"
       expect(forms.first).to have_css("input[name='_method'][value='patch']", visible: :all)
-      expect(forms.first.all("input[name^='texts[']").size).to eq 3
+      expect(forms.first.all("input[name^='texts['], textarea[name^='texts[']").size).to eq 3
       expect(forms.first).to have_css("button", text: t_tr("save_all"))
       expect(page).to have_css("button", text: t_tr("save_all"), count: 1)
       expect(row("o:11").find("input[name='originals[o:11]']", visible: :all).value).to eq "Yeah"
       expect(row("o:13").find("input[name='originals[o:13]']", visible: :all).value).to eq ""
+    end
+
+    it "groups the options under their question: numbered, indented, a growing field for the question" do
+      get translation_path("en")
+
+      expect(row("q:1")).to have_css("textarea[name='texts[q:1]']")
+      expect(row("q:1")).to have_css(".mmb-translation-number", text: "1")
+      expect(row("q:1")[:class]).to include("mmb-translation-question")
+      expect(row("o:11")).to have_css("input[name='texts[o:11]']")
+      expect(row("o:11")[:class]).to include("mmb-translation-option")
+      expect(row("o:11")).to have_css(".mmb-translation-number", text: "1")
+      expect(row("o:13")).to have_css(".mmb-translation-number", text: "2")
+      expect(page).not_to have_css("th[style]")
     end
 
     it "offers the confirm button on a stale row only, as its own form outside the table" do
@@ -517,6 +530,7 @@ describe "Adm Mitmachbox translations", type: :request do
       get translation_path("en")
 
       expect(page).to have_css("button", text: t_tr("machine_deepl"))
+      expect(page).to have_text(t_tr("machine_hint", service: "DeepL"))
       machine_path = machine_adm_projekts_phase_mitmachbox_translation_path(projekt_phase, "en")
       expect(page.find("form[action='#{machine_path}']")["data-turbo"]).to eq "false"
     end
@@ -524,10 +538,13 @@ describe "Adm Mitmachbox translations", type: :request do
     context "with the Consul AI" do
       let(:engine) { :ai }
 
-      it "offers the AI button" do
+      it "offers the AI button and names the service the texts go to" do
+        allow(Mitmachbox::AiProviderLabel).to receive(:call).and_return("Mistral AI")
+
         get translation_path("en")
 
         expect(page).to have_css("button", text: t_tr("machine_ai"))
+        expect(page).to have_text(t_tr("machine_hint", service: "Mistral AI"))
         expect(page).not_to have_css("button", text: t_tr("machine_deepl"))
       end
 
@@ -546,7 +563,9 @@ describe "Adm Mitmachbox translations", type: :request do
     it "shows the review section with its hint on the Leichte Sprache page" do
       get translation_path("ls")
 
+      expect(page).to have_text(t_tr("easy_title"))
       expect(page).to have_text(t_tr("easy_hint"))
+      expect(page).not_to have_css(".kern-alert")
       expect(page).to have_css("form[action='#{review_path}']")
       expect(page).not_to have_text(t_tr("easy_outdated"))
     end

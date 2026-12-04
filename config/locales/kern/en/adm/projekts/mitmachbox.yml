@@ -685,8 +685,8 @@ en:
             gender: Gender
             occupation: Living situation
           block_addresses:
-            sie: Formal (Sie)
-            du: Informal (du)
+            sie: Formal
+            du: Informal
           prompt_label: Question text
           prompt_hint: Shown on the Mitmachbox display. Keep the question short and easy to understand.
           question_type_label: Question type

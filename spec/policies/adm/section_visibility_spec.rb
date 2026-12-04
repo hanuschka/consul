@@ -13,7 +13,15 @@ describe Adm::SectionVisibility do
   before { switch_budgets(true) }
 
   it "shows every section to an administrator" do
+    allow(Mitmachbox).to receive(:configured?).and_return(true)
+
     expect(visible_for(create(:administrator).user)).to match_array(Adm::SectionVisibility::SECTION_POLICIES.keys)
+  end
+
+  it "hides the Mitmachbox area from an administrator on an instance not connected to it" do
+    allow(Mitmachbox).to receive(:configured?).and_return(false)
+
+    expect(visible_for(create(:administrator).user)).not_to include("mitmachbox_instance")
   end
 
   it "hides valuation from an administrator while budgets are switched off" do

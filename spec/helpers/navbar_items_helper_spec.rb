@@ -45,4 +45,17 @@ describe NavbarItemsHelper do
       expect(icon_path_of(item)).to eq expected(:page)
     end
   end
+
+  describe "#navbar_entry_icon" do
+    it "draws the tile for an entry of the mobile menu" do
+      html = helper.navbar_entry_icon(:calendar, "mobile")
+
+      expect(html).to have_css "span.navbar-item-icon[aria-hidden='true'] svg"
+      expect(html).to include NavbarItemsHelper::NAVBAR_ICON_PATHS.fetch(:calendar)
+    end
+
+    it "leaves the bar of the desktop without icons" do
+      expect(helper.navbar_entry_icon(:calendar, "desktop")).to be_nil
+    end
+  end
 end

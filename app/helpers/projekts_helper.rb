@@ -40,17 +40,19 @@ module ProjektsHelper
     Setting["extended_feature.modulewide.show_affiliation_filter_in_index_sidebar"].present? ? true : false
   end
 
-  def prepare_projekt_name(projekt, placement = nil)
+  def prepare_projekt_name(projekt, placement = nil, icon: false)
     classes = []
 
     url = projekt.page.url
+    name = projekt.page.title
+    name = safe_join([navbar_entry_icon(:folder, placement), name]) if icon
 
     if projekt.visible_for?(current_user) && placement == "desktop"
-      link_to projekt.page.title, url, class: classes.join(" "), data: { turbolinks: false }
+      link_to name, url, class: classes.join(" "), data: { turbolinks: false }
     elsif projekt.visible_for?(current_user) && placement == "mobile"
-      link_to projekt.page.title, url, class: classes.join(" ")
+      link_to name, url, class: classes.join(" ")
     else
-      projekt.page.title
+      name
     end
   end
 

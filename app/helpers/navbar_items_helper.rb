@@ -75,6 +75,18 @@ module NavbarItemsHelper
       else :page
       end
 
+    navbar_icon_tile(name)
+  end
+
+  # The same tile for an entry of a menu without navbar items (projects, events, investments, landing pages):
+  # only in the mobile menu of the new design, which is the one that draws it.
+  def navbar_entry_icon(name, placement)
+    return unless placement == "mobile" && Setting.new_design_enabled?
+
+    navbar_icon_tile(name)
+  end
+
+  def navbar_icon_tile(name)
     svg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' \
           'stroke-linecap="round" stroke-linejoin="round" focusable="false">' \
           "#{NAVBAR_ICON_PATHS.fetch(name)}</svg>"

@@ -192,12 +192,53 @@
         }
       }
 
-      redistribute();
+      function redistributeAndAlign() {
+        redistribute();
+        App.ResponsiveMenu.alignNestedCards($navbar);
+      }
 
-      App.ResponsiveMenu.latestRedistribute = redistribute;
+      redistributeAndAlign();
+
+      App.ResponsiveMenu.latestRedistribute = redistributeAndAlign;
       App.ResponsiveMenu.bindResizeOnce();
       App.ResponsiveMenu.bindLateLayoutShiftsOnce();
       App.ResponsiveMenu.observeNavbarWidth($navbar[0]);
+    },
+
+    // A card of a deeper level opens to the right of its card. Close to the right edge of
+    // the window there is no room for it: there it opens to the left.
+    alignNestedCards: function($navbar) {
+      var edge = document.documentElement.clientWidth - 8;
+
+      $navbar.children('li.nav-element.top-level-item').not('.navbar-more-item').each(function() {
+        var $item = $(this);
+        var card = $item.children('ul.nav-flyout-block')[0];
+        var nested = card ? Array.prototype.slice.call(card.querySelectorAll('ul.nav-flyout-block')) : [];
+
+        $item.removeClass('nav-flyout--nested-left');
+        if (!nested.length) return;
+
+        // The cards are hidden until the entry is entered: lay them out unseen to measure them
+        var measured = [card].concat(nested);
+        measured.forEach(function(list) {
+          list.style.setProperty('visibility', 'hidden', 'important');
+          list.style.setProperty('display', 'block', 'important');
+        });
+
+        var needed = 0;
+        nested.forEach(function(list) {
+          needed = Math.max(needed, list.getBoundingClientRect().right);
+        });
+
+        measured.forEach(function(list) {
+          list.style.removeProperty('display');
+          list.style.removeProperty('visibility');
+        });
+
+        if (needed > edge) {
+          $item.addClass('nav-flyout--nested-left');
+        }
+      });
     },
 
     removeExistingMoreItem: function($navbar) {

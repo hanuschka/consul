@@ -162,7 +162,9 @@ body.custom-new-design .header--navigation .navbar-more-item.top-level-item > ul
   right: 0 !important;
 }
 
-body.custom-new-design .header--navigation .navbar-more-item ul.nav-flyout-block ul.nav-flyout-block {
+// The same for an entry close to the right edge of the window (the script marks it)
+body.custom-new-design .header--navigation .navbar-more-item ul.nav-flyout-block ul.nav-flyout-block,
+body.custom-new-design .header--navigation .top-level-item.nav-flyout--nested-left ul.nav-flyout-block ul.nav-flyout-block {
   left: auto !important;
   right: 100% !important;
 }
@@ -234,6 +236,132 @@ body.custom-new-design .header--navigation ul.nav-flyout-block .flyout-item--ico
   color: var(--dt-muted, #5b6470) !important;
   font-size: 14px !important;
   margin: 0 !important;
+}
+
+// ---------------------------------------------------------------------------
+// Entries of a menu without navbar items (projects, events, entries of a content block):
+// the link sits inside a name wrapper, or the wrapper carries the text alone
+// ---------------------------------------------------------------------------
+
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item > .flyout-item-name {
+  display: flex !important;
+  align-items: center !important;
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--dt-ink, #1b1f24) !important;
+  white-space: nowrap;
+
+  // No underline on hover here either
+  &::before {
+    display: none !important;
+  }
+
+  &:not(:has(> a)) {
+    padding: 0 12px !important;
+  }
+}
+
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item > .flyout-item-name > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: auto !important;
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--dt-ink, #1b1f24) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: none !important;
+    border-radius: var(--dt-radius-s, 8px) !important;
+    box-shadow: var(--dt-focus) !important;
+  }
+}
+
+// A name without a link that carries a card shows the arrow itself
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item:has(> ul.nav-flyout-block) > .flyout-item-name:not(:has(> a))::after {
+  content: "\f078";
+  font-family: "Font Awesome 5 Free";
+  font-weight: bold;
+  font-size: 0.55em;
+  margin-left: 0.4em;
+}
+
+// These entries take the keyboard focus themselves
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item:focus-visible {
+  outline: none !important;
+  box-shadow: var(--dt-focus) !important;
+}
+
+// Inside a card: one row per entry, the name wrapper fills it
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .flyout-item-name,
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .projekt-name-group,
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .projekt-name-group > .flyout-item-name {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 22px !important;
+  color: var(--dt-ink, #1b1f24) !important;
+  white-space: normal;
+}
+
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .flyout-item-name:not(:has(> a)),
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .projekt-name-group > .flyout-item-name:not(:has(> a)) {
+  padding: 9px 12px !important;
+  color: var(--dt-muted, #5b6470) !important;
+}
+
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .flyout-item-name > a,
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .projekt-name-group > .flyout-item-name > a {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 9px 12px !important;
+  border: 0 !important;
+  border-radius: var(--dt-radius-s, 8px) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 22px !important;
+  color: var(--dt-ink, #1b1f24) !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  white-space: normal;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--dt-soft, #f5f6f8) !important;
+    color: var(--dt-ink, #1b1f24) !important;
+  }
+
+  // The arrow of an entry with a card of its own stands at the end of the row
+  &::after {
+    float: none !important;
+    margin: 0 !important;
+  }
+}
+
+// An entry with a card of its own that moved into the overflow card keeps the sign for it
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element:has(> ul.nav-flyout-block) > .flyout-item-name > a::after {
+  content: "\f054";
+  font-family: "Font Awesome 5 Free";
+  font-weight: bold;
+  font-size: 0.55em;
 }
 
 // ---------------------------------------------------------------------------
@@ -734,6 +862,157 @@ body.custom-new-design.home-page .top-bar .header--mobile-hamburger-menu .menu-i
     &:hover {
       background: var(--dt-soft, #f5f6f8);
     }
+  }
+
+  // Entries of a menu without navbar items: the name wrapper takes the place of the link.
+  // Entries the platform writes bring their icon tile, those of a content block get a plain one.
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > .flyout-item-name {
+    flex: 1 1 0;
+    display: flex !important;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 56px;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    border-radius: 12px;
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    color: var(--dt-ink, #1b1f24) !important;
+
+    &:has(> a) {
+      padding: 0 !important;
+    }
+
+    &:not(:has(.navbar-item-icon))::before {
+      content: "";
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background:
+        radial-gradient(circle, var(--dt-brand, #004a83) 0 3.5px, transparent 4px),
+        color-mix(in srgb, var(--dt-brand, #004a83) 10%, #fff);
+    }
+
+    &:has(> a):not(:has(.navbar-item-icon))::before {
+      margin-left: 8px;
+    }
+  }
+
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > .flyout-item-name > a {
+    flex: 1 1 0;
+    display: flex !important;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 56px;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    border-radius: 12px;
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    color: var(--dt-ink, #1b1f24) !important;
+    text-decoration: none !important;
+  }
+
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > .flyout-item-name:not(:has(.navbar-item-icon)) > a {
+    padding-left: 0 !important;
+  }
+
+  // Their arrow is the same round button
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > .js-toggle-mobile-flyout-item,
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block .projekt-name-group > .js-toggle-mobile-flyout-item {
+    position: static !important;
+    flex: none;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px !important;
+    height: 40px !important;
+    margin: 0 4px 0 0 !important;
+    border-radius: 50% !important;
+    background: var(--dt-soft, #f5f6f8) !important;
+    color: var(--dt-ink, #1b1f24) !important;
+
+    &::before {
+      display: none !important;
+    }
+
+    &::after {
+      position: static !important;
+      font-size: 12px !important;
+    }
+  }
+
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block .projekt-name-group > .js-toggle-mobile-flyout-item {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+  }
+
+  // Inside a submenu
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block li.nav-element > .projekt-name-group {
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+  }
+
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block li.nav-element > .flyout-item-name,
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block li.nav-element > .projekt-name-group > .flyout-item-name {
+    flex: 1 1 0;
+    display: flex !important;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    line-height: 1.3 !important;
+    color: var(--dt-ink, #1b1f24) !important;
+
+    &:not(:has(> a)) {
+      padding: 0 8px !important;
+      color: var(--dt-muted, #5b6470) !important;
+    }
+
+    > a {
+      flex: 1 1 0;
+      display: flex !important;
+      align-items: center;
+      min-height: 44px;
+      margin: 0 !important;
+      padding: 0 8px !important;
+      border-radius: var(--dt-radius-s, 8px);
+      font-size: 16px !important;
+      font-weight: 400 !important;
+      line-height: 1.3 !important;
+      color: var(--dt-ink, #1b1f24) !important;
+      text-decoration: none !important;
+
+      &:hover {
+        background: var(--dt-soft, #f5f6f8);
+      }
+    }
+  }
+
+  // A submenu inside a submenu keeps the thin line
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block ul.nav-flyout-block {
+    margin: 0 0 6px 8px !important;
+    padding: 0 0 0 12px !important;
+    border: 0 !important;
+    border-left: 2px solid color-mix(in srgb, var(--dt-brand, #004a83) 20%, #fff) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  // A tap leaves the hover on the entry: no grey area behind an opened submenu
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block li.nav-element:hover {
+    background: transparent !important;
   }
 
   // Account and language as a grey card

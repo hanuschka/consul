@@ -1,15 +1,20 @@
-<%# One card beside a poll and its statistics and standing so far: what the page itself
-    puts first (lead), how many voted and where to go, the project and its course,
-    sharing. On a phone it is left out (see detail.scss). %>
+<%# One card beside a poll and its statistics and standing so far: the project the poll
+    belongs to, what the page itself puts first (lead), how many voted and where to go,
+    the course of the project, sharing. The project stands first: the poll hangs below it.
+    On a phone the card is left out (see detail.scss). %>
 <% phase = @poll.projekt_phase %>
 <aside class="sidebar">
   <section class="dt-detail-card dt-detail-action dt-poll-side">
+    <% if phase&.projekt %>
+      <%= render Polls::ProjektPathComponent.new(phase.projekt, current_phase: phase, part: :projekt) %>
+    <% end %>
+
     <%= local_assigns[:lead] %>
 
     <%= render Polls::InsightsComponent.new(poll: @poll, current: local_assigns[:current]) %>
 
     <% if phase&.projekt %>
-      <%= render Polls::ProjektPathComponent.new(phase.projekt, current_phase: phase) %>
+      <%= render Polls::ProjektPathComponent.new(phase.projekt, current_phase: phase, part: :path) %>
     <% end %>
 
     <%# With a project the course says until when the vote runs. %>

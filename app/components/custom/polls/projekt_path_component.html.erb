@@ -1,3 +1,4 @@
+<% if projekt_part? %>
 <div class="dt-poll-projekt">
   <% if thumb_path %>
     <img class="dt-poll-projekt--thumb" src="<%= thumb_path %>" alt="">
@@ -7,8 +8,10 @@
     <%= link_to t("custom.polls.detail.projekt.link"), page_path(projekt.page.slug), class: "dt-poll-projekt--link" %>
   </div>
 </div>
+<% end %>
 
-<% if show_phases? %>
+<% if !path_part? %>
+<% elsif show_phases? %>
   <div class="dt-poll-path">
     <h2 class="dt-detail-card--title"><%= t("custom.polls.detail.projekt.path_title") %></h2>
     <ol class="dt-poll-path--list">

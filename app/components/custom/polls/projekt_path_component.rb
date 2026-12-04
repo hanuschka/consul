@@ -2,11 +2,21 @@
 # now, and what follows. Status and dates come from the phase list of the project page.
 class Polls::ProjektPathComponent < Pages::Projekts::SidebarPhasesComponent
   delegate :page_path, :polymorphic_path, :current_user, to: :helpers
-  attr_reader :current_phase
+  attr_reader :current_phase, :part
 
-  def initialize(projekt, current_phase:)
+  # part: :projekt shows only the project, :path only its course; without it both.
+  def initialize(projekt, current_phase:, part: nil)
     super(projekt)
     @current_phase = current_phase
+    @part = part
+  end
+
+  def projekt_part?
+    part != :path
+  end
+
+  def path_part?
+    part != :projekt
   end
 
   def render?

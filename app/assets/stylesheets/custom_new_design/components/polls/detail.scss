@@ -1230,3 +1230,24 @@ body.custom-new-design main.dt-poll {
     }
   }
 }
+
+// Feedback of 04.12.: one rhythm of 20px from the link back down to the sheet, and the
+// same corners on every card of the page.
+body.custom-new-design main.dt-poll {
+  // The welcome text of the client. The hint an admin sees for an empty block and the last
+  // paragraph of a text bring a margin of their own; the block alone sets the gap.
+  .common-page-description:has(> :not(:empty)) {
+    margin-bottom: 20px;
+  }
+
+  .common-page-description .content-block-empty-hint,
+  .common-page-description .custom-content-block > :last-child {
+    margin-bottom: 0;
+  }
+
+  // The card of a question: the corners and the line of the sheet above it.
+  .poll-question {
+    border-color: var(--dt-line, #dde1e6);
+    border-radius: 14px;
+  }
+}

@@ -418,6 +418,17 @@ class ProjektPhase < ApplicationRecord
     @permission_problem_cache = nil
   end
 
+  # What stands behind the permission problem :missing_user_data: the fields of the account
+  # a restriction of this phase asks for and the user has left empty.
+  def missing_user_data_fields(user)
+    return [] if user.blank?
+
+    fields = []
+    fields << :date_of_birth if age_restriction.present? && user.date_of_birth.blank?
+    fields << :plz if geozone_restricted.in?(%w[only_citizens only_geozones]) && user.plz.blank?
+    fields
+  end
+
   # Whether this phase accepts submissions from someone with no account. Asked
   # in enough places — the bot's dispatcher, its author resolution, its eligible
   # phases query — that the string comparison is worth having exactly once.

@@ -25,6 +25,36 @@ en:
           sign_up: Register
           title: Sign in to vote
           text: Your answers are linked to your account so that each person votes only once.
+        gate:
+          close: Close
+          cancel: Cancel
+          back_note: After saving you will come back here.
+          line:
+            sign_in: Please sign in to vote.
+            data: "You cannot vote yet: your account is missing some details."
+            not_verified: "You cannot vote yet: your account is not verified yet."
+            no_registered_address: "You cannot vote yet: your account has no address."
+          action:
+            data: Add details
+            not_verified: Verify account
+            no_registered_address: Add address
+          title:
+            data: Your account is missing some details
+            not_verified: Your account is not verified yet
+            no_registered_address: Your account has no address
+            closed: You cannot take part in this poll
+          data:
+            plz: Postcode
+            plz_hint: Five digits, for example 80331
+            birth: Date of birth
+            birth_hint: For example 27 3 1985
+            day: Day
+            month: Month
+            year: Year
+            stored: The details are saved in your account.
+            privacy: Privacy policy
+            save: Save
+            failed: Saving did not work. Please try again.
         join:
           title: Take part
           text: You need an account to vote.

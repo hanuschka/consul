@@ -15,8 +15,10 @@
     </p>
   <% end %>
 
-  <%# Who may take part: on the poll page, below the description. %>
+  <%# Who may take part: on the poll page, below the description. Above it, for who cannot
+      answer yet, what is in the way and the step that helps. %>
   <% if local_assigns[:conditions] %>
+    <%= render Polls::GateLineComponent.new(poll: @poll, user: current_user, answerable: can?(:answer, @poll)) %>
     <%= render ResourcePage::ConditionsComponent.new(resource: @poll) %>
   <% end %>
 

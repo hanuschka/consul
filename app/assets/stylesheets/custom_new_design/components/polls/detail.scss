@@ -77,11 +77,6 @@ body.custom-new-design main.dt-poll {
     background: #fff;
     border: 1px solid var(--dt-line, #dde1e6);
     border-radius: 14px;
-
-    &.-sign-in {
-      background: color-mix(in srgb, var(--dt-brand, #004a83) 6%, #fff);
-      border: 1.5px solid color-mix(in srgb, var(--dt-brand, #004a83) 35%, #fff);
-    }
   }
 
   .dt-poll-access--title {
@@ -115,6 +110,269 @@ body.custom-new-design main.dt-poll {
     font-size: 14px;
   }
 
+  // Who cannot answer yet (Polls::GateLineComponent): a line in the head of the poll, above
+  // who may take part, with what is in the way and the step that helps.
+  .dt-poll-gate-line {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    max-width: 39rem;
+    margin: 16px 0 0;
+    padding: 10px 12px;
+    background: #fdf6e6;
+    border-radius: 10px;
+    color: #3a424d;
+    font-size: 14.5px;
+    line-height: 1.45;
+
+    > i {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      background: #fbe3b0;
+      border-radius: 50%;
+      color: #7a4700;
+      font-size: 10px;
+    }
+
+    a {
+      color: #1b1f24;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+  }
+
+  // Not a second link in the sentence of the administration: the step stands on its own.
+  .dt-poll-gate-line--action {
+    display: inline-block;
+    min-height: 24px;
+    white-space: nowrap;
+  }
+
+  // The window that opens from the line and when an answer is tapped
+  // (Polls::GateComponent, poll_gate.js): on a phone a sheet from below.
+  .dt-poll-gate {
+    width: calc(100% - 32px);
+    max-width: 460px;
+    max-height: calc(100% - 48px);
+    padding: 24px;
+    overflow: auto;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(15, 19, 24, 0.28);
+    color: #1b1f24;
+
+    &::backdrop {
+      background: rgba(15, 19, 24, 0.55);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 639px) {
+      width: 100%;
+      max-width: 100%;
+      max-height: 94%;
+      margin: auto 0 0;
+      padding: 20px 18px 22px;
+      border-radius: 16px 16px 0 0;
+    }
+  }
+
+  .dt-poll-gate--close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: #f1f3f5;
+    border: 0;
+    border-radius: 50%;
+    color: #3a424d;
+    cursor: pointer;
+
+    &:hover {
+      background: #e6e9ed;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-poll-gate--head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 10px;
+    padding-right: 48px;
+  }
+
+  .dt-poll-gate--badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: #fdf0d5;
+    border-radius: 50%;
+    color: #7a4700;
+    font-size: 16px;
+  }
+
+  .dt-poll-gate.-sign-in .dt-poll-gate--badge {
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 14%, #fff);
+    color: var(--dt-brand, #004a83);
+  }
+
+  .dt-poll-gate h2.dt-poll-gate--title {
+    margin: 0;
+    color: #1b1f24;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .dt-poll-gate--text {
+    margin: 0;
+    color: #3a424d;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .dt-poll-gate--actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+
+    .button {
+      min-height: 44px;
+      margin: 0;
+    }
+
+    @media (max-width: 639px) {
+      .button {
+        flex: 1 1 100%;
+      }
+    }
+  }
+
+  .dt-poll-gate--other,
+  .dt-poll-gate--note {
+    margin: 12px 0 0;
+    color: #4b5563;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  .dt-poll-gate--form {
+    margin-top: 16px;
+  }
+
+  .dt-poll-gate--field {
+    min-width: 0;
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+
+    label,
+    legend {
+      display: block;
+      margin: 0 0 4px;
+      padding: 0;
+      color: #1b1f24;
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 46px;
+      margin: 0;
+      padding: 0 12px;
+      background: #fff;
+      border: 1.5px solid #8a94a0;
+      border-radius: 10px;
+      box-shadow: none;
+      color: #1b1f24;
+      font-size: 16px;
+
+      &:focus {
+        border-color: var(--dt-brand, #004a83);
+        outline: 3px solid color-mix(in srgb, var(--dt-brand, #004a83) 35%, #fff);
+        outline-offset: 1px;
+      }
+
+      &.-plz {
+        max-width: 9rem;
+      }
+    }
+  }
+
+  .dt-poll-gate--date {
+    display: flex;
+    gap: 10px;
+
+    > div {
+      flex: 0 0 4.5rem;
+
+      &.-year {
+        flex-basis: 6.5rem;
+      }
+    }
+
+    label {
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 400;
+    }
+  }
+
+  .dt-poll-gate--hint {
+    margin: 4px 0 0;
+    color: #4b5563;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .dt-poll-gate--errors {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    background: #fdecec;
+    border-radius: 10px;
+    color: #8a1c1c;
+    font-size: 14.5px;
+    line-height: 1.4;
+
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-top: 4px;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #8a1c1c;
+      outline-offset: 2px;
+    }
+  }
+
   // The questions of a visitor who cannot answer: readable, but they do not respond.
   // Paler than for those who can answer, yet dark enough to read: the text of an
   // answer keeps a contrast of 6 to 1 on white (at 0.5 it was 3.2 to 1).
@@ -125,6 +383,11 @@ body.custom-new-design main.dt-poll {
       opacity: 0.7;
       pointer-events: none;
     }
+  }
+
+  // Where a window says why (poll_gate.js): a tap on an answer opens it.
+  .dt-poll-questions.-locked.-gate .poll-question-list {
+    cursor: pointer;
   }
 
   // Where in the poll the citizen is: above the question.

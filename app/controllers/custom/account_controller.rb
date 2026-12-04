@@ -58,6 +58,29 @@ class AccountController < ApplicationController
     end
   end
 
+  # The postcode or the date of birth a restriction asks for, sent from the page where the
+  # citizen wants to take part (Users::MissingDataForm). The window on that page asks for
+  # JSON and stays; without scripts the form leads back to the page.
+  def update_missing_data
+    form = Users::MissingDataForm.new(missing_data_params.merge(user: @account))
+
+    if form.save
+      flash[:notice] = t("custom.account.missing_data.saved")
+
+      respond_to do |format|
+        format.html { redirect_to missing_data_return_path }
+        format.json { render json: { saved: true } }
+      end
+    else
+      messages = form.errors.map(&:message)
+
+      respond_to do |format|
+        format.html { redirect_to missing_data_return_path, alert: messages.join(" ") }
+        format.json { render json: { errors: messages }, status: :unprocessable_entity }
+      end
+    end
+  end
+
   def disconnect_identity
     current_user.identities.where(provider: params[:provider]).destroy_all
 
@@ -114,6 +137,17 @@ class AccountController < ApplicationController
          image_attributes: image_attributes
         ]
       end
+    end
+
+    def missing_data_params
+      params.fetch(:missing_data, {}).permit(:plz, :birth_day, :birth_month, :birth_year).to_h.symbolize_keys
+    end
+
+    # Back to where the form stood: a path of this platform, nothing else.
+    def missing_data_return_path
+      path = params[:return_to].to_s
+
+      path.match?(%r{\A/(?![/\\])}) ? path : account_path
     end
 
     def user_params

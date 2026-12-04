@@ -15,6 +15,7 @@
     stand once on a screen: at the foot of the question, on a phone in the bar at the
     lower edge. %>
 <% can_answer = can?(:answer, @poll) %>
+<% gate = Polls::GateComponent.new(poll: @poll, user: current_user, answerable: can_answer) %>
 <% phase = @poll.projekt_phase %>
 <% progress = Polls::ProgressComponent.new(poll: @poll, user: current_user, order_seed: poll_participant_order_seed) %>
 <% question_count = @poll.in_wizard_mode? ? @wizard_question_ids.size : @questions.size %>
@@ -38,7 +39,7 @@
   <%# The questions are h3: this heading, read out only, stands between them and the h1. %>
   <h2 class="show-for-sr"><%= t("custom.polls.detail.questions_heading") %></h2>
 
-  <div class="margin-bottom dt-poll-questions <%= "-locked" unless can_answer %> <%= "-ended" if @poll.expired? %>"
+  <div class="margin-bottom dt-poll-questions <%= "-locked" unless can_answer %> <%= "-gate" if gate.render? %> <%= "-ended" if @poll.expired? %>"
        data-feedback="<%= t("custom.polls.questions.feedback").to_json %>">
     <% if @poll.in_wizard_mode? %>
       <% single_question = !@wizard_first_has_next %>
@@ -130,6 +131,9 @@
       <% end %>
     <% end %>
   <% end %>
+
+  <%# The window for who cannot answer yet: opened from the line in the head or by a tap on an answer. %>
+  <%= render gate %>
 
   <% if projekt_phase_feature?(phase, "resource.show_comments") || @poll.comments.exists? %>
     <%= render Shared::NewCommentsComponent.new(@poll, @comment_tree) %>

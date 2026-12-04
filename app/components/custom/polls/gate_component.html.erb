@@ -1,0 +1,80 @@
+<dialog class="dt-poll-gate js-poll-gate -<%= kind.to_s.dasherize %>" id="<%= DIALOG_ID %>" aria-labelledby="poll-gate-title">
+  <button type="button" class="dt-poll-gate--close js-poll-gate-close" aria-label="<%= t("#{KEYS}.close") %>">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+
+  <div class="dt-poll-gate--head">
+    <span class="dt-poll-gate--badge" aria-hidden="true"><i class="<%= icon %>"></i></span>
+    <h2 id="poll-gate-title" class="dt-poll-gate--title"><%= title %></h2>
+  </div>
+
+  <p class="dt-poll-gate--text"><%= text %></p>
+
+  <% case kind %>
+  <% when :sign_in %>
+    <div class="dt-poll-gate--actions">
+      <%= link_to t("custom.polls.detail.access.sign_in"), new_user_session_path, class: "button", autofocus: true %>
+      <%= link_to t("custom.polls.detail.access.sign_up"), new_user_registration_path, class: "button hollow" %>
+    </div>
+    <% if other_ways.any? %>
+      <p class="dt-poll-gate--other"><%= safe_join(other_ways, " · ") %></p>
+    <% end %>
+
+  <% when :data %>
+    <%= form_tag update_missing_data_account_path, method: :patch, class: "dt-poll-gate--form js-poll-gate-form",
+                 data: { failed: t("#{KEYS}.data.failed") } do %>
+      <%= hidden_field_tag :return_to, return_path, id: nil %>
+      <div class="dt-poll-gate--errors js-poll-gate-errors" role="alert" tabindex="-1" hidden></div>
+
+      <% if fields.include?(:plz) %>
+        <div class="dt-poll-gate--field">
+          <label for="poll-gate-plz"><%= t("#{KEYS}.data.plz") %></label>
+          <%= text_field_tag "missing_data[plz]", nil, id: "poll-gate-plz", class: "-plz", required: true,
+                             inputmode: "numeric", pattern: "[0-9]{5}", maxlength: 5, autocomplete: "postal-code",
+                             autofocus: true, aria: { describedby: "poll-gate-plz-hint" } %>
+          <p class="dt-poll-gate--hint" id="poll-gate-plz-hint"><%= t("#{KEYS}.data.plz_hint") %></p>
+        </div>
+      <% end %>
+
+      <% if fields.include?(:date_of_birth) %>
+        <fieldset class="dt-poll-gate--field" aria-describedby="poll-gate-birth-hint">
+          <legend><%= t("#{KEYS}.data.birth") %></legend>
+          <div class="dt-poll-gate--date">
+            <% [["day", 2, "bday-day"], ["month", 2, "bday-month"], ["year", 4, "bday-year"]].each do |part, length, autocomplete| %>
+              <div class="-<%= part %>">
+                <label for="poll-gate-birth-<%= part %>"><%= t("#{KEYS}.data.#{part}") %></label>
+                <%= text_field_tag "missing_data[birth_#{part}]", nil, id: "poll-gate-birth-#{part}", required: true,
+                                   inputmode: "numeric", pattern: "[0-9]{1,#{length}}", maxlength: length,
+                                   autocomplete: autocomplete,
+                                   autofocus: (part == "day" && fields.exclude?(:plz)) %>
+              </div>
+            <% end %>
+          </div>
+          <p class="dt-poll-gate--hint" id="poll-gate-birth-hint"><%= t("#{KEYS}.data.birth_hint") %></p>
+        </fieldset>
+      <% end %>
+
+      <p class="dt-poll-gate--note">
+        <%= t("#{KEYS}.data.stored") %>
+        <%= link_to "/privacy", target: "_blank", rel: "noopener" do %><%= t("#{KEYS}.data.privacy") %><span class="show-for-sr"> <%= t("shared.target_blank") %></span><% end %>
+      </p>
+
+      <div class="dt-poll-gate--actions">
+        <%= button_tag t("#{KEYS}.data.save"), type: "submit", class: "button js-poll-gate-save" %>
+        <button type="button" class="button hollow js-poll-gate-close"><%= t("#{KEYS}.cancel") %></button>
+      </div>
+    <% end %>
+
+  <% when :verify %>
+    <div class="dt-poll-gate--actions">
+      <%= link_to verify_label, verification_path, class: "button", autofocus: true %>
+      <button type="button" class="button hollow js-poll-gate-close"><%= t("#{KEYS}.close") %></button>
+    </div>
+    <p class="dt-poll-gate--note"><%= t("#{KEYS}.back_note") %></p>
+
+  <% else %>
+    <div class="dt-poll-gate--actions">
+      <button type="button" class="button hollow js-poll-gate-close" autofocus><%= t("#{KEYS}.close") %></button>
+    </div>
+  <% end %>
+</dialog>

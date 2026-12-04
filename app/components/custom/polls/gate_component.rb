@@ -1,0 +1,110 @@
+# frozen_string_literal: true
+
+# What a visitor who cannot answer a poll yet meets (variant B, decided 04.12., see
+# galerie/abstimmungen/ENTSCHEIDUNGEN.md): a line in the head of the poll
+# (Polls::GateLineComponent) and this window, which opens from the line and when an answer
+# is tapped (poll_gate.js). The questions stay readable behind it.
+#
+# What the window offers depends on what is in the way (kind):
+#   :sign_in  not signed in: sign in, register and, where the phase allows, guest and SMS
+#   :data     the account lacks the postcode or the date of birth: filled in right here
+#             (Users::MissingDataForm), the page is drawn again and the citizen can answer
+#   :verify   the phase asks for a verified account or an address of the register: the way
+#             to the verification, which leads back to this page
+#   :closed   the poll is not for this citizen (place, age, group) or has not begun: the
+#             reason, nothing to do
+# After the end the card of the end says what applies (polls/_detail_access), not this.
+class Polls::GateComponent < ApplicationComponent
+  SIGN_IN = %i[not_logged_in guest_not_logged_in].freeze
+  VERIFY = %i[not_verified no_registered_address missing_user_data].freeze
+  ENDED = %i[phase_expired poll_expired].freeze
+  KEYS = "custom.polls.detail.gate"
+  DIALOG_ID = "poll-gate"
+
+  attr_reader :poll, :user
+
+  delegate :cannot_answer_callout_text, :link_to_guest_signin, :link_to_sms_signin, :strip_links, to: :helpers
+
+  # answerable: what the page already asked (can?(:answer, poll))
+  def initialize(poll:, user:, answerable:)
+    @poll = poll
+    @user = user
+    @answerable = answerable
+  end
+
+  def render?
+    kind.present?
+  end
+
+  def kind
+    return @kind if defined?(@kind)
+
+    @kind = if reason.blank? || poll.voted_in_booth?(user) || (poll.expired? && reason.in?(ENDED))
+              nil
+            elsif reason.in?(SIGN_IN)
+              :sign_in
+            elsif reason == :missing_user_data && fields.any?
+              :data
+            elsif reason.in?(VERIFY)
+              :verify
+            else
+              :closed
+            end
+  end
+
+  def reason
+    return @reason if defined?(@reason)
+
+    @reason = (poll.reason_for_not_being_answerable_by(user) unless @answerable)
+  end
+
+  # The fields the window asks for.
+  def fields
+    @fields ||= phase.missing_user_data_fields(user)
+  end
+
+  def title
+    case kind
+    when :sign_in then t("custom.polls.detail.access.title")
+    when :data then t("#{KEYS}.title.data")
+    when :verify then t("#{KEYS}.title.#{verify_key}")
+    else t("#{KEYS}.title.closed")
+    end
+  end
+
+  # The sentence the administration wrote for this reason. Where the window itself is the
+  # way on (the form, the button), its link is only text.
+  def text
+    return t("custom.polls.detail.access.text") if kind == :sign_in
+
+    sentence = cannot_answer_callout_text(reason, phase)
+    kind == :closed ? sentence : strip_links(sentence).html_safe
+  end
+
+  def icon
+    { sign_in: "fas fa-sign-in-alt", data: "fas fa-user-edit", verify: "fas fa-user-check", closed: "fas fa-lock" }[kind]
+  end
+
+  def other_ways
+    [(link_to_guest_signin if reason == :guest_not_logged_in), link_to_sms_signin(projekt_phase: phase)].compact
+  end
+
+  def verify_label
+    t("#{KEYS}.action.#{verify_key}")
+  end
+
+  # Where the form leads back to without scripts.
+  def return_path
+    helpers.request.path
+  end
+
+  private
+
+    def phase
+      poll.projekt_phase
+    end
+
+    def verify_key
+      reason == :no_registered_address ? "no_registered_address" : "not_verified"
+    end
+end

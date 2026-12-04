@@ -21148,7 +21148,10 @@ paths:
       - Polls
       security:
       - bearer_auth: []
-      description: "Create a new poll within a voting phase. Polls enable structured
+      description: "Create the poll of a voting phase that has none. A voting phase creates its
+        own poll, so for such a phase this returns 422; get its poll with GET /api/projekt_phases/{id}/polls
+        and change it with PATCH /api/polls/{id}, and add questions with POST /api/polls/{id}/questions.
+        Polls enable structured
         voting on community decisions. Each poll must have a name and can optionally
         include summary, description, and scheduling information (starts_at and ends_at).
         \n\n*Authorization: Requires `admin` access level. Requests with `public_data`
@@ -21172,7 +21175,7 @@ paths:
                 required:
                 - data
         '422':
-          description: invalid request
+          description: invalid request, or the voting phase already has a poll
           content:
             application/json:
               schema:

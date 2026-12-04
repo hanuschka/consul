@@ -49,4 +49,39 @@ describe "API create on phases that hold a single record", type: :request do
       expect(Budget.where(projekt_phase_id: phase.id).pluck(:id)).to eq [existing.id]
     end
   end
+
+  describe "voting phases" do
+    let(:phase) { ProjektPhase::VotingPhase.create!(projekt: projekt) }
+
+    it "refuses a second poll and keeps the one the phase has" do
+      existing = phase.reload.poll
+
+      post "/api/projekt_phases/#{phase.id}/polls", headers: headers,
+                                                    params: { poll: { name: "Zweite Abstimmung" } }.to_json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(body.dig("error", "messages").first).to include "/api/polls/#{existing.id}"
+      expect(Poll.where(projekt_phase_id: phase.id).pluck(:id)).to eq [existing.id]
+    end
+
+    it "shows a question created on the phase's poll in the Fragen tab in /adm" do
+      admin = create(:administrator).user
+      allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
+      allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
+
+      get "/api/projekt_phases/#{phase.id}/polls", headers: headers
+      poll_id = body["data"]["polls"].first["id"]
+
+      post "/api/polls/#{poll_id}/questions", headers: headers, params: {
+        question: { translations_attributes: [{ locale: "de", title: "Wie soll der Platz heißen?" }] }
+      }.to_json
+      expect(response).to have_http_status(:created)
+
+      login_as(admin)
+      get poll_questions_adm_projekts_phase_path(phase)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include "Wie soll der Platz heißen?"
+    end
+  end
 end

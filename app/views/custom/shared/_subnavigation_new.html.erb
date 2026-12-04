@@ -23,6 +23,12 @@
     </ul>
   </li>
 
+  <% if placement == 'mobile' && content_for?(:responsive_menu_cta) %>
+    <li class="main-menu--cta">
+      <%= content_for(:responsive_menu_cta) %>
+    </li>
+  <% end %>
+
   <li class="main-menu--translate-widget">
     <%= render Shared::TranslateWidgetComponent.new(placement) %>
   </li>

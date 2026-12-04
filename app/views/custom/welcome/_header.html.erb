@@ -83,49 +83,79 @@
       })();
     </script>
   <% end %>
+  <% landing_page_header = @custom_page&.landing? %>
+  <% show_title_and_subtitle =
+    if landing_page_header
+      !@custom_page.landing_hide_title_and_subtitle
+    else
+      Setting["extended_option.general.title"].present?
+    end
+  %>
+  <% show_search = Setting["welcomepage.projekt_search"].present? && !landing_page_header %>
+  <% header_buttons = landing_page_header ? [] : [header_button_html, homepage_deficiency_report_cta_html].compact %>
+  <% with_actions = show_search || header_buttons.any? %>
+
   <div class="homepage-image-header--title-wrapper">
-    <% show_title_and_subtitle =
-      if @custom_page&.landing?
-        !@custom_page.landing_hide_title_and_subtitle
-      else
-        Setting["extended_option.general.title"].present?
-      end
-    %>
+    <div class="homepage-image-header--group <%= "-with-actions" if with_actions %>">
+      <% if show_title_and_subtitle %>
+        <h1 class="homepage-image-header--title">
+            <% if landing_page_header %>
+             <%= @custom_page.header_title %>
+            <% else %>
+              <%= setting_text("extended_option.general.title") %>
+            <% end %>
+            <br>
+            <% if landing_page_header %>
+             <b><%= @custom_page.subtitle %></b>
+            <% else %>
+              <b><%= setting_text("extended_option.general.subtitle") %></b>
+            <% end %>
+        </h1>
+      <% end %>
 
-    <% if show_title_and_subtitle %>
-      <h1 class="homepage-image-header--title">
-          <% if @custom_page&.landing? %>
-           <%= @custom_page.header_title %>
-          <% else %>
-            <%= setting_text("extended_option.general.title") %>
-          <% end %>
-          <br>
-          <% if @custom_page&.landing? %>
-           <b><%= @custom_page.subtitle %></b>
-          <% else %>
-            <b><%= setting_text("extended_option.general.subtitle") %></b>
-          <% end %>
-      </h1>
-    <% end %>
+      <% if show_search %>
+        <div class="homepage-search-form">
+          <%= render(
+            Shared::TextSearchFormComponent.new(
+              url: projekts_path,
+              disable_reset_button_submit: true,
+              i18n_namespace: "custom.projekts.homepage_search_form",
+            )
+          ) %>
+        </div>
+      <% end %>
 
-    <% if Setting["welcomepage.projekt_search"].present? && !@custom_page&.landing? %>
-      <div class="homepage-search-form">
-        <%= render(
-          Shared::TextSearchFormComponent.new(
-            url: projekts_path,
-            disable_reset_button_submit: true,
-            i18n_namespace: "custom.projekts.homepage_search_form",
-          )
-        ) %>
-      </div>
-    <% end %>
-
-    <% unless @custom_page&.landing? %>
-      <%= header_button_html %>
-      <%= homepage_deficiency_report_cta_html %>
-    <% end %>
+      <% if header_buttons.any? %>
+        <div class="homepage-image-header--buttons">
+          <%= safe_join(header_buttons) %>
+        </div>
+      <% end %>
+    </div>
   </div>
 </div>
+
+<%# On phones the header shows only image and title: search and buttons move into the phone menu %>
+<% if show_search %>
+  <% content_for :responsive_menu_search do %>
+    <div class="header--responsive-menu--search">
+      <%= render(
+        Shared::TextSearchFormComponent.new(
+          url: projekts_path,
+          disable_reset_button_submit: true,
+          i18n_namespace: "custom.projekts.homepage_search_form",
+          input_id: "responsive_menu_search_text"
+        )
+      ) %>
+    </div>
+  <% end %>
+<% end %>
+
+<% if header_buttons.any? %>
+  <% content_for :responsive_menu_cta do %>
+    <%= header_button_html(css_class: "button header--responsive-menu--cta-button") %>
+    <%= homepage_deficiency_report_cta_html(css_class: "button header--responsive-menu--cta-button -secondary") %>
+  <% end %>
+<% end %>
 
 <% if Setting["process.deficiency_reports"].present? && Setting["deficiency_reports.show_homepage_cta"].present? %>
   <%= render "deficiency_reports/create_cta_modal" %>

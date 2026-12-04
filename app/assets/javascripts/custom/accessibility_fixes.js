@@ -69,7 +69,7 @@
              ( event.which === 40 && !arrowExpanded ) ) { // down arrow and closed
 
           $toggleArrow.attr('aria-expanded', !arrowExpanded)
-          $phase.attr('aria-expanded', !arrowExpanded)
+          $phase.toggleClass('-steps-open', !arrowExpanded)
         }
       });
 

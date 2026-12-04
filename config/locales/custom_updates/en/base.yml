@@ -37,9 +37,12 @@ en:
       reply_form:
         leave_comment: Write a reply
     content_cards:
+      show_all: Show all
+      show_all_of: "Show all: %{title}"
+      page_back: "Page back: %{title}"
+      page_forward: "Page forward: %{title}"
       active_projekts:
         title: Active participation
-        all_projekts_link: Show all projekts
       latest_user_activity:
         title: My activity
       current_polls:
@@ -50,6 +53,14 @@ en:
         title: Expired projekts
       events:
         title: Events
+        labels:
+          time: Time
+          location: Place
+          projekt: Projekt
+        time:
+          at: "%{date}, %{time}"
+          same_day: "%{date}, %{from}–%{to}"
+          range: "%{from} – %{to}"
     devise_views:
       users:
         registrations:
@@ -245,7 +256,6 @@ en:
       user_entries: Latest submissions
       latest_activity:
         title: My activity
-        all_activity_link: Show all my activity
         filters:
           proposals: Proposals
           debates: Debates
@@ -265,11 +275,16 @@ en:
         users:
           title: Users
           sign_in: Sign in
+          summary_html:
+            one: "<strong>%{number} person</strong> takes part"
+            other: "<strong>%{number} people</strong> take part"
         activity:
           title: Activity
         newsletter:
           title: Newsletter
+          description: News about projects and participation by email.
           cta: Not registered? Sign up now!
+          switch_label: Receive the newsletter
           submit: Sign up
 
     welcome_launch:

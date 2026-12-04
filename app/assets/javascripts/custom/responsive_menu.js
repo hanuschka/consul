@@ -313,8 +313,17 @@
 
       $("body").on("keydown", ".js-toggle-mobile-menu", App.ResponsiveMenu.handleToggleKey);
 
-      $("body").on("click", ".js-toggle-mobile-menu", function() {
+      $("body").on("click", ".js-toggle-mobile-menu", function(event) {
         var $button = $(this);
+
+        // Foundation's ResponsiveToggle only listens on the small icon inside the button.
+        // A tap on the rest of the button, and any tap while the menu is open (the icon is
+        // hidden behind the cross then), is handed on to it.
+        if (!$(event.target).closest("[data-toggle]").length) {
+          $button.find("[data-toggle]").trigger("click");
+          return;
+        }
+
         setTimeout(function() {
           var menuVisible = $('#responsive-menu').is(':visible');
           $button.attr('aria-expanded', String(menuVisible));
@@ -327,6 +336,12 @@
             }
           }
         }, 0);
+      });
+
+      // A dialog opened from the phone menu sits outside of it: close the menu first,
+      // otherwise the page behind stays inert and the focus is pulled back into the menu
+      $("body").on("click", "#responsive-menu .js-shared-modal-open", function() {
+        App.ResponsiveMenu.closeMobileMenu();
       });
 
       $("body").on("mouseenter", ".main-menu li.nav-element[aria-expanded]", function() {
@@ -353,6 +368,11 @@
         if (!$(event.target).closest("[data-navbar]").length) {
           $("[data-navbar] li.nav-element[aria-expanded='true']").attr("aria-expanded", "false");
           $("[data-navbar] button[aria-expanded='true']").attr("aria-expanded", "false");
+        }
+
+        if (!$(event.target).closest(".locale-menu").length) {
+          $(".locale-menu[aria-expanded='true']").attr("aria-expanded", "false")
+            .children("[data-navbar-toggle]").attr("aria-expanded", "false");
         }
       });
 

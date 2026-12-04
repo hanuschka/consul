@@ -42,9 +42,12 @@ de:
       reply_form:
         leave_comment: Schreiben Sie eine Antwort
     content_cards:
+      show_all: Alle anzeigen
+      show_all_of: "Alle anzeigen: %{title}"
+      page_back: "Zurückblättern: %{title}"
+      page_forward: "Weiterblättern: %{title}"
       active_projekts:
         title: Aktive Beteiligung
-        all_projekts_link: Alle Projekte anzeigen
       latest_user_activity:
         title: Meine Aktivität
       current_polls:
@@ -55,6 +58,14 @@ de:
         title: Abgeschlossene Projekte
       events:
         title: Veranstaltungen
+        labels:
+          time: Zeit
+          location: Ort
+          projekt: Projekt
+        time:
+          at: "%{date}, %{time} Uhr"
+          same_day: "%{date}, %{from}–%{to} Uhr"
+          range: "%{from} – %{to}"
     devise_views:
       users:
         registrations:
@@ -258,7 +269,6 @@ de:
       user_entries: Neueste Beiträge
       latest_activity:
         title: Meine Aktivität
-        all_activity_link: Meine gesamte Aktivität anzeigen
         filters:
           proposals: Vorschläge
           debates: Diskussionen
@@ -278,11 +288,16 @@ de:
         users:
           title: Nutzer*innen
           sign_in: Jetzt anmelden
+          summary_html:
+            one: "<strong>%{number} Mensch</strong> macht mit"
+            other: "<strong>%{number} Menschen</strong> machen mit"
         activity:
           title: Aktivität
         newsletter:
           title: Newsletter
+          description: Neuigkeiten zu Projekten und Beteiligungen per E-Mail.
           cta: Nicht registriert? Jetzt abonnieren
+          switch_label: Newsletter erhalten
           submit: Anmelden
 
     welcome_launch:

@@ -125,6 +125,7 @@ en:
           arrow_admin: Toggle admin submenu
           arrow_archived_projekts: Toggle archived projects
           menu_label: Mobile menu
+          greeting: "Hello,"
       comments:
         expand_replies: Show replies
         hide_replies: Hide replies

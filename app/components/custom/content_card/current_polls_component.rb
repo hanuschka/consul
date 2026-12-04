@@ -1,4 +1,6 @@
 class ContentCard::CurrentPollsComponent < ApplicationComponent
+  include ContentCard::MoreLink
+
   delegate :current_user, to: :helpers
 
   def initialize(content_card, custom_page: nil)
@@ -24,6 +26,10 @@ class ContentCard::CurrentPollsComponent < ApplicationComponent
   end
 
   private
+
+    def more_url
+      overview_url("polls")
+    end
 
     def current_polls
       @current_polls ||=

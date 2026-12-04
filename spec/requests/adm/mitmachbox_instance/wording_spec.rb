@@ -47,4 +47,13 @@ describe "Adm Mitmachbox instance wording" do
       "Boxes, results and free texts can therefore no longer be managed here in Consul."
     )
   end
+
+  it "offers the evaluation's newer thank-you line as a suggestion" do
+    key = "adm.projekts.projekts.press.content.dank_update"
+
+    expect(I18n.t(key, locale: :de, dank: "Danke für 2 Teilnahmen!"))
+      .to eq "Die Auswertung zählt inzwischen anders. Vorschlag: „Danke für 2 Teilnahmen!“"
+    expect(I18n.t(key, locale: :en, dank: "Thanks for 2 participations!"))
+      .to eq "The evaluation counts differently by now. Suggestion: “Thanks for 2 participations!”"
+  end
 end

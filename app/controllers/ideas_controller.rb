@@ -101,7 +101,8 @@ class IdeasController < ApplicationController
       image_url: image_url,
       image_ai_label_html: helpers.ai_image_label_html(@idea.image),
       image_credit_html: helpers.image_credit_html(@idea.image),
-      title: @idea.title
+      title: @idea.title,
+      card: helpers.map_popup_card(@idea)
     }.to_json
 
     respond_to do |format|

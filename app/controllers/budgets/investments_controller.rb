@@ -142,7 +142,8 @@ module Budgets
         budget_id: investment.budget.id,
         image_url: image_url,
         image_ai_label_html: helpers.ai_image_label_html(investment.image),
-        image_credit_html: helpers.image_credit_html(investment.image)
+        image_credit_html: helpers.image_credit_html(investment.image),
+        card: helpers.map_popup_card(investment)
       }.to_json
 
       respond_to do |format|

@@ -815,7 +815,7 @@
               layer.options.feature_category_name = feature.properties.feature_category_name || null;
               layer.options.has_masterportal_context = self.hasMasterportalPins;
 
-              layer.on("click", self.openMarkerPopup);
+              App.MapPopupCard.onActivate(layer, self.openMarkerPopup);
             }
           }
         }
@@ -849,42 +849,23 @@
       this.ratedPins[id] = { marker: marker, iconFor: iconFor };
     }
 
+    // The card of a marker (App.MapPopupCard): the server says what it shows.
     openMarkerPopup(e) {
-      const resourceType = e.target.options.resource_type;
-      const route = App.MapPopup.getPopupDataUrl(resourceType, e.target.options);
-      const properties = { feature_color: e.target.options.feature_color, feature_icon_name: e.target.options.feature_icon_name, feature_category_name: e.target.options.feature_category_name };
+      const layer = e.target;
+      const map = this.map;
+      const route = App.MapPopup.getPopupDataUrl(layer.options.resource_type, layer.options);
 
-      if (!route) return;
+      if (!route || App.MapPopupCard.closeIfOpen(map, layer)) return;
 
       $.ajax(route, {
         type: "GET",
         dataType: "json",
         success: (data) => {
-          const popupOptions = { autoPanPadding: [0, 80], minWidth: 200, offset: L.point(0, -30) };
+          const card = App.MapPopup.card(data);
 
-          if (resourceType === "masterportal_pin") {
-            popupOptions.className = "masterportal-popup-wrapper";
-            popupOptions.minWidth = 260;
-            popupOptions.maxWidth = 360;
-            popupOptions.offset = L.point(0, -20);
+          if (card && map.hasLayer(layer)) {
+            App.MapPopupCard.open(map, layer, card, { focus: e.type === "keypress" });
           }
-
-          const cardClass = App.MapPopup.cardPopupClass(data, resourceType);
-
-          if (cardClass) {
-            popupOptions.className = cardClass;
-            popupOptions.minWidth = App.MapPopupCard.WIDTH;
-            popupOptions.maxWidth = App.MapPopupCard.WIDTH;
-          }
-
-          e.target.bindPopup(
-            App.MapPopup.generatePopupContent(data, resourceType, properties, e.target.options.has_masterportal_context),
-            popupOptions
-          ).openPopup();
-
-          App.MapPopupCard.labelCloseButton(
-            e.target.getPopup().getElement(), ".leaflet-popup-close-button", App.MapPopup.mapLabel("popupCloseLabel")
-          );
         }
       });
     }

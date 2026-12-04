@@ -1,6 +1,10 @@
 class Pages::Projekts::FooterPhasesComponent < ApplicationComponent
+  STATES = %i[running upcoming finished].freeze
+
   attr_reader :projekt, :default_projekt_phase
 
+  # The phase bar of a project page: all phases as tabs in one line. Once they no longer fit,
+  # the script (App.PhaseTabs) shows arrows at the edges and the list of all phases.
   def initialize(projekt, default_projekt_phase, namespace: nil)
     @projekt = projekt
     @default_projekt_phase = default_projekt_phase
@@ -9,21 +13,30 @@ class Pages::Projekts::FooterPhasesComponent < ApplicationComponent
 
   private
 
-    def show_arrows?
-      projekt_phases.size >= 4
-    end
-
-    def phase_name(phase)
-      t("custom.projekts.phase_name.#{phase.name}")
+    def admin_controls?
+      helpers.show_admin_controls_for_projekt?(projekt)
     end
 
     def projekt_phases
-      phases = projekt.projekt_phases.includes(:translations, :age_restriction)
+      @projekt_phases ||= begin
+        phases = projekt.projekt_phases.includes(:translations, :age_restriction)
 
-      if helpers.show_admin_controls_for_projekt?(projekt)
-        phases
-      else
-        phases.active.frontend_visible
+        (admin_controls? ? phases : phases.active.frontend_visible).to_a
       end
+    end
+
+    # The phases for the list of all phases: what runs first, then what comes, then what is over.
+    def phase_groups
+      grouped = projekt_phases.group_by(&:time_state)
+
+      STATES.filter_map { |state| [state, grouped[state]] if grouped[state].present? }
+    end
+
+    def selected?(phase)
+      phase.id == params[:projekt_phase_id].to_i
+    end
+
+    def phase_page_path(phase)
+      page_path(projekt.page.slug, projekt_phase_id: phase.id, anchor: "projekt-footer")
     end
 end

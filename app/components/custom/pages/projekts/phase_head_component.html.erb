@@ -1,0 +1,14 @@
+<div class="phase-head">
+  <div class="phase-head--text">
+    <h2 class="phase-head--title"><%= phase.title %></h2>
+    <div class="phase-head--meta">
+      <%= render Pages::Projekts::PhaseSummaryComponent.new(phase) %>
+    </div>
+  </div>
+
+  <% if action? %>
+    <div class="<%= action_classes %>">
+      <%= action %>
+    </div>
+  <% end %>
+</div>

@@ -385,6 +385,14 @@ class ProjektPhase < ApplicationRecord
     end_date.present? && end_date < Time.zone.today
   end
 
+  # Where the phase stands in time: over after its last day, still to come before its first.
+  def time_state
+    return :finished if expired?
+    return :upcoming if start_date.present? && start_date > Time.zone.today
+
+    :running
+  end
+
   def current?(timestamp = Time.zone.today)
     hidden_at.blank? &&
       active? &&

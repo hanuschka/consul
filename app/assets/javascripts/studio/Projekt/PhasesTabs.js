@@ -126,7 +126,7 @@ App.Studio.Projekt.PhasesTabs = {
 
   sendNotificationsForProjektPhase(e) {
     const tab = e.currentTarget.closest(".js-projekt-phase-tab");
-    const phaseName = tab.querySelector("h4").innerText;
+    const phaseName = tab.querySelector(".js-projekt-phase-title").innerText;
     const sendConfirmed = confirm(`Möchten Sie wirklich Benachrichtigungen für die Phase ${phaseName} senden?`)
 
     if (sendConfirmed) {

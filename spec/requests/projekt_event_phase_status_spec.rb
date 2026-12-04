@@ -20,8 +20,8 @@ describe "Status of an event phase on the projekt page" do
                               "/span[contains(@class, 'sidebar-projekt-phase-duration')]").text.strip
   end
 
-  def phase_tab_date
-    projekt_page.find("#filter-subnav-#{phase.id} .tab-info-summary").text.squish
+  def phase_head_date
+    projekt_page.find("#footer-content .phase-head--meta").text.squish
   end
 
   def long_date(date)
@@ -40,9 +40,9 @@ describe "Status of an event phase on the projekt page" do
                                              date: long_date(Date.new(2026, 11, 27)))
     end
 
-    it "shows the date of that event on the phase tab instead of the ongoing label" do
-      expect(phase_tab_date).to include(long_date(Date.new(2026, 11, 27)))
-      expect(phase_tab_date).not_to include(I18n.t("custom.shared.dates.no_dates"))
+    it "shows the date of that event in the head of the phase instead of the ongoing label" do
+      expect(phase_head_date).to include(long_date(Date.new(2026, 11, 27)))
+      expect(phase_head_date).not_to include(I18n.t("custom.shared.dates.no_dates"))
     end
   end
 
@@ -57,17 +57,17 @@ describe "Status of an event phase on the projekt page" do
                                              date: long_date(Date.new(2026, 12, 20)))
     end
 
-    it "shows the date of the coming event on the phase tab" do
-      expect(phase_tab_date).to include(long_date(Date.new(2026, 12, 20)))
+    it "shows the date of the coming event in the head of the phase" do
+      expect(phase_head_date).to include(long_date(Date.new(2026, 12, 20)))
     end
   end
 
   context "without any event" do
     before { phase }
 
-    it "still lists the phase as running and the tab as ongoing" do
+    it "still lists the phase as running and its head as ongoing" do
       expect(phase_list_status).to eq I18n.t("custom.projekts.page.sidebar.phases.running")
-      expect(phase_tab_date).to include(I18n.t("custom.shared.dates.no_dates"))
+      expect(phase_head_date).to include(I18n.t("custom.shared.dates.no_dates"))
     end
   end
 end

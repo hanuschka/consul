@@ -1,0 +1,66 @@
+// The head of the opened phase on a project page: name, time, who may take part, and on the
+// right the button of the phase.
+.custom-new-design {
+  .phase-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 24px;
+  }
+
+  // The budget's own heading pulls itself up by 24px, under the head of the phase it keeps its distance.
+  .phase-head + .projekt-footer--inner > .jumbo-budget.no-margin-top:first-child {
+    margin-top: 0;
+  }
+
+  .phase-head--text {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  .phase-head--title {
+    margin: 0 0 6px;
+    font-family: $heading-font;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      font-size: 22px;
+    }
+  }
+
+  .phase-head--meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    font-size: 15px;
+    color: $muted-text;
+
+    // The signs before time and restrictions come from custom/custom_pages.scss.
+    span::before {
+      top: 1px;
+    }
+  }
+
+  .phase-head--action {
+    flex: 0 1 auto;
+    max-width: 100%;
+
+    .new-resource-cta {
+      margin: 0;
+    }
+
+    .button {
+      margin-bottom: 0;
+    }
+
+    .new-resource-not-allowed-message {
+      max-width: 420px;
+      margin: 12px 0 0;
+    }
+  }
+}

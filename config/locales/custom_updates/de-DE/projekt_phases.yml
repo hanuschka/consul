@@ -67,6 +67,16 @@ de:
         next: "Weiter"
         back: "Zurück"
         first: "Erster Vorschlag"
+      tabs:
+        all: "Alle %{count}"
+        all_label: "Alle %{count} Phasen anzeigen"
+        groups:
+          running: Läuft gerade
+          upcoming: Startet bald
+          finished: Abgeschlossen
+        state:
+          upcoming: startet bald
+          finished: abgeschlossen
       cta:
         title: Beteiligung
         deadline_html: "Noch bis <strong>%{date}</strong> können Sie mitmachen."

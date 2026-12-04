@@ -4,11 +4,11 @@
 <div class="flex-layout flex-layout-reverse-on-mobile">
   <div class="main-column">
 
-    <div class="hide-on-small-tablet">
+    <% content_for :phase_head_action do %>
       <div class="new-resource-cta">
         <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
       </div>
-    </div>
+    <% end %>
 
     <%= render Resources::List::BaseComponent.new(
       empty: { kind: :contributions, projekt_phase: @projekt_phase }
@@ -56,10 +56,6 @@
     <%= render Sidebar::ExportListComponent.new(
       path: projekt_phase_footer_tab_page_path(@projekt_phase.projekt.page, @projekt_phase, **request.query_parameters, format: :csv)
     ) %>
-
-  <div class="new-resource-cta <%= projekt_feature?(@projekt_phase.projekt, 'sidebar.new_resource_button_in_sidebar') ? 'hide' : 'hide-on-desktop' %>" style="width:100%;margin:2rem 0;">
-    <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
-  </div>
 
   </div>
 </div>

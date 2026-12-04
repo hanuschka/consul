@@ -524,16 +524,6 @@ $phase-marker-border: #cbd5e1;
     }
   }
 
-  .footer-phases-filter-subnav {
-    span {
-      &:before {
-        left: -20px;
-        top: 1px;
-        color: #3d3d3d;
-      }
-    }
-  }
-
   @media (max-width: 1365px) {
     .custom-page--banner-wrapper {
       width: 100%;
@@ -602,16 +592,6 @@ $phase-marker-border: #cbd5e1;
     scroll-margin-top: 270px;
     margin-top: 5px;
 
-    @media (max-width: $small-tablet-viewport-start) {
-      // Phase-Tab-Card und darunter liegender Phase-Content kleben sonst direkt
-      // aneinander, weil die Tabs nicht mehr horizontal scrollen sondern
-      // gestapelt rendern. `padding-top` statt `margin-top` umgeht Margin-Collapse
-      // mit Kind-Elementen im gerenderten Phase-Content.
-      #footer-content.js-projekt-footer-content {
-        padding-top: 20px;
-      }
-    }
-
     // Offset for the fixed topbar so the "Jetzt mitmachen" CTA anchor
     // (#new_comments_component) lands below it instead of behind it.
     #new_comments_component {
@@ -619,24 +599,6 @@ $phase-marker-border: #cbd5e1;
 
       @media (max-width: $small-tablet-viewport-start) {
         scroll-margin-top: calc(#{$topbar-height-mobile} + var(--admin-topbar-height) + 20px);
-      }
-    }
-
-    .key-dates {
-      margin: 0;
-      width: 100%;
-
-      @media(max-width: $small-tablet-viewport-start) {
-        max-width: 500px;
-
-        li::after {
-          content: '';
-        }
-      }
-      @media(min-width: $small-tablet-viewport-start) {
-        li::after {
-          content: '';
-        }
       }
     }
 

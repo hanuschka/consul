@@ -1,8 +1,9 @@
 class Pages::Projekts::FooterPhaseTabComponent < ApplicationComponent
-  delegate :format_date, :format_date_range, :format_budget_phase_duration, :current_user, :projekt_feature?,
-           :phase_user_status_restriction_name, :phase_geo_restriction_name, :phase_age_restriction_name,
-           :phase_extended_geozone_restriction_name, :phase_individual_group_value_restriction_name, to: :helpers
-  attr_reader :phase, :default_projekt_phase, :resource_count
+  delegate :phase_icon_class, to: :helpers
+  attr_reader :phase, :default_projekt_phase
+
+  # One phase in the phase bar of a project page: sign, name and number of contributions. Time
+  # and who may take part stand in the head of the opened phase.
 
   def initialize(phase, default_projekt_phase, namespace: nil)
     @phase = phase
@@ -21,12 +22,36 @@ class Pages::Projekts::FooterPhaseTabComponent < ApplicationComponent
     end
 
     def additional_classes
-      base = ""
-      base += " is-active" if phase.id == params[:projekt_phase_id]
+      base = "-#{phase.time_state}"
+      base += " is-active" if selected?
       base += " -deactivated" unless phase.active?
       base += " -default-phase" if @default_projekt_phase == phase
 
       base
+    end
+
+    def selected?
+      phase.id == params[:projekt_phase_id].to_i
+    end
+
+    def resource_count
+      @resource_count ||= phase.resource_count
+    end
+
+    # What is over carries a check, what is still to come a clock, what runs the sign of its kind.
+    def icon_class
+      case phase.time_state
+      when :finished then "fas fa-check"
+      when :upcoming then "far fa-clock"
+      else "fas #{phase_icon_class(phase)}"
+      end
+    end
+
+    # Said aloud where the sign alone tells it.
+    def state_text
+      return if phase.time_state == :running
+
+      t("custom.projekt_phases.tabs.state.#{phase.time_state}")
     end
 
     def resource_type

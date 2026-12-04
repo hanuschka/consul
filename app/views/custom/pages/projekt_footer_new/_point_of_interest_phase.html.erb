@@ -5,9 +5,11 @@
   <%= render ProjektPointOfInterestPins::CategoryFilterComponent.new(projekt_phase_id: @projekt_phase.id) %>
 
   <% if @projekt_phase.feature?("general.users_can_create_pins") %>
-    <div class="new-resource-cta">
-      <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
-    </div>
+    <% content_for :phase_head_action do %>
+      <div class="new-resource-cta">
+        <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
+      </div>
+    <% end %>
   <% end %>
 </div>
 <div class="resources-list--map">

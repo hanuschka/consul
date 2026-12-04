@@ -37,6 +37,12 @@
       padding: 0 20px;
     }
 
+    // The bar holds the button alone. Until when taking part is possible stands in the head of
+    // the phase.
+    .projekt-sidebar-cta--deadline {
+      display: none;
+    }
+
     .button {
       // margin: auto;
       margin-left: auto;

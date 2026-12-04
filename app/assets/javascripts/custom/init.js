@@ -42,6 +42,7 @@
       App.CkeditorInlineStylesWorkarounds.initialize();
       App.ContentBlockTemplatesSelector.initialize();
       App.ProjektFooterTabs.initialize();
+      App.PhaseTabs.initialize();
       App.ProjektFooterPhaseRegenerate.initialize();
       App.HashScroll.initialize();
       App.AiProposalFlow.initialize();

@@ -181,6 +181,26 @@ describe "Account page", type: :request do
       expect(response.body).to include(I18n.t("custom.account.show.feedback.background_saved"))
     end
 
+    it "is answered with the new picture for the header once a new profile picture is saved" do
+      picture = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/clippy.jpg"), "image/jpeg")
+
+      patch account_path, params: { account: { image_attributes: { attachment: picture, user_id: user.id } } },
+                          xhr: true
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload.image).to be_attached
+      expect(response.body).to include(I18n.t("custom.account.show.feedback.avatar_saved"))
+      expect(response.body).to match(%r{App\.AccountPage\.showHeaderPicture\("<img alt=.+/representations/.+clippy\.jpg})
+    end
+
+    it "leaves the picture in the header alone when the title picture changes" do
+      picture = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/clippy.jpg"), "image/jpeg")
+
+      patch account_path, params: { account: { background_image: picture } }, xhr: true
+
+      expect(response.body).not_to include("showHeaderPicture")
+    end
+
     it "stays silent in the answer of a switch, which says it in its own row" do
       patch account_path, params: { account: { newsletter: "true" } }, xhr: true
 

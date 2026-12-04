@@ -29,6 +29,7 @@ class AccountController < ApplicationController
         end
         format.js do
           @account_message = account_message
+          @account_header_picture = account_header_picture
           render
         end
       end
@@ -123,6 +124,13 @@ class AccountController < ApplicationController
       elsif changes[:image_attributes].present?
         t("custom.account.show.feedback.avatar_saved")
       end
+    end
+
+    # A new profile picture is also the picture in the header (same variant as there).
+    def account_header_picture
+      return if params.dig(:account, :image_attributes).blank?
+
+      @account.reload.image&.variant(:popup)
     end
 
     def account_page_template

@@ -164,6 +164,14 @@
 
     // ---------- Pictures of the head ----------
 
+    // A new profile picture is the picture in the header too (it stood there as a picture
+    // or as the first letter of the name).
+    showHeaderPicture(html) {
+      document.querySelectorAll(".main-navigation-item--account--image-wrapper").forEach((wrapper) => {
+        wrapper.innerHTML = html;
+      });
+    },
+
     uploadButton(settings) {
       if (!document.querySelector(".js-account-head") || !(settings.data instanceof FormData)) return null;
 

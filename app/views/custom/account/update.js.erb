@@ -1,4 +1,8 @@
-<%# A changed picture of the head answers with a short message; the switches answer in their own row. %>
+<%# A changed picture of the head answers with a short message, a new profile picture also
+    changes the picture in the header; the switches answer in their own row. %>
+<% if @account_header_picture.present? %>
+App.AccountPage.showHeaderPicture("<%= j image_tag(@account_header_picture, alt: "") %>");
+<% end %>
 <% if @account_message.present? %>
 (function() {
   var template = document.createElement("template");

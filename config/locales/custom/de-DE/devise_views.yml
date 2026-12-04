@@ -125,9 +125,9 @@ de:
           password_hint: "Ihr Passwort muss drei dieser vier Kriterien erfüllen: Großbuchstabe, Kleinbuchstabe, Zahl, Sonderzeichen."
         success:
           back_to_index: Zurück zur Startseite
-          instructions_1: Bitte <b>überprüfen Sie Ihren E-Mail-Eingang</b> - wir haben Ihnen einen <b>Link zur Bestätigung Ihres Kontos</b> geschickt.
-          instructions_2: Nach der Bestätigung können Sie beginnen sich zu beteiligen.
-          thank_you: Danke für Ihre Registrierung für diese Website. Sie müssen nun <b>Ihre E-Mail-Adresse bestätigen</b>.
+          instructions_1: Bitte öffnen Sie diesen Link, um Ihre E-Mail-Adresse zu bestätigen.
+          instructions_2: Danach können Sie sich beteiligen.
+          thank_you: Vielen Dank für Ihre Registrierung. Wir haben Ihnen eine E-Mail mit einem Link geschickt.
           title: E-Mail-Adresse bestätigen
     omniauth:
       oder: ODER

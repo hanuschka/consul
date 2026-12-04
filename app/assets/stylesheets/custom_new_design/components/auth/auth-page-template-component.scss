@@ -225,6 +225,16 @@ $auth-phone: $small-tablet-viewport-start;
       &:has(+ .help-text) {
         margin-bottom: 0;
       }
+
+      // The hint between a label and its field: an own line, close to the label.
+      + .help-text {
+        display: block;
+        margin: 2px 0 8px;
+        font-size: 14px;
+        font-style: normal;
+        line-height: 1.4;
+        color: $auth-muted;
+      }
     }
 
     input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select {
@@ -249,6 +259,13 @@ $auth-phone: $small-tablet-viewport-start;
         box-shadow: var(--dt-field-focus, 0 0 0 3px rgba(0, 74, 131, 0.28));
       }
     }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="tel"] {
+      margin-bottom: 18px;
+    }
   }
 
   .auth-page-template--body {
@@ -263,6 +280,17 @@ $auth-phone: $small-tablet-viewport-start;
       @media (max-width: $mobile-viewport-start) {
         font-size: 24px;
       }
+    }
+
+    // The button as wide as the fields closes a form or a notice: no gap under it, the
+    // card or the links below give the distance.
+    .button.expanded {
+      margin-bottom: 0;
+      text-decoration: none;
+    }
+
+    > .auth-page-template--closing-button {
+      margin-top: 6px;
     }
 
     // A line under the heading that leads to another page, such as "No account yet?".

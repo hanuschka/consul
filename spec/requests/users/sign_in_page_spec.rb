@@ -51,10 +51,12 @@ describe "Sign-in page", type: :request do
       expect(page).to have_css("#user_password[autocomplete='new-password']")
     end
 
-    it "stay out of a password field that a view does not name" do
-      get edit_user_password_path(reset_password_token: "abc")
+    it "stay out of a password field that a view does not name as one of the two" do
+      form = ActionView::Base.empty.form_with(model: User.new, url: "/", builder: ConsulFormBuilder) do |f|
+        f.password_field(:password) + f.password_field(:password_confirmation, autocomplete: "one-time-code")
+      end
 
-      expect(page).to have_css("#user_password[autocomplete='off']")
+      expect(Capybara.string(form)).to have_css("input[type='password'][autocomplete='off']", count: 2)
     end
   end
 

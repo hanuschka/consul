@@ -1,18 +1,18 @@
 <% provide(:title) { t("devise_views.users.registrations.success.title") } %>
 
 <% if Setting.new_design_enabled? %>
-  <%= render Auth::AuthPageTemplateComponent.new(title: t("devise_views.passwords.new.title")) do |c| %>
+  <%= render Auth::AuthPageTemplateComponent.new do |c| %>
     <% c.with_form do %>
-      <h2><%= t("devise_views.users.registrations.success.title") %></h2>
+      <h1><%= t("devise_views.users.registrations.success.title") %></h1>
       <p><%= sanitize(t("devise_views.users.registrations.success.thank_you")) %></p>
-      <p><%= sanitize(t("devise_views.users.registrations.success.instructions_1")) %></p>
-      <p><%= t("devise_views.users.registrations.success.instructions_2") %></p>
       <p>
-        <%= link_to t("devise_views.users.registrations.success.back_to_index"),
-            root_path, class: "button margin-top expanded" %>
+        <%= sanitize(t("devise_views.users.registrations.success.instructions_1")) %>
+        <%= t("devise_views.users.registrations.success.instructions_2") %>
       </p>
-		<% end %>
-	<% end %>
+      <%= link_to t("devise_views.users.registrations.success.back_to_index"),
+                  root_path, class: "button expanded auth-page-template--closing-button" %>
+    <% end %>
+  <% end %>
 
 <% else %>
   <h2><%= t("devise_views.users.registrations.success.title") %></h2>

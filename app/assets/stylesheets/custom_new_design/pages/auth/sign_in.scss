@@ -23,17 +23,6 @@
 // with the checkbox and the way to a new password, then the button as wide as the fields,
 // under it the smaller links.
 .custom-new-design .auth-page-template {
-  .sign-in--form {
-    input[type="text"],
-    input[type="password"] {
-      margin-bottom: 18px;
-    }
-
-    .button {
-      margin-bottom: 0;
-    }
-  }
-
   .sign-in--options {
     display: flex;
     flex-wrap: wrap;

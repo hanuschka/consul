@@ -125,9 +125,9 @@ en:
           password_hint: "Your password must meet three of the following four criteria: uppercase letter, lowercase letter, number, special character."
         success:
           back_to_index: Back to home page
-          instructions_1: Please <b>check your email</b> - we have sent you a <b>link to confirm your account</b>.
-          instructions_2: After confirmation, you can start participating.
-          thank_you: Thank you for registering on this website. You must now <b>confirm your email address</b>.
+          instructions_1: Please open this link to confirm your email address.
+          instructions_2: After that you can take part.
+          thank_you: Thank you for registering. We have sent you an email with a link.
           title: Confirm email address
     omniauth:
       oder: OR

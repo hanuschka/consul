@@ -37,6 +37,51 @@ en:
             distributed: You can change your vote at any time until the end of this phase. There is no need to spend all available budget.
   custom:
     budgets:
+      phase_head:
+        step: "Step %{number} of %{total}: %{name}"
+        amount: "%{amount} to allocate"
+        amount_total: "%{amount} in total"
+        votes:
+          approval:
+            one: "1 vote each"
+            other: "%{count} votes each"
+          distributed:
+            one: "1 vote each"
+            other: "%{count} votes each, to hand out freely"
+      ballot_status:
+        free:
+          money: "%{amount} left"
+          votes:
+            one: "1 vote left"
+            other: "%{count} votes left"
+        spent:
+          money: "%{spent} of %{limit} allocated"
+          votes:
+            one: "%{spent} of 1 vote given"
+            other: "%{spent} of %{count} votes given"
+        complete:
+          money: Budget fully allocated
+          votes: All votes given
+        reason:
+          money: "Costs more than the %{amount} you have left."
+          money_complete: Budget fully allocated. Take a vote back to choose again.
+          votes: All votes given. Take one back to choose again.
+        mine:
+          title: My votes
+          chosen:
+            one: "1 proposal chosen"
+            other: "%{count} proposals chosen"
+          weight:
+            one: "1 vote"
+            other: "%{count} votes"
+          empty: Nothing chosen yet. Choose proposals from the list.
+          hint: "You can change your choice until %{date}."
+          remove: "Take back the vote for “%{title}”"
+          sum: Spent
+          sum_votes:
+            one: "%{spent} of 1 vote"
+            other: "%{spent} of %{count} votes"
+          close: Close
       investments:
         index:
           informing:

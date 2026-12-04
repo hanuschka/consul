@@ -1,6 +1,10 @@
 <div class="projekt-footer--inner">
 <% if @budget.present? %>
-  <%= render Pages::Projekts::BudgetsTabComponent.new(@budget, @ballot, current_user) %>
+  <% content_for :phase_head_details do %>
+    <%= render Pages::Projekts::BudgetHeadDetailsComponent.new(@budget) %>
+  <% end %>
+  <%= render Pages::Projekts::BudgetsTabComponent.new(@budget, @ballot, current_user, head: false,
+                                                      investment_ids: @investment_ids) %>
 <% end %>
 
 <%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase %>

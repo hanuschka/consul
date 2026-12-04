@@ -94,9 +94,46 @@ describe Budgets::Investments::BallotComponent, type: :component, controller: Ap
 
       expect(page).to have_css("button.dt-support-button.-off[disabled]", text: words(:offer))
       expect(page).not_to have_css("form.dt-support-form")
-      expect(page).to have_css(".participation-not-allowed",
-                               text: I18n.t("custom.projekt_phases.permission_problem.ballot_component." \
-                                            "budget_phase.not_enough_money"))
+      expect(page).to have_css(".supports.-counter p.dt-support-reason",
+                               text: I18n.t("custom.budgets.ballot_status.reason.money",
+                                            amount: budget.formatted_amount(ballot.amount_available(investment.heading))),
+                               exact_text: true)
+      expect(page).not_to have_css(".participation-not-allowed")
+    end
+
+    it "says that the budget is spent where nothing at all is left" do
+      investment.heading.update_columns(price: 0)
+      allow_any_instance_of(Budget::Investment).to receive(:reason_for_not_being_ballotable_by)
+        .and_return(:not_enough_money)
+
+      render_card
+
+      expect(page).to have_css("button.dt-support-button.-off[disabled]")
+      expect(page).to have_css("p.dt-support-reason",
+                               text: I18n.t("custom.budgets.ballot_status.reason.money_complete"),
+                               exact_text: true)
+    end
+
+    it "says that all votes are given where voters have a number of votes" do
+      budget.update_columns(voting_style: "approval")
+      allow_any_instance_of(Budget::Investment).to receive(:reason_for_not_being_ballotable_by)
+        .and_return(:not_enough_available_votes)
+
+      render_card
+
+      expect(page).to have_css("button.dt-support-button.-off[disabled]", text: words(:offer))
+      expect(page).to have_css("p.dt-support-reason",
+                               text: I18n.t("custom.budgets.ballot_status.reason.votes"), exact_text: true)
+      expect(page).not_to have_css(".participation-not-allowed")
+    end
+
+    it "keeps the note of the phase for every other reason" do
+      allow_any_instance_of(Budget::Investment).to receive(:reason_for_not_being_ballotable_by)
+        .and_return(:organization)
+
+      render_card
+
+      expect(page).not_to have_css(".dt-support-reason")
     end
 
     it "leaves the count out where the phase keeps it to itself" do

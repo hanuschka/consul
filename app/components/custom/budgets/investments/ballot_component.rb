@@ -1,6 +1,9 @@
 load Rails.root.join("app", "components", "budgets", "investments", "ballot_component.rb")
 
 class Budgets::Investments::BallotComponent < ApplicationComponent
+  # Money or votes have run out: the only reasons a voter can lift alone, by taking a vote back.
+  OUT_OF_RESOURCES = %i[not_enough_money not_enough_available_votes].freeze
+
   delegate :link_to_signin, :link_to_signup, :link_to_sms_signin, :link_to_verify_account,
            :link_to_enter_missing_user_data, :projekt_phase_feature?, to: :helpers
 
@@ -61,9 +64,27 @@ class Budgets::Investments::BallotComponent < ApplicationComponent
     dom_id(investment, :line_weight)
   end
 
-  # The button stays in sight, but a vote is out of reach: the notice says why.
+  # The button stays in sight, but a vote is out of reach: the words under it say why.
   def blocked?
-    current_user.present? && !voted? && notice?
+    current_user.present? && !voted? && (notice? || spent_reason.present?)
+  end
+
+  # Why the button is out of reach once money or votes have run out, in the words of the status
+  # of the ballot (Budgets::Ballot::StatusComponent). It takes the place of the note of the phase.
+  def spent_reason
+    return @spent_reason if defined?(@spent_reason)
+
+    @spent_reason =
+      if ballot.blank? || voted? || staff_entering_votes? || ballot.conditional? ||
+          OUT_OF_RESOURCES.exclude?(reason)
+        nil
+      elsif reason == :not_enough_available_votes
+        t("custom.budgets.ballot_status.reason.votes")
+      elsif (left = ballot.amount_available(investment.heading).to_i).positive?
+        t("custom.budgets.ballot_status.reason.money", amount: ballot.budget.formatted_amount(left))
+      else
+        t("custom.budgets.ballot_status.reason.money_complete")
+      end
   end
 
   def notice?

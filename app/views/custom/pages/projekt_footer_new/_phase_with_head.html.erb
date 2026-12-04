@@ -1,10 +1,14 @@
 <%# The opened phase of a project page: its head, its content, its closing block. The phase's own
-    view hands its button to the head through content_for(:phase_head_action). %>
+    view hands its button to the head through content_for(:phase_head_action), a line of its own
+    through content_for(:phase_head_details). %>
 <% phase_content = render "pages/projekt_footer_new/#{projekt_phase.name}" %>
 
 <%= render Pages::Projekts::PhaseHeadComponent.new(projekt_phase) do |head| %>
   <% if content_for?(:phase_head_action) %>
     <% head.with_action { content_for(:phase_head_action) } %>
+  <% end %>
+  <% if content_for?(:phase_head_details) %>
+    <% head.with_details { content_for(:phase_head_details) } %>
   <% end %>
 <% end %>
 

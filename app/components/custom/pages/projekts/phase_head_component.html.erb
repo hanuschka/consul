@@ -4,6 +4,9 @@
     <div class="phase-head--meta">
       <%= render Pages::Projekts::PhaseSummaryComponent.new(phase) %>
     </div>
+    <% if details? %>
+      <p class="phase-head--details"><%= details %></p>
+    <% end %>
   </div>
 
   <% if action? %>

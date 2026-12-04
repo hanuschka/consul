@@ -1,15 +1,24 @@
 class Pages::Projekts::BudgetsTabComponent < ApplicationComponent
   delegate :can?, :projekt_feature?, :projekt_phase_feature?, to: :helpers
-  attr_reader :budget, :ballot, :current_user, :heading
+  attr_reader :budget, :ballot, :current_user, :heading, :investment_ids
 
-  def initialize(budget, ballot, current_user)
+  # head: false leaves out the budget's own heading, where the head of the phase names step and
+  # money, and shows the ballot as a slim status with a sheet of the own votes.
+  # investment_ids: the cards of the list a vote taken back in the sheet redraws
+  def initialize(budget, ballot, current_user, head: true, investment_ids: [])
     @budget = budget
     @ballot = ballot
     @current_user = current_user
     @heading = @budget.heading
+    @head = head
+    @investment_ids = Array(investment_ids)
   end
 
   private
+
+  def head?
+    @head
+  end
 
   def render_map?
     !budget.informing? &&

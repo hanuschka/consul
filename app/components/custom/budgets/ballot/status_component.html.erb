@@ -1,0 +1,20 @@
+<div id="ballot_status" class="ballot-status">
+  <div id="ballot_status_figures" class="ballot-status--figures">
+    <strong class="ballot-status--free"><%= free %></strong>
+    <div class="ballot-status--bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="<%= percentage %>" aria-labelledby="ballot_status_state">
+      <span class="ballot-status--fill" style="width: <%= percentage %>%"></span>
+    </div>
+    <span id="ballot_status_state" class="ballot-status--state"><%= state %></span>
+  </div>
+
+  <%# Only on a small screen, where the side column with the own votes is out of sight. %>
+  <button type="button" class="ballot-status--mine js-shared-modal-open" aria-haspopup="dialog"
+          data-shared-modal-id="<%= SHEET_ID %>">
+    <%= words("mine.title") %>
+    <span id="ballot_status_count" class="ballot-status--count">
+      <span aria-hidden="true"><%= chosen %></span>
+      <span class="dt-sr"><%= words("mine.chosen", count: chosen) %></span>
+    </span>
+  </button>
+</div>

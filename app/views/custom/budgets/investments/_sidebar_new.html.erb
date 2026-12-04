@@ -18,7 +18,14 @@
     <% end %>
   <% end %>
 
-  <%= render "pages/projekt_footer_new/budget/my_ballot" %>
+  <% if @heading && can?(:show, @ballot) %>
+    <%= render Shared::SidebarCardComponent.new(title: t("custom.budgets.ballot_status.mine.title"),
+                                                icon_name: "check-circle",
+                                                class_name: "ballot-mine-card",
+                                                opened_on_mobile: true) do %>
+      <%= render Budgets::Ballot::MineComponent.new(@ballot, @heading, investment_ids: @investment_ids) %>
+    <% end %>
+  <% end %>
 
   <%= render Sidebar::FilterBoxComponent.new(remote_url: url_to_footer_tab(remote: true), push_url: url_to_footer_tab) do |box| %>
     <% unless @budget.current_phase.kind == 'publishing_prices' && @budget.show_results_after_first_vote? # con-1036 %>

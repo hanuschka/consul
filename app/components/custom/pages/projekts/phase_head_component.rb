@@ -1,5 +1,6 @@
 class Pages::Projekts::PhaseHeadComponent < ApplicationComponent
   renders_one :action
+  renders_one :details
   attr_reader :phase
 
   # The head of the opened phase on a project page: its name, its time, who may take part, and

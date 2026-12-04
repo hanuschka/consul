@@ -10,11 +10,6 @@
     margin-bottom: 24px;
   }
 
-  // The budget's own heading pulls itself up by 24px, under the head of the phase it keeps its distance.
-  .phase-head + .projekt-footer--inner > .jumbo-budget.no-margin-top:first-child {
-    margin-top: 0;
-  }
-
   .phase-head--text {
     flex: 1 1 320px;
     min-width: 0;
@@ -44,6 +39,21 @@
     span::before {
       top: 1px;
     }
+  }
+
+  // What the phase adds to its head, for a budget the step it is in and its money.
+  .phase-head--details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 20px;
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: $dt-ink;
+  }
+
+  .phase-head--step {
+    font-weight: 600;
   }
 
   .phase-head--action {

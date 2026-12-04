@@ -29,6 +29,51 @@ de:
             distributed: Sie können jederzeit Ihre Stimme ändern bis zum Ende dieser Phase. Es besteht keine Notwendigkeit, das gesamte verfügbare Budget auszugeben.
   custom:
     budgets:
+      phase_head:
+        step: "Schritt %{number} von %{total}: %{name}"
+        amount: "%{amount} zu vergeben"
+        amount_total: "%{amount} Gesamtbudget"
+        votes:
+          approval:
+            one: "1 Stimme je Person"
+            other: "%{count} Stimmen je Person"
+          distributed:
+            one: "1 Stimme je Person"
+            other: "%{count} Stimmen je Person, frei verteilbar"
+      ballot_status:
+        free:
+          money: "%{amount} frei"
+          votes:
+            one: "1 Stimme frei"
+            other: "%{count} Stimmen frei"
+        spent:
+          money: "%{spent} von %{limit} vergeben"
+          votes:
+            one: "%{spent} von 1 Stimme vergeben"
+            other: "%{spent} von %{count} Stimmen vergeben"
+        complete:
+          money: Budget vollständig vergeben
+          votes: Alle Stimmen vergeben
+        reason:
+          money: "Kostet mehr als Ihr Rest von %{amount}."
+          money_complete: Budget vollständig vergeben. Ziehen Sie eine Stimme zurück, um neu zu wählen.
+          votes: Alle Stimmen vergeben. Ziehen Sie eine zurück, um neu zu wählen.
+        mine:
+          title: Meine Stimmen
+          chosen:
+            one: "1 Vorschlag gewählt"
+            other: "%{count} Vorschläge gewählt"
+          weight:
+            one: "1 Stimme"
+            other: "%{count} Stimmen"
+          empty: Noch nichts gewählt. Wählen Sie Vorschläge aus der Liste.
+          hint: "Sie können Ihre Wahl bis zum %{date} ändern."
+          remove: "Stimme für „%{title}“ zurückziehen"
+          sum: Vergeben
+          sum_votes:
+            one: "%{spent} von 1 Stimme"
+            other: "%{spent} von %{count} Stimmen"
+          close: Schließen
       investments:
         index:
           informing:

@@ -1,0 +1,35 @@
+<%# The status of the ballot above the list and the own votes in the sheet (new design of the
+    projekt page). The button that opens the sheet stays where it is, so the focus finds its
+    way back; only its count and the figures beside it are redrawn. %>
+<% if @ballot.present? && @heading.present? %>
+  (function() {
+    if (!$("#ballot_status").length) { return; }
+
+    var status = $("<%= j render(Budgets::Ballot::StatusComponent.new(@ballot, @heading)) %>");
+
+    $("#ballot_status_figures").replaceWith(status.find("#ballot_status_figures"));
+    $("#ballot_status_count").replaceWith(status.find("#ballot_status_count"));
+    $("#ballot_sheet_list").html("<%= j render(Budgets::Ballot::MineComponent.new(@ballot, @heading, investment_ids: @investment_ids)) %>");
+
+    // A vote taken back in the own votes takes its button along: the focus stays where it was,
+    // in the sheet on its button to close, in the card of the side column on its first line.
+    var sheet = document.getElementById("ballot_sheet");
+    if (sheet && sheet.open) {
+      if (!sheet.contains(document.activeElement)) {
+        $(sheet).find(".js-shared-modal-close").trigger("focus");
+      }
+    }
+    <% if params[:mine].present? %>
+      else {
+        var line = $(".ballot-mine-card .ballot-mine--count, .ballot-mine-card .ballot-mine--empty").first();
+        if (line.is(":visible")) {
+          line.attr("tabindex", "-1").trigger("focus");
+        }
+      }
+    <% end %>
+
+    $("#ballot_status_live").text(
+      $.trim($("#ballot_status .ballot-status--free").text()) + ". " + $.trim($("#ballot_status_state").text()) + "."
+    );
+  })();
+<% end %>

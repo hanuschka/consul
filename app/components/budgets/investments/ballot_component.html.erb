@@ -27,7 +27,9 @@
       </p>
     <% end %>
 
-    <% if notice? %>
+    <% if spent_reason.present? %>
+      <p class="dt-support-reason"><%= spent_reason %></p>
+    <% elsif notice? %>
       <%= render Shared::ParticipationNotAllowedComponent.new(investment, cannot_vote_text: notice_text) %>
     <% end %>
   <% end %>

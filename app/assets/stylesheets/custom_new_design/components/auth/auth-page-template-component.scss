@@ -10,6 +10,7 @@ $auth-deep: color-mix(in srgb, #{$auth-brand} 72%, #06101a);
 $auth-deeper: color-mix(in srgb, #{$auth-brand} 40%, #06101a);
 $auth-muted: #4b5563;
 $auth-phone: $small-tablet-viewport-start;
+$auth-sticky-top: 118px;
 
 .custom-new-design {
   .auth-inputs-title {
@@ -64,6 +65,8 @@ $auth-phone: $small-tablet-viewport-start;
   .auth-page-template--card {
     display: flex;
     align-items: stretch;
+    // Keeps the round corners like "hidden", but lets the text of the left half stand.
+    overflow: clip;
 
     @media (max-width: $auth-phone) {
       flex-direction: column;
@@ -121,6 +124,13 @@ $auth-phone: $small-tablet-viewport-start;
   }
 
   .auth-page-template--legend-inner {
+    // Only takes effect where the form is longer than the window, such as the long
+    // registration; below the header, which stays at the top.
+    @media (min-width: #{$auth-phone + 1}) {
+      position: sticky;
+      top: $auth-sticky-top;
+    }
+
     &::before {
       content: "";
       display: block;
@@ -215,6 +225,152 @@ $auth-phone: $small-tablet-viewport-start;
       display: none;
     }
 
+    // The trap for robots stands off the screen; its field keeps its label.
+    div[class^="address_"] > label {
+      display: block;
+    }
+
+    // A consent: the box as large as on the sign-in page, the text beside it.
+    label.checkbox-label--aligned {
+      gap: 10px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+
+      input[type="checkbox"] {
+        flex: 0 0 18px;
+        width: 18px;
+        height: 18px;
+        margin: 3px 0 0;
+      }
+
+      span.checkbox {
+        margin: 0;
+        padding: 0;
+      }
+    }
+
+    label.checkbox-label--aligned + input[type="submit"] {
+      margin-top: 10px;
+    }
+
+    // A name read out by screen readers only, such as "Tag" at the date of birth.
+    label.show-for-sr {
+      display: block;
+    }
+
+    // The long form in sections: a small heading each, a fine line between them.
+    .auth-page-template--section {
+      + .auth-page-template--section {
+        margin-top: 8px;
+        padding-top: 22px;
+        border-top: 1px solid var(--dt-line, #e3e7ec);
+      }
+
+      > h2 {
+        margin: 0 0 14px;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--dt-ink, #1b1f24);
+      }
+
+      > p:last-child {
+        color: $auth-muted;
+        font-size: 15px;
+      }
+    }
+
+    .auth-page-template--section + input[type="submit"] {
+      margin-top: 18px;
+    }
+
+    // Two short fields side by side, such as first and last name.
+    .auth-page-template--pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 14px;
+
+      @media (max-width: $mobile-viewport-start) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    select {
+      margin-bottom: 18px;
+    }
+
+    // The address keeps its grid, with the same gap as the other pairs of fields.
+    #user-regular-address-fields .row {
+      margin-left: -7px;
+      margin-right: -7px;
+
+      > .column {
+        padding-left: 7px;
+        padding-right: 7px;
+      }
+    }
+
+    // The date of birth: day, month, year in one line, named like the other fields.
+    fieldset.user-date-of-birth {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1.2fr;
+      column-gap: 10px;
+
+      legend {
+        margin-bottom: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        color: #181818;
+      }
+
+      select {
+        margin: 0 0 18px;
+      }
+    }
+
+    fieldset.auth-page-template--options {
+      margin: 0 0 18px;
+      padding: 0;
+      border: 0;
+
+      legend {
+        margin-bottom: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        color: #181818;
+      }
+    }
+
+    // Where the last digits of an ID card or a passport stand.
+    .auth-page-template--documents {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+
+      @media (max-width: $mobile-viewport-start) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      figure {
+        margin: 0;
+      }
+
+      figcaption {
+        margin-bottom: 6px;
+        font-size: 14px;
+        line-height: 1.4;
+        color: $auth-muted;
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        max-width: 250px;
+        border-radius: 6px;
+      }
+    }
+
     label.auth-page-template--field-label {
       display: block;
       margin-bottom: 6px;
@@ -303,16 +459,15 @@ $auth-phone: $small-tablet-viewport-start;
         font-weight: 600;
         text-decoration: underline;
       }
+
+      + form,
+      + .auth-page-template--oauth {
+        margin-top: 18px;
+      }
     }
-  }
 
-  .sign-up--password-field {
-    display: flex;
-    flex-direction: column;
-
-    .help-text {
-      order: 1;
-      margin-bottom: 1rem;
+    > .auth-page-template--oauth.-first .oauth-logins--divider {
+      margin: 22px 0 6px;
     }
   }
 

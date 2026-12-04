@@ -1,8 +1,11 @@
 <% if oauth_logins.any? || feature?("bund_id_login") %>
-  <div class="oauth-logins">
+  <% divider = capture do %>
     <div class="hr-with-text oauth-logins--divider">
       <span><%= t("devise_views.omniauth.oder") %></span>
     </div>
+  <% end %>
+  <div class="oauth-logins">
+    <%= divider unless local_assigns[:divider_after] %>
 
     <strong class="oauth-logins--title"><%= t("omniauth.info.#{action}") %></strong>
 
@@ -34,5 +37,7 @@
         <% end %>
       <% end %>
     </div>
+
+    <%= divider if local_assigns[:divider_after] %>
   </div>
 <% end %>

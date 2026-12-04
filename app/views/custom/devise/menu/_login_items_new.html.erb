@@ -8,6 +8,26 @@
     <% end %>
   </li>
 
+  <%# Two ways into "Mein Konto"; the number is kept in step by account_page.js. %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to account_path(anchor: "benachrichtigungen"), rel: "nofollow", class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, material: "notifications", font_awesome: "fa-bell") %>
+      <%= t("custom.account.menu.notifications") %>
+      <% unread_notifications = current_user.unread_notifications_count %>
+      <%= tag.span class: "account-count account-menu-count", hidden: unread_notifications.zero?, data: { hide_zero: true } do %>
+        <span class="js-account-unread-number"><%= unread_notifications %></span>
+        <span class="show-for-sr"><%= t("custom.account.notifications.unread_sr") %></span>
+      <% end %>
+    <% end %>
+  </li>
+
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to account_path(view: "settings"), rel: "nofollow", class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, material: "settings", font_awesome: "fa-cog") %>
+      <%= t("custom.account.menu.settings") %>
+    <% end %>
+  </li>
+
   <% if can?(:create, Offer.new) %>
     <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
       <%= link_to new_offer_path, class: "flyout-item--link" do %>

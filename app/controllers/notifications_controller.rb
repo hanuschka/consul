@@ -21,7 +21,13 @@ class NotificationsController < ApplicationController
 
   def mark_all_as_read
     current_user.notifications.unread.each(&:mark_as_read)
-    redirect_to notifications_path
+
+    # custom: "Mein Konto" of the new design sends its citizen back to itself
+    if params[:to] == "account"
+      redirect_to account_path, notice: t("custom.account.notifications.all_read")
+    else
+      redirect_to notifications_path
+    end
   end
 
   def mark_as_read

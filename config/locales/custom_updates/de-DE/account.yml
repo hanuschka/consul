@@ -17,8 +17,8 @@ de:
         settings: Kontoeinstellungen
         verification_title_html: Persönliche Daten |<br>Konto-Verifizierung
         verification_description_html: <p>Einige Beteiligungsprojekte setzen eine zusätzliche Datenabfrage oder eine Nutzer*innen-Verifizierung voraus. Mit Klick auf den Button können Sie die benötigten Daten abgeben und/oder die Nutzer*innen-Verifizierung starten.</p>
-        personal_settings: Persönliche Einstellungen
-        notifications: Benachrichtigungen
+        personal_settings: Sichtbarkeit
+        notifications: E-Mail-Benachrichtigungen
         projekt_subscriptions: Abonnierte Projekte
         save_settings: Speichern
         verification_title: Konto-Verifizierung
@@ -34,6 +34,56 @@ de:
           address: Adresse
           verify: Verifizieren
         not_verified_account: Konto ist nicht verifiziert
+        views:
+          label: Bereiche des Kontos
+          overview: Übersicht
+          settings: Einstellungen
+        head:
+          change_background: Titelbild ändern
+          change_avatar: Profilbild ändern
+          remove_avatar: Profilbild entfernen
+          change_username: Namen ändern
+          uploading: Das Bild wird hochgeladen.
+        feedback:
+          saved: Gespeichert
+          failed: Nicht gespeichert. Bitte versuchen Sie es erneut.
+          background_saved: Das Titelbild ist aktualisiert.
+          avatar_saved: Das Profilbild ist aktualisiert.
+          avatar_removed: Das Profilbild ist entfernt.
+          image_failed: Das Bild konnte nicht gespeichert werden.
+          username_saved: Der Name ist geändert.
+          username_blank: Bitte geben Sie einen Nutzernamen ein.
+          username_failed: Der Nutzername konnte nicht gespeichert werden.
+      notifications:
+        mark_read: Gelesen
+        mark_read_label: "Als gelesen markieren: %{title}"
+        mark_unread: Ungelesen
+        mark_unread_label: "Als ungelesen markieren: %{title}"
+        marked_read: Als gelesen markiert.
+        marked_unread: Als ungelesen markiert.
+        failed: Das hat nicht geklappt. Bitte versuchen Sie es erneut.
+        all_read: Alle Benachrichtigungen sind als gelesen markiert.
+        empty_read: Sie haben noch keine gelesenen Benachrichtigungen.
+        unread_sr: ungelesen
+        unread_sr_long: ungelesene Benachrichtigungen
+        kind:
+          new_report: "Neue %{model}"
+          comment_reply: Kommentarantwort
+          proposal_notification: Neuigkeit zu einem Vorschlag
+        time:
+          now: gerade eben
+          minutes:
+            one: vor einer Minute
+            other: vor %{count} Minuten
+          hours:
+            one: vor einer Stunde
+            other: vor %{count} Stunden
+          yesterday: gestern, %{time} Uhr
+          day: "%-d. %B"
+          day_with_year: "%-d. %B %Y"
+      menu:
+        notifications: Benachrichtigungen
+        settings: Einstellungen
       subscriptions:
         projekts:
           title: Abonnierte Projekte

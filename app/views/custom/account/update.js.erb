@@ -1,0 +1,9 @@
+<%# A changed picture of the head answers with a short message; the switches answer in their own row. %>
+<% if @account_message.present? %>
+(function() {
+  var template = document.createElement("template");
+
+  template.innerHTML = "<%= j render(partial: "layouts/toast_stack", formats: [:html], locals: { messages: { success: @account_message } }) %>";
+  App.FlashMessages.showFromTemplate(template);
+})();
+<% end %>

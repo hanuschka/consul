@@ -1,230 +1,81 @@
-<% provide :title do %><%= t("account.show.title") %><% end %>
-
-<% public_activity_component_content = capture do %>
-  <%= render Users::NewPublicActivityComponent.new(current_user) %>
-<% end %>
-
-<% notifications_content = capture do %>
-  <% if @notifications.empty? %>
-    <p class="account-empty clear"><%= t("notifications.index.empty_notifications") %></p>
-  <% else %>
-    <ul class="no-bullet clear notifications-list">
-      <% @notifications.each do |notification| %>
-        <%= render "/notifications/notification", notification: notification %>
-      <% end %>
-    </ul>
-  <% end %>
-<% end %>
+<% settings_view = @account_view == :settings %>
+<% page_title = settings_view ? "#{t("custom.account.show.views.settings")} – #{t("account.show.title")}" : t("account.show.title") %>
+<% provide :title do %><%= page_title %><% end %>
 
 <main class="user-page">
   <%# The page is "Mein Konto": said to a screen reader, the head with the name says it to the eye. %>
-  <h1 class="show-for-sr"><%= t("account.show.title") %></h1>
+  <h1 class="show-for-sr"><%= page_title %></h1>
+  <%# What a switch or a marked notification answers is said here to a screen reader (account_page.js). %>
+  <div class="show-for-sr js-account-live" aria-live="polite" aria-atomic="true"></div>
 
-  <div class="flex-layout padding-on-mobile account-page-layout">
-
+  <div class="flex-layout padding-on-mobile account-page-layout <%= "-settings" if settings_view %>">
     <div style="grid-area: loader;">
       <%= render "shared/loader_spinner" %>
     </div>
+
     <div style="grid-area: banner;">
-      <%= render(Users::ProfileBannerComponent.new(user: current_user, edit_mode: true)) %>
-    </div>
-    <aside class="sidebar">
-      <%# Rows with an arrow; deleting the account stands apart and in red. %>
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.users.settings"), icon_name: "cog") do |c| %>
-        <% unless current_user.phone_account? %>
-          <ul class="account-rows">
-            <li>
-              <%= link_to edit_user_registration_path, class: "account-row" do %>
-                <span><%= t("custom.account.show.change_credentials_link") %></span>
-                <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              <% end %>
-            </li>
-          </ul>
-        <% end %>
-        <%= link_to users_registrations_delete_form_path, class: "account-row -danger #{"-apart" unless current_user.phone_account?}" do %>
-          <i class="fas fa-trash-alt" aria-hidden="true"></i>
-          <span><%= t("custom.account.show.erase_account_link") %></span>
-        <% end %>
-      <% end %>
-
-      <%# Where the account stands comes first, then one sentence and the way on. %>
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.verification_title"), icon_name: "id-card") do |c| %>
-        <div class="account-verification">
-          <% if current_user.level_three_verified? %>
-            <p class="account-state -ok">
-              <i class="fas fa-check" aria-hidden="true"></i>
-              <span><%= t("custom.account.show.verification_state.verified") %></span>
-            </p>
-            <p class="account-note"><%= t("custom.account.show.verification_state.since", date: l(current_user.verified_at.to_date, format: "%-d. %B %Y")) %></p>
-          <% else %>
-            <p class="account-state"><span><%= t("custom.account.show.verification_state.not_verified") %></span></p>
-            <p class="account-note"><%= t("custom.account.show.verification_note") %></p>
-          <% end %>
-
-          <%# Verified: nothing is left to do, the way to the data stays as a quiet row. %>
-          <% if current_user.level_three_verified? %>
-            <%= link_to verification_path, class: "account-row" do %>
-              <span><%= t("custom.account.show.edit_details_link") %></span>
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-            <% end %>
-          <% elsif current_user.level_two_verified? %>
-            <%= link_to t("account.show.finish_verification"), verification_path, class: "button expanded" %>
-          <% else %>
-            <%= link_to t("account.show.verify_my_account"), verification_path, class: "button expanded" %>
-          <% end %>
-        </div>
-      <% end %>
-
-      <% if current_user.identities.any? %>
-        <%= render Shared::SidebarCardComponent.new(title: t("custom.account.connected_accounts.title"), icon_name: "link") do |c| %>
-          <ul class="account-settings-actions">
-            <% current_user.identities.each do |identity| %>
+      <%= render(Users::ProfileBannerComponent.new(user: current_user, edit_mode: true)) do |banner| %>
+        <% banner.with_navigation do %>
+          <%# The two views of the account, each with its own address: links, not tabs. %>
+          <nav class="account-views" aria-label="<%= t("custom.account.show.views.label") %>">
+            <ul>
               <li>
-                <strong><%= t("custom.account.connected_accounts.#{identity.provider}", default: identity.provider.to_s.titleize) %></strong>
-                <%= button_to t("custom.account.connected_accounts.disconnect"),
-                      disconnect_identity_account_path(provider: identity.provider),
-                      method: :delete,
-                      class: "button hollow expanded alert",
-                      data: { confirm: t("custom.account.connected_accounts.disconnect_confirm") } %>
-              </li>
-            <% end %>
-          </ul>
-        <% end %>
-      <% end %>
-
-      <%# Switches that save at once, the same as for the newsletter on the home page. %>
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.personal_settings"), icon_name: "cog") do |c| %>
-        <%= render "account/switches", account: @account,
-                   attributes: %i[public_activity public_interests email_on_direct_message show_in_users_overview] %>
-      <% end %>
-
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.notifications"), icon_name: "bell") do |c| %>
-        <%= render "account/switches", account: @account,
-                   attributes: %i[email_on_comment email_on_comment_reply newsletter] %>
-      <% end %>
-
-      <%= render Shared::SidebarCardComponent.new(
-        title: t("custom.account.show.projekt_subscriptions"),
-        icon_name: "bell"
-      ) do |c| %>
-        <% if @projekt_subscriptions.any? %>
-          <p class="account-note">
-            <%= t("custom.account.subscriptions.projekts.description") %>
-          </p>
-
-          <%= render Projekts::SubscriptionListComponent.new(
-            subscriptions: @projekt_subscriptions,
-            toggle_path: ->(projekt) { projekt_subscription_path(projekt) }
-          ) %>
-        <% else %>
-          <p class="account-note"><%= t("custom.account.subscriptions.projekts.empty_short") %></p>
-          <%= link_to projekts_path, class: "account-row" do %>
-            <span><%= t("custom.account.subscriptions.projekts.discover") %></span>
-            <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          <% end %>
-        <% end %>
-      <% end %>
-
-      <% if Whatsapp.enabled? %>
-        <%= render Shared::SidebarCardComponent.new(
-          title: t("whatsapp.account.title"),
-          icon_name: "comment-dots"
-        ) do %>
-          <% whatsapp_account = @account.whatsapp_account %>
-
-          <% if whatsapp_account.blank? %>
-            <p><%= t("whatsapp.account.not_linked") %></p>
-          <% elsif !whatsapp_account.subscribed? %>
-            <p><%= t("whatsapp.account.opted_out", phone: whatsapp_account.phone) %></p>
-            <%= button_to t("whatsapp.account.opt_in"),
-              whatsapp_subscription_path,
-              method: :post,
-              class: "button margin-top" %>
-          <% else %>
-            <p><%= t("whatsapp.account.subscribed", phone: whatsapp_account.phone) %></p>
-            <%= button_to t("whatsapp.account.opt_out"),
-              whatsapp_subscription_path,
-              method: :delete,
-              class: "button hollow margin-top" %>
-          <% end %>
-        <% end %>
-      <% end %>
-
-      <% if @account&.administrator? || @account&.moderator? || @account&.projekt_manager? %>
-        <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.admin_notifications"), icon_name: "user-cog") do |c| %>
-          <% admin_attributes = %i[adm_email_on_new_comment adm_email_on_new_proposal adm_email_on_new_budget_investment
-                                   adm_email_on_new_debate adm_email_on_new_deficiency_report
-                                   adm_email_on_new_manual_verification adm_email_on_new_topic] %>
-          <% admin_attributes << :official_position_badge if @account.official_level == 1 %>
-          <%= render "account/switches", account: @account, attributes: admin_attributes %>
-        <% end %>
-      <% end %>
-
-      <%# The groups are several boxes of one field: they keep their button. %>
-      <% if @account_individial_groups_soft.any? %>
-        <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.soft_user_groups_title"), icon_name: "user-friends") do |c| %>
-          <%= form_for @account, as: :account, url: account_path do |f| %>
-            <% @account_individial_groups_soft.map do |individual_group| %>
-              <div class="options-group">
-                <label><%= individual_group.name %></label>
-                <%= f.collection_check_boxes :individual_group_value_ids, individual_group.individual_group_values, :id, :name do |cb| %>
-                  <%= cb.label(class: "checkbox-label checkbox-label--inline") { cb.check_box + cb.text } %>
-                <% end %>
-              </div>
-            <% end %>
-            <%= f.submit t("custom.account.show.save_settings"), class: "button expanded margin-top" %>
-          <% end %>
-        <% end %>
-      <% end %>
-
-      <% if @account_individial_groups_hard.any? %>
-        <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.hard_user_groups_title"), icon_name: "users") do |c| %>
-          <%= form_for @account, as: :account, url: account_path do |f| %>
-            <% @account_individial_groups_hard.map do |individual_group| %>
-              <% next unless (individual_group.individual_group_values & @account.individual_group_values).any? %>
-
-              <div class="options-group">
-                <label><%= individual_group.name %></label>
-                <%= f.collection_check_boxes :individual_group_value_ids, individual_group.individual_group_values, :id, :name do |cb| %>
-                  <% if cb.object.in?(@account.individual_group_values) %>
-                    <%= cb.label(class: "checkbox-label checkbox-label--inline") { cb.check_box(disabled: true) + cb.text } %>
+                <%= link_to account_path, class: "account-views--link", aria: { current: ("page" unless settings_view) } do %>
+                  <span><%= t("custom.account.show.views.overview") %></span>
+                  <%= tag.span class: "account-count", hidden: @unread_notifications_count.zero?, data: { hide_zero: true } do %>
+                    <span class="js-account-unread-number"><%= @unread_notifications_count %></span>
+                    <span class="show-for-sr"><%= t("custom.account.notifications.unread_sr_long") %></span>
                   <% end %>
                 <% end %>
-              </div>
+              </li>
+              <li>
+                <%= link_to account_path(view: "settings"), class: "account-views--link", aria: { current: ("page" if settings_view) } do %>
+                  <span><%= t("custom.account.show.views.settings") %></span>
+                <% end %>
+              </li>
+            </ul>
+          </nav>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if settings_view %>
+      <%# Everything that is set once: the cards stand in columns and stay open on a phone. %>
+      <div class="account-settings" style="grid-area: settings;">
+        <%= render "account/settings_cards" %>
+      </div>
+    <% else %>
+      <div style="grid-area: notifications;">
+        <%= render "account/notifications" %>
+      </div>
+
+      <aside class="sidebar">
+        <%= render Shared::SidebarCardComponent.new(
+          title: t("custom.account.show.projekt_subscriptions"),
+          icon_name: "bell"
+        ) do |c| %>
+          <% if @projekt_subscriptions.any? %>
+            <p class="account-note">
+              <%= t("custom.account.subscriptions.projekts.description") %>
+            </p>
+
+            <%= render Projekts::SubscriptionListComponent.new(
+              subscriptions: @projekt_subscriptions,
+              toggle_path: ->(projekt) { projekt_subscription_path(projekt) }
+            ) %>
+          <% else %>
+            <p class="account-note"><%= t("custom.account.subscriptions.projekts.empty_short") %></p>
+            <%= link_to projekts_path, class: "account-row" do %>
+              <span><%= t("custom.account.subscriptions.projekts.discover") %></span>
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
             <% end %>
           <% end %>
         <% end %>
-      <% end %>
-    </aside>
+      </aside>
 
-    <div class="margin-bottom" style="grid-area: notifications;">
-      <h2 class="inline-block margin-bottom accout-page-notifications-title">
-        <%= t("notifications.index.title") %>
-      </h2>
-
-      <%= link_to t("notifications.index.mark_all_as_read"),
-        mark_all_as_read_notifications_path, method: :put,
-        class: "button hollow float-right-medium" %>
-
-      <%# Unread and read are two views of this page, each with its own address: links, not tabs. %>
-      <nav class="clear account-notifications-nav" aria-label="<%= t('custom.accessibility.account.notifications.tab_label') %>">
-        <ul class="menu simple">
-          <li class="<%= "is-active" unless params[:notifications] == "read" %>">
-            <%= link_to t("notifications.index.unread"), account_path,
-                  aria: { current: ("true" unless params[:notifications] == "read") } %>
-          </li>
-          <li class="<%= "is-active" if params[:notifications] == "read" %>">
-            <%= link_to t("notifications.index.read"), account_path(notifications: "read"),
-                  aria: { current: ("true" if params[:notifications] == "read") } %>
-          </li>
-        </ul>
-      </nav>
-
-      <%= notifications_content %>
-    </div>
-
-    <div style="grid-area: activity;">
-      <%= public_activity_component_content %>
-    </div>
+      <div style="grid-area: activity;">
+        <%= render Users::NewPublicActivityComponent.new(current_user) %>
+      </div>
+    <% end %>
   </div>
 </main>

@@ -16,6 +16,9 @@ class Users::ProfileBannerComponent < ApplicationComponent
   # So many missing things the mark names; with more it gives the number of fields.
   NAMED = 3
 
+  # "Mein Konto" puts the links to its views at the foot of the head.
+  renders_one :navigation
+
   def initialize(user:, edit_mode: false)
     @user = user
     @edit_mode = edit_mode

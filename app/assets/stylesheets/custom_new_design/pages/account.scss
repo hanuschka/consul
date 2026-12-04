@@ -1,5 +1,7 @@
-// The page "Mein Konto" (account/show_new): the frame of the page and what its side cards
-// hold. The card itself (line, title, symbol, padding) comes from shared/sidebar_card.scss.
+// The page "Mein Konto" (account/show_new) with its two views: the overview (the head across,
+// under it the notifications and the activity, beside them the subscribed projects) and the
+// settings (the cards in columns). The card itself (line, title, symbol, padding) comes from
+// shared/sidebar_card.scss.
 
 // The switch of the page: 48 x 28, grey that keeps 3:1 on white while off, the colour of
 // the instance while on. The same measures as the newsletter switch of the home page
@@ -8,44 +10,419 @@ $account-switch-off: var(--dt-line-strong, #8a94a0);
 $account-switch-on: var(--brand-color, #004a83);
 
 .custom-new-design {
-  // Read and unread are links of one navigation: the one in view keeps the colour and the
-  // line of its entry, not the filled ground Foundation gives an active menu link.
-  .account-notifications-nav .menu .is-active > a {
-    background: none;
-    color: inherit;
+  // ---------- The frame ----------
+  .account-page-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    // The last row takes what a long side card adds, so the notifications keep their height.
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "loader loader"
+      "banner banner"
+      "notifications sidebar"
+      "activity sidebar";
+    gap: 20px;
+
+    &.-settings {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas:
+        "loader"
+        "banner"
+        "settings";
+    }
+
+    @media screen and (max-width: $small-tablet-viewport-start) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas:
+        "loader"
+        "banner"
+        "notifications"
+        "activity"
+        "sidebar";
+    }
+
+    .sidebar {
+      grid-area: sidebar;
+    }
+
+    // The gap of the frame is the distance to what follows.
+    .new-card.users-profile-banner {
+      margin-bottom: 0;
+    }
   }
 
-  .account-notifications-nav .menu a {
-    min-height: 28px;
+  // The settings: the cards in up to three columns, each in one piece.
+  .account-settings {
+    columns: 3 340px;
+    column-gap: 20px;
+
+    .sidebar-card {
+      width: 100%;
+      margin: 0 0 20px;
+      break-inside: avoid;
+    }
+  }
+
+  // ---------- The views of the account, at the foot of the head ----------
+  .account-views {
+    flex: 1 0 100%;
+    margin: 18px -24px -22px;
+    padding: 0 24px;
+    border-top: 1px solid $dt-card-line;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      margin: 16px -18px -18px;
+      padding: 0 18px;
+    }
+
+    // The links carry a little air at their sides, so the focus frame does not touch the words.
+    ul {
+      display: flex;
+      gap: 16px;
+      margin: 0 -6px;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  .account-views--link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 0 6px;
+    border-bottom: 3px solid transparent;
+    color: $dt-muted;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      color: $dt-ink;
+    }
+
+    &[aria-current] {
+      border-bottom-color: var(--brand-color, #004a83);
+      color: var(--brand-color, #004a83);
+    }
 
     &:focus-visible {
+      border-radius: 4px;
+      outline: 3px solid var(--brand-color, #004a83);
+      outline-offset: -3px;
+    }
+  }
+
+  // A number in a chip: unread notifications in the colour of the instance, read ones quiet.
+  .account-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 11px;
+    background: var(--brand-color, #004a83);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+
+    &.-quiet {
+      background: #e6e9ed;
+      color: #3a444e;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // In the account menu of the header the number stands at the right edge of its entry.
+  .account-menu-count {
+    margin-left: auto;
+  }
+
+  // ---------- The notifications: one card of rows ----------
+  .account-notifications {
+    // The header of the page stays at the top: a jump to the section lands under it.
+    scroll-margin-top: 96px;
+  }
+
+  .account-notifications--head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin-bottom: 10px;
+  }
+
+  // The same size as "Meine Aktivität" under it.
+  .account-section-title {
+    margin: 0;
+    color: $dt-ink;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.25;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      font-size: 24px;
+    }
+  }
+
+  .account-notifications--all {
+    margin: 0 0 0 auto;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .account-quiet-button {
+    min-height: 28px;
+    margin: 0;
+    padding: 2px 0;
+    background: none;
+    border: 0;
+    color: var(--brand-color, #004a83);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      text-decoration-thickness: 2px;
+    }
+
+    &:focus-visible {
+      border-radius: 4px;
       outline: 3px solid var(--brand-color, #004a83);
       outline-offset: 2px;
     }
   }
 
-  .account-page-layout {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "loader sidebar"
-      "banner sidebar"
-      "notifications sidebar"
-      "activity sidebar";
-    gap: 20px;
+  .account-notifications-nav {
+    margin-bottom: 14px;
+    border-bottom: 1px solid #dfe3e8;
 
-    @media screen and (max-width: $small-tablet-viewport-start) {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "loader"
-        "banner"
-        "sidebar"
-        "notifications"
-        "activity";
+    ul {
+      display: flex;
+      gap: 12px;
+      margin: 0 -6px;
+      padding: 0;
+      list-style: none;
     }
 
-    .sidebar {
-      grid-area: sidebar;
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      margin-bottom: -1px;
+      padding: 0 6px;
+      border-bottom: 3px solid transparent;
+      color: $dt-ink;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+
+      &[aria-current] {
+        border-bottom-color: var(--brand-color, #004a83);
+        color: var(--brand-color, #004a83);
+      }
+
+      &:focus-visible {
+        border-radius: 4px;
+        outline: 3px solid var(--brand-color, #004a83);
+        outline-offset: -3px;
+      }
+    }
+  }
+
+  .account-notifications--list {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dcdfe3;
+    border-radius: 14px;
+    list-style: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .account-notification {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    border-top: 1px solid #e8ebee;
+
+    &:first-child {
+      border-top: 0;
+    }
+
+    // Unread: a bar in the colour of the instance on the left.
+    &.-unread::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 4px;
+      background: var(--brand-color, #004a83);
+    }
+
+    &:not(.-unread) {
+      background: #fafbfc;
+
+      .account-notification--icon {
+        background: #eef0f2;
+        color: #5b6470;
+      }
+
+      .account-notification--title {
+        color: #3d4650;
+        font-weight: 500;
+      }
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      padding: 14px;
+    }
+  }
+
+  .account-notification--icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--brand-color, #004a83) 12%, #fff);
+    color: var(--brand-color, #004a83);
+    font-size: 15px;
+  }
+
+  .account-notification--text {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    @media (max-width: $mobile-viewport-start) {
+      flex-basis: calc(100% - 50px);
+    }
+  }
+
+  .account-notification--meta {
+    margin: 0;
+    color: #5b6470;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+
+    time {
+      font-weight: 400;
+    }
+  }
+
+  .account-notification--title {
+    margin: 1px 0 2px;
+    color: #1b1f24;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+
+    &.-gone {
+      color: #3d4650;
+      font-weight: 500;
+    }
+
+    // At least 24px high, as every target of the page.
+    a {
+      display: inline-block;
+      padding: 1px 0;
+      color: inherit;
+      font-weight: inherit;
+      text-decoration: none;
+
+      &:hover,
+      &:focus {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      &:focus-visible {
+        border-radius: 4px;
+        outline: 3px solid var(--brand-color, #004a83);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .account-notification--body {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: #3d4650;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .account-notification--mark {
+    flex: none;
+    margin: 0;
+
+    @media (max-width: $mobile-viewport-start) {
+      margin-left: 50px;
+    }
+  }
+
+  .account-notification--mark-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid #b9c1c9;
+    border-radius: 18px;
+    color: #2c3640;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+
+    i {
+      font-size: 12px;
+    }
+
+    &:hover,
+    &:focus {
+      background: #f1f3f5;
+      border-color: #8a94a0;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--brand-color, #004a83);
+      outline-offset: 2px;
     }
   }
 
@@ -165,6 +542,28 @@ $account-switch-on: var(--brand-color, #004a83);
     color: $dt-ink;
     font-size: 15px;
     line-height: 1.35;
+
+    // The name and, for a moment after a click, what the switch answers.
+    .account-switch--text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .account-switch--status {
+      margin-top: 2px;
+      color: #1d5c12;
+      font-size: 13px;
+      font-weight: 600;
+
+      &.-failed {
+        color: #b42318;
+      }
+
+      &[hidden] {
+        display: none;
+      }
+    }
 
     .livesubmit-checkbox {
       flex: none;

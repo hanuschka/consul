@@ -1,11 +1,14 @@
-<div class="new-card users-profile-banner">
+<%= tag.div class: "new-card users-profile-banner js-account-head",
+            data: { uploading_text: (t("custom.account.show.head.uploading") if own?) } do %>
   <div class="users-profile-banner--background-image">
     <% if own? %>
       <%= form_for @user, as: :account, remote: true, authenticity_token: true, url: account_path do |f| %>
         <%= render Images::DropzoneComponent.new(f, attachment_name: "background_image", submit_form: true, crop: true, crop_aspect_ratio: 3.5) do |c|%>
           <% c.with_custom_edit_button do %>
-            <button type="button" class="users-profile-banner--edit-button users-profile-banner--background-edit-button" aria-label="<%= t("custom.accessibility.account.edit_banner.aria-label") %>">
-              <i class="fa fa-pencil-alt" aria-hidden="true"></i>
+            <%# Says what it changes; on a phone the words are only read out. %>
+            <button type="button" class="users-profile-banner--band-button">
+              <i class="fas fa-camera" aria-hidden="true"></i>
+              <span><%= t("custom.account.show.head.change_background") %></span>
             </button>
           <% end %>
           <% c.with_placeholder do %>
@@ -39,8 +42,13 @@
               <% end %>
 
               <% c.with_custom_edit_button do %>
-                <button type="button" class="users-profile-banner--edit-button users-profile-banner--avatar-edit-button" aria-label="<%= t("custom.accessibility.account.edit_avatar.aria-label") %>">
-                  <i class="fa fa-pencil-alt" aria-hidden="true"></i>
+                <button
+                  type="button"
+                  class="users-profile-banner--edit-button users-profile-banner--avatar-edit-button"
+                  aria-label="<%= t("custom.account.show.head.change_avatar") %>"
+                  title="<%= t("custom.account.show.head.change_avatar") %>"
+                >
+                  <i class="fas fa-camera" aria-hidden="true"></i>
                 </button>
               <% end %>
             <% end %>
@@ -53,10 +61,12 @@
             <%= image_fields.hidden_field :id %>
             <%= image_fields.hidden_field :_destroy, value: "1" %>
           <% end %>
+          <%= hidden_field_tag :view, "settings", id: nil if helpers.params[:view] == "settings" %>
           <button
             type="submit"
             class="users-profile-banner--avatar-remove-button"
-            aria-label="<%= t("custom.accessibility.account.remove_avatar.aria-label") %>"
+            aria-label="<%= t("custom.account.show.head.remove_avatar") %>"
+            title="<%= t("custom.account.show.head.remove_avatar") %>"
           >
             <i class="fa fa-trash-alt" aria-hidden="true"></i>
           </button>
@@ -122,8 +132,15 @@
 
     <%= render Shared::OfficialPositionBadgeComponent.new(user: @user) %>
   </div>
-</div>
+
+  <%= navigation if navigation? %>
+<% end %>
 
 <% if own? %>
   <%= render Shared::ImageCropperModalComponent.new %>
+
+  <%# Shown by account_page.js when a picture could not be saved. %>
+  <template class="js-account-upload-failed">
+    <%= render "layouts/toast_stack", messages: { alert: t("custom.account.show.feedback.image_failed") } %>
+  </template>
 <% end %>

@@ -18,8 +18,8 @@ en:
         verification_title_html: Personal data |<br>Account verification
         verification_description_html: Some participation projects require user verification. By clicking on the button you can start the user verification.
         verification_with_bund_id_description: Some participation projects require user verification. You can start the user verification by clicking on the button. You must verify yourself with the BundID using a high level of verification, such as an ID card or Elster. Other login methods such as a user name and password are not sufficient.
-        personal_settings: Personal settings
-        notifications: Notifications
+        personal_settings: Visibility
+        notifications: E-mail notifications
         projekt_subscriptions: Subscribed projects
         save_settings: Save
         verification_title: Account verification
@@ -35,6 +35,56 @@ en:
           address: Address
           verify: Verify
         not_verified_account: Account is not verified
+        views:
+          label: Sections of the account
+          overview: Overview
+          settings: Settings
+        head:
+          change_background: Change cover picture
+          change_avatar: Change profile picture
+          remove_avatar: Remove profile picture
+          change_username: Change name
+          uploading: The picture is being uploaded.
+        feedback:
+          saved: Saved
+          failed: Not saved. Please try again.
+          background_saved: The cover picture has been updated.
+          avatar_saved: The profile picture has been updated.
+          avatar_removed: The profile picture has been removed.
+          image_failed: The picture could not be saved.
+          username_saved: The name has been changed.
+          username_blank: Please enter a username.
+          username_failed: The username could not be saved.
+      notifications:
+        mark_read: Read
+        mark_read_label: "Mark as read: %{title}"
+        mark_unread: Unread
+        mark_unread_label: "Mark as unread: %{title}"
+        marked_read: Marked as read.
+        marked_unread: Marked as unread.
+        failed: That did not work. Please try again.
+        all_read: All notifications are marked as read.
+        empty_read: You have no read notifications yet.
+        unread_sr: unread
+        unread_sr_long: unread notifications
+        kind:
+          new_report: "New %{model}"
+          comment_reply: Reply to a comment
+          proposal_notification: News on a proposal
+        time:
+          now: just now
+          minutes:
+            one: one minute ago
+            other: "%{count} minutes ago"
+          hours:
+            one: one hour ago
+            other: "%{count} hours ago"
+          yesterday: yesterday, %{time}
+          day: "%-d %B"
+          day_with_year: "%-d %B %Y"
+      menu:
+        notifications: Notifications
+        settings: Settings
       subscriptions:
         projekts:
           title: Subscribed projects

@@ -247,24 +247,90 @@
     text-underline-offset: 3px;
   }
 
-  .users-profile-banner--edit-button {
-    width: 36px;
-    height: 36px;
-    background-color: #E9E9E9;
-    border: none;
-    border-radius: 50%;
-    padding: 0;
-    display: flex;
-    justify-content: center;
+  // ---------- What the owner changes: each button says what ----------
+  // The title picture: a white pill with its words; on a phone the camera alone.
+  .users-profile-banner--band-button {
+    display: inline-flex;
     align-items: center;
-    font-size: 15px;
-    transition: background-color 0.1s ease;
-    color: #003A71;
+    gap: 8px;
+    height: 36px;
+    margin: 0;
+    padding: 0 14px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    color: #1b1f24;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
     cursor: pointer;
 
-    &:hover {
-      background-color: #e1e1e1;
+    i {
+      color: var(--brand-color, #004a83);
+      font-size: 15px;
     }
+
+    &:hover,
+    &:focus {
+      background: #fff;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--brand-color, #004a83);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      justify-content: center;
+      width: 36px;
+      padding: 0;
+
+      // Still the name of the button for a screen reader.
+      span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+    }
+  }
+
+  // The profile picture: a white disc with a camera, and one with a bin to take it away.
+  .users-profile-banner--edit-button,
+  .users-profile-banner--avatar-remove-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: #fff;
+    border: 1px solid #dfe3e8;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    color: var(--brand-color, #004a83);
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+
+    &:hover,
+    &:focus {
+      background: #f1f3f5;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--brand-color, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .users-profile-banner--avatar-remove-button {
+    color: $delete;
+    font-size: 14px;
   }
 
   .users-profile-banner--avatar-wrapper .users-profile-banner--edit-button {
@@ -283,23 +349,31 @@
     height: auto;
   }
 
-  .users-profile-banner--avatar-remove-button {
-    width: 36px;
-    height: 36px;
-    background-color: #E9E9E9;
-    border: none;
-    border-radius: 50%;
-    padding: 0;
-    display: flex;
-    justify-content: center;
+  // The name: a quiet pencil beside it.
+  .account-username--edit-button {
+    display: inline-flex;
+    flex: none;
     align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    color: #6a7480;
     font-size: 14px;
-    color: $delete;
     cursor: pointer;
-    transition: background-color 0.1s ease;
 
-    &:hover {
-      background-color: #e1e1e1;
+    &:hover,
+    &:focus {
+      background: #eef0f3;
+      color: $dt-ink;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--brand-color, #004a83);
+      outline-offset: 2px;
     }
   }
 }

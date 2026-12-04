@@ -566,10 +566,35 @@ en:
             archived: Archived
         languages:
           title: Languages
-          hint: Besides German, the box can show up to 4 more languages. Publishing is only possible once all texts are translated.
-          choice_label: Additional languages (at most 4)
+          hint: German is always key 1. Up to 4 more languages sit on keys 2 to 5, in this order. Publishing is only possible once all texts are translated.
+          col_key: Key
+          col_language: Language
+          col_state: State
+          col_actions: Actions
+          original: Original
+          missing:
+            one: "%{count} missing"
+            other: "%{count} missing"
+          stale:
+            one: "%{count} outdated"
+            other: "%{count} outdated"
+          all_current: all up to date
+          reviewed: reviewed
+          change: Change languages
+          edit_title: Change languages
+          chosen_title: On the box
+          more_title: More languages
+          move_up: "Move %{language} up"
+          move_down: "Move %{language} down"
+          remove: "Remove %{language}"
+          add: "Add %{language}"
+          add_short: Add
+          moved: "%{language} is now on key %{key}."
+          removed: "%{language} removed."
+          full: Four languages chosen. Remove one to add another.
+          new_draft: Saving opens a draft. The published version stays in force until the draft is published.
           save: Save languages
-          status: "%{language}: %{current} of %{total} texts up to date"
+          cancel: Cancel
           edit: Edit translation
           too_many: Please choose at most 4 languages.
           text_kinds:

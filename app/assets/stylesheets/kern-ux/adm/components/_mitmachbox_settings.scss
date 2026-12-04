@@ -36,3 +36,34 @@
     min-height: 3.5rem;
   }
 }
+
+// Languages of a survey: the key each language sits on, as on the box
+// (German grey on key 1), and the page to change them with the chosen
+// languages beside the others.
+.mmb-language-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: #e8b630;
+  color: #1a1a1a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  &--german {
+    background: #d5d9df;
+  }
+}
+
+.mmb-languages-table [hidden] {
+  display: none !important;
+}
+
+.mmb-languages-edit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 2rem;
+  align-items: start;
+}

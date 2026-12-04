@@ -320,6 +320,9 @@ application.register("adm--mitmachbox-color", AdmMitmachboxColorController)
 import AdmMitmachboxOrderController from "./adm/mitmachbox_order_controller"
 application.register("adm--mitmachbox-order", AdmMitmachboxOrderController)
 
+import AdmMitmachboxLanguagesController from "./adm/mitmachbox_languages_controller"
+application.register("adm--mitmachbox-languages", AdmMitmachboxLanguagesController)
+
 import AdmMitmachboxSubmitGuardController from "./adm/mitmachbox_submit_guard_controller"
 application.register("adm--mitmachbox-submit-guard", AdmMitmachboxSubmitGuardController)
 

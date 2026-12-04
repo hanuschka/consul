@@ -101,26 +101,127 @@ describe "Adm Mitmachbox translations", type: :request do
     klass.new(api_code: code, api_message: message, http_status: 422, **extra)
   end
 
-  describe "languages section on the questions tab" do
-    before { get questions_tab }
+  def edit_languages_path
+    edit_languages_adm_projekts_phase_mitmachbox_translations_path(projekt_phase)
+  end
 
-    it "shows the title, hint and the choice with the chosen languages checked" do
-      expect(page).to have_css("h2, h3", text: t_lang("title"))
-      expect(page).to have_text(t_lang("hint"))
-      expect(page).to have_text(t_lang("choice_label"))
-      expect(page).to have_checked_field("Leichte Sprache")
-      expect(page).to have_checked_field("Englisch")
-      expect(page).to have_unchecked_field("Türkisch")
-      expect(page).to have_css("form[action='#{languages_adm_projekts_phase_mitmachbox_translations_path(projekt_phase)}']")
-      expect(page).to have_css("button", text: t_lang("save"))
+  def languages_path
+    languages_adm_projekts_phase_mitmachbox_translations_path(projekt_phase)
+  end
+
+  describe "languages section on the questions tab" do
+    def language_row(code)
+      page.find("tr[data-language='#{code}']")
     end
 
-    it "shows one status line per chosen language with a link to its subpage" do
-      expect(page).to have_text(t_lang("status", language: "Englisch", current: 1, total: 3))
-      expect(page).to have_text(t_lang("status", language: "Leichte Sprache", current: 0, total: 3))
-      expect(page).to have_link(t_lang("edit"), href: translation_path("en"))
-      expect(page).to have_link(t_lang("edit"), href: translation_path("ls"))
-      expect(page).not_to have_link(t_lang("edit"), href: translation_path("tr"))
+    it "shows one row per language with its key, the state of its texts and a link to its subpage" do
+      get questions_tab
+
+      expect(page).to have_css("h2, h3", text: t_lang("title"))
+      expect(page).to have_text(t_lang("hint"))
+      expect(page.all("tr[data-language]").map { |row| row["data-language"] }).to eq(%w[de ls en])
+      expect(language_row("de")).to have_css(".mmb-language-key", text: "1")
+      expect(language_row("de")).to have_text(t_lang("original"))
+      expect(language_row("de")).not_to have_link
+      expect(language_row("ls")).to have_css(".mmb-language-key", text: "2")
+      expect(language_row("ls")).to have_text(t_lang("missing", count: 3))
+      expect(language_row("ls")).to have_link(t_lang("edit"), href: translation_path("ls"))
+      expect(language_row("en")).to have_css(".mmb-language-key", text: "3")
+      expect(language_row("en")).to have_text(t_lang("missing", count: 1))
+      expect(language_row("en")).to have_text(t_lang("stale", count: 1))
+      expect(language_row("en")).to have_link(t_lang("edit"), href: translation_path("en"))
+    end
+
+    it "says when every text of a language is current and when Leichte Sprache is reviewed" do
+      translation_status["en"] = { "current" => 3, "stale" => 0, "missing" => 0 }
+      easy_language_review["reviewed"] = true
+      get questions_tab
+
+      expect(language_row("en")).to have_text(t_lang("all_current"))
+      expect(language_row("ls")).to have_css(".kern-badge", text: t_lang("reviewed"))
+      expect(language_row("en")).not_to have_text(t_lang("reviewed"))
+    end
+
+    it "leads to its own page to change the languages instead of a choice on the tab" do
+      get questions_tab
+
+      expect(page).to have_link(t_lang("change"), href: edit_languages_path)
+      expect(page).not_to have_css("input[type=checkbox][name='languages[]']")
+      expect(page).not_to have_css("form[action='#{languages_path}']")
+    end
+  end
+
+  describe "GET edit_languages" do
+    def chosen_rows
+      page.all("[data-adm--mitmachbox-languages-target='chosen'] tr")
+    end
+
+    def available_rows
+      page.all("[data-adm--mitmachbox-languages-target='available'] tr")
+    end
+
+    it "lists the chosen languages in key order, each sent in that order, and the others to add" do
+      get edit_languages_path
+
+      form = page.find("form[action='#{languages_path}']")
+      expect(form).to have_css("input[name='_method'][value='patch']", visible: :all)
+      expect(page).to have_text(t_lang("hint"))
+      expect(chosen_rows.map { |row| row["data-code"] }).to eq(%w[ls en])
+      expect(chosen_rows.map { |row| row.find(".mmb-language-key").text }).to eq(%w[2 3])
+      expect(form.all("input[name='languages[]']:not([disabled])", visible: :all).map(&:value))
+        .to eq(["", "ls", "en"])
+      expect(available_rows.map { |row| row["data-code"] }).to eq(%w[tr uk ru])
+      expect(available_rows.first).to have_css("input[name='languages[]'][disabled]", visible: :all)
+      expect(form).to have_css("button[type=submit]", text: t_lang("save"))
+      expect(page).to have_link(t_lang("cancel"), href: questions_tab)
+    end
+
+    it "offers moving only where it goes, removing on every chosen language, adding on the others" do
+      get edit_languages_path
+
+      first, last = chosen_rows.to_a
+      expect(first).to have_button(t_lang("move_up", language: "Leichte Sprache"), disabled: true)
+      expect(first).to have_button(t_lang("move_down", language: "Leichte Sprache"), disabled: false)
+      expect(last).to have_button(t_lang("move_down", language: "Englisch"), disabled: true)
+      expect(last).to have_button(t_lang("remove", language: "Englisch"))
+      expect(available_rows.first).to have_button(t_lang("add", language: "Türkisch"), disabled: false)
+    end
+
+    context "with four languages chosen" do
+      let(:languages) { %w[ls en tr uk] }
+
+      it "offers no adding and says why" do
+        get edit_languages_path
+
+        expect(available_rows.map { |row| row["data-code"] }).to eq(%w[ru])
+        expect(available_rows.first).to have_button(t_lang("add", language: "Russisch"), disabled: true)
+        expect(page).to have_text(t_lang("full"))
+      end
+    end
+
+    it "says that saving opens a draft when only a published version exists, without forking one" do
+      get edit_languages_path
+
+      expect(page).to have_text(t_lang("new_draft"))
+      expect(versions).not_to have_received(:create)
+    end
+
+    context "with a draft" do
+      let(:survey) { survey_with_draft }
+
+      it "lists the draft's languages and says nothing about a new draft" do
+        get edit_languages_path
+
+        expect(chosen_rows.map { |row| row["data-code"] }).to eq(%w[ls en])
+        expect(page).not_to have_text(t_lang("new_draft"))
+      end
+    end
+
+    it "sends an archived survey back to the questions tab" do
+      survey["state"] = "archived"
+      get edit_languages_path
+
+      expect(response).to redirect_to(questions_tab)
     end
   end
 
@@ -722,7 +823,8 @@ describe "Adm Mitmachbox translations", type: :request do
       },
       "languages" => lambda {
         patch languages_adm_projekts_phase_mitmachbox_translations_path(projekt_phase), params: { languages: ["en"] }
-      }
+      },
+      "edit_languages" => -> { get edit_languages_path }
     }.each do |name, request|
       it "refuses #{name} the way the other phase actions do" do
         instance_exec(&request)

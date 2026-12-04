@@ -1,5 +1,5 @@
-# The languages of a Mitmachbox survey: the choice (a change to the draft, so
-# it forks one) and one subpage per language to translate the questions and
+# The languages of a Mitmachbox survey: the choice and order on their own page
+# (saving changes the draft, so it forks one) and one subpage per language to translate the questions and
 # options by hand, with DeepL or with the Consul AI, and to mark Leichte
 # Sprache as checked. The platform keeps the texts and decides what is current.
 #
@@ -24,10 +24,18 @@ class Adm::Projekts::MitmachboxTranslationsController < Adm::Projekts::BaseContr
   before_action :set_chosen_languages, only: :languages
   before_action :load_working_version
   before_action :ensure_draft!, only: :languages
-  before_action :set_language, except: :languages
+  before_action :set_language, except: %i[edit_languages languages]
+  before_action :refuse_archived, only: :edit_languages
 
   helper_method :translation_rows, :language_name, :translation_engine, :easy_language_reviewed_at
 
+  # The chosen languages in key order (keys 2 to 5) and the others to add;
+  # only showing them forks no draft.
+  def edit_languages
+    @breadcrumbs = breadcrumbs_for_action(t("adm.projekts.mitmachbox.languages.edit_title"))
+  end
+
+  # The languages in the order sent, which is the order of their keys.
   def languages
     mitmachbox_client.versions.update_languages(survey_id, draft_id, @chosen_languages)
     expire_public_survey
@@ -110,6 +118,10 @@ class Adm::Projekts::MitmachboxTranslationsController < Adm::Projekts::BaseContr
       if @chosen_languages.size > MAX_LANGUAGES
         redirect_to questions_tab_path, alert: t("adm.projekts.mitmachbox.languages.too_many")
       end
+    end
+
+    def refuse_archived
+      redirect_to questions_tab_path if @survey["state"].to_s == "archived" || @working_detail.blank?
     end
 
     # A language the version does not have (removed meanwhile, an old link,
@@ -332,12 +344,13 @@ class Adm::Projekts::MitmachboxTranslationsController < Adm::Projekts::BaseContr
       translation_path
     end
 
-    def breadcrumbs_for_action
+    def breadcrumbs_for_action(title = nil)
+      title ||= t("adm.projekts.mitmachbox.translations.title", language: language_name(@lang))
       [
         { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
         { name: @projekt_phase.title },
         { name: t("adm.projekts.phases.mitmachbox_questions.title"), url: questions_tab_path },
-        { name: t("adm.projekts.mitmachbox.translations.title", language: language_name(@lang)) }
+        { name: title }
       ]
     end
 end

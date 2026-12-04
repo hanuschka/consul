@@ -205,7 +205,6 @@ describe "Adm Mitmachbox questions tab", type: :request do
   end
 
   describe "languages section" do
-    let(:languages_path) { languages_adm_projekts_phase_mitmachbox_translations_path(projekt_phase) }
     let(:language_details) do
       { "languages" => ["en"], "language_names" => { "de" => "Deutsch", "en" => "Englisch" },
         "available_languages" => [{ "code" => "ls", "name" => "Leichte Sprache" },
@@ -217,28 +216,27 @@ describe "Adm Mitmachbox questions tab", type: :request do
       allow(versions).to receive(:find).with(7, 30).and_return(language_details.merge("id" => 30, "questions" => draft_questions))
     end
 
-    it "sits below the question list with the choice and a status line per chosen language" do
+    it "sits below the question list with a row per language and a way to change them" do
       page = tab
 
-      expect(page).to have_css("form[action='#{languages_path}']")
-      expect(page).to have_checked_field("Englisch")
-      expect(page).to have_unchecked_field("Leichte Sprache")
-      expect(page).to have_text(I18n.t("adm.projekts.mitmachbox.languages.status",
-                                       language: "Englisch", current: 2, total: 3))
+      expect(page).to have_css("tr[data-language='en']", text: "Englisch")
+      expect(page).to have_css("tr[data-language='en']",
+                               text: I18n.t("adm.projekts.mitmachbox.languages.missing", count: 1))
+      edit_path = edit_languages_adm_projekts_phase_mitmachbox_translations_path(projekt_phase)
+      expect(page).to have_link(I18n.t("adm.projekts.mitmachbox.languages.change"), href: edit_path)
     end
 
     it "offers no change when the survey is archived" do
       survey["state"] = "archived"
       page = tab
 
-      expect(page).to have_css("form[action='#{languages_path}'] input[disabled]", count: 2)
-      expect(page).not_to have_css("form[action='#{languages_path}'] button")
+      expect(page).to have_css("tr[data-language='en']")
+      expect(page).not_to have_link(I18n.t("adm.projekts.mitmachbox.languages.change"))
     end
-
   end
 
   it "shows no languages section when the platform sends no language list" do
-    expect(tab).not_to have_css("form[action='#{languages_adm_projekts_phase_mitmachbox_translations_path(projekt_phase)}']")
+    expect(tab).not_to have_css("tr[data-language]")
   end
 
   context "when Mitmachbox is not configured" do

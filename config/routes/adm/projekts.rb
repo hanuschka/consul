@@ -202,6 +202,7 @@ namespace :adm do
       end
       resources :mitmachbox_translations, only: %i[show update], param: :lang do
         collection do
+          get :edit_languages
           patch :languages
         end
         member do

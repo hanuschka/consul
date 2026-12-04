@@ -568,10 +568,35 @@ de:
             archived: Archiviert
         languages:
           title: Sprachen
-          hint: Die Box kann neben Deutsch bis zu 4 weitere Sprachen zeigen. Veröffentlichen geht erst, wenn alle Texte übersetzt sind.
-          choice_label: Zusatzsprachen (höchstens 4)
+          hint: Deutsch ist immer Taste 1. Bis zu 4 weitere Sprachen liegen auf den Tasten 2 bis 5, in dieser Reihenfolge. Veröffentlichen geht erst, wenn alle Texte übersetzt sind.
+          col_key: Taste
+          col_language: Sprache
+          col_state: Stand
+          col_actions: Aktionen
+          original: Original
+          missing:
+            one: "%{count} fehlt"
+            other: "%{count} fehlen"
+          stale:
+            one: "%{count} veraltet"
+            other: "%{count} veraltet"
+          all_current: alle aktuell
+          reviewed: geprüft
+          change: Sprachen ändern
+          edit_title: Sprachen ändern
+          chosen_title: Auf der Box
+          more_title: Weitere Sprachen
+          move_up: "%{language} nach oben"
+          move_down: "%{language} nach unten"
+          remove: "%{language} entfernen"
+          add: "%{language} hinzufügen"
+          add_short: Hinzufügen
+          moved: "%{language} liegt jetzt auf Taste %{key}."
+          removed: "%{language} entfernt."
+          full: Vier Sprachen gewählt. Zum Hinzufügen erst eine entfernen.
+          new_draft: Speichern legt einen Entwurf an. Die veröffentlichte Fassung gilt weiter, bis der Entwurf veröffentlicht ist.
           save: Sprachen speichern
-          status: "%{language}: %{current} von %{total} Texten aktuell"
+          cancel: Abbrechen
           edit: Übersetzung bearbeiten
           too_many: Bitte höchstens 4 Sprachen wählen.
           text_kinds:

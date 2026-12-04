@@ -527,6 +527,89 @@ body.custom-new-design.home-page .top-bar .header--mobile-hamburger-menu .menu-i
     display: none !important;
   }
 
+  // Home page only: on phones its search and buttons live here, not on the header image.
+  // The search sits right below the panel.
+  html body.custom-new-design #responsive-menu .header--responsive-menu--search {
+    order: 0;
+    margin: 0 0 12px;
+
+    .text-search-form {
+      font-size: 18px;
+    }
+
+    input[type="text"] {
+      display: block;
+      width: 100%;
+      height: 48px !important;
+      margin: 0 !important;
+      padding: 0 44px 0 48px !important;
+      border: 1px solid var(--dt-line-strong, #8a94a0) !important;
+      border-radius: 12px !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      color: var(--dt-ink, #1b1f24) !important;
+      font-size: 16px !important;
+
+      &::placeholder {
+        color: var(--dt-muted, #5b6470);
+      }
+
+      &:focus {
+        outline: 2px solid var(--dt-brand, #004a83);
+        outline-offset: 1px;
+        border-color: var(--dt-brand, #004a83);
+      }
+    }
+
+    .text-search-form--search-button,
+    .text-search-form.-active .text-search-form--search-button {
+      left: 5px;
+      right: auto;
+    }
+
+    .text-search-form--search-button {
+      width: 38px;
+      height: 38px;
+      color: var(--dt-muted, #5b6470);
+    }
+
+    .text-search-form--reset-button {
+      right: 8px;
+    }
+  }
+
+  // The buttons follow the entries, before the account card
+  html body.custom-new-design #responsive-menu .main-menu--cta {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu--cta-button.button {
+    flex: 1 1 140px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    margin: 0 !important;
+    padding: 6px 12px !important;
+    border: 1.5px solid var(--dt-brand, #004a83) !important;
+    border-radius: 10px !important;
+    background: var(--dt-brand, #004a83) !important;
+    color: #fff !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1.25;
+
+    &.-secondary {
+      background: #fff !important;
+      color: var(--dt-brand, #004a83) !important;
+    }
+  }
+
   // Entries
   html body.custom-new-design #responsive-menu .content-items {
     padding: 0 !important;

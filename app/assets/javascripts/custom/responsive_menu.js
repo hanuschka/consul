@@ -329,6 +329,12 @@
         }, 0);
       });
 
+      // A dialog opened from the phone menu sits outside of it: close the menu first,
+      // otherwise the page behind stays inert and the focus is pulled back into the menu
+      $("body").on("click", "#responsive-menu .js-shared-modal-open", function() {
+        App.ResponsiveMenu.closeMobileMenu();
+      });
+
       $("body").on("mouseenter", ".main-menu li.nav-element[aria-expanded]", function() {
         if (!recentTouch) {
           $(this).attr("aria-expanded", "true");

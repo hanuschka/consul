@@ -1,0 +1,322 @@
+// Sidebar of the homepage and of landing pages (aside.home-sidebar): calm cards without a
+// coloured tile behind the symbol. The card itself (Shared::SidebarCardComponent) is shared
+// with the projekt pages and keeps its own file.
+
+$home-sidebar-ink: var(--dt-ink, #1b1f24);
+$home-sidebar-muted: var(--dt-muted, #5b6470);
+$home-sidebar-line: var(--dt-line, #dde1e6);
+$home-sidebar-line-strong: var(--dt-line-strong, #8a94a0);
+$home-sidebar-soft: var(--dt-soft, #f5f6f8);
+$home-sidebar-brand: var(--brand-color, #004a83);
+
+body.custom-new-design .home-sidebar {
+  .sidebar-card {
+    margin-bottom: 14px;
+    border: 1px solid $home-sidebar-line;
+    border-radius: 14px;
+    box-shadow: none;
+
+    &:hover {
+      box-shadow: none;
+    }
+  }
+
+  .sidebar-card--title {
+    padding: 16px 20px 12px;
+    color: $home-sidebar-ink;
+    font-size: 17px !important;
+    font-weight: 700;
+
+    .sidebar--icon {
+      width: auto;
+      height: auto;
+      margin-right: 9px;
+      background: none;
+      color: $home-sidebar-muted;
+      font-size: 15px;
+    }
+  }
+
+  .sidebar-card--section {
+    padding-right: 20px;
+    padding-bottom: 18px;
+    padding-left: 20px;
+  }
+
+  // ---------- Users: light circles in the colour of the platform ----------
+  .homepage-users-list {
+    display: flex;
+    align-items: center;
+  }
+
+  .sidebar-users-list--image {
+    width: 38px;
+    height: 38px;
+    background: color-mix(in srgb, #{$home-sidebar-brand} 14%, #fff);
+    border: 2px solid #fff;
+    color: $home-sidebar-brand;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:nth-child(2) { left: -10px; }
+    &:nth-child(3) { left: -20px; }
+    &:nth-child(4) { left: -30px; }
+    &:nth-child(5) { left: -40px; }
+
+    &:focus-visible {
+      outline: 3px solid $home-sidebar-brand;
+      outline-offset: 1px;
+      z-index: 1;
+    }
+  }
+
+  .sidebar-users-list--count {
+    position: relative;
+    top: auto;
+    left: -30px;
+    height: auto;
+    color: $home-sidebar-ink;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .sign-in-button {
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  // ---------- Activity: rows that lead somewhere, and a plain number ----------
+  // What can be clicked says so without colour: an arrow at the end of the row, a darker
+  // and heavier name, a surface under the pointer. The number without a list behind it
+  // stands apart below, lighter and without an arrow.
+  .home-activity--links,
+  .home-activity--plain {
+    margin: 0;
+    padding: 0;
+  }
+
+  .home-activity--links > li {
+    margin: 0;
+
+    + li {
+      border-top: 1px solid $home-sidebar-line;
+    }
+  }
+
+  .home-activity--row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  a.home-activity--row {
+    min-height: 42px;
+    margin: 0 -10px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: $home-sidebar-ink;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: $home-sidebar-soft;
+      color: $home-sidebar-ink;
+
+      .home-activity--label {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .home-activity--arrow {
+        color: $home-sidebar-ink;
+        transform: translateX(2px);
+      }
+    }
+
+    &:focus-visible {
+      outline: 3px solid $home-sidebar-brand;
+      outline-offset: -1px;
+    }
+  }
+
+  .home-activity--label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .home-activity--count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  .home-activity--arrow {
+    flex: none;
+    width: 10px;
+    margin: 0;
+    color: $home-sidebar-muted;
+    font-size: 12px;
+    transition: transform 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .home-activity--links + .home-activity--plain {
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid $home-sidebar-line;
+  }
+
+  .home-activity--plain {
+    color: $home-sidebar-muted;
+
+    .home-activity--row {
+      // The numbers end where those of the rows above end, the arrow's place stays empty.
+      padding-right: 20px;
+      font-size: 14px;
+    }
+
+    dt,
+    dd {
+      margin: 0;
+      font-weight: 400;
+    }
+  }
+
+  // ---------- Newsletter, signed in: a switch with its name next to it ----------
+  .home-newsletter-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: $home-sidebar-ink;
+    font-size: 15px;
+
+    .livesubmit-checkbox {
+      flex: none;
+      margin: 0;
+    }
+
+    .livesubmit-checkbox [aria-pressed] {
+      position: relative;
+      display: block;
+      width: 48px;
+      min-width: 0;
+      height: 28px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: $home-sidebar-line-strong;
+      border: 0;
+      border-radius: 999px;
+      color: transparent;
+      font-size: 0;
+
+      &::before {
+        content: none;
+      }
+
+      &::after {
+        top: 3px;
+        right: auto;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        transform: none;
+        transition: left 160ms ease;
+      }
+
+      &[aria-pressed="true"] {
+        background: $home-sidebar-brand;
+
+        &::after {
+          left: 23px;
+        }
+      }
+
+      &:focus-visible {
+        outline: 3px solid $home-sidebar-brand;
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &::after {
+          transition: none;
+        }
+      }
+    }
+  }
+
+  // ---------- Newsletter, not signed in: the field above the button ----------
+  .newsletter-subscription {
+    color: $home-sidebar-ink;
+    font-size: 15px;
+
+    p {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      margin: 0 0 -4px;
+      color: $home-sidebar-ink;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      padding: 0 12px;
+      border: 1.5px solid $home-sidebar-line-strong;
+      border-radius: 10px;
+      box-shadow: none;
+      font-size: 16px;
+    }
+
+    input[type="submit"] {
+      width: 100%;
+      min-height: 44px;
+      margin: 0;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+
+  // ---------- Share: every way in one line ----------
+  .social-share-full .social-share-button {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .social-share-button .ssb-icon {
+    width: auto !important;
+    height: auto !important;
+    aspect-ratio: 1;
+    background: transparent !important;
+
+    &:hover,
+    &:focus {
+      background: $home-sidebar-soft !important;
+    }
+  }
+}

@@ -104,6 +104,8 @@
           </div>
         <% end %>
 
+        <%= content_for(:responsive_menu_search) %>
+
         <%= render partial: "shared/subnavigation_new", locals: { placement: 'mobile', launch_page: launch_page } %>
         <div class="small-12 column">
           <%= render "shared/top_links" %>

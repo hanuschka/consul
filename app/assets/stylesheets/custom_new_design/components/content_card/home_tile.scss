@@ -1,0 +1,411 @@
+// System tiles of the homepage and of landing pages (ContentCard::SectionComponent): one head
+// for every tile, cards as one row to page through, events as a compact list. The cards
+// themselves and the lists of the overview pages keep their own files.
+
+$home-tile-ink: var(--dt-ink, #1b1f24);
+$home-tile-muted: var(--dt-muted, #5b6470);
+$home-tile-line: var(--dt-line, #dde1e6);
+$home-tile-soft: var(--dt-soft, #f5f6f8);
+$home-tile-focus: var(--dt-brand, var(--brand-color, #004a83));
+
+// A tile is a block of its own, so the margins of the row inside do not run out of it and
+// every tile keeps the same distance to what follows.
+body.custom-new-design .home-tile {
+  display: flow-root;
+  margin: 0 0 44px;
+
+  .resources-list {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: $small-tablet-viewport-start) {
+    margin-bottom: 34px;
+  }
+}
+
+// After a content block of the platform a tile keeps the same distance as after a tile.
+body.custom-new-design .custom-content-block-body + .home-tile,
+body.custom-new-design .custom-content-block-wrapper + .home-tile,
+body.custom-new-design .custom-content-block-body + #latest-activity,
+body.custom-new-design .custom-content-block-wrapper + #latest-activity {
+  margin-top: 44px;
+
+  @media (max-width: $small-tablet-viewport-start) {
+    margin-top: 34px;
+  }
+}
+
+// ---------- Head: heading on the left, filter, link and buttons on the right ----------
+body.custom-new-design .home-tile--head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  min-height: 44px;
+  margin: 0 0 18px;
+
+  @media (max-width: $small-tablet-viewport-start) {
+    min-height: 0;
+    margin-bottom: 14px;
+  }
+
+  // Narrow: the link keeps its place at the right of the first line, whatever the length
+  // of the heading. A long heading breaks next to it.
+  @media (max-width: 639px) {
+    align-items: baseline;
+    flex-wrap: nowrap;
+    gap: 8px 14px;
+
+    &:has(.resources-list--filter) {
+      flex-wrap: wrap;
+    }
+  }
+}
+
+body.custom-new-design .home-tile--title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: $home-tile-ink;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+
+  @media (max-width: $small-tablet-viewport-start) {
+    font-size: 23px;
+  }
+}
+
+body.custom-new-design .home-tile--side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+
+  // Sorting sits in the head as well. The overview pages lay it over a line, here it is
+  // one neighbour among others.
+  .resources-list--filter {
+    position: static;
+    flex: 0 1 auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .resources-list--filter ul,
+  .resources-list--filter-title {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  // Narrow, with a filter: the heading takes the first line, filter and link share the second.
+  @media (max-width: $small-tablet-viewport-start) {
+    &:has(.resources-list--filter) {
+      flex: 1 1 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 639px) {
+    gap: 8px 10px;
+
+    .resources-list--filter-title {
+      margin-right: 6px;
+    }
+  }
+}
+
+body.custom-new-design .home-tile--more {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  color: $home-tile-ink;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &::after {
+    content: "\2192";
+    transition: transform 160ms ease;
+  }
+
+  &:hover {
+    color: $home-tile-ink;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+
+    &::after {
+      transform: translateX(3px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid $home-tile-focus;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      transition: none;
+    }
+  }
+}
+
+body.custom-new-design .home-tile--arrows {
+  display: flex;
+  gap: 8px;
+
+  &[hidden] {
+    display: none;
+  }
+
+  // A phone pages with the finger.
+  @media (max-width: 639px) {
+    display: none;
+  }
+}
+
+body.custom-new-design .home-tile--arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  border: 1.5px solid #d5dae0;
+  border-radius: 999px;
+  color: $home-tile-ink;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+
+  i {
+    margin: 0;
+  }
+
+  &:hover:not([aria-disabled="true"]) {
+    background: #f1f3f5;
+  }
+
+  &[aria-disabled="true"] {
+    color: #a7afb9;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $home-tile-focus;
+    outline-offset: 3px;
+  }
+}
+
+// ---------- More cards than fit: one row to page through ----------
+// The row reaches a little beyond its box on every side, so the shadow and the focus ring
+// of a card are not cut off where the row scrolls.
+body.custom-new-design .home-tile.-row .resources-list--inner {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 4px;
+  scrollbar-width: none;
+  margin: -4px -4px -22px;
+  padding: 4px 4px 22px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > li {
+    flex: 0 0 300px;
+    scroll-snap-align: start;
+
+    // A phone shows the edge of the next card, which says that there is more.
+    @media (max-width: 639px) {
+      flex-basis: 82%;
+      max-width: 320px;
+    }
+  }
+}
+
+// ---------- Events: compact list ----------
+body.custom-new-design .home-events {
+  margin: 0;
+  padding: 0;
+}
+
+body.custom-new-design .home-event {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  gap: 0 18px;
+  align-items: center;
+  margin: 0 0 10px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid $home-tile-line;
+  border-radius: 14px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 639px) {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 0 14px;
+    align-items: start;
+    padding: 12px 14px;
+  }
+}
+
+body.custom-new-design .home-event--date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px 0 8px;
+  background: $home-tile-soft;
+  border: 1px solid $home-tile-line;
+  border-radius: 10px;
+  color: $home-tile-ink;
+  text-align: center;
+}
+
+body.custom-new-design .home-event--month {
+  color: $home-tile-muted;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+body.custom-new-design .home-event--day {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.05;
+
+  @media (max-width: 639px) {
+    font-size: 23px;
+  }
+}
+
+body.custom-new-design .home-event--body {
+  min-width: 0;
+}
+
+body.custom-new-design .home-event--title {
+  margin: 0 0 5px;
+  color: $home-tile-ink;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $home-tile-focus;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    font-size: 18px;
+  }
+}
+
+body.custom-new-design .home-event--details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 18px;
+  margin: 0;
+  padding: 0;
+  color: $home-tile-muted;
+  font-size: 15px;
+  line-height: 1.45;
+
+  > li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  i {
+    flex: none;
+    width: 16px;
+    margin: 0;
+    color: $home-tile-muted;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  @media (max-width: 639px) {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+body.custom-new-design .home-event--weblink a {
+  max-width: 260px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.custom-new-design .home-event--registration {
+  margin-top: 10px;
+  color: $home-tile-muted;
+  font-size: 15px;
+
+  .projekt-event-item-new-body--details-row {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin: 0 0 8px;
+
+    i {
+      flex: none;
+      width: 16px;
+      font-size: 13px;
+      text-align: center;
+    }
+  }
+
+  .button {
+    margin-bottom: 0;
+  }
+}
+
+body.custom-new-design .home-event--image {
+  width: 116px;
+
+  img {
+    display: block;
+    width: 116px;
+    height: 78px;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  @media (max-width: 639px) {
+    display: none;
+  }
+}

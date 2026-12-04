@@ -233,6 +233,7 @@ var initialize_modules = function() {
   App.ClickOutWarning.initialize();
   App.Projekts.initialize();
   App.ResponsiveMenu.initialize();
+  App.HomeTiles.initialize();
   App.MapScreenshot.initialize();
   App.RecipientGroups.initialize();
 

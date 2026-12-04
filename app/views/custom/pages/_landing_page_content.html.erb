@@ -73,7 +73,7 @@
       <% end %>
     </div>
 
-    <aside class="sidebar">
+    <aside class="sidebar home-sidebar">
       <% if render_custom_content_block?("landing_page_sidebar_#{@custom_page.id}") %>
         <% rendered_landing_page_sidebar_block = capture { render_custom_block "landing_page_sidebar_#{@custom_page.id}", empty_hint: false } %>
         <% landing_page_sidebar_block_body = Nokogiri::HTML::DocumentFragment.parse(rendered_landing_page_sidebar_block).at_css(".custom-content-block-body")&.inner_html %>

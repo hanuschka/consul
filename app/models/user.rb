@@ -285,7 +285,7 @@ class User < ApplicationRecord
       email_verification_token: nil,
       confirmed_phone: nil,
       unconfirmed_phone: nil,
-      **ERASED_PERSONAL_DATA,
+      **User.erased_personal_data,
       **erased_identifiers
     )
     identities.destroy_all

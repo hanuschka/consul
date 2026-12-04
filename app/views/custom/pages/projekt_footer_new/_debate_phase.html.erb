@@ -11,7 +11,7 @@
     </div>
 
     <%= render Resources::List::BaseComponent.new(
-      empty_text: t("custom.debates.index.empty_list_text")
+      empty: { kind: :contributions, projekt_phase: @projekt_phase }
     ) do |c| %>
       <% c.with_toolbar(
         i18n_namespace: "custom.debates.index",
@@ -22,6 +22,10 @@
         remote_url: projekt_footer_phase_filter_url(@projekt_phase),
         in_projekt_footer_tab: true
       ) %>
+
+      <% c.with_empty_action do %>
+        <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
+      <% end %>
 
       <% if @debates.present? %>
         <% c.with_items do %>

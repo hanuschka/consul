@@ -1,0 +1,45 @@
+de:
+  custom:
+    empty_states:
+      no_matches_text: Ändern Sie die Suche oder die Filter, um mehr zu sehen.
+      reset: Suche und Filter zurücksetzen
+      kinds:
+        contributions:
+          title: Noch keine Beiträge
+          text: Sobald Beiträge veröffentlicht sind, erscheinen sie hier.
+          no_matches_title: Keine passenden Beiträge gefunden
+        polls:
+          title: Noch keine Abstimmungen
+          text: Sobald eine Abstimmung veröffentlicht ist, erscheint sie hier.
+          no_matches_title: Keine passenden Abstimmungen gefunden
+        projekts:
+          title: Noch keine Projekte
+          text: Sobald Projekte veröffentlicht sind, erscheinen sie hier.
+          no_matches_title: Keine passenden Projekte gefunden
+        reports:
+          title: Noch keine Meldungen
+          text: Sobald Meldungen veröffentlicht sind, erscheinen sie hier.
+          no_matches_title: Keine passenden Meldungen gefunden
+        plans:
+          title: Noch keine Vorhaben
+          text: Zurzeit sind keine Vorhaben veröffentlicht.
+          no_matches_title: Keine passenden Vorhaben gefunden
+        plans_archive:
+          title: Das Archiv ist leer
+          text: Im Archiv sind zurzeit keine Vorhaben abgelegt.
+          no_matches_title: Keine passenden Vorhaben gefunden
+        offers:
+          title: Noch keine Angebote
+          text: Sobald Angebote veröffentlicht sind, erscheinen sie hier.
+          no_matches_title: Keine passenden Angebote gefunden
+        events:
+          title: Noch keine Termine
+          text: Sobald Termine veröffentlicht sind, erscheinen sie hier.
+          no_matches_title: Keine passenden Termine gefunden
+        activity:
+          title: Noch keine Aktivität
+          text: Ihre Beiträge und Kommentare erscheinen hier.
+          no_matches_title: Nichts in dieser Auswahl
+        public_activity:
+          title: Noch keine öffentliche Aktivität
+          no_matches_title: Nichts in dieser Auswahl

@@ -100,7 +100,7 @@
                             class: "button" %>
               <% end %>
               <%= render Resources::List::BaseComponent.new(
-                empty_text: t("custom.topics.list.empty_list_text")
+                empty: { kind: :contributions, filtered: false }
               ) do |c| %>
                 <% if proposal.community.topics.present? %>
                   <% c.with_items do %>

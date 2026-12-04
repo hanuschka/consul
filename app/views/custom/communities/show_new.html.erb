@@ -16,7 +16,7 @@
       <%= render ResourcePage::BannerComponent.new(resource: @resource, compact: true) %>
 
       <%= render Resources::List::BaseComponent.new(
-        empty_text: t("custom.topics.list.empty_list_text")
+        empty: { kind: :contributions, filtered: false }
       ) do |c| %>
         <% c.with_toolbar(
           i18n_namespace: "custom.topics.list",

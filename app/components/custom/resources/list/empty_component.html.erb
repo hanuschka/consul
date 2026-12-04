@@ -1,3 +1,21 @@
-<h4 class="resources-list--not-items-message text-center">
-  <%= @text %>
-</h4>
+<%# data-list-refresh-empty: what App.ListRefresh says to a screen reader after it swapped the list. %>
+<div class="<%= class_names %>" data-list-refresh-empty="<%= title %>">
+  <span class="list-empty--icon" aria-hidden="true">
+    <i class="fas fa-<%= icon %>"></i>
+  </span>
+  <p class="list-empty--title"><%= title %></p>
+  <% if sentence.present? %>
+    <p class="list-empty--text"><%= sentence %></p>
+  <% end %>
+  <% if filtered? %>
+    <% reset_address, reset_options = reset_link_options %>
+    <%= link_to reset_address, **reset_options do %>
+      <i class="fas fa-times" aria-hidden="true"></i>
+      <%= t("custom.empty_states.reset") %>
+    <% end %>
+  <% elsif action_html.present? %>
+    <div class="list-empty--action">
+      <%= action_html %>
+    </div>
+  <% end %>
+</div>

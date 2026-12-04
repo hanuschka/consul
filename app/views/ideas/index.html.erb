@@ -21,7 +21,7 @@
   <div class="flex-layout">
     <div class="main-column">
       <%= render Resources::List::BaseComponent.new(
-        empty_text: t("custom.ideas.index.empty_list_text")
+        empty: { kind: :contributions }
       ) do |c| %>
         <% c.with_toolbar(
           i18n_namespace: "custom.ideas.index",
@@ -30,6 +30,10 @@
           param: "order",
           text_search_enabled: true
         ) %>
+
+        <% c.with_empty_action do %>
+          <%= link_to t("ideas.index.sidebar.button_new"), new_idea_path, class: "button -orange" %>
+        <% end %>
 
         <% if @ideas.present? %>
           <% c.with_items do %>

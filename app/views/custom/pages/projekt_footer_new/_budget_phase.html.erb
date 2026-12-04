@@ -54,6 +54,8 @@
           <div class="current-proposal">
             <%= render "budgets/investments/show_content", investment: @investment, in_projekt_footer: true, comment_tree: @comment_tree %>
           </div>
+        <% else %>
+          <%= render Resources::List::EmptyComponent.new(kind: :contributions, projekt_phase: @projekt_phase) %>
         <% end %>
       <% else %>
         <% if projekt_phase_feature?(@projekt_phase, "form.show_map") %>
@@ -77,7 +79,7 @@
           <div class="main-column">
             <% investment_ids = @investments.pluck(:id) %>
             <%= render Resources::List::BaseComponent.new(
-              empty_text: t("custom.budgets.investments.index.empty_list_text")
+              empty: { kind: :contributions, projekt_phase: @projekt_phase }
             ) do |c| %>
               <% c.with_toolbar(
                 i18n_namespace: "custom.budgets.investments.index",
@@ -88,6 +90,13 @@
                 remote_url: budget_investments_footer_url,
                 in_projekt_footer_tab: true
               ) %>
+
+              <%# The same condition as the button above the list. %>
+              <% if @budget.current_phase.kind == "accepting" || (@budget.current_phase.kind == "reviewing" && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt)) %>
+                <% c.with_empty_action do %>
+                  <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
+                <% end %>
+              <% end %>
 
               <% if @investments.present? %>
                 <% c.with_items do %>

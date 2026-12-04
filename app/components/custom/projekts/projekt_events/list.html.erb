@@ -2,7 +2,9 @@
   <%= render "custom/shared/filter_links", i18n_namespace: "custom.projekts.projekt_events" %>
 <% end %>
 
-<% if projekt_events.blank? %>
+<% if projekt_events.blank? && Setting.new_design_enabled? %>
+  <%= render Resources::List::EmptyComponent.new(kind: :events, filtered: @filtered) %>
+<% elsif projekt_events.blank? %>
   <h4 class="text-center">
     <%= t("custom.projekts.page.projekt_events_tab.no_events") %>
   </h4>

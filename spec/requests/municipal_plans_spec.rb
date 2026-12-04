@@ -1285,7 +1285,9 @@ describe "Vorhabenliste", type: :request do
     it "shows the empty text once when nothing matches" do
       get municipal_plans_path(search: "gibt es nicht")
 
-      expect(response.body.scan(I18n.t("custom.municipal_plans.index.empty_list_text")).size).to eq 1
+      expect(document.css(".js-list-empty").size).to eq 1
+      expect(document.at_css(".list-empty--title").text)
+        .to eq I18n.t("custom.empty_states.kinds.plans.no_matches_title")
     end
 
     it "shows no empty text under a filled list" do
@@ -1294,7 +1296,7 @@ describe "Vorhabenliste", type: :request do
       get municipal_plans_path
 
       expect(document.css(".resources-list--inner .resource-item")).not_to be_empty
-      expect(response.body).not_to include(I18n.t("custom.municipal_plans.index.empty_list_text"))
+      expect(document.at_css(".js-list-empty")).to be_nil
     end
 
     it "renders the intro and the sidebar information as editable content blocks" do

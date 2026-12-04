@@ -9,17 +9,12 @@ de:
       index:
         title: Angebote
         intro_text: Hier finden Sie Angebote von Vereinen, Einrichtungen und Initiativen vor Ort. Die Karte zeigt, wo die Angebote stattfinden. Mit den Filtern und der Suche grenzen Sie die Auswahl ein, zum Beispiel nach Angebotsart, Zielgruppe oder Sozialraum. Wählen Sie ein Angebot aus, um Zeiten, Kosten und Kontakt zu sehen.
-        empty_list_title: Noch keine Angebote
-        empty_list_text: Sobald Angebote veröffentlicht sind, erscheinen sie hier.
-        no_matches_title: Keine passenden Angebote gefunden
-        no_matches_text: Ändern Sie die Filter oder die Suche, um mehr Angebote zu sehen.
         to_offer: Zum Angebot
         updated_on: Aktualisiert am %{date}
         suspended_label: Ausgeblendet
         deactivated_label: Deaktiviert
         expired_label: Abgelaufen
         count: Anzahl Angebote
-        reset_filters: Alle Filter zurücksetzen
         sidebar_information: Hier finden Sie Angebote von Anbietern vor Ort. Über die Filter grenzen Sie die Liste und die Karte ein.
         search_form:
           placeholder: z. B. Schwimmen

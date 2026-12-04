@@ -634,21 +634,22 @@ describe "Angebote provider form", type: :request do
 
         get offers_path, params: { search: "schwimmen" }
 
-        expect(response.body).to include(I18n.t("custom.offers.index.no_matches_text"))
-        expect(response.body).not_to include(I18n.t("custom.offers.index.empty_list_text"))
+        expect(response.body).to include(I18n.t("custom.empty_states.no_matches_text"))
+        expect(response.body).not_to include(I18n.t("custom.empty_states.kinds.offers.text"))
 
-        empty_state = Nokogiri::HTML(response.body).at_css(".js-offers-empty-state")
-        expect(empty_state.at_css("h2").text).to eq I18n.t("custom.offers.index.no_matches_title")
-        expect(empty_state.at_css("a.js-offers-empty-state-reset")["href"]).to eq offers_path
+        empty_state = Nokogiri::HTML(response.body).at_css(".js-list-empty")
+        expect(empty_state.at_css(".list-empty--title").text)
+          .to eq I18n.t("custom.empty_states.kinds.offers.no_matches_title")
+        expect(empty_state.at_css("a.js-list-empty-reset")["href"]).to eq offers_path
       end
 
       it "says when there are no offers at all, without a reset button" do
         get offers_path
 
-        empty_state = Nokogiri::HTML(response.body).at_css(".js-offers-empty-state")
-        expect(empty_state.at_css("h2").text).to eq I18n.t("custom.offers.index.empty_list_title")
-        expect(empty_state.text).to include(I18n.t("custom.offers.index.empty_list_text"))
-        expect(empty_state.at_css("a.js-offers-empty-state-reset")).to be_nil
+        empty_state = Nokogiri::HTML(response.body).at_css(".js-list-empty")
+        expect(empty_state.at_css(".list-empty--title").text).to eq I18n.t("custom.empty_states.kinds.offers.title")
+        expect(empty_state.text).to include(I18n.t("custom.empty_states.kinds.offers.text"))
+        expect(empty_state.at_css("a.js-list-empty-reset")).to be_nil
       end
 
       it "shows no empty state while offers are listed" do
@@ -656,7 +657,7 @@ describe "Angebote provider form", type: :request do
 
         get offers_path
 
-        expect(Nokogiri::HTML(response.body).at_css(".js-offers-empty-state")).to be_nil
+        expect(Nokogiri::HTML(response.body).at_css(".js-list-empty")).to be_nil
       end
 
       describe "list view" do
@@ -763,8 +764,8 @@ describe "Angebote provider form", type: :request do
           get offers_path, params: { search: "schwimmen" }
 
           expect(document.at_css(".offers-table")).to be_nil
-          expect(document.at_css(".js-offers-empty-state h2").text)
-            .to eq I18n.t("custom.offers.index.no_matches_title")
+          expect(document.at_css(".js-list-empty .list-empty--title").text)
+            .to eq I18n.t("custom.empty_states.kinds.offers.no_matches_title")
         end
       end
 
@@ -832,7 +833,7 @@ describe "Angebote provider form", type: :request do
 
         get offers_path, params: { search: "schwimmen" }
 
-        expect(response.body).to include(I18n.t("custom.offers.index.no_matches_text"))
+        expect(response.body).to include(I18n.t("custom.empty_states.no_matches_text"))
         container = Nokogiri::HTML(response.body).at_css(".js-offers-map-container")
         expect(container).to be_present
         expect(JSON.parse(container["data-markers"])["features"]).to be_empty

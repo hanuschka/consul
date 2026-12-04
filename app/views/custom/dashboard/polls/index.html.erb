@@ -23,7 +23,7 @@
 
         <%= render Resources::List::BaseComponent.new(
           title: "#{t("polls.index.title")} (#{@polls.size})",
-          empty_text: t("custom.polls.index.empty_list_text")
+          empty: { kind: :polls, filtered: false }
         ) do |c| %>
           <% c.with_toolbar %>
 

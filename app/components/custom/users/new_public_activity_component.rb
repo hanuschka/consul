@@ -129,6 +129,11 @@ class Users::NewPublicActivityComponent < ApplicationComponent
       current_user == user ? t("custom.users.my_activity") : t("custom.users.activity")
     end
 
+    # The own account is spoken to, a profile is described.
+    def empty_kind
+      current_user == user ? :activity : :public_activity
+    end
+
     def remote_url
       if controller_name == "account"
         refresh_activities_account_path

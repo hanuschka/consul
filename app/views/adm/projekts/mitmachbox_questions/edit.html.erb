@@ -1,4 +1,4 @@
-<%= content_for :title, t(".title") %>
+<%= content_for :title, [@projekt_phase.title, t(".title")].join(" | ") %>
 
 <%= render Adm::HeaderComponent.new(title: t(".title"), breadcrumbs: @breadcrumbs, narrow: true, back_button_url: mitmachbox_questions_adm_projekts_phase_path(@projekt_phase)) %>
 
@@ -20,6 +20,7 @@
   <% next_question = question_index && ordered_questions[question_index + 1] %>
   <% numbers_by_id = ordered_questions.each_with_index.to_h { |question, index| [question["id"], index + 1] } %>
   <% questions_by_id = ordered_questions.index_by { |question| question["id"] } %>
+  <% survey_path = Mitmachbox::SurveyPath.new(ordered_questions) %>
   <% options_scope = "adm.projekts.mitmachbox.options" %>
 
   <% comparison_locked = @question["comparison_locked"] == true %>
@@ -70,6 +71,10 @@
                   <% elsif target %>
                     <%= t("#{options_scope}.leads_to", number: numbers_by_id[target["id"]]) %>
                     <span class="d-block kern-body kern-body--small kern-body--muted"><%= target["prompt"] %></span>
+                    <% if survey_path.unreachable_target?(@question["id"], option) %>
+                      <%= render "adm/projekts/phases/mitmachbox_survey/unreachable_badge",
+                        target: target, numbers_by_id: numbers_by_id %>
+                    <% end %>
                   <% elsif next_question %>
                     <%= t("#{options_scope}.leads_to", number: numbers_by_id[next_question["id"]]) %>
                     <span class="d-block kern-body kern-body--small kern-body--muted"><%= t("#{options_scope}.leads_to_next", prompt: next_question["prompt"]) %></span>

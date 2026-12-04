@@ -142,11 +142,26 @@ class Adm::Projekts::MitmachboxOptionsController < Adm::Projekts::BaseController
     end
 
     # A follow-up always lies later in the order, so the run cannot loop back.
+    # Each choice carries its number like the display condition, and a note
+    # when its own display condition can never hold after this answer.
     def follow_up_choices
-      version_questions(@working_detail)
-        .select { |question| question["position"].to_i > @question["position"].to_i }
-        .sort_by { |question| question["position"].to_i }
-        .map { |question| [question["prompt"], question["id"]] }
+      ordered = version_questions(@working_detail).sort_by { |question| question["position"].to_i }
+      path = Mitmachbox::SurveyPath.new(ordered)
+
+      ordered.each_with_index.filter_map do |question, index|
+        next unless question["position"].to_i > @question["position"].to_i
+
+        [follow_up_choice_label(question, index + 1, path), question["id"]]
+      end
+    end
+
+    def follow_up_choice_label(question, number, path)
+      scope = "adm.projekts.mitmachbox.options"
+      label = t("#{scope}.follow_up_choice", number: number, prompt: question["prompt"])
+      branch = { "id" => @option["id"], "next_question_id" => question["id"] }
+      return label unless path.unreachable_target?(@question["id"], branch)
+
+      t("#{scope}.follow_up_choice_unreachable", choice: label)
     end
 
     def current_follow_up

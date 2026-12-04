@@ -45,7 +45,8 @@
 
     <% if choices.any? %>
       <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.options.follow_up_label"),
-                                              hint: t("adm.projekts.mitmachbox.options.follow_up_hint")) do %>
+                                              hint: t("adm.projekts.mitmachbox.options.follow_up_hint"),
+                                              stacked: true) do %>
         <%= f.select :follow_up,
               options_for_select(
                 [[t("adm.projekts.mitmachbox.options.follow_up_next"), ""]] +

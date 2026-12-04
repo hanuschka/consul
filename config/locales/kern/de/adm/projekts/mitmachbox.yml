@@ -220,6 +220,8 @@ de:
             branch_to_title: "Weiter mit: %{prompt}"
             branch_end: "→ Ende"
             branch_end_title: Diese Antwort beendet die Umfrage.
+            branch_unreachable: auf diesem Weg nie gestellt
+            branch_unreachable_title: "Frage %{number} hängt von Frage %{source} ab, die nach dieser Antwort nicht kommt. Die Umfrage überspringt Frage %{number} dann."
           move_up: Nach oben
           move_down: Nach unten
           edit: Bearbeiten
@@ -667,6 +669,7 @@ de:
           block_inserted: Der Baustein wurde eingefügt.
           block_button: Baustein einfügen
           block_dialog_title: Baustein einfügen
+          block_already_asked: "%{block} (gibt es schon als Frage %{number})"
           block_hint: Fügt eine fertige Frage zur Person mit passenden Antworten ein.
           block_label: Baustein
           address_label: Anrede
@@ -698,7 +701,7 @@ de:
           save_button: Speichern
           options_title: Antwortoptionen
           options_hint: Maximal 5 Antwortoptionen – die Mitmachbox hat 5 Auswahltasten.
-          add_option_button: Option hinzufügen
+          add_option_button: Antwort hinzufügen
           no_options: Noch keine Antwortoptionen vorhanden.
           condition_title: Anzeigebedingung
           condition_hint: Die Frage wird nur angezeigt, wenn bei der gewählten Frage eine der angehakten Antworten gewählt wurde. Fragen dazwischen werden wie gewohnt angezeigt. Zur Auswahl stehen nur vorherige Fragen mit Einfachauswahl.
@@ -719,6 +722,8 @@ de:
           follow_up_hint: Legt fest, welche Frage nach dieser Antwort angezeigt wird. Ohne Auswahl geht es mit der nächsten Frage weiter. Eine Folgefrage muss in der Reihenfolge weiter hinten liegen.
           follow_up_next: Nächste Frage in der Reihenfolge
           follow_up_end: Umfrage beenden
+          follow_up_choice: "Frage %{number}: %{prompt}"
+          follow_up_choice_unreachable: "%{choice} (auf diesem Weg nie gestellt)"
           leads_to: "→ Frage %{number}"
           leads_to_next: "Nächste Frage in der Reihenfolge: %{prompt}"
           leads_to_end: "→ Ende"
@@ -969,9 +974,9 @@ de:
           title: Frage bearbeiten
       mitmachbox_options:
         new:
-          title: Option hinzufügen
+          title: Antwort hinzufügen
         edit:
-          title: Option bearbeiten
+          title: Antwort bearbeiten
       mitmachbox_boxes:
         show:
           title: Box

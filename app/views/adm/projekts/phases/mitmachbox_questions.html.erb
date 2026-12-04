@@ -96,34 +96,45 @@
               class="adm-mitmachbox-dialog adm-mitmachbox-dialog--small"
               data-controller="mitmachbox-block-dialog"
               data-action="click->mitmachbox-block-dialog#backdrop"
-              aria-label="<%= t("adm.projekts.mitmachbox.questions.block_dialog_title") %>">
+              aria-labelledby="<%= block_dialog_id %>-title">
         <div class="adm-mitmachbox-dialog__body">
+          <h2 class="kern-heading-medium mb-2" id="<%= block_dialog_id %>-title"><%=
+            t("adm.projekts.mitmachbox.questions.block_dialog_title") %></h2>
           <%= form_with url: insert_block_adm_projekts_phase_mitmachbox_questions_path(@projekt_phase) do |f| %>
             <p class="kern-body mb-4"><%= t("adm.projekts.mitmachbox.questions.block_hint") %></p>
 
-            <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.questions.block_label")) do %>
-              <%= f.select :building_block,
-                    options_for_select(
-                      Adm::Projekts::MitmachboxQuestionsController::BUILDING_BLOCKS.map do |block|
-                        [t("adm.projekts.mitmachbox.questions.building_blocks.#{block}"), block]
-                      end
-                    ),
-                    {},
-                    { label: false } %>
+            <%# A block the survey already asks says so, with the number of its question. %>
+            <% block_numbers = questions.sort_by { |question| question["position"].to_i }
+                                        .each_with_index
+                                        .to_h { |question, index| [question["demographic"], index + 1] } %>
+            <% questions_scope = "adm.projekts.mitmachbox.questions" %>
+            <% controller_class = Adm::Projekts::MitmachboxQuestionsController %>
+            <% block_choices = controller_class::BUILDING_BLOCKS.map do |block|
+                 name = t("#{questions_scope}.building_blocks.#{block}")
+                 number = block_numbers[block]
+                 already_asked = number &&
+                                 t("#{questions_scope}.block_already_asked", block: name, number: number)
+                 [already_asked || name, block]
+               end %>
+            <% address_choices = controller_class::BLOCK_ADDRESSES.map do |address|
+                 [t("#{questions_scope}.block_addresses.#{address}"), address]
+               end %>
+
+            <% [[:building_block, "block_label", block_choices],
+                [:address, "address_label", address_choices]].each do |name, label_key, choices| %>
+              <% field_id = "#{block_dialog_id}-#{name.to_s.dasherize}" %>
+              <div class="mb-4">
+                <label for="<%= field_id %>" class="kern-label">
+                  <%= t("#{questions_scope}.#{label_key}") %>
+                </label>
+                <div class="kern-form-input__select-wrapper">
+                  <%= select_tag name, options_for_select(choices),
+                                 id: field_id, class: "kern-form-input__select" %>
+                </div>
+              </div>
             <% end %>
 
-            <%= render Kern::FormFieldComponent.new(label: t("adm.projekts.mitmachbox.questions.address_label")) do %>
-              <%= f.select :address,
-                    options_for_select(
-                      Adm::Projekts::MitmachboxQuestionsController::BLOCK_ADDRESSES.map do |address|
-                        [t("adm.projekts.mitmachbox.questions.block_addresses.#{address}"), address]
-                      end
-                    ),
-                    {},
-                    { label: false } %>
-            <% end %>
-
-            <div class="adm-mitmachbox-dialog__actions gap-2">
+            <div class="adm-mitmachbox-dialog__actions">
               <%= kern_button text: t("adm.projekts.mitmachbox.questions.block_cancel_button"),
                     style: :secondary,
                     data: { action: "mitmachbox-block-dialog#close" } %>

@@ -220,6 +220,8 @@ en:
             branch_to_title: "Continues with: %{prompt}"
             branch_end: "→ End"
             branch_end_title: This answer ends the survey.
+            branch_unreachable: never asked on this way
+            branch_unreachable_title: "Question %{number} depends on question %{source}, which does not come after this answer. The survey then skips question %{number}."
           move_up: Move up
           move_down: Move down
           edit: Edit
@@ -665,6 +667,7 @@ en:
           block_inserted: The building block has been inserted.
           block_button: Insert building block
           block_dialog_title: Insert building block
+          block_already_asked: "%{block} (already asked as question %{number})"
           block_hint: Inserts a ready-made question about the person, with matching answers.
           block_label: Building block
           address_label: Form of address
@@ -696,7 +699,7 @@ en:
           save_button: Save
           options_title: Options
           options_hint: A maximum of 5 options – the Mitmachbox has 5 selection buttons.
-          add_option_button: Add option
+          add_option_button: Add answer
           no_options: No options yet.
           condition_title: Display condition
           condition_hint: The question is only shown if one of the ticked answers was chosen for the selected question. Questions in between are shown as usual. Only earlier single-choice questions can be selected.
@@ -717,6 +720,8 @@ en:
           follow_up_hint: Sets which question comes after this answer. Without a selection the run continues with the next question. A follow-up must lie further back in the order.
           follow_up_next: Next question in the order
           follow_up_end: End the survey
+          follow_up_choice: "Question %{number}: %{prompt}"
+          follow_up_choice_unreachable: "%{choice} (never asked on this way)"
           leads_to: "→ Question %{number}"
           leads_to_next: "Next question in the order: %{prompt}"
           leads_to_end: "→ End"
@@ -958,9 +963,9 @@ en:
           title: Edit question
       mitmachbox_options:
         new:
-          title: Add option
+          title: Add answer
         edit:
-          title: Edit option
+          title: Edit answer
       mitmachbox_boxes:
         show:
           title: Box

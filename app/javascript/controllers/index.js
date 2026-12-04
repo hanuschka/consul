@@ -304,6 +304,9 @@ application.register("adm--mitmachbox-box", AdmMitmachboxBoxController)
 import AdmMitmachboxCheckController from "./adm/mitmachbox_check_controller"
 application.register("adm--mitmachbox-check", AdmMitmachboxCheckController)
 
+import AdmMitmachboxQuestionTypeController from "./adm/mitmachbox_question_type_controller"
+application.register("adm--mitmachbox-question-type", AdmMitmachboxQuestionTypeController)
+
 import AdmMitmachboxCounterController from "./adm/mitmachbox_counter_controller"
 application.register("adm--mitmachbox-counter", AdmMitmachboxCounterController)
 

@@ -2,6 +2,7 @@
 <% questions_by_id = questions.index_by { |question| question["id"] } %>
 <% numbers_by_id = sorted_questions.each_with_index.to_h { |question, index| [question["id"], index + 1] } %>
 <% scope = "adm.projekts.phases.mitmachbox_survey.table" %>
+<% survey_path = Mitmachbox::SurveyPath.new(questions) %>
 
 <%# Laid out like the question list on the Mitmachbox platform: one row per question with its
     answers and where each answer leads; a question with a display condition is indented. %>
@@ -88,6 +89,10 @@
                         <span class="kern-body--muted" title="<%= t("#{scope}.branch_end_title") %>"><%= t("#{scope}.branch_end") %></span>
                       <% elsif target %>
                         <span class="kern-body--muted" title="<%= t("#{scope}.branch_to_title", prompt: target["prompt"]) %>"><%= t("#{scope}.branch_to", number: numbers_by_id[target["id"]]) %></span>
+                        <% if survey_path.unreachable_target?(question["id"], option) %>
+                          <%= render "adm/projekts/phases/mitmachbox_survey/unreachable_badge",
+                            target: target, numbers_by_id: numbers_by_id %>
+                        <% end %>
                       <% end %>
                     </li>
                   <% end %>

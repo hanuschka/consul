@@ -1,54 +1,79 @@
+// The head of an account (Users::ProfileBannerComponent), on "Mein Konto" and on the public
+// profile: a low band, the picture on the left over its lower edge, beside it the name,
+// since when, and where the account stands as marks.
 .custom-new-design {
-  .users-profile-banner {
+  // With .new-card in the selector: the padding of the card (also its -no-padding) must not win.
+  .new-card.users-profile-banner {
     position: relative;
-    width: 100%;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0 20px;
+    width: 100%;
+    margin-bottom: 28px;
+    padding: 0 24px 22px;
     overflow: hidden;
-    // margin-bottom: 50px;
-    margin-bottom: 40px;
 
-    @media(max-width: $small-tablet-viewport-start) {
+    @media (max-width: $small-tablet-viewport-start) {
       margin-bottom: 0;
+      padding: 0 18px 18px;
     }
   }
 
+  // Without a background image of the user the band is soft: the colour of the instance as
+  // a light surface with the field of dots of a card without a picture
+  // (resources/list_item_card.scss), not the full colour.
   .users-profile-banner--background-image {
-    // background-color: #426287;
-    background-color: var(--brand-color);
-    width: 100%;
-    height: 180px;
     position: absolute;
     top: 0;
     left: 0;
+    width: 100%;
+    height: 96px;
+    overflow: hidden;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--brand-color, #004a83) 13%, #fff) 0%,
+                color-mix(in srgb, var(--brand-color, #004a83) 5%, #fff) 100%);
 
-    @media(max-width: $mobile-viewport-start) {
-      height: 150px;
-
-      img {
-        height: 100%;
-        object-fit: cover;
-      }
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--brand-color, #004a83);
+      opacity: 0.3;
+      -webkit-mask-image: radial-gradient(circle, #000 1.3px, transparent 1.9px), linear-gradient(210deg, #000 10%, transparent 80%);
+      mask-image: radial-gradient(circle, #000 1.3px, transparent 1.9px), linear-gradient(210deg, #000 10%, transparent 80%);
+      -webkit-mask-size: 11px 11px, 100% 100%;
+      mask-size: 11px 11px, 100% 100%;
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+      pointer-events: none;
     }
 
     form {
+      position: relative;
       width: 100%;
       height: 100%;
     }
 
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     .dropzone-image-upload-custom-edit-button {
       position: absolute;
-      top: 25px;
-      right: 30px;
+      top: 14px;
+      right: 14px;
       z-index: 100;
       background: none;
       border: none;
       padding: 0;
     }
   }
+
   .users-profile-banner--background-image-wrapper {
+    position: relative;
     overflow: hidden;
     width: 100%;
     height: 100%;
@@ -56,15 +81,16 @@
 
   .users-profile-banner--avatar-wrapper {
     position: relative;
-    margin-top: 50px;
-    width: 190px;
-    height: 190px;
     z-index: 2;
-    margin-bottom: 10px;
+    flex: none;
+    width: 116px;
+    height: 116px;
+    margin: 38px 0 0;
 
-    @media(max-width: $mobile-viewport-start) {
-      width: 150px;
-      height: 150px;
+    @media (max-width: $mobile-viewport-start) {
+      width: 96px;
+      height: 96px;
+      margin-top: 48px;
     }
 
     form {
@@ -79,14 +105,15 @@
     .direct-image-upload-custom-edit-button {
       position: absolute;
       right: 0;
-      bottom: 0px;
+      bottom: 0;
       z-index: 100;
       background: none;
       border: none;
       padding: 0;
     }
 
-    .direct-image-upload--file-attach-area, .image-preview,
+    .direct-image-upload--file-attach-area,
+    .image-preview,
     .users-profile-banner--avatar {
       border: 3px solid white;
       border-radius: 50%;
@@ -107,51 +134,122 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 72px;
-    // background-color: black;
+    font-size: 46px;
     background-color: var(--brand-color);
-  }
 
-  .users-profile-banner--name {
-    font-weight: bold;
-    color: black;
-    font-size: 32px;
-    margin-bottom: 5px;
-
-    @media(max-width: $small-tablet-viewport-start) {
-      font-size: 24px;
+    @media (max-width: $mobile-viewport-start) {
+      font-size: 38px;
     }
   }
 
   .users-profile-banner--info {
-    font-size: 18px;
-    text-align: center;
-    padding-bottom: 25px;
+    flex: 1 1 260px;
+    min-width: 0;
+    margin-top: 108px;
+    font-size: 15px;
+    text-align: left;
+
+    @media (max-width: $mobile-viewport-start) {
+      flex-basis: 100%;
+      margin-top: 10px;
+    }
 
     .round.label {
       font-size: inherit;
       border-radius: 8px;
-      margin-top: 5px;
+      margin-top: 8px;
       padding: 5px 10px;
+    }
+
+    // The name and its pencil stand on the left, as everything in this head.
+    .account-username,
+    .account-username--display {
+      justify-content: flex-start;
+    }
+  }
+
+  .users-profile-banner--name {
+    margin-bottom: 2px;
+    color: $dt-ink;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      font-size: 22px;
     }
   }
 
   .users-profile-banner--info-line {
-    font-size: 18px;
-    margin-bottom: 3px;
+    margin-bottom: 0;
+    color: $dt-muted;
+    font-size: 15px;
+  }
 
-    @media(max-width: $mobile-viewport-start) {
-      font-size: 16px;
-    }
+  // Where the account stands: a mark each, a link on the own account while something is open.
+  .users-profile-banner--states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
 
-    .icon-x {
-      color: $delete;
+    li {
+      max-width: 100%;
     }
   }
 
+  .users-profile-banner--state {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    min-height: 30px;
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+
+    &.-ok {
+      background: #e7f4e4;
+      color: #1d5c12;
+    }
+
+    &.-open {
+      background: #fdf0d5;
+      color: #6b3f00;
+    }
+
+    i {
+      font-size: 12px;
+    }
+  }
+
+  a.users-profile-banner--state {
+    &:hover,
+    &:focus {
+      background: #fbe6b8;
+      color: #6b3f00;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--brand-color, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .users-profile-banner--state-action {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .users-profile-banner--edit-button {
-    width: 45px;
-    height: 45px;
+    width: 36px;
+    height: 36px;
     background-color: #E9E9E9;
     border: none;
     border-radius: 50%;
@@ -159,7 +257,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 20px;
+    font-size: 15px;
     transition: background-color 0.1s ease;
     color: #003A71;
     cursor: pointer;
@@ -169,32 +267,25 @@
     }
   }
 
-  // .users-profile-banner--background-image .users-profile-banner--edit-button {
-  //   position: absolute;
-  //   top: 25px;
-  //   right: 30px;
-  //   z-index: 100;
-  // }
-
   .users-profile-banner--avatar-wrapper .users-profile-banner--edit-button {
     position: absolute;
-    right: 5px;
-    bottom: 5px;
+    right: 0;
+    bottom: 0;
     z-index: 100;
   }
 
   .users-profile-banner--avatar-wrapper .users-profile-banner--avatar-remove-form {
     position: absolute;
-    left: 5px;
-    bottom: 5px;
+    left: 0;
+    bottom: 0;
     z-index: 100;
     width: auto;
     height: auto;
   }
 
   .users-profile-banner--avatar-remove-button {
-    width: 45px;
-    height: 45px;
+    width: 36px;
+    height: 36px;
     background-color: #E9E9E9;
     border: none;
     border-radius: 50%;
@@ -202,7 +293,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 18px;
+    font-size: 14px;
     color: $delete;
     cursor: pointer;
     transition: background-color 0.1s ease;

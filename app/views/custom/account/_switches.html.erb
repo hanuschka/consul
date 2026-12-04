@@ -1,0 +1,20 @@
+<%# Settings of the account as switches that save at once (Admin::LivesubmitCheckbox, the
+    same as for the newsletter on the home page). The name stands on the left and is the
+    name of the switch for a screen reader.
+    account:    the account
+    attributes: the boolean fields, in the order shown %>
+<ul class="account-switches">
+  <% attributes.each do |attribute| %>
+    <% label = t("custom.account.settings.#{attribute}", default: User.human_attribute_name(attribute)) %>
+    <li class="account-switch">
+      <span class="account-switch--label" aria-hidden="true"><%= label %></span>
+      <%= render Admin::LivesubmitCheckbox::Component.new(
+        url: account_path,
+        resource_name: "account",
+        attribute_name: attribute.to_s,
+        current_value: account.public_send(attribute),
+        aria_label: label
+      ) %>
+    </li>
+  <% end %>
+</ul>

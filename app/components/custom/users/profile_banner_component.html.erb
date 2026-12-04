@@ -1,6 +1,6 @@
-<div class="new-card -no-padding users-profile-banner">
+<div class="new-card users-profile-banner">
   <div class="users-profile-banner--background-image">
-    <% if @edit_mode && @user == current_user %>
+    <% if own? %>
       <%= form_for @user, as: :account, remote: true, authenticity_token: true, url: account_path do |f| %>
         <%= render Images::DropzoneComponent.new(f, attachment_name: "background_image", submit_form: true, crop: true, crop_aspect_ratio: 3.5) do |c|%>
           <% c.with_custom_edit_button do %>
@@ -22,7 +22,7 @@
     <% end %>
   </div>
   <div class="users-profile-banner--avatar-wrapper">
-    <% if @edit_mode && @user == current_user %>
+    <% if own? %>
       <%= form_for @user, as: :account, remote: true, url: account_path do |f| %>
           <% if f.object.image.blank? %>
             <% f.object.build_image %>
@@ -80,34 +80,50 @@
       <%= t("custom.users.banner.registered_at", date: l(@user.created_at, format: :date_only)) %>
     </p>
 
-    <% if Setting["extra_fields.verification.show_data_completeness_status"].present? %>
-      <p class="users-profile-banner--info-line">
-        <% if @user.data_complete? %>
-          <span class="icon-check"></span>
-          <%= t("custom.account.show.data_complete") %>
-        <% else %>
-          <span class="icon-x"></span>
-          <%= t("custom.account.show.data_missing") %>
+    <% if data_state? || verification_state? %>
+      <ul class="users-profile-banner--states">
+        <% if data_state? %>
+          <li>
+            <% if @user.data_complete? %>
+              <span class="users-profile-banner--state -ok">
+                <i class="fas fa-check" aria-hidden="true"></i>
+                <span><%= t("custom.account.show.data_complete") %></span>
+              </span>
+            <% elsif own? %>
+              <%= link_to complete_path, class: "users-profile-banner--state -open" do %>
+                <span><%= missing_text %></span>
+                <span class="users-profile-banner--state-action"><%= t("custom.account.show.state.add") %></span>
+              <% end %>
+            <% else %>
+              <span class="users-profile-banner--state -open"><span><%= t("custom.account.show.data_missing") %></span></span>
+            <% end %>
+          </li>
         <% end %>
-      </p>
-    <% end %>
 
-    <% if Setting["extra_fields.verification.show_verification_status"].present? %>
-      <p class="users-profile-banner--info-line">
-        <% if @user.level_three_verified? %>
-          <span class="icon-check"></span>
-          <%= t("account.show.verified_account") %>
-        <% else %>
-          <span class="icon-x"></span>
-          <%= t("custom.account.show.not_verified_account") %>
+        <% if verification_state? %>
+          <li>
+            <% if @user.level_three_verified? %>
+              <span class="users-profile-banner--state -ok">
+                <i class="fas fa-check" aria-hidden="true"></i>
+                <span><%= t("account.show.verified_account") %></span>
+              </span>
+            <% elsif own? %>
+              <%= link_to verification_path, class: "users-profile-banner--state -open" do %>
+                <span><%= t("custom.account.show.not_verified_account") %></span>
+                <span class="users-profile-banner--state-action"><%= t("custom.account.show.state.verify") %></span>
+              <% end %>
+            <% else %>
+              <span class="users-profile-banner--state -open"><span><%= t("custom.account.show.not_verified_account") %></span></span>
+            <% end %>
+          </li>
         <% end %>
-      </p>
+      </ul>
     <% end %>
 
     <%= render Shared::OfficialPositionBadgeComponent.new(user: @user) %>
   </div>
 </div>
 
-<% if @edit_mode && @user == current_user %>
+<% if own? %>
   <%= render Shared::ImageCropperModalComponent.new %>
 <% end %>

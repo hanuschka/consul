@@ -1,4 +1,29 @@
+// The page "Mein Konto" (account/show_new): the frame of the page and what its side cards
+// hold. The card itself (line, title, symbol, padding) comes from shared/sidebar_card.scss.
+
+// The switch of the page: 48 x 28, grey that keeps 3:1 on white while off, the colour of
+// the instance while on. The same measures as the newsletter switch of the home page
+// (sidebar/home_sidebar.scss) and "Projekt abonnieren" (pages/projekts/_projekt_sidebar.scss).
+$account-switch-off: var(--dt-line-strong, #8a94a0);
+$account-switch-on: var(--brand-color, #004a83);
+
 .custom-new-design {
+  // Read and unread are links of one navigation: the one in view keeps the colour and the
+  // line of its entry, not the filled ground Foundation gives an active menu link.
+  .account-notifications-nav .menu .is-active > a {
+    background: none;
+    color: inherit;
+  }
+
+  .account-notifications-nav .menu a {
+    min-height: 28px;
+
+    &:focus-visible {
+      outline: 3px solid var(--brand-color, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
   .account-page-layout {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -28,5 +53,216 @@
     list-style: none;
     padding: 0;
     margin: 0;
+  }
+
+  .account-empty {
+    margin: 16px 0 0;
+    color: $dt-muted;
+    font-size: 15px;
+  }
+
+  // ---------- Rows with an arrow; a dangerous one stands apart and in red ----------
+  .account-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .account-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 8px 0;
+    color: $dt-ink;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+
+    i {
+      flex: none;
+      color: $dt-muted;
+      font-size: 13px;
+    }
+
+    &:hover span,
+    &:focus span {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+      border-radius: 6px;
+      outline: 3px solid var(--brand-color, #004a83);
+      outline-offset: 2px;
+    }
+
+    &.-danger {
+      justify-content: flex-start;
+      gap: 8px;
+      color: #b42318;
+
+      i {
+        color: inherit;
+        font-size: 14px;
+      }
+    }
+
+    &.-apart {
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid $dt-card-line;
+    }
+  }
+
+  // ---------- Where something stands (verification), and a quiet sentence ----------
+  .account-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    margin: 0 0 8px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: #eef0f3;
+    color: $dt-ink;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+
+    &.-ok {
+      background: #e7f4e4;
+      color: #1d5c12;
+    }
+
+    i {
+      font-size: 12px;
+    }
+  }
+
+  .account-note {
+    margin: 0 0 12px;
+    color: $dt-muted;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  // ---------- Switches that save at once ----------
+  .account-switches {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .account-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    color: $dt-ink;
+    font-size: 15px;
+    line-height: 1.35;
+
+    .livesubmit-checkbox {
+      flex: none;
+      margin: 0;
+    }
+
+    .livesubmit-checkbox [aria-pressed] {
+      position: relative;
+      display: block;
+      width: 48px;
+      min-width: 0;
+      height: 28px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: $account-switch-off;
+      border: 0;
+      border-radius: 999px;
+      color: transparent;
+      font-size: 0;
+
+      &::before {
+        content: none;
+      }
+
+      &::after {
+        top: 3px;
+        right: auto;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        transform: none;
+        transition: left 160ms ease;
+      }
+
+      &[aria-pressed="true"] {
+        background: $account-switch-on;
+
+        &::after {
+          left: 23px;
+        }
+      }
+
+      &:focus-visible {
+        outline: 3px solid $account-switch-on;
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &::after {
+          transition: none;
+        }
+      }
+    }
+  }
+
+  // ---------- Subscribed projects: the switch of "Projekt abonnieren" ----------
+  .account-page-layout .projekt-subscription-list--item {
+    border-top-color: $dt-card-line;
+  }
+
+  .account-page-layout .projekt-subscription-list--title {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .account-page-layout .projekt-subscription-list .toggle-attribute-component {
+    flex: none;
+
+    [aria-checked] {
+      display: block;
+      width: 48px;
+      height: 28px;
+      background: $account-switch-off;
+
+      &::after {
+        top: 3px;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+      }
+
+      &:focus-visible {
+        outline: 3px solid $account-switch-on;
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &,
+        &::after {
+          transition: none;
+        }
+      }
+    }
+
+    [aria-checked="true"] {
+      background: $account-switch-on;
+    }
   }
 }

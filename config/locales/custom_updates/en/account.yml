@@ -21,7 +21,19 @@ en:
         personal_settings: Personal settings
         notifications: Notifications
         projekt_subscriptions: Subscribed projects
-        save_settings: Update
+        save_settings: Save
+        verification_title: Account verification
+        verification_note: Some projects ask for further details or a verified account.
+        verification_state:
+          verified: Verified
+          not_verified: Not verified yet
+          since: since %{date}
+        state:
+          missing: "Missing: %{fields}"
+          missing_count: "%{count} details are missing"
+          add: Add
+          address: Address
+          verify: Verify
         not_verified_account: Account is not verified
       subscriptions:
         projekts:
@@ -30,6 +42,8 @@ en:
           newsletter_note: The general newsletter setting does not cover subscribed projects.
           switch_label: "Receive messages about “%{title}”"
           empty: You have not subscribed to any project yet. Subscribe with the switch on a project page.
+          empty_short: You have not subscribed to any project yet.
+          discover: Discover projects
           cancel_projekts_subscriptions_button: Unsubscribe from all projects
       edit_details:
         title: Update personal information

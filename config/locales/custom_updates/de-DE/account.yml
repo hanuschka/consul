@@ -20,7 +20,19 @@ de:
         personal_settings: Persönliche Einstellungen
         notifications: Benachrichtigungen
         projekt_subscriptions: Abonnierte Projekte
-        save_settings: Aktualisieren
+        save_settings: Speichern
+        verification_title: Konto-Verifizierung
+        verification_note: Manche Projekte setzen zusätzliche Angaben oder eine Verifizierung voraus.
+        verification_state:
+          verified: Verifiziert
+          not_verified: Noch nicht verifiziert
+          since: seit %{date}
+        state:
+          missing: "Es fehlen: %{fields}"
+          missing_count: Es fehlen %{count} Angaben
+          add: Ergänzen
+          address: Adresse
+          verify: Verifizieren
         not_verified_account: Konto ist nicht verifiziert
       subscriptions:
         projekts:
@@ -29,6 +41,8 @@ de:
           newsletter_note: Die Einstellung für den allgemeinen Newsletter gilt nicht für abonnierte Projekte.
           switch_label: "Nachrichten zu „%{title}“ erhalten"
           empty: Sie haben noch kein Projekt abonniert. Abonnieren Sie ein Projekt über den Schalter auf der Projektseite.
+          empty_short: Sie haben noch kein Projekt abonniert.
+          discover: Projekte entdecken
           cancel_projekts_subscriptions_button: Alle Projekte abbestellen
       edit_details:
         title: Daten aktualisieren

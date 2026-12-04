@@ -54,9 +54,9 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
     page = render_section(tabbed: true)
 
     expect(page).to have_css("custom-tab-panel[for='ai'] > #{block}[data-pdf-chunk='phase:#{record.id}:open_answer_themes']")
-    expect(page.find("#{block} .er-section-title")).to have_text "Themen aus eigenen Antworten"
+    expect(page.find("#{block} .er-section-title")).to have_text "Themen aus Freitexten"
     expect(page).to have_css("#{block} h4", text: "Was fehlt hier?")
-    expect(page).to have_text "40 von 42 eigenen Antworten ausgewertet"
+    expect(page).to have_text "40 von 42 Freitexten ausgewertet"
     expect(page).to have_css("#{block} .insight-card", count: 2)
 
     card = page.find("#{block} .insight-card", text: "Mehr Sitzplätze")
@@ -66,7 +66,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
     expect(card).not_to have_css(".evaluation-ai-unverified")
 
     pill = page.find("#{block} .phase-tone-pill")
-    expect(pill).to have_css(".phase-tone-pill__label", text: "Tonalität der eigenen Antworten")
+    expect(pill).to have_css(".phase-tone-pill__label", text: "Tonalität der Freitexte")
     expect(pill).to have_css(".phase-tone-pill__value", text: "Sachlich kritisch")
   end
 
@@ -99,7 +99,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
     page = render_section
 
     expect(page).to have_css("#{block} h4", text: "Noch etwas?")
-    expect(page).to have_text "Zu wenige eigene Antworten für Themen (mindestens 10)."
+    expect(page).to have_text "Zu wenige Freitexte für Themen (mindestens 10)."
     expect(page).not_to have_text "0 von 6"
   end
 
@@ -206,7 +206,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
       expect(page.find("#{block} .phase-tone-pill__value")).to have_text "Sachlich kritisch"
       expect(page).to have_css("#{block} h4", text: "Noch etwas?")
       expect(page).to have_css("#{block} h4", text: "Und sonst?")
-      expect(page).to have_text("Zu wenige eigene Antworten für Themen (mindestens 10).", count: 2)
+      expect(page).to have_text("Zu wenige Freitexte für Themen (mindestens 10).", count: 2)
       expect(page).not_to have_css("#{block} .insight-card")
     end
 
@@ -215,7 +215,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
 
       page = render_section(data.merge("open_answer_themes" => skipped))
 
-      expect(page).to have_text "Zu wenige eigene Antworten für Themen (mindestens 10)."
+      expect(page).to have_text "Zu wenige Freitexte für Themen (mindestens 10)."
       expect(page).not_to have_css(".phase-tone-pill")
     end
   end
@@ -242,7 +242,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section (open answe
 
       expect(page.all("[data-pdf-chunk]").map { |node| node["data-pdf-chunk"] }).to eq ["phase:#{record.id}:open_answer_themes"]
       expect(page.find("#{block} .phase-tone-pill__value")).to have_text "Sachlich kritisch"
-      expect(page).to have_text "Zu wenige eigene Antworten für Themen (mindestens 10)."
+      expect(page).to have_text "Zu wenige Freitexte für Themen (mindestens 10)."
     end
 
     it "leaves the section out when only too_few lines would be left" do

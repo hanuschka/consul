@@ -155,7 +155,7 @@ en:
               languages: Languages
               crosstabs: Cross tabs
               rounds: Round comparison
-              open_answer_themes: Themes from own answers
+              open_answer_themes: Themes from free texts
             section_descriptions:
               kpis: Headline figures for the phase — participation count, proposals, votes, supports.
               key_metrics: Detailed breakdown of participation numbers per metric.
@@ -179,7 +179,7 @@ en:
               languages: Responses by survey language.
               crosstabs: Responses to one question, split by a feature.
               rounds: Change compared with earlier rounds for questions worded exactly the same.
-              open_answer_themes: AI themes and tone of the own answers to open questions.
+              open_answer_themes: AI themes and tone of the free texts.
           votes_label: Votes
           map_points:
             pin_count:
@@ -211,25 +211,34 @@ en:
           mitmachbox_phase: Mitmachbox
           mitmachbox_responses: Responses
           mitmachbox:
+            live_note: "Here you see the answers live. The project footer picks up new answers every hour, or at once with “Regenerate statistics”."
             ai:
               unverified: "Number not backed, please check."
             themes:
-              title: Themes from own answers
-              base: "%{analysed} of %{total} own answers analysed"
+              title: Themes from free texts
+              base: "%{analysed} of %{total} free texts analysed"
               count:
                 one: 1 answer
                 other: "%{n} answers"
-              too_few: Too few own answers for themes (at least 10).
+              too_few: Too few free texts for themes (at least 10).
               disabled: Free-text analysis is switched off for this phase. It can be switched on in the phase overview.
-              tone: Tone of own answers
+              tone: Tone of free texts
               empty: "No themes yet. They are created the next time you click “Regenerate AI analysis”."
             kpis:
-              responses: Responses
+              responses:
+                one: Response
+                other: Responses
               device: via boxes
               web: online
-              places: Survey locations
-              days: Days with responses
-              open_texts: Free texts
+              places:
+                one: Survey location
+                other: Survey locations
+              days:
+                one: Day with responses
+                other: Days with responses
+              open_texts:
+                one: Free text
+                other: Free texts
             hints:
               kpis: 'Counted across all Mitmachboxen and the online survey of this phase.'
               timeline: 'How many answers came in on which day.'
@@ -243,7 +252,7 @@ en:
               open_answer_themes: 'Themes the AI found in the answers people wrote themselves. Only here and in the PDF, never public.'
             titles:
               kpis: Key figures
-              open_answer_themes: Themes from own answers
+              open_answer_themes: Themes from free texts
               timeline: Responses over time
               channels: Survey locations
               hours: Times of day
@@ -259,6 +268,7 @@ en:
               too_few: The word cloud appears from 20 German responses.
               german_only: Word cloud from German responses only.
               show: Show free texts
+              hide: Hide free texts
               pdf_hint: The free texts are in the phase's CSV export.
             crosstabs:
               add_title: Add a cross tab
@@ -296,7 +306,7 @@ en:
               multiple: Multiple choice, percentages per participant
               delta: "%{sign}%{n} pp"
               no_percent: "–"
-              small_foot: "Tendency only (pale bars): fewer than 10 people answered this question in this round."
+              small_foot: "Tendency only: fewer than 10 people answered this question in this round."
               not_compared:
                 one: "Not compared: 1 question that exists in this round only"
                 other: "Not compared: %{n} questions that exist in this round only"

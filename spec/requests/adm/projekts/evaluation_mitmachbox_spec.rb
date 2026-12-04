@@ -110,6 +110,25 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       expect(page).not_to have_css("[style*='#0E7490']")
     end
 
+    it "says next to the regenerate button that the page is live and when the footer follows" do
+      note = page.find(".adm-evaluation-view-tabs__auto-note")
+
+      expect(note).to have_text I18n.t("adm.projekts.projekts.evaluation.mitmachbox.live_note", locale: :de)
+      hourly = I18n.t("adm.projekts.projekts.evaluation.regenerate_auto_hourly_note", locale: :de)
+      expect(note).not_to have_text hourly
+      expect(I18n.t("adm.projekts.projekts.evaluation.mitmachbox.live_note", locale: :de)).to eq(
+        "Hier sehen Sie die Antworten live. Der Projekt-Footer übernimmt neue Antworten stündlich, " \
+        "mit „Statistiken neu generieren“ sofort."
+      )
+    end
+
+    it "keeps the hourly note when the platform is down and the page shows the stored figures" do
+      allow(results_resource).to receive(:find).and_raise(Mitmachbox::ConnectionError)
+
+      expect(page.find(".adm-evaluation-view-tabs__auto-note"))
+        .to have_text I18n.t("adm.projekts.projekts.evaluation.regenerate_auto_hourly_note", locale: :de)
+    end
+
     it "links the CSV export of the results" do
       expect(page).to have_css(
         "a[href='#{mitmachbox_results_export_adm_projekts_phase_path(phase)}']",
@@ -209,7 +228,8 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
         expect(page).to have_css(".evaluation-stat-card.mitmachbox-crosstab", text: "Wie gefällt Ihnen der Platz?")
         expect(page).to have_css("select[name='question']")
         expect(page).to have_css("section#mitmachbox-crosstabs-#{phase.id} select[name='question']")
-        expect(page).to have_link "Freitexte anzeigen"
+        expect(page).to have_css("details.mitmachbox-open-responses__fold summary",
+                                 text: "Freitexte anzeigen")
         expect(page).to have_css("a[href='#{mitmachbox_results_export_adm_projekts_phase_path(phase)}']")
       end
 
@@ -223,7 +243,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
         expect(page).to have_text "5 Freitexte"
         expect(page).not_to have_button "Aus dem Bericht entfernen"
         expect(page).not_to have_css("select[name='question']")
-        expect(page).not_to have_link "Freitexte anzeigen"
+        expect(page).not_to have_text "Freitexte anzeigen"
         expect(page).not_to have_css("a[href*='mitmachbox_results']")
       end
     end
@@ -658,7 +678,7 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
         get evaluation_pdf_options_adm_projekts_projekt_path(projekt)
 
         expect(response.body).to include("pdf_options_section_#{phase.id}_open_answer_themes")
-        expect(response.body).to include("Themen aus eigenen Antworten")
+        expect(response.body).to include("Themen aus Freitexten")
       end
     end
 

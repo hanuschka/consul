@@ -376,7 +376,7 @@ de:
             hint: 'Die Ergebnisse als Dateien zum Weiterarbeiten.'
             answers_title: 'Alle Antworten'
             answers_hint: 'Eine Zeile je Durchlauf, eine Spalte je Frage, dazu Datum, Quelle, Box, Standort und Sprache. Auch Antworten auf frühere Fassungen der Fragen sind dabei, für Excel oder eine eigene Auswertung.'
-            open_title: 'Eigene Antworten'
+            open_title: 'Freitexte'
             open_hint: 'Alle frei geschriebenen Texte, eine Zeile je Text mit Frage, Option, Quelle, Standort, Sprache und Datum. Ausgeblendete Texte sind dabei und in einer eigenen Spalte markiert.'
           question:
             required: Pflicht
@@ -393,10 +393,10 @@ de:
               one: Ein Durchlauf hat diese Frage übersprungen.
               other: "%{n} Durchläufe haben diese Frage übersprungen."
           open_answers:
-            toggle: 'Eigene Antworten lesen und moderieren'
+            toggle: 'Freitexte lesen und moderieren'
             hint: 'Was Teilnehmende selbst geschrieben haben. Ausgeblendete Texte bleiben hier und im Export, fehlen aber im Bericht, in der Wortwolke, in den Themen und in der KI-Auswertung.'
-            title: "Eigene Antworten (%{n})"
-            title_hidden: "Eigene Antworten (%{visible} sichtbar, %{hidden} ausgeblendet)"
+            title: "Freitexte (%{n})"
+            title_hidden: "Freitexte (%{visible} sichtbar, %{hidden} ausgeblendet)"
             meta: "%{place} · %{time}"
             meta_hidden: "%{place} · %{time} · ausgeblendet"
             place_web: online
@@ -406,7 +406,7 @@ de:
             delete: Löschen
             more: Mehr laden
             delete_confirm: Diese Antwort endgültig löschen?
-            export_button: Eigene Antworten als CSV
+            export_button: Freitexte als CSV
             load_failed: Die Antworten konnten nicht geladen werden.
             change_failed: Die Antwort konnte nicht geändert werden.
             delete_failed: Die Antwort konnte nicht gelöscht werden.

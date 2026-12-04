@@ -186,9 +186,9 @@ describe PdfServices::EvaluationPdfSelection do
 
     it "labels the PDF option and describes it" do
       expect(I18n.t("adm.projekts.projekts.evaluation.pdf_options.sections.open_answer_themes", locale: :de))
-        .to eq "Themen aus eigenen Antworten"
+        .to eq "Themen aus Freitexten"
       expect(I18n.t("adm.projekts.projekts.evaluation.pdf_options.sections.open_answer_themes", locale: :en))
-        .to eq "Themes from own answers"
+        .to eq "Themes from free texts"
       expect(I18n.exists?("adm.projekts.projekts.evaluation.pdf_options.section_descriptions.open_answer_themes", :de)).to be(true)
     end
 

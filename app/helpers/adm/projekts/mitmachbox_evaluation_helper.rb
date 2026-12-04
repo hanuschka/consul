@@ -65,14 +65,16 @@ module Adm::Projekts::MitmachboxEvaluationHelper
 
     channels.each_with_index.sort_by { |channel, index| [-channel["count"].to_i, index] }.map do |channel, _index|
       { label: mitmachbox_channel_label(channel.except("devices").merge("count" => channel["count"].to_i)),
-        count: channel["count"].to_i }
+        count: channel["count"].to_i, source: channel["source"] }
     end
   end
 
   # [{ label:, value:, icon:, fa_icon: }] for the tiles of the first block.
   def mitmachbox_evaluation_kpis(stats)
     KPI_TILES.map do |tile|
-      { label: t("#{KPI_SCOPE}.kpis.#{tile[:label]}"), value: mitmachbox_number((stats || {})[tile[:key]].to_i),
+      count = (stats || {})[tile[:key]].to_i
+
+      { label: t("#{KPI_SCOPE}.kpis.#{tile[:label]}", count: count), value: mitmachbox_number(count),
         icon: tile[:icon], fa_icon: tile[:fa_icon] }
     end
   end

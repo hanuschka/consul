@@ -2053,14 +2053,6 @@
     &.-earlier {
       opacity: 0.45;
     }
-
-    &.-small {
-      opacity: 0.6;
-    }
-
-    &.-small.-earlier {
-      opacity: 0.25;
-    }
   }
 
   .mitmachbox-rounds__swatch {
@@ -2159,4 +2151,12 @@
   color: var(--kern-color-layout-text-default, #0f172a);
   font-size: 0.8125rem;
   line-height: 1.4;
+}
+
+// The fold of the free texts in the evaluation: the label says what a click does.
+.mitmachbox-open-responses__fold {
+  &:not([open]) .-when-open,
+  &[open] .-when-closed {
+    display: none;
+  }
 }

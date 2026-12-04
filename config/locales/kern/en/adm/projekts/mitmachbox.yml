@@ -374,7 +374,7 @@ en:
             hint: 'The results as files to work with.'
             answers_title: 'All answers'
             answers_hint: 'One row per run, one column per question, plus date, source, box, location and language. Answers to earlier versions of the questions are included, for Excel or an analysis of your own.'
-            open_title: 'Own answers'
+            open_title: 'Free texts'
             open_hint: 'All freely written texts, one row per text with question, option, source, location, language and date. Hidden texts are included and marked in a column of their own.'
           question:
             required: Required
@@ -391,10 +391,10 @@ en:
               one: One run skipped this question.
               other: "%{n} runs skipped this question."
           open_answers:
-            toggle: 'Read and moderate own answers'
+            toggle: 'Read and moderate free texts'
             hint: 'What participants wrote themselves. Hidden texts stay here and in the export, but are left out of the report, the word cloud, the topics and the AI analysis.'
-            title: "Free-text answers (%{n})"
-            title_hidden: "Free-text answers (%{visible} visible, %{hidden} hidden)"
+            title: "Free texts (%{n})"
+            title_hidden: "Free texts (%{visible} visible, %{hidden} hidden)"
             meta: "%{place} · %{time}"
             meta_hidden: "%{place} · %{time} · hidden"
             place_web: online
@@ -404,7 +404,7 @@ en:
             delete: Delete
             more: Load more
             delete_confirm: Delete this answer permanently?
-            export_button: Free-text answers as CSV
+            export_button: Free texts as CSV
             load_failed: The answers could not be loaded.
             change_failed: The answer could not be changed.
             delete_failed: The answer could not be deleted.

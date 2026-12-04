@@ -80,7 +80,9 @@
 
   <% if show_block.call("channels") %>
     <%= render layout: "adm/projekts/projekts/evaluation/mitmachbox/block", locals: block_locals.call("channels") do %>
-      <%= render "adm/projekts/projekts/evaluation/mitmachbox/channels", results: results, accent: accent, shades: accent_shades, plain: plain %>
+      <%= render "adm/projekts/projekts/evaluation/mitmachbox/channels",
+        results: results, accent: accent, shades: accent_shades,
+        web_color: plain ? accent_shades[3] : nil, plain: plain %>
     <% end %>
   <% end %>
 

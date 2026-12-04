@@ -15,10 +15,11 @@
        { "#{picker}-target": "question", action: "change->#{picker}#update" }],
       [:by, by_id, t("#{scope}.by"), mitmachbox_crosstab_by_options(report, results),
        { "#{picker}-target": "by" }]].each do |name, id, label, options, data| %>
-    <div style="min-width: 17rem;">
+    <div class="mmb-crosstab-picker__field" style="width: 20rem; max-width: 100%;">
       <%= label_tag id, label, class: "kern-label" %>
-      <div class="kern-form-input__select-wrapper">
-        <%= select_tag name, options_for_select(options), id: id, class: "kern-form-input__select", data: data %>
+      <div class="kern-form-input__select-wrapper w-100">
+        <%= select_tag name, options_for_select(options),
+              id: id, class: "kern-form-input__select w-100", data: data %>
       </div>
     </div>
   <% end %>

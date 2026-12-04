@@ -67,7 +67,9 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       expect(page).to have_css(".phase-key-metrics-card__label", text: "über Boxen")
       expect(page).to have_css(".phase-key-metrics-card__label", text: "Tage mit Antworten")
       expect(page).to have_css(".phase-key-metrics-card__label", text: "Freitexte")
-      expect(page.find(".phase-key-metrics-card", text: "Erhebungsorte")).to have_css(".phase-key-metrics-card__value", text: "1")
+      expect(page.find(".phase-key-metrics-card", text: "Erhebungsort"))
+        .to have_css(".phase-key-metrics-card__value", text: "1")
+      expect(page).to have_css(".phase-key-metrics-card__label", exact_text: "Erhebungsort")
     end
 
     it "draws the days of the whole run as a bar chart" do
@@ -89,6 +91,23 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       expect(JSON.parse(pie["data-chart-labels"]).first).to start_with "Rathaus"
       expect(JSON.parse(bar["data-chart-labels"]).last).to start_with "Online"
       expect(section).to have_text "Erhebungsorte"
+    end
+
+    it "colours the online bar of the places like the online series of the hours, the boxes in the accent" do
+      bar = page.find("[data-section='channels'] [data-bar-chart][data-chart-orientation='horizontal']")
+      hours = JSON.parse(page.find("[data-section='hours'] [data-bar-chart]")["data-chart-series"])
+
+      expect(JSON.parse(bar["data-chart-colors"])).to eq [accent, hours.last["color"]]
+      expect(hours.last["color"]).to eq "#67E8F9"
+    end
+
+    it "takes the online colour of the hours for the places on the admin page too" do
+      page = render_section(plain: true)
+      bar = page.find("[data-section='channels'] [data-bar-chart][data-chart-orientation='horizontal']")
+      hours = JSON.parse(page.find("[data-section='hours'] [data-bar-chart]")["data-chart-series"])
+
+      expect(JSON.parse(bar["data-chart-colors"])).to eq hours.map { |series| series["color"] }
+      expect(hours.first["color"]).not_to eq hours.last["color"]
     end
 
     it "draws a single place as bars only, without a pie that would be full" do
@@ -368,7 +387,8 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       expect(fills.size).to eq 2
       expect(fills.map { |fill| fill["style"] }).to eq ["width:50%", "width:63%"]
       expect(fills.first[:class].split).to include("-earlier")
-      expect(fills.last[:class].split).to include("-current", "-small")
+      expect(fills.last[:class].split).to include("-current")
+      expect(fills.map { |fill| fill[:class].split }.flatten).not_to include("-small")
     end
 
     it "shows the percent and the delta, plus, minus and plus-minus zero" do
@@ -395,8 +415,9 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
     end
 
     it "shows the foot for a small group and the not compared line" do
-      expect(block).to have_text "Nur Tendenz (blasse Balken): In dieser Runde haben " \
-                                 "weniger als 10 Personen die Frage beantwortet."
+      expect(block).to have_text "Nur Tendenz: In dieser Runde haben weniger als 10 Personen " \
+                                 "die Frage beantwortet."
+      expect(block).not_to have_text "blasse"
       expect(block).to have_text "Nicht verglichen: 2 Fragen, die es nur in dieser Runde gibt"
     end
 

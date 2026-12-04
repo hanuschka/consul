@@ -107,6 +107,15 @@ describe "Mitmachbox cross tabs of a phase", type: :request do
         expect(unpin.find("input[name='return_to']", visible: :all)["value"]).to eq URI(path).path
       end
     end
+
+    it "gives the question and the feature the same width, each select filling its field" do
+      get phase_tab
+      fields = Capybara.string(response.body).all("form.mmb-crosstab-picker .mmb-crosstab-picker__field")
+
+      expect(fields.size).to eq 2
+      expect(fields.map { |field| field[:style] }.uniq).to eq ["width: 20rem; max-width: 100%;"]
+      fields.each { |field| expect(field).to have_css(".kern-form-input__select-wrapper.w-100 select.w-100") }
+    end
   end
 
   describe "the preview" do

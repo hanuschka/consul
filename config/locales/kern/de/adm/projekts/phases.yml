@@ -565,7 +565,7 @@ de:
           empty_text: Die Auswertung fasst die Ergebnisse dieser Phase zusammen und lässt sich auf der Projektseite veröffentlichen.
           empty_button: Auswertung erzeugen
           mitmachbox_intro:
-            text: 'Hier entsteht der Bericht zu dieser Phase: dieselben Antworten wie unter „Ergebnisse“, aufbereitet als Diagramme und Tabellen. Welche Abschnitte öffentlich im Projekt-Footer erscheinen, legen Sie unter „Sichtbarkeit“ fest, als PDF gibt es den Bericht unter „Export“.'
+            text: 'Hier entsteht der Bericht zu dieser Phase: die Antworten wie unter „Ergebnisse“, live und aufbereitet als Diagramme und Tabellen. Der öffentliche Projekt-Footer zeigt den Stand der letzten stündlichen Aktualisierung. Welche Abschnitte dort erscheinen, legen Sie unter „Sichtbarkeit“ fest, als PDF gibt es den Bericht unter „Export“.'
             insights: Die Kernaussagen für Presse und Ergebnis-Tafel geben Sie unter „Presse & Veröffentlichung“ frei.
         projekt_phase:
           duration: Laufzeit

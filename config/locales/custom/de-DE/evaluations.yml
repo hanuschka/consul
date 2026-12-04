@@ -158,7 +158,7 @@ de:
               languages: Sprachen
               crosstabs: Kreuztabellen
               rounds: Rundenvergleich
-              open_answer_themes: Themen aus eigenen Antworten
+              open_answer_themes: Themen aus Freitexten
             section_descriptions:
               kpis: Wichtigste Kennzahlen der Phase — Teilnehmende, Vorschläge, Stimmen, Unterstützungen.
               key_metrics: Detaillierte Aufschlüsselung der Teilnahmewerte je Metrik.
@@ -182,7 +182,7 @@ de:
               languages: Antworten nach Sprache der Umfrage.
               crosstabs: Antworten einer Frage, aufgeteilt nach einem Merkmal.
               rounds: Veränderung gegenüber früheren Runden bei wörtlich gleich gestellten Fragen.
-              open_answer_themes: KI-Themen und Tonalität der eigenen Antworten auf offene Fragen.
+              open_answer_themes: KI-Themen und Tonalität der Freitexte.
           votes_label: Stimmen
           map_points:
             pin_count:
@@ -214,25 +214,34 @@ de:
           mitmachbox_phase: Mitmachbox
           mitmachbox_responses: Antworten
           mitmachbox:
+            live_note: "Hier sehen Sie die Antworten live. Der Projekt-Footer übernimmt neue Antworten stündlich, mit „Statistiken neu generieren“ sofort."
             ai:
               unverified: "Zahl nicht belegt, bitte prüfen."
             themes:
-              title: Themen aus eigenen Antworten
-              base: "%{analysed} von %{total} eigenen Antworten ausgewertet"
+              title: Themen aus Freitexten
+              base: "%{analysed} von %{total} Freitexten ausgewertet"
               count:
                 one: 1 Antwort
                 other: "%{n} Antworten"
-              too_few: Zu wenige eigene Antworten für Themen (mindestens 10).
+              too_few: Zu wenige Freitexte für Themen (mindestens 10).
               disabled: Die Auswertung der Freitexte ist für diese Phase ausgeschaltet. Sie lässt sich in der Phasenübersicht einschalten.
-              tone: Tonalität der eigenen Antworten
+              tone: Tonalität der Freitexte
               empty: "Noch keine Themen. Sie entstehen beim nächsten Klick auf „KI-Analyse neu generieren“."
             kpis:
-              responses: Antworten
+              responses:
+                one: Antwort
+                other: Antworten
               device: über Boxen
               web: online
-              places: Erhebungsorte
-              days: Tage mit Antworten
-              open_texts: Freitexte
+              places:
+                one: Erhebungsort
+                other: Erhebungsorte
+              days:
+                one: Tag mit Antworten
+                other: Tage mit Antworten
+              open_texts:
+                one: Freitext
+                other: Freitexte
             hints:
               kpis: 'Gezählt über alle Mitmachboxen und die Online-Umfrage dieser Phase.'
               timeline: 'Wie viele Antworten an welchem Tag eingegangen sind.'
@@ -246,7 +255,7 @@ de:
               open_answer_themes: 'Themen, die die KI in den frei geschriebenen Antworten erkannt hat. Nur hier und im PDF, nie öffentlich.'
             titles:
               kpis: Kennzahlen
-              open_answer_themes: Themen aus eigenen Antworten
+              open_answer_themes: Themen aus Freitexten
               timeline: Verlauf der Antworten
               channels: Erhebungsorte
               hours: Uhrzeiten
@@ -262,6 +271,7 @@ de:
               too_few: Die Wortwolke erscheint ab 20 deutschen Antworten.
               german_only: Wortwolke nur aus deutschen Antworten.
               show: Freitexte anzeigen
+              hide: Freitexte ausblenden
               pdf_hint: Die Freitexte stehen im CSV-Export der Phase.
             crosstabs:
               add_title: Kreuztabelle hinzufügen
@@ -299,7 +309,7 @@ de:
               multiple: Mehrfachauswahl, Prozente je Teilnehmende
               delta: "%{sign}%{n} Pp"
               no_percent: "–"
-              small_foot: "Nur Tendenz (blasse Balken): In dieser Runde haben weniger als 10 Personen die Frage beantwortet."
+              small_foot: "Nur Tendenz: In dieser Runde haben weniger als 10 Personen die Frage beantwortet."
               not_compared:
                 one: "Nicht verglichen: 1 Frage, die es nur in dieser Runde gibt"
                 other: "Nicht verglichen: %{n} Fragen, die es nur in dieser Runde gibt"

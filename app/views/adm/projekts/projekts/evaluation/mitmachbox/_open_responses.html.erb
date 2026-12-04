@@ -17,13 +17,22 @@
     <%= render "adm/projekts/projekts/evaluation/mitmachbox/wordcloud", wordcloud: question[:wordcloud] %>
 
     <% if admin_tools && question[:id].present? && phase["phase_id"].present? %>
-      <% frame_id = mitmachbox_open_answers_dom_id(question[:id]) %>
-      <p class="mt-3 mb-2">
-        <%= link_to t("#{scope}.open_responses.show"),
-          mitmachbox_open_answers_frame_path(question[:id], Mitmachbox::ResultsFilter.new, phase: phase["phase_id"]),
-          class: "kern-link", data: { turbo_frame: frame_id } %>
-      </p>
-      <%= turbo_frame_tag frame_id %>
+      <%# Folded like the free texts of the tab Ergebnisse: the frame loads when the fold opens. %>
+      <% load_on_open = "if (this.open) this.querySelector('turbo-frame[loading=lazy]')" \
+                        "?.setAttribute('loading', 'eager');" %>
+      <div class="kern-accordion-group w-100 mt-3">
+        <details class="kern-accordion w-100 mitmachbox-open-responses__fold" ontoggle="<%= load_on_open %>">
+          <summary class="kern-accordion__header">
+            <span class="kern-label -when-closed"><%= t("#{scope}.open_responses.show") %></span>
+            <span class="kern-label -when-open"><%= t("#{scope}.open_responses.hide") %></span>
+          </summary>
+          <div class="kern-accordion__body">
+            <%= turbo_frame_tag mitmachbox_open_answers_dom_id(question[:id]), loading: :lazy,
+                  src: mitmachbox_open_answers_frame_path(question[:id], Mitmachbox::ResultsFilter.new,
+                                                          phase: phase["phase_id"]) %>
+          </div>
+        </details>
+      </div>
     <% elsif pdf_mode %>
       <p class="phase-empty-note"><%= t("#{scope}.open_responses.pdf_hint") %></p>
     <% end %>

@@ -57,7 +57,9 @@ class PdfServices::EvaluationPdfSelection
   # The phases by id, to ask each Mitmachbox phase for its switches (see
   # .available_sections). One query for the whole evaluation.
   def self.phase_records(phase_ids)
-    ProjektPhase.where(id: phase_ids).index_by(&:id)
+    records = ProjektPhase.where(id: phase_ids)
+    records = records.includes(:settings) if ::Ai::Settings.ai_available?
+    records.index_by(&:id)
   end
 
   def self.defaults_for(evaluation:, phase_id:, section_group: nil)

@@ -203,6 +203,16 @@ describe "Phase tab Auswertung", type: :request do
     end
   end
 
+  describe "the hint at the title of a Mitmachbox phase" do
+    it "says the page is live and the footer shows the hourly state" do
+      text = I18n.t("adm.projekts.phases.evaluation.mitmachbox_intro.text", locale: :de)
+
+      expect(text).to include "live"
+      expect(text).to include "stündlich"
+      expect(text).not_to include "dieselben Antworten"
+    end
+  end
+
   describe "the orphaned visibility view" do
     it "is gone" do
       expect(Dir.glob(Rails.root.join("app/views/adm/projekts/phases/evaluation_visibility*"))).to be_empty

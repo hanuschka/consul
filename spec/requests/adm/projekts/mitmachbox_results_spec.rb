@@ -1268,7 +1268,17 @@ describe "Adm Mitmachbox results tab", type: :request do
 
       answers_path = mitmachbox_results_export_adm_projekts_phase_path(projekt_phase)
       expect(downloads).to have_css("a[href='#{answers_path}']", text: "Alle Antworten als CSV")
-      expect(downloads).to have_css("a[href='#{export_path}']", text: "Eigene Antworten als CSV")
+      expect(downloads).to have_css("a[href='#{export_path}']", text: "Freitexte als CSV")
+    end
+
+    it "calls the free texts Freitexte, as the evaluation does" do
+      expect(t_res("open_answers.toggle")).to eq "Freitexte lesen und moderieren"
+      expect(t_res("open_answers.title", n: 3)).to eq "Freitexte (3)"
+      expect(t_res("open_answers.title_hidden", visible: 13, hidden: 1))
+        .to eq "Freitexte (13 sichtbar, 1 ausgeblendet)"
+      expect(t_res("downloads.open_title")).to eq "Freitexte"
+      expect(I18n.t("adm.projekts.projekts.evaluation.mitmachbox.titles.open_answer_themes", locale: :de))
+        .to eq "Themen aus Freitexten"
     end
 
     it "offers the button for the free texts only when a question has an open answer option" do

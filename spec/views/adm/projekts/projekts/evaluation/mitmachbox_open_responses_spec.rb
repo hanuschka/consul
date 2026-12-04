@@ -93,14 +93,19 @@ describe "adm/projekts/projekts/evaluation/mitmachbox/_open_responses", type: :v
   end
 
   describe "in the admin view" do
-    it "links to the lazy frame of each question and leaves the frame empty until it is opened" do
+    it "folds the texts of each question, loaded only when opened, with a label to show and to hide them" do
       page = render_section(admin_tools: true)
-      link = block(page).find("a", text: "Freitexte anzeigen", match: :first)
+      fold = block(page).first("details.kern-accordion:not([open])", visible: :all)
+      summary = fold.find("summary")
+      frame = fold.find("turbo-frame#mitmachbox-open-answers-11", visible: :all)
 
-      expect(link[:href]).to eq frame_path
-      expect(link["data-turbo-frame"]).to eq "mitmachbox-open-answers-11"
-      expect(page).to have_css("turbo-frame#mitmachbox-open-answers-11:not([src])")
-      expect(block(page)).to have_css("a", text: "Freitexte anzeigen", count: 2)
+      expect(summary.find(".-when-closed", visible: :all).text(:all)).to eq "Freitexte anzeigen"
+      expect(summary.find(".-when-open", visible: :all).text(:all)).to eq "Freitexte ausblenden"
+      expect(frame[:src]).to eq frame_path
+      expect(frame[:loading]).to eq "lazy"
+      expect(fold[:ontoggle]).to include("setAttribute('loading', 'eager')")
+      expect(block(page)).to have_css("details.kern-accordion", count: 2, visible: :all)
+      expect(block(page)).not_to have_css("a[data-turbo-frame]")
     end
 
     it "never reads the open answers while rendering" do

@@ -37,7 +37,9 @@
             <div class="mitmachbox-rounds__bar-row">
               <span class="mitmachbox-rounds__round"><%= bar[:round] %></span>
               <div class="mitmachbox-rounds__track" aria-hidden="true">
-                <div class="mitmachbox-rounds__fill <%= bar[:current] ? "-current" : "-earlier" %><%= " -small" if bar[:small] %>" style="width:<%= bar[:width] %>%"></div>
+                <% round_class = bar[:current] ? "-current" : "-earlier" %>
+                <div class="mitmachbox-rounds__fill <%= round_class %>"
+                     style="width:<%= bar[:width] %>%"></div>
               </div>
               <span class="mitmachbox-rounds__stat"><%= bar[:stat] %><% if bar[:delta] %> <span class="mitmachbox-rounds__delta"><%= bar[:delta] %></span><% end %></span>
             </div>

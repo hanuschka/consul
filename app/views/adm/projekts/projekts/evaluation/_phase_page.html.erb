@@ -223,7 +223,11 @@
           >
             <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">schedule</span>
             <i class="fas fa-clock projekt-evaluation-icon-fa" aria-hidden="true"></i>
-            <%= t("adm.projekts.projekts.evaluation.regenerate_auto_hourly_note") %>
+            <% if stats_live && phase["phase_type"] == "ProjektPhase::MitmachboxPhase" %>
+              <%= t("adm.projekts.projekts.evaluation.mitmachbox.live_note") %>
+            <% else %>
+              <%= t("adm.projekts.projekts.evaluation.regenerate_auto_hourly_note") %>
+            <% end %>
           </span>
 
           <% if ai_regen_blocked %>

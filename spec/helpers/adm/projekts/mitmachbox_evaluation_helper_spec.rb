@@ -127,6 +127,12 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
       expect(channels.map { |channel| channel[:label] }).to eq ["Zeta · 4 Antworten", "Alpha · 4 Antworten"]
     end
 
+    it "tells the source of each place" do
+      sources = helper.mitmachbox_evaluation_channels(results).map { |channel| channel[:source] }
+
+      expect(sources).to eq %w[device web device]
+    end
+
     it "is empty without channels" do
       expect(helper.mitmachbox_evaluation_channels({})).to eq []
       expect(helper.mitmachbox_evaluation_channels(nil)).to eq []
@@ -148,6 +154,15 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
 
     it "shows zeros for stats without figures" do
       expect(helper.mitmachbox_evaluation_kpis({}).map { |tile| tile[:value] }).to eq(%w[0] * 6)
+    end
+
+    it "names one answer, one place, one day and one free text in the singular" do
+      stats = { "responses_total" => 1, "responses_device" => 1, "responses_web" => 0, "places_count" => 1,
+                "days_count" => 1, "open_text_count" => 1 }
+
+      expect(helper.mitmachbox_evaluation_kpis(stats).map { |tile| tile[:label] }).to eq(
+        ["Antwort", "über Boxen", "online", "Erhebungsort", "Tag mit Antworten", "Freitext"]
+      )
     end
   end
 

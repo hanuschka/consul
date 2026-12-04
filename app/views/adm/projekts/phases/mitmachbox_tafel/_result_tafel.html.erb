@@ -13,7 +13,8 @@
   <% if @result_tafel_unreachable %>
     <p class="kern-body"><%= t("#{scope}.unreachable") %></p>
   <% elsif !board["available"] %>
-    <p class="kern-body"><%= t("#{scope}.unavailable") %></p>
+    <% none_selected = sources.any? && sources.none? { |source| source["selected"].present? } %>
+    <p class="kern-body"><%= t("#{scope}.#{none_selected ? 'no_sources' : 'unavailable'}") %></p>
     <%= render "adm/projekts/phases/mitmachbox_tafel/result_sources", scope: scope, sources: sources if show_sources %>
   <% else %>
     <%
@@ -95,7 +96,12 @@
                         <% options.each_with_index do |option, position| %>
                           <% title = @result_survey_titles.to_h[option["survey_id"].to_s].presence %>
                           <% title ||= option["survey_title"].presence %>
-                          <option value="<%= position %>" data-value="<%= option['value'] %>" data-label="<%= option['label'] %>"><%= [option["value"], option["label"]].compact_blank.join(" · ") %><%= " (#{title})" if title %></option>
+                          <%# A long survey title is cut in the list; the whole one shows on hover. %>
+                          <% text = [option["value"], option["label"]].compact_blank.join(" · ") %>
+                          <% text += " (#{title.truncate(40, omission: '…', separator: ' ')})" if title %>
+                          <option value="<%= position %>" title="<%= title %>"
+                                  data-value="<%= option['value'] %>"
+                                  data-label="<%= option['label'] %>"><%= text %></option>
                         <% end %>
                       </select>
                     </div>

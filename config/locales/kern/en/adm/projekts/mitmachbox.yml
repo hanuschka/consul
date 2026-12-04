@@ -117,7 +117,8 @@ en:
         mitmachbox_result_tafel:
           title: Result board
           title_foil: Result foil
-          unavailable: "The result board is available once the key figures of a Mitmachbox phase are released above."
+          unavailable: "The result board is available once the key figures are released under “Press & publication”."
+          no_sources: "No survey is selected for the result board. Please select at least one below."
           unreachable: "The result board cannot be reached right now. Please try again later."
           sources: These surveys are included
           save_sources: Save selection

@@ -184,6 +184,20 @@ describe "Adm Mitmachbox result board", type: :request do
       expect(section(response.body).at_css("img")["onerror"]).to include("previousElementSibling")
     end
 
+    it "shortens a long survey title in the take-over select and keeps it whole on hover" do
+      long = "Bürgerbefragung zur Neugestaltung des Marktplatzes und der angrenzenden Straßen"
+      allow(project_results).to receive(:result_tafel).and_return(
+        result_tafel.merge("figure_options" => [{ "value" => "412", "label" => "Teilnahmen",
+                                                  "survey_title" => long }])
+      )
+
+      get section_path
+
+      option = section(response.body).at_css("select#result_tafel_take_over_0 option[value='0']")
+      expect(option.text).to eq("412 · Teilnahmen (Bürgerbefragung zur Neugestaltung des…)")
+      expect(option["title"]).to eq(long)
+    end
+
     it "labels the empty option of the take-over select and tells where an overflow is named" do
       get section_path
 
@@ -267,8 +281,20 @@ describe "Adm Mitmachbox result board", type: :request do
 
       boxes = section(response.body).css("input[name='survey_ids[]']")
       expect(boxes.map { |box| [box["value"], box["checked"].present?] }).to eq([["7", false]])
-      expect(section(response.body).text).to include(t_res("unavailable"), t_res("sources"))
+      expect(section(response.body).text).to include(t_res("no_sources"), t_res("sources"))
+      expect(section(response.body).text).not_to include(t_res("unavailable"))
       expect(field(response.body, "result_tafel[headline]")).to be_nil
+    end
+
+    it "names where the key figures are released and what to do without a survey" do
+      expect(t_res("unavailable")).to eq(
+        "Die Ergebnis-Tafel gibt es, sobald die Kernaussagen unter „Presse & Veröffentlichung“ " \
+          "freigegeben sind."
+      )
+      expect(t_res("no_sources")).to eq(
+        "Für die Ergebnis-Tafel ist keine Umfrage ausgewählt. Bitte wählen Sie unten mindestens eine aus."
+      )
+      expect(I18n.t("adm.projekts.phases.mitmachbox_result_tafel.no_sources", locale: :en)).to be_present
     end
 
     it "shows the list while the board is unavailable and several surveys can be chosen" do

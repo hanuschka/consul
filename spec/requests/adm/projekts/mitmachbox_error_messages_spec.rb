@@ -12,6 +12,7 @@ describe "Adm Mitmachbox error messages", type: :request do
     end
   end
 
+  file_unavailable = "Die Datei lässt sich derzeit nicht erzeugen. Bitte versuchen Sie es später erneut."
   {
     "survey_not_started" => "Die Umfrage beginnt erst am Starttermin aus dem Tab „Laufzeit“. Bis dahin ist sie geplant.",
     "translations_incomplete" => "Für mindestens eine Sprache fehlen noch Übersetzungen.",
@@ -28,8 +29,8 @@ describe "Adm Mitmachbox error messages", type: :request do
     "dauertafel_missing" => "Für die Folie braucht die Organisation zuerst eine Dauertafel.",
     "print_orders_disabled" => "Bestellungen sind gerade nicht möglich.",
     "email_required" => "Für die Bestellbestätigung fehlt eine E-Mail-Adresse in Ihrem Consul-Konto.",
-    "image_unavailable" => "Die Datei lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.",
-    "pdf_unavailable" => "Die Datei lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.",
+    "image_unavailable" => file_unavailable,
+    "pdf_unavailable" => file_unavailable,
     "schedule_unsupported" => "Diese Box braucht eine neuere Firmware für Zeitpläne.",
     "wifi_unsupported" => "Diese Box braucht eine neuere Firmware für WLAN-Zugänge.",
     "assignment_inactive" => "Diese Leihe ist gerade nicht aktiv."

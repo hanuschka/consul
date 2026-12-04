@@ -66,37 +66,26 @@ class Offers::OverviewMapComponent < ApplicationComponent
 
   private
 
-    # An offer with an image carries it into its popup, like the popups of the
-    # project and proposal maps do. While images are switched off, and for an
-    # offer without one, the popup shows the card without an image.
+    # Every marker carries the card its popup shows (MapPopupCardsHelper#map_popup_card).
     def markers
       collection = overview_map.markers
-      return collection unless helpers.offers_images?
-
-      images = overview_map.images_by_offer_id
-      return collection if images.empty?
+      offers = popup_offers(collection)
 
       features = collection[:features].map do |feature|
-        image = images[feature[:properties][:id]]
+        card = helpers.map_popup_card(offers[feature[:properties][:id]])
 
-        image ? feature.merge(properties: feature[:properties].merge(popup_image(image))) : feature
+        card ? feature.merge(properties: feature[:properties].merge(card: card)) : feature
       end
 
       collection.merge(features: features)
     end
 
-    def popup_image(image)
-      variant = image.attachment_variant(
-        resize_to_fill: MapLocation::MAP_POPUP_STANDARD_IMAGE_SIZE,
-        format: "jpeg",
-        saver: { interlace: "JPEG", quality: 80 }
-      )
+    def popup_offers(collection)
+      ids = collection[:features].map { |feature| feature[:properties][:id] }
 
-      {
-        image_url: helpers.url_for(variant),
-        image_ai_label_html: helpers.ai_image_label_html(image),
-        image_credit_html: helpers.image_credit_html(image)
-      }.compact
+      Offer.where(id: ids)
+           .includes(:translations, :provider, categories: :translations, image: { attachment_attachment: :blob })
+           .index_by(&:id)
     end
 
     def map_location

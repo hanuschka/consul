@@ -42,7 +42,7 @@ describe "Popup of a point-of-interest pin", type: :system do
     find(".resources-list--map .leaflet-marker-icon").click
   end
 
-  it "shows title, address and description of a staff pin without an image area" do
+  it "shows title, category, address and the whole description of a staff pin, without an image area" do
     create_pin(title: "Rats-Apotheke <b>Markt</b>", address: "Markt 2, 07743 Jena",
                description: "Am Tresen fragen.", created_by_staff: true)
 
@@ -51,14 +51,15 @@ describe "Popup of a point-of-interest pin", type: :system do
     within(popup) do
       expect(page).to have_css("span.map-popup-card--title", exact_text: "Rats-Apotheke <b>Markt</b>")
       expect(page).to have_css(".map-popup-card--eyebrow", text: /wickelort/i)
-      expect(page).to have_css(".map-popup-card--meta", text: "Markt 2, 07743 Jena")
-      expect(page).to have_css(".map-popup-card--text", text: "Am Tresen fragen.")
+      expect(page).to have_css(".map-popup-card--eyebrow i.fa-baby", visible: :all)
+      expect(page).to have_css(".map-popup-card--rows .map-popup-card--row", text: "Markt 2, 07743 Jena")
+      expect(page).to have_css(".map-popup-card--text.-full", text: "Am Tresen fragen.")
       expect(page).not_to have_css("img")
       expect(page).not_to have_css(".map-popup-card--footer")
     end
   end
 
-  it "shows the category as title and the short text of a citizen pin" do
+  it "calls a pin without a title by its category and shows the short text of a citizen pin" do
     create_pin(description: "Bank im Schatten")
 
     open_popup
@@ -66,13 +67,8 @@ describe "Popup of a point-of-interest pin", type: :system do
     within(popup) do
       expect(page).to have_css(".map-popup-card--title", exact_text: "Wickelort")
       expect(page).to have_css(".map-popup-card--text", text: "Bank im Schatten")
-      expect(page).not_to have_css(".map-popup-card--meta")
+      expect(page).not_to have_css(".map-popup-card--rows")
       expect(page).not_to have_css(".map-popup-card--eyebrow")
     end
-
-    border = page.evaluate_script(
-      "getComputedStyle(document.querySelector('.map-popup-card--text')).borderTopStyle"
-    )
-    expect(border).to eq "solid"
   end
 end

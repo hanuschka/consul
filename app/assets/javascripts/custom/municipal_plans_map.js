@@ -110,9 +110,20 @@
         .replace(/'/g, "&#39;");
     },
 
-    // The card of a plan (see App.MapPopupCard).
+    // The card of a marker (see App.MapPopupCard), as the server put it
+    // together. A map library may hand nested data back as text.
     popupCard: function(properties, settings) {
-      return { title: properties.title, url: properties.url, moreLabel: settings.toPlanLabel };
+      var card = properties.card;
+
+      if (typeof card === "string") {
+        try {
+          card = JSON.parse(card);
+        } catch (error) {
+          card = null;
+        }
+      }
+
+      return card || { title: properties.title, url: properties.url, more_label: settings.toPlanLabel };
     },
 
     colors: function() {
@@ -208,11 +219,12 @@
           var title = App.MunicipalPlansMap.escapeHtml(properties.title);
           var card = App.MunicipalPlansMap.popupCard(properties, settings);
 
-          L.marker([coordinates[1], coordinates[0]], {
+          var marker = L.marker([coordinates[1], coordinates[0]], {
             icon: App.Utils.getLeafletMarkerHTML(null, null, title)
-          })
-            .bindPopup(App.MapPopupCard.html(card), App.MapPopupCard.leafletOptions(card))
-            .addTo(clusters);
+          });
+
+          App.MapPopupCard.attach(map, marker, card);
+          marker.addTo(clusters);
         });
       }
     },

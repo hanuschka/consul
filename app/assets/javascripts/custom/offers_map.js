@@ -157,29 +157,20 @@
       return collection && Array.isArray(collection.features) ? collection : empty;
     },
 
-    // The card of an offer (see App.MapPopupCard): image (if any), kinds of
-    // offer, title and provider.
+    // The card of a marker (see App.MapPopupCard), as the server put it
+    // together. A map library may hand nested data back as text.
     popupCard: function(properties, settings) {
-      var card = {
-        title: properties.title,
-        url: properties.url,
-        eyebrow: properties.offer_types,
-        moreLabel: settings.toOfferLabel
-      };
+      var card = properties.card;
 
-      if (properties.image_url) {
-        card.image = {
-          url: properties.image_url,
-          aiLabelHtml: properties.image_ai_label_html,
-          creditHtml: properties.image_credit_html
-        };
+      if (typeof card === "string") {
+        try {
+          card = JSON.parse(card);
+        } catch (error) {
+          card = null;
+        }
       }
 
-      if (properties.provider) {
-        card.meta = { icon: "building", label: settings.providerLabel, text: properties.provider };
-      }
-
-      return card;
+      return card || { title: properties.title, url: properties.url, more_label: settings.toOfferLabel };
     },
 
     leaflet: {
@@ -247,11 +238,12 @@
           var title = App.MapPopupCard.escapeHtml(properties.title);
           var card = App.OffersMap.popupCard(properties, settings);
 
-          L.marker([coordinates[1], coordinates[0]], {
+          var marker = L.marker([coordinates[1], coordinates[0]], {
             icon: App.Utils.getLeafletMarkerHTML(null, null, title)
-          })
-            .bindPopup(App.MapPopupCard.html(card), App.MapPopupCard.leafletOptions(card))
-            .addTo(clusters);
+          });
+
+          App.MapPopupCard.attach(map, marker, card);
+          marker.addTo(clusters);
         });
       }
     },

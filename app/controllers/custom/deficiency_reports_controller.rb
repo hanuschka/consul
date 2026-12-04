@@ -185,7 +185,8 @@ class DeficiencyReportsController < ApplicationController
       image_url: image_url,
       image_ai_label_html: helpers.ai_image_label_html(@deficiency_report.image),
       image_credit_html: helpers.image_credit_html(@deficiency_report.image),
-      title: @deficiency_report.title
+      title: @deficiency_report.title,
+      card: helpers.map_popup_card(@deficiency_report)
     }.to_json
 
     respond_to do |format|

@@ -51,6 +51,7 @@ class ProjektPointOfInterestPinsController < ApplicationController
     }
     rating = helpers.pin_rating_data(@pin, current_user)
     data[:rating] = rating if rating
+    data[:card] = helpers.map_popup_card(@pin)
 
     render json: data
   end

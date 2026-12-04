@@ -441,8 +441,8 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
 
     it "writes one legend line per round with the period, the participants and the running mark" do
       expect(rounds[:legend].map { |entry| entry[:text] }).to eq [
-        "Runde 1 · 01.10.2026 – 14.10.2026 · 1.200 Teilnehmende",
-        "Runde 2 · 01.11.2026 · 40 Teilnehmende · läuft noch"
+        "Runde 1 · 01.10.2026 – 14.10.2026 · 1.200 Antworten",
+        "Runde 2 · 01.11.2026 · 40 Antworten · läuft noch"
       ]
       expect(rounds[:legend].map { |entry| entry[:current] }).to eq [false, true]
     end
@@ -451,14 +451,20 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
       comparison["rounds"][0]["period"] = [nil, "2026-10-14"]
       comparison["rounds"][1]["period"] = [nil, nil]
 
-      expect(rounds[:legend].map { |entry| entry[:text] }).to eq ["Runde 1 · 14.10.2026 · 1.200 Teilnehmende",
-                                                                  "Runde 2 · 40 Teilnehmende · läuft noch"]
+      expect(rounds[:legend].map { |entry| entry[:text] }).to eq ["Runde 1 · 14.10.2026 · 1.200 Antworten",
+                                                                  "Runde 2 · 40 Antworten · läuft noch"]
+    end
+
+    it "counts a single answer in the singular" do
+      comparison["rounds"][0]["responses_total"] = 1
+
+      expect(rounds[:legend].first[:text]).to eq "Runde 1 · 01.10.2026 – 14.10.2026 · 1 Antwort"
     end
 
     it "leaves out the period of a malformed date" do
       comparison["rounds"][0]["period"] = ["gestern", 42]
 
-      expect(rounds[:legend].first[:text]).to eq "Runde 1 · 1.200 Teilnehmende"
+      expect(rounds[:legend].first[:text]).to eq "Runde 1 · 1.200 Antworten"
     end
 
     it "gives each option one bar per round with the percent as width and the delta in Pp" do
@@ -546,7 +552,7 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
 
         text = helper.mitmachbox_evaluation_rounds(hostile)
 
-        expect(text[:legend].first[:text]).to eq "Runde 0 · 01.10.2026 – 14.10.2026 · 0 Teilnehmende"
+        expect(text[:legend].first[:text]).to eq "Runde 0 · 01.10.2026 – 14.10.2026 · 0 Antworten"
         expect(text[:questions].first[:meta]).to eq ["Runde 0: n = 0", "Runde 0: n = 0 · nur Tendenz"]
         expect(text[:questions].first[:options].first[:bars].map { |bar| [bar[:stat], bar[:width], bar[:delta]] })
           .to eq [["–", 0, nil], ["–", 0, nil]]
@@ -580,7 +586,7 @@ describe Adm::Projekts::MitmachboxEvaluationHelper do
       I18n.with_locale(:en) do
         text = helper.mitmachbox_evaluation_rounds(comparison)
 
-        expect(text[:legend].first[:text]).to eq "Round 1 · 01.10.2026 – 14.10.2026 · 1,200 participants"
+        expect(text[:legend].first[:text]).to eq "Round 1 · 01.10.2026 – 14.10.2026 · 1,200 responses"
         expect(text[:questions][1][:meta].last).to eq "Round 2: n = 40 · mean 3.4"
         expect(text[:questions][0][:options].first[:bars].last[:delta]).to eq "+8 pp"
       end

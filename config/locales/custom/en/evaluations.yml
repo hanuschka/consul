@@ -283,8 +283,11 @@ en:
               too_many: "%{max} cross tabs are already pinned."
             rounds:
               lead: Compared are the questions that were worded exactly the same in every round. The change is given in percentage points (pp) against the last round with this question.
-              legend: "Round %{n} · %{period} · %{participants} participants"
-              legend_without_period: "Round %{n} · %{participants} participants"
+              legend: "Round %{n} · %{period} · %{responses}"
+              legend_without_period: "Round %{n} · %{responses}"
+              responses:
+                one: 1 response
+                other: "%{number} responses"
               running: " · still running"
               round: "Round %{n}"
               meta: "Round %{n}: n = %{answered}"
@@ -293,7 +296,7 @@ en:
               multiple: Multiple choice, percentages per participant
               delta: "%{sign}%{n} pp"
               no_percent: "–"
-              small_foot: "Tendency only: fewer than 10 people answered this question in this round."
+              small_foot: "Tendency only (pale bars): fewer than 10 people answered this question in this round."
               not_compared:
                 one: "Not compared: 1 question that exists in this round only"
                 other: "Not compared: %{n} questions that exist in this round only"

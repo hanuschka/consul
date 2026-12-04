@@ -325,12 +325,13 @@ module Adm::Projekts::MitmachboxEvaluationHelper
       value.is_a?(Numeric) || value.is_a?(String) ? value.to_i : 0
     end
 
-    # "Runde 2 · 01.11.2026 – 14.11.2026 · 40 Teilnehmende · läuft noch"
+    # "Runde 2 · 01.11.2026 – 14.11.2026 · 40 Antworten · läuft noch"
     def mitmachbox_rounds_legend(round, current:)
       scope = ROUNDS_SCOPE
       period = mitmachbox_rounds_period(round["period"])
+      responses = mitmachbox_rounds_integer(round["responses_total"])
       args = { n: mitmachbox_rounds_integer(round["round_number"]),
-              participants: mitmachbox_number(mitmachbox_rounds_integer(round["responses_total"])) }
+               responses: t("#{scope}.responses", count: responses, number: mitmachbox_number(responses)) }
       text = period ? t("#{scope}.legend", **args, period: period) : t("#{scope}.legend_without_period", **args)
       text += t("#{scope}.running") if round["running"] == true
 

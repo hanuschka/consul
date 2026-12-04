@@ -44,6 +44,7 @@ describe "Adm Mitmachbox comparison locks", type: :request do
   let(:note) { I18n.t("adm.projekts.phases.mitmachbox_questions.comparison_locked.note") }
   let(:badge) { I18n.t("adm.projekts.phases.mitmachbox_questions.comparison_locked.badge") }
   let(:delete_note) { I18n.t("adm.projekts.phases.mitmachbox_questions.comparison_locked.delete_note") }
+  let(:list_note) { I18n.t("adm.projekts.phases.mitmachbox_questions.comparison_locked.list_note") }
 
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
@@ -92,6 +93,22 @@ describe "Adm Mitmachbox comparison locks", type: :request do
       expect(row_for(page, "Kommen Sie wieder?")).not_to have_css(".kern-badge", text: badge)
       expect(row_for(page, "Wie alt sind Sie?")).not_to have_css(".kern-badge", text: badge)
       expect(page).to have_css(".kern-badge", text: badge, count: 2)
+    end
+
+    it "explains the comparison questions once above the table, readable without hovering" do
+      page = page_for(questions_tab)
+
+      expect(page).to have_css("[data-mitmachbox-comparison-note]", text: list_note, count: 1)
+      expect(I18n.t("adm.projekts.phases.mitmachbox_questions.comparison_locked.list_note", locale: :de))
+        .to start_with "Vergleichsfragen: Text und Antworten bleiben gleich"
+    end
+
+    context "without comparison questions" do
+      let(:questions) { super().map { |question| question.merge("comparison_locked" => false) } }
+
+      it "has no such sentence" do
+        expect(page_for(questions_tab)).not_to have_css("[data-mitmachbox-comparison-note]")
+      end
     end
 
     it "escapes the prompt of a comparison question" do

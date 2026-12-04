@@ -352,8 +352,8 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
     it "has one legend line per round with the period and the running mark" do
       legend = block.all(".mitmachbox-rounds__legend li").map { |entry| entry.text.squish }
 
-      expect(legend).to eq ["Runde 1 · 01.10.2026 – 14.10.2026 · 30 Teilnehmende",
-                            "Runde 2 · 01.11.2026 · 40 Teilnehmende · läuft noch"]
+      expect(legend).to eq ["Runde 1 · 01.10.2026 – 14.10.2026 · 30 Antworten",
+                            "Runde 2 · 01.11.2026 · 40 Antworten · läuft noch"]
     end
 
     it "shows each question with its prompt" do
@@ -395,7 +395,8 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
     end
 
     it "shows the foot for a small group and the not compared line" do
-      expect(block).to have_text "Nur Tendenz: In dieser Runde haben weniger als 10 Personen die Frage beantwortet."
+      expect(block).to have_text "Nur Tendenz (blasse Balken): In dieser Runde haben " \
+                                 "weniger als 10 Personen die Frage beantwortet."
       expect(block).to have_text "Nicht verglichen: 2 Fragen, die es nur in dieser Runde gibt"
     end
 

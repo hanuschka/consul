@@ -82,6 +82,7 @@ en:
             badge: Comparison question
             note: "Comparison question: its text and answers stay the same so the rounds can be compared. To reword it, delete the question and create it again; it is then no longer compared."
             delete_note: The question then permanently drops out of the comparison of the rounds.
+            list_note: "Comparison questions: text and answers stay the same so that the rounds can be compared. To reword one, delete the question and create it again; it is then no longer compared."
             changed: "These comparison questions differ from another round: %{questions}. To publish, delete these questions; they are then no longer compared."
             changed_unnamed: "Some questions can no longer be compared with earlier rounds because their text or answers were changed. Please check the comparison questions."
         mitmachbox_insights:
@@ -173,6 +174,9 @@ en:
           responses_count:
             one: "%{count} response"
             other: "%{count} responses"
+          responses_current:
+            one: ", %{count} of them on the current questions"
+            other: ", %{count} of them on the current questions"
           status_badges:
             open: Open
             closed: Closed

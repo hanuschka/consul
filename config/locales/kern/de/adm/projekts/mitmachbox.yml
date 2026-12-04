@@ -82,6 +82,7 @@ de:
             badge: Vergleichsfrage
             note: "Vergleichsfrage: Text und Antworten bleiben gleich, damit sich die Runden vergleichen lassen. Zum Umformulieren die Frage löschen und neu anlegen, sie wird dann nicht mehr verglichen."
             delete_note: Die Frage fällt dann dauerhaft aus dem Vergleich der Runden.
+            list_note: "Vergleichsfragen: Text und Antworten bleiben gleich, damit sich die Runden vergleichen lassen. Zum Umformulieren eine Frage löschen und neu anlegen, sie wird dann nicht mehr verglichen."
             changed: "Diese Vergleichsfragen weichen von einer anderen Runde ab: %{questions}. Zum Veröffentlichen diese Fragen löschen, sie werden dann nicht mehr verglichen."
             changed_unnamed: "Einige Fragen lassen sich nicht mehr mit früheren Runden vergleichen, weil Text oder Antworten geändert wurden. Bitte prüfen Sie die Vergleichsfragen."
         mitmachbox_insights:
@@ -173,6 +174,9 @@ de:
           responses_count:
             one: "%{count} Antwort"
             other: "%{count} Antworten"
+          responses_current:
+            one: ", davon %{count} auf die aktuellen Fragen"
+            other: ", davon %{count} auf die aktuellen Fragen"
           status_badges:
             open: Geöffnet
             closed: Geschlossen

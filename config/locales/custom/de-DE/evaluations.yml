@@ -286,8 +286,11 @@ de:
               too_many: "Es sind schon %{max} Kreuztabellen angeheftet."
             rounds:
               lead: Verglichen werden die Fragen, die in jeder Runde wörtlich gleich gestellt wurden. Die Veränderung steht in Prozentpunkten (Pp) gegenüber der letzten Runde mit dieser Frage.
-              legend: "Runde %{n} · %{period} · %{participants} Teilnehmende"
-              legend_without_period: "Runde %{n} · %{participants} Teilnehmende"
+              legend: "Runde %{n} · %{period} · %{responses}"
+              legend_without_period: "Runde %{n} · %{responses}"
+              responses:
+                one: 1 Antwort
+                other: "%{number} Antworten"
               running: " · läuft noch"
               round: "Runde %{n}"
               meta: "Runde %{n}: n = %{answered}"
@@ -296,7 +299,7 @@ de:
               multiple: Mehrfachauswahl, Prozente je Teilnehmende
               delta: "%{sign}%{n} Pp"
               no_percent: "–"
-              small_foot: "Nur Tendenz: In dieser Runde haben weniger als 10 Personen die Frage beantwortet."
+              small_foot: "Nur Tendenz (blasse Balken): In dieser Runde haben weniger als 10 Personen die Frage beantwortet."
               not_compared:
                 one: "Nicht verglichen: 1 Frage, die es nur in dieser Runde gibt"
                 other: "Nicht verglichen: %{n} Fragen, die es nur in dieser Runde gibt"

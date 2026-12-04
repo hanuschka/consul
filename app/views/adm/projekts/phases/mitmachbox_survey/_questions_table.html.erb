@@ -5,6 +5,11 @@
 
 <%# Laid out like the question list on the Mitmachbox platform: one row per question with its
     answers and where each answer leads; a question with a display condition is indented. %>
+<% if questions.any? { |question| question["comparison_locked"] == true } %>
+  <p class="kern-body kern-body--small mb-3" data-mitmachbox-comparison-note>
+    <%= t("adm.projekts.phases.mitmachbox_questions.comparison_locked.list_note") %>
+  </p>
+<% end %>
 <div class="kern-table-responsive mb-5" tabindex="0">
   <table class="kern-table">
     <thead class="kern-table__head">

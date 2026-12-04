@@ -10,6 +10,11 @@
 <% badge_variants = { "open" => "kern-badge--success", "closed" => "kern-badge--warning", "draft" => "kern-badge--info" } %>
 <% badge_icons = { "open" => "radio_button_checked", "closed" => "pause_circle", "draft" => "radio_button_unchecked", "archived" => "inventory_2" } %>
 <% responses = t("#{scope}.responses_count", count: @survey["responses_count"].to_i) %>
+<%# All versions count in responses_count; the answers on the questions as they are now can be fewer. %>
+<% current_responses = @survey["current_version_responses_count"] %>
+<% if current_responses.is_a?(Integer) && current_responses != @survey["responses_count"].to_i %>
+  <% responses += t("#{scope}.responses_current", count: current_responses) %>
+<% end %>
 <% lifecycle_action = state == "open" || (state.in?(%w[draft closed]) && !planned) %>
 
 <% format_date = ->(iso) { iso.present? ? l(Date.parse(iso), format: :date_only) : nil } %>

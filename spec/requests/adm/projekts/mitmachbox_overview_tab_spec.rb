@@ -174,6 +174,32 @@ describe "Adm Mitmachbox overview tab", type: :request do
       end
     end
 
+    context "with answers on earlier versions of the questions" do
+      let(:survey_extras) { { "responses_count" => 6, "current_version_responses_count" => 1 } }
+
+      it "names the answers on the current questions next to all answers" do
+        badge = "#{t_tab("status_badges.open")} · #{t_tab("responses_count", count: 6)}" \
+                "#{t_tab("responses_current", count: 1)}"
+
+        expect(tab).to have_css("[data-mitmachbox-status] .kern-badge", text: badge)
+      end
+    end
+
+    context "with all answers on the current questions" do
+      let(:survey_extras) { { "responses_count" => 6, "current_version_responses_count" => 6 } }
+
+      it "names the count once" do
+        expect(tab).to have_css("[data-mitmachbox-status] .kern-badge",
+                                text: t_tab("responses_count", count: 6))
+        expect(tab).not_to have_text(t_tab("responses_current", count: 6))
+      end
+    end
+
+    it "says in German how many answers are on the current questions" do
+      expect(I18n.t("adm.projekts.phases.mitmachbox_survey.responses_current", count: 1, locale: :de))
+        .to eq ", davon 1 auf die aktuellen Fragen"
+    end
+
     it "counts German answers in singular and plural" do
       expect(I18n.t("adm.projekts.phases.mitmachbox_survey.responses_count", count: 1, locale: :de)).to eq "1 Antwort"
       expect(I18n.t("adm.projekts.phases.mitmachbox_survey.responses_count", count: 2, locale: :de)).to eq "2 Antworten"

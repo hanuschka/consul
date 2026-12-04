@@ -1,6 +1,6 @@
-// Sidebar of the homepage and of landing pages (aside.home-sidebar): calm cards without a
-// coloured tile behind the symbol. The card itself (Shared::SidebarCardComponent) is shared
-// with the projekt pages and keeps its own file.
+// Sidebar of the homepage and of landing pages (aside.home-sidebar): only what the cards of
+// the home page hold. The card itself (form A: line, title, symbol, padding) comes from
+// shared/sidebar_card.scss, the same on every page.
 
 $home-sidebar-ink: var(--dt-ink, #1b1f24);
 $home-sidebar-muted: var(--dt-muted, #5b6470);
@@ -10,39 +10,6 @@ $home-sidebar-soft: var(--dt-soft, #f5f6f8);
 $home-sidebar-brand: var(--brand-color, #004a83);
 
 body.custom-new-design .home-sidebar {
-  .sidebar-card {
-    margin-bottom: 14px;
-    border: 1px solid $home-sidebar-line;
-    border-radius: 14px;
-    box-shadow: none;
-
-    &:hover {
-      box-shadow: none;
-    }
-  }
-
-  .sidebar-card--title {
-    padding: 16px 20px 12px;
-    color: $home-sidebar-ink;
-    font-size: 17px !important;
-    font-weight: 700;
-
-    .sidebar--icon {
-      width: auto;
-      height: auto;
-      margin-right: 9px;
-      background: none;
-      color: $home-sidebar-muted;
-      font-size: 15px;
-    }
-  }
-
-  .sidebar-card--section {
-    padding-right: 20px;
-    padding-bottom: 18px;
-    padding-left: 20px;
-  }
-
   // ---------- Users: light circles in the colour of the platform ----------
   .homepage-users-list {
     display: flex;

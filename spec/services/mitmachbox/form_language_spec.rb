@@ -94,4 +94,26 @@ describe Mitmachbox::FormLanguage do
       expect(described_class.text(german, "de")).to eq("Nutzen Sie die Bibliothek?")
     end
   end
+
+  describe ".ui_text" do
+    let(:ui_texts) do
+      { "tr" => { "progress" => "Soru %d / %d", "progress_open" => "Soru %d", "next" => "Sonraki soru",
+                  "blank" => " " },
+        "de" => { "next" => "Nächste Frage" } }
+    end
+
+    it "takes the box's text of the language, with the form's placeholders" do
+      expect(described_class.ui_text(ui_texts, "tr", "next")).to eq("Sonraki soru")
+      expect(described_class.ui_text(ui_texts, "tr", "progress")).to eq("Soru {current} / {total}")
+      expect(described_class.ui_text(ui_texts, "tr", "progress_open")).to eq("Soru {current}")
+    end
+
+    it "leaves German, a missing language, a missing or blank text to the form's own" do
+      expect(described_class.ui_text(ui_texts, "de", "next")).to be_nil
+      expect(described_class.ui_text(ui_texts, "uk", "next")).to be_nil
+      expect(described_class.ui_text(ui_texts, "tr", "last")).to be_nil
+      expect(described_class.ui_text(ui_texts, "tr", "blank")).to be_nil
+      expect(described_class.ui_text(nil, "tr", "next")).to be_nil
+    end
+  end
 end

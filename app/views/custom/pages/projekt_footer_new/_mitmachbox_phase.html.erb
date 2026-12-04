@@ -67,6 +67,13 @@
         <% draft_texts = @mitmachbox_draft&.dig("texts") || {} %>
 
         <% form_language = @mitmachbox_language || Mitmachbox::FormLanguage::GERMAN %>
+        <%# The form's step texts in the survey language, from the box's screen texts; German and
+            a text the language lacks stay the form's own (lang only on a borrowed text). %>
+        <% step_text = lambda do |box_key, own_key|
+             text = Mitmachbox::FormLanguage.ui_text(@mitmachbox_survey["ui_texts"], form_language, box_key)
+             [text || t("custom.projekt_phases.mitmachbox_phase.#{own_key}"),
+              (Mitmachbox::FormLanguage.html_lang(form_language) if text)]
+           end %>
         <% extra_languages = @mitmachbox_survey["languages"] || [] %>
         <%# The drawn box has five answer keys; a question with more options can only be answered
             in the form. %>
@@ -130,9 +137,11 @@
                       class: "mitmachbox-survey-form js-mitmachbox-survey-form" do %>
           <%= hidden_field_tag :language, form_language, id: nil %>
           <div class="mitmachbox-survey-progress js-mitmachbox-progress" hidden>
-            <p class="mitmachbox-survey-progress-label js-mitmachbox-progress-label" aria-live="polite"
-               data-template="<%= t("custom.projekt_phases.mitmachbox_phase.progress") %>"
-               data-template-open="<%= t("custom.projekt_phases.mitmachbox_phase.progress_open") %>"></p>
+            <% progress_text, progress_lang = step_text.call("progress", "progress") %>
+            <%= tag.p class: "mitmachbox-survey-progress-label js-mitmachbox-progress-label",
+                      aria: { live: "polite" }, lang: progress_lang,
+                      data: { template: progress_text,
+                              template_open: step_text.call("progress_open", "progress_open").first } %>
             <div class="progress question-wizard--progress">
               <span class="meter js-mitmachbox-progress-bar"></span>
             </div>
@@ -233,20 +242,22 @@
             </div>
           <% end %>
 
-          <p class="mitmachbox-survey-error js-mitmachbox-error" role="alert" hidden
-             data-message="<%= t("custom.projekt_phases.mitmachbox_phase.select_answer") %>"></p>
+          <% required_text, required_lang = step_text.call("required", "select_answer") %>
+          <%= tag.p class: "mitmachbox-survey-error js-mitmachbox-error", role: "alert", hidden: true,
+                    lang: required_lang, data: { message: required_text } %>
 
           <div class="actions mitmachbox-survey-actions">
             <button type="button" class="button hollow js-mitmachbox-prev" hidden>
               <%= t("custom.projekt_phases.mitmachbox_phase.prev_question") %>
             </button>
 
-            <button type="button" class="button js-mitmachbox-next" hidden>
-              <%= t("custom.projekt_phases.mitmachbox_phase.next_question") %>
-            </button>
+            <% next_text, next_lang = step_text.call("next", "next_question") %>
+            <%= tag.button next_text, type: "button", class: "button js-mitmachbox-next", hidden: true,
+                           lang: next_lang %>
 
-            <%= submit_tag t("custom.projekt_phases.mitmachbox_phase.submit_button"),
-                  class: "button js-mitmachbox-submit", disabled: !survey_open %>
+            <% submit_text, submit_lang = step_text.call("last", "submit_button") %>
+            <%= submit_tag submit_text, class: "button js-mitmachbox-submit", disabled: !survey_open,
+                                        lang: submit_lang %>
           </div>
         <% end %>
       <% end %>

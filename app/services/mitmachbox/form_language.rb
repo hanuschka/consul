@@ -49,6 +49,19 @@ class Mitmachbox::FormLanguage
     entry["text"].presence
   end
 
+  # The box's screen text (ui_texts[lang][key], e.g. progress, next, last,
+  # required) for the form in a language other than German, its %d turned
+  # into the form's {current} and {total}; nil where the form keeps its own.
+  def self.ui_text(ui_texts, lang, key)
+    return if lang.to_s == GERMAN || !ui_texts.is_a?(Hash)
+
+    text = ui_texts.dig(lang.to_s, key.to_s)
+    return if text.blank?
+
+    placeholders = %w[{current} {total}].each
+    text.gsub("%d") { placeholders.next }
+  end
+
   # The platform shows "Maschinell übersetzt" for every language but German
   # and Leichte Sprache (showsMachineNote in languages.ts).
   def self.machine_note?(lang)

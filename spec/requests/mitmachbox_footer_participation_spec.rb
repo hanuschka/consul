@@ -1197,6 +1197,41 @@ describe "Answering a Mitmachbox survey from the projekt footer", type: :request
       expect(orders.uniq.size).to eq(1)
       expect(orders.first.first).not_to eq([1, 2, 3, 4])
     end
+
+    context "with the box's texts of the language" do
+      before do
+        survey["ui_texts"] = {
+          "tr" => { "progress" => "Soru %d / %d", "progress_open" => "Soru %d", "next" => "Sonraki soru",
+                    "last" => "Bitir", "required" => "Lütfen bir cevap seçin" }
+        }
+      end
+
+      it "steps through the form with them" do
+        page = footer_page(mitmachbox_lang: "tr")
+
+        label = page.at_css(".js-mitmachbox-progress-label")
+        expect(label["data-template"]).to eq("Soru {current} / {total}")
+        expect(label["data-template-open"]).to eq("Soru {current}")
+        expect(label["lang"]).to eq("tr")
+        expect(page.at_css(".js-mitmachbox-next").text.strip).to eq("Sonraki soru")
+        expect(page.at_css(".js-mitmachbox-next")["lang"]).to eq("tr")
+        expect(page.at_css(".js-mitmachbox-submit")["value"]).to eq("Bitir")
+        expect(page.at_css(".js-mitmachbox-error")["data-message"]).to eq("Lütfen bir cevap seçin")
+      end
+
+      it "keeps the form's own texts in German and where the language lacks one" do
+        survey["ui_texts"]["tr"].delete("next")
+
+        german = footer_page
+        turkish = footer_page(mitmachbox_lang: "tr")
+
+        expect(german.at_css(".js-mitmachbox-progress-label")["data-template"]).to eq(phase_t("progress"))
+        expect(german.at_css(".js-mitmachbox-submit")["value"]).to eq(phase_t("submit_button"))
+        expect(german.at_css(".js-mitmachbox-next")["lang"]).to be_nil
+        expect(turkish.at_css(".js-mitmachbox-next").text.strip).to eq(phase_t("next_question"))
+        expect(turkish.at_css(".js-mitmachbox-next")["lang"]).to be_nil
+      end
+    end
   end
 
   describe "the answers in the log" do

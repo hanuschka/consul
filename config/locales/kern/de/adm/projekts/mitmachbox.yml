@@ -590,7 +590,7 @@ de:
               storniert: storniert
       mitmachbox:
         sync_failed: "Gespeichert. Die Mitmachbox-Plattform wurde nicht aktualisiert: %{message}"
-        sync_foreign_project: "Gespeichert. Die Umfrage gehört auf der Mitmachbox-Plattform zu einem anderen Projekt; Titel und Laufzeit wurden dort nicht geändert."
+        sync_foreign_project: "Gespeichert. Titel und Laufzeit gelten nur hier in Consul: Die Umfrage liegt auf der Mitmachbox-Plattform inzwischen in einem anderen Projekt und wurde dort nicht geändert."
         survey:
           created: Die Umfrage wurde angelegt.
           state_changed: "Der Status der Umfrage wurde geändert: %{state}."

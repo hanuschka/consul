@@ -588,7 +588,7 @@ en:
               storniert: cancelled
       mitmachbox:
         sync_failed: "Saved. The Mitmachbox platform was not updated: %{message}"
-        sync_foreign_project: "Saved. On the Mitmachbox platform the survey belongs to another project; its title and run dates were not changed there."
+        sync_foreign_project: "Saved. The title and run dates apply here in Consul only: on the Mitmachbox platform the survey now sits in another project and was not changed there."
         survey:
           created: The survey has been created.
           state_changed: "The survey status has been changed: %{state}."

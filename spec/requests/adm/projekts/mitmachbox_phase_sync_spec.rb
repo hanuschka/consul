@@ -2,8 +2,8 @@ require "rails_helper"
 
 describe "Adm Mitmachbox phase sync", type: :request do
   let(:foreign_project_notice) do
-    "Gespeichert. Die Umfrage gehört auf der Mitmachbox-Plattform zu einem anderen " \
-      "Projekt; Titel und Laufzeit wurden dort nicht geändert."
+    "Gespeichert. Titel und Laufzeit gelten nur hier in Consul: Die Umfrage liegt auf der " \
+      "Mitmachbox-Plattform inzwischen in einem anderen Projekt und wurde dort nicht geändert."
   end
 
   let(:admin) { create(:administrator).user }

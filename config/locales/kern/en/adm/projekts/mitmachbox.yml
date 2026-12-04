@@ -283,7 +283,7 @@ en:
           option_label: Option
           source_device_label: Mitmachbox
           source_web_label: Online
-          export_button: Download as CSV
+          export_button: All answers as CSV
           empty_title: No results yet
           empty_text: No responses to the published questions yet.
           empty_no_answers: There are no responses to the current questions yet. Responses to earlier versions of the questions are in the CSV export.
@@ -302,7 +302,9 @@ en:
             reset: Reset filter
             basis_confirmed: "Confirmed only (%{n})"
             basis_all: "All votes (%{n})"
-            basis_project: As set in the project
+            basis_project: As set in the overview
+            basis_project_all: As set in the overview (all votes)
+            basis_project_confirmed: As set in the overview (confirmed only)
             channel_all: All locations and online
             language_all: All languages
             channel_web: "Online · %{answers}"
@@ -355,6 +357,8 @@ en:
           questions:
             title: 'Answers per question'
             hint: 'Per question the spread of the answers, split into Mitmachbox and online. Answers people wrote themselves sit folded under the question.'
+            crosstabs_html: 'How a question splits by place or by another question is shown in the %{link}.'
+            crosstabs_link: 'cross tabs of the evaluation'
           downloads:
             title: 'Download'
             hint: 'The results as files to work with.'
@@ -380,6 +384,7 @@ en:
             toggle: 'Read and moderate own answers'
             hint: 'What participants wrote themselves. Hidden texts stay here and in the export, but are left out of the report, the word cloud, the topics and the AI analysis.'
             title: "Free-text answers (%{n})"
+            title_hidden: "Free-text answers (%{visible} visible, %{hidden} hidden)"
             meta: "%{place} · %{time}"
             meta_hidden: "%{place} · %{time} · hidden"
             place_web: online
@@ -389,7 +394,7 @@ en:
             delete: Delete
             more: Load more
             delete_confirm: Delete this answer permanently?
-            export_button: Free-text answers (CSV)
+            export_button: Free-text answers as CSV
             load_failed: The answers could not be loaded.
             change_failed: The answer could not be changed.
             delete_failed: The answer could not be deleted.

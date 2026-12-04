@@ -10,7 +10,7 @@
 
   <% fields = [] %>
   <% if mitmachbox_show_basis_filter?(results, filter) %>
-    <% fields << [:basis, "mitmachbox-results-basis", t(".basis_label"), mitmachbox_basis_options(results), filter.basis.to_s] %>
+    <% fields << [:basis, "mitmachbox-results-basis", t(".basis_label"), mitmachbox_basis_options(results, filter), filter.basis.to_s] %>
   <% end %>
   <% if mitmachbox_show_channel_filter?(results) %>
     <% fields << [:channel, "mitmachbox-results-channel", t(".channel_label"), mitmachbox_channel_options(results, filter), filter.channel.to_s] %>

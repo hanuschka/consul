@@ -194,7 +194,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
     it "links the CSV export of the results" do
       page = render_section
 
-      expect(page).to have_css("a[href='#{export_path}']", text: "Als CSV herunterladen")
+      expect(page).to have_css("a[href='#{export_path}']", text: "Alle Antworten als CSV")
     end
   end
 
@@ -204,7 +204,7 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
 
       expect(page).not_to have_css("a[href='#{export_path}']")
       expect(page).not_to have_css("a[href*='mitmachbox_results']")
-      expect(page).not_to have_text "Als CSV herunterladen"
+      expect(page).not_to have_text "Alle Antworten als CSV"
     end
 
     it "shows no export link even in the KPI block" do

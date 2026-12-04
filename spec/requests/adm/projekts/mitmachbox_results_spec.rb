@@ -205,6 +205,16 @@ describe "Adm Mitmachbox results tab", type: :request do
     end
   end
 
+  describe "the way to the cross tabs" do
+    it "points from the questions to the cross tabs of the phase in the evaluation" do
+      section = tab.find("#mitmachbox-results-questions")
+      href = evaluation_phase_adm_projekts_projekt_path(projekt_phase.projekt, projekt_phase.id,
+                                                        anchor: "mitmachbox-crosstabs-#{projekt_phase.id}")
+
+      expect(section).to have_link "Kreuztabellen in der Auswertung", href: href
+    end
+  end
+
   describe "few answers" do
     let(:responses_total) { 29 }
 
@@ -258,14 +268,16 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(page).to have_select(t_res("filters.language_label"),
                                   options: ["Alle Sprachen", "Deutsch · 30 Antworten", "Türkisch · 10 Antworten"])
       expect(page).to have_select(t_res("filters.basis_label"),
-                                  options: ["Wie im Projekt eingestellt", "Alle Stimmen (40)", "Nur bestätigte (12)"])
+                                  options: ["Wie im Überblick eingestellt (alle Stimmen)", "Alle Stimmen (40)",
+                                            "Nur bestätigte (12)"])
     end
 
     it "offers the project's own rule, all votes and confirmed votes, and selects the project's rule without a filter" do
       select = tab.find("select#mitmachbox-results-basis")
 
       expect(select.all("option").map { |option| [option[:value], option.text] })
-        .to eq [["", "Wie im Projekt eingestellt"], ["all", "Alle Stimmen (40)"], ["confirmed", "Nur bestätigte (12)"]]
+        .to eq [["", "Wie im Überblick eingestellt (alle Stimmen)"], ["all", "Alle Stimmen (40)"],
+                ["confirmed", "Nur bestätigte (12)"]]
       expect(select.find("option[selected]").value).to eq ""
     end
 
@@ -383,10 +395,18 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(tab("basis=all")).to have_select(t_res("filters.basis_label"), selected: "Alle Stimmen (40)")
 
       allow(results_resource).to receive(:find).and_return(unconfirmed.merge("basis" => "confirmed"))
-      expect(tab).to have_select(t_res("filters.basis_label"), selected: "Wie im Projekt eingestellt")
+      expect(tab).to have_select(t_res("filters.basis_label"),
+                                 selected: "Wie im Überblick eingestellt (nur bestätigte)")
 
       allow(results_resource).to receive(:find).and_return(results)
       expect(tab).to have_select(t_res("filters.basis_label"))
+    end
+
+    it "shows no basis select while every vote is confirmed" do
+      allow(results_resource).to receive(:find)
+        .and_return(results.merge("confirmation_counts" => { "all" => 40, "confirmed" => 40 }))
+
+      expect(tab).not_to have_select(t_res("filters.basis_label"))
     end
 
     it "shows no filter bar when no select applies" do
@@ -1239,7 +1259,15 @@ describe "Adm Mitmachbox results tab", type: :request do
       expect(query_of(tab.find("turbo-frame#mitmachbox-open-answers-14", visible: :all)[:src])).to eq("question_id" => "14")
     end
 
-    it "offers the button Eigene Antworten (CSV) only when a question has an open answer option" do
+    it "names both downloads the same way" do
+      downloads = tab.find("#mitmachbox-results-downloads")
+
+      answers_path = mitmachbox_results_export_adm_projekts_phase_path(projekt_phase)
+      expect(downloads).to have_css("a[href='#{answers_path}']", text: "Alle Antworten als CSV")
+      expect(downloads).to have_css("a[href='#{export_path}']", text: "Eigene Antworten als CSV")
+    end
+
+    it "offers the button for the free texts only when a question has an open answer option" do
       page = tab
       expect(page.find("#mitmachbox-results-downloads")).to have_css("a[href='#{export_path}']", text: t_res("open_answers.export_button"))
 

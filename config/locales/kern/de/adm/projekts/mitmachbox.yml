@@ -285,7 +285,7 @@ de:
           option_label: Antwortoption
           source_device_label: Mitmachbox
           source_web_label: Online
-          export_button: Als CSV herunterladen
+          export_button: Alle Antworten als CSV
           empty_title: Noch keine Ergebnisse
           empty_text: Noch keine Antworten zu den veröffentlichten Fragen.
           empty_no_answers: Zu den aktuellen Fragen liegen noch keine Antworten vor. Antworten auf frühere Fassungen der Fragen stehen im CSV-Export.
@@ -304,7 +304,9 @@ de:
             reset: Filter zurücksetzen
             basis_confirmed: "Nur bestätigte (%{n})"
             basis_all: "Alle Stimmen (%{n})"
-            basis_project: Wie im Projekt eingestellt
+            basis_project: Wie im Überblick eingestellt
+            basis_project_all: Wie im Überblick eingestellt (alle Stimmen)
+            basis_project_confirmed: Wie im Überblick eingestellt (nur bestätigte)
             channel_all: Allen Standorten und online
             language_all: Alle Sprachen
             channel_web: "Online · %{answers}"
@@ -357,6 +359,8 @@ de:
           questions:
             title: 'Antworten je Frage'
             hint: 'Je Frage die Verteilung der Antworten, getrennt nach Mitmachbox und online. Frei geschriebene Antworten stehen eingeklappt unter der Frage.'
+            crosstabs_html: 'Wie eine Frage nach Erhebungsort oder nach einer anderen Frage ausfällt, zeigen die %{link}.'
+            crosstabs_link: 'Kreuztabellen in der Auswertung'
           downloads:
             title: 'Herunterladen'
             hint: 'Die Ergebnisse als Dateien zum Weiterarbeiten.'
@@ -382,6 +386,7 @@ de:
             toggle: 'Eigene Antworten lesen und moderieren'
             hint: 'Was Teilnehmende selbst geschrieben haben. Ausgeblendete Texte bleiben hier und im Export, fehlen aber im Bericht, in der Wortwolke, in den Themen und in der KI-Auswertung.'
             title: "Eigene Antworten (%{n})"
+            title_hidden: "Eigene Antworten (%{visible} sichtbar, %{hidden} ausgeblendet)"
             meta: "%{place} · %{time}"
             meta_hidden: "%{place} · %{time} · ausgeblendet"
             place_web: online
@@ -391,7 +396,7 @@ de:
             delete: Löschen
             more: Mehr laden
             delete_confirm: Diese Antwort endgültig löschen?
-            export_button: Eigene Antworten (CSV)
+            export_button: Eigene Antworten als CSV
             load_failed: Die Antworten konnten nicht geladen werden.
             change_failed: Die Antwort konnte nicht geändert werden.
             delete_failed: Die Antwort konnte nicht gelöscht werden.

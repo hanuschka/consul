@@ -1,4 +1,4 @@
-<%# The picker of the admin page: a question and a feature, the preview in a frame below, where the admin pins the table. kern selects in one row like the filters of the tab "Ergebnisse". Locals: phase_id, report, results, max (the platform's limit). %>
+<%# The picker of the admin page: a question and a feature, the preview in a frame below, where the admin pins the table. kern selects in one row like the filters of the tab "Ergebnisse". The feature list leaves out the chosen question (Stimulus; without it the platform answers the pair as it does today). Locals: phase_id, report, results, max (the platform's limit). %>
 <% scope = "adm.projekts.projekts.evaluation.mitmachbox.crosstabs" %>
 <% frame_id = mitmachbox_crosstab_frame_id(phase_id) %>
 <% question_id = "mitmachbox-crosstab-question-#{phase_id.to_i}" %>
@@ -7,15 +7,18 @@
 <%= form_with url: mitmachbox_crosstab_adm_projekts_phase_path(phase_id),
       method: :get,
       class: "mmb-crosstab-picker d-flex flex-wrap align-items-end gap-3 mb-2",
-      data: { turbo_frame: frame_id } do %>
+      data: { turbo_frame: frame_id, controller: "adm--mitmachbox-crosstab-picker" } do %>
   <%= hidden_field_tag :return_to, request.path, id: nil %>
 
-  <% [[:question, question_id, t("#{scope}.question"), mitmachbox_crosstab_question_options(report, results)],
-      [:by, by_id, t("#{scope}.by"), mitmachbox_crosstab_by_options(report, results)]].each do |name, id, label, options| %>
+  <% picker = "adm--mitmachbox-crosstab-picker" %>
+  <% [[:question, question_id, t("#{scope}.question"), mitmachbox_crosstab_question_options(report, results),
+       { "#{picker}-target": "question", action: "change->#{picker}#update" }],
+      [:by, by_id, t("#{scope}.by"), mitmachbox_crosstab_by_options(report, results),
+       { "#{picker}-target": "by" }]].each do |name, id, label, options, data| %>
     <div style="min-width: 17rem;">
       <%= label_tag id, label, class: "kern-label" %>
       <div class="kern-form-input__select-wrapper">
-        <%= select_tag name, options_for_select(options), id: id, class: "kern-form-input__select" %>
+        <%= select_tag name, options_for_select(options), id: id, class: "kern-form-input__select", data: data %>
       </div>
     </div>
   <% end %>

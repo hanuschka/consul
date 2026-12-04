@@ -35,7 +35,11 @@ class Adm::Projekts::MitmachboxOpenAnswersController < Adm::Projekts::BaseContro
     listing = list_page(@page)
     @items = Array(listing["items"])
     @total = listing["total"].to_i
-    catch_up_missed_texts if request.format.turbo_stream?
+    if request.format.turbo_stream?
+      catch_up_missed_texts
+    else
+      @hidden = hidden_count(@items, @total)
+    end
   # Answered with status 200 and rendered inside the frame, so the frame shows
   # the fixed sentence of the failure instead of an error page. (Turbo 8 would
   # render a matching frame from an error response too, but a response without
@@ -56,7 +60,7 @@ class Adm::Projekts::MitmachboxOpenAnswersController < Adm::Projekts::BaseContro
     @notice = { text: t("#{I18N_SCOPE}.#{hidden ? 'hidden_done' : 'shown_done'}"), kind: :success }
 
     respond_to do |format|
-      format.turbo_stream
+      format.turbo_stream { @total, @hidden = current_counts }
       format.html { redirect_to results_tab_path, notice: @notice[:text] }
     end
   rescue Mitmachbox::NotFoundError
@@ -71,7 +75,7 @@ class Adm::Projekts::MitmachboxOpenAnswersController < Adm::Projekts::BaseContro
     @notice = { text: t("#{I18N_SCOPE}.deleted_done"), kind: :success }
 
     respond_to do |format|
-      format.turbo_stream { @total = current_total }
+      format.turbo_stream { @total, @hidden = current_counts }
       format.html { redirect_to results_tab_path, notice: @notice[:text] }
     end
   rescue Mitmachbox::NotFoundError
@@ -168,15 +172,38 @@ class Adm::Projekts::MitmachboxOpenAnswersController < Adm::Projekts::BaseContro
       listing = list_page(1)
       @items = Array(listing["items"])
       @total = listing["total"].to_i
+      @hidden = hidden_count(@items, @total)
       @reload = true
     end
 
-    # The count in the frame's title after a delete, or nil when the platform
-    # does not answer (the title then keeps its number).
-    def current_total
-      list_page(COUNT_ONLY_PAGE)["total"]&.to_i
+    # The counts in the frame's title after a write, all texts and the hidden
+    # ones, or nil when the platform does not answer (the title then keeps its
+    # numbers).
+    def current_counts
+      total = list_page(COUNT_ONLY_PAGE)["total"]&.to_i
+      return [nil, nil] if total.nil?
+
+      [total, total - visible_count]
+    rescue Mitmachbox::Error
+      [nil, nil]
+    end
+
+    # How many of the listed texts are hidden: from the page when it holds
+    # them all, otherwise all texts less one count of the visible ones; nil
+    # when the platform cannot say (the title then shows the plain count).
+    def hidden_count(items, total)
+      return items.count { |item| item["hidden"] } if items.size >= total
+
+      total - visible_count
     rescue Mitmachbox::Error
       nil
+    end
+
+    # The visible texts of the question under the same filter.
+    def visible_count
+      mitmachbox_client.open_answers.list(
+        survey_id, question_id: @question_id, page: COUNT_ONLY_PAGE, **@filter.open_answers_query
+      )["total"].to_i
     end
 
     # Another admin deleted the text meanwhile: the row goes, the figures are

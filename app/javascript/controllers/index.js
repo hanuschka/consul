@@ -323,6 +323,9 @@ application.register("adm--mitmachbox-order", AdmMitmachboxOrderController)
 import AdmMitmachboxLanguagesController from "./adm/mitmachbox_languages_controller"
 application.register("adm--mitmachbox-languages", AdmMitmachboxLanguagesController)
 
+import AdmMitmachboxCrosstabPickerController from "./adm/mitmachbox_crosstab_picker_controller"
+application.register("adm--mitmachbox-crosstab-picker", AdmMitmachboxCrosstabPickerController)
+
 import AdmMitmachboxSubmitGuardController from "./adm/mitmachbox_submit_guard_controller"
 application.register("adm--mitmachbox-submit-guard", AdmMitmachboxSubmitGuardController)
 

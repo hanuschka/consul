@@ -1,6 +1,6 @@
 <%# The content of a question's frame: title with the count, notice, list and the link to more. Rendered by the frame's page and, after too many deletes, by the stream that starts the frame again. Without a text the frame stays empty; a failure shows its sentence inside it. %>
 <% if @items.any? %>
-  <h4 id="<%= mitmachbox_open_answers_dom_id(@question_id, :title) %>" class="kern-label mb-2"><%= mitmachbox_open_answers_text("title", n: mitmachbox_number(@total)) %></h4>
+  <h4 id="<%= mitmachbox_open_answers_dom_id(@question_id, :title) %>" class="kern-label mb-2"><%= mitmachbox_open_answers_title(@total, @hidden) %></h4>
 <% end %>
 
 <%# One live region per notice: the sentence itself carries the role, this wrapper does not. %>

@@ -1,4 +1,5 @@
 require "rails_helper"
+require "mitmachbox/error"
 
 describe Adm::Projekts::MitmachboxResultsHelper do
   around { |example| I18n.with_locale(:de) { example.run } }
@@ -166,15 +167,22 @@ describe Adm::Projekts::MitmachboxResultsHelper do
   end
 
   describe "#mitmachbox_basis_options" do
-    it "offers the project's own rule first, then all votes and confirmed votes with their numbers" do
-      expect(helper.mitmachbox_basis_options(results)).to eq(
-        [["Wie im Projekt eingestellt", ""], ["Alle Stimmen (1.234)", "all"], ["Nur bestätigte (56)", "confirmed"]]
+    it "offers the rule set in the overview first, named, then all and confirmed votes with their numbers" do
+      expect(helper.mitmachbox_basis_options(results.merge("basis" => "all"), filter)).to eq(
+        [["Wie im Überblick eingestellt (alle Stimmen)", ""], ["Alle Stimmen (1.234)", "all"],
+         ["Nur bestätigte (56)", "confirmed"]]
       )
+      expect(helper.mitmachbox_basis_options(results.merge("basis" => "confirmed"), filter).first)
+        .to eq ["Wie im Überblick eingestellt (nur bestätigte)", ""]
     end
 
-    it "does not depend on the basis the platform reports" do
-      expect(helper.mitmachbox_basis_options(results.merge("basis" => "confirmed")))
-        .to eq helper.mitmachbox_basis_options(results)
+    it "does not name the rule under a basis filter, where the platform reports the filter" do
+      confirmed = results.merge("basis" => "confirmed")
+
+      expect(helper.mitmachbox_basis_options(confirmed, filter(basis: "confirmed")).first)
+        .to eq ["Wie im Überblick eingestellt", ""]
+      expect(helper.mitmachbox_basis_options(results.except("basis"), filter).first)
+        .to eq ["Wie im Überblick eingestellt", ""]
     end
   end
 
@@ -200,6 +208,14 @@ describe Adm::Projekts::MitmachboxResultsHelper do
       expect(helper.mitmachbox_show_basis_filter?(none, filter)).to be false
       expect(helper.mitmachbox_show_basis_filter?(none.merge("basis" => "confirmed"), filter)).to be true
       expect(helper.mitmachbox_show_basis_filter?(none, filter(basis: "all"))).to be true
+    end
+
+    it "shows no basis select while all votes and confirmed votes are the same" do
+      same = results.merge("confirmation_counts" => { "all" => 12, "confirmed" => 12 })
+
+      expect(helper.mitmachbox_show_basis_filter?(same, filter)).to be false
+      expect(helper.mitmachbox_show_basis_filter?(same.merge("basis" => "confirmed"), filter)).to be false
+      expect(helper.mitmachbox_show_basis_filter?(same, filter(basis: "confirmed"))).to be true
     end
   end
 

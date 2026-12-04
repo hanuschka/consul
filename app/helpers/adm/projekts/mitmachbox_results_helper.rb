@@ -83,11 +83,11 @@ module Adm::Projekts::MitmachboxResultsHelper
   # [[label, value]] for the select "Stimmen". The blank option stands for the
   # project's own rule and sets no filter; the platform echoes the effective
   # basis in results["basis"], so that value is never used to pick an option.
-  def mitmachbox_basis_options(results)
+  def mitmachbox_basis_options(results, filter)
     counts = results["confirmation_counts"] || {}
 
     [
-      [t("#{I18N_SCOPE}.filters.basis_project"), ""],
+      [mitmachbox_basis_project_label(results, filter), ""],
       [t("#{I18N_SCOPE}.filters.basis_all", n: mitmachbox_number(counts["all"])), "all"],
       [t("#{I18N_SCOPE}.filters.basis_confirmed", n: mitmachbox_number(counts["confirmed"])), "confirmed"]
     ]
@@ -119,8 +119,26 @@ module Adm::Projekts::MitmachboxResultsHelper
 
   # Once anything is confirmed, when only confirmed votes count, or with a
   # basis filter.
+  # With a basis filter (so it can be reset), otherwise only when the choice
+  # changes the figures: all votes and confirmed votes differ, and something
+  # is confirmed or only confirmed votes count.
   def mitmachbox_show_basis_filter?(results, filter)
-    results.dig("confirmation_counts", "confirmed").to_i.positive? || results["basis"] == "confirmed" || filter.basis.present?
+    return true if filter.basis.present?
+
+    counts = results["confirmation_counts"] || {}
+    return false if counts["all"].to_i == counts["confirmed"].to_i
+
+    counts["confirmed"].to_i.positive? || results["basis"] == "confirmed"
+  end
+
+  # The first basis option, the rule set in the overview: named after the
+  # basis the platform applied, which without a basis filter is that rule
+  # (with one it is the filter, so the label stays unnamed).
+  def mitmachbox_basis_project_label(results, filter)
+    basis = results["basis"] if filter.basis.blank?
+    return t("#{I18N_SCOPE}.filters.basis_project") unless %w[all confirmed].include?(basis)
+
+    t("#{I18N_SCOPE}.filters.basis_project_#{basis}")
   end
 
   def mitmachbox_show_filters?(results, filter)
@@ -225,13 +243,24 @@ module Adm::Projekts::MitmachboxResultsHelper
       partial: "adm/projekts/mitmachbox_open_answers/notice", locals: { notice: notice }
   end
 
-  # Turbo Stream: the count in the frame's title after a delete; the title
-  # goes when no text is left.
-  def mitmachbox_open_answers_title_stream(question_id, total)
+  # The frame's title: the count of every text, split into visible and hidden
+  # ones when some are hidden (the evaluation counts the visible ones only).
+  # hidden is nil when the platform could not say.
+  def mitmachbox_open_answers_title(total, hidden)
+    hidden = hidden.to_i.clamp(0, total.to_i)
+    return mitmachbox_open_answers_text("title", n: mitmachbox_number(total)) if hidden.zero?
+
+    mitmachbox_open_answers_text("title_hidden", visible: mitmachbox_number(total.to_i - hidden),
+                                                 hidden: mitmachbox_number(hidden))
+  end
+
+  # Turbo Stream: the frame's title after a write; the title goes when no
+  # text is left.
+  def mitmachbox_open_answers_title_stream(question_id, total, hidden = nil)
     target = mitmachbox_open_answers_dom_id(question_id, :title)
     return turbo_stream.remove(target) unless total.to_i.positive?
 
-    turbo_stream.update target, mitmachbox_open_answers_text("title", n: mitmachbox_number(total))
+    turbo_stream.update target, mitmachbox_open_answers_title(total, hidden)
   end
 
   def mitmachbox_open_answers_text(key, **options)

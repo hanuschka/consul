@@ -2,6 +2,7 @@
 <% phase_id = phase["phase_id"] %>
 <% if tabbed %><custom-tab-panel for="<%= evaluation_section_tabs(key) %>"><% end %>
 <section
+  <% if key == "crosstabs" %>id="mitmachbox-crosstabs-<%= phase_id %>"<% end %>
   class="phase-evaluation-section<%= " -hidden-from-public js-studio-hide-on-preview" if hidden %>"
   data-pdf-chunk="phase:<%= phase_id %>:<%= key %>"
   data-phase-id="<%= phase_id %>"

@@ -126,10 +126,26 @@ describe "Adm Mitmachbox free texts", type: :request do
       expect(response).to have_http_status(:ok)
       expect(page).to have_css("turbo-frame#mitmachbox-open-answers-12")
       expect(page).to have_css("#mitmachbox-open-answers-12-list")
-      expect(page).to have_text t_oa("title", n: 2)
+      expect(page).to have_text t_oa("title_hidden", visible: 1, hidden: 1)
       expect(page.find("#mitmachbox-open-answer-501")).to have_text "Mehr Bänke bitte"
       expect(page.find("#mitmachbox-open-answer-501")).to have_text "Rathaus · 26.11.2026 10:30"
       expect(page.find("#mitmachbox-open-answer-502")).to have_text "online · 01.07.2026 12:05"
+    end
+
+    it "splits the title into visible and hidden texts, from the page when it holds every text" do
+      list_answers
+
+      expect(page).to have_css("h4#mitmachbox-open-answers-12-title",
+                               text: t_oa("title_hidden", visible: 1, hidden: 1))
+      expect(open_answers).to have_received(:list).once
+    end
+
+    it "keeps the plain count when no text is hidden" do
+      allow(open_answers).to receive(:list).and_return(listing.merge("items" => [visible_item], "total" => 1))
+
+      list_answers
+
+      expect(page).to have_css("h4#mitmachbox-open-answers-12-title", text: t_oa("title", n: 1))
     end
 
     it "names a box without a place and keeps the line breaks of a text" do
@@ -378,7 +394,7 @@ describe "Adm Mitmachbox free texts", type: :request do
       expect(item).to have_text hidden_label
       expect(item).to have_button t_oa("show")
       expect(stream_html("update", "mitmachbox-open-answers-12-notice")).to have_text t_oa("hidden_done")
-      expect(open_answers).not_to have_received(:list)
+      expect(open_answers).not_to have_received(:list).with(survey_id, hash_including(page: 1))
     end
 
     it "sends hidden false to show a text again" do
@@ -698,8 +714,9 @@ describe "Adm Mitmachbox free texts", type: :request do
     let(:more_id) { "mitmachbox-open-answers-12-more" }
 
     before do
-      allow(open_answers).to receive(:list) do |_survey_id, page:, **|
-        { "items" => store.slice((page - 1) * 50, 50) || [], "total" => store.size, "page" => page }
+      allow(open_answers).to receive(:list) do |_survey_id, page:, include_hidden: nil, **|
+        texts = include_hidden ? store : store.reject { |text| text["hidden"] }
+        { "items" => texts.slice((page - 1) * 50, 50) || [], "total" => texts.size, "page" => page }
       end
       allow(open_answers).to receive(:delete) do |_survey_id, id|
         store.reject! { |text| text["id"] == id }
@@ -837,11 +854,13 @@ describe "Adm Mitmachbox free texts", type: :request do
                            include_hidden: true)
       end
 
-      it "asks for the same filter the list has" do
+      it "asks for the same filter the list has, for all texts and for the visible ones" do
         delete "#{index_path}/1", params: { question_id: 12, channel: "web", language: "de" }, headers: stream_headers
 
         expect(open_answers).to have_received(:list)
-          .with(survey_id, hash_including(question_id: 12, source: "web", language: "de"))
+          .with(survey_id, hash_including(question_id: 12, source: "web", language: "de")).twice
+        expect(open_answers).to have_received(:list)
+          .with(survey_id, hash_including(source: "web", language: "de", include_hidden: true)).once
       end
 
       it "goes with the last text" do
@@ -866,6 +885,50 @@ describe "Adm Mitmachbox free texts", type: :request do
         list_answers
 
         expect(page).to have_css("h4#mitmachbox-open-answers-12-title", text: t_oa("title", n: 51))
+      end
+
+      it "counts hidden texts beyond the first page with one count of the visible ones" do
+        [2, 3, 51].each { |id| store.find { |text| text["id"] == id }["hidden"] = true }
+
+        list_answers
+
+        expect(page).to have_css("h4#mitmachbox-open-answers-12-title",
+                                 text: t_oa("title_hidden", visible: 48, hidden: 3))
+        count_only = Adm::Projekts::MitmachboxOpenAnswersController::COUNT_ONLY_PAGE
+        expect(open_answers).to have_received(:list).with(survey_id, question_id: 12, page: count_only)
+      end
+
+      it "keeps the plain count when the visible ones cannot be counted" do
+        allow(open_answers).to receive(:list) do |_survey_id, page:, include_hidden: nil, **|
+          raise Mitmachbox::ConnectionError unless include_hidden
+
+          { "items" => store.slice((page - 1) * 50, 50), "total" => store.size, "page" => page }
+        end
+
+        list_answers
+
+        expect(page).to have_css("h4#mitmachbox-open-answers-12-title", text: t_oa("title", n: 51))
+      end
+
+      it "follows hiding and showing a text" do
+        patch "#{index_path}/1", params: { hidden: "true", question_id: 12 }, headers: stream_headers
+
+        expect(stream_html("update", "mitmachbox-open-answers-12-title"))
+          .to have_text t_oa("title_hidden", visible: 50, hidden: 1)
+
+        patch "#{index_path}/1", params: { hidden: "false", question_id: 12 }, headers: stream_headers
+
+        expect(stream_html("update", "mitmachbox-open-answers-12-title")).to have_text t_oa("title", n: 51)
+      end
+
+      it "follows a delete of a hidden text" do
+        store.find { |text| text["id"] == 2 }["hidden"] = true
+        store.find { |text| text["id"] == 3 }["hidden"] = true
+
+        delete "#{index_path}/2", params: { question_id: 12 }, headers: stream_headers
+
+        expect(stream_html("update", "mitmachbox-open-answers-12-title"))
+          .to have_text t_oa("title_hidden", visible: 49, hidden: 1)
       end
     end
 

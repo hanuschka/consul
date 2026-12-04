@@ -140,7 +140,9 @@
 
             <div class="adm-evaluation-row__kpi">
               <span class="adm-evaluation-row__kpi-value"><%= kpi_value %></span>
-              <span class="adm-evaluation-row__kpi-label"><%= t(config[:kpi_label_key]) %></span>
+              <span class="adm-evaluation-row__kpi-label">
+                <%= ProjektEvaluations::AggregateStatistics.kpi_label(phase["phase_type"], kpi_value) %>
+              </span>
             </div>
 
             <div class="adm-evaluation-row__date">

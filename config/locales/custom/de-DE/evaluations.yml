@@ -212,6 +212,22 @@ de:
           budget_phase: Bürgerhaushaltsphase
           comment_phase: Kommentarphase
           mitmachbox_phase: Mitmachbox
+          kpi_counts:
+            proposals:
+              one: "Vorschlag"
+              other: "Vorschläge"
+            participants:
+              one: "Teilnehmende"
+              other: "Teilnehmende"
+            investments:
+              one: "Vorschlag"
+              other: "Vorschläge"
+            comments:
+              one: "Kommentar"
+              other: "Kommentare"
+            mitmachbox_responses:
+              one: "Antwort"
+              other: "Antworten"
           mitmachbox_responses: Antworten
           mitmachbox:
             live_note: "Hier sehen Sie die Antworten live. Der Projekt-Footer übernimmt neue Antworten stündlich, mit „Statistiken neu generieren“ sofort."

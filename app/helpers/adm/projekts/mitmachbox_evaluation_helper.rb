@@ -31,6 +31,15 @@ module Adm::Projekts::MitmachboxEvaluationHelper
   # the whole run (first to last day with answers, gap days 0), see
   # Mitmachbox::RunDays. The labels have the format of the daily view of the
   # results tab. Empty when there is no hourly data.
+  # The question box's copy: a Mitmachbox phase asks about its survey's
+  # answers, the other phases about their proposals.
+  def ai_question_copy(key, projekt_phase)
+    scope = "custom.participation_stats.ai_question"
+    return t("#{scope}.#{key}") unless projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
+
+    t("#{scope}.mitmachbox.#{key}")
+  end
+
   def mitmachbox_evaluation_daily(results)
     run = Mitmachbox::RunDays.call(results)
     weekdays = t("date.abbr_day_names")

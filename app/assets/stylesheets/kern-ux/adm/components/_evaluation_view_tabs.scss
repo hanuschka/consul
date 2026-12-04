@@ -84,3 +84,8 @@
   font-weight: 400;
   color: var(--kern-color-layout-text-subtle);
 }
+
+// The tab controller hides the note in the KI tab; display would override hidden.
+.adm-evaluation-view-tabs__auto-note[hidden] {
+  display: none;
+}

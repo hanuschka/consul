@@ -411,8 +411,7 @@ class Press::Content
 
     # The label of a phase type's own key figure, in the singular for a 1.
     def figure_label(type, count)
-      key = ProjektEvaluations::AggregateStatistics::PHASE_KPI_CONFIG.fetch(type)[:kpi_label_key]
-      I18n.t("#{SCOPE}.figures.#{key.split('.').last}", count: count, default: I18n.t(key))
+      ProjektEvaluations::AggregateStatistics.kpi_label(type, count)
     end
 
     # The approved key figures of the phase's survey. Only read for a Mitmachbox

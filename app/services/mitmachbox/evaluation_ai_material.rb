@@ -15,12 +15,19 @@
 # count). Never a theme summary, the tone or a text. Without themes or with the
 # switch off the key is absent and the material is as before.
 #
+# Under PERSON_MIN answers a demographic answer, a language or a crosstab
+# row describes single people. Then the material leaves out the demographic
+# questions, the languages and the crosstabs, and the comparison leaves out
+# its demographic questions as soon as one of its rounds is that small.
+#
 # Reading is tolerant like the stored stats: string or symbol keys, a missing
 # key reads as empty, and stats that are unlinked, unpublished or without
 # responses are empty material (#empty?, #to_h is {}).
 class Mitmachbox::EvaluationAiMaterial
   # A group under this many people is a tendency (the platform's SMALL_GROUP).
   SMALL_GROUP = 10
+  # Under this many answers no feature of a person reaches the model.
+  PERSON_MIN = 5
   LANGUAGE_SCOPE = "adm.projekts.phases.mitmachbox_results.language_names".freeze
   QUESTION_TYPES = {
     "single_choice" => "Einfachauswahl",
@@ -50,9 +57,10 @@ class Mitmachbox::EvaluationAiMaterial
       report = hash_of(@stats[:report])
       places = places_of(results)
       languages = languages_of(results)
-      crosstabs = hashes(report[:crosstabs]).map { |table| crosstab(table) }
+      crosstabs = few_people? ? [] : hashes(report[:crosstabs]).map { |table| crosstab(table) }
       comparison = comparison(report[:comparison])
       questions = hashes(results[:questions])
+      questions = questions.reject { |question| demographic?(question) } if few_people?
 
       {
         "phase" => text(@projekt_phase&.title),
@@ -64,9 +72,9 @@ class Mitmachbox::EvaluationAiMaterial
         "erhebungsorte_anzahl" => device_places_count(results).then { |count| count if count.positive? },
         "erhebungsorte" => places.presence,
         "tage_mit_antworten" => @stats[:days_count].to_i,
-        "sprachen" => languages.presence,
+        "sprachen" => (languages.presence unless few_people?),
         "fragen_anzahl" => questions.size,
-        "fragen" => questions.map { |question| question(question, hashes(report[:questions])) },
+        "fragen" => questions.map { |question| question(question) },
         "freitext_themen" => theme_facts.presence,
         "kreuztabellen" => crosstabs.presence,
         "vergleich" => comparison
@@ -131,9 +139,26 @@ class Mitmachbox::EvaluationAiMaterial
       I18n.t("#{LANGUAGE_SCOPE}.#{code}", locale: :de, default: code)
     end
 
-    def question(question, report_questions)
+    def few_people?
+      @stats[:responses_total].to_i < PERSON_MIN
+    end
+
+    def report_questions
+      @report_questions ||= hashes(hash_of(@stats[:report])[:questions])
+    end
+
+    def demographic?(question)
+      report_questions.any? { |entry| entry[:id] == question[:id] && entry[:demographic].present? }
+    end
+
+    def demographic_lineage_keys
+      report_questions.select { |entry| entry[:demographic].present? }
+                      .filter_map { |entry| entry[:lineage_key] }
+    end
+
+    def question(question)
       base = question[:answered].to_i
-      demographic = report_questions.any? { |entry| entry[:id] == question[:id] && entry[:demographic].present? }
+      demographic = demographic?(question)
 
       {
         "frage" => text(question[:prompt]),
@@ -218,12 +243,17 @@ class Mitmachbox::EvaluationAiMaterial
       return if rounds.empty?
 
       titles = rounds.to_h { |round| [round[:survey_id], round_title(round)] }
+      questions = hashes(comparison[:questions])
+      if few_people? || rounds.any? { |round| round[:responses_total].to_i < PERSON_MIN }
+        hidden = demographic_lineage_keys
+        questions = questions.reject { |question| hidden.include?(question[:lineage_key]) }
+      end
 
       {
         "runden" => rounds.map do |round|
           { "titel" => round_title(round), "zeitraum" => round_period(round[:period]), "antworten" => round[:responses_total].to_i }
         end,
-        "fragen" => hashes(comparison[:questions]).map { |question| compared_question(question, titles) },
+        "fragen" => questions.map { |question| compared_question(question, titles) },
         "hinweise" => hashes(comparison[:hints]).filter_map { |hint| text(hint[:text]) },
         "repraesentativ" => text(comparison[:representative_note])
       }.compact

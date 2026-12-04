@@ -168,6 +168,19 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
         expect(findings).to have_css(".insight-title", text: "Hohe Zustimmung zum Platz")
         expect(page).to have_css("custom-tab-panel[for='ai'] > section[data-section='ai_questions'] form textarea[name='question']")
       end
+
+      it "speaks of the survey's answers in the question box, not of proposals" do
+        allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+        phase.stat_questions.create!(question: "Wie viele fanden den Platz gut?", status: :pending)
+
+        box = page().find("custom-tab-panel[for='ai'] > section[data-section='ai_questions']")
+
+        expect(box).to have_text "Stellen Sie eigene Fragen zu den Antworten dieser Umfrage"
+        expect(box.find("textarea[name='question']")["placeholder"])
+          .to eq "Geben Sie Ihre Frage zu den Antworten ein …"
+        expect(box).to have_text "Ich prüfe die Zahlen der Umfrage und antworte in Kürze."
+        expect(box).not_to have_text "Vorschläge"
+      end
     end
 
     describe "the regeneration of the AI analysis" do
@@ -381,6 +394,25 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
     end
   end
 
+  describe "the phase card of the project evaluation" do
+    before { login_as(admin) }
+
+    def card_kpi
+      get evaluation_adm_projekts_projekt_path(projekt)
+      Capybara.string(response.body).find("#phase-#{phase.id} .adm-evaluation-row__kpi").text.squish
+    end
+
+    it "names the answers in the plural" do
+      expect(card_kpi).to eq "40 Antworten"
+    end
+
+    it "names a single answer in the singular" do
+      row.update!(data: row.data.merge("stats" => stored_stats.merge("responses_total" => 1)))
+
+      expect(card_kpi).to eq "1 Antwort"
+    end
+  end
+
   describe "the visibility page" do
     let(:path) { evaluation_visibility_adm_projekts_projekt_path(projekt, phase_id: phase.id) }
 
@@ -420,6 +452,16 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
 
       expect(visibility_form).to have_css("#projekt_phase_evaluation_visibilities_#{phase.id}_show_timeline")
       expect(response.body).not_to include("show_open_answer_themes")
+    end
+
+    # The public side has no Mitmachbox AI (KI Part 1, decision 9).
+    it "offers no public switch for the findings and the AI questions either" do
+      get path
+
+      expect(visibility_form).to have_css("#projekt_phase_evaluation_visibilities_#{phase.id}_show_timeline")
+      expect(response.body).not_to include("show_key_findings")
+      expect(response.body).not_to include("show_ai_questions")
+      expect(visibility_form).not_to have_text "KI-Analyse"
     end
 
     it "says that admins and managers still see the hidden sections" do
@@ -546,6 +588,24 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       let(:path) { evaluation_phase_adm_projekts_projekt_path(projekt, phase_id: phase.id) }
 
       before { login_as(admin) }
+
+      it "heads them like the findings and the AI questions, with and without themes" do
+        switch("active")
+        get path
+        themes = Capybara.string(response.body).find("section[data-section='open_answer_themes']")
+
+        expect(themes).to have_css(".er-section-header .er-section-icon")
+        expect(themes.find(".er-section-header .er-section-title")).to have_text "Themen aus Freitexten"
+        expect(themes).to have_text "Nur hier und im PDF, nie öffentlich."
+        expect(themes).not_to have_css("h2")
+
+        switch("inactive")
+        get path
+        hint = Capybara.string(response.body).find("section[data-section='open_answer_themes']")
+
+        expect(hint.find(".er-section-header .er-section-title")).to have_text "Themen aus Freitexten"
+        expect(hint).not_to have_css("h2")
+      end
 
       it "shows them in the KI tab after the findings with the switch on" do
         switch("active")

@@ -25,22 +25,6 @@ de:
             hint: Was die Projektseite unten bei der Auswertung zeigt. Änderungen werden sofort gespeichert.
           prefill:
             all_phases: "alle Phasen"
-            figures:
-              proposals:
-                one: "Vorschlag"
-                other: "Vorschläge"
-              participants:
-                one: "Teilnehmende"
-                other: "Teilnehmende"
-              investments:
-                one: "Vorschlag"
-                other: "Vorschläge"
-              comments:
-                one: "Kommentar"
-                other: "Kommentare"
-              mitmachbox_responses:
-                one: "Antwort"
-                other: "Antworten"
             headline: Das haben Sie gesagt
             dank:
               one: "Danke! %{number} Mensch hat mitgemacht."

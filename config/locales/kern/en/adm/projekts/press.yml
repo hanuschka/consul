@@ -25,22 +25,6 @@ en:
             hint: What the project page shows below under the evaluation. Changes are saved immediately.
           prefill:
             all_phases: "all phases"
-            figures:
-              proposals:
-                one: "Proposal"
-                other: "Proposals"
-              participants:
-                one: "Participant"
-                other: "Participants"
-              investments:
-                one: "Proposal"
-                other: "Proposals"
-              comments:
-                one: "Comment"
-                other: "Comments"
-              mitmachbox_responses:
-                one: "Response"
-                other: "Responses"
             headline: This is what you said
             dank:
               one: "Thank you! %{number} person took part."

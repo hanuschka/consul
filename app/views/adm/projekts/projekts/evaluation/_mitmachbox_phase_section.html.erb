@@ -57,7 +57,7 @@
   themes_view = themes_on && themes_shown ? mitmachbox_evaluation_open_answer_themes(phase["open_answer_themes"]) : nil
   block_locals = ->(key) {
     { phase: phase, key: key, tabbed: tabbed, hidden: section_hidden.call(key), visibility_toggle: visibility_toggle,
-      toggle_url: visibility_toggle_url, plain: plain }
+      toggle_url: visibility_toggle_url, plain: plain, accent: accent, accent_light: accent_light }
   }
 %>
 

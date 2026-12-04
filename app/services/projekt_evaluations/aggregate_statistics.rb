@@ -65,6 +65,15 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
   end
 
   # The totals of already collected phase entries, e.g. of a filtered list.
+  # The plural forms of the PHASE_KPI_CONFIG labels, by the label key's last part.
+  KPI_COUNT_SCOPE = "adm.projekts.projekts.evaluation.kpi_counts".freeze
+
+  # The label of a phase type's headline figure for a count, in the singular for a 1.
+  def self.kpi_label(phase_type, count)
+    key = PHASE_KPI_CONFIG.fetch(phase_type)[:kpi_label_key]
+    I18n.t("#{KPI_COUNT_SCOPE}.#{key.split('.').last}", count: count.to_i, default: I18n.t(key))
+  end
+
   def self.totals_for(phases_data)
     new(nil).aggregate_totals(phases_data)
   end

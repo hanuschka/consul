@@ -211,6 +211,41 @@ describe Mitmachbox::EvaluationAiMaterial do
     end
   end
 
+  # Under five answers a demographic answer, a language or a crosstab row
+  # describes single people: the AI never gets them.
+  describe "with fewer than five answers" do
+    let(:other_question) do
+      question.merge("id" => 12, "position" => 2, "prompt" => "Was fehlt?", "answered" => 4, "reached" => 4)
+    end
+
+    before do
+      stats["results"]["questions"] = [question.merge("answered" => 4, "reached" => 4), other_question]
+    end
+
+    it "leaves out the demographic questions, the languages and the crosstabs" do
+      stats.merge!("responses_total" => 4, "responses_device" => 0, "responses_web" => 4)
+
+      expect(facts["fragen"].pluck("frage")).to eq(["Was fehlt?"])
+      expect(facts["fragen_anzahl"]).to eq(1)
+      expect(facts.keys).not_to include("sprachen", "kreuztabellen")
+      expect(facts.to_json).not_to include("Wie gefällt Ihnen der Platz?")
+    end
+
+    it "keeps them from five answers on" do
+      stats.merge!("responses_total" => 5)
+
+      expect(facts["fragen"].pluck("frage")).to eq(["Wie gefällt Ihnen der Platz?", "Was fehlt?"])
+      expect(facts.keys).to include("sprachen", "kreuztabellen")
+    end
+
+    it "leaves a demographic question out of the comparison when a round has fewer than five" do
+      comparison["rounds"].first["responses_total"] = 4
+
+      expect(facts["vergleich"]["fragen"]).to eq([])
+      expect(facts["vergleich"]["runden"].size).to eq(2)
+    end
+  end
+
   describe "free-text themes" do
     let(:themes) do
       { "generated_at" => "2026-11-30T10:00:00Z", "tone" => "Sehr kritisch",

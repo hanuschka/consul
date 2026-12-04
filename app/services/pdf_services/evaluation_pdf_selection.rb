@@ -141,9 +141,11 @@ class PdfServices::EvaluationPdfSelection
     sections + ai_sections
   end
 
-  # The sections the visibility page offers a switch for.
+  # The sections the visibility page offers a switch for. The AI sections of a
+  # Mitmachbox phase never show publicly (KI Part 1, decision 9): no switch.
   def self.visibility_sections(phase_type, phase: nil)
-    available_sections(phase_type, phase: phase) - PUBLIC_EXCLUDED_SECTIONS
+    sections = available_sections(phase_type, phase: phase) - PUBLIC_EXCLUDED_SECTIONS
+    phase_type == "ProjektPhase::MitmachboxPhase" ? sections - MITMACHBOX_AI_SECTIONS : sections
   end
 
   def self.pdf_available_sections(phase_type, phase: nil)

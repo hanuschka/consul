@@ -209,6 +209,22 @@ en:
           budget_phase: Budget phase
           comment_phase: Comment phase
           mitmachbox_phase: Mitmachbox
+          kpi_counts:
+            proposals:
+              one: "Proposal"
+              other: "Proposals"
+            participants:
+              one: "Participant"
+              other: "Participants"
+            investments:
+              one: "Proposal"
+              other: "Proposals"
+            comments:
+              one: "Comment"
+              other: "Comments"
+            mitmachbox_responses:
+              one: "Response"
+              other: "Responses"
           mitmachbox_responses: Responses
           mitmachbox:
             live_note: "Here you see the answers live. The project footer picks up new answers every hour, or at once with “Regenerate statistics”."

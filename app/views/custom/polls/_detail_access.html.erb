@@ -1,0 +1,76 @@
+<%# What stands between the head and the first question when a visitor cannot answer yet:
+    a card that says why, and for a visitor who is not signed in the way in. The questions
+    below stay readable, dimmed. Who can answer sees nothing here; the hint that answers
+    can be changed is a quiet line in the head. %>
+<% if @poll.voted_in_booth?(current_user) %>
+  <div class="dt-poll-access">
+    <p class="dt-poll-access--text"><%= t("polls.show.already_voted_in_booth") %></p>
+  </div>
+<% end %>
+
+<%# After the end (round 13, 2A): what now applies and where to go, for everyone, also
+    for a visitor who is not signed in. It takes the place of the line of the key
+    permission_problem.poll_votes.phase_expired on this page. %>
+<% if @poll.expired? %>
+  <% phase = @poll.projekt_phase %>
+  <% voters = phase.feature?("general.public_kpi_stats") ? @poll.voters.count : 0 %>
+  <% took_part = current_user.present? && @poll.voters.exists?(user_id: current_user.id) %>
+  <section class="dt-poll-access -ended" aria-labelledby="poll-ended-title">
+    <span class="dt-poll-access--badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+    <div class="dt-poll-access--body">
+      <h2 id="poll-ended-title" class="dt-poll-access--title"><%= t("custom.polls.detail.ended.title") %></h2>
+      <p class="dt-poll-access--text">
+        <% if phase.start_date.present? %>
+          <%= t("custom.polls.detail.ended.period", from: l(phase.start_date.to_date, format: :long), to: l(phase.end_date.to_date, format: :long)) %>
+        <% else %>
+          <%= t("custom.polls.detail.ended.until", to: l(phase.end_date.to_date, format: :long)) %>
+        <% end %>
+        <% if voters.positive? %>
+          <%= t(took_part ? "custom.polls.detail.ended.voters_with_you" : "custom.polls.detail.ended.voters", count: voters) %>
+        <% elsif took_part %>
+          <%= t("custom.polls.detail.ended.you") %>
+        <% end %>
+      </p>
+      <div class="dt-poll-access--actions">
+        <% if can?(:results, @poll) %>
+          <%= link_to t("custom.polls.detail.ended.results"), results_poll_path(id: @poll.id), class: "button", data: { turbolinks: false } %>
+          <% if poll_evaluation_admin?(@poll) && !phase.evaluation_tab_publicly_visible?("stats") %>
+            <span class="dt-poll-access--flag"><%= t("custom.polls.detail.insights.not_public") %></span>
+          <% end %>
+        <% end %>
+        <% if phase.projekt&.page.present? %>
+          <%= link_to t("custom.polls.detail.projekt.link"), page_path(phase.projekt.page.slug), class: "button hollow" %>
+        <% end %>
+      </div>
+      <% unless can?(:results, @poll) %>
+        <p class="dt-poll-access--other"><%= t("custom.polls.detail.ended.results_later") %></p>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% unless can?(:answer, @poll) %>
+  <% reason = @poll.reason_for_not_being_answerable_by(current_user) %>
+
+  <% if reason.in?(%i[not_logged_in guest_not_logged_in]) %>
+    <section class="dt-poll-access -sign-in" aria-labelledby="poll-access-title">
+      <h2 id="poll-access-title" class="dt-poll-access--title"><%= t("custom.polls.detail.access.title") %></h2>
+      <p class="dt-poll-access--text"><%= t("custom.polls.detail.access.text") %></p>
+      <div class="dt-poll-access--actions">
+        <%= link_to t("custom.polls.detail.access.sign_in"), new_user_session_path, class: "button" %>
+        <%= link_to t("custom.polls.detail.access.sign_up"), new_user_registration_path, class: "button hollow" %>
+      </div>
+      <% other_ways = [
+           (link_to_guest_signin if reason == :guest_not_logged_in),
+           link_to_sms_signin(projekt_phase: @poll.projekt_phase)
+         ].compact %>
+      <% if other_ways.any? %>
+        <p class="dt-poll-access--other"><%= safe_join(other_ways, " · ") %></p>
+      <% end %>
+    </section>
+  <% elsif reason.present? && !(@poll.expired? && reason.in?(%i[phase_expired poll_expired])) %>
+    <div class="dt-poll-access">
+      <p class="dt-poll-access--text"><%= cannot_answer_callout_text(reason, @poll.projekt_phase) %></p>
+    </div>
+  <% end %>
+<% end %>

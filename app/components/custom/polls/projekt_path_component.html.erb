@@ -1,0 +1,32 @@
+<div class="dt-poll-projekt">
+  <% if thumb_path %>
+    <img class="dt-poll-projekt--thumb" src="<%= thumb_path %>" alt="">
+  <% end %>
+  <div class="dt-poll-projekt--text">
+    <span class="dt-poll-projekt--name"><%= projekt.page.title.presence || projekt.name %></span>
+    <%= link_to t("custom.polls.detail.projekt.link"), page_path(projekt.page.slug), class: "dt-poll-projekt--link" %>
+  </div>
+</div>
+
+<% if show_phases? %>
+  <div class="dt-poll-path">
+    <h2 class="dt-detail-card--title"><%= t("custom.polls.detail.projekt.path_title") %></h2>
+    <ol class="dt-poll-path--list">
+      <% phases.each do |phase| %>
+        <% status = status_class_for(phase) %>
+        <li class="dt-poll-path--step <%= status %>" <%= 'aria-current="step"'.html_safe if status == "-current" %>>
+          <% if status == "-current" %>
+            <span class="dt-poll-path--name"><%= phase.title %></span>
+          <% else %>
+            <%= link_to phase.title, phase_link(phase), class: "dt-poll-path--name" %>
+          <% end %>
+          <span class="dt-poll-path--when"><%= phase_duration_text(phase) %></span>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+<% elsif current_phase.end_date.present? %>
+  <p class="dt-detail-note dt-poll-side--date">
+    <%= t("custom.polls.detail.runs_until", date: l(current_phase.end_date.to_date, format: :long)) %>
+  </p>
+<% end %>

@@ -19,7 +19,9 @@ class Polls::Questions::RegularAnswersComponent < Polls::Questions::AnswersCompo
   end
 
   def answer_form_class(question_answer)
-    if question_answer.more_info_link.present? || show_additional_info_description?(question_answer)
+    if should_show_answer_weight?
+      "poll-answer-form poll-answer-form--points"
+    elsif question_answer.more_info_link.present? || show_additional_info_description?(question_answer)
       "poll-answer-form--wide"
     else
       "poll-answer-form"

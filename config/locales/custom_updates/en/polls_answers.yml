@@ -1,0 +1,77 @@
+en:
+  custom:
+    polls:
+      questions:
+        hint:
+          mandatory: Required
+          unique: One answer
+          multiple:
+            one: One answer
+            other: Up to %{count} answers
+          weight:
+            one: At most 1 point per answer
+            other: At most %{count} points per answer
+          scale: "Scale from %{from} to %{to}"
+          map:
+            one: "One pin, tap the map to place it"
+            other: "Up to %{count} pins, tap the map to place one"
+          bundle:
+            one: 1 sub-question
+            other: "%{count} sub-questions"
+        chosen: "%{count} of %{max} chosen"
+        chosen_short: "%{count} chosen"
+        points:
+          budget_html: "<strong>%{free}</strong> of %{max} points left"
+          budget_full: "All %{max} points given"
+          dot:
+            one: "1 point for %{answer}"
+            other: "%{count} points for %{answer}"
+          less: "One point less for %{answer}"
+          more: "One point more for %{answer}"
+        feedback:
+          saved: Saved
+          answered: Answered
+          error: Not saved.
+          retry: Try again
+          missing: Please answer this question.
+          open_one: 1 required question still open
+          open_other: "%{count} required questions still open"
+        open:
+          idle: Saved as you type
+          saved_at: "Saved at %{time}"
+          count:
+            one: 1 character
+            other: "%{count} characters"
+        image:
+          enlarge: "View %{answer} larger"
+        yours: Your answer
+        yours_points:
+          one: "Your answer: 1 point"
+          other: "Your answer: %{count} points"
+        view:
+          more_about: "More about %{answer}"
+          position: "%{n} of %{total}"
+          close: "Close"
+          choose: "Choose this answer"
+          chosen: "Chosen"
+          previous: "Previous answer"
+          next: "Next answer"
+        map:
+          budget_html: "<strong>%{free}</strong> of %{max} pins left"
+          budget_full: "All %{max} pins placed"
+          budget_full_hint: "Remove a pin with × first"
+          pin: "Pin %{n}"
+          show: show on the map
+          remove: Remove
+          list_label: Your pins
+      detail:
+        nav:
+          skip: Skip
+          restart: Start over
+          done: Done
+          review: See your answers
+        progress:
+          open:
+            one: 1 required question still open
+            other: "%{count} required questions still open"
+          open_more: "and %{count} more"

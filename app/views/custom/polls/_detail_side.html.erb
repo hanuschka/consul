@@ -1,0 +1,32 @@
+<%# One card beside a poll and its statistics and standing so far: what the page itself
+    puts first (lead), how many voted and where to go, the project and its course,
+    sharing. On a phone it is left out (see detail.scss). %>
+<% phase = @poll.projekt_phase %>
+<aside class="sidebar">
+  <section class="dt-detail-card dt-detail-action dt-poll-side">
+    <%= local_assigns[:lead] %>
+
+    <%= render Polls::InsightsComponent.new(poll: @poll, current: local_assigns[:current]) %>
+
+    <% if phase&.projekt %>
+      <%= render Polls::ProjektPathComponent.new(phase.projekt, current_phase: phase) %>
+    <% end %>
+
+    <%# With a project the course says until when the vote runs. %>
+    <% if phase&.end_date.present? && phase.projekt.nil? %>
+      <p class="dt-detail-note dt-poll-side--date">
+        <%= t("custom.polls.detail.runs_until", date: l(phase.end_date.to_date, format: :long)) %>
+      </p>
+    <% end %>
+
+    <div class="dt-detail-share">
+      <h2 class="dt-detail-share--title"><%= t("custom.common.share") %></h2>
+      <%= render "shared/social_share",
+        share_title: t("shared.share"),
+        title: @poll.name,
+        url: poll_url(@poll),
+        description: @poll.name,
+        mobile: @poll.name %>
+    </div>
+  </section>
+</aside>

@@ -205,6 +205,8 @@ class PollsController < ApplicationController
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
 
       render "custom/pages/forbidden", layout: false
+    elsif Setting.new_design_enabled?
+      render :ai_analysis_new
     end
   end
 

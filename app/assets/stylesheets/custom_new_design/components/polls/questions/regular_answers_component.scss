@@ -78,8 +78,8 @@
       text-align: left;
 
       &.answered {
-        border-color: #207868;
-        background: #207868;
+        border-color: var(--dt-brand, #207868);
+        background: var(--dt-brand, #207868);
         color: #fff;
 
         &::after {
@@ -106,8 +106,8 @@
       border-color: #003A71;
 
       &--voted {
-        background: #207868 !important;
-        border-color: #207868 !important;
+        background: var(--dt-brand, #207868) !important;
+        border-color: var(--dt-brand, #207868) !important;
         color: #fff;
       }
     }
@@ -117,7 +117,7 @@
 
       &--voted {
         font-weight: bold;
-        color: #207868;
+        color: var(--dt-brand, #207868);
       }
     }
   }

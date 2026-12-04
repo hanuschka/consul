@@ -1,0 +1,38 @@
+<div class="dt-poll-insights <%= "-compact" if compact %> <%= "-tiles" if links_only %>">
+  <% if voters.positive? %>
+    <p class="dt-poll-insights--count">
+      <span class="dt-poll-insights--number"><%= number_with_delimiter(voters) %></span>
+      <span class="dt-poll-insights--label"><%= t("custom.polls.detail.voters", count: voters) %></span>
+    </p>
+  <% end %>
+
+  <% if links.any? || extra.present? %>
+    <ul class="dt-poll-insights--links">
+      <% links.each do |link| %>
+        <li>
+          <%= link_to link.path,
+                      class: "dt-poll-insights--link #{"-current" if current?(link)}",
+                      aria: { current: (current?(link) ? "page" : nil) },
+                      data: link.data do %>
+            <span class="dt-poll-insights--icon" aria-hidden="true"><i class="fas fa-<%= link.icon %>"></i></span>
+            <span class="dt-poll-insights--text">
+              <span class="dt-poll-insights--title"><%= t("custom.polls.detail.insights.#{link.key}") %></span>
+              <% if current?(link) %>
+                <span class="dt-poll-insights--sub dt-poll-insights--here"><%= t("custom.polls.detail.insights.here") %></span>
+              <% elsif !compact %>
+                <span class="dt-poll-insights--sub"><%= t("custom.polls.detail.insights.#{link.key}_text") %></span>
+              <% end %>
+              <% if link.hidden %>
+                <span class="dt-poll-insights--flag"><%= t("custom.polls.detail.insights.not_public") %></span>
+              <% end %>
+            </span>
+            <% unless current?(link) %>
+              <i class="fas fa-chevron-right dt-poll-insights--chevron" aria-hidden="true"></i>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+      <%= extra %>
+    </ul>
+  <% end %>
+</div>

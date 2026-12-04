@@ -1,0 +1,26 @@
+<% provide :title do %><%= @poll.name %><% end %>
+
+<%# The AI evaluation in the frame of the poll page, as statistics and standing so far:
+    the same sheet, beside it the same card with this page marked. The evaluation with
+    its button to generate it and its switch for the public comes from the evaluation
+    blocks, unchanged. %>
+<main class="dt-detail dt-poll dt-poll-sub">
+  <div id="<%= dom_id(@poll) %>">
+    <%= render "polls/detail_top" %>
+
+    <div class="flex-layout">
+      <div class="main-column">
+        <%= render "polls/detail_sheet" %>
+
+        <%# On a phone the side column is left out; the number and the links stand here. %>
+        <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "ai") %>
+
+        <div class="dt-poll-ai">
+          <%= render "custom/pages/projekt_footer_new/evaluation_content", only_tab: "ai" %>
+        </div>
+      </div>
+
+      <%= render "polls/detail_side", current: "ai" %>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,43 @@
+<%# The sheet of a poll: image, project, title, run time, description. The poll page adds
+    the number of questions and how answers can be changed; statistics and standing so
+    far say from when their figures are. %>
+<% phase = @poll.projekt_phase %>
+<% question_count = local_assigns[:question_count] %>
+<% days_left = phase.end_date.present? ? (phase.end_date.to_date - Date.current).to_i : nil %>
+<%= render ResourcePage::SheetComponent.new(resource: @poll) do |sheet| %>
+  <% sheet.with_pills do %>
+    <% if days_left %>
+      <span class="dt-poll-pill">
+        <% if days_left >= 0 %><i class="dt-poll-pill--dot" aria-hidden="true"></i><% end %>
+        <%= if days_left.positive?
+              t("custom.polls.poll.days_left", count: days_left)
+            elsif days_left.zero?
+              t("custom.polls.poll.expires_today")
+            else
+              t("custom.polls.poll.expired")
+            end %>
+      </span>
+    <% end %>
+    <% if question_count.to_i.positive? %>
+      <span class="dt-poll-pill"><%= t("custom.polls.detail.question_count", count: question_count) %></span>
+    <% end %>
+  <% end %>
+
+  <% if phase.description.present? %>
+    <%= AdminWYSIWYGSanitizer.new.sanitize(phase.description) %>
+  <% end %>
+
+  <% if local_assigns[:hint] %>
+    <p class="dt-poll-hint">
+      <i class="fas fa-info" aria-hidden="true"></i>
+      <span><%= t("custom.polls.detail.change_hint") %></span>
+    </p>
+  <% end %>
+
+  <% if local_assigns[:stamp].present? %>
+    <p class="dt-poll-stamp">
+      <i class="far fa-clock" aria-hidden="true"></i>
+      <span><%= local_assigns[:stamp] %></span>
+    </p>
+  <% end %>
+<% end %>

@@ -73,8 +73,13 @@ describe "Adm Mitmachbox box page", type: :request do
       expect(body).to have_text "seit 01.11.2026 bis 31.12.2026"
       expect(body).to have_text "78 %"
       expect(body).to have_text "reicht ca. 34 Tage"
-      expect(body).to have_text "Firmware 2.1.0 · Update wartet"
       expect(client.assignments).to have_received(:find).with("42")
+    end
+
+    it "lists the firmware among the facts" do
+      item = page.find(".kern-description-list-item", text: t_box("facts.firmware"))
+
+      expect(item.find("dd")).to have_text "2.1.0 · Update wartet"
     end
 
     it "says there is no location and no sync yet when the box has none" do
@@ -97,7 +102,7 @@ describe "Adm Mitmachbox box page", type: :request do
       expect(body).to have_text t_box("schedule.title")
       expect(body).to have_text "Marktplatz · Rathaus · seit 01.11.2026"
       expect(body).to have_text "Mo–Fr 9:00–12:00 · häufig"
-      expect(body).to have_text(/≈ [\d,]+ MB\/Monat/)
+      expect(body).to have_css ".kern-badge.kern-badge--info", text: /≈ [\d,]+ MB\/Monat/
     end
 
     it "tags a running window as running and still shows its volume" do
@@ -152,7 +157,7 @@ describe "Adm Mitmachbox box page", type: :request do
       body = page
 
       expect(body).to have_text "Fremdumfrage · #{t_box('facts.no_location')}"
-      expect(body).to have_text t_box("schedule.other_survey")
+      expect(body).to have_css ".kern-badge.kern-badge--info", text: t_box("schedule.other_survey")
     end
 
     it "leaves out deployments that have ended" do
@@ -183,8 +188,9 @@ describe "Adm Mitmachbox box page", type: :request do
     it "shows the plan footer with the baseline" do
       body = page
 
-      expect(body).to have_text(/Geschätzt über Mobilfunk: etwa [\d,]+ MB im Monat/)
-      expect(body).to have_text(/davon Grundlast außerhalb der Zeitfenster ≈ [\d,]+ MB/)
+      expect(body).to have_text(/Über Mobilfunk braucht dieser Zeitplan etwa [\d,]+ MB im Monat/)
+      expect(body).to have_text(/Davon etwa [\d,]+ MB für Abgleiche außerhalb der Zeitfenster/)
+      expect(body).not_to have_text "KB je Abgleich"
       expect(body).not_to have_text "mehr als das Budget von 4 MB"
     end
 
@@ -193,8 +199,8 @@ describe "Adm Mitmachbox box page", type: :request do
 
       body = page
 
-      expect(body).not_to have_text "Geschätzt über Mobilfunk"
-      expect(body).not_to have_text "davon Grundlast"
+      expect(body).not_to have_text "Über Mobilfunk braucht dieser Zeitplan"
+      expect(body).not_to have_text "für Abgleiche außerhalb der Zeitfenster"
     end
 
     it "shows no plan footer when every window is over" do
@@ -203,8 +209,8 @@ describe "Adm Mitmachbox box page", type: :request do
       travel_to Time.find_zone("Europe/Berlin").local(2026, 11, 27, 10, 0) do
         body = page
 
-        expect(body).not_to have_text "Geschätzt über Mobilfunk"
-        expect(body).not_to have_text "davon Grundlast"
+        expect(body).not_to have_text "Über Mobilfunk braucht dieser Zeitplan"
+        expect(body).not_to have_text "für Abgleiche außerhalb der Zeitfenster"
       end
     end
 
@@ -351,10 +357,10 @@ describe "Adm Mitmachbox box page", type: :request do
       body = page
 
       expect(body).to have_text t_box("wifi.title")
-      expect(body).to have_text "Rathaus-Gast"
-      expect(body).to have_text t_box("wifi.has_password")
-      expect(body).to have_text "Offen-Netz"
-      expect(body).to have_text t_box("wifi.open_network")
+      rows = body.all("table.mmb-wifi-table tbody tr").to_a
+      expect(rows.map { |row| row.find("th").text }).to eq(%w[Rathaus-Gast Offen-Netz])
+      expect(rows.first).to have_css ".kern-badge.kern-badge--success", text: t_box("wifi.has_password")
+      expect(rows.last).to have_css ".kern-badge.kern-badge--warning", text: t_box("wifi.open_network")
       expect(client.wifi_networks).to have_received(:list).with(42)
     end
 

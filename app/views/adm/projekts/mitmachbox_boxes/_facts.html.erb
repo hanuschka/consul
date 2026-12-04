@@ -3,7 +3,7 @@
 <% location = @deployments.first&.dig("location").presence %>
 <% last_synced_at = mitmachbox_time(device["last_synced_at"]) %>
 
-<dl class="kern-description-list mb-3">
+<dl class="kern-description-list mb-5">
   <div class="kern-description-list-item">
     <dt class="kern-description-list-item__key"><%= t("#{scope}.facts.box") %></dt>
     <dd class="kern-description-list-item__value"><%= device["serial"] %></dd>
@@ -26,6 +26,8 @@
     <dt class="kern-description-list-item__key"><%= t("#{scope}.facts.battery") %></dt>
     <dd class="kern-description-list-item__value"><%= mitmachbox_battery_text(device, @assignment["battery_days"]) %></dd>
   </div>
+  <div class="kern-description-list-item">
+    <dt class="kern-description-list-item__key"><%= t("#{scope}.facts.firmware") %></dt>
+    <dd class="kern-description-list-item__value"><%= mitmachbox_firmware_text(device) %></dd>
+  </div>
 </dl>
-
-<p class="kern-body mb-5"><%= mitmachbox_firmware_text(device) %></p>

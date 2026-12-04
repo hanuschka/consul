@@ -409,29 +409,32 @@ describe "Adm Mitmachbox box Wi-Fi networks", type: :request do
       Capybara.string(response.body)
     end
 
-    it "offers add, and per row the moves, the password and delete, with the copy table's texts" do
+    it "offers add, and per row the moves, the password and delete in a table" do
       body = page
 
       expect(body).to have_css "a[href='#{new_path}']", text: "WLAN hinzufügen"
-      expect(body).to have_css "a[href='#{move_down_path(11)}'][data-turbo-method='patch']", text: "Nach unten"
-      expect(body).to have_css "a[href='#{move_up_path(12)}'][data-turbo-method='patch']", text: "Nach oben"
-      expect(body).to have_css "a[href='#{move_up_path(13)}']", text: "Nach oben"
-      expect(body).to have_css "a[href='#{edit_path(11)}']", text: "Passwort ersetzen"
-      expect(body).to have_css "a[href='#{edit_path(12)}']", text: "Passwort setzen"
-      expect(body).to have_css "a[href='#{member_path(13)}'][data-turbo-method='delete']" \
-                               "[data-turbo-confirm='Die Box vergisst „Foyer“ beim nächsten Abgleich.']", text: "Löschen"
+      rows = body.all("table.mmb-wifi-table tbody tr").to_a
+      expect(rows.size).to eq 3
+      expect(rows[0]).to have_css "a[href='#{move_down_path(11)}'][data-turbo-method='patch']"
+      expect(rows[1]).to have_css "a[href='#{move_up_path(12)}'][data-turbo-method='patch']"
+      expect(rows[2]).to have_css "a[href='#{move_up_path(13)}']"
+      expect(rows[0]).to have_css "a[href='#{edit_path(11)}']", text: "Passwort ersetzen"
+      expect(rows[1]).to have_css "a[href='#{edit_path(12)}']", text: "Passwort setzen"
+      expect(rows[2]).to have_css "a[href='#{member_path(13)}'][data-turbo-method='delete']" \
+                                  "[data-turbo-confirm='Die Box vergisst „Foyer“ beim nächsten Abgleich.']"
     end
 
-    it "names the network in each row button's accessible name, without changing the visible text" do
+    it "names the network in each row button's accessible name; moves and delete are icons with that name" do
       body = page
 
-      expect(body).to have_css "a[href='#{move_down_path(11)}'][aria-label='Nach unten: Rathaus-Gast']", text: "Nach unten"
-      expect(body).to have_css "a[href='#{move_up_path(12)}'][aria-label='Nach oben: Offen-Netz']", text: "Nach oben"
+      expect(body).to have_css "a.round-icon-button[href='#{move_down_path(11)}']" \
+                               "[aria-label='Nach unten: Rathaus-Gast'][title='Nach unten: Rathaus-Gast']"
+      expect(body).to have_css "a.round-icon-button[href='#{move_up_path(12)}'][aria-label='Nach oben: Offen-Netz']"
       expect(body).to have_css "a[href='#{edit_path(11)}'][aria-label='Passwort ersetzen: Rathaus-Gast']",
                                text: "Passwort ersetzen"
       expect(body).to have_css "a[href='#{edit_path(12)}'][aria-label='Passwort setzen: Offen-Netz']",
                                text: "Passwort setzen"
-      expect(body).to have_css "a[href='#{member_path(13)}'][aria-label='Löschen: Foyer']", text: "Löschen"
+      expect(body).to have_css "a.round-icon-button[href='#{member_path(13)}'][aria-label='Löschen: Foyer']"
     end
 
     it "escapes a network name with HTML" do
@@ -458,8 +461,8 @@ describe "Adm Mitmachbox box Wi-Fi networks", type: :request do
 
       expect(body).to have_css "a[href='#{new_path}']"
       expect(body).to have_css "a[href='#{member_path(11)}'][data-turbo-method='delete']"
-      expect(body).not_to have_css "a", text: "Nach oben"
-      expect(body).not_to have_css "a", text: "Nach unten"
+      expect(body).not_to have_css "a[aria-label^='Nach oben']"
+      expect(body).not_to have_css "a[aria-label^='Nach unten']"
     end
 
     it "offers add below five networks, and hides it at five" do

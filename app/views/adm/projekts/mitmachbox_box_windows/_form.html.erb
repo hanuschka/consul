@@ -1,7 +1,9 @@
 <% scope = "adm.projekts.mitmachbox.boxes.window_form" %>
 
-<%# data-turbo=false: Turbo drops a 200 render of a form submission, and the 422 re-render needs a full page. %>
-<%= form_with model: @form, scope: :window, url: url, method: method, data: { turbo: false } do |f| %>
+<%# data-turbo=false: Turbo drops a 200 render of a form submission, and the 422 re-render needs a full page.
+    The stylesheet shows the date only for a one-off window and the weekdays only for a recurring one. %>
+<%= form_with model: @form, scope: :window, url: url, method: method, class: "mmb-window-form",
+              data: { turbo: false } do |f| %>
   <% if @platform_error.present? %>
     <div class="mb-4">
       <%= kern_alert(title: @platform_error, style: :danger) %>
@@ -30,11 +32,15 @@
         Mitmachbox::WindowForm::KINDS.map { |kind| [kind, t("#{scope}.kinds.#{kind}")] },
         :first, :last, legend: t("#{scope}.kind_label") %>
 
-  <%= f.date_field :date, label: t("#{scope}.date_label") %>
+  <div class="mmb-window-once">
+    <%= f.date_field :date, label: t("#{scope}.date_label") %>
+  </div>
 
-  <%= f.collection_check_boxes :weekdays,
-        Mitmachbox::WindowForm::WEEKDAYS.zip(t("#{scope}.weekday_names")),
-        :first, :last, legend: t("#{scope}.weekdays_label") %>
+  <div class="mmb-window-weekly">
+    <%= f.collection_check_boxes :weekdays,
+          Mitmachbox::WindowForm::WEEKDAYS.zip(t("#{scope}.weekday_names")),
+          :first, :last, legend: t("#{scope}.weekdays_label") %>
+  </div>
 
   <%= f.select :starts_at_minute,
         options_for_select(mitmachbox_minute_options(Mitmachbox::WindowForm::START_MINUTES), @form.starts_at_minute),

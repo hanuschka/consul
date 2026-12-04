@@ -48,38 +48,38 @@ describe Adm::MitmachboxBoxesHelper do
     end
 
     it "names the version" do
-      expect(helper.mitmachbox_firmware_text(device("2.6.0"))).to eq("Firmware 2.6.0")
+      expect(helper.mitmachbox_firmware_text(device("2.6.0"))).to eq("2.6.0")
     end
 
     it "marks an older version without a version number" do
-      expect(helper.mitmachbox_firmware_text(device(nil))).to eq("Firmware: ältere Version ohne Versionsangabe")
+      expect(helper.mitmachbox_firmware_text(device(nil))).to eq("ältere Version ohne Versionsangabe")
     end
 
     it "says the update waits while idle or offered with a target" do
       %w[idle offered].each do |state|
         expect(helper.mitmachbox_firmware_text(device("2.5.0", state: state, target: "2.6.0")))
-          .to eq("Firmware 2.5.0 · Update wartet")
+          .to eq("2.5.0 · Update wartet")
       end
     end
 
     it "says the update is being installed while downloading" do
       expect(helper.mitmachbox_firmware_text(device("2.5.0", state: "downloading", target: "2.6.0")))
-        .to eq("Firmware 2.5.0 · Update wird eingespielt")
+        .to eq("2.5.0 · Update wird eingespielt")
     end
 
     it "says the update was not installed after a rollback or failure" do
       %w[rolled_back failed].each do |state|
         expect(helper.mitmachbox_firmware_text(device("2.5.0", state: state, target: "2.6.0")))
-          .to eq("Firmware 2.5.0 · Update nicht eingespielt, bisherige Version läuft weiter")
+          .to eq("2.5.0 · Update nicht eingespielt, bisherige Version läuft weiter")
       end
     end
 
     it "shows no suffix without a target version" do
-      expect(helper.mitmachbox_firmware_text(device("2.5.0", state: "idle"))).to eq("Firmware 2.5.0")
+      expect(helper.mitmachbox_firmware_text(device("2.5.0", state: "idle"))).to eq("2.5.0")
     end
 
     it "copes with a missing update block" do
-      expect(helper.mitmachbox_firmware_text({ "firmware_version" => "2.5.0" })).to eq("Firmware 2.5.0")
+      expect(helper.mitmachbox_firmware_text({ "firmware_version" => "2.5.0" })).to eq("2.5.0")
     end
   end
 

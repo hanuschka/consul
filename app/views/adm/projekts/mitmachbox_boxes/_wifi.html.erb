@@ -19,39 +19,68 @@
   <% if @wifi_networks.empty? %>
     <p class="kern-body"><%= t("#{scope}.wifi.empty") %></p>
   <% else %>
-    <ul class="list-unstyled mb-0">
-      <% @wifi_networks.each_with_index do |network, index| %>
-        <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
-          <span class="kern-body"><%= network["ssid"] %></span>
-          <span class="kern-badge kern-badge--small">
-            <%= network["has_password"] ? t("#{scope}.wifi.has_password") : t("#{scope}.wifi.open_network") %>
-          </span>
+    <%# Moves and delete are icons named with their network (title for the mouse); a row without a move
+        keeps the gap, so the icons stay in their columns. %>
+    <% icon_link = lambda do |url, icon, label, data|
+         link_to(url, class: "round-icon-button kern-table__inline-action", aria: { label: label }, title: label,
+                      data: data) do
+           tag.span(icon, class: "material-symbols-outlined", aria: { hidden: true })
+         end
+       end %>
+    <% gap = tag.span(class: "mmb-icon-gap", aria: { hidden: true }) %>
+    <table class="kern-table mmb-wifi-table">
+      <thead class="kern-table__head">
+        <tr class="kern-table__row">
+          <th scope="col" class="kern-table__header"><%= t("#{scope}.wifi.col_position") %></th>
+          <th scope="col" class="kern-table__header"><%= t("#{scope}.wifi.col_network") %></th>
+          <th scope="col" class="kern-table__header"><%= t("#{scope}.wifi.col_password") %></th>
           <% if wifi_editable? %>
-            <%# Each row's buttons repeat the same texts: the accessible name adds the network. %>
-            <% unless index.zero? %>
-              <% text = t("#{scope}.wifi.move_up") %>
-              <%= kern_link_button(move_up_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
-                                   text: text, style: :tertiary, class: "kern-btn--compact",
-                                   aria: { label: "#{text}: #{network["ssid"]}" }, data: { turbo_method: :patch }) %>
-            <% end %>
-            <% unless index == @wifi_networks.size - 1 %>
-              <% text = t("#{scope}.wifi.move_down") %>
-              <%= kern_link_button(move_down_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
-                                   text: text, style: :tertiary, class: "kern-btn--compact",
-                                   aria: { label: "#{text}: #{network["ssid"]}" }, data: { turbo_method: :patch }) %>
-            <% end %>
-            <% text = t("#{scope}.wifi.#{network["has_password"] ? "replace_password" : "set_password"}") %>
-            <%= kern_link_button(edit_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
-                                 text: text, style: :tertiary, class: "kern-btn--compact",
-                                 aria: { label: "#{text}: #{network["ssid"]}" }) %>
-            <% text = t("#{scope}.wifi.delete") %>
-            <%= kern_link_button(adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
-                                 text: text, style: :tertiary, class: "kern-btn--compact",
-                                 aria: { label: "#{text}: #{network["ssid"]}" },
-                                 data: { turbo_method: :delete, turbo_confirm: t("#{scope}.wifi.delete_confirm", ssid: network["ssid"]) }) %>
+            <th scope="col" class="kern-table__header">
+              <span class="kern-sr-only"><%= t("#{scope}.wifi.col_actions") %></span>
+            </th>
           <% end %>
-        </li>
-      <% end %>
-    </ul>
+        </tr>
+      </thead>
+      <tbody class="kern-table__body">
+        <% @wifi_networks.each_with_index do |network, index| %>
+          <% ssid = network["ssid"] %>
+          <tr class="kern-table__row" data-network="<%= network["id"] %>">
+            <td class="kern-table__cell"><%= index + 1 %></td>
+            <th scope="row" class="kern-table__header"><%= ssid %></th>
+            <td class="kern-table__cell">
+              <% if network["has_password"] %>
+                <span class="kern-badge kern-badge--small kern-badge--success"><%= t("#{scope}.wifi.has_password") %></span>
+              <% else %>
+                <span class="kern-badge kern-badge--small kern-badge--warning"><%= t("#{scope}.wifi.open_network") %></span>
+              <% end %>
+            </td>
+            <% if wifi_editable? %>
+              <td class="kern-table__cell">
+                <div class="kern-table__inline-actions d-flex align-items-center justify-content-end gap-2">
+                  <% if index.zero? %>
+                    <%= gap %>
+                  <% else %>
+                    <%= icon_link.call(move_up_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                                       "arrow_upward", "#{t("#{scope}.wifi.move_up")}: #{ssid}", { turbo_method: :patch }) %>
+                  <% end %>
+                  <% if index == @wifi_networks.size - 1 %>
+                    <%= gap %>
+                  <% else %>
+                    <%= icon_link.call(move_down_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                                       "arrow_downward", "#{t("#{scope}.wifi.move_down")}: #{ssid}", { turbo_method: :patch }) %>
+                  <% end %>
+                  <% text = t("#{scope}.wifi.#{network["has_password"] ? "replace_password" : "set_password"}") %>
+                  <%= link_to text, edit_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                              class: "kern-link", aria: { label: "#{text}: #{ssid}" } %>
+                  <%= icon_link.call(adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                                     "delete", "#{t("#{scope}.wifi.delete")}: #{ssid}",
+                                     { turbo_method: :delete, turbo_confirm: t("#{scope}.wifi.delete_confirm", ssid: ssid) }) %>
+                </div>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
   <% end %>
 </section>

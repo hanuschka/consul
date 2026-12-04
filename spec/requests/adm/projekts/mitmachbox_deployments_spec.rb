@@ -19,7 +19,11 @@ describe "Adm Mitmachbox deployments", type: :request do
     instance_double(Mitmachbox::Resources::Assignments,
                     list: { "data" => [assignment], "meta" => { "total_pages" => 1 } }, find: assignment)
   end
-  let(:deployments) { instance_double(Mitmachbox::Resources::Deployments, create: { "id" => 20 }) }
+  let(:running_on_box) { [] }
+  let(:deployments) do
+    list = { "data" => running_on_box, "meta" => { "total_pages" => 1 } }
+    instance_double(Mitmachbox::Resources::Deployments, create: { "id" => 20 }, list: list)
+  end
   let(:client) { instance_double(Mitmachbox::Client, assignments: assignments, deployments: deployments) }
 
   let(:create_path) { adm_projekts_phase_mitmachbox_deployments_path(projekt_phase) }
@@ -57,19 +61,65 @@ describe "Adm Mitmachbox deployments", type: :request do
   after { travel_back }
 
   describe "the new form" do
+    let(:new_path) { new_adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, assignment_id: 42) }
+
     it "does not use Turbo, so a 409 render is shown" do
-      get new_adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, assignment_id: 42)
+      get new_path
 
       expect(Capybara.string(response.body)).to have_css "form[data-turbo='false']"
     end
 
-    it "asks nothing about a schedule before the platform does, and shows the general replace warning" do
-      get new_adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, assignment_id: 42)
+    it "asks nothing about a schedule before the platform does" do
+      get new_path
 
       body = Capybara.string(response.body)
       expect(body).to have_no_css "input[name='replace_schedule']", visible: :all
       expect(body).to have_no_text "Ersetzt den Zeitplan"
-      expect(body).to have_text "Achtung: Das Zuweisen ersetzt"
+    end
+
+    it "shows the box with its loan as on the tab, assigns with Zuweisen and offers to cancel" do
+      get new_path
+
+      body = Capybara.string(response.body)
+      expect(body).to have_text "MMB-V2-0007 (seit 01.11.2026)"
+      expect(body).to have_css "button[type=submit]", text: t_dep("assign_button")
+      expect(body).to have_link t_dep("cancel"), href: tab_path
+    end
+
+    context "with another survey running on the box" do
+      let(:running_on_box) do
+        [{ "id" => 9, "survey_id" => 99, "survey_title" => "Marktplatz", "status" => "active" },
+         { "id" => 11, "survey_id" => survey_id, "survey_title" => "Diese", "status" => "active" }]
+      end
+
+      it "names it in a quiet line instead of the big general warning" do
+        get new_path
+
+        expect(deployments).to have_received(:list)
+          .with(assignment_id: "42", status: "active", page: 1, per_page: 200)
+        body = Capybara.string(response.body)
+        expect(body).to have_text t_dep("replace_running", serial: "MMB-V2-0007", surveys: "„Marktplatz“")
+        expect(body).to have_no_text "„Diese“"
+        expect(body).to have_no_text t_dep("replace_warning")
+        expect(body).to have_no_css ".kern-alert"
+      end
+    end
+
+    it "warns of nothing when nothing runs on the box" do
+      get new_path
+
+      body = Capybara.string(response.body)
+      expect(body).to have_no_text t_dep("replace_warning")
+      expect(body).to have_no_css ".mmb-replace-note"
+    end
+
+    it "keeps the general line when the running deployments cannot be read" do
+      allow(deployments).to receive(:list).and_raise(Mitmachbox::ConnectionError.new("down"))
+
+      get new_path
+
+      expect(response).to have_http_status(:ok)
+      expect(Capybara.string(response.body)).to have_css ".mmb-replace-note", text: t_dep("replace_warning")
     end
   end
 
@@ -113,7 +163,7 @@ describe "Adm Mitmachbox deployments", type: :request do
         expect(body).to have_text "Ersetzt den Zeitplan: 1 Einsatz wird beendet."
         expect(body).to have_text "Marktplatz · Rathaus · Mo–Fr 9:00–12:00"
         expect(body).to have_no_text "geplant ab"
-        expect(body).to have_no_text "Achtung: Das Zuweisen ersetzt"
+        expect(body).to have_no_text t_dep("replace_warning")
       end
 
       context "with a start the platform sent unreadable" do
@@ -139,7 +189,7 @@ describe "Adm Mitmachbox deployments", type: :request do
             body = Capybara.string(response.body)
             expect(body).to have_css "input[type=hidden][name='replace_schedule'][value='1']", visible: :all
             expect(body).to have_css "button[type=submit]", text: "Zeitplan ersetzen"
-            expect(body).to have_text "Achtung: Das Zuweisen ersetzt"
+            expect(body).to have_text t_dep("replace_warning")
             expect(body).to have_no_text "Ersetzt den Zeitplan:"
           end
         end

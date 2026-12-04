@@ -243,6 +243,7 @@ de:
           assignments_empty: Ihrer Kommune sind derzeit keine Geräte zugewiesen.
           deployments_title: Ausspielungen dieser Umfrage
           deployments_empty: Diese Umfrage wird derzeit auf keinem Gerät ausgespielt.
+          deployments_empty_how: Zum Starten wählen Sie oben beim Gerät „Dieser Umfrage zuweisen“ (das Abspielsymbol).
           assignment_table:
             serial: Box
             device_status: Gerätestatus
@@ -722,9 +723,10 @@ de:
           location_label: Standort
           location_hint: Optional. Wo steht die Box während dieser Umfrage, z. B. „Rathaus Eingang“?
           save_button: Speichern
-          replace_warning: >
-            Achtung: Das Zuweisen ersetzt eine ggf. laufende andere Umfrage auf diesem Gerät.
-            Deren Zuweisung wird automatisch beendet.
+          assign_button: Zuweisen
+          cancel: Abbrechen
+          replace_warning: Läuft auf der Box gerade eine andere Umfrage, endet deren Ausspielung mit dem Zuweisen.
+          replace_running: Auf %{serial} läuft gerade %{surveys}. Das Zuweisen beendet die Ausspielung dort.
           replace_notice:
             one: "Ersetzt den Zeitplan: 1 Einsatz wird beendet."
             other: "Ersetzt den Zeitplan: %{count} Einsätze werden beendet."
@@ -741,8 +743,8 @@ de:
             days_other: reicht ca. %{n} Tage
             days_long: reicht mehr als 6 Monate
           firmware:
-            version: Firmware %{version}
-            unknown: "Firmware: ältere Version ohne Versionsangabe"
+            version: "%{version}"
+            unknown: ältere Version ohne Versionsangabe
             update_pending: "%{version} · Update wartet"
             update_running: "%{version} · Update wird eingespielt"
             update_failed: "%{version} · Update nicht eingespielt, bisherige Version läuft weiter"
@@ -782,6 +784,7 @@ de:
             last_sync: Letzter Abgleich
             never_synced: noch nie
             battery: Akku
+            firmware: Firmware
           legacy: Zeitplan und WLAN-Zugänge gibt es mit einer neueren Firmware der Box.
           schedule:
             title: Zeitplan
@@ -819,8 +822,8 @@ de:
               end_after_start: Das Ende muss nach dem Beginn liegen.
               grid: Bitte wählen Sie eine Uhrzeit im Viertelstundentakt.
           plan:
-            footer: "Geschätzt über Mobilfunk: etwa %{mb} MB im Monat (nach dem Plan der nächsten 30 Tage, Annahme 6 KB je Abgleich; über WLAN zählt nichts)."
-            baseline: "davon Grundlast außerhalb der Zeitfenster ≈ %{mb} MB"
+            footer: Über Mobilfunk braucht dieser Zeitplan etwa %{mb} MB im Monat, über WLAN nichts.
+            baseline: Davon etwa %{mb} MB für Abgleiche außerhalb der Zeitfenster.
             over_budget: Dieser Zeitplan braucht über Mobilfunk etwa %{mb} MB im Monat, mehr als das Budget von 4 MB – live wird dann gedrosselt.
           wifi:
             title: WLAN-Zugänge
@@ -830,6 +833,10 @@ de:
             not_active: Diese Leihe ist gerade nicht aktiv. WLAN-Zugänge lassen sich nur während der Leihe ändern.
             other_phase: WLAN-Zugänge ändern Sie in der Phase, deren Umfrage die Box gerade zeigt.
             has_password: Passwort gesetzt
+            col_position: Reihenfolge
+            col_network: Netz
+            col_password: Passwort
+            col_actions: Aktionen
             open_network: Offenes Netz
             add: WLAN hinzufügen
             move_up: Nach oben

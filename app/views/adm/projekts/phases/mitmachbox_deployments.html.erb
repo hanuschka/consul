@@ -32,7 +32,7 @@
          deployment["ends_at"].blank? || Time.zone.parse(deployment["ends_at"]).future?
        end.group_by { |deployment| deployment["assignment_id"].to_s } %>
 
-    <h3 class="kern-title kern-title--small mb-3"><%= t(".assignments_title") %></h3>
+    <h2 class="kern-title kern-title--small mb-3"><%= t(".assignments_title") %></h2>
 
     <% if available_assignments.any? %>
       <% device_status_variants = Hash.new("").merge("loaned" => "kern-badge--success", "in_repair" => "kern-badge--warning") %>
@@ -114,7 +114,7 @@
       <%= empty_state(title: t(".assignments_empty"), icon: "devices") %>
     <% end %>
 
-    <h3 class="kern-title kern-title--small mb-3 mt-5"><%= t(".deployments_title") %></h3>
+    <h2 class="kern-title kern-title--small mb-3 mt-5"><%= t(".deployments_title") %></h2>
 
     <% if deployments.any? %>
       <div class="kern-table-responsive mb-5" tabindex="0">
@@ -162,7 +162,8 @@
         </table>
       </div>
     <% else %>
-      <%= empty_state(title: t(".deployments_empty"), icon: "play_circle") %>
+      <%= empty_state(title: t(".deployments_empty"), icon: "play_circle",
+                      description: (t(".deployments_empty_how") if available_assignments.any?)) %>
     <% end %>
   <% end %>
 </div>

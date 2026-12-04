@@ -241,6 +241,7 @@ en:
           assignments_empty: No devices are currently assigned to your municipality.
           deployments_title: Deployments of this survey
           deployments_empty: This survey is currently not running on any device.
+          deployments_empty_how: To start, choose “Assign to this survey” (the play icon) next to a device above.
           assignment_table:
             serial: Box
             device_status: Device status
@@ -711,9 +712,10 @@ en:
           location_label: Location
           location_hint: Optional. Where does the box stand during this survey, e.g. "town hall entrance"?
           save_button: Save
-          replace_warning: >
-            Attention: Assigning replaces any other survey currently running on this device.
-            Its assignment will be ended automatically.
+          assign_button: Assign
+          cancel: Cancel
+          replace_warning: If another survey is running on the box, assigning ends it there.
+          replace_running: "%{serial} is currently showing %{surveys}. Assigning ends it there."
           replace_notice:
             one: "Replaces the schedule: 1 deployment will end."
             other: "Replaces the schedule: %{count} deployments will end."
@@ -730,8 +732,8 @@ en:
             days_other: lasts about %{n} days
             days_long: lasts more than 6 months
           firmware:
-            version: Firmware %{version}
-            unknown: "Firmware: older version without a version number"
+            version: "%{version}"
+            unknown: older version without a version number
             update_pending: "%{version} · update waiting"
             update_running: "%{version} · update being installed"
             update_failed: "%{version} · update not installed, the previous version keeps running"
@@ -771,6 +773,7 @@ en:
             last_sync: Last sync
             never_synced: never
             battery: Battery
+            firmware: Firmware
           legacy: Schedule and Wi-Fi networks need newer firmware on the box.
           schedule:
             title: Schedule
@@ -808,8 +811,8 @@ en:
               end_after_start: The end must be after the start.
               grid: Please choose a time on the quarter-hour grid.
           plan:
-            footer: "Estimated over mobile data: about %{mb} MB per month (based on the plan for the next 30 days, assuming 6 KB per sync; nothing counts over Wi-Fi)."
-            baseline: "of which base load outside the time windows ≈ %{mb} MB"
+            footer: This schedule needs about %{mb} MB per month over mobile data, nothing over Wi-Fi.
+            baseline: Of that, about %{mb} MB for syncs outside the time windows.
             over_budget: This schedule needs about %{mb} MB per month over mobile data, more than the budget of 4 MB – live is throttled then.
           wifi:
             title: Wi-Fi networks
@@ -819,6 +822,10 @@ en:
             not_active: This loan is not active right now. Wi-Fi networks can only be changed during the loan.
             other_phase: Change Wi-Fi networks in the phase whose survey the box is showing right now.
             has_password: Password set
+            col_position: Order
+            col_network: Network
+            col_password: Password
+            col_actions: Actions
             open_network: Open network
             add: Add Wi-Fi network
             move_up: Move up

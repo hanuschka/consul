@@ -36,7 +36,7 @@
           <span class="kern-badge kern-badge--info"><%= t("#{scope}.schedule.planned") %></span>
         <% end %>
         <% unless own_deployment %>
-          <span class="kern-badge"><%= t("#{scope}.schedule.other_survey") %></span>
+          <span class="kern-badge kern-badge--info"><%= t("#{scope}.schedule.other_survey") %></span>
         <% end %>
       </div>
 
@@ -63,7 +63,8 @@
                       interval: mitmachbox_interval_label(window["interval"], normal_seconds, short: true)) %>
               </span>
               <% mitmachbox_window_badges(window, deployment, now, normal_seconds: normal_seconds).each do |badge| %>
-                <span class="kern-badge kern-badge--small"><%= badge %></span>
+                <% variant = badge == t("#{scope}.window.running") ? "success" : "info" %>
+                <span class="kern-badge kern-badge--small kern-badge--<%= variant %>"><%= badge %></span>
               <% end %>
               <% if own_deployment && schedule_editable? %>
                 <% change_text = t("#{scope}.schedule.change_window") %>

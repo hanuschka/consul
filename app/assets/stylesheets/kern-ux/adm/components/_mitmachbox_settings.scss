@@ -67,3 +67,21 @@
   gap: 2rem;
   align-items: start;
 }
+
+// Time window form: the date belongs to a one-off window, the weekdays to a
+// recurring one; the other field stays out of sight (and out of tab order).
+.mmb-window-form:has(input[name='window[kind]'][value='weekly']:checked) .mmb-window-once,
+.mmb-window-form:has(input[name='window[kind]'][value='once']:checked) .mmb-window-weekly {
+  display: none;
+}
+
+// The line on assigning a box that names what assigning ends there.
+.mmb-replace-note .material-symbols-outlined {
+  color: var(--kern-color-feedback-warning, #a35a00);
+}
+
+// Wi-Fi networks of a box: a row without a move keeps the space of its icon.
+.mmb-icon-gap {
+  display: inline-block;
+  width: 2.5rem;
+}

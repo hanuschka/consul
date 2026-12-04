@@ -13,7 +13,7 @@ module Adm::MitmachboxBoxesHelper
     safe_join([mitmachbox_battery_percent(device["battery_percent"]), mitmachbox_battery_forecast(battery_days)].compact)
   end
 
-  # "Firmware 2.1.0 · Update wartet" (the pending update is read-only).
+  # "2.1.0 · Update wartet", labelled Firmware where it is shown (the pending update is read-only).
   def mitmachbox_firmware_text(device)
     version = device["firmware_version"].presence
     text = version ? t("#{I18N_SCOPE}.firmware.version", version: version) : t("#{I18N_SCOPE}.firmware.unknown")

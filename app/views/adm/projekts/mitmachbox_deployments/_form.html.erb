@@ -1,6 +1,15 @@
 <%= form_with scope: :deployment, url: url, method: local_assigns.fetch(:method, :post),
                 data: { turbo: false } do |f| %>
   <% if local_assigns.fetch(:show_assignment_select, false) %>
+    <% fixed_assignment = (@assignments || []).find do |assignment|
+         @deployment["assignment_id"].present? && assignment["id"].to_s == @deployment["assignment_id"].to_s
+       end %>
+    <% replace_note = ->(text) do
+         tag.p(class: "kern-body mmb-replace-note d-flex align-items-start gap-2 mb-4") do
+           safe_join([tag.span("info", class: "material-symbols-outlined", aria: { hidden: true }), tag.span(text)])
+         end
+       end %>
+
     <% if @replaced_rows.present? %>
       <div class="mb-4">
         <%= kern_alert(title: t("adm.projekts.mitmachbox.deployments.replace_notice", count: @replaced_rows.size), style: :warning) do %>
@@ -13,20 +22,22 @@
       </div>
     <% end %>
 
-    <%# The list of what would end replaces the general warning. %>
+    <%# The list of what would end replaces the general line. With the box known
+        and its running surveys read, the line names them, or is left out. %>
     <% if @replaced_rows.blank? %>
-      <div class="mb-4">
-        <%= kern_alert(title: t("adm.projekts.mitmachbox.deployments.replace_warning"), style: :warning) %>
-      </div>
+      <% if fixed_assignment && !@running_elsewhere.nil? %>
+        <% if @running_elsewhere.any? %>
+          <% surveys = @running_elsewhere.map { |deployment| "„#{deployment["survey_title"]}“" }.join(", ") %>
+          <%= replace_note.call(t("adm.projekts.mitmachbox.deployments.replace_running",
+                                  serial: fixed_assignment.dig("device", "serial"), surveys: surveys)) %>
+        <% end %>
+      <% else %>
+        <%= replace_note.call(t("adm.projekts.mitmachbox.deployments.replace_warning")) %>
+      <% end %>
     <% end %>
 
     <% assignment_text = ->(assignment) do
-         window_start = assignment["starts_at"].present? ? l(Time.zone.parse(assignment["starts_at"]), format: :short) : "–"
-         window_end = assignment["ends_at"].present? ? l(Time.zone.parse(assignment["ends_at"]), format: :short) : t("adm.projekts.phases.mitmachbox_deployments.open_ended")
-         "#{assignment.dig("device", "serial")} (#{window_start} – #{window_end})"
-       end %>
-    <% fixed_assignment = (@assignments || []).find do |assignment|
-         @deployment["assignment_id"].present? && assignment["id"].to_s == @deployment["assignment_id"].to_s
+         "#{assignment.dig("device", "serial")} (#{mitmachbox_period_text(assignment)})"
        end %>
 
     <% if fixed_assignment %>
@@ -54,10 +65,19 @@
     <%= f.text_field :location, label: false, value: @deployment["location"] %>
   <% end %>
 
+  <% submit_key = if local_assigns.fetch(:confirm_replace, false)
+                    "replace_button"
+                  elsif local_assigns.fetch(:show_assignment_select, false)
+                    "assign_button"
+                  else
+                    "save_button"
+                  end %>
   <% if local_assigns.fetch(:confirm_replace, false) %>
     <%= hidden_field_tag :replace_schedule, "1" %>
-    <%= form_submit_button(text: t("adm.projekts.mitmachbox.deployments.replace_button")) %>
-  <% else %>
-    <%= form_submit_button(text: t("adm.projekts.mitmachbox.deployments.save_button")) %>
   <% end %>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <%= form_submit_button(text: t("adm.projekts.mitmachbox.deployments.#{submit_key}")) %>
+    <%= link_to t("adm.projekts.mitmachbox.deployments.cancel"),
+                mitmachbox_deployments_adm_projekts_phase_path(@projekt_phase), class: "kern-link" %>
+  </div>
 <% end %>

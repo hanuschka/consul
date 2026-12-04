@@ -55,7 +55,7 @@ describe "Adm Mitmachbox deployments tab", type: :request do
 
     expect(body).to have_text "78 %"
     expect(body).to have_text "reicht ca. 34 Tage"
-    expect(body).to have_text "Firmware 2.1.0 · Update wartet"
+    expect(body.find("td[data-field='firmware']")).to have_text "2.1.0 · Update wartet"
   end
 
   it "links the serial to the box page of this phase" do
@@ -118,6 +118,28 @@ describe "Adm Mitmachbox deployments tab", type: :request do
 
       expect(row.find("td[data-field='survey']")).to have_text t_tab("showing_no_survey")
       expect(row).to have_css "a[href='#{new_adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, assignment_id: 42)}'][aria-label='#{t_tab("deploy_button")}']"
+    end
+  end
+
+  describe "the structure of the tab" do
+    it "puts both sections on the level below the page title" do
+      page = tab
+
+      expect(page).to have_css "h2", text: t_tab("assignments_title")
+      expect(page).to have_css "h2", text: t_tab("deployments_title")
+      expect(page).to have_no_css "h3"
+    end
+
+    it "says how to start when the survey runs on no box" do
+      expect(tab.find(".adm-empty-state")).to have_text t_tab("deployments_empty_how")
+    end
+
+    context "without boxes" do
+      let(:assignments_list) { [] }
+
+      it "does not point to a table that is not there" do
+        expect(tab).to have_no_text t_tab("deployments_empty_how")
+      end
     end
   end
 

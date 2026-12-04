@@ -124,4 +124,21 @@ describe "Landing pages", type: :request do
       expect(response).to redirect_to("/budgets/5/investments/6")
     end
   end
+
+  describe "the information card" do
+    it "stands once, in the sidebar, which a phone shows below the main column" do
+      page = create_landing_page("mobil")
+      create(:site_customization_content_block,
+             name: "custom", key: "landing_page_sidebar_#{page.id}",
+             locale: SiteCustomization::ContentBlock.canonical_locale, body: "<p>Rathaus, Zimmer 12</p>")
+
+      get page_path("mobil")
+
+      html = Capybara.string(response.body)
+
+      expect(html).to have_css("aside.home-sidebar .sidebar-card", text: "Rathaus, Zimmer 12", count: 1)
+      expect(html).not_to have_css(".main-column .sidebar-card")
+      expect(response.body).not_to include("landing_page_#{page.id}_sidebar")
+    end
+  end
 end

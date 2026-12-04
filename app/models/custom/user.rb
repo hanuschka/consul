@@ -11,6 +11,10 @@ User.class_eval do
   SORTING_OPTIONS = { id: "id", name: "username", email: "email", city_name: "city_name",
     created_at: "created_at", verified_at: "verified_at" }.freeze
 
+  def User.client_erased_personal_data
+    %i[keycloak_link keycloak_id_token]
+  end
+
   devise :database_authenticatable, :registerable, :confirmable, :recoverable, :rememberable,
          :timeoutable,
          :trackable, :validatable, :omniauthable, :password_expirable, :secure_validatable,

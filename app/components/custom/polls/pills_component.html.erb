@@ -1,0 +1,9 @@
+<% unless days_left.nil? %>
+  <span class="dt-poll-pill">
+    <% if days_left >= 0 %><i class="dt-poll-pill--dot" aria-hidden="true"></i><% end %>
+    <%= run_time %>
+  </span>
+<% end %>
+<% if question_count.positive? %>
+  <span class="dt-poll-pill"><%= t("custom.polls.detail.question_count", count: question_count) %></span>
+<% end %>

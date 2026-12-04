@@ -24,6 +24,23 @@ de:
             title: Auf der Projektseite zeigen
             hint: Was die Projektseite unten bei der Auswertung zeigt. Änderungen werden sofort gespeichert.
           prefill:
+            all_phases: "alle Phasen"
+            figures:
+              proposals:
+                one: "Vorschlag"
+                other: "Vorschläge"
+              participants:
+                one: "Teilnehmende"
+                other: "Teilnehmende"
+              investments:
+                one: "Vorschlag"
+                other: "Vorschläge"
+              comments:
+                one: "Kommentar"
+                other: "Kommentare"
+              mitmachbox_responses:
+                one: "Antwort"
+                other: "Antworten"
             headline: Das haben Sie gesagt
             dank:
               one: "Danke! %{number} Mensch hat mitgemacht."
@@ -35,6 +52,8 @@ de:
             hint: 'Überschrift, Dank, bis zu vier Kennzahlen und der nächste Schritt. Daraus entstehen die Bilder für Social Media, die Infografik und die Textentwürfe; sie zeigen immer den zuletzt gespeicherten Stand.'
             title: Zahlen für Grafiken und Texte
             naechste_schritte_hint: Was mit den Ergebnissen passiert und wann. Die KI schlägt hier nichts vor.
+            dank_update: "Die Auswertung zählt inzwischen anders: „%{dank}“"
+            dank_take_over: "Übernehmen"
             take_over: Aus der Auswertung übernehmen
             add: Kennzahl hinzufügen
             save: Speichern
@@ -64,6 +83,7 @@ de:
               participations:
                 one: Teilnahme
                 other: Teilnahmen
+            preview_loading: "Vorschau wird erzeugt …"
             preview_alt: "Vorschau: %{name}"
             download: Herunterladen
             download_all: Alle herunterladen (ZIP)

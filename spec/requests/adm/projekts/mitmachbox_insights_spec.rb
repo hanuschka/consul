@@ -66,11 +66,13 @@ describe "Mitmachbox key figures of a phase", type: :request do
       get tab_path
 
       expect(response).to have_http_status(:ok)
-      labels = [t_ins("suggestions.responses"), t_ins("suggestions.places"), t_ins("suggestions.days")].join(", ")
+      labels = [t_ins("suggestions.responses", count: 412), t_ins("suggestions.places", count: 3),
+                t_ins("suggestions.days", count: 9)].join(", ")
       expect(Capybara.string(response.body)).to have_css(".mitmachbox-insights h3", text: phase.title)
       expect(response.body).to include(ERB::Util.html_escape(t_ins("suggested", labels: labels)))
       expect(figure_inputs(response.body).first(3)).to eq(
-        [["412", t_ins("suggestions.responses")], ["3", t_ins("suggestions.places")], ["9", t_ins("suggestions.days")]]
+        [["412", t_ins("suggestions.responses", count: 412)], ["3", t_ins("suggestions.places", count: 3)],
+         ["9", t_ins("suggestions.days", count: 9)]]
       )
     end
 
@@ -96,15 +98,24 @@ describe "Mitmachbox key figures of a phase", type: :request do
       expect(response.body).not_to include("insights[figures][][value]")
     end
 
+    it "suggests the labels in the singular for a single answer, place or day" do
+      create_row("responses_total" => 1, "places_count" => 1, "days_count" => 1)
+
+      get tab_path
+
+      expect(figure_inputs(response.body).first(3))
+        .to eq([%w[1 Antwort], %w[1 Erhebungsort], ["1", "Tag mit Antworten"]])
+    end
+
     it "leaves out the places suggestion without places" do
       create_row("responses_total" => 412, "places_count" => 0, "days_count" => 9)
 
       get tab_path
 
       expect(figure_inputs(response.body).first(2)).to eq(
-        [["412", t_ins("suggestions.responses")], ["9", t_ins("suggestions.days")]]
+        [["412", t_ins("suggestions.responses", count: 412)], ["9", t_ins("suggestions.days", count: 9)]]
       )
-      expect(response.body).not_to include(t_ins("suggestions.places"))
+      expect(response.body).not_to include(t_ins("suggestions.places", count: 3))
     end
 
     it "limits the inputs to the platform's lengths and offers four rows at most" do

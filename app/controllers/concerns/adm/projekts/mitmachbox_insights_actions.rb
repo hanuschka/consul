@@ -120,7 +120,8 @@ module Adm::Projekts::MitmachboxInsightsActions
         count = stats[key]
         next unless count.is_a?(Numeric) && count.positive?
 
-        { "value" => insights_text(count.to_i.to_s), "label" => t("#{INSIGHTS_SCOPE}.suggestions.#{label}") }
+        { "value" => insights_text(count.to_i.to_s),
+          "label" => t("#{INSIGHTS_SCOPE}.suggestions.#{label}", count: count.to_i) }
       end
     end
 

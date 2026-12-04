@@ -7,6 +7,7 @@
   figures = Array(values["kennzahlen"]).select { |figure| figure.is_a?(Hash) }.first(max_figures)
   shown = [figures.size, 3].max
   options = @press_content.figure_options
+  dank_update = @press_content.dank_update unless @press_content.rejected_content
 %>
 
 <hr class="kern-divider mb-5" aria-hidden="true" />
@@ -25,8 +26,21 @@
         <% %w[headline dank].each do |key| %>
           <div class="kern-form-input mb-4">
             <%= label_tag "press_content_#{key}", t(".fields.#{key}"), class: "kern-label" %>
+            <% update = key == "dank" ? dank_update : nil %>
             <%= text_field_tag "content[#{key}]", values[key].to_s, id: "press_content_#{key}",
-                  maxlength: limits[key], class: "kern-form-input__input" %>
+                  maxlength: limits[key], class: "kern-form-input__input",
+                  aria: { describedby: ("press_content_dank_update" if update) } %>
+            <% if update %>
+              <%# The saved Dank names another number than the evaluation counts now
+                  (see Press::Content#dank_update). %>
+              <p class="kern-body kern-body--small mt-2 mb-0" id="press_content_dank_update">
+                <%= t(".dank_update", dank: update) %>
+                <button type="button" class="kern-btn kern-btn--tertiary" data-dank="<%= update %>"
+                        onclick="document.getElementById('press_content_dank').value = this.dataset.dank">
+                  <span class="kern-label"><%= t(".dank_take_over") %></span>
+                </button>
+              </p>
+            <% end %>
           </div>
         <% end %>
 

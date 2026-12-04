@@ -92,9 +92,15 @@ en:
           add: Add figure
           remove: Remove
           suggestions:
-            responses: Responses
-            places: Survey locations
-            days: Days with responses
+            responses:
+              one: "Response"
+              other: "Responses"
+            places:
+              one: "Survey location"
+              other: "Survey locations"
+            days:
+              one: "Day with responses"
+              other: "Days with responses"
           suggested: 'Suggested from the figures of the evaluation (%{labels}). Please check and adjust.'
           save: Save
           approve: Release

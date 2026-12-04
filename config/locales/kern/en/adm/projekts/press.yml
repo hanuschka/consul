@@ -24,6 +24,23 @@ en:
             title: Show on the project page
             hint: What the project page shows below under the evaluation. Changes are saved immediately.
           prefill:
+            all_phases: "all phases"
+            figures:
+              proposals:
+                one: "Proposal"
+                other: "Proposals"
+              participants:
+                one: "Participant"
+                other: "Participants"
+              investments:
+                one: "Proposal"
+                other: "Proposals"
+              comments:
+                one: "Comment"
+                other: "Comments"
+              mitmachbox_responses:
+                one: "Response"
+                other: "Responses"
             headline: This is what you said
             dank:
               one: "Thank you! %{number} person took part."
@@ -35,6 +52,8 @@ en:
             hint: 'Headline, thanks, up to four figures and the next step. The social media images, the infographic and the text drafts are made from them; they always show the last saved state.'
             title: Figures for graphics and texts
             naechste_schritte_hint: What happens with the results and when. The AI does not suggest anything here.
+            dank_update: "The evaluation counts differently by now: “%{dank}”"
+            dank_take_over: "Take over"
             take_over: Take over from the evaluation
             add: Add key figure
             save: Save
@@ -64,6 +83,7 @@ en:
               participations:
                 one: participation
                 other: participations
+            preview_loading: "Preview is being made …"
             preview_alt: "Preview: %{name}"
             download: Download
             download_all: Download all (ZIP)

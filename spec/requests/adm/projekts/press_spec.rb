@@ -413,6 +413,28 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       expect(page).to have_css("form[data-controller='adm--mitmachbox-result-tafel']")
     end
 
+    # 107
+    it "names the Dank the evaluation suggests now when the saved one names another number" do
+      Press::Content.new(projekt)
+                    .save!("headline" => "Ergebnis", "dank" => "Danke! 3 Menschen haben mitgemacht.")
+
+      get path
+
+      hint = page.find("#press_content_dank_update")
+      expect(hint).to have_text(t_de("content.dank_update", dank: "Danke! 12 Menschen haben mitgemacht."))
+      button = hint.find("button[type='button']", text: t_de("content.dank_take_over"))
+      expect(button["data-dank"]).to eq("Danke! 12 Menschen haben mitgemacht.")
+      expect(page.find_field("content[dank]")["aria-describedby"]).to eq("press_content_dank_update")
+    end
+
+    it "names no other Dank while the saved one fits the evaluation" do
+      Press::Content.new(projekt).save!("headline" => "Ergebnis", "dank" => "Danke an 12 Menschen!")
+
+      get path
+
+      expect(page).not_to have_css("#press_content_dank_update")
+    end
+
     it "escapes the phase title in the take-over options" do
       phase.update!(phase_tab_name: "<script>alert(1)</script>")
 
@@ -519,10 +541,47 @@ describe "Project tab Presse & Veröffentlichung", type: :request do
       expect(page).not_to have_css("#press-texts")
     end
 
+    # 108: an empty box would look broken while Chrome draws the preview
+    it "says in the preview's box that the preview is being made" do
+      figures = [{ "value" => "5", "label" => "Vorschläge" }]
+      Press::Content.new(projekt).save!("headline" => "Ergebnis", "kennzahlen" => figures)
+
+      get path
+
+      box = page.find("[data-press-graphic='ergebnis'] .press-graphic-preview")
+      expect(box).to have_css("span", text: t_de("graphics.preview_loading"))
+      expect(box).to have_css("img[loading='lazy'][onerror]")
+    end
+
     it "does not look the partials up any more" do
       template = Rails.root.join("app/views/adm/projekts/projekts/press.html.erb").read
 
       expect(template).not_to include("lookup_context")
+    end
+  end
+
+  describe "queries" do
+    def phase_queries
+      tables = [ProjektPhase::Translation.table_name, ProjektPhaseSetting.table_name]
+      queries = []
+      count = lambda do |*, payload|
+        queries << payload[:sql] if tables.any? { |table| payload[:sql].include?(table) }
+      end
+      ActiveSupport::Notifications.subscribed(count, "sql.active_record") { get path }
+      expect(response).to have_http_status(:ok)
+      queries.size
+    end
+
+    it "reads the titles and switches of the phases without a query per phase" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+      add_phase(:mitmachbox_phase, 1, responses_total: 4)
+      add_phase(:mitmachbox_phase, 2, responses_total: 5)
+      two = phase_queries
+
+      add_phase(:mitmachbox_phase, 3, responses_total: 6)
+      add_phase(:mitmachbox_phase, 4, responses_total: 7)
+
+      expect(phase_queries).to eq(two)
     end
   end
 end

@@ -92,9 +92,15 @@ de:
           add: Zahl hinzufügen
           remove: Entfernen
           suggestions:
-            responses: Antworten
-            places: Erhebungsorte
-            days: Tage mit Antworten
+            responses:
+              one: "Antwort"
+              other: "Antworten"
+            places:
+              one: "Erhebungsort"
+              other: "Erhebungsorte"
+            days:
+              one: "Tag mit Antworten"
+              other: "Tage mit Antworten"
           suggested: 'Vorgeschlagen aus den Kennzahlen der Auswertung (%{labels}). Bitte prüfen und anpassen.'
           save: Speichern
           approve: Freigeben

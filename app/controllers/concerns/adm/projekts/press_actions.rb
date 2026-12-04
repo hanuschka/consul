@@ -260,7 +260,9 @@ module Adm::Projekts::PressActions
     def prepare_press_page
       @press_content = press_content
       @press_graphics = press_graphics
-      @projekt_phases = @projekt.projekt_phases.sorted.includes(:projekt_phase_evaluation_visibility)
+      @projekt_phases = @projekt.projekt_phases.sorted
+                                .includes(:projekt_phase_evaluation_visibility, :translations)
+      @projekt_phases = @projekt_phases.includes(:settings) if ::Ai::Settings.ai_available?
       @phase_visibilities = build_phase_visibility_map(@projekt_phases)
       @result_tafel_phase = press_result_tafel_phase
       @insights_phases = press_insights_phases

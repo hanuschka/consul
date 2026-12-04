@@ -344,7 +344,90 @@ describe Press::Content do
       fresh = described_class.new(projekt)
 
       expect(fresh.values["kennzahlen"].size).to eq(4)
-      expect(fresh.figure_options.size).to eq(5)
+      expect(fresh.figure_options.size).to eq(6)
+    end
+
+    # 105: the phase's own figure follows the count
+    it "labels a phase's own figure in the singular for a 1" do
+      add_phase(:proposal_phase, 1, proposals_count: 1)
+      add_phase(:mitmachbox_phase, 2, responses_total: 1)
+
+      expect(described_class.new(projekt).values["kennzahlen"]).to eq(
+        [{ "value" => "1", "label" => "Vorschlag" }, { "value" => "1", "label" => "Antwort" }]
+      )
+    end
+
+    # 106: several phases of a type add up to one figure over all of them
+    context "with several phases of the same type" do
+      let!(:first) { add_phase(:mitmachbox_phase, 1, responses_total: 1) }
+      let!(:second) { add_phase(:mitmachbox_phase, 2, responses_total: 1) }
+
+      it "offers the sum over the selected phases first and suggests it instead of each phase" do
+        fresh = described_class.new(projekt)
+
+        expect(fresh.figure_options.first)
+          .to eq("value" => "2", "label" => "Antworten", "phase_title" => "alle Phasen")
+        expect(fresh.figure_options.size).to eq(3)
+        expect(fresh.values["kennzahlen"]).to eq([{ "value" => "2", "label" => "Antworten" }])
+      end
+
+      it "offers no sum once only one of them is selected" do
+        described_class.new(projekt).select_phases!([second.id])
+
+        expect(described_class.new(projekt).figure_options).to eq(
+          [{ "value" => "1", "label" => "Antwort", "phase_title" => "Phase 2" }]
+        )
+      end
+
+      it "never adds up the participants of votings, which may be the same people" do
+        add_phase(voting_type, 3, participants_count: 4)
+        add_phase(voting_type, 4, participants_count: 5)
+
+        options = described_class.new(projekt).figure_options
+        labels = options.map { |option| option.values_at("value", "phase_title") }
+
+        expect(labels).to eq(
+          [["2", "alle Phasen"], ["1", "Phase 1"], ["1", "Phase 2"], ["4", "Phase 3"], ["5", "Phase 4"]]
+        )
+      end
+    end
+
+    # 107: the saved Dank against what the evaluation counts now
+    describe "#dank_update" do
+      let!(:first) { add_phase(:mitmachbox_phase, 1, responses_total: 1) }
+      let!(:second) { add_phase(:mitmachbox_phase, 2, responses_total: 1) }
+
+      def save_dank(text)
+        described_class.new(projekt).save!("headline" => "Ergebnis", "dank" => text)
+      end
+
+      it "is the current suggestion when the saved Dank names another number" do
+        save_dank("Danke! 1 Mensch hat mitgemacht.")
+
+        expect(described_class.new(projekt).dank_update).to eq("Danke für 2 Teilnahmen!")
+      end
+
+      it "is nil when the saved Dank names the current number" do
+        save_dank("Danke an alle 2!")
+
+        expect(described_class.new(projekt).dank_update).to be_nil
+      end
+
+      it "is nil for a Dank without a number and while nothing is saved" do
+        expect(described_class.new(projekt).dank_update).to be_nil
+
+        save_dank("Danke an alle!")
+
+        expect(described_class.new(projekt).dank_update).to be_nil
+      end
+
+      it "reads a number with a thousands separator" do
+        first_row = evaluation.projekt_phase_evaluations.find_by(projekt_phase: first)
+        first_row.update!(data: first_row.data.merge("stats" => { "responses_total" => 1233 }))
+        save_dank("Danke für 1.234 Teilnahmen!")
+
+        expect(described_class.new(projekt).dank_update).to be_nil
+      end
     end
   end
 
@@ -455,8 +538,11 @@ describe Press::Content do
 
         fresh = described_class.new(projekt)
 
-        expect(fresh.figure_options.map { |option| option["label"] }).to eq(%w[Vorschläge Antworten Antworten])
-        expect(fresh.values["kennzahlen"].size).to eq(3)
+        # the sum of both Mitmachbox phases first, then each phase's own figure
+        expect(fresh.figure_options.map { |option| option["label"] })
+          .to eq(%w[Antworten Vorschläge Antworten Antworten])
+        expect(fresh.values["kennzahlen"]).to eq([{ "value" => "48", "label" => "Antworten" },
+                                                  { "value" => "5", "label" => "Vorschläge" }])
         expect(reports_resource).to have_received(:find).once
       end
 
@@ -782,7 +868,7 @@ describe Press::Content do
       add_phase(:proposal_phase, 2, proposals_count: 8)
 
       expect(content.phase_figures(phase)).to eq([{ "value" => "5", "label" => "Vorschläge" }])
-      expect(content.figure_options.map { |option| option["value"] }).to eq(%w[5 8])
+      expect(content.figure_options.map { |option| option["value"] }).to eq(%w[13 5 8])
     end
   end
 

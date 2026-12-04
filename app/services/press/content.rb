@@ -25,6 +25,9 @@ class Press::Content
     "ProjektPhase::CommentPhase" => "unique_commenters",
     "ProjektPhase::MitmachboxPhase" => "responses_total"
   }.freeze
+  # Phase types whose own key figures add up over several phases to one figure
+  # (things counted, never people: two votings may share their voters).
+  SUMMED_TYPES = PARTICIPANT_KEYS.keys - ["ProjektPhase::VotingPhase"]
 
   # The normalised content of the last save! that was refused, nil otherwise.
   attr_reader :rejected_content
@@ -64,16 +67,30 @@ class Press::Content
     skeleton.merge(
       "headline" => I18n.t("#{SCOPE}.headline"),
       "dank" => dank,
-      "kennzahlen" => figure_options.first(MAX_FIGURES).map { |option| option.slice("value", "label") }
+      "kennzahlen" => suggested_figures.first(MAX_FIGURES).map { |option| option.slice("value", "label") }
     )
   end
 
-  # Every figure the selected phases offer, in phase order: the phase's own
-  # key figure, then (Mitmachbox) the platform's approved ones.
+  # Every figure the selected phases offer: first the sums of the phase types
+  # that more than one selected phase shares (SUMMED_TYPES, titled „alle
+  # Phasen“), then in phase order the phase's own key figure and (Mitmachbox)
+  # the platform's approved ones.
   def figure_options
-    @figure_options ||= selected_phases.flat_map do |phase|
+    @figure_options ||= total_figures + selected_phases.flat_map do |phase|
       phase_figures(phase).map { |figure| figure.merge("phase_title" => phase.title) }
     end
+  end
+
+  # The Dank the evaluation suggests now, when the saved Dank names a number
+  # and none of its numbers is the current participant count; nil otherwise.
+  def dank_update
+    return unless saved? && evaluation_ready?
+
+    suggestion = dank
+    numbers = values["dank"].to_s.scan(/\d[\d.]*/).map { |number| number.delete(".").to_i }
+    return if suggestion.blank? || numbers.empty? || numbers.include?(participants_total)
+
+    suggestion
   end
 
   # The figures one phase offers: its own key figure, then (Mitmachbox) the
@@ -298,6 +315,40 @@ class Press::Content
       { "headline" => "", "dank" => "", "kennzahlen" => [], "naechste_schritte" => "" }
     end
 
+    # The suggestion of the form: a sum stands in for the own figures it adds up.
+    def suggested_figures
+      summed = summed_phase_ids
+      total_figures + selected_phases.flat_map do |phase|
+        figures = phase_figures(phase)
+        summed.include?(phase.id) && phase_figure(phase) ? figures.drop(1) : figures
+      end
+    end
+
+    # One figure per SUMMED_TYPES type that more than one selected phase with
+    # an own figure shares: the sum of their counts.
+    def total_figures
+      @total_figures ||= summed_groups.map do |type, counts|
+        total = counts.values.sum
+        figure(total, figure_label(type, total)).merge("phase_title" => I18n.t("#{SCOPE}.all_phases"))
+      end
+    end
+
+    def summed_phase_ids
+      summed_groups.values.flat_map(&:keys)
+    end
+
+    # { type => { phase id => own count } } for the types that are summed.
+    def summed_groups
+      @summed_groups ||= selected_phases.select { |phase| SUMMED_TYPES.include?(phase.type) }
+                                        .group_by(&:type)
+                                        .transform_values { |phases| own_counts(phases) }
+                                        .select { |_type, counts| counts.size > 1 }
+    end
+
+    def own_counts(phases)
+      phases.to_h { |phase| [phase.id, own_count(phase)] }.compact
+    end
+
     def dank
       total = participants_total
       return "" unless total.positive?
@@ -325,7 +376,7 @@ class Press::Content
     def load_evaluable
       return [] unless evaluation && (evaluation.completed? || evaluation.generated_at.present?)
 
-      rows = evaluation.projekt_phase_evaluations.includes(:projekt_phase)
+      rows = evaluation.projekt_phase_evaluations.includes(projekt_phase: :translations)
                        .where("data->>'phase_type' IS NOT NULL").to_a
       pairs = rows.filter_map do |row|
         phase = row.projekt_phase
@@ -345,12 +396,23 @@ class Press::Content
     end
 
     def phase_figure(phase)
-      config = ProjektEvaluations::AggregateStatistics::PHASE_KPI_CONFIG[phase.type]
-      stats = row_for(phase)&.data.to_h["stats"]
-      count = stats.is_a?(Hash) && config ? integer_value(stats[config[:kpi_key]]) : nil
+      count = own_count(phase)
       return unless count
 
-      figure(count, I18n.t(config[:kpi_label_key]))
+      figure(count, figure_label(phase.type, count))
+    end
+
+    # The count of the phase's own key figure in its stored stats, nil without one.
+    def own_count(phase)
+      config = ProjektEvaluations::AggregateStatistics::PHASE_KPI_CONFIG[phase.type]
+      stats = row_for(phase)&.data.to_h["stats"]
+      stats.is_a?(Hash) && config ? integer_value(stats[config[:kpi_key]]) : nil
+    end
+
+    # The label of a phase type's own key figure, in the singular for a 1.
+    def figure_label(type, count)
+      key = ProjektEvaluations::AggregateStatistics::PHASE_KPI_CONFIG.fetch(type)[:kpi_label_key]
+      I18n.t("#{SCOPE}.figures.#{key.split('.').last}", count: count, default: I18n.t(key))
     end
 
     # The approved key figures of the phase's survey. Only read for a Mitmachbox
@@ -404,5 +466,7 @@ class Press::Content
       @figure_options = nil
       @phase_figures = nil
       @participant_counts = nil
+      @total_figures = nil
+      @summed_groups = nil
     end
 end

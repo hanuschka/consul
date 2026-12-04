@@ -258,7 +258,8 @@ body.custom-new-design .comment.dt-comment {
   .dt-comment--who {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 8px;
+    // Name and date are links: where the date wraps below the name, they keep their distance.
+    gap: 6px 8px;
     align-items: baseline;
     padding-top: 1px;
     font-size: 14.5px;

@@ -1,15 +1,15 @@
-<%# One card beside a poll and its statistics and standing so far: the project the poll
-    belongs to, what the page itself puts first (lead), how many voted and where to go,
-    the course of the project, sharing. The project stands first: the poll hangs below it.
-    On a phone the card is left out (see detail.scss). %>
+<%# One card beside a poll, its statistics, its standing so far and its AI evaluation,
+    the same on all of them: the project the poll belongs to (it stands first: the poll
+    hangs below it), the pages of the poll with the one shown marked, what only the
+    administration sees, the course of the project, sharing. What belongs to the poll
+    page alone (own: where the citizen stands, or how a visitor gets in) is a card of
+    its own below. On a phone the side column is left out (see detail.scss). %>
 <% phase = @poll.projekt_phase %>
 <aside class="sidebar">
   <section class="dt-detail-card dt-detail-action dt-poll-side">
     <% if phase&.projekt %>
       <%= render Polls::ProjektPathComponent.new(phase.projekt, current_phase: phase, part: :projekt) %>
     <% end %>
-
-    <%= local_assigns[:lead] %>
 
     <%= render Polls::InsightsComponent.new(poll: @poll, current: local_assigns[:current]) %>
 
@@ -37,4 +37,8 @@
         mobile: @poll.name %>
     </div>
   </section>
+
+  <% if local_assigns[:own].to_s.strip.present? %>
+    <section class="dt-detail-card dt-poll-own"><%= own %></section>
+  <% end %>
 </aside>

@@ -32,7 +32,7 @@
         <%= render "polls/detail_sheet", question_count: question_count, hint: can_answer %>
 
         <%# On a phone the side column is left out; the number and the links stand here. %>
-        <%= render Polls::InsightsComponent.new(poll: @poll, compact: true) %>
+        <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "vote") %>
 
         <%= render "polls/detail_access" %>
 
@@ -134,9 +134,10 @@
         <% end %>
       </div>
 
-      <%# Beside the questions the side card first says where the citizen stands, or
-          how a visitor gets in. No button to go on: that stands at the question. %>
-      <% side_lead = capture do %>
+      <%# Beside the questions a card of its own, below the card all pages of the poll
+          share, says where the citizen stands, or how a visitor gets in. No button to
+          go on: that stands at the question. %>
+      <% side_own = capture do %>
         <% if progress.render? && !@poll.in_wizard_mode? && !@poll.expired? %>
           <div class="dt-poll-side--progress">
             <h2 class="dt-detail-card--title"><%= t("custom.polls.detail.progress.title") %></h2>
@@ -150,7 +151,7 @@
           </div>
         <% end %>
       <% end %>
-      <%= render "polls/detail_side", lead: side_lead %>
+      <%= render "polls/detail_side", current: "vote", own: side_own %>
     </div>
   </div>
 </main>

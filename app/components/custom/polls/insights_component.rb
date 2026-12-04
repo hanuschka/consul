@@ -1,7 +1,8 @@
 # How many have voted, and where the statistics, the standing so far (after the end: the
 # result) and the AI evaluation can be seen. Each appears only where the phase releases
-# it; those who evaluate also see what is not yet public, marked as such. On those pages
-# (current) the poll itself leads the list and the page shown is marked.
+# it; those who evaluate also see what is not yet public, marked as such. The list is the
+# same on every page of the poll: the poll itself leads it and the page shown (current)
+# is marked. Where it would be the only tile, on its own page, it is left out.
 class Polls::InsightsComponent < ApplicationComponent
   # group: the tab of the evaluation whose switch releases the page. With it the mark
   # "Nur für Sie sichtbar" follows the switch at once (studio/Evaluation/base.js).
@@ -27,7 +28,7 @@ class Polls::InsightsComponent < ApplicationComponent
   # ("Kennzahlen öffentlich anzeigen"), and only once someone has voted. On the
   # statistics and the standing so far the page itself names it, so not again here.
   def voters
-    @voters ||= !links_only && current.blank? && phase&.feature?("general.public_kpi_stats") ? poll.voters.count : 0
+    @voters ||= !links_only && on_poll_page? && phase&.feature?("general.public_kpi_stats") ? poll.voters.count : 0
   end
 
   def links
@@ -54,6 +55,8 @@ class Polls::InsightsComponent < ApplicationComponent
         list << Link.new(page: "ai", key: "ai", icon: "magic", path: ai_analysis_poll_path(id: poll.id),
                          hidden: !phase.feature?("general.public_ai_stats"), data: {})
       end
+
+      list.clear if list.map(&:page) == ["vote"]
     end
   end
 
@@ -62,6 +65,10 @@ class Polls::InsightsComponent < ApplicationComponent
   end
 
   private
+
+    def on_poll_page?
+      current.blank? || current == "vote"
+    end
 
     def phase
       poll.projekt_phase

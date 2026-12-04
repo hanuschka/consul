@@ -30,13 +30,15 @@ html:has(body.custom-new-design main .dt-detail-place .map_location.map.expanded
 }
 
 body.custom-new-design main.dt-detail {
+  // Sheet, side cards and what stands below the sheet carry the shadow of the tiles of the
+  // lists and of the side cards of the other pages ($dt-card-shadow).
   .dt-detail-sheet {
     margin-bottom: 20px;
     overflow: hidden;
     background: #fff;
     border: 1px solid var(--dt-line, #dde1e6);
     border-radius: 14px;
-    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06);
+    box-shadow: $dt-card-shadow;
   }
 
   // The image opens the sheet, the map closes it: both are one band of the same height.
@@ -476,7 +478,7 @@ body.custom-new-design main {
     background: #fff;
     border: 1px solid var(--dt-line, #dde1e6);
     border-radius: 14px;
-    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06);
+    box-shadow: $dt-card-shadow;
   }
 
   .dt-detail-place .map_location.map:not(.expanded) {
@@ -802,6 +804,7 @@ body.custom-new-design main.dt-detail {
     background: #fff;
     border: 1px solid var(--dt-line, #dde1e6);
     border-radius: 14px;
+    box-shadow: $dt-card-shadow;
   }
 
   .dt-detail-card--title {
@@ -1392,7 +1395,7 @@ body.custom-new-design main.dt-detail {
     background: #fff;
     border: 1px solid var(--dt-line, #dde1e6);
     border-radius: 14px;
-    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06);
+    box-shadow: $dt-card-shadow;
 
     &:focus {
       outline: none;
@@ -1632,6 +1635,7 @@ body.custom-new-design main.dt-detail {
       border-right: 0;
       border-left: 0;
       border-radius: 0;
+      box-shadow: none;
     }
 
     .dt-detail-form--head {
@@ -1657,6 +1661,7 @@ body.custom-new-design main.dt-detail {
       padding: 0;
       background: transparent;
       border: 0;
+      box-shadow: none;
     }
 
     .dt-detail-action > :is(.dt-detail-summary, .dt-detail-conditions, .dt-detail-module) ~ :is(.dt-detail-conditions, .dt-detail-module, .dt-detail-share) {
@@ -1672,6 +1677,7 @@ body.custom-new-design main.dt-detail {
       background: #fff;
       border: 1px solid var(--dt-line, #dde1e6);
       border-radius: 14px;
+      box-shadow: $dt-card-shadow;
     }
 
     // One row: where the support stands on the left, the button on the right. A note for

@@ -288,15 +288,37 @@
     }
   }
 
+  // A map that stands alone is a content surface like the tiles and the side cards: same
+  // line, corner and shadow.
   .map.map_location {
     margin: auto;
     margin-bottom: 20px;
-    border-radius: 12px;
+    border: 1px solid $dt-card-line;
+    border-radius: $dt-card-radius;
+    box-shadow: $dt-card-shadow;
     overflow: hidden;
     width: 100%;
 
+    // The larger view fills the window.
+    &.expanded {
+      border: 0;
+      box-shadow: none;
+    }
+
     .map_location {
       height: 700px;
+    }
+  }
+
+  // A map inside a card, a sheet or a block the editors shaped is no surface of its own: what
+  // surrounds it carries line and shadow.
+  .sidebar-card,
+  .new-card,
+  .dt-detail-place,
+  .projekt-map-embed {
+    .map.map_location {
+      border: 0;
+      box-shadow: none;
     }
   }
 

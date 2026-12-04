@@ -129,6 +129,7 @@ body.custom-new-design .dt-comments {
     background: #fff;
     border: 1px solid var(--dt-line, #dde1e6);
     border-radius: var(--dt-radius, 14px);
+    box-shadow: $dt-card-shadow;
   }
 
   .dt-comments--write {

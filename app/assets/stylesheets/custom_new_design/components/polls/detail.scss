@@ -77,6 +77,7 @@ body.custom-new-design main.dt-poll {
     background: #fff;
     border: 1px solid var(--dt-line, #dde1e6);
     border-radius: 14px;
+    box-shadow: $dt-card-shadow;
   }
 
   .dt-poll-access--title {
@@ -1057,6 +1058,7 @@ body.custom-new-design main.dt-poll {
     background: #fff;
     border: 1px solid var(--dt-line, #dde1e6);
     border-radius: 14px;
+    box-shadow: $dt-card-shadow;
   }
 
   .dt-poll-done-card--top {
@@ -1637,6 +1639,7 @@ body.custom-new-design main.dt-poll {
     padding: 18px 20px 20px;
     border: 1px solid var(--dt-line, #dde1e6);
     border-radius: 14px;
+    box-shadow: $dt-card-shadow;
     background: #fff;
 
     &[hidden] {
@@ -1693,6 +1696,7 @@ body.custom-new-design main.dt-poll {
       padding: 14px 16px;
       border: 1px solid var(--dt-line, #dde1e6);
       border-radius: 14px;
+      box-shadow: $dt-card-shadow;
       background: #fff;
     }
 

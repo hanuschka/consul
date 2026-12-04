@@ -2,9 +2,9 @@
 // title, symbol, padding) comes from shared/sidebar_card.scss.
 // Decisions: product-management/consul/design/galerie/seitenleiste (cards 7 to 11).
 
-$projekt-sidebar-ink: var(--dt-ink, #1b1f24);
-$projekt-sidebar-muted: var(--dt-muted, #5b6470);
-$projekt-sidebar-line: var(--dt-line, #dde1e6);
+$projekt-sidebar-ink: $dt-ink;
+$projekt-sidebar-muted: $dt-muted;
+$projekt-sidebar-line: $dt-card-line;
 $projekt-sidebar-soft: var(--dt-soft, #f5f6f8);
 $projekt-sidebar-brand: var(--brand-color, #004a83);
 

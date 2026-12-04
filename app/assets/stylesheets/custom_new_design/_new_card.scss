@@ -1,8 +1,11 @@
 .custom-new-design {
+  // One card for every content surface: line, corner and shadow are the ones of the side
+  // cards and of the tiles of the lists.
   .new-card, .main-content-card {
     background: white;
-    border-radius: 12px;
-    border: 1px solid $border-color;
+    border-radius: $dt-card-radius;
+    border: 1px solid $dt-card-line;
+    box-shadow: $dt-card-shadow;
     margin-bottom: 15px;
     color: $main-text-color;
     padding: 30px 30px;

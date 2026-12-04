@@ -51,9 +51,10 @@
   width: 100%;
   margin-bottom: 0;
   overflow: hidden;
-  border: 1px solid $border-color;
+  border: 1px solid $dt-card-line;
   border-collapse: separate;
-  border-radius: $radius-base;
+  border-radius: $dt-card-radius;
+  box-shadow: $dt-card-shadow;
   border-spacing: 0;
   background: #fff;
 
@@ -143,17 +144,20 @@
     overflow: visible;
     border: 0;
     border-radius: 0;
+    box-shadow: none;
     background: transparent;
 
     thead {
       @include element-invisible;
     }
 
+    // On the phone every entry is its own card: it carries line, corner and shadow.
     tbody tr {
       display: block;
       margin-bottom: 16px;
-      border: 1px solid $border-color;
-      border-radius: $radius-base;
+      border: 1px solid $dt-card-line;
+      border-radius: $dt-card-radius;
+      box-shadow: $dt-card-shadow;
       background: #fff;
     }
 

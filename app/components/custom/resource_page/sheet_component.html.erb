@@ -24,29 +24,8 @@
         <div class="dt-detail-pills"><%= render pills %></div>
       <% end %>
     </div>
-  <% elsif hero == :map %>
-    <%# Without a photo the crop of the map opens the sheet; where the map closes it, the
-        crop leads there. %>
-    <div class="dt-detail-hero -map">
-      <%= tag.send(place? ? :a : :div, href: ("##{place_anchor}" if place?),
-                   class: "dt-detail-hero--link -map") do %>
-        <%= render Shared::ResourceImageComponent.new(
-          image_url: nil,
-          image_placeholder_icon_class: "fa-map",
-          resource: resource,
-          map_image: map_image,
-          map_marker: map_marker
-        ) %>
-        <% if place? %>
-          <span class="dt-detail-hero--jump"><i class="far fa-map" aria-hidden="true"></i><%= t("custom.shared.detail.to_map") %></span>
-        <% end %>
-      <% end %>
-      <% if pills.any? %>
-        <div class="dt-detail-pills"><%= render pills %></div>
-      <% end %>
-    </div>
   <% elsif hero == :projekt %>
-    <%# Without a photo and a place the picture of the project opens the sheet. %>
+    <%# Without a photo the picture of the project opens the sheet. %>
     <div class="dt-detail-hero -projekt">
       <%= render Shared::ResourceImageComponent.new(
         image_url: nil,
@@ -168,7 +147,6 @@
     <%# Where the entry is at home: a strip from edge to edge at the foot of the sheet. %>
     <%= render ResourcePage::PlaceComponent.new(resource: resource, framed: false,
                                                 heading_level: place_heading_level,
-                                                anchor: place_anchor,
                                                 **place_options, **map_options) %>
   <% end %>
 <% end %>

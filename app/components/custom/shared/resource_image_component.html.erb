@@ -17,7 +17,6 @@
   <% elsif show_map_image? %>
     <%= image_tag(@map_image, class: "resource-image--main", loading: "lazy",
           alt: t("custom.accessibility.shared.map-image.alt")) %>
-    <%= image_tag(@map_image, class: "resource-image--blur", alt: "", loading: "lazy", "aria-hidden": "true") %>
     <%= map_pin %>
   <% elsif show_fallback_image? %>
     <%= image_tag(@fallback_image_url, class: "resource-image--main", alt: "", loading: "lazy",

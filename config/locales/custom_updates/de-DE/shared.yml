@@ -36,7 +36,6 @@ de:
         name: "Video"
         load: "Akzeptieren und Video laden"
       detail:
-        to_map: Zur Karte
         place: Ort
         own_entry: Ihr Beitrag
         edit: Bearbeiten

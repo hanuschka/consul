@@ -50,8 +50,7 @@ body.custom-new-design main.dt-detail {
     background: #dcdcdc;
   }
 
-  // Without a photo: the crop of the map or the picture of the project in the same band;
-  // with neither a lower band in the colour of the instance with the pattern of the module
+  // Without a photo: the picture of the project in the same band; without that a lower band in the colour of the instance with the pattern of the module
   // (the tile per module: resources/list_item_placeholder.scss).
   .dt-detail-hero.-band {
     height: 150px;
@@ -78,44 +77,8 @@ body.custom-new-design main.dt-detail {
     }
   }
 
-  .dt-detail-hero.-map .resource-image,
   .dt-detail-hero.-projekt .resource-image {
-    position: relative;
     height: 100%;
-  }
-
-  // The marker of the maps (custom/maps.scss) marks the place in the middle of the crop, as on the card.
-  .dt-detail-hero.-map .resource-image--map-pin {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: 11;
-    margin: -15px 0 0 -15px;
-    pointer-events: none;
-  }
-
-  // The crop of the map leads to the map at the foot: a quiet pill at the lower right says so.
-  .dt-detail-hero--jump {
-    position: absolute;
-    right: 14px;
-    bottom: 12px;
-    z-index: 20;
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    padding: 5px 12px;
-    background: rgba(20, 24, 28, 0.72);
-    border-radius: 999px;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  .dt-detail-hero--link.-map:hover .dt-detail-hero--jump,
-  .dt-detail-hero--link.-map:focus-visible .dt-detail-hero--jump {
-    background: rgba(20, 24, 28, 0.9);
-    text-decoration: underline;
   }
 
   .dt-detail-hero--link {

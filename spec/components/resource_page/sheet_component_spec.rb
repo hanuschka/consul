@@ -50,20 +50,18 @@ describe ResourcePage::SheetComponent, type: :component do
     expect(page).not_to have_css(".dt-detail-hero img")
   end
 
-  it "opens with the crop of the map where the entry has a place but no photo" do
-    report.category.update!(color: "#b45309", icon: "wrench")
+  it "shows the map once: the crop of the card does not open a sheet whose foot is the map" do
     report.map_location.card_image.attach(io: File.open(file_fixture("clippy.jpg")), filename: "map.jpg",
                                           content_type: "image/jpeg")
 
     render_inline(described_class.new(resource: report.reload, place: true))
 
-    expect(page).to have_css(".dt-detail-hero.-map a.dt-detail-hero--link[href='#detail-place'] .resource-image.-map img.resource-image--main")
-    expect(page).to have_css(".dt-detail-hero--jump", text: I18n.t("custom.shared.detail.to_map"))
-    expect(page).to have_css(".resource-image--map-pin .map-icon.icon-wrench", visible: :all)
-    expect(page).to have_css("#detail-place.dt-detail-place")
+    expect(page).to have_css(".dt-detail-hero.-band")
+    expect(page).not_to have_css(".dt-detail-hero .resource-image")
+    expect(page).to have_css(".dt-detail-place", count: 1)
   end
 
-  it "opens with the picture of the project where the entry has neither photo nor place" do
+  it "opens with the picture of the project where the entry has no photo" do
     attach_image(proposal.projekt.page, "City archive")
 
     render_inline(described_class.new(resource: proposal.reload))

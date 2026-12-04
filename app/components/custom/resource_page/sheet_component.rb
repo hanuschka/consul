@@ -10,10 +10,6 @@
 # entry has (pills, topics, video, place) the sheet finds itself; a page only says what its
 # module offers.
 class ResourcePage::SheetComponent < ApplicationComponent
-  include Resources::PlaceOnCard
-
-  # Where the map at the foot of the sheet starts: the crop of the map in the head leads there.
-  PLACE_ANCHOR = "detail-place".freeze
   # The line above the title, where it is not the project.
   renders_one :kicker
   # Where the entry stands, as the first chip below the title ("Neu", "Archiviert").
@@ -107,13 +103,13 @@ class ResourcePage::SheetComponent < ApplicationComponent
     @image && resource.respond_to?(:image) && show_image_thumbnail?(resource) && image_url.present?
   end
 
-  # What opens the sheet, as on the card the visitor came from: the photo of the entry, else
-  # the crop of its map, else the picture of its project, else a band with the pattern of its
-  # module. Nothing where the module shows no images (image: false).
+  # What opens the sheet: the photo of the entry, else the picture of its project, else a
+  # band with the pattern of its module. Nothing where the module shows no images
+  # (image: false). The crop of the map, which the card shows, has no place here: the map
+  # itself closes the sheet.
   def hero
     @hero ||= if !@image then :none
               elsif image? then :image
-              elsif map_image.present? then :map
               elsif projekt_image_url.present? then :projekt
               else :band
               end
@@ -126,28 +122,6 @@ class ResourcePage::SheetComponent < ApplicationComponent
   # The class of the sheet names the module: the band wears its pattern (list_item_placeholder.scss).
   def classes
     ["dt-detail-sheet", "-#{resource.class.model_name.param_key}"]
-  end
-
-  def map_image
-    return @map_image if defined?(@map_image)
-
-    @map_image = (card_map_image(resource) if resource.respond_to?(:map_location))
-  end
-
-  # The marker of the map in the head, as on the card: ideas and deficiency reports by their
-  # category, proposals and budget investments by their topics and sentiment.
-  def map_marker
-    if resource.is_a?(Idea) || resource.is_a?(DeficiencyReport)
-      card_marker_by_category(resource)
-    elsif resource.respond_to?(:projekt_labels) && resource.respond_to?(:sentiment)
-      card_marker_by_topics(resource)
-    else
-      {}
-    end
-  end
-
-  def place_anchor
-    PLACE_ANCHOR
   end
 
   def projekt_image

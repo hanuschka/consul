@@ -12,7 +12,7 @@ describe "Email after importing users into a user group in /adm", type: :request
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
     allow_any_instance_of(ActionView::Base).to receive(:javascript_include_tag).and_return("".html_safe)
-    File.write(csv_source, "email\nerika@example.org\n")
+    File.write(csv_source, "email\nerika@example.org\nn/a\n")
     File.write(txt_source, "email\nerika@example.org\n")
   end
 
@@ -46,6 +46,16 @@ describe "Email after importing users into a user group in /adm", type: :request
     expect { upload(csv_source) }.not_to have_enqueued_mail(Mailer, :individual_group_value_users_added)
 
     expect(response).to redirect_to(adm_individual_group_value_path(individual_group, group_value))
+    expect(flash[:notice]).to include I18n.t("adm.individual_group_values.add_from_csv.skipped_invalid", count: 1)
+  end
+
+  it "rejects a file without an email column at the upload instead of queuing an import" do
+    login_as(admin)
+    File.write(csv_source, "Mail\nerika@example.org\n")
+
+    expect { upload(csv_source) }.not_to have_enqueued_job(CsvJobs::AddUsersToIndividualGroupValues)
+
+    expect(flash[:alert]).to eq I18n.t("adm.individual_group_values.add_from_csv.missing_column")
   end
 
   it "sends nothing when no file was chosen" do

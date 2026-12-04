@@ -112,6 +112,9 @@ en:
             terms_data_protection:
               format: "%{message}"
               accepted: The Privacy Policy must be acknowledged
+            confirmation_token:
+              format: "%{message}"
+              invalid: This confirmation link is invalid. Please request a new link below.
         unregistered_newsletter_subscriber:
           attributes:
             email:

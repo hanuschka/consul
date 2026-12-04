@@ -106,7 +106,7 @@ class Api::Budgets::InvestmentsController < Api::BaseController
   private
 
   def budget_investment_params
-    @budget_investment_params ||= with_decoded_documents(
+    @budget_investment_params ||= with_point_features(with_decoded_documents(
       params.require(:budget_investment).permit(
         :title,
         :description,
@@ -138,7 +138,7 @@ class Api::Budgets::InvestmentsController < Api::BaseController
         documents_attributes: document_attributes_api,
         tag_list: []
       )
-    )
+    ))
   end
 
   def render_investment_errors(budget_investment)

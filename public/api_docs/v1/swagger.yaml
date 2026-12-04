@@ -32556,8 +32556,11 @@ components:
           type: integer
           example: 15
         features:
-          description: GeoJSON FeatureCollection with points, lines and polygons,
-            as an object or as a JSON string
+          description: 'GeoJSON FeatureCollection with points, lines and polygons,
+            as an object or as a JSON string. For deficiency reports, proposals, ideas,
+            budget investments and point of interest pins it is optional: without it,
+            a point at latitude and longitude is stored, which is the pin the public
+            map shows. When sent, it is used as is.'
           oneOf:
           - type: object
           - type: string

@@ -93,13 +93,15 @@ class Api::PointOfInterestPinsController < Api::BaseController
   private
 
   def pin_params
-    params.require(:projekt_point_of_interest_pin).permit(
-      :title,
-      :description,
-      :address,
-      :projekt_point_of_interest_category_id,
-      map_location_attributes: map_location_attributes_api
-    ).to_h
+    with_point_features(
+      params.require(:projekt_point_of_interest_pin).permit(
+        :title,
+        :description,
+        :address,
+        :projekt_point_of_interest_category_id,
+        map_location_attributes: map_location_attributes_api
+      ).to_h
+    )
   end
 
   def image_params

@@ -184,7 +184,7 @@ module Schemas
         altitude: { type: :number, format: :float, example: 102.5 },
         zoom: { type: :integer, example: 15 },
         features: {
-          description: 'GeoJSON FeatureCollection with points, lines and polygons, as an object or as a JSON string',
+          description: 'GeoJSON FeatureCollection with points, lines and polygons, as an object or as a JSON string. For deficiency reports, proposals, ideas, budget investments and point of interest pins it is optional: without it, a point at latitude and longitude is stored, which is the pin the public map shows. When sent, it is used as is.',
           oneOf: [{ type: :object }, { type: :string }]
         },
         pin_color: { type: :string, description: 'Hex colour of the pin', example: '#004a83' },

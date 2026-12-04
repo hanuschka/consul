@@ -42,6 +42,7 @@ en:
         presence: Please select a project
       list_item:
         ongoing: Ongoing projekt
+        phases: Take part
       index:
         current_projekts: Current projekts
         expired_projekts: Expired projekts

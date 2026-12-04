@@ -73,6 +73,7 @@
 <% end %>
 
 <% if @custom_page.landing? %>
+  <% provide :title do %><%= @custom_page.title %><% end %>
   <%= render "pages/landing_page_content" %>
 <% else %>
   <% landing_page = @custom_page&.projekt&.landing_page %>

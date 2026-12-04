@@ -90,6 +90,11 @@
     .sdg-goal-icon {
       min-width: 58px;
     }
+
+    // Told from the text of the label by more than its colour.
+    label a {
+      text-decoration: underline;
+    }
   }
 
   .projekt-tag-chip-icon:before {

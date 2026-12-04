@@ -91,6 +91,11 @@ class ProjektsController < ApplicationController
     sdg_facet_projekts = @projekts.preload(SDG_FACET_PRELOADS).to_a
     @sdgs = (sdg_facet_projekts.map(&:sdg_goals).flatten.uniq.compact + SDG::Goal.where(code: @filtered_goals).to_a).uniq
     @sdg_targets = (sdg_facet_projekts.map(&:sdg_targets).flatten.uniq.compact + SDG::Target.where(code: @filtered_targets).to_a).uniq
+    # Below chosen goals only their targets are on offer: a target of another goal would
+    # replace the choice of goals.
+    if @filtered_goals.present?
+      @sdg_targets = @sdg_targets.select { |target| @filtered_goals.include?(target.code.to_s.split(".").first.to_i) }
+    end
     take_by_sdgs
 
     @show_comments = Setting["extended_feature.projekts_overview_page_footer.show_in_#{@current_projekts_filter}"].present?

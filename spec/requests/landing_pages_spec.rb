@@ -26,6 +26,14 @@ describe "Landing pages", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it "names itself in the title of the page" do
+      create_landing_page("mobil")
+
+      get page_path("mobil")
+
+      expect(Nokogiri::HTML(response.body).at_css("title").text).to start_with("Mobilität")
+    end
+
     it "is not found as a draft for visitors" do
       create_landing_page("mobil", status: "draft")
 

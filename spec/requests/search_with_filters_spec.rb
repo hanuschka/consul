@@ -50,6 +50,18 @@ describe "Search together with filters", type: :request do
     end
   end
 
+  describe "on the list of debates" do
+    before { Setting["process.debates"] = "active" }
+
+    it "names the list in the title of the page" do
+      get debates_path
+
+      expect(response).to have_http_status(:ok)
+      expect(Nokogiri::HTML(response.body).at_css("title").text)
+        .to start_with(I18n.t("custom.debates.index.title"))
+    end
+  end
+
   describe "on the list of proposals" do
     before { Setting["process.proposals"] = "active" }
 

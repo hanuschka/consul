@@ -359,7 +359,8 @@
 
     // How to find an element again after the exchange: by its id, the toggle of a
     // dropdown by its place among the dropdowns, anything else of the filter box by the
-    // head of the box, a control in the head of the list by its place among them.
+    // head of the box, a chip of the side column by the code it names (sustainable
+    // development goals), a control in the head of the list by its place among them.
     // Only elements inside one of the given parts, if parts are given.
     mark: function(element, parts) {
       if (!element || element === document.body || !element.isConnected) {
@@ -386,6 +387,8 @@
         );
       } else if (element.closest(".filter-box")) {
         mark.filterBox = true;
+      } else if (element.hasAttribute("data-code") && element.closest("main .sidebar")) {
+        mark.code = element.getAttribute("data-code");
       } else {
         mark.head = this.headControls().indexOf(element);
 
@@ -408,6 +411,12 @@
 
       if (mark.filterBox) {
         return document.querySelector(".filter-box .filter-box--reset, .filter-box summary");
+      }
+
+      if (mark.code) {
+        return Array.prototype.filter.call(document.querySelectorAll("main .sidebar [data-code]"), function(chip) {
+          return chip.getAttribute("data-code") === mark.code;
+        })[0] || null;
       }
 
       if (mark.head !== undefined) {

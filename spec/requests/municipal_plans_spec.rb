@@ -420,6 +420,22 @@ describe "Vorhabenliste", type: :request do
       expect(response.body).to include("Abgeschlossenes Vorhaben")
     end
 
+    it "leads back to the list the Vorhaben stands in, and names it" do
+      get municipal_plan_path(MunicipalPlan.published.first)
+
+      back = Nokogiri::HTML(response.body).at_css("a.back.dt-back-link")
+      expect(back["href"]).to eq municipal_plans_path
+      expect(back.text.squish).to eq I18n.t("custom.user_resources.sheet.back_to_list",
+                                           name: I18n.t("custom.municipal_plans.index.title"))
+
+      get municipal_plan_path(archived)
+
+      back = Nokogiri::HTML(response.body).at_css("a.back.dt-back-link")
+      expect(back["href"]).to eq archive_municipal_plans_path
+      expect(back.text.squish).to eq I18n.t("custom.user_resources.sheet.back_to_list",
+                                           name: I18n.t("custom.municipal_plans.index.archive_title"))
+    end
+
     it "filters the archive the same way as the main list" do
       district = create(:registered_address_district)
       archived.district_assignments.destroy_all
@@ -490,8 +506,8 @@ describe "Vorhabenliste", type: :request do
       get municipal_plan_path(city_wide)
 
       document = Nokogiri::HTML(response.body)
-      expect(document.at_css(".municipal-plan-glance").text).to include(city_wide_label)
-      expect(document.at_css(".municipal-plan-location")).to be_nil
+      expect(document.at_css(".sidebar .dt-detail-summary .dt-detail-glance").text).to include(city_wide_label)
+      expect(document.at_css(".dt-detail-place")).to be_nil
     end
   end
 
@@ -1315,26 +1331,27 @@ describe "Vorhabenliste", type: :request do
     end
   end
 
-  describe "the hero on the detail page" do
+  describe "the head of the sheet on the detail page" do
     before { enable_module(true) }
 
     def hero
-      Nokogiri::HTML(response.body).at_css(".municipal-plan-hero")
+      Nokogiri::HTML(response.body).at_css("main .dt-detail-sheet .dt-detail-body")
     end
 
     def status_chip
-      hero.at_css(".municipal-plan-hero--chip.-status")
+      hero.at_css(".dt-detail-chips .dt-detail-chip.-status")
     end
 
     def meta_items
-      hero.css(".municipal-plan-hero--meta li").map { |item| item.text.squish }
+      hero.css(".dt-detail-meta li").map { |item| item.text.squish }
     end
 
-    it "shows the title as the h1, outside the main column" do
+    it "shows the title as the h1 below the name of the list" do
       get municipal_plan_path(plan)
 
-      expect(hero.at_css("h1").text.strip).to eq plan.title
-      expect(hero.ancestors(".main-column")).to be_empty
+      expect(hero.at_css("h1.dt-detail-title").text.strip).to eq plan.title
+      expect(hero.at_css(".dt-detail-kicker").text.strip).to eq I18n.t("custom.municipal_plans.index.title")
+      expect(hero.at_css(".dt-detail-kicker + h1")).to be_present
     end
 
     it "marks a newly added Vorhaben as new" do
@@ -1379,7 +1396,9 @@ describe "Vorhabenliste", type: :request do
 
       get municipal_plan_path(plan)
 
-      links = hero.css(".municipal-plan-hero--topics a")
+      links = hero.css(".dt-detail-chips--list a.dt-detail-chip")
+      expect(hero.at_css(".dt-detail-chips > .dt-sr").text.strip)
+        .to eq "#{I18n.t("custom.municipal_plans.show.banner.topics")}:"
 
       expect(links.map { |link| link.text.strip }).to eq %w[Bauen Mobilität]
       expect(links.map { |link| link["href"] }).to eq [
@@ -1411,7 +1430,7 @@ describe "Vorhabenliste", type: :request do
       get municipal_plan_path(plan)
 
       expect(meta_items).to include I18n.t("custom.municipal_plans.show.updated_on", date: "03.02.2026")
-      expect(hero.css(".municipal-plan-hero--meta .fa-hashtag")).to be_empty
+      expect(hero.css(".dt-detail-meta .fa-hashtag")).to be_empty
     end
 
     it "leaves out the version and shows no step when Verfahrensschritte are used" do
@@ -1420,7 +1439,7 @@ describe "Vorhabenliste", type: :request do
 
       get municipal_plan_path(plan)
 
-      expect(hero.css(".municipal-plan-hero--meta .fa-hashtag")).to be_empty
+      expect(hero.css(".dt-detail-meta .fa-hashtag")).to be_empty
       expect(meta_items.join(" ")).not_to include I18n.t("custom.municipal_plans.show.banner.version")
       expect(hero.text).not_to include plan.procedure_step_label
     end
@@ -1450,16 +1469,25 @@ describe "Vorhabenliste", type: :request do
       plan.translations.update_all(fields.index_with("<p> </p>"))
     end
 
-    it "starts every content block with a symbol and a title of the same kind" do
+    def intro
+      document.at_css(".dt-detail-sheet .dt-detail-body > .dt-detail-text")
+    end
+
+    it "heads every section of the sheet the same way" do
       plan.update!(short_description: "Neubau einer Brücke", further_information: "Am Stadtrand.")
 
       get municipal_plan_path(plan)
 
-      blocks = %w[intro background timeline participation].map { |name| document.at_css(".municipal-plan-#{name}") }
+      sections = %w[background timeline participation].map do |name|
+        document.at_css(".dt-detail-sheet > section.dt-detail-section.municipal-plan-#{name}")
+      end
 
-      expect(blocks.map { |block| block.at_css(".municipal-plan-block--heading h2.municipal-plan-block--title").text.strip })
-        .to eq [show_key("intro.title"), show_key("background.title"), show_key("timeline.title"), show_key("participation")]
-      expect(blocks.map { |block| block.css(".municipal-plan-block--heading [aria-hidden='true'] > i").size }).to eq [1, 1, 1, 1]
+      # The summary follows the title, so its heading is there for who does not see that.
+      expect(intro.at_css("h2.dt-sr").text.strip).to eq show_key("intro.title")
+      expect(sections.map { |section| section.at_css(".dt-detail-section--head h2.dt-detail-section--title").text.strip })
+        .to eq [show_key("background.title"), show_key("timeline.title"), show_key("participation")]
+      expect(sections.map { |section| section["aria-labelledby"] })
+        .to eq(sections.map { |section| section.at_css("h2")["id"] })
     end
 
     describe "Zusammenfassung" do
@@ -1467,8 +1495,6 @@ describe "Vorhabenliste", type: :request do
         plan.update!(short_description: "<p>Neubau einer Brücke</p>")
 
         get municipal_plan_path(plan)
-
-        intro = document.at_css(".municipal-plan-intro")
 
         expect(intro.at_css("h2").text.strip).to eq show_key("intro.title")
         expect(intro.text).to include "Neubau einer Brücke"
@@ -1479,10 +1505,8 @@ describe "Vorhabenliste", type: :request do
 
         get municipal_plan_path(plan)
 
-        text = document.at_css(".municipal-plan-intro .municipal-plan-block--text")
-
-        expect(text.at_css("p").text.strip).to eq "Geplant sind:"
-        expect(text.css("ul > li").map { |item| item.text.strip }).to eq ["Neubau einer Brücke", "Radweg"]
+        expect(intro.at_css("p").text.strip).to eq "Geplant sind:"
+        expect(intro.css("ul > li").map { |item| item.text.strip }).to eq ["Neubau einer Brücke", "Radweg"]
       end
 
       it "is left out when the Kurze Beschreibung is empty" do
@@ -1490,7 +1514,7 @@ describe "Vorhabenliste", type: :request do
 
         get municipal_plan_path(plan)
 
-        expect(document.at_css(".municipal-plan-intro")).to be_nil
+        expect(intro).to be_nil
       end
     end
 
@@ -1571,9 +1595,9 @@ describe "Vorhabenliste", type: :request do
         block = document.at_css(".municipal-plan-background")
 
         expect(block.at_css("h2").text.strip).to eq show_key("background.title")
-        expect(block.css(".municipal-plan-block--text p").map { |p| p.text.strip })
+        expect(block.css(".dt-detail-text p").map { |p| p.text.strip })
           .to eq ["Erster Absatz", "Zweiter Absatz"]
-        expect(block.css(".municipal-plan-block--text ul")).to be_empty
+        expect(block.css(".dt-detail-text ul")).to be_empty
       end
 
       it "renders lines starting with a dash or a bullet as a list" do
@@ -1581,7 +1605,7 @@ describe "Vorhabenliste", type: :request do
 
         get municipal_plan_path(plan)
 
-        text = document.at_css(".municipal-plan-background .municipal-plan-block--text")
+        text = document.at_css(".municipal-plan-background .dt-detail-text")
 
         expect(text.css("p").map { |p| p.text.strip }).to eq ["Am Stadtrand."]
         expect(text.css("ul > li").map { |item| item.text.strip }).to eq ["Gewerbe ansiedeln", "Wohnen"]
@@ -1638,24 +1662,21 @@ describe "Vorhabenliste", type: :request do
     end
 
     describe "Lage" do
-      def section
-        document.at_css("section.municipal-plan-location")
+      def place
+        document.at_css(".dt-detail-sheet > .dt-detail-place")
       end
 
-      it "shows the map under its own heading with the approximated address below it" do
+      it "names the approximate location with its address above the map at the foot of the sheet" do
         plan.map_location.update_column(:approximated_address, "Kleinromstedter Weg, 07751 Jena-Isserstedt")
 
         get municipal_plan_path(plan)
 
-        heading = section.at_css("h2")
-
-        expect(heading.text.strip).to eq show_key("location.title")
-        expect(section["aria-labelledby"]).to eq heading["id"]
-        expect(section.at_css(".municipal-plan-location--card .map_location")).to be_present
-        expect(section.at_css(".municipal-plan-location--label").text.strip)
+        expect(document.at_css(".dt-detail-sheet > :last-child")["class"].split).to include "dt-detail-place"
+        expect(place.at_css(".dt-detail-place-head h2.dt-detail-place-head--title").text.strip)
           .to eq show_key("location.approximate")
-        expect(section.at_css(".municipal-plan-location--address").text.strip)
+        expect(place.at_css(".dt-detail-place-head--address").text.strip)
           .to eq "Kleinromstedter Weg, 07751 Jena-Isserstedt"
+        expect(place.at_css(".dt-detail-place-map .map_location")).to be_present
       end
 
       it "says that no address is available when the location has none" do
@@ -1663,7 +1684,7 @@ describe "Vorhabenliste", type: :request do
 
         get municipal_plan_path(plan)
 
-        expect(section.at_css(".municipal-plan-location--address").text.strip)
+        expect(place.at_css(".dt-detail-place-head--address").text.strip)
           .to eq show_key("map_address_missing")
       end
 
@@ -1672,24 +1693,24 @@ describe "Vorhabenliste", type: :request do
 
         get municipal_plan_path(plan)
 
-        expect(section).to be_nil
-        expect(document.at_css(".main-column .map_location")).to be_nil
+        expect(place).to be_nil
+        expect(document.at_css("main .map_location")).to be_nil
       end
     end
 
-    it "orders the blocks and leaves the Kosten out of the main column" do
+    it "orders the sections and leaves the Kosten out of the sheet" do
       plan.update!(short_description: "<p>Neubau einer Brücke</p>", further_information: "Hintergrundtext",
                    formal_participation: true, costs: "ca. 50.000 €")
 
       get municipal_plan_path(plan)
 
-      headings = document.css(".main-column h2").map { |heading| heading.text.strip }
+      headings = document.css(".dt-detail-sheet h2").map { |heading| heading.text.strip }
 
-      expect(headings.first(5)).to eq [
+      expect(headings).to eq [
         show_key("intro.title"), show_key("background.title"), show_key("timeline.title"),
-        show_key("participation"), show_key("location.title")
+        show_key("participation"), show_key("location.approximate")
       ]
-      expect(document.at_css(".main-column").text).not_to include("ca. 50.000 €")
+      expect(document.at_css(".dt-detail-sheet").text).not_to include("ca. 50.000 €")
     end
   end
 
@@ -1713,31 +1734,35 @@ describe "Vorhabenliste", type: :request do
     end
 
     def card_titled(key)
-      document.css(".sidebar .sidebar-card").find do |card|
-        card.at_css(".sidebar-card--title-text")&.text&.strip == show_key(key)
+      document.css(".sidebar section.dt-detail-card").find do |card|
+        card.at_css(".dt-detail-card--title")&.text&.strip == show_key(key)
       end
     end
 
+    def action_card
+      document.at_css(".sidebar > section.dt-detail-action")
+    end
+
     def glance_rows
-      card_titled("at_a_glance.title").css(".municipal-plan-glance--row").map do |row|
+      card_titled("at_a_glance.title").css(".dt-detail-glance--row").map do |row|
         "#{row.at_css("dt").text.strip} #{row.at_css("dd").xpath("text()").text.strip}"
       end
     end
 
-    it "orders the cards as in the mockup" do
+    it "puts the facts, the notice and the sharing first, then the contact, the project and the links" do
       plan.update!(contact_name: "Maria Muster")
       plan.links.create!(title: "Beschlussvorlage", url: "https://jena.example/vorlage")
       create(:projekt, name: "Beteiligung Eichplatz", municipal_plan: plan)
 
       get municipal_plan_path(plan)
 
-      titles = document.css(".sidebar > section").map do |card|
-        (card.at_css(".sidebar-card--title-text") || card.at_css("h2")).text.strip
-      end
+      titles = document.css(".sidebar > section").map { |card| card.at_css("h2").text.strip }
 
       expect(titles).to eq [
-        contact_key("title"), show_key("at_a_glance.title"), show_key("links"),
-        show_key("notice_card.title"), show_key("projekt_card.title"), I18n.t("proposals.show.share")
+        show_key("at_a_glance.title"), contact_key("title"), show_key("projekt_card.title"), show_key("links")
+      ]
+      expect(action_card.css("h2").map { |heading| heading.text.strip }).to eq [
+        show_key("at_a_glance.title"), show_key("notice_card.title"), I18n.t("proposals.show.share")
       ]
     end
 
@@ -1765,15 +1790,17 @@ describe "Vorhabenliste", type: :request do
         expect(contact_card.at_css(".sidebar-contact-person--name")).to be_nil
       end
 
-      it "offers the e-mail address as a button that names the person" do
+      it "offers the e-mail address as a row that names the person" do
         plan.update!(contact_name: "Maria Muster", contact_email: "maria.muster@jena.example")
 
         get municipal_plan_path(plan)
 
-        link = contact_card.at_css("a.button[href='mailto:maria.muster@jena.example']")
+        link = contact_card.at_css("a.dt-detail-row[href='mailto:maria.muster@jena.example']")
 
-        expect(link.at_css(".show-for-sr").text.strip).to eq contact_key("to_name", name: "Maria Muster")
-        expect(link.text.squish).to eq "#{contact_key("write_email")} #{contact_key("to_name", name: "Maria Muster")}"
+        expect(link.css(".dt-sr").last.text.strip).to eq contact_key("to_name", name: "Maria Muster")
+        expect(link.text.squish).to eq(
+          "#{contact_key("write_email")}: maria.muster@jena.example #{contact_key("to_name", name: "Maria Muster")}"
+        )
       end
 
       it "leaves the card out when no contact field is filled" do
@@ -1838,7 +1865,7 @@ describe "Vorhabenliste", type: :request do
 
         get municipal_plan_path(plan)
 
-        rows = card_titled("at_a_glance.title").css(".municipal-plan-glance--row")
+        rows = card_titled("at_a_glance.title").css(".dt-detail-glance--row")
         { formal: "status_yes", informal: "status_no" }.each do |kind, status|
           row = rows.find { |r| r.at_css("dt").text.strip == "#{show_key("at_a_glance.#{kind}")}:" }
           value = row.at_css("dd").children.reject { |node| node.text? && node.text.strip.empty? }
@@ -1875,7 +1902,7 @@ describe "Vorhabenliste", type: :request do
         expect(legend_items.map { |item| item["aria-current"] }).to eq [nil, nil, "step", nil, nil, nil]
         expect(legend_items[2]["class"]).to include "-current"
 
-        titles = document.css(".sidebar .sidebar-card--title-text").map { |title| title.text.strip }
+        titles = document.css(".sidebar .dt-detail-card--title").map { |title| title.text.strip }
         expect(titles[titles.index(show_key("at_a_glance.title")) + 1])
           .to eq show_key("procedure_steps_legend.title")
       end
@@ -1937,18 +1964,19 @@ describe "Vorhabenliste", type: :request do
 
       expect(link["target"]).to eq "_blank"
       expect(link["rel"]).to eq "noopener"
-      expect(link.at_css(".municipal-plan-links--title").text.strip).to eq "Beschlussvorlage"
-      expect(link.at_css(".show-for-sr").text.strip).to eq show_key("opens_in_new_tab")
+      expect(link.at_css(".dt-detail-row--text").text.squish)
+        .to eq "Beschlussvorlage #{show_key("opens_in_new_tab")}"
+      expect(link.at_css(".dt-detail-row--text .dt-sr").text.strip).to eq show_key("opens_in_new_tab")
       expect(link.at_css("i.fa-external-link-alt")["aria-hidden"]).to eq "true"
     end
 
-    it "points the Fragen oder Hinweise card to the notice form" do
+    it "makes the notice the main action, leading to the form" do
       get municipal_plan_path(plan)
 
-      card = card_titled("notice_card.title")
+      support = action_card.at_css(".dt-detail-support")
 
-      expect(card.text).to include show_key("notice_card.text")
-      expect(card.at_css("a[href='#municipal-plan-notice-form']").text.strip)
+      expect(support.at_css("h2.dt-sr").text.strip).to eq show_key("notice_card.title")
+      expect(support.at_css("a.dt-card-action[href='#municipal-plan-notice-form']").text.strip)
         .to eq show_key("notice_card.button")
     end
 
@@ -1962,8 +1990,7 @@ describe "Vorhabenliste", type: :request do
         link = card.at_css("a[href='#{page_path(projekt.page.slug)}']")
 
         expect(card.text).to include show_key("projekt_card.text")
-        expect(link.text.squish)
-          .to eq "#{show_key("participation_block.projekt_button")} : Beteiligung Eichplatz"
+        expect(link.text.squish).to eq show_key("projekt_card.row", title: "Beteiligung Eichplatz")
       end
 
       it "shows one button per project, named by its title" do
@@ -1972,8 +1999,10 @@ describe "Vorhabenliste", type: :request do
 
         get municipal_plan_path(plan)
 
-        expect(card_titled("projekt_card.title").css("a").map { |link| link.text.strip })
-          .to match_array ["Beteiligung Eichplatz", "Beteiligung Inselplatz"]
+        expect(card_titled("projekt_card.title").css("a").map { |link| link.text.squish })
+          .to match_array(["Beteiligung Eichplatz", "Beteiligung Inselplatz"].map do |title|
+            show_key("projekt_card.row", title: title)
+          end)
       end
 
       it "leaves the card out without a visible project" do
@@ -2011,19 +2040,20 @@ describe "Vorhabenliste", type: :request do
       expect(document.at_css(".sidebar a[href='#municipal-plan-notice-form']")).to be_present
     end
 
-    it "heads the notice form with a titled band and marks the required fields" do
+    it "heads the notice form like the comments and marks the required fields" do
       get municipal_plan_path(plan)
 
       form = document.at_css("#municipal-plan-notice-form")
 
-      expect(form.at_css(".municipal-plan-notice--header h2").text.strip)
+      expect(form["aria-labelledby"]).to eq form.at_css(".dt-detail-form--head h2")["id"]
+      expect(form.at_css(".dt-detail-form--head h2").text.strip)
         .to eq I18n.t("custom.municipal_plans.notices.form.title")
       expect(form.at_css("#municipal_plan_notice_email")["required"]).to be_present
       expect(form.at_css("#municipal_plan_notice_body")["required"]).to be_present
       expect(form.at_css("#municipal_plan_notice_name")["required"]).to be_nil
       expect(form.css("label[for='municipal_plan_notice_email']").size).to eq 1
       expect(form.at_css("label[for='municipal_plan_notice_email'] span[aria-hidden='true']").text).to eq "*"
-      expect(form.at_css(".municipal-plan-notice--legend").text)
+      expect(form.at_css(".dt-detail-form--legend").text)
         .to include I18n.t("custom.municipal_plans.notices.form.required_legend")
       expect(form.at_css("input[type=submit]")["value"])
         .to eq I18n.t("custom.municipal_plans.notices.form.submit")
@@ -2056,13 +2086,13 @@ describe "Vorhabenliste", type: :request do
     it "names the Lage above the map and keeps it out of the print-hidden map wrapper" do
       get municipal_plan_path(plan)
 
-      blocks = document.css(".municipal-plan-location--card > div")
-      head = document.at_css(".municipal-plan-location--head")
+      place = document.at_css(".dt-detail-place")
+      head = place.at_css(".dt-detail-place-head")
 
-      expect(blocks.map { |block| block["class"].split.first })
-        .to eq %w[municipal-plan-location--head municipal-plan-location--map]
+      expect(place.css("> div").map { |block| block["class"].split.first })
+        .to eq %w[dt-detail-place-head dt-detail-place-map]
       expect(head.ancestors(".not-print")).to be_empty
-      expect(document.at_css(".municipal-plan-location--map.not-print .map_location")).to be_present
+      expect(place.at_css(".dt-detail-place-map.not-print .map_location")).to be_present
     end
 
     it "describes the Vorhaben for social media" do

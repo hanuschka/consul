@@ -42,7 +42,6 @@ de:
           show: Karte einblenden
           hide: Karte ausblenden
       show:
-        back: Zurück zur Übersicht
         edit: Bearbeiten
         opens_in_new_tab: (öffnet in einem neuen Tab)
         suspended_notice: Dieses Angebot wurde von der Verwaltung ausgeblendet und ist öffentlich nicht sichtbar. Sie können es weiterhin bearbeiten.
@@ -54,11 +53,10 @@ de:
         activate_hint: Das Angebot wird wieder öffentlich angezeigt, sofern es nicht abgelaufen ist oder von der Verwaltung ausgeblendet wurde.
         intro:
           title: Über das Angebot
+        own_title: Ihr Angebot
         details:
-          title: Auf einen Blick
+          title: Einzelheiten
           location: Ort
-        location:
-          title: Ort
         contact:
           title: Kontakt
           name: Ansprechperson

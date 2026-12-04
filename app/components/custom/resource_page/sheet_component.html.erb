@@ -43,6 +43,32 @@
 
     <%= content_tag heading_tag, resource.title, class: "dt-detail-title" %>
 
+    <% if chip_row? %>
+      <div class="dt-detail-chips">
+        <% if status_chip? %>
+          <span class="dt-detail-chip -status"><%= status_chip %></span>
+        <% end %>
+        <% if chips? %>
+          <% if chips_label.present? %>
+            <span class="dt-sr"><%= chips_label %>:</span>
+          <% end %>
+          <ul class="dt-detail-chips--list">
+            <% chips.each do |chip| %>
+              <li><%= chip %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if meta_items? %>
+      <ul class="dt-detail-meta">
+        <% meta_items.each do |item| %>
+          <%= item %>
+        <% end %>
+      </ul>
+    <% end %>
+
     <% if show_author? %>
       <%= tag.div(render(Resources::ListItem::AuthorComponent.new(resource: resource, date: date)),
                   class: author_classes) %>
@@ -78,6 +104,9 @@
 
     <% if text? %>
       <div class="dt-detail-text">
+        <% if text_title.present? %>
+          <%= content_tag text_heading_tag, text_title, class: "dt-sr" %>
+        <% end %>
         <%= content %>
 
         <%# The video belongs to the description: it stands below it, in the width of the text. %>
@@ -90,9 +119,12 @@
     <% end %>
   </div>
 
+  <%= sections if sections? %>
+
   <% if place? %>
     <%# Where the entry is at home: a strip from edge to edge at the foot of the sheet. %>
     <%= render ResourcePage::PlaceComponent.new(resource: resource, framed: false,
-                                                heading_level: place_heading_level, **map_options) %>
+                                                heading_level: place_heading_level,
+                                                **place_options, **map_options) %>
   <% end %>
 </article>

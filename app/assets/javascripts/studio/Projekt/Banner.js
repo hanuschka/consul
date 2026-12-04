@@ -450,7 +450,7 @@ App.Studio.Projekt.Banner = {
 
     resourceImage.innerHTML =
       `<img class="resource-image--main" alt="">` +
-      `<img class="resource-image--blur" aria-hidden="true">`;
+      `<img class="resource-image--blur" alt="" aria-hidden="true">`;
 
     return {
       mainImage: resourceImage.querySelector(".resource-image--main"),

@@ -5,8 +5,8 @@
 }
 
 // The card of a project is as high as what it says: no room is kept free for a text that is
-// not there. Where a row stretches its cards, the spare room stays between the text and the
-// foot, so the foot stands at the lower edge whatever lays the cards out.
+// not there. Where a row stretches its cards, the spare room stays below the text: the phases
+// and the foot stand together at the lower edge, whatever lays the cards out.
 body.custom-new-design li.resource-item.projekt-list-item {
   .resource-item--content,
   .resource-item--body-wrapper,
@@ -31,50 +31,55 @@ body.custom-new-design li.resource-item.projekt-list-item {
     flex-grow: 0;
   }
 
-  // What runs in the project: marks below the text, no links. The click on them goes to
-  // the link of the card that lies over it.
+  // The phases that run: rows (ResourcePage::RowComponent) to the poll or the tab on the
+  // project page. The section lies above the link of the card (_resource_item.scss), so a
+  // click on them goes to the phase.
   .resource-item--additional-body-section {
-    position: static;
-    z-index: auto;
-    padding: 0 22px 16px;
+    margin-top: auto;
+    padding: 0;
     border-top: 0;
   }
 
-  .projekt-list-item--phases-label {
-    margin: 0 0 8px;
-    font-size: 12px;
-    line-height: 1.4;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--dt-muted, #5b6470);
+  .projekt-list-item--phases > .dt-detail-row,
+  .projekt-list-item--phase-menu > summary {
+    border-top: 1px solid #e6e9ed;
   }
 
-  .resource-topics.-phases {
-    flex-wrap: wrap;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .dt-detail-row {
+    padding: 6px 22px;
+  }
 
-    .resource-topic {
-      max-width: 100%;
-      height: 28px;
-      margin: 0;
-      padding: 0 10px;
-      border-radius: 8px;
-      font-size: 13px;
+  // Several phases: one row that opens to them. The arrow turns when it is open.
+  .projekt-list-item--phase-menu {
+    > summary {
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      .dt-detail-row--go {
+        transition: transform 160ms ease;
+
+        @media (prefers-reduced-motion: reduce) {
+          transition: none;
+        }
+      }
     }
 
-    .resource-topic i {
-      width: auto;
-      font-size: 12px;
-      color: var(--dt-brand, #004a83);
+    &[open] > summary .dt-detail-row--go {
+      transform: rotate(180deg);
     }
 
-    .resource-topic.-more {
-      background: transparent;
-      border: 1.5px solid #d5dae0;
-      color: var(--dt-muted, #5b6470);
+    .dt-detail-rows {
+      border-top-color: #eef0f2;
+    }
+
+    // The phases stand under the row that opened them.
+    .dt-detail-rows .dt-detail-row {
+      padding-left: 34px;
+      font-weight: 500;
     }
   }
 
@@ -112,32 +117,27 @@ body.custom-new-design li.resource-item.projekt-list-item {
     }
   }
 
-  &:hover .projekt-list-item--go,
+  // Over a phase only the phase lights up: it leads elsewhere than the foot.
+  &:hover:not(:has(.projekt-list-item--phases:hover)) .projekt-list-item--go,
   &:has(.resource-item--title:focus-visible) .projekt-list-item--go {
     background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
   }
 }
 
-// The row view writes marks as plain words (resources/list_item_row.scss): here the label
-// stands in front of them, in the same line.
+// The row view (resources/list_item_row.scss) has the phases in the column of the text: the
+// rows start where the text starts and carry no lines of their own.
 body.custom-new-design .resources-list.-wide .resources-list--inner > li.resource-item.projekt-list-item {
-  .projekt-list-item--phases {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 10px;
-    align-items: baseline;
+  .projekt-list-item--phases > .dt-detail-row,
+  .projekt-list-item--phase-menu > summary {
+    border-top: 0;
   }
 
-  .projekt-list-item--phases-label {
-    margin: 0;
-    line-height: 24px;
-  }
-
-  .resource-topics.-phases .resource-topic {
-    height: auto;
+  .dt-detail-row {
+    min-height: 44px;
     padding: 0;
-    border: 0;
-    border-radius: 0;
-    font-size: 12.5px;
+  }
+
+  .projekt-list-item--phase-menu .dt-detail-rows .dt-detail-row {
+    padding-left: 12px;
   }
 }

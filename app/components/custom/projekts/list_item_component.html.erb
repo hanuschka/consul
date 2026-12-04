@@ -31,27 +31,30 @@
     <% end %>
   <% end %>
 
-  <% if show_phase_kinds? %>
+  <% if show_phases? %>
     <% c.with_additional_body_section do %>
-      <%# Marks, not links: the whole card leads to the project, where the phases stand. %>
+      <%# Each phase leads straight to where it runs. One phase stands as its row; several fold
+          into one row that opens to them, so the card keeps its height. %>
       <div class="projekt-list-item--phases">
-        <p class="projekt-list-item--phases-label"><%= t("custom.projekts.list_item.phases") %></p>
-        <ul class="resource-topics -phases">
-          <% shown_phase_kinds.each do |kind| %>
-            <li class="resource-topic">
-              <% if kind[:icon].present? %>
-                <i class="fas <%= kind[:icon] %>" aria-hidden="true"></i>
+        <% if active_and_visible_projekt_phases.one? %>
+          <%= render phase_row(active_and_visible_projekt_phases.first) %>
+        <% else %>
+          <details class="projekt-list-item--phase-menu">
+            <summary class="dt-detail-row">
+              <i class="fas fa-layer-group" aria-hidden="true"></i>
+              <span class="dt-detail-row--text">
+                <%= t("custom.projekts.list_item.phases_count", count: active_and_visible_projekt_phases.size) %>
+                <span class="dt-sr"> <%= t("custom.projekts.list_item.in_projekt", title: projekt.page.title) %></span>
+              </span>
+              <i class="fas fa-chevron-down dt-detail-row--go" aria-hidden="true"></i>
+            </summary>
+            <ul class="dt-detail-rows">
+              <% active_and_visible_projekt_phases.each do |phase| %>
+                <li><%= render phase_row(phase) %></li>
               <% end %>
-              <span class="resource-topic--name"><%= kind[:name] %></span>
-            </li>
-          <% end %>
-          <% if more_phase_kinds.any? %>
-            <li class="resource-topic -more">
-              <span aria-hidden="true">+ <%= more_phase_kinds.size %></span>
-              <span class="dt-sr"><%= more_phase_kinds.pluck(:name).to_sentence %></span>
-            </li>
-          <% end %>
-        </ul>
+            </ul>
+          </details>
+        <% end %>
       </div>
     <% end %>
   <% end %>

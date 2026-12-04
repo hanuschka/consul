@@ -116,7 +116,6 @@ de:
           version: Version
           topics: Themen
           districts: Ortsteile
-        back: Zurück zur Vorhabenliste
         at_a_glance:
           title: Auf einen Blick
           area: Gebiet
@@ -134,16 +133,15 @@ de:
         links: Links & Dokumente
         opens_in_new_tab: (öffnet in einem neuen Tab)
         location:
-          title: Lage
           approximate: Ungefähre Lage
         map_address_missing: Zu diesem Vorhaben liegt keine Adresse vor. Die Lage ist ausschließlich in der Karte dargestellt.
         updated_on: "Aktualisiert am %{date}"
         notice_card:
           title: Fragen oder Hinweise?
-          text: Schreiben Sie dem Fachbereich direkt zu diesem Vorhaben.
           button: Hinweis geben
         projekt_card:
           title: Beteiligungsprojekt
+          row: Zum Projekt „%{title}“
           text: Zu diesem Vorhaben läuft ein Beteiligungsverfahren auf dieser Plattform.
       projekt_sidebar:
         title: Zugehöriges Vorhaben

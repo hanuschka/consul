@@ -42,7 +42,6 @@ en:
           show: Show map
           hide: Hide map
       show:
-        back: Back to the overview
         edit: Edit
         opens_in_new_tab: (opens in a new tab)
         suspended_notice: The administration has hidden this offer, so it is not publicly visible. You can still edit it.
@@ -54,11 +53,10 @@ en:
         activate_hint: The offer is shown publicly again unless it has expired or the administration has hidden it.
         intro:
           title: About this offer
+        own_title: Your offer
         details:
-          title: At a glance
+          title: Details
           location: Location
-        location:
-          title: Location
         contact:
           title: Contact
           name: Contact person

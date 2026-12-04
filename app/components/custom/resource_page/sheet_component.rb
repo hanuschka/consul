@@ -12,10 +12,33 @@
 class ResourcePage::SheetComponent < ApplicationComponent
   # The line above the title, where it is not the project.
   renders_one :kicker
+  # Where the entry stands, as the first chip below the title ("Neu", "Archiviert").
+  renders_one :status_chip
+  # Chips below the title: the topics or kinds of the entry, a link where they filter the list.
+  renders_many :chips, ->(text:, url: nil, icon: nil, **options) do
+    inner = safe_join([(tag.i(class: icon, aria: { hidden: true }) if icon), text].compact, " ")
+    if url
+      link_to(url, class: "dt-detail-chip", **options) { inner }
+    else
+      tag.span(class: "dt-detail-chip", **options) { inner }
+    end
+  end
+  # One line each below the chips: where, since when, which version.
+  renders_many :meta_items, ->(icon:, text:, label: nil, **options) do
+    tag.li(**options) do
+      safe_join([
+        tag.i(class: "fas fa-#{icon}", aria: { hidden: true }),
+        (tag.span("#{label}: ", class: "dt-sr") if label.present?),
+        text
+      ].compact)
+    end
+  end
   # Short facts of the entry below its author: what it costs, who carries it out.
   renders_many :facts
+  # Sections of the sheet below the text (ResourcePage::SectionComponent), above the map.
+  renders_one :sections
 
-  attr_reader :resource, :date, :map_options
+  attr_reader :resource, :date, :map_options, :chips_label, :text_title
 
   delegate :projekt_feature?, :show_image_thumbnail?, to: :helpers
 
@@ -23,10 +46,16 @@ class ResourcePage::SheetComponent < ApplicationComponent
   # author_in_side: beside the text the side column names the author; the line in the head
   #                 then shows only where that column follows the text (on a phone)
   # video:          false where the phase offers the video as a link in the side column
-  # place:          the map closes the sheet; map_options go to the map
+  # place:          the map closes the sheet; map_options go to the map. A hash names the
+  #                 place above the map (heading_text:, address:, see ResourcePage::PlaceComponent)
   # comments:       the entry has comments; on a phone a chip beside the topics leads there
+  # author:         false where the page names nobody, although the entry has an author
+  # image:          false where the module does not show images
+  # chips_label:    what the chips are, for who does not see them
+  # text_title:     the heading of the text, for who does not see that it is the summary
   def initialize(resource:, date: nil, heading_level: 1, author_in_side: false, video: true,
-                 place: false, map_options: {}, comments: false)
+                 place: false, map_options: {}, comments: false, author: true, image: true,
+                 chips_label: nil, text_title: nil)
     @resource = resource
     @date = date
     @heading_level = heading_level
@@ -35,6 +64,10 @@ class ResourcePage::SheetComponent < ApplicationComponent
     @place = place
     @map_options = map_options
     @comments = comments
+    @author = author
+    @image = image
+    @chips_label = chips_label
+    @text_title = text_title
   end
 
   def heading_tag
@@ -43,6 +76,19 @@ class ResourcePage::SheetComponent < ApplicationComponent
 
   def place_heading_level
     @heading_level + 1
+  end
+
+  def text_heading_tag
+    "h#{@heading_level + 1}"
+  end
+
+  def chip_row?
+    status_chip? || chips?
+  end
+
+  # What the page says about the place above the map, where it says something.
+  def place_options
+    @place.is_a?(Hash) ? @place : {}
   end
 
   def author_classes
@@ -54,7 +100,7 @@ class ResourcePage::SheetComponent < ApplicationComponent
   end
 
   def image?
-    resource.respond_to?(:image) && show_image_thumbnail?(resource) && image_url.present?
+    @image && resource.respond_to?(:image) && show_image_thumbnail?(resource) && image_url.present?
   end
 
   def image_url
@@ -73,7 +119,7 @@ class ResourcePage::SheetComponent < ApplicationComponent
 
   # An entry handed in without a name has no author line.
   def show_author?
-    !resource.try(:submitted_anonymously?) && resource.try(:author).present?
+    @author && !resource.try(:submitted_anonymously?) && resource.try(:author).present?
   end
 
   def show_date?
@@ -114,7 +160,7 @@ class ResourcePage::SheetComponent < ApplicationComponent
   end
 
   def place?
-    @place
+    @place.present?
   end
 
   def full_view_alt

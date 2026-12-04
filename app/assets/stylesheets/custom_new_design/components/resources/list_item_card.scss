@@ -234,6 +234,14 @@ body.custom-new-design li.resource-item .resource-item--body-heading .breadcrumb
   color: var(--dt-muted, #5b6470);
 }
 
+// A link in this line (the project, the category) is a target of its own above the card.
+// The padding makes the target 24px tall (WCAG 2.5.8), the margin takes the same back,
+// so the card keeps its height.
+body.custom-new-design li.resource-item .resource-item--body-heading a {
+  margin: -4px 0;
+  padding: 4px 0;
+}
+
 body.custom-new-design li.resource-item .resource-item--title {
   width: 100%;
   margin: 0 0 8px;
@@ -279,7 +287,7 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--author-
   background: var(--dt-tint, #eef3f7);
   font-size: 13px;
   font-weight: 600;
-  color: var(--dt-brand, #004a83);
+  color: var(--dt-brand-text, #004a83);
 }
 
 // Who and when: the name, below it "Eingereicht am" and the date. A long name is cut,

@@ -41,8 +41,11 @@ de:
       errors:
         presence: Bitte wählen Sie ein Projekt
       list_item:
+        in_projekt: "im Projekt %{title}"
         ongoing: Fortlaufendes Projekt
-        phases: Mitmachen
+        phases_count:
+          one: 1 Phase
+          other: "%{count} Phasen"
       index:
         current_projekts: Projekte mit aktiver Beteiligungsphase
         expired_projekts: Abgeschlossene Projekte

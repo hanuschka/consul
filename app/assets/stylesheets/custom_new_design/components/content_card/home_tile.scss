@@ -321,7 +321,8 @@ body.custom-new-design .home-event {
   padding: 14px 16px;
   background: #fff;
   border: 1px solid $home-tile-line;
-  border-radius: 14px;
+  border-radius: $dt-card-radius;
+  box-shadow: $dt-card-shadow;
 
   &:last-child {
     margin-bottom: 0;

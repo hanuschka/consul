@@ -1,3 +1,27 @@
+<%# How far the citizen is with this question: chosen of allowed, or the points still free. %>
+<% if current_user.present? && can?(:answer, question) %>
+  <% if multiple_choice? %>
+    <p class="dt-answers-count" data-count="<%= user_answers.size %>"
+       data-short="<%= t("custom.polls.questions.chosen_short", count: user_answers.size) %>"><span><%= t("custom.polls.questions.chosen", count: user_answers.size, max: question.max_votes) %></span></p>
+  <% elsif should_show_answer_weight? %>
+    <% spent = user_answers.sum { |answer| answer.answer_weight.to_i } %>
+    <% free = [question.max_votes - spent, 0].max %>
+    <p class="dt-points-budget">
+      <span>
+        <% if free.zero? %>
+          <%= t("custom.polls.questions.points.budget_full", max: question.max_votes) %>
+        <% else %>
+          <%= t("custom.polls.questions.points.budget_html", free: free, max: question.max_votes) %>
+        <% end %>
+      </span>
+      <% if question.max_votes <= 10 %>
+        <span class="dt-points-budget--pips" aria-hidden="true">
+          <% question.max_votes.times do |i| %><i class="<%= "-free" if i >= spent %>"></i><% end %>
+        </span>
+      <% end %>
+    </p>
+  <% end %>
+<% end %>
 <% displayed_answers.each do |question_answer| %>
   <% if question_answer.open_answer %>
     <%= render Polls::Questions::OpenAnswerComponent.new(question) %>
@@ -7,30 +31,36 @@
 
     <% if show_additional_info_images? %>
 
-      <div class='poll-answer-thumbnail-group'>
-        <div class='poll-answer-thumbnail'
-             <%= "data-open=model-question-#{question_answer.id}" if answer_with_description?(question_answer) %>>
+      <%# Picture and answer are one card: a tap anywhere on it chooses (the button of the
+          row is stretched over the card), the round button in the picture opens the
+          large view (round 11, galerie/abstimmungen/ENTSCHEIDUNGEN.md). %>
+      <div class="poll-answer-thumbnail-group dt-image-answer<%= " -points" if should_show_answer_weight? %>">
+        <div class="dt-image-answer--picture">
           <% if question_answer.images.any? %>
-            <%= image_tag(question_answer.images.first.variant(:large), class: "answer-thumbnail--blur") %>
-            <%= image_tag(question_answer.images.first.variant(:large), class: "answer-thumbnail--main") %>
+            <% image = question_answer.images.first %>
+            <%= image_tag(image.variant(:large), alt: image.title.presence || question_answer.title) %>
+          <% else %>
+            <i class="far fa-image" aria-hidden="true"></i>
           <% end %>
-
-          <% if question_answer.more_info_link.present? %>
-            <div class='poll-answer-more-info-link'>
-              <%= link_to question_answer.more_info_link, target: "_blank" do %>
-                <%= t("custom.polls.questions.answers.more_info") %>
-                <i class="fas fa-external-link-alt" style="color:#004a83;"></i>
-              <% end %>
-            </div>
-          <% elsif show_additional_info_description?(question_answer) %>
-            <div class='poll-answer-more-info-link'>
-              <%= t("custom.polls.questions.answers.more_info") %>
-              <i class="fas fa-external-link-alt" style="color:#004a83;"></i>
-            </div>
+          <% if answer_with_description?(question_answer) %>
+            <button type="button" class="dt-image-answer--zoom" data-answer-view="<%= question_answer.id %>"
+                    aria-label="<%= t("custom.polls.questions.image.enlarge", answer: question_answer.title) %>">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
           <% end %>
         </div>
 
-        <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer)) %>
+        <div class="dt-image-answer--row<%= " poll-answer-form poll-answer-form--points" if should_show_answer_weight? %>">
+          <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer)) %>
+        </div>
+
+        <% if question_answer.more_info_link.present? %>
+          <%= link_to question_answer.more_info_link, target: "_blank", rel: "noopener", class: "dt-answer-more dt-image-answer--link" do %>
+            <span><%= t("custom.polls.questions.answers.more_info") %></span>
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke-width="2.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 16L18 6M10 6h8v8"/></svg>
+            <span class="show-for-sr"><%= t("shared.target_blank") %></span>
+          <% end %>
+        <% end %>
       </div>
 
     <% else %>
@@ -39,18 +69,20 @@
         <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer)) %>
       </div>
 
+      <%# "Mehr Infos" stands inside the row at its right end: a link where the answer
+          leads elsewhere (arrow), a button where it opens the large view (circled i). %>
       <% if question_answer.more_info_link.present? %>
-        <div class='poll-answer-more-info-link'>
-          <%= link_to question_answer.more_info_link, target: "_blank" do %>
-            <%= t("custom.polls.questions.answers.more_info") %>
-            <i class="fas fa-external-link-alt" style="color:#004a83;"></i>
-          <% end %>
-        </div>
+        <%= link_to question_answer.more_info_link, target: "_blank", rel: "noopener", class: "dt-answer-more" do %>
+          <span><%= t("custom.polls.questions.answers.more_info") %></span>
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke-width="2.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 16L18 6M10 6h8v8"/></svg>
+          <span class="show-for-sr"><%= t("shared.target_blank") %></span>
+        <% end %>
       <% elsif show_additional_info_description?(question_answer) %>
-        <div class='poll-answer-more-info-link' data-open='model-question-<%= question_answer.id %>'>
-          <%= t("custom.polls.questions.answers.more_info") %>
-          <i class="fas fa-external-link-alt" style="color:#004a83;"></i>
-        </div>
+        <button type="button" class="dt-answer-more" data-answer-view="<%= question_answer.id %>"
+                aria-label="<%= t("custom.polls.questions.view.more_about", answer: question_answer.title) %>">
+          <svg viewBox="0 0 24 24" width="15" height="15" stroke-width="2.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.2v.1"/></svg>
+          <span><%= t("custom.polls.questions.answers.more_info") %></span>
+        </button>
       <% end %>
 
     <% end %>

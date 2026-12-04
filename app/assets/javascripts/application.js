@@ -210,6 +210,9 @@ var initialize_modules = function() {
   App.ExpandOverviewMap.initialize();
   App.MapRefresh.initialize();
   App.PollsCustom.initialize();
+  App.PollFeedback.initialize();
+  App.PollAnswerView.initialize();
+  App.PollResults.initialize();
   App.RadioButtonFilter.initialize();
   App.DeficiencyReports.initialize();
   App.AccessibilityFixes.initialize();
@@ -256,6 +259,9 @@ var destroy_non_idempotent_modules = function() {
   App.SocialShare.destroy();
   App.StikyHeader.destroy();
   App.PollsCustom.destroy();
+  App.PollFeedback.destroy();
+  App.PollAnswerView.destroy();
+  App.PollResults.destroy();
   App.ResponsiveMenu.destroy();
   App.VoiceAssistantWidget.destroy();
   App.FocusTrap.resetInert();

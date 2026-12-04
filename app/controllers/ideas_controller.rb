@@ -37,7 +37,10 @@ class IdeasController < ApplicationController
     @idea = Idea.find(params[:id])
     authorize! :show, @idea
 
+    # The comment partials ask @commentable who may reply and who may remove a comment.
+    @commentable = @idea
     @comment_tree = CommentTree.new(@idea, params[:page], @current_order)
+    set_comment_flags(@comment_tree.comments)
   end
 
   def new

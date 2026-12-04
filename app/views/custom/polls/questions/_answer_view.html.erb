@@ -1,0 +1,122 @@
+<%# The large view of one answer (round 11, question 4, galerie/abstimmungen/ENTSCHEIDUNGEN.md):
+    picture, description and the choice in one window, the arrows lead through the answers
+    of the question. Opened by an element with "data-answer-view", driven by
+    App.PollAnswerView. It takes the place of the info window of the old design. %>
+<% images = answer.more_info_iframe.present? ? [] : answer.images.to_a %>
+<%# In a question with pictures every window has the place for one, also where an
+    answer brings none: the windows of a question are built alike. %>
+<% stage = answer.more_info_iframe.present? || images.any? || answer.question.show_images? %>
+<% arrows = capture do %>
+  <button type="button" class="dt-answer-view--arrow -previous js-answer-view-prev"
+          aria-label="<%= t("custom.polls.questions.view.previous") %>" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <button type="button" class="dt-answer-view--arrow -next js-answer-view-next"
+          aria-label="<%= t("custom.polls.questions.view.next") %>" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+<% end %>
+
+<dialog class="dt-answer-view js-answer-view<%= " -plain" unless stage %>" id="answer-view-<%= answer.id %>"
+        data-answer-id="<%= answer.id %>" aria-labelledby="answer-view-title-<%= answer.id %>">
+  <div class="dt-answer-view--head">
+    <h2 class="dt-answer-view--title" id="answer-view-title-<%= answer.id %>"><%= answer.title %></h2>
+    <span class="dt-answer-view--position js-answer-view-position"
+          data-template="<%= t("custom.polls.questions.view.position", n: "{n}", total: "{total}") %>" hidden></span>
+    <%= arrows unless stage %>
+    <button type="button" class="dt-answer-view--close js-answer-view-close"
+            aria-label="<%= t("custom.polls.questions.view.close") %>">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="dt-answer-view--body">
+    <% if stage %>
+      <div class="dt-answer-view--stage<%= " -frame" if answer.more_info_iframe.present? %>">
+        <% if answer.more_info_iframe.present? %>
+          <iframe src="<%= answer.more_info_iframe %>" title="<%= answer.title %>" loading="lazy"></iframe>
+        <% elsif images.any? %>
+          <%= image_tag images.first.attachment,
+                        alt: images.first.title.presence || answer.title,
+                        loading: "lazy",
+                        class: "js-answer-view-image" %>
+        <% else %>
+          <i class="far fa-image" aria-hidden="true"></i>
+        <% end %>
+        <%= arrows %>
+      </div>
+
+      <% if images.size > 1 %>
+        <div class="dt-answer-view--thumbs">
+          <% images.each_with_index do |image, index| %>
+            <button type="button" class="js-answer-view-thumb"
+                    data-full="<%= url_for(image.attachment) %>"
+                    data-alt="<%= image.title.presence || answer.title %>"
+                    aria-label="<%= image.title.presence || "#{answer.title} #{index + 1}" %>"
+                    aria-current="<%= index.zero? %>">
+              <%= image_tag image.variant(:medium), alt: "", loading: "lazy" %>
+            </button>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if answer.description.present? %>
+      <div class="dt-answer-view--text">
+        <%= AdminWYSIWYGSanitizer.new.sanitize(answer.description) %>
+      </div>
+    <% end %>
+
+    <%# The link to another site is a card that names the site it leads to (round 12). %>
+    <% if answer.more_info_link.present? %>
+      <% link_host = begin
+           URI.parse(answer.more_info_link.strip).host.to_s.delete_prefix("www.")
+         rescue URI::InvalidURIError
+           ""
+         end %>
+      <div class="dt-answer-view--more">
+        <%= link_to answer.more_info_link, target: "_blank", rel: "noopener", class: "dt-answer-view--link" do %>
+          <span class="dt-answer-view--link-sign"><svg viewBox="0 0 24 24" width="20" height="20" stroke-width="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3.2 3 15.8 0 19M12 2.5c-3 3.2-3 15.8 0 19"/></svg></span>
+          <span class="dt-answer-view--link-text">
+            <strong><%= t("custom.polls.questions.answers.more_info") %></strong>
+            <% if link_host.present? %><small><%= link_host %></small><% end %>
+            <span class="show-for-sr"><%= t("shared.target_blank") %></span>
+          </span>
+          <svg class="dt-answer-view--link-out" viewBox="0 0 24 24" width="18" height="18" stroke-width="2.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 16L18 6M10 6h8v8"/></svg>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if answer.documents.present? %>
+      <div class="dt-answer-view--files">
+        <h3><%= t("polls.show.documents") %></h3>
+        <ul>
+          <% answer.documents.each do |document| %>
+            <li><%= link_to document.title, document.attachment, target: "_blank", rel: "nofollow noopener" %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <% if answer.videos.present? %>
+      <div class="dt-answer-view--files">
+        <h3><%= t("polls.show.videos") %></h3>
+        <ul>
+          <% answer.videos.each do |video| %>
+            <li><%= link_to video.title, video.url, target: "_blank", rel: "nofollow noopener" %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Shown by the script only where the answer can be chosen on the page behind. %>
+  <div class="dt-answer-view--foot js-answer-view-foot" hidden>
+    <span class="dt-answer-view--note js-answer-view-note" hidden></span>
+    <button type="button" class="dt-answer-view--choose js-answer-view-choose" aria-pressed="false"
+            data-choose-text="<%= t("custom.polls.questions.view.choose") %>"
+            data-chosen-text="<%= t("custom.polls.questions.view.chosen") %>">
+      <span><%= t("custom.polls.questions.view.choose") %></span>
+    </button>
+  </div>
+</dialog>

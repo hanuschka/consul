@@ -4,11 +4,10 @@
 // the top centre. Everything else stands at the right edge.
 //
 // Where everything sits (maps of maps/leaflet.js, .map_location.map):
-// - a map to look at: top right one row with the first view and, beside it, the larger
-//   view; below that row zooming and finding oneself
-// - a map to draw on (custom/map_tool_column.js): one column at the right edge with the
-//   larger view, the first view, zooming, finding oneself, drawing and editing. Drawing
-//   and editing are a knob each, their tools open as a row to the left of it. On a narrow
+// - every map: one column at the right edge with the larger view, the first view, zooming
+//   and finding oneself (custom/map_tool_column.js puts them there)
+// - a map to draw on: drawing and editing follow in that column. They
+//   are a knob each, their tools open as a row to the left of it. On a narrow
 //   map the search folds into a knob left of the larger view. While a tool with a way out
 //   is in use, a bar at the foot of the map holds what it offers.
 // - every map: the credits in the lower right corner, a line that folds into a small knob
@@ -507,13 +506,14 @@ $dt-map-root: "body.custom-new-design" !default;
   }
 }
 
-// Where the controls sit on the maps of maps/leaflet.js.
+// Where the controls sit on the maps of maps/leaflet.js: one column at the right edge.
+// custom/map_tool_column.js puts them into it, in the order the keyboard walks through.
 #{$dt-map-root} .map_location.map {
   .leaflet-top.leaflet-right {
-    display: grid;
-    grid-template-columns: var(--dt-map-knob) var(--dt-map-knob);
+    display: flex;
+    flex-direction: column;
     gap: 8px;
-    align-items: start;
+    align-items: flex-end;
     padding: 14px 14px 0 0;
 
     > .leaflet-control {
@@ -521,40 +521,6 @@ $dt-map-root: "body.custom-new-design" !default;
       clear: none;
       margin: 0;
     }
-
-    > .control-container:has(.js-map-expand-toggle) {
-      grid-area: 1 / 2;
-    }
-
-    > .control-container:has(.fa-home) {
-      grid-area: 1 / 1;
-    }
-
-    // The choice of layers takes a row of its own and opens towards the middle of the map.
-    > .leaflet-control-layers,
-    > .dt-map-layers {
-      grid-column: 1 / -1;
-      justify-self: end;
-    }
-  }
-
-  // A map to look at: zooming and finding oneself at the right, below the first row.
-  &:not(:has(.leaflet-pm-toolbar)) .leaflet-top.leaflet-left {
-    top: calc(14px + var(--dt-map-knob) + 8px);
-    right: 0;
-    left: auto;
-
-    .leaflet-control {
-      margin: 0 14px 0 0;
-    }
-
-    .leaflet-control + .leaflet-control {
-      margin-top: 8px;
-    }
-  }
-
-  &:not(:has(.leaflet-pm-toolbar)):has(.leaflet-top.leaflet-right > :is(.leaflet-control-layers, .dt-map-layers):not([style*="none"])) .leaflet-top.leaflet-left {
-    top: calc(14px + (var(--dt-map-knob) * 2) + 16px);
   }
 
   // Searching for an address: a pill at the top centre, clear of the buttons at the right.
@@ -566,7 +532,7 @@ $dt-map-root: "body.custom-new-design" !default;
     left: 50%;
     z-index: 1000 !important;
     width: 224px !important;
-    max-width: calc(100% - (2 * ((var(--dt-map-knob) * 2) + 36px)));
+    max-width: calc(100% - (2 * (var(--dt-map-knob) + 28px)));
     margin: 0 !important;
     transform: translateX(-50%);
     transition: width 180ms ease;
@@ -672,15 +638,8 @@ $dt-map-root: "body.custom-new-design" !default;
   }
 }
 
-// A map to draw on: one column at the right edge (custom/map_tool_column.js).
+// A map to draw on: the tools in the column (custom/map_tool_column.js).
 #{$dt-map-root} .map_location.map.dt-map-one-column {
-  .leaflet-top.leaflet-right {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-end;
-  }
-
   // Drawing and editing: a knob each. It shows the tool in use; its tools open as a row
   // to the left of it.
   .dt-map-tools {

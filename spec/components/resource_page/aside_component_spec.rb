@@ -26,16 +26,22 @@ describe ResourcePage::AsideComponent, type: :component do
     expect(page).not_to have_css(".dt-detail-share")
   end
 
-  it "gives the author quiet buttons for what they may do with the entry" do
+  it "gives the author a row for each step they may take with the entry" do
     render_inline(described_class.new(resource: report)) do |aside|
       aside.with_own_link(url: "/edit", text: "Edit", icon: "fas fa-pen")
-      aside.with_own_link(url: "/delete", text: "Delete", quiet: true, method: :delete)
+      aside.with_own_link(url: "/delete", text: "Delete", icon: "fas fa-trash-alt", danger: true, method: :delete)
     end
 
     expect(page).to have_css(".dt-detail-own h2.dt-detail-card--title", text: I18n.t("custom.shared.detail.own_entry"))
-    expect(page).to have_css(".dt-detail-own--links a.dt-detail-button:not(.-quiet)[href='/edit'] i.fa-pen[aria-hidden='true']")
-    expect(page).to have_css(".dt-detail-own--links a.dt-detail-button.-quiet[href='/delete'][data-method='delete']",
+    expect(page).to have_css(".dt-detail-own ul.dt-detail-rows li", count: 2)
+    expect(page).to have_css(".dt-detail-rows a.dt-detail-row:not(.-danger)[href='/edit'] i.fa-pen[aria-hidden='true']")
+    expect(page).to have_css(".dt-detail-rows a.dt-detail-row:not(.-danger) i.dt-detail-row--go[aria-hidden='true']")
+    # What takes the entry away stands last, in red, and leads nowhere: no arrow.
+    expect(page).to have_css(".dt-detail-rows li:last-child a.dt-detail-row.-danger[href='/delete'][data-method='delete']",
                              text: "Delete")
+    expect(page).not_to have_css(".dt-detail-row.-danger .dt-detail-row--go")
+    # The word stays short; the name of the card follows for who does not see its heading.
+    expect(page).to have_css(".dt-detail-row.-danger .dt-sr", text: I18n.t("custom.shared.detail.own_entry"))
   end
 
   it "leaves the card of the author out where there is nothing to do" do

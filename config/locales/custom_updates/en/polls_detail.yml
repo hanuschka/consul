@@ -1,0 +1,145 @@
+en:
+  custom:
+    polls:
+      detail:
+        question_count:
+          one: 1 question
+          other: "%{count} questions"
+        change_hint: Your answer counts right away. Until the end you can change or withdraw any answer.
+        step: "Question %{n} of %{total}"
+        step_open: "Question %{n}"
+        runs_until: "Open until %{date}"
+        nav:
+          prev: Back
+          next: Next
+        progress:
+          title: Your progress
+          answered_of_html: "<strong>%{answered}</strong> of %{total} questions answered"
+          answered_short: "%{answered} of %{total} answered"
+          answered_open:
+            one: 1 question answered
+            other: "%{count} questions answered"
+          bar_label: "%{answered} of %{total} questions answered"
+        access:
+          sign_in: Sign in
+          sign_up: Register
+          title: Sign in to vote
+          text: Your answers are linked to your account so that each person votes only once.
+        join:
+          title: Take part
+          text: You need an account to vote.
+        voters:
+          one: person has voted so far
+          other: people have voted so far
+        projekt:
+          link: Go to the project
+          path_title: What happens next
+        done:
+          title: Thank you, your answers are saved
+          until: "Until %{date} you can still change any answer."
+          until_end: Until the poll ends you can still change any answer.
+          share: Pass it on
+          share_text: Share the link
+          share_copied: Link copied
+        ended:
+          title: The poll has ended
+          period: "Voting ran from %{from} to %{to}."
+          until: "Voting was possible until %{to}."
+          voters:
+            one: One person took part.
+            other: "%{count} people took part."
+          voters_with_you:
+            one: You took part.
+            other: "%{count} people took part, you too."
+          you: You took part.
+          results: See the result
+          results_later: The result will appear here once it is released.
+        insights:
+          stats: Statistics
+          stats_text: Participation in figures
+          interim: Standing so far
+          interim_text: How people have voted so far
+          results: Result
+          results_text: How people voted
+          ai: AI evaluation
+          ai_text: The answers summed up
+          not_public: Visible only to you
+          vote: Poll
+          vote_text: To the questions
+          here: You are here
+        figures:
+          none: No answers yet
+          answers:
+            one: 1 answer
+            other: "%{count} answers"
+          people:
+            one: 1 person
+            other: "%{count} participants"
+          mentions:
+            one: 1 mention
+            other: "%{count} mentions"
+          votes:
+            one: 1 vote
+            other: "%{count} votes"
+          points:
+            one: 1 point
+            other: "%{count} points"
+          points_given:
+            one: 1 point given
+            other: "%{count} points given"
+          decimal_mark: "."
+          average: "Average %{value}"
+          map: "%{pins} by %{people}"
+          map_pins:
+            one: 1 point
+            other: "%{count} points"
+          map_people:
+            one: one person
+            other: "%{count} participants"
+          map_none: No points set yet
+          open_for: "Answers to “%{answer}”"
+          quote_time: "%B %-d, %H:%M"
+          more:
+            one: Show the answer
+            other: "Show all %{count} answers"
+          less: Show fewer
+          comments: Comments on the poll
+          comments_count:
+            one: 1 comment
+            other: "%{count} comments"
+          comments_more:
+            one: Show the comment
+            other: "Show all %{count} comments"
+          details: Details
+          details_for: "Details on “%{answer}”"
+          view:
+            loading: Loading …
+            failed: The details could not be loaded. Please try again.
+            tabs: Details on the answer
+            answers: How they answered elsewhere
+            people: Who chose this
+            none: There is nothing more to show for this answer.
+        manage:
+          title: Administration
+          public:
+            stats: Show the statistics to the public
+            interim: Show the standing so far to the public
+            results: Show the result to the public
+          public_note: While this is off, only you and your team see this page.
+          downloads:
+            title: Download
+            votes: Poll results
+            answers: Individual answers
+            pdf: Create PDF report
+        ai_start:
+          title: No AI evaluation yet
+          text: The AI summarises the answers and sorts them by topic. This can take a few minutes.
+          button: Create AI evaluation
+          working_title: The evaluation is being created
+          working_text: This can take a few minutes. The page will reload by itself.
+        stamp_interim: "Standing as of %{date}, %{time}. It may still change until the end."
+        stamp_stats: "As of %{date}, %{time}."
+        stats:
+          participants: Participants
+          votes_note: "Of these blank: %{blank}, invalid: %{null}."
+          no_profiles: There is no information on age, gender or place of residence.

@@ -22,6 +22,15 @@ body.custom-new-design {
   --dt-field-radius: 10px;
   --dt-field-shadow: 0 1px 2px rgba(27, 31, 36, 0.08);
   --dt-field-focus: 0 0 0 1px var(--dt-brand), 0 0 0 4px color-mix(in srgb, var(--dt-brand) 20%, transparent);
+  // The colour of the client as the colour of a text on white. A light one is darkened
+  // below, until it can be read.
+  --dt-brand-text: var(--dt-brand);
+}
+
+@supports (color: #{unquote("oklch(from red l c h)")}) {
+  body.custom-new-design {
+    --dt-brand-text: #{unquote("oklch(from var(--dt-brand) min(l, 0.52) c h)")};
+  }
 }
 
 body.custom-new-design main.user-resources-form.-sheet .dt-form-head {

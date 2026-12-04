@@ -23,11 +23,14 @@ class Shared::CommentsFormComponent < ApplicationComponent
     # Nothing went wrong for a visitor who is not signed in: they get an invitation
     # instead of a warning.
     def gate?
-      permission_problem_key == :not_logged_in
+      return permission_problem_key == :not_logged_in if projekt_phase.present?
+
+      # A module without phases (ideas, reports, topics): signing in is all it takes.
+      !user_signed_in? && record.try(:comments_allowed?, nil).present?
     end
 
     def return_path
-      CGI.escape(helpers.polymorphic_path(record))
+      CGI.escape(helpers.commentable_page_path(record))
     end
 
     def sign_in_path

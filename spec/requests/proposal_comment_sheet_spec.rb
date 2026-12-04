@@ -119,20 +119,6 @@ describe "The comment block on the detail page of a proposal" do
     expect(Capybara.string(response.body)).to have_css("main.comments .dt-comments--sheet #comment_#{comment.id}.dt-comment")
   end
 
-  it "leaves the comments of the other modules as they are" do
-    comment = create(:comment, commentable: create(:budget_investment))
-
-    get comment_path(comment)
-
-    expect(response).to have_http_status(:ok)
-
-    page = Capybara.string(response.body)
-
-    expect(page).to have_css("main.comments #comment_#{comment.id}.comment > .comment-body .reply .comment-votes .votes")
-    expect(page).not_to have_css(".dt-comment")
-    expect(page).not_to have_css(".dt-comments--sheet")
-  end
-
   it "keeps a line for screen readers that says a new comment is on the page" do
     published = I18n.t("custom.shared.comment_sheet.published")
 

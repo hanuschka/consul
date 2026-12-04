@@ -10,34 +10,45 @@ module CommentsHelper
   end
 
   # The comment block in the look of the redesigned detail pages: all comments on one
-  # sheet, a writing line that opens on click, the rating as two pills. It comes module
-  # by module, each with its detail page.
+  # sheet, a writing line that opens on click, the rating as two pills. Every module that
+  # shows its comments through Shared::NewCommentsComponent has it. The text participation
+  # (Legislation) keeps its own comment views.
   def comment_sheet?(commentable)
-    commentable.is_a?(Proposal)
+    !commentable.class.name.start_with?("Legislation::")
+  end
+
+  # One comment in that look. The internal comments of the valuation stand in the
+  # backend, in the frame they always had.
+  def sheet_comment?(comment)
+    comment_sheet?(comment.commentable) && !comment.valuation?
   end
 
   # Who is not signed in sees "Reply" too, where signing in is all that is missing. It
   # tells them to sign in or sign up first.
   def comment_sheet_reply_gate?(commentable)
     return false if current_user.present?
+    return commentable.permission_problem(nil) == :not_logged_in if commentable.is_a?(ProjektPhase)
 
     phase = commentable.try(:projekt_phase)
 
-    phase.present? && phase.feature?("resource.show_comments") &&
-      phase.permission_problem(nil) == :not_logged_in
+    # A module without phases (ideas, reports, topics): whoever is signed in may write.
+    return commentable.try(:comments_allowed?, nil).present? if phase.blank?
+
+    phase.feature?("resource.show_comments") && phase.permission_problem(nil) == :not_logged_in
   end
 
   # Back to the comment somebody wanted to answer, once they are signed in.
   def comment_sheet_return_path(comment)
-    CGI.escape("#{polymorphic_path(comment.commentable)}##{dom_id(comment)}")
+    CGI.escape("#{commentable_path(comment).split("#").first}##{dom_id(comment)}")
   end
 
   def comment_sheet_date(comment)
     "#{l(comment.created_at, format: :date_only)}, #{l(comment.created_at, format: "%H:%M")}"
   end
 
-  def comment_sheet_submit_text(parent_id)
+  def comment_sheet_submit_text(parent_id, commentable = nil)
     return t("custom.shared.comment_sheet.submit_reply") if parent_id.present?
+    return t("custom.projekts.projekt_questions.comments_button") if commentable.is_a?(ProjektQuestion)
 
     @projekt_phase&.comment_form_button.presence || t("custom.shared.comment_sheet.submit")
   end
@@ -63,10 +74,17 @@ module CommentsHelper
   end
 
   def commentable_path(comment)
-    return page_path(comment.commentable.projekt.page.slug, projekt_phase_id: comment.commentable.projekt_phase.id, anchor: "filter-subnav") if comment.commentable.is_a?(ProjektQuestion)
-    return page_path(comment.commentable.projekt.page.slug, projekt_phase_id: comment.commentable.id, anchor: "filter-subnav") if comment.commentable.is_a?(ProjektPhase)
+    commentable_page_path(comment.commentable)
+  end
 
-    polymorphic_path(comment.commentable)
+  # The page an entry and its comments stand on.
+  def commentable_page_path(commentable)
+    return page_path(commentable.projekt.page.slug, projekt_phase_id: commentable.projekt_phase.id, anchor: "filter-subnav") if commentable.is_a?(ProjektQuestion)
+    return page_path(commentable.projekt.page.slug, projekt_phase_id: commentable.id, anchor: "filter-subnav") if commentable.is_a?(ProjektPhase)
+    # The comments below the list of projects hang on a project nobody can open.
+    return projekts_path(anchor: "comments") if commentable.is_a?(Projekt) && commentable.special?
+
+    polymorphic_path(commentable)
   end
 
   # TODO provide correct return

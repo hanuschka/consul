@@ -42,6 +42,7 @@ de:
         presence: Bitte wählen Sie ein Projekt
       list_item:
         ongoing: Fortlaufendes Projekt
+        phases: Mitmachen
       index:
         current_projekts: Projekte mit aktiver Beteiligungsphase
         expired_projekts: Abgeschlossene Projekte

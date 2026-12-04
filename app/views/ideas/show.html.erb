@@ -68,7 +68,8 @@
     <% end %>
 
     <% if current_user.present? && current_user == @idea.author %>
-      <% aside.with_own_link(url: idea_path(@idea), text: t("custom.shared.detail.delete"), quiet: true,
+      <% aside.with_own_link(url: idea_path(@idea), text: t("custom.shared.detail.delete"),
+                             icon: "fas fa-trash-alt", danger: true,
                              method: :delete, data: { confirm: t("custom.shared.detail.delete_confirmation") }) %>
     <% end %>
   <% end %>

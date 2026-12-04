@@ -1,4 +1,4 @@
-<% if comment_sheet?(comment.commentable) %>
+<% if sheet_comment?(comment) %>
   <%= render Comments::SheetVotesComponent.new(comment) %>
 <% else %>
   <%= render Comments::VotesComponent.new(comment) %>

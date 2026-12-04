@@ -10,6 +10,7 @@
       this.destroy();
 
       App.PollsCustom.showOpenAnswers();
+      App.PollsCustom.growOpenAnswers();
 
       $("body").on("click.pollsCustom", ".js-show-open-answers", this.handleOpenAnswersToggle.bind(this));
       $("body").on("input.pollsCustom", ".js-poll-open-answer-autosave textarea", this.handleOpenAnswerInput.bind(this));
@@ -21,9 +22,35 @@
       }
     },
 
+    // The open answer grows with its text and says how long it is (round 7).
+    growOpenAnswer: function(textarea) {
+      if (!textarea || !textarea.closest(".dt-poll")) return;
+
+      textarea.style.height = "auto";
+      textarea.style.height = (textarea.scrollHeight + 3) + "px";
+    },
+
+    growOpenAnswers: function() {
+      document.querySelectorAll(".js-poll-open-answer-autosave textarea").forEach(function(textarea) {
+        App.PollsCustom.growOpenAnswer(textarea);
+      });
+    },
+
+    countOpenAnswer: function(form, textarea) {
+      const count = form.querySelector(".js-poll-open-answer-count");
+      if (!count) return;
+
+      const length = textarea.value.length;
+      const template = length === 1 ? form.dataset.countOne : form.dataset.countOther;
+      count.textContent = (template || "").replace("%{count}", length);
+    },
+
     handleOpenAnswerInput: function(event) {
       const form = event.currentTarget.closest("form");
       if (!form) return;
+
+      this.growOpenAnswer(event.currentTarget);
+      this.countOpenAnswer(form, event.currentTarget);
 
       clearTimeout(this.openAnswerAutosaveTimers.get(form));
       this.openAnswerAutosaveTimers.set(form, setTimeout(() => {
@@ -63,12 +90,10 @@
           return;
         }
 
-        status.textContent = savedText || "";
+        // Stays: when the answer was last saved is worth knowing as long as the page is open.
+        const time = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+        status.textContent = (savedText || "").replace("%{time}", time);
         status.className = "poll-open-answer-status js-poll-open-answer-status -saved";
-        this.openAnswerStatusTimers.set(form, setTimeout(() => {
-          status.textContent = "";
-          status.className = "poll-open-answer-status js-poll-open-answer-status";
-        }, 2000));
       });
 
       $(form).submit();

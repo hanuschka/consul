@@ -151,11 +151,12 @@
                              icon: "fas fa-chart-line", id: "proposal-dashboard-#{proposal.id}") %>
     <% end %>
     <% if can?(:publish, proposal) %>
-      <% aside.with_own_link(url: publish_proposal_path(proposal), text: t("dashboard.index.publish"), method: :patch) %>
+      <% aside.with_own_link(url: publish_proposal_path(proposal), text: t("dashboard.index.publish"),
+                             icon: "fas fa-paper-plane", method: :patch) %>
     <% end %>
     <% if !proposal.retired? && can?(:retire, proposal) %>
       <% aside.with_own_link(url: retire_form_proposal_path(proposal), text: t("custom.shared.detail.retire"),
-                             quiet: true, target: "_blank") %>
+                             icon: "fas fa-undo-alt", danger: true, target: "_blank") %>
     <% end %>
 
     <% if current_user&.administrator? %>

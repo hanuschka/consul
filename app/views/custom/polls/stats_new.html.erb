@@ -1,69 +1,34 @@
 <% provide :title do %><%= @poll.name %><% end %>
 
-<main>
+<%# The statistics of a poll in the frame of the poll page: the same sheet, below it the
+    key figures and the distributions, beside it the same card with this page marked. %>
+<main class="dt-detail dt-poll dt-poll-sub">
   <div id="<%= dom_id(@poll) %>">
-    <div class="flex-layout">
-      <div class="main-column">
-        <div class="resource-page--title-subline">
-          <%= render_custom_block("polls_show_welcome_text", default_content: t("custom.polls.show.welcome_default_text")) %>
-        </div>
-      </div>
-      <div class="sidebar-placeholder"></div>
-    </div>
+    <%= render "polls/detail_top" %>
 
     <div class="flex-layout">
       <div class="main-column">
-        <%= render ResourcePage::BannerComponent.new(resource: @poll) do |c| %>
-          <% c.with_links_section do %>
-             <%= render Polls::SubNavComponent.new(poll: @poll) %>
-          <% end %>
-        <% end %>
+        <%= render "polls/detail_sheet",
+          stamp: t("custom.polls.detail.stamp_stats",
+                   date: l(Date.current, format: :long), time: Time.zone.now.strftime("%H:%M")) %>
 
-        <%= render "poll_header", projekt_phase: @projekt_phase %>
+        <%# On a phone the side column is left out; the number and the links stand here. %>
+        <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "stats") %>
+
+        <%# The switch for the public: in the side card, on a phone here. %>
+        <%= render Polls::ManageComponent.new(poll: @poll, current: "stats", compact: true) %>
 
         <% poll_stats_public = @projekt_phase.evaluation_tab_publicly_visible?("poll_stats") %>
-
-        <% if poll_evaluation_admin?(@poll) %>
-          <div class="projekt-footer-evaluation__toolbar js-studio-hide-on-preview">
-            <%= render "pages/projekt_footer_new/tab_visibility_toggle",
-              tab: "poll_stats", checked: poll_stats_public %>
-          </div>
-        <% end %>
 
         <div
           class="js-footer-tab-content <%= "js-studio-hide-on-preview" if !poll_stats_public %>"
           data-visibility-group="poll_stats"
         >
-          <% if poll_evaluation_stats_visible?(@poll) %>
-            <div class="projekt-footer-evaluation">
-              <%= render "adm/projekts/projekts/evaluation/poll_stats_tab",
-                entries: [{ poll: @poll, stats: @stats }] %>
-            </div>
-          <% else %>
-            <div class="participation-stats polls-results-stats">
-              <div class="row margin">
-                <div class="small-12 medium-2 column">
-                  <%= render "shared/stats/links", stats: @stats %>
-                  <%= render "advanced_stats_links", stats: @stats %>
-                </div>
-
-                <div class="small-12 medium-9 column stats-content">
-                  <%= render "shared/stats/participation", stats: @stats %>
-                  <%= render "advanced_stats", stats: @stats %>
-                </div>
-              </div>
-            </div>
-          <% end %>
+          <%= render Polls::StatsOverviewComponent.new(stats: @stats) %>
         </div>
-
       </div>
-    <aside class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
-        <div class="margin-bottom-half">
-          <%= format_date_range(@poll.projekt_phase.start_date, @poll.projekt_phase.end_date, separator: t("custom.polls.poll.date.to")) %>
-        </div>
-      <% end %>
-    </aside>
+
+      <%= render "polls/detail_side", current: "stats" %>
     </div>
   </div>
 </main>

@@ -6,8 +6,9 @@
 <% if gone && comment.children.size == 0 %>
   <div id="<%= dom_id(comment) %>" class="comment dt-comment -gone"></div>
 <% else %>
-  <% can_reply = @commentable&.comments_allowed?(current_user) %>
-  <% reply_gate = !can_reply && comment_sheet_reply_gate?(comment.commentable) %>
+  <%# Nobody writes without signing in, also where the entry itself asks for nothing more. %>
+  <% reply_gate = comment_sheet_reply_gate?(comment.commentable) %>
+  <% can_reply = !reply_gate && @commentable&.comments_allowed?(current_user) %>
   <%# Where nobody can answer and nobody did, the rating stands beside the text. %>
   <% bare = !gone && !can_reply && !reply_gate && comment.children.size == 0 %>
   <div id="<%= dom_id(comment) %>" class="comment dt-comment<%= " -bare" if bare %>" role="comment">

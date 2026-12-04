@@ -15,6 +15,11 @@
 
       L.control.zoom({ zoomInTitle: "Hineinzoomen", zoomOutTitle: "Herauszoomen" }).addTo(map);
 
+      // On the pages of the citizens the knobs stand in one column at the right edge.
+      if (App.MapToolColumn) {
+        App.MapToolColumn.arrangeView(controller);
+      }
+
       if (App.MapCredit && App.MapCredit.applies(controller)) {
         controller.credit = App.MapCredit.setup(controller);
       }

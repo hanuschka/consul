@@ -24,6 +24,10 @@
 
         if (form.hasClass("-reply")) {
           form.hide();
+
+          // Back to "Reply", so who works with the keyboard stays at this comment.
+          $(".js-add-comment-link[data-id='" + (form.attr("id") || "").replace("js-comment-form-", "") + "']")
+            .trigger("focus");
         }
       });
 

@@ -512,31 +512,6 @@
   }
 
   .resource-item--additional-body-section {
-    .projekt-phase-link {
-      display: block;
-      color: inherit;
-      text-align: left;
-      position: relative;
-      padding-left: 25px;
-
-      &:hover {
-        color: color-mix(in srgb, var(--brand-color), black 15%);
-      }
-
-      &:focus-visible {
-        outline: $outline-focus;
-        outline-offset: 1px;
-        border-radius: 3px;
-      }
-
-      &:before{
-        font-family: "Font Awesome 5 Free";
-        font-weight: bold;
-        position: absolute;
-        left: 0;
-      }
-    }
-
     i {
       width: 22px;
     }

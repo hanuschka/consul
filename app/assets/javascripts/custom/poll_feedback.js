@@ -1,0 +1,446 @@
+(function() {
+  "use strict";
+
+  // What the poll page says back while a citizen answers (decided in round 7, see
+  // galerie/abstimmungen/ENTSCHEIDUNGEN.md): at the question, briefly "Gespeichert",
+  // then "Beantwortet" for as long as it holds an answer; an answer that did not
+  // save says so and stays until it is tried again. A second click while one is on
+  // its way is dropped. A mandatory question left open is shown, not just blocked:
+  // "Weiter" and "Abschließen" lead to it. After a single choice in the list the page
+  // moves on to the next question.
+  //
+  // The answers are sent by jquery-ujs and drawn again by polls/questions/answers.js.erb,
+  // which replaces the inside of "#<question>_answers"; that block itself stays.
+  var SAVED_MS = 1600;
+  var ADVANCE_MS = 650;
+
+  App.PollFeedback = {
+    texts: {},
+    lastClick: null,
+    retryButtons: {},
+
+    initialize: function() {
+      App.PollFeedback.destroy();
+
+      var root = App.PollFeedback.root();
+      if (!root) {
+        return;
+      }
+
+      try {
+        App.PollFeedback.texts = JSON.parse(root.dataset.feedback || "{}");
+      } catch (error) { // eslint-disable-line no-unused-vars
+        App.PollFeedback.texts = {};
+      }
+
+      document.addEventListener("click", App.PollFeedback.onClickCapture, true);
+      $(document).on("click.pollFeedback", ".js-poll-share", App.PollFeedback.onShare);
+      $(document).on("ajax:send.pollFeedback", ".dt-poll-questions form", App.PollFeedback.onSend);
+      $(document).on("click.pollFeedback", ".js-poll-retry", App.PollFeedback.onRetry);
+      $(document).on("click.pollFeedback", ".js-poll-open-link", App.PollFeedback.onOpenLink);
+
+      App.PollFeedback.refresh();
+    },
+
+    destroy: function() {
+      document.removeEventListener("click", App.PollFeedback.onClickCapture, true);
+      $(document).off(".pollFeedback");
+    },
+
+    root: function() {
+      return document.querySelector(".dt-poll-questions");
+    },
+
+    // "Weitersagen" on the card after "Abschließen": the share sheet of the phone where
+    // there is one, otherwise the address goes to the clipboard and the tile says so.
+    onShare: function(event) {
+      var button = event.currentTarget;
+      var url = button.getAttribute("data-url");
+      var status = button.querySelector(".js-poll-share-status");
+
+      if (navigator.share) {
+        navigator.share({ title: button.getAttribute("data-title"), url: url }).catch(function() {});
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function() {
+          if (status) {
+            status.textContent = button.getAttribute("data-copied");
+          }
+        }, function() {});
+      }
+    },
+
+    reducedMotion: function() {
+      return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    },
+
+    answersBoxOf: function(element) {
+      return element && element.closest("[id$='_answers']");
+    },
+
+    // Runs before jquery-ujs sees the click: remembers which answer was clicked, and
+    // drops the click while the question's last answer is still on its way.
+    onClickCapture: function(event) {
+      var button = event.target.closest && event.target.closest("button, input[type=submit]");
+      if (!button || !button.form) {
+        return;
+      }
+
+      var form = button.form;
+      if (!form.closest(".dt-poll-questions") || form.classList.contains("js-poll-open-answer-autosave")) {
+        return;
+      }
+
+      var box = App.PollFeedback.answersBoxOf(form);
+      if (box && box.classList.contains("-saving")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+
+      App.PollFeedback.lastClick = { button: button, pointer: event.detail > 0 };
+    },
+
+    onSend: function(event, xhr) {
+      var form = event.target.closest("form");
+      if (!form || !xhr || !xhr.done) {
+        return;
+      }
+
+      if (form.classList.contains("js-poll-open-answer-autosave")) {
+        xhr.always(function() {
+          App.PollFeedback.refresh();
+        });
+        return;
+      }
+
+      var box = App.PollFeedback.answersBoxOf(form);
+      if (!box) {
+        return;
+      }
+
+      var click = App.PollFeedback.lastClick;
+      App.PollFeedback.lastClick = null;
+      if (click && click.button.form !== form) {
+        click = null;
+      }
+
+      var buttons = Array.prototype.slice.call(box.querySelectorAll("button"));
+      var index = click ? buttons.indexOf(click.button) : -1;
+      var hadFocus = click && document.activeElement === click.button;
+      var hadAnswer = !!box.querySelector(".js-question-answered");
+
+      box.classList.add("-saving");
+      box.setAttribute("aria-busy", "true");
+      if (click) {
+        click.button.classList.add("-busy");
+      }
+
+      var settle = function() {
+        box.classList.remove("-saving");
+        box.removeAttribute("aria-busy");
+        if (click) {
+          click.button.classList.remove("-busy");
+        }
+      };
+
+      xhr.done(function() {
+        settle();
+        App.PollFeedback.flash(box.id);
+        if (hadFocus) {
+          App.PollFeedback.restoreFocus(box, index);
+        }
+        if (click && click.pointer && !hadAnswer) {
+          App.PollFeedback.advanceFrom(box);
+        }
+      });
+
+      xhr.fail(function() {
+        settle();
+        App.PollFeedback.showError(box.id, click && click.button);
+      });
+    },
+
+    stateFor: function(id) {
+      return document.querySelector(".js-poll-state[data-for='" + id + "']");
+    },
+
+    // "Gespeichert" for a moment, then whatever the question holds.
+    flash: function(id) {
+      var state = App.PollFeedback.stateFor(id);
+      delete App.PollFeedback.retryButtons[id];
+
+      if (state) {
+        clearTimeout(state.flashTimer);
+        delete state.dataset.error;
+        state.dataset.flash = "true";
+        state.className = "poll-question--state js-poll-state -saved";
+        state.textContent = App.PollFeedback.texts.saved || "";
+
+        state.flashTimer = setTimeout(function() {
+          delete state.dataset.flash;
+          App.PollFeedback.refresh();
+        }, SAVED_MS);
+      }
+
+      App.PollFeedback.refresh();
+    },
+
+    showError: function(id, button) {
+      var state = App.PollFeedback.stateFor(id);
+      if (!state) {
+        return;
+      }
+
+      clearTimeout(state.flashTimer);
+      delete state.dataset.flash;
+      state.dataset.error = "true";
+      state.className = "poll-question--state js-poll-state -error";
+      state.textContent = "";
+
+      var message = document.createElement("span");
+      message.textContent = App.PollFeedback.texts.error || "";
+      state.appendChild(message);
+
+      if (button) {
+        App.PollFeedback.retryButtons[id] = button;
+
+        var retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "poll-question--retry js-poll-retry";
+        retry.dataset.for = id;
+        retry.textContent = App.PollFeedback.texts.retry || "";
+        state.appendChild(retry);
+      }
+    },
+
+    onRetry: function(event) {
+      var id = event.currentTarget.dataset.for;
+      var button = App.PollFeedback.retryButtons[id];
+      var state = App.PollFeedback.stateFor(id);
+
+      if (state) {
+        delete state.dataset.error;
+      }
+      delete App.PollFeedback.retryButtons[id];
+      App.PollFeedback.refresh();
+
+      if (button && document.body.contains(button) && !button.disabled) {
+        button.click();
+      }
+    },
+
+    // The line at every question, and the marks on mandatory questions that have
+    // since been answered. Called after every answer and after every map point.
+    refresh: function() {
+      document.querySelectorAll(".dt-poll-questions .js-poll-state").forEach(function(state) {
+        App.PollFeedback.showChosen(state);
+        if (state.dataset.flash || state.dataset.error) {
+          return;
+        }
+
+        var box = document.getElementById(state.dataset.for);
+        var done = !!(box && box.querySelector(".js-question-answered"));
+
+        state.className = "poll-question--state js-poll-state" + (done ? " -done" : "");
+        state.textContent = done ? (App.PollFeedback.texts.answered || "") : "";
+      });
+
+      document.querySelectorAll(".dt-poll-questions .-missing").forEach(function(item) {
+        if (item.querySelector(".js-question-answered")) {
+          App.PollFeedback.unmark(item);
+        }
+      });
+
+      var note = document.querySelector(".js-poll-finish-note");
+      if (note && App.PollFeedback.openMandatory(App.PollFeedback.root()).length === 0) {
+        note.remove();
+      }
+    },
+
+    // "1 gewählt" in the line above the answers, taken from the counter the answers
+    // bring along (drawn again after every answer); nothing while none is chosen.
+    showChosen: function(state) {
+      var box = document.getElementById(state.dataset.for);
+      var count = box && box.querySelector(".dt-answers-count");
+      var chosen = state.parentNode.querySelector(".js-poll-chosen");
+
+      if (!count || Number(count.dataset.count) === 0) {
+        if (chosen) {
+          chosen.remove();
+        }
+        return;
+      }
+
+      if (!chosen) {
+        chosen = document.createElement("span");
+        chosen.className = "poll-question--chosen js-poll-chosen";
+        state.parentNode.insertBefore(chosen, state);
+      }
+      chosen.textContent = count.dataset.short || "";
+    },
+
+    restoreFocus: function(box, index) {
+      var buttons = box.querySelectorAll("button");
+      var target = buttons[index];
+
+      if (!target || target.disabled) {
+        target = Array.prototype.filter.call(buttons, function(button) {
+          return !button.disabled;
+        })[0];
+      }
+
+      if (target) {
+        target.focus({ preventScroll: true });
+      }
+    },
+
+    // The mandatory questions in scope (the visible step of the wizard, or the whole
+    // list) that hold no answer yet.
+    openMandatory: function(scope) {
+      if (!scope) {
+        return [];
+      }
+
+      var selector = ".js-poll-question[data-answer-mandatory='true'], " +
+                     ".poll-question--nested-question[data-answer-mandatory='true']";
+
+      return Array.prototype.filter.call(scope.querySelectorAll(selector), function(item) {
+        return !item.querySelector(".js-question-answered");
+      });
+    },
+
+    // Called before going on ("Weiter", "Abschließen"). With mandatory questions open
+    // it marks them, takes the citizen to the first one and returns true.
+    blockIfOpen: function(scope, button) {
+      var open = App.PollFeedback.openMandatory(scope);
+      var oldNote = document.querySelector(".js-poll-finish-note");
+
+      if (open.length === 0) {
+        if (oldNote) {
+          oldNote.remove();
+        }
+        return false;
+      }
+
+      open.forEach(App.PollFeedback.mark);
+
+      if (button && button.parentNode) {
+        var texts = App.PollFeedback.texts;
+        var note = oldNote || document.createElement("p");
+        note.className = "dt-poll-finish--note js-poll-finish-note";
+        note.setAttribute("role", "status");
+        var text = open.length === 1 ? texts.open_one : texts.open_other;
+        note.textContent = (text || "").replace("%{count}", open.length);
+        if (!oldNote) {
+          button.parentNode.insertBefore(note, button);
+        }
+      }
+
+      App.PollFeedback.goTo(open[0]);
+      return true;
+    },
+
+    mark: function(item) {
+      if (item.classList.contains("-missing")) {
+        return;
+      }
+
+      item.classList.add("-missing");
+
+      var message = document.createElement("p");
+      message.className = "poll-question--missing js-poll-missing";
+      message.setAttribute("role", "alert");
+      message.textContent = App.PollFeedback.texts.missing || "";
+
+      var hint = item.querySelector(":scope > .poll-question--hint");
+      if (hint) {
+        hint.insertAdjacentElement("afterend", message);
+      } else {
+        item.insertBefore(message, item.firstChild);
+      }
+    },
+
+    unmark: function(item) {
+      item.classList.remove("-missing");
+      var message = item.querySelector(":scope > .js-poll-missing");
+      if (message) {
+        message.remove();
+      }
+    },
+
+    // Scrolls a question into view and puts the keyboard on its first answer.
+    goTo: function(item) {
+      if (!item) {
+        return;
+      }
+
+      item.scrollIntoView({ behavior: App.PollFeedback.reducedMotion() ? "auto" : "smooth", block: "start" });
+
+      var control = item.querySelector("button:not(:disabled), textarea:not(:disabled), [tabindex='0']");
+      if (control) {
+        control.focus({ preventScroll: true });
+      }
+
+      item.classList.remove("-pinged");
+      item.getBoundingClientRect();
+      item.classList.add("-pinged");
+    },
+
+    // "Noch offen" in the side card: the link jumps to the question and marks it.
+    onOpenLink: function(event) {
+      var id = (event.currentTarget.getAttribute("href") || "").replace("#", "");
+      var item = id && document.getElementById(id);
+      if (!item) {
+        return;
+      }
+
+      event.preventDefault();
+      App.PollFeedback.openMandatory(item.parentNode).forEach(function(open) {
+        if (open === item || item.contains(open)) {
+          App.PollFeedback.mark(open);
+        }
+      });
+      App.PollFeedback.goTo(item);
+    },
+
+    // After a first single choice in the list, on to the next question (or to the
+    // button that ends the ballot). Not in the wizard, not from the keyboard, not
+    // when the citizen changes an answer, and without motion where that is asked for.
+    advanceFrom: function(box) {
+      if (document.querySelector(".js-question-wizard")) {
+        return;
+      }
+
+      var answers = box.querySelector(".poll-question-answers.regular");
+      if (!answers || answers.classList.contains("-multi") || box.querySelector(".dt-points")) {
+        return;
+      }
+      if (!box.querySelector(".js-question-answered")) {
+        return;
+      }
+
+      var question = box.closest(".js-poll-question");
+      if (!question || box.id !== question.id + "_answers") {
+        return;
+      }
+
+      var all = Array.prototype.slice.call(document.querySelectorAll(".dt-poll-questions .js-poll-question"));
+      var next = all[all.indexOf(question) + 1] || document.querySelector(".dt-poll-finish");
+      if (!next) {
+        return;
+      }
+
+      setTimeout(function() {
+        if (next.getBoundingClientRect().top < window.innerHeight * 0.3) {
+          return;
+        }
+
+        var behavior = App.PollFeedback.reducedMotion() ? "auto" : "smooth";
+        next.scrollIntoView({ behavior: behavior, block: "start" });
+      }, ADVANCE_MS);
+    }
+  };
+}).call(this);

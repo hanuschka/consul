@@ -87,11 +87,11 @@
   <% if own_links? %>
     <section class="dt-detail-card dt-detail-own">
       <h2 class="dt-detail-card--title"><%= t("custom.shared.detail.own_entry") %></h2>
-      <div class="dt-detail-own--links">
+      <ul class="dt-detail-rows">
         <% own_links.each do |own_link| %>
-          <%= own_link %>
+          <li><%= own_link %></li>
         <% end %>
-      </div>
+      </ul>
     </section>
   <% end %>
 

@@ -1,0 +1,145 @@
+de:
+  custom:
+    polls:
+      detail:
+        question_count:
+          one: 1 Frage
+          other: "%{count} Fragen"
+        change_hint: Ihre Antwort zählt sofort. Bis zum Ende können Sie jede Antwort ändern oder zurücknehmen.
+        step: "Frage %{n} von %{total}"
+        step_open: "Frage %{n}"
+        runs_until: "Läuft bis %{date}"
+        nav:
+          prev: Zurück
+          next: Weiter
+        progress:
+          title: Ihr Stand
+          answered_of_html: "<strong>%{answered}</strong> von %{total} Fragen beantwortet"
+          answered_short: "%{answered} von %{total} beantwortet"
+          answered_open:
+            one: 1 Frage beantwortet
+            other: "%{count} Fragen beantwortet"
+          bar_label: "%{answered} von %{total} Fragen beantwortet"
+        access:
+          sign_in: Anmelden
+          sign_up: Registrieren
+          title: Melden Sie sich an, um abzustimmen
+          text: Ihre Antworten werden Ihrem Konto zugeordnet, damit jede Person nur einmal abstimmt.
+        join:
+          title: Mitmachen
+          text: Zum Abstimmen brauchen Sie ein Konto.
+        voters:
+          one: Person hat schon abgestimmt
+          other: Personen haben schon abgestimmt
+        projekt:
+          link: Zum Projekt
+          path_title: So geht es weiter
+        done:
+          title: Danke, Ihre Antworten sind gespeichert
+          until: "Bis zum %{date} können Sie jede Antwort noch ändern."
+          until_end: Bis zum Ende der Abstimmung können Sie jede Antwort noch ändern.
+          share: Weitersagen
+          share_text: Link teilen
+          share_copied: Link kopiert
+        ended:
+          title: Die Abstimmung ist beendet
+          period: "Abgestimmt wurde vom %{from} bis %{to}."
+          until: "Abgestimmt werden konnte bis %{to}."
+          voters:
+            one: Ein Mensch hat teilgenommen.
+            other: "%{count} Menschen haben teilgenommen."
+          voters_with_you:
+            one: Sie haben teilgenommen.
+            other: "%{count} Menschen haben teilgenommen, Sie auch."
+          you: Sie haben teilgenommen.
+          results: Ergebnis ansehen
+          results_later: Das Ergebnis erscheint hier, sobald es freigegeben ist.
+        insights:
+          stats: Statistik
+          stats_text: Die Beteiligung in Zahlen
+          interim: Zwischenstand
+          interim_text: So wurde bisher abgestimmt
+          results: Ergebnis
+          results_text: So wurde abgestimmt
+          ai: KI-Auswertung
+          ai_text: Die Antworten zusammengefasst
+          not_public: Nur für Sie sichtbar
+          vote: Abstimmung
+          vote_text: Zu den Fragen
+          here: Sie sind hier
+        figures:
+          none: Noch keine Antworten
+          answers:
+            one: 1 Antwort
+            other: "%{count} Antworten"
+          people:
+            one: 1 Person
+            other: "%{count} Teilnehmende"
+          mentions:
+            one: 1 Nennung
+            other: "%{count} Nennungen"
+          votes:
+            one: 1 Stimme
+            other: "%{count} Stimmen"
+          points:
+            one: 1 Punkt
+            other: "%{count} Punkte"
+          points_given:
+            one: 1 Punkt vergeben
+            other: "%{count} Punkte vergeben"
+          decimal_mark: ","
+          average: "Durchschnitt %{value}"
+          map: "%{pins} von %{people}"
+          map_pins:
+            one: 1 Punkt
+            other: "%{count} Punkte"
+          map_people:
+            one: einer Person
+            other: "%{count} Teilnehmenden"
+          map_none: Noch keine Punkte gesetzt
+          open_for: "Antworten zu „%{answer}“"
+          quote_time: "%-d. %B, %H:%M"
+          more:
+            one: Die Antwort zeigen
+            other: "Alle %{count} Antworten zeigen"
+          less: Weniger zeigen
+          comments: Kommentare zur Abstimmung
+          comments_count:
+            one: 1 Kommentar
+            other: "%{count} Kommentare"
+          comments_more:
+            one: Den Kommentar zeigen
+            other: "Alle %{count} Kommentare zeigen"
+          details: Details
+          details_for: "Details zu „%{answer}“"
+          view:
+            loading: Wird geladen …
+            failed: Die Details ließen sich nicht laden. Bitte versuchen Sie es noch einmal.
+            tabs: Details zur Antwort
+            answers: Wie sie sonst geantwortet haben
+            people: Wer so gewählt hat
+            none: Zu dieser Antwort liegen keine weiteren Angaben vor.
+        manage:
+          title: Verwaltung
+          public:
+            stats: Statistik öffentlich zeigen
+            interim: Zwischenstand öffentlich zeigen
+            results: Ergebnis öffentlich zeigen
+          public_note: Ausgeschaltet sehen diese Seite nur Sie und Ihr Team.
+          downloads:
+            title: Herunterladen
+            votes: Abstimmungsergebnisse
+            answers: Einzelantworten
+            pdf: PDF-Report erstellen
+        ai_start:
+          title: Noch keine KI-Auswertung
+          text: Die KI fasst die Antworten zusammen und ordnet sie nach Themen. Das kann einige Minuten dauern.
+          button: KI-Auswertung erstellen
+          working_title: Die Auswertung wird erstellt
+          working_text: Das kann einige Minuten dauern. Die Seite lädt sich danach selbst neu.
+        stamp_interim: "Zwischenstand vom %{date}, %{time} Uhr. Bis zum Ende kann sich das noch ändern."
+        stamp_stats: "Stand vom %{date}, %{time} Uhr."
+        stats:
+          participants: Teilnehmende
+          votes_note: "Davon leer abgegeben: %{blank}, ungültig: %{null}."
+          no_profiles: Zu Alter, Geschlecht und Wohnort liegen keine Angaben vor.

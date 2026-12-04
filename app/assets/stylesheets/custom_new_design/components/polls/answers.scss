@@ -1,0 +1,1710 @@
+// How the questions are answered on the poll page (decided in round 6, see
+// galerie/abstimmungen/ENTSCHEIDUNGEN.md): answers as rows with a circle or a box, the
+// scale as one bar, points as dots or minus and plus, a grey line saying what the
+// question allows. Scoped to the poll page; ".custom-new-design" in front outweighs
+// the older rules in questions/*.scss.
+.custom-new-design .dt-poll {
+  // What the question allows, under its title.
+  .poll-question--hint {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 4px 0 14px;
+    color: #5b6470;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .poll-question--mandatory {
+    padding: 1px 8px;
+    border: 1px solid #dfe3e8;
+    border-radius: 999px;
+    color: #5b6470;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  // A bundle stays one card; its sub-questions are set apart by lines.
+  // A bundle has no answers of its own; its empty block would leave a gap. Answers
+  // that cannot be chosen (poll ended, visitor not entitled) come without a form.
+  .poll-question-list > [id$="_answers"]:not(:has(.poll-answer-group, form, .js-poll-map-points, textarea)) {
+    display: none;
+  }
+
+  .poll-question--nested-question {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #dfe3e8;
+  }
+
+  .poll-question--nested-question-title {
+    margin: 0 0 2px;
+    color: #1b1f24;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  // Chosen of allowed, on questions with several answers.
+  .dt-answers-count {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 8px;
+
+    span {
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--dt-brand) 10%, #fff);
+      color: var(--dt-brand);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+  }
+
+  // Single and multiple choice: one row per answer, a circle or a box in front.
+  .poll-question-answers.regular:not(.regular-with-images) {
+    .poll-answer-group {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .poll-answer-form,
+    .poll-answer-form--wide {
+      flex: 1 1 auto;
+      width: 100%;
+      max-width: none;
+    }
+
+    .button_to {
+      width: 100%;
+      margin: 0;
+    }
+
+    .button {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      min-height: 50px;
+      margin: 0;
+      padding: 10px 14px;
+      border: 1.5px solid #dfe3e8;
+      border-radius: 12px;
+      background: #fff;
+      color: #1b1f24;
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.35;
+      text-align: left;
+      text-wrap: wrap;
+      opacity: 1;
+
+      &::before {
+        content: "";
+        flex: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #9aa3ad;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      &:hover:not(:disabled):not(.disabled),
+      &:focus-visible {
+        border-color: color-mix(in srgb, var(--dt-brand) 55%, #dfe3e8);
+        background: color-mix(in srgb, var(--dt-brand) 4%, #fff);
+      }
+
+      &.answered {
+        border-color: var(--dt-brand);
+        background: color-mix(in srgb, var(--dt-brand) 8%, #fff);
+        color: #1b1f24;
+        font-weight: 600;
+
+        &::before {
+          border-color: var(--dt-brand);
+          background: radial-gradient(circle, #fff 0 3px, var(--dt-brand) 4px);
+        }
+      }
+
+      // The maximum is reached: the rest cannot be chosen.
+      &:disabled,
+      &.disabled {
+        border-style: dashed;
+        background: #fff;
+        color: #9aa3ad;
+        cursor: not-allowed;
+      }
+    }
+
+    &.-multi .button {
+      &::before {
+        border-radius: 6px;
+      }
+
+      &.answered::before {
+        content: "\2713";
+        color: #fff;
+        background: var(--dt-brand);
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 16px;
+        text-align: center;
+      }
+    }
+
+    // "Mehr Infos" stands inside the row at its right end, so all rows keep one width.
+    .poll-answer-group:has(.dt-answer-more) {
+      position: relative;
+    }
+
+    // "!important": the new design sets the padding of every button that way.
+    .poll-answer-group:has(.dt-answer-more):not(:has(.dt-points)) .button {
+      padding-right: 136px !important;
+    }
+
+    .dt-answer-more {
+      position: absolute;
+      top: 50%;
+      right: 9px;
+      transform: translateY(-50%);
+    }
+
+    // On the tint of a chosen row the pill is a step darker.
+    .poll-answer-group:has(.button.answered) .dt-answer-more {
+      background: color-mix(in srgb, var(--dt-brand) 20%, #fff);
+    }
+
+    // Beside the points there is no room inside the row.
+    .poll-answer-group:has(.dt-points) .dt-answer-more {
+      position: static;
+      flex: none;
+      margin-left: 8px;
+      transform: none;
+    }
+  }
+
+  // The option "answers in columns": the same rows, side by side.
+  .poll-question-answers.regular.answers-in-columns:not(.regular-with-images) {
+    column-gap: 10px;
+
+    .poll-answer-group {
+      margin-bottom: 10px;
+    }
+  }
+
+  // Answers with pictures (round 11): picture and answer row are one card, three in a
+  // row, on a phone one under the other. The picture is shown whole on a quiet ground
+  // and never cropped. The button of the row is stretched over the card, so a tap
+  // anywhere chooses; only the round button in the picture lies above it.
+  .poll-question-answers.regular.regular-with-images {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+
+    &.-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 639px) {
+      &,
+      &.-pair {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    > .dt-answers-count,
+    > .dt-points-budget,
+    > .poll-open-answer-form {
+      grid-column: 1 / -1;
+      margin-bottom: 0;
+    }
+
+    > .poll-open-answer-form {
+      float: none !important;
+      width: auto !important;
+      padding: 0;
+    }
+
+    .poll-answer-group.image-answers {
+      display: flex;
+      align-items: stretch;
+      align-self: stretch;
+      width: auto !important;
+      min-width: 0;
+      height: auto;
+      margin: 0;
+    }
+  }
+
+  .dt-image-answer {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1.5px solid #dfe3e8;
+    border-radius: 12px;
+    background: #fff;
+
+    &:has(button.button:hover:not(:disabled)) {
+      border-color: color-mix(in srgb, var(--dt-brand) 55%, #dfe3e8);
+    }
+
+    &:has(.button.answered),
+    &:has(.dt-points.-on) {
+      border-color: var(--dt-brand);
+      background: color-mix(in srgb, var(--dt-brand) 8%, #fff);
+      box-shadow: 0 0 0 1.5px var(--dt-brand);
+    }
+
+    // The maximum is reached: the rest cannot be chosen.
+    &:has(button.button:disabled) {
+      border-style: dashed;
+    }
+  }
+
+  .dt-image-answer--picture {
+    position: relative;
+    flex: none;
+    aspect-ratio: 3 / 2;
+    background: #eef0f2;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    > .fa-image {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      color: #b4bcc6;
+      font-size: 2rem;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  .dt-image-answer--zoom {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1b1f24;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+
+    &:hover {
+      background: #fff;
+    }
+  }
+
+  // ".poll-question-answers.regular-with-images" in front outweighs the older button
+  // rules in questions/regular_answers_component.scss.
+  .poll-question-answers.regular-with-images .dt-image-answer--row {
+    display: flex;
+    flex: 1 1 auto;
+    border-top: 1.5px solid #dfe3e8;
+
+    .button_to {
+      display: flex;
+      width: 100%;
+      margin: 0;
+    }
+
+    .button {
+      position: static;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      min-height: 50px;
+      margin: 0;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #1b1f24;
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.35;
+      text-align: left;
+      text-wrap: wrap;
+      word-break: normal;
+      opacity: 1;
+
+      &::before {
+        content: "";
+        flex: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #9aa3ad;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      &:hover,
+      &:focus {
+        background: transparent;
+        color: #1b1f24;
+      }
+
+      &.answered {
+        background: transparent;
+        color: #1b1f24;
+        font-weight: 600;
+
+        &::before {
+          border-color: var(--dt-brand);
+          background: radial-gradient(circle, #fff 0 3px, var(--dt-brand) 4px);
+        }
+      }
+
+      &:disabled,
+      &.disabled {
+        color: #9aa3ad;
+        cursor: not-allowed;
+      }
+    }
+
+    // The whole card is the button. The base stylesheet hangs a green tick badge on
+    // this pseudo-element once the answer is chosen, hence background and padding.
+    button.button::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      padding: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    // Points: the dots or minus and plus stand in the row, the card keeps its frame.
+    .dt-points {
+      min-height: 50px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+  }
+
+  // The focus ring runs along the inner edge of the card, not around the row.
+  .poll-question-answers.regular-with-images .dt-image-answer--row button.button:focus-visible {
+    outline: none;
+
+    &::after {
+      border-radius: 11px;
+      outline: 3px solid color-mix(in srgb, var(--dt-brand) 70%, #fff);
+      outline-offset: -3px;
+    }
+  }
+
+  .dt-image-answer:has(.button.answered) .dt-image-answer--row,
+  .dt-image-answer:has(.dt-points.-on) .dt-image-answer--row {
+    border-top-color: var(--dt-brand);
+  }
+
+  .poll-question-answers.regular-with-images.-multi .dt-image-answer--row .button {
+    &::before {
+      border-radius: 6px;
+    }
+
+    &.answered::before {
+      content: "\2713";
+      color: #fff;
+      background: var(--dt-brand);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 16px;
+      text-align: center;
+    }
+  }
+
+  // "Mehr Infos" at an answer (round 12, 1A): a tinted pill with a sign. The circled i
+  // opens the large view, the arrow leads to another site. The text is a step darker
+  // than the brand colour, so it stays readable on the tint.
+  .dt-answer-more {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 12px 0 10px;
+    border: 0;
+    border-radius: 999px;
+    color: color-mix(in srgb, var(--dt-brand) 85%, #000);
+    background: color-mix(in srgb, var(--dt-brand) 11%, #fff);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      color: color-mix(in srgb, var(--dt-brand) 85%, #000);
+      background: color-mix(in srgb, var(--dt-brand) 22%, #fff);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dt-brand);
+      outline-offset: 2px;
+    }
+
+    svg {
+      flex: none;
+    }
+  }
+
+  // Under the picture card.
+  .dt-image-answer--link {
+    position: relative;
+    z-index: 2;
+    align-self: flex-start;
+    margin: 0 14px 12px;
+  }
+
+  // The large view of an answer (round 11, question 4): picture, description and the
+  // choice in one window, a sheet from below on the phone. Markup in
+  // polls/questions/_answer_view, behaviour in poll_answer_view.js.
+  .dt-answer-view {
+    flex-direction: column;
+    width: calc(100% - 32px);
+    max-width: 720px;
+    max-height: calc(100% - 48px);
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(15, 19, 24, 0.28);
+    color: #1b1f24;
+
+    &[open] {
+      display: flex;
+    }
+
+    &::backdrop {
+      background: rgba(15, 19, 24, 0.55);
+    }
+
+    // Without a picture the window is a column of text, unless a window of the same
+    // question shows one: then all are equally wide.
+    &.-plain {
+      max-width: 560px;
+
+      &.-wide {
+        max-width: 720px;
+      }
+    }
+
+    // Laid out unseen for a moment, so the script can read the size it would take.
+    &.-measuring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      visibility: hidden;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 639px) {
+      width: 100%;
+      max-width: 100%;
+      max-height: 94%;
+      margin: auto 0 0;
+      border-radius: 16px 16px 0 0;
+    }
+  }
+
+  .dt-answer-view--head {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 10px 10px 20px;
+    border-bottom: 1px solid #e6e9ed;
+  }
+
+  .dt-answer-view--title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: #1b1f24;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-answer-view--position {
+    flex: none;
+    margin: 0 4px;
+    color: #5d6772;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .dt-answer-view--close,
+  .dt-answer-view--arrow {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: #1b1f24;
+    cursor: pointer;
+
+    &:hover {
+      background: #eef0f2;
+    }
+  }
+
+  .dt-answer-view--body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  // The picture stands whole on the same grey as in the card, in a stage of one size,
+  // so the arrows keep their place from answer to answer.
+  .dt-answer-view--stage {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    max-height: 58vh;
+    background: #eef0f2;
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    &.-frame {
+      aspect-ratio: auto;
+      max-height: none;
+    }
+
+    // An answer without a picture in a question with pictures.
+    > .fa-image {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #b4bcc6;
+      font-size: 2.5rem;
+    }
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: unquote("min(650px, 60vh)");
+      border: 0;
+    }
+
+    .dt-answer-view--arrow {
+      position: absolute;
+      top: 50%;
+      margin-top: -20px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 1px 4px rgba(15, 19, 24, 0.22);
+
+      &:hover {
+        background: #fff;
+      }
+
+      &.-previous {
+        left: 10px;
+      }
+
+      &.-next {
+        right: 10px;
+      }
+    }
+  }
+
+  .dt-answer-view--thumbs {
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px 0;
+    overflow-x: auto;
+
+    button {
+      flex: none;
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      overflow: hidden;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      background: #eef0f2;
+      cursor: pointer;
+
+      &[aria-current="true"] {
+        border-color: var(--dt-brand);
+      }
+
+      &:focus-visible {
+        outline-offset: -3px;
+      }
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .dt-answer-view--text,
+  .dt-answer-view--more,
+  .dt-answer-view--files {
+    margin: 0;
+    padding: 16px 20px 0;
+
+    &:last-child {
+      padding-bottom: 20px;
+    }
+  }
+
+  .dt-answer-view--text {
+    font-size: 1rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+
+  // The link to another site (round 12, 2A): a card over the full width with the
+  // site it leads to.
+  .dt-answer-view--link {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1.5px solid #dfe3e8;
+    border-radius: 12px;
+    color: #1b1f24;
+    background: #fff;
+    line-height: 1.3;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      border-color: var(--dt-brand);
+      color: #1b1f24;
+      background: color-mix(in srgb, var(--dt-brand) 5%, #fff);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dt-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-answer-view--link-sign {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    color: color-mix(in srgb, var(--dt-brand) 85%, #000);
+    background: color-mix(in srgb, var(--dt-brand) 11%, #fff);
+  }
+
+  .dt-answer-view--link-text {
+    flex: 1;
+    min-width: 0;
+
+    strong {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    small {
+      display: block;
+      overflow: hidden;
+      color: #5d6772;
+      font-size: 0.8125rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .dt-answer-view--link-out {
+    flex: none;
+    color: #5d6772;
+  }
+
+  .dt-answer-view--files {
+    font-size: 0.9375rem;
+
+    h3 {
+      margin: 0 0 4px;
+      color: #5d6772;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      min-height: 24px;
+      color: var(--dt-brand);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+  }
+
+  .dt-answer-view--foot {
+    display: flex;
+    flex: none;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 20px;
+    padding-bottom: unquote("max(12px, env(safe-area-inset-bottom))");
+    border-top: 1px solid #e6e9ed;
+  }
+
+  .dt-answer-view--note {
+    flex: none;
+    color: #5d6772;
+    font-size: 0.875rem;
+  }
+
+  .dt-answer-view--choose {
+    display: inline-flex;
+    flex: 1;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 10px 18px;
+    border: 1.5px solid var(--dt-brand);
+    border-radius: 10px;
+    background: var(--dt-brand);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+
+    // Chosen: outlined, so the filled button stays the invitation to choose.
+    &.-on {
+      background: #fff;
+      color: var(--dt-brand);
+
+      &::before {
+        content: "\2713";
+      }
+    }
+
+    &.-busy {
+      opacity: 0.7;
+    }
+
+    &:disabled {
+      border-color: #dfe3e8;
+      background: #eef0f2;
+      color: #7a838d;
+      cursor: not-allowed;
+    }
+  }
+
+  // Scale: one bar of equal steps, the labels under its ends.
+  .poll-question-answers.rating-scale {
+    display: block;
+    margin: 4px 0 8px;
+
+    .rating-scale-answer-container {
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+      border: 1.5px solid #dfe3e8;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .poll-answer-group {
+      flex: 1 1 0;
+      min-width: 0;
+      margin: 0;
+      border-left: 1.5px solid #dfe3e8;
+
+      &:first-child {
+        border-left: 0;
+      }
+    }
+
+    .button_to {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    .rating-scale-button {
+      display: block;
+      width: 100%;
+      height: 100%;
+      margin: 0 !important;
+      padding: 12px 4px !important;
+      border: 0;
+      border-radius: 0 !important;
+      background: #fff;
+      color: #1b1f24;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      text-wrap: wrap;
+
+      &:hover:not(:disabled),
+      &:focus-visible {
+        background: color-mix(in srgb, var(--dt-brand) 8%, #fff);
+      }
+
+      &--answered,
+      &--answered:hover:not(:disabled) {
+        background: var(--dt-brand);
+        color: #fff;
+      }
+    }
+
+    .dt-scale-ends {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .rating-scale-label {
+      position: static;
+      color: #5b6470;
+      font-size: 0.875rem;
+      line-height: 1.3;
+
+      &--right {
+        text-align: right;
+      }
+    }
+  }
+
+  // Points: how many are still free, then per answer dots or minus and plus.
+  .dt-points-budget {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 0 0 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--dt-brand) 8%, #fff);
+    font-size: 0.9375rem;
+
+    strong {
+      color: var(--dt-brand);
+    }
+  }
+
+  .dt-points-budget--pips {
+    display: inline-flex;
+    gap: 4px;
+    margin-left: auto;
+
+    i {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--dt-brand);
+
+      &.-free {
+        border: 2px solid color-mix(in srgb, var(--dt-brand) 50%, #fff);
+        background: #fff;
+      }
+    }
+  }
+
+  .poll-question-answers.regular .poll-answer-form--points {
+    flex: 1 1 auto;
+    width: 100%;
+
+    .button_to {
+      width: 100%;
+      margin: 0;
+    }
+  }
+
+  .dt-points {
+    flex: 1 1 auto;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    min-height: 54px;
+    padding: 8px 10px 8px 14px;
+    border: 1.5px solid #dfe3e8;
+    border-radius: 12px;
+    background: #fff;
+
+    &.-on {
+      border-color: var(--dt-brand);
+      background: color-mix(in srgb, var(--dt-brand) 6%, #fff);
+      font-weight: 600;
+    }
+  }
+
+  .dt-points--label {
+    flex: 1 1 200px;
+    color: #1b1f24;
+    line-height: 1.35;
+  }
+
+  .dt-points--dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .dt-points--dot {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    border: 2px solid #c4cad1;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: var(--dt-brand);
+    }
+
+    &.-on {
+      border-color: var(--dt-brand);
+      background: var(--dt-brand);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  .dt-points--step {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid #dfe3e8;
+    border-radius: 999px;
+    background: #fff;
+  }
+
+  .dt-points--minus,
+  .dt-points--plus {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--dt-brand);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+
+    &:disabled {
+      color: #c4cad1;
+      cursor: not-allowed;
+    }
+  }
+
+  .dt-points--value {
+    min-width: 24px;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  // Round 7 (galerie/abstimmungen/ENTSCHEIDUNGEN.md): what the page says back.
+
+  // The green "Ihre Stimme wurde gezählt!" under the answers gives way to the line at
+  // the question.
+  .answer-counted {
+    display: none;
+  }
+
+  .poll-question--hint {
+    min-height: 22px;
+  }
+
+  // Round 9: the system line sits right above the answers and carries the count;
+  // the counter the answers bring along only feeds it.
+  .dt-answers-count {
+    display: none;
+  }
+
+  .poll-question--chosen {
+    color: #1e7a46;
+    font-weight: 700;
+
+    &::before {
+      content: "\00B7";
+      margin-right: 8px;
+      color: #b4bcc6;
+      font-weight: 400;
+    }
+
+    // Nothing stands before it in the line: no dot.
+    &:first-child::before {
+      content: none;
+    }
+  }
+
+  .poll-question--title {
+    margin-bottom: 10px;
+  }
+
+  // Intro and description are HTML from the backend: pictures, videos and maps fit
+  // the card, a video keeps its 16:9.
+  .poll-question--intro,
+  .poll-question--description {
+    img,
+    video,
+    iframe,
+    figure {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 12px 0;
+      border: 0;
+      border-radius: 10px;
+    }
+
+    iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+    }
+
+    figure img {
+      margin: 0;
+    }
+
+    figcaption {
+      margin-top: 6px;
+      color: #5b6470;
+      font-size: 0.8125rem;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // The title brings the card's top space along (padding-top in participation.scss);
+  // with an intro above it, the intro takes it over.
+  .poll-question--intro {
+    margin: 0 0 16px;
+    padding-top: 24px;
+
+    + .poll-question--title {
+      padding-top: 0;
+    }
+  }
+
+  // A picture from the backend may be upright: it keeps its shape and stays within reach
+  // of the question instead of filling the screen.
+  .poll-question--intro img,
+  .poll-question--description img {
+    width: auto;
+    max-height: unquote("min(440px, 70vh)");
+  }
+
+  // At the end nothing is left to step through: no bar at a phone's lower edge.
+  .question-wizard.-done .dt-poll-nav {
+    display: none !important;
+  }
+
+  // The wizard glides between questions; the leaving one is laid over the new one.
+  .question-wizard--questions {
+    position: relative;
+  }
+
+  .poll-question--description {
+    margin: 0 0 12px;
+  }
+
+  // At the end of the grey line: briefly "Gespeichert", then "Beantwortet"; an
+  // answer that did not save says so until it is tried again.
+  .poll-question--state {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    box-sizing: border-box;
+    height: 22px;
+    margin-left: auto;
+    padding: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+
+    &:empty {
+      display: none;
+    }
+
+    &.-saved,
+    &.-done {
+      color: #1e7a46;
+
+      &::before {
+        content: "\2713";
+      }
+    }
+
+    &.-saved {
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #e3f3e9;
+      animation: dt-poll-pop 0.25s ease-out;
+    }
+
+    &.-error {
+      color: #b42318;
+      font-weight: 600;
+    }
+  }
+
+  .poll-question--retry {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #b42318;
+    font-size: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  // A mandatory question someone tried to pass.
+  .poll-question--missing {
+    margin: -4px 0 12px;
+    padding: 8px 12px;
+    border-left: 3px solid #b42318;
+    border-radius: 0 8px 8px 0;
+    background: #fdf0ef;
+    color: #8a1c13;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .js-poll-question,
+  .poll-question--nested-question,
+  .dt-poll-finish {
+    scroll-margin-top: 110px;
+  }
+
+  .-pinged {
+    animation: dt-poll-ping 1.1s ease-out 2;
+  }
+
+  // While an answer is on its way: the circle of the row turns, the rest waits.
+  [id$="_answers"].-saving {
+    cursor: progress;
+  }
+
+  // The keyboard is always to be seen.
+  button:focus-visible,
+  a:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--dt-brand) 70%, #fff);
+    outline-offset: 2px;
+  }
+
+  .rating-scale-button:focus-visible {
+    outline-offset: -5px;
+  }
+
+  // Ending with a mandatory question open: how many, beside the button.
+  .dt-poll-finish {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+  }
+
+  .dt-poll-finish--note {
+    margin: 0;
+    color: #8a1c13;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  // Round 8: "Von vorn" small in the step line, and a next button that says what it does.
+  .dt-poll-step--restart {
+    flex: none;
+    margin: 0;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--dt-brand);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .js-question-wizard-next {
+    &.-pulse {
+      animation: dt-poll-ping 0.9s ease-out 1;
+    }
+
+    &.-loading {
+      pointer-events: none;
+
+      i {
+        display: none;
+      }
+
+      &::after {
+        content: "";
+        width: 14px;
+        height: 14px;
+        border: 2.5px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: dt-poll-spin 0.7s linear infinite;
+      }
+    }
+  }
+
+  // The open answer: a field like the answer rows that grows with the text, under it
+  // whether it is saved and how long it is.
+  .poll-open-answer-form {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin-top: 4px;
+
+    label {
+      margin-bottom: 6px;
+      color: #1b1f24;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      max-width: none;
+      min-height: 52px;
+      margin: 0;
+      padding: 12px 14px;
+      overflow: hidden;
+      border: 1.5px solid #dfe3e8;
+      border-radius: 12px;
+      box-shadow: none;
+      font-size: 1rem;
+      line-height: 1.45;
+      resize: none;
+
+      &:hover:not(:disabled) {
+        border-color: color-mix(in srgb, var(--dt-brand) 55%, #dfe3e8);
+      }
+
+      &:focus,
+      &:focus-visible {
+        border-color: var(--dt-brand);
+        outline: none;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--dt-brand) 18%, transparent);
+      }
+    }
+  }
+
+  .poll-open-answer-foot {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    margin-top: 6px;
+    color: #5b6470;
+    font-size: 0.8125rem;
+  }
+
+  .poll-open-answer-status {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    color: #5b6470;
+    font-size: 0.8125rem;
+
+    &.-saved {
+      color: #1e7a46;
+      font-weight: 600;
+
+      &::before {
+        content: "\2713\00a0";
+      }
+    }
+
+    &.-error {
+      color: #b42318;
+      font-weight: 600;
+    }
+  }
+
+  .poll-open-answer-count {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  // The map: pins with numbers, the list of them under it.
+  .poll-map-points .dt-points-budget {
+    margin-bottom: 10px;
+
+    // While it answers a tap into a full map: one line, so the map below keeps still.
+    &.-hint {
+      flex-wrap: nowrap;
+
+      > span:first-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 359px) {
+        font-size: 0.875rem;
+
+        .dt-points-budget--pips {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .dt-map-pin,
+  .dt-map-pins--show .dt-map-pin--num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--dt-brand);
+    color: #fff;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .dt-map-pin {
+    width: 30px;
+    height: 30px;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+    font-size: 14px;
+    cursor: pointer;
+
+    &.-pulse {
+      animation: dt-poll-ping 1s ease-out 2;
+    }
+  }
+
+  .dt-map-pins {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .dt-map-pins--item {
+    display: inline-flex;
+    gap: 2px;
+    align-items: center;
+    padding: 3px;
+    border: 1.5px solid #dfe3e8;
+    border-radius: 999px;
+    background: #fff;
+    transition: border-color 0.2s, background 0.2s;
+
+    &.-active {
+      border-color: var(--dt-brand);
+      background: color-mix(in srgb, var(--dt-brand) 6%, #fff);
+    }
+  }
+
+  .dt-map-pins--show {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 0;
+    background: none;
+    color: #1b1f24;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+
+    .dt-map-pin--num {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      font-size: 14px;
+    }
+  }
+
+  .dt-map-pins--remove {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: #5b6470;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: #fdf0ef;
+      color: #b42318;
+    }
+
+    &.-busy {
+      opacity: 0.6;
+      cursor: progress;
+    }
+  }
+
+  .poll-map-points--status {
+    &:empty {
+      display: none;
+    }
+
+    &:not(.-error) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    &.-error {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #fdf0ef;
+      color: #8a1c13;
+      font-weight: 600;
+    }
+  }
+
+  .poll-map-points.-saving [data-map] {
+    cursor: progress;
+  }
+
+  // "Ihr Stand": the mandatory questions as a checklist, like the check of the required
+  // fields beside the proposal form (dt-checklist in user_resources/sheet_layout.scss):
+  // a circle while a question is open, a tick once it is answered, the open ones bold.
+  .dt-poll-progress--open {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #dfe3e8;
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      margin: 0;
+      padding: 0;
+    }
+
+    a {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 7px 0;
+      color: #1b1f24;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.35;
+      text-decoration: none;
+
+      &:hover .dt-poll-progress--name {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      &:focus-visible {
+        border-radius: 6px;
+        outline: 2px solid var(--dt-brand);
+        outline-offset: 2px;
+      }
+    }
+
+    li.-done a {
+      color: #5b6470;
+      font-weight: 400;
+    }
+
+    li.-done .dt-poll-progress--mark {
+      border: 0;
+      border-radius: 0;
+      background: #1b1f24;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+  }
+
+  .dt-poll-progress--name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .dt-poll-progress--mark {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border: 1.5px solid #9aa3ad;
+    border-radius: 50%;
+  }
+
+  .dt-poll-progress--open-title {
+    margin: 0 0 4px;
+    color: #1b1f24;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .dt-poll-progress--open-more {
+    margin: 6px 0 0;
+    color: #5b6470;
+    font-size: 0.8125rem;
+  }
+}
+
+@keyframes dt-poll-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dt-poll-blink {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes dt-poll-pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes dt-poll-ping {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--dt-brand) 45%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-new-design .dt-poll {
+    .-pinged,
+    .dt-map-pin.-pulse,
+    .poll-question--state.-saved {
+      animation: none;
+    }
+  }
+}
+
+// Round 13 (3A): after the end the answers stay readable and do not respond; the
+// citizen's own one is marked and says so.
+.custom-new-design .dt-poll {
+  .button.-readonly,
+  .rating-scale-button.-readonly {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .button.-readonly .dt-answer-label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dt-answer-yours {
+    flex: none;
+    margin-left: auto;
+    padding-left: 12px;
+    color: color-mix(in srgb, var(--dt-brand) 85%, #000);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}

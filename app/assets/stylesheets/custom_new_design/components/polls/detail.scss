@@ -1,0 +1,1439 @@
+// The detail page of a poll (main.dt-detail.dt-poll). The sheet, the side card and the
+// sharing come from the detail page of an entry (resource_page/detail.scss); this file adds
+// what only a poll has: the pills of the run time, the quiet hint that answers can be
+// changed, the step above the question, back and next at its foot, which on a phone become
+// the bar at the lower edge, the card for a visitor who is not signed in, and where the
+// citizen stands.
+
+body.custom-new-design main.dt-poll {
+  .dt-poll-pill {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    padding: 4px 11px;
+    background: #fff;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 999px;
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 700;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  .dt-poll-pill--dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    background: #2e7d32;
+    border-radius: 50%;
+  }
+
+  .dt-poll-hint {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    margin: 16px 0 0;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--dt-muted, #5b6470);
+
+    i {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 14%, #fff);
+      border-radius: 50%;
+      font-size: 10px;
+      color: var(--dt-brand, #004a83);
+    }
+  }
+
+  // Result, statistics and analysis as tabs at the foot of the sheet.
+  .dt-detail-text .chip-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    margin: 20px 0 0;
+    padding: 0;
+    border-bottom: 1px solid var(--dt-line, #dde1e6);
+  }
+
+  .dt-detail-text .chip-nav--chip {
+    padding: 0 0 9px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--dt-muted, #5b6470);
+    text-decoration: none;
+
+    &.is-active {
+      font-weight: 600;
+      color: var(--dt-ink, #1b1f24);
+      box-shadow: inset 0 -3px 0 var(--dt-brand, #004a83);
+    }
+
+    &:hover {
+      color: var(--dt-ink, #1b1f24);
+    }
+  }
+
+  // A visitor who cannot answer yet: why, and the way in.
+  .dt-poll-access {
+    margin-bottom: 16px;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 14px;
+
+    &.-sign-in {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 6%, #fff);
+      border: 1.5px solid color-mix(in srgb, var(--dt-brand, #004a83) 35%, #fff);
+    }
+  }
+
+  .dt-poll-access--title {
+    margin: 0 0 4px;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  .dt-poll-access--text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #374151;
+  }
+
+  .dt-poll-access--actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+
+    .button {
+      min-height: 44px;
+      margin: 0;
+    }
+  }
+
+  .dt-poll-access--other {
+    margin: 12px 0 0;
+    font-size: 14px;
+  }
+
+  // The questions of a visitor who cannot answer: readable, but they do not respond.
+  .dt-poll-questions.-locked {
+    .poll-question--answers,
+    .js-poll-question form,
+    .js-poll-map-points {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  }
+
+  // Where in the poll the citizen is: above the question.
+  .dt-poll-step {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .dt-poll-step--label {
+    flex: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  .question-wizard--progress {
+    flex: 1 1 auto;
+    height: 6px !important;
+    margin: 0;
+    overflow: hidden;
+    background: #e5e8ec;
+    border-radius: 999px;
+
+    .meter {
+      background-color: var(--dt-brand, #004a83) !important;
+      border-radius: 999px;
+    }
+  }
+
+  // Back and next at the foot of the question. Each stands once on a screen.
+  .dt-poll-nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 4px 0 16px;
+
+    .button {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      min-height: 44px;
+      margin: 0;
+    }
+
+    .js-question-wizard-prev {
+      margin-right: auto;
+    }
+
+    i {
+      font-size: 12px;
+    }
+  }
+
+  .dt-poll-nav--state {
+    display: none;
+  }
+
+  .dt-poll-nav--start {
+    flex-basis: 100%;
+    text-align: right;
+
+    // A way back to the first question, no step forward: a quiet link.
+    .button {
+      min-height: 0;
+      padding: 4px 0;
+      background: none;
+      border: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--dt-brand, #004a83);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .dt-poll-finish {
+    display: flex;
+    justify-content: flex-end;
+    margin: 4px 0 16px;
+
+    .button {
+      min-height: 44px;
+      margin: 0;
+    }
+  }
+
+  // Where the citizen stands.
+  .dt-poll-progress--line {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.35;
+    color: #374151;
+
+    strong {
+      font-size: 16px;
+      color: var(--dt-ink, #1b1f24);
+    }
+  }
+
+  .dt-poll-progress--bar {
+    height: 6px;
+    margin-top: 8px;
+    overflow: hidden;
+    background: #e5e8ec;
+    border-radius: 999px;
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--dt-brand, #004a83);
+      border-radius: 999px;
+    }
+  }
+
+  .dt-poll-side--sign-in {
+    min-height: 44px;
+    margin: 12px 0 0;
+  }
+
+  .dt-poll-mobilebar {
+    display: none;
+  }
+
+  // The number of voters and the ways to statistics, standing so far and AI evaluation.
+  .dt-poll-insights--count {
+    margin: 0;
+  }
+
+  .dt-poll-insights--number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .dt-poll-insights--label {
+    display: block;
+    color: #5b6470;
+    font-size: 0.875rem;
+  }
+
+  .dt-poll-insights--links {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dt-poll-insights--count + .dt-poll-insights--links {
+    margin-top: 14px;
+  }
+
+  .dt-poll-insights--link {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 56px;
+    padding: 10px 12px;
+    border: 1px solid #dfe3e8;
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--dt-brand);
+      background: color-mix(in srgb, var(--dt-brand) 6%, #fff);
+      text-decoration: none;
+
+      .dt-poll-insights--chevron {
+        color: var(--dt-brand);
+        transform: translateX(2px);
+      }
+    }
+  }
+
+  .dt-poll-insights--icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--dt-brand) 12%, #fff);
+    color: var(--dt-brand);
+    font-size: 15px;
+  }
+
+  .dt-poll-insights--text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dt-poll-insights--title {
+    display: block;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .dt-poll-insights--sub {
+    display: block;
+    color: #5b6470;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  .dt-poll-insights--flag {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #fff4d6;
+    color: #6b4e00;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .dt-poll-insights--chevron {
+    flex: none;
+    color: #9aa3ad;
+    font-size: 12px;
+    transition: transform 0.15s, color 0.15s;
+  }
+
+  // The phone version stands below the sheet and is not needed beside it.
+  .dt-poll-insights.-compact {
+    display: none;
+  }
+
+  // The page shown, on statistics and standing so far.
+  .dt-poll-insights--link.-current {
+    border-color: var(--dt-brand);
+    background: color-mix(in srgb, var(--dt-brand) 8%, #fff);
+    box-shadow: inset 3px 0 0 var(--dt-brand);
+  }
+
+  .dt-poll-insights--sub.dt-poll-insights--here {
+    color: var(--dt-brand);
+    font-weight: 600;
+  }
+
+  // From when the figures are, at the foot of the sheet.
+  .dt-poll-stamp {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    margin: 12px 0 0;
+    color: #5b6470;
+    font-size: 0.875rem;
+
+    i {
+      color: var(--dt-brand);
+    }
+  }
+
+  // Statistics: key figures, then one card per distribution.
+  .dt-poll-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .dt-poll-kpi {
+    padding: 12px 14px;
+    border: 1px solid #dfe3e8;
+    border-radius: 12px;
+
+    &.-main {
+      border-color: color-mix(in srgb, var(--dt-brand) 35%, #fff);
+      background: color-mix(in srgb, var(--dt-brand) 8%, #fff);
+
+      .dt-poll-kpi--number {
+        color: var(--dt-brand);
+      }
+    }
+  }
+
+  // Only one figure: no tile in the card, the number speaks for itself.
+  .dt-poll-kpis.-single .dt-poll-kpi {
+    padding: 0;
+    border: 0;
+    background: none;
+
+    .dt-poll-kpi--number {
+      font-size: 2.25rem;
+    }
+  }
+
+  .dt-poll-kpi--number {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .dt-poll-kpi--label {
+    color: #5b6470;
+    font-size: 0.875rem;
+  }
+
+  .dt-poll-kpis--note {
+    grid-column: 1 / -1;
+    margin: 2px 0 0;
+    color: #5b6470;
+    font-size: 0.875rem;
+  }
+
+  .dt-poll-bars {
+    display: grid;
+    gap: 10px;
+  }
+
+  .dt-poll-bar {
+    display: grid;
+    grid-template-columns: minmax(120px, 34%) 1fr 64px;
+    gap: 12px;
+    align-items: center;
+    font-size: 0.9375rem;
+
+    &.-lead {
+      font-weight: 700;
+    }
+  }
+
+  .dt-poll-bar--track {
+    height: 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #edf0f3;
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--dt-brand) 45%, #fff);
+    }
+  }
+
+  .dt-poll-bar.-lead .dt-poll-bar--track i {
+    background: var(--dt-brand);
+  }
+
+  .dt-poll-bar--value {
+    text-align: right;
+    line-height: 1.2;
+
+    strong {
+      display: block;
+    }
+
+    small {
+      color: #5b6470;
+      font-size: 0.75rem;
+      font-weight: 400;
+    }
+  }
+
+  .dt-poll-projekt {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .dt-poll-projekt--thumb {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  .dt-poll-projekt--text {
+    min-width: 0;
+  }
+
+  .dt-poll-projekt--name {
+    display: block;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-poll-projekt--link {
+    color: var(--dt-brand);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  // The course of the project: a dot per phase on a thin line, this vote filled.
+  .dt-poll-path--list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dt-poll-path--step {
+    position: relative;
+    margin: 0;
+    padding: 0 0 14px 26px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+
+    &::before {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #9aa3ad;
+      border-radius: 50%;
+      background: #fff;
+      content: "";
+    }
+
+    &::after {
+      position: absolute;
+      top: 17px;
+      bottom: 0;
+      left: 9px;
+      width: 2px;
+      background: #e5e8ec;
+      content: "";
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+
+      &::after {
+        display: none;
+      }
+    }
+
+    &.-completed::before {
+      background: #9aa3ad;
+    }
+
+    &.-current {
+      font-weight: 700;
+
+      &::before {
+        border-color: var(--dt-brand);
+        background: var(--dt-brand);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--dt-brand) 18%, #fff);
+      }
+    }
+  }
+
+  .dt-poll-path--name {
+    display: block;
+    color: inherit;
+  }
+
+  a.dt-poll-path--name:hover,
+  a.dt-poll-path--name:focus-visible {
+    color: var(--dt-brand);
+    text-decoration: underline;
+  }
+
+  .dt-poll-path--when {
+    display: block;
+    color: #5b6470;
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+}
+
+@media (max-width: $small-tablet-viewport-start) {
+  body.custom-new-design main.dt-poll {
+    padding-bottom: 84px;
+
+    // On a phone back and next leave the foot of the question for the bar at the lower
+    // edge, within reach of the thumb however long the question is.
+    .dt-poll-nav,
+    .dt-poll-mobilebar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 12px;
+      align-items: center;
+      margin: 0;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: #fff;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    .dt-poll-nav .js-question-wizard-prev {
+      order: 1;
+      margin-right: 0;
+      padding: 0 14px;
+
+      span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+    }
+
+    .dt-poll-nav--state {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: 6px;
+      align-items: stretch;
+      order: 2;
+      min-width: 0;
+      text-align: center;
+
+      .question-wizard--progress {
+        flex: none;
+      }
+    }
+
+    // The bar at the lower edge says where the citizen is; above the question it would say it twice.
+    .dt-poll-step {
+      display: none;
+    }
+
+    .dt-poll-nav .js-question-wizard-next,
+    .dt-poll-nav .js-poll-closing-note {
+      order: 3;
+    }
+
+    .dt-poll-nav--start {
+      display: none;
+    }
+
+    .dt-poll-mobilebar {
+      display: block;
+    }
+
+    // Without an account there is no standing to show; the buttons stay at the foot of the question.
+    .dt-poll-questions.-locked .dt-poll-nav {
+      position: static;
+      margin: 4px 0 16px;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    // On a phone the side card would stand between the question and the bar at the lower
+    // edge. The bar says where the citizen stands, the sheet says until when it runs.
+    .flex-layout > .sidebar {
+      display: none;
+    }
+
+    .dt-poll-insights.-compact {
+      display: block;
+      margin: 0 0 16px;
+      padding: 14px 16px;
+      border: 1px solid #dfe3e8;
+      border-radius: 14px;
+      background: #fff;
+
+      .dt-poll-insights--count {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+      }
+
+      .dt-poll-insights--number {
+        display: inline;
+        font-size: 1.375rem;
+      }
+
+      .dt-poll-insights--label {
+        display: inline;
+      }
+
+      .dt-poll-insights--count + .dt-poll-insights--links {
+        margin-top: 10px;
+      }
+
+      // Pills in a row: next to the bar at the lower edge there is no room for tiles.
+      .dt-poll-insights--links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .dt-poll-insights--link {
+        gap: 8px;
+        min-height: 44px;
+        padding: 6px 16px 6px 6px;
+        border-radius: 999px;
+      }
+
+      .dt-poll-insights--icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 13px;
+      }
+
+      .dt-poll-insights--text {
+        white-space: nowrap;
+      }
+
+      .dt-poll-insights--flag,
+      .dt-poll-insights--chevron,
+      .dt-poll-insights--here {
+        display: none;
+      }
+
+      .dt-poll-insights--link.-current {
+        box-shadow: none;
+      }
+    }
+
+    .dt-poll-bar {
+      grid-template-columns: 1fr auto;
+      gap: 4px 10px;
+    }
+
+    .dt-poll-bar--track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .dt-poll-bar--value {
+      strong,
+      small {
+        display: inline;
+      }
+
+      small {
+        margin-left: 4px;
+      }
+    }
+
+    .dt-poll-progress.-compact {
+      .dt-poll-progress--line {
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .dt-poll-progress--bar {
+        margin-top: 5px;
+      }
+    }
+  }
+}
+
+// Round 13 (galerie/abstimmungen/ENTSCHEIDUNGEN.md): the card after "Abschließen" (1A),
+// the card after the end of the poll (2A), and the questions after the end (3A).
+body.custom-new-design main.dt-poll {
+  .dt-poll-done-card {
+    margin: 0 0 16px;
+    padding: 22px 24px;
+    background: #fff;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 14px;
+  }
+
+  .dt-poll-done-card--top {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .dt-poll-done-card--badge,
+  .dt-poll-access--badge {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: var(--dt-brand);
+    background: color-mix(in srgb, var(--dt-brand) 13%, #fff);
+  }
+
+  .dt-poll-done-card--title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .dt-poll-done-card--count {
+    margin: 2px 0 0;
+    color: #5b6470;
+    font-size: 14px;
+  }
+
+  .dt-poll-done-card--text {
+    color: #374151;
+    font-size: 16px;
+    line-height: 1.55;
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .dt-poll-done-card--deadline {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f5f6f8;
+    color: #374151;
+    font-size: 14.5px;
+    line-height: 1.4;
+  }
+
+  .dt-poll-done-card--actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+
+    .button {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      min-height: 44px;
+      margin: 0;
+    }
+
+    i {
+      font-size: 12px;
+    }
+  }
+
+  .dt-poll-insights.-tiles {
+    margin-top: 14px;
+
+    .dt-poll-insights--links {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+  }
+
+  button.dt-poll-insights--link {
+    width: 100%;
+    background: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .dt-poll-access.-ended {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+
+    .dt-poll-access--badge {
+      color: #4b5563;
+      background: #eef0f2;
+    }
+  }
+
+  .dt-poll-access--body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dt-poll-access--flag {
+    align-self: center;
+    color: #5b6470;
+    font-size: 13px;
+  }
+
+  // An open answer of one's own stays readable after the end.
+  .dt-poll-questions.-locked.-ended .js-poll-question form {
+    opacity: 1;
+  }
+
+  @media (max-width: 639px) {
+    .dt-poll-done-card {
+      padding: 18px;
+    }
+
+    .dt-poll-access.-ended .dt-poll-access--badge {
+      display: none;
+    }
+  }
+}
+
+// The standing so far and the result (round 14, galerie/abstimmungen/ENTSCHEIDUNGEN.md):
+// a card per question and one row per answer for every kind of question. The answer and
+// its figures stand on one line, a thin bar below; the strongest answer is bold and in
+// the full colour, the others lighter. Free text stands as quotes over the full width.
+body.custom-new-design main.dt-poll {
+  .dt-results--poll {
+    margin: 24px 0 12px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .dt-result-card {
+    margin: 0 0 16px;
+    padding: 18px 20px 20px;
+    border: 1px solid #dde1e6;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  .dt-result-card--title {
+    margin: 0;
+    color: #1b1f24;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-result-card--sub {
+    margin: 2px 0 14px;
+    color: #5b6470;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  // A question inside a bundle, and a question in the window "Details".
+  .dt-result-sub {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e6e9ed;
+  }
+
+  .dt-result-sub--title {
+    margin: 0;
+    color: #1b1f24;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-result-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dt-result-row {
+    margin: 0 0 12px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .dt-result-row--top {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    color: #1b1f24;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .dt-result-row--label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-result-row--figure {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    strong {
+      font-weight: 700;
+    }
+
+    small {
+      color: #5b6470;
+      font-size: inherit;
+      font-weight: 400;
+    }
+  }
+
+  .dt-result-row--details {
+    flex: none;
+    align-self: center;
+    min-height: 28px;
+    padding: 0 11px;
+    font-size: 0.8125rem;
+
+    &.-blank {
+      visibility: hidden;
+    }
+  }
+
+  .dt-result-row--track {
+    height: 10px;
+    margin-top: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #edf0f3;
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--dt-brand);
+      opacity: 0.45;
+    }
+  }
+
+  .dt-result-row.-lead {
+    .dt-result-row--label {
+      font-weight: 700;
+    }
+
+    .dt-result-row--track i {
+      opacity: 1;
+    }
+  }
+
+  // Free text.
+  .dt-result-open--title {
+    margin: 16px 0 8px;
+    color: #1b1f24;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .dt-result-quotes--list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dt-result-quote {
+    display: block;
+    margin: 0 0 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #f5f6f8;
+    color: #1b1f24;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+
+    &[hidden] {
+      display: none;
+    }
+
+    small {
+      display: block;
+      margin-bottom: 2px;
+      color: #5b6470;
+      font-size: 0.75rem;
+    }
+
+    span {
+      white-space: pre-line;
+    }
+  }
+
+  .dt-result-quotes--more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: color-mix(in srgb, var(--dt-brand) 85%, #000);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--dt-brand) 45%, transparent);
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--dt-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  // The map of a map question stands in the card like the rows of the others.
+  .dt-result-map {
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  // The window "Details": the large window of an answer (answers.scss), a step wider.
+  .dt-answer-view.dt-result-view {
+    max-width: 640px;
+  }
+
+  .dt-result-view--body {
+    padding: 16px 20px 22px;
+  }
+
+  .dt-result-view--note {
+    margin: 0 0 4px;
+    color: #5b6470;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .dt-result-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 14px;
+  }
+
+  .dt-result-tab {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid #c9cfd6;
+    border-radius: 999px;
+    background: #fff;
+    color: #1b1f24;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--dt-brand);
+    }
+
+    &[aria-selected="true"] {
+      border-color: var(--dt-brand);
+      background: var(--dt-brand);
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dt-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-result-panel {
+    &[hidden] {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dt-brand);
+      outline-offset: 4px;
+    }
+  }
+
+  // "Wer so gewählt hat": the blocks have no line of figures under their title.
+  .dt-result-sub--title + .dt-result-rows {
+    margin-top: 10px;
+  }
+
+  .dt-result-panel > .dt-result-sub:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .dt-result-panel--title {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 639px) {
+    .dt-result-card {
+      padding: 16px 16px 18px;
+    }
+
+    .dt-result-view--body {
+      padding: 14px 16px 20px;
+    }
+  }
+}
+
+// Feedback of 04.12.: one rhythm of 20px from the link back down to the sheet, and the
+// same corners on every card of the page.
+body.custom-new-design main.dt-poll {
+  // The welcome text of the client. The hint an admin sees for an empty block and the last
+  // paragraph of a text bring a margin of their own; the block alone sets the gap.
+  .common-page-description:has(> :not(:empty)) {
+    margin-bottom: 20px;
+  }
+
+  .common-page-description .content-block-empty-hint,
+  .common-page-description .custom-content-block > :last-child {
+    margin-bottom: 0;
+  }
+
+  // The card of a question: the corners and the line of the sheet above it.
+  .poll-question {
+    border-color: var(--dt-line, #dde1e6);
+    border-radius: 14px;
+  }
+}
+
+// Round 15 (feedback of 04.12.): what only the administration sees stands in the side
+// card, no longer loose between the sheet and the content: the switch that shows the
+// page to the public and the downloads. On a phone it is a card below the sheet.
+body.custom-new-design main.dt-poll {
+  .dt-poll-manage.-compact {
+    display: none;
+  }
+
+  .dt-poll-manage--part + .dt-poll-manage--part {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--dt-line, #dde1e6);
+  }
+
+  .dt-poll-manage--title {
+    margin: 0 0 10px;
+    color: var(--dt-muted, #5b6470);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  // The switch of the evaluation, in the colours of the page and set to the left.
+  .dt-poll-manage--switch {
+    display: block;
+    margin: 0;
+
+    .custom-switch {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: #1b1f24;
+
+      --custom-switch-track-off: #cbd2da;
+      --custom-switch-track-border: #9aa3ad;
+      --custom-switch-track-on: var(--dt-brand);
+      --custom-switch-focus-ring: color-mix(in srgb, var(--dt-brand) 35%, transparent);
+    }
+
+    .custom-switch--label {
+      color: #1b1f24;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+  }
+
+  .dt-poll-manage--note {
+    margin: 6px 0 0;
+    color: #5b6470;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .dt-poll-manage--downloads {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dt-poll-manage--download {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 32px;
+    color: color-mix(in srgb, var(--dt-brand) 85%, #000);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+
+    span:last-child {
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, var(--dt-brand) 45%, transparent);
+      text-underline-offset: 3px;
+    }
+
+    &:hover span:last-child {
+      text-decoration-color: currentcolor;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dt-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-poll-manage--icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--dt-brand) 12%, #fff);
+    font-size: 12px;
+  }
+
+  // "Nur für Sie sichtbar" at a tile follows the switch at once: the script of the
+  // evaluation sets and takes the class as it does for the tabs of the project.
+  .dt-poll-insights--flag[data-visibility-group]:not(.-hidden-from-public) {
+    display: none;
+  }
+
+  // The AI evaluation as long as there is none: a card like the others of the page,
+  // set to the left, with the sign of its tile.
+  .dt-poll-ai-start--card {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin: 0 0 16px;
+    padding: 18px 20px 20px;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 14px;
+    background: #fff;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .dt-poll-ai-start--icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--dt-brand) 12%, #fff);
+    color: color-mix(in srgb, var(--dt-brand) 85%, #000);
+    font-size: 17px;
+  }
+
+  .dt-poll-ai-start--body {
+    min-width: 0;
+  }
+
+  .dt-poll-ai-start--title {
+    margin: 0 0 4px;
+    color: #1b1f24;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .dt-poll-ai-start--text {
+    max-width: 34rem;
+    margin: 0;
+    color: #5b6470;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .dt-poll-ai-start--button {
+    margin: 14px 0 0;
+    padding-right: 20px;
+    padding-left: 20px;
+    border-radius: 999px;
+  }
+}
+
+@media (max-width: $small-tablet-viewport-start) {
+  body.custom-new-design main.dt-poll {
+    .dt-poll-manage.-compact {
+      display: block;
+      margin: 0 0 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--dt-line, #dde1e6);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .dt-poll-manage--download {
+      min-height: 44px;
+    }
+
+    .dt-poll-ai-start--card {
+      padding: 16px;
+    }
+  }
+}

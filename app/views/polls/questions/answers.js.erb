@@ -28,7 +28,17 @@ $("#poll-participation-confirmed-callout").remove();
   $("#<%= dom_id(@question) %>_answers").html("<%= j render Polls::Questions::AnswersComponent.new(@question, answer_updated: @answer_updated, open_answer_updated: @open_answer_updated) %>");
 <% end %>
 App.PollsCustom.showOpenAnswers();
+App.PollsCustom.growOpenAnswers();
+if (App.PollFeedback) App.PollFeedback.refresh();
 App.PollsCustom.formatVisibleRatingScalesAfterRepaint();
+
+<%# Where the citizen stands, in the side card and in the bar at the lower edge of a phone. %>
+$(".js-poll-progress").each(function() {
+  var compact = $(this).data("compact") === true;
+  $(this).replaceWith(compact ?
+    "<%= j render(Polls::ProgressComponent.new(poll: @question.poll, user: current_user, order_seed: poll_participant_order_seed, compact: true)) %>" :
+    "<%= j render(Polls::ProgressComponent.new(poll: @question.poll, user: current_user, order_seed: poll_participant_order_seed)) %>");
+});
 
 
 <% if @question_answer.present? && @question_answer.terminates_poll? %>

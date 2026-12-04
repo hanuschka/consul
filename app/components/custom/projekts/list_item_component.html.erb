@@ -31,22 +31,37 @@
     <% end %>
   <% end %>
 
-  <% if active_and_visible_projekt_phases.any? && projekt_option(projekt, "general.external_participation_link").blank? %>
+  <% if show_phase_kinds? %>
     <% c.with_additional_body_section do %>
+      <%# Marks, not links: the whole card leads to the project, where the phases stand. %>
       <div class="projekt-list-item--phases">
-        <% active_and_visible_projekt_phases.each do |phase| %>
-          <a
-           href="<%= projekt_phase_url_for(phase) %>"
-           class="projekt-phase-link <%= phase_icon_class(phase) %>"
-          >
-            <%= phase.title %>
-          </a>
-        <% end %>
+        <p class="projekt-list-item--phases-label"><%= t("custom.projekts.list_item.phases") %></p>
+        <ul class="resource-topics -phases">
+          <% shown_phase_kinds.each do |kind| %>
+            <li class="resource-topic">
+              <% if kind[:icon].present? %>
+                <i class="fas <%= kind[:icon] %>" aria-hidden="true"></i>
+              <% end %>
+              <span class="resource-topic--name"><%= kind[:name] %></span>
+            </li>
+          <% end %>
+          <% if more_phase_kinds.any? %>
+            <li class="resource-topic -more">
+              <span aria-hidden="true">+ <%= more_phase_kinds.size %></span>
+              <span class="dt-sr"><%= more_phase_kinds.pluck(:name).to_sentence %></span>
+            </li>
+          <% end %>
+        </ul>
       </div>
     <% end %>
   <% end %>
 
   <% c.with_footer_section do %>
-    <%= link_to(t("custom.projekts.index.to_projekt"), projekt_url, class: "button -grey", target: link_target, tabindex: "-1", data: { turbolinks: false }, aria: { hidden: true }) %>
+    <%# The title is the link of the card for keyboard and screen reader; this line says the
+        same to the eye and takes the click. %>
+    <%= link_to(projekt_url, class: "projekt-list-item--go", target: link_target, tabindex: "-1", data: { turbolinks: false }, aria: { hidden: true }) do %>
+      <span><%= t("custom.projekts.index.to_projekt") %></span>
+      <i class="fas <%= external? ? "fa-external-link-alt" : "fa-arrow-right" %>"></i>
+    <% end %>
   <% end %>
 <% end %>

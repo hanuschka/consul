@@ -48,7 +48,7 @@
       <button type="button" class="dt-comment-form--cancel js-comment-sheet-cancel">
         <%= t("custom.shared.comment_sheet.cancel") %>
       </button>
-      <%= f.submit comment_sheet_submit_text(parent_id),
+      <%= f.submit comment_sheet_submit_text(parent_id, commentable),
             class: "dt-comment-form--submit", id: "publish_comment_#{css_id}" %>
     </div>
   <% end %>

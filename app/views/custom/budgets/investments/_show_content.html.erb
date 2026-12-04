@@ -176,7 +176,7 @@
     <% end %>
     <% if can?(:destroy, @investment) %>
       <% aside.with_own_link(url: budget_investment_path(@investment.budget, @investment),
-                             text: t("custom.shared.detail.delete"), quiet: true,
+                             text: t("custom.shared.detail.delete"), icon: "fas fa-trash-alt", danger: true,
                              method: :delete, data: { confirm: t("custom.shared.detail.delete_confirmation") }) %>
     <% end %>
 

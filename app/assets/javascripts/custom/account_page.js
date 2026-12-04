@@ -1,7 +1,7 @@
 // "Mein Konto" answers what the citizen does: a switch says that it has saved (and jumps
 // back where it could not), a marked notification leaves its list and the numbers follow
 // (the views, the head of the account, the picture in the header), a picture that is being
-// uploaded shows it. Everything is also said to a screen reader in .js-account-live.
+// uploaded shows it and says at its own button that it is saved. Everything is also said to a screen reader in .js-account-live.
 (function() {
   "use strict";
 
@@ -187,9 +187,38 @@
 
       button.classList.toggle("-busy", busy);
       button.setAttribute("aria-busy", busy ? "true" : "false");
-      button.querySelector("i").className = busy ? "fas fa-spinner fa-spin" : "fas fa-camera";
+      button.querySelector("i").className = busy ? "fas fa-spinner fa-spin" : this.restingIcon(button);
 
       if (busy) this.announce(document.querySelector(".js-account-head").dataset.uploadingText);
+    },
+
+    restingIcon(button) {
+      return button.classList.contains("-saved") ? "fas fa-check" : "fas fa-camera";
+    },
+
+    // A saved picture answers where it was changed: its button shows a tick for a moment (the
+    // title picture with the word), then the camera again. Nothing covers the head.
+    pictureSaved(kind, text) {
+      const head = document.querySelector(".js-account-head");
+      const button = head && head.querySelector(kind === "background" ?
+        ".users-profile-banner--band-button" : ".users-profile-banner--avatar-edit-button");
+
+      this.announce(text);
+      if (!button) return;
+
+      const label = button.querySelector("span");
+
+      if (label && !button.dataset.accountLabel) button.dataset.accountLabel = label.textContent;
+      if (label) label.textContent = head.dataset.savedText;
+      button.classList.add("-saved");
+      button.querySelector("i").className = this.restingIcon(button);
+
+      clearTimeout(button.accountTimer);
+      button.accountTimer = setTimeout(() => {
+        button.classList.remove("-saved");
+        if (label) label.textContent = button.dataset.accountLabel;
+        if (!button.classList.contains("-busy")) button.querySelector("i").className = this.restingIcon(button);
+      }, STATUS_MS);
     },
 
     uploadFailed() {

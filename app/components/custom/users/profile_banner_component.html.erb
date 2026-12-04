@@ -1,5 +1,6 @@
 <%= tag.div class: "new-card users-profile-banner js-account-head",
-            data: { uploading_text: (t("custom.account.show.head.uploading") if own?) } do %>
+            data: { uploading_text: (t("custom.account.show.head.uploading") if own?),
+                    saved_text: (t("custom.account.show.feedback.saved") if own?) } do %>
   <div class="users-profile-banner--background-image">
     <% if own? %>
       <%= form_for @user, as: :account, remote: true, authenticity_token: true, url: account_path do |f| %>

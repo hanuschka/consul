@@ -30,6 +30,7 @@ class AccountController < ApplicationController
         format.js do
           @account_message = account_message
           @account_header_picture = account_header_picture
+          @account_saved_picture = account_saved_picture
           render
         end
       end
@@ -123,6 +124,17 @@ class AccountController < ApplicationController
         t("custom.account.show.feedback.avatar_removed")
       elsif changes[:image_attributes].present?
         t("custom.account.show.feedback.avatar_saved")
+      end
+    end
+
+    # A saved picture is answered at its own button in the head, not by a message above it.
+    def account_saved_picture
+      changes = params[:account] || {}
+
+      if changes[:background_image].present?
+        "background"
+      elsif changes[:image_attributes].present? && changes.dig(:image_attributes, :_destroy).to_s != "1"
+        "avatar"
       end
     end
 

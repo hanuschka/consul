@@ -296,7 +296,27 @@
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
       }
+
+      // "Gespeichert" is shown as a word on a phone too.
+      &.-saved {
+        width: auto;
+        padding: 0 14px;
+
+        span {
+          position: static;
+          width: auto;
+          height: auto;
+          overflow: visible;
+          clip: auto;
+        }
+      }
     }
+  }
+
+  // Just saved (account_page.js): a tick instead of the camera for a moment.
+  .users-profile-banner--band-button.-saved i,
+  .users-profile-banner--avatar-edit-button.-saved {
+    color: #1d5c12;
   }
 
   // The profile picture: a white disc with a camera, and one with a bin to take it away.

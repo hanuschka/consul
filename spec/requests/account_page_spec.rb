@@ -171,14 +171,23 @@ describe "Account page", type: :request do
         .to eq(I18n.t("custom.account.show.head.change_username"))
     end
 
-    it "is answered with a message once a new title picture is saved" do
+    it "is answered at the button itself once a new title picture is saved, without a message above it" do
       picture = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/clippy.jpg"), "image/jpeg")
 
       patch account_path, params: { account: { background_image: picture } }, xhr: true
 
       expect(response).to have_http_status(:ok)
       expect(user.reload.background_image).to be_attached
-      expect(response.body).to include(I18n.t("custom.account.show.feedback.background_saved"))
+      expect(response.body).to include(
+        %(App.AccountPage.pictureSaved("background", "#{I18n.t("custom.account.show.feedback.background_saved")}"))
+      )
+      expect(response.body).not_to include("toast")
+    end
+
+    it "carries the word the button shows then" do
+      get account_path
+
+      expect(page.at_css(".js-account-head")["data-saved-text"]).to eq I18n.t("custom.account.show.feedback.saved")
     end
 
     it "is answered with the new picture for the header once a new profile picture is saved" do
@@ -189,7 +198,10 @@ describe "Account page", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(user.reload.image).to be_attached
-      expect(response.body).to include(I18n.t("custom.account.show.feedback.avatar_saved"))
+      expect(response.body).to include(
+        %(App.AccountPage.pictureSaved("avatar", "#{I18n.t("custom.account.show.feedback.avatar_saved")}"))
+      )
+      expect(response.body).not_to include("toast")
       expect(response.body).to match(%r{App\.AccountPage\.showHeaderPicture\("<img alt=.+/representations/.+clippy\.jpg})
     end
 

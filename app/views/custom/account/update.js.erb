@@ -1,9 +1,12 @@
-<%# A changed picture of the head answers with a short message, a new profile picture also
-    changes the picture in the header; the switches answer in their own row. %>
+<%# A saved picture of the head is answered at its own button (account_page.js), so nothing
+    covers the head; a new profile picture also changes the picture in the header. Whatever
+    else is answered with a message comes as a toast; the switches answer in their own row. %>
 <% if @account_header_picture.present? %>
 App.AccountPage.showHeaderPicture("<%= j image_tag(@account_header_picture, alt: "") %>");
 <% end %>
-<% if @account_message.present? %>
+<% if @account_saved_picture.present? %>
+App.AccountPage.pictureSaved("<%= @account_saved_picture %>", "<%= j @account_message %>");
+<% elsif @account_message.present? %>
 (function() {
   var template = document.createElement("template");
 

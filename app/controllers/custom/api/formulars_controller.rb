@@ -26,6 +26,12 @@ class Api::FormularsController < Api::BaseController
 
   def create
     check_admin_access!
+
+    if @projekt_phase.formular.present?
+      render json: { data: { formular: FormularSerializer.new(@projekt_phase.formular).serialize } }, status: 200
+      return
+    end
+
     formular = Formular.new(formular_params)
     formular.projekt_phase = @projekt_phase
 

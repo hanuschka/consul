@@ -41,7 +41,7 @@ de:
       p1_html: "Es gab einen Versuch, sich mit Ihrer E-Mail-Adresse für unseren Newsletter anzumelden. Da Sie bereits ein Konto auf der Beteiligungsplattform haben, möchten wir Sie bitten, sich anzumelden und die Option zum Empfang des Newsletters in Ihren <a href=%{account_url}>Konto-Einstellungen</a> zu aktivieren."
     csv_download_ready:
       subject: Daten-Export
-      p1_html: 'Sie haben einen Export beantragt. Die Daten wurden exportiert und stehen zum Download bereit: <a href="%{download_url}">CSV herunterladen</a>'
+      p1_html: 'Sie haben einen Export beantragt. Die Daten wurden exportiert und stehen zum Download bereit: <a href="%{download_url}">CSV herunterladen</a>. Der Link ist 24 Stunden lang gültig, danach wird die Datei gelöscht.'
     file_ready:
       subject: Daten-Export
       p1_html: Sie haben einen Export beantragt. Die Daten wurden nun exportiert und sind im Anhang anbei.

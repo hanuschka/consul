@@ -54,7 +54,7 @@ RSpec.describe 'Polls API', type: :request, openapi_spec: 'v1/swagger.yaml' do
       consumes 'application/json'
       produces 'application/json'
       security [bearer_auth: []]
-      description "Create a new poll within a voting phase. Polls enable structured voting on community decisions. Each poll must have a name and can optionally include summary, description, and scheduling information (starts_at and ends_at). #{ApiAccessRequirements::ADMIN_REQUIRED}"
+      description "Create the poll of a voting phase that has none. A voting phase creates its own poll, so for such a phase this returns 422; get its poll with GET /api/projekt_phases/{id}/polls and change it with PATCH /api/polls/{id}, and add questions with POST /api/polls/{id}/questions. Polls enable structured voting on community decisions. Each poll must have a name and can optionally include summary, description, and scheduling information (starts_at and ends_at). #{ApiAccessRequirements::ADMIN_REQUIRED}"
 
       parameter name: :poll, in: :body, description: 'Poll creation payload', schema: {
         type: :object,
@@ -69,7 +69,9 @@ RSpec.describe 'Polls API', type: :request, openapi_spec: 'v1/swagger.yaml' do
 
       response '201', 'poll created' do
         let(:projekt) { Projekt.create!(name: 'Projekt') }
-        let(:voting_phase) { projekt.projekt_phases.create!(type: 'ProjektPhase::VotingPhase', active: true) }
+        let(:voting_phase) do
+          projekt.projekt_phases.create!(type: 'ProjektPhase::VotingPhase', active: true).tap { |phase| phase.reload.polls.destroy_all }
+        end
         let(:projekt_phase_id) { voting_phase.id }
         let(:poll) do
           {
@@ -98,9 +100,11 @@ RSpec.describe 'Polls API', type: :request, openapi_spec: 'v1/swagger.yaml' do
         run_test!
       end
 
-      response '422', 'invalid request' do
+      response '422', 'invalid request, or the voting phase already has a poll' do
         let(:projekt) { Projekt.create!(name: 'Projekt') }
-        let(:voting_phase) { projekt.projekt_phases.create!(type: 'ProjektPhase::VotingPhase', active: true) }
+        let(:voting_phase) do
+          projekt.projekt_phases.create!(type: 'ProjektPhase::VotingPhase', active: true).tap { |phase| phase.reload.polls.destroy_all }
+        end
         let(:projekt_phase_id) { voting_phase.id }
         let(:poll) do
           { poll: { starts_at: 'invalid' } }
@@ -124,6 +128,27 @@ RSpec.describe 'Polls API', type: :request, openapi_spec: 'v1/swagger.yaml' do
                }
 
         run_test!
+      end
+
+      response '422', 'invalid request, or the voting phase already has a poll' do
+        let(:projekt) { Projekt.create!(name: 'Projekt') }
+        let(:voting_phase) { projekt.projekt_phases.create!(type: 'ProjektPhase::VotingPhase', active: true) }
+        let(:projekt_phase_id) { voting_phase.id }
+        let(:poll) { { poll: { name: 'Second poll' } } }
+
+        schema type: :object,
+               properties: {
+                 error: {
+                   type: :object,
+                   properties: {
+                     messages: { type: :array, items: { type: :string } }
+                   }
+                 }
+               }
+
+        run_test! do
+          expect(Poll.where(projekt_phase_id: voting_phase.id).count).to eq 1
+        end
       end
 
       response '403', 'forbidden - admin access required' do

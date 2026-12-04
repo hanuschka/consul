@@ -78,7 +78,11 @@ describe CsvJobs::AddUsersToIndividualGroupValues do
     expect(group_value.reload.auto_join_emails).to be_empty
   end
 
-  it "fails for an unknown group value" do
+  it "fails for an unknown group value and still deletes the file" do
+    write_csv("neu@example.org")
+
     expect { described_class.perform_now(admin.id, 0, csv_path) }.to raise_error(ActiveRecord::RecordNotFound)
+
+    expect(File.exist?(csv_path)).to be false
   end
 end

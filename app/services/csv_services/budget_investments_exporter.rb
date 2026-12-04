@@ -62,7 +62,7 @@ module CsvServices
           investment.price_first_year,
           investment.duration,
           investment.valuator_explanation,
-          investment.author.username,
+          sanitize_for_csv(investment.author.username),
           investment.comments_count,
           investment.total_votes.to_s,
           investment.total_ballot_votes.to_s,

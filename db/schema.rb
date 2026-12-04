@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_12_02_090000) do
+ActiveRecord::Schema.define(version: 2026_12_04_124514) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
@@ -391,6 +391,7 @@ ActiveRecord::Schema.define(version: 2026_12_02_090000) do
     t.boolean "physical", default: false
     t.integer "poll_ballot_id"
     t.boolean "conditional", default: false
+    t.index ["budget_id"], name: "index_budget_ballots_on_budget_id"
   end
 
   create_table "budget_content_blocks", id: :serial, force: :cascade do |t|

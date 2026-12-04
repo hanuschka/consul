@@ -88,6 +88,30 @@ describe "Adm formular follow-up letters", type: :request do
 
       expect(letter.reload.recipients.map(&:formular_answer)).to eq [ben]
     end
+
+    context "as a projekt manager with manage on the projekt" do
+      let(:actor) { manager_user(:manage) }
+      let(:other_formular) { create(:formular_phase).formular }
+      let!(:outsider) do
+        field = other_formular.formular_fields.create!(name: "E-Mail", kind: "email", email_for_confirmation: "1")
+        other_formular.formular_answers.create!(answers: { field.key => "outsider@consul.dev" })
+      end
+
+      it "refuses answers of another formular as recipients, also sent along by hand" do
+        update_letter(formular_answer_ids: [anna.id, outsider.id])
+
+        expect(letter.reload.recipients.map(&:formular_answer)).to eq [anna]
+        expect { send_letter(letter) }.to change { ActionMailer::Base.deliveries.size }.by(1)
+        expect(ActionMailer::Base.deliveries.last.to).to eq ["anna@consul.dev"]
+      end
+
+      it "saves the chosen answers of the letter's own formular and mails them" do
+        update_letter(formular_answer_ids: [anna.id, ben.id])
+
+        expect(letter.reload.recipients.map(&:formular_answer)).to match_array [anna, ben]
+        expect { send_letter(letter) }.to change { ActionMailer::Base.deliveries.size }.by(2)
+      end
+    end
   end
 
   describe "sending a letter" do

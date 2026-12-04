@@ -39,7 +39,7 @@ en:
       p1_html: "There was an attempt to sign up for our newsletter using your email address. Since you already have an account on the participation platform, we would like to ask you to log in and activate the option to receive the newsletter in your <a href=%{account_url}>Account Settings</a>."
     csv_download_ready:
       subject: Data Export
-      p1_html: 'You have requested an export. The data has been exported and is ready for download: <a href="%{download_url}">Download CSV</a>'
+      p1_html: 'You have requested an export. The data has been exported and is ready for download: <a href="%{download_url}">Download CSV</a>. The link is valid for 24 hours, after which the file is deleted.'
     file_ready:
       subject: Data-Export
       p1_html: You have requested an export. The data has now been exported and is attached.

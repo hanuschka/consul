@@ -21,20 +21,10 @@
         <%# On a phone the side column is left out; the number and the links stand here. %>
         <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "results") %>
 
+        <%# The switch for the public and the downloads: in the side card, on a phone here. %>
+        <%= render Polls::ManageComponent.new(poll: @poll, current: "results", compact: true) %>
+
         <% results_public = @projekt_phase.evaluation_tab_publicly_visible?("stats") %>
-
-        <% if can?(:csv_answers_votes, @poll) || poll_evaluation_admin?(@poll) %>
-          <div class="projekt-footer-evaluation__toolbar polls-results-toolbar js-studio-hide-on-preview">
-            <% if can? :csv_answers_votes, @poll %>
-              <%= render "polls/results_export_dropdown" %>
-            <% end %>
-
-            <% if poll_evaluation_admin?(@poll) %>
-              <%= render "pages/projekt_footer_new/tab_visibility_toggle",
-                tab: "stats", checked: results_public %>
-            <% end %>
-          </div>
-        <% end %>
 
         <% if @results_phase.present? %>
           <div

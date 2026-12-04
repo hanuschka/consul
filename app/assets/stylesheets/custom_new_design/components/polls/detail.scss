@@ -1251,3 +1251,189 @@ body.custom-new-design main.dt-poll {
     border-radius: 14px;
   }
 }
+
+// Round 15 (feedback of 04.12.): what only the administration sees stands in the side
+// card, no longer loose between the sheet and the content: the switch that shows the
+// page to the public and the downloads. On a phone it is a card below the sheet.
+body.custom-new-design main.dt-poll {
+  .dt-poll-manage.-compact {
+    display: none;
+  }
+
+  .dt-poll-manage--part + .dt-poll-manage--part {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--dt-line, #dde1e6);
+  }
+
+  .dt-poll-manage--title {
+    margin: 0 0 10px;
+    color: var(--dt-muted, #5b6470);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  // The switch of the evaluation, in the colours of the page and set to the left.
+  .dt-poll-manage--switch {
+    display: block;
+    margin: 0;
+
+    .custom-switch {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: #1b1f24;
+
+      --custom-switch-track-off: #cbd2da;
+      --custom-switch-track-border: #9aa3ad;
+      --custom-switch-track-on: var(--dt-brand);
+      --custom-switch-focus-ring: color-mix(in srgb, var(--dt-brand) 35%, transparent);
+    }
+
+    .custom-switch--label {
+      color: #1b1f24;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+  }
+
+  .dt-poll-manage--note {
+    margin: 6px 0 0;
+    color: #5b6470;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .dt-poll-manage--downloads {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dt-poll-manage--download {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 32px;
+    color: color-mix(in srgb, var(--dt-brand) 85%, #000);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+
+    span:last-child {
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, var(--dt-brand) 45%, transparent);
+      text-underline-offset: 3px;
+    }
+
+    &:hover span:last-child {
+      text-decoration-color: currentcolor;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dt-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-poll-manage--icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--dt-brand) 12%, #fff);
+    font-size: 12px;
+  }
+
+  // "Nur für Sie sichtbar" at a tile follows the switch at once: the script of the
+  // evaluation sets and takes the class as it does for the tabs of the project.
+  .dt-poll-insights--flag[data-visibility-group]:not(.-hidden-from-public) {
+    display: none;
+  }
+
+  // The AI evaluation as long as there is none: a card like the others of the page,
+  // set to the left, with the sign of its tile.
+  .dt-poll-ai-start--card {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin: 0 0 16px;
+    padding: 18px 20px 20px;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 14px;
+    background: #fff;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .dt-poll-ai-start--icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--dt-brand) 12%, #fff);
+    color: color-mix(in srgb, var(--dt-brand) 85%, #000);
+    font-size: 17px;
+  }
+
+  .dt-poll-ai-start--body {
+    min-width: 0;
+  }
+
+  .dt-poll-ai-start--title {
+    margin: 0 0 4px;
+    color: #1b1f24;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .dt-poll-ai-start--text {
+    max-width: 34rem;
+    margin: 0;
+    color: #5b6470;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .dt-poll-ai-start--button {
+    margin: 14px 0 0;
+    padding-right: 20px;
+    padding-left: 20px;
+    border-radius: 999px;
+  }
+}
+
+@media (max-width: $small-tablet-viewport-start) {
+  body.custom-new-design main.dt-poll {
+    .dt-poll-manage.-compact {
+      display: block;
+      margin: 0 0 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--dt-line, #dde1e6);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .dt-poll-manage--download {
+      min-height: 44px;
+    }
+
+    .dt-poll-ai-start--card {
+      padding: 16px;
+    }
+  }
+}

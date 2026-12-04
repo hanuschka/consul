@@ -7,7 +7,7 @@
   <% end %>
 
   <% if links.any? || extra.present? %>
-    <ul class="dt-poll-insights--links">
+    <ul class="dt-poll-insights--links js-poll-subnav">
       <% links.each do |link| %>
         <li>
           <%= link_to link.path,
@@ -22,7 +22,10 @@
               <% elsif !compact %>
                 <span class="dt-poll-insights--sub"><%= t("custom.polls.detail.insights.#{link.key}_text") %></span>
               <% end %>
-              <% if link.hidden %>
+              <% if link.group %>
+                <span class="dt-poll-insights--flag <%= "-hidden-from-public js-studio-hide-on-preview" if link.hidden %>"
+                      data-visibility-group="<%= link.group %>"><%= t("custom.polls.detail.insights.not_public") %></span>
+              <% elsif link.hidden %>
                 <span class="dt-poll-insights--flag"><%= t("custom.polls.detail.insights.not_public") %></span>
               <% end %>
             </span>

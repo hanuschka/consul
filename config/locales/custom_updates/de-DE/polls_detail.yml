@@ -119,6 +119,24 @@ de:
             answers: Wie sie sonst geantwortet haben
             people: Wer so gewählt hat
             none: Zu dieser Antwort liegen keine weiteren Angaben vor.
+        manage:
+          title: Verwaltung
+          public:
+            stats: Statistik öffentlich zeigen
+            interim: Zwischenstand öffentlich zeigen
+            results: Ergebnis öffentlich zeigen
+          public_note: Ausgeschaltet sehen diese Seite nur Sie und Ihr Team.
+          downloads:
+            title: Herunterladen
+            votes: Abstimmungsergebnisse
+            answers: Einzelantworten
+            pdf: PDF-Report erstellen
+        ai_start:
+          title: Noch keine KI-Auswertung
+          text: Die KI fasst die Antworten zusammen und ordnet sie nach Themen. Das kann einige Minuten dauern.
+          button: KI-Auswertung erstellen
+          working_title: Die Auswertung wird erstellt
+          working_text: Das kann einige Minuten dauern. Die Seite lädt sich danach selbst neu.
         stamp_interim: "Zwischenstand vom %{date}, %{time} Uhr. Bis zum Ende kann sich das noch ändern."
         stamp_stats: "Stand vom %{date}, %{time} Uhr."
         stats:

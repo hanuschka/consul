@@ -3,7 +3,9 @@
 # it; those who evaluate also see what is not yet public, marked as such. On those pages
 # (current) the poll itself leads the list and the page shown is marked.
 class Polls::InsightsComponent < ApplicationComponent
-  Link = Struct.new(:page, :key, :icon, :path, :hidden, :data, keyword_init: true)
+  # group: the tab of the evaluation whose switch releases the page. With it the mark
+  # "Nur für Sie sichtbar" follows the switch at once (studio/Evaluation/base.js).
+  Link = Struct.new(:page, :key, :icon, :path, :hidden, :group, :data, keyword_init: true)
   delegate :can?, :poll_ai_analysis_visible?, :poll_evaluation_admin?, to: :helpers
   attr_reader :poll, :compact, :current, :links_only, :extra
 
@@ -39,13 +41,13 @@ class Polls::InsightsComponent < ApplicationComponent
 
       if can?(:stats, poll)
         list << Link.new(page: "stats", key: "stats", icon: "chart-pie", path: stats_poll_path(id: poll.id),
-                         hidden: hidden?("poll_stats"), data: {})
+                         hidden: hidden?("poll_stats"), group: group("poll_stats"), data: {})
       end
 
       if can?(:results, poll)
         list << Link.new(page: "results", key: poll.expired? ? "results" : "interim", icon: "chart-bar",
                          path: results_poll_path(id: poll.id), hidden: hidden?("stats"),
-                         data: { turbolinks: false })
+                         group: group("stats"), data: { turbolinks: false })
       end
 
       if poll_ai_analysis_visible?(poll) && Ai::Settings.ai_available?
@@ -67,5 +69,10 @@ class Polls::InsightsComponent < ApplicationComponent
 
     def hidden?(tab)
       poll_evaluation_admin?(poll) && !phase.evaluation_tab_publicly_visible?(tab)
+    end
+
+    # Only those who can flip the switch need the mark to follow it.
+    def group(tab)
+      tab if poll_evaluation_admin?(poll)
     end
 end

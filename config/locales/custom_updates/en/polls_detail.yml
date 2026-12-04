@@ -119,6 +119,24 @@ en:
             answers: How they answered elsewhere
             people: Who chose this
             none: There is nothing more to show for this answer.
+        manage:
+          title: Administration
+          public:
+            stats: Show the statistics to the public
+            interim: Show the standing so far to the public
+            results: Show the result to the public
+          public_note: While this is off, only you and your team see this page.
+          downloads:
+            title: Download
+            votes: Poll results
+            answers: Individual answers
+            pdf: Create PDF report
+        ai_start:
+          title: No AI evaluation yet
+          text: The AI summarises the answers and sorts them by topic. This can take a few minutes.
+          button: Create AI evaluation
+          working_title: The evaluation is being created
+          working_text: This can take a few minutes. The page will reload by itself.
         stamp_interim: "Standing as of %{date}, %{time}. It may still change until the end."
         stamp_stats: "As of %{date}, %{time}."
         stats:

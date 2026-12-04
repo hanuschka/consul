@@ -315,16 +315,18 @@
       this.navbarWidthObserver.observe(observedElement);
     },
 
-    // The arrow of a menu entry written in a content block is a div with a label (the pattern
-    // the help for content blocks gives). A label needs a role: the arrow gets the role and the
-    // state the arrows of the platform bring as buttons.
+    // The arrow of a menu entry written in a content block. Saving a content block drops the
+    // state of the arrow, so the page sets it. The help for content blocks gives the arrow as a
+    // button; older blocks carry a div with a label, which needs the role and the tab stop of one.
     prepareContentBlockToggles: function() {
-      $(".js-toggle-mobile-flyout-item").not("button").each(function() {
+      $(".js-toggle-mobile-flyout-item").each(function() {
         var $arrow = $(this);
         var open = $arrow.closest("li.nav-element").attr("aria-expanded") === "true";
 
-        $arrow.attr("role", "button");
-        if (!$arrow.attr("tabindex")) { $arrow.attr("tabindex", "0"); }
+        if (!$arrow.is("button")) {
+          $arrow.attr("role", "button");
+          if (!$arrow.attr("tabindex")) { $arrow.attr("tabindex", "0"); }
+        }
         if (!$arrow.attr("aria-expanded")) { $arrow.attr("aria-expanded", String(open)); }
       });
     },

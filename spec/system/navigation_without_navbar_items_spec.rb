@@ -136,4 +136,39 @@ describe "Main menu without navbar items", type: :system do
       expect(arrow[:"aria-expanded"]).to eq "false"
     end
   end
+
+  # The pattern of the help today: the arrow is a button. Saving a content block drops its state,
+  # so the page sets it.
+  it "announces the state of an arrow written as a button in a content block" do
+    SiteCustomization::ContentBlock.create!(
+      name: "subnavigation_left_mobile",
+      locale: SiteCustomization::ContentBlock.canonical_locale,
+      body: <<~HTML
+        <li class="nav-element top-level-item js-access-top-level-menu js-prevent-key-scroll">
+          <div class="flyout-item-name projekt-name">Your contributions</div>
+          <button type="button" class="nav-toggle-arrow js-toggle-mobile-flyout-item"
+                  aria-label="Show your contributions"></button>
+          <ul class="nav-flyout-block">
+            <li class="nav-element flyout-item"><a href="/proposals">All proposals</a></li>
+          </ul>
+        </li>
+      HTML
+    )
+    page.driver.browser.manage.window.resize_to(390, 844)
+
+    visit proposals_path
+    find(".js-toggle-mobile-menu").click
+
+    within("#responsive-menu") do
+      arrow = find("li.top-level-item > button.js-toggle-mobile-flyout-item[aria-label='Show your contributions']")
+
+      expect(arrow[:"aria-expanded"]).to eq "false"
+      expect(arrow[:role]).to be_blank
+
+      arrow.click
+
+      expect(page).to have_link "All proposals"
+      expect(arrow[:"aria-expanded"]).to eq "true"
+    end
+  end
 end

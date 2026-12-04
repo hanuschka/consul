@@ -206,7 +206,8 @@ describe "The detail page of a proposal" do
 
     main = detail_page
 
-    expect(main).to have_css(".dt-detail-action > .dt-detail-support + .dt-detail-share .ssb-icon", minimum: 3)
+    # Between the two stands who can take part, where the phase says so.
+    expect(main).to have_css(".dt-detail-action > .dt-detail-support ~ .dt-detail-share .ssb-icon", minimum: 3)
     expect(main).to have_css(".dt-detail-share--title", text: I18n.t("proposals.show.share"))
   end
 

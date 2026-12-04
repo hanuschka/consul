@@ -23,6 +23,24 @@ body.custom-new-design .home-tile {
   }
 }
 
+// A row to page through is as wide as all its cards. The column around it may still get
+// narrower than that, otherwise it pushes the sidebar out of a tablet's screen.
+body.custom-new-design .flex-layout > .main-column:has(.home-tile) {
+  min-width: 0;
+}
+
+// Up to a small tablet the sidebar shows its cards folded and over the full width
+// (_sidebar.scss). From there on the two columns stand below each other, not as two halves.
+body.custom-new-design .flex-layout:has(> .home-sidebar) {
+  @media (max-width: $medium-tablet-viewport-start) {
+    flex-direction: column;
+
+    > .main-column {
+      margin-right: auto;
+    }
+  }
+}
+
 // After a content block of the platform a tile keeps the same distance as after a tile.
 body.custom-new-design .custom-content-block-body + .home-tile,
 body.custom-new-design .custom-content-block-wrapper + .home-tile,
@@ -96,10 +114,65 @@ body.custom-new-design .home-tile--side {
     font-size: 16px;
   }
 
-  .resources-list--filter ul,
-  .resources-list--filter-title {
+  .resources-list--filter ul {
     margin-top: 0;
     margin-bottom: 0;
+  }
+
+  // The filter is a round button with a funnel, the same form as the sorting of the
+  // comments (comment_sheet.scss). The funnel says what the label said; the button keeps
+  // "Filter by" as its name for screen readers (aria-label of the toggle).
+  .resources-list--filter-title {
+    display: none;
+  }
+
+  .dropdown-select-container {
+    --dropdown-toggle-bg: #fff;
+    --dropdown-toggle-bg-hover: color-mix(in srgb, #{$home-tile-focus} 7%, #fff);
+    --dropdown-toggle-border: 1.5px solid #d5dae0;
+    --dropdown-toggle-radius: 999px;
+    --dropdown-toggle-padding: 0 32px 0 36px;
+    --dropdown-toggle-color: #{$home-tile-ink};
+
+    margin: 0;
+
+    // The mixins for icons are not loaded in this sheet; the funnel comes straight from
+    // the icon font.
+    &::before {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      z-index: 1;
+      margin: 0;
+      font-family: "Font Awesome 5 Free";
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+      content: "\f0b0";
+      color: $home-tile-muted;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+  }
+
+  // The new design strips ground and frame from every such button; this one keeps them.
+  .dropdown-select-container .dropdown-select-menu-toggle {
+    min-height: 40px;
+    background: var(--dropdown-toggle-bg);
+    border: var(--dropdown-toggle-border);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+
+    &:hover {
+      background: var(--dropdown-toggle-bg-hover);
+      border-color: $home-tile-focus;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $home-tile-focus;
+      outline-offset: 2px;
+    }
   }
 
   // Narrow, with a filter: the heading takes the first line, filter and link share the second.
@@ -112,10 +185,6 @@ body.custom-new-design .home-tile--side {
 
   @media (max-width: 639px) {
     gap: 8px 10px;
-
-    .resources-list--filter-title {
-      margin-right: 6px;
-    }
   }
 }
 
@@ -308,6 +377,9 @@ body.custom-new-design .home-event--title {
   line-height: 1.3;
 
   a {
+    // A block of its own so that the link is at least 24px high.
+    display: inline-block;
+    padding: 1px 0;
     color: inherit;
     text-decoration: none;
 

@@ -313,8 +313,17 @@
 
       $("body").on("keydown", ".js-toggle-mobile-menu", App.ResponsiveMenu.handleToggleKey);
 
-      $("body").on("click", ".js-toggle-mobile-menu", function() {
+      $("body").on("click", ".js-toggle-mobile-menu", function(event) {
         var $button = $(this);
+
+        // Foundation's ResponsiveToggle only listens on the small icon inside the button.
+        // A tap on the rest of the button, and any tap while the menu is open (the icon is
+        // hidden behind the cross then), is handed on to it.
+        if (!$(event.target).closest("[data-toggle]").length) {
+          $button.find("[data-toggle]").trigger("click");
+          return;
+        }
+
         setTimeout(function() {
           var menuVisible = $('#responsive-menu').is(':visible');
           $button.attr('aria-expanded', String(menuVisible));

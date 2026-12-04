@@ -54,7 +54,8 @@ body.custom-new-design .home-sidebar {
     height: 38px;
     background: color-mix(in srgb, #{$home-sidebar-brand} 14%, #fff);
     border: 2px solid #fff;
-    color: $home-sidebar-brand;
+    // Ink, not the brand colour: on its own tint a brand colour stays below 4.5:1.
+    color: $home-sidebar-ink;
     font-size: 15px;
     font-weight: 700;
     text-decoration: none;
@@ -75,7 +76,10 @@ body.custom-new-design .home-sidebar {
     position: relative;
     top: auto;
     left: -30px;
+    display: inline-flex;
+    align-items: center;
     height: auto;
+    min-height: 24px;
     color: $home-sidebar-ink;
     font-size: 15px;
     font-weight: 600;

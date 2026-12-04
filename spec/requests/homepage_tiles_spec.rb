@@ -68,4 +68,21 @@ describe "Homepage tiles and sidebar", type: :request do
       expect(page).to have_css(".home-newsletter-switch--label[aria-hidden='true']", text: label)
     end
   end
+
+  describe "the information card" do
+    it "stands once, in the sidebar, which a phone shows below the main column" do
+      create(:site_customization_content_block,
+             name: "custom", key: "home_page_sidebar",
+             locale: SiteCustomization::ContentBlock.canonical_locale, body: "<p>Rathaus, Zimmer 12</p>")
+
+      get root_path
+
+      page = Capybara.string(response.body)
+
+      expect(page).to have_css("#home_page_sidebar", count: 1)
+      expect(page).to have_css("aside.home-sidebar .sidebar-card #home_page_sidebar", text: "Rathaus, Zimmer 12")
+      expect(page).not_to have_css(".main-column #home_page_sidebar")
+      expect(page).not_to have_css("aside.home-sidebar .hide-on-small-tablet #home_page_sidebar")
+    end
+  end
 end

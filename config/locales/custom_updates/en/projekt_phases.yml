@@ -64,9 +64,9 @@ en:
       proposal_navigation:
         back_to_detail_view: Activate browse mode
         back_to_overview: Back to overview
-        next: "Weiter"
+        next: "Next"
         back: "Back"
-        first: "Erster Vorschlag"
+        first: "First proposal"
       cta:
         title: Participation
         voting_phase: Take part in the poll
@@ -156,6 +156,7 @@ en:
             guest_not_logged_in: "To continue you must %{sign_in} or %{sign_up} or %{guest_sign_in}."
             not_logged_in: "To continue, you must %{sign_in} or %{sign_up}."
             not_verified: "To continue, please %{verify}."
+            missing_user_data: "To continue, please add %{enter_missing_user_data}."
             organization: Organizations are not allowed to create content.
             only_citizens: 'Participation is limited to citizens of the city. Please <a href="/verification">update your data</a> if it''s out of date.'
             only_specific_geozones: "Participation is limited to citizens from the following areas: %{geozones}."

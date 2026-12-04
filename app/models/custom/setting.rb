@@ -13,6 +13,8 @@ class Setting < ApplicationRecord
 
   attr_accessor :form_field_disabled, :dependent_setting_ids, :dependent_setting_action
 
+  audited only: :value, on: :update
+
   validate :validate_whatsapp_template_name
   validate :validate_whatsapp_template_language
   validate :validate_whatsapp_address_form
@@ -268,6 +270,13 @@ class Setting < ApplicationRecord
         "municipal_plans.officers_see_all": false,
         "municipal_plans.auto_archive": false,
         "municipal_plans.procedure_steps": false,
+        "municipal_plans.default_view": "list",
+        "process.offers": false,
+        "offers.reminder_interval": "off",
+        "offers.images": "active",
+        "offers.feature_name": nil,
+        "offers.map_collapsed": nil,
+        "offers.default_view": "tiles",
         "process.ideas": false,
         "proposals.successful_proposal_id": nil,
         "proposals.poll_short_title": nil,
@@ -311,6 +320,7 @@ class Setting < ApplicationRecord
         "direct_message_max_per_day": 3,
         "mailer_from_deficiency_report_address": "noreply@consul.dev",
         "moderation.reports_notification_email": nil,
+        "accessibility_report.recipient_email": nil,
         "min_age_to_participate": 16,
         "hot_score_period_in_days": 31,
         "related_content_score_threshold": -0.3,
@@ -483,6 +493,9 @@ class Setting < ApplicationRecord
         "adm.municipal_plans.intro_text": nil,
         "adm.municipal_plans.notice_message": nil,
         "adm.municipal_plans.notice_active": nil,
+        "adm.offers.intro_text": nil,
+        "adm.offers.notice_message": nil,
+        "adm.offers.notice_active": nil,
         "adm.projekts.intro_text": nil,
         "adm.projekts.notice_message": nil,
         "adm.projekts.notice_active": nil,

@@ -49,6 +49,8 @@ de:
           form:
             allow_attached_image: Titelbild
             allow_attached_image_description: Ermöglicht es den Bürger*innen ein Titelbild hinzuzufügen.
+            allow_cover_video: Titelvideo
+            allow_cover_video_description: Ermöglicht es den Bürger*innen, ein eigenes Video als Titelvideo hochzuladen.
             enable_summary: "\"Zusammenfassung\" anzeigen"
             enable_summary_description: "Zeigt das Feld \"Zusammenfassung\" in den Vorschlägen an"
             labels: Labels
@@ -271,6 +273,8 @@ de:
           general:
             users_can_create_pins: Pins setzen
             users_can_create_pins_description: Nutzer können Pins erstellen 
+            users_can_add_pin_short_text: Kurztext zum Pin
+            users_can_add_pin_short_text_description: Bürger können zu ihrem Pin einen Kurztext schreiben (höchstens 150 Zeichen)
         option:
           general:
             max_number_of_pins_per_user: Maximale Anzahl an Pins pro Nutzer

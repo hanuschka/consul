@@ -22,6 +22,8 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
   end
 
   def call
+    refresh_precomputed_phase_stats
+
     run do |base|
       next {} if base.blank?
 
@@ -30,6 +32,8 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
   end
 
   def regenerate_regular_stats
+    refresh_precomputed_phase_stats
+
     run do |base|
       next existing_data if base.blank?
 
@@ -40,6 +44,7 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
   def refresh_regular_stats
     return if !supported_phase_type?
 
+    refresh_precomputed_phase_stats
     base = aggregate_phase_stats
     return if base.blank?
 
@@ -97,8 +102,6 @@ class ProjektEvaluations::GeneratePhaseEvaluation < ApplicationService
   end
 
   def build_regular_data(base)
-    refresh_precomputed_phase_stats
-
     base.merge(
       full_stats: ProjektPhaseStats::FullStatsCollector.call(@projekt_phase),
       regular_generated_at: Time.current.iso8601

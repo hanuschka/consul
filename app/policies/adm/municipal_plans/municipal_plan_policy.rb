@@ -1,4 +1,6 @@
 class Adm::MunicipalPlans::MunicipalPlanPolicy < ApplicationPolicy
+  include Adm::MunicipalPlans::Concerns::MunicipalPlanManageable
+
   def self.officers_see_all?
     Setting["municipal_plans.officers_see_all"].present?
   end
@@ -8,7 +10,7 @@ class Adm::MunicipalPlans::MunicipalPlanPolicy < ApplicationPolicy
   end
 
   def show?
-    return true if @user&.administrator?
+    return true if municipal_plan_manager?
     return false unless @user&.municipal_plan_officer?
     return true if self.class.officers_see_all?
 
@@ -32,7 +34,7 @@ class Adm::MunicipalPlans::MunicipalPlanPolicy < ApplicationPolicy
   end
 
   def update?
-    return true if @user&.administrator?
+    return true if municipal_plan_manager?
     return false unless @user&.municipal_plan_officer?
 
     assigned_officer?
@@ -43,7 +45,7 @@ class Adm::MunicipalPlans::MunicipalPlanPolicy < ApplicationPolicy
   end
 
   def destroy?
-    @user&.administrator?
+    municipal_plan_manager?
   end
 
   # Handing a Vorhaben in is part of editing it; releasing it never is.
@@ -64,12 +66,12 @@ class Adm::MunicipalPlans::MunicipalPlanPolicy < ApplicationPolicy
   end
 
   def release?
-    @user&.administrator?
+    municipal_plan_manager?
   end
 
   def discard?
     return false unless @record.is_a?(MunicipalPlan) && @record.working_copy?
-    return true if @user&.administrator?
+    return true if municipal_plan_manager?
 
     update? && !@record.submitted_for_release?
   end
@@ -83,7 +85,7 @@ class Adm::MunicipalPlans::MunicipalPlanPolicy < ApplicationPolicy
 
   # Renumbering the list only makes sense for someone who sees all of it.
   def reorder?
-    return true if @user&.administrator?
+    return true if municipal_plan_manager?
     return false unless @user&.municipal_plan_officer?
 
     self.class.officers_see_all?
@@ -91,7 +93,7 @@ class Adm::MunicipalPlans::MunicipalPlanPolicy < ApplicationPolicy
 
   class Scope < Scope
     def resolve
-      return scope.all if user&.administrator?
+      return scope.all if user&.administrator? || user&.municipal_plan_manager?
       return scope.none unless user&.municipal_plan_officer?
       return scope.all if Adm::MunicipalPlans::MunicipalPlanPolicy.officers_see_all?
 

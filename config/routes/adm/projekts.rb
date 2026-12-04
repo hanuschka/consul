@@ -179,6 +179,7 @@ namespace :adm do
         post :send_notifications, on: :collection
       end
       resources :projekt_point_of_interest_categories, except: %i[index show]
+      resources :projekt_point_of_interest_pins, only: %i[new create edit update]
       resources :milestones, controller: "milestones/phases", except: %i[index show]
       resources :progress_bars, controller: "progress_bars/phases", except: %i[index show]
       resources :legislation_draft_versions, except: %i[index show] do
@@ -259,6 +260,7 @@ namespace :adm do
         member do
           get :similar_contributions
           delete :exclude_similar_contribution
+          delete :cover_video, action: :destroy_cover_video
           patch :toggle_admin_accepted
           patch :update_official_answer
           put :hide
@@ -280,6 +282,7 @@ namespace :adm do
         member do
           put :calculate_winners
           put :recalculate_winners
+          put :resolve_tie
         end
       end
       resources :poll_question_imports, only: %i[index new create show destroy] do
@@ -409,6 +412,7 @@ namespace :adm do
       patch :update_default_phase, on: :member
       patch :update_image, on: :member
       patch :update_image_ai_generated, on: :member
+      patch :update_image_credits, on: :member
       delete :delete_image, on: :member
       post :generate_image, on: :member
       get :generate_image_status, on: :member

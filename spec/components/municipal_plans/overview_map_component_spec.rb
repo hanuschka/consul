@@ -57,6 +57,15 @@ describe MunicipalPlans::OverviewMapComponent, type: :component do
     expect(note.text(:all)).to eq I18n.t("custom.municipal_plans.index.overview_map.note")
   end
 
+  it "carries the texts of the marker popups" do
+    render_map
+
+    expect(map_container["data-close-popup-label"])
+      .to eq I18n.t("custom.municipal_plans.index.overview_map.close_popup")
+    expect(map_container["data-to-plan-label"])
+      .to eq I18n.t("custom.municipal_plans.index.overview_map.to_plan")
+  end
+
   describe "base map from the default map location" do
     it "uses Mapbox with the default map's style when the default map is Mapbox" do
       MapLocation.default.update!(rendering_library: "mapbox", mapbox_style_id: "mapbox://styles/jena/abc")

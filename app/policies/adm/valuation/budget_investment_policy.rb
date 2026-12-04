@@ -18,7 +18,7 @@ class Adm::Valuation::BudgetInvestmentPolicy < ApplicationPolicy
       if @user.administrator?
         base
       elsif @user.valuator?
-        base.by_valuator(@user.valuator.id).visible_to_valuators
+        base.by_valuator(@user.valuator.id)
       else
         scope.none
       end

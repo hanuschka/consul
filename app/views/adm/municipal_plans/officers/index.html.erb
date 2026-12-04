@@ -9,7 +9,8 @@
 <%
   headers = {
     name:  Kern::Table::HeaderComponent.new(:name, t(".table.name"), data_field: "name"),
-    email: Kern::Table::HeaderComponent.new(:email, t(".table.email"), data_field: "email")
+    email: Kern::Table::HeaderComponent.new(:email, t(".table.email"), data_field: "email"),
+    manage_all: Kern::Table::HeaderComponent.new(:manage_all, t(".table.manage_all"), data_field: "manage_all")
   }
 %>
 
@@ -27,7 +28,7 @@
         records: @officers,
         pagy: @pagy,
         headers: headers,
-        column_count: 3,
+        column_count: 4,
         empty_state: {
           title: t(".no_items_title"),
           description: t(".no_items_description"),
@@ -37,6 +38,7 @@
     <% c.with_header_row do %>
       <%= render headers[:name] %>
       <%= render headers[:email] %>
+      <%= render headers[:manage_all] %>
       <th scope="col" class="kern-table__header"><%= t("shared.table.actions") %></th>
     <% end %>
 

@@ -12,10 +12,18 @@
 class ResourcePage::AsideComponent < ApplicationComponent
   # The support area of the module: a button, a rating, a ballot or only a count.
   renders_one :support
-  # What the author may do with the entry: one quiet button each.
-  renders_many :own_links, ->(url:, text:, icon: nil, quiet: false, **options) do
-    link_to(url, class: ["dt-detail-button", ("-quiet" if quiet)], **options) do
-      safe_join([(tag.i(class: icon, aria: { hidden: true }) if icon), text].compact, " ")
+  # What the author may do with the entry: one row each, a sign in front. What takes the
+  # entry away (danger) stands last in the page that hands it in. The word stays short;
+  # who does not see the heading of the card hears it after the word.
+  renders_many :own_links, ->(url:, text:, icon:, danger: false, **options) do
+    link_to(url, class: ["dt-detail-row", ("-danger" if danger)], **options) do
+      safe_join([
+        tag.i(class: icon, aria: { hidden: true }),
+        tag.span(class: "dt-detail-row--text") do
+          safe_join([text, tag.span(": #{t("custom.shared.detail.own_entry")}", class: "dt-sr")])
+        end,
+        (tag.i(class: "fas fa-chevron-right dt-detail-row--go", aria: { hidden: true }) unless danger)
+      ].compact)
     end
   end
   # What the administration may do with the entry.

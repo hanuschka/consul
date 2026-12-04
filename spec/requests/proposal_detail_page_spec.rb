@@ -217,9 +217,10 @@ describe "The detail page of a proposal" do
 
     expect(main).to have_css(".dt-detail-own .dt-detail-card--title", text: I18n.t("custom.shared.detail.own_entry"))
     # The edit page opens in the same tab: it leads back here when it is done.
-    expect(main).to have_css(".dt-detail-own a.dt-detail-button:not([target])",
+    expect(main).to have_css(".dt-detail-own a.dt-detail-row:not([target])",
                              text: I18n.t("custom.shared.detail.edit"))
-    expect(main).to have_css(".dt-detail-own a.dt-detail-button.-quiet", text: I18n.t("custom.shared.detail.retire"))
+    expect(main).to have_css(".dt-detail-own li:last-child a.dt-detail-row.-danger",
+                             text: I18n.t("custom.shared.detail.retire"))
   end
 
   it "gives the administration its actions as buttons of the detail page" do

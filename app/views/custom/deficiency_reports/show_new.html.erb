@@ -79,7 +79,7 @@
 
     <% if current_user.present? && current_user == @deficiency_report.author && can?(:destroy, @deficiency_report) %>
       <% aside.with_own_link(url: deficiency_report_path(@deficiency_report), text: t("custom.shared.detail.delete"),
-                             quiet: true, method: :delete,
+                             icon: "fas fa-trash-alt", danger: true, method: :delete,
                              data: { confirm: t("custom.shared.detail.delete_confirmation") }) %>
     <% end %>
 

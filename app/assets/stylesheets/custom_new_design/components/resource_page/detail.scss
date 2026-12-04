@@ -592,13 +592,101 @@ body.custom-new-design main.dt-detail {
     color: var(--dt-ink, #1b1f24);
   }
 
-  .dt-detail-own--links {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  // What the author may do with the entry: a short list, one row for each step over the
+  // whole width of the card, a sign in front and fine lines between. What takes the entry
+  // away stands last, in red; the word says it too.
+  .dt-detail-own {
+    overflow: hidden;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+
+    .dt-detail-card--title {
+      margin-bottom: 14px;
+      padding: 0 20px;
+    }
   }
 
-  // What the author may do with the entry: quiet buttons, the support stays the one in colour.
+  .dt-detail-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid #e6e9ed;
+
+    li {
+      margin: 0;
+    }
+
+    li + li {
+      border-top: 1px solid #eef0f2;
+    }
+  }
+
+  .dt-detail-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 48px;
+    padding: 6px 20px;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--dt-ink, #1b1f24);
+    transition: background-color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    i {
+      flex: none;
+      width: 16px;
+      margin: 0;
+      font-size: 14px;
+      text-align: center;
+      color: var(--dt-brand, #004a83);
+    }
+
+    .dt-detail-row--go {
+      margin-left: auto;
+      font-size: 11px;
+      color: #8a939d;
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 6%, #fff);
+      color: var(--dt-ink, #1b1f24);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: -3px;
+    }
+
+    &.-danger {
+      color: #b3261e;
+
+      i {
+        color: #b3261e;
+      }
+
+      &:hover,
+      &:focus {
+        background: color-mix(in srgb, #b3261e 6%, #fff);
+        color: #b3261e;
+      }
+
+      &:focus-visible {
+        outline-color: #b3261e;
+      }
+    }
+  }
+
+  // The buttons of the side cards ("Report", the administration): quiet, the support stays
+  // the one in colour.
   .dt-detail-button {
     display: flex;
     gap: 9px;
@@ -638,7 +726,7 @@ body.custom-new-design main.dt-detail {
       outline-offset: 2px;
     }
 
-    // Taking the entry back is no everyday step: words only, no frame.
+    // The way back from a report is no everyday step: words only, no frame.
     &.-quiet {
       min-height: 36px;
       background: transparent;

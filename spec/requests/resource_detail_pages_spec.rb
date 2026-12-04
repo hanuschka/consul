@@ -54,7 +54,7 @@ describe "The detail pages of the other modules" do
 
       main = detail_page(idea_path(idea))
 
-      expect(main).to have_css(".dt-detail-own a.dt-detail-button.-quiet[data-method='delete']" \
+      expect(main).to have_css(".dt-detail-own a.dt-detail-row.-danger[data-method='delete']" \
                                "[data-confirm='#{I18n.t("custom.shared.detail.delete_confirmation")}']",
                                text: I18n.t("custom.shared.detail.delete"))
     end

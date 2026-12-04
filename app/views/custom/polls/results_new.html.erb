@@ -6,37 +6,34 @@
     (Polls::ResultsComponent): one row per answer for every kind of question, whole
     percentages, free text as quotes, "Details" per answer in a window. The evaluation
     blocks of the admin area are no longer rendered here. %>
-<main class="dt-detail dt-poll dt-poll-sub">
-  <div id="<%= dom_id(@poll) %>">
+<%= render ResourcePage::DetailComponent.new(resource: @poll, html_class: "dt-poll dt-poll-sub") do |detail| %>
+  <% detail.with_intro do %>
     <%= render "polls/detail_top" %>
+  <% end %>
 
-    <div class="flex-layout">
-      <div class="main-column">
-        <% stamp = unless @poll.expired?
-                     t("custom.polls.detail.stamp_interim",
-                       date: l(Date.current, format: :long), time: Time.zone.now.strftime("%H:%M"))
-                   end %>
-        <%= render "polls/detail_sheet", stamp: stamp %>
+  <% stamp = unless @poll.expired?
+               t("custom.polls.detail.stamp_interim",
+                 date: l(Date.current, format: :long), time: Time.zone.now.strftime("%H:%M"))
+             end %>
+  <%= render "polls/detail_sheet", stamp: stamp %>
 
-        <%# On a phone the side column is left out; the number and the links stand here. %>
-        <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "results") %>
+  <%# On a phone the side column is left out; the number and the links stand here. %>
+  <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "results") %>
 
-        <%# The switch for the public and the downloads: in the side card, on a phone here. %>
-        <%= render Polls::ManageComponent.new(poll: @poll, current: "results", compact: true) %>
+  <%# The switch for the public and the downloads: in the side card, on a phone here. %>
+  <%= render Polls::ManageComponent.new(poll: @poll, current: "results", compact: true) %>
 
-        <% results_public = @projekt_phase.evaluation_tab_publicly_visible?("stats") %>
+  <% results_public = @projekt_phase.evaluation_tab_publicly_visible?("stats") %>
 
-        <% if @results_phase.present? %>
-          <div
-            class="js-footer-tab-content dt-poll-results <%= "js-studio-hide-on-preview" if !results_public %>"
-            data-visibility-group="stats"
-          >
-            <%= render Polls::ResultsComponent.new(poll: @poll, phase: @results_phase) %>
-          </div>
-        <% end %>
-      </div>
-
-      <%= render "polls/detail_side", current: "results" %>
+  <% if @results_phase.present? %>
+    <div
+      class="js-footer-tab-content dt-poll-results <%= "js-studio-hide-on-preview" if !results_public %>"
+      data-visibility-group="stats"
+    >
+      <%= render Polls::ResultsComponent.new(poll: @poll, phase: @results_phase) %>
     </div>
-  </div>
-</main>
+  <% end %>
+
+  <%# The side column: declared here, drawn by the frame beside the column above. %>
+  <% render "polls/detail_side", detail: detail, current: "results" %>
+<% end %>

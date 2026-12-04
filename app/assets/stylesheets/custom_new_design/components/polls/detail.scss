@@ -6,6 +6,15 @@
 // citizen stands.
 
 body.custom-new-design main.dt-poll {
+  // What the poll brings into the first card of the shared side column (project, pages
+  // of the poll, administration, course): the same line between the parts as between
+  // the parts of the card itself.
+  .dt-detail-module > * + * {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--dt-line, #dde1e6);
+  }
+
   .dt-poll-hint {
     display: flex;
     gap: 9px;

@@ -318,6 +318,96 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       expect(page).not_to have_css("a[href*='mitmachbox_results']")
       expect(Mitmachbox::Client).not_to have_received(:new)
     end
+
+    it "heads a project of Mitmachbox phases only with the answers, without contributions and supports" do
+      evaluation.update!(data: { "totals" => { "total_participants" => 40, "total_contributions" => 0,
+                                               "total_supports" => 0, "phases_count" => 1 } })
+
+      get evaluation_pdf_adm_projekts_projekt_path(projekt)
+
+      head = Capybara.string(pdf_html.first).find(".er-header-meta")
+      expect(head).to have_css(".meta-item", count: 1)
+      expect(head).to have_css(".meta-item .meta-value", text: "40")
+      expect(head).to have_css(".meta-item .meta-label", text: "Antworten")
+      expect(head).not_to have_css(".meta-divider")
+    end
+  end
+
+  describe "the PDF options of the phase" do
+    let(:path) { evaluation_pdf_options_adm_projekts_projekt_path(projekt, phase_id: phase.id) }
+    let(:hint) { "Vorausgewählt ist, was öffentlich sichtbar ist." }
+
+    before { login_as(admin) }
+
+    it "names the sections like the blocks of the phase" do
+      get path
+
+      page = Capybara.string(response.body)
+      label = ->(key) { page.find("#pdf_options_section_#{phase.id}_#{key}").ancestor("label") }
+      expect(label.call("open_responses")).to have_text "Freitexte"
+      expect(label.call("timeline")).to have_text "Verlauf der Antworten"
+      expect(label.call("rounds")).to have_text "Vergleich mit früheren Runden"
+      expect(page).not_to have_text "Offene Beiträge"
+    end
+
+    it "says that the public sections are preselected, once the visibility of the phase is set" do
+      get path
+      expect(response.body).not_to include(hint)
+
+      ProjektPhaseEvaluationVisibility.create!(projekt_phase: phase, show_rounds: true)
+      get path
+
+      expect(response.body).to include(hint)
+    end
+  end
+
+  describe "the visibility page" do
+    let(:path) { evaluation_visibility_adm_projekts_projekt_path(projekt, phase_id: phase.id) }
+
+    before do
+      login_as(admin)
+      allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+      ProjektPhase.find(phase.id).settings
+                  .find_by(key: "feature.mitmachbox.ai_open_answers").update!(value: "active")
+    end
+
+    def visibility_form
+      Capybara.string(response.body).find(".evaluation-visibility-screen__form")
+    end
+
+    def switch_row(key)
+      visibility_form.find("#projekt_phase_evaluation_visibilities_#{phase.id}_show_#{key}")
+                     .ancestor(".evaluation-visibility-row")
+    end
+
+    it "names the switches of the phase like its blocks, with their sentences" do
+      get path
+
+      expect(switch_row("open_responses")).to have_text "Freitexte"
+      expect(switch_row("open_responses")).to have_text "Die Texte selbst erscheinen nie im Bericht."
+      expect(switch_row("timeline")).to have_text "Verlauf der Antworten"
+      expect(switch_row("rounds")).to have_text "Vergleich mit früheren Runden"
+      expect(switch_row("kpis"))
+        .to have_text "Gezählt über alle Mitmachboxen und die Online-Umfrage dieser Phase."
+      expect(switch_row("questions")).to have_text "getrennt nach Mitmachbox und online"
+      expect(visibility_form).not_to have_text "Offene Beiträge"
+      expect(visibility_form).not_to have_text "Unterstützungen"
+      expect(visibility_form).not_to have_text "Abstimmungsfragen"
+    end
+
+    it "offers no public switch for the themes of the free texts, which never show publicly" do
+      get path
+
+      expect(visibility_form).to have_css("#projekt_phase_evaluation_visibilities_#{phase.id}_show_timeline")
+      expect(response.body).not_to include("show_open_answer_themes")
+    end
+
+    it "says that admins and managers still see the hidden sections" do
+      get path
+
+      expect(response.body).to include("Ausgeblendete Abschnitte sehen nur Admins und Projektmanager")
+      expect(response.body).not_to include("niemandem angezeigt")
+    end
   end
 
   describe "the footer of the phase" do
@@ -343,6 +433,16 @@ describe "Mitmachbox phase in the project evaluation", type: :request do
       expect(response.body).not_to include("data-section=\\\"kpis\\\"")
       expect(response.body).not_to include("mitmachbox_results_export")
       expect(Mitmachbox::Client).not_to have_received(:new)
+    end
+
+    it "shows the key figures to a visitor once they are switched on" do
+      visibility.update!(show_kpis: true)
+
+      load_footer
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("data-section=\\\"kpis\\\"")
+      expect(response.body).to include("phase-key-metrics-card")
     end
 
     it "gives a manager the sections with the visibility switches" do

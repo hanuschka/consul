@@ -396,6 +396,9 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
       phase_id: @originating_phase_id,
       section_group: params[:section_group].presence
     )
+    # Opened from a phase with its visibility set, the ticks are its public sections (see .defaults_for).
+    @preselected_public = @originating_phase_id.present? &&
+                          ProjektPhaseEvaluationVisibility.exists?(projekt_phase_id: @originating_phase_id)
 
     @back_button_url =
       if @originating_phase_id.present?

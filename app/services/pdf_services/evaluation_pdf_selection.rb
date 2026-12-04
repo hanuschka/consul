@@ -16,6 +16,10 @@ class PdfServices::EvaluationPdfSelection
 
   PDF_EXCLUDED_SECTIONS = %w[heatmap].freeze
 
+  # Never shown publicly (the footer leaves them out), so without a switch on
+  # the visibility page; the PDF still offers them.
+  PUBLIC_EXCLUDED_SECTIONS = %w[open_answer_themes].freeze
+
   ALL_SECTIONS = (PHASE_SECTIONS.values.flatten + MITMACHBOX_AI_SECTIONS).uniq.freeze
 
   attr_reader :phase_ids, :sections_by_phase, :include_report
@@ -133,6 +137,11 @@ class PdfServices::EvaluationPdfSelection
     ai_sections -= MITMACHBOX_OPEN_ANSWER_SECTIONS if !phase.respond_to?(:ai_open_answers?) || !phase.ai_open_answers?
 
     sections + ai_sections
+  end
+
+  # The sections the visibility page offers a switch for.
+  def self.visibility_sections(phase_type, phase: nil)
+    available_sections(phase_type, phase: phase) - PUBLIC_EXCLUDED_SECTIONS
   end
 
   def self.pdf_available_sections(phase_type, phase: nil)

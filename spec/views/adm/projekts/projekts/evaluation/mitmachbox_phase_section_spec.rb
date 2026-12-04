@@ -91,6 +91,16 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       expect(section).to have_text "Erhebungsorte"
     end
 
+    it "draws a single place as bars only, without a pie that would be full" do
+      online_only = results.merge("channels" => [{ "source" => "web", "location" => nil, "count" => 10 }])
+      section = render_section(phase.merge("stats" => stats.merge("results" => online_only)))
+        .find("[data-section='channels']")
+
+      expect(section).not_to have_css("[data-pie-chart]")
+      expect(section).to have_css("[data-bar-chart][data-chart-orientation='horizontal']")
+      expect(section).to have_text "Erhebungsorte"
+    end
+
     it "stacks the hours with the series Mitmachbox and Online" do
       chart = page.find("[data-section='hours'] [data-bar-chart][data-chart-stacked='true']")
       series = JSON.parse(chart["data-chart-series"])
@@ -185,6 +195,19 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       expect(page).to have_css("section[data-section='channels'].-hidden-from-public")
       expect(page).to have_css(".footer-evaluation-section-toggle[data-section-key='channels']")
       expect(page).to have_css("custom-tab-panel[for='stats'] > section[data-section='timeline']")
+    end
+
+    it "names the visibility switches like the blocks" do
+      page = render_section(visibility_toggle: true, visibility: ProjektPhaseEvaluationVisibility.new,
+                            visibility_toggle_url: "/toggle")
+      label = lambda do |key|
+        page.find(".footer-evaluation-section-toggle[data-section-key='#{key}'] custom-switch")["label"]
+      end
+
+      expect(label.call("open_responses")).to eq "Freitexte"
+      expect(label.call("timeline")).to eq "Verlauf der Antworten"
+      expect(label.call("questions")).to eq "Fragen"
+      expect(label.call("kpis")).to eq "Kennzahlen"
     end
   end
 

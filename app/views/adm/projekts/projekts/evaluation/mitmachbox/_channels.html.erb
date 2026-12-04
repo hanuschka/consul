@@ -1,4 +1,5 @@
 <%# The answers per place: online and each place of a box. Locals: results, accent, shades, plain (the bars alone, without the card and without the pie, which shows the same numbers). %>
+<%# A single place gets no pie either: it would only be full. %>
 <% channels = mitmachbox_evaluation_channels(results) %>
 <% labels = channels.map { |channel| channel[:label] } %>
 <% values = channels.map { |channel| channel[:count] } %>
@@ -25,6 +26,7 @@
       <span class="phase-segments-card__title"><%= title %></span>
     </div>
     <div class="phase-segments-card__grid">
+      <% if channels.size > 1 %>
       <div class="phase-segments-card__panel">
         <div
           class="phase-segments-card__chart"
@@ -36,8 +38,9 @@
           <canvas role="img" aria-label="<%= title %>"></canvas>
         </div>
       </div>
+      <% end %>
 
-      <div class="phase-segments-card__panel"><%= bars %></div>
+      <div class="phase-segments-card__panel<%= " -full-width" if channels.size <= 1 %>"><%= bars %></div>
     </div>
   </div>
 <% end %>

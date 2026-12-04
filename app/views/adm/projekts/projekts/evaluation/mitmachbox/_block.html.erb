@@ -8,7 +8,11 @@
   data-phase-id="<%= phase_id %>"
   data-section="<%= key %>"
 >
-  <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle", section_key: key, phase_id: phase_id, checked: !hidden, toggle_url: toggle_url if visibility_toggle %>
+  <% if visibility_toggle %>
+    <%= render "adm/projekts/projekts/evaluation/section_visibility_toggle",
+               section_key: key, phase_id: phase_id, checked: !hidden, toggle_url: toggle_url,
+               phase_type: "ProjektPhase::MitmachboxPhase" %>
+  <% end %>
   <% if local_assigns[:plain] && %w[timeline channels hours languages questions rounds crosstabs open_responses open_answer_themes].include?(key) %>
     <hr class="kern-divider mb-5" aria-hidden="true" />
     <h2 class="kern-title kern-title--small fs-4 mb-2"><%= t("adm.projekts.projekts.evaluation.mitmachbox.titles.#{key}") %></h2>

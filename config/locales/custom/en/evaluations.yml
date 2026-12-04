@@ -376,9 +376,9 @@ en:
           title: Visibility
           heading: Configure evaluation visibility
           description: >
-            Choose per phase which evaluation sections are shown in the project
-            footer. Hidden sections are not shown to anyone — including admins
-            and project managers.
+            Choose per phase which evaluation sections are shown publicly in the
+            project footer. Hidden sections are seen only by admins and project
+            managers, marked as not public.
           report_group_title: Report overview
           report_sections:
             project_summary: Project summary
@@ -400,6 +400,7 @@ en:
           title: PDF export
           heading: Configure PDF export
           description: Choose which phases and sections to include in the PDF.
+          preselected_public: What the public can see is preselected.
           cancel: Cancel
           download: Download PDF
           downloading: Preparing PDF…

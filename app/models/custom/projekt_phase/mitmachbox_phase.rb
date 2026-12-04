@@ -10,6 +10,12 @@ class ProjektPhase::MitmachboxPhase < ProjektPhase
     "mitmachbox"
   end
 
+  # The key figures of a Mitmachbox phase are a block of their own with a
+  # visibility switch, so the footer shows them once switched on.
+  def footer_hidden_evaluation_sections
+    super - %w[kpis]
+  end
+
   def default_order
     16
   end

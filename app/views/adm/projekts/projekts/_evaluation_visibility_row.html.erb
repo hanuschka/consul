@@ -9,8 +9,8 @@
     id: field_id,
     checked: checked,
     row: true,
-    label: t("adm.projekts.projekts.evaluation.pdf_options.sections.#{section_key}"),
-    description: t("adm.projekts.projekts.evaluation.pdf_options.section_descriptions.#{section_key}"),
+    label: evaluation_section_label(section_key, phase.type),
+    description: evaluation_section_description(section_key, phase.type),
     input_data: {
       "adm--visibility-group-target" => "checkbox",
       "action" => "change->adm--visibility-autosave#save change->adm--visibility-group#updateLabels"

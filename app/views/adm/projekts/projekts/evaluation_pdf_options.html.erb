@@ -16,6 +16,9 @@
   <div class="pdf-options-form-region">
     <h2 class="h3 mb-4"><%= t(".heading") %></h2>
     <p class="text-muted mb-4"><%= t(".description") %></p>
+    <% if @preselected_public %>
+      <p class="text-muted mb-4"><%= t(".preselected_public") %></p>
+    <% end %>
 
     <%= form_with(
       url: evaluation_pdf_adm_projekts_projekt_path(@projekt),
@@ -89,7 +92,7 @@
                   id: "pdf_options_section_#{phase_id}_#{section_key}",
                   data: { check_all_target: "checkbox" }
                 ) %>
-                <%= t("adm.projekts.projekts.evaluation.pdf_options.sections.#{section_key}") %>
+                <%= evaluation_section_label(section_key, phase["phase_type"]) %>
               </label>
             <% end %>
           </div>

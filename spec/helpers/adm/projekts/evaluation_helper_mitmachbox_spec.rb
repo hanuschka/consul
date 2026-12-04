@@ -20,6 +20,34 @@ describe Adm::Projekts::EvaluationHelper do
     expect(others).not_to include(palettes[type][:accent])
   end
 
+  describe "#evaluation_report_header_metrics" do
+    let(:totals) { { "total_participants" => 40, "total_contributions" => 0, "total_supports" => 0 } }
+
+    around { |example| I18n.with_locale(:de, &example) }
+
+    def labels(totals, types)
+      helper.evaluation_report_header_metrics(totals, types).map { |metric| metric[:label] }
+    end
+
+    it "counts the answers alone for a project of Mitmachbox phases only" do
+      expect(helper.evaluation_report_header_metrics(totals, [type, type]))
+        .to eq [{ value: 40, label: "Antworten" }]
+    end
+
+    it "keeps participants, contributions and supports next to a proposal phase" do
+      expect(labels(totals, [type, "ProjektPhase::ProposalPhase"]))
+        .to eq %w[Teilnehmende Beiträge Unterstützungen]
+    end
+
+    it "keeps contributions without supports next to a comment phase" do
+      expect(labels(totals, [type, "ProjektPhase::CommentPhase"])).to eq %w[Teilnehmende Beiträge]
+    end
+
+    it "keeps a figure that is not zero" do
+      expect(labels(totals.merge("total_supports" => 3), [type])).to eq %w[Antworten Unterstützungen]
+    end
+  end
+
   it "counts responses on the phase card" do
     expect(helper.evaluation_phase_kpi_config[type]).to eq(
       kpi_key: "responses_total",

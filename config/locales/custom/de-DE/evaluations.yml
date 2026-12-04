@@ -380,8 +380,8 @@ de:
           heading: Sichtbarkeit der Auswertung konfigurieren
           description: >
             Wählen Sie je Phase aus, welche Auswertungsabschnitte im
-            Projekt-Footer angezeigt werden. Ausgeblendete Abschnitte werden
-            niemandem angezeigt – auch nicht Admins und Projektmanager:innen.
+            Projekt-Footer öffentlich angezeigt werden. Ausgeblendete Abschnitte
+            sehen nur Admins und Projektmanager, gekennzeichnet als nicht öffentlich.
           report_group_title: Bericht (Übersicht)
           report_sections:
             project_summary: Projektzusammenfassung
@@ -403,6 +403,7 @@ de:
           title: PDF-Export
           heading: PDF-Export konfigurieren
           description: Wählen Sie, welche Phasen und Abschnitte im PDF enthalten sein sollen.
+          preselected_public: Vorausgewählt ist, was öffentlich sichtbar ist.
           cancel: Abbrechen
           download: PDF herunterladen
           downloading: PDF wird vorbereitet…

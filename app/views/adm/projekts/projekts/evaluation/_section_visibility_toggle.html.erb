@@ -1,12 +1,7 @@
 <%
-  section_label = t(
-    "adm.projekts.projekts.evaluation.pdf_options.sections.#{section_key}",
-    default: section_key.to_s.humanize
-  )
-  section_description = t(
-    "adm.projekts.projekts.evaluation.pdf_options.section_descriptions.#{section_key}",
-    default: ""
-  )
+  # phase_type (optional): the names of a Mitmachbox phase are its own (see evaluation_section_label).
+  section_label = evaluation_section_label(section_key, local_assigns[:phase_type])
+  section_description = evaluation_section_description(section_key, local_assigns[:phase_type])
 %>
 <div
   class="footer-evaluation-section-toggle js-studio-hide-on-preview"

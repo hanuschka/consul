@@ -67,6 +67,12 @@ class ProjektPhase < ApplicationRecord
 
   FOOTER_HIDDEN_EVALUATION_SECTIONS = %w[kpis heatmap].freeze
 
+  # The evaluation sections the footer of the phase never shows, whatever the
+  # visibility switches say. A phase type may show more (see MitmachboxPhase).
+  def footer_hidden_evaluation_sections
+    FOOTER_HIDDEN_EVALUATION_SECTIONS
+  end
+
   # Every place a citizen can start a submission, and so every place the
   # per-user submission cap has to be enforced. The bot belongs here for the
   # same reason the new-proposal button does: naming only one of them lets the

@@ -17,7 +17,7 @@
 
   <%# Who may take part: on the poll page, below the description. %>
   <% if local_assigns[:conditions] %>
-    <%= render Polls::ConditionsComponent.new(poll: @poll) %>
+    <%= render ResourcePage::ConditionsComponent.new(resource: @poll) %>
   <% end %>
 
   <% if local_assigns[:stamp].present? %>

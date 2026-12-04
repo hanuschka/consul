@@ -36,6 +36,22 @@ de:
         name: "Video"
         load: "Akzeptieren und Video laden"
       detail:
+        conditions:
+          title: Wer mitmachen kann
+          place: Wohnort
+          address: Adresse
+          age: Alter
+          group: Gruppe
+          account: Konto
+          period: Zeitraum
+          concerns: Betrifft
+          citizens: "Bürgerinnen und Bürger von %{city}"
+          more: "%{list} und %{count} weitere"
+          account_guest: auch ohne Konto, als Gast
+          account_registered: mit Anmeldung
+          account_verified: mit verifiziertem Konto
+          period_range: "%{from} bis %{to}"
+          period_until: "bis %{to}"
         place: Ort
         own_entry: Ihr Beitrag
         edit: Bearbeiten

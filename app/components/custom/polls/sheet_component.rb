@@ -4,7 +4,7 @@
 class Polls::SheetComponent < ResourcePage::SheetComponent
   def initialize(resource:, question_count: nil, **options)
     @question_count = question_count
-    super(resource: resource, **options)
+    super(resource: resource, conditions: false, **options)
   end
 
   def pills

@@ -1,47 +1,61 @@
 # frozen_string_literal: true
 
-# Who may take part in a poll, in the head of its page below the description: one line per
-# condition the phase of the poll sets (where one lives, the address, the age, a group),
-# the account it asks for, the time it runs and the area the project concerns. Only what is
-# set is listed; account and time always stand. It is read before the first question, on a
-# phone as on a wide screen, so that nobody starts who may not take part.
-class Polls::ConditionsComponent < ApplicationComponent
+# Who may take part, in the sheet of a detail page below the text: one line per condition
+# the phase of the entry sets (where one lives, the address, the age, a group), the account
+# it asks for, the time it runs and the area the project concerns. Only what is set is
+# listed; account and time always stand. It is read before one takes part (answers a poll,
+# supports a proposal), on a phone as on a wide screen, so that nobody starts who may not.
+#
+# The sheet (ResourcePage::SheetComponent) shows it for every entry that belongs to a phase;
+# entries without a phase have no conditions.
+class ResourcePage::ConditionsComponent < ApplicationComponent
   # So many streets the line names; the rest it counts.
   STREETS_LISTED = 6
+  KEYS = "custom.shared.detail.conditions"
 
   Row = Struct.new(:icon, :label, :text, keyword_init: true)
 
-  attr_reader :poll
+  attr_reader :resource
 
-  def initialize(poll:)
-    @poll = poll
+  def initialize(resource:, heading_level: 2)
+    @resource = resource
+    @heading_level = heading_level
   end
 
-  # After the end the card of the end says what applies.
+  # After the end nobody takes part any more.
   def render?
-    phase.present? && !poll.expired?
+    phase.present? && !phase.expired?
   end
 
   def rows
     @rows ||= [place_row, address_row, age_row, group_row, account_row, period_row, concerns_row].compact
   end
 
+  def heading_tag
+    "h#{@heading_level}"
+  end
+
+  # Unique on a page that shows several entries (a project page).
+  def title_id
+    "detail-conditions-title-#{resource.class.model_name.param_key}-#{resource.id}"
+  end
+
   private
 
     def phase
-      @phase ||= poll.projekt_phase
+      @phase ||= resource.try(:projekt_phase)
     end
 
     def row(key, icon, text)
       return if text.blank?
 
-      Row.new(icon: icon, label: t("custom.polls.detail.conditions.#{key}"), text: text)
+      Row.new(icon: icon, label: t("#{KEYS}.#{key}"), text: text)
     end
 
     def place_row
       text = case phase.geozone_restricted
              when "only_citizens"
-               t("custom.polls.detail.conditions.citizens", city: Setting["org_name"])
+               t("#{KEYS}.citizens", city: Setting["org_name"])
              when "only_geozones"
                phase.geozone_restrictions_formatted
              when "only_streets"
@@ -56,7 +70,7 @@ class Polls::ConditionsComponent < ApplicationComponent
       listed = names.first(STREETS_LISTED).join(", ")
       return listed if names.size <= STREETS_LISTED
 
-      t("custom.polls.detail.conditions.more", list: listed, count: names.size - STREETS_LISTED)
+      t("#{KEYS}.more", list: listed, count: names.size - STREETS_LISTED)
     end
 
     def address_row
@@ -77,7 +91,7 @@ class Polls::ConditionsComponent < ApplicationComponent
     end
 
     def account_row
-      row(:account, "fas fa-sign-in-alt", t("custom.polls.detail.conditions.account_#{phase.user_status.presence || "registered"}"))
+      row(:account, "fas fa-sign-in-alt", t("#{KEYS}.account_#{phase.user_status.presence || "registered"}"))
     end
 
     def period_row
@@ -85,9 +99,9 @@ class Polls::ConditionsComponent < ApplicationComponent
 
       to = l(phase.end_date.to_date, format: :long)
       text = if phase.start_date.present?
-               t("custom.polls.detail.conditions.period_range", from: l(phase.start_date.to_date, format: :long), to: to)
+               t("#{KEYS}.period_range", from: l(phase.start_date.to_date, format: :long), to: to)
              else
-               t("custom.polls.detail.conditions.period_until", to: to)
+               t("#{KEYS}.period_until", to: to)
              end
 
       row(:period, "far fa-calendar", text)
@@ -97,6 +111,6 @@ class Polls::ConditionsComponent < ApplicationComponent
     def concerns_row
       return if phase.projekt.blank?
 
-      row(:concerns, "far fa-map", helpers.prepare_geo_affiliation_name(poll))
+      row(:concerns, "far fa-map", helpers.prepare_geo_affiliation_name(resource))
     end
 end

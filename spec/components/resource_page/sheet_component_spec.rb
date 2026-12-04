@@ -71,6 +71,22 @@ describe ResourcePage::SheetComponent, type: :component do
     expect(page).not_to have_css(".dt-detail-hero a.glightbox")
   end
 
+  it "says below the text who may take part, for an entry that belongs to a phase" do
+    proposal.projekt_phase.update!(active: true, start_date: 2.days.ago, end_date: 5.days.from_now)
+
+    render_inline(described_class.new(resource: proposal)) { "Text" }
+
+    expect(page).to have_css(".dt-detail-body > .dt-detail-text + .dt-detail-conditions h2")
+  end
+
+  it "leaves the conditions out where the page asks for it" do
+    proposal.projekt_phase.update!(active: true, start_date: 2.days.ago, end_date: 5.days.from_now)
+
+    render_inline(described_class.new(resource: proposal, conditions: false)) { "Text" }
+
+    expect(page).not_to have_css(".dt-detail-conditions")
+  end
+
   it "puts the pills above the title where the module shows no images" do
     render_inline(described_class.new(resource: report, image: false))
 

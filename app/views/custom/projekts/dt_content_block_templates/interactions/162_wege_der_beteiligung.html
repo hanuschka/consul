@@ -5,7 +5,7 @@
 <!-- Umbruch: die drei Karten stehen am Handy untereinander, auf breiten Bildschirmen nebeneinander; der Button in der ersten Karte ist volle Kartenbreite. Der Hinweis darunter hält das Symbol links und bricht den Text daneben um. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Kartentitel = Theme-H4, aller Text 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #eef4fa; background: linear-gradient(160deg, #e3eef8 0%, #ffffff 70%); background: linear-gradient(160deg, color-mix(in srgb, var(--brand-color, #1779ba) 14%, #ffffff) 0%, #ffffff 70%); border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 36px -16px rgba(16,24,40,0.18);">
+<div style="position: relative; overflow: hidden; background: #eef4fa; background: linear-gradient(160deg, #e3eef8 0%, #ffffff 70%); background: linear-gradient(160deg, color-mix(in srgb, var(--brand-color, #1779ba) 14%, #ffffff) 0%, #ffffff 70%); border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
 
   <span style="position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 999px; padding: 4px 14px; margin: 0 0 12px; font-size: 1rem; line-height: 1.6; font-weight: 700;"><i class="fas fa-vote-yea" aria-hidden="true" style="font-size: 14px;"></i> So stimmen Sie ab</span>
   <h3 style="position: relative; z-index: 1; margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Eine Stimme, drei Wege</h3>
@@ -13,7 +13,7 @@
 
   <ul style="position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; padding: 20px; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
       <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 10px;">
         <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--brand-color, #1779ba); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);">01</span>
         <h4 style="flex: 1 1 auto; min-width: 0; margin: 0; hyphens: auto; overflow-wrap: break-word;">Online</h4>
@@ -23,7 +23,7 @@
       <a href="?projekt_phase_id=123#projekt-footer" class="button" style="text-decoration: none; width: 100%; margin: auto 0 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px -6px rgba(16,24,40,0.45);">Online abstimmen</a>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; padding: 20px; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
       <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 10px;">
         <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--brand-color, #1779ba); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);">02</span>
         <h4 style="flex: 1 1 auto; min-width: 0; margin: 0; hyphens: auto; overflow-wrap: break-word;">Im Bürgerbüro</h4>
@@ -47,7 +47,7 @@
       </div>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; padding: 20px; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
       <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 10px;">
         <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--brand-color, #1779ba); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);">03</span>
         <h4 style="flex: 1 1 auto; min-width: 0; margin: 0; hyphens: auto; overflow-wrap: break-word;">An der Mitmachbox</h4>

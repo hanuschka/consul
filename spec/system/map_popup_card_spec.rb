@@ -195,5 +195,23 @@ describe "Popup of a marker on a map of the public site", type: :system do
         expect(page).to have_css(".leaflet-popup-close-button[aria-label='#{label}']")
       end
     end
+
+    it "closes on Escape, from its marker and from inside the card" do
+      visit municipal_plans_path
+
+      marker = find(".js-municipal-plans-map-container .leaflet-marker-icon")
+      marker.click
+      expect(page).to have_css(popup)
+
+      marker.send_keys(:escape)
+      expect(page).not_to have_css(popup)
+
+      marker.send_keys(:enter)
+      expect(page).to have_css("#{popup} a.map-popup-card--title:focus")
+
+      find("#{popup} a.map-popup-card--title").send_keys(:escape)
+      expect(page).not_to have_css(popup)
+      expect(page).to have_css(".js-municipal-plans-map-container .leaflet-marker-icon:focus")
+    end
   end
 end

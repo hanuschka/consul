@@ -486,11 +486,15 @@
       }
 
       var shown = list.querySelectorAll(".resources-list--inner > li").length;
+      // An empty list says what its empty state says (data-list-refresh-empty), not a zero.
+      var empty = list.querySelector("[data-list-refresh-empty]");
+      var message = empty && empty.getAttribute("data-list-refresh-empty") ||
+        label.replace("{shown}", shown);
 
       status.textContent = "";
 
       window.setTimeout(function() {
-        status.textContent = label.replace("{shown}", shown);
+        status.textContent = message;
       }, 50);
     },
 

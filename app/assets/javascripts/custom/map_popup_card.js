@@ -391,10 +391,23 @@
         self.focusInto(element);
       }
 
+      // Escape closes the card on every map, as it does for the docked one,
+      // from the marker as well as from inside the card.
+      var container = map.getContainer();
+      var onKeydown = function(event) {
+        if (event.key === "Escape" && !event.defaultPrevented) {
+          map.closePopup(popup);
+        }
+      };
+
+      container.addEventListener("keydown", onKeydown);
+
       // The popup belongs to this one opening: unbound again, a later click
       // on the marker shows nothing stale.
       layer.once("popupclose", function() {
         var marker = layer.getElement ? layer.getElement() : null;
+
+        container.removeEventListener("keydown", onKeydown);
 
         if (marker && element.contains(document.activeElement)) {
           marker.focus();

@@ -341,6 +341,13 @@ $auth-sticky-top: 118px;
       }
     }
 
+    // A note between fields, such as the address still waiting for its confirmation.
+    .auth-page-template--note {
+      margin: -8px 0 18px;
+      font-size: 14px;
+      color: $auth-muted;
+    }
+
     // Where the last digits of an ID card or a passport stand.
     .auth-page-template--documents {
       display: grid;
@@ -426,7 +433,8 @@ $auth-sticky-top: 118px;
 
   .auth-page-template--body {
     > h1:first-child,
-    > h2:first-child {
+    > h2:first-child,
+    > .back + h1 {
       margin: 0 0 15px;
       font-size: 28px;
       font-weight: 700;
@@ -464,6 +472,16 @@ $auth-sticky-top: 118px;
       + .auth-page-template--oauth {
         margin-top: 18px;
       }
+    }
+
+    // Verification with BundID before the form of the municipality.
+    > .auth-page-template--bund-id {
+      margin: 0 0 22px;
+    }
+
+    // A back link above the heading.
+    > .back + h1 {
+      margin-top: 18px;
     }
 
     > .auth-page-template--oauth.-first .oauth-logins--divider {

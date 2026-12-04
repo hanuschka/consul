@@ -54,7 +54,10 @@ body.custom-new-design .home-sidebar {
     font-size: 15px;
     line-height: 1.35;
 
+    // The number on the first line, what it means on the second: the narrow card would
+    // otherwise break the sentence anywhere.
     strong {
+      display: block;
       font-weight: 700;
     }
   }

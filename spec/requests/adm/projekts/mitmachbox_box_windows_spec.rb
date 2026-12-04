@@ -318,7 +318,8 @@ describe "Adm Mitmachbox box time windows", type: :request do
     context "when the phase's survey is not in a project of this instance on the platform" do
       let(:foreign_project) { Mitmachbox::ForbiddenError.new(http_status: 403, api_code: "foreign_project") }
       let(:deployment_foreign_text) do
-        "Die Umfrage dieser Phase ist auf der Mitmachbox-Plattform keinem Projekt dieser Instanz zugeordnet."
+        "Die Umfrage dieser Phase liegt auf der Mitmachbox-Plattform inzwischen in einem anderen Projekt. " \
+          "Boxen, Ergebnisse und Freitexte lassen sich deshalb hier in Consul nicht mehr bearbeiten."
       end
 
       it "says so on the box page for a window of the fixed deployment, and the box page renders" do

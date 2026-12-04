@@ -107,8 +107,11 @@ describe "Adm Mitmachbox error messages", type: :request do
       end
 
       it "keeps its own text for foreign_project" do
-        expect(message_for("foreign_project", Mitmachbox::ForbiddenError))
-          .to eq("Die Umfrage dieser Phase ist auf der Mitmachbox-Plattform keinem Projekt dieser Instanz zugeordnet.")
+        moved = "Die Umfrage dieser Phase liegt auf der Mitmachbox-Plattform " \
+                "inzwischen in einem anderen Projekt. " \
+                "Boxen, Ergebnisse und Freitexte lassen sich deshalb hier in Consul nicht mehr bearbeiten."
+
+        expect(message_for("foreign_project", Mitmachbox::ForbiddenError)).to eq(moved)
       end
     end
 

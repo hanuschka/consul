@@ -326,7 +326,8 @@ describe "Adm Mitmachbox deployments", type: :request do
       instance_double(Mitmachbox::Resources::Deployments, find: own, create: nil, update: nil, delete: nil)
     end
     let(:message) do
-      "Die Umfrage dieser Phase ist auf der Mitmachbox-Plattform keinem Projekt dieser Instanz zugeordnet."
+      "Die Umfrage dieser Phase liegt auf der Mitmachbox-Plattform inzwischen in einem anderen Projekt. " \
+        "Boxen, Ergebnisse und Freitexte lassen sich deshalb hier in Consul nicht mehr bearbeiten."
     end
     let(:member_path) { adm_projekts_phase_mitmachbox_deployment_path(projekt_phase, 9) }
 

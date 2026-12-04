@@ -1,15 +1,18 @@
 require "rails_helper"
 
 # The wording of the instance page texts that came up beyond the Etappe 8 text
-# table, as agreed in the parity acceptance (CON-3434, Teil 3).
+# table, and of the Mitmachbox phase messages, as agreed in the parity
+# acceptance (CON-3434, Teil 3).
 describe "Adm Mitmachbox instance wording" do
   let(:scope) { "adm.mitmachbox_instance" }
 
   it "says plainly that no order was shipped or cancelled" do
-    expect(I18n.t("#{scope}.print_orders.none_filtered.versendet", locale: :de)).to eq "Noch kein Auftrag versendet."
-    expect(I18n.t("#{scope}.print_orders.none_filtered.storniert", locale: :de)).to eq "Kein Auftrag storniert."
-    expect(I18n.t("#{scope}.print_orders.none_filtered.versendet", locale: :en)).to eq "No order shipped yet."
-    expect(I18n.t("#{scope}.print_orders.none_filtered.storniert", locale: :en)).to eq "No order cancelled."
+    key = "#{scope}.print_orders.none_filtered"
+
+    expect(I18n.t("#{key}.versendet", locale: :de)).to eq "Noch kein Auftrag versendet."
+    expect(I18n.t("#{key}.storniert", locale: :de)).to eq "Kein Auftrag storniert."
+    expect(I18n.t("#{key}.versendet", locale: :en)).to eq "No order shipped yet."
+    expect(I18n.t("#{key}.storniert", locale: :en)).to eq "No order cancelled."
   end
 
   it "explains that unused pictures take up the platform's six slots of a Dauertafel" do
@@ -29,6 +32,19 @@ describe "Adm Mitmachbox instance wording" do
     )
     expect(I18n.t("#{scope}.dauertafel.plate_pdf_text", locale: :en)).to eq(
       "For the print shop. Downloading marks the plate as printed."
+    )
+  end
+
+  it "says that a survey moved to another platform project can no longer be managed from Consul" do
+    key = "adm.projekts.mitmachbox.errors.deployment_foreign_project"
+
+    expect(I18n.t(key, locale: :de)).to eq(
+      "Die Umfrage dieser Phase liegt auf der Mitmachbox-Plattform inzwischen in einem anderen Projekt. " \
+      "Boxen, Ergebnisse und Freitexte lassen sich deshalb hier in Consul nicht mehr bearbeiten."
+    )
+    expect(I18n.t(key, locale: :en)).to eq(
+      "On the Mitmachbox platform, this phase's survey is now in another project. " \
+      "Boxes, results and free texts can therefore no longer be managed here in Consul."
     )
   end
 end

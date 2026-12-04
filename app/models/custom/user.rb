@@ -20,12 +20,6 @@ User.class_eval do
     temporary_auth_token_valid_until letter_verification_code redeemable_code
     sms_confirmation_code verified_at
   ].index_with(nil).freeze
-  User::CLIENT_ERASED_PERSONAL_DATA = %i[].freeze
-
-  def User.erased_personal_data
-    User::ERASED_PERSONAL_DATA.merge(User::CLIENT_ERASED_PERSONAL_DATA.index_with(nil))
-  end
-
   devise :database_authenticatable, :registerable, :confirmable, :recoverable, :rememberable,
          :timeoutable,
          :trackable, :validatable, :omniauthable, :password_expirable, :secure_validatable,

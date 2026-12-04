@@ -353,6 +353,14 @@ class User < ApplicationRecord
     Lock.find_or_create_by!(user: self).locked?
   end
 
+  def self.client_erased_personal_data
+    []
+  end
+
+  def self.erased_personal_data
+    ERASED_PERSONAL_DATA.merge(client_erased_personal_data.index_with(nil))
+  end
+
   def self.search(term)
     return none if term.blank?
 

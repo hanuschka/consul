@@ -25,7 +25,7 @@ describe User, "#erase" do
   end
 
   it "also removes the columns a client branch lists as personal data" do
-    stub_const("User::CLIENT_ERASED_PERSONAL_DATA", %i[last_stork_level])
+    allow(User).to receive(:client_erased_personal_data).and_return(%i[last_stork_level])
     user.update_columns(last_stork_level: "4")
 
     user.erase

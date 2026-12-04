@@ -26,33 +26,28 @@
       <%= hidden_field_tag :return_to, return_path, id: nil %>
       <div class="dt-poll-gate--errors js-poll-gate-errors" role="alert" tabindex="-1" hidden></div>
 
-      <% if fields.include?(:plz) %>
-        <div class="dt-poll-gate--field">
-          <label for="poll-gate-plz"><%= t("#{KEYS}.data.plz") %></label>
-          <%= text_field_tag "missing_data[plz]", nil, id: "poll-gate-plz", class: "-plz", required: true,
-                             inputmode: "numeric", pattern: "[0-9]{5}", maxlength: 5, autocomplete: "postal-code",
-                             autofocus: true, aria: { describedby: "poll-gate-plz-hint" } %>
-          <p class="dt-poll-gate--hint" id="poll-gate-plz-hint"><%= t("#{KEYS}.data.plz_hint") %></p>
-        </div>
-      <% end %>
-
-      <% if fields.include?(:date_of_birth) %>
-        <fieldset class="dt-poll-gate--field" aria-describedby="poll-gate-birth-hint">
-          <legend><%= t("#{KEYS}.data.birth") %></legend>
-          <div class="dt-poll-gate--date">
-            <% [["day", 2, "bday-day"], ["month", 2, "bday-month"], ["year", 4, "bday-year"]].each do |part, length, autocomplete| %>
-              <div class="-<%= part %>">
-                <label for="poll-gate-birth-<%= part %>"><%= t("#{KEYS}.data.#{part}") %></label>
-                <%= text_field_tag "missing_data[birth_#{part}]", nil, id: "poll-gate-birth-#{part}", required: true,
-                                   inputmode: "numeric", pattern: "[0-9]{1,#{length}}", maxlength: length,
-                                   autocomplete: autocomplete,
-                                   autofocus: (part == "day" && fields.exclude?(:plz)) %>
-              </div>
-            <% end %>
+      <div class="dt-poll-gate--fields<%= " -two" if fields.size > 1 %>">
+        <% if fields.include?(:plz) %>
+          <div class="dt-poll-gate--field">
+            <label for="poll-gate-plz"><%= t("#{KEYS}.data.plz") %></label>
+            <%= text_field_tag "missing_data[plz]", nil, id: "poll-gate-plz", required: true,
+                               inputmode: "numeric", pattern: "[0-9]{5}", maxlength: 5, autocomplete: "postal-code",
+                               autofocus: true, aria: { describedby: "poll-gate-plz-format" } %>
+            <p class="show-for-sr" id="poll-gate-plz-format"><%= t("#{KEYS}.data.plz_format") %></p>
           </div>
-          <p class="dt-poll-gate--hint" id="poll-gate-birth-hint"><%= t("#{KEYS}.data.birth_hint") %></p>
-        </fieldset>
-      <% end %>
+        <% end %>
+
+        <% if fields.include?(:date_of_birth) %>
+          <div class="dt-poll-gate--field">
+            <label for="poll-gate-birth"><%= t("#{KEYS}.data.birth") %></label>
+            <%= text_field_tag "missing_data[birth_date]", nil, id: "poll-gate-birth", class: "js-poll-gate-date",
+                               required: true, inputmode: "numeric", maxlength: 10, autocomplete: "bday",
+                               placeholder: t("#{KEYS}.data.birth_placeholder"),
+                               autofocus: fields.exclude?(:plz), aria: { describedby: "poll-gate-birth-format" } %>
+            <p class="show-for-sr" id="poll-gate-birth-format"><%= t("#{KEYS}.data.birth_format") %></p>
+          </div>
+        <% end %>
+      </div>
 
       <p class="dt-poll-gate--note">
         <%= t("#{KEYS}.data.stored") %>

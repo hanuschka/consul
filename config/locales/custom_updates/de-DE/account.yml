@@ -6,7 +6,7 @@ de:
         errors:
           blank: Bitte füllen Sie die Felder aus.
           plz: Bitte geben Sie eine Postleitzahl mit fünf Ziffern ein.
-          date: Bitte geben Sie ein gültiges Geburtsdatum ein, zum Beispiel 27 3 1985.
+          date: Bitte geben Sie ein gültiges Geburtsdatum ein, zum Beispiel 27.03.1985.
       show:
         username_label: Nutzername
         data_complete: Nutzerdaten sind vollständig

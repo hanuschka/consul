@@ -6,7 +6,7 @@ en:
         errors:
           blank: Please fill in the fields.
           plz: Please enter a postcode of five digits.
-          date: Please enter a valid date of birth, for example 27 3 1985.
+          date: Please enter a valid date of birth, for example 27.03.1985.
       show:
         username_label: Username
         data_complete: User data complete

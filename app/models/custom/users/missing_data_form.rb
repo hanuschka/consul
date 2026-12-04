@@ -9,12 +9,16 @@ class Users::MissingDataForm
 
   KEYS = "custom.account.missing_data.errors"
   PLZ_FORMAT = /\A\d{5}\z/
+  # The date of birth is one field. It is read as people write it: 27.03.1985, 27.3.1985,
+  # 27 3 1985, 27/03/1985, 27031985 from a number pad, and 1985-03-27 as a browser fills it in.
+  DATE_DAY_FIRST = [/\A(\d{1,2})[.\/\-\s,]+(\d{1,2})[.\/\-\s,]+(\d{4})\z/, /\A(\d{2})(\d{2})(\d{4})\z/].freeze
+  DATE_YEAR_FIRST = /\A(\d{4})-(\d{1,2})-(\d{1,2})\z/
 
-  attr_accessor :user, :plz, :birth_day, :birth_month, :birth_year
+  attr_accessor :user, :plz, :birth_date
 
   validate :something_given
   validate :plz_format, if: -> { fill?(:plz) && plz.present? }
-  validate :birth_date_given, if: -> { fill?(:date_of_birth) && birth_parts.any?(&:present?) }
+  validate :birth_date_given, if: -> { fill?(:date_of_birth) && birth_date.present? }
 
   def save
     return false unless valid?
@@ -27,19 +31,18 @@ class Users::MissingDataForm
     user.public_send(field).blank?
   end
 
-  def birth_date
-    return if birth_parts.any?(&:blank?)
+  def date_of_birth
+    text = birth_date.to_s.strip
+    year_first = text.match(DATE_YEAR_FIRST)
+    return Date.new(year_first[1].to_i, year_first[2].to_i, year_first[3].to_i) if year_first
 
-    Date.new(birth_year.to_i, birth_month.to_i, birth_day.to_i)
+    day_first = DATE_DAY_FIRST.filter_map { |format| text.match(format) }.first
+    Date.new(day_first[3].to_i, day_first[2].to_i, day_first[1].to_i) if day_first
   rescue Date::Error
     nil
   end
 
   private
-
-    def birth_parts
-      [birth_day, birth_month, birth_year]
-    end
 
     def attributes_to_fill
       attributes = {}
@@ -48,13 +51,13 @@ class Users::MissingDataForm
         attributes[:plz] = plz.strip
         attributes[:geozone_id] = Geozone.find_with_plz(plz.strip)&.id
       end
-      attributes[:date_of_birth] = birth_date.in_time_zone.to_datetime if fill?(:date_of_birth) && birth_date
+      attributes[:date_of_birth] = date_of_birth.in_time_zone.to_datetime if fill?(:date_of_birth) && date_of_birth
 
       attributes
     end
 
     def something_given
-      errors.add(:base, I18n.t("#{KEYS}.blank")) if attributes_to_fill.empty? && errors.empty? && birth_parts.none?(&:present?)
+      errors.add(:base, I18n.t("#{KEYS}.blank")) if attributes_to_fill.empty? && birth_date.blank?
     end
 
     def plz_format
@@ -62,7 +65,7 @@ class Users::MissingDataForm
     end
 
     def birth_date_given
-      date = birth_date
+      date = date_of_birth
 
       if date.nil? || date > Date.current || date.year < 1900
         errors.add(:date_of_birth, I18n.t("#{KEYS}.date"))

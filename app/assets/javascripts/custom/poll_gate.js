@@ -30,6 +30,7 @@
       });
       $(document).on("click.pollGate", ".js-poll-gate", gate.onBackdrop);
       $(document).on("submit.pollGate", ".js-poll-gate-form", gate.onSave);
+      $(document).on("input.pollGate", ".js-poll-gate-date", gate.onDate);
     },
 
     destroy: function() {
@@ -87,6 +88,26 @@
     onBackdrop: function(event) {
       if (event.target === this && App.PollGate.pressedOn === this) {
         this.close();
+      }
+    },
+
+    // A date of birth typed as digits gets its dots: 27031985 becomes 27.03.1985, which is
+    // what a number pad without a dot needs. What is typed with its own separators
+    // (27.3.1985) stays as it is; the server reads both.
+    onDate: function(event) {
+      var type = event.originalEvent && event.originalEvent.inputType;
+      var value = this.value.replace(/\.{2,}/g, ".");
+      var digits = value.replace(/\D/g, "");
+
+      if (type && type.indexOf("delete") === 0) {
+        return;
+      }
+      if (/^(\d{0,2}|\d{2}\.\d{0,2}|\d{2}\.\d{2}\.\d{0,4}|\d{0,8})$/.test(value)) {
+        value = digits.slice(0, 2) + (digits.length >= 2 ? "." : "") + digits.slice(2, 4) +
+                (digits.length >= 4 ? "." : "") + digits.slice(4, 8);
+      }
+      if (value !== this.value) {
+        this.value = value;
       }
     },
 

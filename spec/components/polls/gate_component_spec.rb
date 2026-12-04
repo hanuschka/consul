@@ -37,11 +37,11 @@ describe Polls::GateComponent, type: :component do
     expect(page).to have_css("dialog.dt-poll-gate.-data h2", text: I18n.t("#{keys}.title.data"))
     expect(page).to have_css("form.js-poll-gate-form[action='/account/update_missing_data']")
     expect(page).to have_css("input[name='_method'][value='patch']", visible: :all)
+    expect(page).to have_css(".dt-poll-gate--fields.-two")
     expect(page).to have_field(I18n.t("#{keys}.data.plz"), type: "text")
-    expect(page).to have_css("fieldset legend", text: I18n.t("#{keys}.data.birth"))
-    expect(page).to have_field(I18n.t("#{keys}.data.day"))
-    expect(page).to have_field(I18n.t("#{keys}.data.month"))
-    expect(page).to have_field(I18n.t("#{keys}.data.year"))
+    expect(page).to have_field(I18n.t("#{keys}.data.birth"), placeholder: I18n.t("#{keys}.data.birth_placeholder"))
+    expect(page).to have_css("input[name='missing_data[birth_date]'][autocomplete='bday'][aria-describedby='poll-gate-birth-format']")
+    expect(page).to have_css("#poll-gate-birth-format", text: I18n.t("#{keys}.data.birth_format"))
     expect(page).to have_button(I18n.t("#{keys}.data.save"))
     expect(page).to have_css(".js-poll-gate-errors[role='alert'][hidden]", visible: :all)
     # The sentence of the administration stays, its link does not lead away from the form.
@@ -56,7 +56,8 @@ describe Polls::GateComponent, type: :component do
     render_for(user)
 
     expect(page).to have_field(I18n.t("#{keys}.data.plz"))
-    expect(page).not_to have_css("fieldset")
+    expect(page).not_to have_field(I18n.t("#{keys}.data.birth"))
+    expect(page).not_to have_css(".dt-poll-gate--fields.-two")
   end
 
   it "leads to the verification where the phase asks for a verified account" do

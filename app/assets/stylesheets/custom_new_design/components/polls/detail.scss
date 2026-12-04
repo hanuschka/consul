@@ -280,17 +280,42 @@ body.custom-new-design main.dt-poll {
   }
 
   .dt-poll-gate--form {
-    margin-top: 16px;
+    margin-top: 18px;
+
+    .dt-poll-gate--note {
+      margin-top: 0;
+    }
+
+    // Save and cancel side by side, of the same width, on the phone too.
+    .dt-poll-gate--actions {
+      flex-wrap: nowrap;
+      margin-top: 16px;
+
+      .button {
+        flex: 1 1 0;
+      }
+    }
+  }
+
+  // The fields take the whole width. Two of them stand in one line where there is room.
+  .dt-poll-gate--fields {
+    display: grid;
+    gap: 0 12px;
+
+    &.-two {
+      @media (min-width: 640px) {
+        grid-template-columns: 1fr 1.35fr;
+      }
+    }
   }
 
   .dt-poll-gate--field {
     min-width: 0;
-    margin: 0 0 14px;
+    margin: 0 0 16px;
     padding: 0;
     border: 0;
 
-    label,
-    legend {
+    label {
       display: block;
       margin: 0 0 4px;
       padding: 0;
@@ -318,36 +343,11 @@ body.custom-new-design main.dt-poll {
         outline-offset: 1px;
       }
 
-      &.-plz {
-        max-width: 9rem;
+      &::placeholder {
+        color: #5b6470;
+        opacity: 1;
       }
     }
-  }
-
-  .dt-poll-gate--date {
-    display: flex;
-    gap: 10px;
-
-    > div {
-      flex: 0 0 4.5rem;
-
-      &.-year {
-        flex-basis: 6.5rem;
-      }
-    }
-
-    label {
-      color: #4b5563;
-      font-size: 13px;
-      font-weight: 400;
-    }
-  }
-
-  .dt-poll-gate--hint {
-    margin: 4px 0 0;
-    color: #4b5563;
-    font-size: 13px;
-    line-height: 1.4;
   }
 
   .dt-poll-gate--errors {

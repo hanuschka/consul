@@ -45,12 +45,10 @@ de:
             closed: Sie können an dieser Abstimmung nicht teilnehmen
           data:
             plz: Postleitzahl
-            plz_hint: Fünf Ziffern, zum Beispiel 80331
+            plz_format: Fünf Ziffern
             birth: Geburtsdatum
-            birth_hint: Zum Beispiel 27 3 1985
-            day: Tag
-            month: Monat
-            year: Jahr
+            birth_placeholder: TT.MM.JJJJ
+            birth_format: Tag, Monat und Jahr, zum Beispiel 27.03.1985
             stored: Die Angaben werden in Ihrem Konto gespeichert.
             privacy: Datenschutzerklärung
             save: Speichern

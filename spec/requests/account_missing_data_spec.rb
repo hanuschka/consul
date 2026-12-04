@@ -2,7 +2,7 @@ require "rails_helper"
 
 describe "Postcode and date of birth filled in where a citizen wants to take part", type: :request do
   let(:user) { create(:user) }
-  let(:entry) { { plz: "80331", birth_day: "27", birth_month: "3", birth_year: "1985" } }
+  let(:entry) { { plz: "80331", birth_date: "27.03.1985" } }
 
   it "saves and leads back to the page the form stood on" do
     sign_in(user)

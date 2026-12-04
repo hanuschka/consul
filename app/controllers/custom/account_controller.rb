@@ -140,7 +140,7 @@ class AccountController < ApplicationController
     end
 
     def missing_data_params
-      params.fetch(:missing_data, {}).permit(:plz, :birth_day, :birth_month, :birth_year).to_h.symbolize_keys
+      params.fetch(:missing_data, {}).permit(:plz, :birth_date).to_h.symbolize_keys
     end
 
     # Back to where the form stood: a path of this platform, nothing else.

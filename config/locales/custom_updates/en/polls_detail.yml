@@ -45,12 +45,10 @@ en:
             closed: You cannot take part in this poll
           data:
             plz: Postcode
-            plz_hint: Five digits, for example 80331
+            plz_format: Five digits
             birth: Date of birth
-            birth_hint: For example 27 3 1985
-            day: Day
-            month: Month
-            year: Year
+            birth_placeholder: DD.MM.YYYY
+            birth_format: Day, month and year, for example 27.03.1985
             stored: The details are saved in your account.
             privacy: Privacy policy
             save: Save

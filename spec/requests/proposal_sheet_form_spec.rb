@@ -533,13 +533,15 @@ describe "Proposal sheet form", type: :request do
       expect(selector).not_to have_css("input[type='radio'][checked]", visible: :all)
       expect(selector).to have_css("label.projekt-label.js-map-change-feature-style[data-feature-color='#2e7d32']",
                                    text: "Green spaces")
+      expect(selector).to have_css("label", count: 1)
       expect(form).not_to have_css("select.js-user-resource-select-category")
     end
 
-    it "shows the preview as a tile of the idea list, without the place of the idea" do
+    it "shows the preview as a tile of the idea list, which draws the place like every card" do
       get new_idea_path
 
-      expect(form).to have_css(".js-sheet-preview[data-sheet-place='off'] li.resource-item.idea-list-item")
+      expect(form).to have_css(".js-sheet-preview li.resource-item.idea-list-item")
+      expect(form).not_to have_css("[data-sheet-place]")
     end
   end
 end

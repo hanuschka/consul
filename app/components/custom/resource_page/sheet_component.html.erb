@@ -20,19 +20,21 @@
         </span>
       <% end %>
 
-      <% if pills? %>
-        <div class="dt-detail-pills"><%= pills %></div>
+      <% if pills.any? %>
+        <div class="dt-detail-pills"><%= render pills %></div>
       <% end %>
     </div>
   <% end %>
 
   <div class="dt-detail-body">
     <%# Without an image there is nothing to float over: the pills stand above the title. %>
-    <% if pills? && !image? %>
-      <div class="dt-detail-pills -inline"><%= pills %></div>
+    <% if pills.any? && !image? %>
+      <div class="dt-detail-pills -inline"><%= render pills %></div>
     <% end %>
 
-    <% if show_projekt_link? %>
+    <% if kicker? %>
+      <div class="dt-detail-kicker"><%= kicker %></div>
+    <% elsif show_projekt_link? %>
       <%= link_to projekt_path(resource.projekt), class: "dt-detail-kicker" do %>
         <span class="dt-sr"><%= t("custom.resource_page.banner_component.related_projekt") %></span>
         <%= resource.projekt.name %>
@@ -41,8 +43,9 @@
 
     <%= content_tag heading_tag, resource.title, class: "dt-detail-title" %>
 
-    <% if author? %>
-      <%= tag.div(author, class: author_classes) %>
+    <% if show_author? %>
+      <%= tag.div(render(Resources::ListItem::AuthorComponent.new(resource: resource, date: date)),
+                  class: author_classes) %>
     <% elsif show_date? %>
       <p class="dt-detail-date">
         <%= t("custom.shared.author.submitted_on") %>
@@ -50,25 +53,46 @@
       </p>
     <% end %>
 
-    <% if topics? %>
-      <div class="dt-detail-topics"><%= topics %></div>
+    <% if facts? %>
+      <ul class="dt-detail-facts">
+        <% facts.each do |fact| %>
+          <li><%= fact %></li>
+        <% end %>
+      </ul>
     <% end %>
 
-    <% if content.present? %>
-      <div class="dt-detail-text"><%= content %></div>
+    <% if topics? %>
+      <div class="dt-detail-topics<%= " -chip-only" unless labels? %>">
+        <% if labels? %>
+          <%= render Shared::ProjektLabelsComponent.new(resource: resource, compact: true, limit: nil) %>
+        <% end %>
+        <% if comments? %>
+          <%# On a phone the comments are far below the text: the chip leads there. %>
+          <a href="#comments" class="dt-detail-comments-chip">
+            <i class="far fa-comment" aria-hidden="true"></i>
+            <%= comments_chip_text %>
+          </a>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if text? %>
+      <div class="dt-detail-text">
+        <%= content %>
+
+        <%# The video belongs to the description: it stands below it, in the width of the text. %>
+        <% if video? %>
+          <div class="dt-detail-video">
+            <%= render Shared::ExternalVideoPlayer.new(url: resource.video_url, preview: true) %>
+          </div>
+        <% end %>
+      </div>
     <% end %>
   </div>
 
   <% if place? %>
     <%# Where the entry is at home: a strip from edge to edge at the foot of the sheet. %>
-    <div class="dt-detail-place not-print">
-      <%# The map speaks for itself; the heading is there for who does not see it. %>
-      <%= content_tag place_heading_tag, t("custom.shared.detail.place"), class: "dt-sr" %>
-      <%= place %>
-      <%# In the larger view of the map: which entry it belongs to. The title is on the page already. %>
-      <p class="dt-detail-place-label" aria-hidden="true">
-        <i class="fas fa-map-marker-alt"></i><span><%= resource.title %></span>
-      </p>
-    </div>
+    <%= render ResourcePage::PlaceComponent.new(resource: resource, framed: false,
+                                                heading_level: place_heading_level, **map_options) %>
   <% end %>
 </article>

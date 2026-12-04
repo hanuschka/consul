@@ -31,6 +31,7 @@ de:
         ownership_notice_cancel: "Abbrechen"
       sheet:
         back_to_projekt: "Zurück zum Projekt %{name}"
+        back_to_list: "Zurück zur Übersicht %{name}"
         edit:
           title: Beitrag bearbeiten
           back: Zurück zum Beitrag
@@ -105,6 +106,8 @@ de:
           items:
             title: Titel
             description: Beschreibung
+            category: Kategorie
+            map: Markierung auf der Karte
             terms: Einwilligung
         errors:
           title_blank: Bitte geben Sie einen Titel ein.
@@ -112,6 +115,8 @@ de:
           description_blank: Bitte beschreiben Sie Ihren Beitrag.
           labels_blank: Bitte wählen Sie mindestens ein Thema.
           sentiment_blank: Bitte wählen Sie eine Option.
+          category_blank: Bitte wählen Sie eine Kategorie.
+          map_blank: Bitte markieren Sie den Ort auf der Karte.
           terms_accepted: Bitte bestätigen Sie die Nutzungsbedingungen und die Datenschutzerklärung.
           video_invalid: "Das ist kein Link zu einem Video auf YouTube oder Vimeo. Bitte prüfen Sie den Link."
           general: "Ihr Beitrag wurde noch nicht gesendet. Ihre Eingaben bleiben erhalten, bitte versuchen Sie es noch einmal."

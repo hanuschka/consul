@@ -26,8 +26,4 @@ class Ideas::ListItemComponent < ApplicationComponent
   def map_marker
     card_marker_by_category(idea)
   end
-
-  def days_left?
-    idea.status == "active" && idea.remaining_days.to_i.positive?
-  end
 end

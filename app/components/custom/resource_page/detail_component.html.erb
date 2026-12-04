@@ -1,0 +1,20 @@
+<main class="resource-page dt-detail">
+  <div id="<%= dom_id(resource) %>">
+    <% if intro? %>
+      <div class="flex-layout">
+        <div class="main-column dt-detail-intro">
+          <%= intro %>
+        </div>
+        <div class="sidebar-placeholder"></div>
+      </div>
+    <% end %>
+
+    <div class="flex-layout">
+      <div class="main-column">
+        <%= content %>
+      </div>
+
+      <%= aside %>
+    </div>
+  </div>
+</main>

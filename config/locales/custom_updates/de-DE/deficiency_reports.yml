@@ -20,7 +20,7 @@ de:
           placeholder: Bitte Kartenausschnitt wählen
         category:
           title: Kategorie
-          description: "Bitte ordnen Sie Ihr Meldung einer Kategorie zu:"
+          description: "Bitte ordnen Sie Ihre Meldung einer Kategorie zu:"
           placeholder: Bitte wählen
         subcategory:
           title: Unterkategorie

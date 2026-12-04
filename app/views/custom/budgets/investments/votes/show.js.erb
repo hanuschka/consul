@@ -1,5 +1,6 @@
 $("#<%= dom_id(@investment) %>_votes")
-  .html("<%= j render Budgets::Investments::VotesComponent.new(@investment, investment_ids: @investment_ids, card: params[:card].present?) %>");
+  .html("<%= j render Budgets::Investments::VotesComponent.new(@investment, investment_ids: @investment_ids, card: params[:card].present?,
+                                                   detail: params[:detail].present?) %>");
 
 <%# Crossing the supports limit changes what every other card in the budget should show - a
     support button or the limit notice - but only the clicked card is re-rendered above. The

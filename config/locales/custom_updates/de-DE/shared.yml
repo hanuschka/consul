@@ -40,6 +40,15 @@ de:
         own_entry: Ihr Beitrag
         edit: Bearbeiten
         retire: Zurückziehen
+        delete: Löschen
+        administer: Administrieren
+        official_answer: Offizielle Antwort
+        delete_confirmation: Möchten Sie diesen Beitrag wirklich löschen?
+        comment_first: Kommentieren
+        comments_count:
+          one: "%{count} Kommentar"
+          other: "%{count} Kommentare"
+        officer_notification: Sachbearbeitung bei neuen Kommentaren benachrichtigen
         following: Folge ich
         flagged: Sie haben diesen Beitrag gemeldet.
       cast_vote:

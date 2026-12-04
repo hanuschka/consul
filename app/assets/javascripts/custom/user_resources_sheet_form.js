@@ -6,7 +6,7 @@
   // card, one drop zone per upload field and the error line at each field.
   // Every sentence comes from the server (data-sheet-texts).
   App.UserResourcesSheetForm = {
-    FIELD_ORDER: ["title", "description", "labels", "sentiment", "terms"],
+    FIELD_ORDER: ["title", "description", "labels", "sentiment", "category", "map", "terms"],
     DESKTOP_QUERY: "(min-width: 851px)",
     SCROLLED_AFTER: 80,
     PREVIEW_LENGTH: 150,
@@ -179,10 +179,10 @@
       return holder.textContent.replace(/\s+/g, " ").trim();
     },
 
-    // --- Topics, sentiment, consent --------------------------------------
+    // --- Topics, sentiment, category, consent ----------------------------
 
     bindChoices: function() {
-      ["labels", "sentiment", "terms"].forEach((name) => {
+      ["labels", "sentiment", "category", "terms"].forEach((name) => {
         const wrapper = this.field(name);
 
         if (wrapper) {
@@ -193,19 +193,82 @@
         }
       });
 
-      // The category of an idea: one chip to choose, the mark follows the choice.
-      const categories = this.root.querySelector("#idea_category_selector");
+      // Every choice of chips (category, subcategory, who carries it out): the
+      // mark follows the choice, a category can warn, a subcategory belongs to
+      // its category and a choice can bring in a field of its own.
+      this.root.querySelectorAll(".js-sheet-choice-chips").forEach((group) => {
+        group.addEventListener("change", (event) => {
+          this.markChosenChips(group);
 
-      if (categories) {
-        categories.addEventListener("change", () => {
-          categories.querySelectorAll("label").forEach((label) => {
-            const input = document.getElementById(label.htmlFor);
+          if (event.target.dataset.warningPopup) {
+            this.openWarning(event.target.dataset.warningPopup);
+          }
 
-            label.classList.toggle("marked", Boolean(input && input.checked));
-          });
-          this.refresh();
+          this.refreshDependentChoices();
         });
+      });
+
+      this.refreshDependentChoices();
+    },
+
+    markChosenChips: function(group) {
+      group.querySelectorAll("label").forEach((label) => {
+        const input = document.getElementById(label.htmlFor);
+
+        label.classList.toggle("marked", Boolean(input && input.checked));
+      });
+    },
+
+    openWarning: function(id) {
+      const popup = document.getElementById(id);
+
+      if (popup && window.jQuery && jQuery(popup).foundation) {
+        jQuery(popup).foundation("open");
       }
+    },
+
+    refreshDependentChoices: function() {
+      this.refreshSubcategories();
+
+      this.root.querySelectorAll(".js-sheet-reveal[data-reveal-when]").forEach((part) => {
+        const trigger = document.getElementById(part.dataset.revealWhen);
+
+        part.hidden = !(trigger && trigger.checked);
+      });
+    },
+
+    // A report offers only the subcategories of the category it is in; a
+    // subcategory of another category is let go.
+    refreshSubcategories: function() {
+      const group = this.root.querySelector(".js-sheet-subcategories");
+
+      if (!group) {
+        return;
+      }
+
+      const category = this.root.querySelector('[data-sheet-field="category"] input:checked');
+      let offered = 0;
+
+      group.querySelectorAll("input[type=radio]").forEach((input) => {
+        const label = group.querySelector('label[for="' + input.id + '"]');
+        const fits = Boolean(category) && input.dataset.categoryId === category.value;
+
+        input.hidden = !fits;
+        input.disabled = !fits;
+
+        if (label) {
+          label.hidden = !fits;
+        }
+
+        if (!fits && input.checked) {
+          input.checked = false;
+        }
+
+        offered += fits ? 1 : 0;
+      });
+
+      group.hidden = offered === 0;
+      this.markChosenChips(group);
     },
 
     checkedIn: function(name) {
@@ -769,6 +832,8 @@
         return this.titleValue().length >= Math.max(this.texts.title_min_length, 1);
       case "description":
         return this.descriptionText() !== "";
+      case "map":
+        return this.placeSet();
       default:
         return this.checkedIn(name);
       }
@@ -890,7 +955,7 @@
       this.previewImage(preview);
     },
 
-    // An idea card names the category of the idea above its title.
+    // The card of an idea or a report names its category above the title.
     previewCategory: function(preview) {
       const line = preview.querySelector(".js-sheet-preview-category");
 
@@ -898,10 +963,15 @@
         return;
       }
 
-      const input = this.root.querySelector("#idea_category_selector input:checked");
-      const label = input && this.root.querySelector('label[for="' + input.id + '"]');
+      const label = this.chosenCategory();
 
       line.textContent = label ? label.textContent.trim() : "";
+    },
+
+    chosenCategory: function() {
+      const input = this.root.querySelector('[data-sheet-field="category"] input:checked');
+
+      return input ? this.root.querySelector('label[for="' + input.id + '"]') : null;
     },
 
     previewText: function(element, text, barWidths) {
@@ -1023,7 +1093,7 @@
       }
 
       const source = this.imageChosen ? this.image.querySelector(".js-sheet-image-large").src : "";
-      const place = preview.dataset.sheetPlace === "off" ? null : this.previewPlace();
+      const place = this.previewPlace();
       const shown = [source, place ? place.key : ""].join("|");
 
       if (frame.dataset.sheetShown !== shown) {
@@ -1071,7 +1141,8 @@
     },
 
     // The marker on the crop follows the choices in the form the way the
-    // marker in the map does: colour of the sentiment, symbol of the label.
+    // marker in the map does: colour of the sentiment, symbol of the label,
+    // or both from the category of an idea or a report.
     previewPin: function(frame) {
       const pin = frame.querySelector(".resource-image--map-pin");
 
@@ -1080,9 +1151,12 @@
       }
 
       const sentiment = this.chosenSentiment();
-      const color = (sentiment && sentiment.dataset.featureColor) || "";
+      const category = this.chosenCategory();
+      const color = (sentiment && sentiment.dataset.featureColor) ||
+        (category && category.dataset.featureColor) || "";
       const icons = this.chosenLabels().map((label) => label.dataset.featureIconName || "circle");
-      const icon = icons.length === 1 ? icons[0] : (icons.length > 1 ? "tags" : "circle");
+      const fallback = (category && category.dataset.featureIconName) || "circle";
+      const icon = icons.length === 1 ? icons[0] : (icons.length > 1 ? "tags" : fallback);
       const shown = color + "|" + icon;
 
       if (pin.dataset.sheetShown !== shown) {
@@ -1112,7 +1186,10 @@
 
       const later = () => {
         clearTimeout(this.placeTimer);
-        this.placeTimer = setTimeout(() => this.refreshPreview(), this.MAP_DELAY);
+        this.placeTimer = setTimeout(() => {
+          this.revalidate("map");
+          this.refresh();
+        }, this.MAP_DELAY);
       };
 
       ["pointerup", "keyup"].forEach((type) => this.placeMap.addEventListener(type, later));
@@ -1123,6 +1200,13 @@
       }
 
       later();
+    },
+
+    // A place counts once something stands on the map, a pin or a drawing. The
+    // latitude says nothing: it holds the middle of the map from the start, and
+    // the server drops a place without anything drawn (Mappable).
+    placeSet: function() {
+      return Boolean(this.placeInput && this.placeCenter());
     },
 
     // What the preview tile shows of the place, or nothing where there is no
@@ -1410,11 +1494,14 @@
       case "description":
         return { holder: wrapper, marked: this.editor ? this.editor.ui.view.element : this.description, described: null };
       case "labels":
-      case "sentiment": {
-        const group = wrapper.querySelector("[role=group]");
+      case "sentiment":
+      case "category": {
+        const group = wrapper.querySelector("[role=group], [role=radiogroup]");
 
         return { holder: group, marked: group, described: group };
       }
+      case "map":
+        return { holder: wrapper, marked: this.placeMap || null, described: null };
       case "terms":
         return {
           holder: wrapper,

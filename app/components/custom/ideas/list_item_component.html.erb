@@ -2,7 +2,7 @@
   <% c.with_author(resource: idea, date: idea.created_at) %>
 
   <% c.with_subheading do %>
-    <%= idea.category&.name %>
+    <%= render Resources::CategoryComponent.new(resource: idea) %>
   <% end %>
 
   <% c.with_image(image: idea.image, image_placeholder_icon_class: "fa-lightbulb", resource: idea,
@@ -10,20 +10,13 @@
 
   <%# A running idea says how long it still runs, any other its status. %>
   <% c.with_header do %>
-    <div class="resource-item--pill">
-      <% if days_left? %>
-        <i class="far fa-clock" aria-hidden="true"></i>
-        <%= t("custom.shared.dates.days_left", count: idea.remaining_days) %>
-      <% else %>
-        <%= t("ideas.status.#{idea.status}") %>
-      <% end %>
-    </div>
+    <%= render Resources::PillsComponent.new(resource: idea) %>
   <% end %>
 
   <%# The answer to a support replaces the area; the holder stays and tells the script. %>
   <% c.with_footer_section do %>
     <div class="supports-container js-support-holder">
-      <%= render Ideas::VotesComponent.new(idea, card: true) %>
+      <%= render Ideas::VotesComponent.new(idea) %>
     </div>
   <% end %>
 <% end %>

@@ -62,54 +62,44 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   def render?
-    return true unless resource.is_a?(Debate) || resource.is_a?(Proposal)
+    return true unless phased?
 
     projekt_phase.present?
   end
 
+  # Proposals and budget proposals belong to a phase and take the switches of the
+  # form from it; ideas and reports from the settings of their module.
+  def phased?
+    resource.is_a?(Debate) || resource.is_a?(Proposal) || resource.is_a?(Budget::Investment)
+  end
+
   def projekt_phase
-    return nil unless resource.is_a?(Debate) || resource.is_a?(Proposal)
+    return nil unless phased?
 
     @projekt_phase ||= resource.projekt_phase
   end
 
+  # The way back names where it leads, as on the detail page.
   def back_link
     return edit_back_link if editing?
 
-    case @resource
+    case resource
     when Debate
-      debates_back_link_path
+      helpers.resources_back_link(fallback_path: debates_path, projekt: projekt_phase.projekt)
     when Proposal
-      proposals_back_link_path
-    end
-  end
-
-  def i18n_scope
-    case @resource
-    when Debate
-      "debates"
-    when Proposal
-      "proposals"
+      helpers.resources_back_link(fallback_path: proposals_path, projekt: projekt_phase.projekt)
+    when Budget::Investment
+      helpers.resources_back_link(fallback_path: projekt_page_path || budgets_path, projekt: projekt_phase.projekt)
     when Idea
-      "ideas"
+      helpers.resources_back_link(fallback_path: ideas_path, list_name: t("ideas.index.title"))
+    when DeficiencyReport
+      helpers.resources_back_link(fallback_path: deficiency_reports_path,
+                                  list_name: helpers.deficiency_reports_feature_name)
     end
-  end
-
-  def debates_back_link_path
-    helpers.resources_back_link(fallback_path: debates_path, projekt: projekt_phase&.projekt)
-  end
-
-  def proposals_back_link_path
-    helpers.resources_back_link(fallback_path: proposals_path, projekt: projekt_phase&.projekt)
   end
 
   def title_max_length
-    case resource
-    when Debate
-      Debate.title_max_length
-    else
-      Proposal.title_max_length
-    end
+    resource.class.respond_to?(:title_max_length) ? resource.class.title_max_length : Proposal.title_max_length
   end
 
   # Citizens write with the short toolbar of the sheet. Whoever the setting
@@ -138,32 +128,26 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   def banner_class_name
-    "-#{resource.class.name.downcase}"
+    "-#{resource.model_name.singular.dasherize}"
   end
 
   def base_class_name
-    class_name = ""
-
-    unless helpers.projekt_phase_feature?(projekt_phase, "form.allow_attached_image") || resource.is_a?(Idea)
-      class_name += " -no-image"
-    end
-
-    class_name
+    show_image_input? ? "" : " -no-image"
   end
 
-  # The title and the intro of the phase invite to send in an entry. The edit page
-  # says what it does instead.
+  # The title and the intro of the phase (for reports: of the module) invite to send in
+  # an entry. The edit page says what it does instead.
   def form_title
     return @title if editing?
 
-    projekt_phase&.resource_form_title&.presence || @title
+    configured_text(:resource_form_title, "new_form_title").presence || @title
   end
 
   # The intro of the phase or the custom block of the platform. Without either
   # the head only carries the title: the form says nothing a field does not need.
   def form_intro
     @form_intro ||= projekt_phase&.resource_form_intro&.html_safe.presence ||
-      helpers.render_custom_block("user_resource_form_#{resource.class.name.downcase}")
+      helpers.render_custom_block("user_resource_form_#{resource.model_name.singular}")
   end
 
   # An empty block that an admin can edit in place still has to be rendered,
@@ -179,7 +163,7 @@ class UserResources::FormComponent < ApplicationComponent
   # Only a placeholder the phase defines itself is shown: the label above the
   # field already says what belongs in it.
   def title_placeholder
-    projekt_phase&.resource_form_title_placeholder&.presence
+    configured_text(:resource_form_title_placeholder, "new_form_title_placeholder").presence
   end
 
   def description_placeholder
@@ -200,23 +184,111 @@ class UserResources::FormComponent < ApplicationComponent
   def show_sentiments_selector?
     return false unless projekt_phase.present?
 
-    projekt_phase_feature?(projekt_phase, "form.sentiments")
+    projekt_phase_feature?(projekt_phase, "form.sentiments") && projekt_phase.sentiments.any?
   end
 
-  def show_idea_category_selector?
-    resource.is_a?(Idea) && Idea::Category.exists?
+  # Ideas and reports carry a category, offered as chips. Reports leave it to the AI
+  # where the AI sorts them.
+  def category_choice
+    return @category_choice if defined?(@category_choice)
+
+    @category_choice =
+      case resource
+      when Idea
+        if Idea::Category.exists?
+          { attribute: :idea_category_id, categories: Idea::Category.all, id: "idea_category_selector",
+            heading: t("ideas.form.category_label"), hint: t("ideas.form.category_hint"), icon: "heart" }
+        end
+      when DeficiencyReport
+        if !DeficiencyReports::AiCategorizationService.enabled? && DeficiencyReport::Category.exists?
+          { attribute: :deficiency_report_category_id, categories: DeficiencyReport::Category.all,
+            id: "deficiency_report_category_selector", icon: "th-large",
+            heading: t("custom.deficiency_reports.form.category.title"),
+            hint: t("custom.deficiency_reports.form.category.description") }
+        end
+      end
+  end
+
+  # A category colours the marker on the map; a report may warn before it is chosen.
+  def category_options
+    category_choice[:categories].map do |category|
+      warning = (dom_id(category, :warning_popup) if category.try(:warning_text).present?)
+
+      { value: category.id, text: category.name, icon: category.icon.presence || "circle",
+        data: { feature_color: category.color, feature_icon_name: category.icon,
+                feature_icon_unicode: AwesomeIcon.find_by(name: category.icon)&.unicode,
+                warning_popup: warning }.compact }
+    end
+  end
+
+  # A report narrows its category down; only the subcategories of the chosen category show.
+  def subcategory_options
+    return [] unless resource.is_a?(DeficiencyReport) && category_choice
+
+    DeficiencyReport::Subcategory.all.map do |subcategory|
+      { value: subcategory.id, text: subcategory.name,
+        data: { category_id: subcategory.deficiency_report_category_id } }
+    end
+  end
+
+  def warning_categories
+    return [] unless resource.is_a?(DeficiencyReport) && category_choice
+
+    DeficiencyReport::Category.where.not(warning_text: [nil, ""])
+  end
+
+  def category_required?
+    resource.is_a?(DeficiencyReport) && category_choice.present?
   end
 
   def show_documents_input?
-    return ideas_feature?("document_upload") if resource.is_a?(Idea)
-
-    projekt_phase_feature?(projekt_phase, "form.allow_attached_documents")
+    form_feature?("allow_attached_documents", "document_upload")
   end
 
   def show_external_video_input?
-    return ideas_feature?("external_video") if resource.is_a?(Idea)
+    form_feature?("enable_external_video", "external_video")
+  end
 
-    projekt_phase_feature?(projekt_phase, "form.enable_external_video")
+  # What a budget proposal adds: a guess of the costs and who carries it out.
+  def show_user_cost_estimate?
+    resource.is_a?(Budget::Investment) && projekt_phase_feature?(projekt_phase, "form.show_user_cost_estimate")
+  end
+
+  def show_implementation_choice?
+    resource.is_a?(Budget::Investment) &&
+      projekt_phase_feature?(projekt_phase, "form.show_implementation_option_fields")
+  end
+
+  def implementation_options
+    Budget::Investment.implementation_performers.keys.map do |performer|
+      { value: performer, text: t("activerecord.attributes.budget/investment.implementation_performers.#{performer}") }
+    end
+  end
+
+  # The controller of reports takes no one to post for.
+  def show_on_behalf_of?
+    show_sidebar? && !resource.is_a?(DeficiencyReport) &&
+      helpers.allowed_to_post_on_behalf_of?(current_user, resource)
+  end
+
+  def voice_assistant_codename
+    return if @embbeded_in_ai_flow
+
+    case resource
+    when Debate, Proposal
+      "proposal_voice_assistant" if phase_voice_assistant?
+    when Budget::Investment
+      "budget_proposal_voice_assistant" if phase_voice_assistant?
+    when DeficiencyReport
+      if helpers.deficiency_reports_feature?("voice_assistant") && Ai::Settings.ai_available?
+        "deficiency_report_voice_assistant"
+      end
+    end
+  end
+
+  # Reports have no suggestions while the title is typed.
+  def title_suggest_data
+    suggest_data(resource) unless resource.is_a?(DeficiencyReport)
   end
 
   # A stored link stands in the field as a chip. One the server turned down
@@ -247,22 +319,34 @@ class UserResources::FormComponent < ApplicationComponent
   def show_image_input?
     return true if resource.is_a?(Idea)
 
-    projekt_phase_feature?(projekt_phase, "form.allow_attached_image")
+    form_feature?("allow_attached_image", "image_upload")
   end
 
   def show_map_input?
     return true if resource.is_a?(Idea)
 
-    projekt_phase_feature?(projekt_phase, "form.show_map") || @resource&.map_location.present?
+    form_feature?("show_map", "show_map") || resource.map_location.present?
   end
 
-  def map_location
-    resource.map_location ||
-      resource.build_map_location(
-        latitude: resource&.projekt_phase&.map_location&.latitude,
-        longitude: resource&.projekt_phase&.map_location&.longitude,
-        zoom: resource&.projekt_phase&.map_location&.zoom
-      )
+  # A report needs its place unless the platform lets it go without.
+  def map_required?
+    resource.is_a?(DeficiencyReport) && resource.map_location_required? && show_map_input?
+  end
+
+  # The ids of the hidden fields of the map; the map script finds them by these.
+  def map_nesting_prefix
+    case resource
+    when Budget::Investment then "budget_investments"
+    when DeficiencyReport then "deficiency_report"
+    else "proposals"
+    end
+  end
+
+  # The districts of the platform move the map of a report to them.
+  def districts
+    return [] unless resource.is_a?(DeficiencyReport)
+
+    @districts ||= RegisteredAddress::District.joins(:map_location).order(id: :asc)
   end
 
   def show_sidebar?
@@ -273,21 +357,14 @@ class UserResources::FormComponent < ApplicationComponent
     !@embbeded_in_ai_flow
   end
 
-  # The tile shows how the contribution will look in the overview, which only
-  # proposals have in this shape.
+  # The tile shows how the contribution will look in the overview.
   def show_preview?
-    show_sidebar? && (resource.is_a?(Proposal) || resource.is_a?(Idea))
+    show_sidebar? && !resource.is_a?(Debate)
   end
 
   # The tile the preview imitates: the card of the list the contribution lands in.
   def preview_item_class
     "#{resource.class.name.underscore}-list-item"
-  end
-
-  # The preview draws the place of a proposal. The cards of ideas show their
-  # place as well; their form follows with its own round.
-  def preview_shows_place?
-    resource.is_a?(Proposal)
   end
 
   def show_checklist?
@@ -303,11 +380,14 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   def required_fields
-    fields = [:title, :description]
+    fields = [:title]
+    fields << :description if description_required?
     return fields unless resource.new_record?
 
     fields << :labels if show_labels_selector? && resource_answers?(:labels_available?)
     fields << :sentiment if show_sentiments_selector? && resource_answers?(:sentiment_required?)
+    fields << :category if category_required?
+    fields << :map if map_required?
     fields << :terms unless @embbeded_in_ai_flow
     fields
   end
@@ -408,6 +488,12 @@ class UserResources::FormComponent < ApplicationComponent
     }
   end
 
+  # Reports can be sent without a description; every other module asks for one.
+  # Read from the validation, like the length of the title.
+  def description_required?
+    resource.class.translation_class.validators_on(:description).any? { |validator| validator.kind == :presence }
+  end
+
   # Read from the validation itself, so the check in the browser cannot drift
   # away from the one on the server.
   def title_min_length
@@ -420,9 +506,41 @@ class UserResources::FormComponent < ApplicationComponent
 
     # The edit page leads back to the entry it changes, not to a list.
     def edit_back_link
-      link_to(polymorphic_path(resource), class: "back dt-back-link") do
+      path = resource.is_a?(Budget::Investment) ? budget_investment_path(resource.budget, resource) : polymorphic_path(resource)
+
+      link_to(path, class: "back dt-back-link") do
         tag.span(class: "icon-angle-left") + t("custom.user_resources.sheet.edit.back")
       end
+    end
+
+    # A budget proposal is sent in from the page of its project.
+    def projekt_page_path
+      page = projekt_phase.projekt&.page
+
+      page_path(page.slug, projekt_phase_id: projekt_phase.id) if page.present?
+    end
+
+    # A part of the form a module switches on: the phase for proposals and budget
+    # proposals, the settings of the module for ideas and reports.
+    def form_feature?(phase_feature, module_setting)
+      case resource
+      when Idea then helpers.ideas_feature?(module_setting)
+      when DeficiencyReport then helpers.deficiency_reports_feature?(module_setting)
+      else projekt_phase_feature?(projekt_phase, "form.#{phase_feature}")
+      end
+    end
+
+    # A text of the form the phase defines, for reports the settings of the module.
+    def configured_text(phase_attribute, report_setting)
+      if resource.is_a?(DeficiencyReport)
+        helpers.setting_text("deficiency_reports.#{report_setting}")
+      else
+        projekt_phase&.public_send(phase_attribute)
+      end
+    end
+
+    def phase_voice_assistant?
+      projekt_phase_feature?(projekt_phase, "form.voice_assistant") && Ai::Settings.voice_assistant_allowed?
     end
 
     def checklist_label(key)

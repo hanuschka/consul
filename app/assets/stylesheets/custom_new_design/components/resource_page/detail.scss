@@ -143,7 +143,7 @@ body.custom-new-design main.dt-detail {
       max-width: none;
       margin-bottom: 14px;
 
-      > * {
+      :is(.resource-item--pill, .resource-item--sentiment-pill) {
         box-shadow: none;
         border: 1px solid var(--dt-line, #dde1e6);
       }
@@ -164,6 +164,18 @@ body.custom-new-design main.dt-detail {
     text-transform: uppercase;
     text-decoration: none;
     color: var(--dt-muted, #5b6470);
+
+    &:hover,
+    &:focus {
+      color: var(--dt-brand, #004a83);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .dt-detail-kicker a {
+    color: inherit;
+    text-decoration: none;
 
     &:hover,
     &:focus {
@@ -207,11 +219,93 @@ body.custom-new-design main.dt-detail {
     color: var(--dt-muted, #5b6470);
   }
 
+  // Short facts of the entry below its author: what it costs, who carries it out.
+  .dt-detail-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #2b3138;
+
+    li {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+
+    i {
+      flex: none;
+      width: 16px;
+      margin: 0;
+      font-size: 13px;
+      text-align: center;
+      color: var(--dt-brand, #004a83);
+    }
+  }
+
   .dt-detail-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
     margin-top: 16px;
 
     .resource-topics {
       flex-wrap: wrap;
+    }
+  }
+
+  // On a phone the comments are far below the text: a chip beside the topics leads there.
+  // Beside the text the side column and the tabs of the page are close enough.
+  .dt-detail-comments-chip {
+    display: none;
+    position: relative;
+    gap: 7px;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    background: #fff;
+    border: 1.5px solid #cfd5dc;
+    border-radius: 999px;
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--dt-ink, #1b1f24);
+    transition: border-color 160ms ease, color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    // The chip stays slim, a finger gets 44 pixels to hit.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -7px -2px;
+    }
+
+    i {
+      margin: 0;
+      font-size: 13px;
+      color: var(--dt-brand, #004a83);
+    }
+
+    &:hover,
+    &:focus {
+      border-color: var(--dt-brand, #004a83);
+      color: var(--dt-brand, #004a83);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
     }
   }
 
@@ -436,11 +530,48 @@ body.custom-new-design main.dt-detail {
     }
   }
 
+  // The answer of the administration above the sheet: green, as it always was.
+  .dt-detail-answer {
+    margin-bottom: 20px;
+    padding: 20px 24px;
+    background: #e3fce7;
+    border: 1px solid #b5e3c0;
+    border-radius: 14px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #1b1f24;
+    overflow-wrap: anywhere;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .dt-detail-answer--title {
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #1d5a12;
+  }
+
+  .dt-detail-answer--documents {
+    margin: 10px 0 0 18px;
+  }
+
   // The actions of the administration in the side column, one below the other.
+  .dt-detail-admin,
   .js-moderator-proposal-actions {
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .dt-detail-admin--label {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--dt-muted, #5b6470);
   }
 
   // The cards of the side column.
@@ -790,6 +921,10 @@ body.custom-new-design main.dt-detail {
   }
 
   body.custom-new-design main.dt-detail {
+    .dt-detail-topics.-chip-only {
+      display: none;
+    }
+
     // The side column names the author; the head of the sheet goes from the title
     // straight to topics and text.
     .dt-detail-author.-in-side {
@@ -837,12 +972,38 @@ body.custom-new-design main.dt-detail {
       border-top: 0;
     }
 
+    padding-top: 2px;
+
+    .dt-detail-intro a.back {
+      min-height: 44px;
+      margin-bottom: 2px;
+    }
+
+    .dt-detail-intro .common-page-description:empty {
+      display: none;
+    }
+
+    // The sheet is the page: no frame, from edge to edge of the screen.
     .dt-detail-sheet {
-      --dt-detail-band: 210px;
+      --dt-detail-band: 250px;
+      margin-right: -$mobile-side-padding;
+      margin-left: -$mobile-side-padding;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
     }
 
     .dt-detail-body {
-      padding: 20px 18px 24px;
+      padding: 20px $mobile-side-padding 24px;
+    }
+
+    // The project is named by the way back above already.
+    a.dt-detail-kicker {
+      display: none;
+    }
+
+    .dt-detail-comments-chip {
+      display: inline-flex;
     }
 
     .dt-detail-title {

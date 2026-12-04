@@ -34,7 +34,7 @@ body.custom-new-design li.resource-item > .resource-item--header > * {
 }
 
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--sentiment-pill,
-body.custom-new-design li.resource-item .resource-item--pill {
+body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill {
   display: inline-flex;
   gap: 7px;
   align-items: center;
@@ -54,7 +54,7 @@ body.custom-new-design li.resource-item .resource-item--pill {
 }
 
 body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--sentiment-pill::before,
-body.custom-new-design li.resource-item .resource-item--pill.-dot::before {
+body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill.-dot::before {
   content: "";
   flex: none;
   width: 9px;
@@ -127,7 +127,7 @@ body.custom-new-design li.resource-item.-no-image.-no-header:has(.resource-item-
 
 // Two pills share the row: the status of an investment and its sentiment. They wrap where
 // the card is too narrow for both.
-body.custom-new-design li.resource-item .resource-item--pills {
+body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pills {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -135,21 +135,26 @@ body.custom-new-design li.resource-item .resource-item--pills {
   pointer-events: none;
 }
 
-body.custom-new-design li.resource-item .resource-item--pills > * {
+body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pills > * {
   max-width: 100%;
   pointer-events: auto;
 }
 
+// The symbol of the category of a report, in the colour it has on the map.
+body.custom-new-design :is(li.resource-item, .dt-detail) .dt-category-icon {
+  margin-right: 0.5rem;
+}
+
 // A pill may carry a symbol instead of the dot: the clock of a period, the symbol of a status.
-body.custom-new-design li.resource-item .resource-item--pill {
+body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill {
   padding-left: 11px;
 }
 
-body.custom-new-design li.resource-item .resource-item--pill.-dot {
+body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill.-dot {
   padding-left: 9px;
 }
 
-body.custom-new-design li.resource-item .resource-item--pill i {
+body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill i {
   flex: none;
   margin: 0;
   font-size: 12px;

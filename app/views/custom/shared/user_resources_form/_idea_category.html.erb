@@ -1,51 +1,24 @@
-<%# The sheet form passes sheet: true and offers the categories as chips, one to
-    choose, like the sentiment. The idea management keeps the select. %>
-<% if local_assigns[:sheet] %>
-  <div id="idea_category_selector" class="projekt-labels" role="radiogroup" aria-labelledby="idea_category_heading">
-    <h2 class="rich-form-label" id="idea_category_heading">
-      <i class="fas fa-heart"></i>
-      <%= t("ideas.form.category_label") %>
-      <span class="small" style="margin-left:0.25rem;margin-right:0.25rem">|</span>
-      <span class="small"><%= t("ideas.form.category_hint") %></span>
-    </h2>
+<%# The idea management keeps the select. The sheet form offers the categories as
+    chips (UserResources::FormComponent#category_options). %>
+<div id="idea_category_selector" class="">
+  <h2 class="rich-form-label">
+    <i class="fas fa-heart"></i>
+    <%= t("ideas.form.category_label") %>
+    <span class="small" style="margin-left:0.25rem;margin-right:0.25rem">|</span>
+    <span class="small"><%= t("ideas.form.category_hint") %></span>
+  </h2>
 
-    <div class="projekt-labels-selector--checkboxes">
-      <%# An idea needs no category: the empty value travels while no chip is chosen. %>
-      <%= hidden_field_tag "#{f.object_name}[idea_category_id]", "", id: nil %>
-      <%= f.collection_radio_buttons :idea_category_id, Idea::Category.all, :id, :name, { include_hidden: false } do |rb| %>
-        <%= rb.radio_button %>
-        <%= rb.label(class: "projekt-label js-idea-category js-map-change-feature-style #{"marked" if rb.object.id == f.object.idea_category_id}",
-                     data: {
-                       "feature-color" => rb.object.color,
-                       "feature-icon-name" => rb.object.icon,
-                       "feature-icon-unicode" => AwesomeIcon.find_by(name: rb.object.icon)&.unicode
-                     }) do
-              content_tag(:i, nil, class: "fas fa-#{rb.object.icon.presence || "circle"}") + rb.text
-            end %>
-      <% end %>
-    </div>
-  </div>
-<% else %>
-  <div id="idea_category_selector" class="">
-    <h2 class="rich-form-label">
-      <i class="fas fa-heart"></i>
-      <%= t("ideas.form.category_label") %>
-      <span class="small" style="margin-left:0.25rem;margin-right:0.25rem">|</span>
-      <span class="small"><%= t("ideas.form.category_hint") %></span>
-    </h2>
-
-    <%= f.select :idea_category_id,
-      Idea::Category.all.map { |category|
-        [
-          category.name, category.id,
-          {
-            "data-feature-color": category.color,
-            "data-feature-icon-name": category.icon,
-            "data-feature-icon-unicode": AwesomeIcon.find_by(name: category.icon)&.unicode
-          }
-        ]
-      },
-      { include_blank: true, label: false },
-      class: "select js-user-resource-select-category js-map-change-feature-style-on-select" %>
-  </div>
-<% end %>
+  <%= f.select :idea_category_id,
+    Idea::Category.all.map { |category|
+      [
+        category.name, category.id,
+        {
+          "data-feature-color": category.color,
+          "data-feature-icon-name": category.icon,
+          "data-feature-icon-unicode": AwesomeIcon.find_by(name: category.icon)&.unicode
+        }
+      ]
+    },
+    { include_blank: true, label: false },
+    class: "select js-user-resource-select-category js-map-change-feature-style-on-select" %>
+</div>

@@ -3,9 +3,14 @@
     hangs below it), the pages of the poll with the one shown marked, what only the
     administration sees, the course of the project, sharing. What belongs to the poll
     page alone (own: where the citizen stands, or how a visitor gets in) is a card of
-    its own below. On a phone the side column is left out (see detail.scss). %>
+    its own above it, in view without scrolling. On a phone the side column is left out
+    (see detail.scss). %>
 <% phase = @poll.projekt_phase %>
 <aside class="sidebar">
+  <% if local_assigns[:own].to_s.strip.present? %>
+    <section class="dt-detail-card dt-poll-own"><%= own %></section>
+  <% end %>
+
   <section class="dt-detail-card dt-detail-action dt-poll-side">
     <% if phase&.projekt %>
       <%= render Polls::ProjektPathComponent.new(phase.projekt, current_phase: phase, part: :projekt) %>
@@ -37,8 +42,4 @@
         mobile: @poll.name %>
     </div>
   </section>
-
-  <% if local_assigns[:own].to_s.strip.present? %>
-    <section class="dt-detail-card dt-poll-own"><%= own %></section>
-  <% end %>
 </aside>

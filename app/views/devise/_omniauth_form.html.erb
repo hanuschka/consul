@@ -22,7 +22,8 @@
                       class: "button button-kobil",
                       title: t("omniauth.kobil.#{action}"),
                       method: :post do %>
-            <%= image_tag "services/kobil_logo_white.svg", alt: t("omniauth.kobil.name"), class: "kobil-logo" %>
+            <%= image_tag (Setting.new_design_enabled? ? "services/kobil_logo.svg" : "services/kobil_logo_white.svg"),
+                          alt: t("omniauth.kobil.name"), class: "kobil-logo" %>
           <% end %>
         <% else %>
           <%= link_to t("omniauth.#{login}.name"),

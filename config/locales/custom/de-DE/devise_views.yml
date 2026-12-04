@@ -68,7 +68,7 @@ de:
       new:
         login_label: E-Mail oder Benutzer*innenname
         password_label: Passwort
-        remember_me: Passwort speichern
+        remember_me: Angemeldet bleiben
         submit: Anmelden
         title: Anmelden
         registration_block_title: Registrieren

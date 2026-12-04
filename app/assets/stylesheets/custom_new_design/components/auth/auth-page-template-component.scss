@@ -1,46 +1,29 @@
+// The frame of the pages around the account (sign in, register, password and so on): one
+// card in two halves. The left half carries the name and the text of the municipality on a
+// deep gradient of its colour, the right half the form. On a phone the left half becomes
+// the head of the card.
+//
+// The lightest point of the gradient is the colour as it is used for text on white
+// (--dt-brand-text), so white text keeps its contrast at every point of the half.
+$auth-brand: var(--dt-brand-text, var(--dt-brand, #004a83));
+$auth-deep: color-mix(in srgb, #{$auth-brand} 72%, #06101a);
+$auth-deeper: color-mix(in srgb, #{$auth-brand} 40%, #06101a);
+$auth-muted: #4b5563;
+$auth-phone: $small-tablet-viewport-start;
+
 .custom-new-design {
-  .auth-page-template--oauth {
-    .auth-divider {
-      width: 100%;
-      margin-bottom: 0;
-      margin-top: 0;
-      border-top: none;
-
-      span {
-        display: none;
-      }
-    }
-
-    .button {
-      border-radius: 7px;
-
-      &::before {
-        font-size: 1.5rem;
-        margin-right: 3px;
-        display: block;
-      }
-    }
-
-    strong {
-      display: none;
-    }
-  }
-
   .auth-inputs-title {
     color: inherit;
   }
 
   .auth-page-template {
-    display: flex;
-    justify-content: space-between;
-    padding-top: 20px;
-    width: 95%;
-    margin: auto;
+    width: 100%;
+    max-width: 960px;
+    margin: 14px auto 0;
     font-weight: 500;
 
-    @media(max-width: $small-tablet-viewport-start) {
-      flex-direction: column;
-      width: 100%;
+    @media (max-width: $auth-phone) {
+      margin-top: 0;
     }
 
     form .checkbox, form .radio {
@@ -55,63 +38,137 @@
       font-weight: 500;
     }
 
+    h1, h2 {
+      margin-bottom: 15px;
+    }
+
     .auth-page-button, .button, button, input[type="submit"] {
-      max-width: 300px;
-      height: 50px;
-      font-size: 20px;
+      max-width: none;
+      height: 48px;
+      font-size: 17px;
       margin-left: auto !important;
       margin-right: auto !important;
       line-height: unset;
 
-      @media(max-width: $small-tablet-viewport-start) {
-        font-size: 16px;
-        // max-width: 115px;
+      @media (max-width: $auth-phone) {
         width: 100%;
+      }
+    }
+
+    .button, input[type="submit"] {
+      border-radius: var(--dt-field-radius, 10px);
+      font-weight: 700;
+    }
+  }
+
+  .auth-page-template--card {
+    display: flex;
+    align-items: stretch;
+
+    @media (max-width: $auth-phone) {
+      flex-direction: column;
+    }
+  }
+
+  .auth-page-template--legend {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 42%;
+    padding: 44px 36px;
+    color: #fff;
+    background-color: #10202b;
+    background-color: $auth-deeper;
+    background-image: radial-gradient(ellipse 85% 60% at 100% 0, #{$auth-brand} 0, transparent 72%),
+                      linear-gradient(165deg, #{$auth-deep} 0%, #{$auth-deeper} 100%);
+
+    // The text stands in the middle of a short card and stays near the top of a long one.
+    &::before,
+    &::after {
+      content: "";
+      flex: 1 1 0;
+    }
+
+    &::before {
+      max-height: 200px;
+    }
+
+    a {
+      color: #fff;
+      text-decoration: underline;
+
+      &:hover,
+      &:focus {
+        color: #fff;
+        text-decoration-thickness: 2px;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+    }
+
+    @media (max-width: $auth-phone) {
+      width: 100%;
+      padding: 16px 16px 18px;
+
+      &::before,
+      &::after {
+        content: none;
       }
     }
   }
 
-  .auth-page-template--legend-title {
-    font-size: 32px;
-    color: black !important;
-    line-height: 1;
-    margin-top: -4px;
-  }
+  .auth-page-template--legend-inner {
+    &::before {
+      content: "";
+      display: block;
+      width: 44px;
+      height: 3px;
+      margin-bottom: 18px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.55);
 
-  .auth-page-template--legend {
-    width: 48%;
-
-    @media(max-width: $small-tablet-viewport-start) {
-      width: 100%;
-      margin-bottom: 20px;
+      @media (max-width: $auth-phone) {
+        content: none;
+      }
     }
   }
 
-  .auth-page-template--legend-logo {
-    width: 80px;
-    margin-right: 30px;
+  .auth-page-template--legend-head {
+    margin-bottom: 12px;
+
+    @media (max-width: $auth-phone) {
+      margin-bottom: 4px;
+    }
   }
 
-  .auth-page-template--legend-head {
-    display: flex;
-    align-items: flex-start;
-    margin-bottom: 30px;
-    margin-top: 50px;
+  .auth-page-template--legend-title {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
 
-    @media(max-width: $small-tablet-viewport-start) {
-      width: 100%;
-      margin-bottom: 20px;
-      margin-top: 0;
+    @media (max-width: $auth-phone) {
+      font-size: 18px;
+    }
+  }
+
+  .auth-page-template--legend-text {
+    font-weight: 400;
+    line-height: 1.5;
+
+    > :last-child {
+      margin-bottom: 0;
     }
   }
 
   .auth-page-template--legend-text--default {
-    color: black;
-    font-size: 25px;
-    line-height: 1.25;
+    font-size: 18px;
 
-    @media(max-width: $small-tablet-viewport-start) {
-      font-size: 20px;
+    @media (max-width: $auth-phone) {
+      font-size: 15px;
     }
 
     .custom-content-block-body,
@@ -119,12 +176,14 @@
       line-height: inherit;
       font-size: inherit;
       font-weight: inherit;
-      margin-bottom: inherit;
+      margin-bottom: 0;
     }
   }
 
   .auth-page-template--form-section {
-    width: 48%;
+    flex: 1 1 auto;
+    width: 58%;
+    min-width: 0;
     color: $main-text-color;
     font-size: 16px;
 
@@ -136,35 +195,20 @@
       text-decoration: underline;
     }
 
-    @media(max-width: $small-tablet-viewport-start) {
+    @media (max-width: $auth-phone) {
       width: 100%;
-      max-width: 500px;
-      margin: auto;
-    }
-  }
-
-  .auth-page-template {
-    h1, h2 {
-      margin-bottom: 15px;
     }
   }
 
   .auth-page-template--form-card {
-    padding-top: 30px;
-    padding-left: 35px;
-    padding-right: 35px;
-    padding-bottom: 35px;
+    padding: 36px 44px 38px;
 
-    @media(max-width: $mobile-viewport-start) {
-      padding-top: 20px;
-      padding-left: 15px;
-      padding-right: 15px;
+    @media (max-width: 1000px) {
+      padding: 28px 28px 30px;
     }
 
-    h2 {
-      @media(max-width: $small-tablet-viewport-start) {
-        margin-bottom: 0;
-      }
+    @media (max-width: $mobile-viewport-start) {
+      padding: 20px 16px 22px;
     }
 
     label:not(.checkbox-label) {
@@ -176,7 +220,6 @@
       margin-bottom: 6px;
       font-size: 16px;
       font-weight: bold;
-      color: $main-text-color;
       color: #181818;
 
       &:has(+ .help-text) {
@@ -184,21 +227,57 @@
       }
     }
 
-    input:not([type="checkbox"]), select {
-      height: 45px !important;
-      max-height: 45px;
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select {
+      height: 48px !important;
+      max-height: 48px;
       padding-left: 15px;
       padding-right: 15px;
-      border-radius: 7px;
       line-height: normal;
     }
 
-    .options-group {
-      /* label { */
-      /*   display: block; */
-      /* } */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]), select {
+      border: 1px solid var(--dt-field-border, #8a94a0);
+      border-radius: var(--dt-field-radius, 10px);
+      box-shadow: var(--dt-field-shadow, 0 1px 2px rgba(27, 31, 36, 0.08));
+
+      &:hover {
+        border-color: var(--dt-field-border-hover, #5b6470);
+      }
+
+      &:focus {
+        border-color: var(--dt-brand, #004a83);
+        box-shadow: var(--dt-field-focus, 0 0 0 3px rgba(0, 74, 131, 0.28));
+      }
     }
   }
+
+  .auth-page-template--body {
+    > h1:first-child,
+    > h2:first-child {
+      margin: 0 0 15px;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--dt-ink, #1b1f24);
+
+      @media (max-width: $mobile-viewport-start) {
+        font-size: 24px;
+      }
+    }
+
+    // A line under the heading that leads to another page, such as "No account yet?".
+    > .auth-page-template--hint {
+      margin: -9px 0 0;
+      color: $auth-muted;
+
+      a {
+        color: $auth-brand;
+        font-weight: 600;
+        text-decoration: underline;
+      }
+    }
+  }
+
   .sign-up--password-field {
     display: flex;
     flex-direction: column;
@@ -220,8 +299,13 @@
     height: 1px;
     width: 100%;
     background-color: #e5e5e5;
-    margin-bottom: 25px;
-    margin-top: 25px;
+    margin: 20px 0;
+  }
+
+  // The buttons of the other services under the form.
+  .auth-page-template--oauth {
+    strong {
+      display: none;
+    }
   }
 }
-

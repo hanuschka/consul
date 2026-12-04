@@ -68,7 +68,7 @@ en:
       new:
         login_label: Email or username
         password_label: Password
-        remember_me: Save password
+        remember_me: Stay signed in
         submit: Sign in
         title: Sign in
         registration_block_title: Register

@@ -18,3 +18,77 @@
     margin-bottom: 2px;
   }
 }
+
+// The page "Sign in" in the frame of the account pages: under the password field one row
+// with the checkbox and the way to a new password, then the button as wide as the fields,
+// under it the smaller links.
+.custom-new-design .auth-page-template {
+  .sign-in--form {
+    input[type="text"],
+    input[type="password"] {
+      margin-bottom: 18px;
+    }
+
+    .button {
+      margin-bottom: 0;
+    }
+  }
+
+  .sign-in--options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 18px;
+    margin: -4px 0 18px;
+  }
+
+  .sign-in--rember-me {
+    padding: 0;
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 28px;
+      margin: 0;
+    }
+
+    input[type="checkbox"] {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+    }
+
+    .checkbox {
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  a.sign-in--forgot {
+    padding: 2px 0;
+    color: var(--dt-brand-text, var(--dt-brand, #004a83));
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .sign-in--links {
+    margin-top: 14px;
+    padding: 0;
+
+    a {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 2px 0;
+      color: #4b5563;
+      font-size: 15px;
+      text-decoration: underline;
+    }
+
+    a + a {
+      margin-top: 4px;
+    }
+  }
+}

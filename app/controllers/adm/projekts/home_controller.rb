@@ -17,10 +17,7 @@ class Adm::Projekts::HomeController < Adm::Projekts::BaseController
       page_param: :activity_page
     )
 
-    projekts = Projekt.all
-    unless current_user.administrator? || current_user.projekt_manager&.manage_all_projekts?
-      projekts = projekts.where(id: visible_projekt_ids)
-    end
+    projekts = Projekt.where(id: visible_projekt_ids)
 
     @stats = [
       { value: projekts.regular.count, label: t("adm.projekts.home.stats.total"), icon: "folder" },

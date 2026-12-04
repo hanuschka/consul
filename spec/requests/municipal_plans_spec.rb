@@ -1225,7 +1225,7 @@ describe "Vorhabenliste", type: :request do
       get municipal_plans_path
 
       expect(document.at_css(".resources-list.-wide")).to be_nil
-      expect(document.at_css(".resources-list")["data-view-cookie"]).to eq "municipal_plans_wide"
+      expect(document.at_css(".list-head.js-list-head")["data-view-cookie"]).to eq "municipal_plans_wide"
     end
 
     it "offers the switch to the tiles in the table view" do

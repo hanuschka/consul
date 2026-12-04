@@ -27,8 +27,9 @@ class ResourcePage::FactsComponent < ApplicationComponent
     @html_class = html_class
   end
 
+  # A list whose lines all lack a value (FactComponent leaves those out) is not shown.
   def render?
-    items.any? || facts.any?
+    items.any? { |item| item[:text].present? } || facts.any?
   end
 
   def classes

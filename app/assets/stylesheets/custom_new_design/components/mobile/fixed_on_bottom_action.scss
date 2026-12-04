@@ -28,11 +28,6 @@
     //   z-index: 1;
     // }
 
-    .user-resources-form--submit-section--privacy-policy {
-      font-size: 16px !important;
-      padding-bottom: 5px !important;
-    }
-
     .new-resource-cta {
       padding: 0 20px;
     }
@@ -89,9 +84,5 @@
 body.has-mobile-sticky-cta {
   @media(max-width: $small-tablet-viewport-start) {
     padding-bottom: 80px;
-
-    @media(max-height: 600px) {
-      padding-bottom: 0;
-    }
   }
 }

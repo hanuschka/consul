@@ -58,9 +58,10 @@ class Polls::GateComponent < ApplicationComponent
     @reason = (poll.reason_for_not_being_answerable_by(user) unless @answerable)
   end
 
-  # The fields the window asks for.
+  # The fields the window asks for. What a verified account lacks of the checked data
+  # comes through the verification (:verify), not through the window.
   def fields
-    @fields ||= phase.missing_user_data_fields(user)
+    @fields ||= phase.missing_user_data_fields(user).select { |field| Users::MissingDataForm.fillable?(user, field) }
   end
 
   def title

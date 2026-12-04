@@ -102,14 +102,17 @@ describe "What an account lacks, filled in where the citizen stands", type: :req
       expect(user.reload.plz).to eq 80331
     end
 
-    it "leaves a verified account verified" do
+    it "leaves a verified account verified, with the checked data to the verification" do
       user.update_columns(verified_at: 2.days.ago)
       expect_any_instance_of(User).not_to receive(:reverify!)
 
       patch update_missing_data_account_path, params: { missing_data: entry.merge(rest) }
 
-      expect(user.reload.verified_at).to be_present
-      expect(user.data_complete?).to be true
+      user.reload
+      expect(user.verified_at).to be_present
+      expect(user.street_name).to eq "Weg"
+      expect(user.plz).to be_nil
+      expect(user.date_of_birth).to be_nil
     end
   end
 

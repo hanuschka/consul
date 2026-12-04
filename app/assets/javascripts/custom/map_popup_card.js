@@ -30,6 +30,23 @@
         .replace(/'/g, "&#39;");
     },
 
+    // The card of a marker as the server put it together, or a plain card with the
+    // title and the link where a marker carries none. A map library may hand
+    // nested data back as text.
+    fromProperties: function(properties, moreLabel) {
+      var card = properties.card;
+
+      if (typeof card === "string") {
+        try {
+          card = JSON.parse(card);
+        } catch (error) {
+          card = null;
+        }
+      }
+
+      return card || { title: properties.title, url: properties.url, more_label: moreLabel };
+    },
+
     // Icon names end up in a class attribute.
     iconName: function(name) {
       return /^[a-z0-9-]+$/.test(name || "") ? name : "circle";

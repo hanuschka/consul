@@ -80,6 +80,16 @@ describe "Card in the popup data of a map marker", type: :request do
         I18n.t("custom.map.popup.reported_on", date: I18n.l(report.created_at, format: :date_only))
       )
     end
+
+    it "shows nothing of a report that still waits for its acceptance" do
+      Setting["deficiency_reports.admin_acceptance_required"] = true
+      report.update_columns(admin_accepted: false)
+
+      get json_data_deficiency_report_path(report), headers: { "Accept" => "application/json" }
+
+      expect(response).not_to have_http_status(:ok)
+      expect(response.body).not_to include("Broken lamp")
+    end
   end
 
   describe "of a budget investment" do
@@ -105,6 +115,14 @@ describe "Card in the popup data of a map marker", type: :request do
       expect(data["pills"].first).to include("icon" => "clock")
       expect(data["pills"].first["text"]).to be_present
       expect(data).not_to have_key("vote")
+    end
+
+    it "shows nothing of a project the visitor may not see" do
+      projekt.update!(activated: false)
+
+      get "/projekts/#{projekt.id}/json_data", headers: { "Accept" => "application/json" }
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 

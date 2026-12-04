@@ -66,7 +66,8 @@ class Users::ProfileBannerComponent < ApplicationComponent
   # missing. Where the instance keeps a register of addresses the address is chosen from
   # it in the form, so the window asks for the rest and points there.
   def window_fields
-    @window_fields ||= address_register? ? missing_fields - REGISTER_FIELDS : missing_fields
+    @window_fields ||= (address_register? ? missing_fields - REGISTER_FIELDS : missing_fields)
+                         .select { |field| Users::MissingDataForm.fillable?(@user, field) }
   end
 
   def window?
@@ -81,7 +82,7 @@ class Users::ProfileBannerComponent < ApplicationComponent
   def complete_link_options
     return { class: "users-profile-banner--state -open" } unless window?
 
-    { class: "users-profile-banner--state -open js-poll-gate-open", aria: { haspopup: "dialog" } }
+    { class: "users-profile-banner--state -open js-poll-gate-open", aria: { haspopup: "dialog", controls: Users::MissingDataWindowComponent::DIALOG_ID } }
   end
 
   # Where the missing data is given without the window (no scripts, or only an address of

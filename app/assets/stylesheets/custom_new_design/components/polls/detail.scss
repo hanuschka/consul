@@ -75,8 +75,8 @@ body.custom-new-design main.dt-poll {
     margin-bottom: 16px;
     padding: 18px 20px;
     background: #fff;
-    border: 1px solid var(--dt-line, #dde1e6);
-    border-radius: 14px;
+    border: 1px solid $dt-card-line;
+    border-radius: $dt-card-radius;
     box-shadow: $dt-card-shadow;
   }
 
@@ -161,7 +161,6 @@ body.custom-new-design main.dt-poll {
   // Paler than for those who can answer, yet dark enough to read: the text of an
   // answer keeps a contrast of 6 to 1 on white (at 0.5 it was 3.2 to 1).
   .dt-poll-questions.-locked {
-    .poll-question--answers,
     .js-poll-question form,
     .js-poll-map-points {
       opacity: 0.7;
@@ -232,24 +231,6 @@ body.custom-new-design main.dt-poll {
 
   .dt-poll-nav--state {
     display: none;
-  }
-
-  .dt-poll-nav--start {
-    flex-basis: 100%;
-    text-align: right;
-
-    // A way back to the first question, no step forward: a quiet link.
-    .button {
-      min-height: 0;
-      padding: 4px 0;
-      background: none;
-      border: 0;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--dt-brand, #004a83);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
   }
 
   .dt-poll-finish {
@@ -712,10 +693,6 @@ body.custom-new-design main.dt-poll {
       order: 3;
     }
 
-    .dt-poll-nav--start {
-      display: none;
-    }
-
     .dt-poll-mobilebar {
       display: block;
     }
@@ -839,8 +816,8 @@ body.custom-new-design main.dt-poll {
     margin: 0 0 16px;
     padding: 22px 24px;
     background: #fff;
-    border: 1px solid var(--dt-line, #dde1e6);
-    border-radius: 14px;
+    border: 1px solid $dt-card-line;
+    border-radius: $dt-card-radius;
     box-shadow: $dt-card-shadow;
   }
 
@@ -996,8 +973,8 @@ body.custom-new-design main.dt-poll {
   .dt-result-card {
     margin: 0 0 16px;
     padding: 18px 20px 20px;
-    border: 1px solid #dde1e6;
-    border-radius: 14px;
+    border: 1px solid $dt-card-line;
+    border-radius: $dt-card-radius;
     background: #fff;
   }
 
@@ -1300,8 +1277,8 @@ body.custom-new-design main.dt-poll {
 
   // The card of a question: the corners and the line of the sheet above it.
   .poll-question {
-    border-color: var(--dt-line, #dde1e6);
-    border-radius: 14px;
+    border-color: $dt-card-line;
+    border-radius: $dt-card-radius;
   }
 }
 
@@ -1420,8 +1397,8 @@ body.custom-new-design main.dt-poll {
     align-items: flex-start;
     margin: 0 0 16px;
     padding: 18px 20px 20px;
-    border: 1px solid var(--dt-line, #dde1e6);
-    border-radius: 14px;
+    border: 1px solid $dt-card-line;
+    border-radius: $dt-card-radius;
     box-shadow: $dt-card-shadow;
     background: #fff;
 
@@ -1477,8 +1454,8 @@ body.custom-new-design main.dt-poll {
       display: block;
       margin: 0 0 16px;
       padding: 14px 16px;
-      border: 1px solid var(--dt-line, #dde1e6);
-      border-radius: 14px;
+      border: 1px solid $dt-card-line;
+      border-radius: $dt-card-radius;
       box-shadow: $dt-card-shadow;
       background: #fff;
     }

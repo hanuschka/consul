@@ -28,7 +28,7 @@ class Polls::AnswerCrossFigures
       @author_ids ||= begin
         scope = Poll::Answer.where(question_answer_id: question_answer.id)
         scope = scope.where.not(open_answer_text: [nil, ""]) if question_answer.open_answer?
-        scope.distinct.pluck(:author_id).compact
+        scope.where.not(author_id: nil).select(:author_id)
       end
     end
 

@@ -18,6 +18,7 @@ class RemoveHelpContentBlocksOfTheLists < ActiveRecord::Migration[7.2]
 
   # The texts are gone and cannot be brought back.
   def down
+    raise ActiveRecord::IrreversibleMigration
   end
 
   private

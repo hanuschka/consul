@@ -6,7 +6,7 @@
 
   <div class="home-event--body">
     <h3 class="home-event--title">
-      <% if projekt.published? %>
+      <% if projekt.published? && projekt.visible_for?(current_user) %>
         <%= link_to projekt_event.title, projekt.page.url %>
       <% else %>
         <%= projekt_event.title %>

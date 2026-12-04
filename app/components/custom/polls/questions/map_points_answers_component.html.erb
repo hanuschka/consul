@@ -18,7 +18,9 @@
      data-error-text="<%= map_points_t("error") %>">
 
   <% if can_place_map_points? %>
-    <p class="dt-points-budget js-poll-map-points-counter"><%= budget_html %></p>
+    <%= render Polls::PointsBudgetComponent.new(max: question.max_map_points, free: remaining_map_points,
+                                                texts: "custom.polls.questions.map",
+                                                html_class: "js-poll-map-points-counter") %>
   <% end %>
 
   <%= render Shared::MapComponent.new(mappable: question,

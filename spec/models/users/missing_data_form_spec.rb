@@ -103,4 +103,30 @@ describe Users::MissingDataForm do
     expect(entry.save).to be false
     expect(entry.errors.map(&:message)).to eq [I18n.t("custom.account.missing_data.errors.blank")]
   end
+
+  it "leaves the postcode and the date of birth of a verified account to the verification" do
+    user.update_columns(verified_at: Time.current, plz: nil, date_of_birth: nil)
+    entry = form(plz: "80331", birth_date: "27.03.1985", first_name: "Anna")
+
+    expect(entry.save).to be true
+
+    user.reload
+    expect(user.plz).to be_nil
+    expect(user.date_of_birth).to be_nil
+    expect(user.first_name).to eq "Anna"
+    expect(described_class.fillable?(user, :plz)).to be false
+    expect(described_class.fillable?(user, :street_name)).to be user.street_name.blank?
+  end
+
+  it "passes on what the account itself refuses" do
+    user.update_columns(first_name: nil)
+    allow(user).to receive(:update) do
+      user.errors.add(:first_name, "ist zu kurz")
+      false
+    end
+    entry = form(first_name: "A")
+
+    expect(entry.save).to be false
+    expect(entry.errors.map(&:message)).to eq [user.errors.full_messages.first]
+  end
 end

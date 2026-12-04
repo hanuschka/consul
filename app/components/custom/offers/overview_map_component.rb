@@ -34,8 +34,7 @@ class Offers::OverviewMapComponent < ApplicationComponent
       zoom: map_location.zoom || Setting["map.zoom"],
       markers: markers,
       close_popup_label: t("custom.offers.index.overview_map.close_popup"),
-      to_offer_label: t("custom.offers.index.to_offer"),
-      provider_label: Offer.human_attribute_name(:provider)
+      to_offer_label: t("custom.offers.index.to_offer")
     }
 
     if rendering_library == "mapbox"

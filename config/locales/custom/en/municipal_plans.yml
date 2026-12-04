@@ -6,12 +6,10 @@ en:
         intro_text: The plan list presents the city's ongoing and planned projects. For each plan you will find the current processing status, the next steps, the districts affected and a contact person in the administration.
         archive_title: Municipal plans archive
         archive_intro_text: The archive holds plans that have been completed or are no longer being pursued. The entries keep all their information but are no longer updated.
-        archive_count: Number of archived plans
         archive_link: Go to the municipal plans archive
         overview_link: Back to the plan list
         to_municipal_plan: View plan
         updated_on: "Updated on %{date}"
-        count: Number of current plans
         orders:
           relevance: Relevance
           given_order: Editorial order

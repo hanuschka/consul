@@ -676,7 +676,7 @@ describe "Angebote provider form", type: :request do
 
           get offers_path
 
-          expect(document.at_css(".offers-list .resources-list")["data-view-cookie"]).to eq "offers_wide"
+          expect(document.at_css(".list-head.js-list-head")["data-view-cookie"]).to eq "offers_wide"
           expect(document.at_css(".resources-list.-wide")).to be_nil
           expect(document.at_css(".resources-list .offers-table + .resources-list--body")).to be_present
           expect(table_titles).to eq ["Lesecafé"]

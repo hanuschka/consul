@@ -14,7 +14,6 @@ en:
         suspended_label: Hidden
         deactivated_label: Deactivated
         expired_label: Expired
-        count: Number of offers
         sidebar_information: Find offers from local providers. Use the filters to narrow down the list and the map.
         search_form:
           placeholder: e.g. swimming
@@ -34,8 +33,6 @@ en:
           region_label: Map of offers
           close_popup: Close popup
           note: The map shows offers that have a location. All offers are also listed below the map.
-          show: Show map
-          hide: Hide map
       show:
         edit: Edit
         opens_in_new_tab: (opens in a new tab)

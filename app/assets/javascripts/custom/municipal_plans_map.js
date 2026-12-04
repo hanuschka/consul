@@ -105,31 +105,6 @@
       checkbox.click();
     },
 
-    escapeHtml: function(value) {
-      return String(value === undefined || value === null ? "" : value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    },
-
-    // The card of a marker (see App.MapPopupCard), as the server put it
-    // together. A map library may hand nested data back as text.
-    popupCard: function(properties, settings) {
-      var card = properties.card;
-
-      if (typeof card === "string") {
-        try {
-          card = JSON.parse(card);
-        } catch (error) {
-          card = null;
-        }
-      }
-
-      return card || { title: properties.title, url: properties.url, more_label: settings.toPlanLabel };
-    },
-
     colors: function() {
       return { brand: App.Utils.getBrandColor() };
     },
@@ -203,7 +178,7 @@
           onEachFeature: function(feature, layer) {
             var properties = feature.properties || {};
 
-            layer.bindTooltip(App.MunicipalPlansMap.escapeHtml(properties.name), { sticky: true });
+            layer.bindTooltip(App.MapPopupCard.escapeHtml(properties.name), { sticky: true });
 
             layer.on("click", function() {
               App.MunicipalPlansMap.toggleDistrict(properties.district_id);
@@ -220,8 +195,8 @@
           }
 
           var properties = feature.properties || {};
-          var title = App.MunicipalPlansMap.escapeHtml(properties.title);
-          var card = App.MunicipalPlansMap.popupCard(properties, settings);
+          var title = App.MapPopupCard.escapeHtml(properties.title);
+          var card = App.MapPopupCard.fromProperties(properties, settings.toPlanLabel);
 
           var marker = L.marker([coordinates[1], coordinates[0]], {
             icon: App.Utils.getLeafletMarkerHTML(null, null, title)
@@ -322,7 +297,7 @@
 
           namePopup
             .setLngLat(event.lngLat)
-            .setHTML(App.MunicipalPlansMap.escapeHtml(feature.properties.name))
+            .setHTML(App.MapPopupCard.escapeHtml(feature.properties.name))
             .addTo(map);
         });
 
@@ -360,7 +335,7 @@
       marker: function(feature, settings) {
         var coordinates = feature.geometry.coordinates;
         var properties = feature.properties || {};
-        var card = App.MunicipalPlansMap.popupCard(properties, settings);
+        var card = App.MapPopupCard.fromProperties(properties, settings.toPlanLabel);
 
         var popup = new window.mapboxgl.Popup(App.MapPopupCard.mapboxOptions(card))
           .setHTML(App.MapPopupCard.html(card));

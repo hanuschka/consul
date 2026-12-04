@@ -137,6 +137,7 @@ class ProjektsController < ApplicationController
 
   def json_data
     @projekt = Projekt.find(params[:id])
+    return head(:not_found) unless @projekt.visible_for?(current_user)
 
     image_url = url_for @projekt.image.attachment_variant(
                   resize_to_fill: MapLocation::MAP_POPUP_STANDARD_IMAGE_SIZE,

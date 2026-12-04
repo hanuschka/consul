@@ -4,7 +4,7 @@
 <% phase = @poll.projekt_phase %>
 <% fallback_path = if @poll.related.present?
                       proposal_path(@poll.related)
-                    elsif phase&.projekt&.visible_for?(current_user)
+                    elsif phase&.projekt&.page.present? && phase.projekt.visible_for?(current_user)
                       page_path(phase.projekt.page.slug)
                     else
                       polls_path

@@ -37,20 +37,6 @@
     }
   }
 
-  .resources-list--bottom-content {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-  }
-
-  .resources-list--more-link {
-    margin: auto;
-    display: block;
-    color: inherit;
-    font-size: 18px;
-    text-decoration: underline;
-  }
-
   .resources-list--inner {
     @media (max-width: $small-tablet-viewport-start) {
       justify-content: center;
@@ -138,9 +124,15 @@
 
       .dropdown-select-menu-toggle {
         max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
+    }
+
+    // A name of the sorting longer than the room it has is cut, here and in the bar of a
+    // list (components/resources/list_toolbar.scss).
+    .dropdown-select-menu-toggle {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .dropdown-menu {

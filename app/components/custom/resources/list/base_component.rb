@@ -35,10 +35,6 @@ class Resources::List::BaseComponent < ApplicationComponent
     self.class.wide?(helpers.cookies, @view_cookie, @wide_by_default)
   end
 
-  def page_specific_view_cookie?
-    @view_cookie != DEFAULT_VIEW_COOKIE
-  end
-
   def empty_component
     @empty_component ||=
       if @empty.present?

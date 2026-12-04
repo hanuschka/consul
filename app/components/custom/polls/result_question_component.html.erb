@@ -35,30 +35,7 @@
     <p class="dt-result-card--sub"><%= sub_line %></p>
 
     <% unless figures.open_only? %>
-      <ul class="dt-result-rows">
-        <% figures.rows.each do |row| %>
-          <li class="dt-result-row<%= " -lead" if row.lead %>">
-            <div class="dt-result-row--top">
-              <span class="dt-result-row--label"><%= row.title %></span>
-              <span class="dt-result-row--figure"><%= figure(row) %></span>
-              <% if details_for?(row) %>
-                <button type="button" class="dt-answer-more dt-result-row--details js-result-details"
-                        data-url="<%= details_poll_question_answer_path(poll_id, row.id) %>"
-                        data-title="<%= details_title(row) %>"
-                        aria-label="<%= t("custom.polls.detail.figures.details_for", answer: row.title) %>">
-                  <%= t("custom.polls.detail.figures.details") %>
-                </button>
-              <% elsif details %>
-                <%# No votes, nothing to show: a blank of the same width keeps the figures in one column. %>
-                <span class="dt-answer-more dt-result-row--details -blank" aria-hidden="true">
-                  <%= t("custom.polls.detail.figures.details") %>
-                </span>
-              <% end %>
-            </div>
-            <div class="dt-result-row--track" aria-hidden="true"><i style="width: <%= row.share %>%"></i></div>
-          </li>
-        <% end %>
-      </ul>
+      <%= render Polls::ResultRowsComponent.new(rows: result_rows) %>
     <% end %>
 
     <%# What people wrote: under an answer that takes free text beside others its name

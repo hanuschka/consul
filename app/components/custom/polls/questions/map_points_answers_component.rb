@@ -39,19 +39,6 @@ class Polls::Questions::MapPointsAnswersComponent < Polls::Questions::AnswersCom
     I18n.t("custom.polls.questions.map.#{key}", **options)
   end
 
-  # "Noch 2 von 3 Pins frei", with one dot per pin where there are no more than ten.
-  def budget_html
-    max = question.max_map_points.to_i
-    free = remaining_map_points
-    text = free.zero? ? map_t("budget_full", max: max) : map_t("budget_html", free: free, max: max)
-    pips = if max.between?(1, 10)
-             tag.span(safe_join(Array.new(max) { |i| tag.i(class: ("-free" if i >= max - free)) }),
-                      class: "dt-points-budget--pips", "aria-hidden": true)
-           end
-
-    safe_join([tag.span(text.html_safe), pips].compact)
-  end
-
   private
 
     def user_map_points_answer

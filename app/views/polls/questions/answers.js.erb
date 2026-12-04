@@ -32,13 +32,33 @@ App.PollsCustom.growOpenAnswers();
 if (App.PollFeedback) App.PollFeedback.refresh();
 App.PollsCustom.formatVisibleRatingScalesAfterRepaint();
 
-<%# Where the citizen stands, in the side card and in the bar at the lower edge of a phone. %>
-$(".js-poll-progress").each(function() {
-  var compact = $(this).data("compact") === true;
-  $(this).replaceWith(compact ?
-    "<%= j render(Polls::ProgressComponent.new(poll: @question.poll, user: current_user, order_seed: poll_participant_order_seed, compact: true)) %>" :
-    "<%= j render(Polls::ProgressComponent.new(poll: @question.poll, user: current_user, order_seed: poll_participant_order_seed)) %>");
-});
+<%# Where the citizen stands, in the side card and in the bar at the lower edge of a phone.
+    The line with aria-live stays in the page and only its words change, so a screen
+    reader announces the new count; the rest of the card is drawn again around it. %>
+(function() {
+  var fresh = {
+    full: "<%= j render(Polls::ProgressComponent.new(poll: @question.poll, user: current_user, order_seed: poll_participant_order_seed)) %>",
+    compact: "<%= j render(Polls::ProgressComponent.new(poll: @question.poll, user: current_user, order_seed: poll_participant_order_seed, compact: true)) %>"
+  };
+
+  $(".js-poll-progress").each(function() {
+    var $progress = $(this);
+    var $fresh = $("<div>").html(fresh[$progress.data("compact") === true ? "compact" : "full"]).children(".js-poll-progress");
+    var $line = $progress.children(".dt-poll-progress--line");
+
+    if ($fresh.length === 0 || $line.length === 0) {
+      $progress.before($fresh).remove();
+      return;
+    }
+
+    $progress.attr("class", $fresh.attr("class"));
+    $progress.children().not($line).remove();
+    $line.after($fresh.children().not(".dt-poll-progress--line"));
+    if ($line.html() !== $fresh.children(".dt-poll-progress--line").html()) {
+      $line.html($fresh.children(".dt-poll-progress--line").html());
+    }
+  });
+})();
 
 
 <% if @question_answer.present? && @question_answer.terminates_poll? %>

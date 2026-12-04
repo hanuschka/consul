@@ -58,20 +58,7 @@
     <% sections.each do |section| %>
       <div class="dt-result-sub">
         <h3 class="dt-result-sub--title"><%= section.title %></h3>
-        <ul class="dt-result-rows">
-          <% section.rows.each do |row| %>
-            <li class="dt-result-row<%= " -lead" if row[:lead] %>">
-              <div class="dt-result-row--top">
-                <span class="dt-result-row--label"><%= row[:label] %></span>
-                <span class="dt-result-row--figure">
-                  <strong><%= number_to_percentage(row[:share], precision: 0) %></strong>
-                  <small>· <%= number_with_delimiter(row[:count]) %></small>
-                </span>
-              </div>
-              <div class="dt-result-row--track" aria-hidden="true"><i style="width: <%= row[:share] %>%"></i></div>
-            </li>
-          <% end %>
-        </ul>
+        <%= render Polls::ResultRowsComponent.new(rows: section.rows) %>
       </div>
     <% end %>
   </div>

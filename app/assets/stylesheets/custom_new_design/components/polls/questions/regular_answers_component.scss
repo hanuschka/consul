@@ -94,24 +94,6 @@
       line-height: 1.2;
     }
 
-    .answer-weight-selector {
-      width: 58px;
-      min-width: 58px;
-      padding: 0;
-      text-align: center;
-      margin-right: 5px;
-      margin-bottom: 0;
-      border-radius: 5px;
-      color: #003A71;
-      border-color: #003A71;
-
-      &--voted {
-        background: var(--dt-brand, #207868) !important;
-        border-color: var(--dt-brand, #207868) !important;
-        color: #fff;
-      }
-    }
-
     .answer-weight-text {
       color: #003A71;
 

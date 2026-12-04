@@ -156,6 +156,20 @@
       this.visit(url.toString(), { control: input });
     },
 
+    // Turbolinks keeps the address the page was loaded with and files its copy of the page
+    // under it when the visitor leaves. It learns the address the list shows now, so the copy
+    // of a filtered list is not shown later for the list without filters.
+    followTurbolinks: function() {
+      var controller = window.Turbolinks && Turbolinks.controller;
+      var current = controller && controller.location;
+
+      if (!current || typeof current.constructor.wrap !== "function") {
+        return;
+      }
+
+      controller.location = controller.lastRenderedLocation = current.constructor.wrap(window.location.href);
+    },
+
     followHistory: function(event) {
       if (!event.state || !event.state.listRefresh) {
         return;
@@ -163,6 +177,7 @@
 
       if (this.list() && this.path === window.location.pathname) {
         event.stopImmediatePropagation();
+        this.followTurbolinks();
         this.visit(window.location.href, { push: false, keepFocus: false });
       } else if (!event.state.turbolinks) {
         Turbolinks.visit(window.location.href, { action: "replace" });
@@ -200,6 +215,7 @@
         }
 
         window.history.pushState({ listRefresh: true }, "", address);
+        this.followTurbolinks();
       }
 
       list.classList.add(BUSY_CLASS);

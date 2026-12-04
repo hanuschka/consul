@@ -10,7 +10,8 @@ $auth-deep: color-mix(in srgb, #{$auth-brand} 72%, #06101a);
 $auth-deeper: color-mix(in srgb, #{$auth-brand} 40%, #06101a);
 $auth-muted: #4b5563;
 $auth-phone: $small-tablet-viewport-start;
-$auth-sticky-top: 118px;
+// 46px below the menu (_navigation.scss).
+$auth-sticky-top: calc(var(--dt-menu-height) + var(--dt-admin-bar-height) + 46px);
 
 .custom-new-design {
   .auth-inputs-title {

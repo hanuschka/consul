@@ -10,8 +10,7 @@
   var SHEET_OPEN = "-open";
   var PAGE_LOCK = "-list-filter-sheet-open";
   var STUCK_GAP = 8;
-  var FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type='hidden']), " +
-    "select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])";
+  var BOX_ID = "list-filter-box";
 
   App.ListToolbar = {
     initialized: false,
@@ -223,6 +222,12 @@
       }
 
       box.classList.add(IN_SHEET);
+      box.id = box.id || BOX_ID;
+      button.setAttribute("aria-controls", box.id);
+
+      if (!button.hasAttribute("aria-expanded")) {
+        button.setAttribute("aria-expanded", "false");
+      }
 
       var groups = box.querySelector(".filter-box--groups");
       var count = groups ? parseInt(groups.getAttribute("data-selected-count"), 10) || 0 : 0;
@@ -374,7 +379,7 @@
       });
 
       document.querySelectorAll(".js-list-filter-button[aria-expanded]").forEach(function(button) {
-        button.removeAttribute("aria-expanded");
+        button.setAttribute("aria-expanded", "false");
       });
 
       document.documentElement.classList.remove(PAGE_LOCK);
@@ -402,9 +407,7 @@
         return;
       }
 
-      var controls = Array.prototype.filter.call(box.querySelectorAll(FOCUSABLE), function(control) {
-        return control.getClientRects().length > 0;
-      });
+      var controls = App.FocusTrap.getFocusableElements(box);
 
       if (!controls.length) {
         return;

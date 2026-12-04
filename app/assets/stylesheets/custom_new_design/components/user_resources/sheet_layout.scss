@@ -14,7 +14,6 @@ body.custom-new-design {
   --dt-tint-line: color-mix(in srgb, var(--dt-brand) 24%, #fff);
   --dt-radius: 14px;
   --dt-radius-s: 8px;
-  --dt-focus: 0 0 0 3px color-mix(in srgb, var(--dt-brand) 28%, transparent);
   --dt-field-background: #fff;
   --dt-field-background-active: #fff;
   --dt-field-border: #8a94a0;
@@ -481,10 +480,6 @@ body.custom-new-design main.user-resources-form.-sheet .user-resources-form--sub
   border-top: 1px solid var(--dt-line);
 }
 
-body.custom-new-design main.user-resources-form.-sheet .user-resources-form--submit-section--privacy-policy {
-  display: none;
-}
-
 body.custom-new-design main.user-resources-form.-sheet label.checkbox-label {
   display: flex;
   align-items: flex-start;
@@ -855,7 +850,7 @@ body.custom-new-design main.user-resources-form.-sheet .dt-preview .dt-preview-e
   body.custom-new-design main.user-resources-form.-sheet.-sheet aside.sidebar fieldset.required-fields {
     flex: 0 0 auto;
     position: sticky;
-    top: #{"min(96px, calc(100vh - var(--dt-side-height, 0px) - 16px))"};
+    top: #{"min(calc(var(--dt-menu-height) + var(--dt-admin-bar-height) + 24px), calc(100vh - var(--dt-side-height, 0px) - 16px))"};
     padding-bottom: 0 !important;
   }
 }

@@ -19,7 +19,18 @@ class Users::MissingDataForm
   # "12a" is the house number 12 with the addition a, which the account keeps apart.
   NUMBER_WITH_ADDITION = /\A(\d+)\s*([[:alpha:]].*)\z/
 
+  # The postcode and the date of birth of a verified account were checked with it, and the
+  # restrictions of a phase (area, age) rest on them: they change through "Daten
+  # aktualisieren", which verifies again, never through this form.
+  CHECKED_FIELDS = %i[plz date_of_birth].freeze
+
   attr_accessor :user, :plz, :birth_date, *TEXT_FIELDS.keys
+
+  # Whether the form may write this field of the account: it is empty and, on a verified
+  # account, not one the verification checked.
+  def self.fillable?(user, field)
+    user.public_send(field).blank? && !(user.verified? && CHECKED_FIELDS.include?(field.to_sym))
+  end
 
   validate :something_given
   validate :plz_format, if: -> { fill?(:plz) && plz.present? }
@@ -27,13 +38,15 @@ class Users::MissingDataForm
 
   def save
     return false unless valid?
+    return true if user.update(attributes_to_fill)
 
-    user.update(attributes_to_fill)
+    user.errors.each { |error| errors.add(:base, error.full_message) }
+    false
   end
 
   # What the account still lacks: only that is taken from the form.
   def fill?(field)
-    user.public_send(field).blank?
+    self.class.fillable?(user, field)
   end
 
   def date_of_birth

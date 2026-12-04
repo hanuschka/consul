@@ -83,8 +83,29 @@ class Polls::ResultQuestionComponent < ApplicationComponent
     end
   end
 
+  def result_rows
+    figures.rows.map do |row|
+      Polls::ResultRowsComponent::Row.new(label: row.title, count: row.count, share: row.share,
+                                          lead: row.lead, figure: figure(row), action: details_action(row))
+    end
+  end
+
   def details_for?(row)
     details && row.id.present? && row.count.positive?
+  end
+
+  # The button "Details" after the figure; without votes there is nothing to show, and a
+  # blank of the same width keeps the figures in one column.
+  def details_action(row)
+    if details_for?(row)
+      tag.button(t("custom.polls.detail.figures.details"),
+                 type: "button", class: "dt-answer-more dt-result-row--details js-result-details",
+                 data: { url: details_poll_question_answer_path(poll_id, row.id), title: details_title(row) },
+                 aria: { label: t("custom.polls.detail.figures.details_for", answer: row.title) })
+    elsif details
+      tag.span(t("custom.polls.detail.figures.details"),
+               class: "dt-answer-more dt-result-row--details -blank", "aria-hidden": true)
+    end
   end
 
   def details_title(row)

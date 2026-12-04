@@ -4,7 +4,7 @@
 <% phase = @poll.projekt_phase %>
 <%# The pills (run time, number of questions) come from Polls::SheetComponent. %>
 <%= render Polls::SheetComponent.new(resource: @poll, question_count: local_assigns[:question_count]) do %>
-  <% if phase.description.present? %>
+  <% if phase&.description.present? %>
     <%= AdminWYSIWYGSanitizer.new.sanitize(phase.description) %>
   <% end %>
 

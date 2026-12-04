@@ -4,22 +4,8 @@
     <p class="dt-answers-count" data-count="<%= user_answers.size %>"
        data-short="<%= t("custom.polls.questions.chosen_short", count: user_answers.size) %>"><span><%= t("custom.polls.questions.chosen", count: user_answers.size, max: question.max_votes) %></span></p>
   <% elsif should_show_answer_weight? %>
-    <% spent = user_answers.sum { |answer| answer.answer_weight.to_i } %>
-    <% free = [question.max_votes - spent, 0].max %>
-    <p class="dt-points-budget">
-      <span>
-        <% if free.zero? %>
-          <%= t("custom.polls.questions.points.budget_full", max: question.max_votes) %>
-        <% else %>
-          <%= t("custom.polls.questions.points.budget_html", free: free, max: question.max_votes) %>
-        <% end %>
-      </span>
-      <% if question.max_votes <= 10 %>
-        <span class="dt-points-budget--pips" aria-hidden="true">
-          <% question.max_votes.times do |i| %><i class="<%= "-free" if i >= spent %>"></i><% end %>
-        </span>
-      <% end %>
-    </p>
+    <%= render Polls::PointsBudgetComponent.new(max: question.max_votes, free: free_points,
+                                                texts: "custom.polls.questions.points") %>
   <% end %>
 <% end %>
 <% displayed_answers.each do |question_answer| %>

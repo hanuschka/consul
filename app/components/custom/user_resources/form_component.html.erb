@@ -587,7 +587,7 @@
 
   <%# A category of reports can warn before it is chosen, e.g. to call the police instead. %>
   <% warning_categories.each do |category| %>
-    <div class="reveal" id="<%= dom_id(category, :warning_popup) %>" data-reveal>
+    <div class="reveal" id="<%= dom_id(category, :warning_popup) %>" data-reveal aria-label="<%= category.name %>">
       <p><%= helpers.auto_link_already_sanitized_html(helpers.wysiwyg(category.warning_text)) %></p>
       <button class="close-button" data-close aria-label="<%= t("application.close") %>" type="button">
         <span aria-hidden="true">&times;</span>

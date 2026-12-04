@@ -1494,9 +1494,9 @@ body.custom-new-design main.dt-detail {
 @media (min-width: $small-tablet-viewport-start + 1) {
   body.custom-new-design main.dt-detail .flex-layout > .sidebar {
     position: sticky;
-    top: 100px;
+    top: calc(var(--dt-menu-height) + var(--dt-admin-bar-height) + 28px);
     align-self: flex-start;
-    max-height: calc(100vh - 116px);
+    max-height: calc(100vh - var(--dt-menu-height) - var(--dt-admin-bar-height) - 44px);
     overflow-y: auto;
     scrollbar-width: thin;
 

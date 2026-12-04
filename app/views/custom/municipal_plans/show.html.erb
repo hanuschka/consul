@@ -57,7 +57,6 @@
       <% sheet.with_meta_item(icon: "map-marker-alt", text: district_names.join(", "),
                               label: t("custom.municipal_plans.show.banner.districts")) %>
     <% end %>
-    <% sheet.with_meta_item(icon: "calendar", text: municipal_plan_updated_on(@municipal_plan)) %>
     <% if @municipal_plan.version.present? && !MunicipalPlan.procedure_steps_enabled? %>
       <% sheet.with_meta_item(icon: "hashtag",
                               text: "#{t("custom.municipal_plans.show.banner.version")} #{@municipal_plan.version}") %>

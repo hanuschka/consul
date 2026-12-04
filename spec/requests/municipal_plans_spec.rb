@@ -1346,6 +1346,62 @@ describe "Vorhabenliste", type: :request do
       hero.css(".dt-detail-meta li").map { |item| item.text.squish }
     end
 
+    def picture(owner, credits: nil)
+      image = owner.build_image(user: officer.user, credits: credits)
+      image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      image.save!(validate: false)
+      image
+    end
+
+    it "opens the sheet with the picture of the Vorhaben, the pill on it" do
+      picture(plan, credits: "Foto: Stadt Jena")
+
+      get municipal_plan_path(plan)
+
+      sheet = Nokogiri::HTML(response.body).at_css("main .dt-detail-sheet.-municipal_plan")
+      head = sheet.at_css(".dt-detail-hero")
+      expect(head["class"]).not_to include("-band")
+      expect(head.at_css("a.glightbox img")).to be_present
+      expect(head.at_css(".dt-detail-pills .resource-item--pill")).to be_present
+      expect(sheet.text).to include("Foto: Stadt Jena")
+    end
+
+    it "opens the sheet with the band of the list while the Vorhaben has no picture" do
+      get municipal_plan_path(plan)
+
+      head = Nokogiri::HTML(response.body).at_css("main .dt-detail-sheet.-municipal_plan .dt-detail-hero")
+      expect(head["class"]).to include("-band")
+      expect(head.at_css("img")).to be_nil
+    end
+
+    it "gives every card of the list a picture area: the picture, else the placeholder" do
+      picture(plan)
+      create(:municipal_plan, :published, responsible: officer, title: "Radweg an der Saale")
+
+      get municipal_plans_path
+
+      cards = Nokogiri::HTML(response.body).css("li.resource-item.municipal_plan-list-item")
+      with_picture = cards.find { |card| card.text.include?(plan.title) }
+      without = cards.find { |card| card.text.include?("Radweg an der Saale") }
+
+      expect(with_picture.at_css(".resource-item--image-container img.resource-image--main")).to be_present
+      expect(without.at_css(".resource-item--image-container .resource-image--missing-image-placeholder"))
+        .to be_present
+      expect(without.at_css(".resource-item--image-container img")).to be_nil
+    end
+
+    it "keeps showing the released picture while another one waits for release" do
+      released_image = picture(plan)
+      copy = MunicipalPlans::WorkingCopyService.call(plan.reload)
+      copy.image.destroy!
+
+      get municipal_plan_path(plan)
+
+      head = Nokogiri::HTML(response.body).at_css("main .dt-detail-sheet .dt-detail-hero")
+      expect(head.at_css("a.glightbox img")).to be_present
+      expect(plan.reload.image).to eq(released_image)
+    end
+
     it "shows the title as the h1 below the name of the list" do
       get municipal_plan_path(plan)
 
@@ -1408,7 +1464,12 @@ describe "Vorhabenliste", type: :request do
       expect(links.map { |link| link["rel"] }.uniq).to eq ["nofollow"]
     end
 
-    it "shows the Ortsteile, the update date and the version in the meta row" do
+    def band_pills
+      Nokogiri::HTML(response.body).css("main .dt-detail-sheet .dt-detail-hero .resource-item--pill")
+                                   .map { |pill| pill.text.squish }
+    end
+
+    it "shows the Ortsteile and the version in the meta row, the update date as the pill of the head" do
       plan.district_assignments.destroy_all
       %w[Zwätzen Lobeda].each do |name|
         plan.district_assignments.create!(district: create(:registered_address_district, name: name))
@@ -1419,9 +1480,9 @@ describe "Vorhabenliste", type: :request do
 
       expect(meta_items).to eq [
         "#{I18n.t("custom.municipal_plans.show.banner.districts")}: Lobeda, Zwätzen",
-        I18n.t("custom.municipal_plans.show.updated_on", date: "14.03.2026"),
         "#{I18n.t("custom.municipal_plans.show.banner.version")} 1.2"
       ]
+      expect(band_pills).to eq [I18n.t("custom.municipal_plans.index.updated_on", date: "14.03.2026")]
     end
 
     it "falls back to the creation date and leaves out a missing version" do
@@ -1429,7 +1490,7 @@ describe "Vorhabenliste", type: :request do
 
       get municipal_plan_path(plan)
 
-      expect(meta_items).to include I18n.t("custom.municipal_plans.show.updated_on", date: "03.02.2026")
+      expect(band_pills).to eq [I18n.t("custom.municipal_plans.index.updated_on", date: "03.02.2026")]
       expect(hero.css(".dt-detail-meta .fa-hashtag")).to be_empty
     end
 

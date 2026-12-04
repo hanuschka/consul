@@ -1,9 +1,10 @@
 <%= render(Resources::ListItemComponent.new(**component_attributes)) do |c| %>
+  <%# When it was updated: the same pill opens the sheet of the Vorhaben. %>
   <% c.with_header do %>
-    <div class="resource-item--pill">
-      <%= header_label %>
-    </div>
+    <%= render Resources::PillsComponent.new(resource: municipal_plan) %>
   <% end %>
+
+  <% c.with_image(image: municipal_plan.image, image_placeholder_icon_class: "fa-clipboard-list", resource: municipal_plan) %>
 
   <% if topics.any? %>
     <% c.with_subheading do %>

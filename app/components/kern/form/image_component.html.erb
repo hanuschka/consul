@@ -12,6 +12,7 @@
                          accept: Image.accepted_content_types.join(","),
                          class: "kern-form-input__input #{'kern-form-input__input--error' if image_errors.any?}",
                          disabled: @disabled,
+                         aria: { label: t("components.adm.form.image_component.add") },
                          data: input_data %>
     <% if image_errors.any? %>
       <p class="kern-error" role="alert">

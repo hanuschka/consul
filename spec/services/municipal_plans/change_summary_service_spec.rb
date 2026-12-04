@@ -91,6 +91,48 @@ describe MunicipalPlans::ChangeSummaryService do
     expect(change_for("map_location").kind).to eq(:map)
   end
 
+  describe "the picture" do
+    def picture(owner, file: "clippy.jpg")
+      image = owner.build_image(user: officer.user)
+      image.attachment.attach(io: file_fixture(file).open, filename: file)
+      image.save!(validate: false)
+      owner.reload
+      image
+    end
+
+    it "reports nothing about a picture the copy only took over" do
+      picture(plan)
+
+      expect(MunicipalPlans::ChangeSummaryService.call(copy)).to be_empty
+    end
+
+    it "reports a new picture with both sides" do
+      image = picture(copy)
+
+      expect(change_for("image").kind).to eq(:image)
+      expect(change_for("image").label).to eq(MunicipalPlan.human_attribute_name(:image))
+      expect(change_for("image").before).to be_nil
+      expect(change_for("image").after).to eq(image)
+    end
+
+    it "reports another picture" do
+      old = picture(plan)
+      new = picture(copy, file: "clippy.png")
+
+      expect(change_for("image").before).to eq(old)
+      expect(change_for("image").after).to eq(new)
+    end
+
+    it "reports a picture the copy dropped" do
+      old = picture(plan)
+      copy.image.destroy!
+      copy.reload
+
+      expect(change_for("image").before).to eq(old)
+      expect(change_for("image").after).to be_nil
+    end
+  end
+
   it "reports a changed Zuständigkeit" do
     other = create(:municipal_plan_officer)
     copy.update!(responsible: other)

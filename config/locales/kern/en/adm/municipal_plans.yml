@@ -113,6 +113,7 @@ en:
             administration: Administration
           links: Links and documents
           map_label: Map position
+          image: Image
           further_information: Further information
           last_resolution: Last resolution
           processing_status: Current processing status
@@ -206,6 +207,7 @@ en:
             contact_phone: Phone
             contact_email: Email
             map_location: Map position
+            image: Image
             responsible: Responsible officer
             system_mailbox_email: System mailbox for notices
           hints:
@@ -229,6 +231,7 @@ en:
             contact_phone: Phone number of the contact person. Prefer a direct line that is reachable during absences.
             contact_email: Email address of the contact person. A functional address is preferable to a personal one.
             map_location: Set the map position of the plan by clicking on the map. The position is required and is shown in the public map view.
+            image: The image is shown on the card in the public list of plans and at the head of the detail page. This field is optional. Without an image a pattern is shown there.
             responsible: Define who maintains the plan inside the administration. You can pick a single officer or a whole officer group.
             system_mailbox_email: Notices from citizens about this plan are forwarded to this mailbox. Use a functional address so notices are handled during absences.
           placeholders:

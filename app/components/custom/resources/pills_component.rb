@@ -8,6 +8,8 @@
 #   budget investment where the review stands (or that it won), and the sentiment
 #   deficiency report its status
 #   idea              how long it still runs, otherwise its status
+#   offer             that it is paused, switched off or expired, otherwise when it was updated
+#   municipal plan    when it was updated
 class Resources::PillsComponent < ApplicationComponent
   # text or a key to translate; color: the dot (or the symbol); icon: a symbol instead of the dot
   Pill = Struct.new(:kind, :text, :key, :options, :color, :icon, :symbol_color, :dot, :winner,
@@ -26,6 +28,10 @@ class Resources::PillsComponent < ApplicationComponent
   }.freeze
   BUDGET_UNDECIDED_STATUS = BUDGET_PHASE_STATUS.merge("selecting" => :in_review,
                                                       "publishing_prices" => :not_selected).freeze
+
+  # What an offer that is not public says instead of its date, and the symbol it wears.
+  OFFER_STATE_ICONS = { suspended: "eye-slash", deactivated: "power-off",
+                        expired: "calendar-times" }.freeze
 
   attr_reader :resource
 
@@ -47,6 +53,9 @@ class Resources::PillsComponent < ApplicationComponent
                when Budget::Investment then [budget_status_pill, sentiment_pill]
                when DeficiencyReport then [report_status_pill]
                when Idea then [idea_pill]
+               when Offer then offer_pills
+               when MunicipalPlan
+                 [updated_pill("custom.municipal_plans.index.updated_on", resource.display_updated_on)]
                else [sentiment_pill]
                end.compact
   end
@@ -118,6 +127,22 @@ class Resources::PillsComponent < ApplicationComponent
       Pill.new(kind: :status, text: status.title, color: status.color.presence,
                symbol_color: status.color.presence, icon: ("fas fa-#{status.icon}" if status.icon.present?),
                dot: status.icon.blank?)
+    end
+
+    def offer_pills
+      states = OFFER_STATE_ICONS.select { |state, _| resource.public_send(:"#{state}?") }
+      return [updated_pill("custom.offers.index.updated_on", resource.updated_at&.to_date)] if states.empty?
+
+      states.map do |state, icon|
+        Pill.new(kind: :status, key: "custom.offers.index.#{state}_label", icon: "fas fa-#{icon}")
+      end
+    end
+
+    # When the entry was last updated; nothing for one that is not saved yet.
+    def updated_pill(key, date)
+      return if date.blank?
+
+      Pill.new(kind: :status, key: key, options: { date: l(date, format: "%d.%m.%Y") })
     end
 
     # A running idea says how long it still runs, any other its status.

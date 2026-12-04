@@ -63,11 +63,6 @@
               <% @offers.each do |offer| %>
                 <% offer_types = offer.categories_of(:offer_type).map(&:name).select(&:present?) %>
                 <% social_areas = offer.categories_of(:social_area).map(&:name).select(&:present?) %>
-                <% unpublished_states = {
-                  suspended: ["eye-slash", offer.suspended?],
-                  deactivated: ["power-off", offer.deactivated?],
-                  expired: ["calendar-times", offer.expired?]
-                }.select { |_, (_, active)| active } %>
                 <%= render Resources::ListItemComponent.new(
                   resource: offer,
                   title: offer.title,
@@ -76,19 +71,9 @@
                   header_style: (offer.published? ? nil : "background-color: var(--medium-gray-3);"),
                   title_heading_level: 2
                 ) do |item| %>
+                  <%# The date or the state: the same pills open the sheet of the offer. %>
                   <% item.with_header do %>
-                    <% if unpublished_states.any? %>
-                      <% unpublished_states.each do |state, (icon, _)| %>
-                        <div class="resource-item--pill">
-                          <i class="fas fa-<%= icon %>" aria-hidden="true"></i>
-                          <%= t("custom.offers.index.#{state}_label") %>
-                        </div>
-                      <% end %>
-                    <% else %>
-                      <div class="resource-item--pill">
-                        <%= t("custom.offers.index.updated_on", date: l(offer.updated_at.to_date, format: "%d.%m.%Y")) %>
-                      </div>
-                    <% end %>
+                    <%= render Resources::PillsComponent.new(resource: offer) %>
                   <% end %>
 
                   <% if offers_images? %>

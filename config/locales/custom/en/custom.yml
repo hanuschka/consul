@@ -30,6 +30,7 @@ en:
         procedure_step_id: "Procedure step"
         topics: "Main topics affected"
         links: "Links and documents"
+        image: "Image"
         internal_notes: "Internal notes"
         contact_name: "Contact name"
         contact_role: "Contact role"

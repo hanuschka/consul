@@ -47,4 +47,46 @@ describe Resources::PillsComponent, type: :component do
     expect(page).to have_css(".resource-item--pill i.far.fa-clock[aria-hidden='true']")
     expect(page).to have_css(".resource-item--pill", text: I18n.t("custom.shared.dates.days_left", count: 4))
   end
+
+  it "says when an offer was updated" do
+    offer = create(:offer)
+    offer.update_columns(updated_at: Time.zone.local(2026, 3, 5, 12))
+
+    render_inline(described_class.new(resource: offer))
+
+    expect(page).to have_css(".resource-item--pill", count: 1)
+    expect(page).to have_css(".resource-item--pill",
+                             text: I18n.t("custom.offers.index.updated_on", date: "05.03.2026"))
+  end
+
+  it "says that an offer is paused instead of its date" do
+    offer = create(:offer)
+    offer.suspend!
+
+    render_inline(described_class.new(resource: offer.reload))
+
+    expect(page).to have_css(".resource-item--pill", count: 1)
+    expect(page).to have_css(".resource-item--pill i.fas.fa-eye-slash[aria-hidden='true']")
+    expect(page).to have_css(".resource-item--pill", text: I18n.t("custom.offers.index.suspended_label"))
+  end
+
+  it "shows no pill for an offer that is not saved yet" do
+    expect(described_class.new(resource: build(:offer)).any?).to be false
+  end
+
+  it "says when a municipal plan was updated, by its content and else by its creation" do
+    plan = create(:municipal_plan)
+    plan.update_columns(created_at: Time.zone.local(2026, 2, 3, 10), content_updated_at: Date.new(2026, 3, 14))
+
+    render_inline(described_class.new(resource: plan))
+
+    expect(page).to have_css(".resource-item--pill",
+                             text: I18n.t("custom.municipal_plans.index.updated_on", date: "14.03.2026"))
+
+    plan.update_columns(content_updated_at: nil)
+    render_inline(described_class.new(resource: plan.reload))
+
+    expect(page).to have_css(".resource-item--pill",
+                             text: I18n.t("custom.municipal_plans.index.updated_on", date: "03.02.2026"))
+  end
 end

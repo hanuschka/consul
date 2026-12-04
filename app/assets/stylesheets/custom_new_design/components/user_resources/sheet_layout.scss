@@ -607,7 +607,7 @@ body.custom-new-design main.user-resources-form.-sheet .projekt-sentiments-selec
   box-shadow: var(--dt-field-focus);
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label,
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment {
   display: inline-flex !important;
   align-items: center;
@@ -628,26 +628,26 @@ body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label
   transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label:hover,
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label:hover,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment:hover {
   border-color: var(--dt-field-border-hover) !important;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label i {
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label i {
   width: auto;
   margin: 0;
   font-size: 15px;
   color: var(--dt-brand);
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label.marked {
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label.marked {
   background: var(--dt-tint) !important;
   border-color: var(--dt-brand) !important;
   box-shadow: inset 0 0 0 1px var(--dt-brand);
   font-weight: 600;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label.marked::after,
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label.marked::after,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment.marked::before {
   content: "" !important;
   flex: 0 0 16px;
@@ -1674,17 +1674,17 @@ body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--con
   box-shadow: none;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label,
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment {
   transition: border-color 120ms ease, background-color 160ms ease, box-shadow 120ms ease, transform 80ms ease;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label:active,
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label:active,
 body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment:active {
   transform: scale(0.97);
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label::after {
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label::after {
   content: "" !important;
   flex: 0 0 0;
   width: 0;
@@ -1699,7 +1699,7 @@ body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selec
   transition: flex-basis 160ms ease, width 160ms ease, margin-left 160ms ease, opacity 160ms ease;
 }
 
-body.custom-new-design main.user-resources-form.-sheet :is(#projekt_labels_selector, #idea_category_selector) label.projekt-label.marked::after {
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label.marked::after {
   flex: 0 0 16px;
   width: 16px;
   margin: 0;
@@ -1800,6 +1800,12 @@ body.custom-new-design main.user-resources-form.-sheet input.dt-input.dt-invalid
 body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--placeholder.dt-invalid {
   border-color: var(--dt-error);
   box-shadow: inset 0 0 0 1px var(--dt-error);
+}
+
+// A map that still needs its marker (reports with a required place).
+body.custom-new-design main.user-resources-form.-sheet [data-sheet-field="map"] .dt-invalid {
+  outline: 2px solid var(--dt-error);
+  outline-offset: 2px;
 }
 
 body.custom-new-design main.user-resources-form.-sheet #map-container .dt-invalid h2.rich-form-label .small:last-of-type {

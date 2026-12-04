@@ -31,6 +31,7 @@ en:
         ownership_notice_cancel: "Cancel"
       sheet:
         back_to_projekt: "Back to the project %{name}"
+        back_to_list: "Back to the overview %{name}"
         edit:
           title: Edit your contribution
           back: Back to the contribution
@@ -105,6 +106,8 @@ en:
           items:
             title: Title
             description: Description
+            category: Category
+            map: Marker on the map
             terms: Consent
         errors:
           title_blank: Please enter a title.
@@ -112,6 +115,8 @@ en:
           description_blank: Please describe your contribution.
           labels_blank: Please choose at least one topic.
           sentiment_blank: Please choose one option.
+          category_blank: Please choose a category.
+          map_blank: Please mark the place on the map.
           terms_accepted: Please confirm the terms of use and the privacy policy.
           video_invalid: "This is not a link to a video on YouTube or Vimeo. Please check the link."
           general: "Your contribution has not been sent yet. Your entries are kept, please try again."

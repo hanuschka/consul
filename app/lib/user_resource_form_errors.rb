@@ -10,6 +10,8 @@ class UserResourceFormErrors
     description: [:description],
     labels: [:projekt_labels],
     sentiment: [:sentiment_id, :sentiment],
+    category: [:deficiency_report_category_id, :category],
+    map: [:map_location],
     terms: [:resource_terms],
     video: [:video_url],
     image: [:image],
@@ -30,6 +32,8 @@ class UserResourceFormErrors
       description_blank: I18n.t("#{SCOPE}.description_blank"),
       labels_blank: I18n.t("#{SCOPE}.labels_blank"),
       sentiment_blank: I18n.t("#{SCOPE}.sentiment_blank"),
+      category_blank: I18n.t("#{SCOPE}.category_blank"),
+      map_blank: I18n.t("#{SCOPE}.map_blank"),
       terms_accepted: I18n.t("#{SCOPE}.terms_accepted"),
       video_invalid: I18n.t("#{SCOPE}.video_invalid"),
       general: I18n.t("#{SCOPE}.general")
@@ -56,7 +60,15 @@ class UserResourceFormErrors
     def message_for(field, error)
       return if error.nil?
 
-      I18n.t("#{SCOPE}.#{field}_#{error.type}", count: error.options[:count], default: error.message)
+      I18n.t("#{SCOPE}.#{field}_#{error_type(field, error)}", count: error.options[:count], default: error.message)
+    end
+
+    # A model that only checks the length (budget proposals) calls an empty
+    # title too short; the citizen still reads "please enter a title".
+    def error_type(field, error)
+      empty = error.type == :too_short && field == :title && resource.try(:title).blank?
+
+      empty ? :blank : error.type
     end
 
     def general_message

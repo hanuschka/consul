@@ -8,11 +8,9 @@
                     map_image: map_image, map_marker: map_marker) %>
   <% end %>
 
-  <% if @sentiment.present? %>
+  <% if pills.any? %>
     <% c.with_header do %>
-      <div class="resource-item--sentiment-pill" style="--dt-sentiment: <%= @sentiment.color %>">
-        <%= @sentiment.name %>
-      </div>
+      <%= render pills %>
     <% end %>
   <% end %>
 

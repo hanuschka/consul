@@ -25,10 +25,12 @@
     var y = strip.top + strip.height / 2 - (large.top + large.height / 2);
     var cutX = Math.max((large.width - strip.width) / 2, 0);
     var cutY = Math.max((large.height - strip.height) / 2, 0);
+    // At the foot of a sheet only the lower corners are round; a strip of its own is a card.
+    var corners = placeOf(element).classList.contains("-alone") ? "14px" : "0px 0px 14px 14px";
 
     return {
       transform: "translate(" + x + "px, " + y + "px)",
-      clipPath: "inset(" + cutY + "px " + cutX + "px " + cutY + "px " + cutX + "px round 0px 0px 14px 14px)"
+      clipPath: "inset(" + cutY + "px " + cutX + "px " + cutY + "px " + cutX + "px round " + corners + ")"
     };
   }
 

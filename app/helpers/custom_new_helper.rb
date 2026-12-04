@@ -1,7 +1,9 @@
 module CustomNewHelper
   # The link says where it leads. A caller that knows the project of the entry passes it:
   # wherever the way back ends on the page of that project, the link names the project.
-  def resources_back_link(fallback_path:, projekt: nil)
+  # A module without projects passes the name of its list (list_name) instead: wherever the
+  # way back ends on that list (fallback_path), the link names the list.
+  def resources_back_link(fallback_path:, projekt: nil, list_name: nil)
     back_path =
       if params[:origin] == "projekt" && params[:projekt_phase_id].present?
         url_to_footer_tab
@@ -14,10 +16,9 @@ module CustomNewHelper
       end
 
     if back_path_to_projekt?(back_path, projekt)
-      link_to(back_path, class: "back dt-back-link") do
-        tag.span(class: "icon-angle-left", "aria-hidden": "true") +
-          t("custom.user_resources.sheet.back_to_projekt", name: projekt.title)
-      end
+      named_back_link(back_path, t("custom.user_resources.sheet.back_to_projekt", name: projekt.title))
+    elsif list_name.present? && same_page?(back_path, fallback_path)
+      named_back_link(back_path, t("custom.user_resources.sheet.back_to_list", name: list_name))
     else
       back_link_to(back_path)
     end
@@ -25,9 +26,21 @@ module CustomNewHelper
 
   # Filters and the open phase travel in the query; only the page itself decides.
   def back_path_to_projekt?(back_path, projekt)
-    return false unless back_path.is_a?(String) && projekt&.page.present?
+    return false unless projekt&.page.present?
 
-    back_path.split(/[?#]/).first == page_path(projekt.page.slug)
+    same_page?(back_path, page_path(projekt.page.slug))
+  end
+
+  def same_page?(path, other_path)
+    return false unless path.is_a?(String) && other_path.is_a?(String)
+
+    path.split(/[?#]/).first == other_path.split(/[?#]/).first
+  end
+
+  def named_back_link(back_path, text)
+    link_to(back_path, class: "back dt-back-link") do
+      tag.span(class: "icon-angle-left", "aria-hidden": "true") + text
+    end
   end
 
   # Whether the user may open at least one administration area (devise/menu/_admin_items_new).

@@ -8,26 +8,9 @@
   <% end %>
 
   <%# The status stands as a pill over the image, next to the sentiment. %>
-  <% if status.present? || sentiment.present? %>
+  <% if pills.any? %>
     <% c.with_header do %>
-      <div class="resource-item--pills">
-        <% if status == :winner %>
-          <div class="resource-item--pill -winner" style="--dt-pill-symbol: var(--dt-brand, #004a83)">
-            <i class="fas fa-star" aria-hidden="true"></i>
-            <%= status_text %>
-          </div>
-        <% elsif status.present? %>
-          <div class="resource-item--pill -dot" style="--dt-sentiment: <%= status_color %>">
-            <%= status_text %>
-          </div>
-        <% end %>
-
-        <% if sentiment.present? %>
-          <div class="resource-item--sentiment-pill" style="--dt-sentiment: <%= sentiment.color %>">
-            <%= sentiment.name %>
-          </div>
-        <% end %>
-      </div>
+      <%= render pills %>
     <% end %>
   <% end %>
 

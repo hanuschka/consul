@@ -2,21 +2,16 @@
   <% c.with_author(resource: deficiency_report, date: deficiency_report.created_at) %>
 
   <% c.with_subheading do %>
-    <%= subline %>
+    <%= render Resources::CategoryComponent.new(resource: deficiency_report) %>
   <% end %>
 
   <% c.with_image(image: deficiency_report.image, image_placeholder_icon_class: "fa-lightbulb",
                   resource: deficiency_report, map_image: map_image, map_marker: map_marker) %>
 
   <%# The status stands as a pill over the image, the way a proposal shows its sentiment. %>
-  <% if status.present? %>
+  <% if deficiency_report.status.present? %>
     <% c.with_header do %>
-      <div class="resource-item--pill<%= " -dot" if status.icon.blank? %>"<% if status.color.present? %> style="--dt-sentiment: <%= status.color %>; --dt-pill-symbol: <%= status.color %>"<% end %>>
-        <% if status.icon.present? %>
-          <i class="fas fa-<%= status.icon %>" aria-hidden="true"></i>
-        <% end %>
-        <%= status.title %>
-      </div>
+      <%= render Resources::PillsComponent.new(resource: deficiency_report) %>
     <% end %>
   <% end %>
 

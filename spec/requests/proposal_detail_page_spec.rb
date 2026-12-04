@@ -135,15 +135,17 @@ describe "The detail page of a proposal" do
     expect(detail_page).not_to have_css(".dt-detail-place")
   end
 
-  it "has no author box of its own in the side column and no tab leading to it" do
+  it "has no author box of its own and leads to the comments with a chip instead of tabs" do
     feature("resource.show_comments")
 
     main = detail_page
 
     expect(main).not_to have_css(".sidebar-resource-author")
     expect(main).not_to have_css("#proposal-author")
-    expect(main).to have_css(".custom-fixed-tabs .custom-tab", count: 2)
-    expect(main).to have_css(".custom-tab[data-anchor-id='proposal-comments']")
+    expect(main).not_to have_css(".custom-fixed-tabs")
+    expect(main).to have_css(".dt-detail-sheet a.dt-detail-comments-chip[href='#comments']",
+                             text: I18n.t("custom.shared.detail.comment_first"))
+    expect(main).to have_css("#comments.footer-anchor")
   end
 
   it "offers the support with the button of the card" do

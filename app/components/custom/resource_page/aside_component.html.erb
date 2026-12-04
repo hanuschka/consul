@@ -1,0 +1,120 @@
+<aside class="sidebar">
+  <% if action_card? %>
+    <section class="dt-detail-card dt-detail-action">
+      <% if show_author? %>
+        <%# On a phone this column follows the text; there the head of the sheet names the author. %>
+        <div class="dt-detail-who">
+          <%= render Resources::ListItem::AuthorComponent.new(resource: resource, date: date) %>
+        </div>
+      <% end %>
+
+      <% if support? %>
+        <div class="dt-detail-support">
+          <% if support_title.present? %>
+            <h2 class="dt-sr"><%= support_title %></h2>
+          <% end %>
+          <%= render(Mobile::FixedBottomActionComponent.new) do %>
+            <div class="proposal-page--votes">
+              <%= support %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% if share? %>
+        <div class="dt-detail-share">
+          <h2 class="dt-detail-share--title"><%= t("proposals.show.share") %></h2>
+          <%= render "shared/social_share", **share %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if community? %>
+    <%= render(Shared::SidebarCardComponent.new(
+        title: t("custom.proposals.show.community_section.title"),
+        icon_name: "users")
+      ) do %>
+      <% if resource.community.topics.count > 0 %>
+        <div class="margin-bottom-10">
+          <%= t("custom.proposals.show.community_section.description") %>
+        </div>
+        <div>
+          <%= resource.community.participants_count %>
+          <%= t("custom.proposals.show.community_section.particapated_users_count") %>
+        </div>
+        <div>
+          <%= resource.community.topics.count %>
+          <%= t("custom.proposals.show.community_section.topics_count") %>
+        </div>
+        <div>
+          <%= resource.community.comments_count %>
+          <%= t("custom.proposals.show.community_section.comments_count") %>
+        </div>
+        <%= render(Sidebar::UsersListComponent.new(users: resource.community.participants)) %>
+        <%= link_to t("custom.community.sidebar.particapate"), community_path(resource.community), class: "button u-full-width" %>
+      <% elsif can?(:create_topic, resource.community) %>
+        <%= t("custom.proposals.show.community_section.description_create_first") %>
+        <%= link_to t("custom.community.sidebar.be_first"), community_path(resource.community), class: "button u-full-width" %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if video_link? %>
+    <%= render(Shared::SidebarCardComponent.new(title: t("proposals.show.title_video_url"), icon_name: "video")) do %>
+      <div class="video-link">
+        <%= sanitize_and_auto_link resource.video_url %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if related_content? %>
+    <%= render(Shared::SidebarCardComponent.new(title: t("related_content.title"), icon_name: "link")) do %>
+      <p>
+        <%= t("related_content.description") %>
+      </p>
+      <%= render "relationable/related_content", relationable: resource %>
+    <% end %>
+  <% end %>
+
+  <% if documents? %>
+    <%= render(Shared::SidebarCardComponent.new(title: t("documents.title"), icon_name: "file")) do %>
+      <%= render(Sidebar::DocumentListComponent.new(documents: resource.documents)) %>
+    <% end %>
+  <% end %>
+
+  <%# What the author may do with the entry follows what everybody sees and may open. %>
+  <% if own_links? %>
+    <section class="dt-detail-card dt-detail-own">
+      <h2 class="dt-detail-card--title"><%= t("custom.shared.detail.own_entry") %></h2>
+      <div class="dt-detail-own--links">
+        <% own_links.each do |own_link| %>
+          <%= own_link %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if follow? %>
+    <%= render(Shared::SidebarCardComponent.new(title: t("shared.follow"), icon_name: "star")) do %>
+      <p><%= t("custom.shared.show.follow_text") %></p>
+      <%= render "follows/follow_button", follow: find_or_build_follow(current_user, resource) %>
+    <% end %>
+  <% end %>
+
+  <% if report? %>
+    <%= render(Shared::SidebarCardComponent.new(title: t("custom.shared.show.report_title"), icon_name: "flag")) do %>
+      <%= render "shared/participation/detail_flag", resource: resource %>
+    <% end %>
+  <% end %>
+
+  <% if admin? %>
+    <div class="js-studio-hide-on-preview">
+      <%= render(Shared::SidebarCardComponent.new(title: t("custom.shared.show.admin"), icon_name: "user-cog")) do %>
+        <div class="dt-detail-admin">
+          <%= admin %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</aside>

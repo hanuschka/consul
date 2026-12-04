@@ -18,12 +18,13 @@ describe "Supporting an idea" do
     expect(idea.reload.cached_votes_up).to eq 1
   end
 
-  it "answers the page of an idea in its own look" do
-    post vote_idea_path(idea, value: "yes"), xhr: true
+  it "answers the page of an idea in the look of the cards, without the sharing of a card" do
+    post vote_idea_path(idea, value: "yes"), params: { detail: "true" }, xhr: true
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("supports idea")
-    expect(response.body).not_to include("-counter")
+    expect(response.body).to include("supports -counter -voted")
+    expect(response.body).to include("name=\\\"detail\\\"")
+    expect(response.body).not_to include("dt-support-share")
   end
 
   it "takes a support back and keeps the look of the card" do

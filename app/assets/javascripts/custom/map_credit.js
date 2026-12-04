@@ -9,6 +9,9 @@
   // The map itself is set up in maps/leaflet.js, which calls this once the map exists.
   // The look lives in custom_new_design/components/map_controls.scss.
 
+  // Where the knobs of the redesigned pages are in use: on the pages of the citizens and
+  // in the backend (/adm, which loads them through adm_map_controls.js).
+  const PAGES = ".custom-new-design, .kern-light";
   const LABEL = "Quellenangabe der Karte";
   const STAY = 5000;
 
@@ -50,9 +53,12 @@
       this.wrapper.appendChild(this.knob);
       this.wrapper.appendChild(this.line);
 
-      // A click on the knob must not set a marker on the map below it.
-      L.DomEvent.disableClickPropagation(this.wrapper);
-      L.DomEvent.disableScrollPropagation(this.wrapper);
+      // A click on the knob must not set a marker on the map below it. On a map of
+      // another library (custom/map_knobs.js) the knob stands beside what it listens to.
+      if (window.L) {
+        L.DomEvent.disableClickPropagation(this.wrapper);
+        L.DomEvent.disableScrollPropagation(this.wrapper);
+      }
     }
 
     bind() {
@@ -147,7 +153,7 @@
   App.MapCredit = {
     applies(controller) {
       return Boolean(controller.map.attributionControl) &&
-        document.body.classList.contains("custom-new-design");
+        document.body.matches(PAGES);
     },
 
     setup(controller) {

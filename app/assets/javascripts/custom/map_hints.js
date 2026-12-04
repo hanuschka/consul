@@ -10,6 +10,9 @@
   // The map itself is set up in maps/leaflet.js, which calls this once the map exists.
   // The look lives in custom_new_design/components/map_controls.scss.
 
+  // Where the knobs of the redesigned pages are in use: on the pages of the citizens and
+  // in the backend (/adm, which loads them through adm_map_controls.js).
+  const PAGES = ".custom-new-design, .kern-light";
   const NAME = "data-dt-hint";
   const WAIT = 500;
   const GAP = 8;
@@ -250,7 +253,7 @@
 
   App.MapHints = {
     applies(controller) {
-      return document.body.classList.contains("custom-new-design") &&
+      return document.body.matches(PAGES) &&
         Boolean(controller.element.querySelector(".leaflet-control-container"));
     },
 

@@ -1,0 +1,13 @@
+<%= tag.div class: classes do %>
+  <% if heading? %>
+    <%# The map speaks for itself; the heading is there for who does not see it. %>
+    <%= content_tag heading_tag, t("custom.shared.detail.place"), class: "dt-sr" %>
+  <% end %>
+  <%= render Shared::MapComponent.new(mappable: resource, keyboard_controls: true, **map_options) %>
+  <% if title.present? %>
+    <%# In the larger view of the map: which entry it belongs to. The title is on the page already. %>
+    <p class="dt-detail-place-label" aria-hidden="true">
+      <i class="fas fa-map-marker-alt"></i><span><%= title %></span>
+    </p>
+  <% end %>
+<% end %>

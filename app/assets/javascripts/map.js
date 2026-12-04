@@ -95,8 +95,11 @@
           mapInstance.map.off();
           mapInstance.map.remove();
         } else if ( mapInstance.constructor.name === "MapboxMapController" ) {
+          if (mapInstance.knobs) mapInstance.knobs.release();
           mapInstance.map.off();
           mapInstance.map.remove();
+        } else if ( mapInstance.constructor.name === "VirtualcityMapController" ) {
+          if (mapInstance.knobs) mapInstance.knobs.release();
         }
 
         App.Map.maps = App.Map.maps.filter(function(m) {

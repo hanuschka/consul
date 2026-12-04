@@ -352,17 +352,10 @@ body.custom-new-design main.dt-detail {
   }
 
   // The text keeps a line a reader can follow.
-  // Who may take part (ResourcePage::ConditionsComponent): a line per condition with a small
-  // round sign. In the head of a poll in columns; in the side column (-side) one below the
-  // other, a part of the first card like the sharing.
-  .dt-detail-conditions {
-    max-width: 39rem;
-    margin: 18px 0 0;
-    padding-top: 16px;
-    border-top: 1px solid var(--dt-line, #dde1e6);
-  }
-
-  .dt-detail-conditions--title {
+  // A list of facts (ResourcePage::FactsComponent): a line per fact with a small round sign,
+  // the term in bold, its value behind it. In columns where there is room; in the side
+  // column (-side) one below the other, under a title like the one of the sharing.
+  .dt-detail-facts--title {
     margin: 0 0 10px;
     color: #1b1f24;
     font-size: 15px;
@@ -370,7 +363,7 @@ body.custom-new-design main.dt-detail {
     line-height: 1.4;
   }
 
-  .dt-detail-conditions--list {
+  .dt-detail-facts--list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 8px 18px;
@@ -412,20 +405,31 @@ body.custom-new-design main.dt-detail {
     }
   }
 
-  .dt-detail-conditions.-side {
-    max-width: none;
-
-    .dt-detail-conditions--title {
+  .dt-detail-facts.-side {
+    .dt-detail-facts--title {
       color: var(--dt-muted, #5b6470);
       font-size: 13.5px;
       font-weight: 600;
       line-height: 1.3;
     }
 
-    .dt-detail-conditions--list {
+    .dt-detail-facts--list {
       grid-template-columns: 1fr;
       font-size: 14px;
     }
+  }
+
+  // Who may take part (ResourcePage::ConditionsComponent) is such a list: in the head of a
+  // poll below a line, in the side column a part of the first card like the sharing.
+  .dt-detail-conditions {
+    max-width: 39rem;
+    margin: 18px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--dt-line, #dde1e6);
+  }
+
+  .dt-detail-conditions.-side {
+    max-width: none;
   }
 
   .dt-detail-text {

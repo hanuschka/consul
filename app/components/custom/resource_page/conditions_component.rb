@@ -8,12 +8,11 @@
 # The side column (ResourcePage::AsideComponent) shows it below the support, for every entry
 # that belongs to a phase, so that the text of the entry stays undisturbed; entries without a
 # phase have no conditions. The poll page says it in its head, before the first question.
+# The form of the lines is the one of every list of facts (ResourcePage::FactsComponent).
 class ResourcePage::ConditionsComponent < ApplicationComponent
   # So many streets the line names; the rest it counts.
   STREETS_LISTED = 6
   KEYS = "custom.shared.detail.conditions"
-
-  Row = Struct.new(:icon, :label, :text, keyword_init: true)
 
   attr_reader :resource
 
@@ -22,10 +21,6 @@ class ResourcePage::ConditionsComponent < ApplicationComponent
     @resource = resource
     @heading_level = heading_level
     @side = side
-  end
-
-  def classes
-    ["dt-detail-conditions", ("-side" if @side)]
   end
 
   # After the end nobody takes part any more.
@@ -37,8 +32,10 @@ class ResourcePage::ConditionsComponent < ApplicationComponent
     @rows ||= [place_row, address_row, age_row, group_row, account_row, period_row, concerns_row].compact
   end
 
-  def heading_tag
-    "h#{@heading_level}"
+  def call
+    render ResourcePage::FactsComponent.new(title: t("#{KEYS}.title"), items: rows, title_id: title_id,
+                                            heading_level: @heading_level, side: @side,
+                                            html_class: "dt-detail-conditions")
   end
 
   # Unique on a page that shows several entries (a project page).
@@ -55,7 +52,7 @@ class ResourcePage::ConditionsComponent < ApplicationComponent
     def row(key, icon, text)
       return if text.blank?
 
-      Row.new(icon: icon, label: t("#{KEYS}.#{key}"), text: text)
+      { icon: icon, label: t("#{KEYS}.#{key}"), text: text }
     end
 
     def place_row

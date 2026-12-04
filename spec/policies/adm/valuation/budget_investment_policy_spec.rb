@@ -2,7 +2,7 @@ require "rails_helper"
 
 describe Adm::Valuation::BudgetInvestmentPolicy do
   let(:valuator) { create(:valuator) }
-  let(:investment) { create(:budget_investment, visible_to_valuators: true) }
+  let(:investment) { create(:budget_investment) }
 
   def assign(investment, valuator)
     Budget::ValuatorAssignment.create!(investment: investment, valuator: valuator)
@@ -66,11 +66,11 @@ describe Adm::Valuation::BudgetInvestmentPolicy do
       expect(resolved_for(valuator.user)).not_to include(investment)
     end
 
-    it "does not list assigned investments hidden from valuators" do
+    it "lists an assigned investment whether or not it is marked as visible to valuators" do
       investment.update_column(:visible_to_valuators, false)
       assign(investment, valuator)
 
-      expect(resolved_for(valuator.user)).not_to include(investment)
+      expect(resolved_for(valuator.user)).to include(investment)
     end
 
     it "does not list assigned investments once the projekt is no longer running" do

@@ -219,9 +219,11 @@ class Mitmachbox::EvaluationStats
       }
     end
 
+    # The places with at least one answer: each place of a box, and online as
+    # one place (as in the chart of the places), so online answers alone are 1.
     def places_count(results)
       as_hashes(results["channels"]).count do |channel|
-        channel["source"] == "device" && channel["count"].to_i.positive?
+        %w[device web].include?(channel["source"]) && channel["count"].to_i.positive?
       end
     end
 

@@ -103,8 +103,8 @@ class Mitmachbox::EvaluationAiMaterial
       end
     end
 
-    # The platform's places_count: Mitmachbox locations only, "Online" is a
-    # channel in the list but not a place.
+    # Mitmachbox locations only: "Online" is a channel in the list but not a
+    # place here (the key figure places_count counts it as one).
     def device_places_count(results)
       hashes(results[:channels]).count { |channel| channel[:source] == "device" && channel[:count].to_i.positive? }
     end

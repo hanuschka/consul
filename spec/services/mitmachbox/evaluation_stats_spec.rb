@@ -172,8 +172,18 @@ describe Mitmachbox::EvaluationStats do
                                responses_total: 40, responses_device: 30, responses_web: 10)
     end
 
-    it "counts the places with boxes and at least one answer" do
-      expect(stats[:places_count]).to eq(2)
+    it "counts the places with at least one answer, online as one of them" do
+      expect(stats[:places_count]).to eq(3)
+    end
+
+    it "counts online alone as one place" do
+      online_only = results.merge("channels" => [
+                                    { "source" => "web", "location" => nil, "devices" => [], "count" => 4 },
+                                    { "source" => "device", "location" => "A", "devices" => [], "count" => 0 }
+                                  ])
+      allow(results_resource).to receive(:find).and_return(online_only)
+
+      expect(stats[:places_count]).to eq(1)
     end
 
     it "counts the days with answers over the whole run, not the 14-day window" do

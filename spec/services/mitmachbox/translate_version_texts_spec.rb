@@ -53,7 +53,8 @@ describe Mitmachbox::TranslateVersionTexts do
 
     it "sends only the missing and stale texts, in survey order, from German to the language" do
       expect(client).to receive(:translate)
-        .with(["Selten", "Was wünschen Sie sich?", "Bänke", "Bäume"], target_locale: "tr", source_locale: "de")
+        .with(["Selten", "Was wünschen Sie sich?", "Bänke", "Bäume"],
+              target_locale: "tr", source_locale: "de", mitmachbox: true)
         .and_return(["Nadiren", "Ne istersiniz?", "Banklar", "Ağaçlar"])
 
       result = described_class.call(detail: detail, lang: "tr")

@@ -31,6 +31,14 @@ describe Mitmachbox::TranslationEngine do
       expect(described_class.for("tr")).to eq :deepl
     end
 
+    it "uses DeepL for a language only the Mitmachbox list carries" do
+      stub_deepl(true)
+      stub_ai(true)
+
+      expect(Deepl::Languages.supported?("cs")).to be false
+      expect(described_class.for("cs")).to eq :deepl
+    end
+
     it "falls back to the AI for a language DeepL does not support" do
       stub_deepl(true)
       stub_ai(true)

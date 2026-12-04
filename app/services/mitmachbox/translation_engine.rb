@@ -8,7 +8,7 @@ module Mitmachbox::TranslationEngine
   def self.for(lang)
     lang = lang.to_s
 
-    if lang != EASY_LANGUAGE && Deepl.configured? && Deepl::Languages.supported?(lang)
+    if lang != EASY_LANGUAGE && Deepl.configured? && Deepl::Languages.mitmachbox_supported?(lang)
       :deepl
     elsif Ai::Settings.ai_available?
       :ai

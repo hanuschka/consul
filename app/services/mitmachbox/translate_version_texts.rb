@@ -195,7 +195,8 @@ class Mitmachbox::TranslateVersionTexts
     end
 
     def translate_with_deepl(items)
-      translated = Deepl::Client.new.translate(items.map(&:source), target_locale: @lang, source_locale: "de")
+      translated = Deepl::Client.new.translate(items.map(&:source), target_locale: @lang, source_locale: "de",
+                                                                    mitmachbox: true)
 
       result = Result.new({}, {}, {})
       items.zip(Array(translated)) { |item, text| accept(result, item, text) }

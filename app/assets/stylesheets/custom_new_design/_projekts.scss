@@ -22,3 +22,17 @@
   font-size: 20px;
   padding-top: 10px;
 }
+
+// The text of the editors for the chosen kind of projects stands above the tiles. While it is
+// empty it is gone, so the tiles start at the height of the filters beside them (Tobias,
+// 05.12.2026: "filter und kacheln müssen auf einer höhe sein"). An empty block of no height
+// would still push the column down by its margin, which runs through it to the column. Admins
+// see the hint for the empty block in the studio; in its user view the block is gone too.
+.projekts-overview-page--filter-block {
+  margin-bottom: 24px;
+
+  &:not(:has(:not(:empty))),
+  body.-preview-mode &:has(.is-content-empty) {
+    display: none;
+  }
+}

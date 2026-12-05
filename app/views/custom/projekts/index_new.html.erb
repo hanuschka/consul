@@ -50,7 +50,7 @@
         <%= render Resources::List::BaseComponent.new(
           empty: { kind: :projekts, filtered: projekts_filtered }
         ) do |c| %>
-          <div class="margin-bottom">
+          <div class="projekts-overview-page--filter-block">
             <%= render_custom_block("projekts_index_filter_#{@current_projekts_filter}") %>
           </div>
 

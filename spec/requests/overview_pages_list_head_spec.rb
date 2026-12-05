@@ -29,6 +29,10 @@ describe "The head of the list on the overview pages", type: :request do
   # Title and introduction come from one building block (Resources::List::PageHeadComponent),
   # the search of the bar is named the same wherever it stands (Tobias, 05.12.2026).
   shared_examples "the head of an overview page" do
+    it "names the page in the browser tab" do
+      expect(document.at_css("title").text.split("|").first.strip).to be_present
+    end
+
     it "starts with the title and, in the column of the list, the introduction" do
       expect(document.css("main h1").size).to eq 1
       expect(document.at_css("main > h1.padding-on-mobile")).to be_present

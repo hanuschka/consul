@@ -183,3 +183,27 @@ de:
             valuating: Der Vorschlag wird fachlich geprüft.
       results:
         recalculate_winners: Gewinner neu berechnen
+        winners: Gewonnen
+        spent: "%{spent} von %{total} vergeben"
+        won:
+          one: "1 Vorschlag gewonnen"
+          other: "%{count} Vorschläge gewonnen"
+        cast:
+          one: "1 Stimme abgegeben"
+          other: "%{count} Stimmen abgegeben"
+        votes:
+          one: "1 Stimme"
+          other: "%{count} Stimmen"
+        share: "%{share} % der Stimmen"
+        stats: "Auswertung zu „%{title}“"
+        rest:
+          one: "1 weiterer Vorschlag ohne Zuschlag"
+          other: "%{count} weitere Vorschläge ohne Zuschlag"
+        all:
+          one: "1 Vorschlag mit seinen Stimmen"
+          other: "%{count} Vorschläge mit ihren Stimmen"
+        none: Die Gewinner stehen noch nicht fest.
+        reason:
+          money: "Passte nicht mehr ins Budget (Rest %{rest})"
+          votes: Zu wenig Stimmen
+          incompatible: Von der Verwaltung als unvereinbar mit einem Gewinner markiert

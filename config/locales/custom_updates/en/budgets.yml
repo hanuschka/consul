@@ -183,3 +183,28 @@ en:
             reviewing: The feasibility of the investment proposal is currently evaluated.
             reviewing_ballots: We're currently checking the votes.
             valuating: The costs for this investment proposal are evaluated internally.
+      results:
+        winners: Won
+        spent: "%{spent} of %{total} spent"
+        won:
+          one: "1 proposal won"
+          other: "%{count} proposals won"
+        cast:
+          one: "1 vote cast"
+          other: "%{count} votes cast"
+        votes:
+          one: "1 vote"
+          other: "%{count} votes"
+        share: "%{share}% of the votes"
+        stats: "Statistics for “%{title}”"
+        rest:
+          one: "1 more proposal without a win"
+          other: "%{count} more proposals without a win"
+        all:
+          one: "1 proposal with its votes"
+          other: "%{count} proposals with their votes"
+        none: The winners are not known yet.
+        reason:
+          money: "Did not fit into the budget any more (%{rest} left)"
+          votes: Too few votes
+          incompatible: Marked by the administration as incompatible with a winner

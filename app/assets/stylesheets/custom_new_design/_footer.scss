@@ -34,6 +34,17 @@ body.custom-new-design div.footer {
   }
 }
 
+// The user view of the studio shows the page as a citizen sees it: while both content blocks
+// are empty and there is no contact column, the light surface is gone there too, not only its
+// hints (Tobias, 05.12.2026). A block filled in the studio counts at once.
+body.custom-new-design.-preview-mode div.footer:not(:has(.footer-content-block:not(.is-content-empty), .footer-contact)) {
+  border-top: 0;
+
+  .footer-main {
+    display: none;
+  }
+}
+
 // Narrower than the page width the rows keep a distance to the edge of the screen.
 body.custom-new-design .footer .footer-main,
 body.custom-new-design .footer .subfooter-inner {

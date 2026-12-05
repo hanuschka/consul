@@ -1,11 +1,19 @@
-<div class="callout primary">
-  <p>
-    <%= sanitize(t(
-      "custom.users.direct_messages.own_reception_required",
-      settings_link: link_to(
-        t("custom.users.settings"),
-        account_path(view: "settings", anchor: "switch_email_on_direct_message")
-      )
-    )) %>
-  </p>
-</div>
+<%# A box on a page with other content; a plain sentence where it stands alone (css_class). %>
+<% css_class = local_assigns.fetch(:css_class, nil) %>
+<% sentence = capture do %>
+  <%= sanitize(t(
+    "custom.users.direct_messages.own_reception_required",
+    settings_link: link_to(
+      t("custom.users.settings"),
+      account_path(view: "settings", anchor: "switch_email_on_direct_message")
+    )
+  )) %>
+<% end %>
+
+<% if css_class %>
+  <p class="<%= css_class %>"><%= sentence %></p>
+<% else %>
+  <div class="callout primary">
+    <p><%= sentence %></p>
+  </div>
+<% end %>

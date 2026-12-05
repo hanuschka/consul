@@ -1,14 +1,14 @@
 // The head of the opened phase on a project page: a slim band light in the colour of the
 // client (Tobias, 05.12.2026: the white card was too bulky, about half as high). In one line
-// its name, who may take part as marks, a time line from start to end with the days left and
-// on the right the button of the phase. Where the phase has sections (overview, evaluation),
-// they stand at its lower edge (components/projekt_phase_subnav_component.scss).
+// who may take part as marks, a time line from start to end with the days left and on the
+// right the button of the phase. Where the phase has sections (overview, evaluation), they
+// stand at its lower edge (components/projekt_phase_subnav_component.scss).
 .custom-new-design {
   $phase-head-pad-y: 12px;
   $phase-head-pad-x: 20px;
   $phase-head-pad-y-phone: 10px;
   $phase-head-pad-x-phone: 14px;
-  // Where the first section starts: its own padding brings its text in line with the name.
+  // Where the first section starts: its own padding brings its text in line with the marks.
   $phase-head-subnav-inset: 6px;
 
   .phase-head {
@@ -34,7 +34,8 @@
     gap: 8px 24px;
   }
 
-  // Name, marks and what the phase adds stand side by side and break where they have to.
+  // Marks and what the phase adds stand side by side and break where they have to. The name
+  // of the phase is not shown: the opened tab of the phase bar carries it.
   .phase-head--text {
     display: flex;
     flex: 0 1 auto;
@@ -42,20 +43,6 @@
     align-items: center;
     gap: 6px 14px;
     min-width: 0;
-  }
-
-  .phase-head--title {
-    margin: 0;
-    font-family: $heading-font;
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1.25;
-    color: $dt-ink;
-    overflow-wrap: anywhere;
-
-    @media (max-width: $small-tablet-viewport-start) {
-      font-size: 19px;
-    }
   }
 
   // Time (without a time line) and who may take part, as marks.

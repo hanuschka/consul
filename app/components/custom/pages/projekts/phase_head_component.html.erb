@@ -1,16 +1,21 @@
 <div class="phase-head">
+  <%# The opened tab of the phase bar already shows the name; here it is the heading for
+      screen readers only. %>
+  <h2 class="phase-head--title show-for-sr"><%= phase.title %></h2>
+
   <div class="phase-head--row">
-    <div class="phase-head--text">
-      <h2 class="phase-head--title"><%= phase.title %></h2>
-      <% if meta? %>
-        <div class="phase-head--meta">
-          <%= render Pages::Projekts::PhaseSummaryComponent.new(phase, time: !timeline?) %>
-        </div>
-      <% end %>
-      <% if details? %>
-        <p class="phase-head--details"><%= details %></p>
-      <% end %>
-    </div>
+    <% if meta? || details? %>
+      <div class="phase-head--text">
+        <% if meta? %>
+          <div class="phase-head--meta">
+            <%= render Pages::Projekts::PhaseSummaryComponent.new(phase, time: !timeline?) %>
+          </div>
+        <% end %>
+        <% if details? %>
+          <p class="phase-head--details"><%= details %></p>
+        <% end %>
+      </div>
+    <% end %>
 
     <% if timeline? %>
       <%# The line shows where the phase stands; the text beside it says it in words. %>

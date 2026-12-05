@@ -5,10 +5,9 @@ describe Pages::Projekts::PhaseHeadComponent, type: :component do
 
   before { allow(vc_test_controller).to receive(:current_user).and_return(nil) }
 
-  it "gives name, who may take part and a time line from start to end with the days left" do
+  it "gives who may take part and a time line from start to end with the days left" do
     render_inline(described_class.new(phase))
 
-    expect(page).to have_css(".phase-head h2.phase-head--title", text: phase.title)
     expect(page).to have_css(".phase-head--meta")
     expect(page).to have_no_css(".phase-head--meta .time-icon")
     expect(page).to have_css(".phase-head--timeline[aria-hidden='true'] .phase-head--line[style*='--phase-progress: 17%']")
@@ -18,7 +17,14 @@ describe Pages::Projekts::PhaseHeadComponent, type: :component do
     expect(page).to have_no_css(".phase-head--subnav")
   end
 
-  it "keeps name, time line and button in one line and the sections of the phase below them" do
+  it "names the phase for screen readers only, its tab in the phase bar shows the name" do
+    render_inline(described_class.new(phase))
+
+    expect(page).to have_css(".phase-head > h2.phase-head--title.show-for-sr", text: phase.title)
+    expect(page).to have_no_css(".phase-head--row h2")
+  end
+
+  it "keeps marks, time line and button in one line and the sections of the phase below them" do
     render_inline(described_class.new(phase)) do |head|
       head.with_action { "Button" }
       head.with_subnav { "<nav class='sections'>Overview</nav>".html_safe }

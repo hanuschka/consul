@@ -121,7 +121,7 @@ describe "The menu of a phase in the phase bar", type: :system do
 
       expect(page).to have_no_css("#phase-menu-#{comment_phase.id}", visible: :visible)
 
-      find(".phase-head h2").click
+      find(".phase-head").click
 
       expect(page).to have_no_css(".js-phase-menu", visible: :visible)
     end

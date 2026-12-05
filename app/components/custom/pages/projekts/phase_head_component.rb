@@ -5,10 +5,12 @@ class Pages::Projekts::PhaseHeadComponent < ApplicationComponent
   attr_reader :phase
 
   # The head of the opened phase on a project page, a slim band light in the colour of the
-  # client (Tobias, 05.12.2026: the white card was too bulky): in one line its name, who may
-  # take part, a time line from start to end with the days left and on the right the button
-  # of the phase; below it the sections of the phase (overview, evaluation) where it has them.
-  # A phase without both dates tells its time beside who may take part.
+  # client (Tobias, 05.12.2026: the white card was too bulky): in one line who may take part,
+  # a time line from start to end with the days left and on the right the button of the
+  # phase; below it the sections of the phase (overview, evaluation) where it has them.
+  # A phase without both dates tells its time beside who may take part. The name of the phase
+  # stands on its tab in the phase bar and is not shown a second time (Tobias, 05.12.2026);
+  # it stays as the heading for screen readers.
   def initialize(phase)
     @phase = phase
   end

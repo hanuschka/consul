@@ -2,13 +2,67 @@
 // of the phase (Pages::Projekts::PhaseMenuComponent) with what a manager does with it: hide or
 // show, make it the phase the page opens with, notify, edit, move, delete. The menus stand in
 // the bar beside the line of tabs, so a menu finds its tab through the id of the phase.
+// A tab is dragged to its new place; the entries "move left" and "move right" in the menu do the
+// same without a mouse.
 App.Studio.Projekt.PhasesTabs = {
   initialized: false,
+  justDragged: false,
   initialize() {
-    if (this.initialized) return;
+    if (!this.initialized) {
+      this.initEventListeners();
+      this.initialized = true;
+    }
 
-    this.initEventListeners();
-    this.initialized = true;
+    this.initSortable();
+  },
+
+  // --- Dragging a tab (Tobias, 05.12.2026: "ziehen bitte") ---
+
+  initSortable() {
+    const $list = $(".js-phase-tabs.-with-admin-controls .js-phases-list");
+
+    if ($list.length === 0 || $list.data("ui-sortable")) return;
+
+    const list = $list[0];
+
+    $list.sortable({
+      axis: "x",
+      items: "> .js-projekt-phase-tab",
+      cancel: ".js-phase-menu-button",
+      distance: 6,
+      tolerance: "pointer",
+      forcePlaceholderSize: true,
+      placeholder: "phase-tab--placeholder",
+      scrollSensitivity: 60,
+      scrollSpeed: 20,
+      start: () => {
+        this.closeMenu();
+        list.classList.add("-dragging");
+      },
+      stop: () => {
+        list.classList.remove("-dragging");
+        this.justDragged = true;
+      },
+      update: () => {
+        this.saveOrder(list);
+        if (App.PhaseTabs) App.PhaseTabs.update();
+      }
+    });
+
+    list.addEventListener("mousedown", () => {
+      this.justDragged = false;
+      // The user view of the studio shows the page as a citizen sees it: nothing moves there.
+      $list.sortable("option", "disabled", document.body.classList.contains("-preview-mode"));
+    }, true);
+
+    // The click that ends a drag opens no phase.
+    list.addEventListener("click", (e) => {
+      if (!this.justDragged) return;
+
+      this.justDragged = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
   },
 
   initEventListeners() {

@@ -50,6 +50,19 @@ class Budgets::Investments::BallotComponent < ApplicationComponent
     investment.formatted_price if investment.should_show_price?
   end
 
+  # What a vote for this investment takes from the ballot or, once given, gives back: its
+  # price where money is spent, its votes everywhere else. The status of the ballot reads it
+  # to show what a vote would leave before it is given (custom/ballot_status.js).
+  def worth
+    if investment.budget.voting_style == "knapsack"
+      investment.price.to_i
+    elsif investment.budget.distributed_voting? && voted?
+      [ballot.lines.find_by(investment_id: investment.id)&.line_weight.to_i, 1].max
+    else
+      1
+    end
+  end
+
   # A budget whose voters hand out points asks for their number before the vote.
   def weight_choice?
     ballot.present? && ballot.budget.distributed_voting? && !voted? && !blocked? &&

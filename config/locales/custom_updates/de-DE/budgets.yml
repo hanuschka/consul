@@ -54,6 +54,26 @@ de:
         complete:
           money: Budget vollständig vergeben
           votes: Alle Stimmen vergeben
+          short: Alles vergeben
+        label: Stand Ihrer Abstimmung
+        start: Sie entscheiden, wofür.
+        saved: Ihre Wahl ist gespeichert.
+        full: Mehr passt nicht. Ihre Wahl ist gespeichert.
+        note:
+          given: "Gewählt: %{title}"
+          given_short: Stimme gegeben
+          taken: "Zurückgezogen: %{title}"
+          taken_short: Stimme zurückgezogen
+        preview:
+          money: "Danach frei: %{amount}"
+          votes:
+            one: "Danach frei: 1 Stimme"
+            other: "Danach frei: %{count} Stimmen"
+          complete: Danach ist alles vergeben
+        live:
+          given: "Stimme gegeben: %{title}."
+          taken: "Stimme zurückgezogen: %{title}."
+          full: Kein weiterer Vorschlag passt in Ihren Rest.
         reason:
           money: "Kostet mehr als Ihr Rest von %{amount}."
           money_complete: Budget vollständig vergeben. Ziehen Sie eine Stimme zurück, um neu zu wählen.
@@ -184,6 +204,7 @@ de:
       results:
         recalculate_winners: Gewinner neu berechnen
         winners: Gewonnen
+        price: Betrag
         spent: "%{spent} von %{total} vergeben"
         won:
           one: "1 Vorschlag gewonnen"

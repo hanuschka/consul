@@ -76,6 +76,31 @@ describe Budgets::Investments::BallotComponent, type: :component, controller: Ap
       expect(page).not_to have_css(".button-support")
     end
 
+    it "tells the status of the ballot what a vote is worth" do
+      render_card
+
+      expect(page).to have_css(".supports.-counter .js-ballot-worth[hidden][data-id='#{investment.id}']" \
+                               "[data-worth='12000']", visible: :all)
+    end
+
+    it "counts a vote as one where voters have a number of votes" do
+      budget.update_columns(voting_style: "approval")
+
+      render_card
+
+      expect(page).to have_css(".js-ballot-worth[data-worth='1']", visible: :all)
+    end
+
+    it "counts the votes of the line where voters hand out their votes" do
+      budget.update_columns(voting_style: "distributed")
+      Budget::Ballot::Line.new(ballot: ballot, investment: investment, heading: investment.heading,
+                               group: investment.group, budget: budget, line_weight: 3).save!(validate: false)
+
+      render_card(ballot: ballot.reload)
+
+      expect(page).to have_css(".js-ballot-worth[data-worth='3']", visible: :all)
+    end
+
     it "shows a given vote and takes it back by deleting the line" do
       Budget::Ballot::Line.new(ballot: ballot, investment: investment, heading: investment.heading,
                                group: investment.group, budget: budget).save!(validate: false)

@@ -60,6 +60,8 @@
       App.ResourceImageMap.initialize();
       App.MapCredits.initialize();
       App.SupportButton.initialize();
+      App.BallotStatus.initialize();
+      App.BudgetResults.initialize();
       App.SimilarContributionsCheck.initialize();
       App.MitmachboxSurvey.initialize();
       App.TagFilter.initialize();

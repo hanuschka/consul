@@ -59,9 +59,13 @@ describe "Voting in a budget phase on the projekt page", type: :request do
       expect(Budget::Ballot.find_by(user: user, budget: budget).investments).to eq [investment]
       expect(response.body).to include("ballot_status_figures")
       expect(response.body).to include("ballot_sheet_list")
-      expect(response.body).to include("ballot_status_live")
       expect(response.body).to include(words("free.money", amount: "28,000 Euro"))
       expect(response.body).to include("ballot-mine--row")
+      expect(response.body).to include("App.BallotStatus.refresh")
+      expect(response.body).to include(words("note.given", title: "Fruit trees"))
+      expect(response.body).to include(words("note.given_short"))
+      expect(response.body).to include(words("live.given", title: "Fruit trees"))
+      expect(response.body).not_to include(words("note.taken_short"))
     end
 
     it "redraws them as well after a vote is taken back" do
@@ -77,6 +81,9 @@ describe "Voting in a budget phase on the projekt page", type: :request do
       expect(response.body).to include(words("free.money", amount: "40,000 Euro"))
       expect(response.body).to include("ballot-mine--empty")
       expect(response.body).not_to include(".ballot-mine-card .ballot-mine--count")
+      expect(response.body).to include(words("note.taken", title: "Fruit trees"))
+      expect(response.body).to include(words("note.taken_short"))
+      expect(response.body).to include(words("live.taken", title: "Fruit trees"))
     end
 
     it "keeps the focus in the card of the own votes when a vote is taken back there" do

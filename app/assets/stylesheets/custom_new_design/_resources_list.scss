@@ -191,9 +191,11 @@
     background: #f1f3f5;
   }
 
-  // The head of the list says which view is in use (App.ResourcesListComponent).
+  // The head of the list says which view is in use (App.ResourcesListComponent). A switch
+  // outside a list marks its half itself (-in-use: the result of a budget).
   .list-head:not(.-wide) .resources-list--switch-view-option[data-view-mode="tiles"],
-  .list-head.-wide .resources-list--switch-view-option[data-view-mode="list"] {
+  .list-head.-wide .resources-list--switch-view-option[data-view-mode="list"],
+  .resources-list--switch-view-option.-in-use {
     background: var(--dt-ink, #1b1f24);
     color: #fff;
 

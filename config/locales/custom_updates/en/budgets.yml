@@ -62,6 +62,26 @@ en:
         complete:
           money: Budget fully allocated
           votes: All votes given
+          short: Everything allocated
+        label: Status of your ballot
+        start: You decide what for.
+        saved: Your choice is saved.
+        full: Nothing more fits. Your choice is saved.
+        note:
+          given: "Chosen: %{title}"
+          given_short: Vote given
+          taken: "Taken back: %{title}"
+          taken_short: Vote taken back
+        preview:
+          money: "Then left: %{amount}"
+          votes:
+            one: "Then left: 1 vote"
+            other: "Then left: %{count} votes"
+          complete: Then everything is allocated
+        live:
+          given: "Vote given: %{title}."
+          taken: "Vote taken back: %{title}."
+          full: No other proposal fits into what you have left.
         reason:
           money: "Costs more than the %{amount} you have left."
           money_complete: Budget fully allocated. Take a vote back to choose again.
@@ -185,6 +205,7 @@ en:
             valuating: The costs for this investment proposal are evaluated internally.
       results:
         winners: Won
+        price: Amount
         spent: "%{spent} of %{total} spent"
         won:
           one: "1 proposal won"

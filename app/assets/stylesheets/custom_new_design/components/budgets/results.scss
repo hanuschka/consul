@@ -1,9 +1,45 @@
-// The result of a budget on the projekt page (decided 04.12.2026): one line with what is spent,
-// the winners ranked in one card, the others folded away with their reason.
+// The result of a budget on the projekt page (decided 04.12.2026, the winners as cards
+// 05.12.2026): one line with what is spent, one piece per winner in its bar, every winner a
+// card with its picture, the others folded away with their reason.
 // Decision and texts: product-management/consul/design/galerie/buergerhaushalt.
 $results-track: #e6e9ed;
 $results-quiet: #4b5563;
 $results-hair: #eceef1;
+$results-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+$results-lifted: 0 2px 4px rgba(27, 31, 36, 0.06), 0 18px 32px -16px rgba(27, 31, 36, 0.34);
+
+// What moves once when the result opens: the cards rise one after the other, the bars grow,
+// the pieces of the money come in, the place lands on its card.
+@keyframes budget-results-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes budget-results-grow {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes budget-results-piece {
+  from {
+    flex-grow: 0;
+    min-width: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes budget-results-land {
+  0% {
+    transform: scale(0);
+  }
+
+  70% {
+    transform: scale(1.18);
+  }
+}
 
 body.custom-new-design {
   .budget-results {
@@ -12,7 +48,8 @@ body.custom-new-design {
   }
 
   .budget-results--summary,
-  .budget-results--ranking,
+  .budget-results--row,
+  .budget-results--list,
   .budget-results--rest,
   .budget-results--none {
     background: #fff;
@@ -30,6 +67,31 @@ body.custom-new-design {
     padding: 14px 18px;
     font-size: 15px;
     line-height: 1.4;
+  }
+
+  // Right below the head of the phase the line hangs on it: one card, the band on top, the
+  // line below (Tobias, 05.12.2026; as the bar of a list does, projekts/_phase_head.scss).
+  $results-below-head: "+ .projekt-footer--inner > div:first-child > .budget-results:first-child";
+
+  .phase-head:has(#{$results-below-head}) {
+    margin-bottom: 0;
+    border-color: $dt-card-line $dt-card-line $dt-band-line;
+    border-radius: $dt-card-radius $dt-card-radius 0 0;
+    box-shadow: $dt-card-shadow;
+  }
+
+  .phase-head #{$results-below-head} > .budget-results--summary {
+    // What stands in the band and in the line is in line.
+    padding-right: 20px;
+    padding-left: 20px;
+    border-top-color: transparent;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      padding-right: 14px;
+      padding-left: 14px;
+    }
   }
 
   .budget-results--spent,
@@ -68,52 +130,177 @@ body.custom-new-design {
     border-radius: 999px;
   }
 
+  // The title of the winners, and beside it the switch between cards and list (the button of
+  // the lists, _resources_list.scss).
+  .budget-results--head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 20px 0 10px;
+  }
+
   .budget-results--title {
-    margin: 24px 0 8px;
+    margin: 0;
     font-family: $heading-font;
     font-size: 18px;
     font-weight: 700;
     line-height: 1.3;
   }
 
+  // One of the two views shows: the cards, or the list (App.BudgetResults switches, a cookie
+  // keeps the choice and the server draws it).
+  .budget-results--list,
+  .budget-results.-as-list .budget-results--ranking {
+    display: none;
+  }
+
+  .budget-results.-as-list .budget-results--list {
+    display: block;
+  }
+
+  // The winners: a card each, three in a row.
   .budget-results--ranking {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
     margin: 0;
-    padding: 2px 14px;
+    padding: 0;
     list-style: none;
   }
 
   .budget-results--row {
-    display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-    gap: 4px 12px;
-    align-items: center;
-    padding: 12px 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 
-    & + & {
-      border-top: 1px solid $results-hair;
+    // Pointing at a card lifts it; pointing at its piece in the bar marks it as well.
+    &:hover,
+    &.-on {
+      box-shadow: $results-lifted;
+      transform: translateY(-2px);
     }
 
-    .budget-results--count {
-      grid-column: 2 / 4;
-      grid-row: 2;
+    &.-on {
+      border-color: var(--dt-brand-text, #004a83);
     }
 
-    .budget-results--price {
-      grid-column: 3;
-      grid-row: 1;
+    // The whole card leads to the proposal, so the ring of the keyboard lies around it.
+    &:has(a.budget-results--name:focus-visible) {
+      @include dt-focus-ring(2px);
     }
   }
 
+  // The picture of the proposal as on its tile in the list (Shared::ResourceImageComponent),
+  // here it fills its field. A click on it goes through to the link of the card.
+  .budget-results--picture {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    aspect-ratio: 5 / 3;
+    pointer-events: none;
+
+    .resource-image {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+    }
+
+    .resource-image--main {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      object-fit: cover;
+    }
+
+    .resource-image--blur {
+      display: none;
+    }
+
+    // Without a picture: the place of one, as the tiles show it.
+    .resource-image:has(.resource-image--missing-image-placeholder) {
+      @include dt-placeholder-surface;
+    }
+
+    .resource-image--missing-image-placeholder {
+      margin-top: 0;
+    }
+
+    .resource-image--missing-image-placeholder-icon {
+      display: none;
+    }
+
+    // The marker in the middle of the crop of a map, the one the maps draw.
+    .resource-image--map-pin {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 11;
+      margin: -15px 0 0 -15px;
+    }
+
+    .ai-image-label {
+      pointer-events: auto;
+    }
+  }
+
+  // The place of a winner. The list counts for a screen reader.
   .budget-results--rank {
     display: grid;
+    flex: none;
     place-items: center;
-    width: 28px;
-    height: 28px;
-    background: color-mix(in srgb, var(--dt-brand, #004a83) 12%, #fff);
+    width: 30px;
+    height: 30px;
+    color: #fff;
+    background: var(--dt-brand-text, #004a83);
     border-radius: 50%;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .budget-results--picture .budget-results--rank {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 21;
+    width: 36px;
+    height: 36px;
+    box-shadow: 0 0 0 3px #fff, 0 4px 10px rgba(27, 31, 36, 0.25);
+    font-size: 16px;
+  }
+
+  .budget-results--body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px 16px 16px;
+  }
+
+  // Where the proposals of a phase carry no pictures, the place stands before the title.
+  .budget-results--row.-plain .budget-results--body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    grid-auto-rows: auto;
+    gap: 10px 12px;
+    align-items: start;
+
+    .budget-results--name {
+      align-self: center;
+    }
+
+    .budget-results--count,
+    .budget-results--cost {
+      grid-column: 1 / -1;
+    }
   }
 
   a.budget-results--name {
@@ -128,33 +315,96 @@ body.custom-new-design {
     }
   }
 
+  .budget-results--row a.budget-results--name {
+    font-size: 16.5px;
+    line-height: 1.25;
+
+    // The link of the title covers its card.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .budget-results--row:hover a.budget-results--name {
+    text-decoration: underline;
+  }
+
+  // The votes: the number large, its bar below, the way to the statistics beside it.
   .budget-results--count {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px 8px;
+    align-items: end;
+    margin-top: auto;
     color: $results-quiet;
     font-size: 14px;
     font-variant-numeric: tabular-nums;
+
+    .budget-results--bar {
+      grid-column: 1 / -1;
+      height: 6px;
+      margin-top: 0;
+    }
+  }
+
+  .budget-results--number {
+    display: inline-block;
+    margin-right: 2px;
+    color: $dt-ink;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1;
   }
 
   a.budget-results--stats {
+    position: relative;
+    z-index: 2;
     display: inline-grid;
     place-items: center;
     width: 32px;
     height: 32px;
-    margin: -6px 0 -6px 2px;
+    margin: -6px -6px -4px 0;
     color: $results-quiet;
     border-radius: 50%;
-    vertical-align: middle;
 
     &:hover {
       color: $dt-ink;
       background: #f1f3f5;
     }
+
+    &:focus-visible {
+      @include dt-focus-ring;
+    }
+  }
+
+  .budget-results--cost {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid $results-hair;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .budget-results--cost-label {
+    color: $results-quiet;
   }
 
   .budget-results--price {
-    font-size: 15px;
+    font-size: 15.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    text-align: right;
     white-space: nowrap;
   }
 
@@ -241,25 +491,6 @@ body.custom-new-design {
       }
     }
 
-    .budget-results--ranking {
-      padding: 4px 18px;
-    }
-
-    .budget-results--row {
-      grid-template-columns: 30px minmax(0, 1fr) 170px 110px;
-      gap: 14px;
-
-      .budget-results--count,
-      .budget-results--price {
-        grid-column: auto;
-        grid-row: auto;
-      }
-    }
-
-    .budget-results--row:not(:has(.budget-results--price)) {
-      grid-template-columns: 30px minmax(0, 1fr) 170px;
-    }
-
     .budget-results--other {
       grid-template-columns: minmax(0, 1fr) auto;
 
@@ -271,6 +502,261 @@ body.custom-new-design {
       .budget-results--reason {
         grid-column: 1 / 3;
       }
+    }
+  }
+
+  // The second view: one line per winner, the most voted first, and at its end what of the
+  // budget is gone after it. Quiet in the bar what went before, strong what this one takes.
+  .budget-results--list {
+    margin: 0;
+    padding: 4px 0;
+    overflow: hidden;
+    list-style: none;
+  }
+
+  .budget-results--line {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) 150px 110px minmax(220px, 280px);
+    gap: 6px 18px;
+    align-items: center;
+    padding: 12px 18px;
+    transition: background-color 0.15s ease;
+
+    & + & {
+      border-top: 1px solid $results-hair;
+    }
+
+    &:not(:has(.budget-results--price)) {
+      grid-template-columns: 30px minmax(0, 1fr) 170px;
+    }
+
+    &:hover,
+    &.-on {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 5%, #fff);
+    }
+
+    .budget-results--price {
+      text-align: right;
+    }
+  }
+
+  .budget-results--tally {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 6px;
+    align-items: center;
+    color: $results-quiet;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+
+    .budget-results--bar {
+      grid-column: 1 / -1;
+      margin-top: 0;
+    }
+
+    a.budget-results--stats {
+      margin: -8px -6px -8px 0;
+    }
+  }
+
+  .budget-results--running {
+    display: grid;
+    gap: 5px;
+    color: $results-quiet;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+
+    strong {
+      color: $dt-ink;
+      font-size: 15.5px;
+    }
+  }
+
+  .budget-results--bar.-running {
+    display: flex;
+    height: 6px;
+  }
+
+  .budget-results--before {
+    display: block;
+    flex: none;
+    height: 100%;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 30%, #fff);
+  }
+
+  .budget-results--bar.-running .budget-results--fill {
+    flex: none;
+    border-radius: 0 999px 999px 0;
+  }
+
+  // What is spent, in pieces: one per winner, as wide as its price, the rest stays quiet.
+  .budget-results--bar.-pieces {
+    display: flex;
+    gap: 3px;
+    height: 10px;
+    overflow: visible;
+    background: none;
+    border-radius: 0;
+
+    &.-many {
+      gap: 1px;
+    }
+  }
+
+  .budget-results--piece,
+  .budget-results--free {
+    display: block;
+    flex: 0 1 0;
+    min-width: 4px;
+    border-radius: 3px;
+  }
+
+  .budget-results--piece {
+    background: var(--dt-brand, #004a83);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+
+    &:first-child {
+      border-top-left-radius: 5px;
+      border-bottom-left-radius: 5px;
+    }
+
+    &:last-child {
+      border-top-right-radius: 5px;
+      border-bottom-right-radius: 5px;
+    }
+
+    &.-on {
+      transform: scaleY(1.5);
+    }
+  }
+
+  .budget-results--free {
+    min-width: 0;
+    background: $results-track;
+    border-radius: 3px 5px 5px 3px;
+
+    &:only-child {
+      border-radius: 5px;
+    }
+  }
+
+  .budget-results.-pointing .budget-results--piece:not(.-on) {
+    opacity: 0.28;
+  }
+
+  // On a phone the cards lie flat below each other: the picture on the left.
+  @media (max-width: $small-tablet-viewport-start) {
+    .budget-results--ranking {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .budget-results--row {
+      flex-direction: row;
+    }
+
+    .budget-results--picture {
+      flex: 0 0 104px;
+      aspect-ratio: auto;
+
+      .budget-results--rank {
+        top: 8px;
+        left: 8px;
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+      }
+    }
+
+    .budget-results--body {
+      gap: 8px;
+      padding: 10px 12px 12px;
+    }
+
+    .budget-results--row.-plain .budget-results--body {
+      gap: 8px 10px;
+    }
+
+    .budget-results--row a.budget-results--name {
+      font-size: 16px;
+    }
+
+    .budget-results--number {
+      font-size: 20px;
+    }
+
+    .budget-results--cost {
+      padding-top: 8px;
+    }
+
+    .budget-results--list {
+      padding: 2px 0;
+    }
+
+    .budget-results--line {
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+      gap: 6px 12px;
+      padding: 12px 14px;
+
+      &:not(:has(.budget-results--price)) {
+        grid-template-columns: 30px minmax(0, 1fr);
+      }
+
+      .budget-results--tally,
+      .budget-results--running {
+        grid-column: 2 / -1;
+      }
+
+      .budget-results--price {
+        grid-column: 3;
+        grid-row: 1;
+      }
+    }
+  }
+
+  // The result builds up once. Whoever has asked their device for less motion sees it at once.
+  @media (prefers-reduced-motion: no-preference) {
+    .budget-results--row {
+      animation: budget-results-rise 0.5s $results-ease backwards;
+      animation-delay: calc(var(--i, 0) * 110ms + 150ms);
+    }
+
+    .budget-results--row .budget-results--fill {
+      animation: budget-results-grow 0.9s $results-ease backwards;
+      animation-delay: calc(var(--i, 0) * 110ms + 350ms);
+    }
+
+    .budget-results--row .budget-results--rank {
+      animation: budget-results-land 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+      animation-delay: calc(var(--i, 0) * 110ms + 380ms);
+    }
+
+    .budget-results--piece {
+      animation: budget-results-piece 0.6s $results-ease backwards;
+      animation-delay: calc(var(--i, 0) * 140ms + 100ms);
+    }
+
+    .budget-results--line {
+      animation: budget-results-rise 0.4s $results-ease backwards;
+      animation-delay: calc(var(--i, 0) * 60ms + 40ms);
+    }
+
+    .budget-results--line .budget-results--fill {
+      animation: budget-results-grow 0.7s $results-ease backwards;
+      animation-delay: calc(var(--i, 0) * 60ms + 180ms);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .budget-results--row,
+    .budget-results--piece {
+      transition: none;
+    }
+
+    .budget-results--row:hover,
+    .budget-results--row.-on {
+      transform: none;
     }
   }
 }

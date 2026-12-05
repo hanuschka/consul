@@ -1,14 +1,22 @@
 <%# The status of the ballot above the list and the own votes in the sheet (new design of the
-    projekt page). The button that opens the sheet stays where it is, so the focus finds its
-    way back; only its count and the figures beside it are redrawn. %>
+    projekt page). The status is handed to its script, which lets the vote arrive before it
+    shows the new state (custom/ballot_status.js). The button that opens the sheet stays where
+    it is, so the focus finds its way back; only its count and the figures beside it are redrawn. %>
 <% if @ballot.present? && @heading.present? %>
+  <% done = action_name == "create" ? "given" : "taken" %>
   (function() {
     if (!$("#ballot_status").length) { return; }
 
     var status = $("<%= j render(Budgets::Ballot::StatusComponent.new(@ballot, @heading)) %>");
 
-    $("#ballot_status_figures").replaceWith(status.find("#ballot_status_figures"));
-    $("#ballot_status_count").replaceWith(status.find("#ballot_status_count"));
+    App.BallotStatus.refresh({
+      figures: status.find("#ballot_status_figures")[0],
+      count: status.find("#ballot_status_count")[0],
+      note: "<%= raw j(t("custom.budgets.ballot_status.note.#{done}", title: @investment.title)) %>",
+      noteShort: "<%= raw j(t("custom.budgets.ballot_status.note.#{done}_short")) %>",
+      live: "<%= raw j(t("custom.budgets.ballot_status.live.#{done}", title: @investment.title)) %>"
+    });
+
     $("#ballot_sheet_list").html("<%= j render(Budgets::Ballot::MineComponent.new(@ballot, @heading, investment_ids: @investment_ids)) %>");
 
     // A vote taken back in the own votes takes its button along: the focus stays where it was,
@@ -27,9 +35,5 @@
         }
       }
     <% end %>
-
-    $("#ballot_status_live").text(
-      $.trim($("#ballot_status .ballot-status--free").text()) + ". " + $.trim($("#ballot_status_state").text()) + "."
-    );
   })();
 <% end %>

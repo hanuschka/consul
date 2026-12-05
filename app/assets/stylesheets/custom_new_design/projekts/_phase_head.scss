@@ -234,6 +234,27 @@
     }
   }
 
+  // What a budget adds to the head of its phase (Pages::Projekts::BudgetHeadDetailsComponent):
+  // the money or the votes to give stand bold at the right edge of the band, the step stays
+  // beside the marks (Tobias, 05.12.2026). On a small screen everything stays in one run.
+  .phase-head--amount {
+    font-weight: 700;
+  }
+
+  @media (min-width: $small-tablet-viewport-start + 1px) {
+    .phase-head--text:has(.phase-head--amount) {
+      flex-grow: 1;
+    }
+
+    .phase-head--details:has(.phase-head--amount) {
+      flex: 1 1 auto;
+    }
+
+    .phase-head--amount {
+      margin-left: auto;
+    }
+  }
+
   // The bar of a list right below the head hangs on it: the band takes the line and the
   // shadow of the card, the bar goes without its upper edge. While the bar stays in view
   // (App.ListToolbar marks its head with -stuck), it is a card of its own again.

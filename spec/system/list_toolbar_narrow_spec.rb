@@ -34,6 +34,34 @@ describe "Toolbar of a list on a narrow phone", type: :system do
     expect(sideways_overflow).to be <= 0
   end
 
+  # An overview page with a map carries the sorting, the switch of the map and the switch of
+  # the view in one line: the name of the sorting gives way, the switches stay whole.
+  it "keeps sorting, map and view in one line of the page without one lying on the other" do
+    Setting["process.proposals"] = "active"
+    page.driver.browser.manage.window.resize_to(320, 700)
+
+    visit proposals_path
+
+    expect(page).to have_css(".list-toolbar--controls .js-list-map-switch")
+    expect(page).to have_css(".list-toolbar--controls .js-resource-list-switch-view-button")
+    page.execute_script(<<~JS)
+      document.querySelector(".list-toolbar .dropdown-select-menu-toggle").textContent =
+        "Meiste Unterstuetzung zuerst";
+    JS
+
+    sorting = box(".list-toolbar--controls > .resources-list--filter")
+    toggle = box(".list-toolbar .dropdown-select-menu-toggle")
+    map = box(".list-toolbar--controls .js-list-map-switch")
+    view = box(".list-toolbar--controls .js-resource-list-switch-view-button")
+    line = box(".list-toolbar--controls")
+
+    expect(sideways_overflow).to be <= 0
+    expect(toggle[3]).to be <= sorting[3] + 1
+    expect(sorting[3]).to be <= map[2] + 1
+    expect(map[3]).to be <= view[2] + 1
+    expect(view[3]).to be <= line[3] + 1
+  end
+
   it "puts the number of entries below the search and the sorting below the number" do
     page.driver.browser.manage.window.resize_to(390, 800)
 

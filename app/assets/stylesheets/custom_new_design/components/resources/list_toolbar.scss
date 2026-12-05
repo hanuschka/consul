@@ -20,14 +20,27 @@ $list-toolbar-gap: 8px;
   z-index: $list-toolbar-layer;
 
   // The strip between the bar above and this one shows the page, not the list running through.
+  // It reaches down around the two upper corners of the bar: what scrolls below the bar (a
+  // map, a picture) does not show in the corners between the strip and the round edge.
   &::before {
+    $page: var(--dt-page-background, #f4f4f4);
+    $strip: $list-toolbar-gap + 1px;
+    $outside: 2px;
+    // From the upper inner edge of the bar (dt-card: border 1px) down to the centre of its
+    // corner, and from the left edge of the strip to that centre.
+    $arc: $dt-card-radius - 1px;
+    $corner: $outside + $arc;
     content: "";
     position: absolute;
-    left: -2px;
-    right: -2px;
-    bottom: 100%;
-    height: $list-toolbar-gap + 1px;
-    background: var(--dt-page-background, #f4f4f4);
+    left: -$outside;
+    right: -$outside;
+    bottom: calc(100% - #{$arc});
+    height: $strip + $arc;
+    background:
+      linear-gradient($page, $page) top / 100% #{$strip} no-repeat,
+      radial-gradient(circle at 100% 100%, transparent #{$dt-card-radius}, $page #{$dt-card-radius + 0.5px}) left bottom / #{$corner} #{$arc} no-repeat,
+      radial-gradient(circle at 0 100%, transparent #{$dt-card-radius}, $page #{$dt-card-radius + 0.5px}) right bottom / #{$corner} #{$arc} no-repeat;
+    pointer-events: none;
   }
 }
 
@@ -436,6 +449,12 @@ body.custom-new-design {
   @media (max-width: $small-tablet-viewport-start) {
     .list-toolbar {
       display: contents;
+
+      // Without a box of its own the bar has no strip either: the strip belongs to the card of
+      // the search below, and one left here would hang on the next box around the head.
+      &::before {
+        content: none;
+      }
     }
 
     .list-toolbar--main {
@@ -481,7 +500,12 @@ body.custom-new-design {
       gap: 2px;
       margin: 8px 0 12px;
 
+      // The sorting gives way to the switches: beside the map and the view its name is cut
+      // short on a narrow phone instead of pushing the line out of the page.
       > .resources-list--filter {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 230px;
         margin-right: auto;
       }
     }
@@ -490,9 +514,10 @@ body.custom-new-design {
       @include element-invisible;
     }
 
-    // The sorting has the line to itself up to the switches.
+    // The sorting has the line to itself up to the switches: its name ends in dots at the
+    // width that is left for it.
     .list-toolbar .dropdown-select-container .dropdown-select-menu-toggle {
-      max-width: 230px;
+      max-width: 100%;
     }
 
     // Below the search, as a line of its own: here the chosen filters wrap.

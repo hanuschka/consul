@@ -19,17 +19,18 @@
       <span><%= t("notifications.index.title") %></span>
     </h2>
 
-    <%# Unread and read are two views of this page, each with its own address: links, not tabs. %>
+    <%# Unread and read are two views of this page, each with its own address: links, not tabs.
+        account_page.js changes the view in place; without scripts the link loads the page. %>
     <nav class="account-notifications-nav" aria-label="<%= t("custom.accessibility.account.notifications.tab_label") %>">
       <ul>
         <li>
-          <%= link_to account_path(anchor: "benachrichtigungen"), aria: { current: ("true" unless read_view) } do %>
+          <%= link_to account_path(anchor: "benachrichtigungen"), class: "js-account-notifications-view", aria: { current: ("true" unless read_view) } do %>
             <span><%= t("notifications.index.unread") %></span>
             <span class="account-count"><span class="js-account-unread-number"><%= @unread_notifications_count %></span></span>
           <% end %>
         </li>
         <li>
-          <%= link_to account_path(notifications: "read", anchor: "benachrichtigungen"), aria: { current: ("true" if read_view) } do %>
+          <%= link_to account_path(notifications: "read", anchor: "benachrichtigungen"), class: "js-account-notifications-view", aria: { current: ("true" if read_view) } do %>
             <span><%= t("notifications.index.read") %></span>
             <span class="account-count -quiet"><span class="js-account-read-number"><%= @read_notifications_count %></span></span>
           <% end %>

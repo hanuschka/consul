@@ -49,6 +49,7 @@ describe "Account page", type: :request do
       [account_path(anchor: "benachrichtigungen"), account_path(notifications: "read", anchor: "benachrichtigungen")]
     )
     expect(links.map { |a| a["aria-current"] }).to eq([nil, "true"])
+    expect(links.map { |a| a["class"] }).to all(include("js-account-notifications-view"))
     expect(page.css("main [role=tab], main [role=tablist]")).to be_empty
     expect(page.at_css(".account-empty").text.strip).to eq(I18n.t("custom.account.notifications.empty_read"))
   end

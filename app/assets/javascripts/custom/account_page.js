@@ -1,7 +1,8 @@
 // "Mein Konto" answers what the citizen does: a switch says that it has saved (and jumps
 // back where it could not), a marked notification leaves its list and the numbers follow
 // (the views, the head of the account, the picture in the header), a picture that is being
-// uploaded shows it and says at its own button that it is saved. Everything is also said to a screen reader in .js-account-live.
+// uploaded shows it and says at its own button that it is saved. Unread and read change in
+// place, where the citizen stands. Everything is also said to a screen reader in .js-account-live.
 (function() {
   "use strict";
 
@@ -18,6 +19,7 @@
       const switchForm = ".js-account-switch .js-livesubmit-checkbox";
       const markForm = ".js-account-notification-mark";
       const headForm = ".js-account-head form[data-remote]";
+      const view = ".js-account-notifications .js-account-notifications-view";
 
       $document.on("ajax:error", switchForm, (event) => { event.currentTarget.dataset.accountFailed = "true"; });
       $document.on("ajax:complete", switchForm, (event) => this.switchAnswered(event.currentTarget));
@@ -26,6 +28,8 @@
       $document.on("ajax:error", markForm, (event) => {
         this.announce(event.currentTarget.closest(".js-account-notifications").dataset.failedText);
       });
+
+      $document.on("click", view, (event) => this.showView(event));
 
       $document.on("ajax:send", headForm, () => this.setBusy(".users-profile-banner--avatar-edit-button", true));
       $document.on("ajax:complete", headForm, () => this.setBusy(".users-profile-banner--avatar-edit-button", false));
@@ -120,6 +124,40 @@
       }
 
       this.announce(nowRead ? section.dataset.markedReadText : section.dataset.markedUnreadText);
+    },
+
+    // The other view is fetched and put in place of the card: the page keeps its place and
+    // the address says which view it is (a reload shows the same), without a new history entry.
+    // A click with a modifier opens the link as usual, a failed fetch loads the page.
+    showView(event) {
+      const link = event.currentTarget;
+      const section = link.closest(".js-account-notifications");
+
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (link.getAttribute("aria-current") === "true" || section.getAttribute("aria-busy") === "true") return;
+
+      const address = link.pathname + link.search;
+      section.setAttribute("aria-busy", "true");
+
+      fetch(address, { credentials: "same-origin", headers: { Accept: "text/html" } })
+        .then((response) => {
+          if (!response.ok) throw new Error(response.status);
+          return response.text();
+        })
+        .then((html) => {
+          const fresh = new DOMParser().parseFromString(html, "text/html").getElementById(section.id);
+          if (!fresh) throw new Error("no notifications");
+
+          section.replaceWith(fresh);
+          history.replaceState(history.state, "", address);
+
+          const current = fresh.querySelector(".js-account-notifications-view[aria-current]");
+          if (current) current.focus({ preventScroll: true });
+
+          this.showCounts(Number(fresh.dataset.unread), Number(fresh.dataset.read));
+        })
+        .catch(() => { window.location.href = link.href; });
     },
 
     showCounts(unread, read) {

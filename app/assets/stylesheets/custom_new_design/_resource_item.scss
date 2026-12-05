@@ -617,6 +617,22 @@
     }
   }
 
+  // In a list the tile fills the line up to a small tablet, so it starts and ends where the
+  // head of the list does (Tobias, 05.12.2026). Where two fit they share the line. The row
+  // view and a row that scrolls sideways (start page) set their own widths.
+  @media (max-width: $small-tablet-viewport-start) {
+    .resources-list--inner > li.resource-item {
+      width: 100%;
+      max-width: none;
+    }
+  }
+
+  @media (min-width: 600px) and (max-width: $small-tablet-viewport-start) {
+    .resources-list--inner > li.resource-item {
+      width: calc(50% - 6px);
+    }
+  }
+
   .resource-item--body-and-author {
     min-height: 247px;
   }

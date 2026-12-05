@@ -37,12 +37,6 @@
     }
   }
 
-  .resources-list--inner {
-    @media (max-width: $small-tablet-viewport-start) {
-      justify-content: center;
-    }
-  }
-
   .resources-list--title {
     // font-size: 30px;
     font-size: 28px;

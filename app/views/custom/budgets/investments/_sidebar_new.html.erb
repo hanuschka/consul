@@ -30,14 +30,19 @@
   <%= render Sidebar::FilterBoxComponent.new(remote_url: url_to_footer_tab(remote: true), push_url: url_to_footer_tab) do |box| %>
     <% unless @budget.current_phase.kind == 'publishing_prices' && @budget.show_results_after_first_vote? # con-1036 %>
       <% if params[:section].blank? || params[:section] == 'overview' %>
+        <%# The first row is the filter the phase opens with: it counts as nothing chosen and
+            leaves the address. Without such a filter the first row is "all". %>
+        <% filters = Array(valid_filters) %>
+        <% preset = filters.include?(@budget.default_investments_filter) ? @budget.default_investments_filter : "all" %>
+        <% preselected_count = @budget.investments.preselected.count %>
+        <% filter_label = ->(filter) { t("budgets.investments.index.filters.#{filter}", preselected_count: preselected_count) } %>
         <%= render "shared/sidebar_filter/box/radio", box: box,
               identifier: "filter",
               title: t("custom.budgets.investments.index.filters.status.title"),
               selected: current_filter,
-              all_label: t("budgets.investments.index.filters.all"),
-              options: (Array(valid_filters) - ["all"]).map { |filter|
-                [t("budgets.investments.index.filters.#{filter}", preselected_count: @budget.investments.preselected.count), filter]
-              } %>
+              all_value: preset,
+              all_label: filter_label.call(preset),
+              options: (filters - [preset]).map { |filter| [filter_label.call(filter), filter] } %>
       <% end %>
     <% end %>
 

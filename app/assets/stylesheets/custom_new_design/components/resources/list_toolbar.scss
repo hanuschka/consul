@@ -470,6 +470,8 @@ body.custom-new-design {
     .list-toolbar--controls {
       display: flex;
       align-items: center;
+      // Without a sorting the switches still stand on the right.
+      justify-content: flex-end;
       gap: 2px;
       margin: 8px 0 12px;
 
@@ -500,6 +502,16 @@ body.custom-new-design {
       margin: 10px 2px 0;
       padding: 0;
       white-space: normal;
+    }
+
+    // The number of entries is not shown on a phone (Tobias, 05.12.2026), a screen reader
+    // still reads it. Without chosen filters the line has nothing to show and gives up its room.
+    .list-toolbar--count {
+      @include element-invisible;
+    }
+
+    .list-toolbar--meta:not(:has(> :not([hidden]):not(.list-toolbar--count))) {
+      margin: 0;
     }
 
     .list-toolbar--chips {

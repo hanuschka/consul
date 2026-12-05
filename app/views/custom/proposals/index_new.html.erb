@@ -18,29 +18,34 @@
     </div>
   </div>
 
-  <%= render Shared::MapComponent.new(
-    features: @proposals_coordinates,
-    features_count: @proposals_map_pin_count,
-    process: 'proposals',
-    map_data_url: proposals_path(**request.query_parameters, format: :json),
-    lazy_load_threshold: ProposalsController::MAP_PINS_LAZY_LOAD_THRESHOLD
+  <% map_switch = Resources::List::MapPanelComponent.switch_for(:proposals) %>
+
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.proposals.index",
+    filters: @valid_orders,
+    current_filter: @current_order,
+    param: "order",
+    text_search_enabled: true,
+    map: map_switch,
+    count: @proposals.total_count,
+    kind: :contributions
   ) %>
+
+  <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
+    <%= render Shared::MapComponent.new(
+      features: @proposals_coordinates,
+      features_count: @proposals_map_pin_count,
+      process: 'proposals',
+      map_data_url: proposals_path(**request.query_parameters, format: :json),
+      lazy_load_threshold: ProposalsController::MAP_PINS_LAZY_LOAD_THRESHOLD
+    ) %>
+  <% end %>
 
   <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
     <div class="main-column">
       <%= render Resources::List::BaseComponent.new(
         empty: { kind: :contributions }
       ) do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.proposals.index",
-          filters: @valid_orders,
-          current_filter: @current_order,
-          param: "order",
-          text_search_enabled: true,
-          count: @proposals.total_count,
-          kind: :contributions
-        ) %>
-
         <% if @proposals.present? %>
           <% proposal_ids = @proposals.map(&:id) %>
           <% c.with_items do %>

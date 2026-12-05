@@ -20,6 +20,16 @@
     </div>
   </div>
 
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.polls.index",
+    filters: @valid_orders,
+    current_filter: @current_order,
+    param: "order",
+    text_search_enabled: true,
+    count: @polls.total_count,
+    kind: :polls
+  ) %>
+
   <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
     <div class="main-column">
       <%= render "shared/loader_spinner" %>
@@ -27,16 +37,6 @@
       <%= render Resources::List::BaseComponent.new(
         empty: { kind: :polls }
       ) do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.polls.index",
-          filters: @valid_orders,
-          current_filter: @current_order,
-          param: "order",
-          text_search_enabled: true,
-          count: @polls.total_count,
-          kind: :polls
-        ) %>
-
         <% if @polls.present? %>
           <% c.with_items do %>
             <% @polls.each do |poll| %>

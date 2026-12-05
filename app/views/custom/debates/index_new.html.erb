@@ -15,6 +15,16 @@
     </div>
   </div>
 
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.debates.index",
+    filters: @valid_orders,
+    current_filter: @current_order,
+    param: "order",
+    text_search_enabled: true,
+    count: @debates.total_count,
+    kind: :contributions
+  ) %>
+
   <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
     <div class="main-column">
       <%= render 'shared/loader_spinner' %>
@@ -22,16 +32,6 @@
       <%= render Resources::List::BaseComponent.new(
         empty: { kind: :contributions }
       ) do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.debates.index",
-          filters: @valid_orders,
-          current_filter: @current_order,
-          param: "order",
-          text_search_enabled: true,
-          count: @debates.total_count,
-          kind: :contributions
-        ) %>
-
         <% if @debates.present? %>
           <% c.with_items do %>
             <% @debates.each do |debate| %>

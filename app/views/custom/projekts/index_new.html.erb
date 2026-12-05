@@ -25,10 +25,24 @@
     </div>
   </div>
 
-  <%= render Shared::MapComponent.new(
-    features: @map_coordinates,
-    process: 'projekts'
+  <% map_switch = Resources::List::MapPanelComponent.switch_for(:projekts) %>
+
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.projekts",
+    filters: @active_projekts_filters,
+    current_filter: @current_projekts_filter,
+    text_search_enabled: true,
+    map: map_switch,
+    count: @projekts.total_count,
+    kind: :projekts
   ) %>
+
+  <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
+    <%= render Shared::MapComponent.new(
+      features: @map_coordinates,
+      process: 'projekts'
+    ) %>
+  <% end %>
 
   <div class="flex-layout padding-on-mobile flex-layout-reverse-on-mobile">
     <div class="main-column">
@@ -43,15 +57,6 @@
         <%= render Resources::List::BaseComponent.new(
           empty: { kind: :projekts, filtered: projekts_filtered }
         ) do |c| %>
-          <% c.with_toolbar(
-            i18n_namespace: "custom.projekts",
-            filters: @active_projekts_filters,
-            current_filter: @current_projekts_filter,
-            text_search_enabled: true,
-            count: @projekts.total_count,
-            kind: :projekts
-          ) %>
-
           <div class="margin-bottom">
             <%= render_custom_block("projekts_index_filter_#{@current_projekts_filter}") %>
           </div>

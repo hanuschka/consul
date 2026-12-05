@@ -17,7 +17,7 @@
 #   Otherwise the button of this bar becomes that fixed bar (Mobile::FixedBottomActionComponent
 #   gives the look).
 class Resources::List::ToolbarComponent < ApplicationComponent
-  KINDS = %i[entries contributions polls projekts reports plans offers].freeze
+  KINDS = %i[entries contributions polls projekts reports plans offers events].freeze
 
   renders_one :action
 

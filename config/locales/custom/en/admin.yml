@@ -197,6 +197,9 @@ en:
         offers:
           one: "%{count} offer"
           other: "%{count} offers"
+        events:
+          one: "%{count} event"
+          other: "%{count} events"
       count_of:
         entries: "%{count} of %{total} entries"
         contributions: "%{count} of %{total} contributions"
@@ -205,6 +208,7 @@ en:
         reports: "%{count} of %{total} reports"
         plans: "%{count} of %{total} plans"
         offers: "%{count} of %{total} offers"
+        events: "%{count} of %{total} events"
     sidebar_filter:
       box:
         title: Filter

@@ -2,8 +2,6 @@
 
 class Offers::OverviewMapComponent < ApplicationComponent
   NOTE_ID = "offers-map-note"
-  PANEL_ID = "offers-map-panel"
-  COLLAPSED_COOKIE = "offers_map_collapsed"
 
   attr_reader :overview_map
 
@@ -18,7 +16,8 @@ class Offers::OverviewMapComponent < ApplicationComponent
   # The switch "Karte" in the head of the list shows and hides the map
   # (Resources::List::MapPanelComponent). Until a visitor chose, the setting decides.
   def self.map_switch
-    { id: PANEL_ID, cookie: COLLAPSED_COOKIE, collapsed_by_default: Setting["offers.map_collapsed"].present? }
+    Resources::List::MapPanelComponent.switch_for(:offers)
+                                      .merge(collapsed_by_default: Setting["offers.map_collapsed"].present?)
   end
 
   def rendering_library

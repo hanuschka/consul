@@ -1,0 +1,90 @@
+require "rails_helper"
+
+# Every overview page carries the head of its list as on the Vorhabenliste (Tobias,
+# 05.12.2026): one bar on its own over the width of the page, right below the introduction,
+# above the map and the columns. A map stands behind the switch "Karte" of the bar.
+describe "The head of the list on the overview pages", type: :request do
+  include_context "with every process switched on"
+
+  let(:document) { Nokogiri::HTML(response.body) }
+  let(:head) { document.at_css("main > .list-head.js-list-head") }
+
+  before { set_setting("extended_feature.general.enable_investments_overview", true) }
+
+  shared_examples "a head on its own above the columns" do |kind|
+    it "stands once, outside the list and before its columns" do
+      expect(response).to have_http_status(:ok)
+      expect(document.css("main .js-list-head").size).to eq 1
+      expect(head).to be_present
+      expect(document.at_css(".js-resources-list .js-list-head")).to be_nil
+      expect(document.at_css("main > .list-head ~ .flex-layout .main-column")).to be_present
+    end
+
+    it "tells the number of entries" do
+      expect(head.at_css(".list-toolbar--count").text.strip)
+        .to eq I18n.t("custom.list_toolbar.count.#{kind}", count: 0)
+    end
+  end
+
+  shared_examples "a map behind the switch of the head" do |name|
+    let(:panel_id) { "#{name.to_s.dasherize}-map-panel" }
+    let(:cookie) { "#{name}_map_collapsed" }
+
+    it "shows the map until the visitor hides it" do
+      button = head.at_css("button.js-list-map-switch")
+
+      expect(button["aria-controls"]).to eq panel_id
+      expect(button["aria-pressed"]).to eq "true"
+      expect(button["data-cookie"]).to eq cookie
+      expect(document.at_css("main > .list-head + ##{panel_id}.js-list-map-panel:not([hidden]) [data-map]"))
+        .to be_present
+    end
+
+    it "keeps the map hidden for a visitor who hid it" do
+      cookies[cookie] = "true"
+      get path
+
+      expect(Nokogiri::HTML(response.body).at_css("##{panel_id}[hidden] [data-map]")).to be_present
+      expect(Nokogiri::HTML(response.body).at_css("button.js-list-map-switch")["aria-pressed"]).to eq "false"
+    end
+  end
+
+  {
+    projekts: [:projekts, true],
+    proposals: [:contributions, true],
+    deficiency_reports: [:reports, true],
+    investments: [:contributions, true],
+    ideas: [:contributions, true],
+    polls: [:polls, false],
+    debates: [:contributions, false]
+  }.each do |name, (kind, map)|
+    describe "of #{name}" do
+      let(:path) { public_send("#{name}_path") }
+
+      before { get path }
+
+      it_behaves_like "a head on its own above the columns", kind
+      it_behaves_like "a map behind the switch of the head", name if map
+
+      it "offers the search and the switch between tiles and rows" do
+        expect(head.at_css(".list-toolbar--search form.js-text-search-form")).to be_present
+        expect(head.at_css(".js-resource-list-switch-view-button")).to be_present
+        expect(head.at_css("button.js-list-map-switch")).to be_nil unless map
+      end
+    end
+  end
+
+  describe "of events" do
+    before { get projekt_events_path }
+
+    it_behaves_like "a head on its own above the columns", :events
+
+    it "offers the choice of the time, without a search and without a switch of the view" do
+      expect(head["class"]).to include("-without-search")
+      expect(head.css("a[href*='filter=']").map { |link| link["href"][/filter=(\w+)/, 1] })
+        .to match_array(%w[incoming all past])
+      expect(head.at_css(".js-resource-list-switch-view-button")).to be_nil
+      expect(document.at_css(".resources-list--actions")).to be_nil
+    end
+  end
+end

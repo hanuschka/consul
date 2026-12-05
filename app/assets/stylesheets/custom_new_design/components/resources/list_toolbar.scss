@@ -56,6 +56,23 @@ body.custom-new-design {
     margin-left: auto;
   }
 
+  // On its own above the columns of a page (events) the bar keeps the width of the page, as
+  // on the pages with a search: the number of entries on the left, the controls on the right.
+  main > .list-head.-without-search {
+    .list-toolbar {
+      width: auto;
+      margin-left: 0;
+    }
+
+    @media (min-width: $small-tablet-viewport-start + 1px) {
+      .list-toolbar--meta {
+        max-width: none;
+        margin-right: auto;
+        padding-left: 12px;
+      }
+    }
+  }
+
   .list-toolbar--search {
     flex: 1 1 180px;
     min-width: 0;

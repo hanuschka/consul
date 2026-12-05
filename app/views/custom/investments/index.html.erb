@@ -7,11 +7,26 @@
     <%= render_custom_block("investments_index_welcome", default_content: t("custom.budgets.investments.index.welcome_default_text_html")) %>
   </div>
 
-  <%= render Shared::MapComponent.new(
-     mappable: @projekt_phase,
-     features: @investment_coordinates,
-     process: 'investments'
-   ) %>
+  <% map_switch = Resources::List::MapPanelComponent.switch_for(:investments) %>
+
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.budgets.investments.index",
+    filters: @valid_orders,
+    current_filter: @current_order,
+    param: "order",
+    text_search_enabled: true,
+    map: map_switch,
+    count: @investments.total_count,
+    kind: :contributions
+  ) %>
+
+  <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
+    <%= render Shared::MapComponent.new(
+      mappable: @projekt_phase,
+      features: @investment_coordinates,
+      process: 'investments'
+    ) %>
+  <% end %>
 
   <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
     <div class="main-column">
@@ -21,14 +36,6 @@
       <%= render Resources::List::BaseComponent.new(
         empty: { kind: :contributions }
       ) do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.budgets.investments.index",
-          filters: @valid_orders,
-          current_filter: @current_order,
-          param: "order",
-          text_search_enabled: true
-        ) %>
-
         <% if @investments.present? %>
           <% c.with_items do %>
             <% @investments.each do |investment| %>

@@ -112,6 +112,9 @@ de:
         offers:
           one: "%{count} Angebot"
           other: "%{count} Angebote"
+        events:
+          one: "%{count} Veranstaltung"
+          other: "%{count} Veranstaltungen"
       count_of:
         entries: "%{count} von %{total} Einträgen"
         contributions: "%{count} von %{total} Beiträgen"
@@ -120,6 +123,7 @@ de:
         reports: "%{count} von %{total} Meldungen"
         plans: "%{count} von %{total} Vorhaben"
         offers: "%{count} von %{total} Angeboten"
+        events: "%{count} von %{total} Veranstaltungen"
     sidebar_filter:
       box:
         title: Filter

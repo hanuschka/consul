@@ -15,14 +15,27 @@
     </div>
   <% end %>
 
-  <div class="margin-bottom">
+  <% map_switch = Resources::List::MapPanelComponent.switch_for(:deficiency_reports) %>
+
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.deficiency_reports.index",
+    filters: @valid_orders,
+    current_filter: @current_order,
+    param: "order",
+    text_search_enabled: true,
+    map: map_switch,
+    count: @deficiency_reports.total_count,
+    kind: :reports
+  ) %>
+
+  <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
     <%= render Shared::MapComponent.new(
       features: @deficiency_reports_coordinates,
       features_count: @deficiency_reports_map_pin_count,
       process: 'deficiency_reports',
       map_data_url: deficiency_reports_path(**request.query_parameters, format: :json)
     ) %>
-  </div>
+  <% end %>
 
   <div class="flex-layout">
     <div class="main-column">
@@ -38,16 +51,6 @@
       <%= render Resources::List::BaseComponent.new(
         empty: { kind: :reports }
       ) do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.deficiency_reports.index",
-          filters: @valid_orders,
-          current_filter: @current_order,
-          param: "order",
-          text_search_enabled: true,
-          count: @deficiency_reports.total_count,
-          kind: :reports
-        ) %>
-
         <% if deficiency_reports_feature?("show_create_report_button") %>
           <% c.with_empty_action do %>
             <%= deficiency_report_create_cta_button(

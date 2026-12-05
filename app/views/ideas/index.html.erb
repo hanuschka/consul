@@ -13,26 +13,31 @@
     </div>
   <% end %>
 
-  <%= render Shared::MapComponent.new(
-    features: @ideas_coordinates,
-    process: 'ideas'
+  <% map_switch = Resources::List::MapPanelComponent.switch_for(:ideas) %>
+
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.ideas.index",
+    filters: @valid_orders,
+    current_filter: @current_order,
+    param: "order",
+    text_search_enabled: true,
+    map: map_switch,
+    count: @ideas.total_count,
+    kind: :contributions
   ) %>
+
+  <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
+    <%= render Shared::MapComponent.new(
+      features: @ideas_coordinates,
+      process: 'ideas'
+    ) %>
+  <% end %>
 
   <div class="flex-layout">
     <div class="main-column">
       <%= render Resources::List::BaseComponent.new(
         empty: { kind: :contributions }
       ) do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.ideas.index",
-          filters: @valid_orders,
-          current_filter: @current_order,
-          param: "order",
-          text_search_enabled: true,
-          count: @ideas.total_count,
-          kind: :contributions
-        ) %>
-
         <% c.with_empty_action do %>
           <%= link_to t("ideas.index.sidebar.button_new"), new_idea_path, class: "button -orange" %>
         <% end %>

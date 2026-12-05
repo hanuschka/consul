@@ -347,25 +347,6 @@
     color: $muted-text;
   }
 
-  // Studio: a tab is dragged to its new place (App.Studio.Projekt.PhasesTabs). While it moves,
-  // a dashed gap shows where it lands.
-  .phase-tabs--list.-dragging,
-  .phase-tabs--list.-dragging a {
-    cursor: grabbing;
-  }
-
-  .phase-tab.ui-sortable-helper {
-    background: $white;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-  }
-
-  .phase-tab--placeholder {
-    flex: none;
-    border: 2px dashed color-mix(in srgb, var(--brand-color) 45%, white);
-    border-radius: $radius-base;
-    visibility: visible !important;
-  }
-
   // Studio: the button on a tab opens the menu of its phase (Pages::Projekts::PhaseMenuComponent,
   // Tobias, 05.12.2026: the bar stays one line). As before, only from 1001px on.
   .phase-tab--menu-button {

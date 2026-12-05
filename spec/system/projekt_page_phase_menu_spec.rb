@@ -174,45 +174,6 @@ describe "The menu of a phase in the phase bar", type: :system do
       expect(tab_order).to eq [proposal_phase.id, question_phase.id, comment_phase.id]
     end
 
-    def drag_tab(phase, onto:)
-      source = find("#filter-subnav-#{phase.id}").native
-      target = find("#filter-subnav-#{onto.id}").native
-
-      # Step by step like a hand: the list makes room one place per movement.
-      action = page.driver.browser.action.click_and_hold(source).move_by(12, 0).move_by(12, 0)
-      [-30, -15, 0, 15, 30].each { |offset| action = action.move_to(target, offset, 0) }
-      action.release.perform
-    end
-
-    # Tobias, 05.12.2026: "ziehen bitte". The entries of the menu stay for the keyboard.
-    it "moves a phase by dragging its tab and keeps the order" do
-      visit page_path(projekt.page.slug)
-
-      expect(tab_order).to eq [comment_phase.id, proposal_phase.id, question_phase.id]
-
-      drag_tab(comment_phase, onto: question_phase)
-
-      expect(tab_order).to eq [proposal_phase.id, question_phase.id, comment_phase.id]
-      expect(page).to have_no_css("#footer-content.show-loader")
-      wait_for_requests
-      expect(projekt.projekt_phases.reload.map(&:id)).to eq [proposal_phase.id, question_phase.id, comment_phase.id]
-
-      visit page_path(projekt.page.slug)
-
-      expect(tab_order).to eq [proposal_phase.id, question_phase.id, comment_phase.id]
-    end
-
-    it "moves no tab in the user view of the studio" do
-      visit page_path(projekt.page.slug)
-      find(".js-user-view-button").click
-
-      expect(page).to have_css("body.-preview-mode")
-
-      drag_tab(comment_phase, onto: question_phase)
-
-      expect(tab_order).to eq [comment_phase.id, proposal_phase.id, question_phase.id]
-    end
-
     it "deletes an empty phase after asking" do
       visit page_path(projekt.page.slug)
 

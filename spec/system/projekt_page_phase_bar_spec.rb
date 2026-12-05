@@ -56,7 +56,10 @@ describe "The phase bar of a projekt page", type: :system do
 
     within("#footer-content .phase-head") do
       expect(page).to have_css("h2", text: "Ideas")
-      expect(page).to have_css(".phase-head--meta .time-icon")
+      # The time stands in the time line of the head (form B, decided 05.12.2026).
+      expect(page).to have_css(".phase-head--timeline .phase-head--line")
+      expect(page).to have_css(".phase-head--left")
+      expect(page).to have_css(".phase-head--meta .geo-restriction-icon")
       expect(page).to have_no_css(".phase-head--action")
     end
     # The button stands in the bar of the list (decided 04.12.2026, galerie/phasenseite).
@@ -184,7 +187,7 @@ describe "The phase bar of a projekt page", type: :system do
         expect(page).to have_no_css(".projekt-sidebar-cta--deadline")
       end
       expect(page).to have_no_css(".phase-head a.new-resource-button")
-      expect(page).to have_css("#footer-content .phase-head--meta .time-icon")
+      expect(page).to have_css("#footer-content .phase-head--timeline .phase-head--line")
     end
   end
 end

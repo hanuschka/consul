@@ -77,6 +77,8 @@ de:
         state:
           upcoming: startet bald
           finished: abgeschlossen
+      head:
+        range: "vom %{start} bis %{end}"
       cta:
         title: Beteiligung
         deadline_html: "Noch bis <strong>%{date}</strong> können Sie mitmachen."

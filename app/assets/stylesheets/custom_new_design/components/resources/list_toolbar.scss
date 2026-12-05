@@ -5,19 +5,12 @@
 // with the filters and then sorting and the switches stand in lines below.
 // Decision and measures: product-management/consul/design/galerie/phasenseite.
 $list-toolbar-control: 44px;
-$list-toolbar-separator: #e3e6ea;
-$list-toolbar-hover: #f1f3f5;
+$list-toolbar-separator: $dt-card-separator;
+$list-toolbar-hover: $dt-card-hover;
 // In-page bars that stay in view: below the toolbar of a content block (1001) and the menu
 // of the page (1002), see custom/_1_variables.scss.
 $list-toolbar-layer: 1000;
 $list-toolbar-gap: 8px;
-
-@mixin list-toolbar-card {
-  background: #fff;
-  border: 1px solid $dt-card-line;
-  border-radius: $dt-card-radius;
-  box-shadow: $dt-card-shadow;
-}
 
 // Stays below the menu of the page (--dt-menu-height, --dt-admin-bar-height: _navigation.scss).
 // --dt-sticky-offset: the height of another bar of the page that stays above this one.
@@ -47,7 +40,7 @@ body.custom-new-design {
   }
 
   .list-toolbar {
-    @include list-toolbar-card;
+    @include dt-card;
     @include list-toolbar-sticky;
     display: flex;
     align-items: center;
@@ -429,7 +422,7 @@ body.custom-new-design {
     }
 
     .list-toolbar--main {
-      @include list-toolbar-card;
+      @include dt-card;
       @include list-toolbar-sticky;
       display: flex;
       align-items: center;

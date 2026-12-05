@@ -4,8 +4,6 @@
 // column and as a sheet; the reason under a button that is out of reach.
 // Decision and texts: product-management/consul/design/galerie/buergerhaushalt.
 $ballot-status-height: 48px;
-// The height of the menu of the page (custom_new_design/_navigation.scss).
-$ballot-menu-height: 72px;
 // The translation bar of Google pushes the menu down by its height.
 $ballot-translate-height: 39px;
 $ballot-track: #e6e9ed;
@@ -79,22 +77,15 @@ body.custom-new-design {
   }
 
   @media (min-width: $small-tablet-viewport-start + 1px) {
+    // Right below the menu and, for whoever edits the page, the bar of the studio above it
+    // (--dt-menu-height, --dt-admin-bar-height: custom_new_design/_navigation.scss).
     .ballot-status {
       position: sticky;
-      top: $ballot-menu-height;
+      top: calc(var(--dt-menu-height) + var(--dt-admin-bar-height));
     }
 
     .skiptranslate ~ .wrapper .ballot-status {
-      top: $ballot-menu-height + $ballot-translate-height;
-    }
-
-    // Whoever edits the page has the bar of the studio above the menu.
-    &:has(.studio-admin-topbar) .ballot-status {
-      top: calc(#{$ballot-menu-height} + var(--admin-topbar-height));
-    }
-
-    &:has(.studio-admin-topbar) .skiptranslate ~ .wrapper .ballot-status {
-      top: calc(#{$ballot-menu-height + $ballot-translate-height} + var(--admin-topbar-height));
+      top: calc(var(--dt-menu-height) + var(--dt-admin-bar-height) + #{$ballot-translate-height});
     }
 
     // What stays below the bar of the ballot while scrolling starts under it.

@@ -56,22 +56,9 @@
     </div>
 
     <div id="municipal-plans-sidebar" class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |card| %>
-        <%= render_custom_block "municipal_plans_index_sidebar", default_content: t("custom.municipal_plans.index.sidebar_information") %>
+      <%= render Sidebar::InformationCardComponent.new(block: "municipal_plans_index_sidebar") %>
 
-        <%# The way to the archive and back: a section of its own in the card. %>
-        <% card.with_additional_section do %>
-          <p>
-            <% if archive_view %>
-              <%= link_to t("custom.municipal_plans.index.overview_link"), municipal_plans_path %>
-            <% else %>
-              <%= link_to t("custom.municipal_plans.index.archive_link"), archive_municipal_plans_path %>
-            <% end %>
-          </p>
-        <% end %>
-      <% end %>
-
-      <%= render "municipal_plans/filters", form_url: list_path %>
+      <%= render "municipal_plans/filters", form_url: list_path, archive_view: archive_view %>
     </div>
   </div>
 </main>

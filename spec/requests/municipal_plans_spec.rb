@@ -406,20 +406,20 @@ describe "Vorhabenliste", type: :request do
       expect(response.body).not_to include("Abgeschlossenes Vorhaben")
     end
 
-    # The way to the archive and back stands in the information card of the sidebar, the
-    # introduction keeps to its text (Tobias, 05.12.2026).
-    it "links to the archive and back from the sidebar, not from the introduction" do
+    # The way to the archive and back heads the filter box of the sidebar, the introduction
+    # keeps to its text (Tobias, 05.12.2026).
+    it "links to the archive and back from the head of the filters, not from the introduction" do
       get municipal_plans_path
       document = Nokogiri::HTML(response.body)
 
-      expect(document.at_css("#municipal-plans-sidebar .sidebar-card a[href='#{archive_municipal_plans_path}']").text)
+      expect(document.at_css("#municipal-plans-sidebar .filter-box .filter-box--lead a[href='#{archive_municipal_plans_path}']").text)
         .to eq I18n.t("custom.municipal_plans.index.archive_link")
       expect(document.at_css(".resource-page--intro-text a")).to be_nil
 
       get archive_municipal_plans_path
       document = Nokogiri::HTML(response.body)
 
-      expect(document.at_css("#municipal-plans-sidebar .sidebar-card a[href='#{municipal_plans_path}']").text)
+      expect(document.at_css("#municipal-plans-sidebar .filter-box .filter-box--lead a[href='#{municipal_plans_path}']").text)
         .to eq I18n.t("custom.municipal_plans.index.overview_link")
       expect(document.at_css(".resource-page--intro-text a")).to be_nil
     end
@@ -1325,14 +1325,19 @@ describe "Vorhabenliste", type: :request do
       expect(document.at_css(".js-list-empty")).to be_nil
     end
 
-    it "renders the intro and the sidebar information as editable content blocks" do
+    it "renders the intro as an editable content block and the card Information only with a text of the editors" do
       get municipal_plans_path
 
       expect(response.body).to include(I18n.t("custom.municipal_plans.index.intro_text"))
-      expect(document.at_css("#municipal-plans-sidebar").text)
-        .to include(I18n.t("custom.municipal_plans.index.sidebar_information"))
-      expect(SiteCustomization::ContentBlock.where(key: %w[municipal_plans_index_welcome
-                                                           municipal_plans_index_sidebar]).count).to eq 2
+      expect(SiteCustomization::ContentBlock.where(key: "municipal_plans_index_welcome").count).to eq 1
+      expect(document.at_css("#municipal-plans-sidebar .sidebar-card:not(.filter-box)")).to be_nil
+
+      SiteCustomization::ContentBlock.custom_block_for("municipal_plans_index_sidebar")
+                                     .update!(body: "<p>Hinweise nimmt das Planungsamt entgegen.</p>")
+      get municipal_plans_path
+
+      expect(Nokogiri::HTML(response.body).at_css("#municipal-plans-sidebar .sidebar-card").text)
+        .to include("Hinweise nimmt das Planungsamt entgegen.")
     end
 
     it "uses its own content block for the archive intro" do

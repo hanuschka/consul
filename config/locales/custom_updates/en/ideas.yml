@@ -19,7 +19,6 @@ en:
       title: Ideas Platform
       welcome_default_text_html: "The ideas platform gives you the opportunity to actively participate in shaping your living environment. Submit your idea and gather supporters. If a set quorum is reached within a certain period, the administration will officially take up the proposal and examine it further. Use the search, the sorting and the filters to find ideas on a topic or in a district."
       sidebar:
-        information_default_text: "You have an idea on how to improve life in your area? You can submit it by clicking the button."
         count: Ideas
         button_new: New Idea
         category_filter:

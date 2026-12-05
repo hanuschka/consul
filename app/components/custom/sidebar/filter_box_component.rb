@@ -21,6 +21,8 @@
 # the address bar), see url_to_footer_tab.
 class Sidebar::FilterBoxComponent < ApplicationComponent
   renders_many :groups, "Sidebar::FilterBoxGroupComponent"
+  # A line above the groups that is no filter, e.g. the way to the archive of the Vorhabenliste.
+  renders_one :lead
 
   def initialize(remote_url: nil, push_url: nil)
     @remote_url = remote_url.presence

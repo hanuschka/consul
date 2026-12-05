@@ -24,7 +24,6 @@ de:
         search_form:
           placeholder: z. B. Marktplatz
           button_title: Vorhaben durchsuchen
-        sidebar_information: Die Vorhabenliste gibt einen Überblick über geplante und laufende Vorhaben der Stadt. Zu jedem Vorhaben können Sie über das Hinweisformular eine Anmerkung an die zuständige Stelle senden.
         sidebar:
           apply: Anwenden
           districts:

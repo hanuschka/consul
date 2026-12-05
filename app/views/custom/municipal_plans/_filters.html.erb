@@ -1,4 +1,13 @@
 <%= render Sidebar::FilterBoxComponent.new do |box| %>
+  <%# The way to the archive and back heads the filters (Tobias, 05.12.2026). %>
+  <% box.with_lead do %>
+    <% if archive_view %>
+      <%= link_to t("custom.municipal_plans.index.overview_link"), municipal_plans_path %>
+    <% else %>
+      <%= link_to t("custom.municipal_plans.index.archive_link"), archive_municipal_plans_path %>
+    <% end %>
+  <% end %>
+
   <%= render "shared/sidebar_filter/box/checkboxes", box: box,
         identifier: "districts", id_prefix: "filter_district",
         title: t("custom.municipal_plans.index.sidebar.districts.title"),

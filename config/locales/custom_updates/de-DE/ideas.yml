@@ -19,7 +19,6 @@ de:
       title: Ideenplattform
       welcome_default_text_html: "Die Ideenplattform bietet Ihnen die Möglichkeit, aktiv an der Gestaltung Ihres Lebensumfelds mitzuwirken. Reichen Sie Ihre Idee ein und sammeln Sie Unterstützende. Wird ein festgelegtes Quorum innerhalb einer bestimmten Frist erreicht, nimmt die Verwaltung den Vorschlag offiziell auf und prüft ihn weiter. Über die Suche, die Sortierung und die Filter finden Sie Ideen zu einem Thema oder Ortsteil."
       sidebar:
-        information_default_text: "Sie haben eine Idee, wie das Leben vor Ort verbessert werden kann? Mit einem Klick auf die Schaltfläche können Sie sie einreichen."
         count: Ideen
         button_new: "Neue Idee"
         category_filter:

@@ -24,9 +24,7 @@
       <%= paginate @projekt_events %>
     </div>
     <aside id="proposals-sidebar" class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
-        <%= render_custom_block "projekt_events_index_sidebar_new" %>
-      <% end %>
+      <%= render Sidebar::InformationCardComponent.new(block: "projekt_events_index_sidebar_new") %>
       <%= render(Shared::SidebarCardComponent.new(title: t("custom.common.share"), icon_name: "share")) do |c| %>
         <%= render "shared/social_share",
           share_title: t("custom.pages.social_share.share"),

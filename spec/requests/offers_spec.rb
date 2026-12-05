@@ -619,14 +619,19 @@ describe "Angebote provider form", type: :request do
     context "while the module is switched on" do
       before { enable_module }
 
-      it "renders the intro and the sidebar information as editable content blocks" do
+      it "renders the intro as an editable content block and the card Information only with a text of the editors" do
         get offers_path
 
         expect(response.body).to include(I18n.t("custom.offers.index.intro_text"))
-        expect(Nokogiri::HTML(response.body).at_css("#offers-sidebar").text)
-          .to include(I18n.t("custom.offers.index.sidebar_information"))
-        expect(SiteCustomization::ContentBlock.where(key: %w[offers_index_welcome
-                                                           offers_index_sidebar]).count).to eq 2
+        expect(SiteCustomization::ContentBlock.where(key: "offers_index_welcome").count).to eq 1
+        expect(Nokogiri::HTML(response.body).at_css("#offers-sidebar .sidebar-card:not(.filter-box)")).to be_nil
+
+        SiteCustomization::ContentBlock.custom_block_for("offers_index_sidebar")
+                                       .update!(body: "<p>Neue Angebote meldet die Freiwilligenagentur.</p>")
+        get offers_path
+
+        expect(Nokogiri::HTML(response.body).at_css("#offers-sidebar .sidebar-card").text)
+          .to include("Neue Angebote meldet die Freiwilligenagentur.")
       end
 
       it "says when no offer matches the filters" do

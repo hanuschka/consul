@@ -43,7 +43,6 @@ en:
         welcome_default_text_html: In participation projects, citizens can create suggestions and collect them on this page.
           Suggestions can be filtered by level of participation, publication date or approval. Individual suggestions can be supported, commented on or created yourself.
           In the right sidebar, the platform allows targeted filtering for suggestions for projects, in specific urban areas or by keywords.
-        sidebar_information_default_text: Do you have your own suggestion for a specific project? You can submit it by clicking on the button.
         search_form:
           button: search
           placeholder: search proposals...

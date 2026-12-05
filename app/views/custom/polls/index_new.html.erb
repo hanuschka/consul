@@ -42,14 +42,7 @@
     </div>
 
     <div id="polls-sidebar" class="sidebar">
-      <div class="hide-on-mobile">
-        <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle", opened_on_mobile: true) do |c| %>
-          <div class="margin-bottom-half">
-            <%= render_custom_block "polls_index_sidebar_information", default_content: t("custom.polls.index.sidebar_information_default_text") %>
-          </div>
-
-        <% end %>
-      </div>
+      <%= render Sidebar::InformationCardComponent.new(block: "polls_index_sidebar_information") %>
 
       <%= render Sidebar::FilterBoxComponent.new do |box| %>
         <%= render "shared/sidebar_filter/box/radio", box: box,

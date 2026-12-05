@@ -24,6 +24,13 @@ $filter-box-control-border: #8a929c;
   }
 }
 
+// A line above the groups that is no filter, set off from them like a group.
+.filter-box--lead {
+  margin: 0 0 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid $dt-card-line;
+}
+
 // --- Groups ---------------------------------------------------------------------------
 
 .filter-box--group {

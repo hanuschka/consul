@@ -33,6 +33,14 @@ describe "The head of the list on the overview pages", type: :request do
       expect(document.at_css("title").text.split("|").first.strip).to be_present
     end
 
+    # The introduction explains the page, the card "Information" stands only where the editors
+    # wrote a text of their own into it (Tobias, 05.12.2026).
+    it "shows no card Information in the side column while the editors wrote none" do
+      titles = document.css(".sidebar .sidebar-card--title-text").map { |title| title.text.strip }
+
+      expect(titles).not_to include(I18n.t("custom.common.information"))
+    end
+
     it "starts with the title and, in the column of the list, the introduction" do
       expect(document.css("main h1").size).to eq 1
       expect(document.at_css("main > h1.padding-on-mobile")).to be_present
@@ -109,6 +117,44 @@ describe "The head of the list on the overview pages", type: :request do
         expect(head.at_css(".js-resource-list-switch-view-button")).to be_present
         expect(head.at_css("button.js-list-map-switch")).to be_nil unless map
       end
+    end
+  end
+
+  # The button to create stands at the end of the bar like on the offers and in the phase of
+  # proposals, on a phone in the bar at the bottom, and nowhere else outside the empty list
+  # (Tobias, 05.12.2026).
+  describe "the button to create" do
+    def buttons_outside_the_empty_list(text)
+      document.css("main a, main button").select do |button|
+        button.text.strip == text && button.ancestors(".js-list-empty").empty?
+      end
+    end
+
+    it "stands at the end of the bar of the ideas" do
+      get ideas_path
+
+      expect(head.at_css(".list-toolbar--action.mobile-fixed-on-bottom-action a[href='#{new_idea_path}']"))
+        .to be_present
+      expect(buttons_outside_the_empty_list(I18n.t("ideas.index.sidebar.button_new")).size).to eq 1
+    end
+
+    it "stands at the end of the bar of the deficiency reports" do
+      set_setting("deficiency_reports.show_create_report_button", true)
+      set_setting("deficiency_reports.create_cta", "Report something now")
+
+      get deficiency_reports_path
+
+      expect(head.at_css(".list-toolbar--action.mobile-fixed-on-bottom-action", text: "Report something now"))
+        .to be_present
+      expect(buttons_outside_the_empty_list("Report something now").size).to eq 1
+    end
+
+    it "stays away from the deficiency reports while nobody may report" do
+      set_setting("deficiency_reports.show_create_report_button", false)
+
+      get deficiency_reports_path
+
+      expect(head.at_css(".list-toolbar--action")).to be_nil
     end
   end
 

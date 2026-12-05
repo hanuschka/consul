@@ -24,7 +24,6 @@ en:
         search_form:
           placeholder: e.g. market square
           button_title: Search plans
-        sidebar_information: The plan list gives an overview of the city's planned and ongoing plans. For each plan, you can send a note to the responsible office through the notice form.
         sidebar:
           apply: Apply
           districts:

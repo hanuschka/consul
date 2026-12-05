@@ -244,6 +244,14 @@ module ContentBlocksHelper
     without_empty_tags.blank?
   end
 
+  # Whether the editors wrote a text of their own into the custom block with this key. A block
+  # that holds only empty tags counts as none. Creates no block.
+  def custom_block_text?(key)
+    block = SiteCustomization::ContentBlock.find_custom_block(key)
+
+    block.present? && !content_block_body_blank?(block.body)
+  end
+
   def convert_br_to_paragraphs(html)
     return html if html.blank?
 

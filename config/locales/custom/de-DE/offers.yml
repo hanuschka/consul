@@ -14,7 +14,6 @@ de:
         suspended_label: Ausgeblendet
         deactivated_label: Deaktiviert
         expired_label: Abgelaufen
-        sidebar_information: Hier finden Sie Angebote von Anbietern vor Ort. Über die Filter grenzen Sie die Liste und die Karte ein.
         search_form:
           placeholder: z. B. Schwimmen
           button_title: Angebote durchsuchen

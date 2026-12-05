@@ -14,7 +14,6 @@ en:
         suspended_label: Hidden
         deactivated_label: Deactivated
         expired_label: Expired
-        sidebar_information: Find offers from local providers. Use the filters to narrow down the list and the map.
         search_form:
           placeholder: e.g. swimming
           button_title: Search offers

@@ -76,9 +76,7 @@
     </div>
 
     <aside class="sidebar" aria-label="<%= t('custom.accessibility.complementary.projekts') %>">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
-        <%= render_custom_block "projekt_overview_page_sidebar", default_content: t("custom.projekts.index.information_default_text") %>
-      <% end %>
+      <%= render Sidebar::InformationCardComponent.new(block: "projekt_overview_page_sidebar") %>
 
       <%= render Sidebar::FilterBoxComponent.new do |box| %>
         <%= render "shared/sidebar_filter/box/geozone_affiliation", box: box %>

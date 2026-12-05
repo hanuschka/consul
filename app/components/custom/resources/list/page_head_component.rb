@@ -23,9 +23,7 @@ class Resources::List::PageHeadComponent < ApplicationComponent
   end
 
   def own_text?
-    block = SiteCustomization::ContentBlock.find_custom_block(@intro_block)
-
-    block.present? && !helpers.content_block_body_blank?(block.body)
+    helpers.custom_block_text?(@intro_block)
   end
 
   def intro_classes

@@ -37,15 +37,7 @@
     </div>
 
     <div id="debates-sidebar" class="sidebar">
-      <div class="hide-on-mobile">
-        <%= render Shared::SidebarCardComponent.new(title: t('custom.common.information'), icon_name: "info-circle", opened_on_mobile: true) do |c| %>
-          <div class="margin-bottom-half">
-            <%= render_custom_block "debates_index_sidebar", default_content: t("custom.debates.index.sidebar_information_default_text") %>
-          </div>
-
-
-        <% end %>
-      </div>
+      <%= render Sidebar::InformationCardComponent.new(block: "debates_index_sidebar") %>
 
       <%= render Sidebar::FilterBoxComponent.new do |box| %>
         <% if current_user.present? && extended_feature?('debates.enable_my_posts_filter') %>

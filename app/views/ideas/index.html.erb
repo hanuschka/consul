@@ -19,7 +19,13 @@
     map: map_switch,
     count: @ideas.total_count,
     kind: :contributions
-  ) %>
+  ) do |toolbar| %>
+    <%# The button to create stands at the end of the bar like on every overview, on a phone
+        in the bar at the bottom (Tobias, 05.12.2026). %>
+    <% toolbar.with_action do %>
+      <%= link_to t("ideas.index.sidebar.button_new"), new_idea_path, class: "button -orange" %>
+    <% end %>
+  <% end %>
 
   <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
     <%= render Shared::MapComponent.new(
@@ -50,16 +56,7 @@
     </div>
 
     <div id="ideas-sidebar" class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
-        <div class="margin-bottom-half">
-          <%= render_custom_block "ideas_index_sidebar", default_content: t("ideas.index.sidebar.information_default_text") %>
-        </div>
-
-        <div class="hide-on-mobile">
-          <%= link_to t("ideas.index.sidebar.button_new"), new_idea_path,
-            class: "button -orange", style: "display:inline-flex;" %>
-        </div>
-      <% end %>
+      <%= render Sidebar::InformationCardComponent.new(block: "ideas_index_sidebar") %>
 
       <%= render Sidebar::FilterBoxComponent.new do |box| %>
         <%= render "shared/sidebar_filter/box/radio", box: box,
@@ -75,13 +72,6 @@
               title: t("ideas.index.sidebar.quorum_filter.title"),
               options: %w[reached not_reached].map { |state| [t("ideas.index.sidebar.quorum_filter.#{state}"), state] } %>
       <% end %>
-
-      <div class="show-on-small-tablet">
-        <%= render(Mobile::FixedBottomActionComponent.new) do %>
-          <%= link_to t("ideas.index.sidebar.button_new"), new_idea_path,
-            class: "button -orange", style: "display:inline-flex;" %>
-        <% end %>
-      </div>
     </div>
   </div>
 </main>

@@ -128,9 +128,7 @@
     </div>
 
     <div id="offers-sidebar" class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do %>
-        <%= render_custom_block "offers_index_sidebar", default_content: t("custom.offers.index.sidebar_information") %>
-      <% end %>
+      <%= render Sidebar::InformationCardComponent.new(block: "offers_index_sidebar") %>
 
       <%= render "offers/filters" %>
     </div>

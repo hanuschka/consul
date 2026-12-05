@@ -19,7 +19,15 @@
     map: map_switch,
     count: @deficiency_reports.total_count,
     kind: :reports
-  ) %>
+  ) do |toolbar| %>
+    <%# The button to report stands at the end of the bar like on every overview, on a phone
+        in the bar at the bottom (Tobias, 05.12.2026). %>
+    <% if deficiency_reports_feature?("show_create_report_button") %>
+      <% toolbar.with_action do %>
+        <%= deficiency_report_create_cta_button(css_class: "button -orange", link_data: { turbolinks: false }) %>
+      <% end %>
+    <% end %>
+  <% end %>
 
   <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
     <%= render Shared::MapComponent.new(
@@ -32,15 +40,6 @@
 
   <div class="flex-layout">
     <div class="main-column">
-      <% if deficiency_reports_feature?("show_create_report_button") %>
-        <div class="show-on-small-tablet margin-bottom text-center">
-          <%= deficiency_report_create_cta_button(
-            css_class: "button -orange",
-            link_data: { turbolinks: false }
-          ) %>
-        </div>
-      <% end %>
-
       <%= render Resources::List::BaseComponent.new(
         empty: { kind: :reports }
       ) do |c| %>
@@ -67,22 +66,7 @@
     </div>
 
     <div id="deficiency_reports-sidebar" class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
-        <div class="margin-bottom-half">
-          <%= render_custom_block "deficiency_reports_index_sidebar", default_content: t("custom.deficiency_reports.index.sidebar_information_default_text") %>
-        </div>
-
-
-        <% if deficiency_reports_feature?("show_create_report_button") %>
-          <div class="hide-on-mobile">
-            <%= deficiency_report_create_cta_button(
-              css_class: "button -orange",
-              link_data: { turbolinks: false },
-              style: "display:inline-flex;"
-            ) %>
-          </div>
-        <% end %>
-      <% end %>
+      <%= render Sidebar::InformationCardComponent.new(block: "deficiency_reports_index_sidebar") %>
 
       <% sidebar_scope = "custom.deficiency_reports.index.sidebar" %>
       <%= render Sidebar::FilterBoxComponent.new do |box| %>

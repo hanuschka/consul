@@ -12,7 +12,6 @@ en:
         count: Polls
         welcome_default_text_html: On this page you will find all polls initiated by the city administration.
           The polls can be sorted according to various criteria and searched specifically for projects, areas or keywords. Some polls may be limited to certain areas or age groups. Click on a poll to see its questions and to take part while it is open.
-        sidebar_information_default_text: Would you like to vote? Just choose the poll and click “Participate”
         empty_list_text: No connected polls
       poll:
         date:

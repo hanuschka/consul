@@ -79,6 +79,7 @@ de:
           finished: abgeschlossen
       head:
         range: "vom %{start} bis %{end}"
+        finished: Abgeschlossen
       cta:
         title: Beteiligung
         deadline_html: "Noch bis <strong>%{date}</strong> können Sie mitmachen."

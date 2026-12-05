@@ -44,6 +44,15 @@ class Pages::Projekts::PhaseHeadComponent < ApplicationComponent
       l(end_date, format: :date_only)
     end
 
+    # Beside the line: the days left, or for a finished phase only that it is over, since its
+    # end date already stands at the end of the line (Tobias, 05.12.2026: the date twice and
+    # crowded at the end).
+    def status
+      return t("custom.projekt_phases.head.finished") if end_date < Date.current
+
+      helpers.format_date_range(start_date, end_date)
+    end
+
     # How far the phase has come, in percent: 0 before its start, 100 after its end.
     def progress
       total = (end_date - start_date).to_i

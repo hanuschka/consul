@@ -47,6 +47,28 @@ describe Pages::Projekts::PhaseHeadComponent, type: :component do
     expect(page).to have_css(".phase-head--line[style*='--phase-progress: 100%']")
   end
 
+  it "names the end of a finished phase once, at the end of the line, and beside it only that it is over" do
+    phase.update!(start_date: 20.days.ago, end_date: 3.days.ago)
+    end_label = I18n.l(phase.end_date.to_date, format: :date_only)
+    render_inline(described_class.new(phase))
+
+    expect(page).to have_css(".phase-head--timeline .phase-head--date:last-child", exact_text: end_label)
+    expect(page).to have_css(".phase-head--left .phase-head--status",
+                             exact_text: I18n.t("custom.projekt_phases.head.finished"))
+    expect(page).to have_no_text(I18n.l(phase.end_date.to_date, format: :long))
+    expect(page).to have_css(".phase-head--left .show-for-sr",
+                             text: I18n.t("custom.projekt_phases.head.range",
+                                          start: I18n.l(phase.start_date.to_date, format: :date_only),
+                                          end: end_label))
+  end
+
+  it "keeps the days left beside the line of a running phase" do
+    render_inline(described_class.new(phase))
+
+    expect(page).to have_css(".phase-head--left .phase-head--status",
+                             exact_text: I18n.t("custom.shared.dates.days_left", count: 10))
+  end
+
   it "tells the time beside who may take part when the phase has no end" do
     phase.update!(end_date: nil)
     render_inline(described_class.new(phase))

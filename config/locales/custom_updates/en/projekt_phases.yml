@@ -79,6 +79,7 @@ en:
           finished: finished
       head:
         range: "from %{start} to %{end}"
+        finished: Finished
       cta:
         title: Participation
         deadline_html: "You can take part until <strong>%{date}</strong>."

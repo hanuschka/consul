@@ -144,7 +144,8 @@
   }
 
   // The line with the part already gone in the colour of the client and a dot where the phase
-  // stands; --phase-progress comes from the component.
+  // stands; --phase-progress comes from the component. The dot stays inside the line, so at the
+  // start and at the end it keeps off the date beside it.
   .phase-head--line {
     position: relative;
     height: 6px;
@@ -167,7 +168,7 @@
       content: "";
       position: absolute;
       top: 50%;
-      left: var(--phase-progress, 0%);
+      left: clamp(7px, var(--phase-progress, 0%), calc(100% - 7px));
       width: 14px;
       height: 14px;
       transform: translate(-50%, -50%);

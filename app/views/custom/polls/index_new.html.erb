@@ -5,20 +5,12 @@
     <%= render "shared/canonical", href: polls_url %>
   <% end %>
 
-  <div class="padding-on-mobile">
-    <h1>
-      <%= t("polls.index.title") %>
-    </h1>
-  </div>
-  <div class="flex-layout padding-on-mobile">
-    <div class="main-column">
-      <% if extended_feature?("polls.intro_text_for_polls") %>
-        <div class="resource-page--intro-text">
-          <%= render_custom_block("polls_index_welcome", default_content: t("custom.polls.index.welcome_default_text_html")) %>
-        </div>
-      <% end %>
-    </div>
-  </div>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: t("polls.index.title"),
+    intro_block: "polls_index_welcome",
+    intro_default: t("custom.polls.index.welcome_default_text_html"),
+    intro: extended_feature?("polls.intro_text_for_polls")
+  ) %>
 
   <%= render Resources::List::ToolbarComponent.new(
     i18n_namespace: "custom.polls.index",

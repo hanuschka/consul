@@ -70,6 +70,12 @@
       return !!(card && card.image && card.image.url);
     },
 
+    // A card without an image wears a low band with the pattern of the tiles in
+    // its place. The server says where a card has no place for an image at all.
+    hasBand: function(card) {
+      return !!card && !App.MapPopupCard.hasImage(card) && card.image_area !== "none";
+    },
+
     html: function(card) {
       var self = App.MapPopupCard;
       var type = String(card.type || "entry").replace(/[^a-z0-9]+/g, "-");
@@ -77,6 +83,8 @@
 
       if (self.hasImage(card)) {
         classes.push("-with-image");
+      } else if (self.hasBand(card)) {
+        classes.push("-with-band");
       }
 
       if (card.url) {
@@ -103,6 +111,10 @@
     // more in the text below: the stylesheet shows one of the two, on the image
     // in a popup, next to the thumbnail in a docked card.
     mediaHtml: function(card) {
+      if (App.MapPopupCard.hasBand(card)) {
+        return "<div class=\"map-popup-card--media -placeholder\">" + App.MapPopupCard.pillsHtml(card) + "</div>";
+      }
+
       if (!App.MapPopupCard.hasImage(card)) {
         return "";
       }

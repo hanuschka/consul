@@ -1,19 +1,11 @@
 <% provide :title do %><%= t("custom.debates.index.title") %><% end %>
 <main>
-  <h1 class="padding-on-mobile">
-    <%= t("custom.debates.index.title") %>
-  </h1>
-  <div class="flex-layout padding-on-mobile">
-    <div class="main-column">
-      <div class="hide-on-mobile">
-        <% if extended_feature?("debates.intro_text_for_debates") %>
-          <div class="resource-page--intro-text">
-            <%= render_custom_block('debates_index_welcome', default_content: t("custom.debates.index.welcome_default_text")) %>
-          </div>
-        <% end %>
-      </div>
-    </div>
-  </div>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: t("custom.debates.index.title"),
+    intro_block: "debates_index_welcome",
+    intro_default: t("custom.debates.index.welcome_default_text"),
+    intro: extended_feature?("debates.intro_text_for_debates")
+  ) %>
 
   <%= render Resources::List::ToolbarComponent.new(
     i18n_namespace: "custom.debates.index",

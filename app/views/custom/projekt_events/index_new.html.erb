@@ -1,17 +1,11 @@
 <% provide :title do %><%= t('custom.projekts.projekt_events.index.title') %><% end %>
 
 <main>
-  <h1>
-    <%= t('custom.projekts.projekt_events.index.title') %>
-  </h1>
-
-  <div class="flex-layout">
-    <div class="main-column">
-      <div class="resource-page--intro-text">
-        <%= render_custom_block('projekt_events_index_welcome', default_content: t("custom.projekt_events.index.welcome_default_text_html")) %>
-      </div>
-    </div>
-  </div>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: t("custom.projekts.projekt_events.index.title"),
+    intro_block: "projekt_events_index_welcome",
+    intro_default: t("custom.projekt_events.index.welcome_default_text_html")
+  ) %>
 
   <%# The events come as one kind of row: no switch between tiles and rows. %>
   <%= render Resources::List::ToolbarComponent.new(

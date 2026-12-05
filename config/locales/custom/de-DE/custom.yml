@@ -84,6 +84,8 @@ de:
     list_refresh:
       updated: "Die Liste wurde aktualisiert. Einträge auf dieser Seite: %{shown}"
     list_toolbar:
+      search_form:
+        placeholder: Suchen…
       map: Karte
       sheet_close: Filter schließen
       sheet_done: Fertig

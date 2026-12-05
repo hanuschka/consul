@@ -3,9 +3,9 @@ en:
     municipal_plans:
       index:
         title: Municipal plans
-        intro_text: The plan list presents the city's ongoing and planned projects. For each plan you will find the current processing status, the next steps, the districts affected and a contact person in the administration.
+        intro_text: The plan list presents the city's ongoing and planned projects. For each plan you will find the current processing status, the next steps, the districts affected and a contact person in the administration. Use the search, the sorting and the filters to narrow the list; the map shows where the plans are located. This way you see early what is planned and where participation is intended.
         archive_title: Municipal plans archive
-        archive_intro_text: The archive holds plans that have been completed or are no longer being pursued. The entries keep all their information but are no longer updated.
+        archive_intro_text: The archive holds plans that have been completed or are no longer being pursued. The entries keep all their information but are no longer updated. Use the search and the filters to find a plan in the archive as well. Each archived plan shows its last processing status. Ongoing and planned projects remain in the plan list.
         archive_link: Go to the municipal plans archive
         overview_link: Back to the plan list
         to_municipal_plan: View plan

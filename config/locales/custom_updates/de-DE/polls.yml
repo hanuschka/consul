@@ -13,6 +13,7 @@ de:
         welcome_default_text_html: Sie finden auf dieser Seite alle Abstimmungen, die von der Stadtverwaltung initiiert wurden.
           Die Abstimmungen lassen sich nach verschiedenen Kriterien sortieren und gezielt nach Projekten, Gebieten oder Schlagworten durchsuchen.
           Manche Abstimmungen können auf bestimmte Gebiete oder Altersgruppen beschränkt sein.
+          Mit einem Klick auf eine Abstimmung sehen Sie die Fragen und können teilnehmen, solange sie läuft.
         sidebar_information_default_text: Sie möchten über selbst abstimmen? Suchen Sie einfach nach der gewünschten Abstimmung und klicken auf "Teilnehmen"
         empty_list_text: Derzeit keine verknüpften Abstimmungen
       poll:

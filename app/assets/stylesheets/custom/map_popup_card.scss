@@ -142,6 +142,20 @@
     background: #e9edf1;
   }
 
+  // A card without an image: a low band in its place, with the ground and the
+  // pattern of the tiles of the lists (mixins/placeholder.scss). The pills
+  // stand on it in one line.
+  .map-popup-card--media.-placeholder {
+    height: 52px;
+    @include dt-placeholder-surface;
+  }
+
+  .map-popup-card--media.-placeholder .map-popup-card--pills {
+    top: 13px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
   // The rich text of a page sizes every image it finds, the one of a map in
   // a content block included.
   .map-popup-card--image {
@@ -243,13 +257,13 @@
     }
   }
 
-  // With an image the pills stand on it.
-  &.-with-image .map-popup-card--body > .map-popup-card--pills {
+  // With an image or the band in its place the pills stand on it.
+  &:is(.-with-image, .-with-band) .map-popup-card--body > .map-popup-card--pills {
     display: none;
   }
 
-  // Without an image the close button sits next to the first lines.
-  &:not(.-with-image) .map-popup-card--body > :is(.map-popup-card--pills, .map-popup-card--eyebrow, .map-popup-card--title) {
+  // Without either the close button sits next to the first lines.
+  &:not(.-with-image):not(.-with-band) .map-popup-card--body > :is(.map-popup-card--pills, .map-popup-card--eyebrow, .map-popup-card--title) {
     margin-right: 34px;
   }
 
@@ -806,6 +820,11 @@
     display: none;
   }
 
+  // The sheet stays low: no band where the image is missing.
+  .map-popup-card--media.-placeholder {
+    display: none;
+  }
+
   // A thumbnail has no room for the credit of its image: the page of the
   // entry names it.
   .map-popup-card--media .image-credit-label {
@@ -817,7 +836,7 @@
     display: none;
   }
 
-  .map-popup-card--content.-with-image .map-popup-card--body > .map-popup-card--pills {
+  .map-popup-card--content:is(.-with-image, .-with-band) .map-popup-card--body > .map-popup-card--pills {
     display: flex;
   }
 

@@ -1,15 +1,11 @@
 <% provide :title do %><%= offers_feature_name %><% end %>
 
 <main>
-  <h1 class="padding-on-mobile"><%= offers_feature_name %></h1>
-
-  <div class="flex-layout padding-on-mobile">
-    <div class="main-column">
-      <div class="resource-page--intro-text">
-        <%= render_custom_block "offers_index_welcome", default_content: t("custom.offers.index.intro_text") %>
-      </div>
-    </div>
-  </div>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: offers_feature_name,
+    intro_block: "offers_index_welcome",
+    intro_default: t("custom.offers.index.intro_text")
+  ) %>
 
   <% wide_by_default = Setting["offers.default_view"] == "list" %>
 

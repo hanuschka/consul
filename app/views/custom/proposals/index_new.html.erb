@@ -1,22 +1,12 @@
 <% provide :title do %><%= t("proposals.index.title") %><% end %>
 
 <main>
-  <h1 class="padding-on-mobile">
-    <%= t("custom.proposals.index.title") %>
-  </h1>
-  <div class="flex-layout padding-on-mobile">
-    <div class="main-column">
-      <% if controller_name == 'proposals' %>
-        <div class="hide-on-mobile">
-          <% if extended_feature?("proposals.intro_text_for_proposals") %>
-            <div class="resource-page--intro-text">
-              <%= render_custom_block('proposals_index_welcome', default_content: t("custom.proposals.index.welcome_default_text_html")) %>
-            </div>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
-  </div>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: t("custom.proposals.index.title"),
+    intro_block: "proposals_index_welcome",
+    intro_default: t("custom.proposals.index.welcome_default_text_html"),
+    intro: controller_name == "proposals" && extended_feature?("proposals.intro_text_for_proposals")
+  ) %>
 
   <% map_switch = Resources::List::MapPanelComponent.switch_for(:proposals) %>
 

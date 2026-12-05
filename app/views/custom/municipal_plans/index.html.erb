@@ -6,23 +6,11 @@
 <% provide :title do %><%= page_title %><% end %>
 
 <main>
-  <h1 class="padding-on-mobile"><%= page_title %></h1>
-
-  <div class="flex-layout padding-on-mobile">
-    <div class="main-column">
-      <div class="resource-page--intro-text">
-        <%= render_custom_block(archive_view ? "municipal_plans_archive_welcome" : "municipal_plans_index_welcome", default_content: intro_text) %>
-
-        <p>
-          <% if archive_view %>
-            <%= link_to t("custom.municipal_plans.index.overview_link"), municipal_plans_path %>
-          <% else %>
-            <%= link_to t("custom.municipal_plans.index.archive_link"), archive_municipal_plans_path %>
-          <% end %>
-        </p>
-      </div>
-    </div>
-  </div>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: page_title,
+    intro_block: archive_view ? "municipal_plans_archive_welcome" : "municipal_plans_index_welcome",
+    intro_default: intro_text
+  ) %>
 
   <% wide_by_default = Setting["municipal_plans.default_view"] != "tiles" %>
 
@@ -68,8 +56,19 @@
     </div>
 
     <div id="municipal-plans-sidebar" class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do %>
+      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |card| %>
         <%= render_custom_block "municipal_plans_index_sidebar", default_content: t("custom.municipal_plans.index.sidebar_information") %>
+
+        <%# The way to the archive and back: a section of its own in the card. %>
+        <% card.with_additional_section do %>
+          <p>
+            <% if archive_view %>
+              <%= link_to t("custom.municipal_plans.index.overview_link"), municipal_plans_path %>
+            <% else %>
+              <%= link_to t("custom.municipal_plans.index.archive_link"), archive_municipal_plans_path %>
+            <% end %>
+          </p>
+        <% end %>
       <% end %>
 
       <%= render "municipal_plans/filters", form_url: list_path %>

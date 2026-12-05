@@ -7,48 +7,7 @@
 $list-toolbar-control: 44px;
 $list-toolbar-separator: $dt-card-separator;
 $list-toolbar-hover: $dt-card-hover;
-// In-page bars that stay in view: below the toolbar of a content block (1001) and the menu
-// of the page (1002), see custom/_1_variables.scss.
-$list-toolbar-layer: 1000;
-$list-toolbar-gap: 8px;
-
-// Stays below the menu of the page (--dt-menu-height, --dt-admin-bar-height: _navigation.scss).
-// --dt-sticky-offset: the height of another bar of the page that stays above this one.
-@mixin list-toolbar-sticky {
-  position: sticky;
-  top: calc(var(--dt-menu-height) + var(--dt-admin-bar-height) + var(--dt-sticky-offset, 0px) + #{$list-toolbar-gap});
-  z-index: $list-toolbar-layer;
-
-  // The strip between the bar above and this one shows the page, not the list running through.
-  // It ends one pixel above the inner edge of the bar, clear of its line whatever the width
-  // of that line on the screen, and has an ear at each end: the outermost point of the two
-  // upper corners of the bar, which list-toolbar-stuck does not reach (the ears stay outside
-  // the round edge, which is 4px in at this height).
-  &::before {
-    $page: var(--dt-page-background, #f4f4f4);
-    $strip: $list-toolbar-gap + 1px;
-    $ear: 4px;
-    content: "";
-    position: absolute;
-    left: -2px;
-    right: -2px;
-    bottom: calc(100% + 1px - #{$ear});
-    height: $strip + $ear;
-    background:
-      linear-gradient($page, $page) top / 100% #{$strip} no-repeat,
-      linear-gradient($page, $page) left bottom / #{$ear} #{$ear} no-repeat,
-      linear-gradient($page, $page) right bottom / #{$ear} #{$ear} no-repeat;
-    pointer-events: none;
-  }
-}
-
-// While the bar stays in view, the page shows in its two upper corners as well: what scrolls
-// below the bar (a map, a picture) does not look out between the strip and the round edge.
-// A shadow in the colour of the page, as high as the strip: the browser cuts it along the
-// edge of the bar itself, at every width of its line and every scaling of the screen.
-@mixin list-toolbar-stuck {
-  box-shadow: $dt-card-shadow, 0 (-$list-toolbar-gap - 1px) 0 0 var(--dt-page-background, #f4f4f4);
-}
+// Layer, room above the bar and the mixins of a bar that stays in view: mixins/list_toolbar.scss.
 
 body.custom-new-design {
   // No boxes of their own: the bar sticks as long as the block around the head is in view.

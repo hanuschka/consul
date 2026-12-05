@@ -8,7 +8,7 @@ de:
         hybrid: Vor Ort und online
       index:
         title: Angebote
-        intro_text: Hier finden Sie Angebote von Vereinen, Einrichtungen und Initiativen vor Ort. Die Karte zeigt, wo die Angebote stattfinden. Mit den Filtern und der Suche grenzen Sie die Auswahl ein, zum Beispiel nach Angebotsart, Zielgruppe oder Sozialraum. Wählen Sie ein Angebot aus, um Zeiten, Kosten und Kontakt zu sehen.
+        intro_text: Hier finden Sie Angebote von Vereinen, Einrichtungen und Initiativen vor Ort. Die Karte zeigt, wo die Angebote stattfinden. Mit den Filtern und der Suche grenzen Sie die Auswahl ein, zum Beispiel nach Angebotsart, Zielgruppe oder Sozialraum. Wählen Sie ein Angebot aus, um Zeiten, Kosten und Kontakt zu sehen. In der Leiste über den Angeboten wechseln Sie zwischen Kacheln und Liste und blenden die Karte ein oder aus.
         to_offer: Zum Angebot
         updated_on: Aktualisiert am %{date}
         suspended_label: Ausgeblendet

@@ -57,6 +57,27 @@ describe "Popup of a marker on a map of the public site", type: :system do
       end
     end
 
+    # Without an image a low band with the pattern of the tiles stands in its place.
+    it "wears a low band where the image is missing" do
+      open_popup
+
+      expect(page).to have_css("#{popup} .map-popup-card--content.-with-band > .map-popup-card--media.-placeholder")
+      expect(page).not_to have_css("#{popup} .map-popup-card--content.-with-image")
+
+      band = page.evaluate_script(<<~JS)
+        (function() {
+          var media = document.querySelector(".leaflet-popup .map-popup-card--media.-placeholder");
+          var close = document.querySelector(".leaflet-popup .leaflet-popup-close-button").getBoundingClientRect();
+          var box = media.getBoundingClientRect();
+
+          return { height: Math.round(box.height), pattern: getComputedStyle(media, "::before").content !== "none",
+                   close_on_band: close.top >= box.top && close.bottom <= box.bottom };
+        })()
+      JS
+
+      expect(band).to eq("height" => 52, "pattern" => true, "close_on_band" => true)
+    end
+
     it "names its close button in the page language" do
       open_popup
 

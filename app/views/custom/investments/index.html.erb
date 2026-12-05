@@ -1,11 +1,9 @@
 <main>
-  <h1 class="padding-on-mobile">
-    <%= t("custom.budgets.investments.index.title") %>
-  </h1>
-
-  <div class="resource-page--intro-text">
-    <%= render_custom_block("investments_index_welcome", default_content: t("custom.budgets.investments.index.welcome_default_text_html")) %>
-  </div>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: t("custom.budgets.investments.index.title"),
+    intro_block: "investments_index_welcome",
+    intro_default: t("custom.budgets.investments.index.welcome_default_text_html")
+  ) %>
 
   <% map_switch = Resources::List::MapPanelComponent.switch_for(:investments) %>
 

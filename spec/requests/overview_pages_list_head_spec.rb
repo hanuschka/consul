@@ -9,7 +9,23 @@ describe "The head of the list on the overview pages", type: :request do
   let(:document) { Nokogiri::HTML(response.body) }
   let(:head) { document.at_css("main > .list-head.js-list-head") }
 
-  before { set_setting("extended_feature.general.enable_investments_overview", true) }
+  before do
+    set_setting("extended_feature.general.enable_investments_overview", true)
+    set_setting("deficiency_reports.intro_text", true)
+    set_setting("ideas.intro_text", true)
+  end
+
+  # Title and introduction come from one building block (Resources::List::PageHeadComponent),
+  # the search of the bar is named the same wherever it stands (Tobias, 05.12.2026).
+  shared_examples "the head of an overview page" do
+    it "starts with the title and, in the column of the list, the introduction" do
+      expect(document.css("main h1").size).to eq 1
+      expect(document.at_css("main > h1.padding-on-mobile")).to be_present
+      expect(document.at_css("main > h1 + .flex-layout.hide-on-mobile > .main-column > .resource-page--intro-text"))
+        .to be_present
+      expect(document.css("main .resource-page--intro-text").size).to eq 1
+    end
+  end
 
   shared_examples "a head on its own above the columns" do |kind|
     it "stands once, outside the list and before its columns" do
@@ -66,6 +82,13 @@ describe "The head of the list on the overview pages", type: :request do
       it_behaves_like "a head on its own above the columns", kind
       it_behaves_like "a map behind the switch of the head", name if map
 
+      it_behaves_like "the head of an overview page"
+
+      it "names the search the same on every overview page" do
+        expect(head.at_css(".list-toolbar--search input[name='search']")["placeholder"])
+          .to eq I18n.t("custom.list_toolbar.search_form.placeholder")
+      end
+
       it "offers the search and the switch between tiles and rows" do
         expect(head.at_css(".list-toolbar--search form.js-text-search-form")).to be_present
         expect(head.at_css(".js-resource-list-switch-view-button")).to be_present
@@ -78,6 +101,7 @@ describe "The head of the list on the overview pages", type: :request do
     before { get projekt_events_path }
 
     it_behaves_like "a head on its own above the columns", :events
+    it_behaves_like "the head of an overview page"
 
     it "offers the choice of the time, without a search and without a switch of the view" do
       expect(head["class"]).to include("-without-search")

@@ -165,6 +165,7 @@ module MapPopupCardsHelper
         title: offer.title,
         url: offer_path(offer),
         image: (map_popup_image(offer.image) if offers_images?),
+        image_area: ("none" unless offers_images?),
         eyebrow: map_popup_names_eyebrow(names.call(:offer_type)),
         text: map_popup_text(offer.short_description),
         rows: [
@@ -205,6 +206,7 @@ module MapPopupCardsHelper
       {
         type: "masterportal_pin",
         id: pin.id,
+        image_area: "none",
         title: pin.associated_record.try(:title).presence || pin.title,
         url: pin.associated_resource_url,
         eyebrow: ({ text: pin.masterportal_collection.name } if pin.masterportal_collection&.name.present?),

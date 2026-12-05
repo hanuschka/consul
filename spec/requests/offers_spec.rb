@@ -1033,6 +1033,7 @@ describe "Angebote provider form", type: :request do
           expect(image["credit_html"]).to include("Foto: Stadt Jena")
           expect(image).not_to have_key("ai_label_html")
           expect(marker_properties["Malkurs"]["card"]).not_to have_key("image")
+          expect(marker_properties["Malkurs"]["card"]).not_to have_key("image_area")
         end
 
         it "keeps the image out of the map popup while images are switched off" do
@@ -1041,7 +1042,7 @@ describe "Angebote provider form", type: :request do
 
           get offers_path
 
-          expect(marker_properties["Lesecafé"]["card"]).to include("title" => "Lesecafé")
+          expect(marker_properties["Lesecafé"]["card"]).to include("title" => "Lesecafé", "image_area" => "none")
           expect(marker_properties["Lesecafé"]["card"]).not_to have_key("image")
         end
 

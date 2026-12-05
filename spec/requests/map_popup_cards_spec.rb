@@ -188,4 +188,24 @@ describe "Card in the popup data of a map marker", type: :request do
       expect(vote).not_to have_key("sign_in_url")
     end
   end
+
+  # A popup without an image wears a low band in its place (App.MapPopupCard.hasBand). A card
+  # says so where it has no place for an image at all: there the popup starts with its text.
+  describe "the place of the image" do
+    it "is kept by every card that can carry an image" do
+      proposal = create(:proposal, projekt_phase: projekt_phase)
+
+      expect(card(json_data_proposal_path(proposal))).not_to have_key("image_area")
+    end
+
+    it "is given up by a pin of the Masterportal, which never has an image" do
+      pin = MasterportalPin.create!(
+        projekt_phase: projekt_phase, endpoint_url: "https://geo.example.org/oaf", collection_id: "wickelorte",
+        external_id: "WO-1", title: "Rats-Apotheke", latitude: 50.928, longitude: 11.589
+      )
+
+      expect(card(json_data_masterportal_pin_path(pin))).to include("type" => "masterportal_pin",
+                                                                      "image_area" => "none")
+    end
+  end
 end

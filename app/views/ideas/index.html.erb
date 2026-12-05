@@ -1,17 +1,10 @@
 <main>
-  <h1>
-    <%= t("ideas.index.title") %>
-  </h1>
-
-  <% if ideas_feature?("intro_text") %>
-    <div class="flex-layout">
-      <div class="main-column">
-        <div class="resource-page--intro-text hide-on-mobile">
-          <%= render_custom_block("ideas_index_welcome", default_content: t("ideas.index.welcome_default_text_html")) %>
-        </div>
-      </div>
-    </div>
-  <% end %>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: t("ideas.index.title"),
+    intro_block: "ideas_index_welcome",
+    intro_default: t("ideas.index.welcome_default_text_html"),
+    intro: ideas_feature?("intro_text")
+  ) %>
 
   <% map_switch = Resources::List::MapPanelComponent.switch_for(:ideas) %>
 

@@ -18,6 +18,13 @@
     visibility: visible;
   }
 
+  // A browser gives the placeholder of an input a line of its own ("normal"), lower than the
+  // line of the typed text: with Asap it cuts the descenders, the "g" loses its foot. It
+  // takes the line of its input instead.
+  input::placeholder {
+    line-height: inherit;
+  }
+
   select {
     option {
       color: black;

@@ -42,7 +42,7 @@ describe "Popup of a point-of-interest pin", type: :system do
     find(".resources-list--map .leaflet-marker-icon").click
   end
 
-  it "shows title, category, address and the whole description of a staff pin, without an image area" do
+  it "shows title, category, address and the whole description of a staff pin, with the band in place of an image" do
     create_pin(title: "Rats-Apotheke <b>Markt</b>", address: "Markt 2, 07743 Jena",
                description: "Am Tresen fragen.", created_by_staff: true)
 
@@ -55,6 +55,7 @@ describe "Popup of a point-of-interest pin", type: :system do
       expect(page).to have_css(".map-popup-card--rows .map-popup-card--row", text: "Markt 2, 07743 Jena")
       expect(page).to have_css(".map-popup-card--text.-full", text: "Am Tresen fragen.")
       expect(page).not_to have_css("img")
+      expect(page).to have_css(".map-popup-card--media.-placeholder")
       expect(page).not_to have_css(".map-popup-card--footer")
     end
   end

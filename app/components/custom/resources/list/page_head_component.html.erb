@@ -1,0 +1,11 @@
+<h1 class="padding-on-mobile"><%= @title %></h1>
+
+<% if intro? %>
+  <div class="flex-layout padding-on-mobile hide-on-mobile">
+    <div class="main-column">
+      <div class="resource-page--intro-text">
+        <%= intro_text %>
+      </div>
+    </div>
+  </div>
+<% end %>

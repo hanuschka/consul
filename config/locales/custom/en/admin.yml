@@ -169,6 +169,8 @@ en:
     list_refresh:
       updated: "The list was updated. Entries on this page: %{shown}"
     list_toolbar:
+      search_form:
+        placeholder: Search…
       map: Map
       sheet_close: Close filters
       sheet_done: Done

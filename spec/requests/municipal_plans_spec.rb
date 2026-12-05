@@ -406,6 +406,34 @@ describe "Vorhabenliste", type: :request do
       expect(response.body).not_to include("Abgeschlossenes Vorhaben")
     end
 
+    # The way to the archive and back stands in the information card of the sidebar, the
+    # introduction keeps to its text (Tobias, 05.12.2026).
+    it "links to the archive and back from the sidebar, not from the introduction" do
+      get municipal_plans_path
+      document = Nokogiri::HTML(response.body)
+
+      expect(document.at_css("#municipal-plans-sidebar .sidebar-card a[href='#{archive_municipal_plans_path}']").text)
+        .to eq I18n.t("custom.municipal_plans.index.archive_link")
+      expect(document.at_css(".resource-page--intro-text a")).to be_nil
+
+      get archive_municipal_plans_path
+      document = Nokogiri::HTML(response.body)
+
+      expect(document.at_css("#municipal-plans-sidebar .sidebar-card a[href='#{municipal_plans_path}']").text)
+        .to eq I18n.t("custom.municipal_plans.index.overview_link")
+      expect(document.at_css(".resource-page--intro-text a")).to be_nil
+    end
+
+    it "takes title, introduction and the name of the search from the shared head" do
+      get municipal_plans_path
+      document = Nokogiri::HTML(response.body)
+
+      expect(document.at_css("main > h1 + .flex-layout.hide-on-mobile > .main-column > .resource-page--intro-text").text)
+        .to include(I18n.t("custom.municipal_plans.index.intro_text"))
+      expect(document.at_css(".list-toolbar--search input[name='search']")["placeholder"])
+        .to eq I18n.t("custom.list_toolbar.search_form.placeholder")
+    end
+
     it "shows only archived Vorhaben in the archive" do
       get archive_municipal_plans_path
 

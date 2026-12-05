@@ -3,9 +3,9 @@ de:
     municipal_plans:
       index:
         title: Vorhabenliste
-        intro_text: In der Vorhabenliste stellt die Stadt ihre laufenden und geplanten Vorhaben vor. Zu jedem Vorhaben finden Sie den aktuellen Bearbeitungsstand, die nächsten Schritte, die betroffenen Ortsteile sowie eine Ansprechperson in der Verwaltung.
+        intro_text: In der Vorhabenliste stellt die Stadt ihre laufenden und geplanten Vorhaben vor. Zu jedem Vorhaben finden Sie den aktuellen Bearbeitungsstand, die nächsten Schritte, die betroffenen Ortsteile sowie eine Ansprechperson in der Verwaltung. Mit der Suche, der Sortierung und den Filtern grenzen Sie die Liste ein, die Karte zeigt, wo die Vorhaben liegen. So sehen Sie früh, was geplant ist und wo eine Beteiligung vorgesehen ist.
         archive_title: Archiv der Vorhabenliste
-        archive_intro_text: Im Archiv finden Sie Vorhaben, die abgeschlossen sind oder nicht weiterverfolgt werden. Die Einträge bleiben mit allen Angaben erhalten, werden aber nicht mehr aktualisiert.
+        archive_intro_text: Im Archiv finden Sie Vorhaben, die abgeschlossen sind oder nicht weiterverfolgt werden. Die Einträge bleiben mit allen Angaben erhalten, werden aber nicht mehr aktualisiert. Über die Suche und die Filter finden Sie ein Vorhaben auch im Archiv wieder. Zu jedem archivierten Vorhaben sehen Sie den letzten Bearbeitungsstand. Die laufenden und geplanten Vorhaben stehen weiterhin in der Vorhabenliste.
         archive_link: Zum Archiv der Vorhabenliste
         overview_link: Zurück zur Vorhabenliste
         to_municipal_plan: Zum Vorhaben

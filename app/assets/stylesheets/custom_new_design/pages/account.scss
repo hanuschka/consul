@@ -665,16 +665,20 @@ $account-switch-on: var(--brand-color, #004a83);
   }
 
   // ---------- Subscribed projects: the switch of "Projekt abonnieren" ----------
-  .account-page-layout .projekt-subscription-list--item {
+  // Also on the page "Benachrichtigungen" (pages/subscriptions.scss).
+  .account-page-layout .projekt-subscription-list--item,
+  .subscriptions-page .projekt-subscription-list--item {
     border-top-color: $dt-card-line;
   }
 
-  .account-page-layout .projekt-subscription-list--title {
+  .account-page-layout .projekt-subscription-list--title,
+  .subscriptions-page .projekt-subscription-list--title {
     font-size: 15px;
     line-height: 1.35;
   }
 
-  .account-page-layout .projekt-subscription-list .toggle-attribute-component {
+  .account-page-layout .projekt-subscription-list .toggle-attribute-component,
+  .subscriptions-page .projekt-subscription-list .toggle-attribute-component {
     flex: none;
 
     [aria-checked] {

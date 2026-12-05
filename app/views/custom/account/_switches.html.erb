@@ -2,8 +2,13 @@
     same as for the newsletter on the home page). The name stands on the left and is the
     name of the switch for a screen reader. Under the name account_page.js says for a moment
     that the switch has saved, or that it could not.
-    account:    the account
-    attributes: the boolean fields, in the order shown %>
+    account:       the account
+    attributes:    the boolean fields, in the order shown
+    url:           where a switch saves (default: the account; the page "Benachrichtigungen"
+                   saves with the key from the e-mail)
+    resource_name: the name of the fields there (default: account) %>
+<% url = local_assigns.fetch(:url) { account_path } %>
+<% resource_name = local_assigns.fetch(:resource_name, "account") %>
 <%= tag.ul class: "account-switches js-account-switches",
            data: { saved_text: t("custom.account.show.feedback.saved"),
                    failed_text: t("custom.account.show.feedback.failed") } do %>
@@ -15,8 +20,8 @@
         <span class="account-switch--status js-account-switch-status" aria-hidden="true" hidden></span>
       </span>
       <%= render Admin::LivesubmitCheckbox::Component.new(
-        url: account_path,
-        resource_name: "account",
+        url: url,
+        resource_name: resource_name,
         attribute_name: attribute.to_s,
         current_value: account.public_send(attribute),
         aria_label: label

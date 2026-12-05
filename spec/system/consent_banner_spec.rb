@@ -95,6 +95,28 @@ describe "Consent banner", type: :system do
     end
   end
 
+  # On a phone the bar at the bottom carries the button of the page; the notice stands above it
+  # so the button stays in reach (Tobias' overview pages, 05.12.2026).
+  describe "on a phone" do
+    include_context "with every process switched on"
+
+    it "stands above the bar at the bottom that carries the button of the page" do
+      page.driver.browser.manage.window.resize_to(390, 800)
+
+      visit ideas_path(locale: :de)
+
+      expect(page).to have_css(banner)
+      expect(page).to have_css(".list-toolbar--action.mobile-fixed-on-bottom-action a")
+
+      notice_bottom = page.evaluate_script("document.querySelector('#{banner}').getBoundingClientRect().bottom")
+      bar_top = page.evaluate_script(
+        "document.querySelector('.mobile-fixed-on-bottom-action').getBoundingClientRect().top"
+      )
+
+      expect(notice_bottom).to be <= bar_top
+    end
+  end
+
   it "links to the privacy policy and keeps the footer links reachable" do
     imprint = SiteCustomization::Page.find_by!(footer_key: "impressum")
     imprint.update!(status: "published")

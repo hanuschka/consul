@@ -140,6 +140,14 @@ $cookie-phone: 39.9375em; // < 640px
   }
 }
 
+// Where the bar at the bottom of a phone carries the button of the page ("Neue Idee",
+// "Mangel melden"), the notice stands above the bar: the button stays in reach. The body
+// carries the class while the bar is shown (App.MobileFixedBottomActionComponentCustom).
+body.custom-new-design.has-mobile-sticky-cta #klaro .cookie-notice:not(.cookie-modal-notice) {
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100% - 98px);
+}
+
 body.custom-new-design #klaro {
   // Read by custom/klaro_banner.js: it only adds its parts where this sheet is at work.
   --dt-cookie-banner: 1;

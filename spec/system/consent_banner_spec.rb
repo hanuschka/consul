@@ -100,8 +100,12 @@ describe "Consent banner", type: :system do
   describe "on a phone" do
     include_context "with every process switched on"
 
+    # The next example gets the window back in its size, or it runs at the width of a phone.
+    before { @window_size = Capybara.current_window.size }
+    after { Capybara.current_window.resize_to(*@window_size) }
+
     it "stands above the bar at the bottom that carries the button of the page" do
-      page.driver.browser.manage.window.resize_to(390, 800)
+      Capybara.current_window.resize_to(390, 800)
 
       visit ideas_path(locale: :de)
 

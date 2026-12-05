@@ -238,7 +238,7 @@ class ProposalsController
 
     elsif !@projekt.visible_for?(current_user)
       @individual_group_value_names = @projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
 
     elsif Setting.new_design_enabled?
       @proposal.description = process_oembeds(@proposal.description)

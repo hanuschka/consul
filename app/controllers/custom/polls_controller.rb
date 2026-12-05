@@ -129,7 +129,7 @@ class PollsController < ApplicationController
 
     if !@poll.projekt.visible_for?(current_user)
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
     elsif Setting.new_design_enabled?
       render :show_new
     else
@@ -143,7 +143,7 @@ class PollsController < ApplicationController
 
     if !@poll.projekt.visible_for?(current_user)
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
     elsif Setting.new_design_enabled?
       render :stats_new
     else
@@ -157,7 +157,7 @@ class PollsController < ApplicationController
     if !@poll.projekt.visible_for?(current_user)
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
 
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
     elsif Setting.new_design_enabled?
       @results_phase =
         ProjektEvaluations::AggregateStatistics
@@ -181,7 +181,7 @@ class PollsController < ApplicationController
 
     if !can_view_report
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
-      render "pages/forbidden", layout: false
+      render "pages/forbidden"
     end
   end
 
@@ -193,7 +193,7 @@ class PollsController < ApplicationController
 
     if !can_view_evaluation
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
-      render "pages/forbidden", layout: false
+      render "pages/forbidden"
     end
   end
 
@@ -203,7 +203,7 @@ class PollsController < ApplicationController
     if !@poll.projekt.visible_for?(current_user)
       @individual_group_value_names = @poll.projekt.individual_group_values.map(&:name)
 
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
     elsif Setting.new_design_enabled?
       render :ai_analysis_new
     end

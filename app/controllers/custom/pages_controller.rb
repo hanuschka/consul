@@ -88,7 +88,7 @@ class PagesController < ApplicationController
 
     elsif @custom_page.present? && @custom_page.projekt.present?
       @individual_group_value_names = @custom_page.projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
 
     elsif @custom_page.present?
       @cards = @custom_page.cards
@@ -99,10 +99,10 @@ class PagesController < ApplicationController
       render action: custom_page_name
 
     else
-      head :not_found, content_type: "text/html"
+      render_not_found
     end
   rescue ActionView::MissingTemplate
-    head :not_found, content_type: "text/html"
+    render_not_found
   end
 
   def projekt_phase_footer_tab
@@ -145,6 +145,16 @@ class PagesController < ApplicationController
   end
 
   private
+
+    # An address without a page: for a person the error page of the platform, as for any other
+    # missing page (ErrorsController), for a picture or file the status alone.
+    def render_not_found
+      self.response_body = nil
+      return head :not_found unless request.format.html? || request.format == Mime::ALL
+
+      @status_code = 404
+      render "errors/show", status: :not_found, formats: [:html]
+    end
 
     def set_comment_phase_footer_tab_variables
       @valid_orders = %w[most_voted newest oldest]

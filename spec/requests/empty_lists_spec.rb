@@ -232,7 +232,7 @@ describe "Empty lists", type: :request do
 
       activity = page.at_css(".new-public-activity")
 
-      expect(activity.at_css("h2.resources-list--title").text.strip).to eq I18n.t("custom.users.activity")
+      expect(activity.at_css("h2.resources-list--title").text.strip).to eq I18n.t("custom.users.activity_of", name: user.name)
       expect(activity.at_css(".list-empty--title").text.strip).to eq texts(:public_activity)[:title]
       expect(activity.at_css(".list-empty--text")).to be_nil
       expect(activity.css(".callout")).to be_empty

@@ -3,6 +3,7 @@ de:
     users:
       settings: Kontoeinstellungen
       activity: Aktivität
+      activity_of: "Aktivität von %{name}"
       my_activity: Meine Aktivität
       contact: Kontakt
       show:

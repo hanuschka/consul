@@ -135,7 +135,7 @@ describe "Public profile", type: :request do
 
       get user_path(person)
 
-      expect(activity.at_css("h2.resources-list--title").text.strip).to eq(I18n.t("custom.users.activity"))
+      expect(activity.at_css("h2.resources-list--title").text.strip).to eq(I18n.t("custom.users.activity_of", name: "Berta Beispiel"))
       expect(activity.at_css(".list-empty--title").text.strip).to eq(
         I18n.t("custom.empty_states.kinds.private_activity.title")
       )

@@ -125,8 +125,9 @@ class Users::NewPublicActivityComponent < ApplicationComponent
       ].flatten.compact
     end
 
+    # A profile says whose activity it is: the heading stands alone under the head of the page.
     def title
-      current_user == user ? t("custom.users.my_activity") : t("custom.users.activity")
+      current_user == user ? t("custom.users.my_activity") : t("custom.users.activity_of", name: user.name)
     end
 
     # The own account is spoken to, a profile is described.

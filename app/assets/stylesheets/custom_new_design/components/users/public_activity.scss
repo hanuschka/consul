@@ -1,0 +1,112 @@
+// The head of "Meine Aktivität" (Users::NewPublicActivityComponent, on "Mein Konto" and on a
+// public profile): the title on the left and, in the same line, the choice of the kind of
+// entries and the switch of the view, without a box around them (decided by Tobias on
+// 05.12., galerie/nutzerkonto/ENTSCHEIDUNGEN.md). The controls are those of the head of
+// every list (components/resources/list_toolbar.scss). Here they are no bar and do not stay
+// in view: the list has no search and its head is one line.
+body.custom-new-design .new-public-activity {
+  // The head of the list has no box of its own (display: contents), so the title, the
+  // controls and the list are the cells: title and controls share the first line.
+  .resources-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    // The first line is as high as the controls, also where there are none (no entries yet):
+    // the list starts at the same distance from the title.
+    grid-template-rows: minmax(40px, auto);
+    align-items: center;
+    column-gap: 16px;
+    margin-top: 24px;
+
+    > * {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .resources-list > .resources-list--title {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    padding: 0;
+    color: $dt-ink;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .resources-list .list-head .list-toolbar {
+    grid-column: 2;
+    grid-row: 1;
+    position: static;
+    gap: 8px;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .resources-list .list-toolbar--separator {
+    display: none;
+  }
+
+  // The choice looks like the switch of the view beside it: white, the same line and corner,
+  // and as high as a half of the switch plus its line (_resources_list.scss).
+  .resources-list .list-toolbar .dropdown-select-container .dropdown-select-menu-toggle {
+    box-sizing: content-box;
+    height: 38px;
+    background: #fff;
+    border: 1.5px solid #d5dae0;
+    border-radius: 8px;
+
+    &:hover {
+      background: #f1f3f5;
+    }
+
+    // The height of the switch where a finger needs more room.
+    @media (max-width: 970px) {
+      height: 41px;
+    }
+  }
+
+  .resources-list .list-toolbar .resources-list--switch-view-button {
+    margin: 0;
+  }
+
+  .resources-list > .resources-list--body {
+    margin-top: 20px;
+  }
+
+  // Phone: the title has the line to itself, the controls stand below it on the left.
+  @media (max-width: $small-tablet-viewport-start) {
+    .resources-list {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      margin-top: 8px;
+    }
+
+    .resources-list .list-toolbar--controls {
+      grid-column: 1 / -1;
+      gap: 8px;
+      margin: 12px 0 0;
+
+      > .resources-list--filter {
+        margin-right: 0;
+      }
+    }
+  }
+}
+
+// On a public profile the head follows the card of the person directly; on "Mein Konto" the
+// grid of the page keeps the distance.
+@media (max-width: $small-tablet-viewport-start) {
+  body.custom-new-design .main-column > .new-public-activity .resources-list {
+    margin-top: 28px;
+  }
+}

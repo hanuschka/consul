@@ -25,6 +25,47 @@ describe "Consent banner", type: :system do
       end
     end
 
+    it "names the translator and offers settings, privacy policy and imprint below the buttons" do
+      imprint = SiteCustomization::Page.find_by!(footer_key: "impressum")
+      imprint.update!(status: "published")
+
+      visit_home
+
+      within(banner) do
+        expect(page).to have_css("h2", text: "Cookies und externe Dienste")
+        expect(page).to have_css("strong", text: "Google Übersetzer")
+
+        within(".dt-cookie-links") do
+          expect(page).to have_button("Einstellungen")
+          expect(page).to have_link("Datenschutzerklärung", href: "/privacy")
+          expect(page).to have_link(imprint.title, href: page_path(imprint.slug))
+        end
+
+        expect(page).not_to have_css(".dt-cookie-switch")
+      end
+    end
+
+    it "opens the settings with one row per service and saves the choice" do
+      visit_home
+      within(banner) { click_button "Einstellungen" }
+
+      within(".klaro .cookie-modal") do
+        expect(page).to have_css("h1", text: "Cookie-Einstellungen")
+        expect(page).to have_content("Notwendige Cookies")
+        expect(page).to have_content("immer aktiv")
+        expect(page).not_to have_content("Session cookie")
+        expect(page).not_to have_content("Realisiert mit Klaro")
+        expect(page).to have_button("Alle ablehnen")
+        expect(page).to have_button("Alle akzeptieren")
+
+        find("label[for='service-item-google_translate_accepted']").click
+        click_button "Auswahl speichern"
+      end
+
+      expect(page).not_to have_css(".klaro .cookie-modal")
+      expect(stored_consent["google_translate_accepted"]).to be true
+    end
+
     it "keeps the translator off after Alle ablehnen and does not show the banner again" do
       visit_home
       within(banner) { click_button "Alle ablehnen" }

@@ -9,6 +9,10 @@ de:
       add_phase:
         title: "Phase hinzufügen"
         text: "Öffnet die Phasenverwaltung in einem neuen Tab, um diesem Projekt eine weitere Phase hinzuzufügen."
+      phase_menu:
+        label: "Phase „%{name}“ verwalten"
+        move_left: "Nach links verschieben"
+        move_right: "Nach rechts verschieben"
       delete_phase:
         title: "Phase löschen"
         text: "Entfernt diese Phase dauerhaft."

@@ -18,7 +18,7 @@
 
     <ul id="filter-subnav" class="phase-tabs--list js-phases-list" role="tablist">
       <% projekt_phases.each do |projekt_phase| %>
-        <%= render Pages::Projekts::FooterPhaseTabComponent.new(projekt_phase, @default_projekt_phase, namespace: @namespace) %>
+        <%= render Pages::Projekts::FooterPhaseTabComponent.new(projekt_phase, @default_projekt_phase, namespace: @namespace, admin_controls: admin_controls?) %>
       <% end %>
     </ul>
 
@@ -26,6 +26,13 @@
       <i class="fas fa-chevron-right" aria-hidden="true"></i>
     </button>
   </div>
+
+  <% if admin_controls? %>
+    <%# The menus of the phases stand beside the line of tabs, which cuts off what leaves it. %>
+    <% projekt_phases.each do |projekt_phase| %>
+      <%= render Pages::Projekts::PhaseMenuComponent.new(projekt_phase, @default_projekt_phase) %>
+    <% end %>
+  <% end %>
 
   <div class="phase-tabs--all js-phase-tabs-all" hidden>
     <button type="button" class="phase-tabs--all-button js-phase-tabs-all-button" aria-expanded="false" aria-controls="phase-tabs-panel" aria-label="<%= t('custom.projekt_phases.tabs.all_label', count: projekt_phases.size) %>">

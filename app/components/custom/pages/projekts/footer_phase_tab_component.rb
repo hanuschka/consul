@@ -3,9 +3,10 @@ class Pages::Projekts::FooterPhaseTabComponent < ApplicationComponent
   attr_reader :phase, :default_projekt_phase
 
   # One phase in the phase bar of a project page: sign, name and number of contributions. Time
-  # and who may take part stand in the head of the opened phase.
-
-  def initialize(phase, default_projekt_phase, namespace: nil)
+  # and who may take part stand in the head of the opened phase. admin_controls: a manager of the
+  # project gets the button that opens the menu of the phase.
+  def initialize(phase, default_projekt_phase, namespace: nil, admin_controls: false)
+    @admin_controls = admin_controls
     @phase = phase
     @default_projekt_phase = default_projekt_phase
     @projekt = phase.projekt
@@ -54,24 +55,7 @@ class Pages::Projekts::FooterPhaseTabComponent < ApplicationComponent
       t("custom.projekt_phases.tabs.state.#{phase.time_state}")
     end
 
-    def resource_type
-      @phase.resources_name
-    end
-
-    def show_send_notification_button?
-      [ProjektPhase::ArgumentPhase, ProjektPhase::QuestionPhase].include?(@phase.class)
-    end
-
-    def resource_id
-      ''
-    end
-
     def tab_title
       @phase.title
-    end
-
-    def adm_phase_action_path(phase)
-      action = phase.admin_nav_bar_items.first || "general_settings"
-      helpers.send("#{action}_adm_projekts_phase_path", phase)
     end
 end

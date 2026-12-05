@@ -9,10 +9,21 @@ describe "The head of the list on the overview pages", type: :request do
   let(:document) { Nokogiri::HTML(response.body) }
   let(:head) { document.at_css("main > .list-head.js-list-head") }
 
-  before do
-    set_setting("extended_feature.general.enable_investments_overview", true)
-    set_setting("deficiency_reports.intro_text", true)
-    set_setting("ideas.intro_text", true)
+  before { set_setting("extended_feature.general.enable_investments_overview", true) }
+
+  # A new instance shows the introduction on every overview: the two switches that were off
+  # from the start are on like the others (Tobias, 05.12.2026). A running instance keeps what
+  # it has stored, Setting.add_new_settings writes only keys that are missing.
+  it "switches the introduction on from the start, also for deficiency reports and ideas" do
+    expect(Setting.defaults.slice(:"deficiency_reports.intro_text", :"ideas.intro_text",
+                                  :"extended_feature.proposals.intro_text_for_proposals",
+                                  :"extended_feature.debates.intro_text_for_debates",
+                                  :"extended_feature.polls.intro_text_for_polls").values).to all(be true)
+
+    Setting["ideas.intro_text"] = nil
+    Setting.add_new_settings
+
+    expect(Setting["ideas.intro_text"]).to be_blank
   end
 
   # Title and introduction come from one building block (Resources::List::PageHeadComponent),

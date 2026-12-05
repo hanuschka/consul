@@ -39,6 +39,7 @@
           $("body").append(stack);
         }
 
+        App.FlashMessages.raise();
         App.FlashMessages.announce(toasts);
         App.FlashMessages.bindToasts(toasts);
       } else if ($("[data-alert]").length > 0) {

@@ -33,7 +33,8 @@
     flex-wrap: wrap;
     gap: 4px 20px;
     font-size: 15px;
-    color: $muted-text;
+    // $muted-text reaches only 4.3:1 on the grey page of a phone.
+    color: #475569;
 
     // The signs before time and restrictions come from custom/custom_pages.scss.
     span::before {

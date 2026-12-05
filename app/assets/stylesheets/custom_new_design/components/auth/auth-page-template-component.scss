@@ -227,7 +227,8 @@ $auth-sticky-top: calc(var(--dt-menu-height) + var(--dt-admin-bar-height) + 46px
     }
 
     // The trap for robots stands off the screen; its field keeps its label.
-    div[class^="address_"] > label {
+    div[class^="address_"] > label,
+    div[class^="subtitle_"] > label {
       display: block;
     }
 

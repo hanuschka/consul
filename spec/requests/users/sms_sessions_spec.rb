@@ -121,6 +121,17 @@ describe "Sign-in with SMS code", type: :request do
     expect(response.body).not_to include("aria-invalid")
   end
 
+  it "heads both pages with one main heading" do
+    get new_sms_sign_in_path
+    expect(Capybara.string(response.body)).to have_css("h1#sms-sign-in-title", text: I18n.t("sms_sign_in.new.title"))
+
+    request_code
+    get sms_sign_in_code_path
+    page = Capybara.string(response.body)
+    expect(page).to have_css("h1#sms-sign-in-title", text: I18n.t("sms_sign_in.edit.title"))
+    expect(page).to have_css("h1", count: 1)
+  end
+
   it "rejects a wrong code without signing in" do
     request_code
     enter_code(sent_code == "000000" ? "111111" : "000000")
@@ -206,6 +217,7 @@ describe "Sign-in with SMS code", type: :request do
       expect(response.media_type).to eq "text/javascript"
       expect(response.body).to include("sms-sign-in-modal")
       expect(response.body).to include("phone")
+      expect(response.body).to include('<h2 id=\"sms-sign-in-title\">')
     end
 
     it "shows the number error in the modal" do

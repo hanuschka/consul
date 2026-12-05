@@ -1,0 +1,36 @@
+<% provide :title do %><%= t("omniauth.finish_signup.title") %><% end %>
+
+<% form_html = capture do %>
+  <h1><%= t("omniauth.finish_signup.title") %></h1>
+
+  <%= form_for current_user, as: :user, url: do_finish_signup_path, html: { role: "form" } do |f| %>
+    <% if current_user.errors.include?(:username) %>
+      <%= f.text_field :username, autocomplete: "username", maxlength: User.username_max_length,
+                                  label: t("devise_views.users.registrations.new.username_label"),
+                                  label_options: { class: "auth-page-template--field-label" } %>
+    <% end %>
+
+    <% if current_user.errors.include?(:email) %>
+      <%= f.email_field :email, autocomplete: "email",
+                                label: t("devise_views.users.registrations.new.email_label"),
+                                label_options: { class: "auth-page-template--field-label" } %>
+    <% end %>
+
+    <%= f.submit t("omniauth.finish_signup.submit"), class: "button expanded" %>
+  <% end %>
+
+  <div class="sign-in--links">
+    <%= link_to t("devise_views.users.registrations.new.cancel"), destroy_user_session_path,
+                method: :delete, data: { turbo_method: :delete } %>
+  </div>
+<% end %>
+
+<% if Setting.new_design_enabled? %>
+  <%= render Auth::AuthPageTemplateComponent.new do |c| %>
+    <% c.with_form do %>
+      <%= form_html %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= form_html %>
+<% end %>

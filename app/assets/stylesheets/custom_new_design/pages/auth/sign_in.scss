@@ -79,5 +79,21 @@
     a + a {
       margin-top: 4px;
     }
+
+    // "Send the code again" is a button, but stands among the links and looks like them.
+    .link-button {
+      padding: 2px 0;
+      color: #4b5563;
+      font-size: 15px;
+      text-decoration: underline;
+    }
+
+    > form {
+      margin: 0;
+    }
+
+    form + a {
+      margin-top: 4px;
+    }
   }
 }

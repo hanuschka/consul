@@ -86,6 +86,14 @@ de:
     list_toolbar:
       search_form:
         placeholder: Suchen…
+      search_placeholder:
+        contributions: Beiträge durchsuchen
+        proposals: Vorschläge durchsuchen
+        debates: Diskussionen durchsuchen
+        polls: Abstimmungen durchsuchen
+        ideas: Ideen durchsuchen
+        projekts: Projekte durchsuchen
+        plans: Vorhaben durchsuchen
       map: Karte
       sheet_close: Filter schließen
       sheet_done: Fertig

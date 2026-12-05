@@ -78,6 +78,8 @@ body.custom-new-design {
       box-shadow: none;
       font-size: 16px;
       color: $dt-ink;
+      // What the field searches is said in full where it fits, else it ends in "…".
+      text-overflow: ellipsis;
 
       &::placeholder {
         color: $dt-muted;
@@ -89,6 +91,11 @@ body.custom-new-design {
         border: 0;
         box-shadow: none;
       }
+    }
+
+    // The cross shows only once something is typed; until then its room is the text's.
+    .text-search-form:not(.-active) input[type="text"] {
+      padding-right: 8px;
     }
 
     // The lens stands on the left and sends the search, the cross on the right empties it.

@@ -171,6 +171,14 @@ en:
     list_toolbar:
       search_form:
         placeholder: Search…
+      search_placeholder:
+        contributions: Search contributions
+        proposals: Search proposals
+        debates: Search discussions
+        polls: Search polls
+        ideas: Search ideas
+        projekts: Search projects
+        plans: Search plans
       map: Map
       sheet_close: Close filters
       sheet_done: Done

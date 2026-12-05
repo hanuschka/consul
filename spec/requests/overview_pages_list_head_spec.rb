@@ -88,15 +88,17 @@ describe "The head of the list on the overview pages", type: :request do
     end
   end
 
+  # The search names what it searches: the fixed name of the list, or "Beiträge" where the
+  # backend can rename the module (the Mängelmelder).
   {
-    projekts: [:projekts, true],
-    proposals: [:contributions, true],
-    deficiency_reports: [:reports, true],
-    investments: [:contributions, true],
-    ideas: [:contributions, true],
-    polls: [:polls, false],
-    debates: [:contributions, false]
-  }.each do |name, (kind, map)|
+    projekts: [:projekts, true, :projekts],
+    proposals: [:contributions, true, :proposals],
+    deficiency_reports: [:reports, true, :contributions],
+    investments: [:contributions, true, :proposals],
+    ideas: [:contributions, true, :ideas],
+    polls: [:polls, false, :polls],
+    debates: [:contributions, false, :debates]
+  }.each do |name, (kind, map, search)|
     describe "of #{name}" do
       let(:path) { public_send("#{name}_path") }
 
@@ -107,9 +109,12 @@ describe "The head of the list on the overview pages", type: :request do
 
       it_behaves_like "the head of an overview page"
 
-      it "names the search the same on every overview page" do
-        expect(head.at_css(".list-toolbar--search input[name='search']")["placeholder"])
-          .to eq I18n.t("custom.list_toolbar.search_form.placeholder")
+      it "names what the search searches, in the field and for a screen reader" do
+        field = head.at_css(".list-toolbar--search input[name='search']")
+        text = I18n.t("custom.list_toolbar.search_placeholder.#{search}")
+
+        expect(field["placeholder"]).to eq text
+        expect(field["aria-label"]).to eq text
       end
 
       it "offers the search and the switch between tiles and rows" do

@@ -14,11 +14,15 @@
 # map: the switch of a Resources::List::MapPanelComponent, as that component takes it
 #   ({ id:, cookie:, collapsed_by_default: }).
 # count:, kind:, total: "6 Beiträge", with total: and fewer hits "2 von 6 Beiträgen".
+# search_placeholder: what the search names (custom.list_toolbar.search_placeholder):
+#   :contributions where the backend can rename the module (a phase, the Mängelmelder, the
+#   Angebotslandkarte), else the fixed name of the list (Tobias, 05.12.2026).
 # action_on_phone: false where another fixed bar at the bottom of a phone carries the button.
 #   Otherwise the button of this bar becomes that fixed bar (Mobile::FixedBottomActionComponent
 #   gives the look).
 class Resources::List::ToolbarComponent < ApplicationComponent
   KINDS = %i[entries contributions polls projekts reports plans offers events].freeze
+  SEARCHES = %i[contributions proposals debates polls ideas projekts plans].freeze
 
   renders_one :action
 
@@ -39,7 +43,8 @@ class Resources::List::ToolbarComponent < ApplicationComponent
     count: nil,
     total: nil,
     kind: :entries,
-    action_on_phone: true
+    action_on_phone: true,
+    search_placeholder: nil
   )
     @i18n_namespace = i18n_namespace
     @filters = filters
@@ -58,6 +63,7 @@ class Resources::List::ToolbarComponent < ApplicationComponent
     @total = total
     @kind = KINDS.include?(kind) ? kind : :entries
     @action_on_phone = action_on_phone
+    @search_placeholder = search_placeholder
   end
 
   def render?
@@ -66,6 +72,12 @@ class Resources::List::ToolbarComponent < ApplicationComponent
 
   def search?
     @text_search_enabled && @i18n_namespace.present?
+  end
+
+  def search_placeholder
+    return unless SEARCHES.include?(@search_placeholder)
+
+    t("custom.list_toolbar.search_placeholder.#{@search_placeholder}")
   end
 
   def sorting?

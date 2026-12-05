@@ -431,7 +431,7 @@ describe "Vorhabenliste", type: :request do
       expect(document.at_css("main > h1 + .flex-layout.hide-on-mobile > .main-column > .resource-page--intro-text").text)
         .to include(I18n.t("custom.municipal_plans.index.intro_text"))
       expect(document.at_css(".list-toolbar--search input[name='search']")["placeholder"])
-        .to eq I18n.t("custom.list_toolbar.search_form.placeholder")
+        .to eq I18n.t("custom.list_toolbar.search_placeholder.plans")
     end
 
     it "shows only archived Vorhaben in the archive" do

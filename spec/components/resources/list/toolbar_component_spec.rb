@@ -49,6 +49,21 @@ describe Resources::List::ToolbarComponent, type: :component do
                                text: I18n.t("custom.list_toolbar.count.contributions", count: 6))
     end
 
+    it "names what the search searches, else it says only search" do
+      render_inline(described_class.new(i18n_namespace: "custom.proposals.index", text_search_enabled: true,
+                                        search_placeholder: :contributions))
+
+      field = page.find(".list-toolbar--search input[name='search']")
+      expect(field["placeholder"]).to eq I18n.t("custom.list_toolbar.search_placeholder.contributions")
+      expect(field["aria-label"]).to eq I18n.t("custom.list_toolbar.search_placeholder.contributions")
+
+      render_inline(described_class.new(i18n_namespace: "custom.proposals.index", text_search_enabled: true))
+
+      field = page.find(".list-toolbar--search input[name='search']")
+      expect(field["placeholder"]).to eq I18n.t("custom.list_toolbar.search_form.placeholder")
+      expect(field["aria-label"]).to eq I18n.t("custom.accessibility.search.search_input.aria-label")
+    end
+
     it "says how many entries of all the selection shows" do
       render_inline(described_class.new(count: 1, total: 6, kind: :offers))
 

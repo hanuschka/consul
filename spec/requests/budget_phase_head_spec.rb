@@ -43,4 +43,20 @@ describe "The head of a budget phase on the projekt page", type: :request do
     expect(response.body).to include("40,000 Euro")
     expect(response.body).not_to include("jumbo-budget budget-heading padding balloting")
   end
+
+  it "keeps the sections of the budget in the head, for editors only while no result is public" do
+    get page_path(page.slug, projekt_phase_id: projekt_phase.id)
+
+    expect(html).to have_no_css(".phase-head--subnav")
+    expect(html).to have_no_css(".projekt-phase-subnav")
+
+    login_as(create(:administrator).user)
+    get page_path(page.slug, projekt_phase_id: projekt_phase.id)
+    admin_html = Capybara.string(response.body)
+
+    expect(admin_html).to have_css(".phase-head > .phase-head--subnav > .projekt-phase-subnav.js-studio-hide-on-preview")
+    expect(admin_html).to have_css(".phase-head--subnav custom-tab[for='overview'].-active")
+    expect(admin_html).to have_css(".phase-head--subnav custom-tab[for='results'].js-studio-hide-on-preview")
+    expect(admin_html).to have_css(".projekt-phase-subnav", count: 1)
+  end
 end

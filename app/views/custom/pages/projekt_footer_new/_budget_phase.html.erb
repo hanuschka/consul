@@ -10,7 +10,9 @@
 <%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase %>
 
 <% if can?(:read_results, @budget) || can?(:read_stats, @budget) %>
-  <%= render Pages::Projekts::BudgetsSubnavComponent.new(@budget, @projekt_phase) %>
+  <% content_for :phase_head_subnav do %>
+    <%= render Pages::Projekts::BudgetsSubnavComponent.new(@budget, @projekt_phase) %>
+  <% end %>
 <% end %>
 
 <%# The button of the phase stands in the bar of the list while everybody may hand in. It

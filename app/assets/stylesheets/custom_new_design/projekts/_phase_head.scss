@@ -1,19 +1,28 @@
-// The head of the opened phase on a project page: a white card with name, who may take part
-// as a mark, on the right the button of the phase, below a time line from start to end with
-// the days left (form B, decided 05.12.2026, galerie/phasenseite). On a phone the card is
-// smaller (Tobias, 05.12.2026).
+// The head of the opened phase on a project page: a slim band light in the colour of the
+// client (Tobias, 05.12.2026: the white card was too bulky, about half as high). In one line
+// its name, who may take part as marks, a time line from start to end with the days left and
+// on the right the button of the phase. Where the phase has sections (overview, evaluation),
+// they stand at its lower edge (components/projekt_phase_subnav_component.scss).
 .custom-new-design {
-  // The colour of the client, darkened until it reads on white (sheet_layout.scss).
-  $phase-head-ink: var(--dt-brand-text, #004a83);
+  $phase-head-pad-y: 12px;
+  $phase-head-pad-x: 20px;
+  $phase-head-pad-y-phone: 10px;
+  $phase-head-pad-x-phone: 14px;
+  // Where the first section starts: its own padding brings its text in line with the name.
+  $phase-head-subnav-inset: 6px;
 
   .phase-head {
-    @include dt-card;
     margin-bottom: 20px;
-    padding: 22px 24px 20px;
+    padding: $phase-head-pad-y $phase-head-pad-x;
+    border: 1px solid $dt-band-line;
+    border-radius: $dt-card-radius;
+    background: linear-gradient(to right,
+                                color-mix(in srgb, var(--brand-color) 10%, white),
+                                color-mix(in srgb, var(--brand-color) 3%, white));
 
     @media (max-width: $small-tablet-viewport-start) {
       margin-bottom: 16px;
-      padding: 14px 16px;
+      padding: $phase-head-pad-y-phone $phase-head-pad-x-phone;
     }
   }
 
@@ -22,24 +31,30 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px 24px;
+    gap: 8px 24px;
   }
 
+  // Name, marks and what the phase adds stand side by side and break where they have to.
   .phase-head--text {
-    flex: 1 1 320px;
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
     min-width: 0;
   }
 
   .phase-head--title {
     margin: 0;
     font-family: $heading-font;
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.25;
+    color: $dt-ink;
     overflow-wrap: anywhere;
 
     @media (max-width: $small-tablet-viewport-start) {
-      font-size: 20px;
+      font-size: 19px;
     }
   }
 
@@ -47,43 +62,26 @@
   .phase-head--meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
+    gap: 6px;
 
     // The signs before time and restrictions come from custom/custom_pages.scss.
     > span {
       display: inline-flex;
       align-items: center;
-      min-height: 30px;
+      min-height: 26px;
       margin: 0;
-      padding: 4px 12px 4px 32px;
+      padding: 3px 10px 3px 28px;
       border-radius: 999px;
-      background: #eef0f2;
-      font-size: 14px;
+      background: #fff;
+      font-size: 13px;
       font-weight: 600;
       line-height: 1.3;
-      // $muted-text reaches only 4.3:1 on this grey.
       color: #374151;
 
       &::before {
         top: 50%;
-        left: 12px;
+        left: 10px;
         transform: translateY(-50%);
-      }
-    }
-
-    @media (max-width: $small-tablet-viewport-start) {
-      gap: 6px;
-      margin-top: 8px;
-
-      > span {
-        min-height: 26px;
-        padding: 3px 10px 3px 28px;
-        font-size: 13px;
-
-        &::before {
-          left: 10px;
-        }
       }
     }
   }
@@ -92,15 +90,88 @@
   .phase-head--details {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 20px;
-    margin: 10px 0 0;
-    font-size: 15px;
+    gap: 2px 16px;
+    margin: 0;
+    font-size: 14px;
     line-height: 1.4;
     color: $dt-ink;
   }
 
   .phase-head--step {
     font-weight: 600;
+  }
+
+  // The line takes the room between the name and the button; the days left stand beside it.
+  .phase-head--when {
+    display: flex;
+    flex: 1 1 320px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    min-width: 0;
+  }
+
+  .phase-head--timeline {
+    display: grid;
+    flex: 1 1 200px;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #374151;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      gap: 8px;
+      font-size: 12.5px;
+    }
+  }
+
+  .phase-head--date {
+    white-space: nowrap;
+  }
+
+  // The line with the part already gone in the colour of the client and a dot where the phase
+  // stands; --phase-progress comes from the component.
+  .phase-head--line {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px $dt-band-line;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: var(--phase-progress, 0%);
+      border-radius: inherit;
+      background: var(--brand-color);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: var(--phase-progress, 0%);
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border: 3px solid var(--brand-color);
+      border-radius: 50%;
+      background: #fff;
+    }
+  }
+
+  .phase-head--left {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: $dt-band-ink;
   }
 
   .phase-head--action {
@@ -121,70 +192,22 @@
     }
   }
 
-  .phase-head--when {
-    margin-top: 16px;
+  // The sections of the phase reach to the edges of the band; its round corners cut them.
+  .phase-head--subnav {
+    margin: 10px (-$phase-head-pad-x) (-$phase-head-pad-y);
+    padding: 0 $phase-head-subnav-inset;
+    border-top: 1px solid $dt-band-line;
+    border-radius: 0 0 ($dt-card-radius - 1px) ($dt-card-radius - 1px);
+    overflow: hidden;
 
     @media (max-width: $small-tablet-viewport-start) {
-      margin-top: 12px;
+      margin: 8px (-$phase-head-pad-x-phone) (-$phase-head-pad-y-phone);
+      padding: 0;
     }
   }
+}
 
-  .phase-head--timeline {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 12px;
-    font-size: 13.5px;
-    color: $dt-muted;
-
-    @media (max-width: $small-tablet-viewport-start) {
-      gap: 8px;
-      font-size: 12.5px;
-    }
-  }
-
-  .phase-head--date {
-    white-space: nowrap;
-  }
-
-  // The line with the part already gone in the colour of the client and a dot where the phase
-  // stands; --phase-progress comes from the component.
-  .phase-head--line {
-    position: relative;
-    height: 8px;
-    border-radius: 999px;
-    background: #e9edf1;
-
-    &::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: var(--phase-progress, 0%);
-      border-radius: inherit;
-      background: var(--brand-color);
-    }
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: var(--phase-progress, 0%);
-      width: 16px;
-      height: 16px;
-      transform: translate(-50%, -50%);
-      border: 3px solid var(--brand-color);
-      border-radius: 50%;
-      background: #fff;
-    }
-  }
-
-  .phase-head--left {
-    margin: 6px 0 0;
-    font-size: 13.5px;
-    font-weight: 700;
-    line-height: 1.4;
-    color: $phase-head-ink;
-  }
+// In the user view of the studio the sections only editors see go, and their line with them.
+body.-preview-mode .phase-head--subnav:has(> .js-studio-hide-on-preview) {
+  display: none;
 }

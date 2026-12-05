@@ -1,7 +1,9 @@
 <div class="projekt-footer--inner">
 <%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase %>
 
-<%= render ProjektPhaseSubnavComponent.new(@projekt_phase) %>
+<% content_for :phase_head_subnav do %>
+  <%= render ProjektPhaseSubnavComponent.new(@projekt_phase) %>
+<% end %>
 
 <% if params[:section].in?(%w[evaluation ai_evaluation]) %>
   <%= render "custom/pages/projekt_footer_new/footer_evaluation_dispatch" %>

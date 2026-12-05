@@ -12,6 +12,21 @@
       <% end %>
     </div>
 
+    <% if timeline? %>
+      <%# The line shows where the phase stands; the text beside it says it in words. %>
+      <div class="phase-head--when">
+        <div class="phase-head--timeline" aria-hidden="true">
+          <span class="phase-head--date"><%= start_label %></span>
+          <span class="phase-head--line" style="--phase-progress: <%= progress %>%;"></span>
+          <span class="phase-head--date"><%= end_label %></span>
+        </div>
+        <p class="phase-head--left">
+          <%= helpers.format_date_range(start_date, end_date) %>
+          <span class="show-for-sr"><%= t("custom.projekt_phases.head.range", start: start_label, end: end_label) %></span>
+        </p>
+      </div>
+    <% end %>
+
     <% if action? %>
       <div class="<%= action_classes %>">
         <%= action %>
@@ -19,18 +34,9 @@
     <% end %>
   </div>
 
-  <% if timeline? %>
-    <%# The line shows where the phase stands; the text below says it in words. %>
-    <div class="phase-head--when">
-      <div class="phase-head--timeline" aria-hidden="true">
-        <span class="phase-head--date"><%= start_label %></span>
-        <span class="phase-head--line" style="--phase-progress: <%= progress %>%;"></span>
-        <span class="phase-head--date"><%= end_label %></span>
-      </div>
-      <p class="phase-head--left">
-        <%= helpers.format_date_range(start_date, end_date) %>
-        <span class="show-for-sr"><%= t("custom.projekt_phases.head.range", start: start_label, end: end_label) %></span>
-      </p>
+  <% if subnav? %>
+    <div class="phase-head--subnav">
+      <%= subnav %>
     </div>
   <% end %>
 </div>

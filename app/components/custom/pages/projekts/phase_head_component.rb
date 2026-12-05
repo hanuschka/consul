@@ -1,12 +1,14 @@
 class Pages::Projekts::PhaseHeadComponent < ApplicationComponent
   renders_one :action
   renders_one :details
+  renders_one :subnav
   attr_reader :phase
 
-  # The head of the opened phase on a project page, a white card (form B, decided 05.12.2026,
-  # galerie/phasenseite): its name, who may take part, on the right the button of the phase,
-  # and below a time line from start to end with the days left. A phase without both dates
-  # tells its time beside who may take part.
+  # The head of the opened phase on a project page, a slim band light in the colour of the
+  # client (Tobias, 05.12.2026: the white card was too bulky): in one line its name, who may
+  # take part, a time line from start to end with the days left and on the right the button
+  # of the phase; below it the sections of the phase (overview, evaluation) where it has them.
+  # A phase without both dates tells its time beside who may take part.
   def initialize(phase)
     @phase = phase
   end

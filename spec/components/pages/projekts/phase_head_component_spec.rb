@@ -15,6 +15,17 @@ describe Pages::Projekts::PhaseHeadComponent, type: :component do
     expect(page).to have_css(".phase-head--left", text: I18n.l(phase.start_date.to_date, format: :date_only))
     expect(page).to have_no_css(".phase-head--details")
     expect(page).to have_no_css(".phase-head--action")
+    expect(page).to have_no_css(".phase-head--subnav")
+  end
+
+  it "keeps name, time line and button in one line and the sections of the phase below them" do
+    render_inline(described_class.new(phase)) do |head|
+      head.with_action { "Button" }
+      head.with_subnav { "<nav class='sections'>Overview</nav>".html_safe }
+    end
+
+    expect(page).to have_css(".phase-head--row > .phase-head--text + .phase-head--when + .phase-head--action")
+    expect(page).to have_css(".phase-head > .phase-head--row + .phase-head--subnav nav.sections", text: "Overview")
   end
 
   it "puts the dot at the start before the phase begins and at the end after it is over" do

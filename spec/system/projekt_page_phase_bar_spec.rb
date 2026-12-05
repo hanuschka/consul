@@ -80,6 +80,26 @@ describe "The phase bar of a projekt page", type: :system do
     expect(page).to have_css("#footer-content .phase-head", count: 1)
   end
 
+  it "keeps the sections of a phase in its head and opens them from there" do
+    visit page_path(projekt.page.slug, projekt_phase_id: proposal_phase.id)
+
+    expect(page).to have_css("#footer-content .phase-head h2", text: "Ideas")
+    expect(page).to have_no_css("#footer-content .projekt-phase-subnav")
+
+    login_as(create(:administrator).user)
+    visit page_path(projekt.page.slug, projekt_phase_id: proposal_phase.id)
+
+    expect(page).to have_css("#footer-content .phase-head--subnav custom-tab[for='overview']")
+    expect(page).to have_css("#footer-content .projekt-phase-subnav", count: 1)
+
+    find("#footer-content .phase-head--subnav custom-tab[for='evaluation']").click
+
+    expect(page).to have_css("#footer-content .phase-head--subnav custom-tab[for='evaluation'].-active")
+    expect(page).to have_css("#footer-content .phase-head h2", text: "Ideas")
+    expect(page).to have_css("#footer-content .phase-head", count: 1)
+    expect(page).to have_no_css("#footer-content .list-toolbar")
+  end
+
   it "moves between the tabs with the arrow keys and opens a tab with the space bar" do
     visit page_path(projekt.page.slug)
     ids = tab_ids

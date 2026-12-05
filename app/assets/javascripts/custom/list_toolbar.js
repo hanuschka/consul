@@ -167,7 +167,7 @@
     focusAfterChip: function(head, index) {
       window.setTimeout(function() {
         var chips = head.querySelectorAll(".js-list-filter-chip");
-        var target = chips[Math.min(index, chips.length - 1)] || head.querySelector(".list-toolbar--under");
+        var target = chips[Math.min(index, chips.length - 1)] || head.querySelector(".list-toolbar--meta");
 
         if (!target || !target.isConnected) {
           return;
@@ -332,15 +332,15 @@
     // visitor stood at: the number of entries and the start of the list come into view,
     // below the bar that stays.
     showResult: function(head) {
-      var under = head && head.querySelector(".list-toolbar--under");
+      var meta = head && head.querySelector(".list-toolbar--meta");
 
-      if (!under) {
+      if (!meta) {
         return;
       }
 
       var menu = parseFloat(window.getComputedStyle(document.body).getPropertyValue("--dt-menu-height")) || 0;
       var offset = menu + this.stuckHeight(head);
-      var top = under.getBoundingClientRect().top;
+      var top = meta.getBoundingClientRect().top;
 
       if (top >= offset && top < window.innerHeight / 2) {
         return;

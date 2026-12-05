@@ -39,13 +39,13 @@ describe Resources::List::ToolbarComponent, type: :component do
   end
 
   describe "the bar" do
-    it "is one card with the search and the controls, the number of entries below it" do
+    it "is one card with the search, the number of entries beside it and the controls" do
       render_inline(described_class.new(i18n_namespace: "custom.proposals.index", text_search_enabled: true,
                                         count: 6, kind: :contributions))
 
       expect(page).to have_css(".list-head.js-list-head > .list-toolbar .list-toolbar--search[role='search']")
       expect(page).to have_css(".list-head > .list-toolbar .list-toolbar--controls .js-resource-list-switch-view-button")
-      expect(page).to have_css(".list-head > .list-toolbar + .list-toolbar--under .list-toolbar--count",
+      expect(page).to have_css(".list-head > .list-toolbar > .list-toolbar--main + .list-toolbar--meta .list-toolbar--count",
                                text: I18n.t("custom.list_toolbar.count.contributions", count: 6))
     end
 

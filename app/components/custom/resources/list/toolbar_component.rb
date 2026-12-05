@@ -2,8 +2,9 @@
 
 # The head of a list (decided 04.12.2026, galerie/phasenseite): one bar as a card with the
 # search, the sorting, the switch of the map, the switch of the view and the button that
-# creates an entry. Below it the number of entries and the chosen filters. The bar stays in
-# view while the list scrolls; on a phone only the search and the button "Filter" stay.
+# creates an entry, in the line of the search the number of entries and the chosen filters
+# (05.12.2026). The bar stays in view while the list scrolls; on a phone only the search and
+# the button "Filter" stay, the number and the filters stand in a line below.
 #
 # Inside the list (Resources::List::BaseComponent#with_toolbar), or on its own above a map
 # and the columns of a page. On its own it reads the view of the list itself (view_cookie:,

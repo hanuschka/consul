@@ -34,7 +34,7 @@ describe "Toolbar of a list on a narrow phone", type: :system do
     expect(sideways_overflow).to be <= 0
   end
 
-  it "puts the sorting below the search and the number of entries below the sorting" do
+  it "puts the number of entries below the search and the sorting below the number" do
     page.driver.browser.manage.window.resize_to(390, 800)
 
     visit municipal_plans_path
@@ -45,7 +45,7 @@ describe "Toolbar of a list on a narrow phone", type: :system do
     sorting = box(".list-toolbar--controls")
     count = box(".list-toolbar--count")
 
-    expect(sorting[0]).to be >= search[1]
-    expect(count[0]).to be >= sorting[1] - 1
+    expect(count[0]).to be >= search[1]
+    expect(sorting[0]).to be >= count[1] - 1
   end
 end

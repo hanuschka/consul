@@ -67,7 +67,7 @@ describe "Head of a list", type: :system do
 
     expect(page).to have_css(".list-toolbar--count", text: count_text(2))
     expect(page).to have_no_css(".js-list-filter-chip")
-    expect(page.evaluate_script("document.activeElement.classList.contains('list-toolbar--under')")).to be true
+    expect(page.evaluate_script("document.activeElement.classList.contains('list-toolbar--meta')")).to be true
   end
 
   it "keeps the bar below the menu while the list scrolls" do

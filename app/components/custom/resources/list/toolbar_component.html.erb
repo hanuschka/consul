@@ -27,6 +27,22 @@
       </button>
     </div>
 
+    <%# In the line of the search: the number of entries and the chosen filters, written by
+        App.ListToolbar from the filter box of the page. On a phone a line of its own below. %>
+    <div class="list-toolbar--meta">
+      <% if count_text %>
+        <p class="list-toolbar--count"><%= count_text %></p>
+      <% end %>
+
+      <ul class="list-toolbar--chips js-list-filter-chips" hidden
+          aria-label="<%= t("custom.list_toolbar.chosen_filters") %>"
+          data-remove-label="<%= t("custom.list_toolbar.remove_filter", name: "{name}") %>"></ul>
+
+      <button type="button" class="list-toolbar--reset js-list-filter-reset" hidden>
+        <%= t("custom.list_toolbar.reset_filters") %>
+      </button>
+    </div>
+
     <% if controls? %>
       <% if search? %>
         <span class="list-toolbar--separator" aria-hidden="true"></span>
@@ -89,20 +105,5 @@
         <%= action %>
       </div>
     <% end %>
-  </div>
-
-  <%# The chosen filters are written here by App.ListToolbar, from the filter box of the page. %>
-  <div class="list-toolbar--under">
-    <% if count_text %>
-      <p class="list-toolbar--count"><%= count_text %></p>
-    <% end %>
-
-    <ul class="list-toolbar--chips js-list-filter-chips" hidden
-        aria-label="<%= t("custom.list_toolbar.chosen_filters") %>"
-        data-remove-label="<%= t("custom.list_toolbar.remove_filter", name: "{name}") %>"></ul>
-
-    <button type="button" class="list-toolbar--reset js-list-filter-reset" hidden>
-      <%= t("custom.list_toolbar.reset_filters") %>
-    </button>
   </div>
 <% end %>

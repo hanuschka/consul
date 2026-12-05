@@ -1,8 +1,8 @@
 // The head of a list (Resources::List::ToolbarComponent): one bar as a card with search,
 // sorting, the switch of the map, the switch of the view and the button that creates an
-// entry; below it the number of entries and the chosen filters. The bar stays in view
-// while the list scrolls. On a phone only search and "Filter" stay, sorting and the
-// switches stand in the line below.
+// entry; in the line of the search the number of entries and the chosen filters. The bar
+// stays in view while the list scrolls. On a phone only search and "Filter" stay, the number
+// with the filters and then sorting and the switches stand in lines below.
 // Decision and measures: product-management/consul/design/galerie/phasenseite.
 $list-toolbar-control: 44px;
 $list-toolbar-separator: #e3e6ea;
@@ -52,6 +52,7 @@ body.custom-new-design {
     display: flex;
     align-items: center;
     gap: 4px;
+    margin-bottom: 16px;
     padding: 6px;
   }
 
@@ -285,36 +286,46 @@ body.custom-new-design {
     }
   }
 
-  .list-toolbar--under {
+  // In the line of the search, right of the field. Many chosen filters scroll sideways
+  // instead of making the bar taller; the search keeps at least its 180px.
+  .list-toolbar--meta {
     display: flex;
-    flex-wrap: wrap;
+    flex: 0 1 auto;
     align-items: center;
     gap: 8px;
-    min-height: 24px;
-    margin: 10px 2px 16px;
+    min-width: 0;
+    max-width: 60%;
+    padding: 0 8px 0 4px;
     font-size: 14.5px;
     color: $dt-ink;
+    white-space: nowrap;
   }
 
   // A list without a number of entries and without chosen filters.
-  .list-toolbar--under:not(:has(> :not([hidden]))) {
+  .list-toolbar--meta:not(:has(> :not([hidden]))) {
     display: none;
   }
 
   .list-toolbar--count {
-    margin: 0 4px 0 0;
+    flex: none;
+    margin: 0;
     font-size: inherit;
     font-weight: 600;
   }
 
   .list-toolbar--chips {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
     min-width: 0;
     margin: 0;
-    padding: 0;
+    padding: 2px;
     list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
     &[hidden] {
       display: none;
@@ -322,7 +333,7 @@ body.custom-new-design {
 
     li {
       display: flex;
-      min-width: 0;
+      flex: none;
       margin: 0;
       padding: 0;
     }
@@ -360,6 +371,7 @@ body.custom-new-design {
   }
 
   .list-toolbar--reset {
+    flex: none;
     min-height: 34px;
     margin: 0;
     padding: 4px 6px;
@@ -390,12 +402,14 @@ body.custom-new-design {
       z-index: 5000;
     }
 
+    // High enough for the popup card of an entry with its picture (Tobias, 05.12.2026).
     .map_location.map:not(.expanded) {
-      height: 380px;
+      height: 550px;
       min-height: 0;
 
+      // The card with its picture fits here too.
       @media (max-width: $mobile-viewport-start) {
-        height: 240px;
+        height: 400px;
       }
     }
   }
@@ -455,7 +469,7 @@ body.custom-new-design {
       display: flex;
       align-items: center;
       gap: 2px;
-      margin: 8px 0 0;
+      margin: 8px 0 12px;
 
       > .resources-list--filter {
         margin-right: auto;
@@ -471,8 +485,18 @@ body.custom-new-design {
       max-width: 230px;
     }
 
-    .list-toolbar--under {
-      margin: 4px 2px 12px;
+    // Below the search, as a line of its own: here the chosen filters wrap.
+    .list-toolbar--meta {
+      flex-wrap: wrap;
+      max-width: none;
+      margin: 10px 2px 0;
+      padding: 0;
+      white-space: normal;
+    }
+
+    .list-toolbar--chips {
+      flex-wrap: wrap;
+      overflow: visible;
     }
 
     // The fixed bar at the bottom: the button over the whole width, what it has to say above it.

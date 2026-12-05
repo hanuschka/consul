@@ -9,21 +9,25 @@
 <% else %>
   <div class="flex-layout flex-layout-reverse-on-mobile">
     <div class="main-column">
-      <% if extended_feature?("polls.intro_text_for_polls") %>
+      <%# One block for the editors per phase, its introduction at the top (Tobias, 05.12.2026:
+          "einer oben reicht"). A text written here before stays. %>
+      <% if extended_feature?("polls.intro_text_for_polls") && custom_block_text?("polls_welcome") %>
         <%= render_custom_block "polls_welcome" %>
       <% end %>
 
       <%= render Resources::List::BaseComponent.new(
         empty: { kind: :polls, projekt_phase: @projekt_phase }
       ) do |c| %>
+        <%# A phase holds one poll: no number and no switch of the view (Tobias, 05.12.2026),
+            the sorting only where an older phase holds several. %>
         <% c.with_toolbar(
           i18n_namespace: "custom.polls.index",
-          filters: @valid_orders,
+          filters: (@valid_orders if @polls.total_count > 1),
           current_filter: @current_filter,
           param: "order",
           remote_url: projekt_footer_phase_filter_url(@projekt_phase),
           in_projekt_footer_tab: true,
-          count: @polls.total_count,
+          hide_view_mode_button: true,
           kind: :polls
         ) %>
 

@@ -10,6 +10,7 @@
   var SHEET_OPEN = "-open";
   var PAGE_LOCK = "-list-filter-sheet-open";
   var STUCK_GAP = 8;
+  var STUCK = "-stuck";
   var BOX_ID = "list-filter-box";
 
   App.ListToolbar = {
@@ -19,6 +20,7 @@
     // The list came anew while the sheet was open.
     changedInSheet: false,
     chipFocus: null,
+    stuckFrame: null,
 
     initialize: function() {
       if (!this.initialized) {
@@ -38,6 +40,9 @@
         } else if (this.phone.addListener) {
           this.phone.addListener(this.refresh.bind(this));
         }
+
+        window.addEventListener("scroll", this.markStuckSoon.bind(this), { passive: true });
+        window.addEventListener("resize", this.markStuckSoon.bind(this));
 
         this.initialized = true;
       }
@@ -65,8 +70,31 @@
         this.dropSheet();
       }
 
+      this.markStuck();
+
       // A bar at the bottom of a phone that came with a phase tab.
       App.MobileFixedBottomActionComponentCustom.initialize();
+    },
+
+    markStuckSoon: function() {
+      if (!this.stuckFrame) {
+        this.stuckFrame = window.requestAnimationFrame(this.markStuck.bind(this));
+      }
+    },
+
+    // Marks the heads whose bar has reached the place where it stays in view: a bar that
+    // hangs on the head of a phase is a card of its own from there on (_phase_head.scss).
+    markStuck: function() {
+      var self = this;
+
+      this.stuckFrame = null;
+
+      document.querySelectorAll(".js-list-head").forEach(function(head) {
+        var bar = self.stickyBar(head);
+        var place = bar ? parseFloat(window.getComputedStyle(bar).top) : NaN;
+
+        head.classList.toggle(STUCK, !isNaN(place) && bar.getBoundingClientRect().top <= place + 0.5);
+      });
     },
 
     // The filter box that belongs to the list of this head: in the columns the head stands
@@ -472,15 +500,18 @@
       });
     },
 
-    // How much of the window the bar takes below the menu while it stays in view.
-    stuckHeight: function(head) {
+    // The part of the head that stays in view, if any: on a phone search and "Filter" only.
+    stickyBar: function(head) {
       var bar = head.querySelector(this.phone && this.phone.matches ? ".list-toolbar--main" : ".list-toolbar");
 
-      if (!bar || window.getComputedStyle(bar).position !== "sticky") {
-        return 0;
-      }
+      return bar && window.getComputedStyle(bar).position === "sticky" ? bar : null;
+    },
 
-      return bar.offsetHeight + STUCK_GAP;
+    // How much of the window the bar takes below the menu while it stays in view.
+    stuckHeight: function(head) {
+      var bar = this.stickyBar(head);
+
+      return bar ? bar.offsetHeight + STUCK_GAP : 0;
     }
   };
 }).call(this);

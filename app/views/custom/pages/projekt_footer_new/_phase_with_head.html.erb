@@ -1,8 +1,13 @@
-<%# The opened phase of a project page: its head, its content, its closing block. The phase's own
-    view hands its button to the head through content_for(:phase_head_action), a line of its own
+<%# The opened phase of a project page: its introduction, its head, its content, its closing
+    block. The introduction stands right below the phase bar, above the head (Tobias,
+    05.12.2026): the head and the bar of a list below it are one card. The phase's own view
+    hands its button to the head through content_for(:phase_head_action), a line of its own
     through content_for(:phase_head_details), its sections through
-    content_for(:phase_head_subnav). %>
-<% phase_content = render "pages/projekt_footer_new/#{projekt_phase.name}" %>
+    content_for(:phase_head_subnav). Views shared with the old design carry the introduction
+    themselves and leave it out here (intro_above_head). %>
+<% phase_content = render "pages/projekt_footer_new/#{projekt_phase.name}", intro_above_head: true %>
+
+<%= render "pages/projekt_footer/partials/phase_intro", projekt_phase: projekt_phase %>
 
 <%= render Pages::Projekts::PhaseHeadComponent.new(projekt_phase) do |head| %>
   <%# A phase with one section only hands over nothing but blanks. %>

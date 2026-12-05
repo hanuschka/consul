@@ -24,14 +24,15 @@ describe Pages::Projekts::PhaseHeadComponent, type: :component do
     expect(page).to have_no_css(".phase-head--row h2")
   end
 
-  it "keeps marks, time line and button in one line and the sections of the phase below them" do
+  it "keeps the sections of the phase before the line with marks, time line and button" do
     render_inline(described_class.new(phase)) do |head|
       head.with_action { "Button" }
       head.with_subnav { "<nav class='sections'>Overview</nav>".html_safe }
     end
 
+    expect(page).to have_css(".phase-head > .phase-head--subnav + .phase-head--row")
+    expect(page).to have_css(".phase-head--subnav nav.sections", text: "Overview")
     expect(page).to have_css(".phase-head--row > .phase-head--text + .phase-head--when + .phase-head--action")
-    expect(page).to have_css(".phase-head > .phase-head--row + .phase-head--subnav nav.sections", text: "Overview")
   end
 
   it "puts the dot at the start before the phase begins and at the end after it is over" do

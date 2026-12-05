@@ -1,6 +1,6 @@
 .custom-new-design {
-  // The sections of a phase (overview, evaluation) stand at the lower edge of the head of the
-  // phase (_phase_head.scss): no line of their own, the opened one underlined.
+  // The sections of a phase (overview, evaluation) stand in the head of the phase, on the
+  // left or above its line (_phase_head.scss): no line of their own, the opened one underlined.
   .projekt-phase-subnav {
     $subnav-item-padding: 10px 14px;
     $subnav-item-size: 14px;

@@ -100,6 +100,43 @@ describe "The phase bar of a projekt page", type: :system do
     expect(page).to have_no_css("#footer-content .list-toolbar")
   end
 
+  def joint
+    page.evaluate_script(<<~JS)
+      (function() {
+        var head = document.querySelector("#footer-content .phase-head");
+        var bar = document.querySelector("#footer-content .list-toolbar");
+        var gap = bar ? Math.round(bar.getBoundingClientRect().top - head.getBoundingClientRect().bottom) : null;
+
+        return [window.getComputedStyle(head).marginBottom, gap, bar && window.getComputedStyle(bar).borderTopLeftRadius];
+      })()
+    JS
+  end
+
+  it "hangs the bar of the list on the head of the phase: one card, until the bar stays in view" do
+    visit page_path(projekt.page.slug, projekt_phase_id: proposal_phase.id)
+
+    expect(page).to have_css("#footer-content .phase-head + .projekt-footer--inner > .list-head:first-child")
+    expect(joint).to eq ["0px", 0, "0px"]
+    expect(page).to have_no_css(".js-list-head.-stuck")
+
+    page.execute_script("document.body.style.paddingBottom = '3000px'; window.scrollTo(0, document.body.scrollHeight);")
+
+    expect(page).to have_css(".js-list-head.-stuck")
+    expect(joint.last).to eq "14px"
+
+    page.execute_script("window.scrollTo(0, 0);")
+
+    expect(page).to have_no_css(".js-list-head.-stuck")
+    expect(joint.last).to eq "0px"
+  end
+
+  it "leaves the head of a phase without a list a band of its own" do
+    visit page_path(projekt.page.slug, projekt_phase_id: comment_phase.id)
+
+    expect(page).to have_css("#footer-content .phase-head")
+    expect(joint).to eq ["20px", nil, nil]
+  end
+
   it "moves between the tabs with the arrow keys and opens a tab with the space bar" do
     visit page_path(projekt.page.slug)
     ids = tab_ids

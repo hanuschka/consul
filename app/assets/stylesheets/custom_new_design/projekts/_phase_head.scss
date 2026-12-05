@@ -1,37 +1,56 @@
 // The head of the opened phase on a project page: a slim band light in the colour of the
-// client (Tobias, 05.12.2026: the white card was too bulky, about half as high). In one line
-// who may take part as marks, a time line from start to end with the days left and on the
-// right the button of the phase. Where the phase has sections (overview, evaluation), they
-// stand at its lower edge (components/projekt_phase_subnav_component.scss).
+// client (Tobias, 05.12.2026: the white card was too bulky, about half as high). On the left
+// the sections of the phase where it has them (overview, evaluation:
+// components/projekt_phase_subnav_component.scss), then in one line who may take part as
+// marks, a time line from start to end with the days left and on the right the button of the
+// phase. The bar of a list right below the head hangs on it: one card, the band on top, the
+// search below (Tobias, 05.12.2026; design/galerie/phasenseite/runde3-kopf-suchleiste.html).
 .custom-new-design {
   $phase-head-pad-y: 12px;
   $phase-head-pad-x: 20px;
   $phase-head-pad-y-phone: 10px;
   $phase-head-pad-x-phone: 14px;
-  // Where the first section starts: its own padding brings its text in line with the marks.
-  $phase-head-subnav-inset: 6px;
+  // The padding of a section: its text stands in line with the marks.
+  $phase-head-tab-pad: 14px;
+  // Up to this width the sections stand above the line, not beside it.
+  $phase-head-stacked: 970px;
 
   .phase-head {
+    display: flex;
+    column-gap: 24px;
     margin-bottom: 20px;
-    padding: $phase-head-pad-y $phase-head-pad-x;
+    padding: 0 $phase-head-pad-x;
     border: 1px solid $dt-band-line;
     border-radius: $dt-card-radius;
     background: linear-gradient(to right,
                                 color-mix(in srgb, var(--brand-color) 10%, white),
                                 color-mix(in srgb, var(--brand-color) 3%, white));
+    // The round corners cut the sections.
+    overflow: hidden;
+
+    @media (max-width: $phase-head-stacked) {
+      flex-direction: column;
+    }
 
     @media (max-width: $small-tablet-viewport-start) {
       margin-bottom: 16px;
-      padding: $phase-head-pad-y-phone $phase-head-pad-x-phone;
+      padding: 0 $phase-head-pad-x-phone;
     }
   }
 
   .phase-head--row {
     display: flex;
+    flex: 1 1 auto;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px 24px;
+    min-width: 0;
+    padding: $phase-head-pad-y 0;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      padding: $phase-head-pad-y-phone 0;
+    }
   }
 
   // Marks and what the phase adds stand side by side and break where they have to. The name
@@ -88,7 +107,7 @@
     font-weight: 600;
   }
 
-  // The line takes the room between the name and the button; the days left stand beside it.
+  // The line takes the room between the marks and the button; the days left stand beside it.
   .phase-head--when {
     display: flex;
     flex: 1 1 320px;
@@ -179,22 +198,70 @@
     }
   }
 
-  // The sections of the phase reach to the edges of the band; its round corners cut them.
+  // The sections of the phase: on the left over the whole height of the band, the opened one
+  // underlined at its lower edge. Many sections are swiped sideways.
   .phase-head--subnav {
-    margin: 10px (-$phase-head-pad-x) (-$phase-head-pad-y);
-    padding: 0 $phase-head-subnav-inset;
-    border-top: 1px solid $dt-band-line;
-    border-radius: 0 0 ($dt-card-radius - 1px) ($dt-card-radius - 1px);
-    overflow: hidden;
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 50%;
+    margin-left: -$phase-head-tab-pad;
+
+    .projekt-phase-subnav,
+    .projekt-phase-subnav--items > * {
+      display: flex;
+      min-width: 0;
+    }
+
+    .projekt-phase-subnav custom-tab,
+    .projekt-phase-subnav .projekt-phase-subnav-item.-disabled {
+      min-height: 44px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    // Above the line, from edge to edge of the band.
+    @media (max-width: $phase-head-stacked) {
+      max-width: none;
+      margin: 0 (-$phase-head-pad-x);
+      padding: 0 ($phase-head-pad-x - $phase-head-tab-pad);
+      border-bottom: 1px solid $dt-band-line;
+    }
 
     @media (max-width: $small-tablet-viewport-start) {
-      margin: 8px (-$phase-head-pad-x-phone) (-$phase-head-pad-y-phone);
+      margin: 0 (-$phase-head-pad-x-phone);
       padding: 0;
+    }
+  }
+
+  // The bar of a list right below the head hangs on it: the band takes the line and the
+  // shadow of the card, the bar goes without its upper edge. While the bar stays in view
+  // (App.ListToolbar marks its head with -stuck), it is a card of its own again.
+  $phase-head-list: "+ .projekt-footer--inner > .list-head:first-child:not(.-without-search)";
+
+  .phase-head:has(#{$phase-head-list}) {
+    margin-bottom: 0;
+    border-color: $dt-card-line $dt-card-line $dt-band-line;
+    border-radius: $dt-card-radius $dt-card-radius 0 0;
+    box-shadow: $dt-card-shadow;
+  }
+
+  .phase-head #{$phase-head-list}:not(.-stuck) {
+    .list-toolbar,
+    .list-toolbar--main {
+      border-top-color: transparent;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+
+      // No strip of the page between band and bar.
+      &::before {
+        content: none;
+      }
     }
   }
 }
 
-// In the user view of the studio the sections only editors see go, and their line with them.
+// In the user view of the studio the sections only editors see go.
 body.-preview-mode .phase-head--subnav:has(> .js-studio-hide-on-preview) {
   display: none;
 }

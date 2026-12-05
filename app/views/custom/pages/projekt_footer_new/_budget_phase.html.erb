@@ -7,7 +7,6 @@
                                                       investment_ids: @investment_ids) %>
 <% end %>
 
-<%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase %>
 
 <% if can?(:read_results, @budget) || can?(:read_stats, @budget) %>
   <% content_for :phase_head_subnav do %>

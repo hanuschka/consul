@@ -1,5 +1,5 @@
 <div class="projekt-footer--inner">
-<%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase %>
+<%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase unless local_assigns[:intro_above_head] %>
 
 <div class="flex-layout">
   <div class="main-column">

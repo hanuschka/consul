@@ -3,6 +3,12 @@
       screen readers only. %>
   <h2 class="phase-head--title show-for-sr"><%= phase.title %></h2>
 
+  <% if subnav? %>
+    <div class="phase-head--subnav">
+      <%= subnav %>
+    </div>
+  <% end %>
+
   <div class="phase-head--row">
     <% if meta? || details? %>
       <div class="phase-head--text">
@@ -38,10 +44,4 @@
       </div>
     <% end %>
   </div>
-
-  <% if subnav? %>
-    <div class="phase-head--subnav">
-      <%= subnav %>
-    </div>
-  <% end %>
 </div>

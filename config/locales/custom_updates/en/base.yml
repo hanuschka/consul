@@ -9,7 +9,7 @@ en:
         author: Author
     content_blocks:
       admin_empty_hint_title: "Empty content block"
-      admin_empty_hint: "Only you (admins & managers) see this notice. Hover over the block and click the toolbar to add content — the block stays hidden from visitors until it has content."
+      admin_empty_hint: "Only visible to admins and managers. Visitors see the block once it has content."
     account:
       settings:
         email_digest: Receive a summary of proposal notifications
@@ -271,7 +271,7 @@ en:
       sidebar:
         information:
           title: Information
-          admin_empty_hint: "You can add extra information or notes here. This block is only shown when it contains content."
+          admin_empty_hint: "Room for further information. Shown once the block has content."
         users:
           title: Users
           sign_in: Sign in

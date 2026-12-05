@@ -10,7 +10,7 @@ de:
         author: Autor
     content_blocks:
       admin_empty_hint_title: "Leerer Inhaltsblock"
-      admin_empty_hint: "Nur Sie (Admins & Manager*innen) sehen diesen Hinweis. Bewegen Sie den Mauszeiger über den Block und klicken Sie auf die Symbolleiste, um Inhalte hinzuzufügen — der Block bleibt für Besucher*innen verborgen, bis er Inhalt enthält."
+      admin_empty_hint: "Nur für Admins und Manager*innen sichtbar. Besucher*innen sehen den Block erst, wenn er Inhalt hat."
     account:
       settings:
         email_digest: E-Mail-Erinnerung bei ungelesenen Benachrichtigungen
@@ -284,7 +284,7 @@ de:
       sidebar:
         information:
           title: Information
-          admin_empty_hint: "Hier können zusätzliche Informationen oder Hinweise eingegeben werden. Dieser Block wird nur angezeigt, wenn er Inhalt enthält."
+          admin_empty_hint: "Platz für weitere Informationen. Sichtbar, sobald der Block Inhalt hat."
         users:
           title: Nutzer*innen
           sign_in: Jetzt anmelden

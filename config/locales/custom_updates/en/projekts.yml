@@ -191,7 +191,7 @@ en:
             notify_reviewers: Notify reviewers
           projekt_information:
             title: Project information
-            admin_empty_hint: "You can add extra project info here, e.g. contacts. This block is only shown when it contains content."
+            admin_empty_hint: "Room for project info such as contacts. Shown once the block has content."
           map:
             title: Map
           navigator:

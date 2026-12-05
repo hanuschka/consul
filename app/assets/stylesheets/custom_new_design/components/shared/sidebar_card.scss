@@ -310,23 +310,20 @@ $brand-tint-24: color-mix(in srgb, var(--brand-color) 24%, transparent);
 // on the editable content body). This avoids reliance on `:has()` which fails
 // after `Crud.syncDomFromServer` replaces the `.custom-content-block-body`
 // wrapper with raw body HTML.
+// Same look as the hint of an empty content block (_content_block_empty_hint.scss),
+// and like it without outer margin: the padding of the card is the space around it.
 .sidebar-card--admin-empty-hint {
   display: none;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  background: rgba(0, 0, 0, 0.025);
-  border: 1px dashed rgba(0, 0, 0, 0.18);
+  margin: 0;
+  padding: 7px 12px;
+  background: rgba(0, 0, 0, 0.02);
+  border: 1px dashed rgba(0, 0, 0, 0.2);
   border-radius: 8px;
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(0, 0, 0, 0.62);
   font-size: 13px;
-  line-height: 1.4;
-
-  @media (max-width: $mobile-viewport-start) {
-    font-size: 12.5px;
-    padding: 8px 10px;
-  }
+  line-height: 1.45;
 }
 
 .sidebar-card.is-content-empty .sidebar-card--admin-empty-hint {
@@ -357,9 +354,11 @@ $brand-tint-24: color-mix(in srgb, var(--brand-color) 24%, transparent);
 
 .sidebar-card--admin-empty-hint-icon {
   flex-shrink: 0;
-  margin-top: 2px;
+  width: 16px;
+  color: rgba(0, 0, 0, 0.5);
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.45);
+  line-height: 19px; // one line of the text (13px * 1.45)
+  text-align: center;
 }
 
 // Tag-Chips im Sidebar-Card-Kontext: zugewiesene Tags in Brand-Color,

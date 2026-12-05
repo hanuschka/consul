@@ -189,7 +189,7 @@ de:
             notify_reviewers: Prüfer benachrichtigen
           projekt_information:
             title: Projektinformation
-            admin_empty_hint: "Hier können zusätzliche Projektinfos eingegeben werden wie z.B. Kontakte. Dieser Block wird nur angezeigt, wenn er Inhalt enthält."
+            admin_empty_hint: "Platz für Projektinfos wie Kontakte. Sichtbar, sobald der Block Inhalt hat."
           map:
             title: Karte
           navigator:

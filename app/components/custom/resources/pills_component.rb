@@ -35,8 +35,11 @@ class Resources::PillsComponent < ApplicationComponent
 
   attr_reader :resource
 
-  def initialize(resource:)
+  # status: false leaves the status of a budget investment away (a list where all stand at
+  # the same step); the sentiment stays.
+  def initialize(resource:, status: true)
     @resource = resource
+    @status = status
   end
 
   def render?
@@ -58,6 +61,12 @@ class Resources::PillsComponent < ApplicationComponent
                  [updated_pill("custom.municipal_plans.index.updated_on", resource.display_updated_on)]
                else [sentiment_pill]
                end.compact
+  end
+
+  # Where the review of a budget investment stands (:winner, :feasible, ...), nil for none.
+  # A list asks it of all its entries to see whether the pill tells them apart.
+  def budget_status_key
+    budget_status if resource.is_a?(Budget::Investment)
   end
 
   def text(pill)
@@ -87,6 +96,8 @@ class Resources::PillsComponent < ApplicationComponent
     end
 
     def budget_status_pill
+      return unless @status
+
       status = budget_status
       return if status.blank?
 

@@ -27,6 +27,7 @@ class Resources::List::EmptyComponent < ApplicationComponent
 
   ICONS = {
     "contributions" => "lightbulb",
+    "budget_informing" => "calendar-alt",
     "polls" => "check-square",
     "projekts" => "folder-open",
     "reports" => "map-marker-alt",

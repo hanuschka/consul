@@ -25,7 +25,13 @@
     </div>
   <% end %>
 
+  <%# The result of the review in a box only where it says more than the pill on the sheet:
+      the price, or what the administration explains. %>
+  <% review_in_pill = Resources::PillsComponent.new(resource: @investment).budget_status_key
+                                                  .in?(%i[feasible feasible_with_changes unfeasible]) %>
+  <% review_box = !review_in_pill || @investment.should_show_price? || @investment.valuator_explanation.present? %>
   <% if (@investment.feasible? || @investment.unfeasible?) && @investment.valuation_finished? %>
+    <% if review_box %>
     <div class="callout <%= "#{ @investment.feasible? ? 'success' : 'alert'}" %>" style="color:initial;padding:30px 30px;">
       <h3><%= t("custom.budgets.investments.investment.#{@investment.feasibility}_html") %></h3>
 
@@ -41,6 +47,7 @@
         <%= auto_link_already_sanitized_html AdminWYSIWYGSanitizer.new.sanitize(@investment.valuator_explanation) %>
       <% end %>
     </div>
+    <% end %>
 
   <% elsif @investment.winner? && @budget.finished? %>
     <div class="callout success">

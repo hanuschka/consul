@@ -89,4 +89,20 @@ describe Resources::PillsComponent, type: :component do
     expect(page).to have_css(".resource-item--pill",
                              text: I18n.t("custom.municipal_plans.index.updated_on", date: "03.02.2026"))
   end
+
+  it "leaves the status of a budget investment away when asked to, and keeps the sentiment" do
+    investment = create(:budget_investment, feasibility: "unfeasible", valuation_finished: true, valuator_explanation: "Too dear")
+    sentiment = Sentiment.create!(projekt_phase: investment.budget.projekt_phase, name: "Idea", color: "#2e7d32")
+    investment.update_column(:sentiment_id, sentiment.id)
+    investment.reload
+
+    expect(described_class.new(resource: investment).budget_status_key).to eq :unfeasible
+
+    render_inline(described_class.new(resource: investment))
+    expect(page).to have_css(".resource-item--pill.-dot")
+
+    render_inline(described_class.new(resource: investment, status: false))
+    expect(page).to have_no_css(".resource-item--pill")
+    expect(page).to have_css(".resource-item--sentiment-pill", text: "Idea")
+  end
 end

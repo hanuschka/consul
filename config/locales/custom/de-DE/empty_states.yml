@@ -8,6 +8,8 @@ de:
           title: Noch keine Beiträge
           text: Sobald Beiträge veröffentlicht sind, erscheinen sie hier.
           no_matches_title: Keine passenden Beiträge gefunden
+        budget_informing:
+          title: Noch keine Vorschläge vorhanden
         polls:
           title: Noch keine Abstimmungen
           text: Sobald eine Abstimmung veröffentlicht ist, erscheint sie hier.

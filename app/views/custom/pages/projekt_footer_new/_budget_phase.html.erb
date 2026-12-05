@@ -38,19 +38,16 @@
     <%= render "custom/pages/projekt_footer_new/footer_evaluation_dispatch" %>
   <% else %>
   <% if @budget.current_phase.kind == 'informing' %>
-    <div class="flex-layout">
-      <div class="new-card">
-        <h2>
-          <%= t("custom.budgets.investments.index.informing.title") %>
-        </h2>
-          <% if @budget.phases.accepting.starts_at.present? %>
-            <div>
-              <%= t("custom.budgets.investments.index.informing.starts_at",
-                    date: I18n.l(@budget.phases.accepting.starts_at, format: :new_date_with_year)) %>
-            </div>
-          <% end %>
-      </div>
-    </div>
+    <%# Nothing to see yet: the empty list of all lists, with the day the proposals begin. %>
+    <% accepting_start = @budget.phases.accepting.starts_at %>
+    <%= render Resources::List::EmptyComponent.new(
+          kind: :budget_informing,
+          filtered: false,
+          sentence: (if accepting_start.present?
+                       t("custom.budgets.investments.index.informing.starts_on",
+                         date: I18n.l(accepting_start, format: :new_date_with_year))
+                     end)
+        ) %>
   <% else %>
       <% if browse_mode_in_projekt_footer_tab?(@projekt_phase) %>
         <div class="navigable-proposal-list">
@@ -114,6 +111,7 @@
         <div class="flex-layout">
           <div class="main-column">
             <% investment_ids = @investments.pluck(:id) %>
+            <% show_status = Budgets::Investments::ListItemComponent.statuses_differ?(@investments) %>
             <%= render Resources::List::BaseComponent.new(
               empty: { kind: :contributions, projekt_phase: @projekt_phase }
             ) do |c| %>
@@ -130,7 +128,8 @@
                     <%= render Budgets::Investments::ListItemComponent.new(
                       budget_investment: investment,
                       budget_investment_ids: investment_ids,
-                      ballot: @ballot
+                      ballot: @ballot,
+                      show_status: show_status
                     ) %>
                   <% end %>
                 <% end %>

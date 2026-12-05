@@ -33,6 +33,12 @@ de:
         step: "Schritt %{number} von %{total}: %{name}"
         amount: "%{amount} zu vergeben"
         amount_total: "%{amount} Gesamtbudget"
+        note:
+          reviewing: "Die Verwaltung prüft die eingereichten Vorschläge."
+          valuating: "Die Verwaltung begutachtet die Vorschläge und schätzt ihre Kosten."
+          publishing_prices: "Die Verwaltung veröffentlicht die geschätzten Kosten der Vorschläge."
+          reviewing_ballots: "Die Abstimmung ist beendet. Die Stimmen werden ausgezählt."
+        next: "Als Nächstes: %{name} ab dem %{date}."
         votes:
           approval:
             one: "1 Stimme je Person"
@@ -99,6 +105,7 @@ de:
           informing:
             title: Noch keine Vorschläge vorhanden
             starts_at: "Vorschläge können erst in der nächsten Phase eingereicht werden. Diese beginnt am %{date}."
+            starts_on: "Vorschläge können ab dem %{date} eingereicht werden."
           title: Übersicht aller Vorschläge
           welcome_default_text_html: In Beteiligungsprojekten können Bürger*innen Vorschläge erstellen und auf dieser Seite sammeln. Vorschläge können nach dem jeweiligen Budget und der Durchführbarkeit gefiltert werden. Die Karte zeigt, wo die Vorschläge liegen. Mit einem Klick auf einen Vorschlag sehen Sie die Beschreibung, die Kosten und die Einschätzung der Verwaltung. Über die Suche und die Filter finden Sie Vorschläge zu einem Thema oder Ortsteil.
           search_form:

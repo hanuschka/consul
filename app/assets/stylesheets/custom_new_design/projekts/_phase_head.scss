@@ -107,6 +107,13 @@
     font-weight: 600;
   }
 
+  // A sentence of the module on a line of its own under the step, e.g. what happens in a
+  // budget while nobody can take part.
+  .phase-head--note {
+    flex-basis: 100%;
+    color: #374151;
+  }
+
   // The line takes the room between the marks and the button; the days left stand beside it.
   .phase-head--when {
     display: flex;

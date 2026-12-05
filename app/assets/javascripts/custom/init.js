@@ -62,6 +62,7 @@
       App.SupportButton.initialize();
       App.BallotStatus.initialize();
       App.BudgetResults.initialize();
+      App.PhaseTabSidebar.initialize();
       App.SimilarContributionsCheck.initialize();
       App.MitmachboxSurvey.initialize();
       App.TagFilter.initialize();

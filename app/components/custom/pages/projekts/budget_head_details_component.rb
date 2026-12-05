@@ -1,6 +1,8 @@
 class Pages::Projekts::BudgetHeadDetailsComponent < ApplicationComponent
   # Once the vote is over, the money is no longer waiting to be given.
   VOTE_OVER = %w[reviewing_ballots finished].freeze
+  # The steps in which nobody can take part; the head says what happens meanwhile.
+  QUIET = %w[reviewing valuating publishing_prices reviewing_ballots].freeze
 
   attr_reader :budget
 
@@ -35,6 +37,29 @@ class Pages::Projekts::BudgetHeadDetailsComponent < ApplicationComponent
 
       key = VOTE_OVER.include?(budget.current_phase.kind) ? "amount_total" : "amount"
       t("custom.budgets.phase_head.#{key}", amount: budget.formatted_heading_price(heading))
+    end
+
+    # What happens while nobody can take part: the summary of the phase, otherwise a sentence
+    # of its kind, and when the next step begins.
+    def note
+      current = budget.current_phase
+      return unless QUIET.include?(current.kind)
+
+      [what_happens(current), next_step(current)].compact_blank.join(" ").presence
+    end
+
+    def what_happens(phase)
+      helpers.strip_tags(phase.summary.to_s).squish.presence ||
+        t("custom.budgets.phase_head.note.#{phase.kind}")
+    end
+
+    def next_step(phase)
+      index = steps.index(phase)
+      following = steps[index + 1] if index
+      return if following.nil? || following.starts_at.blank? || following.starts_at <= Time.current
+
+      t("custom.budgets.phase_head.next", name: following.name,
+                                          date: l(following.starts_at, format: :new_date_with_year))
     end
 
     # While a vote by votes runs, the votes of each voter say more than the money.

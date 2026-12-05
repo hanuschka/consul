@@ -7,10 +7,22 @@ class Budgets::Investments::ListItemComponent < ApplicationComponent
   delegate :management_controller?, to: :helpers
   delegate :budget, to: :budget_investment
 
-  def initialize(budget_investment:, budget_investment_ids:, ballot:)
+  def initialize(budget_investment:, budget_investment_ids:, ballot:, show_status: true)
     @budget_investment = budget_investment
     @budget_investment_ids = budget_investment_ids
     @ballot = ballot
+    @show_status = show_status
+  end
+
+  # Whether the status pill tells the investments of a list apart. Where all stand at the
+  # same step (all submitted, all in review) it says nothing and stays away. Winners keep
+  # their star.
+  def self.statuses_differ?(investments)
+    statuses = investments.map do |investment|
+      Resources::PillsComponent.new(resource: investment).budget_status_key
+    end
+
+    statuses.include?(:winner) || statuses.uniq.size > 1
   end
 
   def component_attributes
@@ -26,7 +38,7 @@ class Budgets::Investments::ListItemComponent < ApplicationComponent
   # Where the review stands and the sentiment, as pills over the image; the detail page
   # shows the same ones.
   def pills
-    @pills ||= Resources::PillsComponent.new(resource: budget_investment)
+    @pills ||= Resources::PillsComponent.new(resource: budget_investment, status: @show_status)
   end
 
   # The topics stand in the text of the card, the image stays free.

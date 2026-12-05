@@ -41,6 +41,12 @@ en:
         step: "Step %{number} of %{total}: %{name}"
         amount: "%{amount} to allocate"
         amount_total: "%{amount} in total"
+        note:
+          reviewing: "The administration is checking the submitted proposals."
+          valuating: "The administration is evaluating the proposals and estimating their costs."
+          publishing_prices: "The administration is publishing the estimated costs of the proposals."
+          reviewing_ballots: "The vote is over. The votes are being counted."
+        next: "Next: %{name} from %{date}."
         votes:
           approval:
             one: "1 vote each"
@@ -107,6 +113,7 @@ en:
           informing:
             title: No proposals yet
             starts_at: "Proposals can only be submitted in the next phase, which starts on %{date}."
+            starts_on: "Proposals can be submitted from %{date}."
           title: Investments overview
           welcome_default_text_html: In participation projects, citizens can create investment proposals and collect them on this page. Investment proposals can be filtered according to the respective budget and feasibility. The map shows where the proposals are located. Click on a proposal to see its description, its cost and the assessment of the administration. Use the search and the filters to find proposals on a topic or in a district.
           search_form:

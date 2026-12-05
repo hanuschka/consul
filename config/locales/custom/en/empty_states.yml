@@ -8,6 +8,8 @@ en:
           title: No contributions yet
           text: Contributions appear here as soon as they are published.
           no_matches_title: No matching contributions found
+        budget_informing:
+          title: No proposals yet
         polls:
           title: No polls yet
           text: A poll appears here as soon as it is published.

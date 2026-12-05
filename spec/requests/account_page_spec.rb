@@ -340,8 +340,8 @@ describe "Account page", type: :request do
         expect(response).to have_http_status(:ok)
         expect(page.css("a.users-profile-banner--state")).to be_empty
         expect(page.at_css("dialog.js-poll-gate")).to be_nil
-        expect(page.at_css(".users-profile-banner--state.-open").text.squish)
-          .to eq(I18n.t("custom.account.show.data_missing"))
+        expect(page.at_css(".users-profile-banner--states")).to be_nil
+        expect(response.body).not_to include(I18n.t("custom.account.show.data_missing"))
       end
     end
   end

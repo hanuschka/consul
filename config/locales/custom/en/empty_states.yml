@@ -43,3 +43,6 @@ en:
         public_activity:
           title: No public activity yet
           no_matches_title: Nothing in this selection
+        private_activity:
+          title: Activity not public
+          no_matches_title: Nothing in this selection

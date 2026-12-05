@@ -1,7 +1,8 @@
 <%# Settings of the account as switches that save at once (Admin::LivesubmitCheckbox, the
     same as for the newsletter on the home page). The name stands on the left and is the
     name of the switch for a screen reader. Under the name account_page.js says for a moment
-    that the switch has saved, or that it could not.
+    that the switch has saved, or that it could not. A row carries an id (switch_<field>),
+    so a hint elsewhere can lead to its switch.
     account:       the account
     attributes:    the boolean fields, in the order shown
     url:           where a switch saves (default: the account; the page "Benachrichtigungen"
@@ -14,7 +15,7 @@
                    failed_text: t("custom.account.show.feedback.failed") } do %>
   <% attributes.each do |attribute| %>
     <% label = t("custom.account.settings.#{attribute}", default: User.human_attribute_name(attribute)) %>
-    <li class="account-switch js-account-switch">
+    <li class="account-switch js-account-switch" id="switch_<%= attribute %>">
       <span class="account-switch--text">
         <span class="account-switch--label" aria-hidden="true"><%= label %></span>
         <span class="account-switch--status js-account-switch-status" aria-hidden="true" hidden></span>

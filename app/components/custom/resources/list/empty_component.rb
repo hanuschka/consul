@@ -16,6 +16,8 @@
 # read from the address unless the caller says so. Inside a phase tab of a project page
 # the caller passes projekt_phase, so the way back reloads only the tab.
 # text: is the older call with one bare line; it gets the same card without a sentence.
+# sentence: a sentence of the caller instead of the one of the kind (a text that an
+# instance can change elsewhere).
 class Resources::List::EmptyComponent < ApplicationComponent
   # Parts of an address that choose nothing: sorting, page, view, and what a phase tab adds.
   NEUTRAL_PARAMS = %w[order page locale view projekt_phase_id section proposal_view_mode
@@ -33,16 +35,18 @@ class Resources::List::EmptyComponent < ApplicationComponent
     "offers" => "hand-holding-heart",
     "events" => "calendar-alt",
     "activity" => "comments",
-    "public_activity" => "comments"
+    "public_activity" => "comments",
+    "private_activity" => "lock"
   }.freeze
   DEFAULT_ICON = "inbox"
   FILTERED_ICON = "search"
 
   renders_one :action
 
-  def initialize(kind: nil, text: nil, filtered: nil, reset_url: nil, projekt_phase: nil)
+  def initialize(kind: nil, text: nil, sentence: nil, filtered: nil, reset_url: nil, projekt_phase: nil)
     @kind = kind&.to_s
     @text = text
+    @sentence = sentence
     @filtered = filtered
     @reset_url = reset_url
     @projekt_phase = projekt_phase
@@ -67,6 +71,7 @@ class Resources::List::EmptyComponent < ApplicationComponent
   def sentence
     return if @kind.blank?
     return t("custom.empty_states.no_matches_text") if filtered?
+    return @sentence if @sentence.present?
 
     t("custom.empty_states.kinds.#{@kind}.text", default: "").presence
   end

@@ -235,6 +235,63 @@
     text-underline-offset: 3px;
   }
 
+  // ---------- A public profile: the way to the person, beside the name ----------
+  // On the right in the line of the name; where the head is narrow, below the marks.
+  .users-profile-banner--contact {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    max-width: 340px;
+    margin: 112px 0 0 auto;
+
+    // Beside the name only where both have room in one line.
+    @media (max-width: $medium-tablet-viewport-start) {
+      flex-basis: 100%;
+      align-items: flex-start;
+      max-width: none;
+      margin: 14px 0 0;
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      align-items: stretch;
+    }
+  }
+
+  .users-profile-banner--contact-button.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .users-profile-banner--contact-note {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    color: $dt-muted;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+
+    i {
+      flex: none;
+      font-size: 14px;
+    }
+
+    a {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
   // ---------- What the owner changes: each button says what ----------
   // The title picture: a white pill with its words; on a phone the camera alone.
   .users-profile-banner--band-button {

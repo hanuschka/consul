@@ -14,14 +14,15 @@
           <% end %>
           <% c.with_placeholder do %>
             <% if @user.background_image.attached? %>
-              <%= image_tag(@user.background_image.variant(resize_to_fit: [1750, 500])) %>
+              <%= image_tag(@user.background_image.variant(resize_to_fit: [1750, 500]), alt: "") %>
             <% end %>
           <% end %>
         <% end %>
       <% end %>
     <% elsif @user.background_image.attached? %>
       <div class="users-profile-banner--background-image-wrapper">
-        <%= image_tag(@user.background_image) %>
+        <%# Decoration: nothing for a screen reader. %>
+        <%= image_tag(@user.background_image, alt: "") %>
       </div>
     <% end %>
   </div>
@@ -91,40 +92,36 @@
       <%= t("custom.users.banner.registered_at", date: l(@user.created_at, format: :date_only)) %>
     </p>
 
-    <% if data_state? || verification_state? %>
+    <% if data_mark? || verification_mark? %>
       <ul class="users-profile-banner--states">
-        <% if data_state? %>
+        <% if data_mark? %>
           <li>
             <% if @user.data_complete? %>
               <span class="users-profile-banner--state -ok">
                 <i class="fas fa-check" aria-hidden="true"></i>
                 <span><%= t("custom.account.show.data_complete") %></span>
               </span>
-            <% elsif own? %>
+            <% else %>
               <%= link_to complete_path, **complete_link_options do %>
                 <span><%= missing_text %></span>
                 <span class="users-profile-banner--state-action"><%= t("custom.account.show.state.add") %></span>
               <% end %>
-            <% else %>
-              <span class="users-profile-banner--state -open"><span><%= t("custom.account.show.data_missing") %></span></span>
             <% end %>
           </li>
         <% end %>
 
-        <% if verification_state? %>
+        <% if verification_mark? %>
           <li>
             <% if @user.level_three_verified? %>
               <span class="users-profile-banner--state -ok">
                 <i class="fas fa-check" aria-hidden="true"></i>
                 <span><%= t("account.show.verified_account") %></span>
               </span>
-            <% elsif own? %>
+            <% else %>
               <%= link_to verification_path, class: "users-profile-banner--state -open" do %>
                 <span><%= t("custom.account.show.not_verified_account") %></span>
                 <span class="users-profile-banner--state-action"><%= t("custom.account.show.state.verify") %></span>
               <% end %>
-            <% else %>
-              <span class="users-profile-banner--state -open"><span><%= t("custom.account.show.not_verified_account") %></span></span>
             <% end %>
           </li>
         <% end %>
@@ -137,6 +134,8 @@
 
     <%= render Shared::OfficialPositionBadgeComponent.new(user: @user) %>
   </div>
+
+  <%= contact if contact? %>
 
   <%= navigation if navigation? %>
 <% end %>

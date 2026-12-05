@@ -581,6 +581,8 @@ $account-switch-on: var(--brand-color, #004a83);
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    // The header of the page stays at the top: a jump to a switch lands under it.
+    scroll-margin-top: 96px;
     padding: 7px 0;
     color: $dt-ink;
     font-size: 15px;

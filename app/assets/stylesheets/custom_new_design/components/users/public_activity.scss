@@ -106,7 +106,14 @@ body.custom-new-design .new-public-activity {
 // On a public profile the head follows the card of the person directly; on "Mein Konto" the
 // grid of the page keeps the distance.
 @media (max-width: $small-tablet-viewport-start) {
-  body.custom-new-design .main-column > .new-public-activity .resources-list {
+  body.custom-new-design .full-width-column > .new-public-activity .resources-list {
     margin-top: 28px;
   }
+}
+
+// The public profile is one column over the whole page; it is named .main-column only for the
+// loader of the filter (Shared::FilterDropdownComponent).
+.user-page .full-width-column.main-column {
+  max-width: none;
+  margin-right: 0;
 }

@@ -39,8 +39,16 @@
       </div>
     <% end %>
   <% else %>
-    <div class="callout warning margin">
-      <%= t("users.show.private_activity") %>
+    <%# Kept to the person (decided 05.12.2026): the calm card of an empty list, no warning. %>
+    <div class="resources-list">
+      <h2 class="resources-list--title"><%= title %></h2>
+      <div class="resources-list--body">
+        <%= render Resources::List::EmptyComponent.new(
+          kind: :private_activity,
+          sentence: t("users.show.private_activity"),
+          filtered: false
+        ) %>
+      </div>
     </div>
   <% end %>
 </div>

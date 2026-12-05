@@ -7,8 +7,9 @@
 #
 # The marks follow the two settings of the backend (data completeness, verification). On
 # the own account the mark of missing data names the fields and opens the window in which
-# they are given (Users::MissingDataWindowComponent); on a public profile it only says that
-# data is missing, as before.
+# they are given (Users::MissingDataWindowComponent). Others only read that an account is
+# verified (decided 05.12.2026, galerie/nutzerkonto): what is still open concerns the
+# person alone.
 class Users::ProfileBannerComponent < ApplicationComponent
   # What User#data_complete? asks for, in the order of the form.
   DATA_FIELDS = %i[first_name last_name date_of_birth street_name street_number plz city_name].freeze
@@ -21,6 +22,8 @@ class Users::ProfileBannerComponent < ApplicationComponent
 
   # "Mein Konto" puts the links to its views at the foot of the head.
   renders_one :navigation
+  # A public profile puts the way to the person beside the name (Users::ProfileContactComponent).
+  renders_one :contact
 
   def initialize(user:, edit_mode: false)
     @user = user
@@ -37,6 +40,14 @@ class Users::ProfileBannerComponent < ApplicationComponent
 
   def verification_state?
     Setting["extra_fields.verification.show_verification_status"].present?
+  end
+
+  def data_mark?
+    own? && data_state?
+  end
+
+  def verification_mark?
+    verification_state? && (own? || @user.level_three_verified?)
   end
 
   def missing_fields

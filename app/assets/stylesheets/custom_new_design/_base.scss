@@ -18,14 +18,12 @@ body.custom-new-design {
   h1 {
     font-size: 35px;
     font-weight: 500;
-    margin-top: 20px;
-    margin-bottom: 30px;
+    margin-top: 10px;
+    margin-bottom: 20px;
     line-height: 1.2;
 
     @media(max-width: $mobile-viewport-start) {
       font-size: 25px;
-      margin-top: 20px;
-      margin-bottom: 20px;
     }
   }
 

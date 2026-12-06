@@ -1,7 +1,7 @@
 <%# The menu itself stands below the head (_phase_with_head), whose round corners would cut it. %>
-<div id="filter-subnav-<%= phase.id %>"
-     class="phase-head-title js-projekt-phase-tab <%= additional_classes %>"
-     data-projekt-phase-id="<%= phase.id %>">
+<%= tag.div(id: ("filter-subnav-#{phase.id}" unless @copy),
+            class: ["phase-head-title", (@copy ? "js-studio-show-on-preview" : "js-projekt-phase-tab"), additional_classes],
+            data: { projekt_phase_id: (phase.id unless @copy) }) do %>
   <% if @admin_controls %>
     <%= helpers.studio_rich_tooltip(
       title: t("custom.studio.add_phase.title"),
@@ -14,16 +14,16 @@
     <% end %>
   <% end %>
 
-  <h2 id="phase-tab-<%= phase.id %>" class="phase-head-title--heading">
+  <%= tag.h2(id: ("phase-tab-#{phase.id}" unless @copy), class: "phase-head-title--heading") do %>
     <i class="phase-head-title--icon <%= icon_class %>" aria-hidden="true"></i>
-    <span class="phase-head-title--name js-projekt-phase-title"><%= tab_title %></span>
+    <span class="phase-head-title--name <%= "js-projekt-phase-title" unless @copy %>"><%= tab_title %></span>
     <% if resource_count.present? %>
       <span class="phase-head-title--count"><%= resource_count %></span>
     <% end %>
     <% if state_text.present? %>
       <span class="show-for-sr"><%= state_text %></span>
     <% end %>
-  </h2>
+  <% end %>
 
   <% if @admin_controls %>
     <button type="button"
@@ -37,4 +37,4 @@
       <i class="fas fa-ellipsis-v" aria-hidden="true"></i>
     </button>
   <% end %>
-</div>
+<% end %>

@@ -70,4 +70,35 @@ describe "The user view of a project page", type: :system do
 
     expect(page).to have_css(sidebar_card, visible: :visible)
   end
+
+  describe "a project whose visitors see one phase only" do
+    let(:single) { create(:projekt) }
+    let!(:open_phase) do
+      single.projekt_phases.create!(type: "ProjektPhase::CommentPhase", active: true, phase_tab_name: "Talk")
+    end
+    let!(:staff_phase) do
+      single.projekt_phases.create!(type: "ProjektPhase::QuestionPhase", active: true, frontend_visibility: false,
+                                    phase_tab_name: "Internal")
+    end
+
+    it "shows the page as visitors get it: no bar of tabs, the name in the head" do
+      visit page_path(single.page.slug, projekt_phase_id: open_phase.id)
+
+      expect(page).to have_css(".js-phase-tabs", visible: :visible)
+      expect(page).to have_no_css("#footer-content .phase-head-title", visible: :visible)
+
+      find(".js-user-view-button").click
+
+      expect(page).to have_no_css(".js-phase-tabs", visible: :visible)
+      within("#footer-content .phase-head") do
+        expect(page).to have_css("h2.phase-head-title--heading", text: "Talk", visible: :visible)
+      end
+      expect(page).to have_css("[id='phase-tab-#{open_phase.id}']", count: 1, visible: :all)
+
+      find(".js-admin-view-button").click
+
+      expect(page).to have_css(".js-phase-tabs", visible: :visible)
+      expect(page).to have_no_css("#footer-content .phase-head-title", visible: :visible)
+    end
+  end
 end

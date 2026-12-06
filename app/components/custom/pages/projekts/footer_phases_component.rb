@@ -24,6 +24,15 @@ class Pages::Projekts::FooterPhasesComponent < ApplicationComponent
     bar_phases(projekt, admin_controls: admin_controls).size == 1
   end
 
+  # A manager sees several phases where visitors see one: the user view of the admin bar shows
+  # the page as a visitor gets it, without the bar and with the name in the head
+  # (_phase_with_head, Pages::Projekts::PhaseHeadTitleComponent with copy: true).
+  def self.single_phase_for_visitors?(projekt)
+    bar_phases(projekt, admin_controls: true).count do |phase|
+      Pages::Projekts::FooterPhaseTabComponent.visible_to_visitors?(phase)
+    end == 1
+  end
+
   def render?
     projekt_phases.size != 1
   end

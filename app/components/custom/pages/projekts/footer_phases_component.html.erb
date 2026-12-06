@@ -1,4 +1,4 @@
-<nav class="phase-tabs js-phase-tabs <%= "-with-admin-controls" if admin_controls? %>" aria-label="<%= t('custom.accessibility.navigation.projekt_phases') %>">
+<nav class="phase-tabs js-phase-tabs <%= "-with-admin-controls" if admin_controls? %> <%= "js-studio-hide-on-preview" if admin_controls? && visitor_count == 1 %>" aria-label="<%= t('custom.accessibility.navigation.projekt_phases') %>">
   <% if admin_controls? %>
     <%= studio_rich_tooltip(
       title: t("custom.studio.add_phase.title"),

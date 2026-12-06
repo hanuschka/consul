@@ -147,6 +147,9 @@ var initialize_modules = function() {
   "use strict";
   App.FocusTrap.resetInert();
   App.FocusTrap.initialize();
+  // The main navigation first: an error in any module below would otherwise leave the
+  // bar without its overflow menu "Mehr", and the entries would wrap to a second line.
+  App.ResponsiveMenu.initialize();
   App.SharedModal.reset();
   App.Map.destroy();
   App.RemoveOnMobileSections.initialize();
@@ -239,7 +242,6 @@ var initialize_modules = function() {
   App.IframeFilter.initialize();
   App.ClickOutWarning.initialize();
   App.Projekts.initialize();
-  App.ResponsiveMenu.initialize();
   App.HomeTiles.initialize();
   App.MapScreenshot.initialize();
   App.RecipientGroups.initialize();

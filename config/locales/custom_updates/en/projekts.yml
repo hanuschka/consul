@@ -44,10 +44,30 @@ en:
           disabled_note: "AI is not enabled for this platform."
         own_way:
           title: "Build it yourself, block by block"
+        back: "Back to the choice"
         file_import_preview:
           header: "Page from a document"
-          formats: "PDF, Word (DOCX) or OpenDocument (ODT)"
+          drop: "Drag a file here or"
+          drop_choose: "choose one"
+          select_other_file: "Choose a file"
+          formats_with_size: "PDF, Word (DOCX) or OpenDocument (ODT), up to %{size} MB"
           select_another_file: "Choose another file"
+          missing_file: "Please choose a file first."
+          user_prompt_placeholder: "For example: Make the introduction easier to understand."
+          suggestions_label: "Suggestions:"
+          suggestions:
+            - label: "Add plain language"
+              text: "Also create a separate content block in plain language."
+            - label: "Shorten the introduction"
+              text: "Shorten the introduction and make the start easier to understand."
+            - label: "Bullet points instead of long paragraphs"
+              text: "Summarise long sections in bullet points."
+            - label: "Put in order"
+              text: "Reorder the content logically if the order in the document is unclear."
+        prompt_form:
+          help: "Helpful: place, occasion, schedule and how people can take part."
+          placeholder: "For example: New playground in the city park, construction from spring 2027, collecting ideas until the end of March."
+          missing: "Please describe first what it is about."
       overview_page:
         projekt_name: Overview page
         projekt_name_for_proposal: New projekt proposal

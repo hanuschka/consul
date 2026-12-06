@@ -61,25 +61,53 @@
     class="projekt-file-import-preview js-projekt-file-import-preview"
     style="display: none;"
   >
-    <div class="projekt-content-start-form--head">
-      <h2 class="projekt-content-start-form--title"><%= start_text("file_import_preview.header") %></h2>
-      <button type="button" class="projekt-content-start-form--cancel js-projekt-file-import-cancel">
-        <i class="fas fa-times" aria-hidden="true"></i>
-        <%= start_text("file_import_preview.cancel") %>
-      </button>
-    </div>
+    <button type="button" class="projekt-content-start-form--back js-projekt-file-import-cancel">
+      <i class="fas fa-chevron-left" aria-hidden="true"></i>
+      <%= start_text("back") %>
+    </button>
+    <h2 class="projekt-content-start-form--title"><%= start_text("file_import_preview.header") %></h2>
+
+    <%# Before a file is chosen the drop area, afterwards the row of the file. %>
+    <button
+      type="button"
+      class="projekt-file-import-drop js-projekt-file-import-drop js-projekt-file-import-select-other"
+      aria-describedby="projekt-file-import-error"
+    >
+      <span class="projekt-file-import-drop--sign" aria-hidden="true"><i class="fas fa-file-upload"></i></span>
+      <span class="projekt-file-import-drop--main">
+        <span class="projekt-file-import-drop--wide">
+          <%= start_text("file_import_preview.drop") %> <u><%= start_text("file_import_preview.drop_choose") %></u>
+        </span>
+        <span class="projekt-file-import-drop--narrow"><u><%= start_text("file_import_preview.select_other_file") %></u></span>
+      </span>
+      <span class="projekt-file-import-preview-formats">
+        <%= t("custom.projekts.content_start_section.file_import_preview.formats_with_size", size: max_file_size_mb) %>
+      </span>
+    </button>
     <div class="projekt-file-import-preview-header">
       <div class="projekt-file-import-preview-info">
         <i class="fas fa-file js-projekt-file-import-icon" aria-hidden="true"></i>
-        <span class="js-projekt-file-import-filename"></span>
+        <span class="projekt-file-import-preview-name">
+          <span class="js-projekt-file-import-filename"></span>
+          <span class="projekt-file-import-preview-size js-projekt-file-import-size"></span>
+        </span>
       </div>
-      <p class="projekt-file-import-preview-formats"><%= start_text("file_import_preview.formats") %></p>
       <button type="button" class="projekt-file-import-preview-select js-projekt-file-import-select-other">
         <i class="fas fa-folder-open" aria-hidden="true"></i>
-        <span class="projekt-file-import-preview-select--first"><%= start_text("file_import_preview.select_other_file") %></span>
-        <span class="projekt-file-import-preview-select--another"><%= start_text("file_import_preview.select_another_file") %></span>
+        <%= start_text("file_import_preview.select_another_file") %>
       </button>
     </div>
+    <p
+      id="projekt-file-import-error"
+      class="projekt-content-start-form--error js-projekt-file-import-error"
+      role="alert"
+      data-missing-file="<%= start_text("file_import_preview.missing_file") %>"
+      hidden
+    >
+      <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+      <span class="js-projekt-file-import-error-text"></span>
+    </p>
+
     <div class="projekt-file-import-preview-prompt">
       <label for="projekt-file-import-user-prompt">
         <%= start_text("file_import_preview.additional_instructions") %>
@@ -87,9 +115,27 @@
       <textarea
         id="projekt-file-import-user-prompt"
         class="js-projekt-file-import-user-prompt"
-        rows="4"
-        placeholder="<%= t("custom.projekt_content_blocks.ai_generate_with_file.user_prompt_placeholder") %>"
+        rows="3"
+        placeholder="<%= start_text("file_import_preview.user_prompt_placeholder") %>"
       ></textarea>
+      <div
+        class="projekt-content-start-form--suggestions"
+        role="group"
+        aria-labelledby="projekt-file-import-suggestions-label"
+      >
+        <span id="projekt-file-import-suggestions-label"><%= start_text("file_import_preview.suggestions_label") %></span>
+        <% suggestions.each do |suggestion| %>
+          <button
+            type="button"
+            class="projekt-content-start-form--suggestion js-projekt-prompt-suggestion"
+            data-target="#projekt-file-import-user-prompt"
+            data-text="<%= suggestion[:text] %>"
+          >
+            <i class="fas fa-plus" aria-hidden="true"></i>
+            <%= suggestion[:label] %>
+          </button>
+        <% end %>
+      </div>
     </div>
     <button type="button" class="projekt-content-start-form--submit js-projekt-file-import-submit">
       <i class="fas fa-magic" aria-hidden="true"></i>
@@ -101,23 +147,27 @@
     class="projekt-start-with-prompt-form js-projekt-start-with-prompt-form"
     style="display: none;"
   >
-    <div class="projekt-content-start-form--head">
-      <h2 class="projekt-content-start-form--title"><%= start_text("prompt_form.header") %></h2>
-      <button type="button" class="projekt-content-start-form--cancel js-projekt-prompt-cancel">
-        <i class="fas fa-times" aria-hidden="true"></i>
-        <%= start_text("prompt_form.cancel") %>
-      </button>
-    </div>
+    <button type="button" class="projekt-content-start-form--back js-projekt-prompt-cancel">
+      <i class="fas fa-chevron-left" aria-hidden="true"></i>
+      <%= start_text("back") %>
+    </button>
+    <h2 class="projekt-content-start-form--title"><%= start_text("prompt_form.header") %></h2>
     <div class="projekt-start-with-prompt-form-content">
       <label for="projekt-prompt-input">
         <%= start_text("prompt_form.label") %>
       </label>
+      <p id="projekt-prompt-help" class="projekt-content-start-form--help"><%= start_text("prompt_form.help") %></p>
       <textarea
         id="projekt-prompt-input"
         class="js-projekt-prompt-input"
         rows="6"
         placeholder="<%= start_text("prompt_form.placeholder") %>"
+        aria-describedby="projekt-prompt-help projekt-prompt-error"
       ></textarea>
+      <p id="projekt-prompt-error" class="projekt-content-start-form--error js-projekt-prompt-error" role="alert" hidden>
+        <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+        <span><%= start_text("prompt_form.missing") %></span>
+      </p>
     </div>
     <button type="button" class="projekt-content-start-form--submit js-projekt-prompt-submit">
       <i class="fas fa-magic" aria-hidden="true"></i>

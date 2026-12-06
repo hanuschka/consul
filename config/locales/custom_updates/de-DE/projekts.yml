@@ -45,10 +45,30 @@ de:
           disabled_note: "KI ist für diese Plattform nicht aktiviert."
         own_way:
           title: "Selbst aufbauen, Block für Block"
+        back: "Zurück zur Auswahl"
         file_import_preview:
           header: "Seite aus einem Dokument"
-          formats: "PDF, Word (DOCX) oder OpenDocument (ODT)"
+          drop: "Datei hierher ziehen oder"
+          drop_choose: "auswählen"
+          select_other_file: "Datei auswählen"
+          formats_with_size: "PDF, Word (DOCX) oder OpenDocument (ODT), bis %{size} MB"
           select_another_file: "Andere Datei wählen"
+          missing_file: "Bitte wählen Sie zuerst eine Datei."
+          user_prompt_placeholder: "Zum Beispiel: Formuliere die Einleitung verständlicher."
+          suggestions_label: "Vorschläge:"
+          suggestions:
+            - label: "Leichte Sprache ergänzen"
+              text: "Erstelle zusätzlich einen eigenen Inhaltsblock in leichter Sprache."
+            - label: "Einleitung kürzen"
+              text: "Kürze die Einleitung und mache den Einstieg verständlicher."
+            - label: "Stichpunkte statt langer Absätze"
+              text: "Fasse lange Abschnitte in Stichpunkten zusammen."
+            - label: "Reihenfolge ordnen"
+              text: "Ordne die Inhalte logisch neu, falls die Reihenfolge im Dokument unklar ist."
+        prompt_form:
+          help: "Hilfreich: Ort, Anlass, Zeitplan und wie man mitmachen kann."
+          placeholder: "Zum Beispiel: Neuer Spielplatz am Stadtpark, Bau ab Frühjahr 2027, Ideen bis Ende März sammeln."
+          missing: "Bitte beschreiben Sie zuerst, worum es geht."
       overview_page:
         projekt_name: Projektübersichtsseite
         projekt_name_for_proposal: Neuer Projektvorschlag

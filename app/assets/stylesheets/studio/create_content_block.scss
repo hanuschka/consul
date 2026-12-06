@@ -10,6 +10,7 @@
   --start-brand: var(--dt-brand, var(--brand-color, #004a83));
   --start-brand-text: var(--dt-brand-text, var(--brand-color, #004a83));
   --start-tint: color-mix(in srgb, var(--start-brand) 11%, #fff);
+  --start-error: #b42318;
 
   container-type: inline-size;
   margin-bottom: 30px;
@@ -220,12 +221,10 @@
   }
 }
 
-// The forms behind "document" and "description" take the place of the options.
+// The forms behind "document" and "description" take the place of the options: over the
+// full width of the frame and left aligned like them (galerie/projektstart, round 2).
 .projekt-file-import-preview,
 .projekt-start-with-prompt-form {
-  max-width: 590px;
-  margin: 0 auto;
-
   label {
     display: block;
     margin: 0 0 6px;
@@ -255,22 +254,53 @@
       box-shadow: var(--dt-field-focus, 0 0 0 3px rgba(0, 74, 131, 0.25));
       outline: none;
     }
+
+    &.-error {
+      border-color: var(--start-error);
+      box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15);
+    }
+  }
+
+  #projekt-file-import-user-prompt {
+    min-height: 110px;
   }
 }
 
-.projekt-content-start-form--head {
-  display: flex;
+// The way back says where it goes: to the four options, nothing is lost.
+.projekt-content-start-form--back {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0 0 4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--start-brand-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  i {
+    font-size: 11px;
+  }
+
+  &:hover,
+  &:focus {
+    background: none;
+    color: var(--start-brand-text);
+    text-decoration-thickness: 2px;
+  }
 }
 
 .projekt-content-start-form--title {
+  margin-bottom: 14px !important;
   font-size: 20px !important;
 }
 
-.projekt-content-start-form--cancel,
 .projekt-file-import-preview-select {
   display: inline-flex;
   flex: none;
@@ -296,9 +326,12 @@
 
   &:hover {
     background: var(--dt-soft, #f5f6f8);
+    color: var(--start-ink);
   }
 }
 
+// One dark button in both forms. It stays usable: without a file or a text the field says
+// what is missing.
 .projekt-content-start-form--submit {
   display: inline-flex;
   align-items: center;
@@ -321,20 +354,86 @@
     font-size: 14px;
   }
 
-  &:hover:not(:disabled) {
+  &:hover,
+  &:focus {
     background: #000;
-  }
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+    color: #fff;
   }
 }
 
-// The row of the file: before a file is chosen it names the formats, afterwards the file.
-// The script marks a chosen file with its type on the info element.
-.projekt-file-import-preview-header {
+// Before a file is chosen: the drop area, the whole of it is the button. Solid line,
+// because the frame around it is already dashed.
+.projekt-file-import-drop {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 26px 16px 22px;
+  border: 1.5px solid #c3c9d1;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--start-ink);
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover,
+  &:focus-visible,
+  &.-dragging {
+    border-color: var(--start-brand-text);
+    background: color-mix(in srgb, var(--start-brand) 4%, #fff);
+    color: var(--start-ink);
+  }
+
+  &.-dragging {
+    border-style: dashed;
+  }
+
+  &.-error {
+    border-color: var(--start-error);
+    box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15);
+  }
+}
+
+.projekt-file-import-drop--sign {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--start-tint);
+  color: var(--start-brand-text);
+  font-size: 18px;
+}
+
+.projekt-file-import-drop--main {
+  font-size: 16.5px;
+  font-weight: 600;
+
+  u {
+    color: var(--start-brand-text);
+    text-underline-offset: 3px;
+  }
+}
+
+.projekt-file-import-drop--narrow {
+  display: none;
+}
+
+.projekt-file-import-preview-formats {
+  margin: 0;
+  color: var(--start-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+// After a file is chosen: its row with name, size and the way to another file.
+.projekt-file-import-preview-header {
+  display: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -344,6 +443,16 @@
   border: 1px solid var(--start-line);
   border-radius: 10px;
   background: #fff;
+}
+
+.projekt-file-import-preview.-has-file {
+  .projekt-file-import-preview-header {
+    display: flex;
+  }
+
+  .projekt-file-import-drop {
+    display: none;
+  }
 }
 
 .projekt-file-import-preview-info {
@@ -362,27 +471,86 @@
   }
 }
 
-.projekt-file-import-preview-formats {
-  margin: 0;
+.projekt-file-import-preview-name {
+  min-width: 0;
+}
+
+.projekt-file-import-preview-size {
   color: var(--start-muted);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+// What is missing stands at the field, in words and not only in red.
+.projekt-content-start-form--error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -8px 0 14px;
+  color: var(--start-error);
   font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  &[hidden] {
+    display: none;
+  }
+
+  i {
+    flex: none;
+  }
+}
+
+.projekt-content-start-form--help {
+  margin: -2px 0 8px;
+  color: var(--start-muted);
+  font-size: 14px;
   line-height: 1.4;
 }
 
-.projekt-file-import-preview-select--another {
-  display: none;
+// Ready sentences below the hints to the AI: a click writes the sentence into the field,
+// they stay visible while typing.
+.projekt-content-start-form--suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 18px;
+
+  > span {
+    color: var(--start-muted);
+    font-size: 14px;
+  }
 }
 
-@each $type in pdf, docx, odt {
-  .projekt-file-import-preview-info.-#{$type} {
-    ~ .projekt-file-import-preview-formats,
-    ~ .projekt-file-import-preview-select .projekt-file-import-preview-select--first {
-      display: none;
-    }
+.projekt-content-start-form--suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid #c3c9d1;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--start-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
 
-    ~ .projekt-file-import-preview-select .projekt-file-import-preview-select--another {
-      display: inline;
-    }
+  i {
+    color: var(--start-brand-text);
+    font-size: 11px;
+  }
+
+  &:hover,
+  &:focus {
+    border-color: var(--start-brand-text);
+    background: #fff;
+    color: var(--start-ink);
   }
 }
 
@@ -435,6 +603,14 @@
 
   .projekt-content-start-form--submit {
     width: 100%;
+  }
+
+  .projekt-file-import-drop--wide {
+    display: none;
+  }
+
+  .projekt-file-import-drop--narrow {
+    display: inline;
   }
 }
 

@@ -33,6 +33,16 @@ class Projekts::ContentStartSectionComponent < ApplicationComponent
     way.key == "ai_way"
   end
 
+  # The same limit as maxFileSize in studio/Projekt/AiFileImport.js.
+  def max_file_size_mb
+    500
+  end
+
+  # Ready sentences for the hints to the AI: a click writes the sentence into the field.
+  def suggestions
+    Array(t("custom.projekts.content_start_section.file_import_preview.suggestions", default: []))
+  end
+
   def start_text(key)
     t("custom.projekts.content_start_section.#{key}")
   end

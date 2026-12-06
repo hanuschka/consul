@@ -56,7 +56,7 @@ describe Projekts::ContentStartSectionComponent do
   it "keeps every button reachable by keyboard" do
     render_inline Projekts::ContentStartSectionComponent.new(projekt)
 
-    expect(page).to have_button(count: 9, visible: :all)
+    expect(page).to have_button(count: 14, visible: :all)
     expect(page).to have_no_css("button[tabindex]", visible: :all)
     expect(page).to have_no_css("button[disabled]", visible: :all)
     expect(page).to have_no_css(".projekt-content-start-way--note")
@@ -91,6 +91,58 @@ describe Projekts::ContentStartSectionComponent do
     expect(form).to have_css("button.js-projekt-prompt-submit", visible: :all)
     expect(page).to have_css(".js-projekt-file-import-loader[role='status'] .js-projekt-loader-message",
                              visible: :all)
+  end
+
+  it "leads back to the choice from both forms, by a link that says so" do
+    render_inline Projekts::ContentStartSectionComponent.new(projekt)
+
+    %w[.js-projekt-file-import-preview .js-projekt-start-with-prompt-form].each do |form|
+      back = page.find(form, visible: :all).find(".projekt-content-start-form--back", visible: :all)
+
+      expect(back.text(:all).squish).to eq start_text("back")
+    end
+    expect(page).to have_no_css(".projekt-content-start-form--cancel", visible: :all)
+  end
+
+  it "offers a drop area with formats and size, and a hidden line for what is missing" do
+    render_inline Projekts::ContentStartSectionComponent.new(projekt)
+
+    form = page.find(".js-projekt-file-import-preview", visible: :all)
+    limits = I18n.t("custom.projekts.content_start_section.file_import_preview.formats_with_size", size: 500)
+
+    expect(form).to have_css("button.js-projekt-file-import-drop.js-projekt-file-import-select-other",
+                             text: limits, visible: :all)
+    expect(form).to have_css(".js-projekt-file-import-size", visible: :all)
+    error = form.find("#projekt-file-import-error[role='alert'][hidden]", visible: :all)
+    expect(error["data-missing-file"]).to eq start_text("file_import_preview.missing_file")
+  end
+
+  it "puts the suggestions for the AI below the hints, each with its sentence" do
+    render_inline Projekts::ContentStartSectionComponent.new(projekt)
+
+    suggestions = I18n.t("custom.projekts.content_start_section.file_import_preview.suggestions")
+    group = page.find(".projekt-content-start-form--suggestions[role='group']", visible: :all)
+
+    expect(suggestions.size).to eq 4
+    suggestions.each do |suggestion|
+      button = group.find("button.js-projekt-prompt-suggestion", text: suggestion[:label], visible: :all)
+
+      expect(button["data-text"]).to eq suggestion[:text]
+      expect(button["data-target"]).to eq "#projekt-file-import-user-prompt"
+    end
+    expect(page.find("#projekt-file-import-user-prompt", visible: :all)["placeholder"])
+      .to eq start_text("file_import_preview.user_prompt_placeholder")
+  end
+
+  it "helps with the description and links help and error to the field" do
+    render_inline Projekts::ContentStartSectionComponent.new(projekt)
+
+    field = page.find("#projekt-prompt-input", visible: :all)
+
+    expect(page).to have_css("#projekt-prompt-help", exact_text: start_text("prompt_form.help"), visible: :all)
+    expect(page).to have_css("#projekt-prompt-error[role='alert'][hidden]", text: start_text("prompt_form.missing"),
+                                                                           visible: :all)
+    expect(field["aria-describedby"]).to eq "projekt-prompt-help projekt-prompt-error"
   end
 
   context "when AI is not enabled" do

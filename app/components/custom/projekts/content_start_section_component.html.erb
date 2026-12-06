@@ -1,81 +1,53 @@
-<div class="projekt-content-start-section js-content-start-section js-studio-hide-on-preview">
-  <h3 class="projekt-content-start-section--title js-content-start-section--title"><%= t('custom.projekts.content_start_section.title') %></h3>
+<section
+  class="projekt-content-start-section js-content-start-section js-studio-hide-on-preview"
+  aria-labelledby="projekt-content-start-title"
+>
+  <div class="projekt-content-start-section--head js-content-start-section--title">
+    <h2 id="projekt-content-start-title" class="projekt-content-start-section--title"><%= start_text("title") %></h2>
+    <p class="projekt-content-start-section--note">
+      <i class="far fa-eye-slash" aria-hidden="true"></i>
+      <%= start_text("visitors_note") %>
+    </p>
+  </div>
+
   <div class="projekt-content-start-buttons js-projekt-content-start-buttons">
-    <%= render Shared::AiFeatureTooltipComponent.new(
-      feature_title: t('custom.projekts.content_start_section.file_import_button.button_title'),
-      feature_text: t('custom.projekts.content_start_section.file_import_button.title'),
-      layout_class: "-block"
-    ) do %>
-      <button
-        type="button"
-        class="projekt-content-start-button -file-import js-projekt-file-import-trigger"
-        tabindex="-1"
-        <%= 'disabled' if ai_disabled? %>
-      >
-        <i class="fas fa-file-upload"></i>
-        <div class="projekt-content-start-button--content">
-          <div>
-            <div class="projekt-content-start-button--title"><%= t('custom.projekts.content_start_section.file_import_button.button_title') %></div>
-            <div class="projekt-content-start-button--description"><%= t('custom.projekts.content_start_section.file_import_button.description') %></div>
-          </div>
-          <div class="projekt-content-start-button--action"><%= t('custom.projekts.content_start_section.file_import_button.action') %></div>
-        </div>
-      </button>
-    <% end %>
+    <% ways.each do |way| %>
+      <% way_disabled = needs_ai?(way) && ai_disabled? %>
+      <div class="projekt-content-start-way <%= way.modifier %><%= " -ai-off" if way_disabled %>">
+        <h3 class="projekt-content-start-way--title">
+          <% if needs_ai?(way) %>
+            <span class="projekt-content-start-way--badge" aria-hidden="true">
+              <i class="fas fa-magic"></i>
+              <%= start_text("#{way.key}.badge") %>
+            </span>
+          <% else %>
+            <i class="fas <%= way.icon %> projekt-content-start-way--sign" aria-hidden="true"></i>
+          <% end %>
+          <%= start_text("#{way.key}.title") %>
+        </h3>
+        <% if way_disabled %>
+          <p class="projekt-content-start-way--note">
+            <%= start_text("#{way.key}.disabled_note") %>
+            <%= t("ai.disabled_note_text") %>
+          </p>
+        <% end %>
 
-    <%= render Shared::AiFeatureTooltipComponent.new(
-      feature_title: t('custom.projekts.content_start_section.prompt_button.button_title'),
-      feature_text: t('custom.projekts.content_start_section.prompt_button.title'),
-      layout_class: "-block"
-    ) do %>
-      <button
-        type="button"
-        class="projekt-content-start-button -prompt js-projekt-prompt-trigger"
-        tabindex="-1"
-        <%= 'disabled' if ai_disabled? %>
-      >
-        <i class="fas fa-pen"></i>
-        <div class="projekt-content-start-button--content">
-          <div>
-            <div class="projekt-content-start-button--title"><%= t('custom.projekts.content_start_section.prompt_button.button_title') %></div>
-            <div class="projekt-content-start-button--description"><%= t('custom.projekts.content_start_section.prompt_button.description') %></div>
-          </div>
-          <div class="projekt-content-start-button--action"><%= t('custom.projekts.content_start_section.prompt_button.action') %></div>
-        </div>
-      </button>
-    <% end %>
-
-    <button
-      type="button"
-      class="projekt-content-start-button -template js-projekt-template-trigger"
-      title="<%= t('custom.projekts.content_start_section.template_button.title') %>"
-      tabindex="-1"
-    >
-      <i class="fas fa-th-large"></i>
-      <div class="projekt-content-start-button--content">
-        <div>
-          <div class="projekt-content-start-button--title"><%= t('custom.projekts.content_start_section.template_button.button_title') %></div>
-          <div class="projekt-content-start-button--description"><%= t('custom.projekts.content_start_section.template_button.description') %></div>
-        </div>
-        <div class="projekt-content-start-button--action"><%= t('custom.projekts.content_start_section.template_button.action') %></div>
+        <% way.options.each do |option| %>
+          <button
+            type="button"
+            class="projekt-content-start-button <%= option.modifier %> <%= option.trigger %>"
+            <%= "disabled" if way_disabled %>
+          >
+            <span class="projekt-content-start-button--sign" aria-hidden="true">
+              <i class="fas <%= option.icon %>"></i>
+            </span>
+            <span class="projekt-content-start-button--title"><%= start_text("#{option.key}.button_title") %></span>
+            <span class="projekt-content-start-button--description"><%= start_text("#{option.key}.description") %></span>
+            <i class="fas fa-chevron-right projekt-content-start-button--arrow" aria-hidden="true"></i>
+          </button>
+        <% end %>
       </div>
-    </button>
-
-    <button
-      type="button"
-      class="projekt-content-start-button -empty-block js-projekt-empty-block-trigger"
-      title="<%= t('custom.projekts.content_start_section.empty_block_button.title') %>"
-      tabindex="-1"
-    >
-      <i class="fas fa-plus"></i>
-      <div class="projekt-content-start-button--content">
-        <div>
-          <div class="projekt-content-start-button--title"><%= t('custom.projekts.content_start_section.empty_block_button.button_title') %></div>
-          <div class="projekt-content-start-button--description"><%= t('custom.projekts.content_start_section.empty_block_button.description') %></div>
-        </div>
-        <div class="projekt-content-start-button--action"><%= t('custom.projekts.content_start_section.empty_block_button.action') %></div>
-      </div>
-    </button>
+    <% end %>
   </div>
 
   <input
@@ -89,52 +61,39 @@
     class="projekt-file-import-preview js-projekt-file-import-preview"
     style="display: none;"
   >
+    <div class="projekt-content-start-form--head">
+      <h2 class="projekt-content-start-form--title"><%= start_text("file_import_preview.header") %></h2>
+      <button type="button" class="projekt-content-start-form--cancel js-projekt-file-import-cancel">
+        <i class="fas fa-times" aria-hidden="true"></i>
+        <%= start_text("file_import_preview.cancel") %>
+      </button>
+    </div>
     <div class="projekt-file-import-preview-header">
-
-      <div class="projekt-file-import-preview-info-wrapper">
-        <div class="projekt-file-import-preview-info">
-          <i class="fas fa-file js-projekt-file-import-icon"></i>
-          <span class="js-projekt-file-import-filename"></span>
-        </div>
+      <div class="projekt-file-import-preview-info">
+        <i class="fas fa-file js-projekt-file-import-icon" aria-hidden="true"></i>
+        <span class="js-projekt-file-import-filename"></span>
       </div>
-
-      <div class="projekt-file-import-preview-actions">
-        <button
-          type="button"
-          class="button secondary hollow small js-projekt-file-import-select-other"
-          tabindex="-1"
-        >
-          <i class="fas fa-folder-open"></i>
-          <%= t('custom.projekts.content_start_section.file_import_preview.select_other_file') %>
-        </button>
-        <button
-          type="button"
-          class="round-icon-button js-projekt-file-import-cancel"
-          aria-label="<%= t('custom.projekts.content_start_section.file_import_preview.cancel') %>"
-          tabindex="-1"
-        >
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
+      <p class="projekt-file-import-preview-formats"><%= start_text("file_import_preview.formats") %></p>
+      <button type="button" class="projekt-file-import-preview-select js-projekt-file-import-select-other">
+        <i class="fas fa-folder-open" aria-hidden="true"></i>
+        <span class="projekt-file-import-preview-select--first"><%= start_text("file_import_preview.select_other_file") %></span>
+        <span class="projekt-file-import-preview-select--another"><%= start_text("file_import_preview.select_another_file") %></span>
+      </button>
     </div>
     <div class="projekt-file-import-preview-prompt">
       <label for="projekt-file-import-user-prompt">
-        <%= t('custom.projekts.content_start_section.file_import_preview.additional_instructions') %>
+        <%= start_text("file_import_preview.additional_instructions") %>
       </label>
       <textarea
         id="projekt-file-import-user-prompt"
         class="js-projekt-file-import-user-prompt"
         rows="4"
-        placeholder="<%= t('custom.projekt_content_blocks.ai_generate_with_file.user_prompt_placeholder') %>"
+        placeholder="<%= t("custom.projekt_content_blocks.ai_generate_with_file.user_prompt_placeholder") %>"
       ></textarea>
     </div>
-    <button
-      type="button"
-      class="button projekt-file-import-button js-projekt-file-import-submit"
-      tabindex="-1"
-    >
-      <i class="fas fa-upload"></i>
-      <%= t('custom.projekts.content_start_section.file_import_preview.submit') %>
+    <button type="button" class="projekt-content-start-form--submit js-projekt-file-import-submit">
+      <i class="fas fa-magic" aria-hidden="true"></i>
+      <%= start_text("file_import_preview.submit") %>
     </button>
   </div>
 
@@ -142,43 +101,36 @@
     class="projekt-start-with-prompt-form js-projekt-start-with-prompt-form"
     style="display: none;"
   >
-    <div class="projekt-start-with-prompt-form-header">
-      <h3><%= t('custom.projekts.content_start_section.prompt_form.header') %></h3>
-      <button
-        type="button"
-        class="round-icon-button js-projekt-prompt-cancel"
-        aria-label="<%= t('custom.projekts.content_start_section.prompt_form.cancel') %>"
-        tabindex="-1"
-      >
-        <i class="fas fa-times"></i>
+    <div class="projekt-content-start-form--head">
+      <h2 class="projekt-content-start-form--title"><%= start_text("prompt_form.header") %></h2>
+      <button type="button" class="projekt-content-start-form--cancel js-projekt-prompt-cancel">
+        <i class="fas fa-times" aria-hidden="true"></i>
+        <%= start_text("prompt_form.cancel") %>
       </button>
     </div>
     <div class="projekt-start-with-prompt-form-content">
       <label for="projekt-prompt-input">
-        <%= t('custom.projekts.content_start_section.prompt_form.label') %>
+        <%= start_text("prompt_form.label") %>
       </label>
       <textarea
         id="projekt-prompt-input"
         class="js-projekt-prompt-input"
         rows="6"
-        placeholder="<%= t('custom.projekts.content_start_section.prompt_form.placeholder') %>"
+        placeholder="<%= start_text("prompt_form.placeholder") %>"
       ></textarea>
     </div>
-    <button
-      type="button"
-      class="button projekt-file-import-button js-projekt-prompt-submit"
-      tabindex="-1"
-    >
-      <i class="fas fa-magic"></i>
-      <%= t('custom.projekts.content_start_section.prompt_form.submit') %>
+    <button type="button" class="projekt-content-start-form--submit js-projekt-prompt-submit">
+      <i class="fas fa-magic" aria-hidden="true"></i>
+      <%= start_text("prompt_form.submit") %>
     </button>
   </div>
 
   <div
     class="projekt-file-import-loader js-projekt-file-import-loader"
     style="display: none;"
+    role="status"
   >
     <div class="bars-scale-loader"></div>
-    <span class="js-projekt-loader-message"><%= t('custom.projekts.content_start_section.loader.message') %></span>
+    <span class="js-projekt-loader-message"><%= start_text("loader.message") %></span>
   </div>
-</div>
+</section>

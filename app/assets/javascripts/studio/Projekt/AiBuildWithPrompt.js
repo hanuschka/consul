@@ -26,7 +26,7 @@
       const prompt = $(".js-projekt-prompt-input").val().trim();
 
       if (!prompt) {
-        alert("Bitte geben Sie einen Prompt ein.");
+        alert("Bitte beschreiben Sie zuerst, worum es geht.");
         return;
       }
 

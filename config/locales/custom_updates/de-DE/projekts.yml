@@ -37,6 +37,18 @@ de:
         empty_content_warning: "Die Projektseite hat noch keine Inhalte. Beschreiben Sie das gewünschte Bild möglichst genau im Prompt oder pflegen Sie zuerst Projektinhalte ein."
         submit: "Generieren"
       empty_list_text: Keine Projekte für aktuellen Filter
+      content_start_section:
+        visitors_note: "Besucher sehen diesen Bereich nicht."
+        ai_way:
+          badge: "KI"
+          title: "Seite von der KI aufbauen lassen"
+          disabled_note: "KI ist für diese Plattform nicht aktiviert."
+        own_way:
+          title: "Selbst aufbauen, Block für Block"
+        file_import_preview:
+          header: "Seite aus einem Dokument"
+          formats: "PDF, Word (DOCX) oder OpenDocument (ODT)"
+          select_another_file: "Andere Datei wählen"
       overview_page:
         projekt_name: Projektübersichtsseite
         projekt_name_for_proposal: Neuer Projektvorschlag

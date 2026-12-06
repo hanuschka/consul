@@ -36,6 +36,18 @@ en:
         use_content_hint: "Includes the projekt page content blocks in the image generation."
         empty_content_warning: "The projekt page has no content yet. Describe the desired image in the prompt as precisely as possible, or add projekt content first."
         submit: "Generate"
+      content_start_section:
+        visitors_note: "Visitors do not see this area."
+        ai_way:
+          badge: "AI"
+          title: "Let the AI build the page"
+          disabled_note: "AI is not enabled for this platform."
+        own_way:
+          title: "Build it yourself, block by block"
+        file_import_preview:
+          header: "Page from a document"
+          formats: "PDF, Word (DOCX) or OpenDocument (ODT)"
+          select_another_file: "Choose another file"
       overview_page:
         projekt_name: Overview page
         projekt_name_for_proposal: New projekt proposal

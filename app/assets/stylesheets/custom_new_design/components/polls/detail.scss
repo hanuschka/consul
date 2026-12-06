@@ -719,6 +719,7 @@ body.custom-new-design main.dt-poll {
       border: 1px solid #dfe3e8;
       border-radius: 14px;
       background: #fff;
+      box-shadow: $dt-card-shadow;
 
       .dt-poll-insights--count {
         display: flex;
@@ -976,6 +977,7 @@ body.custom-new-design main.dt-poll {
     border: 1px solid $dt-card-line;
     border-radius: $dt-card-radius;
     background: #fff;
+    box-shadow: $dt-card-shadow;
   }
 
   .dt-result-card--title {
@@ -1275,10 +1277,11 @@ body.custom-new-design main.dt-poll {
     margin-bottom: 0;
   }
 
-  // The card of a question: the corners and the line of the sheet above it.
+  // The card of a question: the corners, the line and the shadow of the sheet above it.
   .poll-question {
     border-color: $dt-card-line;
     border-radius: $dt-card-radius;
+    box-shadow: $dt-card-shadow;
   }
 }
 

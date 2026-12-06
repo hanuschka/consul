@@ -11,8 +11,15 @@
   border: 1px solid $border-color;
   border-radius: 12px;
   background: white;
+  box-shadow: $dt-card-shadow;
   color: $main-text-color;
   text-align: center;
+
+  // In place of the first card of a list it starts where that card would start, level
+  // with the filter card beside it.
+  &:first-child {
+    margin-top: 0;
+  }
 
   .list-empty--icon {
     display: flex;

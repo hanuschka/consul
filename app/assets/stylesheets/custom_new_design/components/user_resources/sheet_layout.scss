@@ -74,6 +74,7 @@ body.custom-new-design main.user-resources-form.-sheet form .main-column:has(> .
   background: #fff;
   border: 1px solid var(--dt-line);
   border-radius: var(--dt-radius);
+  box-shadow: $dt-card-shadow;
   padding: 36px 40px 40px;
 }
 
@@ -865,6 +866,7 @@ body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) 
   background: #fff;
   border: 1px solid var(--dt-line);
   border-radius: var(--dt-radius);
+  box-shadow: $dt-card-shadow;
 }
 
 body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-title {

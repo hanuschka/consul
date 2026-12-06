@@ -180,8 +180,10 @@ describe "The head of the list on the overview pages", type: :request do
     it_behaves_like "a head on its own above the columns", :events
     it_behaves_like "the head of an overview page"
 
-    it "offers the choice of the time, without a search and without a switch of the view" do
-      expect(head["class"]).to include("-without-search")
+    it "offers the choice of the time and the search, without a switch of the view" do
+      expect(head["class"]).not_to include("-without-search")
+      expect(head.at_css(".list-toolbar--search input[name='search']")["placeholder"])
+        .to eq I18n.t("custom.list_toolbar.search_placeholder.events")
       expect(head.css("a[href*='filter=']").map { |link| link["href"][/filter=(\w+)/, 1] })
         .to match_array(%w[incoming all past])
       expect(head.at_css(".js-resource-list-switch-view")).to be_nil

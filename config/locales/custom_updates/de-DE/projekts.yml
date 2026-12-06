@@ -6,6 +6,11 @@ de:
         processing: "Bild wird verarbeitet…"
         generating: "Titelbild wird mit KI generiert…"
         min_image_size_hint: "Empfohlene Mindestbildgröße: %{width}×%{height} px"
+        empty_title: "Noch kein Bild"
+        empty_note: "Besucher sehen den Kopf ohne Bild."
+        empty_upload: "Bild hochladen"
+        empty_generate: "Mit KI erzeugen"
+        empty_size_hint: "Empfohlen: mindestens %{width} × %{height} px"
         upload_failed: "Das Bild konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut."
         generate_failed: "Das Bild konnte nicht generiert werden. Bitte versuchen Sie es erneut."
         generate_tooltip_title: "Titelbild mit KI generieren"
@@ -210,6 +215,14 @@ de:
           banner:
             end_date_chip: "bis %{date}"
             start_date_chip: "ab %{date}"
+            date_range_chip: "%{start} bis %{end}"
+            more_phases_chip:
+              one: "+ 1 weitere"
+              other: "+ %{count} weitere"
+            more_phases_hidden:
+              one: "laufende Phase"
+              other: "laufende Phasen"
+            parent_prefix: "Übergeordnetes Projekt:"
             projekt_completed_chip: Projekt abgeschlossen
             projekt_starts_soon_chip: Startet bald
             go_to_phase: "Zur Phase: %{title}"

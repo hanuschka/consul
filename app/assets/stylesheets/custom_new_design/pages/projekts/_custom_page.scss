@@ -251,48 +251,40 @@ $phase-marker-border: #cbd5e1;
     }
   }
 
+  // The head of a project page: a card like every other one of the new design (line, corners,
+  // shadow) on the surface with the pattern of the projects. On a wide screen it reaches 60px
+  // beyond the content on both sides, so it ranks between the head of the home page (full
+  // width) and the sheet of a detail page (main column). The picture fills the right part up
+  // to the edge and fades into the surface; without a picture the head is as high as its text
+  // (galerie/projektkopf).
   .custom-page--banner {
+    @include dt-placeholder-surface;
+    // How far the picture fades into the surface, and from which edge.
+    --dt-head-fade: 90px;
+    --dt-head-fade-to: to right;
+    --dt-head-fade-x: var(--dt-head-fade);
+    --dt-head-fade-y: 0;
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: stretch;
     width: 100%;
-    min-height: 380px;
-    border-radius: 12px;
-    background-color: var(--brand-color-lighter);
-    // Top 3.75px brand-color stripe is the FIRST background-image layer so it
-    // paints above the radial decorative gradients. Drawn on the element
-    // itself (not a ::before) so it's automatically clipped to the
-    // `border-radius: 12px`, which lets us drop `overflow: clip` and let
-    // studio edit-pencils overflow without their rectangle corners poking
-    // past the banner's rounded shape.
-    background-image:
-      linear-gradient(to bottom, var(--brand-color) 4px, transparent 4px),
-      radial-gradient(ellipse 75% 60% at 88% 12%, color-mix(in srgb, var(--brand-color) 32%, transparent), transparent 62%),
-      radial-gradient(ellipse 55% 45% at 8% 88%, rgba(255, 255, 255, 0.5), transparent 65%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.55),
-      0 12px 40px rgba(0, 0, 0, 0.08);
-    position: relative;
-    padding: 0 60px;
-    padding-top: 25px;
-    padding-bottom: 25px;
-    color: $dark;
+    border: 1px solid $dt-card-line;
+    border-radius: $dt-card-radius;
+    box-shadow: $dt-card-shadow;
+    color: $dt-ink;
+    // Nothing is cut off here: the pencils of the studio stand to the left of the text they
+    // edit. The picture carries the round corners of its side itself.
     overflow: visible;
 
-    @media(max-width: $big-tablet-viewport-start) {
-      padding: 25px 30px;
-
-      h1 {
-        margin-bottom: 10px;
-      }
+    &::before {
+      @include dt-placeholder-mask(dt-placeholder-tile(diamond), 17px, 17px, 0.3);
+      border-radius: inherit;
+      pointer-events: none;
     }
 
-    @media(max-width: $small-tablet-viewport-start) {
-      padding: 25px 30px;
-    }
-
-    @media(max-width: $mobile-viewport-start) {
-      padding: 0;
+    @media (max-width: 1150px) {
+      --dt-head-fade: 60px;
     }
   }
 
@@ -300,29 +292,89 @@ $phase-marker-border: #cbd5e1;
     position: relative;
     width: calc(100% + 120px);
     margin-left: -60px;
-    min-height: 380px;
-    height: auto;
     margin-bottom: 35px;
 
-    @media(max-width: 1150px) {
+    @media (max-width: 1150px) {
       margin-bottom: 30px;
     }
 
-    @media(max-width: $small-tablet-viewport-start) {
+    @media (max-width: $small-tablet-viewport-start) {
       margin-bottom: 20px;
     }
   }
 
-  .custom-page--banner-title {
-    font-size: 40px;
+  .custom-page--banner-text-section-wrapper {
+    // Above the pattern of the surface.
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    max-width: 960px;
+    padding: 40px 48px 40px 59px;
+
+    @media (max-width: $big-tablet-viewport-start) {
+      padding-left: 29px;
+    }
+
+    @media (max-width: 1150px) {
+      padding: 32px 32px 32px 29px;
+    }
+  }
+
+  // The project above this one: a quiet line that leads back to it.
+  .custom-page--banner-parent {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    max-width: 100%;
+    margin-bottom: 12px;
+    border-radius: 4px;
+    color: #3d4550;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.1;
+    line-height: 1.3;
+    text-decoration: none;
+
+    i {
+      flex: none;
+      width: 1em;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    &:hover,
+    &:focus {
+      color: $dt-ink;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      @include dt-focus-ring(2px);
+    }
+  }
+
+  .custom-page--banner-title {
     margin-top: 0;
     margin-bottom: 0 !important;
+    color: $dt-ink;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
     overflow-wrap: break-word;
     word-break: break-word;
     hyphens: auto;
+
+    @media (max-width: 1150px) {
+      font-size: 34px;
+    }
+
+    @media (max-width: 780px) {
+      font-size: 30px;
+    }
 
     a {
       color: inherit;
@@ -336,40 +388,49 @@ $phase-marker-border: #cbd5e1;
   }
 
   .custom-page--banner-title-wrapper {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .custom-page--banner-description {
-    font-size: 22px;
+    min-width: 1em;
+    min-height: 1em;
+    color: #3d4550;
+    font-size: 20px;
     font-weight: 400;
     line-height: 1.4;
-    color: rgba(0, 0, 0, 0.72);
-    min-height: 1em;
-    min-width: 1em;
     overflow-wrap: break-word;
     word-break: break-word;
     hyphens: auto;
+
+    @media (max-width: 1150px) {
+      font-size: 18px;
+    }
+
+    p {
+      margin-bottom: 0;
+    }
   }
 
   .custom-page--banner-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 20px;
+    margin-top: 22px;
   }
 
   .custom-page--banner-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    max-width: 100%;
+    padding: 7px 12px;
+    border: 1px solid $dt-card-line;
+    border-radius: 999px;
+    background: #fff;
+    color: $dt-ink;
     font-size: 15px;
     font-weight: 500;
     line-height: 1;
-    color: rgba(0, 0, 0, 0.78);
-    background: rgba(255, 255, 255, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.7);
-    border-radius: 999px;
-    padding: 7px 12px;
     white-space: nowrap;
 
     // The icons (clock, check-circle, circle) are one em wide once the icon font is there; the
@@ -388,9 +449,13 @@ $phase-marker-border: #cbd5e1;
       opacity: 1;
     }
 
+    &.-more {
+      color: $dt-muted;
+    }
+
     @media (max-width: $mobile-viewport-start) {
-      font-size: 12px;
       padding: 6px 10px;
+      font-size: 12px;
     }
   }
 
@@ -400,132 +465,297 @@ $phase-marker-border: #cbd5e1;
   }
 
   a.custom-page--banner-chip {
-    color: rgba(0, 0, 0, 0.78);
     text-decoration: none;
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 
     &:hover,
     &:focus {
-      background: rgba(255, 255, 255, 0.85);
-      border-color: rgba(255, 255, 255, 0.95);
-      color: rgba(0, 0, 0, 0.9);
+      border-color: var(--dt-line-strong, #8a94a0);
+      background: $dt-card-hover;
+      color: $dt-ink;
       text-decoration: none;
     }
 
     &:focus-visible {
-      outline: 2px solid var(--brand-color);
-      outline-offset: 2px;
+      @include dt-focus-ring(2px);
     }
   }
 
-  .custom-page--banner-text-section-wrapper {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    max-width: 50%;
-    flex-grow: 1;
-    padding-top: 50px;
-    padding-bottom: 50px;
-
-    @media(max-width: $big-tablet-viewport-start) {
-      padding-top: 45px;
-      padding-bottom: 25px;
-    }
-
-    @media(max-width: $small-tablet-viewport-start) {
-      padding-top: 25px;
-    }
-
-    @media(max-width: $mobile-viewport-start) {
-      // Bottom padding muss Description + Chips komplett umschließen, sonst rutscht
-      // der Inhalt im Studio-Edit-Modus (Edit-Pencil rechts, +44px Right-Padding
-      // auf `.projekt-banner-edit-field-container`) optisch unter den Banner-Hintergrund.
-      padding: 28px 20px 32px;
-      max-width: 100%;
-    }
-  }
-
-  .custom-page--banner-text-section {
-    // max-width: 90%;
-    padding-top: 75px;
-
-    @media(max-width: $big-tablet-viewport-start) {
-      padding-top: 55px;
-      padding-bottom: 25px;
-    }
-
-    @media(max-width: $small-tablet-viewport-start) {
-      padding-top: 25px;
-    }
-
-    @media(max-width: $mobile-viewport-start) {
-      // Bottom padding muss Description + Chips komplett umschließen, sonst rutscht
-      // der Inhalt im Studio-Edit-Modus (Edit-Pencil rechts, +44px Right-Padding
-      // auf `.projekt-banner-edit-field-container`) optisch unter den Banner-Hintergrund.
-      padding-top: 10px;
-      padding-bottom: 0;
-      max-width: 100%;
-    }
-  }
-
+  // The picture: from the fade to the right edge of the card and over its line, as high as
+  // the head. It gives the head its height; without it the text does.
   .custom-page--banner-image {
-    // min-width: 550px;
-    max-width: 590px;
-    width: 100%;
-    height: 355px !important;
+    --dt-head-knob: 40px;
+    position: relative;
+    display: flex;
+    flex: none;
+    width: 44%;
+    min-height: 360px;
+    margin: -1px -1px -1px 0;
+    border-radius: 0 $dt-card-radius $dt-card-radius 0;
     cursor: zoom-in;
     overflow: hidden;
-    border-radius: 10px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
 
-    a {
-      height: 100%;
+    @media (pointer: coarse), (max-width: $small-tablet-viewport-start) {
+      --dt-head-knob: 44px;
     }
 
-    &:has(a:focus-visible) {
-      outline: $outline-focus;
-      outline-offset: 2px;
+    @media (max-width: 1150px) {
+      min-height: 300px;
     }
 
-    .image-maximize-button {
-      visibility: hidden;
-      opacity: 0;
-      transition: all 100ms ease;
+    @media (max-width: 780px) {
+      width: 40%;
+      min-height: 260px;
     }
 
-    &:hover,
-    &:focus-within {
-      .image-maximize-button {
-        visibility: visible;
-        opacity: 1;
+    // The frame of the studio around the picture fills the place.
+    .projekt-image-upload-wrapper {
+      display: flex;
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+      height: auto;
+    }
+
+    .glightbox {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: block;
+      height: auto;
+
+      &:focus-visible {
+        @include dt-focus-ring(-3px);
+      }
+
+      // The picture lies above the ring of its link, so the ring is drawn once more on top.
+      &:focus-visible::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 12;
+        outline: inherit;
+        outline-offset: -3px;
+        pointer-events: none;
       }
     }
 
-    @media(max-width: 1150px) {
-      min-width: 380px;
-      max-width: 380px;
-      width: 380px;
-      height: 228px !important;
+    // The picture covers its place, so the blurred copy behind a fitted picture is not needed.
+    .resource-image {
+      background: transparent;
     }
 
-    @media(max-width: 780px) {
-      min-width: 290px;
-      max-width: 290px;
-      width: 290px;
-      height: 174px !important;
+    .resource-image--blur {
+      display: none;
     }
 
-    @media(max-width: $mobile-viewport-start) {
-      min-width: 0;
+    .resource-image--main {
+      width: 100%;
       max-width: none;
-      width: calc(100% - 40px);
-      height: 220px !important;
-      position: static;
+      height: 100%;
+      max-height: none;
+      object-fit: cover;
+    }
+
+    // The fade: a mask over the picture alone, the surface of the head shows through. The
+    // labels and the buttons on the picture stay as they are.
+    .resource-image--main,
+    .projekt-image-upload-preview {
+      -webkit-mask-image: linear-gradient(var(--dt-head-fade-to), transparent 0, rgba(0, 0, 0, 0.1) calc(var(--dt-head-fade) * 0.2), rgba(0, 0, 0, 0.5) calc(var(--dt-head-fade) * 0.55), rgba(0, 0, 0, 0.88) calc(var(--dt-head-fade) * 0.82), #000 var(--dt-head-fade));
+      mask-image: linear-gradient(var(--dt-head-fade-to), transparent 0, rgba(0, 0, 0, 0.1) calc(var(--dt-head-fade) * 0.2), rgba(0, 0, 0, 0.5) calc(var(--dt-head-fade) * 0.55), rgba(0, 0, 0, 0.88) calc(var(--dt-head-fade) * 0.82), #000 var(--dt-head-fade));
+    }
+
+    // The whole picture opens the full view; the round button at the top right says so, as
+    // on the sheet of a detail page.
+    .image-maximize-button {
+      top: 14px;
+      right: 14px;
       bottom: auto;
-      margin: 0 20px 20px;
-      border-radius: 8px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+      width: var(--dt-head-knob);
+      height: var(--dt-head-knob);
+      background: rgba(20, 24, 28, 0.62);
+      backdrop-filter: blur(6px);
+      transition: background-color 160ms ease, transform 160ms ease;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+
+      i {
+        @include dt-sign($dt-sign-expand);
+
+        @media (forced-colors: active) {
+          background: #fff;
+        }
+      }
+    }
+
+    .glightbox:hover .image-maximize-button,
+    .glightbox:focus-visible .image-maximize-button {
+      background: rgba(20, 24, 28, 0.86);
+      transform: scale(1.08);
+    }
+
+    // The note on a generated picture makes room for the button.
+    .ai-image-label {
+      top: 18px;
+      right: calc(14px + var(--dt-head-knob) + 8px);
+      max-width: calc(100% - 28px - var(--dt-head-knob) - 8px);
+    }
+
+    // Who took the picture stands on the picture, not in its fade.
+    .image-credit-label,
+    .projekt-image-credit-editor {
+      margin-bottom: var(--dt-head-fade-y);
+      margin-left: var(--dt-head-fade-x);
+    }
+
+    // The round buttons of the studio stand in the fade, where the surface is bright: white
+    // with a fine shadow, they hold there and on the picture.
+    .projekt-image-upload-button {
+      background-color: #fff !important;
+      box-shadow: 0 1px 3px rgba(27, 31, 36, 0.28);
+    }
+
+    // No picture yet: only the manager of the project sees this place (visitors get no picture
+    // area at all). A dashed frame with the two ways to a picture stands in it, the old grey
+    // field and its two round buttons step back.
+    &:has(.resource-image--missing-image-placeholder) {
+      margin: 0;
+      padding: 16px;
+      border-radius: 0;
+      cursor: default;
+      overflow: visible;
+
+      .projekt-image-upload-wrapper {
+        border-radius: 10px;
+      }
+
+      .glightbox,
+      .projekt-image-upload-button {
+        display: none;
+      }
+
+      .custom-page--banner-empty {
+        display: flex;
+      }
+
+      .projekt-image-upload-preview {
+        border-radius: 10px;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+    }
+  }
+
+  .custom-page--banner-empty {
+    display: none;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 20px;
+    border: 1.5px dashed var(--dt-line-strong, #8a94a0);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.62);
+    color: $dt-ink;
+    text-align: center;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .custom-page--banner-empty-sign {
+    color: $dt-muted;
+    font-size: 30px;
+  }
+
+  .custom-page--banner-empty-title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .custom-page--banner-empty-note,
+  .custom-page--banner-empty-hint {
+    color: $dt-muted;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .custom-page--banner-empty-note i {
+    margin-right: 4px;
+    font-size: 13px;
+  }
+
+  .custom-page--banner-empty-hint {
+    font-size: 13px;
+  }
+
+  .custom-page--banner-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 0 6px;
+  }
+
+  .custom-page--banner-empty-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 9px 14px;
+    border: 1px solid var(--dt-line-strong, #8a94a0);
+    border-radius: 8px;
+    background: #fff;
+    color: $dt-ink;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    i {
+      flex: none;
+      font-size: 13px;
+    }
+
+    &:hover:not(:disabled) {
+      background: $dt-card-hover;
+    }
+
+    &.-primary {
+      border-color: $dt-ink;
+      background: $dt-ink;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        background: #343b44;
+      }
+    }
+
+    &:focus-visible {
+      @include dt-focus-ring(2px);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    @media (pointer: coarse) {
+      min-height: 44px;
     }
   }
 
@@ -534,62 +764,75 @@ $phase-marker-border: #cbd5e1;
       width: 100%;
       margin-left: 0;
     }
-
-    .custom-page--banner {
-      width: 100%;
-      margin: auto;
-    }
   }
 
+  // On a phone the picture lies on top, flush with the card, and fades downwards into the
+  // surface. The title stays the first element in the source: the column runs upwards. (An
+  // order on the picture would also change what is painted first, and the pattern of the
+  // surface would lie on the picture.)
   @media (max-width: $mobile-viewport-start) {
-    .custom-page--banner {
-      flex-direction: column;
-      position: relative;
-      top: initial;
-      left: initial;
-      right: initial;
-      bottom: initial;
-      height: auto;
-      min-height: 0;
-      border-radius: 12px;
-      margin-bottom: 24px;
-      width: 100%;
-      margin-left: 0;
-      // `overflow: clip` (Desktop) clippt im Studio-Edit-Modus die Edit-Pencils
-      // der Description, weil deren `.projekt-banner-edit-field-container`
-      // mit `margin-left: -8px` minimal über die Banner-Bounds hinausragt.
-      // `hidden` ist auf Mobile robuster und verhindert das visuelle Abschneiden.
-      overflow: hidden;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.55),
-        0 6px 20px rgba(0, 0, 0, 0.08);
-    }
-
     .custom-page--banner-wrapper {
-      height: auto;
-      min-height: 0;
-      width: 100%;
-      margin-left: 0;
       margin-top: 16px;
       margin-bottom: 0;
     }
 
-    .custom-page--banner-text-section {
+    .custom-page--banner {
+      --dt-head-fade: 40px;
+      --dt-head-fade-to: to top;
+      --dt-head-fade-x: 0;
+      --dt-head-fade-y: var(--dt-head-fade);
+      flex-direction: column-reverse;
+      margin-bottom: 24px;
+      // The corners of the card cut the picture. The pencils of the studio stand inside the
+      // text here (studio/_banner_editing.scss), nothing of them is lost.
+      overflow: hidden;
+
+      // The pattern is densest at the top right. Under a picture that is fine; the text below
+      // gets a pattern that ends earlier, and a head without a picture a fainter one.
+      &::before {
+        -webkit-mask-image: dt-placeholder-tile(diamond), linear-gradient(210deg, #000 0%, transparent 58%);
+        mask-image: dt-placeholder-tile(diamond), linear-gradient(210deg, #000 0%, transparent 58%);
+      }
+
+      &:not(:has(.resource-image--main))::before {
+        opacity: 0.16;
+      }
+    }
+
+    .custom-page--banner-text-section-wrapper {
       max-width: 100%;
+      padding: 26px 20px 28px;
+    }
+
+    .custom-page--banner-title {
+      font-size: 28px;
+    }
+
+    .custom-page--banner-title-wrapper {
+      margin-bottom: 10px;
     }
 
     .custom-page--banner-description {
       font-size: 16px;
-      margin-bottom: 0;
       line-height: 1.45;
     }
 
-    .custom-page--banner-title {
-      font-size: 26px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      margin-bottom: 12px;
-      margin-top: 0;
+    .custom-page--banner-image {
+      width: auto;
+      height: 200px;
+      min-height: 0;
+      margin: -1px -1px 0;
+      border-radius: 0;
+
+      &:has(.resource-image--missing-image-placeholder) {
+        height: auto;
+        margin: 0;
+        padding: 14px 14px 0;
+      }
+    }
+
+    .custom-page--banner-empty {
+      padding: 16px 12px;
     }
   }
 

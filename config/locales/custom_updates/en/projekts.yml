@@ -6,6 +6,11 @@ en:
         processing: "Processing image…"
         generating: "Generating banner image with AI…"
         min_image_size_hint: "Recommended minimum image size: %{width}×%{height} px"
+        empty_title: "No image yet"
+        empty_note: "Visitors see the head without an image."
+        empty_upload: "Upload image"
+        empty_generate: "Generate with AI"
+        empty_size_hint: "Recommended: at least %{width} × %{height} px"
         upload_failed: "The image could not be uploaded. Please try again."
         generate_failed: "The image could not be generated. Please try again."
         generate_tooltip_title: "Generate banner image with AI"
@@ -212,6 +217,14 @@ en:
           banner:
             end_date_chip: "until %{date}"
             start_date_chip: "from %{date}"
+            date_range_chip: "%{start} to %{end}"
+            more_phases_chip:
+              one: "+ 1 more"
+              other: "+ %{count} more"
+            more_phases_hidden:
+              one: "running phase"
+              other: "running phases"
+            parent_prefix: "Parent projekt:"
             projekt_completed_chip: Projekt completed
             projekt_starts_soon_chip: Starting soon
             go_to_phase: "Go to phase: %{title}"

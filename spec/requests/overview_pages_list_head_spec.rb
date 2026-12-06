@@ -117,10 +117,21 @@ describe "The head of the list on the overview pages", type: :request do
         expect(field["aria-label"]).to eq text
       end
 
-      it "offers the search and the switch between tiles and rows" do
+      it "offers the search and the switch between the views" do
+        modes = head.css(".js-resource-list-switch-view[role=group] button.js-resource-list-view-option")
+                    .map { |button| button["data-view-mode"] }
+
         expect(head.at_css(".list-toolbar--search form.js-text-search-form")).to be_present
-        expect(head.at_css(".js-resource-list-switch-view-button")).to be_present
+        expect(modes).to eq(name == :debates ? %w[tiles rows] : %w[tiles rows table])
         expect(head.at_css("button.js-list-map-switch")).to be_nil unless map
+      end
+
+      it "opens the tiles and presses their button" do
+        pressed = head.css(".js-resource-list-view-option[aria-pressed=true]")
+
+        expect(pressed.map { |button| button["data-view-mode"] }).to eq %w[tiles]
+        expect(head["class"].split).to include("-view-tiles")
+        expect(head["data-view-cookie"]).to eq "resources_view"
       end
     end
   end
@@ -173,7 +184,7 @@ describe "The head of the list on the overview pages", type: :request do
       expect(head["class"]).to include("-without-search")
       expect(head.css("a[href*='filter=']").map { |link| link["href"][/filter=(\w+)/, 1] })
         .to match_array(%w[incoming all past])
-      expect(head.at_css(".js-resource-list-switch-view-button")).to be_nil
+      expect(head.at_css(".js-resource-list-switch-view")).to be_nil
       expect(document.at_css(".resources-list--actions")).to be_nil
     end
   end

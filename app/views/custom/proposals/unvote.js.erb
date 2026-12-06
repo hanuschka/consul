@@ -13,4 +13,7 @@ App.Followable.update("<%= dom_id(@follow.followable) %>",
 
 $("div[data-voted-badge=<%= @proposal.id %>]").addClass('hide');
 
+<%# The count in the table follows the support. %>
+$("#<%= Proposals::TableComponent.cell_id(@proposal, :support) %>").html('<%= j render(Proposals::TableComponent.new(proposals: [@proposal], only: :support)) %>');
+
 <%= render "custom/proposals/refresh_votes" %>

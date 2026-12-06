@@ -18,7 +18,8 @@
     search_placeholder: :proposals,
     map: map_switch,
     count: @investments.total_count,
-    kind: :contributions
+    kind: :contributions,
+    views: Resources::List::Views::ALL
   ) %>
 
   <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
@@ -35,9 +36,18 @@
 
       <% investment_ids = @investments.pluck(:id) %>
       <%= render Resources::List::BaseComponent.new(
-        empty: { kind: :contributions }
+        empty: { kind: :contributions },
+        views: Resources::List::Views::ALL
       ) do |c| %>
         <% if @investments.present? %>
+          <% c.with_table do %>
+            <%= render Budgets::Investments::TableComponent.new(
+              investments: @investments,
+              investment_ids: investment_ids,
+              orders: @valid_orders,
+              current_order: @current_order
+            ) %>
+          <% end %>
           <% c.with_items do %>
             <% @investments.each do |investment| %>
               <%= render Budgets::Investments::ListItemComponent.new(

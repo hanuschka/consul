@@ -19,7 +19,8 @@
     search_placeholder: :ideas,
     map: map_switch,
     count: @ideas.total_count,
-    kind: :contributions
+    kind: :contributions,
+    views: Resources::List::Views::ALL
   ) do |toolbar| %>
     <%# The button to create stands at the end of the bar like on every overview, on a phone
         in the bar at the bottom (Tobias, 05.12.2026). %>
@@ -38,13 +39,20 @@
   <div class="flex-layout">
     <div class="main-column">
       <%= render Resources::List::BaseComponent.new(
-        empty: { kind: :contributions }
+        empty: { kind: :contributions },
+        views: Resources::List::Views::ALL
       ) do |c| %>
         <% c.with_empty_action do %>
           <%= link_to t("ideas.index.sidebar.button_new"), new_idea_path, class: "button -orange" %>
         <% end %>
 
         <% if @ideas.present? %>
+          <% c.with_table do %>
+            <%= render Ideas::TableComponent.new(
+              resources: @ideas, orders: @valid_orders, current_order: @current_order
+            ) %>
+          <% end %>
+
           <% c.with_items do %>
             <% @ideas.each do |idea| %>
               <%= render Ideas::ListItemComponent.new(idea: idea) %>

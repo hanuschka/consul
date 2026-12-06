@@ -8,8 +8,8 @@
 # is not shown (a screen reader still reads it).
 #
 # Inside the list (Resources::List::BaseComponent#with_toolbar), or on its own above a map
-# and the columns of a page. On its own it reads the view of the list itself (view_cookie:,
-# wide_by_default:).
+# and the columns of a page. On its own it gets the views of the list as the list does
+# (views:, default_view:, view_cookie:, see Resources::List::Views).
 #
 # map: the switch of a Resources::List::MapPanelComponent, as that component takes it
 #   ({ id:, cookie:, collapsed_by_default: }).
@@ -35,9 +35,9 @@ class Resources::List::ToolbarComponent < ApplicationComponent
     remote_url: nil,
     hide_view_mode_button: false,
     in_projekt_footer_tab: false,
-    wide: nil,
+    views: Resources::List::Views::TILES_AND_ROWS,
+    default_view: nil,
     view_cookie: nil,
-    wide_by_default: false,
     view_switch_on_narrow: true,
     map: nil,
     count: nil,
@@ -54,9 +54,9 @@ class Resources::List::ToolbarComponent < ApplicationComponent
     @remote_url = remote_url
     @hide_view_mode_button = hide_view_mode_button
     @in_projekt_footer_tab = in_projekt_footer_tab
-    @wide = wide
+    @views = views
+    @default_view = default_view
     @view_cookie = view_cookie
-    @wide_by_default = wide_by_default
     @view_switch_on_narrow = view_switch_on_narrow
     @map = map
     @count = count
@@ -85,7 +85,7 @@ class Resources::List::ToolbarComponent < ApplicationComponent
   end
 
   def show_view_mode_button?
-    !@hide_view_mode_button
+    !@hide_view_mode_button && !views.single?
   end
 
   def map_switch?
@@ -110,18 +110,14 @@ class Resources::List::ToolbarComponent < ApplicationComponent
     @filters.find { |filter| filter == @current_filter }
   end
 
-  def wide?
-    return @wide unless @wide.nil?
-
-    Resources::List::BaseComponent.wide?(helpers.cookies, view_cookie, @wide_by_default)
+  def views
+    @views_choice ||= Resources::List::Views.new(helpers.cookies, available: @views,
+                                                                  default: @default_view,
+                                                                  cookie: @view_cookie)
   end
 
-  def switch_view_mode_label
-    if wide?
-      t("custom.accessibility.shared.switch-view-button.to-tile")
-    else
-      t("custom.accessibility.shared.switch-view-button.to-list")
-    end
+  def wide?
+    views.rows?
   end
 
   def map_collapsed?
@@ -139,15 +135,14 @@ class Resources::List::ToolbarComponent < ApplicationComponent
   end
 
   def head_classes
-    classes = ["list-head", "js-list-head"]
-    classes << "-wide" if wide?
+    classes = ["list-head", "js-list-head", *views.class_names]
     classes << "-without-search" unless search?
     classes << "-view-switch-wide-only" unless @view_switch_on_narrow
     classes.join(" ")
   end
 
   def head_data
-    page_specific_view_cookie? ? { view_cookie: view_cookie } : {}
+    { view_cookie: views.cookie, views: views.keys.join(" ") }
   end
 
   # On a phone the button stands in the fixed bar at the bottom: the bar another part of the
@@ -157,14 +152,4 @@ class Resources::List::ToolbarComponent < ApplicationComponent
     classes << (@action_on_phone ? "mobile-fixed-on-bottom-action" : "hide-on-small-tablet")
     classes.join(" ")
   end
-
-  private
-
-    def view_cookie
-      @view_cookie.presence || Resources::List::BaseComponent::DEFAULT_VIEW_COOKIE
-    end
-
-    def page_specific_view_cookie?
-      view_cookie != Resources::List::BaseComponent::DEFAULT_VIEW_COOKIE
-    end
 end

@@ -7,7 +7,8 @@
     intro_default: t("custom.offers.index.intro_text")
   ) %>
 
-  <% wide_by_default = Setting["offers.default_view"] == "list" %>
+  <% list_views = { views: Resources::List::Views::ALL, default_view: Setting["offers.default_view"],
+                    view_cookie: "offers_view" } %>
 
   <%= render Resources::List::ToolbarComponent.new(
     i18n_namespace: "custom.offers.index",
@@ -16,9 +17,7 @@
     param: "order",
     text_search_enabled: true,
     search_placeholder: :contributions,
-    view_cookie: "offers_wide",
-    wide_by_default: wide_by_default,
-    view_switch_on_narrow: false,
+    **list_views,
     map: (Offers::OverviewMapComponent.map_switch if @overview_map.show?),
     count: @offers.total_count,
     kind: :offers
@@ -39,8 +38,7 @@
       <div class="offers-list">
         <%= render Resources::List::BaseComponent.new(
           empty: (@offers.empty? ? { kind: :offers, filtered: @filters_active } : nil),
-          view_cookie: "offers_wide",
-          wide_by_default: wide_by_default
+          **list_views
         ) do |c| %>
           <% if can?(:create, Offer.new) %>
             <% c.with_empty_action do %>
@@ -51,11 +49,14 @@
           <% end %>
 
           <% if @offers.present? %>
-            <%= render Offers::TableComponent.new(
-              offers: @offers,
-              categories_by_kind: @categories_by_kind,
-              caption: t("custom.offers.index.table.caption")
-            ) %>
+            <% c.with_table do %>
+              <%= render Offers::TableComponent.new(
+                offers: @offers,
+                categories_by_kind: @categories_by_kind,
+                orders: @valid_orders,
+                current_order: @current_order
+              ) %>
+            <% end %>
 
             <% c.with_items do %>
               <% @offers.each do |offer| %>

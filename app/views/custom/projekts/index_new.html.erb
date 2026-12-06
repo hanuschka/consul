@@ -28,7 +28,8 @@
     search_placeholder: :projekts,
     map: map_switch,
     count: @projekts.total_count,
-    kind: :projekts
+    kind: :projekts,
+    views: Resources::List::Views::ALL
   ) %>
 
   <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
@@ -49,13 +50,18 @@
         <% projekts_filtered = @current_projekts_filter != "index_order_all" ||
              request.query_parameters.except("filter", *Resources::List::EmptyComponent::NEUTRAL_PARAMS).values.any?(&:present?) %>
         <%= render Resources::List::BaseComponent.new(
-          empty: { kind: :projekts, filtered: projekts_filtered }
+          empty: { kind: :projekts, filtered: projekts_filtered },
+          views: Resources::List::Views::ALL
         ) do |c| %>
           <div class="projekts-overview-page--filter-block">
             <%= render_custom_block("projekts_index_filter_#{@current_projekts_filter}") %>
           </div>
 
           <% if @projekts.present? %>
+            <% c.with_table do %>
+              <%= render Projekts::TableComponent.new(resources: @projekts) %>
+            <% end %>
+
             <% c.with_items do %>
               <% @projekts.each do |projekt| %>
                 <%= render Projekts::ListItemComponent.new(projekt: projekt, title_heading_level: 2) %>

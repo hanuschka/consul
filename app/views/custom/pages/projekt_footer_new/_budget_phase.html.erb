@@ -84,7 +84,8 @@
           map: (map_switch if show_map),
           count: @investments.total_count,
           kind: :contributions,
-          action_on_phone: @projekt_phase.sidebar_cta_kind.blank?
+          action_on_phone: @projekt_phase.sidebar_cta_kind.blank?,
+          views: Resources::List::Views::ALL
         ) do |toolbar| %>
           <% if new_button.present? %>
             <% toolbar.with_action do %>
@@ -118,7 +119,8 @@
             <% investment_ids = @investments.pluck(:id) %>
             <% show_status = Budgets::Investments::ListItemComponent.statuses_differ?(@investments) %>
             <%= render Resources::List::BaseComponent.new(
-              empty: { kind: :contributions, projekt_phase: @projekt_phase }
+              empty: { kind: :contributions, projekt_phase: @projekt_phase },
+              views: Resources::List::Views::ALL
             ) do |c| %>
               <%# The same condition as the button above the list. %>
               <% if @budget.current_phase.kind == "accepting" || (@budget.current_phase.kind == "reviewing" && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt)) %>
@@ -128,6 +130,19 @@
               <% end %>
 
               <% if @investments.present? %>
+                <% c.with_table do %>
+                  <%= render Budgets::Investments::TableComponent.new(
+                    investments: @investments,
+                    investment_ids: investment_ids,
+                    ballot: @ballot,
+                    show_status: show_status,
+                    orders: @valid_orders,
+                    current_order: @current_order,
+                    remote_url: budget_investments_footer_url,
+                    in_projekt_footer_tab: true
+                  ) %>
+                <% end %>
+
                 <% c.with_items do %>
                   <% @investments.each do |investment| %>
                     <%= render Budgets::Investments::ListItemComponent.new(

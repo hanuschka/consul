@@ -19,7 +19,8 @@
     search_placeholder: :contributions,
     map: map_switch,
     count: @deficiency_reports.total_count,
-    kind: :reports
+    kind: :reports,
+    views: Resources::List::Views::ALL
   ) do |toolbar| %>
     <%# The button to report stands at the end of the bar like on every overview, on a phone
         in the bar at the bottom (Tobias, 05.12.2026). %>
@@ -42,7 +43,8 @@
   <div class="flex-layout">
     <div class="main-column">
       <%= render Resources::List::BaseComponent.new(
-        empty: { kind: :reports }
+        empty: { kind: :reports },
+        views: Resources::List::Views::ALL
       ) do |c| %>
         <% if deficiency_reports_feature?("show_create_report_button") %>
           <% c.with_empty_action do %>
@@ -54,6 +56,12 @@
         <% end %>
 
         <% if @deficiency_reports.present? %>
+          <% c.with_table do %>
+            <%= render DeficiencyReports::TableComponent.new(
+              resources: @deficiency_reports, orders: @valid_orders, current_order: @current_order
+            ) %>
+          <% end %>
+
           <% c.with_items do %>
             <% @deficiency_reports.each do |deficiency_report| %>
               <%= render DeficiencyReports::ListItemComponent.new(deficiency_report: deficiency_report) %>

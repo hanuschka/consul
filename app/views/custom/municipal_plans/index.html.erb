@@ -12,7 +12,8 @@
     intro_default: intro_text
   ) %>
 
-  <% wide_by_default = Setting["municipal_plans.default_view"] != "tiles" %>
+  <% list_views = { views: Resources::List::Views::ALL, default_view: Setting["municipal_plans.default_view"],
+                    view_cookie: "municipal_plans_view" } %>
 
   <%= render Resources::List::ToolbarComponent.new(
     i18n_namespace: "custom.municipal_plans.index",
@@ -21,9 +22,7 @@
     param: "order",
     text_search_enabled: true,
     search_placeholder: :plans,
-    view_cookie: "municipal_plans_wide",
-    wide_by_default: wide_by_default,
-    view_switch_on_narrow: false,
+    **list_views,
     map: (MunicipalPlans::OverviewMapComponent.map_switch if @overview_map.show?),
     count: @municipal_plans.to_a.size,
     kind: :plans
@@ -36,15 +35,17 @@
       <div class="municipal-plans-list">
         <%= render Resources::List::BaseComponent.new(
           empty: (@municipal_plans.empty? ? { kind: (archive_view ? :plans_archive : :plans) } : nil),
-          view_cookie: "municipal_plans_wide",
-          wide_by_default: wide_by_default
+          **list_views
         ) do |c| %>
           <% if @municipal_plans.present? %>
-            <%= render MunicipalPlans::TableComponent.new(
-              municipal_plans: @municipal_plans,
-              current_order: @current_order,
-              caption: archive_view ? t("custom.municipal_plans.index.table.archive_caption") : t("custom.municipal_plans.index.table.caption")
-            ) %>
+            <% c.with_table do %>
+              <%= render MunicipalPlans::TableComponent.new(
+                municipal_plans: @municipal_plans,
+                orders: @valid_orders,
+                current_order: @current_order,
+                caption: archive_view ? t("custom.municipal_plans.index.table.archive_caption") : t("custom.municipal_plans.index.table.caption")
+              ) %>
+            <% end %>
 
             <% c.with_items do %>
               <% @municipal_plans.each do |municipal_plan| %>

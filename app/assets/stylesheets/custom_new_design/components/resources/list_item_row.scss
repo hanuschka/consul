@@ -997,3 +997,27 @@ body.custom-new-design .resources-list.-wide .resources-list--inner > li.resourc
     --dt-row-share: 48px;
   }
 }
+
+// The way to a plan or an offer in a row: the quiet button of the projects.
+body.custom-new-design .resources-list.-wide .resources-list--inner > li.resource-item {
+  .resource-item--footer-section > .button.-grey {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--dt-row-button);
+    margin-bottom: 0;
+    padding: 4px 14px;
+    border: 1.5px solid #d5dae0;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--dt-ink, #1f2328);
+    font-size: 14.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &:hover .resource-item--footer-section > .button.-grey,
+  &:has(.resource-item--title:focus-visible) .resource-item--footer-section > .button.-grey {
+    border-color: var(--dt-brand, #004a83);
+  }
+}

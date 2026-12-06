@@ -17,6 +17,7 @@
     param: "order",
     text_search_enabled: true,
     search_placeholder: :proposals,
+    views: Resources::List::Views::ALL,
     map: map_switch,
     count: @proposals.total_count,
     kind: :contributions
@@ -35,10 +36,15 @@
   <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
     <div class="main-column">
       <%= render Resources::List::BaseComponent.new(
-        empty: { kind: :contributions }
+        empty: { kind: :contributions },
+        views: Resources::List::Views::ALL
       ) do |c| %>
         <% if @proposals.present? %>
           <% proposal_ids = @proposals.map(&:id) %>
+          <% c.with_table do %>
+            <%= render Proposals::TableComponent.new(proposals: @proposals, proposal_ids: proposal_ids,
+                  orders: @valid_orders, current_order: @current_order) %>
+          <% end %>
           <% c.with_items do %>
             <% @proposals.each do |proposal| %>
               <%= render Proposals::ListItemComponent.new(proposal: proposal,

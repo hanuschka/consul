@@ -2,6 +2,12 @@ $("#<%= dom_id(@investment) %>_votes")
   .html("<%= j render Budgets::Investments::VotesComponent.new(@investment, investment_ids: @investment_ids, card: params[:card].present?,
                                                    detail: params[:detail].present?) %>");
 
+<%# The count in the table follows the support; only a list has the table. %>
+<% if params[:card].present? %>
+$("#<%= Budgets::Investments::TableComponent.cell_id(@investment, :supports) %>")
+  .html('<%= j render Budgets::Investments::TableComponent.new(investments: [@investment], only: :supports) %>');
+<% end %>
+
 <%# Crossing the supports limit changes what every other card in the budget should show - a
     support button or the limit notice - but only the clicked card is re-rendered above. The
     buttons carry the ids of the cards that were on screen, so refresh exactly those; the

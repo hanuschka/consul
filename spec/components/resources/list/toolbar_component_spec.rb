@@ -1,40 +1,117 @@
 require "rails_helper"
 
 describe Resources::List::ToolbarComponent, type: :component do
-  describe "the switch between tiles and rows" do
-    it "is one button with a half for each view" do
-      render_inline(described_class.new)
+  describe "the switch between the views" do
+    let(:switch) { ".resources-list--switch-view-button.js-resource-list-switch-view[role='group']" }
 
-      expect(page).to have_css("button[type='button'].js-resource-list-switch-view-button", count: 1)
-      expect(page).to have_css(".js-resource-list-switch-view-button [data-view-mode='tiles'] i[aria-hidden='true']")
-      expect(page).to have_css(".js-resource-list-switch-view-button [data-view-mode='list'] i[aria-hidden='true']")
+    def view_modes
+      page.all(".js-resource-list-view-option").map { |button| button["data-view-mode"] }
     end
 
-    it "is named after the view it leads to" do
-      render_inline(described_class.new(wide: false))
-
-      to_list = I18n.t("custom.accessibility.shared.switch-view-button.to-list")
-      expect(page).to have_css(".js-resource-list-switch-view-button[aria-label='#{to_list}'][title='#{to_list}']")
-
-      render_inline(described_class.new(wide: true))
-
-      to_tile = I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
-      expect(page).to have_css(".js-resource-list-switch-view-button[aria-label='#{to_tile}'][title='#{to_tile}']")
-    end
-
-    it "carries both names, so the script can rename it after a switch" do
+    it "is a group of buttons with one button for tiles and rows" do
       render_inline(described_class.new)
 
-      button = page.find(".js-resource-list-switch-view-button")
-      expect(button["data-label-to-list"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-list")
-      expect(button["data-label-to-tile"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
+      expect(page).to have_css("#{switch}[aria-label='#{I18n.t("custom.list_views.switch")}']", count: 1)
+      expect(view_modes).to eq %w[tiles rows]
+      expect(page).to have_css("#{switch} button[type='button'].resources-list--switch-view-option " \
+                               "i[aria-hidden='true']", count: 2)
+    end
+
+    it "offers the table as a third view, which has the markup of its own" do
+      render_inline(described_class.new(views: Resources::List::Views::ALL))
+
+      expect(view_modes).to eq %w[tiles rows table]
+      expect(page.find("[data-view-mode='tiles']")["data-view-markup"]).to eq "items"
+      expect(page.find("[data-view-mode='rows']")["data-view-markup"]).to eq "items"
+      expect(page.find("[data-view-mode='table']")["data-view-markup"]).to eq "table"
+    end
+
+    it "names each button after its view, for the eye and for a screen reader" do
+      render_inline(described_class.new(views: Resources::List::Views::ALL))
+
+      %w[tiles rows table].each do |key|
+        label = I18n.t("custom.list_views.#{key}")
+        expect(page).to have_css("button[data-view-mode='#{key}'][title='#{label}'] .show-for-sr",
+                                 text: label)
+      end
+    end
+
+    it "presses the button of the view in use, the tiles at first" do
+      render_inline(described_class.new(views: Resources::List::Views::ALL))
+
+      expect(page).to have_css("[data-view-mode='tiles'][aria-pressed='true']")
+      expect(page).to have_css("[data-view-mode='rows'][aria-pressed='false']")
+      expect(page).to have_css("[data-view-mode='table'][aria-pressed='false']")
+    end
+
+    it "presses the button of the default view" do
+      render_inline(described_class.new(views: Resources::List::Views::ALL, default_view: "table"))
+
+      expect(page).to have_css("[data-view-mode='table'][aria-pressed='true']")
+      expect(page).to have_css("[data-view-mode='tiles'][aria-pressed='false']")
+    end
+
+    it "presses the button of the view in the cookie, the default being another one" do
+      with_request_url("/") do
+        vc_test_request.cookies["my_view"] = "rows"
+        render_inline(described_class.new(views: Resources::List::Views::ALL, default_view: "table",
+                                          view_cookie: "my_view"))
+      end
+
+      expect(page).to have_css("[data-view-mode='rows'][aria-pressed='true']")
+      expect(page).to have_css("[data-view-mode='table'][aria-pressed='false']")
+    end
+
+    it "ignores the old cookie of the two views" do
+      with_request_url("/") do
+        vc_test_request.cookies["wide_resources"] = "true"
+        render_inline(described_class.new)
+      end
+
+      expect(page).to have_css("[data-view-mode='tiles'][aria-pressed='true']")
+    end
+
+    it "falls back to the rows where the cookie names the table but the list has none" do
+      with_request_url("/") do
+        vc_test_request.cookies["resources_view"] = "table"
+        render_inline(described_class.new)
+      end
+
+      expect(page).to have_css("[data-view-mode='rows'][aria-pressed='true']")
+    end
+
+    it "puts the view in use and its cookie on the head, for the script" do
+      with_request_url("/") do
+        vc_test_request.cookies["my_view"] = "table"
+        render_inline(described_class.new(views: Resources::List::Views::ALL, view_cookie: "my_view"))
+      end
+
+      head = page.find(".list-head.js-list-head")
+      expect(head[:class].split).to include("-view-table")
+      expect(head[:class].split).not_to include("-wide")
+      expect(head["data-view-cookie"]).to eq "my_view"
+      expect(head["data-views"]).to eq "tiles rows table"
+    end
+
+    it "marks the head of the rows as wide" do
+      with_request_url("/") do
+        vc_test_request.cookies["resources_view"] = "rows"
+        render_inline(described_class.new)
+      end
+
+      expect(page.find(".list-head")[:class].split).to include("-view-rows", "-wide")
     end
 
     it "stays away where the list has one view only" do
       render_inline(described_class.new(hide_view_mode_button: true, text_search_enabled: true,
                                         i18n_namespace: "custom.proposals.index"))
 
-      expect(page).not_to have_css(".js-resource-list-switch-view-button")
+      expect(page).not_to have_css(".js-resource-list-switch-view")
+
+      render_inline(described_class.new(views: %w[tiles], text_search_enabled: true,
+                                        i18n_namespace: "custom.proposals.index"))
+
+      expect(page).not_to have_css(".js-resource-list-switch-view")
     end
   end
 
@@ -44,7 +121,7 @@ describe Resources::List::ToolbarComponent, type: :component do
                                         count: 6, kind: :contributions))
 
       expect(page).to have_css(".list-head.js-list-head > .list-toolbar .list-toolbar--search[role='search']")
-      expect(page).to have_css(".list-head > .list-toolbar .list-toolbar--controls .js-resource-list-switch-view-button")
+      expect(page).to have_css(".list-head > .list-toolbar .list-toolbar--controls .js-resource-list-switch-view")
       expect(page).to have_css(".list-head > .list-toolbar > .list-toolbar--main + .list-toolbar--meta .list-toolbar--count",
                                text: I18n.t("custom.list_toolbar.count.contributions", count: 6))
     end

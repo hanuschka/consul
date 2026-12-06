@@ -81,22 +81,23 @@
             <span class="list-toolbar--separator" aria-hidden="true"></span>
           <% end %>
 
-          <%# One button, two halves: the half of the view in use is dark (the head says which
-              by its class). A click on the other half switches, the keyboard switches with
-              the button, its name says where to. %>
-          <button type="button"
-                  class="resources-list--switch-view-button js-resource-list-switch-view-button"
-                  aria-label="<%= switch_view_mode_label %>"
-                  title="<%= switch_view_mode_label %>"
-                  data-label-to-list="<%= t('custom.accessibility.shared.switch-view-button.to-list') %>"
-                  data-label-to-tile="<%= t('custom.accessibility.shared.switch-view-button.to-tile') %>">
-            <span class="resources-list--switch-view-option" data-view-mode="tiles">
-              <i class="fas fa-th-large" aria-hidden="true"></i>
-            </span>
-            <span class="resources-list--switch-view-option" data-view-mode="list">
-              <i class="fas fa-bars" aria-hidden="true"></i>
-            </span>
-          </button>
+          <%# One button per view, the one in use is pressed and dark (App.ResourcesListComponent
+              keeps the state). Views with the same markup switch at once, the others load
+              the page again. %>
+          <div class="resources-list--switch-view-button js-resource-list-switch-view"
+               role="group" aria-label="<%= t("custom.list_views.switch") %>">
+            <% views.options.each do |view| %>
+              <button type="button"
+                      class="resources-list--switch-view-option js-resource-list-view-option"
+                      data-view-mode="<%= view.key %>"
+                      data-view-markup="<%= view.markup %>"
+                      aria-pressed="<%= views.current?(view.key) %>"
+                      title="<%= view.label %>">
+                <i class="<%= view.icon %>" aria-hidden="true"></i>
+                <span class="show-for-sr"><%= view.label %></span>
+              </button>
+            <% end %>
+          </div>
         <% end %>
       </div>
     <% end %>

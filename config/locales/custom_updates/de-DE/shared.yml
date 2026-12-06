@@ -1,5 +1,51 @@
 de:
   custom:
+    list_views:
+      switch: Ansicht
+      tiles: Kacheln
+      rows: Liste
+      table: Tabelle
+      table_action: Mitmachen
+      sort_by: "Nach %{column} sortieren"
+      quorum: "%{count} von %{needed}"
+      agree: "%{count} dafür"
+      disagree: "%{count} dagegen"
+      captions:
+        proposals: Beiträge
+        investments: Vorschläge
+        reports: Meldungen
+        ideas: Ideen
+        polls: Abstimmungen
+        projekts: Projekte
+      columns:
+        contribution: Beitrag
+        kind: Art
+        topic: Thema
+        submitted: Eingereicht
+        support: Unterstützung
+        proposal: Vorschlag
+        costs: Kosten
+        votes: Stimmen
+        review: Stand der Prüfung
+        supports: Unterstützungen
+        report: Meldung
+        category: Kategorie
+        status: Status
+        reported: Gemeldet
+        rating: Bewertung
+        idea: Idee
+        runtime: Laufzeit
+        poll: Abstimmung
+        projekt: Projekt
+        period: Zeitraum
+        state: Stand
+        tags: Schlagworte
+        ends: Läuft bis
+        running: Läuft gerade
+      states:
+        running: Läuft
+        ended: Beendet
+        upcoming: Demnächst
     shared:
       search: Suchen
       address_search: Adresse suchen

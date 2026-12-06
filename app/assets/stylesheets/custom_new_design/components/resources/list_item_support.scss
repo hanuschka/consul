@@ -27,7 +27,7 @@
   100% { opacity: 1; transform: none; }
 }
 
-body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contributions-match--support) {
+body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contributions-match--support, .resources-table--action) {
   .resource-item--footer-section:has(.supports.-counter),
   .resource-item--footer-section:has(.dt-card-actions) {
     align-items: stretch;
@@ -502,7 +502,7 @@ body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contrib
 // the one the card asks for. The side taken wears the calm look of a given
 // support. Against leans to red, so the sides differ by more than the direction
 // of a thumb; the thumb still says it without the colour.
-body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contributions-match--support) {
+body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contributions-match--support, .resources-table--action) {
   --dt-rate-against: #b3261e;
 
   .dt-support-row.-pair {
@@ -643,7 +643,7 @@ body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contrib
 
 // What a module asks before the support (the points of a budget): the question
 // and its field in one row above the button.
-body.custom-new-design li.resource-item .dt-support-weight {
+body.custom-new-design :is(li.resource-item, .resources-table--action) .dt-support-weight {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -668,7 +668,7 @@ body.custom-new-design li.resource-item .dt-support-weight {
 }
 
 // What a vote spends stands above its button: the price of an investment.
-body.custom-new-design li.resource-item .dt-support-price {
+body.custom-new-design :is(li.resource-item, .resources-table--action) .dt-support-price {
   margin: 0;
   font-size: 16px;
   line-height: 1.3;
@@ -679,7 +679,7 @@ body.custom-new-design li.resource-item .dt-support-price {
 
 // In sight, but out of reach (the budget of the voter is spent): grey, and the
 // notice below says why.
-body.custom-new-design li.resource-item .dt-support-button.-off {
+body.custom-new-design :is(li.resource-item, .resources-table--action) .dt-support-button.-off {
   background: #f1f3f5;
   border-color: #e1e5ea;
   color: var(--dt-muted, #5b6470);

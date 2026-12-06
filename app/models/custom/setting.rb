@@ -270,7 +270,7 @@ class Setting < ApplicationRecord
         "municipal_plans.officers_see_all": false,
         "municipal_plans.auto_archive": false,
         "municipal_plans.procedure_steps": false,
-        "municipal_plans.default_view": "list",
+        "municipal_plans.default_view": "table",
         "process.offers": false,
         "offers.reminder_interval": "off",
         "offers.images": "active",

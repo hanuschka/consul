@@ -5,7 +5,7 @@
 # buttons that page through a row of cards.
 class ContentCard::SectionComponent < ApplicationComponent
   # The tiles always show cards. They read a cookie of their own that nothing sets, so the
-  # switch of the overview pages (cookie "wide_resources") cannot turn them into rows.
+  # switch of the overview pages (cookie "resources_view") cannot turn them into rows.
   VIEW_COOKIE = "home_tiles_view"
 
   renders_one :filter

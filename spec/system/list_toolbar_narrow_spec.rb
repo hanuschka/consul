@@ -43,7 +43,7 @@ describe "Toolbar of a list on a narrow phone", type: :system do
     visit proposals_path
 
     expect(page).to have_css(".list-toolbar--controls .js-list-map-switch")
-    expect(page).to have_css(".list-toolbar--controls .js-resource-list-switch-view-button")
+    expect(page).to have_css(".list-toolbar--controls .js-resource-list-switch-view")
     page.execute_script(<<~JS)
       document.querySelector(".list-toolbar .dropdown-select-menu-toggle").textContent =
         "Meiste Unterstuetzung zuerst";
@@ -52,7 +52,7 @@ describe "Toolbar of a list on a narrow phone", type: :system do
     sorting = box(".list-toolbar--controls > .resources-list--filter")
     toggle = box(".list-toolbar .dropdown-select-menu-toggle")
     map = box(".list-toolbar--controls .js-list-map-switch")
-    view = box(".list-toolbar--controls .js-resource-list-switch-view-button")
+    view = box(".list-toolbar--controls .js-resource-list-switch-view")
     line = box(".list-toolbar--controls")
 
     expect(sideways_overflow).to be <= 0
@@ -92,7 +92,7 @@ describe "Toolbar of a list on a narrow phone", type: :system do
 
     expect(page).not_to have_css(".list-toolbar--controls .resources-list--filter")
 
-    view = box(".list-toolbar--controls .js-resource-list-switch-view-button")
+    view = box(".list-toolbar--controls .js-resource-list-switch-view")
     line = box(".list-toolbar--controls")
 
     expect(line[3] - view[3]).to be_between(0, 8)

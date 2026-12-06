@@ -669,106 +669,210 @@ describe "Angebote provider form", type: :request do
         let(:document) { Nokogiri::HTML(response.body) }
 
         def table_titles
-          document.css(".offers-table tbody th a").map { |link| link.text.strip }
+          document.css(".resources-table tbody th a.resources-table--title").map { |link| link.text.strip }
         end
 
         def card_titles
           document.css(".resources-list--inner .resource-item--title").map { |title| title.text.strip }
         end
 
-        it "opens the cards on the first visit and renders the list next to them for CSS to switch" do
+        def switch_buttons
+          document.css(".list-head .js-resource-list-switch-view .js-resource-list-view-option")
+        end
+
+        def pressed_view
+          switch_buttons.find { |button| button["aria-pressed"] == "true" }["data-view-mode"]
+        end
+
+        def list
+          document.at_css(".resources-list.js-resources-list")
+        end
+
+        def list_classes
+          list[:class].split
+        end
+
+        it "opens the tiles on the first visit and renders only them" do
           create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
 
           get offers_path
 
-          expect(document.at_css(".list-head.js-list-head")["data-view-cookie"]).to eq "offers_wide"
-          expect(document.at_css(".resources-list.-wide")).to be_nil
-          expect(document.at_css(".resources-list .offers-table + .resources-list--body")).to be_present
-          expect(table_titles).to eq ["Lesecafé"]
+          expect(document.at_css(".list-head.js-list-head")["data-view-cookie"]).to eq "offers_view"
+          expect(list_classes).to include("-view-tiles")
+          expect(list_classes).not_to include("-wide")
+          expect(pressed_view).to eq "tiles"
           expect(card_titles).to eq ["Lesecafé"]
+          expect(document.at_css(".resources-table")).to be_nil
         end
 
-        it "offers the switch to the list in the card view" do
+        it "offers the switch between tiles, rows and the table" do
           create(:offer, categories: [offer_type, social_area])
 
           get offers_path
 
-          button = document.at_css(".list-head .js-resource-list-switch-view-button")
-          expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-list")
+          group = document.at_css(".list-head .resources-list--switch-view-button[role='group']")
+          expect(group["aria-label"]).to eq I18n.t("custom.list_views.switch")
+          expect(switch_buttons.map { |button| button["data-view-mode"] }).to eq %w[tiles rows table]
+          expect(switch_buttons.map { |button| button["data-view-markup"] }).to eq %w[items items table]
+          expect(list["data-views"]).to eq "tiles rows table"
+          expect(list["data-view-cookie"]).to eq "offers_view"
+          expect(document.at_css(".list-head")["data-views"]).to eq "tiles rows table"
         end
 
-        it "keeps the list view chosen by the visitor while filtering and sorting" do
-          cookies["offers_wide"] = "true"
+        it "shows the switch on a phone too" do
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(document.at_css(".list-head")[:class].split).not_to include("-view-switch-wide-only")
+        end
+
+        it "renders only the table where the visitor chose it" do
+          cookies["offers_view"] = "table"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-table")
+          expect(list_classes).not_to include("-wide")
+          expect(pressed_view).to eq "table"
+          expect(table_titles).to eq ["Lesecafé"]
+          expect(document.at_css(".resources-list .resources-list--body .resources-table")).to be_present
+          expect(document.at_css(".resources-list--inner")).to be_nil
+        end
+
+        it "renders only the rows, the tiles with the class wide, where the visitor chose them" do
+          cookies["offers_view"] = "rows"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-rows", "-wide")
+          expect(document.at_css(".list-head")[:class].split).to include("-view-rows", "-wide")
+          expect(pressed_view).to eq "rows"
+          expect(card_titles).to eq ["Lesecafé"]
+          expect(document.at_css(".resources-table")).to be_nil
+        end
+
+        it "keeps the view chosen by the visitor while filtering and sorting" do
+          cookies["offers_view"] = "table"
           create(:offer, title: "Schwimmen", categories: [offer_type, social_area])
 
           get offers_path, params: { search: "schwimmen", social_area: [social_area.id], order: "title_desc" }
 
-          expect(document.at_css(".resources-list.-wide")).to be_present
-          button = document.at_css(".list-head .js-resource-list-switch-view-button")
-          expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
+          expect(list_classes).to include("-view-table")
+          expect(pressed_view).to eq "table"
+          expect(table_titles).to eq ["Schwimmen"]
         end
 
-        it "ignores the view cookie shared by the other lists" do
-          cookies["wide_resources"] = "true"
-          create(:offer, categories: [offer_type, social_area])
-
-          get offers_path
-
-          expect(document.at_css(".resources-list.-wide")).to be_nil
-        end
-
-        it "opens the list on the first visit while the setting says list" do
-          Setting["offers.default_view"] = "list"
-          create(:offer, categories: [offer_type, social_area])
-
-          get offers_path
-
-          expect(document.at_css(".resources-list.-wide")).to be_present
-          button = document.at_css(".list-head .js-resource-list-switch-view-button")
-          expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-tile")
-        end
-
-        it "keeps the cards for a visitor who chose them, although the setting says list" do
-          Setting["offers.default_view"] = "list"
-          cookies["offers_wide"] = "false"
-          create(:offer, categories: [offer_type, social_area])
-
-          get offers_path
-
-          expect(document.at_css(".resources-list.-wide")).to be_nil
-        end
-
-        it "keeps the list for a visitor who chose it, although the setting says cards" do
-          Setting["offers.default_view"] = "tiles"
+        it "ignores the cookies of the old two views and of the other lists" do
           cookies["offers_wide"] = "true"
+          cookies["wide_resources"] = "true"
+          cookies["resources_view"] = "table"
           create(:offer, categories: [offer_type, social_area])
 
           get offers_path
 
-          expect(document.at_css(".resources-list.-wide")).to be_present
+          expect(list_classes).to include("-view-tiles")
+          expect(list_classes).not_to include("-wide")
+          expect(document.at_css(".resources-table")).to be_nil
         end
 
-        it "shows the same offers in list and cards for a search and a filter, in the chosen order" do
+        it "sorts the table by its title and marks the sorted head" do
+          cookies["offers_view"] = "table"
+          create(:offer, title: "Schwimmen", categories: [offer_type, social_area])
+
+          get offers_path, params: { order: "title_desc" }
+
+          head = document.at_css(".resources-table thead th.-title")
+          expect(head["aria-sort"]).to eq "descending"
+          expect(head.at_css("a.resources-table--sort i.fa-sort-down")).to be_present
+          expect(head.at_css("a.resources-table--sort")["href"]).to include("order=title")
+        end
+
+        it "opens the table on the first visit while the setting says table" do
+          Setting["offers.default_view"] = "table"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-table")
+          expect(pressed_view).to eq "table"
+          expect(table_titles).to eq ["Lesecafé"]
+        end
+
+        it "reads a setting saved as list as the table" do
+          Setting["offers.default_view"] = "list"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-table")
+          expect(pressed_view).to eq "table"
+          expect(table_titles).to eq ["Lesecafé"]
+        end
+
+        it "opens the rows on the first visit while the setting says rows" do
+          Setting["offers.default_view"] = "rows"
+          create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-rows", "-wide")
+          expect(card_titles).to eq ["Lesecafé"]
+        end
+
+        it "keeps the tiles for a visitor who chose them, although the setting says table" do
+          Setting["offers.default_view"] = "table"
+          cookies["offers_view"] = "tiles"
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-tiles")
+          expect(document.at_css(".resources-table")).to be_nil
+        end
+
+        it "keeps the table for a visitor who chose it, although the setting says tiles" do
+          Setting["offers.default_view"] = "tiles"
+          cookies["offers_view"] = "table"
+          create(:offer, categories: [offer_type, social_area])
+
+          get offers_path
+
+          expect(list_classes).to include("-view-table")
+          expect(document.at_css(".resources-list--inner")).to be_nil
+        end
+
+        it "shows the same offers in table and tiles for a search and a filter, in the chosen order" do
           north = create(:offer_category, :social_area, name: "Nord")
           south = create(:offer_category, :social_area, name: "Süd")
           create(:offer, title: "Schwimmen A", categories: [offer_type, north])
           create(:offer, title: "Schwimmen B", categories: [offer_type, north])
           create(:offer, title: "Schwimmen im Süden", categories: [offer_type, south])
           create(:offer, title: "Lesecafé", categories: [offer_type, north])
+          params = { search: "schwimmen", social_area: [north.id], order: "title_desc" }
 
-          get offers_path, params: { search: "schwimmen", social_area: [north.id], order: "title_desc" }
+          cookies["offers_view"] = "table"
+          get offers_path, params: params
+          shown_in_table = table_titles
 
-          expect(table_titles).to eq ["Schwimmen B", "Schwimmen A"]
-          expect(card_titles).to eq table_titles
+          cookies["offers_view"] = "tiles"
+          get offers_path, params: params
+
+          tiles = Nokogiri::HTML(response.body).css(".resources-list--inner .resource-item--title")
+
+          expect(shown_in_table).to eq ["Schwimmen B", "Schwimmen A"]
+          expect(tiles.map { |title| title.text.strip }).to eq shown_in_table
         end
 
-        it "shows the no-results message and no list when nothing matches" do
-          cookies["offers_wide"] = "true"
+        it "shows the no-results message and no table when nothing matches" do
+          cookies["offers_view"] = "table"
           create(:offer, title: "Lesecafé", categories: [offer_type, social_area])
 
           get offers_path, params: { search: "schwimmen" }
 
-          expect(document.at_css(".offers-table")).to be_nil
+          expect(document.at_css(".resources-table")).to be_nil
           expect(document.at_css(".js-list-empty .list-empty--title").text)
             .to eq I18n.t("custom.empty_states.kinds.offers.no_matches_title")
         end

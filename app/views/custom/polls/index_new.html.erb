@@ -20,7 +20,8 @@
     text_search_enabled: true,
     search_placeholder: :polls,
     count: @polls.total_count,
-    kind: :polls
+    kind: :polls,
+    views: Resources::List::Views::ALL
   ) %>
 
   <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
@@ -28,9 +29,16 @@
       <%= render "shared/loader_spinner" %>
 
       <%= render Resources::List::BaseComponent.new(
-        empty: { kind: :polls }
+        empty: { kind: :polls },
+        views: Resources::List::Views::ALL
       ) do |c| %>
         <% if @polls.present? %>
+          <% c.with_table do %>
+            <%= render Polls::TableComponent.new(
+              resources: @polls, orders: @valid_orders, current_order: @current_order
+            ) %>
+          <% end %>
+
           <% c.with_items do %>
             <% @polls.each do |poll| %>
               <%= render Polls::ListItemComponent.new(poll: poll) %>

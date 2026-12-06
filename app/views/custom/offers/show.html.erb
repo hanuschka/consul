@@ -41,8 +41,8 @@
       <% end %>
 
       <% notices.each do |notice| %>
-        <div class="callout warning margin-top">
-          <strong><%= t("custom.offers.show.#{notice}_notice") %></strong>
+        <div class="dt-notice -warning margin-top">
+          <p><%= t("custom.offers.show.#{notice}_notice") %></p>
         </div>
       <% end %>
     <% end %>

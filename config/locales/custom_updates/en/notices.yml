@@ -1,0 +1,7 @@
+en:
+  custom:
+    notices:
+      errors_title:
+        one: Please check one entry
+        other: "Please check %{count} entries"
+      no_text: No text yet

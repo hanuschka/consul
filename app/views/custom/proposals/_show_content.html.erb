@@ -15,11 +15,9 @@
     <% end %>
 
     <% if proposal.retired? %>
-      <div class="callout alert margin-top proposal-retired">
-        <strong>
-          <%= t("proposals.show.retired_warning") %>
-        </strong><br>
-        <%= proposal.retired_explanation %>
+      <div class="dt-notice -info margin-top proposal-retired">
+        <p class="dt-notice--title"><%= t("proposals.show.retired_warning") %></p>
+        <p><%= proposal.retired_explanation %></p>
       </div>
     <% end %>
 

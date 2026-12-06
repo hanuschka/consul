@@ -9,7 +9,7 @@
       <% end %>
 
       <% if invalid_fields.any? %>
-        <div class="formular-errors js-formular-errors" role="alert" tabindex="-1">
+        <div class="formular-errors dt-notice -error js-formular-errors" role="alert" tabindex="-1">
           <h3 class="formular-errors--title"><%= summary_title %></h3>
           <ul class="formular-errors--list">
             <% invalid_fields.each do |field| %>

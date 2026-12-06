@@ -30,19 +30,19 @@ describe "The box of the review on the page of an investment", type: :request do
     page = html
 
     expect(page).to have_css(".resource-item--pill", text: I18n.t("custom.budgets.investments.statuses.card.feasible"))
-    expect(page).to have_no_css(".callout")
+    expect(page).to have_no_css(".callout, .dt-notice")
   end
 
   it "keeps the box where the administration explains its review" do
     open_step("valuating")
     investment.update_columns(valuator_explanation: "<p>Fits into the plans of the park.</p>")
 
-    expect(html).to have_css(".callout.success", text: "Fits into the plans of the park.")
+    expect(html).to have_css(".dt-notice.-success", text: "Fits into the plans of the park.")
   end
 
   it "keeps the box where it names the price" do
     open_step("publishing_prices")
 
-    expect(html).to have_css(".callout.success", text: investment.formatted_price)
+    expect(html).to have_css(".dt-notice.-success", text: investment.formatted_price)
   end
 end

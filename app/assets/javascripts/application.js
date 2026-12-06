@@ -217,6 +217,7 @@ var initialize_modules = function() {
   App.RadioButtonFilter.initialize();
   App.DeficiencyReports.initialize();
   App.AccessibilityFixes.initialize();
+  App.ErrorSummary.initialize();
   App.CustomPages.initialize();
   App.CustomAdmin.initialize();
   App.ModerationCustom.initialize();

@@ -44,7 +44,7 @@ describe "Account pages behind the sign-in", type: :request do
 
       expect(page).to have_title(/\A#{title} \|/)
       expect(page).to have_css(".auth-page-template--body > a.back + h1", text: title)
-      expect(page).to have_css(".callout.alert", text: I18n.t("devise_views.users.registrations.delete_form.info"))
+      expect(page).to have_css(".dt-notice.-warning", text: I18n.t("devise_views.users.registrations.delete_form.info"))
     end
 
     it "names the field for the reason and says it is optional" do

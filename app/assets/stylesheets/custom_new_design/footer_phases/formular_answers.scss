@@ -201,19 +201,10 @@ body.custom-new-design {
 
   // ---------- What the server sent back ----------
 
+  // The box itself is the shared notice (components/shared/notice.scss).
   .formular-errors {
     margin: 0 0 30px;
-    padding: 18px 20px;
-    background: var(--dt-error-tint);
-    border: 1px solid var(--dt-error-line);
-    border-left: 5px solid var(--dt-error);
-    border-radius: var(--dt-radius-s);
     scroll-margin-top: calc(var(--dt-menu-height, 0px) + 24px);
-
-    &:focus {
-      outline: 0;
-      box-shadow: var(--dt-error-focus);
-    }
   }
 
   .formular-errors--title {

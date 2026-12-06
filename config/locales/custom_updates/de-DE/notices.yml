@@ -1,0 +1,7 @@
+de:
+  custom:
+    notices:
+      errors_title:
+        one: Bitte prüfen Sie eine Angabe
+        other: "Bitte prüfen Sie %{count} Angaben"
+      no_text: Noch kein Text vorhanden

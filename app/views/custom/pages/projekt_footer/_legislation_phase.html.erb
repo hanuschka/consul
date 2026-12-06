@@ -140,7 +140,7 @@
         </div>
       </div>
     <% else %>
-      <h2> No texts</h2>
+      <%= render Resources::List::EmptyComponent.new(text: t("custom.notices.no_text"), icon: "file-alt") %>
     <% end %>
   </div>
 <% elsif @current_section == 'changelog' %>

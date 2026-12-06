@@ -32,8 +32,8 @@
   <% review_box = !review_in_pill || @investment.should_show_price? || @investment.valuator_explanation.present? %>
   <% if (@investment.feasible? || @investment.unfeasible?) && @investment.valuation_finished? %>
     <% if review_box %>
-    <div class="callout <%= "#{ @investment.feasible? ? 'success' : 'alert'}" %>" style="color:initial;padding:30px 30px;">
-      <h3><%= t("custom.budgets.investments.investment.#{@investment.feasibility}_html") %></h3>
+    <div class="dt-notice <%= @investment.feasible? ? "-success" : "-error" %>">
+      <h3 class="dt-notice--title"><%= t("custom.budgets.investments.investment.#{@investment.feasibility}_html") %></h3>
 
       <% if @investment.should_show_price? %>
         <p><%= "#{t("custom.budgets.investments.show.price")}: #{@investment.formatted_price}" %></p>
@@ -41,7 +41,7 @@
 
       <% if @investment.valuator_explanation.present? %>
         <% if @investment.feasible_with_changes? %>
-          <h4><%= t("custom.budgets.investments.show.changes_explanation") %></h4>
+          <h4 class="dt-notice--label"><%= t("custom.budgets.investments.show.changes_explanation") %></h4>
         <% end %>
 
         <%= auto_link_already_sanitized_html AdminWYSIWYGSanitizer.new.sanitize(@investment.valuator_explanation) %>
@@ -50,16 +50,16 @@
     <% end %>
 
   <% elsif @investment.winner? && @budget.finished? %>
-    <div class="callout success">
-      <strong><%= t("budgets.investments.show.project_winner") %></strong>
+    <div class="dt-notice -success">
+      <p class="dt-notice--title"><%= t("budgets.investments.show.project_winner") %></p>
     </div>
   <% elsif @investment.publicly_selected? %>
-    <div class="callout success">
-      <%= sanitize(t("budgets.investments.show.project_selected")) %>
+    <div class="dt-notice -success">
+      <p><%= sanitize(t("budgets.investments.show.project_selected")) %></p>
     </div>
   <% elsif @budget.balloting_or_later? %>
-    <div class="callout warning">
-      <%= sanitize(t("budgets.investments.show.project_not_selected")) %>
+    <div class="dt-notice -warning">
+      <p><%= sanitize(t("budgets.investments.show.project_not_selected")) %></p>
     </div>
   <% end %>
 

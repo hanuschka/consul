@@ -343,8 +343,12 @@ module MapPopupCardsHelper
     #                with the click, so the answer keeps the look of the tile
     def map_popup_vote(kind:, up:, refresh_url:, urls:, down: nil, mine: nil, needed: nil, interactive: true,
                        reason_html: nil, sign_in_url: nil, transport: "script", fields: {}, holder: nil,
-                       labels: {})
-      texts = kind == "rating" ? map_popup_rating_texts(up, down) : map_popup_support_texts(up, needed, mine)
+                       labels: {}, support_text: nil)
+      texts = if kind == "rating"
+                map_popup_rating_texts(up, down)
+              else
+                map_popup_support_texts(up, needed, mine, support_text: support_text)
+              end
 
       {
         kind: kind,
@@ -380,8 +384,13 @@ module MapPopupCardsHelper
       }
     end
 
-    def map_popup_support_texts(count, needed, mine)
-      action = mine ? t("custom.shared.support.unsupport_title") : t("custom.map.popup.vote.support")
+    # support_text: the name a phase gives its support button (support_button_text)
+    def map_popup_support_texts(count, needed, mine, support_text: nil)
+      action = if mine
+                 t("custom.shared.support.unsupport_title")
+               else
+                 support_text.presence || t("custom.map.popup.vote.support")
+               end
       words = if needed
                 t("custom.shared.support.quorum_label", count: number_with_delimiter(count),
                                                          needed: number_with_delimiter(needed))
@@ -427,6 +436,7 @@ module MapPopupCardsHelper
                 undo: (unvote_proposal_path(proposal) unless rating) },
         fields: { show_share_popup: true },
         holder: Proposals::NewVotesComponent.holders_selector(proposal),
+        support_text: (phase.support_button_text unless rating),
         refresh_url: json_data_proposal_path(proposal)
       )
     end

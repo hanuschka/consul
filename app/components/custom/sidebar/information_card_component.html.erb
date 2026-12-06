@@ -1,3 +1,4 @@
-<%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do %>
+<%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle",
+                                            class_name: class_name) do %>
   <%= helpers.render_custom_block(@block) %>
 <% end %>

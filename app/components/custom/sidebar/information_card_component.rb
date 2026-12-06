@@ -12,4 +12,12 @@ class Sidebar::InformationCardComponent < ApplicationComponent
   def render?
     helpers.custom_block_text?(@block)
   end
+
+  private
+
+    # A block switched off reaches only its editors; the "Nutzeransicht" hides the card with it.
+    def class_name
+      block = SiteCustomization::ContentBlock.find_custom_block(@block)
+      "js-studio-hide-on-preview" unless block&.publicly_visible?
+    end
 end

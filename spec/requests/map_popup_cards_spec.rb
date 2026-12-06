@@ -64,6 +64,33 @@ describe "Card in the popup data of a map marker", type: :request do
 
       expect(card(json_data_proposal_path(proposal))["vote"]).to include("mine" => "up", "up" => 1)
     end
+
+    describe "the name of the support" do
+      it "is the text of the support button of the phase, as on the tile of the list" do
+        projekt_phase.update!(support_button_text: "Count me in")
+
+        label = card(json_data_proposal_path(proposal))["vote"]["labels"]["up"]
+
+        expect(label).to start_with("Count me in. ")
+      end
+
+      it "is the standard text in a phase without a text of its own" do
+        label = card(json_data_proposal_path(proposal))["vote"]["labels"]["up"]
+
+        expect(label).to start_with("#{I18n.t("custom.map.popup.vote.support")}. ")
+      end
+
+      it "offers to take the support back once it is given" do
+        projekt_phase.update!(support_button_text: "Count me in")
+        user = create(:user, :verified)
+        proposal.register_vote(user, "yes")
+        sign_in(user)
+
+        label = card(json_data_proposal_path(proposal))["vote"]["labels"]["up"]
+
+        expect(label).to start_with("#{I18n.t("custom.shared.support.unsupport_title")}. ")
+      end
+    end
   end
 
   describe "of a deficiency report" do

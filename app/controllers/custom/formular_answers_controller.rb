@@ -56,7 +56,7 @@ class FormularAnswersController < ApplicationController
       @success_notification = t("custom.formular_answer.notifications.success")
       render :update_success
     else
-      remder :update
+      render :update
     end
   end
 

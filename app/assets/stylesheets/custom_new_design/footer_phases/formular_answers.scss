@@ -1,32 +1,709 @@
-.custom-new-design {
-  #formular {
-    .button.upload-image {
-      display: inline-flex !important;
+// The formular of a phase (decided 06.12.2026, galerie/formulare): one sheet with the fields,
+// beside it the card "Vor dem Absenden"; after sending a card with the thanks; a card in
+// place of a formular that somebody may not fill in. Labels, hints, upload frame and
+// checklist are the building blocks of the contribution form (dt-label, dt-help, dt-upload,
+// dt-checklist in components/user_resources/sheet_layout.scss); the colours and the look of
+// a field are its --dt-* values.
+body.custom-new-design {
+  // The button to the answers stands in the head of the phase; on a phone the head leaves
+  // its button to the bar at the bottom, so the link stands above the formular there.
+  // The general button rule sets 10px above every button; in the head that pushes the button
+  // out of the middle of the row.
+  .formular-phase--answers-head .button {
+    margin: 0;
+  }
+
+  .formular-phase--answers-phone {
+    display: none;
+    margin: 0 0 16px;
+
+    .button {
+      margin: 0;
+    }
+
+    @media (max-width: $small-tablet-viewport-start) {
+      display: block;
     }
   }
 
-  .formular-field-block {
-    margin-bottom: 1rem;
+  .formular-sheet-layout {
+    max-width: 800px;
+    margin: 0 auto;
 
-    fieldset.nested-image,
-    fieldset.documents-list {
+    &.-with-side {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 286px;
+      gap: 32px;
+      align-items: start;
+      max-width: none;
+    }
+  }
+
+  .formular-sheet {
+    padding: 36px 40px 40px;
+    background: #fff;
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-radius);
+    box-shadow: $dt-card-shadow;
+    color: var(--dt-ink);
+    text-align: left;
+  }
+
+  .formular-sheet--form {
+    margin: 0;
+  }
+
+  .formular-sheet--side {
+    position: sticky;
+    top: calc(var(--dt-menu-height, 0px) + 24px);
+  }
+
+  // ---------- Sections and fields ----------
+
+  .formular-section {
+    margin: 0 0 22px;
+  }
+
+  .formular-field ~ .formular-section {
+    margin-top: 34px;
+    padding-top: 30px;
+    border-top: 1px solid var(--dt-line);
+  }
+
+  .formular-section--title {
+    margin: 0 0 6px;
+    font-size: 22px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--dt-ink);
+  }
+
+  .formular-section--text {
+    max-width: 640px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--dt-muted);
+
+    p {
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .formular-field {
+    margin: 0 0 26px;
+    scroll-margin-top: calc(var(--dt-menu-height, 0px) + 24px);
+
+    .dt-label {
+      margin-bottom: 8px;
+    }
+
+    .dt-label:has(+ .dt-help) {
+      margin-bottom: 2px;
+    }
+
+    .dt-optional {
+      margin-left: 6px;
+      font-size: 15px;
+    }
+
+    .dt-help {
+      p {
+        margin: 0;
+        font-size: inherit;
+        line-height: inherit;
+      }
+
+      p + p {
+        margin-top: 6px;
+      }
+    }
+  }
+
+  .formular-sheet .formular-input {
+    display: block;
+    width: 100%;
+    height: 48px !important;
+    margin: 0;
+    padding: 0 14px !important;
+    background-color: var(--dt-field-background) !important;
+    border: 1px solid var(--dt-field-border) !important;
+    border-radius: var(--dt-field-radius) !important;
+    box-shadow: var(--dt-field-shadow-inset, var(--dt-field-shadow));
+    font-size: 16px;
+    color: var(--dt-ink);
+    transition: border-color 140ms ease, box-shadow 180ms ease;
+
+    &:hover {
+      border-color: var(--dt-field-border-hover) !important;
+    }
+
+    &:focus {
+      border-color: var(--dt-brand) !important;
+      box-shadow: var(--dt-field-focus);
+      outline: 0;
+    }
+
+    &.-short {
+      max-width: 340px;
+    }
+  }
+
+  .formular-sheet textarea.formular-input {
+    height: auto !important;
+    min-height: 168px;
+    padding: 12px 14px !important;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  // A select of the new design is kept at 37px and loses its arrow; here it is a field like
+  // the others, with an arrow of its own.
+  .formular-sheet select.formular-input {
+    max-height: none;
+    padding-right: 40px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px 16px;
+    cursor: pointer;
+  }
+
+  .formular-field.-invalid .formular-input {
+    border-color: var(--dt-error) !important;
+    box-shadow: inset 0 0 0 1px var(--dt-error);
+
+    &:focus {
+      box-shadow: var(--dt-error-focus);
+    }
+  }
+
+  .formular-error-text {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+    font-weight: 600;
+    color: var(--dt-error);
+
+    i {
+      flex: none;
+      margin-top: 3px;
+      font-size: 15px;
+    }
+  }
+
+  // ---------- What the server sent back ----------
+
+  .formular-errors {
+    margin: 0 0 30px;
+    padding: 18px 20px;
+    background: var(--dt-error-tint);
+    border: 1px solid var(--dt-error-line);
+    border-left: 5px solid var(--dt-error);
+    border-radius: var(--dt-radius-s);
+    scroll-margin-top: calc(var(--dt-menu-height, 0px) + 24px);
+
+    &:focus {
+      outline: 0;
+      box-shadow: var(--dt-error-focus);
+    }
+  }
+
+  .formular-errors--title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--dt-ink);
+  }
+
+  .formular-errors--list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      margin: 0;
+    }
+
+    a {
+      display: inline-block;
+      padding: 3px 0;
+      font-size: 16px;
+      line-height: 1.45;
+      font-weight: 600;
+      color: var(--dt-error);
+      text-decoration: underline;
+    }
+  }
+
+  // ---------- Upload ----------
+
+  // One file per field: with a row, the frame that adds one is gone. App.Imageable hides and
+  // shows the frame by one id for the whole page, so the rows decide here.
+  .formular-upload--add {
+    display: flex !important;
+    background: var(--dt-field-background);
+    border: 1px solid var(--dt-field-border);
+    border-radius: var(--dt-field-radius);
+    box-shadow: var(--dt-field-shadow);
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 120ms ease;
+
+    &:hover,
+    &:focus {
+      border-color: var(--dt-brand);
+      color: inherit;
+      text-decoration: none;
+
+      .dt-upload-button {
+        background: var(--dt-tint);
+      }
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--focus-outline-color);
+      outline-offset: 2px;
+    }
+
+    .dt-upload-text > span {
+      display: block;
+    }
+  }
+
+  .formular-upload--rows:has(.formular-upload-row:not([style*="display: none"])) + .formular-upload--add {
+    display: none !important;
+  }
+
+  .formular-field.-invalid .formular-upload--add,
+  .formular-field.-invalid .formular-upload-row {
+    border-color: var(--dt-error);
+    box-shadow: inset 0 0 0 1px var(--dt-error);
+  }
+
+  .formular-upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 12px 14px 12px 12px;
+    background: var(--dt-field-background);
+    border: 1px solid var(--dt-field-border);
+    border-radius: var(--dt-field-radius);
+    box-shadow: var(--dt-field-shadow);
+
+    .image-preview {
+      flex: 0 0 96px;
+      float: none;
+      width: 96px;
+      margin: 0;
       padding: 0;
+
+      figure {
+        margin: 0;
+      }
+
+      img {
+        display: block;
+        width: 96px;
+        height: 72px;
+        border-radius: 6px;
+        object-fit: cover;
+      }
     }
 
-    h3 {
-      font-size: 20px;
+    &:has(.image-preview) .dt-upload-tile {
+      display: none;
     }
+
+    p.file-name {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--dt-ink);
+      overflow-wrap: anywhere;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    .action-add {
+      position: relative;
+
+      label.dt-upload-button {
+        margin: 0;
+        line-height: 1.3;
+        cursor: pointer;
+
+        &:hover {
+          background: var(--dt-tint);
+        }
+
+        &.error {
+          border-color: var(--dt-error);
+          color: var(--dt-error);
+        }
+      }
+
+      // The field stays reachable with the keyboard; its label is the button.
+      input[type="file"] {
+        position: absolute;
+        display: block !important;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        opacity: 0;
+      }
+
+      &:has(input[type="file"]:focus-visible) label {
+        outline: 3px solid var(--focus-outline-color);
+        outline-offset: 2px;
+      }
+
+      small.error {
+        display: block;
+        margin: 8px 0 0;
+        font-size: 15px;
+        line-height: 1.45;
+        font-weight: 600;
+        color: var(--dt-error);
+      }
+    }
+
+    // With a file there is nothing left to choose.
+    &:has(p.file-name:not(:empty)) .action-add {
+      label,
+      input[type="file"] {
+        display: none !important;
+      }
+    }
+
+    .action-remove a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--dt-radius-s);
+      font-size: 17px;
+      color: var(--dt-muted);
+      text-decoration: none;
+      // The old attachment link draws a dotted red line under the icon.
+      border: 0;
+
+      &:hover,
+      &:focus {
+        background: var(--dt-soft);
+        color: var(--dt-error);
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--focus-outline-color);
+        outline-offset: 2px;
+      }
+    }
+
+    // The bar shows only while a file is on its way or was refused.
+    .progress-bar-placeholder {
+      flex: 0 0 100%;
+      display: none !important;
+      width: auto;
+      height: 4px;
+      margin: 0;
+      overflow: hidden;
+      background: var(--dt-soft);
+      border-radius: 999px;
+
+      &:has(.loading-bar.uploading:not(.complete)),
+      &:has(.loading-bar.errors) {
+        display: block !important;
+      }
+
+      .loading-bar {
+        height: 100%;
+        background: var(--dt-brand);
+        border-radius: 999px;
+
+        &.errors {
+          width: 100% !important;
+          background: var(--dt-error);
+        }
+      }
+    }
+  }
+
+  .formular-upload-row--main {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .formular-upload-row--file {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .formular-upload-row--title {
+    flex: 0 0 100%;
+    // "title" is a class of the upload scripts; the old page rule for it adds a line and a gap.
+    margin: 0;
+    padding: 0;
+    border: 0;
 
     label {
-      font-weight: normal;
-    }
-
-    .help-text p {
-      font-size: 13px;
+      margin: 0 0 4px;
+      font-size: 15px;
+      line-height: 1.3;
+      font-weight: 600;
+      color: var(--dt-ink);
     }
   }
 
-  form select {
-    background: #fff;
+  .formular-upload-row:not(:has(p.file-name:not(:empty))) .formular-upload-row--title {
+    display: none;
+  }
+
+  // ---------- Button ----------
+
+  .formular-sheet--actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 34px;
+    padding-top: 26px;
+    border-top: 1px solid var(--dt-line);
+  }
+
+  .formular-sheet--required-note {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--dt-muted);
+  }
+
+  .formular-sheet .formular-sheet--submit {
+    min-height: 48px;
+    margin: 0 0 0 auto;
+    padding: 0 28px !important;
+    border-radius: var(--dt-radius-s);
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  // ---------- After sending ----------
+
+  .formular-done {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .formular-done--icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 16px;
+    background: var(--dt-tint);
+    border-radius: 50%;
+    font-size: 22px;
+    color: var(--dt-brand);
+  }
+
+  .formular-done--title {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--dt-ink);
+    scroll-margin-top: calc(var(--dt-menu-height, 0px) + 96px);
+
+    &:focus {
+      outline: 0;
+    }
+  }
+
+  .formular-done--answers {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid var(--dt-line);
+
+    summary {
+      width: fit-content;
+      padding: 6px 0;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--dt-brand-text);
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 3px solid var(--focus-outline-color);
+        outline-offset: 2px;
+      }
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 10px 24px;
+      margin: 16px 0 0;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    dt {
+      margin: 0;
+      font-weight: 600;
+      color: var(--dt-ink);
+    }
+
+    dd {
+      margin: 0;
+      color: var(--dt-ink);
+      overflow-wrap: anywhere;
+    }
+
+    a {
+      color: var(--dt-brand-text);
+      text-decoration: underline;
+    }
+  }
+
+  // A long answer keeps its lines.
+  .formular-done--text {
+    white-space: pre-line;
+  }
+
+  .formular-done--image {
+    margin: 0;
+
+    img {
+      display: block;
+      max-width: unquote("min(100%, 280px)");
+      height: auto;
+      border-radius: 6px;
+    }
+
+    figcaption {
+      margin-top: 6px;
+      font-size: 15px;
+      color: var(--dt-muted);
+    }
+  }
+
+  .formular-done--documents {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // ---------- In place of a formular ----------
+
+  .formular-gate {
+    max-width: 800px;
+    margin: 0 auto;
+
+    .list-empty {
+      margin-top: 0;
+    }
+  }
+
+  .formular-gate--buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+
+    .button {
+      min-height: 44px;
+      margin: 0;
+    }
+  }
+
+  .formular-gate--hint {
+    margin: 4px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--dt-muted);
+  }
+
+  // ---------- Narrow ----------
+
+  // From here the checklist is the short block above the button (dt-checklist-short).
+  @media (max-width: 850px) {
+    .formular-sheet-layout.-with-side {
+      display: block;
+    }
+
+    .formular-sheet--side {
+      display: none;
+    }
+
+    .dt-checklist-short + .formular-sheet--actions {
+      margin-top: 16px;
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .formular-sheet {
+      padding: 24px 18px 26px;
+    }
+
+    .formular-sheet .formular-input.-short {
+      max-width: none;
+    }
+
+    .formular-sheet--actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .formular-sheet--required-note {
+      order: 2;
+    }
+
+    .formular-sheet .formular-sheet--submit {
+      width: 100%;
+      margin: 0;
+    }
+
+    .formular-done--answers dl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+
+    .formular-done--answers dd {
+      margin-bottom: 12px;
+    }
+
+    .formular-gate--buttons {
+      flex-direction: column;
+      align-self: stretch;
+
+      .button {
+        width: 100%;
+      }
+    }
   }
 }

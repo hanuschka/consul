@@ -17,7 +17,9 @@
 # the caller passes projekt_phase, so the way back reloads only the tab.
 # text: is the older call with one bare line; it gets the same card without a sentence.
 # sentence: a sentence of the caller instead of the one of the kind (a text that an
-# instance can change elsewhere).
+# instance can change elsewhere); with text: it stands below that line.
+# icon: a symbol of the caller for a card without a kind (e.g. the card in place of a
+# formular that somebody may not fill in).
 class Resources::List::EmptyComponent < ApplicationComponent
   # Parts of an address that choose nothing: sorting, page, view, and what a phase tab adds.
   NEUTRAL_PARAMS = %w[order page locale view projekt_phase_id section proposal_view_mode
@@ -44,10 +46,11 @@ class Resources::List::EmptyComponent < ApplicationComponent
 
   renders_one :action
 
-  def initialize(kind: nil, text: nil, sentence: nil, filtered: nil, reset_url: nil, projekt_phase: nil)
+  def initialize(kind: nil, text: nil, sentence: nil, icon: nil, filtered: nil, reset_url: nil, projekt_phase: nil)
     @kind = kind&.to_s
     @text = text
     @sentence = sentence
+    @icon = icon
     @filtered = filtered
     @reset_url = reset_url
     @projekt_phase = projekt_phase
@@ -70,7 +73,7 @@ class Resources::List::EmptyComponent < ApplicationComponent
   end
 
   def sentence
-    return if @kind.blank?
+    return @sentence.presence if @kind.blank?
     return t("custom.empty_states.no_matches_text") if filtered?
     return @sentence if @sentence.present?
 
@@ -78,7 +81,9 @@ class Resources::List::EmptyComponent < ApplicationComponent
   end
 
   def icon
-    filtered? ? FILTERED_ICON : ICONS.fetch(@kind.to_s, DEFAULT_ICON)
+    return FILTERED_ICON if filtered?
+
+    @icon.presence || ICONS.fetch(@kind.to_s, DEFAULT_ICON)
   end
 
   def action_html

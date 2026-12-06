@@ -92,6 +92,11 @@ body.custom-new-design main.dt-poll {
     font-size: 15px;
     line-height: 1.45;
     color: #374151;
+
+    // A second line of the same text, e.g. when the result of an ended poll comes.
+    + .dt-poll-access--text {
+      margin-top: 4px;
+    }
   }
 
   .dt-poll-access--actions {
@@ -104,11 +109,6 @@ body.custom-new-design main.dt-poll {
       min-height: 44px;
       margin: 0;
     }
-  }
-
-  .dt-poll-access--other {
-    margin: 12px 0 0;
-    font-size: 14px;
   }
 
   // Who cannot answer yet (Polls::GateLineComponent): a line in the head of the poll, above

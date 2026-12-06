@@ -31,6 +31,10 @@
           <%= t("custom.polls.detail.ended.you") %>
         <% end %>
       </p>
+      <%# When the result comes belongs to what applies: same text, above the way on. %>
+      <% unless can?(:results, @poll) %>
+        <p class="dt-poll-access--text"><%= t("custom.polls.detail.ended.results_later") %></p>
+      <% end %>
       <div class="dt-poll-access--actions">
         <% if can?(:results, @poll) %>
           <%= link_to t("custom.polls.detail.ended.results"), results_poll_path(id: @poll.id), class: "button", data: { turbolinks: false } %>
@@ -42,9 +46,6 @@
           <%= link_to t("custom.polls.detail.projekt.link"), page_path(phase.projekt.page.slug), class: "button hollow" %>
         <% end %>
       </div>
-      <% unless can?(:results, @poll) %>
-        <p class="dt-poll-access--other"><%= t("custom.polls.detail.ended.results_later") %></p>
-      <% end %>
     </div>
   </section>
 <% end %>

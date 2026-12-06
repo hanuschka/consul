@@ -367,6 +367,11 @@ $phase-marker-border: #cbd5e1;
     overflow-wrap: break-word;
     word-break: break-word;
     hyphens: auto;
+    // Long German compounds break at a syllable that leaves at least five
+    // letters on each side ("Datenschutzbestim-mungen", not "...bestimmun-gen").
+    hyphenate-limit-chars: 10 5 5;
+    -webkit-hyphenate-limit-before: 5;
+    -webkit-hyphenate-limit-after: 5;
 
     @media (max-width: 1150px) {
       font-size: 34px;
@@ -805,7 +810,9 @@ $phase-marker-border: #cbd5e1;
     }
 
     .custom-page--banner-title {
-      font-size: 28px;
+      // Shrinks with the screen so a long word like "Datenschutzbestimmungen"
+      // fits on one line at 390px.
+      font-size: clamp(22px, 6.6vw, 28px);
     }
 
     .custom-page--banner-title-wrapper {

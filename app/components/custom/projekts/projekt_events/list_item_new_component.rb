@@ -12,6 +12,10 @@ class Projekts::ProjektEvents::ListItemNewComponent < ApplicationComponent
 
   private
 
+    def status
+      @status ||= Projekts::ProjektEvents::StatusComponent.new(projekt_event: projekt_event)
+    end
+
     def weblink_url
       @weblink_url ||= projekt_event.weblink_url
     end

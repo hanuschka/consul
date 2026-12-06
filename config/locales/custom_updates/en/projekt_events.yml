@@ -30,3 +30,36 @@ en:
         confirmation_email_sent: "A confirmation email has been sent. Please check your inbox and click the link to complete your registration."
         already_confirmed: "This registration has already been confirmed."
         invalid_token: "Invalid or expired confirmation link."
+        title: Registration
+        closed: The event has begun. Registration is no longer possible.
+        fully_booked_waitlist: Fully booked. You can join the waitlist.
+        own_title: Your registrations
+        add_another: Register another person
+        cancel_for: "Cancel the registration of %{name}"
+        cancel_confirmation: "Really cancel the registration of %{name}?"
+        required_legend: Required field
+      show:
+        text_title: What it is about
+        kicker: Event
+        register_link: Go to registration
+        own_registration_link: Your registration
+        facts:
+          title: When and where
+          when: When
+          where: Where
+          spots: Places
+          weblink: Online
+        access:
+          title_both: Accessibility and language
+          title_access: Accessibility
+          title_language: Language
+      status:
+        past: Over
+        own_confirmed: You are registered
+        own_waitlisted: You are on the waitlist
+        own_pending_confirmation: Confirm your registration
+        full: "Fully booked · waitlist"
+        spots:
+          one: 1 place left
+          other: "%{count} places left"
+        registration: Registration required

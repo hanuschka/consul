@@ -6,11 +6,7 @@
 
   <div class="home-event--body">
     <h3 class="home-event--title">
-      <% if projekt.published? && projekt.visible_for?(current_user) %>
-        <%= link_to projekt_event.title, projekt.page.url %>
-      <% else %>
-        <%= projekt_event.title %>
-      <% end %>
+      <%= link_to projekt_event.title, projekt_event_path(projekt_event) %>
     </h3>
 
     <ul class="no-ul-style home-event--details">
@@ -38,10 +34,9 @@
       <% end %>
     </ul>
 
-    <% if projekt_event.registration_enabled? %>
-      <div class="home-event--registration">
-        <%= render "custom/projekt_event_registrations/registration_section", projekt_event: projekt_event %>
-      </div>
+    <%# The form is on the page of the event; here a chip says where the event stands. %>
+    <% if helpers.projekt_event_status_kind(projekt_event) %>
+      <div class="home-event--registration"><%= render status %></div>
     <% end %>
   </div>
 

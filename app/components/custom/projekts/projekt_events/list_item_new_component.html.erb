@@ -27,11 +27,7 @@
     <div class="projekt-event-item-new--inner">
       <div class="projekt-event-item-new-body">
         <h2 class="projekt-event-item-new-body--title">
-          <% if @show_projekt_link && projekt_event.projekt.published? %>
-            <%= link_to(projekt_event.title, projekt_event.projekt.page.url) %>
-          <% else %>
-            <%= projekt_event.title %>
-          <% end %>
+          <%= link_to projekt_event.title, projekt_event_path(projekt_event) %>
         </h2>
         <% if projekt_event.description.present? %>
           <div class="projekt-event-item-new--description-text-wrapper">
@@ -56,15 +52,8 @@
             </div>
           <% end %>
           <div class="projekt-event-item-new-body--details-row">
-            <i class="fa fa-map"></i>
-            <span>
-              <%= l(projekt_event.datetime, format: "%d. %B %Y %H:%M") %>
-              <% if projekt_event.end_datetime.present? %>
-                - <%= l(projekt_event.end_datetime, format: "%d. %B %Y %H:%M") %>
-            <% elsif projekt_event.open_ended? %>
-              (<%= projekt_event.class.human_attribute_name(:open_ended) %>)
-            <% end %>
-            </span>
+            <i class="far fa-clock" aria-hidden="true"></i>
+            <span><%= helpers.projekt_event_time_text(projekt_event) %></span>
           </div>
           <% if projekt_event.location.present? %>
             <div class="projekt-event-item-new-body--details-row">
@@ -78,7 +67,10 @@
               <span><%= link_to weblink_url, weblink_url %></span>
             </div>
           <% end %>
-          <%= render "custom/projekt_event_registrations/registration_section", projekt_event: projekt_event %>
+          <%# The form is on the page of the event; here a chip says where the event stands. %>
+          <% if helpers.projekt_event_status_kind(projekt_event) %>
+            <div class="projekt-event-item-new-body--details-row -status"><%= render status %></div>
+          <% end %>
         </div>
       </div>
 

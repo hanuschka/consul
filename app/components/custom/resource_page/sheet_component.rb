@@ -12,6 +12,8 @@
 class ResourcePage::SheetComponent < ApplicationComponent
   # The line above the title, where it is not the project.
   renders_one :kicker
+  # A sign in front of the line above the title and the title (the calendar sheet of an event).
+  renders_one :emblem
   # Where the entry stands, as the first chip below the title ("Neu", "Archiviert").
   renders_one :status_chip
   # Chips below the title: the topics or kinds of the entry, a link where they filter the list.

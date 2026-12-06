@@ -223,6 +223,31 @@ body.custom-new-design main.dt-detail {
     overflow-wrap: anywhere;
   }
 
+  // A sign in front of the title (the calendar sheet of an event): it stands beside the
+  // line above the title and the title, which keep their distance to what follows.
+  .dt-detail-head {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      gap: 14px;
+    }
+  }
+
+  .dt-detail-head--emblem {
+    flex: none;
+  }
+
+  .dt-detail-head--text {
+    min-width: 0;
+
+    .dt-detail-title {
+      margin-bottom: 0;
+    }
+  }
+
   // The author line of the card, without the rule and the room a card gives it.
   .dt-detail-author,
   .dt-detail-who {

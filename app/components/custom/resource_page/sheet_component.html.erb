@@ -54,16 +54,28 @@
       <div class="dt-detail-pills -inline"><%= render pills %></div>
     <% end %>
 
-    <% if kicker? %>
-      <div class="dt-detail-kicker"><%= kicker %></div>
-    <% elsif show_projekt_link? %>
-      <%= link_to projekt_path(resource.projekt), class: "dt-detail-kicker" do %>
-        <span class="dt-sr"><%= t("custom.resource_page.banner_component.related_projekt") %></span>
-        <%= resource.projekt.name %>
+    <% head = capture do %>
+      <% if kicker? %>
+        <div class="dt-detail-kicker"><%= kicker %></div>
+      <% elsif show_projekt_link? %>
+        <%= link_to projekt_path(resource.projekt), class: "dt-detail-kicker" do %>
+          <span class="dt-sr"><%= t("custom.resource_page.banner_component.related_projekt") %></span>
+          <%= resource.projekt.name %>
+        <% end %>
       <% end %>
+
+      <%= content_tag heading_tag, resource.title, class: "dt-detail-title" %>
     <% end %>
 
-    <%= content_tag heading_tag, resource.title, class: "dt-detail-title" %>
+    <% if emblem? %>
+      <%# A sign of the entry stands in front of its title (the day of an event). %>
+      <div class="dt-detail-head">
+        <div class="dt-detail-head--emblem"><%= emblem %></div>
+        <div class="dt-detail-head--text"><%= head %></div>
+      </div>
+    <% else %>
+      <%= head %>
+    <% end %>
 
     <% if chip_row? %>
       <div class="dt-detail-chips">

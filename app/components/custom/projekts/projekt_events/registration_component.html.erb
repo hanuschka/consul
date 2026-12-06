@@ -1,0 +1,90 @@
+<%= tag.section class: "dt-detail-form dt-event-registration", id: block_id, tabindex: -1,
+                aria: { labelledby: title_id } do %>
+  <div class="dt-detail-form--head">
+    <h2 id="<%= title_id %>" class="dt-detail-form--title">
+      <%= t("custom.projekt_events.registration.title") %>
+    </h2>
+    <% if subline.present? %>
+      <p class="dt-detail-form--subline"><%= subline %></p>
+    <% end %>
+  </div>
+
+  <% if body? %>
+  <div class="dt-detail-form--body">
+    <% if notice.present? %>
+      <div class="callout success dt-event-registration--message" role="status" tabindex="-1"><%= notice %></div>
+    <% end %>
+    <% if alert.present? %>
+      <div class="callout alert dt-event-registration--message" role="alert" tabindex="-1"><%= alert %></div>
+    <% end %>
+
+    <% if registrations.any? %>
+      <h3 class="dt-event-registration--own-title">
+        <%= t("custom.projekt_events.registration.own_title") %>
+      </h3>
+      <ul class="dt-event-registration--own">
+        <% registrations.each do |registration| %>
+          <li>
+            <span class="dt-event-registration--name"><%= registration.display_name %></span>
+            <span class="dt-event-registration--state -<%= registration.status.dasherize %>">
+              <%= t("custom.projekt_events.registration.status_#{registration.status}") %>
+            </span>
+            <% unless registration.pending_confirmation? %>
+              <%= button_to t("custom.projekt_events.registration.cancel"), cancel_path(registration),
+                    method: :delete, remote: true, class: "dt-event-registration--cancel",
+                    form_class: "dt-event-registration--cancel-form",
+                    aria: { label: t("custom.projekt_events.registration.cancel_for",
+                                     name: registration.display_name) },
+                    data: { confirm: t("custom.projekt_events.registration.cancel_confirmation",
+                                       name: registration.display_name) } %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if open? %>
+      <% form = capture do %>
+        <%= form_with model: ProjektEventRegistration.new,
+                      url: projekt_event_projekt_event_registrations_path(projekt_event),
+                      method: :post, local: false, class: "dt-event-registration--form" do |f| %>
+          <%= f.invisible_captcha :subtitle %>
+
+          <div class="dt-detail-form--row">
+            <div class="dt-detail-form--field">
+              <%= f.text_field :first_name, value: prefill(:first_name), required: true,
+                    autocomplete: "given-name", label: label_for(:first_name) %>
+            </div>
+            <div class="dt-detail-form--field">
+              <%= f.text_field :last_name, value: prefill(:last_name), required: true,
+                    autocomplete: "family-name", label: label_for(:last_name) %>
+            </div>
+          </div>
+
+          <div class="dt-detail-form--field">
+            <%= f.email_field :email, value: prefill(:email), required: true,
+                  autocomplete: "email", label: label_for(:email) %>
+          </div>
+
+          <div class="dt-detail-form--footer">
+            <p class="dt-detail-form--legend" aria-hidden="true">
+              * <%= t("custom.projekt_events.registration.required_legend") %>
+            </p>
+            <%= f.submit submit_text, class: "button dt-detail-form--submit" %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% if registrations.any? %>
+        <%# A further person is the rarer case: the form waits behind one line. %>
+        <details class="dt-event-registration--more">
+          <summary><%= t("custom.projekt_events.registration.add_another") %></summary>
+          <%= form %>
+        </details>
+      <% else %>
+        <%= form %>
+      <% end %>
+    <% end %>
+  </div>
+  <% end %>
+<% end %>

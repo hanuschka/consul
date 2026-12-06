@@ -36,3 +36,36 @@ de:
         confirmation_email_sent: "Eine Bestätigungs-E-Mail wurde gesendet. Bitte prüfen Sie Ihren Posteingang und klicken Sie auf den Link, um Ihre Anmeldung abzuschließen."
         already_confirmed: "Diese Anmeldung wurde bereits bestätigt."
         invalid_token: "Ungültiger oder abgelaufener Bestätigungslink."
+        title: Anmeldung
+        closed: Die Veranstaltung hat begonnen. Eine Anmeldung ist nicht mehr möglich.
+        fully_booked_waitlist: Ausgebucht. Sie können sich auf die Warteliste setzen.
+        own_title: Ihre Anmeldungen
+        add_another: Weitere Person anmelden
+        cancel_for: "Anmeldung von %{name} stornieren"
+        cancel_confirmation: "Die Anmeldung von %{name} wirklich stornieren?"
+        required_legend: Pflichtfeld
+      show:
+        text_title: Worum es geht
+        kicker: Veranstaltung
+        register_link: Zur Anmeldung
+        own_registration_link: Ihre Anmeldung
+        facts:
+          title: Wann und wo
+          when: Wann
+          where: Wo
+          spots: Plätze
+          weblink: Im Netz
+        access:
+          title_both: Barrierefreiheit und Sprache
+          title_access: Barrierefreiheit
+          title_language: Sprache
+      status:
+        past: Vorbei
+        own_confirmed: Sie sind angemeldet
+        own_waitlisted: Sie stehen auf der Warteliste
+        own_pending_confirmation: Anmeldung noch bestätigen
+        full: "Ausgebucht · Warteliste"
+        spots:
+          one: Noch 1 Platz
+          other: "Noch %{count} Plätze"
+        registration: Mit Anmeldung

@@ -11,23 +11,15 @@ class ProjektEventsController < ApplicationController
 
   def index
     resolve_landing_page_from_slug
-    @current_filter = @valid_filters.include?(params[:filter]) ? params[:filter] : @valid_filters.first
+    events = listed_events
+    @current_filter = current_events_filter(events)
     order = @current_filter == "incoming" ? :asc : :desc
 
     @projekt_events =
-      ProjektEvent
-        .with_active_projekt
+      events
         .send("sort_by_#{@current_filter}")
         .reorder(datetime: order)
-
-    if @landing_page.present?
-      @projekt_events =
-        @projekt_events
-          .joins(projekt_phase: :projekt)
-          .where(projekts: { id: landing_page_scoped_projekt_ids })
-    end
-
-    @projekt_events = @projekt_events.page(params[:page]).per(10)
+        .page(params[:page]).per(10)
 
     respond_to do |format|
       format.html do
@@ -40,9 +32,45 @@ class ProjektEventsController < ApplicationController
     end
   end
 
+  # The page of one event. The project page and the home page lead here as well, so it
+  # does not depend on the setting of the list of events.
+  def show
+    @projekt_event = ProjektEvent.with_active_projekt.find(params[:id])
+    resolve_landing_page_for_projekt(@projekt_event.projekt)
+    @events_list_path = events_list_path
+  end
+
   private
 
     def check_projekt_events_page_enabled
-      raise FeatureFlags::FeatureDisabled, :projekt_events_page unless Setting["extended_feature.general.enable_projekt_events_page"].present?
+      raise FeatureFlags::FeatureDisabled, :projekt_events_page unless projekt_events_page_enabled?
+    end
+
+    def projekt_events_page_enabled?
+      Setting["extended_feature.general.enable_projekt_events_page"].present?
+    end
+
+    def listed_events
+      events = ProjektEvent.with_active_projekt
+      return events if @landing_page.blank?
+
+      events.where(projekts: { id: landing_page_scoped_projekt_ids })
+    end
+
+    # The list opens on what is coming. With nothing coming it opens on all events instead
+    # of an empty page; who chooses "Kommende" on purpose reads that nothing is coming.
+    def current_events_filter(events)
+      return params[:filter] if @valid_filters.include?(params[:filter])
+      return "all" if events.sort_by_incoming.none? && events.exists?
+
+      @valid_filters.first
+    end
+
+    # Where the list of events is, for the way back: that of the landing page of the
+    # project where it has one. Nothing where the instance offers no list.
+    def events_list_path
+      return unless projekt_events_page_enabled?
+
+      @landing_page.present? ? landing_page_events_path(@landing_page.slug) : projekt_events_path
     end
 end

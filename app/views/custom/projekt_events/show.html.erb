@@ -1,0 +1,120 @@
+<%= content_for :body_class, "projekt-events-show" %>
+<% provide :title do %><%= @projekt_event.title %><% end %>
+<% description = truncate(strip_tags(@projekt_event.description.to_s), length: 300) %>
+<% content_for :meta_description do %><%= description %><% end %>
+<% provide :social_media_meta_tags do %>
+  <%= render "shared/social_media_meta_tags",
+              social_url: projekt_event_url(@projekt_event),
+              social_title: @projekt_event.title,
+              social_description: description %>
+<% end %>
+<% content_for :canonical do %>
+  <%= render "shared/canonical", href: projekt_event_url(@projekt_event) %>
+<% end %>
+
+<% projekt = @projekt_event.projekt %>
+<%# The list of events names a project only to who may see it; so does this page. %>
+<% projekt_open = projekt.published? && projekt.visible_for?(current_user) %>
+<% time_text = projekt_event_time_text(@projekt_event) %>
+<% spots_text = projekt_event_spots_text(@projekt_event) %>
+<% weblink_url = @projekt_event.weblink_url %>
+<% registration_block_id = Projekts::ProjektEvents::RegistrationComponent.dom_id_for(@projekt_event) %>
+<%# Once the event has begun nobody registers any more. %>
+<% registration_open = projekt_event_registration_shown?(@projekt_event) && !@projekt_event.started? %>
+<% access = Projekts::ProjektEvents::AccessibilityComponent.new(projekt_event: @projekt_event) %>
+
+<%= render ResourcePage::DetailComponent.new(resource: @projekt_event, html_class: "dt-detail-event") do |detail| %>
+  <% detail.with_intro do %>
+    <%= resources_back_link(
+          fallback_path: @events_list_path || (page_path(projekt.page.slug) if projekt_open),
+          projekt: (projekt if projekt_open),
+          list_name: (t("custom.projekts.projekt_events.index.title") if @events_list_path)
+        ) %>
+  <% end %>
+
+  <%= render ResourcePage::SheetComponent.new(
+    resource: @projekt_event,
+    author: false,
+    video: false,
+    text_title: t("custom.projekt_events.show.text_title")
+  ) do |sheet| %>
+    <% sheet.with_emblem do %>
+      <%= render Projekts::ProjektEvents::DateSheetComponent.new(projekt_event: @projekt_event, size: :large) %>
+    <% end %>
+    <% sheet.with_kicker { t("custom.projekt_events.show.kicker") } unless projekt_open %>
+    <% if projekt_event_status_kind(@projekt_event) %>
+      <% sheet.with_status_chip do %>
+        <%= render Projekts::ProjektEvents::StatusComponent.new(projekt_event: @projekt_event) %>
+      <% end %>
+    <% end %>
+
+    <% sheet.with_meta_item(icon: "clock", text: time_text, label: t("custom.projekt_events.show.facts.when")) %>
+    <% if @projekt_event.location.present? %>
+      <% sheet.with_meta_item(icon: "map-marker-alt", text: @projekt_event.location,
+                              label: t("custom.projekt_events.show.facts.where")) %>
+    <% end %>
+
+    <% sheet.with_sections { render access } if access.render? %>
+
+    <% if @projekt_event.description.present? %>
+      <%= auto_link_already_sanitized_html AdminWYSIWYGSanitizer.new.sanitize(@projekt_event.description) %>
+    <% end %>
+  <% end %>
+
+  <%# Like the comments below a proposal: an open sheet of its own below the event. %>
+  <%= render Projekts::ProjektEvents::RegistrationComponent.new(projekt_event: @projekt_event) %>
+
+  <% detail.with_aside(
+    resource: @projekt_event,
+    author: false,
+    conditions: false,
+    support_title: t("custom.projekt_events.registration.title"),
+    share: { title: @projekt_event.title, url: projekt_event_url(@projekt_event),
+             description: @projekt_event.title, mobile: @projekt_event.title }
+  ) do |aside| %>
+    <% aside.with_summary do %>
+      <%= render ResourcePage::FactsComponent.new(title: t("custom.projekt_events.show.facts.title"),
+                                                  side: true, title_id: "projekt-event-facts-title") do |facts| %>
+        <% facts.with_fact(icon: "far fa-clock", label: t("custom.projekt_events.show.facts.when"),
+                           text: time_text) %>
+        <% facts.with_fact(icon: "fas fa-map-marker-alt", label: t("custom.projekt_events.show.facts.where"),
+                           text: @projekt_event.location) %>
+        <% if spots_text.present? %>
+          <% facts.with_fact(icon: "fas fa-users", label: t("custom.projekt_events.show.facts.spots")) do %>
+            <%= tag.span spots_text, data: { projekt_event_spots: @projekt_event.id } %>
+          <% end %>
+        <% end %>
+        <% if weblink_url.present? %>
+          <% facts.with_fact(icon: "fas fa-globe", label: t("custom.projekt_events.show.facts.weblink")) do %>
+            <%= link_to weblink_url.sub(%r{\Ahttps?://(www\.)?}, "").chomp("/"), weblink_url,
+                        class: "dt-event-weblink" %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if registration_open %>
+      <% aside.with_support do %>
+        <%# The one main action of the page, like the support of a proposal. %>
+        <%= link_to "##{registration_block_id}", class: "dt-card-action projekt-event-register-link" do %>
+          <span class="dt-card-action--label">
+            <i class="fas fa-user-plus" aria-hidden="true"></i>
+            <% if own_projekt_event_registrations(@projekt_event).exists? %>
+              <%= t("custom.projekt_events.show.own_registration_link") %>
+            <% else %>
+              <%= t("custom.projekt_events.show.register_link") %>
+            <% end %>
+          </span>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if current_user.present? && Adm::Projekts::ProjektEventPolicy.new(current_user, @projekt_event).update? %>
+      <% aside.with_admin do %>
+        <%= link_to t("custom.shared.detail.administer"),
+                    adm_projekts_phase_projekt_event_path(@projekt_event.projekt_phase, @projekt_event),
+                    class: "dt-detail-button" %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

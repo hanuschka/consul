@@ -1,0 +1,8 @@
+en:
+  custom:
+    pagination:
+      label: Page navigation
+      next: Next
+      page: Page
+      position_html: Page %{page} of %{total}
+      previous: Previous

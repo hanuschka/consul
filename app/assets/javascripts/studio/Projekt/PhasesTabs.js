@@ -118,7 +118,8 @@ App.Studio.Projekt.PhasesTabs = {
     const bar = menu.closest(".js-phase-tabs");
     const box = button.getBoundingClientRect();
 
-    // With one phase only the menu stands below the head of the phase (_phase_with_head).
+    // With one phase only the menu stands in an anchor after the content of the phase
+    // (_phase_with_head) and goes up below the button in the head.
     if (!bar) {
       const frame = menu.offsetParent.getBoundingClientRect();
 

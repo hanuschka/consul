@@ -34,16 +34,15 @@
   <% end %>
 <% end %>
 
-<% if single_phase %>
-  <div class="phase-head-frame">
-    <%= phase_head %>
-    <% if admin_controls %>
-      <%= render Pages::Projekts::PhaseMenuComponent.new(projekt_phase, default_phase) %>
-    <% end %>
-  </div>
-<% else %>
-  <%= phase_head %>
-<% end %>
-
+<%= phase_head %>
 <%= phase_content %>
 <%= render "pages/projekt_footer/partials/phase_outro", projekt_phase: projekt_phase, only_with_text: true %>
+
+<%# The menu stands outside the head, whose round corners would cut it off, and after the
+    content, so that head and list stay neighbours (the bar of the list hangs on the head).
+    The script places it below its button (PhasesTabs.positionMenu). %>
+<% if single_phase && admin_controls %>
+  <div class="phase-head-menu-anchor">
+    <%= render Pages::Projekts::PhaseMenuComponent.new(projekt_phase, default_phase) %>
+  </div>
+<% end %>

@@ -4,9 +4,11 @@
 .custom-new-design {
   $phase-title-ink: color-mix(in srgb, var(--brand-color) 78%, #000);
 
-  // The menu of the phase for the studio stands below the head, outside its round corners.
-  .phase-head-frame {
+  // The menu of the phase for the studio stands after the content of the phase
+  // (_phase_with_head); the script measures from this anchor and sets it below its button.
+  .phase-head-menu-anchor {
     position: relative;
+    height: 0;
   }
 
   // Beside each other the parts of the head make room for the name in a line of its own; up to

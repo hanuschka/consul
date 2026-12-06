@@ -26,6 +26,25 @@ describe "A project page with one phase only", type: :system do
     end
   end
 
+  it "keeps the head with its name and the bar of the list as neighbours and one card" do
+    page.current_window.resize_to(1440, 900)
+    visit page_path(phase.projekt.page.slug)
+
+    expect(page).to have_css(".phase-head:has(.phase-head-title) + .projekt-footer--inner " \
+                             "> .list-head:first-child")
+    head_bottom, bar_top, radius = page.evaluate_script(<<~JS)
+      (function() {
+        var head = document.querySelector(".phase-head:has(.phase-head-title)");
+        var boxes = Array.from(head.nextElementSibling.querySelectorAll(".list-toolbar, .list-toolbar--main"))
+          .map(function(bar) { return bar.getBoundingClientRect(); })
+          .filter(function(box) { return box.height > 0; });
+        return [head.getBoundingClientRect().bottom, boxes[0].top, getComputedStyle(head).borderBottomLeftRadius];
+      })()
+    JS
+    expect(bar_top).to be_within(1).of(head_bottom)
+    expect(radius).to eq "0px"
+  end
+
   it "goes to the phase from its chip in the banner, without a bar of tabs to aim at" do
     page.current_window.resize_to(1440, 900)
     visit page_path(phase.projekt.page.slug)

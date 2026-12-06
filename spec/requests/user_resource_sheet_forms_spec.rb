@@ -161,16 +161,48 @@ describe "The sheet form for budget proposals and reports", type: :request do
                                         visible: :all)
     end
 
-    it "warns before a category is chosen that asks for it" do
+    it "warns in a window when a category is chosen that asks for it" do
       category.update!(warning_text: "<p>Bei Gefahr bitte die Polizei rufen.</p>")
 
       get new_deficiency_report_path
 
       popup_id = ActionView::RecordIdentifier.dom_id(category, :warning_popup)
       expect(form).to have_css("input[type='radio'][data-warning-popup='#{popup_id}']", visible: :all)
-      expect(form).to have_css(".reveal##{popup_id}", text: "Bei Gefahr bitte die Polizei rufen.", visible: :all)
-      expect(form).to have_css(".reveal##{popup_id} button[aria-label='#{I18n.t("application.close")}']",
-                               visible: :all)
+
+      window = form.find("dialog.dt-poll-gate.js-dt-window.-warning##{popup_id}", visible: :all)
+      expect(window["aria-labelledby"]).to eq "#{popup_id}-title"
+      expect(window).to have_css("h2##{popup_id}-title", text: "Streets", visible: :all)
+      expect(window).to have_css(".dt-poll-gate--content", text: "Bei Gefahr bitte die Polizei rufen.", visible: :all)
+      expect(window).to have_css("button.js-dt-window-close", text: I18n.t("custom.notices.understood"),
+                                                               visible: :all)
+      expect(window).to have_css("button.js-dt-window-close[aria-label='#{I18n.t("custom.polls.detail.gate.close")}']",
+                                 visible: :all)
+      expect(form).to have_no_css(".reveal")
+    end
+
+    it "keeps the warning below the categories, shown once the category is chosen" do
+      category.update!(warning_text: "<p>Bei Gefahr bitte die Polizei rufen.</p>")
+
+      get new_deficiency_report_path
+
+      warning = form.find("#sheet_field_category .js-category-warning.dt-notice.-warning" \
+                          "[data-category-id='#{category.id}']", visible: :all)
+      expect(warning[:hidden]).not_to be_nil
+      expect(warning).to have_text("Bei Gefahr bitte die Polizei rufen.")
+
+      post deficiency_reports_path, params: {
+        deficiency_report: { deficiency_report_category_id: category.id }
+      }
+
+      warning = form.find("#sheet_field_category .js-category-warning[data-category-id='#{category.id}']")
+      expect(warning[:hidden]).to be_nil
+    end
+
+    it "has no warning below the categories where no category warns" do
+      get new_deficiency_report_path
+
+      expect(form).to have_no_css(".js-category-warning", visible: :all)
+      expect(form).to have_no_css("dialog.js-dt-window", visible: :all)
     end
 
     it "asks for the category and the place before the report can be sent" do

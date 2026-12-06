@@ -228,6 +228,7 @@ var initialize_modules = function() {
   App.ProjektQuestionCustom.initialize();
   App.LivesubmitCheckboxCustom.initialize();
   App.OrbitInPopupFixCustom.initialize();
+  App.DtWindow.initialize();
   App.ModalNotification.initialize();
   App.VerificationForm.initialize();
   App.SharedNewButtonComponent.initialize();
@@ -264,6 +265,7 @@ var destroy_non_idempotent_modules = function() {
   App.PollFeedback.destroy();
   App.PollAnswerView.destroy();
   App.PollGate.destroy();
+  App.DtWindow.destroy();
   App.PollResults.destroy();
   App.ResponsiveMenu.destroy();
   App.VoiceAssistantWidget.destroy();

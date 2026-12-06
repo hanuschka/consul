@@ -250,3 +250,97 @@ body.custom-new-design {
     }
   }
 }
+
+// The windows that only show something (dt_window.js): the notice of the administration in
+// the footer (Shared::ModalNotificationComponent), the warning of a category in the report
+// form (UserResources::FormComponent) and the sign-in by SMS (users/sms_sessions/_modal).
+body.custom-new-design {
+  // Free content from the administration: its headings, paragraphs, pictures and links.
+  .dt-poll-gate--content {
+    color: #3a424d;
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    p,
+    ul,
+    ol {
+      margin: 0 0 10px;
+      color: inherit;
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      margin: 0 0 10px;
+      color: #1b1f24;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    img,
+    iframe,
+    video {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    a {
+      color: var(--dt-brand-text, var(--dt-brand, #004a83));
+      font-weight: 600;
+      text-decoration: underline;
+    }
+  }
+
+  // The notice of the administration: wider for its content, the first line clears the
+  // close button. On a phone the sheet of every window.
+  .dt-poll-gate.-notice {
+    max-width: 560px;
+
+    .dt-poll-gate--content > :first-child {
+      padding-right: 48px;
+    }
+
+    @media (max-width: 639px) {
+      max-width: 100%;
+    }
+  }
+
+  // The sign-in by SMS: the forms keep the look of the sign-in pages, without their card.
+  .dt-poll-gate.-sms {
+    .auth-page-template--form-card {
+      padding: 0;
+    }
+
+    #sms-sign-in-title {
+      margin: 0 0 8px;
+      padding-right: 48px;
+      color: #1b1f24;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+  }
+
+  // The warning of the chosen category below the categories of the report form.
+  .dt-category-warning {
+    margin: 12px 0 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}

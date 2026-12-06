@@ -218,6 +218,8 @@ describe "Sign-in with SMS code", type: :request do
       expect(response.body).to include("sms-sign-in-modal")
       expect(response.body).to include("phone")
       expect(response.body).to include('<h2 id=\"sms-sign-in-title\">')
+      expect(response.body).to include(%q(<dialog class=\"dt-poll-gate -sms js-dt-window\"))
+      expect(response.body).not_to include("data-reveal")
     end
 
     it "shows the number error in the modal" do

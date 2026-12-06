@@ -5,3 +5,5 @@ en:
         one: Please check one entry
         other: "Please check %{count} entries"
       no_text: No text yet
+      window_label: Notice
+      understood: Got it

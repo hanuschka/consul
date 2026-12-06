@@ -234,7 +234,17 @@ class UserResources::FormComponent < ApplicationComponent
   def warning_categories
     return [] unless resource.is_a?(DeficiencyReport) && category_choice
 
-    DeficiencyReport::Category.where.not(warning_text: [nil, ""])
+    @warning_categories ||= DeficiencyReport::Category.where.not(warning_text: [nil, ""]).to_a
+  end
+
+  def warning_text(category)
+    helpers.auto_link_already_sanitized_html(helpers.wysiwyg(category.warning_text))
+  end
+
+  # The warning of the chosen category stands below the categories from the start, e.g.
+  # when the form comes back with errors.
+  def chosen_category?(category)
+    resource.public_send(category_choice[:attribute]).to_s == category.id.to_s
   end
 
   def category_required?

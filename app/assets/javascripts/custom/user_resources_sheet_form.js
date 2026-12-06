@@ -204,6 +204,7 @@
             this.openWarning(event.target.dataset.warningPopup);
           }
 
+          this.refreshCategoryWarnings();
           this.refreshDependentChoices();
         });
       });
@@ -219,12 +220,19 @@
       });
     },
 
+    // The window of a category that warns (Shared::GateWindowComponent); App.DtWindow
+    // closes it.
     openWarning: function(id) {
-      const popup = document.getElementById(id);
+      App.DtWindow.open(document.getElementById(id));
+    },
 
-      if (popup && window.jQuery && jQuery(popup).foundation) {
-        jQuery(popup).foundation("open");
-      }
+    // The warning of the chosen category stays below the categories.
+    refreshCategoryWarnings: function() {
+      const chosen = this.root.querySelector(".js-sheet-category-choice input[type='radio']:checked");
+
+      this.root.querySelectorAll(".js-category-warning").forEach((warning) => {
+        warning.hidden = !(chosen && chosen.value === warning.dataset.categoryId);
+      });
     },
 
     refreshDependentChoices: function() {

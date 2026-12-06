@@ -198,6 +198,14 @@
                         sheet_error: field_errors[:category] || false,
                         map_style: true, group_class: "js-sheet-category-choice"
                       ) %>
+
+                <% warning_categories.each do |category| %>
+                  <div class="dt-notice -warning dt-category-warning js-category-warning"
+                       data-category-id="<%= category.id %>"
+                       <%= "hidden" unless chosen_category?(category) %>>
+                    <%= warning_text(category) %>
+                  </div>
+                <% end %>
               </div>
 
               <% if subcategory_options.any? %>
@@ -585,13 +593,16 @@
     </div>
   <% end %>
 
-  <%# A category of reports can warn before it is chosen, e.g. to call the police instead. %>
+  <%# A category of reports can warn when it is chosen, e.g. to call the police instead:
+      a window, and the same text stays below the categories (warning_text). %>
   <% warning_categories.each do |category| %>
-    <div class="reveal" id="<%= dom_id(category, :warning_popup) %>" data-reveal aria-label="<%= category.name %>">
-      <p><%= helpers.auto_link_already_sanitized_html(helpers.wysiwyg(category.warning_text)) %></p>
-      <button class="close-button" data-close aria-label="<%= t("application.close") %>" type="button">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
+    <%= render Shared::GateWindowComponent.new(id: dom_id(category, :warning_popup), kind: :warning,
+                                               icon: "fas fa-exclamation-triangle", title: category.name,
+                                               behaviour: "dt-window") do %>
+      <div class="dt-poll-gate--content"><%= warning_text(category) %></div>
+      <div class="dt-poll-gate--actions">
+        <button type="button" class="button js-dt-window-close"><%= t("custom.notices.understood") %></button>
+      </div>
+    <% end %>
   <% end %>
 </main>

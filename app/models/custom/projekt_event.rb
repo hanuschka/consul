@@ -43,6 +43,17 @@ class ProjektEvent < ApplicationRecord
     joins(projekt_phase: :projekt).merge(Projekt.activated).merge(ProjektPhase.active)
   }
 
+  # The events whose title, description or place holds every word of the terms, in any
+  # language they are written in.
+  def self.search(terms)
+    terms.to_s.split.uniq.first(10).inject(all) do |events, word|
+      pattern = "%#{sanitize_sql_like(word)}%"
+      events.where(id: ProjektEvent::Translation.where(
+        "title ILIKE :pattern OR description ILIKE :pattern OR location ILIKE :pattern", pattern: pattern
+      ).select(:projekt_event_id))
+    end
+  end
+
   def started?
     datetime.present? && datetime <= Time.zone.now
   end

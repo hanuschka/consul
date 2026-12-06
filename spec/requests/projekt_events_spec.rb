@@ -56,6 +56,31 @@ describe "Projekt events", type: :request do
       expect(response.body).not_to include "Autumn fair"
     end
 
+    it "finds events by every word in title, description or place" do
+      event(title: "Walk through the park", location: "Main entrance")
+      event(title: "Planning workshop", description: "<p>About the new park</p>")
+      event(title: "Autumn fair")
+
+      get projekt_events_path(search: "park entrance")
+
+      expect(response.body).to include "Walk through the park"
+      expect(response.body).not_to include "Planning workshop"
+      expect(response.body).not_to include "Autumn fair"
+      expect(html).to have_css("input[name='search'][value='park entrance']" \
+                               "[placeholder='#{I18n.t("custom.list_toolbar.search_placeholder.events")}']")
+    end
+
+    it "searches the calendar as well" do
+      event(title: "Walk through the park")
+      event(title: "Autumn fair")
+
+      get projekt_events_path(month: start.strftime("%Y-%m"), search: "fair")
+
+      expect(html).to have_css(".dt-calendar--daylist li.dt-event-short", text: "Autumn fair", visible: :all)
+      expect(html).not_to have_css(".dt-calendar--daylist li.dt-event-short", text: "Walk through the park",
+                                                                              visible: :all)
+    end
+
     it "leads from the title of an event to its page" do
       listed = event(title: "Walk through the park")
 

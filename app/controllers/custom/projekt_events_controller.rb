@@ -51,11 +51,13 @@ class ProjektEventsController < ApplicationController
       Setting["extended_feature.general.enable_projekt_events_page"].present?
     end
 
+    # The events of the instance or of the landing page, narrowed by the search; the list
+    # and the calendar show the same.
     def listed_events
       events = ProjektEvent.with_active_projekt
-      return events if @landing_page.blank?
-
-      events.where(projekts: { id: landing_page_scoped_projekt_ids })
+      events = events.where(projekts: { id: landing_page_scoped_projekt_ids }) if @landing_page.present?
+      events = events.search(params[:search]) if params[:search].present?
+      events
     end
 
     # The list opens on what is coming. With nothing coming it opens on all events instead

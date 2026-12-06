@@ -1,5 +1,8 @@
 de:
   custom:
+    list_toolbar:
+      search_placeholder:
+        events: Veranstaltungen durchsuchen
     projekt_events:
       index:
         welcome_default_text_html:

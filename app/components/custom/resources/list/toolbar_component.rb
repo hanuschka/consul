@@ -22,7 +22,7 @@
 #   gives the look).
 class Resources::List::ToolbarComponent < ApplicationComponent
   KINDS = %i[entries contributions polls projekts reports plans offers events].freeze
-  SEARCHES = %i[contributions proposals debates polls ideas projekts plans].freeze
+  SEARCHES = %i[contributions proposals debates polls ideas projekts plans events].freeze
 
   renders_one :action
 

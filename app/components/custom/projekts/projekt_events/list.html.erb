@@ -9,7 +9,7 @@
     <%= t("custom.projekts.page.projekt_events_tab.no_events") %>
   </h4>
 <% else %>
-  <ul class="no-ul-style">
+  <ul class="no-ul-style<%= " dt-event-cards" if Setting.new_design_enabled? %>">
     <% projekt_events.each do |event| %>
       <%= render event_component_class.new(projekt_event: event, show_projekt_link: @show_projekt_link) %>
     <% end %>

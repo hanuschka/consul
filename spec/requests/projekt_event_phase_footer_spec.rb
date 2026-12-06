@@ -32,8 +32,8 @@ describe "The events of an event phase on the projekt page", type: :request do
 
     get page_path(page.slug, projekt_phase_id: phase.id)
 
-    expect(html).to have_css(".projekt-event-item-new", text: "Walk through the park")
-    expect(html).not_to have_css(".projekt-event-item-new", text: "Autumn fair")
+    expect(html).to have_css(".dt-event-card", text: "Walk through the park")
+    expect(html).not_to have_css(".dt-event-card", text: "Autumn fair")
   end
 
   it "opens on all events when nothing is coming" do
@@ -41,7 +41,7 @@ describe "The events of an event phase on the projekt page", type: :request do
 
     get page_path(page.slug, projekt_phase_id: phase.id)
 
-    expect(html).to have_css(".projekt-event-item-new", text: "Autumn fair")
+    expect(html).to have_css(".dt-event-card", text: "Autumn fair")
   end
 
   it "has the bar of the overview with search, time filter and count" do
@@ -62,7 +62,7 @@ describe "The events of an event phase on the projekt page", type: :request do
 
     get page_path(page.slug, projekt_phase_id: phase.id)
 
-    item = html.find(".projekt-event-item-new", text: "Walk through the park")
+    item = html.find(".dt-event-card", text: "Walk through the park")
     expect(item).not_to have_link(href: page_path(page.slug))
   end
 
@@ -72,7 +72,7 @@ describe "The events of an event phase on the projekt page", type: :request do
 
     markup = tab(search: "workshop")
 
-    expect(markup).to have_css(".projekt-event-item-new", text: "Planning workshop")
-    expect(markup).not_to have_css(".projekt-event-item-new", text: "Walk through the park")
+    expect(markup).to have_css(".dt-event-card", text: "Planning workshop")
+    expect(markup).not_to have_css(".dt-event-card", text: "Walk through the park")
   end
 end

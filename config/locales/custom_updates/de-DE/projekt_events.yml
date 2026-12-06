@@ -6,6 +6,9 @@ de:
     projekt_events:
       views:
         calendar: Kalender
+      card:
+        accessibility: Barrierefreiheit
+        accessibility_long: Mit Angaben zur Barrierefreiheit
       index:
         welcome_default_text_html:
           "<p>Zu vielen Projekten gibt es Veranstaltungen, die dazu dienen, sich

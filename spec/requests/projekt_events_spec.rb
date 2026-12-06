@@ -99,6 +99,54 @@ describe "Projekt events", type: :request do
     end
   end
 
+  # Slim since the page of the event holds the rest: picture on the left with the sheet of
+  # the day on it, when and where, two lines of the description and the chips (Tobias,
+  # 06.12.2026, runde2-karte.html: B, A, A).
+  describe "the card of an event in the list" do
+    it "shows the sheet of the day, when and where and the description as plain text" do
+      event(title: "Walk through the park", location: "Main entrance",
+            description: "<p>We walk <b>together</b>.</p><p>Bring&nbsp;shoes.</p>")
+
+      get projekt_events_path
+
+      card = html.find("ul.dt-event-cards li.dt-event-card.-no-image")
+      expect(card).to have_css(".dt-event-card--side .dt-date-sheet", text: start.day.to_s)
+      expect(card).to have_css(".dt-event-card--when", text: "Main entrance")
+      expect(card).to have_css(".dt-event-card--teaser", exact_text: "We walk together. Bring shoes.")
+      expect(card).not_to have_css(".dt-event-card--teaser b")
+    end
+
+    it "leaves weblink, language and the single offers for accessibility to the page" do
+      event(weblink: "www.example.org/park", language: "Deutsch",
+            wheelchair_accessible: true, induction_loop_available: true)
+
+      get projekt_events_path
+
+      card = html.find("li.dt-event-card")
+      expect(card).not_to have_text "example.org"
+      expect(card).not_to have_text "Deutsch"
+      expect(card).not_to have_text ProjektEvent.human_attribute_name(:induction_loop_available)
+      expect(card).to have_css(".dt-event-card--chips .dt-event-status.-access",
+                               text: key("card.accessibility"))
+    end
+
+    it "has no chip for accessibility where the event names none" do
+      event
+
+      get projekt_events_path
+
+      expect(html).not_to have_css(".dt-event-status.-access")
+    end
+
+    it "marks what is over" do
+      event(title: "Autumn fair", datetime: 2.weeks.ago)
+
+      get projekt_events_path(filter: "past")
+
+      expect(html).to have_css("li.dt-event-card.-past .dt-event-status[data-kind='past']")
+    end
+  end
+
   describe "the calendar" do
     it "shows the month of an address with a month instead of the list" do
       event(title: "Walk through the park")
@@ -108,7 +156,7 @@ describe "Projekt events", type: :request do
       expect(html).to have_css("table.dt-calendar--grid")
       expect(html).to have_css(".dt-calendar--daylist:not([hidden]) li.dt-event-short",
                                text: "Walk through the park")
-      expect(html).not_to have_css(".projekt-event-item-new")
+      expect(html).not_to have_css(".dt-event-card")
     end
 
     it "is shown where the visitor chose it in the switch of the views" do
@@ -128,7 +176,7 @@ describe "Projekt events", type: :request do
       get projekt_events_path(month: start.strftime("%Y-%m")), headers: { "Cookie" => "events_view=tiles" }
 
       expect(html).not_to have_css("table.dt-calendar--grid")
-      expect(html).to have_css(".projekt-event-item-new", text: "Walk through the park")
+      expect(html).to have_css(".dt-event-card", text: "Walk through the park")
       expect(html).to have_css(".js-resource-list-view-option[data-view-mode='tiles'][aria-pressed='true']")
     end
 

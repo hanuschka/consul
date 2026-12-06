@@ -39,7 +39,7 @@ en:
         title: "Edit section"
         text: "Opens the settings for this sidebar section."
       copy_template:
-        title: "Copy template"
+        title: "Copy HTML code"
         text: "Copies this template's HTML to the clipboard so you can paste it elsewhere."
       toggle_section:
         text: "Controls whether this section appears in the public sidebar. Hidden sections are only visible to administrators."

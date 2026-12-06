@@ -1,22 +1,6 @@
-<div class="custom-content-template--item" data-content-block-name="<%= template_name %>">
-  <div class="js-add-new-content-block custom-content-template--item-inner">
-    <div class="custom-content-template--item-overlay">
-    </div>
-    <div class="content-block-template">
-      <div class="js-content-block-template-content">
-        <%= render template_path %>
-      </div>
-    </div>
-  </div>
-  <div class="custom-content-template--item-actions">
-    <%= studio_rich_tooltip(
-      title: t("custom.studio.copy_template.title"),
-      text: t("custom.studio.copy_template.text"),
-      delay: 1200
-    ) do %>
-      <button class="content-block-template-copy-button js-copy-content-block-template" type="button">
-        <i class="fa fas fa-copy"></i>
-      </button>
-    <% end %>
-  </div>
-</div>
+<%= render Projekts::ContentBlockTemplateTileComponent.new(
+  name: display_name,
+  data: { content_block_name: template_name }
+) do %>
+  <%= render template_path %>
+<% end %>

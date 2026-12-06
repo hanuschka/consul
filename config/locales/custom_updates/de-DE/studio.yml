@@ -39,7 +39,7 @@ de:
         title: "Bereich bearbeiten"
         text: "Öffnet die Einstellungen dieses Seitenleisten-Bereichs zur Bearbeitung."
       copy_template:
-        title: "Vorlage kopieren"
+        title: "HTML-Code kopieren"
         text: "Kopiert den HTML-Code dieser Vorlage in die Zwischenablage, um ihn an anderer Stelle einzufügen."
       toggle_section:
         text: "Blendet diesen Bereich in der öffentlichen Seitenleiste ein oder aus. Ausgeblendete Bereiche sind nur für Administratoren sichtbar."

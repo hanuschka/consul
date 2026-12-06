@@ -21,8 +21,20 @@ class Projekts::ProjektEvents::ListItemNewComponent < ApplicationComponent
       @status ||= Projekts::ProjektEvents::StatusComponent.new(projekt_event: projekt_event)
     end
 
+    # The picture of the card, in the order of every tile and of the page of the event
+    # (ResourcePage::SheetComponent): the photo of the event, else the picture of its project.
+    # Nil leaves the pattern of the module with its symbol.
+    def picture
+      return @picture if defined?(@picture)
+
+      projekt = projekt_event.projekt
+      @picture = if helpers.show_image_thumbnail?(projekt_event) then projekt_event.image
+                 elsif projekt.present? && helpers.show_image_thumbnail?(projekt) then projekt.image
+                 end
+    end
+
     def image?
-      projekt_event.image.present?
+      picture.present?
     end
 
     def past?

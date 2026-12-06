@@ -1,10 +1,14 @@
 <%# The card of an event in the lists of the new design: the picture on the left with the
-    sheet of the day on it, the title, when and where, two lines of the description and the
-    chips. The whole card leads to the page of the event, where the rest stands. %>
+    sheet of the day on it (the photo of the event, else the picture of its project, else the
+    pattern of events with a calendar), the title, when and where, two lines of the
+    description and the chips. The whole card leads to the page of the event. %>
 <li id="<%= dom_id(projekt_event) %>" class="dt-event-card<%= image? ? " -image" : " -no-image" %><%= " -past" if past? %>">
   <div class="dt-event-card--side">
     <% if image? %>
-      <%= image_tag projekt_event.image.variant(:projekt_event_thumb), alt: "", loading: "lazy", class: "dt-event-card--image" %>
+      <%= image_tag picture.variant(:projekt_event_thumb), alt: "", loading: "lazy", class: "dt-event-card--image" %>
+      <%= render Shared::ImageCreditComponent.new(credits: picture.credits) %>
+    <% else %>
+      <i class="far fa-calendar-alt dt-event-card--symbol" aria-hidden="true"></i>
     <% end %>
     <%= render Projekts::ProjektEvents::DateSheetComponent.new(projekt_event: projekt_event) %>
   </div>

@@ -231,8 +231,8 @@ body.custom-new-design {
   }
 
   // ---------- Card (ListItemNewComponent) ----------
-  // The picture on the left with the sheet of the day on its corner; without a picture a
-  // narrow strip in the colour of the brand holds the sheet. The whole card is the link to
+  // The picture on the left with the sheet of the day on its corner; without a picture the
+  // pattern of events in the same place. The whole card is the link to
   // the event. Where the list is narrow (a phone, the footer beside its column) the
   // picture becomes a band above the text.
   .dt-event-cards {
@@ -277,18 +277,30 @@ body.custom-new-design {
     }
   }
 
+  // Without the photo of the event and of its project: the surface of every tile without a
+  // picture (mixins/placeholder.scss) with the waves of events, and the calendar in the middle.
   .dt-event-card.-no-image .dt-event-card--side {
     display: flex;
+    align-items: center;
     justify-content: center;
-    width: 92px;
-    min-height: 0;
-    padding-top: 16px;
+    @include dt-placeholder-surface;
+
+    &::before {
+      $wave: map-get($dt-placeholder-signs, wave);
+      @include dt-placeholder-mask(dt-placeholder-tile(wave), nth($wave, 1) * 1px, nth($wave, 2) * 1px, 0.28);
+    }
 
     > .dt-date-sheet {
-      position: static;
-      align-self: flex-start;
-      box-shadow: none;
+      z-index: 1;
     }
+  }
+
+  .dt-event-card--symbol {
+    position: relative;
+    z-index: 1;
+    font-size: 44px;
+    color: var(--dt-brand, #004a83);
+    opacity: 0.55;
   }
 
   .dt-event-card--image {
@@ -417,18 +429,13 @@ body.custom-new-design {
   }
 
   @container dt-event-cards (max-width: 560px) {
-    .dt-event-card.-image {
+    .dt-event-card {
       flex-direction: column;
 
       .dt-event-card--side {
         width: 100%;
         min-height: 140px;
       }
-    }
-
-    .dt-event-card.-no-image .dt-event-card--side {
-      width: 76px;
-      padding-top: 14px;
     }
 
     .dt-event-card--body {

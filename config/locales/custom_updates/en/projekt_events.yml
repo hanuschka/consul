@@ -67,3 +67,16 @@ en:
         same_day: "%{weekday}, %{from}–%{to}"
         at: "%{weekday}, %{time}"
         range: "%{from_weekday} %{from} – %{to_weekday} %{to}"
+      calendar:
+        today: Today
+        previous: "Previous month: %{month}"
+        next: "Next month: %{month}"
+        day_format: "%A, %B %-d, %Y"
+        day_label:
+          one: "%{date}: 1 event"
+          other: "%{date}: %{count} events"
+        more:
+          one: "+1 more"
+          other: "+%{count} more"
+        empty: "There are no events in %{month}."
+        next_with_events: "To the events in %{month}"

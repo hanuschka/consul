@@ -74,6 +74,36 @@ describe "Projekt events", type: :request do
     end
   end
 
+  describe "the calendar" do
+    it "shows the month of an address with a month instead of the list" do
+      event(title: "Walk through the park")
+
+      get projekt_events_path(month: start.strftime("%Y-%m"))
+
+      expect(html).to have_css("table.dt-calendar--grid")
+      expect(html).to have_css(".dt-calendar--daylist:not([hidden]) li.dt-event-short",
+                               text: "Walk through the park")
+      expect(html).not_to have_css(".projekt-event-item-new")
+    end
+
+    it "is shown where the visitor chose it in the switch of the views" do
+      event(title: "Walk through the park")
+
+      get projekt_events_path, headers: { "Cookie" => "events_view=calendar" }
+
+      expect(html).to have_css("h2#dt-calendar-title", text: I18n.l(start.to_date, format: "%B %Y"))
+    end
+
+    it "links its days and months to the page it stands on" do
+      event
+
+      get projekt_events_path(month: start.strftime("%Y-%m"))
+
+      expect(html).to have_css("a[data-dt-calendar-day][href^='#{projekt_events_path}?']")
+      expect(html).to have_css(".dt-calendar--head a[href^='#{projekt_events_path}?month=']", minimum: 2)
+    end
+  end
+
   describe "the page of an event" do
     it "shows title, day, time and place" do
       shown = event(title: "Walk through the park", location: "Town hall",

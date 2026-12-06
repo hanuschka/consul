@@ -68,6 +68,7 @@
       App.TagFilter.initialize();
       App.SmsSignInModal.initialize();
       App.CommentSheetForm.initialize();
+      App.EventCalendar.initialize();
     }
   };
 }).call(this);

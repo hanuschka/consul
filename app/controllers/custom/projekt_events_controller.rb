@@ -12,6 +12,7 @@ class ProjektEventsController < ApplicationController
   def index
     resolve_landing_page_from_slug
     events = listed_events
+    @calendar_events = events if calendar_view?
     @current_filter = current_events_filter(events)
     order = @current_filter == "incoming" ? :asc : :desc
 
@@ -64,6 +65,12 @@ class ProjektEventsController < ApplicationController
       return "all" if events.sort_by_incoming.none? && events.exists?
 
       @valid_filters.first
+    end
+
+    # The calendar instead of the list: chosen in the switch of the views (it keeps the
+    # choice in the cookie "events_view"), or asked for by an address with a month.
+    def calendar_view?
+      cookies[:events_view] == "calendar" || params[:month].present?
     end
 
     # Where the list of events is, for the way back: that of the landing page of the

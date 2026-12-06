@@ -73,3 +73,16 @@ de:
         same_day: "%{weekday}., %{from}–%{to} Uhr"
         at: "%{weekday}., %{time} Uhr"
         range: "%{from_weekday}., %{from} – %{to_weekday}., %{to} Uhr"
+      calendar:
+        today: Heute
+        previous: "Vorheriger Monat: %{month}"
+        next: "Nächster Monat: %{month}"
+        day_format: "%A, %-d. %B %Y"
+        day_label:
+          one: "%{date}: 1 Veranstaltung"
+          other: "%{date}: %{count} Veranstaltungen"
+        more:
+          one: "+1 weitere"
+          other: "+%{count} weitere"
+        empty: "Im %{month} gibt es keine Veranstaltungen."
+        next_with_events: "Zu den Veranstaltungen im %{month}"

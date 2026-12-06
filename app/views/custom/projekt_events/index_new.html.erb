@@ -19,9 +19,14 @@
 
   <div class="flex-layout">
     <div class="main-column">
-      <%= render Projekts::ProjektEvents::List.new(projekt_events: @projekt_events, show_projekt_link: true,
-            filtered: @current_filter != valid_filters.first) %>
-      <%= paginate @projekt_events %>
+      <% if @calendar_events %>
+        <%= render Projekts::ProjektEvents::CalendarComponent.new(projekt_events: @calendar_events,
+                                                                  month: params[:month], day: params[:day]) %>
+      <% else %>
+        <%= render Projekts::ProjektEvents::List.new(projekt_events: @projekt_events, show_projekt_link: true,
+              filtered: @current_filter != valid_filters.first) %>
+        <%= paginate @projekt_events %>
+      <% end %>
     </div>
     <aside id="proposals-sidebar" class="sidebar">
       <%= render Sidebar::InformationCardComponent.new(block: "projekt_events_index_sidebar_new") %>

@@ -26,6 +26,21 @@ describe "A project page with one phase only", type: :system do
     end
   end
 
+  it "goes to the phase from its chip in the banner, without a bar of tabs to aim at" do
+    page.current_window.resize_to(1440, 900)
+    visit page_path(phase.projekt.page.slug)
+    page.execute_script("window.__errors = []; window.addEventListener('error', function(e) { " \
+                        "window.__errors.push(e.message); });")
+
+    find(".js-banner-phase-chip", match: :first).click
+
+    expect(page).to have_no_css("#footer-content.show-loader", wait: 5)
+    sleep 1
+    expect(page.evaluate_script("window.__errors")).to be_empty
+    head = "document.querySelector('#footer-content .phase-head')"
+    expect(page.evaluate_script("#{head}.getBoundingClientRect().top")).to be_between(0, 400)
+  end
+
   it "keeps the phase bar, as wide as its tabs, as soon as there is a second phase" do
     create(:comment_phase, projekt: phase.projekt, active: true, phase_tab_name: "Talk")
 

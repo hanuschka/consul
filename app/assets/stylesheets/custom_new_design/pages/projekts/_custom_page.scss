@@ -372,8 +372,13 @@ $phase-marker-border: #cbd5e1;
     padding: 7px 12px;
     white-space: nowrap;
 
+    // The icons (clock, check-circle, circle) are one em wide once the icon font is there; the
+    // box holds that width before, so the chips do not wrap anew and move the page when it arrives.
     i {
+      flex: none;
+      width: 1em;
       font-size: 12px;
+      text-align: center;
       opacity: 0.7;
     }
 

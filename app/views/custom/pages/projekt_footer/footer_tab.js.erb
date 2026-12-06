@@ -37,8 +37,27 @@ $("#sidebar-cta").html("<%= j render Pages::Projekts::SidebarCtaComponent.new(@p
 
 $('#footer-content').foundation();
 
+<%# The page moves only when the visitor does not see where the new content starts, e.g. after
+    the next page of the list at its bottom; a section, an order or a search chosen in the
+    head of the phase leaves the page where it is. %>
 <% unless params[:keep_scroll].present? %>
-  $("html, body").animate({ scrollTop: $("#<%= params["scroll_to"] || "footer-content" %>").offset().top - 100 }, 500);
+  (function() {
+    var target = document.getElementById("<%= j(params[:scroll_to].presence || "footer-content") %>");
+    var mark = target && (<%= params[:scroll_to].present? %> ? target : (target.querySelector(".phase-head") || target));
+
+    if (!target || !mark) {
+      return;
+    }
+
+    var menu = parseFloat(getComputedStyle(document.body).getPropertyValue("--dt-menu-height")) || 0;
+    var box = mark.getBoundingClientRect();
+
+    if (box.bottom > menu && box.top < window.innerHeight / 2) {
+      return;
+    }
+
+    $("html, body").animate({ scrollTop: $(target).offset().top - 100 }, 500);
+  })();
 <% end %>
 
 App.Map.refreshMapsIn('#footer-content');

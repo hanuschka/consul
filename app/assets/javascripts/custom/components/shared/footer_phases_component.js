@@ -2,12 +2,17 @@
   "use strict";
   App.FooterPhasesComponentCustom = {
     initialize: function() {
+      // With one phase there is no bar of tabs: the page goes to the phase itself, to the same
+      // place the answer (footer_tab.js.erb) would take it, so it does not move twice.
       $('.js-sidebar-phase-link').on('click', function() {
-        var menuLocation = $("#filter-subnav").offset().top - 200;
-        console.log(menuLocation);
-        $("html, body").animate({
-          scrollTop: menuLocation
-        });
+        var bar = $("#filter-subnav");
+        var phase = $("#footer-content");
+
+        if (bar.length) {
+          $("html, body").animate({ scrollTop: bar.offset().top - 200 });
+        } else if (phase.length) {
+          $("html, body").animate({ scrollTop: phase.offset().top - 100 });
+        }
 
         $("#footer-content").addClass("show-loader");
       })

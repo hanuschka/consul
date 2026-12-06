@@ -50,6 +50,8 @@
         ) %>
   <% else %>
       <% if browse_mode_in_projekt_footer_tab?(@projekt_phase) %>
+        <%# Below the state of the ballot, which hangs on the head. %>
+        <%= render "pages/projekt_footer/partials/phase_intro_below_bar" %>
         <div class="navigable-proposal-list">
           <% if @investments.any? %>
             <div class="margin-bottom">
@@ -90,6 +92,8 @@
             <% end %>
           <% end %>
         <% end %>
+
+        <%= render "pages/projekt_footer/partials/phase_intro_below_bar" %>
 
         <% if show_map %>
           <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>

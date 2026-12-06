@@ -14,6 +14,13 @@ class Admin::SiteCustomization::ContentBlocksController
     :generate_with_ai, :ai_generation_status, :cancel_ai_generation
   ]
 
+  # The core list, without the blocks no page renders any more (ContentBlock::RETIRED_KEYS).
+  def index
+    @content_blocks = SiteCustomization::ContentBlock.offered_for_editing.order(:name, :locale)
+    @headings_content_blocks = Budget::ContentBlock.all
+    @html_settings = Setting.all.group_by(&:type)["html"]
+  end
+
   def update_inline
     @content_block = SiteCustomization::ContentBlock.find(params[:id])
     authorize!(:update, @content_block)

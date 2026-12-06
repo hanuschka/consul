@@ -28314,6 +28314,11 @@ components:
           description: URL for event registration, livestream, or further information.
             Null if no link is provided.
           example: https://example.com/register
+        url:
+          type: string
+          description: 'The event''s own page on the participation platform: time,
+            place, registration and the weblink. Use it to link to the event.'
+          example: https://beteiligung.example.de/events/1
         open_ended:
           type: boolean
           nullable: true
@@ -28446,6 +28451,7 @@ components:
       required:
       - id
       - title
+      - url
       - created_at
       - updated_at
       - translations

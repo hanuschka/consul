@@ -45,7 +45,9 @@ class NotificationsController < ApplicationController
     def linkable_resource_path(notification)
       if notification.linkable_resource.is_a?(AdminNotification)
         notification.linkable_resource.link || notifications_path
-      elsif notification.notifiable_type.in?(["ProjektQuestion", "ProjektEvent", "ProjektLivestream", "ProjektNotification"]) # custom
+      elsif notification.notifiable_type == "ProjektEvent" # custom: the event has its own page
+        projekt_event_path(notification.notifiable)
+      elsif notification.notifiable_type.in?(["ProjektQuestion", "ProjektLivestream", "ProjektNotification"]) # custom
         "/#{notification.notifiable.projekt.page.slug}?projekt_phase_id=#{notification.notifiable.projekt_phase.id}#filter-subnav"
       elsif notification.notifiable_type.in?(["ProjektPhase"]) # custom
         "/#{notification.notifiable.projekt.page.slug}?projekt_phase_id=#{notification.notifiable.id}#filter-subnav"

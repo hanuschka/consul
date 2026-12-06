@@ -6,8 +6,7 @@
 
       if (!iframeMetaSetting || iframeMetaSetting.getAttribute("content") !== "true") return;
 
-      const explainerText = iframeMetaSetting.dataset.explainerText;
-      const consentButtonLabel = iframeMetaSetting.dataset.consentButton;
+      const texts = iframeMetaSetting.dataset;
 
       if ($('.admin-content iframe[src*="matomo"]').length > 0) {
         return false;
@@ -20,16 +19,42 @@
         if ($iframe.parent('.iframe-wrapper').length > 0) return;
 
         $iframe.wrap( "<div class='iframe-wrapper js-iframe-consent-wrapper'></div>" );
-        $iframe.after(App.IframeFilter.buildExplainer(explainerText, consentButtonLabel));
+        $iframe.after(App.IframeFilter.buildExplainer(texts, App.IframeFilter.host($iframe.attr("data-src"))));
       })
     },
 
-    buildExplainer: function(explainerText, consentButtonLabel) {
-      const $text = $("<p class='iframe-explainer-text'></p>").text(explainerText);
-      const $consentButton = $("<a href='' class='js-iframe-consent-button iframe-consent-button'></a>")
-        .text(consentButtonLabel);
+    // The provider by name, from the address that is loaded on consent: "openstreetmap.org".
+    host: function(src) {
+      if (!src) return "";
 
-      return $("<div class='iframe-explainer js-iframe-consent-explainer'></div>").append($text, $consentButton);
+      try {
+        return new URL(src, window.location.href).hostname.replace(/^www\./, "");
+      } catch (error) {
+        return "";
+      }
+    },
+
+    // A calm field in place of the frame (Tobias, 06.12.2026, galerie/iframe): whose content it
+    // is, what loading it does, the way to the privacy policy and the button to load it.
+    buildExplainer: function(texts, host) {
+      const fill = function(text) { return (text || "").replace("%{host}", host); };
+      const $icon = $("<span class='iframe-consent-icon' aria-hidden='true'><span class='fas fa-globe'></span></span>");
+      const $title = $("<p class='iframe-consent-title'></p>")
+        .text(host ? fill(texts.title) : (texts.titleWithoutHost || ""));
+      const $text = $("<p class='iframe-explainer-text'></p>")
+        .text((host ? fill(texts.text) : (texts.textWithoutHost || texts.explainerText || "")) + " ");
+      const privacy = (texts.privacy || "").split("%{link}");
+
+      if (privacy.length === 2 && texts.privacyUrl) {
+        const $link = $("<a></a>").attr("href", texts.privacyUrl).text(texts.privacyLink);
+        $text.append(document.createTextNode(privacy[0]), $link, document.createTextNode(privacy[1]));
+      }
+
+      const $consentButton = $("<button type='button' class='button js-iframe-consent-button iframe-consent-button'></button>")
+        .text(texts.consentButton);
+
+      return $("<div class='iframe-explainer iframe-consent js-iframe-consent-explainer'></div>")
+        .append($icon, $title, $text, $consentButton);
     },
 
     initialize: function() {

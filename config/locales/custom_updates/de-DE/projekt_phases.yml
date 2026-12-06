@@ -112,6 +112,9 @@ de:
         no_answers: Bitte wählen Sie mindestens eine Antwort aus.
         missing_required: Bitte beantworten Sie alle Pflichtfragen.
         submit_failed: Ihre Antwort konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.
+      iframe_gate:
+        login_text: "Diesen Inhalt sehen Sie, sobald Sie angemeldet sind."
+        other_title: Inhalt gerade nicht sichtbar
       permission_problem:
         new_button_component:
           shared:

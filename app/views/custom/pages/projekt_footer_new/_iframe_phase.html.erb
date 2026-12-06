@@ -3,9 +3,7 @@
 <% permission_problem = @projekt_phase.permission_problem(current_user) %>
 
 <% if permission_problem.present? && permission_problem != :guest_not_logged_in %>
-  <div class="projekt-phase-permission-problem-message">
-    <%= projekt_phase_view_permission_problem_message(permission_problem, @projekt_phase) %>
-  </div>
+  <%= render Projekts::IframeGateComponent.new(@projekt_phase, permission_problem) %>
 <% else %>
   <% content = capture do %>
     <iframe
@@ -18,13 +16,18 @@
       frameborder="0"
       allow="fullscreen"
       allowfullscreen
+      loading="lazy"
     ></iframe>
   <% end %>
 
-  <% if extended_feature?("gdpr.two_click_iframe_solution") %>
-    <%= sanitize process_iframe_embeds(content), tags: %w[iframe], attributes: %w[class width height frameborder src data-src title allow allowfullscreen] %>
-  <% else %>
-    <%= content %>
+  <%# A card like every sheet of the page; the width of the settings is its widest. %>
+  <%= tag.div class: "projekt-phase-iframe-card",
+              style: ("max-width: #{@iframe_width}px" if @iframe_width.to_s.match?(/\A\d+\z/)) do %>
+    <% if extended_feature?("gdpr.two_click_iframe_solution") %>
+      <%= sanitize process_iframe_embeds(content), tags: %w[iframe], attributes: %w[class width height frameborder src data-src title allow allowfullscreen loading] %>
+    <% else %>
+      <%= content %>
+    <% end %>
   <% end %>
 <% end %>
 </div>

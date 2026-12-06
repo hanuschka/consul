@@ -112,6 +112,9 @@ en:
         no_answers: Please select at least one answer.
         missing_required: Please answer all required questions.
         submit_failed: Your answer could not be saved. Please try again later.
+      iframe_gate:
+        login_text: You can see this content as soon as you are signed in.
+        other_title: Content not available right now
       permission_problem:
         new_button_component:
           shared:

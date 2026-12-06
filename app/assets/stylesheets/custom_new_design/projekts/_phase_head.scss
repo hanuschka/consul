@@ -196,7 +196,10 @@
       margin: 0;
     }
 
+    // The general rule sets 10px above every button; in the head that pushes a button out
+    // of the middle of the row.
     .button {
+      margin-top: 0;
       margin-bottom: 0;
     }
 

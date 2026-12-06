@@ -54,6 +54,18 @@ class ProjektEvent < ApplicationRecord
     end
   end
 
+  FILTERS = %w[incoming all past].freeze
+
+  # The filter a list of events opens on (the overview and the project page): what is
+  # coming; with nothing coming all events instead of an empty list (Tobias, 06.12.2026).
+  # Who chooses a filter on purpose gets it, also "Kommende" without anything coming.
+  def self.list_filter(events, chosen)
+    return chosen if FILTERS.include?(chosen)
+    return "all" if events.sort_by_incoming.none? && events.exists?
+
+    FILTERS.first
+  end
+
   def started?
     datetime.present? && datetime <= Time.zone.now
   end

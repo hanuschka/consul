@@ -60,13 +60,8 @@ class ProjektEventsController < ApplicationController
       events
     end
 
-    # The list opens on what is coming. With nothing coming it opens on all events instead
-    # of an empty page; who chooses "Kommende" on purpose reads that nothing is coming.
     def current_events_filter(events)
-      return params[:filter] if @valid_filters.include?(params[:filter])
-      return "all" if events.sort_by_incoming.none? && events.exists?
-
-      @valid_filters.first
+      ProjektEvent.list_filter(events, params[:filter])
     end
 
     # Tiles or the calendar, chosen in the switch of the list head; the choice stays in the

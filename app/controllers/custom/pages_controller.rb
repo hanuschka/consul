@@ -466,14 +466,25 @@ class PagesController < ApplicationController
       @rss_type = @projekt_phase.settings.find_by(key: "option.general.newsfeed_type").value
     end
 
+    # As the overview of events: opens on what is coming (else on all), with the search;
+    # what is coming in the order of the phase's setting, all and past ones latest first.
     def set_event_phase_footer_tab_variables
-      @valid_filters = %w[all incoming past]
-      @current_filter = @valid_filters.include?(params[:filter]) ? params[:filter] : "all"
-      order = @projekt_phase.feature?("general.reverse_order_for_incoming_events") ? :desc : :asc
+      @valid_filters = ProjektEvent::FILTERS
+      events = @projekt_phase.projekt_events
+      events = events.search(params[:search]) if params[:search].present?
+      @current_filter = ProjektEvent.list_filter(events, params[:filter])
+      order =
+        if @current_filter != "incoming" || @projekt_phase.feature?("general.reverse_order_for_incoming_events")
+          :desc
+        else
+          :asc
+        end
 
-      @projekt_events = @projekt_phase.projekt_events
-                                      .send("sort_by_#{@current_filter}")
-                                      .reorder(datetime: order)
+      @projekt_events = events.send("sort_by_#{@current_filter}")
+                              .reorder(datetime: order)
+                              .includes(:translations, :projekt_phase)
+      # The old design shows every event and has no page numbers.
+      @projekt_events = @projekt_events.page(params[:page]).per(10) if Setting.new_design_enabled?
     end
 
     def set_question_phase_footer_tab_variables

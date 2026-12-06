@@ -21,7 +21,7 @@ describe "The introduction of a phase on the projekt page", type: :request do
 
   # The head and the bar of the list are one card, the introduction follows it, above the map
   # and the list (Tobias, 06.12.2026).
-  %w[ProposalPhase DebatePhase].each do |type|
+  %w[ProposalPhase DebatePhase EventPhase].each do |type|
     it "stands below the head and the bar of the list of a #{type}, above the map and the list" do
       phase = add_phase(type)
 
@@ -37,7 +37,7 @@ describe "The introduction of a phase on the projekt page", type: :request do
   end
 
   # Views without a bar, among them those shared with the old design.
-  %w[QuestionPhase EventPhase NewsfeedPhase LivestreamPhase LegislationPhase].each do |type|
+  %w[QuestionPhase NewsfeedPhase LivestreamPhase LegislationPhase].each do |type|
     it "stands once right below the head of a #{type}" do
       phase = add_phase(type)
 

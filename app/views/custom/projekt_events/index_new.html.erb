@@ -7,15 +7,19 @@
     intro_default: t("custom.projekt_events.index.welcome_default_text_html")
   ) %>
 
-  <%# The events come as one kind of row: no switch between tiles and rows. %>
+  <%# Tiles or the calendar (ProjektEventsController#event_views). The calendar goes by its
+      months: no choice of the time and no count. %>
+  <% views = event_views_options %>
   <%= render Resources::List::ToolbarComponent.new(
     i18n_namespace: "custom.projekt_events",
-    filters: valid_filters,
+    filters: (valid_filters unless @calendar_events),
     current_filter: @current_filter,
-    hide_view_mode_button: true,
+    views: views[:available],
+    default_view: views[:default],
+    view_cookie: views[:cookie],
     text_search_enabled: true,
     search_placeholder: :events,
-    count: @projekt_events.total_count,
+    count: (@projekt_events.total_count unless @calendar_events),
     kind: :events
   ) %>
 

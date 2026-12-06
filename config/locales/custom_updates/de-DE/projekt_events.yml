@@ -4,6 +4,8 @@ de:
       search_placeholder:
         events: Veranstaltungen durchsuchen
     projekt_events:
+      views:
+        calendar: Kalender
       index:
         welcome_default_text_html:
           "<p>Zu vielen Projekten gibt es Veranstaltungen, die dazu dienen, sich

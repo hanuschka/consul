@@ -12,7 +12,7 @@ class ProjektEventsController < ApplicationController
   def index
     resolve_landing_page_from_slug
     events = listed_events
-    @calendar_events = events if calendar_view?
+    @calendar_events = events if event_views.current?("calendar")
     @current_filter = current_events_filter(events)
     order = @current_filter == "incoming" ? :asc : :desc
 
@@ -69,11 +69,22 @@ class ProjektEventsController < ApplicationController
       @valid_filters.first
     end
 
-    # The calendar instead of the list: chosen in the switch of the views (it keeps the
-    # choice in the cookie "events_view"), or asked for by an address with a month.
-    def calendar_view?
-      cookies[:events_view] == "calendar" || params[:month].present?
+    # Tiles or the calendar, chosen in the switch of the list head; the choice stays in the
+    # cookie "events_view". Until a visitor chooses, the list opens on the tiles, an address
+    # with a month on the calendar. A chosen view wins over the address, so that the switch
+    # (which loads the page again with its address) never springs back.
+    def event_views
+      @event_views ||= Resources::List::Views.new(cookies, **event_views_options)
     end
+    helper_method :event_views
+
+    def event_views_options
+      calendar = { key: "calendar", icon: "far fa-calendar-alt",
+                   label: t("custom.projekt_events.views.calendar") }
+      { available: ["tiles", calendar], cookie: "events_view",
+        default: params[:month].present? ? "calendar" : "tiles" }
+    end
+    helper_method :event_views_options
 
     # Where the list of events is, for the way back: that of the landing page of the
     # project where it has one. Nothing where the instance offers no list.

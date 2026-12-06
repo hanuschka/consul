@@ -117,6 +117,19 @@ describe "Projekt events", type: :request do
       get projekt_events_path, headers: { "Cookie" => "events_view=calendar" }
 
       expect(html).to have_css("h2#dt-calendar-title", text: I18n.l(start.to_date, format: "%B %Y"))
+      expect(html).to have_css(".js-resource-list-view-option[data-view-mode='calendar'][aria-pressed='true']")
+      expect(html).not_to have_css(".list-toolbar--count")
+      expect(html).not_to have_css(".list-head a[href*='filter=']")
+    end
+
+    it "gives way to the tiles the visitor chose, also at an address with a month" do
+      event(title: "Walk through the park")
+
+      get projekt_events_path(month: start.strftime("%Y-%m")), headers: { "Cookie" => "events_view=tiles" }
+
+      expect(html).not_to have_css("table.dt-calendar--grid")
+      expect(html).to have_css(".projekt-event-item-new", text: "Walk through the park")
+      expect(html).to have_css(".js-resource-list-view-option[data-view-mode='tiles'][aria-pressed='true']")
     end
 
     it "links its days and months to the page it stands on" do

@@ -4,9 +4,6 @@
   kind: :events,
   row: false
 ) do %>
-  <ul class="no-ul-style home-events">
-    <% events.each do |event| %>
-      <%= render ContentCard::EventItemComponent.new(projekt_event: event) %>
-    <% end %>
-  </ul>
+  <%# The short form of an event, the same as below a day of the calendar. %>
+  <%= render Projekts::ProjektEvents::ShortListComponent.new(projekt_events: events) %>
 <% end %>

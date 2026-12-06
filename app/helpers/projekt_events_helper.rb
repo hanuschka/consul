@@ -25,6 +25,27 @@ module ProjektEventsHelper
     text
   end
 
+  # Beside a calendar sheet the day is already there: "Do., 17:00–19:00 Uhr". The sheet is
+  # hidden from screen readers, so this stands for the eye only and the long form for them.
+  def projekt_event_short_time_text(projekt_event)
+    starts_at = projekt_event.datetime
+    ends_at = projekt_event.end_datetime
+
+    if ends_at.blank?
+      t("custom.projekt_events.short.at", weekday: projekt_event_weekday(starts_at),
+                                          time: starts_at.strftime("%H:%M"))
+    elsif ends_at.to_date == starts_at.to_date
+      t("custom.projekt_events.short.same_day", weekday: projekt_event_weekday(starts_at),
+                                                from: starts_at.strftime("%H:%M"),
+                                                to: ends_at.strftime("%H:%M"))
+    else
+      t("custom.projekt_events.short.range", from_weekday: projekt_event_weekday(starts_at),
+                                             from: starts_at.strftime("%H:%M"),
+                                             to_weekday: projekt_event_weekday(ends_at),
+                                             to: ends_at.strftime("%H:%M"))
+    end
+  end
+
   # "12 von 40 Plätzen verfügbar" or "Ausgebucht"; nothing without a limit.
   def projekt_event_spots_text(projekt_event)
     return unless projekt_event.attendee_limit?
@@ -82,6 +103,10 @@ module ProjektEventsHelper
   end
 
   private
+
+    def projekt_event_weekday(time)
+      l(time.to_date, format: "%a")
+    end
 
     def projekt_event_moment_text(time)
       t("custom.content_cards.events.time.at", date: l(time.to_date, format: :long),

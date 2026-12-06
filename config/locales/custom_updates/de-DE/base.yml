@@ -58,10 +58,6 @@ de:
         title: Abgeschlossene Projekte
       events:
         title: Veranstaltungen
-        labels:
-          time: Zeit
-          location: Ort
-          projekt: Projekt
         time:
           at: "%{date}, %{time} Uhr"
           same_day: "%{date}, %{from}–%{to} Uhr"

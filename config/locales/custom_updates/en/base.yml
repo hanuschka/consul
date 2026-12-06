@@ -53,10 +53,6 @@ en:
         title: Expired projekts
       events:
         title: Events
-        labels:
-          time: Time
-          location: Place
-          projekt: Projekt
         time:
           at: "%{date}, %{time}"
           same_day: "%{date}, %{from}–%{to}"

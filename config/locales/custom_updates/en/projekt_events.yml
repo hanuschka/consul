@@ -63,3 +63,7 @@ en:
           one: 1 place left
           other: "%{count} places left"
         registration: Registration required
+      short:
+        same_day: "%{weekday}, %{from}–%{to}"
+        at: "%{weekday}, %{time}"
+        range: "%{from_weekday} %{from} – %{to_weekday} %{to}"

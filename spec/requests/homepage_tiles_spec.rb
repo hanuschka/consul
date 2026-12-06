@@ -40,6 +40,31 @@ describe "Homepage tiles and sidebar", type: :request do
     end
   end
 
+  describe "the tile of the events" do
+    before do
+      SiteCustomization::ContentCard.get_or_create_for_homepage
+      SiteCustomization::ContentCard.homepage.where.not(kind: "events").update_all(active: false)
+      SiteCustomization::ContentCard.homepage.where(kind: "events").update_all(active: true)
+    end
+
+    it "shows the events in their short form, each leading to its page" do
+      phase = ProjektPhase::EventPhase.create!(projekt: create(:projekt), active: true)
+      phase.settings.find_or_initialize_by(key: "feature.general.show_on_home_page").update!(value: "active")
+      event = create(:projekt_event, projekt_phase: phase, title: "Walk through the park",
+                                     datetime: 1.week.from_now, registration_enabled: true, max_attendees: 12)
+
+      get root_path
+
+      page = Capybara.string(response.body)
+
+      expect(page).to have_css("ul.dt-event-shorts li.dt-event-short h3 a[href='/events/#{event.id}']",
+                               text: "Walk through the park")
+      expect(page).to have_css("li.dt-event-short .dt-event-status[data-kind='spots']")
+      expect(page).not_to have_css("li.dt-event-short form")
+      expect(page).not_to have_css(".home-event")
+    end
+  end
+
   describe "the newsletter card" do
     before { set_setting("welcomepage.newsletter_subscription", true) }
 

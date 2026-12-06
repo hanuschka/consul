@@ -108,6 +108,127 @@ body.custom-new-design {
     padding: 0;
     background: none;
   }
+
+  // ---------- Short form (ShortListComponent, ShortItemComponent) ----------
+  // One card, a row each; the whole row is the link to the event. Where the card is narrow
+  // (a phone, a column) the chip moves below the text.
+  .dt-event-shorts {
+    container: dt-event-shorts / inline-size;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    background: #fff;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: var(--dt-card-radius, 14px);
+    box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27, 31, 36, 0.06));
+  }
+
+  .dt-event-short {
+    position: relative;
+    display: grid;
+    grid-template-areas: "sheet main status arrow";
+    // One width for the sheet, so that titles start on one line also beside two days.
+    grid-template-columns: 68px minmax(0, 1fr) auto auto;
+    gap: 4px 14px;
+    align-items: center;
+    margin: 0;
+    padding: 12px 16px;
+    border-top: 1px solid var(--dt-line, #dde1e6);
+
+    &:first-child {
+      border-top: 0;
+    }
+
+    &:hover {
+      background: #f7f8f9;
+    }
+
+    > .dt-date-sheet {
+      grid-area: sheet;
+      justify-self: center;
+    }
+  }
+
+  .dt-event-short--main {
+    grid-area: main;
+    min-width: 0;
+  }
+
+  .dt-event-short--title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  // The link covers the whole row for the pointer; the focus ring stays the one of every
+  // link on the site, round the title.
+  .dt-event-short--link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .dt-event-short--when {
+    margin: 2px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #3a424c;
+  }
+
+  .dt-event-short--status {
+    grid-area: status;
+  }
+
+  .dt-event-short--arrow {
+    grid-area: arrow;
+    margin: 0;
+    font-size: 13px;
+    color: #5b6470;
+  }
+
+  // Over: the sheet loses the colour of the brand, the title its weight.
+  .dt-event-short.-past {
+    .dt-date-sheet--month {
+      background: #5b6470;
+    }
+
+    .dt-event-short--title {
+      font-weight: 600;
+      color: #3a424c;
+    }
+  }
+
+  @container dt-event-shorts (max-width: 520px) {
+    .dt-event-short {
+      grid-template-areas:
+        "sheet main arrow"
+        "sheet status arrow";
+      grid-template-columns: 68px minmax(0, 1fr) auto;
+      align-items: start;
+      padding: 12px;
+    }
+
+    .dt-event-short--status {
+      justify-self: start;
+    }
+
+    .dt-event-short--arrow {
+      align-self: center;
+    }
+  }
 }
 
 body.custom-new-design main.dt-detail-event {

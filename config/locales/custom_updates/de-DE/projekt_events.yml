@@ -69,3 +69,7 @@ de:
           one: Noch 1 Platz
           other: "Noch %{count} Plätze"
         registration: Mit Anmeldung
+      short:
+        same_day: "%{weekday}., %{from}–%{to} Uhr"
+        at: "%{weekday}., %{time} Uhr"
+        range: "%{from_weekday}., %{from} – %{to_weekday}., %{to} Uhr"

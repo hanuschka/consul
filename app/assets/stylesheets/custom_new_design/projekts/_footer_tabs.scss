@@ -7,12 +7,17 @@
   $phase-tab-tint: color-mix(in srgb, var(--brand-color) 12%, white);
   $phase-tab-height: 44px;
 
+  // The card is as long as its tabs and only fills the width once they no longer fit; then the
+  // arrows and "All" come (Tobias, 05.12.2026, galerie/eine-phase). With one phase only there is
+  // no bar: its name stands in the head of the phase (Pages::Projekts::PhaseHeadTitleComponent).
   .phase-tabs {
     @include dt-card;
     display: flex;
     align-items: center;
     gap: 6px;
     position: relative;
+    width: fit-content;
+    max-width: 100%;
     margin-bottom: 20px;
     padding: 6px;
 

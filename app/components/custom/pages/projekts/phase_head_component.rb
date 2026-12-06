@@ -2,6 +2,9 @@ class Pages::Projekts::PhaseHeadComponent < ApplicationComponent
   renders_one :action
   renders_one :details
   renders_one :subnav
+  # With one phase only the project page has no phase bar: its name stands visibly in the head
+  # (Pages::Projekts::PhaseHeadTitleComponent, Tobias, 05.12.2026, galerie/eine-phase).
+  renders_one :title
   attr_reader :phase
 
   # The head of the opened phase on a project page, a slim band light in the colour of the

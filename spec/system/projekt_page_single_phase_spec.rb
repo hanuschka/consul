@@ -1,0 +1,63 @@
+require "rails_helper"
+
+describe "A project page with one phase only", type: :system do
+  let(:phase) { create(:proposal_phase, active: true, phase_tab_name: "Ideas") }
+
+  # The window is shared by all system specs: it gets its size back, as with :small_window.
+  let!(:window_size) { Capybara.current_window.size }
+
+  after { Capybara.current_window.resize_to(*window_size) }
+
+  def labelled_by
+    page.evaluate_script("document.getElementById('footer-content').getAttribute('aria-labelledby')")
+  end
+
+  [1440, 390].each do |width|
+    it "names the phase in its head instead of a phase bar at #{width} px" do
+      page.current_window.resize_to(width, 900)
+
+      visit page_path(phase.projekt.page.slug)
+
+      expect(page).to have_no_css(".phase-tabs", visible: :all)
+      within(".phase-head") do
+        expect(page).to have_css("h2#phase-tab-#{phase.id}", text: "Ideas", visible: :visible)
+      end
+      expect(labelled_by).to eq "phase-tab-#{phase.id}"
+    end
+  end
+
+  it "keeps the phase bar, as wide as its tabs, as soon as there is a second phase" do
+    create(:comment_phase, projekt: phase.projekt, active: true, phase_tab_name: "Talk")
+
+    visit page_path(phase.projekt.page.slug)
+
+    expect(page).to have_css(".phase-tabs .js-projekt-phase-tab", count: 2)
+    expect(page).to have_no_css(".phase-head-title")
+    bar, room = page.evaluate_script(<<~JS)
+      (function() {
+        var bar = document.querySelector(".phase-tabs");
+        return [bar.offsetWidth, bar.parentElement.clientWidth];
+      })()
+    JS
+    expect(bar).to be < room
+  end
+
+  context "as a manager of the project" do
+    before { login_as(create(:administrator).user) }
+
+    it "opens the menu of the phase from its head" do
+      page.current_window.resize_to(1440, 900)
+
+      visit page_path(phase.projekt.page.slug)
+
+      within(".phase-head") { find("#phase-menu-button-#{phase.id}").click }
+
+      expect(page).to have_css("#phase-menu-#{phase.id}", visible: :visible)
+      expect(page).to have_css("#phase-menu-button-#{phase.id}[aria-expanded='true']")
+
+      find("#phase-menu-#{phase.id} .js-phase-menu-item", match: :first).send_keys(:escape)
+
+      expect(page).to have_css("#phase-menu-#{phase.id}", visible: :hidden)
+    end
+  end
+end

@@ -11,6 +11,23 @@ class Pages::Projekts::FooterPhasesComponent < ApplicationComponent
     @namespace = namespace
   end
 
+  # The phases on the bar: a manager of the project sees the hidden ones as well.
+  def self.bar_phases(projekt, admin_controls:)
+    phases = projekt.projekt_phases.includes(:translations, :age_restriction)
+
+    (admin_controls ? phases : phases.active.frontend_visible).to_a
+  end
+
+  # With one phase only there is no bar; the name of the phase stands in its head
+  # (Pages::Projekts::PhaseHeadTitleComponent, Tobias, 05.12.2026, galerie/eine-phase).
+  def self.single_phase?(projekt, admin_controls:)
+    bar_phases(projekt, admin_controls: admin_controls).size == 1
+  end
+
+  def render?
+    projekt_phases.size != 1
+  end
+
   private
 
     def admin_controls?
@@ -18,11 +35,7 @@ class Pages::Projekts::FooterPhasesComponent < ApplicationComponent
     end
 
     def projekt_phases
-      @projekt_phases ||= begin
-        phases = projekt.projekt_phases.includes(:translations, :age_restriction)
-
-        (admin_controls? ? phases : phases.active.frontend_visible).to_a
-      end
+      @projekt_phases ||= self.class.bar_phases(projekt, admin_controls: admin_controls?)
     end
 
     # The phases for the list of all phases: what runs first, then what comes, then what is over.

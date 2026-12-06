@@ -1,0 +1,40 @@
+<%# The menu itself stands below the head (_phase_with_head), whose round corners would cut it. %>
+<div id="filter-subnav-<%= phase.id %>"
+     class="phase-head-title js-projekt-phase-tab <%= additional_classes %>"
+     data-projekt-phase-id="<%= phase.id %>">
+  <% if @admin_controls %>
+    <%= helpers.studio_rich_tooltip(
+      title: t("custom.studio.add_phase.title"),
+      text: t("custom.studio.add_phase.text"),
+      delay: 1200
+    ) do %>
+      <%= link_to(phases_adm_projekts_projekt_path(@projekt), class: "projekt-footer-phase-tab--add-new js-projekt-footer-phase-tab--add-new", target: "_blank", tabindex: "-1") do %>
+        <i class="fas fa-plus"></i>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <h2 id="phase-tab-<%= phase.id %>" class="phase-head-title--heading">
+    <i class="phase-head-title--icon <%= icon_class %>" aria-hidden="true"></i>
+    <span class="phase-head-title--name js-projekt-phase-title"><%= tab_title %></span>
+    <% if resource_count.present? %>
+      <span class="phase-head-title--count"><%= resource_count %></span>
+    <% end %>
+    <% if state_text.present? %>
+      <span class="show-for-sr"><%= state_text %></span>
+    <% end %>
+  </h2>
+
+  <% if @admin_controls %>
+    <button type="button"
+            id="<%= Pages::Projekts::PhaseMenuComponent.button_id(phase) %>"
+            class="phase-tab--menu-button phase-head-title--menu-button js-phase-menu-button js-studio-hide-on-preview"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="<%= Pages::Projekts::PhaseMenuComponent.menu_id(phase) %>"
+            aria-label="<%= t("custom.studio.phase_menu.label", name: tab_title) %>"
+            title="<%= t("custom.studio.phase_menu.label", name: tab_title) %>">
+      <i class="fas fa-ellipsis-v" aria-hidden="true"></i>
+    </button>
+  <% end %>
+</div>

@@ -116,8 +116,18 @@ App.Studio.Projekt.PhasesTabs = {
 
     const button = this.buttonOf(menu);
     const bar = menu.closest(".js-phase-tabs");
-    const list = bar.querySelector(".js-phases-list").getBoundingClientRect();
     const box = button.getBoundingClientRect();
+
+    // With one phase only the menu stands below the head of the phase (_phase_with_head).
+    if (!bar) {
+      const frame = menu.offsetParent.getBoundingClientRect();
+
+      menu.style.top = `${box.bottom - frame.top + 6}px`;
+      menu.style.left = `${Math.max(Math.min(box.right - frame.left, frame.width) - menu.offsetWidth, 0)}px`;
+      return;
+    }
+
+    const list = bar.querySelector(".js-phases-list").getBoundingClientRect();
 
     if (box.right < list.left || box.left > list.right) {
       this.closeMenu();

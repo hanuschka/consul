@@ -4,22 +4,45 @@
     hands its button to the head through content_for(:phase_head_action), a line of its own
     through content_for(:phase_head_details), its sections through
     content_for(:phase_head_subnav). Views shared with the old design carry the introduction
-    themselves and leave it out here (intro_above_head). %>
+    themselves and leave it out here (intro_above_head).
+    With one phase only there is no phase bar: the name of the phase stands in its head, the
+    menu of the phase for the studio right below it (Tobias, 05.12.2026, galerie/eine-phase). %>
 <% phase_content = render "pages/projekt_footer_new/#{projekt_phase.name}", intro_above_head: true %>
+<% admin_controls = show_admin_controls_for_projekt?(projekt_phase.projekt) %>
+<% single_phase = Pages::Projekts::FooterPhasesComponent.single_phase?(projekt_phase.projekt, admin_controls: admin_controls) %>
+<% default_phase = @default_projekt_phase || projekt_phase %>
 
 <%= render "pages/projekt_footer/partials/phase_intro", projekt_phase: projekt_phase %>
 
-<%= render Pages::Projekts::PhaseHeadComponent.new(projekt_phase) do |head| %>
-  <%# A phase with one section only hands over nothing but blanks. %>
-  <% if content_for(:phase_head_subnav).to_s.strip.present? %>
-    <% head.with_subnav { content_for(:phase_head_subnav) } %>
+<% phase_head = capture do %>
+  <%= render Pages::Projekts::PhaseHeadComponent.new(projekt_phase) do |head| %>
+    <% if single_phase %>
+      <% head.with_title do %>
+        <%= render Pages::Projekts::PhaseHeadTitleComponent.new(projekt_phase, default_phase, admin_controls: admin_controls) %>
+      <% end %>
+    <% end %>
+    <%# A phase with one section only hands over nothing but blanks. %>
+    <% if content_for(:phase_head_subnav).to_s.strip.present? %>
+      <% head.with_subnav { content_for(:phase_head_subnav) } %>
+    <% end %>
+    <% if content_for?(:phase_head_action) %>
+      <% head.with_action { content_for(:phase_head_action) } %>
+    <% end %>
+    <% if content_for?(:phase_head_details) %>
+      <% head.with_details { content_for(:phase_head_details) } %>
+    <% end %>
   <% end %>
-  <% if content_for?(:phase_head_action) %>
-    <% head.with_action { content_for(:phase_head_action) } %>
-  <% end %>
-  <% if content_for?(:phase_head_details) %>
-    <% head.with_details { content_for(:phase_head_details) } %>
-  <% end %>
+<% end %>
+
+<% if single_phase %>
+  <div class="phase-head-frame">
+    <%= phase_head %>
+    <% if admin_controls %>
+      <%= render Pages::Projekts::PhaseMenuComponent.new(projekt_phase, default_phase) %>
+    <% end %>
+  </div>
+<% else %>
+  <%= phase_head %>
 <% end %>
 
 <%= phase_content %>

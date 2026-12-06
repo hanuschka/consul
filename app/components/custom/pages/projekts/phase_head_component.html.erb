@@ -1,7 +1,11 @@
 <div class="phase-head">
-  <%# The opened tab of the phase bar already shows the name; here it is the heading for
-      screen readers only. %>
-  <h2 class="phase-head--title show-for-sr"><%= phase.title %></h2>
+  <% if title? %>
+    <%= title %>
+  <% else %>
+    <%# The opened tab of the phase bar already shows the name; here it is the heading for
+        screen readers only. %>
+    <h2 class="phase-head--title show-for-sr"><%= phase.title %></h2>
+  <% end %>
 
   <% if subnav? %>
     <div class="phase-head--subnav">

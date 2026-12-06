@@ -103,7 +103,7 @@
             </div>
 
             <% if can_reply %>
-              <%= render "comments/actions", { comment: comment } %>
+              <%= render Comments::SheetActionsComponent.new(comment) %>
             <% end %>
           <% end %>
         </div>

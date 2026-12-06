@@ -110,6 +110,37 @@ describe "The comment block on the detail page of a proposal" do
     expect(response.body).to include("dt-comment-vote -up -on")
   end
 
+  it "keeps moderation in a menu at the end of the row instead of words beside the rating" do
+    login_as(create(:administrator).user)
+    comment = create(:comment, commentable: proposal, body: "A fountain children can reach")
+
+    tools = comment_block.find("#comment_#{comment.id}_reply > .dt-comment--tools")
+
+    expect(tools).to have_css("#comment_#{comment.id}_votes + .js-flag-actions + .dt-comment-moderation")
+    expect(tools).to have_css(".dt-comment-moderation.js-studio-hide-on-preview #comment-moderation-#{comment.id} " \
+                              "a[href='#{hide_moderation_comment_path(comment)}']", visible: :all)
+    expect(tools).to have_css("#comment-moderation-#{comment.id} " \
+                              "a[href='#{hide_moderation_user_path(comment.user_id)}']", visible: :all)
+    expect(tools).not_to have_css("> .js-moderation-actions > a", visible: :all)
+    expect(tools).not_to have_css(".divider", visible: :all)
+  end
+
+  it "hides a comment from the menu and keeps its replies on the sheet" do
+    login_as(create(:administrator).user)
+    comment = create(:comment, commentable: proposal, body: "Something that has to go")
+    reply = create(:comment, commentable: proposal, parent: comment, body: "A reply that stays")
+
+    put hide_moderation_comment_path(comment), xhr: true
+
+    expect(response).to have_http_status(:ok)
+    expect(comment.reload).to be_hidden
+    expect(response.body).to include("#comment_#{comment.id}\").replaceWith(")
+    expect(response.body).not_to include("Something that has to go")
+    expect(response.body).to include("A reply that stays")
+    expect(response.body).to include(I18n.t("comments.comment.deleted"))
+    expect(response.body).to include("comment-moderation-#{reply.id}")
+  end
+
   it "shows a single comment on the sheet too" do
     comment = create(:comment, commentable: proposal)
 

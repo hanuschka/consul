@@ -31,6 +31,12 @@ en:
         reply_gate_html: "To reply, please %{sign_in} or %{sign_up}."
         reply_gate_sign_in: sign in
         reply_gate_sign_up: sign up
+        moderation:
+          title: Moderation
+          hide_comment: Hide comment
+          hide_author: Hide author
+          confirm_hide_comment: "Hide this comment? Its author gets an email about it."
+          confirm_hide_author: "Hide this account? All comments of this person disappear from the page."
       external_video:
         from: "Video from %{provider}"
         name: "Video"

@@ -48,7 +48,9 @@ body.custom-new-design .dt-comments {
     line-height: 1;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--dt-brand, #004a83);
+    // Brand text a shade darker: a brand of 4.5:1 on white falls short on its own tint
+    // (#008000 on 12 %: 4.33:1, with the shade 5.6:1); --dt-brand-text leaves #008000 as is.
+    color: color-mix(in srgb, var(--dt-brand-text, var(--dt-brand, #004a83)) 85%, #000);
   }
 
   .dt-comments--intro {
@@ -293,7 +295,8 @@ body.custom-new-design .comment.dt-comment {
     font-size: 12px;
     line-height: 1.5;
     font-weight: 700;
-    color: var(--dt-brand, #004a83);
+    // a shade darker for the same reason as .dt-comments--count (#008000 on 10 %: 4.45:1)
+    color: color-mix(in srgb, var(--dt-brand-text, var(--dt-brand, #004a83)) 85%, #000);
   }
 
   .dt-comment--date {

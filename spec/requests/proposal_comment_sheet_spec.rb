@@ -78,6 +78,53 @@ describe "The comment block on the detail page of a proposal" do
     expect(block).not_to have_css(".dt-comment-reply-gate", visible: :all)
   end
 
+  describe "where nobody can reply any more" do
+    let!(:comment) { create(:comment, commentable: proposal, body: "A fountain children can reach") }
+
+    before { projekt_phase.update!(end_date: 1.day.ago, start_date: 3.days.ago) }
+
+    def tools
+      comment_block.find("#comment_#{comment.id}_reply > .dt-comment--tools")
+    end
+
+    it "still lets citizens report a comment" do
+      login_as(create(:user))
+
+      row = tools
+
+      expect(row).to have_css("#comment_#{comment.id}_votes + .js-flag-actions " \
+                              "a[href='#{flag_comment_path(comment)}']", visible: :all)
+      expect(row).not_to have_css(".dt-comment-moderation", visible: :all)
+      expect(row).not_to have_css(".delete-comment")
+    end
+
+    it "still lets who wrote a comment remove it" do
+      login_as(comment.user)
+
+      expect(tools).to have_css("form[action='#{hide_comment_path(comment)}'] button.delete-comment")
+    end
+
+    # Admins and project managers may still comment after the end, moderators may not.
+    it "still offers moderation to moderators" do
+      login_as(create(:moderator).user)
+
+      row = tools
+
+      expect(row).to have_css(".dt-comment-moderation #comment-moderation-#{comment.id} " \
+                              "a[href='#{hide_moderation_comment_path(comment)}']", visible: :all)
+      expect(row).to have_css("#comment-moderation-#{comment.id} " \
+                              "a[href='#{hide_moderation_user_path(comment.user_id)}']", visible: :all)
+    end
+
+    it "offers no reply and shows visitors who are not signed in only the rating" do
+      row = tools
+
+      expect(row).to have_css("#comment_#{comment.id}_votes")
+      expect(row).not_to have_css(".js-flag-actions a, .dt-comment-moderation, .delete-comment", visible: :all)
+      expect(comment_block).not_to have_css(".js-add-comment-link")
+    end
+  end
+
   it "offers one writing line to who may comment" do
     login_as(create(:user))
 

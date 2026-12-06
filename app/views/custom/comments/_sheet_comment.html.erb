@@ -102,9 +102,8 @@
               <%= render "comments/votes", comment: comment %>
             </div>
 
-            <% if can_reply %>
-              <%= render Comments::SheetActionsComponent.new(comment) %>
-            <% end %>
+            <%# Reporting, removing one's own and moderation stay where nobody can reply any more. %>
+            <%= render Comments::SheetActionsComponent.new(comment) %>
           <% end %>
         </div>
 

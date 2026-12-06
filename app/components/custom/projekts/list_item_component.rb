@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class Projekts::ListItemComponent < ApplicationComponent
+  # How many phases a row names before it counts the rest.
+  ROW_PHASES_LIMIT = 3
+
   attr_reader :projekt
 
   delegate :projekt_option, to: :helpers
@@ -17,7 +20,8 @@ class Projekts::ListItemComponent < ApplicationComponent
       description: strip_tags(projekt.page.subtitle),
       url: projekt_url,
       url_target: link_target,
-      title_heading_level: @title_heading_level
+      title_heading_level: @title_heading_level,
+      header_in_row: false
     }
   end
 
@@ -44,6 +48,20 @@ class Projekts::ListItemComponent < ApplicationComponent
     )
   end
 
+  # A row of the list names the phases as small marks: the first ones by name, the rest as a
+  # number that leads to the project.
+  def row_phases
+    active_and_visible_projekt_phases.first(ROW_PHASES_LIMIT)
+  end
+
+  def more_phases_count
+    active_and_visible_projekt_phases.size - row_phases.size
+  end
+
+  def in_projekt_text
+    t("custom.projekts.list_item.in_projekt", title: projekt.page.title)
+  end
+
   # A voting phase opens its poll, as the card always did; every other phase its tab on the
   # project page.
   def phase_url(phase)
@@ -56,6 +74,12 @@ class Projekts::ListItemComponent < ApplicationComponent
     base_formated_date = helpers.format_date_range(projekt.total_duration_start, projekt.total_duration_end)
 
     base_formated_date.presence || t("custom.projekts.list_item.ongoing")
+  end
+
+  # The same for the status line of a row, a past end as a short date.
+  def row_date
+    helpers.format_date_range(projekt.total_duration_start, projekt.total_duration_end,
+                              date_format: :date_only).presence || t("custom.projekts.list_item.ongoing")
   end
 
   def phase_icon_class(phase)

@@ -92,6 +92,10 @@ en:
           money: "Costs more than the %{amount} you have left."
           money_complete: Budget fully allocated. Take a vote back to choose again.
           votes: All votes given. Take one back to choose again.
+        reason_short:
+          money: more than you have left
+          money_complete: budget allocated
+          votes: all votes given
         mine:
           title: My votes
           chosen:

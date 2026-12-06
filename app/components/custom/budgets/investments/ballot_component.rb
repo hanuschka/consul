@@ -88,16 +88,17 @@ class Budgets::Investments::BallotComponent < ApplicationComponent
     return @spent_reason if defined?(@spent_reason)
 
     @spent_reason =
-      if ballot.blank? || voted? || staff_entering_votes? || ballot.conditional? ||
-          OUT_OF_RESOURCES.exclude?(reason)
-        nil
-      elsif reason == :not_enough_available_votes
-        t("custom.budgets.ballot_status.reason.votes")
-      elsif (left = ballot.amount_available(investment.heading).to_i).positive?
-        t("custom.budgets.ballot_status.reason.money", amount: ballot.budget.formatted_amount(left))
-      else
-        t("custom.budgets.ballot_status.reason.money_complete")
+      case spent_reason_kind
+      when :money
+        t("custom.budgets.ballot_status.reason.money", amount: ballot.budget.formatted_amount(money_left))
+      when :money_complete, :votes
+        t("custom.budgets.ballot_status.reason.#{spent_reason_kind}")
       end
+  end
+
+  # The same in two or three words: a row of the list says it in its status line.
+  def spent_reason_short
+    t("custom.budgets.ballot_status.reason_short.#{spent_reason_kind}") if spent_reason_kind
   end
 
   def notice?
@@ -118,6 +119,26 @@ class Budgets::Investments::BallotComponent < ApplicationComponent
   end
 
   private
+
+    def spent_reason_kind
+      return @spent_reason_kind if defined?(@spent_reason_kind)
+
+      @spent_reason_kind =
+        if ballot.blank? || voted? || staff_entering_votes? || ballot.conditional? ||
+            OUT_OF_RESOURCES.exclude?(reason)
+          nil
+        elsif reason == :not_enough_available_votes
+          :votes
+        elsif money_left.positive?
+          :money
+        else
+          :money_complete
+        end
+    end
+
+    def money_left
+      @money_left ||= ballot.amount_available(investment.heading).to_i
+    end
 
     def voted?
       ballot.present? && ballot.has_investment?(investment)

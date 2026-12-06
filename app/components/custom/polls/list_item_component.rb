@@ -19,8 +19,15 @@ class Polls::ListItemComponent < ApplicationComponent
       projekt: @hide_projekt_breadcrumb ? nil : poll.projekt,
       title: poll.title,
       description: projekt_phase.description,
-      url: poll_path
+      url: poll_path,
+      header_in_row: false
     }
+  end
+
+  # When the poll runs, for the status line of a row: a past end as a short date.
+  def row_period
+    helpers.format_date_range(projekt_phase.start_date, projekt_phase.end_date,
+                              separator: t("custom.polls.poll.date.to"), date_format: :date_only)
   end
 
   # What the card offers: to take part while the poll runs, a look at it once

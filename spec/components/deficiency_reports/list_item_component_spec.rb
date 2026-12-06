@@ -29,6 +29,20 @@ describe DeficiencyReports::ListItemComponent, type: :component do
     expect(page).not_to have_css(".deficiency-report-footer-status")
   end
 
+  it "leads the column on the right of a row with the status, with or without a rating" do
+    render_with(create(:deficiency_report_status, title: "In progress", color: "#b45309", icon: "wrench"))
+
+    expect(page).to have_css("li.resource-item.-no-row-header")
+    expect(page).to have_css(".resource-item--footer > .resource-item--row-status:first-child " \
+                             ".resource-item--pill[style*='#b45309']", text: "In progress")
+  end
+
+  it "keeps no status line for a row where the report has no status" do
+    render_with(nil)
+
+    expect(page).not_to have_css(".resource-item--row-status")
+  end
+
   it "gives a status without symbol a dot and sets no colour it does not have" do
     render_with(create(:deficiency_report_status, title: "Received", color: nil, icon: nil))
 

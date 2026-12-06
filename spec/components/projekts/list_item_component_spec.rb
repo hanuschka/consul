@@ -97,7 +97,76 @@ describe Projekts::ListItemComponent, type: :component do
       text: I18n.t("custom.projekts.index.to_projekt")
     )
     expect(page).to have_css("a.projekt-list-item--go i.fa-arrow-right")
-    expect(page).to have_css("a:not([tabindex='-1'])", count: 2)
+    # The title, the row of the phase on the tile and its mark in a row of the list.
+    expect(page).to have_css("a:not([tabindex='-1'])", count: 3)
+  end
+
+  describe "the marks of the phases in a row of the list" do
+    def in_projekt
+      I18n.t("custom.projekts.list_item.in_projekt", title: projekt.page.title)
+    end
+
+    it "names a phase by its name and leads to where it runs" do
+      phase = create(:proposal_phase, projekt: projekt, active: true, phase_tab_name: "Ideen sammeln")
+
+      render_card
+
+      mark = page.find(".resource-item--additional-body-section " \
+                       "ul.projekt-list-item--phase-marks > li > a.dt-phase-mark")
+      expect(mark[:href]).to eq phase_url(phase)
+      expect(mark).to have_css("i.fas.fa-lightbulb[aria-hidden='true']")
+      expect(mark).to have_css(".dt-phase-mark--name", exact_text: "Ideen sammeln")
+      expect(mark).to have_css(".dt-sr", text: in_projekt)
+      expect(page).not_to have_css(".dt-phase-mark.-more")
+    end
+
+    it "names three phases and counts the rest as a way to the project" do
+      create(:proposal_phase, projekt: projekt, active: true)
+      create(:comment_phase, projekt: projekt, active: true)
+      create(:voting_phase, projekt: projekt, active: true)
+      create(:formular_phase, projekt: projekt, active: true)
+      create(:point_of_interest_phase, projekt: projekt, active: true)
+
+      render_card
+
+      shown = Projekt.find(projekt.id).active_and_visible_projekt_phases
+      expect(shown.size).to eq 5
+      expect(page).to have_css("a.dt-phase-mark:not(.-more)", count: 3)
+      expect(page.all("a.dt-phase-mark:not(.-more) .dt-phase-mark--name").map(&:text))
+        .to eq shown.first(3).map(&:title)
+
+      more = page.find("ul.projekt-list-item--phase-marks > li:last-child > a.dt-phase-mark.-more")
+      words = I18n.t("custom.projekts.list_item.more_phases", count: 2)
+      expect(more[:href]).to eq projekt.page.url
+      expect(more[:title]).to eq words
+      expect(more).to have_css("span[aria-hidden='true']", exact_text: "+ 2")
+      expect(more).to have_css(".dt-sr", text: "#{words} #{in_projekt}")
+    end
+
+    it "names none where the project takes part elsewhere" do
+      create(:proposal_phase, projekt: projekt, active: true)
+      allow_any_instance_of(Projekts::ListItemComponent).to receive(:external_participation_link)
+        .and_return("https://example.org/mitmachen")
+
+      render_card
+
+      expect(page).not_to have_css(".projekt-list-item--phase-marks")
+    end
+  end
+
+  it "tells a row how long the project runs, a past end as a short date" do
+    day = 3.days.ago.to_date
+    projekt.update_columns(total_duration_start: 20.days.ago.to_date, total_duration_end: day)
+
+    render_card
+
+    expect(page).to have_css("li.resource-item.-no-row-header .resource-item--footer > " \
+                             ".resource-item--row-status:first-child p.dt-row-status span",
+                             exact_text: I18n.t("custom.shared.dates.ends_on",
+                                                date: I18n.l(day, format: :date_only)))
+    expect(page).to have_css(".resource-item--header .resource-item--pill", text: I18n.t(
+      "custom.shared.dates.ends_on", date: I18n.l(day, format: :long)
+    ))
   end
 
   it "names no phases and opens a new tab where the project takes part elsewhere" do

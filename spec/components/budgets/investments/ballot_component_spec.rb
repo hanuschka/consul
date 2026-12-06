@@ -119,10 +119,13 @@ describe Budgets::Investments::BallotComponent, type: :component, controller: Ap
 
       expect(page).to have_css("button.dt-support-button.-off[disabled]", text: words(:offer))
       expect(page).not_to have_css("form.dt-support-form")
-      expect(page).to have_css(".supports.-counter p.dt-support-reason",
-                               text: I18n.t("custom.budgets.ballot_status.reason.money",
-                                            amount: budget.formatted_amount(ballot.amount_available(investment.heading))),
-                               exact_text: true)
+      sentence = I18n.t("custom.budgets.ballot_status.reason.money",
+                        amount: budget.formatted_amount(ballot.amount_available(investment.heading)))
+      expect(page).to have_css(".supports.-counter p.dt-support-reason[title='#{sentence}'] " \
+                               ".dt-support-reason--full", exact_text: sentence)
+      # A row of the list says it in two or three words, the sentence stays for the ear.
+      expect(page).to have_css("p.dt-support-reason .dt-support-reason--short[aria-hidden='true']",
+                               exact_text: I18n.t("custom.budgets.ballot_status.reason_short.money"))
       expect(page).not_to have_css(".participation-not-allowed")
     end
 
@@ -134,9 +137,11 @@ describe Budgets::Investments::BallotComponent, type: :component, controller: Ap
       render_card
 
       expect(page).to have_css("button.dt-support-button.-off[disabled]")
-      expect(page).to have_css("p.dt-support-reason",
-                               text: I18n.t("custom.budgets.ballot_status.reason.money_complete"),
-                               exact_text: true)
+      expect(page).to have_css("p.dt-support-reason .dt-support-reason--full",
+                               exact_text: I18n.t("custom.budgets.ballot_status.reason.money_complete"))
+      expect(page).to have_css("p.dt-support-reason .dt-support-reason--short", exact_text: I18n.t(
+        "custom.budgets.ballot_status.reason_short.money_complete"
+      ))
     end
 
     it "says that all votes are given where voters have a number of votes" do
@@ -147,8 +152,10 @@ describe Budgets::Investments::BallotComponent, type: :component, controller: Ap
       render_card
 
       expect(page).to have_css("button.dt-support-button.-off[disabled]", text: words(:offer))
-      expect(page).to have_css("p.dt-support-reason",
-                               text: I18n.t("custom.budgets.ballot_status.reason.votes"), exact_text: true)
+      expect(page).to have_css("p.dt-support-reason .dt-support-reason--full",
+                               exact_text: I18n.t("custom.budgets.ballot_status.reason.votes"))
+      expect(page).to have_css("p.dt-support-reason .dt-support-reason--short",
+                               exact_text: I18n.t("custom.budgets.ballot_status.reason_short.votes"))
       expect(page).not_to have_css(".participation-not-allowed")
     end
 

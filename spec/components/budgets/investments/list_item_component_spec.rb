@@ -67,7 +67,7 @@ describe Budgets::Investments::ListItemComponent, type: :component do
     expect(page).not_to have_css(".resource-item--footer")
   end
 
-  it "tells the supports of an investment under review in the line of the author, without a foot" do
+  it "tells the supports of an investment under review in the line of the author and to a row" do
     move_to("valuating")
     investment.update_columns(feasibility: "feasible", physical_votes: 14)
 
@@ -77,7 +77,11 @@ describe Budgets::Investments::ListItemComponent, type: :component do
     expect(page).to have_css(".resource-item--author-row > .dt-author-count[title='#{words}']", text: "14")
     expect(page).to have_css(".resource-item--author-row > .resource-item--author.-dated time",
                              text: I18n.l(investment.created_at, format: :date_only))
-    expect(page).not_to have_css(".resource-item--footer")
+    # A tile shows no foot: this one holds nothing but the status line of the row.
+    expect(page).to have_css(".resource-item--footer.-row-only > .resource-item--row-status " \
+                             "p.dt-row-status i.fa-thumbs-up[aria-hidden='true']")
+    expect(page).to have_css(".resource-item--footer.-row-only p.dt-row-status span", exact_text: words)
+    expect(page).not_to have_css(".resource-item--footer-section")
     expect(page).not_to have_css(".resource-item--date")
   end
 
@@ -88,6 +92,7 @@ describe Budgets::Investments::ListItemComponent, type: :component do
     render_card
 
     expect(page).not_to have_css(".dt-author-count")
+    expect(page).not_to have_css(".resource-item--footer")
     expect(page).to have_css(".resource-item--author.-dated")
   end
 

@@ -63,6 +63,9 @@ en:
         phases_count:
           one: 1 phase
           other: "%{count} phases"
+        more_phases:
+          one: 1 more phase
+          other: "%{count} more phases"
       index:
         current_projekts: Current projekts
         expired_projekts: Expired projekts

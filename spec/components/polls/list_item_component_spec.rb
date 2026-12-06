@@ -36,6 +36,31 @@ describe Polls::ListItemComponent, type: :component do
       expect(page).not_to have_css(".button.-purple")
     end
 
+    it "tells a row when the poll runs, above its button" do
+      render_inline(described_class.new(poll: poll))
+
+      days = I18n.t("custom.shared.dates.days_left", count: 5)
+      expect(page).to have_css("li.resource-item.-no-row-header .resource-item--header .resource-item--pill",
+                               text: days)
+      expect(page).to have_css(".resource-item--footer > .resource-item--row-status:first-child " \
+                               "p.dt-row-status i.fa-clock[aria-hidden='true']")
+      expect(page).to have_css(".resource-item--row-status p.dt-row-status", text: days)
+    end
+
+    it "names a past end as a short date in the row and in full on the tile" do
+      phase.update!(start_date: 10.days.ago, end_date: 2.days.ago)
+
+      render_inline(described_class.new(poll: poll))
+
+      day = phase.end_date.to_date
+      expect(page).to have_css(".resource-item--row-status p.dt-row-status span", exact_text: I18n.t(
+        "custom.shared.dates.ends_on", date: I18n.l(day, format: :date_only)
+      ))
+      expect(page).to have_css(".resource-item--header .resource-item--pill", text: I18n.t(
+        "custom.shared.dates.ends_on", date: I18n.l(day, format: :long)
+      ))
+    end
+
     it "uses the words the phase gives its button" do
       phase.update!(cta_button_name: "Vote now")
 

@@ -101,7 +101,7 @@ module ProjektsHelper
     # end
 
     if end_date.present? && end_date.to_date < Date.today
-      t("custom.shared.dates.ends_on", date: l(end_date.to_date, format: :long))
+      t("custom.shared.dates.ends_on", date: l(end_date.to_date, format: options[:date_format] || :long))
     elsif end_date.present?  && end_date.to_date > Date.today && start_date.present? && start_date.to_date <= Date.today
       days_left = (end_date.to_date - Date.today).to_i
       t('custom.shared.dates.days_left', count: days_left)

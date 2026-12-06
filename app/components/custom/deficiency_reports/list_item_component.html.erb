@@ -13,6 +13,11 @@
     <% c.with_header do %>
       <%= render Resources::PillsComponent.new(resource: deficiency_report) %>
     <% end %>
+
+    <%# In a row the status leads the column on the right, with or without a rating. %>
+    <% c.with_row_status do %>
+      <%= render Resources::PillsComponent.new(resource: deficiency_report) %>
+    <% end %>
   <% end %>
 
   <% if helpers.deficiency_reports_feature?("allow_voting") %>

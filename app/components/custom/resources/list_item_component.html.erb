@@ -73,8 +73,14 @@
         <%= author %>
 
       </div>
-      <% if footer_sections.any? || follow? %>
-        <div class="resource-item--footer">
+      <% if footer? %>
+        <%= tag.div(class: ["resource-item--footer", footer_class_name]) do %>
+          <% if row_status? %>
+            <div class="resource-item--row-status">
+              <%= row_status %>
+            </div>
+          <% end %>
+
           <% footer_sections.each do |footer_section| %>
             <div class="resource-item--footer-section">
               <%= footer_section %>
@@ -88,7 +94,7 @@
               <%= follow %>
             </div>
           <% end %>
-        </div>
+        <% end %>
       <% end %>
     </div>
   </div>

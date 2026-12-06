@@ -88,4 +88,44 @@ describe Resources::ListItemComponent, type: :component do
       expect(page).not_to have_css(".resource-image.-fallback")
     end
   end
+
+  describe "the status line of the row view" do
+    def render_item(**options)
+      render_inline(described_class.new(title: poll.title, description: "", resource: poll, **options)) do |c|
+        c.with_row_status { "Still 5 days" }
+        yield c if block_given?
+      end
+    end
+
+    it "leads the foot, before what the foot offers" do
+      render_item { |c| c.with_footer_section { "Take part" } }
+
+      expect(page).to have_css(".resource-item--footer > .resource-item--row-status:first-child",
+                               text: "Still 5 days")
+      expect(page).to have_css(".resource-item--row-status + .resource-item--footer-section",
+                               text: "Take part")
+      expect(page).not_to have_css(".resource-item--footer.-row-only")
+      expect(page).not_to have_css(".resource-item.-no-row-header")
+    end
+
+    it "marks a foot that holds nothing else, so that a tile shows none" do
+      render_item
+
+      expect(page).to have_css(".resource-item--footer.-row-only > .resource-item--row-status",
+                               text: "Still 5 days")
+    end
+
+    it "marks an item whose status line says what the header of its tile says" do
+      render_item(header_in_row: false)
+
+      expect(page).to have_css("li.resource-item.-no-row-header")
+    end
+
+    it "renders no foot where there is neither a status line nor a section" do
+      render_tile
+
+      expect(page).not_to have_css(".resource-item--footer")
+      expect(page).not_to have_css(".resource-item--row-status")
+    end
+  end
 end

@@ -14,7 +14,8 @@ class DeficiencyReports::ListItemComponent < ApplicationComponent
       resource: deficiency_report,
       title: deficiency_report.title,
       description: deficiency_report.description,
-      url: helpers.deficiency_report_path(deficiency_report)
+      url: helpers.deficiency_report_path(deficiency_report),
+      header_in_row: false
     }
   end
 

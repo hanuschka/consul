@@ -32,7 +32,11 @@
     <% end %>
 
     <% if spent_reason.present? %>
-      <p class="dt-support-reason"><%= spent_reason %></p>
+      <%# A tile shows the sentence, a row its short form; the sentence stays for the ear. %>
+      <p class="dt-support-reason" title="<%= spent_reason %>">
+        <span class="dt-support-reason--full"><%= spent_reason %></span>
+        <span class="dt-support-reason--short" aria-hidden="true"><%= spent_reason_short %></span>
+      </p>
     <% elsif notice? %>
       <%= render Shared::ParticipationNotAllowedComponent.new(investment, cannot_vote_text: notice_text) %>
     <% end %>

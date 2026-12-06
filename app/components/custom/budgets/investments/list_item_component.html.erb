@@ -14,6 +14,16 @@
     <% end %>
   <% end %>
 
+  <%# A row names the supports in its column on the right instead of behind the date. %>
+  <% if support_count %>
+    <% c.with_row_status do %>
+      <p class="dt-row-status">
+        <i class="far fa-thumbs-up" aria-hidden="true"></i>
+        <span><%= support_count_label %></span>
+      </p>
+    <% end %>
+  <% end %>
+
   <% if show_topics? %>
     <% c.with_topics do %>
       <%= render Shared::ProjektLabelsComponent.new(resource: budget_investment, compact: true) %>

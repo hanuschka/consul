@@ -1,4 +1,4 @@
-<%= tag.div(id: html_id, class: ["supports", "-counter", ("-voted" if voted?)],
+<%= tag.div(id: html_id, class: ["supports", "-counter", ("-voted" if voted?), ("-shareable" if share.present?)],
             data: { support_live: live_text, support_error: support_t("support_failed") }) do %>
   <% if goal? %>
     <%= tag.div(class: ["dt-support-quorum", ("-reached" if goal_reached?)], title: goal_hint.presence) do %>

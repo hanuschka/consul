@@ -38,7 +38,11 @@ class Resources::ListItemComponent < ApplicationComponent
   renders_one :follow
   renders_many :additional_body_sections
   renders_many :footer_sections
+  # Where the entry stands, for the row view only: the first line of the column on the right,
+  # above the buttons (a period, a status, a count). A tile says the same in its header.
+  renders_one :row_status
 
+  # header_in_row: false where the status line of the row says what the header of the tile says
   def initialize(
     title:,
     description:,
@@ -48,8 +52,10 @@ class Resources::ListItemComponent < ApplicationComponent
     url_target: nil,
     header_style: nil,
     date: nil,
-    title_heading_level: 3
+    title_heading_level: 3,
+    header_in_row: true
   )
+    @header_in_row = header_in_row
     @title = title
     @title_heading_level = title_heading_level
     @projekt = projekt
@@ -68,8 +74,18 @@ class Resources::ListItemComponent < ApplicationComponent
 
     class_name += " -no-header" if header.blank?
     class_name += " -no-image" if image.blank?
+    class_name += " -no-row-header" unless @header_in_row
 
     class_name
+  end
+
+  def footer?
+    footer_sections.any? || follow? || row_status?
+  end
+
+  # A foot that holds nothing but the status line of the row: a tile shows none.
+  def footer_class_name
+    "-row-only" if footer_sections.none? && !follow?
   end
 
   # The credit of the map crop is not printed on the card: one line below the

@@ -84,6 +84,10 @@ de:
           money: "Kostet mehr als Ihr Rest von %{amount}."
           money_complete: Budget vollständig vergeben. Ziehen Sie eine Stimme zurück, um neu zu wählen.
           votes: Alle Stimmen vergeben. Ziehen Sie eine zurück, um neu zu wählen.
+        reason_short:
+          money: mehr als Ihr Rest
+          money_complete: Budget vergeben
+          votes: Stimmen vergeben
         mine:
           title: Meine Stimmen
           chosen:

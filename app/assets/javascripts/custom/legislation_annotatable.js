@@ -41,6 +41,10 @@
       });
     },
     renderAnnotationComments: function(event) {
+      // The new design shows the comments of a passage itself (App.DtLegislationText).
+      if (App.DtLegislationText.active()) {
+        return;
+      }
       if (event.offset) {
         var default_top = $(".calc-comments").offset().top + $(".calc-comments .draft-panel").outerHeight();
 
@@ -57,6 +61,10 @@
       var annotation_id, annotation_url, parents, parents_ids, target;
       event.preventDefault();
       event.stopPropagation();
+      if (App.DtLegislationText.active()) {
+        App.DtLegislationText.openPassage(this);
+        return;
+      }
       if (App.LegislationAnnotatable.isMobile()) {
         var $sectionElement = $(event.target).closest(".legislation-annotatable")
 
@@ -103,6 +111,10 @@
     customShow: function(position) {
       var annotation_url;
       $(this.element).html("");
+      if (App.DtLegislationText.active()) {
+        App.DtLegislationText.newPassage(this.annotation);
+        return;
+      }
       // Clean comments section and open it
       $("#comments-box").html("");
       App.LegislationAllegations.show_comments();
@@ -149,6 +161,12 @@
               var el;
               if ($("span[data-annotation-id='" + ann_id + "']").length) {
                 el = $("span[data-annotation-id='" + ann_id + "']");
+                if (App.DtLegislationText.active()) {
+                  clearInterval(checkExist);
+                  $("html,body").animate({ scrollTop: el.offset().top - 160 });
+                  App.DtLegislationText.openPassage(el.get(0));
+                  return;
+                }
                 el.addClass("current-annotation");
                 $("#comments-box").html("");
                 App.LegislationAllegations.show_comments();
@@ -207,11 +225,16 @@
       });
     },
     initialize: function() {
+      App.DtLegislationText.initialize();
       if (!this.initialized) {
         $("body").on("renderLegislationAnnotation", App.LegislationAnnotatable.renderAnnotationComments);
         $("body").on("click", "[data-annotation-id]", App.LegislationAnnotatable.onClick);
         $("body").on("click", "[data-cancel-annotation]", function(e) {
           e.preventDefault();
+          if (App.DtLegislationText.active()) {
+            App.DtLegislationText.close();
+            return;
+          }
           $("#comments-box").html("");
           $("#comments-box").hide();
           App.LegislationAnnotatable.remove_highlight();

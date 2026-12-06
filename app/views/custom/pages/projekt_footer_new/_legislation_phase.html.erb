@@ -1,1 +1,153 @@
-../projekt_footer/_legislation_phase.html.erb
+<%# Textbeteiligung (galerie/textbeteiligung, Tobias 06.12.2026). One bar above the text: the
+    version with its date, „Was ist neu?“, „Alle Kommentare (n)“ and „So kommentieren Sie“. The
+    text in a white card; at its right a column that runs along with the contents and a hint,
+    after a click on a passage that passage's comments. On a phone and a tablet the comments of
+    a passage open in a window from below, the text stays behind it (App.DtLegislationText).
+    The four views of the phase share the bar: the text, all commented passages, the changes of
+    the version, the comments of one passage. %>
+<div class="projekt-footer--inner">
+<%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase unless local_assigns[:intro_by_wrapper] %>
+
+<% if @draft_version.blank? %>
+  <%= render Resources::List::EmptyComponent.new(text: t("custom.notices.no_text"), icon: "file-alt") %>
+<% else %>
+  <% passages_count = @draft_version.annotations.size %>
+  <div class="dt-text" data-section="<%= @current_section %>">
+    <%= render "legislation/text/head", section: @current_section, passages_count: passages_count %>
+
+    <% case @current_section %>
+    <% when "all_drafts_annotations" %>
+      <section class="dt-text--passages" aria-labelledby="dt-text-passages-title">
+        <h3 class="dt-text--section-title" id="dt-text-passages-title">
+          <%= t("custom.legislation_text.all_title") %>
+          <span class="dt-text--section-count"><%= passages_count %></span>
+        </h3>
+
+        <% if @annotations.none? %>
+          <%= render Resources::List::EmptyComponent.new(text: t("custom.legislation_text.all_empty"), icon: "comments") %>
+        <% else %>
+          <ul class="dt-text--passage-list">
+            <% @annotations.each do |annotation| %>
+              <li class="dt-text--passage">
+                <blockquote class="dt-text-quote"><%= dt_legislation_context(annotation) %></blockquote>
+                <div class="dt-text--passage-foot">
+                  <%= link_to projekt_phase_footer_tab_page_path(@projekt.page, @legislation_phase,
+                                section: "annotations", annotation_id: annotation.id,
+                                text_draft_version_id: @draft_version.id),
+                              remote: true, class: "dt-text--passage-comments" do %>
+                    <i class="far fa-comments" aria-hidden="true"></i>
+                    <%= t("custom.legislation_text.read_comments", count: annotation.comments_count) %>
+                  <% end %>
+                  <%= link_to dt_legislation_passage_path(annotation), class: "dt-text--passage-show" do %>
+                    <%= t("custom.legislation_text.show_in_text") %>
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                  <% end %>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </section>
+
+    <% when "changelog" %>
+      <section class="dt-text--card dt-text--changes" aria-labelledby="dt-text-changes-title">
+        <h3 class="dt-text--section-title" id="dt-text-changes-title"><%= t("custom.legislation_text.changes_title") %></h3>
+        <div class="dt-text--content">
+          <%= markdown @draft_version.changelog %>
+        </div>
+      </section>
+
+    <% when "annotations" %>
+      <section class="dt-text--single" aria-labelledby="dt-text-single-title">
+        <div class="dt-text--card dt-text--single-passage">
+          <h3 class="dt-text--eyebrow" id="dt-text-single-title"><%= t("custom.legislation_text.passage") %></h3>
+          <blockquote class="dt-text-quote"><%= dt_legislation_context(@annotation) %></blockquote>
+          <%= link_to dt_legislation_passage_path(@annotation), class: "dt-text--passage-show" do %>
+            <%= t("custom.legislation_text.show_in_text") %>
+            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+          <% end %>
+        </div>
+
+        <%= render Shared::NewCommentsComponent.new(@commentable, @comment_tree, heading_level: 3) %>
+      </section>
+
+    <% else %>
+      <% final = @draft_version.final_version? %>
+      <div class="dt-text--layout">
+        <article class="dt-text--card dt-text--document"
+                 aria-label="<%= t("custom.legislation_text.text_label", title: @draft_version.title) %>">
+          <% if final %>
+            <section class="dt-text--content">
+          <% else %>
+            <section class="dt-text--content legislation-annotatable"
+                     data-legislation-draft-version-id="<%= @draft_version.id %>"
+                     data-projekt-slug="<%= @projekt.page.url %>"
+                     data-text-draft-version-id="<%= @draft_version.id %>"
+                     data-selected-phase-id="<%= @legislation_phase.id %>"
+                     data-section-name="annotations"
+                     data-legislation-annotatable-base-url="<%= legislation_process_draft_version_path(@process, @draft_version) %>"
+                     data-legislation-open-phase="true">
+          <% end %>
+            <%= dt_legislation_text_body(@draft_version) %>
+          </section>
+        </article>
+
+        <aside class="dt-text--aside" aria-label="<%= t("custom.legislation_text.column_label") %>">
+          <div class="dt-text--column">
+            <div class="dt-text--overview js-dt-text-overview">
+              <% if @draft_version.toc_html.present? %>
+                <nav class="dt-text--toc js-dt-text-toc" aria-label="<%= t("custom.legislation_text.toc") %>">
+                  <button type="button" class="dt-text--toc-toggle js-dt-text-toc-toggle"
+                          aria-expanded="false" aria-controls="dt-text-toc-list">
+                    <span><%= t("custom.legislation_text.toc") %></span>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <p class="dt-text--toc-title" aria-hidden="true"><%= t("custom.legislation_text.toc") %></p>
+                  <div class="dt-text--toc-list" id="dt-text-toc-list">
+                    <%= AdminLegislationSanitizer.new.sanitize(@draft_version.toc_html) %>
+                  </div>
+                </nav>
+              <% end %>
+
+              <div class="dt-text--hint">
+                <% if final %>
+                  <p><%= t("custom.legislation_text.hint_final") %></p>
+                <% else %>
+                  <p class="dt-text--hint-count"><%= t("custom.legislation_text.passages_count", count: passages_count) %></p>
+                  <p><%= t("custom.legislation_text.hint") %></p>
+                <% end %>
+              </div>
+            </div>
+
+            <% unless final %>
+              <div class="dt-text--thread js-dt-text-thread" hidden
+                   aria-label="<%= t("custom.legislation_text.thread_label") %>">
+                <div class="dt-text--thread-bar">
+                  <span class="dt-text--grip" aria-hidden="true"></span>
+                  <button type="button" class="dt-text--back js-dt-text-close">
+                    <i class="fas fa-chevron-left -wide" aria-hidden="true"></i>
+                    <span class="-wide"><%= t("custom.legislation_text.back_to_toc") %></span>
+                    <span class="-narrow"><%= t("custom.legislation_text.close") %></span>
+                    <i class="fas fa-times -narrow" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div id="comments-box" class="dt-text--thread-body"
+                     data-loading="<%= t("custom.legislation_text.loading") %>"></div>
+              </div>
+            <% end %>
+          </div>
+        </aside>
+      </div>
+
+      <% unless final %>
+        <p class="show-for-sr" id="dt-text-passage-description"><%= t("custom.legislation_text.passage_description") %></p>
+        <div class="dt-text--backdrop js-dt-text-backdrop" hidden></div>
+        <button type="button" class="dt-text--comment-this js-dt-text-comment-this" hidden>
+          <i class="far fa-comment" aria-hidden="true"></i>
+          <%= t("custom.legislation_text.comment_this") %>
+        </button>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+</div>

@@ -11,10 +11,19 @@ module CommentsHelper
 
   # The comment block in the look of the redesigned detail pages: all comments on one
   # sheet, a writing line that opens on click, the rating as two pills. Every module that
-  # shows its comments through Shared::NewCommentsComponent has it. The text participation
-  # (Legislation) keeps its own comment views.
+  # shows its comments through Shared::NewCommentsComponent has it, the commented passages of
+  # the text participation on the project page as well (galerie/textbeteiligung). The other
+  # parts of the old legislation processes keep their own comment views.
   def comment_sheet?(commentable)
+    return dt_legislation_comment_sheet? if commentable.is_a?(Legislation::Annotation)
+
     !commentable.class.name.start_with?("Legislation::")
+  end
+
+  # The comments of a passage: in that look on the project page and in its column (header
+  # X-Dt-Text, App.DtLegislationText); the pages of the old design under /legislation keep theirs.
+  def dt_legislation_comment_sheet?
+    !controller_path.start_with?("legislation/") || request.headers["X-Dt-Text"].present?
   end
 
   # One comment in that look. The internal comments of the valuation stand in the
@@ -83,6 +92,8 @@ module CommentsHelper
     return page_path(commentable.projekt.page.slug, projekt_phase_id: commentable.id, anchor: "filter-subnav") if commentable.is_a?(ProjektPhase)
     # The comments below the list of projects hang on a project nobody can open.
     return projekts_path(anchor: "comments") if commentable.is_a?(Projekt) && commentable.special?
+    # A commented passage: the text on its project page, the passage opened.
+    return dt_legislation_passage_path(commentable) if commentable.is_a?(Legislation::Annotation)
 
     polymorphic_path(commentable)
   end

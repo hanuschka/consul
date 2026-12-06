@@ -10,6 +10,11 @@ class Users::NewPublicActivityComponent < ApplicationComponent
     user.public_activity || authorized_current_user?
   end
 
+  # Kept to the person, open only through staff rights: the user view shows what others see.
+  def staff_only_access?
+    !user.public_activity && current_user != user && authorized_current_user?
+  end
+
   def current_filter
     if valid_filters.include?(params[:filter])
       params[:filter]

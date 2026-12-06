@@ -1,44 +1,5 @@
-<div class="new-public-activity">
-  <% if valid_access? %>
-    <% if valid_filters.any? %>
-      <%= render Resources::List::BaseComponent.new(
-        title: title,
-        empty_text: (comments? ? nil : t("empty_list_text"))
-      ) do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.user_page",
-          filters: valid_filters,
-          current_filter: current_filter,
-          param: "filter",
-          remote_url: remote_url,
-          hide_view_mode_button: comments?
-        ) %>
-
-        <% if comments? %>
-          <div class="no-ul-style resources-list--body js-resources-list--body">
-            <%= render Comments::UserCommentsComponent.new(comments: resources) %>
-          </div>
-        <% elsif resources.present? %>
-          <% c.with_items do %>
-            <% resources.each do |resource| %>
-              <%= render helpers.resources_list_item_component(resource) %>
-            <% end %>
-          <% end %>
-        <% end %>
-      <% end %>
-      <% unless current_filter == "follows" %>
-        <%= helpers.paginate resources, remote: true, params: { action: "refresh_activities", filter: current_filter } %>
-      <% end %>
-    <% else %>
-      <%# Not a .js-resources-list: nothing here is exchanged without a page load. %>
-      <div class="resources-list">
-        <h2 class="resources-list--title"><%= title %></h2>
-        <div class="resources-list--body">
-          <%= render Resources::List::EmptyComponent.new(kind: empty_kind, filtered: false) %>
-        </div>
-      </div>
-    <% end %>
-  <% else %>
+<%# The list of what the person did, or the card that says it is kept to the person. %>
+<% private_card = capture do %>
     <%# Kept to the person (decided 05.12.2026): the calm card of an empty list, no warning. %>
     <div class="resources-list">
       <h2 class="resources-list--title"><%= title %></h2>
@@ -50,5 +11,57 @@
         ) %>
       </div>
     </div>
+<% end %>
+
+<div class="new-public-activity">
+  <% if valid_access? %>
+    <% activity = capture do %>
+      <% if valid_filters.any? %>
+        <%= render Resources::List::BaseComponent.new(
+          title: title,
+          empty_text: (comments? ? nil : t("empty_list_text"))
+        ) do |c| %>
+          <% c.with_toolbar(
+            i18n_namespace: "custom.user_page",
+            filters: valid_filters,
+            current_filter: current_filter,
+            param: "filter",
+            remote_url: remote_url,
+            hide_view_mode_button: comments?
+          ) %>
+
+          <% if comments? %>
+            <div class="no-ul-style resources-list--body js-resources-list--body">
+              <%= render Comments::UserCommentsComponent.new(comments: resources) %>
+            </div>
+          <% elsif resources.present? %>
+            <% c.with_items do %>
+              <% resources.each do |resource| %>
+                <%= render helpers.resources_list_item_component(resource) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% unless current_filter == "follows" %>
+          <%= helpers.paginate resources, remote: true, params: { action: "refresh_activities", filter: current_filter } %>
+        <% end %>
+      <% else %>
+        <%# Not a .js-resources-list: nothing here is exchanged without a page load. %>
+        <div class="resources-list">
+          <h2 class="resources-list--title"><%= title %></h2>
+          <div class="resources-list--body">
+            <%= render Resources::List::EmptyComponent.new(kind: empty_kind, filtered: false) %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+    <% if staff_only_access? %>
+      <div class="js-studio-hide-on-preview"><%= activity %></div>
+      <div class="js-studio-show-on-preview"><%= private_card %></div>
+    <% else %>
+      <%= activity %>
+    <% end %>
+  <% else %>
+    <%= private_card %>
   <% end %>
 </div>

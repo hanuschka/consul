@@ -30,8 +30,11 @@
       return App.PhaseTabs.bar().querySelector(".js-phases-list");
     },
 
+    // The tabs shown: the user view of the admin bar hides some.
     tabs: function() {
-      return Array.prototype.slice.call(App.PhaseTabs.list().querySelectorAll("[role='tab']"));
+      return Array.prototype.filter.call(App.PhaseTabs.list().querySelectorAll("[role='tab']"), function(tab) {
+        return tab.getClientRects().length > 0;
+      });
     },
 
     // Brings the bar in step with the opened phase: after the page has loaded and after every

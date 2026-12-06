@@ -5,6 +5,11 @@ class Pages::Projekts::FooterPhaseTabComponent < ApplicationComponent
   # One phase in the phase bar of a project page: sign, name and number of contributions. Time
   # and who may take part stand in the head of the opened phase. admin_controls: a manager of the
   # project gets the button that opens the menu of the phase.
+  # A visitor sees the phase in the bar (FooterPhasesComponent: active.frontend_visible).
+  def self.visible_to_visitors?(phase)
+    phase.publicly_visible? && !phase.is_a?(ProjektPhase::DebatePhase)
+  end
+
   def initialize(phase, default_projekt_phase, namespace: nil, admin_controls: false)
     @admin_controls = admin_controls
     @phase = phase
@@ -26,6 +31,7 @@ class Pages::Projekts::FooterPhaseTabComponent < ApplicationComponent
       base = "-#{phase.time_state}"
       base += " is-active" if selected?
       base += " -deactivated" unless phase.active?
+      base += " -hidden-from-visitors" unless self.class.visible_to_visitors?(phase)
       base += " -default-phase" if @default_projekt_phase == phase
 
       base

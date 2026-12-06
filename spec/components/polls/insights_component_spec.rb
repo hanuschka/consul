@@ -27,4 +27,13 @@ describe Polls::InsightsComponent, type: :component do
 
     expect(page).not_to have_css(".dt-poll-insights--link")
   end
+
+  it "marks the AI evaluation not yet public so that the user view leaves it out" do
+    allow(Ai::Settings).to receive(:ai_available?).and_return(true)
+    sign_in_as(create(:administrator).user)
+
+    render_inline(described_class.new(poll: poll, current: "vote"))
+
+    expect(page).to have_css("a[href='/polls/#{poll.id}/ai_analysis'] "                              ".dt-poll-insights--flag.-hidden-from-public.js-studio-hide-on-preview")
+  end
 end

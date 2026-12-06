@@ -150,8 +150,10 @@ describe "Public profile", type: :request do
 
       get user_path(person)
 
-      expect(activity.css(".user-comment").size).to eq(1)
-      expect(activity.at_css(".list-empty")).to be_nil
+      expect(activity.css(".js-studio-hide-on-preview .user-comment").size).to eq(1)
+      expect(activity.css(".js-studio-hide-on-preview .list-empty")).to be_empty
+      # The user view of the admin bar shows the card a citizen sees instead.
+      expect(activity.css(".js-studio-show-on-preview .list-empty")).not_to be_empty
     end
 
     it "shows a comment as a tile with its day, its words and a link to the entry at the comment" do

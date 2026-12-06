@@ -36,6 +36,15 @@ class Pages::Projekts::FooterPhasesComponent < ApplicationComponent
       phase.id == params[:projekt_phase_id].to_i
     end
 
+    # The user view of the admin bar leaves out what visitors do not see.
+    def hidden_from_visitors?(phases)
+      Array(phases).none? { |phase| Pages::Projekts::FooterPhaseTabComponent.visible_to_visitors?(phase) }
+    end
+
+    def visitor_count
+      @visitor_count ||= projekt_phases.count { |phase| Pages::Projekts::FooterPhaseTabComponent.visible_to_visitors?(phase) }
+    end
+
     def phase_page_path(phase)
       page_path(projekt.page.slug, projekt_phase_id: phase.id, anchor: "projekt-footer")
     end

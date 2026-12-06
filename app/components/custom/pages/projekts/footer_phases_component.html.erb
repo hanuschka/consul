@@ -35,17 +35,31 @@
   <% end %>
 
   <div class="phase-tabs--all js-phase-tabs-all" hidden>
-    <button type="button" class="phase-tabs--all-button js-phase-tabs-all-button" aria-expanded="false" aria-controls="phase-tabs-panel" aria-label="<%= t('custom.projekt_phases.tabs.all_label', count: projekt_phases.size) %>">
-      <%= t("custom.projekt_phases.tabs.all", count: projekt_phases.size) %>
-      <i class="fas fa-chevron-down" aria-hidden="true"></i>
-    </button>
+    <% if visitor_count == projekt_phases.size %>
+      <button type="button" class="phase-tabs--all-button js-phase-tabs-all-button" aria-expanded="false" aria-controls="phase-tabs-panel" aria-label="<%= t('custom.projekt_phases.tabs.all_label', count: projekt_phases.size) %>">
+        <%= t("custom.projekt_phases.tabs.all", count: projekt_phases.size) %>
+        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+      </button>
+    <% else %>
+      <%# The user view counts only what visitors see. %>
+      <button type="button" class="phase-tabs--all-button js-phase-tabs-all-button" aria-expanded="false" aria-controls="phase-tabs-panel">
+        <% [[projekt_phases.size, "js-studio-hide-on-preview"], [visitor_count, "js-studio-show-on-preview"]].each do |count, view_class| %>
+          <span class="<%= view_class %>">
+            <span aria-hidden="true"><%= t("custom.projekt_phases.tabs.all", count: count) %></span>
+            <span class="show-for-sr"><%= t("custom.projekt_phases.tabs.all_label", count: count) %></span>
+          </span>
+        <% end %>
+        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+      </button>
+    <% end %>
 
     <div id="phase-tabs-panel" class="phase-tabs--panel js-phase-tabs-panel" hidden>
       <% phase_groups.each do |state, phases| %>
-        <p class="phase-tabs--group" id="phase-tabs-group-<%= state %>"><%= t("custom.projekt_phases.tabs.groups.#{state}") %></p>
-        <ul class="phase-tabs--group-list" aria-labelledby="phase-tabs-group-<%= state %>">
+        <% group_class = "-hidden-from-visitors" if hidden_from_visitors?(phases) %>
+        <p class="phase-tabs--group <%= group_class %>" id="phase-tabs-group-<%= state %>"><%= t("custom.projekt_phases.tabs.groups.#{state}") %></p>
+        <ul class="phase-tabs--group-list <%= group_class %>" aria-labelledby="phase-tabs-group-<%= state %>">
           <% phases.each do |phase| %>
-            <li>
+            <li class="<%= "-hidden-from-visitors" if hidden_from_visitors?(phase) %>">
               <%= link_to phase_page_path(phase),
                     class: "phase-tabs--panel-link js-phase-tabs-panel-link",
                     data: { projekt_phase_id: phase.id },

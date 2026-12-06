@@ -50,10 +50,12 @@ class ResourcePage::AsideComponent < ApplicationComponent
   # author:        false where the page names nobody, although the entry has an author
   # own_title:     the heading of the author's card where "Ihr Beitrag" does not fit
   # conditions:    false where the page says elsewhere who may take part (the poll page)
+  # own_staff_only: only staff rights show the author's card, so the user view hides it
   def initialize(resource:, date: nil, support_title: nil, share: nil, community: false,
                  video_link: false, documents: false, follow: false, report: false, author: true,
-                 own_title: nil, conditions: true)
+                 own_title: nil, conditions: true, own_staff_only: false)
     @own_title = own_title
+    @own_staff_only = own_staff_only
     @conditions = conditions
     @resource = resource
     @date = date

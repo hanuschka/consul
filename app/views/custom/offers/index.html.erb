@@ -26,7 +26,8 @@
     <% if can?(:create, Offer.new) %>
       <% toolbar.with_action do %>
         <%= link_to t("custom.offers.add_offer"), new_offer_path,
-          class: "button -orange", data: { turbolinks: false } %>
+          class: "button -orange #{"js-studio-hide-on-preview" unless citizen_can?(:create, Offer.new)}",
+          data: { turbolinks: false } %>
       <% end %>
     <% end %>
   <% end %>
@@ -44,7 +45,8 @@
           <% if can?(:create, Offer.new) %>
             <% c.with_empty_action do %>
               <%= link_to t("custom.offers.add_offer"), new_offer_path,
-                class: "button -orange", data: { turbolinks: false } %>
+                class: "button -orange #{"js-studio-hide-on-preview" unless citizen_can?(:create, Offer.new)}",
+                data: { turbolinks: false } %>
             <% end %>
           <% end %>
 

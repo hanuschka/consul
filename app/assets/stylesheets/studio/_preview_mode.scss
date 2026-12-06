@@ -12,6 +12,32 @@ body.-preview-mode {
     pointer-events: none;
   }
 
+  // A project without a banner image: citizens see no image area, only its manager the
+  // placeholder to upload one.
+  .custom-page--banner-image:has(.resource-image--missing-image-placeholder) {
+    display: none !important;
+  }
+
+  // Pages of a poll that are not yet public, and the list once only the page shown is left
+  // (marked by PreviewMode/base.js: a :has() inside a :has() is not allowed).
+  .dt-poll-insights--links > li:has(.dt-poll-insights--flag.-hidden-from-public),
+  .dt-poll-insights.-preview-only-current .dt-poll-insights--links,
+  .dt-poll-insights.-preview-empty {
+    display: none !important;
+  }
+
+  // Phases visitors do not see (switched off, not visible in the frontend, a debate phase),
+  // in the bar and in the list of all phases.
+  .js-phase-tabs .js-projekt-phase-tab.-hidden-from-visitors,
+  .phase-tabs--panel .-hidden-from-visitors {
+    display: none !important;
+  }
+
+  // The filter of the officers of the Mängelmelder is a tool of the administration.
+  .filter-box--group:has(#sidebar_radio_filter_dr_officer) {
+    display: none !important;
+  }
+
   .custom-content-block-wrapper.-code-edit-mode {
     .custom-content-block {
       display: block !important;
@@ -31,6 +57,11 @@ body.-preview-mode {
       display: none !important;
     }
   }
+}
+
+// What the user view shows in place of what only staff rights open (a private profile).
+body:not(.-preview-mode) .js-studio-show-on-preview {
+  display: none !important;
 }
 
 .custom-page.-preview-mode {

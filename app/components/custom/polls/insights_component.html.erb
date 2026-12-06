@@ -26,7 +26,7 @@
                 <span class="dt-poll-insights--flag <%= "-hidden-from-public js-studio-hide-on-preview" if link.hidden %>"
                       data-visibility-group="<%= link.group %>"><%= t("custom.polls.detail.insights.not_public") %></span>
               <% elsif link.hidden %>
-                <span class="dt-poll-insights--flag"><%= t("custom.polls.detail.insights.not_public") %></span>
+                <span class="dt-poll-insights--flag -hidden-from-public js-studio-hide-on-preview"><%= t("custom.polls.detail.insights.not_public") %></span>
               <% end %>
             </span>
             <% unless current?(link) %>

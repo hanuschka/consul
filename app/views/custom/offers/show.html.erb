@@ -87,7 +87,8 @@
     <%= auto_link_already_sanitized_html(wysiwyg(@offer.short_description)) %>
   <% end %>
 
-  <% detail.with_aside(resource: @offer, author: false, own_title: t("custom.offers.show.own_title")) do |aside| %>
+  <% detail.with_aside(resource: @offer, author: false, own_title: t("custom.offers.show.own_title"),
+                         own_staff_only: !citizen_can?(:update, @offer)) do |aside| %>
     <% aside.with_cards do %>
       <%= render Sidebar::ContactPersonComponent.new(
             name: @offer.contact_name.presence || provider_name,

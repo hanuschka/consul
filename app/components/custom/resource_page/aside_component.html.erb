@@ -107,7 +107,8 @@
 
   <%# What the author may do with the entry follows what everybody sees and may open. %>
   <% if own_links? %>
-    <%= render ResourcePage::CardComponent.new(title: own_heading, html_class: "dt-detail-own",
+    <%= render ResourcePage::CardComponent.new(title: own_heading,
+                                               html_class: "dt-detail-own #{"js-studio-hide-on-preview" if @own_staff_only}",
                                                items: own_links) do |card| %>
       <%# capture only keeps strings, so the slot is handed over as its HTML. %>
       <% card.with_note { own_note.to_s } if own_note? %>

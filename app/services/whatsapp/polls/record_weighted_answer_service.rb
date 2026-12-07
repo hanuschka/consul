@@ -33,8 +33,7 @@ class Whatsapp::Polls::RecordWeightedAnswerService < ApplicationService
     return false if !weighted?
     return false if !votable?
     return refuse_over_maximum if !room_for_this_weight?
-
-    record!
+    return refuse_over_maximum if !record!
     settle_question!
 
     advance
@@ -97,6 +96,9 @@ class Whatsapp::Polls::RecordWeightedAnswerService < ApplicationService
       answer.answer_weight = @weight
 
       answer.save_and_record_voter_participation
+      true
+    rescue ActiveRecord::RecordInvalid
+      false
     end
 
     # The question stops being the one the citizen is working through when every

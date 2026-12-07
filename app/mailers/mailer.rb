@@ -46,18 +46,6 @@ class Mailer < ApplicationMailer
     end
   end
 
-  def email_verification(user, recipient, token, document_type, document_number)
-    @user = user
-    @email_to = recipient
-    @token = token
-    @document_type = document_type
-    @document_number = document_number
-
-    with_user(user) do
-      mail(to: @email_to, subject: t("mailers.email_verification.subject"))
-    end
-  end
-
   def direct_message_for_receiver(direct_message)
     @direct_message = direct_message
     @receiver = @direct_message.receiver
@@ -389,14 +377,13 @@ class Mailer < ApplicationMailer
     end
   end
 
-  def file_ready(user, file_name, file_path)
+  def file_ready(user, file_name, file_content)
     @email_to = user.email
     @user = user
     @file_name = file_name
-    @file_path = Rails.root.join(file_path)
 
     with_user(@user) do
-      attachments[@file_name] = File.read(@file_path)
+      attachments[@file_name] = file_content
       mail_with_custom_template(nil, {
         "username" => @user.username,
         "recipient_greeting" => @user.recipient_greeting,

@@ -52,11 +52,36 @@ let(:existing_formular) { Formular.create!(projekt_phase_id: existing_formular_p
       consumes 'application/json'
       produces 'application/json'
       security [bearer_auth: []]
-      description "Create the formular (form) for a FormularPhase. Each phase holds a single formular; its fields are managed separately. No request body attributes are required. #{ApiAccessRequirements::ADMIN_REQUIRED}"
+      description "Create the formular (form) for a FormularPhase. Each phase holds a single formular, which the phase creates itself; if it already has one, that formular is returned with status 200 instead of adding a second. Its fields are managed separately. No request body attributes are required. #{ApiAccessRequirements::ADMIN_REQUIRED}"
 
-      response '201', 'formular created' do
+      response '200', 'the phase already has a formular, which is returned' do
         let(:projekt) { Projekt.create!(name: 'Projekt') }
         let(:formular_phase) { projekt.projekt_phases.create!(type: 'ProjektPhase::FormularPhase', active: true) }
+        let(:projekt_phase_id) { formular_phase.id }
+
+        schema type: :object,
+               properties: {
+                 data: {
+                   type: :object,
+                   properties: {
+                     formular: { '$ref' => '#/components/schemas/Formular' }
+                   },
+                   required: ['formular']
+                 }
+               },
+               required: ['data']
+
+        run_test! do |response|
+          expect(JSON.parse(response.body).dig('data', 'formular', 'id')).to eq formular_phase.reload.formular.id
+          expect(Formular.where(projekt_phase_id: formular_phase.id).count).to eq 1
+        end
+      end
+
+      response '201', 'formular created for a phase without one' do
+        let(:projekt) { Projekt.create!(name: 'Projekt') }
+        let(:formular_phase) do
+          projekt.projekt_phases.create!(type: 'ProjektPhase::FormularPhase', active: true).tap { |phase| phase.reload.formular.destroy! }
+        end
         let(:projekt_phase_id) { formular_phase.id }
 
         schema type: :object,
@@ -76,7 +101,9 @@ let(:existing_formular) { Formular.create!(projekt_phase_id: existing_formular_p
 
       response '422', 'invalid request' do
         let(:projekt) { Projekt.create!(name: 'Projekt') }
-        let(:formular_phase) { projekt.projekt_phases.create!(type: 'ProjektPhase::FormularPhase', active: true) }
+        let(:formular_phase) do
+          projekt.projekt_phases.create!(type: 'ProjektPhase::FormularPhase', active: true).tap { |phase| phase.reload.formular.destroy! }
+        end
         let(:projekt_phase_id) { formular_phase.id }
 
         before do

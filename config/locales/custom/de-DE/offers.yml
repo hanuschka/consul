@@ -29,10 +29,18 @@ de:
           title_desc: Titel (Z–A)
           created_at: Neueste zuerst
           updated_at: Zuletzt aktualisiert
+        table:
+          caption: Liste der Angebote
+          region_label: Liste der Angebote, horizontal scrollbar
+          columns:
+            title: Angebot
+            location_type: Ort
         overview_map:
           region_label: Karte der Angebote
           close_popup: Popup schließen
           note: Die Karte zeigt die Angebote mit Ortsangabe. Alle Angebote sind auch in der Liste unter der Karte aufgeführt.
+          show: Karte einblenden
+          hide: Karte ausblenden
       show:
         back: Zurück zur Übersicht
         edit: Bearbeiten

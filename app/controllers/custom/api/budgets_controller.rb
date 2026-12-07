@@ -38,6 +38,13 @@ class Api::BudgetsController < Api::BaseController
   def create
     check_admin_access!
     find_projekt_phase if @projekt_phase.blank?
+
+    if @projekt_phase.budget.present?
+      render json: { error: { messages: ["This projekt phase already has a budget (id #{@projekt_phase.budget.id}). Change it with PATCH /api/budgets/#{@projekt_phase.budget.id}."] } },
+             status: 422
+      return
+    end
+
     budget = @projekt_phase.build_budget(budget_attributes)
     translations = assign_requested_translations(budget, :budget, TRANSLATED_ATTRIBUTES)
 

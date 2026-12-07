@@ -7,7 +7,7 @@
   <%= link_to tab_url,
     role: "tab",
     aria: { selected: phase.id == params[:projekt_phase_id] },
-    onclick: "$('#footer-content').addClass('show-loader');",
+    onclick: "var footer = $('#footer-content'); footer.css('min-height', footer.outerHeight()); footer.addClass('show-loader');",
     class: "projekt-footer-phase-link js-remote-link-push-state",
     data: {
       remote: true,
@@ -19,12 +19,17 @@
     </h2>
 
     <div class='tab-info-summary'>
+      <% event_tab_date = phase.tab_date if phase.is_a?(ProjektPhase::EventPhase) %>
       <% if phase.is_a?(ProjektPhase::MilestonePhase) && phase.milestones.any?  %>
         <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.milestones.last.publication_date.to_date) %></span>
       <% elsif phase.is_a?(ProjektPhase::ProjektNotificationPhase) && phase.projekt_notifications.any? %>
         <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_notifications.last.updated_at.to_date) %></span>
-      <% elsif phase.is_a?(ProjektPhase::EventPhase) && phase.projekt_events.sort_by_incoming.any? %>
-        <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_events.sort_by_incoming.first.datetime.to_date) %></span>
+      <% elsif phase.is_a?(ProjektPhase::EventPhase) && event_tab_date.present? %>
+        <% if event_tab_date < Date.current %>
+          <span class="time-icon"><%= t("custom.shared.dates.ends_on", date: l(event_tab_date, format: :long)) %></span>
+        <% else %>
+          <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(event_tab_date) %></span>
+        <% end %>
       <% elsif phase.is_a?(ProjektPhase::LivestreamPhase) && phase.projekt_livestreams.any? %>
         <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_livestreams.order(starts_at: :desc).first.starts_at&.to_date) %></span>
       <% elsif phase.is_a?(ProjektPhase::BudgetPhase) && phase.budget.present? %>

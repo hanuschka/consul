@@ -95,6 +95,7 @@ class Users::SmsSessionsController < ApplicationController
           end
         end
       else
+        session.delete(:sms_sign_in_projekt_phase_id)
         sign_in(:user, user)
         respond_to do |format|
           format.html { redirect_to after_sign_in_path_for(user), notice: t("devise.sessions.signed_in") }
@@ -109,7 +110,11 @@ class Users::SmsSessionsController < ApplicationController
     end
 
     def ensure_sms_login_enabled
-      raise ActionController::RoutingError, "Not Found" unless Setting["extended_feature.general.sms_login"].present?
+      session[:sms_sign_in_projekt_phase_id] = params[:projekt_phase_id] if params[:projekt_phase_id].present?
+      projekt_phase = ProjektPhase.find_by(id: session[:sms_sign_in_projekt_phase_id])
+      return if projekt_phase&.feature?("general.sms_login") && projekt_phase.user_status != "verified"
+
+      raise ActionController::RoutingError, "Not Found"
     end
 
     def redirect_signed_in_user

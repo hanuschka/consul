@@ -18,8 +18,11 @@
   //   caption              one line right below the title
   //   meta                 { icon, label, text }: a line with a Font Awesome
   //                        icon; the label is read out by screen readers only
+  //   text                 a short text below the meta line
   //   tagsHtml             chips below the text, already escaped by the caller
   //   moreLabel            text of the button at the bottom
+  //   footerHtml           controls at the bottom instead of the button,
+  //                        already escaped by the caller
   // Every text of a card is escaped here.
   App.MapPopupCard = {
     WIDTH: WIDTH,
@@ -39,8 +42,9 @@
 
       if (card.image && card.image.url) {
         // The image is decorative next to the title.
-        html += "<span class=\"resource-map-popup-image-wrap\">" +
+        html += "<span class=\"resource-map-popup-image-wrap" + (card.image.coverVideo ? " -cover-video" : "") + "\">" +
           "<img class=\"map-popup-card--image\" src=\"" + escape(card.image.url) + "\" alt=\"\">" +
+          (card.image.coverVideo ? "<span class=\"cover-video-play-icon\" aria-hidden=\"true\"><i class=\"fas fa-play\"></i></span>" : "") +
           (card.image.aiLabelHtml || "") +
           (card.image.creditHtml || "") +
           "</span>";
@@ -75,11 +79,17 @@
           "</div>";
       }
 
+      if (card.text) {
+        html += "<div class=\"map-popup-card--text\">" + escape(card.text) + "</div>";
+      }
+
       // Looks like the button of a list tile; the link itself is the title.
       if (card.url && card.moreLabel) {
         html += "<div class=\"map-popup-card--footer\" aria-hidden=\"true\">" +
           "<span class=\"map-popup-card--more\">" + escape(card.moreLabel) + "</span>" +
           "</div>";
+      } else if (card.footerHtml) {
+        html += "<div class=\"map-popup-card--footer\">" + card.footerHtml + "</div>";
       }
 
       return html + "</div>";

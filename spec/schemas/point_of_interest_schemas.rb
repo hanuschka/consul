@@ -64,8 +64,14 @@ module Schemas
       type: :object,
       properties: {
         id: { type: :integer, description: 'Unique identifier for the point of interest pin', example: 1 },
-        description: { type: :string, nullable: true, description: 'Description in the current language', example: 'Main public library with reading rooms' },
-        translations: Schemas::Miscellaneous.translations_schema(%w[description]),
+        title: { type: :string, nullable: true, description: 'Title in the current language, shown in bold in the popup. Without a title the popup shows the category name.', example: 'Ernst Abbe library' },
+        description: { type: :string, nullable: true, description: 'Description in the current language. For a pin set by a citizen this is their short text (at most 150 characters).', example: 'Main public library with reading rooms' },
+        address: { type: :string, nullable: true, description: 'Address shown in the popup. Display only, the position comes from map_location.', example: 'Engelplatz 2, 07743 Jena' },
+        created_by_staff: { type: :boolean, description: 'True when the pin was set by the administration (via /adm or the API), false when a citizen set it. Read-only.', example: true },
+        rating_up: { type: :integer, description: "Number of thumbs up. Read-only.", example: 3 },
+        rating_down: { type: :integer, nullable: true, description: "Number of thumbs down; null while the phase offers thumbs up only. Read-only.", example: 1 },
+        image: { '$ref' => '#/components/schemas/ImageResponse' },
+        translations: Schemas::Miscellaneous.translations_schema(%w[title description]),
         projekt_point_of_interest_category_id: { type: :integer, nullable: true, description: 'ID of the point of interest category', example: 5 },
         projekt_phase_id: { type: :integer, description: 'ID of the projekt phase this pin belongs to', example: 12 },
         **Schemas::Miscellaneous::EXTERNAL_REFERENCE_PROPERTIES,
@@ -103,8 +109,11 @@ module Schemas
         projekt_point_of_interest_pin: {
           type: :object,
           properties: {
-            description: { type: :string, description: 'Description in the current language' },
-            translations: Schemas::Miscellaneous.translations_schema(%w[description]),
+            title: { type: :string, description: 'Title in the current language' },
+            description: { type: :string, description: 'Description in the current language. Not limited for pins set via the API.' },
+            address: { type: :string, description: 'Address shown in the popup (display only)' },
+            translations: Schemas::Miscellaneous.translations_schema(%w[title description]),
+            image_attributes: { '$ref' => '#/components/schemas/ImageAttributesApi' },
             projekt_point_of_interest_category_id: { type: :integer, description: 'ID of a category of the same phase' },
             **PIN_EXTERNAL_REFERENCE_WRITE_PROPERTIES,
             map_location_attributes: { '$ref' => '#/components/schemas/MapLocationWriteParams' }

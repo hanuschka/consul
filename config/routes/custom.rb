@@ -100,6 +100,8 @@ get "users", to: "users#index"
 resources :projekt_point_of_interest_pins, only: [:new, :create] do
   member do
     get :json_data
+    post :rating, action: :rate
+    delete :rating, action: :unrate
   end
 end
 

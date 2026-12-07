@@ -1,0 +1,22 @@
+<tr id="<%= dom_id(prompt) %>" class="kern-table__row">
+  <th scope="row" class="kern-table__header"><%= prompt.name %></th>
+  <td class="kern-table__cell"><%= truncate(prompt.body.squish, length: 140) %></td>
+  <td class="kern-table__cell"><%= prompt.user ? (prompt.user.name.presence || prompt.user.email) : t("adm.projekts.imports.prompts.index.unknown_author") %></td>
+  <td class="kern-table__cell"><%= l(prompt.updated_at, format: :short) %></td>
+  <td class="kern-table__cell">
+    <%= render Kern::Table::ActionsComponent.new do |actions| %>
+      <% actions.with_action(
+            label: t("adm.projekts.imports.prompts.index.table.edit"),
+            url: edit_adm_projekts_imports_prompt_path(prompt)
+          ) %>
+      <% actions.with_action(
+            label: t("adm.projekts.imports.prompts.index.table.delete"),
+            url: adm_projekts_imports_prompt_path(prompt),
+            data: {
+              turbo_method: :delete,
+              turbo_confirm: t("adm.projekts.imports.prompts.index.table.delete_confirm", name: prompt.name)
+            }
+          ) %>
+    <% end %>
+  </td>
+</tr>

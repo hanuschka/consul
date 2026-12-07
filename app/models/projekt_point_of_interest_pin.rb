@@ -1,9 +1,19 @@
 class ProjektPointOfInterestPin < ApplicationRecord
   include Mappable
   include MarkedAreasValidation
+  include Imageable
 
-  translates :description, touch: true
+  # Citizens describe their pin in a short text, staff without a limit.
+  SHORT_TEXT_MAX_LENGTH = 150
+
+  translates :title, :description, touch: true
   include Globalizable
+
+  # Thumbs up and down, stored as votes like the supports of comments. The
+  # counts are written straight to their columns: a rating neither runs the
+  # validations of the pin nor marks it as edited.
+  acts_as_votable cacheable_strategy: :update_columns
+  RATING_VALUES = %w[up down].freeze
 
   belongs_to :projekt_phase
   belongs_to :author, class_name: "User"
@@ -18,16 +28,74 @@ class ProjektPointOfInterestPin < ApplicationRecord
   }
   scope :masterportal_linked, -> { where.not(masterportal_pin_id: nil) }
   scope :user_created, -> { where(masterportal_pin_id: nil) }
+  scope :staff_created, -> { where(created_by_staff: true) }
+  scope :citizen_created, -> { where(created_by_staff: false) }
 
   validates :author, presence: true
+  validate :validate_short_text_length, unless: :created_by_staff?
+  validate :validate_category_of_phase, if: :projekt_point_of_interest_category
   validate :validate_max_point_of_interest_pins_per_user, if: :require_user_pin_limit?
   validates :external_source, presence: true, if: :external_id?
   validates :external_id, uniqueness: { scope: [:projekt_phase_id, :external_source] }, allow_nil: true
 
+  # Extra feature properties for the GeoJSON download in /adm; the map payload
+  # stays without them.
+  def geojson_export_properties
+    {
+      "title" => title.presence,
+      "address" => address.presence,
+      "description" => description.presence,
+      "category" => projekt_point_of_interest_category&.name,
+      "created_by_staff" => created_by_staff
+    }.compact
+  end
+
+  # One rating per participant: a new one replaces the old one. Whether the
+  # participant may rate at all is the caller's question (rating_permission_problem).
+  # The lock on the pin keeps parallel requests from adding a second vote and
+  # from writing outdated counts.
+  def rate!(user, value)
+    raise ArgumentError, "unknown rating #{value.inspect}" unless value.in?(RATING_VALUES)
+    raise ArgumentError, "thumbs down is switched off" if value == "down" && projekt_phase.ratings_up_only?
+
+    with_lock { vote_by(voter: user, vote: value == "up" ? "yes" : "no") }
+  end
+
+  def withdraw_rating!(user)
+    with_lock { unvote_by(user) }
+  end
+
+  def rating_for(user)
+    return if user.blank? || user.new_record?
+
+    { true => "up", false => "down" }[votes_for.where(voter: user).pick(:vote_flag)]
+  end
+
+  # With only thumbs up offered, thumbs down already given stay stored but are
+  # neither shown nor counted.
+  def rating_counts
+    { up: cached_votes_up, down: (projekt_phase.ratings_up_only? ? nil : cached_votes_down) }
+  end
+
   private
 
+  def validate_category_of_phase
+    return if projekt_point_of_interest_category.projekt_phase_id == projekt_phase_id
+
+    errors.add(:projekt_point_of_interest_category, :inclusion)
+  end
+
+  def validate_short_text_length
+    # Browsers send a line break as CRLF but count it as one character.
+    return if description.to_s.gsub("\r\n", "\n").length <= SHORT_TEXT_MAX_LENGTH
+
+    errors.add(:description, :too_long, count: SHORT_TEXT_MAX_LENGTH)
+  end
+
+  # The limit is for citizens setting new pins; editing a pin and places set by
+  # the administration do not count against it.
   def require_user_pin_limit?
-    masterportal_pin_id.blank?
+    new_record? && !created_by_staff? && masterportal_pin_id.blank?
   end
 
   def validate_max_point_of_interest_pins_per_user

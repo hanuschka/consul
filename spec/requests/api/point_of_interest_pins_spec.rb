@@ -106,9 +106,15 @@ end
               projekt_point_of_interest_category_id: category.id,
               external_source: 'stadtportal',
               external_id: 'A-1042',
+              address: 'Engelplatz 2, 07743 Jena',
+              created_by_staff: false,
               translations: {
-                de: { description: 'Stadtbibliothek' },
-                en: { description: 'City library' }
+                de: { title: 'Ernst-Abbe-Bücherei', description: 'Stadtbibliothek' },
+                en: { title: 'Ernst Abbe library', description: 'City library' }
+              },
+              image_attributes: {
+                title: 'Lesesaal',
+                attachment: "data:image/jpeg;base64,#{Base64.strict_encode64(file_fixture('clippy.jpg').binread)}"
               },
               map_location_attributes: {
                 latitude: 52.5200,
@@ -142,6 +148,11 @@ end
           expect(pin_data['external_source']).to eq('stadtportal')
           expect(pin_data['external_id']).to eq('A-1042')
           expect(pin_data['translations']['en']['description']).to eq('City library')
+          expect(pin_data['translations']['en']['title']).to eq('Ernst Abbe library')
+          expect(pin_data['address']).to eq('Engelplatz 2, 07743 Jena')
+          expect(pin_data['created_by_staff']).to be(true)
+          expect(pin_data['image']).to be_present
+          expect(ProjektPointOfInterestPin.find(pin_data['id']).image.attachment).to be_attached
           expect(pin_data['map_location']['pin_color']).to eq('#004a83')
           expect(pin_data['map_location']['features']['features'].first['geometry']['coordinates']).to eq(polygon)
         end
@@ -328,6 +339,9 @@ end
         let(:projekt_point_of_interest_pin) do
           {
             projekt_point_of_interest_pin: {
+              title: 'Rats-Apotheke',
+              address: 'Markt 2, 07743 Jena',
+              created_by_staff: true,
               map_location_attributes: {
                 latitude: 51.5074,
                 longitude: -0.1278,
@@ -349,7 +363,13 @@ end
                },
                required: ['data']
 
-        run_test!
+        run_test! do |response|
+          pin_data = JSON.parse(response.body)['data']['pin']
+
+          expect(pin_data['title']).to eq('Rats-Apotheke')
+          expect(pin_data['address']).to eq('Markt 2, 07743 Jena')
+          expect(pin_data['created_by_staff']).to be(false)
+        end
       end
 
       response '404', 'projekt point of interest pin not found' do

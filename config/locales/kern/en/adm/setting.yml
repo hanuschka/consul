@@ -220,8 +220,6 @@ en:
         enable_google_translate_description: 'Embeds the Google Translate widget. A language icon appears in the main menu and the platform''s own language selector is dropped. Enable it for many languages, and first agree to the <a href="https://docs.google.com/forms/d/e/1FAIpQLSfAyBtxLmBe3s1m-6nkSBcs7W_8EAUmwmPTEXlSqctg1QCRBw/viewform" target="_blank" rel="noopener">terms of use</a>.'
         show_guest_login_links: Show guest login
         show_guest_login_links_description: "Lets users sign in as a guest with only a display name, no email and no password. A link appears in the footer. Guests can join phases whose minimum status is guest. Enable it for the lowest barrier to participation."
-        sms_login: "Participation with SMS code"
-        sms_login_description: "Offers signed-out visitors sign-in with a mobile number and SMS code at participation actions such as supporting, submitting or commenting. If no account exists for the number, one is created without an email address. German mobile numbers only. Requires an SMS provider to be configured on the server."
         users_overview_page: Overview of all users
         users_overview_page_description: "Enables a public overview page listing all active users who have agreed to be shown. Visitors can browse profiles and see other users' participation activity, such as submitted proposals, comments, and poll participation. It helps showcase the diversity of participants."
         enable_projekt_events_page: Events calendar
@@ -317,6 +315,12 @@ en:
       procedure_steps: Use procedure steps
       procedure_steps_description: >
         Offers the procedure steps maintained in the administration area for selection in the plan form, in the order set there. The public detail page then shows the procedure step instead of the version number; the administration area keeps showing the version number. Enable this when your plans go through a formal procedure with fixed steps, such as land-use planning procedures under the BauGB.
+      default_view: Start view of the plan list
+      default_view_description: >
+        Sets whether the plan list and its archive open as a list or as cards on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the cards if your plans are best presented through images and short descriptions.
+      default_view_options:
+        list: List
+        tiles: Cards
     offers:
       feature_name: Name of the module
       feature_name_description: >
@@ -324,6 +328,15 @@ en:
       images: Images for offers
       images_description: >
         Sets whether providers can add an image to their offers. When the setting is active, the form shows the image field, and the overview and the detail page show the image or a placeholder area. Switch the setting off if offers should be shown without images.
+      map_collapsed: Collapse the map of the offers overview by default
+      map_collapsed_description: >
+        Sets whether the map above the overview of offers is collapsed on a first visit. Visitors can show or hide the map at any time with the “Hide map” button in the top right corner of the map, and their browser remembers that choice for later visits. While the setting is off, the map is visible on a first visit.
+      default_view: Start view of the offers overview
+      default_view_description: >
+        Sets whether the offers overview opens as a list or as cards on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the list if your offers are mainly found by title and key facts.
+      default_view_options:
+        list: List
+        tiles: Cards
       reminder_interval: Provider reminder
       reminder_interval_description: >
         Sets how often providers are asked by e-mail to check that their offers are up to date. The e-mail lists all of the provider's offers with a direct link to edit each one. Choose an interval that matches how often the offers change, for example quarterly.
@@ -437,7 +450,7 @@ en:
         Enables the deficiency reporter, through which citizens can report damage, pollution, or other deficiencies in public space. Reports are captured with location, category, and description, and can be processed and responded to by officers.
       ideas: Ideas platform
       ideas_description: >
-        Enables the ideas platform, on which citizens can submit ideas and suggestions for urban development. Ideas can be rated and commented on by other users. The module is suitable for open idea collection without a formal voting process.
+        Enables the public ideas platform, where citizens submit and support ideas. The frontend shows the overview with map, the detail pages and the form "Start a new idea". Enable it once team, categories and responsibilities are set up in idea management.
 
     adm:
       offers:

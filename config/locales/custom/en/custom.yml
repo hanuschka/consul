@@ -123,6 +123,8 @@ en:
       too_many: "At most %{count} documents can be attached to the official response."
       too_large: "Attached documents may be at most %{size} MB."
       wrong_type: "Only these file types are allowed: %{types}."
+  poll_answers:
+    max_votes_exceeded: "You have already cast the maximum number of votes for this question."
   custom:
     polls:
       questions:

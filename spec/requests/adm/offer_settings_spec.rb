@@ -43,6 +43,27 @@ describe "Angebote settings in /adm", type: :request do
     expect(Setting.defaults[:"offers.feature_name"]).to be_nil
   end
 
+  it "shows the switch for the collapsed map, which is off by default" do
+    login_as(admin)
+
+    get adm_offers_settings_path
+
+    expect(response.body).to include(I18n.t("setting.offers.map_collapsed"))
+    expect(Setting.defaults).to have_key(:"offers.map_collapsed")
+    expect(Setting.defaults[:"offers.map_collapsed"]).to be_nil
+  end
+
+  it "shows the select for the start view, which is the cards by default" do
+    login_as(admin)
+
+    get adm_offers_settings_path
+
+    expect(response.body).to include(I18n.t("setting.offers.default_view"))
+    expect(response.body).to include(I18n.t("setting.offers.default_view_options.list"))
+    expect(response.body).to include(I18n.t("setting.offers.default_view_options.tiles"))
+    expect(Setting.defaults[:"offers.default_view"]).to eq "tiles"
+  end
+
   it "turns any other user away" do
     login_as(user)
 
@@ -126,6 +147,12 @@ describe "Angebote settings in /adm", type: :request do
       update_setting("offers.reminder_interval", "select", "quarterly")
 
       expect(Setting["offers.reminder_interval"]).to eq "quarterly"
+    end
+
+    it "changes the start view to the list" do
+      update_setting("offers.default_view", "select", "list")
+
+      expect(Setting["offers.default_view"]).to eq "list"
     end
 
     it "switches the images off" do

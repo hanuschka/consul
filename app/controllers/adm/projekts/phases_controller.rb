@@ -725,7 +725,7 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def projekt_point_of_interest_categories
     authorize_phase(:update?)
-    @categories = @projekt_phase.projekt_point_of_interest_categories.manual.ordered
+    @categories = @projekt_phase.projekt_point_of_interest_categories.manual.ordered.with_attached_icon_image
     @masterportal_collections = @projekt_phase.masterportal_collections.ordered
     enqueue_collection_taxonomy_sync
 

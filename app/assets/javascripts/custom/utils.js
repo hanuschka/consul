@@ -81,6 +81,42 @@ App.Utils = {
     return canvas.toDataURL("image/png");
   },
 
+  // An uploaded category icon as an image for 3D maps, loaded once per URL.
+  // ES-module twin: iconMarkerImage in app/javascript/lib/map_adapters/map_utils.js.
+  getVirtualcityIconMarker(iconUrl) {
+    App.Utils.virtualcityIconMarkers = App.Utils.virtualcityIconMarkers || {};
+
+    if (!App.Utils.virtualcityIconMarkers[iconUrl]) {
+      App.Utils.virtualcityIconMarkers[iconUrl] = new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(App.Utils.rasterizeIconMarker(image));
+        image.onerror = reject;
+        image.src = iconUrl;
+      });
+    }
+
+    return App.Utils.virtualcityIconMarkers[iconUrl];
+  },
+
+  rasterizeIconMarker(image) {
+    const size = 36;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+
+    const naturalWidth = image.naturalWidth || size;
+    const naturalHeight = image.naturalHeight || size;
+    const scale = Math.min(size / naturalWidth, size / naturalHeight);
+    const drawWidth = naturalWidth * scale;
+    const drawHeight = naturalHeight * scale;
+
+    canvas
+      .getContext("2d")
+      .drawImage(image, (size - drawWidth) / 2, (size - drawHeight) / 2, drawWidth, drawHeight);
+
+    return canvas.toDataURL("image/png");
+  },
+
   hexToRgba(hex, alpha) {
     hex = hex.replace('#', '');
 

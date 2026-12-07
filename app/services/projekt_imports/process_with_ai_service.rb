@@ -1,15 +1,16 @@
 class ProjektImports::ProcessWithAiService < ApplicationService
   MAX_INPUT_CHARS = 200_000
 
-  attr_reader :text, :additional_user_instructions, :source_images, :source_label,
-    :recent_opening_template_ids
+  attr_reader :text, :additional_user_instructions, :platform_guidelines, :source_images,
+    :source_label, :recent_opening_template_ids
 
   def initialize(
-    text:, additional_user_instructions: nil, response_language: nil,
+    text:, additional_user_instructions: nil, platform_guidelines: nil, response_language: nil,
     source_images: [], source_label: nil, recent_opening_template_ids: []
   )
     @text = text
     @additional_user_instructions = additional_user_instructions
+    @platform_guidelines = platform_guidelines
     @response_language = response_language
     @source_images = Array(source_images)
     @source_label = source_label
@@ -26,7 +27,8 @@ class ProjektImports::ProcessWithAiService < ApplicationService
       refs: refs,
       response_language: @response_language,
       source_images: source_images,
-      additional_user_instructions: additional_user_instructions
+      additional_user_instructions: additional_user_instructions,
+      platform_guidelines: platform_guidelines
     ).call
 
     schema = ProjektImports::OutputSchemaBuilder.build(refs)

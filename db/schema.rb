@@ -2670,6 +2670,16 @@ ActiveRecord::Schema.define(version: 2026_12_04_124514) do
     t.index ["projekt_phase_id"], name: "index_projekt_events_on_projekt_phase_id"
   end
 
+  create_table "projekt_import_prompts", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "body", null: false
+    t.bigint "user_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index "lower((name)::text)", name: "index_projekt_import_prompts_on_lower_name", unique: true
+    t.index ["user_id"], name: "index_projekt_import_prompts_on_user_id"
+  end
+
   create_table "projekt_imports", force: :cascade do |t|
     t.string "status", default: "pending", null: false
     t.text "extracted_text"

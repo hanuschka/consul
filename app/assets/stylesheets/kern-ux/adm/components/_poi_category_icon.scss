@@ -1,0 +1,17 @@
+.kern-poi-category-icon--preview {
+  display: flex;
+  align-items: center;
+  gap: var(--kern-metric-space-default);
+  margin-bottom: var(--kern-metric-space-default);
+}
+
+.kern-poi-category-icon--image {
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+}
+
+.kern-poi-category-icon--image.-small {
+  width: 1.5rem;
+  height: 1.5rem;
+}

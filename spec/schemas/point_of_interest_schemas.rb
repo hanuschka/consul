@@ -31,7 +31,7 @@ module Schemas
         name: { type: :string, description: 'The name of the category', example: 'Public Services' },
         color: { type: :string, description: 'Colour of the category pins as a hex code', example: '#004a83' },
         icon: { type: :string, description: 'Font Awesome icon name of the category pins', example: 'landmark' },
-        icon_image_url: { type: :string, nullable: true, description: 'URL of the uploaded icon image that replaces the Font Awesome icon on the map (set by the Masterportal sync). Read-only.', example: 'https://example.com/rails/active_storage/blobs/icon.svg' },
+        icon_image_url: { type: :string, nullable: true, description: 'URL of the uploaded icon image that replaces the Font Awesome icon on the map (uploaded in /adm or set by the Masterportal sync). Read-only.', example: 'https://example.com/blobs/6dqcjvb6ix0kq1n9oknlr9xwd2ff' },
         position: { type: :integer, description: 'Display order among the categories of the phase (lower first)', example: 0 },
         projekt_phase_id: { type: :integer, description: 'ID of the projekt phase the category belongs to', example: 12 },
         projekt_phase: PROJEKT_PHASE_REFERENCE,

@@ -10,6 +10,7 @@ class Adm::Projekts::Imports::FromFilesController < Adm::Projekts::BaseControlle
   def new
     @projekt_import = current_user.projekt_imports.build(source_kind: "file")
     @missing_tools = ProjektImports::RequiredTools.missing
+    @saved_prompts = ::ProjektImportPrompt.ordered.select(:id, :name)
 
     @breadcrumbs = [
       { name: t("adm.projekts.home.title"), url: adm_projekts_root_path },

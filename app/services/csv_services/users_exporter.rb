@@ -34,7 +34,7 @@ module CsvServices
         user_row = [
           user.id, sanitize_for_csv(user.name), sanitize_for_csv(user.email), sanitize_for_csv(user.first_name), sanitize_for_csv(user.last_name),
           sanitize_for_csv(user.city_name), sanitize_for_csv(user.formatted_address), user.plz,
-          user.document_type, user.document_last_digits,
+          sanitize_for_csv(user.document_type), sanitize_for_csv(user.document_last_digits),
           I18n.l(user.created_at, format: "%d.%m.%Y"), last_sign_in_date_formatted(user, "%d.%m.%Y")
         ]
 

@@ -283,6 +283,9 @@ application.register("shared--confirm-dialog", SharedConfirmDialogController)
 import ProjektImportsDeleteConfirmController from "./projekt_imports/delete_confirm_controller"
 application.register("projekt-imports--delete-confirm", ProjektImportsDeleteConfirmController)
 
+import ProjektImportsSavedPromptsController from "./projekt_imports/saved_prompts_controller"
+application.register("projekt-imports--saved-prompts", ProjektImportsSavedPromptsController)
+
 import SharedImageCropperController from "./shared/image_cropper_controller"
 application.register("shared--image-cropper", SharedImageCropperController)
 

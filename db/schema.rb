@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_12_02_090000) do
+ActiveRecord::Schema.define(version: 2026_12_04_124514) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
@@ -391,6 +391,7 @@ ActiveRecord::Schema.define(version: 2026_12_02_090000) do
     t.boolean "physical", default: false
     t.integer "poll_ballot_id"
     t.boolean "conditional", default: false
+    t.index ["budget_id"], name: "index_budget_ballots_on_budget_id"
   end
 
   create_table "budget_content_blocks", id: :serial, force: :cascade do |t|
@@ -704,6 +705,17 @@ ActiveRecord::Schema.define(version: 2026_12_02_090000) do
   create_table "communities", id: :serial, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "cover_videos", force: :cascade do |t|
+    t.string "cover_videoable_type"
+    t.bigint "cover_videoable_id"
+    t.bigint "user_id"
+    t.string "status", default: "processing", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cover_videoable_type", "cover_videoable_id"], name: "index_cover_videos_on_cover_videoable"
+    t.index ["user_id"], name: "index_cover_videos_on_user_id"
   end
 
   create_table "dashboard_actions", id: :serial, force: :cascade do |t|
@@ -2656,6 +2668,16 @@ ActiveRecord::Schema.define(version: 2026_12_02_090000) do
     t.text "admin_emails"
     t.boolean "registration_enabled", default: false, null: false
     t.index ["projekt_phase_id"], name: "index_projekt_events_on_projekt_phase_id"
+  end
+
+  create_table "projekt_import_prompts", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "body", null: false
+    t.bigint "user_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index "lower((name)::text)", name: "index_projekt_import_prompts_on_lower_name", unique: true
+    t.index ["user_id"], name: "index_projekt_import_prompts_on_user_id"
   end
 
   create_table "projekt_imports", force: :cascade do |t|

@@ -196,6 +196,7 @@ namespace :adm do
         member do
           get :similar_contributions
           delete :exclude_similar_contribution
+          delete :cover_video, action: :destroy_cover_video
           patch :toggle_admin_accepted
           patch :update_official_answer
           put :hide
@@ -268,6 +269,8 @@ namespace :adm do
       resource :from_file, only: [:new, :create], controller: "from_files"
       resource :from_url, only: [:new, :create], controller: "from_urls"
       resource :from_consul_projekt, only: [:new, :create], controller: "from_consul_projekts"
+      resources :prompts, controller: "prompts"
+      resource :guidelines, only: [:update], controller: "guidelines"
     end
 
     resources :imports, only: [:index, :show, :destroy],

@@ -10,13 +10,13 @@ describe "Popup of a point-of-interest pin on the /adm map", type: :system do
   before { login_as(create(:administrator).user) }
 
   # The map starts at the centre of the default map, so the pin goes there.
-  def create_pin(**attributes)
+  def create_pin(properties: {}, **attributes)
     default_map = MapLocation.default
     latitude = (default_map.latitude || Setting["map.latitude"]).to_f
     longitude = (default_map.longitude || Setting["map.longitude"]).to_f
     geometry = { "type" => "Point", "coordinates" => [longitude, latitude] }
     point = { "type" => "FeatureCollection",
-              "features" => [{ "type" => "Feature", "properties" => {}, "geometry" => geometry }] }
+              "features" => [{ "type" => "Feature", "properties" => properties, "geometry" => geometry }] }
 
     phase.projekt_point_of_interest_pins.create!(
       { author: create(:user), projekt_point_of_interest_category: category,
@@ -39,6 +39,18 @@ describe "Popup of a point-of-interest pin on the /adm map", type: :system do
       expect(page).to have_content "Am Tresen fragen."
       expect(page).not_to have_css("img")
     end
+  end
+
+  it "names the marker with the stored category name as typed" do
+    name = %(Park <b>"Nord"</b>)
+    create_pin(title: "Bank", properties: { "feature_category_name" => name })
+
+    visit map_resources_overview_adm_projekts_phase_path(phase)
+
+    marker = find(".leaflet-marker-icon .map-icon")
+    expect(marker["aria-label"]).to eq name
+    expect(marker["title"]).to eq name
+    expect(page).not_to have_css(".leaflet-marker-icon b")
   end
 
   it "uses the category as heading for a pin without title" do

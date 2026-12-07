@@ -84,7 +84,8 @@ App.MapPopup = {
       card.image = {
         url: data.image_url,
         aiLabelHtml: data.image_ai_label_html,
-        creditHtml: data.image_credit_html
+        creditHtml: data.image_credit_html,
+        coverVideo: data.cover_video === true
       };
     }
 

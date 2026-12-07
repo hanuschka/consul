@@ -4,8 +4,7 @@ module Adm
     ALLOWED_SCREENSHOT_CONTENT_TYPES = ["image/jpeg", "image/png", "image/webp"].freeze
 
     before_action :find_map_location
-
-    skip_after_action :verify_authorized, only: :update_screenshot
+    before_action :authorize_screenshot_upload, only: :update_screenshot
 
     def update
       authorize @map_location.mappable, :update?, policy_class: policy_class_for(@map_location.mappable)
@@ -44,6 +43,14 @@ module Adm
 
     private
 
+      def authorize_screenshot_upload
+        mappable = @map_location.mappable
+
+        authorize mappable, :update?, policy_class: policy_class_for(mappable)
+      rescue Pundit::NotAuthorizedError
+        render json: { success: false }, status: :forbidden
+      end
+
       def invalid_screenshot?(uploaded)
         return true if uploaded.blank?
         return true if !uploaded.respond_to?(:size)
@@ -79,6 +86,10 @@ module Adm
           Adm::Projekts::ProjektPhasePolicy
         when Idea
           Adm::Ideas::IdeaPolicy
+        when Proposal
+          Adm::ProposalPolicy
+        when DeficiencyReport
+          Adm::DeficiencyReports::DeficiencyReportPolicy
         else
           raise ArgumentError, "No policy class defined for #{mappable.class.name}"
         end

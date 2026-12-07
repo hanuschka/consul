@@ -2625,7 +2625,9 @@ paths:
       - Budgets
       security:
       - bearer_auth: []
-      description: "Create a new participatory budget for a projekt phase. Budgets
+      description: "Create a new participatory budget for a projekt phase that has
+        none. A budget phase creates its own budget, so for such a phase this returns
+        422 and the budget is changed with PATCH /api/budgets/{id} instead. Budgets
         define spending priorities, voting mechanisms, and investment categories.
         Supports optional image attachments for budget visualization or branding.
         Supports multiple voting styles (knapsack, plurality, etc.) and currency configurations.
@@ -2650,7 +2652,7 @@ paths:
                 required:
                 - data
         '422':
-          description: invalid request
+          description: invalid request, or the projekt phase already has a budget
           content:
             application/json:
               schema:
@@ -14588,12 +14590,30 @@ paths:
       security:
       - bearer_auth: []
       description: "Create the formular (form) for a FormularPhase. Each phase holds
-        a single formular; its fields are managed separately. No request body attributes
-        are required. \n\n*Authorization: Requires `admin` access level. Requests
-        with `public_data` access level will receive `403 Forbidden`.*"
+        a single formular, which the phase creates itself; if it already has one,
+        that formular is returned with status 200 instead of adding a second. Its
+        fields are managed separately. No request body attributes are required. \n\n*Authorization:
+        Requires `admin` access level. Requests with `public_data` access level will
+        receive `403 Forbidden`.*"
       responses:
+        '200':
+          description: the phase already has a formular, which is returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      formular:
+                        "$ref": "#/components/schemas/Formular"
+                    required:
+                    - formular
+                required:
+                - data
         '201':
-          description: formular created
+          description: formular created for a phase without one
           content:
             application/json:
               schema:
@@ -21128,7 +21148,10 @@ paths:
       - Polls
       security:
       - bearer_auth: []
-      description: "Create a new poll within a voting phase. Polls enable structured
+      description: "Create the poll of a voting phase that has none. A voting phase creates its
+        own poll, so for such a phase this returns 422; get its poll with GET /api/projekt_phases/{id}/polls
+        and change it with PATCH /api/polls/{id}, and add questions with POST /api/polls/{id}/questions.
+        Polls enable structured
         voting on community decisions. Each poll must have a name and can optionally
         include summary, description, and scheduling information (starts_at and ends_at).
         \n\n*Authorization: Requires `admin` access level. Requests with `public_data`
@@ -21152,7 +21175,7 @@ paths:
                 required:
                 - data
         '422':
-          description: invalid request
+          description: invalid request, or the voting phase already has a poll
           content:
             application/json:
               schema:
@@ -32536,8 +32559,11 @@ components:
           type: integer
           example: 15
         features:
-          description: GeoJSON FeatureCollection with points, lines and polygons,
-            as an object or as a JSON string
+          description: 'GeoJSON FeatureCollection with points, lines and polygons,
+            as an object or as a JSON string. For deficiency reports, proposals, ideas,
+            budget investments and point of interest pins it is optional: without it,
+            a point at latitude and longitude is stored, which is the pin the public
+            map shows. When sent, it is used as is.'
           oneOf:
           - type: object
           - type: string

@@ -17,11 +17,13 @@ class Adm::Projekts::HomeController < Adm::Projekts::BaseController
       page_param: :activity_page
     )
 
+    projekts = Projekt.where(id: visible_projekt_ids)
+
     @stats = [
-      { value: Projekt.regular.count, label: t("adm.projekts.home.stats.total"), icon: "folder" },
-      { value: Projekt.current.count, label: t("adm.projekts.home.stats.current"), icon: "play_circle" },
-      { value: Projekt.expired.count, label: t("adm.projekts.home.stats.expired"), icon: "check_circle" },
-      { value: Projekt.not_activated.count, label: t("adm.projekts.home.stats.draft"), icon: "edit_note" }
+      { value: projekts.regular.count, label: t("adm.projekts.home.stats.total"), icon: "folder" },
+      { value: projekts.current.count, label: t("adm.projekts.home.stats.current"), icon: "play_circle" },
+      { value: projekts.expired.count, label: t("adm.projekts.home.stats.expired"), icon: "check_circle" },
+      { value: projekts.not_activated.count, label: t("adm.projekts.home.stats.draft"), icon: "edit_note" }
     ]
 
     # Two entry points side by side: an empty projekt, and an import that first

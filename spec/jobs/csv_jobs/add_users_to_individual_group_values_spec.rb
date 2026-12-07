@@ -10,17 +10,19 @@ describe CsvJobs::AddUsersToIndividualGroupValues do
   after { FileUtils.rm_f(csv_path) }
 
   def write_csv(*emails)
-    File.write(csv_path, "email\n#{emails.join("\n")}\n")
+    File.write(csv_path, "Email\n#{emails.join("\n")}\n")
   end
 
-  it "adds registered users from the file to the group value" do
+  it "adds registered users from the file to the group value and deletes the file" do
     erika = create(:user, email: "erika@example.org")
+    group_value.update!(auto_join_emails: ["erika@example.org"])
     write_csv("erika@example.org")
 
     described_class.perform_now(admin.id, group_value.id, csv_path)
 
     expect(group_value.reload.users).to eq [erika]
     expect(group_value.auto_join_emails).to be_empty
+    expect(File.exist?(csv_path)).to be false
   end
 
   it "remembers an address nobody registered with yet, so the user joins on sign-up" do
@@ -67,15 +69,20 @@ describe CsvJobs::AddUsersToIndividualGroupValues do
       .with(admin.id, group_value.id)
   end
 
-  it "still sends the mail when the file does not exist and nothing was added" do
-    expect do
-      described_class.perform_now(admin.id, group_value.id, Rails.root.join("tmp", "gibt_es_nicht.csv").to_s)
-    end.to have_enqueued_mail(Mailer, :individual_group_value_users_added)
+  it "sends no mail when the file has no email column, so nothing reads like a successful import" do
+    File.write(csv_path, "Mail\nerika@example.org\n")
 
-    expect(group_value.reload.users).to be_empty
+    expect { described_class.perform_now(admin.id, group_value.id, csv_path) }
+      .not_to have_enqueued_mail(Mailer, :individual_group_value_users_added)
+
+    expect(group_value.reload.auto_join_emails).to be_empty
   end
 
-  it "fails for an unknown group value" do
+  it "fails for an unknown group value and still deletes the file" do
+    write_csv("neu@example.org")
+
     expect { described_class.perform_now(admin.id, 0, csv_path) }.to raise_error(ActiveRecord::RecordNotFound)
+
+    expect(File.exist?(csv_path)).to be false
   end
 end

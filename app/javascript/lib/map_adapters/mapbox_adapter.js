@@ -650,9 +650,9 @@ export default class MapboxAdapter extends BaseAdapter {
 
         let marker = this.readOnlyMarkers[id]
         if (!marker) {
-          const color = this.adminEditor ? "#ff0000" :
-            feature.properties?.feature_color || feature.properties?.color || this.defaultFeatureColor
-          const iconName = feature.properties?.feature_icon_name || "circle"
+          const color = MapPopup.cssColor(this.adminEditor ? "#ff0000" :
+            feature.properties?.feature_color || feature.properties?.color || this.defaultFeatureColor) || getBrandColor()
+          const iconName = MapPopup.iconName(feature.properties?.feature_icon_name)
 
           const el = document.createElement("div")
           el.className = "map-marker"

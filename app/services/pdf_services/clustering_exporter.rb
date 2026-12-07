@@ -1,5 +1,7 @@
 module PdfServices
   class ClusteringExporter
+    include PdfServices::Fonts
+
     def initialize(projekt_phase:, clustering_data:, clustering_type:, resource_class: nil)
       @projekt_phase = projekt_phase
       @clustering_data = clustering_data
@@ -8,9 +10,8 @@ module PdfServices
     end
 
     def call
-      Prawn::Fonts::AFM.hide_m17n_warning = true
-
       Prawn::Document.new(page_size: "A4", margin: [40, 50, 40, 50]) do |pdf|
+        setup_fonts(pdf)
         render_header(pdf)
         render_metadata(pdf)
         add_separator_line(pdf)
@@ -28,7 +29,7 @@ module PdfServices
         base_title = I18n.t("custom.ai_stats.clustering_export.#{title_key}")
         projekt_name = @projekt_phase.projekt.title
 
-        pdf.text "#{base_title} - #{projekt_name}", size: 24, style: :bold
+        pdf.text "#{base_title} - #{printable(pdf, projekt_name)}", size: 24, style: :bold
         pdf.move_down 15
       end
 
@@ -38,13 +39,13 @@ module PdfServices
         pdf.fill_color "555555"
         pdf.formatted_text [
           { text: "#{I18n.t('custom.ai_stats.clustering_export.pdf_projekt')}: ", styles: [:bold], size: 11, color: "333333" },
-          { text: projekt.title, size: 11, color: "333333" }
+          { text: printable(pdf, projekt.title), size: 11, color: "333333" }
         ]
         pdf.move_down 5
 
         pdf.formatted_text [
           { text: "#{I18n.t('custom.ai_stats.clustering_export.pdf_phase')}: ", styles: [:bold], size: 11, color: "333333" },
-          { text: @projekt_phase.title, size: 11, color: "333333" }
+          { text: printable(pdf, @projekt_phase.title), size: 11, color: "333333" }
         ]
         pdf.move_down 5
 
@@ -130,7 +131,7 @@ module PdfServices
         pdf.indent(10) do
           pdf.formatted_text [
             { text: "#{index + 1}. ", size: 16, styles: [:bold], color: "1a5490" },
-            { text: category_name, size: 16, styles: [:bold], color: "1a5490" }
+            { text: printable(pdf, category_name), size: 16, styles: [:bold], color: "1a5490" }
           ]
           pdf.move_down 3
           pdf.formatted_text [
@@ -152,7 +153,7 @@ module PdfServices
 
         pdf.indent(10) do
           pdf.formatted_text [
-            { text: subcategory_name, size: 12, styles: [:bold], color: "333333" },
+            { text: printable(pdf, subcategory_name), size: 12, styles: [:bold], color: "333333" },
             { text: " (#{resource_ids.size})", size: 10, color: "999999" }
           ]
         end
@@ -194,7 +195,7 @@ module PdfServices
 
           pdf.move_down 8
           pdf.indent(10) do
-            pdf.text title, size: 12, style: :bold, color: "333333"
+            pdf.text printable(pdf, title), size: 12, style: :bold, color: "333333"
             pdf.move_down 3
 
             if url.present?

@@ -38,7 +38,7 @@ module CsvServices
           idea.id, idea.admin_accepted_at, sanitize_for_csv(idea.author&.username),
           sanitize_for_csv(idea.title), sanitize_for_csv(strip_tags(idea.description)),
           status_label(idea),
-          idea.map_location&.approximated_address,
+          sanitize_for_csv(idea.map_location&.approximated_address),
           idea.category&.name,
           idea.map_location&.district&.name,
           sanitize_for_csv(idea.officer&.name),

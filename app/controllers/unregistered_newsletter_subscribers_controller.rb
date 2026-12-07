@@ -1,11 +1,15 @@
 class UnregisteredNewsletterSubscribersController < ApplicationController
   skip_authorization_check
+  rate_limit to: 5, within: 1.hour, only: :create, with: -> { answer_without_subscribing }
+  invisible_captcha only: [:create], honeypot: :subtitle, scope: :unregistered_newsletter_subscriber,
+                    on_spam: :answer_without_subscribing, on_timestamp_spam: :answer_without_subscribing
 
   def create
     @email_input = unregistered_newsletter_reciever_params[:email].presence
 
     if @email_input
-      @existing_user = User.find_by(email: @email_input)
+      UnregisteredNewsletterSubscriber.expired.where(email: @email_input).delete_all
+      @existing_user = User.find_by(email: @email_input.strip.downcase)
       @existing_unregistered_newsletter_subscriber = UnregisteredNewsletterSubscriber.find_by(
         email: @email_input
       )
@@ -19,10 +23,10 @@ class UnregisteredNewsletterSubscribersController < ApplicationController
       @subscriber_email = @existing_unregistered_newsletter_subscriber.email
 
       if @existing_unregistered_newsletter_subscriber.not_confirmed?
-        NewsletterSubscriptionMailer.confirm(
-          @existing_unregistered_newsletter_subscriber.email,
-          unregistered_newsletter_subscriber: @existing_unregistered_newsletter_subscriber
-        ).deliver_later
+        NewsletterSubscriptionMailer
+          .with(unregistered_newsletter_subscriber: @existing_unregistered_newsletter_subscriber)
+          .confirm(@existing_unregistered_newsletter_subscriber.email)
+          .deliver_later
       end
 
     else
@@ -32,15 +36,15 @@ class UnregisteredNewsletterSubscribersController < ApplicationController
         )
 
       if @unregistered_newsletter_subscriber.save
-        NewsletterSubscriptionMailer.confirm(
-          @unregistered_newsletter_subscriber.email,
-          unregistered_newsletter_subscriber: @unregistered_newsletter_subscriber
-        ).deliver_later
+        NewsletterSubscriptionMailer
+          .with(unregistered_newsletter_subscriber: @unregistered_newsletter_subscriber)
+          .confirm(@unregistered_newsletter_subscriber.email)
+          .deliver_later
 
         @subscriber_email = @unregistered_newsletter_subscriber.email
       else
         respond_to do |format|
-          format.js { render "errors.js.erb" }
+          format.js { render "errors" }
         end
       end
 
@@ -48,7 +52,7 @@ class UnregisteredNewsletterSubscribersController < ApplicationController
   end
 
   def confirm_subscription
-    subscriber = UnregisteredNewsletterSubscriber.find_by(confirmation_token: params[:confirmation_token])
+    subscriber = UnregisteredNewsletterSubscriber.not_expired.find_by(confirmation_token: params[:confirmation_token])
 
     if subscriber
       subscriber.update!(confirmed: true)
@@ -70,6 +74,11 @@ class UnregisteredNewsletterSubscribersController < ApplicationController
   end
 
   private
+
+    def answer_without_subscribing
+      @subscriber_email = params.dig(:unregistered_newsletter_subscriber, :email).to_s
+      render :create
+    end
 
     def unregistered_newsletter_reciever_params
       params.require(:unregistered_newsletter_subscriber).permit(

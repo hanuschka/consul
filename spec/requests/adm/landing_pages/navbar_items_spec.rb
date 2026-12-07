@@ -56,7 +56,20 @@ describe "Adm landing page menu items", type: :request do
     expect(response).to redirect_to(root_path)
   end
 
-  it "lets a manager move an item of its page into the menu of another page" do
+  it "refuses a manager to move an item of its page into the menu of another page or the main menu" do
+    item = create_item(page)
+
+    patch adm_landing_pages_landing_page_navbar_item_path(page, item), params: item_params(other_page.id)
+    expect(response).to redirect_to(root_path)
+
+    patch adm_landing_pages_landing_page_navbar_item_path(page, item), params: item_params(nil)
+    expect(response).to redirect_to(root_path)
+
+    expect(item.reload.landing_page_id).to eq page.id
+  end
+
+  it "lets a manager of both pages move an item between their menus" do
+    login_as(landing_page_manager(page, other_page))
     item = create_item(page)
 
     patch adm_landing_pages_landing_page_navbar_item_path(page, item), params: item_params(other_page.id)
@@ -64,13 +77,39 @@ describe "Adm landing page menu items", type: :request do
     expect(item.reload.landing_page_id).to eq other_page.id
   end
 
-  it "fails when a manager sorts the menu of its page" do
-    item = create_item(page)
+  it "lets a manager sort the menu of its page" do
+    first = create_item(page)
+    second = create_item(page)
+
+    patch reorder_adm_landing_pages_landing_page_navbar_items_path(page),
+          params: { tree: [{ id: second.id, children: [{ id: first.id }] }] }, as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(second.reload).to have_attributes(parent_id: nil, position: 1)
+    expect(first.reload).to have_attributes(parent_id: second.id, position: 1)
+  end
+
+  it "refuses a manager to sort the menu of another page or the main menu" do
+    item = create_item(other_page)
+
+    patch reorder_adm_landing_pages_landing_page_navbar_items_path(other_page),
+          params: { tree: [{ id: item.id }] }, as: :json
+    expect(response).to redirect_to(root_path)
+
+    patch reorder_adm_navbar_items_path, params: { tree: [{ id: item.id }] }, as: :json
+    expect(response).to redirect_to(root_path)
+  end
+
+  it "does not let a manager pull an item of another menu into the menu of its page while sorting" do
+    own = create_item(page)
+    foreign = create_item(other_page)
 
     expect do
       patch reorder_adm_landing_pages_landing_page_navbar_items_path(page),
-            params: { tree: [{ id: item.id }] }, as: :json
-    end.to raise_error(NoMethodError)
+            params: { tree: [{ id: own.id, children: [{ id: foreign.id }] }] }, as: :json
+    end.to raise_error(ActiveRecord::RecordNotFound)
+
+    expect(foreign.reload.parent_id).to be_nil
   end
 
   it "lets an administrator sort the menu" do

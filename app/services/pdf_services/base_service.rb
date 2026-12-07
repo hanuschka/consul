@@ -1,6 +1,7 @@
 module PdfServices
   class BaseService < ApplicationService
     include Rails.application.routes.url_helpers
+    include PdfServices::Fonts
 
     COLORS = {
       header_bg: "e8ecf4",
@@ -21,17 +22,6 @@ module PdfServices
     BLOCK_ELEMENTS = %w[p div blockquote ul ol h1 h2 h3 h4 h5 h6].freeze
 
     private
-
-      def setup_fonts(pdf)
-        fonts_dir = Rails.root.join("app/assets/fonts/custom")
-        pdf.font_families.update("Asap" => {
-          normal: fonts_dir.join("Asap-Regular.ttf"),
-          bold: fonts_dir.join("Asap-Bold.ttf"),
-          italic: fonts_dir.join("Asap-Italic.ttf"),
-          bold_italic: fonts_dir.join("Asap-BoldItalic.ttf")
-        })
-        pdf.font "Asap"
-      end
 
       def render_header_banner(pdf, title_text:, qr_url: nil)
         banner_height = 65

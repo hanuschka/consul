@@ -16,10 +16,17 @@ describe "Email with a comment export", type: :request do
 
   before { Setting["process.proposals"] = true }
 
-  after { FileUtils.rm_f(Dir.glob(Rails.root.join("tmp", "*_comments_2026-03-04-09:30.csv"))) }
+  before { ActionMailer::Base.deliveries.clear }
 
   def export(path)
     perform_enqueued_jobs(only: CsvJobs::CommentsJob) { get path }
+  end
+
+  def mailed_csv(to:)
+    mails = ActionMailer::Base.deliveries.select { |mail| mail.to == [to.email] }
+    expect(mails.size).to eq 1
+    expect(mails.first.attachments.first.filename).to eq file_name
+    mails.first.attachments.first.body.decoded.force_encoding("UTF-8")
   end
 
   describe "all comments in /admin" do
@@ -28,11 +35,10 @@ describe "Email with a comment export", type: :request do
     it "mails the administrator who asked for it the file" do
       login_as(admin)
 
-      expect { export(admin_comments_path(format: :csv)) }
-        .to have_enqueued_mail(Mailer, :file_ready).with(admin, file_name, "tmp/#{file_name}").once
+      export(admin_comments_path(format: :csv))
 
       expect(response).to redirect_to(admin_comments_path)
-      expect(File.read(Rails.root.join("tmp", file_name))).to include "Mehr Bänke im Park"
+      expect(mailed_csv(to: admin)).to include "Mehr Bänke im Park"
     end
 
     it "neither exports nor mails for a citizen, who is turned away" do
@@ -52,11 +58,10 @@ describe "Email with a comment export", type: :request do
     it "mails the administrator who asked for it the file" do
       login_as(admin)
 
-      expect { export(comments_admin_proposals_path(format: :csv)) }
-        .to have_enqueued_mail(Mailer, :file_ready).with(admin, file_name, "tmp/#{file_name}").once
+      export(comments_admin_proposals_path(format: :csv))
 
       expect(response).to redirect_to(admin_proposals_path)
-      expect(File.read(Rails.root.join("tmp", file_name))).to include "Mehr Bänke im Park"
+      expect(mailed_csv(to: admin)).to include "Mehr Bänke im Park"
     end
 
     it "neither exports nor mails for a projekt manager, who is turned away" do
@@ -84,21 +89,19 @@ describe "Email with a comment export", type: :request do
                                           permissions: ["moderate"])
       login_as(manager.user)
 
-      expect { export_as_manager }
-        .to have_enqueued_mail(Mailer, :file_ready).with(manager.user, file_name, "tmp/#{file_name}").once
+      export_as_manager
 
       expect(response).to redirect_to(projekt_management_comments_path)
-      expect(File.read(Rails.root.join("tmp", file_name))).to include "Mehr Bänke im Park"
+      expect(mailed_csv(to: manager.user)).to include "Mehr Bänke im Park"
     end
 
     # pins today's behaviour: a manager who may moderate no projekt still gets a mail, with an empty file
     it "mails a projekt manager without comments to moderate a file without comments" do
       login_as(manager.user)
 
-      expect { export_as_manager }
-        .to have_enqueued_mail(Mailer, :file_ready).with(manager.user, file_name, "tmp/#{file_name}")
+      export_as_manager
 
-      expect(File.read(Rails.root.join("tmp", file_name))).not_to include "Mehr Bänke im Park"
+      expect(mailed_csv(to: manager.user)).not_to include "Mehr Bänke im Park"
     end
 
     it "neither exports nor mails for a citizen, who does not find the page" do

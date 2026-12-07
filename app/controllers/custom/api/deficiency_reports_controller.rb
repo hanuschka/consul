@@ -159,7 +159,7 @@ class Api::DeficiencyReportsController < Api::BaseController
   end
 
   def deficiency_report_params
-    with_decoded_documents(
+    with_point_features(with_decoded_documents(
       params.require(:deficiency_report).permit(
         :title,
         :description,
@@ -178,7 +178,7 @@ class Api::DeficiencyReportsController < Api::BaseController
         map_location_attributes: map_location_attributes_api,
         documents_attributes: document_attributes_api
       )
-    )
+    ))
   end
 
   # Official answer documents are files attached straight to the report, not

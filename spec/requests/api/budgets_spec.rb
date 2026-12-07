@@ -98,7 +98,7 @@ RSpec.describe 'Budgets API', type: :request, openapi_spec: 'v1/swagger.yaml' do
       consumes 'application/json'
       produces 'application/json'
       security [bearer_auth: []]
-      description "Create a new participatory budget for a projekt phase. Budgets define spending priorities, voting mechanisms, and investment categories. Supports optional image attachments for budget visualization or branding. Supports multiple voting styles (knapsack, plurality, etc.) and currency configurations. #{ApiAccessRequirements::ADMIN_REQUIRED}"
+      description "Create a new participatory budget for a projekt phase that has none. A budget phase creates its own budget, so for such a phase this returns 422 and the budget is changed with PATCH /api/budgets/{id} instead. Budgets define spending priorities, voting mechanisms, and investment categories. Supports optional image attachments for budget visualization or branding. Supports multiple voting styles (knapsack, plurality, etc.) and currency configurations. #{ApiAccessRequirements::ADMIN_REQUIRED}"
 
       parameter name: :budget, in: :body, description: 'Budget configuration with required name and optional currency, voting style, publication settings, heading attributes and image attachment', schema: {
         type: :object,
@@ -155,7 +155,7 @@ RSpec.describe 'Budgets API', type: :request, openapi_spec: 'v1/swagger.yaml' do
 
       response '201', 'budget created successfully' do
         let(:test_projekt) { Projekt.create!(name: 'Test Projekt') }
-        let(:projekt_phase_id) { ProjektPhase::BudgetPhase.create!(projekt: test_projekt).id }
+        let(:projekt_phase_id) { ProjektPhase::BudgetPhase.create!(projekt: test_projekt).tap { |phase| phase.reload.budget.destroy! }.id }
         let(:budget) do
           {
             budget: {
@@ -187,7 +187,7 @@ RSpec.describe 'Budgets API', type: :request, openapi_spec: 'v1/swagger.yaml' do
 
       response '422', 'invalid request' do
         let(:test_projekt) { Projekt.create!(name: 'Test Projekt') }
-        let(:projekt_phase_id) { ProjektPhase::BudgetPhase.create!(projekt: test_projekt).id }
+        let(:projekt_phase_id) { ProjektPhase::BudgetPhase.create!(projekt: test_projekt).tap { |phase| phase.reload.budget.destroy! }.id }
         let(:budget) do
           {
             budget: {
@@ -207,6 +207,27 @@ RSpec.describe 'Budgets API', type: :request, openapi_spec: 'v1/swagger.yaml' do
                }
 
         run_test!
+      end
+
+      response '422', 'invalid request, or the projekt phase already has a budget' do
+        let(:test_projekt) { Projekt.create!(name: 'Test Projekt') }
+        let(:budget_phase) { ProjektPhase::BudgetPhase.create!(projekt: test_projekt) }
+        let(:projekt_phase_id) { budget_phase.id }
+        let(:budget) { { budget: { name: 'Second budget' } } }
+
+        schema type: :object,
+               properties: {
+                 error: {
+                   type: :object,
+                   properties: {
+                     messages: { type: :array, items: { type: :string } }
+                   }
+                 }
+               }
+
+        run_test! do
+          expect(Budget.where(projekt_phase_id: budget_phase.id).count).to eq 1
+        end
       end
 
       response '403', 'forbidden - admin access required' do
@@ -243,7 +264,7 @@ RSpec.describe 'Budgets API', type: :request, openapi_spec: 'v1/swagger.yaml' do
 
       response '201', 'budget created with heading and settings' do
         let(:test_projekt) { Projekt.create!(name: 'Test Projekt') }
-        let(:projekt_phase_id) { ProjektPhase::BudgetPhase.create!(projekt: test_projekt).id }
+        let(:projekt_phase_id) { ProjektPhase::BudgetPhase.create!(projekt: test_projekt).tap { |phase| phase.reload.budget.destroy! }.id }
         let(:budget) do
           {
             budget: {
@@ -287,7 +308,7 @@ RSpec.describe 'Budgets API', type: :request, openapi_spec: 'v1/swagger.yaml' do
 
       response '201', 'budget created with base64 image' do
         let(:test_projekt) { Projekt.create!(name: 'Test Projekt') }
-        let(:projekt_phase_id) { ProjektPhase::BudgetPhase.create!(projekt: test_projekt).id }
+        let(:projekt_phase_id) { ProjektPhase::BudgetPhase.create!(projekt: test_projekt).tap { |phase| phase.reload.budget.destroy! }.id }
         let(:budget) do
           {
             budget: {

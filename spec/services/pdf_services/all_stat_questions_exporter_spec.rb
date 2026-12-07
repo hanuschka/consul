@@ -81,4 +81,19 @@ describe PdfServices::AllStatQuestionsExporter do
       end
     end
   end
+
+  describe "characters beyond Western European" do
+    before do
+      create(:projekt_phase_stat_question, projekt_phase: phase, question: "Frage → Вопрос 😀",
+                                           answer: "<p>Pfeil → Кириллица „Grüße“ ß 😀</p>")
+    end
+
+    it "prints arrows, Cyrillic and German typography and leaves out emoji" do
+      text = pdf_text(described_class.new(phase).call)
+
+      expect(text).to include "Frage → Вопрос"
+      expect(text).to include "Pfeil → Кириллица „Grüße“ ß"
+      expect(text).not_to include "😀"
+    end
+  end
 end

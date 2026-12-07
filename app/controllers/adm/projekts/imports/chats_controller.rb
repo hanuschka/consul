@@ -320,7 +320,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
     if result.success?
       { name: file.original_filename, filetype: ext, extracted_text: result.data[:text] }
     else
-      { name: file.original_filename, filetype: ext, error: result.error[:error] }
+      { name: file.original_filename, filetype: ext, error: result.error }
     end
   end
 

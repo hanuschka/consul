@@ -453,7 +453,7 @@ en:
         Enables the deficiency reporter, through which citizens can report damage, pollution, or other deficiencies in public space. Reports are captured with location, category, and description, and can be processed and responded to by officers.
       ideas: Ideas platform
       ideas_description: >
-        Enables the ideas platform, on which citizens can submit ideas and suggestions for urban development. Ideas can be rated and commented on by other users. The module is suitable for open idea collection without a formal voting process.
+        Enables the public ideas platform, where citizens submit and support ideas. The frontend shows the overview with map, the detail pages and the form "Start a new idea". Enable it once team, categories and responsibilities are set up in idea management.
 
     adm:
       offers:

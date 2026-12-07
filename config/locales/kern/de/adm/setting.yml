@@ -456,7 +456,7 @@ de:
         Aktiviert den Mängelmelder, über den Bürger Schäden, Verschmutzungen oder andere Mängel im öffentlichen Raum melden können. Meldungen werden mit Standort, Kategorie und Beschreibung erfasst und können von Sachbearbeitern bearbeitet und beantwortet werden.
       ideas: Ideenplattform
       ideas_description: >
-        Aktiviert die Ideenplattform, auf der Bürger Ideen und Anregungen für die Stadtentwicklung einreichen können. Ideen können von anderen Nutzern bewertet und kommentiert werden. Das Modul eignet sich für offene Ideensammlungen ohne formalen Abstimmungsprozess.
+        Aktiviert die öffentliche Ideenplattform, auf der Bürgerinnen und Bürger Ideen einreichen und unterstützen. Im Frontend erscheinen die Übersicht mit Karte, die Detailseiten und das Formular „Neue Idee starten“. Aktivieren Sie diese Funktion, sobald Team, Kategorien und Zuständigkeiten im Ideenmanagement eingerichtet sind.
 
     adm:
       offers:

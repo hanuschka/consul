@@ -5,7 +5,7 @@ class EraseLeftoverPersonalDataOfErasedUsers < ActiveRecord::Migration[7.2]
     cleaned = 0
 
     User.with_hidden.erased.find_each do |user|
-      user.update_columns(User::ERASED_PERSONAL_DATA.merge(identity_digests(user)))
+      user.update_columns(User.erased_personal_data.merge(identity_digests(user)))
       user.send(:remove_audits)
       user.send(:remove_subscriptions)
       user.send(:remove_personal_records)

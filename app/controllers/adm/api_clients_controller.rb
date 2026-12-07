@@ -5,6 +5,7 @@ class Adm::ApiClientsController < Adm::BaseController
   ].freeze
 
   def index
+    authorize [:adm, ApiClient], :index?, policy_class: Adm::ApiClientPolicy
     @pagy, @api_clients = pagy(
       policy_scope(ApiClient, policy_scope_class: Adm::ApiClientPolicy::Scope)
         .includes(user: :image)

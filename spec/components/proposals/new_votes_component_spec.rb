@@ -9,17 +9,17 @@ describe Proposals::NewVotesComponent, type: :component do
     allow_any_instance_of(ProjektPhase).to receive(:permission_problem).and_return(:not_logged_in)
   end
 
-  it "offers SMS sign-in to signed-out visitors while SMS sign-in is on" do
-    set_setting("extended_feature.general.sms_login", true)
+  it "offers SMS sign-in to signed-out visitors while the phase has SMS sign-in on" do
+    ProjektPhaseSetting.find_or_initialize_by(projekt_phase: proposal.projekt_phase, key: "feature.general.sms_login")
+                       .update!(value: "active")
 
-    render_inline(Proposals::NewVotesComponent.new(proposal))
+    render_inline(Proposals::NewVotesComponent.new(proposal.reload))
 
-    expect(page).to have_link(I18n.t("sms_sign_in.hint.link"), href: "/users/sms_sign_in")
+    expect(page).to have_link(I18n.t("sms_sign_in.hint.link"),
+                              href: "/users/sms_sign_in?projekt_phase_id=#{proposal.projekt_phase.id}")
   end
 
-  it "does not offer SMS sign-in while SMS sign-in is off" do
-    set_setting("extended_feature.general.sms_login", false)
-
+  it "does not offer SMS sign-in while the phase has SMS sign-in off" do
     render_inline(Proposals::NewVotesComponent.new(proposal))
 
     expect(page).not_to have_link(I18n.t("sms_sign_in.hint.link"))

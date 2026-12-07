@@ -20,7 +20,6 @@ User.class_eval do
     temporary_auth_token_valid_until letter_verification_code redeemable_code
     sms_confirmation_code verified_at
   ].index_with(nil).freeze
-
   devise :database_authenticatable, :registerable, :confirmable, :recoverable, :rememberable,
          :timeoutable,
          :trackable, :validatable, :omniauthable, :password_expirable, :secure_validatable,
@@ -52,6 +51,7 @@ User.class_eval do
   after_create -> { update_column(:geozone_id, geozone_with_plz&.id) }
   after_create :assign_individual_group_values_based_on_email_pattern
   after_create :assign_individual_group_values_based_on_auto_join_emails
+  after_create :assign_offer_providers_based_on_auto_join_emails
   after_create :fulfill_pending_role_assignments
 
   has_many :projekts, -> { with_hidden }, foreign_key: :author_id, inverse_of: :author
@@ -61,6 +61,7 @@ User.class_eval do
   has_many :deficiency_reports, -> { with_hidden }, foreign_key: :author_id, inverse_of: :author
   has_many :user_individual_group_values, dependent: :destroy
   has_many :individual_group_values, through: :user_individual_group_values
+  has_many :offer_provider_users, class_name: "Offer::ProviderUser", dependent: :destroy
   has_one :deficiency_report_officer, class_name: "DeficiencyReport::Officer"
   has_one :municipal_plan_officer, class_name: "MunicipalPlan::Officer"
   has_one :projekt_manager
@@ -70,6 +71,7 @@ User.class_eval do
   has_one :idea_officer, class_name: "Idea::Officer"
   has_one :idea_manager
   has_one :officing_manager
+  has_one :offer_manager, dependent: :destroy
   belongs_to :registered_address, optional: true
 
   has_many :projekt_subscriptions, -> { where(active: true) }
@@ -305,6 +307,11 @@ User.class_eval do
     municipal_plan_officer.present?
   end
 
+  # An officer with management rights runs the Vorhabenliste area like an administrator.
+  def municipal_plan_manager?
+    municipal_plan_officer&.manage_all? || false
+  end
+
   def idea_officer?
     idea_officer.present?
   end
@@ -446,6 +453,10 @@ User.class_eval do
     email_on_direct_message? || sender.bypasses_direct_message_reception?
   end
 
+  def offer_manager?
+    offer_manager.present?
+  end
+
   def recipient_greeting
     case Setting["email_templates.recipient_greeting"]
     when "first_name" then informal_recipient_greeting(first_name)
@@ -570,8 +581,8 @@ User.class_eval do
     end
 
     def remove_subscriptions
-      projekt_subscriptions.destroy_all
-      projekt_phase_subscriptions.destroy_all
+      ProjektSubscription.where(user_id: id).delete_all
+      ProjektPhaseSubscription.where(user_id: id).delete_all
       whatsapp_account&.destroy!
     end
 
@@ -616,6 +627,14 @@ User.class_eval do
       IndividualGroupValue.where("? = ANY(auto_join_emails)", email).find_each do |group_value|
         group_value.users << self unless group_value.users.include?(self)
         group_value.remove_auto_join_email(email)
+      end
+    end
+
+    def assign_offer_providers_based_on_auto_join_emails
+      return unless email.present?
+
+      Offer::Provider.where("? = ANY(auto_join_emails)", email.downcase).find_each do |provider|
+        provider.link_user(self)
       end
     end
 

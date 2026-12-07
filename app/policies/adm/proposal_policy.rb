@@ -21,6 +21,10 @@ class Adm::ProposalPolicy < ApplicationPolicy
     moderate_permitted?
   end
 
+  def destroy_cover_video?
+    manage_permitted? || moderate_permitted?
+  end
+
   def ignore_flag?
     moderate_permitted? && !@record.ignored_flag? && !@record.hidden?
   end

@@ -1,0 +1,12 @@
+<%= content_for :title, t("adm.projekts.imports.prompts.edit.title") %>
+
+<%= render Adm::HeaderComponent.new(
+      title: t("adm.projekts.imports.prompts.edit.title"),
+      breadcrumbs: @breadcrumbs,
+      back_button_url: adm_projekts_imports_prompts_path,
+      compact: true
+    ) %>
+
+<div class="kern-container kern-container--form my-3">
+  <%= render "adm/projekts/imports/prompts/form", form_url: adm_projekts_imports_prompt_path(@prompt) %>
+</div>

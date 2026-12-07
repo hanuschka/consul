@@ -345,7 +345,8 @@
     }
 
     addLayerToControl(layerData) {
-      const isVisible = layerData.show_by_default || layerData.id === this.layersData[0].id;
+      // The box is ticked exactly when the layer is drawn, which follows show_by_default.
+      const isVisible = !!layerData.show_by_default;
       const label = this.layerControl.createLayerCheckbox(
         layerData.name,
         'ext-layer-' + layerData.id,
@@ -550,17 +551,36 @@
           paint: { 'text-color': '#ffffff' }
         });
 
+        // The dot of an entry: white ring and a soft shadow, like the dots of
+        // the Leaflet maps. Next to Masterportal pins the entries keep the
+        // larger dot with a ring in the brand colour that sets them apart.
+        if (!this.hasMasterportalPins) {
+          this.map.addLayer({
+            id: 'user-features-circles-shadow',
+            type: 'circle',
+            source: 'user-features-points',
+            filter: ['!', ['has', 'point_count']],
+            paint: {
+              'circle-radius': 16,
+              'circle-color': '#000000',
+              'circle-opacity': 0.35,
+              'circle-blur': 0.6,
+              'circle-translate': [0, 1]
+            }
+          });
+        }
+
         this.map.addLayer({
           id: 'user-features-circles',
           type: 'circle',
           source: 'user-features-points',
           filter: ['!', ['has', 'point_count']],
           paint: {
-            'circle-radius': [ 'case', ['==', ['get', 'active'], 'true'], 16, 16 ],
+            'circle-radius': this.hasMasterportalPins ? 16 : 10,
             'circle-color':  [ 'coalesce', ['get', 'feature_color'], ['get', 'color'], this.defaultFeatureColor],
-            'circle-opacity': 0.75,
-            'circle-stroke-width': this.hasMasterportalPins ? 3 : 0,
-            'circle-stroke-color': App.Utils.getBrandColor()
+            'circle-opacity': this.hasMasterportalPins ? 0.75 : 1,
+            'circle-stroke-width': 3,
+            'circle-stroke-color': this.hasMasterportalPins ? App.Utils.getBrandColor() : '#ffffff'
           }
         });
 
@@ -572,11 +592,13 @@
           layout: {
             'text-field': ['get', 'feature_icon_unicode_processed'],
             'text-font': ['Font Awesome 5 Free Regular', 'Font Awesome 5 Free Solid', 'Font Awesome 5 Brands Regular'],
-            'text-size': 14,
+            'text-size': this.hasMasterportalPins ? 14 : 11,
             'text-offset': [0, 0.2]
           },
           paint: { 'text-color': '#ffffff' }
         });
+
+        this.addRatingBadgeLayers(pointFeatures);
 
         this.map.on('click', 'user-features-circles-clusters', (e) => {
           const features = this.map.queryRenderedFeatures(e.point, {
@@ -650,6 +672,79 @@
           }
         }
       }
+    }
+
+    // The counts of rated points of interest as two small badges at the top
+    // right of the dot, thumbs up above thumbs down; clusters show none. A
+    // rating in a popup updates the counts in place.
+    addRatingBadgeLayers(pointFeatures) {
+      const rated = pointFeatures.features.some(function(feature) {
+        return feature.properties && "rating_up" in feature.properties;
+      });
+
+      if (!rated) return;
+
+      const radius = this.hasMasterportalPins ? 16 : 10;
+      const brandColor = App.Utils.getBrandColor();
+      const badges = [
+        { value: "up", translate: [radius + 3, -radius], fill: brandColor, text: "#ffffff" },
+        { value: "down", translate: [radius + 3, -radius + 15], fill: "#ffffff", text: "#1a1a1a" }
+      ];
+
+      badges.forEach((badge) => {
+        const count = ["coalesce", ["get", "rating_" + badge.value], 0];
+        const filter = ["all", ["!", ["has", "point_count"]], [">=", count, 1]];
+
+        this.map.addLayer({
+          id: "user-features-rating-" + badge.value,
+          type: "circle",
+          source: "user-features-points",
+          filter: filter,
+          paint: {
+            "circle-radius": 7,
+            "circle-color": badge.fill,
+            "circle-stroke-width": 1.5,
+            "circle-stroke-color": badge.value === "up" ? "#ffffff" : "#6b6b6b",
+            "circle-translate": badge.translate
+          }
+        });
+
+        this.map.addLayer({
+          id: "user-features-rating-" + badge.value + "-count",
+          type: "symbol",
+          source: "user-features-points",
+          filter: filter,
+          layout: {
+            "text-field": ["case", [">", count, App.PinRating.BADGE_MAX], App.PinRating.BADGE_MAX + "+", ["to-string", count]],
+            "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
+            "text-size": 9,
+            "text-allow-overlap": true,
+            "text-ignore-placement": true
+          },
+          paint: { "text-color": badge.text, "text-translate": badge.translate }
+        });
+      });
+
+      document.addEventListener("pin-rating:changed", (event) => {
+        const source = this.map.getSource("user-features-points");
+        const feature = pointFeatures.features.find(function(candidate) {
+          return candidate.properties &&
+            candidate.properties.resource_type === "projekt_point_of_interest_pin" &&
+            candidate.properties.id === event.detail.id;
+        });
+
+        if (!source || !feature) return;
+
+        feature.properties.rating_up = event.detail.up;
+
+        if (event.detail.down === null || event.detail.down === undefined) {
+          delete feature.properties.rating_down;
+        } else {
+          feature.properties.rating_down = event.detail.down;
+        }
+
+        source.setData(pointFeatures);
+      });
     }
 
     addMasterportalPinsLayers(featureCollection, clusterColor) {
@@ -902,6 +997,11 @@
       })
         .then(function(data) {
           popup.setHTML(App.MapPopup.generatePopupContent(data, resourceType, properties, hasMasterportalPins));
+
+          App.MapPopupCard.decorateMapboxPopup(popup, App.MapPopup.cardPopupClass(data, resourceType));
+          App.MapPopupCard.labelCloseButton(
+            popup.getElement(), ".mapboxgl-popup-close-button", App.MapPopup.mapLabel("popupCloseLabel")
+          );
         })
         .fail(function() {
           popup.setHTML('<div class="map-popup-status-message error">Failed to load data</div>');
@@ -1356,13 +1456,17 @@
       });
     }
 
+    // A marker placed on the map is the same round dot as everywhere else.
+    dotMarker() {
+      return new mapboxgl.Marker({ element: App.Utils.markerElement(App.Utils.getBrandColor()), anchor: "center" });
+    }
+
     moveOrPlaceMarker(lat, lng) {
       if (this.currentMarker) {
         this.currentMarker.remove();
       }
 
-      this.currentMarker = new mapboxgl.Marker({ color: App.Utils.getBrandColor() })
-      this.currentMarker.setLngLat([lng, lat]).addTo(this.map);
+      this.currentMarker = this.dotMarker().setLngLat([lng, lat]).addTo(this.map);
 
       this.latitudeInput.value = lat.toFixed(6);
       this.longitudeInput.value = lng.toFixed(6);
@@ -1566,7 +1670,7 @@
       this.mapboxMapInstance = mapboxMapInstance;
       this.mapContainer = mapboxMapInstance.element;
       this.active = false;
-      this.mapboxMapInstance.currentMarker = new mapboxgl.Marker({ color: App.Utils.getBrandColor() })
+      this.mapboxMapInstance.currentMarker = this.mapboxMapInstance.dotMarker()
         .setLngLat([this.mapboxMapInstance.mapCenterLongitude, this.mapboxMapInstance.mapCenterLatitude])
         .addTo(this.mapboxMapInstance.map);
     }

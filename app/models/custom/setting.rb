@@ -129,7 +129,7 @@ class Setting < ApplicationRecord
   end
 
   def type
-    if %w[feature process proposals map html homepage uploads projekts sdg welcomepage ideas].include? prefix
+    if %w[feature process proposals map html homepage uploads projekts sdg welcomepage ideas projekt_imports].include? prefix
       prefix
     elsif %w[remote_census].include? prefix
       key.rpartition(".").first
@@ -270,6 +270,13 @@ class Setting < ApplicationRecord
         "municipal_plans.officers_see_all": false,
         "municipal_plans.auto_archive": false,
         "municipal_plans.procedure_steps": false,
+        "municipal_plans.default_view": "list",
+        "process.offers": false,
+        "offers.reminder_interval": "off",
+        "offers.images": "active",
+        "offers.feature_name": nil,
+        "offers.map_collapsed": nil,
+        "offers.default_view": "tiles",
         "process.ideas": false,
         "proposals.successful_proposal_id": nil,
         "proposals.poll_short_title": nil,
@@ -329,6 +336,8 @@ class Setting < ApplicationRecord
         "ai.whatsapp_transport": nil,
         "ai.whatsapp_model_tier": ::Ai::Settings::WHATSAPP_TIER_FAST,
         "ai.evaluation_context": nil,
+        "projekt_imports.guidelines": nil,
+        "projekt_imports.include_evaluation_context": nil,
         "postal_codes": "",
         "remote_census.general.endpoint": "",
         "remote_census.request.method_name": "",
@@ -420,7 +429,6 @@ class Setting < ApplicationRecord
         # "extended_feature.general.enable_old_design": true,
         "extended_feature.general.users_overview_page": true,
         "extended_feature.general.show_guest_login_links": false,
-        "extended_feature.general.sms_login": false,
         # "extended_feature.general.homepage_projekt_search": false,
 
         "extended_option.general.launch_date": "",
@@ -487,6 +495,9 @@ class Setting < ApplicationRecord
         "adm.municipal_plans.intro_text": nil,
         "adm.municipal_plans.notice_message": nil,
         "adm.municipal_plans.notice_active": nil,
+        "adm.offers.intro_text": nil,
+        "adm.offers.notice_message": nil,
+        "adm.offers.notice_active": nil,
         "adm.projekts.intro_text": nil,
         "adm.projekts.notice_message": nil,
         "adm.projekts.notice_active": nil,

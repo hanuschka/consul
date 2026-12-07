@@ -14,6 +14,10 @@ de:
       title: Vorschlag als umsetzbar bewertet
       description: 'Wird in den Budget-Phasen „Bewertung der Umsetzbarkeit" (Phase 2 + 3) an den Autor gesendet, sobald eine Sachbearbeitung den Vorschlag als umsetzbar bewertet und die Bewertung als abgeschlossen markiert hat. Der Versand erfolgt nur einmalig — spätere Änderungen der Bewertung lösen keine erneute E-Mail aus.'
       recipient: Der Nutzer, der den Vorschlag eingereicht hat.
+    budget_investment_feasible_with_changes:
+      title: Vorschlag als umsetzbar mit Änderungen bewertet
+      description: 'Wird in den Budget-Phasen „Bewertung der Umsetzbarkeit" (Phase 2 + 3) an den Autor gesendet, sobald eine Sachbearbeitung den Vorschlag als „Entspricht mit Änderungen den Kriterien" bewertet und die Bewertung als abgeschlossen markiert hat. Der Versand erfolgt nur einmalig — spätere Änderungen der Bewertung lösen keine erneute E-Mail aus.'
+      recipient: Der Nutzer, der den Vorschlag eingereicht hat.
     budget_investment_unfeasible:
       title: Vorschlag als nicht umsetzbar bewertet
       description: 'Wird in den Budget-Phasen „Bewertung der Umsetzbarkeit" (Phase 2 + 3) an den Autor gesendet, sobald eine Sachbearbeitung den Vorschlag als nicht umsetzbar bewertet und die Bewertung als abgeschlossen markiert hat. Der Versand erfolgt nur einmalig — spätere Änderungen der Bewertung lösen keine erneute E-Mail aus.'
@@ -85,7 +89,7 @@ de:
       description: Wird an den Nutzer gesendet, wenn eine angeforderte Datei zum Download bereitsteht.
     individual_group_value_users_added:
       title: Gruppenzuordnung
-      description: Wird an den Nutzer gesendet, wenn er einer Gruppe zugeordnet wurde.
+      description: Wird an die Person gesendet, die eine CSV-Liste hochgeladen hat, sobald die Adressen der Gruppe hinzugefügt wurden.
     existing_stamp_notify_existing_user:
       title: Hinweis auf doppelte Registrierung
       description: Wird an den bereits registrierten Nutzer gesendet, wenn jemand versucht, sich mit denselben Identitätsdaten zu registrieren.
@@ -163,7 +167,11 @@ de:
     not_assigned_deficiency_reports:
       title: Nicht zugewiesene Mangelmeldungen
       description: Automatische Erinnerung an Administratoren und Mängelmelder-Verantwortliche, wenn Mangelmeldungen über einen längeren Zeitraum keinem Sachbearbeiter zugewiesen wurden.
-      recipient: Administratoren.
+      recipient: Administratoren und Mängelmelder-Verantwortliche.
+    overdue_deficiency_reports_overview:
+      title: Übersicht überfälliger Anliegen
+      description: Tägliche Übersicht aller überfälligen Anliegen, solange noch welche offen sind. Neu überfällige Anliegen stehen oben.
+      recipient: Sachbearbeiter, die alle Anliegen verwalten.
   deficiency_report_mailer:
     notify_author_about_status_change:
       title: Statusänderung einer Mangelmeldung
@@ -189,6 +197,14 @@ de:
       title: Feedback-Anfrage zur Mangelmeldung
       description: "Wird etwa 24 Stunden nach Abschluss einer Mangelmeldung (Statuswechsel in einen archivierenden Status) an den Verfasser gesendet und bittet um Feedback. Voraussetzung: Die Feedback-Funktion ist in den %{settings_link} aktiviert."
       recipient: Der Nutzer, der die Mangelmeldung eingereicht hat.
+    notify_shared_report:
+      title: Anliegen geteilt
+      description: Wird gesendet, wenn jemand in der Verwaltung ein Anliegen mit einer Kollegin oder einem Kollegen teilt. Die Person folgt dem Anliegen danach und wird über Änderungen informiert.
+      recipient: Die Person, mit der das Anliegen geteilt wurde.
+    notify_watcher_about_change:
+      title: Änderung an einem gefolgten Anliegen
+      description: Wird an alle gesendet, die einem Anliegen folgen, sobald es sich ändert. Wer die Änderung selbst vorgenommen hat, erhält keine E-Mail.
+      recipient: Alle, die dem Anliegen folgen.
   mailers:
     welcome:
       subject: "Willkommen bei %{org_name}"

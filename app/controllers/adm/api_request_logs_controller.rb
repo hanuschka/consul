@@ -1,5 +1,6 @@
 class Adm::ApiRequestLogsController < Adm::BaseController
   def index
+    authorize [:adm, ApiRequestLog], :index?, policy_class: Adm::ApiRequestLogPolicy
     scope = policy_scope(ApiRequestLog, policy_scope_class: Adm::ApiRequestLogPolicy::Scope)
     filtered = Adm::ApiRequestLogsQuery.call(scope.includes(:api_client), params)
 

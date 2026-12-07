@@ -11,12 +11,29 @@ class PointOfInterestPinSerializer < BaseSerializer
       only: [
         :id,
         :projekt_point_of_interest_category_id,
+        :title,
         :description,
+        :address,
+        :created_by_staff,
         :projekt_phase_id,
         :created_at,
         :updated_at
       ]
     )
+
+    rating_counts = pin.rating_counts
+    pin_data.merge!(
+      rating_up: rating_counts[:up],
+      rating_down: rating_counts[:down],
+      translations: serialize_translations(pin),
+      map_location: serialize_map_location(pin.map_location),
+      **serialize_external_reference(pin)
+    )
+
+    if pin.image.present?
+      serialized_image = ImageSerializer.new(pin.image, include_variants: true).serialize
+      pin_data[:image] = serialized_image if serialized_image.present?
+    end
 
     if admin_client?
       pin_data[:author_id] = pin.author_id
@@ -50,14 +67,6 @@ class PointOfInterestPinSerializer < BaseSerializer
           title: projekt.page&.title || projekt.name
         }
       end
-    end
-
-    if pin.map_location.present?
-      pin_data[:map_location] = {
-        latitude: pin.map_location.latitude,
-        longitude: pin.map_location.longitude,
-        zoom: pin.map_location.zoom
-      }
     end
 
     pin_data

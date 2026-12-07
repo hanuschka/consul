@@ -36,4 +36,12 @@ FactoryBot.define do
     type { "ProjektPhase::MitmachboxPhase" }
     mitmachbox_survey_id { 7 }
   end
+
+  factory :comment_phase, parent: :projekt_phase, class: "ProjektPhase::CommentPhase" do
+    type { "ProjektPhase::CommentPhase" }
+  end
+
+  factory :formular_phase, parent: :projekt_phase, class: "ProjektPhase::FormularPhase" do
+    type { "ProjektPhase::FormularPhase" }
+  end
 end

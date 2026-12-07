@@ -100,6 +100,8 @@ get "users", to: "users#index"
 resources :projekt_point_of_interest_pins, only: [:new, :create] do
   member do
     get :json_data
+    post :rating, action: :rate
+    delete :rating, action: :unrate
   end
 end
 
@@ -130,7 +132,6 @@ get "/:landing_page_slug/budgets/:budget_id/investments/:id",
   to: redirect("/budgets/%{budget_id}/investments/%{id}")
 
 
-post "/voice_assistant/create_session",               to: "voice_assistant#create_session"
 post "/voice_assistant/create_session_v2",            to: "voice_assistant#create_session_v2"
 get  "/voice_assistant/geocode_location_coordinates", to: "voice_assistant#geocode_location_coordinates"
 

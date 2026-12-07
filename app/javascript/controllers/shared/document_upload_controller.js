@@ -102,11 +102,11 @@ export default class extends Controller {
     for (const file of picked) {
       const ext = (file.name.split(".").pop() || "").toLowerCase()
       if (!allowed.includes(ext)) {
-        this.showError(this.errorUnsupportedValue.replace("%{filename}", file.name))
+        this.showError(this.errorUnsupportedValue.replace("%{filename}", () => file.name))
         continue
       }
       if (this.maxFileBytesValue > 0 && file.size > this.maxFileBytesValue) {
-        this.showError(this.errorFileTooLargeValue.replace("%{filename}", file.name))
+        this.showError(this.errorFileTooLargeValue.replace("%{filename}", () => file.name))
         continue
       }
       if (totalBytes + file.size > this.maxBytesValue) {

@@ -1,6 +1,6 @@
 import BaseAdapter from "./base_adapter"
 import { loadMapbox } from "../map_vendor_assets"
-import { getBrandColor, hexToRgba, MapPopup, numberOrDefault } from "./map_utils"
+import { dotMarkerElement, getBrandColor, hexToRgba, MapPopup, numberOrDefault } from "./map_utils"
 
 /**
  * Mapbox GL JS Adapter
@@ -632,7 +632,7 @@ export default class MapboxAdapter extends BaseAdapter {
       paint: { "text-color": "#ffffff" }
     })
 
-    // Individual points as DOM markers (pin-shaped, matching Leaflet style)
+    // Individual points as DOM markers (round dots, matching Leaflet style)
     this.readOnlyMarkers = {}
     this.readOnlyMarkersOnScreen = {}
 
@@ -650,15 +650,15 @@ export default class MapboxAdapter extends BaseAdapter {
 
         let marker = this.readOnlyMarkers[id]
         if (!marker) {
-          const color = this.adminEditor ? "#ff0000" :
-            feature.properties?.feature_color || feature.properties?.color || this.defaultFeatureColor
-          const iconName = feature.properties?.feature_icon_name || "circle"
+          const color = MapPopup.cssColor(this.adminEditor ? "#ff0000" :
+            feature.properties?.feature_color || feature.properties?.color || this.defaultFeatureColor) || getBrandColor()
+          const iconName = MapPopup.iconName(feature.properties?.feature_icon_name)
 
           const el = document.createElement("div")
           el.className = "map-marker"
           el.innerHTML = `<div class="map-icon icon-${iconName}" style="background-color: ${color}"></div>`
 
-          marker = new mapboxgl.Marker({ element: el, anchor: "bottom" })
+          marker = new mapboxgl.Marker({ element: el, anchor: "center" })
             .setLngLat(coords)
           this.readOnlyMarkers[id] = marker
         }
@@ -746,7 +746,7 @@ export default class MapboxAdapter extends BaseAdapter {
       if (!this.map.getSource("admin-features")) {
         const formatted = this.formatFeatures(features)
 
-        // Admin point markers as DOM elements (red pins)
+        // Admin point markers as DOM elements (red dots)
         formatted.features
           .filter(f => f.geometry.type === "Point")
           .forEach(feature => {
@@ -755,7 +755,7 @@ export default class MapboxAdapter extends BaseAdapter {
             el.className = "map-marker"
             el.innerHTML = '<div class="map-icon icon-circle" style="background-color: #ff0000"></div>'
 
-            new mapboxgl.Marker({ element: el, anchor: "bottom" })
+            new mapboxgl.Marker({ element: el, anchor: "center" })
               .setLngLat([lng, lat])
               .addTo(this.map)
           })
@@ -835,7 +835,7 @@ export default class MapboxAdapter extends BaseAdapter {
     const mapboxgl = window.mapboxgl
     const color = options.color || this.defaultFeatureColor
 
-    return new mapboxgl.Marker({ color })
+    return new mapboxgl.Marker({ element: dotMarkerElement(color), anchor: "center" })
       .setLngLat([latlng.lng, latlng.lat])
       .addTo(this.map)
   }

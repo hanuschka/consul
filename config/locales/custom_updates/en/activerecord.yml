@@ -112,6 +112,9 @@ en:
             terms_data_protection:
               format: "%{message}"
               accepted: The Privacy Policy must be acknowledged
+            confirmation_token:
+              format: "%{message}"
+              invalid: This confirmation link is invalid. Please request a new link below.
         unregistered_newsletter_subscriber:
           attributes:
             email:
@@ -198,6 +201,7 @@ en:
         implementation_contribution: How can you contribute?
         user_cost_estimate: Cost estimate
         on_behalf_of: Create investment proposal on behalf of someone
+        feasibility_feasible_with_changes: Meets the criteria with changes
       milestone:
         custom_date: Custom date
       map_layer:

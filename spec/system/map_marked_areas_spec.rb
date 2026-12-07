@@ -44,7 +44,7 @@ describe "Marked areas on a phase map", type: :system do
   it "places a pin when a marked area is clicked, without opening a popup" do
     visit new_proposal_path(projekt_phase_id: projekt_phase.id)
 
-    find("path.leaflet-interactive[stroke='#008000']").click
+    find("path.leaflet-interactive[stroke='#008000']").click(x: 40, y: 40)
 
     expect(page).not_to have_css(".map-popup-status-message")
     expect(find("[data-features-input-for]", visible: false).value).to include("Point")
@@ -64,11 +64,12 @@ describe "Marked areas on a phase map", type: :system do
     end
 
     it "is still shown on a view-only map" do
+      # The dot of the proposal lies away from the middle of the area, where the pointer hovers.
       proposal = create(:proposal, projekt_phase: projekt_phase)
       create(:map_location, mappable: proposal, latitude: 50.7957, longitude: 7.2045, zoom: 15,
                             features: { "type" => "FeatureCollection", "features" => [{
                               "type" => "Feature", "properties" => {},
-                              "geometry" => { "type" => "Point", "coordinates" => [7.2045, 50.7957] }
+                              "geometry" => { "type" => "Point", "coordinates" => [7.2070, 50.7970] }
                             }] })
 
       visit proposal_path(proposal)

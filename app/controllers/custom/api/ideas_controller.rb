@@ -95,7 +95,7 @@ class Api::IdeasController < Api::BaseController
   private
 
   def idea_params
-    with_decoded_documents(
+    with_point_features(with_decoded_documents(
       params.require(:idea).permit(
         :title,
         :description,
@@ -109,7 +109,7 @@ class Api::IdeasController < Api::BaseController
         map_location_attributes: map_location_attributes_api,
         documents_attributes: document_attributes_api
       )
-    )
+    ))
   end
 
   # Read-only clients only get the accepted ideas the site lists; admin

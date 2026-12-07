@@ -58,4 +58,17 @@ describe PdfServices::StatQuestionExporter do
       expect(text).not_to include("Hidden block")
     end
   end
+
+  describe "characters beyond Western European" do
+    let(:answer) { "<h3>Überblick →</h3><p>Pfeil → Кириллица „Grüße“ ß 😀</p><ul><li>Пункт 😀</li></ul>" }
+
+    it "prints arrows, Cyrillic and German typography and leaves out emoji" do
+      text = pdf_text(described_class.new(stat_question).call)
+
+      expect(text).to include "Überblick →"
+      expect(text).to include "Pfeil → Кириллица „Grüße“ ß"
+      expect(text).to include "• Пункт"
+      expect(text).not_to include "😀"
+    end
+  end
 end

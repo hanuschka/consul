@@ -37,6 +37,13 @@ class Api::PollsController < Api::BaseController
   def create
     check_admin_access!
     find_projekt_phase if @projekt_phase.blank?
+
+    if @projekt_phase.poll.present?
+      render json: { error: { messages: ["This projekt phase already has a poll (id #{@projekt_phase.poll.id}). Change it with PATCH /api/polls/#{@projekt_phase.poll.id}."] } },
+             status: 422
+      return
+    end
+
     poll = @projekt_phase.polls.new(poll_params)
     translations = assign_requested_translations(poll, :poll, TRANSLATED_ATTRIBUTES)
 

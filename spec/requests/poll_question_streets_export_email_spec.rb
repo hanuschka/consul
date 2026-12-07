@@ -11,7 +11,7 @@ describe "Email with the export of a poll question by street", type: :request do
     travel_to(Time.zone.local(2026, 3, 4, 9, 30)) { example.run }
   end
 
-  after { FileUtils.rm_f(Rails.root.join("tmp", file_name)) }
+  before { ActionMailer::Base.deliveries.clear }
 
   def export
     perform_enqueued_jobs(only: CsvJobs::PollQuestionAnswersStreetsExporterJob) do
@@ -19,16 +19,22 @@ describe "Email with the export of a poll question by street", type: :request do
     end
   end
 
+  def mailed_csv(to:)
+    mails = ActionMailer::Base.deliveries.select { |mail| mail.to == [to.email] }
+    expect(mails.size).to eq 1
+    expect(mails.first.attachments.first.filename).to eq file_name
+    mails.first.attachments.first.body.decoded.force_encoding("UTF-8")
+  end
+
   # pins today's behaviour: the browser gets an empty answer, the file only comes by email
   it "mails the administrator who asked for it the file" do
     admin = create(:administrator).user
     login_as(admin)
 
-    expect { export }
-      .to have_enqueued_mail(Mailer, :file_ready).with(admin, file_name, "tmp/#{file_name}").once
+    export
 
     expect(response).to have_http_status(:no_content)
-    expect(File.read(Rails.root.join("tmp", file_name))).to start_with %("Wo fehlt ein Zebrastreifen?")
+    expect(mailed_csv(to: admin)).to start_with %("Wo fehlt ein Zebrastreifen?")
   end
 
   it "mails a projekt manager who may manage the poll's projekt the file" do
@@ -37,8 +43,9 @@ describe "Email with the export of a poll question by street", type: :request do
                                         permissions: ["manage"])
     login_as(manager.user)
 
-    expect { export }
-      .to have_enqueued_mail(Mailer, :file_ready).with(manager.user, file_name, "tmp/#{file_name}")
+    export
+
+    expect(mailed_csv(to: manager.user)).to start_with %("Wo fehlt ein Zebrastreifen?")
   end
 
   it "neither exports nor mails for a projekt manager who may only moderate the projekt" do

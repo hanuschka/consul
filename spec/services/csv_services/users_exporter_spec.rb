@@ -45,6 +45,15 @@ describe CsvServices::UsersExporter do
     expect(row["Geburtsdatum"]).to eq "12.08.1964"
   end
 
+  it "guards a document that starts like a spreadsheet formula" do
+    user.update_columns(document_type: "=1", document_last_digits: "=A1")
+
+    row = export(user).first
+
+    expect(row["Dokument"]).to eq "^1"
+    expect(row["Dokument (4 letzten Ziffern)"]).to eq "^A1"
+  end
+
   it "exports when the account was created, last used and verified" do
     user.update_columns(current_sign_in_at: Time.zone.local(2026, 11, 20, 12),
                         verified_at: Time.zone.local(2026, 3, 1, 12))

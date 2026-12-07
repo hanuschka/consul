@@ -144,6 +144,9 @@ de:
           attributes:
             password:
               low_complexity: "muss mindestens drei der nachfolgenden Kriterien erfüllen: Großbuchstaben, Kleinbuchstaben, Ziffern, Sonderzeichen."
+            confirmation_token:
+              format: "%{message}"
+              invalid: Dieser Bestätigungslink ist ungültig. Bitte fordern Sie unten einen neuen Link an.
         unregistered_newsletter_subscriber:
           attributes:
             email:

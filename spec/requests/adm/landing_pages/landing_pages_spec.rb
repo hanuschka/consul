@@ -118,24 +118,43 @@ describe "Adm landing pages", type: :request do
     let(:manager_of_all) { landing_page_manager(manage_all: true) }
     let(:footer_page) { SiteCustomization::Page.footer_pages.find_by!(footer_key: "impressum") }
 
-    it "can be set to draft by a manager of all landing pages" do
+    it "are not found for a manager of all landing pages, and the Impressum stays published" do
+      footer_page.update_columns(status: "published")
+
       login_as(manager_of_all)
+      expect { get edit_adm_landing_pages_landing_page_path(footer_page) }
+        .to raise_error(ActiveRecord::RecordNotFound)
 
-      patch toggle_active_adm_landing_pages_landing_page_path(footer_page),
-            params: { site_customization_page: { status: "draft" } }, headers: turbo_stream
+      login_as(manager_of_all)
+      expect do
+        patch toggle_active_adm_landing_pages_landing_page_path(footer_page),
+              params: { site_customization_page: { status: "draft" } }, headers: turbo_stream
+      end.to raise_error(ActiveRecord::RecordNotFound)
 
-      expect(footer_page.reload.status).to eq "draft"
+      login_as(manager_of_all)
+      expect do
+        patch update_navigation_link_color_adm_landing_pages_landing_page_path(footer_page), params: { color: "#1A2B3C" }
+      end.to raise_error(ActiveRecord::RecordNotFound)
+
+      expect(footer_page.reload.status).to eq "published"
     end
 
-    it "can get another slug from a manager of all landing pages" do
+    it "do not let anybody change the title or slug of a projekt page" do
       projekt_page = create(:projekt).page
-      login_as(manager_of_all)
 
-      patch adm_landing_pages_landing_page_path(projekt_page),
-            params: { attribute: "slug", kind: "string", site_customization_page: { slug: "umbenannt" } },
-            headers: turbo_stream
+      [manager_of_all, create(:administrator).user].each do |user|
+        login_as(user)
 
-      expect(projekt_page.reload.slug).to eq "umbenannt"
+        expect do
+          patch adm_landing_pages_landing_page_path(projekt_page),
+                params: { attribute: "slug", kind: "string",
+                          site_customization_page: { slug: "umbenannt", title: "Umbenannt" } },
+                headers: turbo_stream
+        end.to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      expect(projekt_page.reload.slug).not_to eq "umbenannt"
+      expect(projekt_page.title).not_to eq "Umbenannt"
     end
 
     it "cannot be deleted through the landing pages" do
@@ -171,17 +190,45 @@ describe "Adm landing pages", type: :request do
   end
 
   describe "ordering the landing pages" do
-    it "is open to a manager of a single page, for all landing pages" do
-      page
-      other_page
+    before do
+      page.update_columns(landing_nav_position: 1)
+      other_page.update_columns(landing_nav_position: 2)
+    end
+
+    def reorder(*pages)
+      patch reorder_adm_landing_pages_landing_pages_path,
+            params: { tree: pages.map { |ordered| { id: ordered.id } } }, as: :json
+    end
+
+    it "is refused to a manager of a single page" do
       login_as(landing_page_manager(page))
 
-      patch reorder_adm_landing_pages_landing_pages_path,
-            params: { tree: [{ id: other_page.id }, { id: page.id }] }, as: :json
+      reorder(other_page, page)
 
-      expect(response).to have_http_status(:ok)
-      expect(other_page.reload.landing_nav_position).to eq 1
-      expect(page.reload.landing_nav_position).to eq 2
+      expect(response).to redirect_to(adm_landing_pages_root_path)
+      expect(page.reload.landing_nav_position).to eq 1
+      expect(other_page.reload.landing_nav_position).to eq 2
+    end
+
+    it "is open to administrators and managers of all landing pages" do
+      [create(:administrator).user, landing_page_manager(manage_all: true)].each do |user|
+        login_as(user)
+
+        reorder(other_page, page)
+
+        expect(response).to have_http_status(:ok)
+        expect(other_page.reload.landing_nav_position).to eq 1
+        expect(page.reload.landing_nav_position).to eq 2
+
+        reorder(page, other_page)
+      end
+    end
+
+    it "does not take pages that are not landing pages" do
+      footer_page = SiteCustomization::Page.footer_pages.find_by!(footer_key: "impressum")
+      login_as(create(:administrator).user)
+
+      expect { reorder(footer_page, page) }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 end

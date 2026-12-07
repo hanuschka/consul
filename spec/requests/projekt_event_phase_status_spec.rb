@@ -40,8 +40,8 @@ describe "Status of an event phase on the projekt page" do
                                              date: long_date(Date.new(2026, 11, 27)))
     end
 
-    it "shows the date of that event on the phase tab instead of the ongoing label" do
-      expect(phase_tab_date).to include(long_date(Date.new(2026, 11, 27)))
+    it "shows the phase as finished on the day of that event on the phase tab" do
+      expect(phase_tab_date).to include(I18n.t("custom.shared.dates.ends_on", date: long_date(Date.new(2026, 11, 27))))
       expect(phase_tab_date).not_to include(I18n.t("custom.shared.dates.no_dates"))
     end
   end

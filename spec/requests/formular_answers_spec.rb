@@ -10,6 +10,9 @@ describe "Formular answers" do
   let!(:email_field) do
     formular.formular_fields.create!(name: "E-Mail", kind: "email", email_for_confirmation: "1")
   end
+  let(:follow_up_field) do
+    formular.formular_fields.create!(name: "Rückmeldung", kind: "string", follow_up: true)
+  end
 
   describe "submitting the form" do
     let(:submitter) { create(:user, email: "lena@beispiel.de") }
@@ -75,9 +78,6 @@ describe "Formular answers" do
   end
 
   describe "answering a follow-up letter" do
-    let!(:follow_up_field) do
-      formular.formular_fields.create!(name: "Rückmeldung", kind: "string", follow_up: true)
-    end
     let(:answer) do
       formular.formular_answers.create!(answers: { name_field.key => "Lena Vogt" })
     end
@@ -86,13 +86,54 @@ describe "Formular answers" do
       FormularFollowUpLetterRecipient.create!(formular_follow_up_letter: letter, formular_answer: answer)
     end
 
-    it "saves the follow-up answers with the token from the letter, without logging in" do
+    it "saves only the follow-up answers with the token from the letter, without logging in" do
       patch formular_answer_path(answer), xhr: true, params: {
         token: recipient.reload.subscription_token,
+        formular_answer: { answers: { name_field.key => "Erika Muster", follow_up_field.key => "Ja, gern" } }
+      }
+
+      expect(answer.reload.answers).to eq(name_field.key => "Lena Vogt", follow_up_field.key => "Ja, gern")
+    end
+
+    it "refuses the token from the letter on another answer" do
+      other_answer = formular.formular_answers.create!(answers: { name_field.key => "Jonas Berg" })
+
+      patch formular_answer_path(other_answer), params: {
+        token: recipient.reload.subscription_token,
+        formular_answer: { answers: { name_field.key => "Erika Muster", follow_up_field.key => "Ja, gern" } }
+      }
+
+      expect(response).to redirect_to(root_path)
+      expect(other_answer.reload.answers).to eq(name_field.key => "Jonas Berg")
+    end
+  end
+
+  describe "changing an answer without a letter" do
+    let(:submitter) { create(:user) }
+    let(:answer) do
+      formular.formular_answers.create!(answers: { name_field.key => "Lena Vogt" }, submitter: submitter)
+    end
+
+    it "saves the follow-up answers on the participant's own answer" do
+      phase.settings.find_by!(key: "option.general.submissions_limit").update!(value: "0")
+      login_as(submitter)
+
+      patch formular_answer_path(answer), xhr: true, params: {
         formular_answer: { answers: { follow_up_field.key => "Ja, gern" } }
       }
 
       expect(answer.reload.answers).to eq(name_field.key => "Lena Vogt", follow_up_field.key => "Ja, gern")
+    end
+
+    it "refuses a participant changing someone else's answer" do
+      login_as(create(:user))
+
+      patch formular_answer_path(answer), params: {
+        formular_answer: { answers: { follow_up_field.key => "Ja, gern" } }
+      }
+
+      expect(response).to redirect_to(root_path)
+      expect(answer.reload.answers).to eq(name_field.key => "Lena Vogt")
     end
   end
 end

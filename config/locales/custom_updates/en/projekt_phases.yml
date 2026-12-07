@@ -135,6 +135,7 @@ en:
             guest_not_logged_in: "To continue you must %{sign_in} or %{sign_up} or %{guest_sign_in}."
             not_logged_in: "To continue, you must %{sign_in} or %{sign_up}."
             not_verified: "To continue, please %{verify}."
+            missing_user_data: "To continue, please add %{enter_missing_user_data}."
             organization: Organizations are not allowed to create content.
             only_citizens: 'Participation is limited to citizens of the city. Please <a href="/verification">update your data</a> if it''s out of date.'
             only_specific_geozones: "Participation is limited to citizens from the following areas: %{geozones}."

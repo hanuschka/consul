@@ -1271,6 +1271,11 @@ $_chat-warning-text: #6b4000;
     outline: 2px solid var(--kern-color-action-default);
     outline-offset: 2px;
   }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
 }
 
 .projekt-import-confirm--button .kern-label {
@@ -1294,11 +1299,11 @@ $_chat-warning-text: #6b4000;
   color: #fff;
   background: #2e7d32;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: color-mix(in srgb, #2e7d32 88%, black);
   }
 
-  &:active {
+  &:active:not(:disabled) {
     background: color-mix(in srgb, #2e7d32 78%, black);
   }
 }

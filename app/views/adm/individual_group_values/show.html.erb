@@ -5,11 +5,30 @@
 <div class="kern-container my-5">
 
   <div class="kern-callout kern-callout--info mb-5">
-    <p class="kern-body"><%= t(".csv_hint_html", sample_url: "/samples/igv_sample.csv") %></p>
-    <%= form_tag add_from_csv_adm_individual_group_value_path(@individual_group, @individual_group_value), multipart: true do %>
-      <div class="kern-form-input mt-3">
-        <%= file_field_tag :file, accept: ".csv", class: "kern-form-input__input", onchange: "this.form.submit()" %>
+    <p class="kern-body" id="individual-group-value-csv-hint">
+      <%= t(".csv_hint_html", sample_url: "/samples/igv_sample.csv") %>
+    </p>
+    <%= form_tag(
+      add_from_csv_adm_individual_group_value_path(@individual_group, @individual_group_value),
+      multipart: true,
+      data: { turbo: false }
+    ) do %>
+      <div class="kern-form-input mt-3 mb-4">
+        <%= label_tag :file, t("adm.individual_group_values.show.csv_file_label"), class: "kern-label" %>
+        <%= file_field_tag(
+          :file,
+          accept: ".csv,text/csv",
+          class: "kern-form-input__input",
+          aria: { describedby: "individual-group-value-csv-hint" }
+        ) %>
       </div>
+
+      <%= kern_button(
+        type: :submit,
+        text: t("adm.individual_group_values.show.import_button"),
+        icon: "upload_file",
+        style: :secondary
+      ) %>
     <% end %>
   </div>
 

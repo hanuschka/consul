@@ -1,10 +1,14 @@
 class Offers::OverviewMapService
-  def initialize(filtered_scope)
+  # all_offers is the unfiltered list the visitor may see. The map belongs to the
+  # page as long as any of those offers has a pin, so a filter or search without
+  # matches empties the map instead of removing it.
+  def initialize(filtered_scope, all_offers: filtered_scope)
     @filtered_scope = filtered_scope
+    @all_offers = all_offers
   end
 
   def show?
-    markers[:features].any?
+    markers[:features].any? || any_pin?(@all_offers)
   end
 
   def markers
@@ -17,10 +21,26 @@ class Offers::OverviewMapService
         {
           type: "Feature",
           geometry: { type: "Point", coordinates: [pin[:longitude].to_f, pin[:latitude].to_f] },
-          properties: { id: offer.id, title: offer.title, url: url_helpers.offer_path(offer) }
+          properties: {
+            id: offer.id,
+            title: offer.title,
+            url: url_helpers.offer_path(offer),
+            offer_types: offer.categories_of(:offer_type).map(&:name).select(&:present?),
+            provider: offer.provider&.name.presence
+          }.compact
         }
       end
     }
+  end
+
+  # The images of the offers on the map, for popups that show them.
+  def images_by_offer_id
+    offer_ids = markers[:features].map { |feature| feature[:properties][:id] }
+
+    Image.where(imageable_type: "Offer", imageable_id: offer_ids)
+         .includes(attachment_attachment: :blob)
+         .select { |image| image.attachment.attached? }
+         .index_by(&:imageable_id)
   end
 
   def bounds
@@ -48,7 +68,12 @@ class Offers::OverviewMapService
     def pinned_offers
       Offer.where(id: @filtered_scope.unscope(:select, :order).select(:id))
            .joins(:map_location)
-           .includes(:map_location, :translations)
+           .includes(:map_location, :translations, :provider, categories: :translations)
+    end
+
+    def any_pin?(scope)
+      MapLocation.where(mappable_type: "Offer", mappable_id: scope.unscope(:select, :order).select(:id))
+                 .any? { |map_location| map_location.pin_coordinates.present? }
     end
 
     def url_helpers

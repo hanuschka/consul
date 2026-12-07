@@ -1,6 +1,7 @@
 class Offer < ApplicationRecord
   include Mappable
   include Imageable
+  include SectionTrackable
 
   REQUIRED_CATEGORY_KINDS = %w[offer_type social_area].freeze
 
@@ -20,6 +21,16 @@ class Offer < ApplicationRecord
   has_many :categories, through: :category_assignments, source: :category
 
   enum :review_status, { checked: 0, added: 1, changed: 2 }, prefix: :review
+
+  # Where the offer takes place. An online offer has no address and no place on
+  # the map, so both are dropped when it is saved.
+  LOCATION_TYPES = %w[on_site online hybrid].freeze
+  enum :location_type, LOCATION_TYPES.index_by(&:itself), prefix: :location, validate: true
+  before_validation :forget_place, if: :location_online?
+
+  # The texts are kept in the translations, which are saved after the offer
+  # itself. Changes are therefore logged once everything has been saved.
+  after_save :log_section_activity_saved, unless: :saved_change_to_id?
 
   scope :not_suspended, -> { where(suspended_at: nil) }
   scope :suspended, -> { where.not(suspended_at: nil) }
@@ -101,7 +112,36 @@ class Offer < ApplicationRecord
     categories.select { |category| category.kind == kind.to_s }
   end
 
+  def section_tracking_section
+    "offers"
+  end
+
+  def section_tracking_user
+    author
+  end
+
   private
+
+    def log_section_activity_updated
+    end
+
+    def log_section_activity_saved
+      changed = saved_changes.keys - ["updated_at"]
+
+      if association(:translations).loaded?
+        changed |= translations.flat_map { |translation| translation.saved_changes.keys } -
+                   %w[id offer_id locale created_at updated_at]
+      end
+
+      log_section_activity("updated", metadata: { "changed_fields" => changed }) if changed.any?
+    end
+
+    def forget_place
+      self.address = nil
+      return if map_location.blank?
+
+      map_location.features = { "type" => "FeatureCollection", "features" => [] }
+    end
 
     def short_description_present
       return if Nokogiri::HTML5.fragment(short_description.to_s).text.tr(" ", " ").strip.present?

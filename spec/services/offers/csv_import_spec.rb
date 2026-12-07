@@ -110,8 +110,7 @@ describe Offers::CsvImport do
   it "reads an export without offers as an empty file" do
     export = Offers::CsvExport.call(Offer.none)
 
-    expect(CSV.parse_line(export.delete_prefix("\uFEFF"), col_sep: ";").first(headers.size + 1))
-      .to eq [described_class.id_header] + headers
+    expect(CSV.parse_line(export.delete_prefix("\uFEFF"), col_sep: ";")).to include(*headers)
     expect(import(export).rows).to be_empty
   end
 

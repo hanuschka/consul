@@ -222,8 +222,6 @@ de:
         enable_google_translate_description: 'Bindet das Übersetzungs-Widget von Google Translate ein. Im Hauptmenü erscheint ein Sprach-Symbol, die eigene Sprachauswahl entfällt. Aktivieren Sie es für viele Sprachen und stimmen Sie zuvor den <a href="https://docs.google.com/forms/d/e/1FAIpQLSfAyBtxLmBe3s1m-6nkSBcs7W_8EAUmwmPTEXlSqctg1QCRBw/viewform" target="_blank" rel="noopener">Nutzungsbedingungen</a> zu.'
         show_guest_login_links: Zeige Gast-Login an
         show_guest_login_links_description: "Erlaubt die Anmeldung als Gast, nur mit Anzeigenamen, ohne E-Mail und Passwort. In der Fußzeile erscheint dazu ein Link. Gäste können an Phasen mit Mindeststatus „Gastnutzer“ teilnehmen. Aktivieren Sie es für eine niedrige Hürde."
-        sms_login: "Teilnahme per SMS-Code"
-        sms_login_description: "Bietet abgemeldeten Besuchern an Beteiligungsaktionen wie Unterstützen, Einreichen oder Kommentieren die Anmeldung mit Mobilfunknummer und SMS-Code an. Gibt es zur Nummer noch kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Mobilfunknummern. Erfordert einen SMS-Anbieter in der Serverkonfiguration."
         users_overview_page: Übersicht aller Nutzer*innen
         users_overview_page_description: "Aktiviert eine öffentliche Übersichtsseite mit allen aktiven Nutzer*innen, die ihrer Anzeige zugestimmt haben. Besucher können Profile durchsuchen und die Beteiligungsaktivität anderer Nutzer*innen einsehen, etwa eingereichte Vorschläge, Kommentare und Abstimmungsteilnahmen."
         enable_projekt_events_page: Veranstaltungskalender
@@ -320,7 +318,28 @@ de:
       procedure_steps: Verfahrensschritte verwenden
       procedure_steps_description: >
         Bietet im Formular eines Vorhabens die im Verwaltungsbereich gepflegten Verfahrensschritte zur Auswahl an, in der dort festgelegten Reihenfolge. Die öffentliche Detailseite zeigt dann den Verfahrensschritt statt der Versionsnummer; im Verwaltungsbereich bleibt die Versionsnummer sichtbar. Aktivieren Sie diese Funktion, wenn Ihre Vorhaben ein förmliches Verfahren mit festen Schritten durchlaufen, etwa Bauleitplanverfahren nach dem BauGB.
+      default_view: Startansicht der Vorhabenliste
+      default_view_description: >
+        Legt fest, ob die Vorhabenliste und ihr Archiv beim ersten Aufruf als Liste oder als Kacheln erscheinen. Wer die Ansicht über den Umschalter neben „Sortieren nach“ wechselt, behält diese Wahl beim nächsten Besuch. Wählen Sie die Kacheln, wenn Ihre Vorhaben vor allem über Bilder und Kurzbeschreibungen wirken sollen.
+      default_view_options:
+        list: Liste
+        tiles: Kacheln
     offers:
+      feature_name: Name des Moduls
+      feature_name_description: >
+        Legt fest, unter welchem Namen das Modul öffentlich erscheint. Der Name steht als Überschrift über der Übersicht der Angebote und im Link aus der Verwaltung zur öffentlichen Seite. Tragen Sie einen eigenen Namen ein, wenn das Modul bei Ihnen anders heißt, zum Beispiel „Angebotslandkarte“. Ohne Eintrag gilt „Angebote“.
+      images: Bilder für Angebote
+      images_description: >
+        Legt fest, ob Anbieter ihren Angeboten ein Bild hinzufügen können. Ist die Einstellung aktiv, erscheint im Eingabeformular das Bildfeld, und Übersicht und Detailseite zeigen das Bild oder eine Platzhalterfläche. Deaktivieren Sie die Einstellung, wenn die Angebote ohne Bilder dargestellt werden sollen.
+      map_collapsed: Karte der Angebotsübersicht standardmäßig eingeklappt
+      map_collapsed_description: >
+        Legt fest, ob die Karte über der Übersicht der Angebote beim ersten Besuch eingeklappt ist. Besucher können die Karte jederzeit über den Knopf „Karte ausblenden“ oben rechts auf der Karte ein- und ausblenden, ihr Browser merkt sich diese Wahl für weitere Besuche. Ist die Einstellung deaktiviert, ist die Karte beim ersten Besuch sichtbar.
+      default_view: Startansicht der Angebotsübersicht
+      default_view_description: >
+        Legt fest, ob die Angebotsübersicht beim ersten Aufruf als Liste oder als Kacheln erscheint. Wer die Ansicht über den Umschalter neben „Sortieren nach“ wechselt, behält diese Wahl beim nächsten Besuch. Wählen Sie die Liste, wenn Ihre Angebote vor allem über Titel und Eckdaten gefunden werden.
+      default_view_options:
+        list: Liste
+        tiles: Kacheln
       reminder_interval: Erinnerung an Anbieter
       reminder_interval_description: >
         Legt fest, in welchem Abstand Anbieter per E-Mail gebeten werden, ihre Angebote auf Aktualität zu prüfen. Die E-Mail listet alle Angebote des Anbieters mit einem Direktlink zum Bearbeiten auf. Wählen Sie einen Abstand, der zur Änderungshäufigkeit der Angebote passt, zum Beispiel vierteljährlich.
@@ -434,9 +453,16 @@ de:
         Aktiviert den Mängelmelder, über den Bürger Schäden, Verschmutzungen oder andere Mängel im öffentlichen Raum melden können. Meldungen werden mit Standort, Kategorie und Beschreibung erfasst und können von Sachbearbeitern bearbeitet und beantwortet werden.
       ideas: Ideenplattform
       ideas_description: >
-        Aktiviert die Ideenplattform, auf der Bürger Ideen und Anregungen für die Stadtentwicklung einreichen können. Ideen können von anderen Nutzern bewertet und kommentiert werden. Das Modul eignet sich für offene Ideensammlungen ohne formalen Abstimmungsprozess.
+        Aktiviert die öffentliche Ideenplattform, auf der Bürgerinnen und Bürger Ideen einreichen und unterstützen. Im Frontend erscheinen die Übersicht mit Karte, die Detailseiten und das Formular „Neue Idee starten“. Aktivieren Sie diese Funktion, sobald Team, Kategorien und Zuständigkeiten im Ideenmanagement eingerichtet sind.
 
     adm:
+      offers:
+        intro_text: "Einleitungstext"
+        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        notice_message: "Hinweismeldung"
+        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_active: "Hinweis aktiv"
+        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
       ideas:
         intro_text: "Einleitungstext"
         intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."

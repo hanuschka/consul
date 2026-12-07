@@ -339,6 +339,28 @@ class Api::BaseController < ActionController::API
       )
     end
 
+    def with_point_features(resource_attributes)
+      location = resource_attributes[:map_location_attributes]
+      return resource_attributes if location.blank? || location.key?(:features)
+
+      latitude = Float(location[:latitude], exception: false)
+      longitude = Float(location[:longitude], exception: false)
+      return resource_attributes if latitude.nil? || longitude.nil?
+
+      resource_attributes.merge(
+        map_location_attributes: location.merge(
+          features: {
+            "type" => "FeatureCollection",
+            "features" => [{
+              "type" => "Feature",
+              "properties" => {},
+              "geometry" => { "type" => "Point", "coordinates" => [longitude, latitude] }
+            }]
+          }
+        )
+      )
+    end
+
     def attachment_url(attachment)
       return nil if !attachment&.attached?
 

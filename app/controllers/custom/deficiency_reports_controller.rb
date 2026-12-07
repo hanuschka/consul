@@ -244,7 +244,7 @@ class DeficiencyReportsController < ApplicationController
 
   def filter_by_selected_officer
     if @selected_officer == 'current_user'
-      @deficiency_reports = @deficiency_reports.joins(:officer).where(deficiency_report_officers: { user_id: current_user.id })
+      @deficiency_reports = @deficiency_reports.assigned_to_officer(current_user.deficiency_report_officer)
     else
       @deficiency_reports
     end

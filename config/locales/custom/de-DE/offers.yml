@@ -2,17 +2,24 @@ de:
   custom:
     offers:
       add_offer: Angebot hinzufügen
+      location_types:
+        on_site: Vor Ort
+        online: Online
+        hybrid: Vor Ort und online
       index:
         title: Angebote
-        intro_text: Hier finden Sie Angebote vor Ort. Wählen Sie ein Angebot aus, um alle Details zu sehen.
-        empty_list_text: Zurzeit gibt es keine Angebote.
-        no_matches_text: Keine Angebote passen zu Ihrer Auswahl. Ändern Sie die Filter oder die Suche.
+        intro_text: Hier finden Sie Angebote von Vereinen, Einrichtungen und Initiativen vor Ort. Die Karte zeigt, wo die Angebote stattfinden. Mit den Filtern und der Suche grenzen Sie die Auswahl ein, zum Beispiel nach Angebotsart, Zielgruppe oder Sozialraum. Wählen Sie ein Angebot aus, um Zeiten, Kosten und Kontakt zu sehen.
+        empty_list_title: Noch keine Angebote
+        empty_list_text: Sobald Angebote veröffentlicht sind, erscheinen sie hier.
+        no_matches_title: Keine passenden Angebote gefunden
+        no_matches_text: Ändern Sie die Filter oder die Suche, um mehr Angebote zu sehen.
         to_offer: Zum Angebot
         updated_on: Aktualisiert am %{date}
         suspended_label: Ausgeblendet
         deactivated_label: Deaktiviert
         expired_label: Abgelaufen
         count: Anzahl Angebote
+        reset_filters: Alle Filter zurücksetzen
         sidebar_information: Hier finden Sie Angebote von Anbietern vor Ort. Über die Filter grenzen Sie die Liste und die Karte ein.
         search_form:
           placeholder: z. B. Schwimmen
@@ -22,9 +29,18 @@ de:
           title_desc: Titel (Z–A)
           created_at: Neueste zuerst
           updated_at: Zuletzt aktualisiert
+        table:
+          caption: Liste der Angebote
+          region_label: Liste der Angebote, horizontal scrollbar
+          columns:
+            title: Angebot
+            location_type: Ort
         overview_map:
           region_label: Karte der Angebote
+          close_popup: Popup schließen
           note: Die Karte zeigt die Angebote mit Ortsangabe. Alle Angebote sind auch in der Liste unter der Karte aufgeführt.
+          show: Karte einblenden
+          hide: Karte ausblenden
       show:
         back: Zurück zur Übersicht
         edit: Bearbeiten
@@ -39,7 +55,8 @@ de:
         intro:
           title: Über das Angebot
         details:
-          title: Details
+          title: Auf einen Blick
+          location: Ort
         location:
           title: Ort
         contact:
@@ -58,39 +75,105 @@ de:
       activate:
         success: Das Angebot ist wieder aktiv.
       form:
-        page_description: "Stellen Sie Ihr Angebot vor: Worum geht es, für wen ist es gedacht und wie kann man teilnehmen? Mit Ihren Angaben finden Interessierte Ihr Angebot in der Übersicht und auf der Karte."
-        required: (Pflichtfeld)
+        page_description: "Stellen Sie Ihr Angebot vor: Worum geht es, für wen ist es gedacht und wie kann man teilnehmen?"
+        required: Pflichtfeld
+        optional: optional
+        address_not_found: Die Adresse wurde nicht gefunden. Die Markierung auf der Karte bleibt unverändert.
         provider_prompt: Bitte wählen
         provider_blank: Kein Anbieter
+        provider_from: Angebot von
+        location_type_label: Wo findet das Angebot statt?
+        address_suggestions: Gefundene Adressen
+        registration_switch: Anmeldung erforderlich
+        expires_on_label: Sichtbar bis
+        fill_contact: Kontakt aus dem letzten Angebot übernehmen
+        counters:
+          title: Kurz und konkret, das Wichtigste zuerst.
+          short_description: Zwei bis vier Sätze reichen.
+        times:
+          label: Wann findet es statt?
+          from_label: von
+          to_label: bis
+          by_arrangement_label: nach Vereinbarung
+          by_arrangement: Nach Vereinbarung
+          range: "%{from}–%{to} Uhr"
+          from: "ab %{from} Uhr"
+          separator: " · "
+        costs:
+          label: Kosten
+          none: Keine Angabe
+          free: Kostenlos
+          paid: Mit Beitrag
+          free_text: Kostenlos
+        preview:
+          title: So sieht es in der Übersicht aus
+          title_placeholder: Titel Ihres Angebots
+          description_placeholder: Hier erscheint Ihre Kurzbeschreibung.
+          jump: Vorschau
+        sublines:
+          offer: Worum geht es und für wen?
+          image: Ein Foto macht Ihr Angebot sichtbarer.
+          categories: Damit man Ihr Angebot über die Filter findet.
+          location: Mit einem Ort erscheint Ihr Angebot auf der Karte.
+          details: Wann, was kostet es und wie meldet man sich an?
+          contact: An wen wenden sich Interessierte?
         no_categories: Für diese Kategorie stehen derzeit keine Werte zur Auswahl.
         sections:
+          offer: Das Angebot
+          image: Bild
           categories: Kategorien
           location: Ort
           details: Details
           contact: Kontakt
+        progress:
+          label: Abschnitte des Formulars
+          required_tag: Pflicht
+          head:
+            complete: Alle Pflichtangaben sind da
+            missing:
+              one: Noch %{count} Pflichtangabe
+              other: Noch %{count} Pflichtangaben
+          item:
+            done: erledigt
+            open: fehlt noch
+          optional: optional
+          complete: Pflichtangaben vollständig
+          filled: ausgefüllt
+          missing:
+            one: "%{count} Pflichtangabe offen"
+            other: "%{count} Pflichtangaben offen"
         submit:
-          new: Angebot speichern
+          new: Angebot veröffentlichen
           edit: Änderungen speichern
+          note:
+            new: Das Angebot ist danach sofort öffentlich sichtbar. Sie können es jederzeit bearbeiten.
+            edit: Die Änderungen sind danach sofort öffentlich sichtbar.
         hints:
           provider: Wählen Sie den Anbieter, zu dem das Angebot gehört.
           category_kinds:
-            offer_type: Um welche Art von Angebot handelt es sich? Wählen Sie alle passenden Werte aus.
-            target_group: Für wen ist das Angebot gedacht? Wählen Sie alle passenden Werte aus.
-            costs: Fällt für das Angebot ein Beitrag an? Wählen Sie alle passenden Werte aus.
-            accessibility: Welche Merkmale der Barrierefreiheit erfüllt das Angebot?
-            social_area: In welchem Sozialraum findet das Angebot statt? Wählen Sie alle passenden Werte aus.
-          address: Adresse, unter der das Angebot stattfindet.
-          map_location: Optional. Setzen Sie eine Markierung, damit Ihr Angebot auf der Karte erscheint.
-          times: Wann findet das Angebot statt?
-          costs: Optionale Angaben zu den Kosten, zum Beispiel zu Ermäßigungen.
+            offer_type: Um welche Art von Angebot handelt es sich? Mehrfachauswahl möglich.
+            target_group: Für wen ist das Angebot gedacht? Mehrfachauswahl möglich.
+            costs: Fällt für das Angebot ein Beitrag an? Mehrfachauswahl möglich.
+            accessibility: Welche Merkmale der Barrierefreiheit erfüllt das Angebot? Mehrfachauswahl möglich.
+            social_area: In welchem Sozialraum findet das Angebot statt? Mehrfachauswahl möglich.
+          address: Mit Enter oder beim Verlassen des Feldes wird die Markierung auf der Karte an diese Adresse gesetzt. Gibt es mehrere Treffer, wählen Sie den passenden aus der Liste.
+          online: Den Link zur Teilnahme können Sie unter „Kontakt“ bei „Website“ angeben.
+          map_location: Setzen Sie eine Markierung, damit Ihr Angebot auf der Karte erscheint.
+          times: Entsteht aus der Auswahl oben. Sie können den Text ändern oder ergänzen, zum Beispiel um Ferienzeiten.
+          costs: Angaben zu den Kosten, zum Beispiel zu Ermäßigungen.
           registration: Ob und wie man sich für das Angebot anmelden muss.
           contact_website: Vollständige Adresse beginnend mit https://
-          expires_on: Optional. Bis zu diesem Tag einschließlich wird das Angebot öffentlich angezeigt. Danach ist es nur noch für Ihren Anbieter sichtbar, bis Sie das Datum ändern.
+          expires_on: Bis zu diesem Tag einschließlich wird das Angebot öffentlich angezeigt. Danach ist es nur noch für Ihren Anbieter sichtbar, bis Sie das Datum ändern.
+          image_credits: Zum Beispiel der Name der Fotografin oder des Fotografen.
         image_upload:
-          top_line: Wählen Sie ein passendes Bild für Ihr Angebot.
+          title: Bild auswählen
+          top_line: Für die Übersicht und die Detailseite
+          hint: "490 × 290 px, bis %{size} MB, %{formats}"
+          credits_label: Bildnachweis
+          rights_notice: Bitte laden Sie nur Bilder hoch, an denen Sie die Rechte haben oder deren Veröffentlichung erlaubt ist.
         placeholders:
-          title: z. B. Schwimmkurs für Kinder
-          short_description: z. B. Kinder ab 6 Jahren lernen in kleinen Gruppen im Hallenbad schwimmen.
+          title: Titel des Angebots
+          short_description: Kurze Beschreibung des Angebots
           address: z. B. Marktplatz 1, 12345 Musterstadt
           times: z. B. dienstags 15–17 Uhr, außer in den Schulferien
           costs: z. B. 5 €, ermäßigt 3 €

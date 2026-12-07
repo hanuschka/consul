@@ -1,6 +1,8 @@
 class Adm::MunicipalPlans::ProcedureStepPolicy < ApplicationPolicy
+  include Adm::MunicipalPlans::Concerns::MunicipalPlanManageable
+
   def index?
-    @user&.administrator?
+    municipal_plan_manager?
   end
 
   def show?
@@ -21,7 +23,7 @@ class Adm::MunicipalPlans::ProcedureStepPolicy < ApplicationPolicy
 
   class Scope < Scope
     def resolve
-      return scope.all if user&.administrator?
+      return scope.all if user&.administrator? || user&.municipal_plan_manager?
 
       scope.none
     end

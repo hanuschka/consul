@@ -1,0 +1,13 @@
+en:
+  custom:
+    projekt_phases:
+      point_of_interest_phases:
+        pins:
+          rating:
+            up: Thumbs up
+            down: Thumbs down
+            failed: Your rating could not be saved. Please try again.
+      permission_problem:
+        votes_component:
+          point_of_interest_phase:
+            organization: Organisations cannot rate places.

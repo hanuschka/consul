@@ -2625,7 +2625,9 @@ paths:
       - Budgets
       security:
       - bearer_auth: []
-      description: "Create a new participatory budget for a projekt phase. Budgets
+      description: "Create a new participatory budget for a projekt phase that has
+        none. A budget phase creates its own budget, so for such a phase this returns
+        422 and the budget is changed with PATCH /api/budgets/{id} instead. Budgets
         define spending priorities, voting mechanisms, and investment categories.
         Supports optional image attachments for budget visualization or branding.
         Supports multiple voting styles (knapsack, plurality, etc.) and currency configurations.
@@ -2650,7 +2652,7 @@ paths:
                 required:
                 - data
         '422':
-          description: invalid request
+          description: invalid request, or the projekt phase already has a budget
           content:
             application/json:
               schema:
@@ -14588,12 +14590,30 @@ paths:
       security:
       - bearer_auth: []
       description: "Create the formular (form) for a FormularPhase. Each phase holds
-        a single formular; its fields are managed separately. No request body attributes
-        are required. \n\n*Authorization: Requires `admin` access level. Requests
-        with `public_data` access level will receive `403 Forbidden`.*"
+        a single formular, which the phase creates itself; if it already has one,
+        that formular is returned with status 200 instead of adding a second. Its
+        fields are managed separately. No request body attributes are required. \n\n*Authorization:
+        Requires `admin` access level. Requests with `public_data` access level will
+        receive `403 Forbidden`.*"
       responses:
+        '200':
+          description: the phase already has a formular, which is returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      formular:
+                        "$ref": "#/components/schemas/Formular"
+                    required:
+                    - formular
+                required:
+                - data
         '201':
-          description: formular created
+          description: formular created for a phase without one
           content:
             application/json:
               schema:
@@ -18485,6 +18505,14 @@ paths:
                             registration:
                               type: string
                               nullable: true
+                            location_type:
+                              type: string
+                              enum:
+                              - on_site
+                              - online
+                              - hybrid
+                              description: 'Where the offer takes place: on site,
+                                online or both'
                             address:
                               type: string
                               nullable: true
@@ -18579,6 +18607,8 @@ paths:
                             image:
                               type: object
                               nullable: true
+                              description: Null for an offer without image and while
+                                images are switched off for offers
                           required:
                           - id
                           - title
@@ -18670,6 +18700,14 @@ paths:
                           registration:
                             type: string
                             nullable: true
+                          location_type:
+                            type: string
+                            enum:
+                            - on_site
+                            - online
+                            - hybrid
+                            description: 'Where the offer takes place: on site, online
+                              or both'
                           address:
                             type: string
                             nullable: true
@@ -18764,6 +18802,8 @@ paths:
                           image:
                             type: object
                             nullable: true
+                            description: Null for an offer without image and while
+                              images are switched off for offers
                         required:
                         - id
                         - title
@@ -20588,6 +20628,11 @@ paths:
                       nullable: true
                       description: Shuffle the answer options per participant (ignored
                         for rating_scale and map_points)
+                    answers_in_columns:
+                      type: boolean
+                      nullable: true
+                      description: Show the answers in equal-width columns (single
+                        and multiple choice without images only)
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -20866,6 +20911,11 @@ paths:
                       nullable: true
                       description: Shuffle the answer options per participant (ignored
                         for rating_scale and map_points)
+                    answers_in_columns:
+                      type: boolean
+                      nullable: true
+                      description: Show the answers in equal-width columns (single
+                        and multiple choice without images only)
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -21098,7 +21148,10 @@ paths:
       - Polls
       security:
       - bearer_auth: []
-      description: "Create a new poll within a voting phase. Polls enable structured
+      description: "Create the poll of a voting phase that has none. A voting phase creates its
+        own poll, so for such a phase this returns 422; get its poll with GET /api/projekt_phases/{id}/polls
+        and change it with PATCH /api/polls/{id}, and add questions with POST /api/polls/{id}/questions.
+        Polls enable structured
         voting on community decisions. Each poll must have a name and can optionally
         include summary, description, and scheduling information (starts_at and ends_at).
         \n\n*Authorization: Requires `admin` access level. Requests with `public_data`
@@ -21122,7 +21175,7 @@ paths:
                 required:
                 - data
         '422':
-          description: invalid request
+          description: invalid request, or the voting phase already has a poll
           content:
             application/json:
               schema:
@@ -31386,11 +31439,41 @@ components:
           type: integer
           description: Unique identifier for the point of interest pin
           example: 1
+        title:
+          type: string
+          nullable: true
+          description: Title in the current language, shown in bold in the popup.
+            Without a title the popup shows the category name.
+          example: Ernst Abbe library
         description:
           type: string
           nullable: true
-          description: Description in the current language
+          description: Description in the current language. For a pin set by a citizen
+            this is their short text (at most 150 characters).
           example: Main public library with reading rooms
+        address:
+          type: string
+          nullable: true
+          description: Address shown in the popup. Display only, the position comes
+            from map_location.
+          example: Engelplatz 2, 07743 Jena
+        created_by_staff:
+          type: boolean
+          description: True when the pin was set by the administration (via /adm or
+            the API), false when a citizen set it. Read-only.
+          example: true
+        rating_up:
+          type: integer
+          description: Number of thumbs up. Read-only.
+          example: 3
+        rating_down:
+          type: integer
+          nullable: true
+          description: Number of thumbs down; null while the phase offers thumbs
+            up only. Read-only.
+          example: 1
+        image:
+          "$ref": "#/components/schemas/ImageResponse"
         translations:
           type: object
           description: Texts per language, keyed by locale (e.g. de, en). Languages
@@ -31398,14 +31481,19 @@ components:
           additionalProperties:
             type: object
             properties:
+              title:
+                type: string
+                nullable: true
               description:
                 type: string
                 nullable: true
             additionalProperties: false
           example:
             de:
+              title: Text (de)
               description: Text (de)
             en:
+              title: Text (en)
               description: Text (en)
         projekt_point_of_interest_category_id:
           type: integer
@@ -31512,9 +31600,16 @@ components:
         projekt_point_of_interest_pin:
           type: object
           properties:
+            title:
+              type: string
+              description: Title in the current language
             description:
               type: string
-              description: Description in the current language
+              description: Description in the current language. Not limited for pins
+                set via the API.
+            address:
+              type: string
+              description: Address shown in the popup (display only)
             translations:
               type: object
               description: Texts per language, keyed by locale (e.g. de, en). Languages
@@ -31522,15 +31617,22 @@ components:
               additionalProperties:
                 type: object
                 properties:
+                  title:
+                    type: string
+                    nullable: true
                   description:
                     type: string
                     nullable: true
                 additionalProperties: false
               example:
                 de:
+                  title: Text (de)
                   description: Text (de)
                 en:
+                  title: Text (en)
                   description: Text (en)
+            image_attributes:
+              "$ref": "#/components/schemas/ImageAttributesApi"
             projekt_point_of_interest_category_id:
               type: integer
               description: ID of a category of the same phase
@@ -32457,8 +32559,11 @@ components:
           type: integer
           example: 15
         features:
-          description: GeoJSON FeatureCollection with points, lines and polygons,
-            as an object or as a JSON string
+          description: 'GeoJSON FeatureCollection with points, lines and polygons,
+            as an object or as a JSON string. For deficiency reports, proposals, ideas,
+            budget investments and point of interest pins it is optional: without it,
+            a point at latitude and longitude is stored, which is the pin the public
+            map shows. When sent, it is used as is.'
           oneOf:
           - type: object
           - type: string
@@ -32653,6 +32758,11 @@ components:
           nullable: true
           description: Shuffle the answer options per participant (ignored for rating_scale
             and map_points)
+        answers_in_columns:
+          type: boolean
+          nullable: true
+          description: Show the answers in equal-width columns (single and multiple
+            choice without images only)
         randomize_position:
           type: boolean
           nullable: true
@@ -33893,6 +34003,9 @@ components:
           type: boolean
           description: boolean (projekt_phase)
         feature.general.users_can_create_pins:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.general.users_can_add_pin_short_text:
           type: boolean
           description: boolean (projekt_phase)
         option.general.max_number_of_pins_per_user:

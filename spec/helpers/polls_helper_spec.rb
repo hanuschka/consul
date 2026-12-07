@@ -4,7 +4,10 @@ describe PollsHelper do
   describe "#cannot_answer_callout_text" do
     let(:voting_phase) { create(:projekt).projekt_phases.create!(type: "ProjektPhase::VotingPhase") }
 
-    before { set_setting("extended_feature.general.sms_login", true) }
+    before do
+      ProjektPhaseSetting.find_or_initialize_by(projekt_phase: voting_phase, key: "feature.general.sms_login")
+                         .update!(value: "active")
+    end
 
     it "offers SMS sign-in when the visitor is signed out" do
       text = helper.cannot_answer_callout_text(:not_logged_in, voting_phase)

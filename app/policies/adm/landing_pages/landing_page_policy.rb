@@ -23,6 +23,10 @@ class Adm::LandingPages::LandingPagePolicy < ApplicationPolicy
     @user&.administrator? || @user&.landing_page_manager&.manage_all_landing_pages?
   end
 
+  def reorder?
+    @user&.administrator? || @user&.landing_page_manager&.manage_all_landing_pages?
+  end
+
   class Scope < Scope
     def resolve
       pages = scope.landing

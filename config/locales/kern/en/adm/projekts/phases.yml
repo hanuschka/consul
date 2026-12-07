@@ -306,6 +306,19 @@ en:
             category: Category
             created_at: Created on
             actions: Actions
+            title: Title
+            origin: Origin
+            rating_up: Thumbs up
+            rating_down: Thumbs down
+          create_button: New place
+          origin:
+            staff: Administration
+            citizen: Citizens
+          filter:
+            label: Filter by origin
+            all: All
+            staff: Administration
+            citizen: Citizens
         map_resources_overview:
           title: Map overview
           not_yet_implemented: This feature will be implemented soon.

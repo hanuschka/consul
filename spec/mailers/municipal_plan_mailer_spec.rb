@@ -10,7 +10,7 @@ describe MunicipalPlanMailer do
   before { ActionMailer::Base.deliveries.clear }
 
   describe "submitted_for_release" do
-    let(:mail) { MunicipalPlanMailer.submitted_for_release(plan, administrator) }
+    let(:mail) { MunicipalPlanMailer.submitted_for_release(plan, administrator.user) }
 
     it "goes to the administrator and names the Vorhaben" do
       expect(mail.to).to eq([administrator.email])
@@ -26,14 +26,14 @@ describe MunicipalPlanMailer do
     it "manages without a Zuständigkeit" do
       plan.update_columns(responsible_type: nil, responsible_id: nil)
 
-      expect { MunicipalPlanMailer.submitted_for_release(plan.reload, administrator).deliver_now }
+      expect { MunicipalPlanMailer.submitted_for_release(plan.reload, administrator.user).deliver_now }
         .to change { ActionMailer::Base.deliveries.count }.by(1)
     end
 
     it "sends nothing to an administrator without an address" do
       administrator.user.update_columns(email: nil)
 
-      expect { MunicipalPlanMailer.submitted_for_release(plan, administrator.reload).deliver_now }
+      expect { MunicipalPlanMailer.submitted_for_release(plan, administrator.user.reload).deliver_now }
         .not_to change { ActionMailer::Base.deliveries.count }
     end
   end

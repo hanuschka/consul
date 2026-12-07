@@ -5,7 +5,6 @@ namespace :management do
     post :check, on: :collection
   end
 
-  resources :email_verifications, only: [:new, :create]
   resources :user_invites, only: [:new, :create]
 
   resources :users, only: [:new, :create] do

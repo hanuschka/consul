@@ -285,7 +285,7 @@ class User < ApplicationRecord
       email_verification_token: nil,
       confirmed_phone: nil,
       unconfirmed_phone: nil,
-      **ERASED_PERSONAL_DATA,
+      **User.erased_personal_data,
       **erased_identifiers
     )
     identities.destroy_all
@@ -351,6 +351,14 @@ class User < ApplicationRecord
 
   def locked?
     Lock.find_or_create_by!(user: self).locked?
+  end
+
+  def self.client_erased_personal_data
+    []
+  end
+
+  def self.erased_personal_data
+    ERASED_PERSONAL_DATA.merge(client_erased_personal_data.index_with(nil))
   end
 
   def self.search(term)

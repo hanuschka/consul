@@ -20,7 +20,6 @@ User.class_eval do
     temporary_auth_token_valid_until letter_verification_code redeemable_code
     sms_confirmation_code verified_at
   ].index_with(nil).freeze
-
   devise :database_authenticatable, :registerable, :confirmable, :recoverable, :rememberable,
          :timeoutable,
          :trackable, :validatable, :omniauthable, :password_expirable, :secure_validatable,
@@ -306,6 +305,11 @@ User.class_eval do
 
   def municipal_plan_officer?
     municipal_plan_officer.present?
+  end
+
+  # An officer with management rights runs the Vorhabenliste area like an administrator.
+  def municipal_plan_manager?
+    municipal_plan_officer&.manage_all? || false
   end
 
   def idea_officer?

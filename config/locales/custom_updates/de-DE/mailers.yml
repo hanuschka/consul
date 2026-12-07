@@ -41,13 +41,13 @@ de:
       p1_html: "Es gab einen Versuch, sich mit Ihrer E-Mail-Adresse für unseren Newsletter anzumelden. Da Sie bereits ein Konto auf der Beteiligungsplattform haben, möchten wir Sie bitten, sich anzumelden und die Option zum Empfang des Newsletters in Ihren <a href=%{account_url}>Konto-Einstellungen</a> zu aktivieren."
     csv_download_ready:
       subject: Daten-Export
-      p1_html: 'Sie haben einen Export beantragt. Die Daten wurden exportiert und stehen zum Download bereit: <a href="%{download_url}">CSV herunterladen</a>'
+      p1_html: 'Sie haben einen Export beantragt. Die Daten wurden exportiert und stehen zum Download bereit: <a href="%{download_url}">CSV herunterladen</a>. Der Link ist 24 Stunden lang gültig, danach wird die Datei gelöscht.'
     file_ready:
       subject: Daten-Export
       p1_html: Sie haben einen Export beantragt. Die Daten wurden nun exportiert und sind im Anhang anbei.
     individual_group_value_users_added:
       subject: Upload der CSV-Daten erfolgreich abgeschlossen.
-      p1_html: "Ihre Daten wurden erfolgreich hinzugefügt: <a href=\"%{url}\">%{url}</a>"
+      p1_html: "Die E-Mail-Adressen aus Ihrer CSV-Datei wurden der Gruppe „%{group_value_name}“ hinzugefügt. <a href=\"%{url}\">Gruppe in der Verwaltung öffnen</a>"
     resource_hidden:
       subject: Ihr Vorschlag verstößt gegen die Zulassungsbedingungen.
       text1: "wir haben Ihren Themenvorschlag %{resource_text} geprüft."

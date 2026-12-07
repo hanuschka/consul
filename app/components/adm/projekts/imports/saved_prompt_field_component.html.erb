@@ -1,0 +1,152 @@
+<div
+  class="projekt-import-saved-prompts"
+  data-controller="projekt-imports--saved-prompts"
+  data-projekt-imports--saved-prompts-create-url-value="<%= helpers.adm_projekts_imports_prompts_path(format: :json) %>"
+  data-projekt-imports--saved-prompts-csrf-value="<%= helpers.form_authenticity_token %>"
+  data-projekt-imports--saved-prompts-saved-message-value="<%= t("adm.projekts.imports.saved_prompts.saved", name: "%{name}") %>"
+  data-projekt-imports--saved-prompts-empty-body-message-value="<%= t("adm.projekts.imports.saved_prompts.empty_body") %>"
+  data-projekt-imports--saved-prompts-request-failed-message-value="<%= t("adm.projekts.imports.saved_prompts.request_failed") %>"
+  data-projekt-imports--saved-prompts-applied-message-value="<%= t("adm.projekts.imports.saved_prompts.applied", name: "%{name}") %>"
+  data-projekt-imports--saved-prompts-restored-message-value="<%= t("adm.projekts.imports.saved_prompts.restored") %>"
+  data-projekt-imports--saved-prompts-load-failed-message-value="<%= t("adm.projekts.imports.saved_prompts.load_failed") %>"
+  data-action="input->projekt-imports--saved-prompts#fieldEdited"
+>
+  <div class="projekt-import-saved-prompts--picker">
+    <div class="kern-form-input projekt-import-saved-prompts--select">
+      <label class="kern-label" for="projekt-import-saved-prompt-select">
+        <%= t("adm.projekts.imports.saved_prompts.select_label") %>
+      </label>
+      <div class="kern-hint" id="projekt-import-saved-prompt-select-hint">
+        <%= t("adm.projekts.imports.saved_prompts.select_hint") %>
+      </div>
+      <div class="kern-form-input__select-wrapper">
+        <select
+          id="projekt-import-saved-prompt-select"
+          class="kern-form-input__select"
+          aria-describedby="projekt-import-saved-prompt-select-hint"
+          data-projekt-imports--saved-prompts-target="select"
+          data-action="change->projekt-imports--saved-prompts#fill"
+        >
+          <option value=""><%= t("adm.projekts.imports.saved_prompts.select_blank") %></option>
+          <%= render partial: "adm/projekts/imports/prompts/option", collection: prompts %>
+        </select>
+      </div>
+    </div>
+
+    <%= link_to(
+      t("adm.projekts.imports.saved_prompts.manage"),
+      helpers.adm_projekts_imports_prompts_path,
+      class: "kern-link projekt-import-saved-prompts--manage"
+    ) %>
+  </div>
+
+  <%= content %>
+
+  <div class="projekt-import-saved-prompts--save">
+    <button
+      type="button"
+      class="kern-btn kern-btn--tertiary"
+      data-action="click->projekt-imports--saved-prompts#openSaveDialog"
+    >
+      <span class="kern-label material-symbols-outlined" aria-hidden="true">bookmark_add</span>
+      <span class="kern-label"><%= t("adm.projekts.imports.saved_prompts.save_button") %></span>
+    </button>
+
+    <div class="projekt-import-saved-prompts--feedback">
+      <p
+        class="kern-body projekt-import-saved-prompts--status"
+        role="status"
+        data-projekt-imports--saved-prompts-target="status"
+      ></p>
+
+      <button
+        type="button"
+        class="kern-btn kern-btn--tertiary"
+        hidden
+        data-projekt-imports--saved-prompts-target="undoButton"
+        data-action="click->projekt-imports--saved-prompts#undoFill"
+      >
+        <span class="kern-label material-symbols-outlined" aria-hidden="true">undo</span>
+        <span class="kern-label"><%= t("adm.projekts.imports.saved_prompts.undo") %></span>
+      </button>
+    </div>
+  </div>
+
+  <%= render Shared::ModalComponent.new(
+        id: "projekt-import-saved-prompt-dialog",
+        closeable: false,
+        labelledby: "projekt-import-saved-prompt-dialog-title",
+        data: {
+          "projekt-imports--saved-prompts-target": "dialog",
+          action: "click->projekt-imports--saved-prompts#backdrop"
+        }
+      ) do %>
+    <div class="projekt-import-confirm">
+      <button
+        type="button"
+        class="close-button round-icon-button"
+        aria-label="<%= t("adm.projekts.imports.saved_prompts.dialog.cancel") %>"
+        data-action="click->projekt-imports--saved-prompts#closeSaveDialog"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+
+      <h2 id="projekt-import-saved-prompt-dialog-title" class="kern-title kern-title--large projekt-import-confirm--title">
+        <%= t("adm.projekts.imports.saved_prompts.dialog.title") %>
+      </h2>
+      <p class="kern-body projekt-import-confirm--message">
+        <%= t("adm.projekts.imports.saved_prompts.dialog.message") %>
+      </p>
+
+      <div
+        class="kern-form-input projekt-import-saved-prompts--name"
+        data-projekt-imports--saved-prompts-target="nameField"
+      >
+        <label class="kern-label" for="projekt-import-saved-prompt-name">
+          <%= t("adm.projekts.imports.saved_prompts.dialog.name_label") %>
+        </label>
+        <div class="kern-hint" id="projekt-import-saved-prompt-name-hint">
+          <%= t("adm.projekts.imports.saved_prompts.dialog.name_hint") %>
+        </div>
+        <input
+          type="text"
+          id="projekt-import-saved-prompt-name"
+          class="kern-form-input__input"
+          maxlength="<%= ::ProjektImportPrompt::NAME_MAX_LENGTH %>"
+          autocomplete="off"
+          aria-describedby="projekt-import-saved-prompt-name-hint projekt-import-saved-prompt-name-error"
+          data-projekt-imports--saved-prompts-target="nameInput"
+          data-action="keydown->projekt-imports--saved-prompts#nameKeydown"
+        >
+        <p
+          class="kern-error"
+          id="projekt-import-saved-prompt-name-error"
+          role="alert"
+          hidden
+          data-projekt-imports--saved-prompts-target="error"
+        >
+          <span class="kern-icon kern-icon--danger" aria-hidden="true"></span>
+          <span class="kern-body" data-projekt-imports--saved-prompts-target="errorText"></span>
+        </p>
+      </div>
+
+      <div class="projekt-import-confirm--actions">
+        <button
+          type="button"
+          class="projekt-import-confirm--button -cancel"
+          data-action="click->projekt-imports--saved-prompts#closeSaveDialog"
+        >
+          <span class="kern-label"><%= t("adm.projekts.imports.saved_prompts.dialog.cancel") %></span>
+        </button>
+        <button
+          type="button"
+          class="projekt-import-confirm--button -confirm"
+          data-projekt-imports--saved-prompts-target="saveButton"
+          data-action="click->projekt-imports--saved-prompts#save"
+        >
+          <span class="kern-label"><%= t("adm.projekts.imports.saved_prompts.dialog.confirm") %></span>
+        </button>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -31,10 +31,13 @@
             stacked: true,
             divider: false
           ) do %>
-        <%= f.text_area :additional_user_instructions,
-              rows: 4,
-              label: t("adm.projekts.imports.from_urls.new.instructions_field_label"),
-              placeholder: t("adm.projekts.imports.from_urls.new.instructions_placeholder") %>
+        <%= render Adm::Projekts::Imports::SavedPromptFieldComponent.new(prompts: @saved_prompts) do %>
+          <%= f.text_area :additional_user_instructions,
+                rows: 4,
+                label: t("adm.projekts.imports.from_urls.new.instructions_field_label"),
+                placeholder: t("adm.projekts.imports.from_urls.new.instructions_placeholder"),
+                data: { "projekt-imports--saved-prompts-target": "field" } %>
+        <% end %>
       <% end %>
 
       <div class="projekt-import-source-form--actions">

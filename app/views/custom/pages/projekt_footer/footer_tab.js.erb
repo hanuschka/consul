@@ -5,6 +5,7 @@ $("li#filter-subnav-<%= @projekt_phase.id %>").attr("aria-selected", "true")
 $("#footer-content").removeClass("show-loader");
 <% footer_version = Setting.new_design_enabled? ? 'projekt_footer_new' : 'projekt_footer'  %>
 $("#footer-content > .loader-spinner-wrapper > .loader-spinner-wrapper--content").html("<%= j safe_join([render("pages/#{footer_version}/#{@projekt_phase.name}"), render("pages/projekt_footer/partials/phase_outro", projekt_phase: @projekt_phase)]) %>");
+$("#footer-content").css("min-height", "");
 App.Projekts.toggleDefaultProjekts()
 App.Projekts.toggleProjektsInSidebarFilter();
 App.Studio.SiteContentBlockEditor.initialize();
@@ -32,6 +33,8 @@ $("#sidebar-cta").html("<%= j render Pages::Projekts::SidebarCtaComponent.new(@p
 
 $('#footer-content').foundation();
 
-$("html, body").animate({ scrollTop: $("#<%= params["scroll_to"] || "footer-content" %>").offset().top - 100 }, 500);
+<% unless params[:keep_scroll].present? %>
+  $("html, body").animate({ scrollTop: $("#<%= params["scroll_to"] || "footer-content" %>").offset().top - 100 }, 500);
+<% end %>
 
 App.Map.refreshMapsIn('#footer-content');

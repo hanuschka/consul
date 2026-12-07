@@ -310,7 +310,7 @@
 
         const pinStyle = new vcs.VectorStyleItem({});
         pinStyle.image = new ol.style.Icon({
-          src: App.Utils.getVirtualcityMarkerHTML(color)
+          src: App.Utils.getVirtualcityMarkerHTML(color, (feature.properties || {}).feature_icon_unicode)
         });
 
         vcfeature.setStyle(pinStyle.style);

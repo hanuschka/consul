@@ -1,0 +1,23 @@
+en:
+  activerecord:
+    models:
+      cover_video:
+        one: Cover video
+        other: Cover videos
+    attributes:
+      cover_video:
+        attachment: Video
+  cover_videos:
+    form:
+      title: Cover video
+      hint: "max. %{size} MB (about 1 minute)"
+      remove: Remove video
+      upload_failed: The video could not be uploaded.
+    show:
+      aria_label: "Cover video: %{title}"
+      processing: The video is being processed.
+      failed: The video could not be processed. Please upload it again via 'Edit'.
+    errors:
+      messages:
+        in_between: "is too large. The maximum is %{max} (about 1 minute)."
+        wrong_content_type: "has the wrong format. Allowed are %{accepted_content_types}."

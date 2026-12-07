@@ -43,6 +43,7 @@ class ProjektImports::FromUrlJob < ApplicationJob
     ai_result = ProjektImports::ProcessWithAiService.call(
       text: text_result.data[:text],
       additional_user_instructions: projekt_import.additional_user_instructions,
+      platform_guidelines: ProjektImports::PlatformGuidelines.current,
       response_language: projekt_import.import_response_language,
       source_images: [],
       source_label: fetch_result.data[:final_url],

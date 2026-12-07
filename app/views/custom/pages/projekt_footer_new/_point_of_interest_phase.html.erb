@@ -1,22 +1,14 @@
 <div class="projekt-footer--inner">
 <%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase %>
 
-<div class="flex wrap gap-10 margin-bottom items-center">
-  <div class="new-resource-cta">
-    <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
-  </div>
+<div class="projekt-point-of-interest-toolbar">
+  <%= render ProjektPointOfInterestPins::CategoryFilterComponent.new(projekt_phase_id: @projekt_phase.id) %>
 
-  <div class="small-card">
-    <div class="flex items-center">
-      <span class="font-bold">
-        <%= t("custom.deficiency_reports.form.category.title") %>:
-      </span>
-      <div class="margin-left">
-        <%= render ProjektPointOfInterestPins::CategoryFilterComponent.new(projekt_phase_id: @projekt_phase.id) %>
-      </div>
+  <% if @projekt_phase.feature?("general.users_can_create_pins") %>
+    <div class="new-resource-cta">
+      <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
     </div>
-  </div>
-
+  <% end %>
 </div>
 <div class="resources-list--map">
   <%= render Shared::MapComponent.new(

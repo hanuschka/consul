@@ -94,7 +94,7 @@ class ProjektPhase::CommentPhase < ProjektPhase
   end
 
   def admin_nav_bar_items
-    %w[duration naming restrictions comments email_templates]
+    %w[duration naming restrictions general_settings comments email_templates]
   end
 
   def safe_to_destroy?

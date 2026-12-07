@@ -1162,6 +1162,47 @@ describe "Vorhabenliste", type: :request do
       expect(document.at_css(".resources-list")).to be_present
     end
 
+    it "opens the table in the archive on the first visit" do
+      cookies.delete("municipal_plans_wide")
+
+      get archive_municipal_plans_path
+
+      expect(document.at_css(".resources-list.-wide")).to be_present
+    end
+
+    it "opens the tiles on the first visit while the setting says tiles" do
+      Setting["municipal_plans.default_view"] = "tiles"
+      cookies.delete("municipal_plans_wide")
+      plan
+
+      get municipal_plans_path
+
+      expect(document.at_css(".resources-list")).to be_present
+      expect(document.at_css(".resources-list.-wide")).to be_nil
+      button = document.at_css(".resources-list .js-resource-list-switch-view-button")
+      expect(button["aria-label"]).to eq I18n.t("custom.accessibility.shared.switch-view-button.to-list")
+    end
+
+    it "opens the tiles in the archive too while the setting says tiles" do
+      Setting["municipal_plans.default_view"] = "tiles"
+      cookies.delete("municipal_plans_wide")
+
+      get archive_municipal_plans_path
+
+      expect(document.at_css(".resources-list")).to be_present
+      expect(document.at_css(".resources-list.-wide")).to be_nil
+    end
+
+    it "keeps the table for a visitor who chose it, although the setting says tiles" do
+      Setting["municipal_plans.default_view"] = "tiles"
+      cookies["municipal_plans_wide"] = "true"
+      plan
+
+      get municipal_plans_path
+
+      expect(document.at_css(".resources-list.-wide")).to be_present
+    end
+
     it "ignores the view cookie shared by the other lists" do
       cookies["municipal_plans_wide"] = "false"
       cookies["wide_resources"] = "true"
@@ -1407,6 +1448,18 @@ describe "Vorhabenliste", type: :request do
 
     def clear_translated(*fields)
       plan.translations.update_all(fields.index_with("<p> </p>"))
+    end
+
+    it "starts every content block with a symbol and a title of the same kind" do
+      plan.update!(short_description: "Neubau einer Brücke", further_information: "Am Stadtrand.")
+
+      get municipal_plan_path(plan)
+
+      blocks = %w[intro background timeline participation].map { |name| document.at_css(".municipal-plan-#{name}") }
+
+      expect(blocks.map { |block| block.at_css(".municipal-plan-block--heading h2.municipal-plan-block--title").text.strip })
+        .to eq [show_key("intro.title"), show_key("background.title"), show_key("timeline.title"), show_key("participation")]
+      expect(blocks.map { |block| block.css(".municipal-plan-block--heading [aria-hidden='true'] > i").size }).to eq [1, 1, 1, 1]
     end
 
     describe "Zusammenfassung" do
@@ -1712,16 +1765,15 @@ describe "Vorhabenliste", type: :request do
         expect(contact_card.at_css(".sidebar-contact-person--name")).to be_nil
       end
 
-      it "names the e-mail link on its own while showing schreiben" do
+      it "offers the e-mail address as a button that names the person" do
         plan.update!(contact_name: "Maria Muster", contact_email: "maria.muster@jena.example")
 
         get municipal_plan_path(plan)
 
-        link = contact_card.at_css("a[href='mailto:maria.muster@jena.example']")
-        label = contact_key("email_to_name", name: "Maria Muster")
+        link = contact_card.at_css("a.button[href='mailto:maria.muster@jena.example']")
 
-        expect(link.at_css(".show-for-sr").text.strip).to eq label
-        expect(link.text.squish).to eq "#{label} #{contact_key("write")}"
+        expect(link.at_css(".show-for-sr").text.strip).to eq contact_key("to_name", name: "Maria Muster")
+        expect(link.text.squish).to eq "#{contact_key("write_email")} #{contact_key("to_name", name: "Maria Muster")}"
       end
 
       it "leaves the card out when no contact field is filled" do
@@ -2001,13 +2053,15 @@ describe "Vorhabenliste", type: :request do
       expect(document.at_css(".sidebar").text).to include("über die Zentrale")
     end
 
-    it "keeps the Lage footer out of the print-hidden map wrapper" do
+    it "names the Lage above the map and keeps it out of the print-hidden map wrapper" do
       get municipal_plan_path(plan)
 
-      footer = document.at_css(".municipal-plan-location--footer")
+      blocks = document.css(".municipal-plan-location--card > div")
+      head = document.at_css(".municipal-plan-location--head")
 
-      expect(footer).to be_present
-      expect(footer.ancestors(".not-print")).to be_empty
+      expect(blocks.map { |block| block["class"].split.first })
+        .to eq %w[municipal-plan-location--head municipal-plan-location--map]
+      expect(head.ancestors(".not-print")).to be_empty
       expect(document.at_css(".municipal-plan-location--map.not-print .map_location")).to be_present
     end
 

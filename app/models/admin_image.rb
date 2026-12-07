@@ -19,20 +19,22 @@ class AdminImage < ApplicationRecord
   end
 
   def attach_processed_upload(upload, max_width: 3000, max_height: 2000)
-    return unless upload.is_a?(ActionDispatch::Http::UploadedFile)
+    if !upload.is_a?(ActionDispatch::Http::UploadedFile)
+      return
+    end
 
-    unless processable_content_type?(upload.content_type)
+    if !processable_content_type?(upload.content_type)
       return attach_uploaded_file(upload)
     end
 
-    processed_image = ImageProcessing::MiniMagick
-      .source(upload)
-      .convert("jpg")
-      .resize_to_fit(max_width, max_height)
-      .saver(quality: 87, interlace: "Line")
-      .call
+    compressed_image = ImageUploadCompressor.call(
+      upload.path,
+      content_type: upload.content_type,
+      max_width: max_width,
+      max_height: max_height
+    )
 
-    attach_uploaded_file(upload, processed_image)
+    attach_uploaded_file(upload, compressed_image)
   end
 
   def url_content(editor_id: nil)

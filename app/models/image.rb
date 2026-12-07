@@ -18,7 +18,7 @@ class Image < ApplicationRecord
       thumb2: { coalesce: true, gravity: "center", resize: "100x100^", crop: "100x100+0+0", loader: { page: nil }},
       projekt_event_thumb: { coalesce: true, gravity: "center", saver: { quality: 100 }, resize: "350x250^", crop: "350x250+0+0", loader: { page: nil }},
       card_thumb: { coalesce: true, gravity: "center", resize: "300x300^", saver: { quality: 85 }, format: "jpeg", loader: { page: nil }},
-      pdf: { coalesce: true, resize: "700x700>", saver: { quality: 85 }, format: "jpeg", loader: { page: nil }}
+      pdf: { coalesce: true, resize: "700x700>", background: "white", alpha: "remove", saver: { quality: 85 }, format: "jpeg", loader: { page: nil }}
     }
   end
 

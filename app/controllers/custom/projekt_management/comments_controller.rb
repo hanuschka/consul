@@ -34,8 +34,7 @@ class ProjektManagement::CommentsController < ProjektManagement::BaseController
       @resources = @resources.where(ignored_flag_at: nil, hidden_at: nil).each(&:ignore_flag)
 
     elsif params[:block_authors].present?
-      author_ids = @resources.pluck(author_id)
-      User.where(id: author_ids).accessible_by(current_ability, :block).each { |user| block_user user }
+      block_authors
     end
 
     redirect_with_query_params_to(action: :index)

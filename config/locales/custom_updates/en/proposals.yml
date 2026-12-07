@@ -37,7 +37,7 @@ en:
         projekts: Projects
         show_larger_map: Show more
         show_smaller_map: Show less
-        creation_only_for_citizens: New proposals in this project can only be submitted by citizens of the city of %{city}.
+        creation_only_for_citizens: In this project, new proposals can only be submitted by citizens of %{city}.
         creation_only_for_specific_geozones: Proposals can only be submitted by citizens from the postcode area %{geozones}.
         empty_list_text: No connected proposals
         welcome_default_text_html: In participation projects, citizens can create suggestions and collect them on this page.

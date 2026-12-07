@@ -4,17 +4,20 @@ class ProjektImports::PromptBuilder
     "English" => :en
   }.freeze
 
-  attr_reader :base_prompt, :refs, :source_images, :additional_user_instructions
+  attr_reader :base_prompt, :refs, :source_images, :additional_user_instructions,
+    :platform_guidelines
 
   def initialize(
     base_prompt:, refs:, response_language: nil, source_images: [],
-    additional_user_instructions: nil
+    additional_user_instructions: nil, platform_guidelines: nil, random: Random.new
   )
     @base_prompt = base_prompt
     @refs = refs
     @response_language = response_language.presence || default_response_language
     @source_images = Array(source_images)
     @additional_user_instructions = additional_user_instructions
+    @platform_guidelines = platform_guidelines
+    @random = random
   end
 
   def call
@@ -59,17 +62,11 @@ class ProjektImports::PromptBuilder
       I18n.with_locale(response_locale) { ProjektPhase.type_labels }
   end
 
-  # The admin's notes are the one piece of free text that IS an instruction, so
-  # they live here rather than next to the document, where the document could
-  # forge a section that looks just like them.
   def build_admin_instructions_section
-    return "" if additional_user_instructions.blank?
-
-    <<~SECTION.strip
-      ## Instructions from the administrator
-
-      #{additional_user_instructions}
-    SECTION
+    ProjektImports::InstructionsSection.call(
+      additional_user_instructions: additional_user_instructions,
+      platform_guidelines: platform_guidelines
+    )
   end
 
   def build_language_section
@@ -117,18 +114,22 @@ class ProjektImports::PromptBuilder
     lines.join("\n")
   end
 
+  # Shuffled per import: listed in catalogue order, the first templates were
+  # the ones every import reached for, whatever the document said. The category
+  # is what the base prompt tells the model to choose and vary by.
   def build_templates_section
     templates = refs["content_block_templates"] || []
     return "" if templates.blank?
 
     lines = []
-    lines << "Available content block templates (ID — Name: Description):"
+    lines << "Available content block templates, in random order (ID — Name (Category): Description):"
 
-    templates.each do |t|
+    templates.shuffle(random: @random).each do |t|
+      category = t["category_name"].presence ? " (#{t['category_name']})" : ""
       desc = t["description"].presence ? ": #{t['description']}" : ""
       slots = image_slot_count(t)
       marker = slots.positive? ? " [has #{slots} image slot(s)]" : ""
-      lines << "  #{t['id']} — #{t['name']}#{desc}#{marker}"
+      lines << "  #{t['id']} — #{t['name']}#{category}#{desc}#{marker}"
     end
 
     lines.join("\n")

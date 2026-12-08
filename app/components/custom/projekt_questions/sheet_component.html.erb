@@ -27,8 +27,8 @@
                      html: { class: "dt-quiz--form js-projekt-answer-form",
                              data: { error_message: t("custom.projekts.projekt_questions.answer_error"),
                                      closed_message: t("custom.projekts.projekt_questions.answer_closed") } } do |f| %>
-          <fieldset class="dt-quiz--rows<%= " -results" if results? %>">
-            <legend class="show-for-sr"><%= projekt_question.title %></legend>
+          <%# Named by the title above: a hidden legend stretched the page sideways on phones. %>
+          <fieldset class="dt-quiz--rows<%= " -results" if results? %>" aria-labelledby="<%= title_id %>">
 
             <% options.each do |option| %>
               <label class="dt-quiz--row js-projekt-answer-option<%= " -active" if chosen?(option) %><%= " -locked" if problem.present? %>">

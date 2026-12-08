@@ -360,6 +360,14 @@ de:
       projekt_arguments:
         pro: Pro
         cons: Contra
+        voices:
+          one: 1 Stimme
+          other: "%{count} Stimmen"
+        empty: Hier gibt es noch keine Stimmen
+        switch_label: Seite wählen
+        read_more: Weiterlesen
+        read_less: Weniger zeigen
+        quote: "„%{text}“"
         fields:
           name: Name
           party: Partei

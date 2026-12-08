@@ -350,6 +350,14 @@ en:
       projekt_arguments:
         pro: Pro
         cons: Contra
+        voices:
+          one: 1 voice
+          other: "%{count} voices"
+        empty: There are no voices here yet
+        switch_label: Choose a side
+        read_more: Read more
+        read_less: Show less
+        quote: "“%{text}”"
         fields:
           name: Name
           party: Party

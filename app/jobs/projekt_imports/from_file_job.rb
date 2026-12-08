@@ -35,6 +35,7 @@ class ProjektImports::FromFileJob < ApplicationJob
     ai_result = ProjektImports::ProcessWithAiService.call(
       text: extract_result.data[:text],
       additional_user_instructions: projekt_import.additional_user_instructions,
+      platform_guidelines: ProjektImports::PlatformGuidelines.current,
       response_language: projekt_import.import_response_language,
       source_images: images_result.data[:source_images],
       source_label: projekt_import.source_files.map { |file| file.filename.to_s }.join(", "),

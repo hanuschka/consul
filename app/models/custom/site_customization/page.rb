@@ -133,7 +133,7 @@ include MachineTranslatable
 
   def self.order_landing_pages(ordered_array)
     ordered_array.each_with_index do |page_id, position|
-      find(page_id).update_column(:landing_nav_position, (position + 1))
+      landing.find(page_id).update_column(:landing_nav_position, (position + 1))
     end
   end
 

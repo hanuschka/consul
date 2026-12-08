@@ -4,17 +4,19 @@ class ProjektImports::PromptBuilder
     "English" => :en
   }.freeze
 
-  attr_reader :base_prompt, :refs, :source_images, :additional_user_instructions
+  attr_reader :base_prompt, :refs, :source_images, :additional_user_instructions,
+    :platform_guidelines
 
   def initialize(
     base_prompt:, refs:, response_language: nil, source_images: [],
-    additional_user_instructions: nil, random: Random.new
+    additional_user_instructions: nil, platform_guidelines: nil, random: Random.new
   )
     @base_prompt = base_prompt
     @refs = refs
     @response_language = response_language.presence || default_response_language
     @source_images = Array(source_images)
     @additional_user_instructions = additional_user_instructions
+    @platform_guidelines = platform_guidelines
     @random = random
   end
 
@@ -60,17 +62,11 @@ class ProjektImports::PromptBuilder
       I18n.with_locale(response_locale) { ProjektPhase.type_labels }
   end
 
-  # The admin's notes are the one piece of free text that IS an instruction, so
-  # they live here rather than next to the document, where the document could
-  # forge a section that looks just like them.
   def build_admin_instructions_section
-    return "" if additional_user_instructions.blank?
-
-    <<~SECTION.strip
-      ## Instructions from the administrator
-
-      #{additional_user_instructions}
-    SECTION
+    ProjektImports::InstructionsSection.call(
+      additional_user_instructions: additional_user_instructions,
+      platform_guidelines: platform_guidelines
+    )
   end
 
   def build_language_section

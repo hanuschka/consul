@@ -228,6 +228,13 @@
   .resources-list--not-items-message {
     width: 100%;
     margin-top: 20px;
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+    line-height: 1.4;
+
+    @media (min-width: 40em) {
+      font-size: 1.1875rem;
+    }
   }
 
   @media (max-width: $mobile-viewport-start) {

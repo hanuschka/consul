@@ -11,11 +11,12 @@ describe "Signing in through a login service", type: :request do
     }
   end
 
-  def auth_from(service, info: {}, raw_info: {})
+  def auth_from(service, info: {}, raw_info: {}, credentials: {})
     OmniAuth::AuthHash.new(
       provider: service.to_s,
       uid: "uid-erika",
       info: { first_name: "erika", last_name: "mustermann", email: "erika@example.org" }.merge(info),
+      credentials: credentials,
       extra: { raw_info: raw_info }
     )
   end
@@ -97,6 +98,49 @@ describe "Signing in through a login service", type: :request do
       expect(account_of(:google_oauth2)).not_to eq user
       expect(account_of(:google_oauth2).email).to be_nil
       expect(account_of(:google_oauth2).oauth_email).to eq "erika@example.org"
+    end
+  end
+
+  it "stores the login data without its tokens" do
+    set_setting("feature.twitter_login", true)
+
+    log_in_through(:twitter, credentials: { token: "erika-token", secret: "erika-secret" })
+
+    expect(Identity.find_by!(provider: "twitter").auth_data).not_to have_key("credentials")
+  end
+
+  describe "a profile picture" do
+    let(:facebook_picture_url) { "https://graph.facebook.com/v24.0/uid-erika/picture?type=large" }
+
+    before { allow(URI).to receive(:open).and_yield(StringIO.new(file_fixture("clippy.jpg").binread)) }
+
+    it "is skipped when it is hosted outside the allowed hosts" do
+      set_setting("feature.google_login", true)
+
+      log_in_through(:google_oauth2, info: { image: "https://lh3.googleusercontent.com/a/erika" })
+
+      expect(URI).not_to have_received(:open)
+      expect(account_of(:google_oauth2).image).to be_nil
+    end
+
+    it "downloads from Facebook with the access token but stores its link without it" do
+      set_setting("feature.facebook_login", true)
+
+      log_in_through(:facebook, info: { image: facebook_picture_url }, credentials: { token: "erika-token" })
+
+      expect(URI).to have_received(:open).with("#{facebook_picture_url}&access_token=erika-token", any_args)
+      expect(account_of(:facebook).auth_image_link).to eq facebook_picture_url
+      expect(account_of(:facebook).image).to be_present
+    end
+
+    it "does not stop the sign-up when the download fails" do
+      set_setting("feature.facebook_login", true)
+      allow(URI).to receive(:open).and_raise(OpenURI::HTTPError.new("404 Not Found", StringIO.new))
+
+      expect do
+        log_in_through(:facebook, info: { image: facebook_picture_url }, credentials: { token: "erika-token" })
+      end.to change(User, :count).by(1)
+      expect(account_of(:facebook).image).to be_nil
     end
   end
 

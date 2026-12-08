@@ -69,12 +69,28 @@ describe "User export in /adm", type: :request do
       expect(response.body).to eq content
     end
 
-    it "keeps the file on the server after the download" do
+    it "lets the administrator download the file more than once within 24 hours" do
       login_as(admin)
 
-      get csv_download_adm_users_path(date: date)
+      travel_to(23.hours.from_now) do
+        2.times do
+          get csv_download_adm_users_path(date: date)
 
-      expect(File.exist?(file)).to be true
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to eq content
+        end
+      end
+    end
+
+    it "refuses the file once it is older than 24 hours" do
+      login_as(admin)
+
+      travel_to(25.hours.from_now) do
+        get csv_download_adm_users_path(date: date)
+      end
+
+      expect(response).to redirect_to(adm_users_path)
+      expect(flash[:alert]).to eq I18n.t("adm.users.csv_download.not_found")
     end
 
     it "does not give another administrator the file" do

@@ -113,15 +113,24 @@ describe Newsletter do
         expect(newsletter.list_of_recipient_emails).to eq ["guest@example.org"]
       end
 
-      it "also reaches those who never confirmed when the opt-out switch is off" do
+      it "leaves out those who never confirmed even when the opt-out switch is off" do
         newsletter = create(:newsletter, recipient_group: group, respect_newsletter_optout: false)
 
-        expect(newsletter.list_of_recipient_emails)
-          .to contain_exactly("guest@example.org", "pending@example.org")
+        expect(newsletter.list_of_recipient_emails).to contain_exactly("guest@example.org")
       end
 
-      it "lists an address only once, in lower case" do
-        UnregisteredNewsletterSubscriber.create!(email: "Guest@Example.org", confirmed: true)
+      it "lists an address from an account only once, in lower case" do
+        agreed_to_newsletter(create(:user)).update_column(:email, "Guest@Example.org")
+
+        newsletter = create(:newsletter, recipient_group: group)
+
+        expect(newsletter.list_of_recipient_emails).to eq ["guest@example.org"]
+      end
+
+      it "refuses a second sign-up with the same address in other capitals" do
+        duplicate = UnregisteredNewsletterSubscriber.new(email: "Guest@Example.org", confirmed: true)
+
+        expect(duplicate).not_to be_valid
 
         newsletter = create(:newsletter, recipient_group: group)
 

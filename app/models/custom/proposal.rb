@@ -9,6 +9,7 @@ include MachineTranslatable
   include ConditionallyVotable
   include SimilarContributionsCheckable
   include MarkedAreasValidation
+  include CoverVideoable
 
   VOTES_FOR_SUCCESS_KEY = "option.resource.votes_for_proposal_success".freeze
 
@@ -48,6 +49,7 @@ include MachineTranslatable
     preload(
       :translations,
       :image,
+      { cover_video: { attachment_attachment: :blob } },
       :sentiment,
       :tags,
       :community,

@@ -7,6 +7,11 @@ en:
           section_admin: Administration
           image_label: Image
           map_label: Location
+          cover_video_label: Cover video
+          cover_video_processing: The video is being processed.
+          cover_video_failed: Processing failed
+          cover_video_destroy: Remove video
+          cover_video_destroy_confirm: Really remove the cover video?
           author: Submitted by
           on_behalf_of_label: On behalf of
           created_at: Created at
@@ -22,6 +27,8 @@ en:
           not_accepted: Not approved
           official_answer: Official response
           official_answer_hint: Please enter the official response for this proposal.
+        destroy_cover_video:
+          success: The cover video has been removed.
         update_official_answer:
           success: Official response updated successfully.
           official_answer: Official response

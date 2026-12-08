@@ -4,7 +4,8 @@ class Adm::Offers::MenuComponent < Adm::BaseMenuComponent
   end
 
   def menu_items
-    [home_item, imports_item, categories_item, providers_item, managers_item, settings_item].compact
+    # Same order as the other areas: Home, Team, Konfiguration, then the area's own items.
+    [home_item, managers_item, settings_item, categories_item, providers_item, imports_item].compact
   end
 
   private
@@ -48,7 +49,7 @@ class Adm::Offers::MenuComponent < Adm::BaseMenuComponent
 
       {
         label: t("adm.offers.menu.items.providers"),
-        icon: "badge",
+        icon: "storefront",
         path: adm_offers_providers_path,
         active_prefix: "/adm/offers/providers"
       }
@@ -59,7 +60,7 @@ class Adm::Offers::MenuComponent < Adm::BaseMenuComponent
 
       {
         label: t("adm.offers.menu.items.managers"),
-        icon: "admin_panel_settings",
+        icon: "badge",
         path: adm_offers_managers_path,
         active_prefix: "/adm/offers/managers"
       }

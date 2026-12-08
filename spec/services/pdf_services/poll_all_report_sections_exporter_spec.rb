@@ -57,4 +57,16 @@ describe PdfServices::PollAllReportSectionsExporter do
       expect(pdf_pages(pdf).first).to include(I18n.t("custom.polls.report.title"))
     end
   end
+
+  describe "characters beyond Western European" do
+    let(:reports) { [{ "title" => "Bericht → Отчёт 😀", "content" => "<p>Pfeil → Кириллица „Grüße“ ß 😀</p>" }] }
+
+    it "prints arrows, Cyrillic and German typography and leaves out emoji" do
+      text = pdf_pages(described_class.new(poll, reports).call).join(" ")
+
+      expect(text).to include "Bericht → Отчёт"
+      expect(text).to include "Pfeil → Кириллица „Grüße“ ß"
+      expect(text).not_to include "😀"
+    end
+  end
 end

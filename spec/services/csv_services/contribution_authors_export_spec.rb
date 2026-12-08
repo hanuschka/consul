@@ -47,10 +47,18 @@ describe "Author data in contribution exports" do
       expect(csv).not_to include "erika@example.org"
     end
 
-    it "does not guard a username that starts like a spreadsheet formula" do
+    it "guards a username that starts like a spreadsheet formula" do
       author.update_columns(username: "=SUM(A1:A9)")
 
-      expect(parse(investments_csv(investment)).first[budget_author_column]).to eq "=SUM(A1:A9)"
+      expect(parse(investments_csv(investment)).first[budget_author_column]).to eq "^SUM(A1:A9)"
+    end
+
+    it "leaves every other column unchanged when guarding the username" do
+      plain = parse(investments_csv(investment)).first.to_h
+      author.update_columns(username: "=SUM(A1:A9)")
+      guarded = parse(investments_csv(investment)).first.to_h
+
+      expect(guarded.except(budget_author_column)).to eq plain.except(budget_author_column)
     end
   end
 

@@ -132,6 +132,20 @@ a.map-popup-card--title {
   font-size: 14px;
 }
 
+// A short text of the entry, below the address if there is one.
+.map-popup-card--text {
+  padding: 9px 18px 14px;
+  border-top: 1px solid $border-color;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.map-popup-card--meta + .map-popup-card--text {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .map-popup-card--tags {
   display: flex;
   flex-wrap: wrap;
@@ -173,4 +187,62 @@ a.map-popup-card--title {
 
 .map-popup-card--content:hover .map-popup-card--more {
   background: lighten($grey-button-color, 5%);
+}
+
+// Thumbs up and thumbs down of a point of interest (App.PinRating), centred
+// at the bottom and shaped like the button of a card.
+.map-popup-card--rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.map-popup-card--rating-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.map-popup-card--rating-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 7px 14px;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  background: $grey-button-color;
+  color: black;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover:not([disabled]) {
+    background: lighten($grey-button-color, 5%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-color, #004a83);
+    outline-offset: 2px;
+  }
+
+  &.-active {
+    border-color: var(--brand-color, #004a83);
+    background: var(--brand-color, #004a83);
+    color: $white;
+  }
+
+  &[disabled] {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+}
+
+.map-popup-card--rating-reason {
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
 }

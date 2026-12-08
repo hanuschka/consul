@@ -44,7 +44,7 @@ describe "Marked areas on a phase map", type: :system do
   it "places a pin when a marked area is clicked, without opening a popup" do
     visit new_proposal_path(projekt_phase_id: projekt_phase.id)
 
-    find("path.leaflet-interactive[stroke='#008000']").click
+    find("path.leaflet-interactive[stroke='#008000']").click(x: 40, y: 40)
 
     expect(page).not_to have_css(".map-popup-status-message")
     expect(find("[data-features-input-for]", visible: false).value).to include("Point")

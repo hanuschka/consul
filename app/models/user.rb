@@ -134,7 +134,7 @@ class User < ApplicationRecord
     oauth_email_confirmed = oauth_email.present? && (auth.info.verified || auth.info.verified_email || auth.info.email_verified)
     oauth_user            = User.find_by(email: oauth_email) if oauth_email_confirmed
 
-    user = oauth_user || User.new(
+    oauth_user || User.new(
       email: oauth_email,
       oauth_email: oauth_email,
       password: Devise.friendly_token[0, 20],
@@ -144,19 +144,6 @@ class User < ApplicationRecord
       auth_image_link: auth.info.image, #custom
       confirmed_at: oauth_email_confirmed ? DateTime.current : nil
     )
-
-    if auth.info.image.present? && !user.image&.attached? #custom
-      image_path = Image.save_image_from_url(auth.info.image) #custom
-      image_file = File.open(image_path) #custom
-      image = Image.new(title: "avatar", imageable: user) #custom
-      image.attachment.attach(io: image_file, filename: "avatar.jpg", content_type: "image/jpg") #custom
-
-      if image.valid?
-        user.image = image #custom
-      end
-    end
-
-    user #custom
   end
 
   def name
@@ -285,7 +272,7 @@ class User < ApplicationRecord
       email_verification_token: nil,
       confirmed_phone: nil,
       unconfirmed_phone: nil,
-      **ERASED_PERSONAL_DATA,
+      **User.erased_personal_data,
       **erased_identifiers
     )
     identities.destroy_all
@@ -351,6 +338,14 @@ class User < ApplicationRecord
 
   def locked?
     Lock.find_or_create_by!(user: self).locked?
+  end
+
+  def self.client_erased_personal_data
+    []
+  end
+
+  def self.erased_personal_data
+    ERASED_PERSONAL_DATA.merge(client_erased_personal_data.index_with(nil))
   end
 
   def self.search(term)

@@ -197,4 +197,47 @@ describe "Poll votes", type: :request do
       end
     end
   end
+
+  describe "a vote over the limit that gets past the check before saving" do
+    let(:question) do
+      create(:poll_question, poll: poll, given_order: 1,
+                             votation_type: VotationType.new(vote_type: :multiple, max_votes: 1))
+    end
+    let!(:other) { create(:poll_question_answer, question: question, title: "Other title", given_order: 2) }
+
+    before do
+      question.answers.create!(author: participant, question_answer: other, answer: other.title)
+      allow(Polls::AnswerAllowanceQuery).to receive(:call).and_return(true)
+    end
+
+    it "re-renders the answers and keeps the votes as they were" do
+      vote("Source title")
+
+      expect(response).to have_http_status(:ok)
+      expect(question.answers.where(author: participant).map(&:question_answer)).to eq [other]
+    end
+  end
+
+  describe "raising a weight over the limit" do
+    let(:question) do
+      create(:poll_question, poll: poll, given_order: 1,
+                             votation_type: VotationType.new(vote_type: :multiple_with_weight, max_votes: 3))
+    end
+    let!(:other) { create(:poll_question_answer, question: question, title: "Other title", given_order: 2) }
+    let!(:weighted) do
+      question.answers.create!(author: participant, question_answer: answer, answer: answer.title, answer_weight: 2)
+    end
+
+    before do
+      question.answers.create!(author: participant, question_answer: other, answer: other.title, answer_weight: 1)
+    end
+
+    it "re-renders the answers and keeps the weight as it was" do
+      delete question_answer_path(question, weighted),
+             params: { "answer_weight_poll_answer_#{weighted.id}" => 3 }, xhr: true
+
+      expect(response).to have_http_status(:ok)
+      expect(weighted.reload.answer_weight).to eq 2
+    end
+  end
 end

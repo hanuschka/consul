@@ -197,7 +197,9 @@ class Shared::MapComponent < ApplicationComponent
                  MapLayer.default
              end
 
-      base_layers = base.filter_map do |layer|
+      # The layers in the order they were created, so the layer menu does not depend on how the
+      # database happens to return them.
+      base_layers = base.to_a.sort_by(&:id).filter_map do |layer|
         json = layer.as_json
 
         if layer.geojson?

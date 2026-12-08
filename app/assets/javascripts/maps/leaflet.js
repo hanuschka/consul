@@ -106,7 +106,7 @@
 
       this.map.pm.setGlobalOptions({
         markerStyle: {
-          icon: App.Utils.getLeafletPinMarkerHTML(this.defaultFeatureColor),
+          icon: App.Utils.getLeafletMarkerHTML(this.defaultFeatureColor),
         },
         pathOptions: {
           weight: 2,
@@ -198,7 +198,7 @@
         this.placeCenterMarker([lat, lng])
       } else {
         const marker = L.marker([lat, lng], {
-          icon: App.Utils.getLeafletPinMarkerHTML(this.defaultFeatureColor)
+          icon: App.Utils.getLeafletMarkerHTML(this.defaultFeatureColor)
         });
         marker.addTo(this.map);
         this.map.fire('pm:create', { layer: marker, shape: 'Marker' });
@@ -725,9 +725,20 @@
           } else if (feature.properties.resource_type === "masterportal_pin") {
             icon = App.Utils.getMasterportalDotMarker(feature.properties.feature_color || self.defaultFeatureColor);
           } else {
-            // On a map a person edits, an entry is a pin with a tip.
-            var markerHTML = self.editable ? App.Utils.getLeafletPinMarkerHTML : App.Utils.getLeafletMarkerHTML;
-            icon = markerHTML(feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor, feature.properties.feature_icon_name, markerTitle);
+            var markerColor = feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor;
+            var rating = self.pinRating(feature.properties);
+
+            icon = App.Utils.getLeafletMarkerHTML(markerColor, feature.properties.feature_icon_name, markerTitle, rating);
+
+            if (rating) {
+              var ratedMarker = L.marker(latlng, { icon: icon });
+
+              self.rememberRatedPin(feature.properties.id, ratedMarker, function(newRating) {
+                return App.Utils.getLeafletMarkerHTML(markerColor, feature.properties.feature_icon_name, markerTitle, newRating);
+              });
+
+              return ratedMarker;
+            }
           }
 
           return L.marker(latlng, { icon: icon });
@@ -770,6 +781,33 @@
           }
         }
       });
+    }
+
+    // The counts of a point of interest in a phase with ratings, else null.
+    pinRating(properties) {
+      if (properties.resource_type !== "projekt_point_of_interest_pin" || !("rating_up" in properties)) {
+        return null;
+      }
+
+      return { up: properties.rating_up, down: properties.rating_down };
+    }
+
+    // Keeps the marker of a rated pin, so that a rating in its popup can
+    // redraw the badges without a reload.
+    rememberRatedPin(id, marker, iconFor) {
+      if (!this.ratedPins) {
+        this.ratedPins = {};
+
+        document.addEventListener("pin-rating:changed", (event) => {
+          const entry = this.ratedPins[event.detail.id];
+
+          if (entry) {
+            entry.marker.setIcon(entry.iconFor({ up: event.detail.up, down: event.detail.down }));
+          }
+        });
+      }
+
+      this.ratedPins[id] = { marker: marker, iconFor: iconFor };
     }
 
     openMarkerPopup(e) {
@@ -1119,7 +1157,7 @@
 
       const centerMarker = L.marker(centerLatLng, {
         draggable: true,
-        icon: App.Utils.getLeafletPinMarkerHTML()
+        icon: App.Utils.getLeafletMarkerHTML()
       })
 
       this.centerMarker = centerMarker;

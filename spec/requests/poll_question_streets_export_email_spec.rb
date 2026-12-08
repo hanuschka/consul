@@ -55,10 +55,10 @@ describe "Email with the export of a poll question by street", type: :request do
     login_as(manager.user)
 
     expect do
-      expect { get polls_question_csv_answers_streets_path(question.id, format: :csv) }
-        .to raise_error(ActionController::UnknownFormat)
+      get polls_question_csv_answers_streets_path(question.id, format: :csv)
     end.not_to have_enqueued_job(CsvJobs::PollQuestionAnswersStreetsExporterJob)
 
+    expect(response).to have_http_status(:forbidden)
     expect(enqueued_jobs).to be_empty
   end
 
@@ -66,10 +66,10 @@ describe "Email with the export of a poll question by street", type: :request do
     login_as(create(:user))
 
     expect do
-      expect { get polls_question_csv_answers_streets_path(question.id, format: :csv) }
-        .to raise_error(ActionController::UnknownFormat)
+      get polls_question_csv_answers_streets_path(question.id, format: :csv)
     end.not_to have_enqueued_job(CsvJobs::PollQuestionAnswersStreetsExporterJob)
 
+    expect(response).to have_http_status(:forbidden)
     expect(enqueued_jobs).to be_empty
   end
 end

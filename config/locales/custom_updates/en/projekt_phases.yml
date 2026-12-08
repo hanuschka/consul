@@ -14,11 +14,15 @@ en:
           debate_phase: Debates
           voting_phase: Polls
       footer_evaluation:
+        section_visibility_toggle_label: Public
+        section_visibility_toggle_aria_label: "Public: %{section}"
         section_visibility_toggle_title: "Show or hide the “%{section}” section for visitors"
         tab_visibility_toggle_label: Publicly visible
         tab_visibility_toggle_title: "Show or hide the “%{tab}” tab for visitors"
         tab_visibility_toggle_bulk_hint: Switching also shows or hides all sections of this tab.
         tab_hidden_from_public_tooltip: This tab is currently hidden from visitors
+        tab_no_data_title: No data for this tab yet
+        tab_no_data_description: Once contributions come in, the sections appear here after the next update.
       stats:
         title: Statistics
         banner_title: "Evaluation of %{phase_title}"

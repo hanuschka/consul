@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-# The milestones of a phase or of an entry (decided 08.12.2026, galerie/meilensteine): a
-# card with the progress, below it the timeline. In the milestone phase of a project page
-# they stand open, on the page of a proposal, an investment or a report inside a section
-# that folds.
+# The milestones of a phase or of an entry (decided 08.12.2026, galerie/meilensteine). In
+# the milestone phase of a project page: a card with the progress, below it the timeline.
+# On the page of a proposal, an investment or a report: one card that folds, like the
+# comments below it, the progress as a small ring in its head.
 class Shared::MilestonesComponent < ApplicationComponent
   def initialize(milestones:, milestoneable:)
     @milestones = milestones
@@ -45,20 +45,10 @@ class Shared::MilestonesComponent < ApplicationComponent
     phase? && primary_bar.nil? && ordered_milestones.none?
   end
 
-  # Below the name of the phase (h2) or the head of the folding section (h3).
-  def heading_tag
-    phase? ? :h3 : :h4
-  end
-
-  # The timeline needs a heading of its own only below the progress card. Without that card
-  # the name of the phase says it (the heading stays for screen readers), the folding
-  # section has it in its head.
+  # In the phase the timeline needs a heading of its own only below the progress card.
+  # Without that card the name of the phase says it, the heading stays for screen readers.
   def timeline_heading_classes
     primary_bar ? "dt-milestones--title" : "dt-milestones--title show-for-sr"
-  end
-
-  def timeline_heading?
-    primary_bar.present? || phase?
   end
 
   def dom_suffix

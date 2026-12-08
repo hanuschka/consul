@@ -1,7 +1,8 @@
 require "rails_helper"
 
-# The milestones of a phase or of an entry (decided 08.12.2026, galerie/meilensteine): a
-# card with the progress, below it the timeline.
+# The milestones of a phase or of an entry (decided 08.12.2026, galerie/meilensteine): in the
+# phase a card with the progress and below it the timeline, on the page of an entry one card
+# that folds.
 describe Shared::MilestonesComponent, type: :component do
   let(:phase) { create(:notification_milestone_phase) }
 
@@ -20,7 +21,7 @@ describe Shared::MilestonesComponent, type: :component do
 
       render_phase
 
-      expect(page).to have_css("ol.dt-milestones--list > li.dt-milestone", count: 2)
+      expect(page).to have_css(".milestones-list:not(.-entry) ol.dt-milestones--list > li.dt-milestone", count: 2)
       expect(page).to have_css("time.dt-milestone--date[datetime='2026-09-15']")
       expect(page).to have_css(".dt-milestone--text", text: "The council approved the plan.")
     end
@@ -130,27 +131,59 @@ describe Shared::MilestonesComponent, type: :component do
   describe "on the page of an entry" do
     let(:proposal) { create(:proposal) }
 
-    it "stands in a section that folds, named by its head" do
+    def render_entry
+      render_inline(Shared::MilestonesComponent.new(milestones: proposal.milestones, milestoneable: proposal))
+    end
+
+    it "is one card that folds, its head names the section and carries the progress" do
       create(:notification_milestone, milestoneable: proposal, description: "Checked by the administration.")
       create(:adm_progress_bar, progressable: proposal, kind: :primary, percentage: 30, title: nil)
 
-      render_inline(Shared::MilestonesComponent.new(milestones: proposal.milestones, milestoneable: proposal))
+      render_entry
 
-      expect(page).to have_css(".custom-collapse.-opened .custom-collapse--head h3",
+      expect(page).to have_css(".milestones-list.-entry .custom-collapse.-opened")
+      expect(page).to have_css(".custom-collapse--head h3",
                                text: I18n.t("custom.milestones.collapse_title", count: 1))
-      expect(page).to have_css(".custom-collapse--body .dt-progress.-solo h4")
-      expect(page).not_to have_css(".dt-progress--parts")
-      expect(page).to have_css(".custom-collapse--body h4.dt-milestones--title")
+      expect(page).to have_css(".custom-collapse--head .dt-progress-mini", text: "30")
+      expect(page).to have_css(".custom-collapse--head .dt-progress-mini",
+                               text: I18n.t("custom.milestones.progress_title"))
+      expect(page).to have_css(".dt-progress-mini--ring[aria-hidden='true']")
       expect(page).to have_css(".custom-collapse--body .dt-milestone", count: 1)
     end
 
-    it "needs no second heading for the timeline without a progress card" do
+    it "says milestones and progress once only: no card and no heading in the body" do
+      create(:notification_milestone, milestoneable: proposal)
+      create(:adm_progress_bar, progressable: proposal, kind: :primary, percentage: 30, title: nil)
+
+      render_entry
+
+      expect(page).not_to have_css(".dt-progress")
+      expect(page).not_to have_css(".dt-progress--parts")
+      expect(page).not_to have_css(".dt-milestones--title")
+      expect(page).not_to have_css(".custom-collapse--body h3, .custom-collapse--body h4")
+      expect(page).to have_css("ol.dt-milestones--list[aria-label='#{I18n.t("custom.milestones.title")}']")
+    end
+
+    it "lists the parts of the progress above the timeline" do
+      create(:notification_milestone, milestoneable: proposal)
+      create(:adm_progress_bar, progressable: proposal, kind: :primary, percentage: 30, title: nil)
+      create(:adm_progress_bar, progressable: proposal, percentage: 80, title: "Planning")
+
+      render_entry
+
+      expect(page).to have_css(".custom-collapse--body ul.dt-progress--parts" \
+                               "[aria-label='#{I18n.t("custom.milestones.progress_title")}'] li",
+                               count: 1, text: "Planning")
+      expect(page).to have_css(".dt-progress--parts .dt-progress--value", text: "80")
+    end
+
+    it "leaves the ring out without a bar for the whole" do
       create(:notification_milestone, milestoneable: proposal)
 
-      render_inline(Shared::MilestonesComponent.new(milestones: proposal.milestones, milestoneable: proposal))
+      render_entry
 
-      expect(page).not_to have_css(".dt-milestones--title")
-      expect(page).to have_css("ol.dt-milestones--list[aria-label='#{I18n.t("custom.milestones.title")}']")
+      expect(page).not_to have_css(".dt-progress-mini")
+      expect(page).to have_css(".custom-collapse--body .dt-milestone", count: 1)
     end
   end
 end

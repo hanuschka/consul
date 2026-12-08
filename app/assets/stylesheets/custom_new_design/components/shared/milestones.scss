@@ -1,14 +1,38 @@
-// Milestones (Shared::MilestonesComponent, decided 08.12.2026, galerie/meilensteine): a card
-// with the progress, below it the timeline. On a wide column the cards stand in turns left
-// and right of a line in the middle; on a narrow one the line runs down the left edge. The
-// width of the column decides, not that of the window: the same block stands in the phase
-// of a project page and in the folding section of a proposal, an investment or a report.
+// Milestones (Shared::MilestonesComponent, decided 08.12.2026, galerie/meilensteine).
+// In the phase of a project page: a card with the progress, below it the timeline. On a
+// wide column the cards stand in turns left and right of a line in the middle; on a narrow
+// one the line runs down the left edge. The width of the column decides, not that of the
+// window.
+// On the page of a proposal, an investment or a report (.milestones-list.-entry): one card
+// that folds, like the comments below it. The progress is a small ring in its head, the
+// entries stand without boxes of their own at a line down the left edge.
 $milestone-dot: 24px;
 $milestone-gap: 16px;      // between line and card
 $milestone-space: 20px;    // between two milestones
 $milestone-dot-top: 15px;
 $milestone-line: #c9cfd6;
 $milestone-half: $milestone-gap + $milestone-dot / 2;
+$milestone-entry-space: 22px;  // between two milestones on the page of an entry
+
+// One part of the progress in one line: name, slim bar, number.
+@mixin milestone-parts-in-lines {
+  gap: 9px;
+
+  li {
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr) 52px;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dt-progress--track {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .dt-progress--value {
+    text-align: right;
+  }
+}
 
 body.custom-new-design {
   .milestones-list {
@@ -307,6 +331,135 @@ body.custom-new-design {
     font-size: 14px;
     font-weight: 600;
   }
+
+  // ---- On the page of an entry: one card like the comments (Tobias 08.12.2026, round 3) ----
+  .milestones-list.-entry {
+    > .custom-collapse {
+      @include dt-card;
+    }
+
+    // Narrow: heading and arrow in the first line, the progress below.
+    .custom-collapse--head {
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      min-height: 60px;
+      padding: 12px 12px 12px 16px;
+      border-radius: $dt-card-radius;
+      color: $main-text-color;
+      text-align: left;
+
+      .icon-chevron-down {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        order: 2;
+        width: 36px;
+        height: 36px;
+        margin: 0;
+        font-size: 20px;
+      }
+    }
+
+    > .custom-collapse.-opened > .custom-collapse--head {
+      border-bottom: 1px solid $dt-card-line;
+      border-radius: $dt-card-radius $dt-card-radius 0 0;
+    }
+
+    // The size and weight of "Kommentare" below.
+    .dt-milestones--head-title {
+      display: block;
+      flex: 1 1 0;
+      order: 1;
+      min-width: 0;
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .dt-progress-mini {
+      display: flex;
+      flex: 1 1 100%;
+      align-items: center;
+      gap: 10px;
+      order: 3;
+      color: #595959;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.3;
+      white-space: nowrap;
+
+      b {
+        color: $main-text-color;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    .dt-progress-mini--ring {
+      position: relative;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: conic-gradient(var(--brand-color) calc(var(--dt-progress, 0) * 1%), #e3e6ea 0);
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        border-radius: 50%;
+        background: #fff;
+      }
+    }
+
+    > .custom-collapse > .custom-collapse--body {
+      padding: 18px 16px 20px;
+    }
+
+    .dt-progress--parts {
+      margin: 0 0 20px;
+      padding: 0 0 20px;
+      border-bottom: 1px solid #e3e6ea;
+    }
+
+    // The entries without boxes of their own: date, label, text at the line.
+    .dt-milestone {
+      margin-bottom: $milestone-entry-space;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      &:not(:last-child)::before {
+        top: $milestone-dot;
+        bottom: -$milestone-entry-space;
+      }
+    }
+
+    .dt-milestone--dot {
+      top: 0;
+    }
+
+    .dt-milestone--card,
+    .dt-milestone.-planned .dt-milestone--card {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .dt-milestone--meta {
+      margin-bottom: 6px;
+    }
+
+    .dt-milestone--image {
+      max-width: 480px;
+    }
+  }
 }
 
 // ---- Timeline on a wide column: in turns left and right of a line in the middle ----
@@ -351,57 +504,72 @@ body.custom-new-design {
       }
 
       .dt-progress--parts {
+        @include milestone-parts-in-lines;
         grid-column: 2;
         align-self: start;
-        gap: 9px;
-
-        li {
-          grid-template-columns: minmax(0, 38%) minmax(0, 1fr) 52px;
-          align-items: center;
-          gap: 14px;
-        }
-
-        .dt-progress--track {
-          grid-column: auto;
-          grid-row: auto;
-        }
-
-        .dt-progress--value {
-          text-align: right;
-        }
       }
     }
 
-    .dt-milestones--list {
-      padding-left: 0;
+    .milestones-list.-entry .dt-progress--parts {
+      @include milestone-parts-in-lines;
     }
 
-    .dt-milestone {
-      width: calc(50% - #{$milestone-half});
-
-      &:nth-child(even) {
-        margin-left: calc(50% + #{$milestone-half});
+    // The zig-zag belongs to the phase; the card of an entry keeps the line at the left.
+    .milestones-list:not(.-entry) {
+      .dt-milestones--list {
+        padding-left: 0;
       }
 
-      &:not(:last-child)::before {
-        right: -($milestone-half + 1px);
+      .dt-milestone {
+        width: calc(50% - #{$milestone-half});
+
+        &:nth-child(even) {
+          margin-left: calc(50% + #{$milestone-half});
+        }
+
+        &:not(:last-child)::before {
+          right: -($milestone-half + 1px);
+          left: auto;
+        }
+
+        &:nth-child(even):not(:last-child)::before {
+          right: auto;
+          left: -($milestone-half + 1px);
+        }
+      }
+
+      .dt-milestone--dot {
+        right: -($milestone-half + $milestone-dot / 2);
         left: auto;
       }
 
-      &:nth-child(even):not(:last-child)::before {
+      .dt-milestone:nth-child(even) .dt-milestone--dot {
         right: auto;
-        left: -($milestone-half + 1px);
+        left: -($milestone-half + $milestone-dot / 2);
       }
     }
+  }
+}
 
-    .dt-milestone--dot {
-      right: -($milestone-half + $milestone-dot / 2);
-      left: auto;
+// ---- The card of an entry from a tablet's width: the progress beside the heading ----
+@container dt-milestones (min-width: 560px) {
+  body.custom-new-design .milestones-list.-entry {
+    .custom-collapse--head {
+      flex-wrap: nowrap;
+      padding: 10px 16px 10px 24px;
     }
 
-    .dt-milestone:nth-child(even) .dt-milestone--dot {
-      right: auto;
-      left: -($milestone-half + $milestone-dot / 2);
+    .dt-progress-mini {
+      flex: none;
+      order: 2;
+    }
+
+    .custom-collapse--head .icon-chevron-down {
+      order: 3;
+    }
+
+    > .custom-collapse > .custom-collapse--body {
+      padding: 22px 24px 24px;
     }
   }
 }

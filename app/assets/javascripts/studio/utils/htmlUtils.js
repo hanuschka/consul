@@ -171,6 +171,11 @@ App.Studio.utils.ADMIN_WYSIWYG_ALLOWLIST = {
     "min-height", "longdesc", "scrolling", "allow", "value", "dir",
     "action", "role", "tabindex", "type", "for",
     "data-toggle", "aria-label", "aria-hidden", "placeholder",
+    "aria-expanded", "aria-controls", "aria-labelledby", "aria-describedby",
+    "aria-live", "aria-current",
+    "rel", "referrerpolicy", "loading",
+    "data-gallery", "data-studio-resize", "data-multi-expand",
+    "bgcolor", "valign",
     "data-slider", "data-initial-start", "data-end",
     "data-slider-handle", "data-slider-fill",
     "data-dropdown-menu", "data-dropdown", "data-auto-focus",
@@ -209,6 +214,29 @@ App.Studio.utils.ADMIN_WYSIWYG_ALLOWLIST = {
 
 App.Studio.utils.sanitizeAdminHtml = function(html) {
   return App.Studio.utils.sanitizeHtml(html, App.Studio.utils.ADMIN_WYSIWYG_ALLOWLIST);
+}
+
+// True when sanitizing would remove something unsafe: embedded scripts or
+// styles, event handlers or links with a dangerous protocol. Mirrors
+// WYSIWYGSanitizer#stripped? (lib/wysiwyg_sanitizer.rb). Content blocks are
+// sanitized here before they are sent, so the server never sees these and
+// the studio has to decide about its notice itself.
+App.Studio.utils.containsUnsafeHtml = function(html) {
+  if (!html) return false;
+
+  const URL_ATTRS = new Set(["href", "src", "action", "formaction", "xlink:href", "data"]);
+  const DANGEROUS_URL = /^\s*(javascript|vbscript|data):/i;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+
+  if (doc.querySelector("script, style")) return true;
+
+  return Array.from(doc.body.querySelectorAll("*")).some((el) => {
+    return Array.from(el.attributes).some((attribute) => {
+      const name = attribute.name.toLowerCase();
+
+      return name.startsWith("on") || (URL_ATTRS.has(name) && DANGEROUS_URL.test(attribute.value));
+    });
+  });
 }
 
 // Map embeds are hydrated into live maps for display in the studio, but the

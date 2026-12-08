@@ -296,6 +296,7 @@ App.Studio.ContentBlocks.Crud = {
     // Consent-processed iframes get their URL back the same way.
     const normalized = App.Studio.utils.persistableContentBlockHtml(newContent);
     const sanitized = App.Studio.utils.sanitizeAdminHtml(normalized);
+    const removedUnsafeContent = App.Studio.utils.containsUnsafeHtml(normalized);
 
     const oldContent = App.Studio.utils.persistableContentBlockHtml(
       contentBlock.dataset.previousContentBlockHtml
@@ -328,7 +329,7 @@ App.Studio.ContentBlocks.Crud = {
       .then((response) => {
         this.syncDomFromServer(contentBlock, response);
 
-        if (response && response.stripped) {
+        if (removedUnsafeContent || (response && response.stripped)) {
           this.showSanitizationNotice();
         }
 

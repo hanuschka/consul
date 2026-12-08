@@ -84,9 +84,8 @@
 .projekt-footer-evaluation__toolbar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.75rem 1rem;
   margin-bottom: 1rem;
 
   .button {
@@ -101,12 +100,13 @@
   gap: 0.4rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--er-text-muted, #94a3b8);
+  color: var(--er-text-secondary, #475569);
   font-variant-numeric: tabular-nums;
 
   .fas {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     line-height: 1;
+    color: var(--er-text-muted, #94a3b8);
   }
 }
 
@@ -114,8 +114,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.6rem;
+  gap: 0.5rem 0.75rem;
 }
 
 .projekt-footer-evaluation__auto-note {
@@ -123,11 +122,12 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.875rem;
-  color: var(--er-text-muted, #94a3b8);
+  color: var(--er-text-secondary, #475569);
 
   .fas {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     line-height: 1;
+    color: var(--er-text-muted, #94a3b8);
   }
 }
 
@@ -174,14 +174,15 @@
   background: var(--er-surface, #ffffff);
   border: 1px solid var(--er-text-secondary, #475569);
   color: var(--er-text-secondary, #475569);
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
+  user-select: none;
   text-decoration: none;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
 
   .fas {
-    font-size: 20px;
+    font-size: 1rem;
     line-height: 1;
   }
 
@@ -312,10 +313,12 @@
   --dropdown-item-padding: 12px 20px;
   --dropdown-item-gap: 0.5rem;
   --dropdown-item-color: var(--er-text, #0f172a);
+  --dropdown-toggle-border: 1px solid #{$soft-border};
 }
 
-.evaluation-export-menu .dropdown-select-menu-toggle {
-  border: 1px solid $soft-border;
+.projekt-footer-evaluation .evaluation-export-menu {
+  --dropdown-toggle-bg: var(--er-surface, #ffffff);
+  --dropdown-toggle-border: 1px solid var(--er-text-secondary, #475569);
 }
 
 :is(.adm-projekt-evaluation-report, .projekt-footer-evaluation) .card {
@@ -802,12 +805,43 @@
   transition: background-color 100ms ease, box-shadow 100ms ease;
 }
 
+.phase-evaluation-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.25rem 1rem;
+}
+
 .footer-evaluation-section-toggle {
+  --custom-switch-label-color: var(--er-text-secondary, #475569);
+  --custom-switch-label-weight: 500;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-bottom: 0.25rem;
+  margin-left: auto;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.footer-evaluation-section-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.footer-evaluation-section-toggle-row--label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--er-text-secondary, #475569);
+}
+
+.footer-evaluation-section-toggle-row + .phase-key-metrics-grid,
+.footer-evaluation-section-toggle-row + .phase-tone-grid,
+.footer-evaluation-section-toggle-row + .phase-budget-segments {
+  margin-top: 0;
 }
 
 .footer-evaluation-tab-toggle {
@@ -820,20 +854,8 @@
   display: inline-flex;
 }
 
-.footer-evaluation-tab-toggle .custom-switch {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--er-text-secondary, #475569);
-}
-
 .footer-evaluation-section-toggle--trigger {
   display: inline-flex;
-}
-
-.footer-evaluation-section-toggle .custom-switch {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--er-text-secondary, #475569);
 }
 
 .footer-evaluation-toggle-tooltip--title {
@@ -875,6 +897,7 @@
 .phase-distribution-card__header,
 .phase-segments-card__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 1rem;
@@ -1157,6 +1180,7 @@
 
 .er-section-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 1rem;

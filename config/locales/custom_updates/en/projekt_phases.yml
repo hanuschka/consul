@@ -14,6 +14,8 @@ en:
           debate_phase: Debates
           voting_phase: Polls
       footer_evaluation:
+        section_visibility_toggle_label: Public
+        section_visibility_toggle_aria_label: "Public: %{section}"
         section_visibility_toggle_title: "Show or hide the “%{section}” section for visitors"
         tab_visibility_toggle_label: Publicly visible
         tab_visibility_toggle_title: "Show or hide the “%{tab}” tab for visitors"

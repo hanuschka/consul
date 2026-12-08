@@ -14,11 +14,15 @@ en:
           debate_phase: Debates
           voting_phase: Polls
       footer_evaluation:
+        section_visibility_toggle_label: Public
+        section_visibility_toggle_aria_label: "Public: %{section}"
         section_visibility_toggle_title: "Show or hide the “%{section}” section for visitors"
         tab_visibility_toggle_label: Publicly visible
         tab_visibility_toggle_title: "Show or hide the “%{tab}” tab for visitors"
         tab_visibility_toggle_bulk_hint: Switching also shows or hides all sections of this tab.
         tab_hidden_from_public_tooltip: This tab is currently hidden from visitors
+        tab_no_data_title: No data for this tab yet
+        tab_no_data_description: Once contributions come in, the sections appear here after the next update.
       stats:
         title: Statistics
         banner_title: "Evaluation of %{phase_title}"
@@ -64,9 +68,9 @@ en:
       proposal_navigation:
         back_to_detail_view: Activate browse mode
         back_to_overview: Back to overview
-        next: "Weiter"
+        next: "Next"
         back: "Back"
-        first: "Erster Vorschlag"
+        first: "First proposal"
       cta:
         title: Participation
         voting_phase: Take part in the poll
@@ -135,6 +139,7 @@ en:
             guest_not_logged_in: "To continue you must %{sign_in} or %{sign_up} or %{guest_sign_in}."
             not_logged_in: "To continue, you must %{sign_in} or %{sign_up}."
             not_verified: "To continue, please %{verify}."
+            missing_user_data: "To continue, please add %{enter_missing_user_data}."
             organization: Organizations are not allowed to create content.
             only_citizens: 'Participation is limited to citizens of the city. Please <a href="/verification">update your data</a> if it''s out of date.'
             only_specific_geozones: "Participation is limited to citizens from the following areas: %{geozones}."

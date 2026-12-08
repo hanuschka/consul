@@ -39,8 +39,10 @@ module Adm
       authorize [:adm, @navbar_item]
 
       @landing_page = @navbar_item.landing_page
+      @navbar_item.assign_attributes(navbar_item_params)
+      authorize [:adm, @navbar_item]
 
-      if @navbar_item.update(navbar_item_params)
+      if @navbar_item.save
         redirect_to after_save_redirect_path
       else
         set_form_variables
@@ -61,10 +63,11 @@ module Adm
     end
 
     def reorder
-      authorize [:adm, NavbarItem], :create?
+      landing_page = find_landing_page
+      authorize [:adm, NavbarItem.new(landing_page: landing_page)], :update?
 
       ActiveRecord::Base.transaction do
-        reorder_items(params[:tree])
+        reorder_items(params[:tree], NavbarItem.for_landing_page(landing_page&.id))
       end
 
       head :ok
@@ -83,7 +86,7 @@ module Adm
         landing_page_id = params[:landing_page_id] || params.dig(:navbar_item, :landing_page_id)
         return if landing_page_id.blank?
 
-        ::SiteCustomization::Page.find(landing_page_id)
+        ::SiteCustomization::Page.landing.find(landing_page_id)
       end
 
       def set_form_variables
@@ -146,16 +149,16 @@ module Adm
         end
       end
 
-      def reorder_items(nodes, parent_id = nil)
+      def reorder_items(nodes, items, parent_id = nil)
         nodes.each_with_index do |node, index|
-          item = NavbarItem.find(node[:id])
+          item = items.find(node[:id])
 
           item.update!(
             parent_id: parent_id,
             position: index + 1
           )
 
-          reorder_items(node[:children], item.id) if node[:children].present?
+          reorder_items(node[:children], items, item.id) if node[:children].present?
         end
       end
   end

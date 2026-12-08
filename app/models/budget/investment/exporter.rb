@@ -1,6 +1,7 @@
 class Budget::Investment::Exporter
   require "csv"
   include JsonExporter
+  include CsvServices::FormulaGuard
 
   def initialize(investments)
     @investments = investments
@@ -41,7 +42,7 @@ class Budget::Investment::Exporter
     def csv_values(investment)
       [
         investment.id.to_s,
-        investment.title,
+        sanitize_for_csv(investment.title),
         investment.total_votes.to_s,
         investment.total_ballot_votes.to_s,
         investment.budget&.projekt&.name,
@@ -53,7 +54,7 @@ class Budget::Investment::Exporter
         investment.valuation_finished? ? I18n.t("shared.yes") : I18n.t("shared.no"),
         investment.selected? ? I18n.t("shared.yes") : I18n.t("shared.no"),
         investment.visible_to_valuators? ? I18n.t("shared.yes") : I18n.t("shared.no"),
-        investment.author.username
+        sanitize_for_csv(investment.author.username)
       ]
     end
 

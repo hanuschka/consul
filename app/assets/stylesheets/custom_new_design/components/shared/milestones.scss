@@ -1,0 +1,407 @@
+// Milestones (Shared::MilestonesComponent, decided 08.12.2026, galerie/meilensteine): a card
+// with the progress, below it the timeline. On a wide column the cards stand in turns left
+// and right of a line in the middle; on a narrow one the line runs down the left edge. The
+// width of the column decides, not that of the window: the same block stands in the phase
+// of a project page and in the folding section of a proposal, an investment or a report.
+$milestone-dot: 24px;
+$milestone-gap: 16px;      // between line and card
+$milestone-space: 20px;    // between two milestones
+$milestone-dot-top: 15px;
+$milestone-line: #c9cfd6;
+$milestone-half: $milestone-gap + $milestone-dot / 2;
+
+body.custom-new-design {
+  .milestones-list {
+    container: dt-milestones / inline-size;
+  }
+
+  // ---- Progress: a ring with the number for the whole, beside it one slim line per part
+  // (Tobias 08.12.2026, galerie/meilensteine, round 2). Narrow: the ring beside the heading,
+  // the parts below over the whole width.
+  .dt-progress {
+    @include dt-card;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 28px;
+    padding: 18px 18px 20px;
+    color: $main-text-color;
+  }
+
+  .dt-progress--ring {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: conic-gradient(var(--brand-color) calc(var(--dt-progress, 0) * 1%), #e3e6ea 0);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    span {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+
+    b {
+      font-size: 19px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    small {
+      display: none;
+      color: #595959;
+      font-size: 12.5px;
+    }
+  }
+
+  .dt-progress--title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .dt-progress--total {
+    margin: 2px 0 0;
+    color: #595959;
+    font-size: 15px;
+  }
+
+  .dt-progress--parts {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .dt-progress--label {
+      overflow-wrap: anywhere;
+    }
+
+    .dt-progress--value {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .dt-progress--track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+
+  .dt-progress--track {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e3e6ea;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--brand-color);
+    }
+  }
+
+  .dt-milestones--title {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  // ---- Timeline: the line down the left edge ----
+  .dt-milestones--list {
+    margin: 0;
+    padding: 0 0 0 #{$milestone-dot + $milestone-gap};
+    list-style: none;
+  }
+
+  .dt-milestone {
+    position: relative;
+    margin: 0 0 $milestone-space;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    // The line from this dot to the next one.
+    &:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      top: $milestone-dot-top + $milestone-dot;
+      bottom: -($milestone-space + $milestone-dot-top);
+      left: -($milestone-gap + $milestone-dot / 2 + 1px);
+      width: 2px;
+      background: $milestone-line;
+    }
+
+    // What is planned is not reached yet: the line towards it is dashed.
+    &:not(:last-child):has(+ .-planned)::before,
+    &.-planned:not(:last-child)::before {
+      background: repeating-linear-gradient(to bottom, $milestone-line 0 6px, transparent 6px 11px);
+    }
+  }
+
+  .dt-milestone--dot {
+    position: absolute;
+    top: $milestone-dot-top;
+    left: -($milestone-gap + $milestone-dot);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $milestone-dot;
+    height: $milestone-dot;
+    border: 2px solid var(--brand-color);
+    border-radius: 50%;
+    background: var(--brand-color);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .dt-milestone.-planned .dt-milestone--dot {
+    background: #fff;
+  }
+
+  .dt-milestone--card {
+    @include dt-card;
+    padding: 16px 20px 18px;
+    color: $main-text-color;
+  }
+
+  .dt-milestone.-planned .dt-milestone--card {
+    border-style: dashed;
+    border-color: #aeb5bd;
+    box-shadow: none;
+  }
+
+  .dt-milestone--meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0 0 10px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .dt-milestone--date {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .dt-milestone--status,
+  .dt-milestone--planned {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 1px 10px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  // Dark text on a tint of the municipality's colour: readable whatever that colour is.
+  .dt-milestone--status {
+    background: color-mix(in srgb, var(--brand-color) 14%, white);
+    color: $main-text-color;
+  }
+
+  .dt-milestone--planned {
+    background: #eceef1;
+    color: #3d444c;
+  }
+
+  .dt-milestone--image {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 0 12px;
+    border-radius: 8px;
+  }
+
+  .dt-milestone--text {
+    overflow-wrap: anywhere;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    img,
+    iframe {
+      max-width: 100%;
+    }
+  }
+
+  .dt-milestone--documents {
+    margin: 14px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid #e3e6ea;
+
+    &:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    ul {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      margin: 0;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    small {
+      display: block;
+      margin-left: 24px;
+      color: #595959;
+      font-size: 14px;
+    }
+  }
+
+  .dt-milestone--documents-title {
+    margin: 0 0 8px;
+    color: #595959;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+// ---- Timeline on a wide column: in turns left and right of a line in the middle ----
+@container dt-milestones (min-width: 720px) {
+  body.custom-new-design {
+    // Progress: the parts stand beside the ring, each in one line.
+    .dt-progress {
+      gap: 10px 28px;
+      padding: 20px 24px;
+
+      &.-solo {
+        gap: 20px;
+      }
+    }
+
+    .dt-progress:not(.-solo) {
+      .dt-progress--ring {
+        grid-row: 1 / span 2;
+        width: 112px;
+        height: 112px;
+
+        &::before {
+          inset: 10px;
+        }
+
+        b {
+          font-size: 24px;
+        }
+
+        small {
+          display: block;
+        }
+      }
+
+      .dt-progress--head {
+        align-self: end;
+      }
+
+      // The ring says "insgesamt" here; the sentence stays for screen readers.
+      .dt-progress--total {
+        @include element-invisible;
+      }
+
+      .dt-progress--parts {
+        grid-column: 2;
+        align-self: start;
+        gap: 9px;
+
+        li {
+          grid-template-columns: minmax(0, 38%) minmax(0, 1fr) 52px;
+          align-items: center;
+          gap: 14px;
+        }
+
+        .dt-progress--track {
+          grid-column: auto;
+          grid-row: auto;
+        }
+
+        .dt-progress--value {
+          text-align: right;
+        }
+      }
+    }
+
+    .dt-milestones--list {
+      padding-left: 0;
+    }
+
+    .dt-milestone {
+      width: calc(50% - #{$milestone-half});
+
+      &:nth-child(even) {
+        margin-left: calc(50% + #{$milestone-half});
+      }
+
+      &:not(:last-child)::before {
+        right: -($milestone-half + 1px);
+        left: auto;
+      }
+
+      &:nth-child(even):not(:last-child)::before {
+        right: auto;
+        left: -($milestone-half + 1px);
+      }
+    }
+
+    .dt-milestone--dot {
+      right: -($milestone-half + $milestone-dot / 2);
+      left: auto;
+    }
+
+    .dt-milestone:nth-child(even) .dt-milestone--dot {
+      right: auto;
+      left: -($milestone-half + $milestone-dot / 2);
+    }
+  }
+}

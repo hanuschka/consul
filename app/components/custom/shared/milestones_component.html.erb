@@ -1,16 +1,59 @@
 <% milestones_html = capture do %>
-  <%= render "milestones/progress_bars", milestoneable: @milestoneable %>
-  <section class="milestones-list-timeline">
-    <% ordered_milestones.each do |milestone| %>
-      <%= render Shared::MilestoneItemComponent.new(milestone: milestone) %>
-    <% end %>
-  </section>
+  <% if primary_bar %>
+    <section class="dt-progress <%= "-solo" if secondary_bars.none? %>" aria-labelledby="progress_title_<%= dom_suffix %>">
+      <%# The ring only draws the number; the sentence beside it says it. %>
+      <div class="dt-progress--ring" style="--dt-progress: <%= primary_bar.percentage %>;" aria-hidden="true">
+        <span>
+          <b><%= percent(primary_bar) %></b>
+          <small><%= t("custom.milestones.progress_total") %></small>
+        </span>
+      </div>
+      <div class="dt-progress--head">
+        <%= content_tag heading_tag, t("custom.milestones.progress_title"),
+                        class: "dt-progress--title", id: "progress_title_#{dom_suffix}" %>
+        <p class="dt-progress--total"><%= percent(primary_bar) %> <%= t("custom.milestones.progress_total") %></p>
+      </div>
+
+      <% if secondary_bars.any? %>
+        <ul class="dt-progress--parts">
+          <% secondary_bars.each do |bar| %>
+            <li>
+              <span class="dt-progress--label"><%= bar.title %></span>
+              <div class="dt-progress--track" aria-hidden="true">
+                <span style="width: <%= bar.percentage %>%;"></span>
+              </div>
+              <span class="dt-progress--value"><%= percent(bar) %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if ordered_milestones.any? %>
+    <section class="dt-milestones">
+      <% if timeline_heading? %>
+        <%= content_tag heading_tag, t("custom.milestones.title"),
+                        class: timeline_heading_classes, id: "milestones_title_#{dom_suffix}" %>
+      <% end %>
+      <%= content_tag :ol, class: "dt-milestones--list",
+                           "aria-labelledby": ("milestones_title_#{dom_suffix}" if timeline_heading?),
+                           "aria-label": (t("custom.milestones.title") unless timeline_heading?) do %>
+        <% ordered_milestones.each do |milestone| %>
+          <%= render Shared::MilestoneItemComponent.new(milestone: milestone) %>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
 <% end %>
 
 <div class="milestones-list">
-  <% if @milestoneable.is_a?(ProjektPhase::MilestonePhase) %>
+  <% if empty? %>
+    <%= render Resources::List::EmptyComponent.new(text: t("custom.milestones.empty_title"),
+                                                   sentence: t("custom.milestones.empty_text"),
+                                                   icon: "flag") %>
+  <% elsif phase? %>
     <%= milestones_html %>
-
   <% else %>
     <%= render Shared::CollapseComponent.new(opened_by_default: opened_by_default?) do |c| %>
       <% c.with_head do %>
@@ -22,6 +65,5 @@
         <%= milestones_html %>
       <% end %>
     <% end %>
-
   <% end %>
 </div>

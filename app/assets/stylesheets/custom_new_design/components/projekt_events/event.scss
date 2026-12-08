@@ -305,11 +305,8 @@ body.custom-new-design {
   }
 
   // Without the photo of the event and of its project: the surface of every tile without a
-  // picture (mixins/placeholder.scss) with the waves of events, and the calendar in the middle.
+  // picture (mixins/placeholder.scss) with the waves of events. No symbol, like every placeholder.
   .dt-event-card.-no-image .dt-event-card--side {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     @include dt-placeholder-surface;
 
     &::before {
@@ -320,14 +317,6 @@ body.custom-new-design {
     > .dt-date-sheet {
       z-index: 1;
     }
-  }
-
-  .dt-event-card--symbol {
-    position: relative;
-    z-index: 1;
-    font-size: 44px;
-    color: var(--dt-brand, #004a83);
-    opacity: 0.55;
   }
 
   .dt-event-card--image {

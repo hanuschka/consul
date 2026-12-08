@@ -138,12 +138,13 @@ describe "Projekt events", type: :request do
       expect(html).not_to have_css(".dt-event-status.-access")
     end
 
-    it "shows the pattern of events with a calendar where neither event nor project has a picture" do
+    it "shows the pattern of events without any symbol where neither event nor project has a picture" do
       event
 
       get projekt_events_path
 
-      expect(html).to have_css("li.dt-event-card.-no-image .dt-event-card--side i.dt-event-card--symbol")
+      expect(html).to have_css("li.dt-event-card.-no-image .dt-event-card--side .dt-date-sheet")
+      expect(html).not_to have_css(".dt-event-card--side > i")
       expect(html).not_to have_css(".dt-event-card--image")
     end
 
@@ -158,7 +159,7 @@ describe "Projekt events", type: :request do
       card = html.find("li.dt-event-card.-image")
       expect(card).to have_css(".dt-event-card--side img.dt-event-card--image[alt='']")
       expect(card).to have_css(".dt-event-card--side .image-credit-label", text: "City archive")
-      expect(card).not_to have_css(".dt-event-card--symbol")
+      expect(card).not_to have_css(".dt-event-card--side > i")
     end
 
     it "marks what is over" do

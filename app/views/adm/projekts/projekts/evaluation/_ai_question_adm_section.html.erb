@@ -105,16 +105,6 @@
               <i class="fa fa-file-pdf" aria-hidden="true"></i>
               <%= t("custom.participation_stats.ai_question.download_all_pdf") %>
             <% end %>
-            <%= link_to download_all_stat_answers_projekt_phase_path(projekt_phase, format: "docx"),
-              class: "ai-question-download-btn" do %>
-              <i class="fa fa-file-word" aria-hidden="true"></i>
-              <%= t("custom.participation_stats.ai_question.download_all_docx") %>
-            <% end %>
-            <%= link_to download_all_stat_answers_projekt_phase_path(projekt_phase, format: "odt"),
-              class: "ai-question-download-btn" do %>
-              <i class="fa fa-file" aria-hidden="true"></i>
-              <%= t("custom.participation_stats.ai_question.download_all_odt") %>
-            <% end %>
             <%= link_to download_all_stat_answers_projekt_phase_path(projekt_phase, format: "txt"),
               class: "ai-question-download-btn" do %>
               <i class="fa fa-file-alt" aria-hidden="true"></i>

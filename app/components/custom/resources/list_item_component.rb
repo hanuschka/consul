@@ -7,14 +7,24 @@ class Resources::ListItemComponent < ApplicationComponent
   renders_one :header
   renders_one :subheading
   renders_one :author, Resources::ListItem::AuthorComponent
-  renders_one :image, ->(image:, resource:, image_placeholder_icon_class: "fa-file") do
-    Shared::ResourceImageComponent.new(
-      image_url: image_variant(image, IMAGE_THUMB_SIZE),
-      image_url_2x: image_variant(image, IMAGE_THUMB_SIZE_2X),
-      image_placeholder_icon_class: image_placeholder_icon_class,
-      resource: resource,
-      ai_generated: image&.ai_generated?
-    )
+  renders_one :image, ->(image:, resource:, image_placeholder_icon_class: "fa-file", cover_video: nil) do
+    if cover_video.present?
+      CoverVideos::StillFrameComponent.new(
+        image_url: cover_video.still_frame(resize_to_fill: IMAGE_THUMB_SIZE, format: "jpeg"),
+        image_url_2x: cover_video.still_frame(resize_to_fill: IMAGE_THUMB_SIZE_2X, format: "jpeg"),
+        resource: resource
+      )
+    else
+      @image_credits = image&.credits if helpers.show_image_thumbnail?(resource)
+
+      Shared::ResourceImageComponent.new(
+        image_url: image_variant(image, IMAGE_THUMB_SIZE),
+        image_url_2x: image_variant(image, IMAGE_THUMB_SIZE_2X),
+        image_placeholder_icon_class: image_placeholder_icon_class,
+        resource: resource,
+        ai_generated: image&.ai_generated?
+      )
+    end
   end
   renders_one :image_overlay_item
   renders_many :additional_body_sections

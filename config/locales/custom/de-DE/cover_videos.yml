@@ -1,0 +1,23 @@
+de:
+  activerecord:
+    models:
+      cover_video:
+        one: Titelvideo
+        other: Titelvideos
+    attributes:
+      cover_video:
+        attachment: Video
+  cover_videos:
+    form:
+      title: Titelvideo
+      hint: "max. %{size} MB (ca. 1 Minute)"
+      remove: Video entfernen
+      upload_failed: Das Video konnte nicht hochgeladen werden.
+    show:
+      aria_label: "Titelvideo: %{title}"
+      processing: Das Video wird gerade verarbeitet.
+      failed: Das Video konnte nicht verarbeitet werden. Bitte laden Sie es über ‚Bearbeiten‘ erneut hoch.
+    errors:
+      messages:
+        in_between: "ist zu groß. Erlaubt sind höchstens %{max} (ca. 1 Minute)."
+        wrong_content_type: "hat das falsche Format. Erlaubt sind %{accepted_content_types}."

@@ -1,0 +1,15 @@
+<%= render(
+  layout: "adm/projekts/projekts/evaluation/export_dropdown",
+  locals: { wrapper_class: "js-studio-hide-on-preview" }
+) do %>
+  <% %w[pdf csv].each do |file_format| %>
+    <%= link_to(
+      download_clustering_projekt_phase_path(phase_id, clustering_type: clustering_type, format: file_format),
+      data: { turbo: false }
+    ) do %>
+      <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">download</span>
+      <i class="fas fa-download projekt-evaluation-icon-fa" aria-hidden="true"></i>
+      <%= t("custom.ai_stats.clustering_export.download_#{file_format}") %>
+    <% end %>
+  <% end %>
+<% end %>

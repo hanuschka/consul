@@ -1,6 +1,8 @@
 load Rails.root.join("app", "components", "moderation", "shared", "index_component.rb")
 
 class Moderation::Shared::IndexComponent < ApplicationComponent
+  delegate :can?, to: :helpers
+
   private
 
     def form_path

@@ -31,9 +31,10 @@ class Adm::LandingPages::HomeController < Adm::LandingPages::BaseController
       { value: landing_pages_for_stats.where(status: "draft").count, label: t("adm.landing_pages.home.stats.draft"), icon: "edit_note" }
     ]
 
-    @quick_links = [
-      { label: t("adm.landing_pages.home.quick_links.new"), path: new_adm_landing_pages_landing_page_path, primary: true }
-    ]
+    @quick_links = []
+    if Adm::LandingPages::LandingPagePolicy.new(current_user, ::SiteCustomization::Page).new?
+      @quick_links << { label: t("adm.landing_pages.home.quick_links.new"), path: new_adm_landing_pages_landing_page_path, primary: true }
+    end
 
     @breadcrumbs = [
       { name: t("adm.landing_pages.menu.items.home"), icon: "home" }

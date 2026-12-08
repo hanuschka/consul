@@ -23,6 +23,14 @@ module SettingsHelper
     setting["ideas.#{name}"].presence
   end
 
+  def offers_feature_name
+    setting_text("offers.feature_name").presence || t("custom.offers.index.title")
+  end
+
+  def offers_images?
+    setting["offers.images"].present?
+  end
+
   # form permissions
 
   # Single source of truth for "may this user submit this resource in somebody else's name?".

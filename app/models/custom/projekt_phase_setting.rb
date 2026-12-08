@@ -17,6 +17,8 @@ class ProjektPhaseSetting < ApplicationRecord
 
   belongs_to :projekt_phase, touch: true
 
+  audited only: :value, on: :update, associated_with: :projekt_phase
+
   validates :projekt_phase_id, :key, presence: true
   validates :key, uniqueness: { scope: :projekt_phase_id }
 
@@ -76,6 +78,7 @@ class ProjektPhaseSetting < ApplicationRecord
         },
 
         "ProjektPhase::ProposalPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.browse_mode_in_phase_footer": "",
           "feature.general.browse_mode_in_phase_footer_by_default": "",
           "feature.general.require_admin_acceptance": "",
@@ -86,6 +89,7 @@ class ProjektPhaseSetting < ApplicationRecord
           "selectable_setting.general.default_order": "random",
 
           "feature.form.allow_attached_image": "active",
+          "feature.form.allow_cover_video": "",
           "feature.form.labels": "",
           "feature.form.use_masterportal_collections_as_labels": "",
           "feature.form.sentiments": "",
@@ -121,6 +125,7 @@ class ProjektPhaseSetting < ApplicationRecord
         },
 
         "ProjektPhase::VotingPhase" => {
+          "feature.general.sms_login": "",
           "feature.resource.wizard_mode": "active",
           "feature.resource.show_on_home_page": "active",
           "feature.resource.show_on_index_page": "active",
@@ -136,6 +141,7 @@ class ProjektPhaseSetting < ApplicationRecord
         },
 
         "ProjektPhase::BudgetPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.browse_mode_in_phase_footer": "",
           "feature.general.browse_mode_in_phase_footer_by_default": "",
           "feature.general.public_kpi_stats": "",
@@ -177,15 +183,18 @@ class ProjektPhaseSetting < ApplicationRecord
         },
 
         "ProjektPhase::CommentPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.public_kpi_stats": "",
           "feature.general.public_ai_stats": ""
         },
 
         "ProjektPhase::QuestionPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.show_questions_list": ""
         },
 
         "ProjektPhase::LivestreamPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.show_questions_list": ""
         },
 
@@ -204,6 +213,7 @@ class ProjektPhaseSetting < ApplicationRecord
         },
 
         "ProjektPhase::FormularPhase" => {
+          "feature.general.sms_login": "",
           "option.general.primary_formular_cutoff_date": "",
           "option.general.submissions_limit": "1"
         },
@@ -218,7 +228,11 @@ class ProjektPhaseSetting < ApplicationRecord
           "option.general.iframe_height": "800"
         },
         "ProjektPhase::PointOfInterestPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.users_can_create_pins": "active",
+          "feature.general.users_can_add_pin_short_text": "",
+          "feature.general.pin_ratings": "",
+          "feature.general.pin_ratings_up_only": "",
           "feature.form.use_masterportal_collections_as_labels": "",
           "feature.form.restrict_map_features_to_marked_areas": "",
           "option.general.max_number_of_pins_per_user": "",

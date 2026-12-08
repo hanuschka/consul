@@ -153,6 +153,7 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
         :bundle_question,
         :answer_mandatory,
         :randomize_answers,
+        :answers_in_columns,
         :randomize_position,
         :contextualize_by_poll_question_id,
         votation_type_attributes: [

@@ -1,0 +1,89 @@
+// Saved prompt picker around an import's instructions field, and the save
+// dialog it opens. The dialog reuses the import confirm dialog's look.
+
+.projekt-import-saved-prompts--picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--kern-metric-space-small) var(--kern-metric-space-default);
+  margin-bottom: var(--kern-metric-space-default);
+}
+
+.projekt-import-saved-prompts--select {
+  flex: 1 1 320px;
+  max-width: 560px;
+  margin-bottom: 0;
+}
+
+.projekt-import-saved-prompts--manage {
+  padding: var(--kern-metric-space-small) 0;
+}
+
+.projekt-import-saved-prompts--save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kern-metric-space-small) var(--kern-metric-space-default);
+  margin-top: var(--kern-metric-space-small);
+}
+
+.projekt-import-saved-prompts--feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kern-metric-space-small);
+}
+
+.projekt-import-saved-prompts--status {
+  margin: 0;
+  color: var(--kern-color-layout-text-muted);
+}
+
+.projekt-import-saved-prompts--name {
+  margin: var(--kern-metric-space-large) 0;
+}
+
+// Sized like the topbar buttons beside it; a native select so phones open
+// their own picker.
+.projekt-import-chat--saved-prompt-select {
+  max-width: 260px;
+  padding: 8px 32px 8px 12px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #555;
+  background-color: #f0f2f5;
+  border: 1px solid #80868e;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+
+  &:hover {
+    color: #1a2332;
+    background-color: #e4e6ea;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--kern-color-action-default);
+    outline-offset: 2px;
+  }
+}
+
+.projekt-import-chat--saved-prompt-status {
+  align-self: center;
+  font-size: 0.875rem;
+  color: var(--kern-color-layout-text-muted);
+}
+
+// Read-only guidelines for people who may import but not change them.
+.projekt-import-guidelines--text {
+  max-width: 66ch;
+  padding: var(--kern-metric-space-default);
+  white-space: pre-line;
+  border: 1px solid var(--kern-color-layout-border);
+  border-radius: var(--kern-metric-border-radius-default);
+}
+
+.projekt-import-guidelines--note {
+  margin-top: var(--kern-metric-space-default);
+  color: var(--kern-color-layout-text-muted);
+}

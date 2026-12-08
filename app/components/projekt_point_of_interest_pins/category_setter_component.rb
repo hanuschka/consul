@@ -15,8 +15,6 @@ class ProjektPointOfInterestPins::CategorySetterComponent < ApplicationComponent
     end
 
     def image_icon_url(category)
-      return if !category.icon_image.attached?
-
-      helpers.url_for(category.icon_image)
+      category.icon_image_path
     end
 end

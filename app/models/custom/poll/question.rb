@@ -84,8 +84,24 @@ class Poll::Question < ApplicationRecord
     MAP_RENDERING_LIBRARIES.include?(library) ? library : MAP_RENDERING_LIBRARIES.first
   end
 
+  # The poll's own phase can carry layers (e.g. one layer hidden by default in just
+  # this poll); otherwise the project's layers, otherwise the global defaults apply.
   def inherited_map_layers
-    poll&.projekt&.map_layers.presence || MapLayer.default
+    poll&.projekt_phase&.map_layers.presence ||
+      poll&.projekt&.map_layers.presence ||
+      MapLayer.default
+  end
+
+  ANSWERS_IN_COLUMNS_VOTE_TYPES = %w[unique multiple].freeze
+
+  def answers_in_columns_possible?
+    return false if bundle_question?
+
+    votation_type.nil? || ANSWERS_IN_COLUMNS_VOTE_TYPES.include?(votation_type.vote_type)
+  end
+
+  def show_answers_in_columns?
+    answers_in_columns? && answers_in_columns_possible? && !show_images?
   end
 
   def randomize_answers_possible?
@@ -177,6 +193,23 @@ class Poll::Question < ApplicationRecord
   # must be regenerated whenever this question's answers change.
   def contextualized_dependents
     poll.questions.where(contextualize_by_poll_question_id: id)
+  end
+
+  def contexted_variants
+    return contexted_clones.to_a if contexted_clones.any?
+    return [] if parent_question.nil?
+
+    position = parent_question.nested_questions.index(self)
+    return [] if position.nil?
+
+    parent_question.contexted_clones.includes(nested_questions: :votation_type).filter_map do |bundle_clone|
+      variant = bundle_clone.nested_questions[position]
+      variant if variant&.votation_type&.vote_type == votation_type&.vote_type
+    end
+  end
+
+  def context_title
+    (context || parent_question&.context)&.title
   end
 
   # Auto-regeneration entry point for the /adm edit flow. Rebuilds the contexted

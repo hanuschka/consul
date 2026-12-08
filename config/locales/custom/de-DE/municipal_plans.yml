@@ -65,6 +65,8 @@ de:
             descending: sortieren, absteigend
         overview_map:
           region_label: Karte der Ortsteile
+          close_popup: Popup schließen
+          to_plan: Zum Vorhaben
           note: Die Karte zeigt die Ortsteile und die Lage der Vorhaben. Alle Ortsteile lassen sich auch über die Liste „Ortsteil“ filtern.
       badges:
         new: neuer Eintrag

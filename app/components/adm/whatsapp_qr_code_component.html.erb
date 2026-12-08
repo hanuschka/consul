@@ -8,7 +8,7 @@
 
       <section class="kern-card__body">
         <% if deep_link.blank? %>
-          <%= kern_alert(title: t("adm.whatsapp.missing_number"), style: :warning) %>
+          <%= helpers.kern_alert(title: t("adm.whatsapp.missing_number"), style: :warning) %>
         <% else %>
           <dl class="adm-whatsapp-qr--details">
             <% if token.present? %>

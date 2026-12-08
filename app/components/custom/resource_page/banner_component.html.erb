@@ -73,26 +73,38 @@
     <%= links_section %>
   </div>
 
-  <% if resource.respond_to?(:image) && resource.image&.attached? && big_image_url.present? %>
-    <%= link_to big_image_url,
-      target: "_blank",
-      class: "glightbox resource-page-banner--image",
-      role: "button",
-      data: {
-        alt: t("custom.accessibility.banner-image.glightbox-image-alt", resource_type: resource.class.model_name.human, title: resource.title)
-      },
-      aria: { label: t("custom.accessibility.banner-image.glightbox-aria-label") } do %>
-      <span class="image-maximize-button" aria-hidden="true">
-        <i class="fas fa-magnifying-glass-plus"></i>
-      </span>
-      <%= render(
-        Shared::ResourceImageComponent.new(
-          image_url: image_url,
-          image_placeholder_icon_class: "fa-comments",
-          resource: resource,
-          ai_generated: resource.image&.ai_generated?
-        )
-      ) %>
+  <% banner_image = capture do %>
+    <% if show_image? && big_image_url.present? %>
+      <%= link_to big_image_url,
+        target: "_blank",
+        class: "glightbox resource-page-banner--image",
+        role: "button",
+        data: {
+          alt: t("custom.accessibility.banner-image.glightbox-image-alt", resource_type: resource.class.model_name.human, title: resource.title)
+        },
+        aria: { label: t("custom.accessibility.banner-image.glightbox-aria-label") } do %>
+        <span class="image-maximize-button" aria-hidden="true">
+          <i class="fas fa-magnifying-glass-plus"></i>
+        </span>
+        <%= render(
+          Shared::ResourceImageComponent.new(
+            image_url: image_url,
+            image_placeholder_icon_class: "fa-comments",
+            resource: resource,
+            ai_generated: resource.image&.ai_generated?,
+            credits: resource.image&.credits
+          )
+        ) %>
+      <% end %>
     <% end %>
+  <% end %>
+
+  <% if cover_video_display.present? %>
+    <div class="resource-page-banner--media">
+      <%= banner_image %>
+      <%= render CoverVideos::PlayerComponent.new(resource: resource) %>
+    </div>
+  <% else %>
+    <%= banner_image %>
   <% end %>
 </div>

@@ -1,17 +1,21 @@
 # frozen_string_literal: true
 
 class Sidebar::ContactPersonComponent < ApplicationComponent
-  attr_reader :name, :role, :phone, :email
+  attr_reader :name, :role, :phone, :email, :website, :icon
 
-  def initialize(name: nil, role: nil, phone: nil, email: nil)
+  # icon: a Font Awesome name shown instead of the initials, e.g. "building"
+  # for an organisation.
+  def initialize(name: nil, role: nil, phone: nil, email: nil, website: nil, icon: nil)
     @name = name
     @role = role
     @phone = phone
     @email = email
+    @website = website
+    @icon = icon
   end
 
   def render?
-    [name, role, phone, email].any?(&:present?)
+    [name, role, phone, email, website].any?(&:present?)
   end
 
   def heading_id
@@ -32,7 +36,22 @@ class Sidebar::ContactPersonComponent < ApplicationComponent
     "tel:#{phone.gsub(/[^0-9+]/, "")}"
   end
 
-  def email_link_label
-    name.present? ? t(".email_to_name", name: name) : t(".email")
+  # The address without scheme, "www." and path: short enough for one row.
+  def website_label
+    URI.parse(website).host.to_s.delete_prefix("www.").presence || website
+  rescue URI::InvalidURIError
+    website
+  end
+
+  # The first way to get in touch is the main action of the card.
+  def primary_action
+    return :email if email.present?
+    return :phone if phone.present? && phone_linkable?
+
+    :website if website.present?
+  end
+
+  def action_class(kind)
+    class_names("button", "expanded", "sidebar-contact-person--action", hollow: kind != primary_action)
   end
 end

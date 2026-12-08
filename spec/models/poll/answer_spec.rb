@@ -75,4 +75,25 @@ describe Poll::Answer do
       expect(Poll::Answer::MapPoint.where(id: point.id)).not_to exist
     end
   end
+
+  describe "the vote limit" do
+    let(:question) do
+      create(:poll_question, poll: poll, votation_type: VotationType.new(vote_type: :multiple, max_votes: 2))
+    end
+    let!(:options) { create_list(:poll_question_answer, 3, question: question) }
+
+    def answer_with(option)
+      question.answers.new(author: author, question_answer: option, answer: option.title, answer_weight: 1)
+    end
+
+    it "refuses a vote over the limit with a message instead of raising" do
+      options.first(2).each { |option| answer_with(option).save! }
+      third = answer_with(options.last)
+
+      expect(third).not_to be_valid
+      expect(third.errors[:base]).to eq [I18n.t("poll_answers.max_votes_exceeded")]
+      expect { third.save_and_record_voter_participation }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(question.answers.where(author: author).count).to eq 2
+    end
+  end
 end

@@ -128,5 +128,116 @@ describe "Poll votes", type: :request do
 
       expect(question.answers.count).to eq 0
     end
+
+    describe "re-rendering the answers" do
+      let(:rerender) { ".html(\"" }
+
+      it "keeps the textarea when the text is first stored" do
+        submit_open_answer("Other", "first thoughts")
+
+        expect(response.body).not_to include rerender
+        expect(response.body).to include "js-question-answered"
+      end
+
+      it "keeps the textarea when the text is updated" do
+        submit_open_answer("Other", "first thoughts")
+        submit_open_answer("Other", "second thoughts")
+
+        expect(response.body).not_to include rerender
+      end
+
+      it "re-renders when the text replaces another chosen option" do
+        vote("Source title")
+        submit_open_answer("Other", "first thoughts")
+
+        expect(question.answers.find_by(author: participant).question_answer).to eq open_answer
+        expect(response.body).to include rerender
+        expect(response.body).to include "$liveForm.detach()"
+      end
+
+      it "re-renders when the text is cleared" do
+        submit_open_answer("Other", "first thoughts")
+        submit_open_answer("Other", "")
+
+        expect(response.body).to include rerender
+      end
+
+      context "with a multiple question" do
+        before { question.update!(votation_type: VotationType.new(vote_type: :multiple, max_votes: 2)) }
+
+        it "updates the same row instead of adding a second one" do
+          submit_open_answer("Other", "first thoughts")
+          submit_open_answer("Other", "second thoughts")
+
+          expect(question.answers.where(author: participant).count).to eq 1
+          expect(question.answers.first.open_answer_text).to eq "second thoughts"
+        end
+
+        it "keeps the textarea when the text is updated" do
+          vote("Source title")
+          submit_open_answer("Other", "first thoughts")
+          submit_open_answer("Other", "second thoughts")
+
+          expect(response.body).not_to include rerender
+        end
+
+        it "keeps the textarea while votes remain" do
+          submit_open_answer("Other", "first thoughts")
+
+          expect(response.body).not_to include rerender
+        end
+
+        it "re-renders when the text uses the last vote" do
+          vote("Source title")
+          submit_open_answer("Other", "first thoughts")
+
+          expect(question.answers.where(author: participant).count).to eq 2
+          expect(response.body).to include rerender
+        end
+      end
+    end
+  end
+
+  describe "a vote over the limit that gets past the check before saving" do
+    let(:question) do
+      create(:poll_question, poll: poll, given_order: 1,
+                             votation_type: VotationType.new(vote_type: :multiple, max_votes: 1))
+    end
+    let!(:other) { create(:poll_question_answer, question: question, title: "Other title", given_order: 2) }
+
+    before do
+      question.answers.create!(author: participant, question_answer: other, answer: other.title)
+      allow(Polls::AnswerAllowanceQuery).to receive(:call).and_return(true)
+    end
+
+    it "re-renders the answers and keeps the votes as they were" do
+      vote("Source title")
+
+      expect(response).to have_http_status(:ok)
+      expect(question.answers.where(author: participant).map(&:question_answer)).to eq [other]
+    end
+  end
+
+  describe "raising a weight over the limit" do
+    let(:question) do
+      create(:poll_question, poll: poll, given_order: 1,
+                             votation_type: VotationType.new(vote_type: :multiple_with_weight, max_votes: 3))
+    end
+    let!(:other) { create(:poll_question_answer, question: question, title: "Other title", given_order: 2) }
+    let!(:weighted) do
+      question.answers.create!(author: participant, question_answer: answer, answer: answer.title, answer_weight: 2)
+    end
+
+    before do
+      question.answers.create!(author: participant, question_answer: other, answer: other.title, answer_weight: 1)
+    end
+
+    it "re-renders the answers and keeps the weight as it was" do
+      delete question_answer_path(question, weighted),
+             params: { "answer_weight_poll_answer_#{weighted.id}" => 3 }, xhr: true
+
+      expect(response).to have_http_status(:ok)
+      expect(weighted.reload.answer_weight).to eq 2
+    end
   end
 end

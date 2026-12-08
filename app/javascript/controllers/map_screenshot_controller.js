@@ -148,7 +148,7 @@ export default class extends Controller {
 
     const img = document.createElement("img")
     img.src = dataUrl
-    img.style.cssText = "position: absolute; inset: 0; margin: auto; transform: rotate(45deg); pointer-events: none;"
+    img.style.cssText = "position: absolute; inset: 0; margin: auto; z-index: 1; pointer-events: none;"
 
     icon.classList.add("js-screenshot-hide-pseudo")
     icon.appendChild(img)

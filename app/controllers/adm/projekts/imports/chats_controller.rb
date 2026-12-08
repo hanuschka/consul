@@ -22,6 +22,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
     @chat_user_image_url = chat_user_image_url(@chat_user)
     @created_projekts = ordered_created_projekts
     @import_warnings = import_warning_messages
+    @saved_prompts = ::ProjektImportPrompt.ordered.select(:id, :name)
 
     @breadcrumbs = [
       { name: t("adm.projekts.home.title"), url: adm_projekts_root_path },
@@ -119,7 +120,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
       @projekt_import.mark_abandoned!
       render json: { status: "abandoned", redirect_path: helpers.import_source_new_path(@projekt_import) }
     when "import"
-      ProjektImports::ExecuteImportJob.perform_later(@projekt_import.id)
+      ProjektImports::StartSubmitService.call(projekt_import: @projekt_import)
 
       render json: { status: "importing" }
     else
@@ -161,7 +162,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
   end
 
   def execute
-    ProjektImports::ExecuteImportJob.perform_later(@projekt_import.id)
+    ProjektImports::StartSubmitService.call(projekt_import: @projekt_import)
 
     render json: { status: "importing" }
   end
@@ -320,7 +321,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
     if result.success?
       { name: file.original_filename, filetype: ext, extracted_text: result.data[:text] }
     else
-      { name: file.original_filename, filetype: ext, error: result.error[:error] }
+      { name: file.original_filename, filetype: ext, error: result.error }
     end
   end
 

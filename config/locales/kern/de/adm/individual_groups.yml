@@ -76,8 +76,10 @@ de:
         csv_hint_html: >
           Sie können mit Hilfe des CSV-Uploaders mehrere Einträge auf einmal hinzufügen.
           Die CSV benötigt lediglich eine Spalte mit den gewünschten E-Mail-Adressen.
-          Der Spaltenname muss "Email" lauten.
+          Der Spaltenname muss "Email" oder "E-Mail" lauten.
+          Einträge ohne gültige E-Mail-Adresse werden übersprungen.
           Sie können sich zunächst die <a href="%{sample_url}">Beispieldatei</a> ansehen.
+        csv_file_label: CSV-Datei
         import_button: CSV importieren
         search_label: Nutzer suchen
         search_description: Suchen Sie nach Benutzernamen oder E-Mail-Adresse, um einzelne Nutzer zur Gruppe hinzuzufügen.
@@ -120,7 +122,25 @@ de:
       add_from_csv:
         no_file: Bitte wählen Sie eine Datei aus.
         invalid_format: Bitte wählen Sie eine CSV-Datei aus.
-        success: Ihre Daten werden nun eingelesen. Sobald die Daten vollständig hinzugefügt wurden, werden Sie per E-Mail benachrichtigt.
+        unreadable: >
+          Die Datei konnte nicht gelesen werden. Bitte speichern Sie sie als CSV-Datei
+          und laden Sie sie erneut hoch.
+        missing_column: >
+          Die Datei enthält keine Spalte "Email" oder "E-Mail". Bitte benennen Sie die
+          Spalte mit den E-Mail-Adressen entsprechend und laden Sie die Datei erneut hoch.
+        no_valid_address: >
+          Die E-Mail-Spalte enthält keine gültige E-Mail-Adresse. Es wurde niemand
+          hinzugefügt.
+        success:
+          one: >
+            1 E-Mail-Adresse wird nun eingelesen. Sobald sie hinzugefügt wurde, werden Sie
+            per E-Mail benachrichtigt.
+          other: >
+            %{count} E-Mail-Adressen werden nun eingelesen. Sobald sie vollständig
+            hinzugefügt wurden, werden Sie per E-Mail benachrichtigt.
+        skipped_invalid:
+          one: 1 Eintrag ist keine gültige E-Mail-Adresse und wird übersprungen.
+          other: "%{count} Einträge sind keine gültigen E-Mail-Adressen und werden übersprungen."
       form:
         submit: Speichern
         hints:

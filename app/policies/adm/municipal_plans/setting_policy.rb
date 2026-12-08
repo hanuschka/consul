@@ -1,5 +1,7 @@
 class Adm::MunicipalPlans::SettingPolicy < ApplicationPolicy
+  include Adm::MunicipalPlans::Concerns::MunicipalPlanManageable
+
   def show?
-    @user&.administrator?
+    municipal_plan_manager?
   end
 end

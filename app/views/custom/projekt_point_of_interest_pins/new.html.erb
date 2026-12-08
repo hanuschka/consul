@@ -33,6 +33,26 @@
             nesting_prefix: "point-of-interest-map" %>
         </div>
 
+        <% if @projekt_phase.feature?("general.users_can_add_pin_short_text") %>
+          <% max_length = ProjektPointOfInterestPin::SHORT_TEXT_MAX_LENGTH %>
+          <div class="new-card js-pin-short-text">
+            <%= label_tag "pin_short_text", t("custom.projekt_point_of_interest_pins.new.short_text_label") %>
+            <p class="help-text" id="pin-short-text-help">
+              <%= t("custom.projekt_point_of_interest_pins.new.short_text_help", count: max_length) %>
+            </p>
+            <%= text_area_tag "projekt_point_of_interest_pin[description]", @pin.description,
+                              id: "pin_short_text",
+                              rows: 3,
+                              maxlength: max_length,
+                              class: "js-pin-short-text-input",
+                              data: { max_length: max_length },
+                              aria: { describedby: "pin-short-text-help pin-short-text-count" } %>
+            <p class="help-text js-pin-short-text-count" id="pin-short-text-count" aria-live="polite">
+              <%= @pin.description.to_s.length %> / <%= max_length %>
+            </p>
+          </div>
+        <% end %>
+
         <div class="user-resources-form--submit-section">
           <%= f.submit t("custom.user_resources.form.submit_button"), class: "button" %>
         </div>

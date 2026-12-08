@@ -7,7 +7,7 @@
           <div class="dt-comments--head">
             <% if @show_title %>
               <%= content_tag heading_tag, class: "dt-comments--title" do %>
-                <%= t("custom.shared.new_comments_component.comments") %>
+                <%= title_text %>
                 <span class="dt-comments--count js-comments-count"><%= record.comments_count %></span>
               <% end %>
             <% end %>
@@ -59,7 +59,7 @@
   <div class="new-comments-component">
     <% if @show_title %>
       <h3 class="new-comments-component--title">
-        <%= t("custom.shared.new_comments_component.comments") %>
+        <%= title_text %>
         <span class="js-comments-count">(<%= record.comments_count %>)</span>
       </h3>
     <% end %>

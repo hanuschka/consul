@@ -1,4 +1,10 @@
 module ProjektQuestionsHelper
+  # The partial of a question ("projekt_question") or of the list of all questions
+  # ("projekt_question_list") in the design of the instance.
+  def projekt_question_partial(name)
+    "custom/projekts/partials/#{name}#{"_new" if Setting.new_design_enabled?}"
+  end
+
   def cannot_answer_projekt_question_callout_text(permission_problem_key, projekt_phase)
     return nil if permission_problem_key.blank?
 

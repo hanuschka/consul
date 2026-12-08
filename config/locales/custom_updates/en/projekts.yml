@@ -325,6 +325,21 @@ en:
         go_to_question: Go to question
         answer_error: Your vote was not saved. Please reload the page and try again.
         answer_closed: Voting has closed. Your vote was not saved.
+        step: "Question %{number} of %{total}"
+        one_answer: One answer possible
+        one_answer_until: "One answer possible, can be changed until %{date}"
+        answered: Answered
+        saved: Saved
+        state_open: Open
+        votes:
+          one: 1 vote
+          other: "%{count} votes"
+        votes_total:
+          one: 1 vote in total
+          other: "%{count} votes in total"
+        open_answers:
+          one: 1 open answer
+          other: "%{count} open answers"
         participation_not_allowed:
           login_to_answer: Please %{signin} or %{signup} to proceed.
           organizations: Organizations cannot take part

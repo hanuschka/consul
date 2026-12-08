@@ -9,7 +9,8 @@ class Shared::NewCommentsComponent < ApplicationComponent
     remote_url: nil,
     anchor: "comments",
     force_remote: false,
-    heading_level: 3
+    heading_level: 3,
+    title: nil
   )
     @record = record
     @comment_tree = comment_tree
@@ -18,12 +19,19 @@ class Shared::NewCommentsComponent < ApplicationComponent
     @anchor = anchor
     @force_remote = force_remote
     @heading_level = heading_level
+    @title = title
   end
 
   private
 
   def sheet?
     helpers.comment_sheet?(record)
+  end
+
+  # What stands above the comments: "Kommentare", unless the caller names its own (a
+  # Kurzumfrage calls them "Offene Antworten").
+  def title_text
+    @title.presence || t("custom.shared.new_comments_component.comments")
   end
 
   def heading_tag

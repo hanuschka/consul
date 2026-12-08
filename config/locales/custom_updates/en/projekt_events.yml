@@ -4,6 +4,12 @@ en:
       search_placeholder:
         events: Search events
     projekt_events:
+      date_format: "%a, %B %-d, %Y"
+      ical:
+        link: Add to calendar
+        mail_link: Add the date to your own calendar
+      more:
+        title: More events of the project
       views:
         calendar: Calendar
       card:
@@ -46,7 +52,11 @@ en:
         cancel_for: "Cancel the registration of %{name}"
         cancel_confirmation: "Really cancel the registration of %{name}?"
         required_legend: Required field
+        submit: Register for the event
+        privacy_html: "We use your details only for the registration for this event. More in the %{link}."
+        privacy_link: privacy policy
       show:
+        support_title: Taking part
         text_title: What it is about
         kicker: Event
         register_link: Go to registration

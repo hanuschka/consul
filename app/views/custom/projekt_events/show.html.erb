@@ -2,11 +2,14 @@
 <% provide :title do %><%= @projekt_event.title %><% end %>
 <% description = truncate(strip_tags(@projekt_event.description.to_s), length: 300) %>
 <% content_for :meta_description do %><%= description %><% end %>
+<%# Shared in a messenger the link shows the picture of the event and when and where it is. %>
+<% picture_path = projekt_event_picture_path(@projekt_event) %>
 <% provide :social_media_meta_tags do %>
   <%= render "shared/social_media_meta_tags",
               social_url: projekt_event_url(@projekt_event),
               social_title: @projekt_event.title,
-              social_description: description %>
+              social_description: [projekt_event_time_text(@projekt_event), @projekt_event.location.presence].compact.join(" · "),
+              og_image_url: picture_path&.delete_prefix("/") %>
 <% end %>
 <% content_for :canonical do %>
   <%= render "shared/canonical", href: projekt_event_url(@projekt_event) %>
@@ -15,13 +18,18 @@
 <% projekt = @projekt_event.projekt %>
 <%# The list of events names a project only to who may see it; so does this page. %>
 <% projekt_open = projekt.published? && projekt.visible_for?(current_user) %>
-<% time_text = projekt_event_time_text(@projekt_event) %>
-<% spots_text = projekt_event_spots_text(@projekt_event) %>
 <% weblink_url = @projekt_event.weblink_url %>
 <% registration_block_id = Projekts::ProjektEvents::RegistrationComponent.dom_id_for(@projekt_event) %>
 <%# Once the event has begun nobody registers any more. %>
 <% registration_open = projekt_event_registration_shown?(@projekt_event) && !@projekt_event.started? %>
 <% access = Projekts::ProjektEvents::AccessibilityComponent.new(projekt_event: @projekt_event) %>
+<% ical_path = projekt_event_path(@projekt_event, format: :ics) %>
+<% ical_link = link_to(t("custom.projekt_events.ical.link"), ical_path, class: "dt-event-ical") %>
+<% weblink_text = weblink_url.sub(%r{\Ahttps?://(www\.)?}, "").chomp("/") if weblink_url.present? %>
+
+<%# For search engines: the event with its day, place and picture (schema.org). %>
+<%= projekt_event_json_ld(@projekt_event, url: projekt_event_url(@projekt_event),
+                          image_url: (root_url + picture_path.delete_prefix("/") if picture_path)) %>
 
 <%= render ResourcePage::DetailComponent.new(resource: @projekt_event, html_class: "dt-detail-event") do |detail| %>
   <% detail.with_intro do %>
@@ -48,11 +56,19 @@
       <% end %>
     <% end %>
 
-    <% sheet.with_meta_item(icon: "clock", text: time_text, label: t("custom.projekt_events.show.facts.when")) %>
+    <%# On a phone when and where stand here once; beside the text the card of the side
+        column says them (the lines are hidden there, event.scss). %>
+    <% sheet.with_meta_item(icon: "clock", text: projekt_event_time_tag(@projekt_event),
+                            label: t("custom.projekt_events.show.facts.when")) %>
     <% if @projekt_event.location.present? %>
       <% sheet.with_meta_item(icon: "map-marker-alt", text: @projekt_event.location,
                               label: t("custom.projekt_events.show.facts.where")) %>
     <% end %>
+    <% if weblink_url.present? %>
+      <% sheet.with_meta_item(icon: "globe", text: link_to(weblink_text, weblink_url, class: "dt-event-weblink"),
+                              label: t("custom.projekt_events.show.facts.weblink")) %>
+    <% end %>
+    <% sheet.with_meta_item(icon: "calendar-plus", text: ical_link) %>
 
     <% sheet.with_sections { render access } if access.render? %>
 
@@ -64,33 +80,41 @@
   <%# Like the comments below a proposal: an open sheet of its own below the event. %>
   <%= render Projekts::ProjektEvents::RegistrationComponent.new(projekt_event: @projekt_event) %>
 
+  <%# The page does not end in the void: what else the project has coming. %>
+  <% more_events = projekt_event_more_of_projekt(@projekt_event).to_a %>
+  <% if more_events.any? %>
+    <section class="dt-event-more" aria-labelledby="projekt-event-more-title">
+      <h2 id="projekt-event-more-title" class="dt-event-more--title"><%= t("custom.projekt_events.more.title") %></h2>
+      <%= render Projekts::ProjektEvents::ShortListComponent.new(projekt_events: more_events) %>
+    </section>
+  <% end %>
+
   <% detail.with_aside(
     resource: @projekt_event,
     author: false,
     conditions: false,
-    support_title: t("custom.projekt_events.registration.title"),
+    support_title: t("custom.projekt_events.show.support_title"),
     share: { title: @projekt_event.title, url: projekt_event_url(@projekt_event),
              description: @projekt_event.title, mobile: @projekt_event.title }
   ) do |aside| %>
     <% aside.with_summary do %>
       <%= render ResourcePage::FactsComponent.new(title: t("custom.projekt_events.show.facts.title"),
                                                   side: true, title_id: "projekt-event-facts-title") do |facts| %>
-        <% facts.with_fact(icon: "far fa-clock", label: t("custom.projekt_events.show.facts.when"),
-                           text: time_text) %>
+        <% facts.with_fact(icon: "far fa-clock", label: t("custom.projekt_events.show.facts.when")) do %>
+          <%= projekt_event_time_tag(@projekt_event) %>
+        <% end %>
         <% facts.with_fact(icon: "fas fa-map-marker-alt", label: t("custom.projekt_events.show.facts.where"),
                            text: @projekt_event.location) %>
-        <% if spots_text.present? %>
-          <% facts.with_fact(icon: "fas fa-users", label: t("custom.projekt_events.show.facts.spots")) do %>
-            <%= tag.span spots_text, data: { projekt_event_spots: @projekt_event.id } %>
-          <% end %>
-        <% end %>
         <% if weblink_url.present? %>
           <% facts.with_fact(icon: "fas fa-globe", label: t("custom.projekt_events.show.facts.weblink")) do %>
-            <%= link_to weblink_url.sub(%r{\Ahttps?://(www\.)?}, "").chomp("/"), weblink_url,
-                        class: "dt-event-weblink" %>
+            <%= link_to weblink_text, weblink_url, class: "dt-event-weblink" %>
           <% end %>
         <% end %>
       <% end %>
+      <p class="dt-event-ical-line">
+        <i class="far fa-calendar-plus" aria-hidden="true"></i>
+        <%= ical_link %>
+      </p>
     <% end %>
 
     <% if registration_open %>

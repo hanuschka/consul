@@ -8,7 +8,7 @@ describe Projekts::ProjektEvents::ShortItemComponent, type: :component do
   end
 
   def long_date(time)
-    I18n.l(time.to_date, format: :long)
+    I18n.l(time.to_date, format: I18n.t("custom.projekt_events.date_format"))
   end
 
   def render_event(event, **options)

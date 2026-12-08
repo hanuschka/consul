@@ -4,6 +4,12 @@ de:
       search_placeholder:
         events: Veranstaltungen durchsuchen
     projekt_events:
+      date_format: "%a., %-d. %B %Y"
+      ical:
+        link: In Kalender eintragen
+        mail_link: Termin in den eigenen Kalender eintragen
+      more:
+        title: Weitere Veranstaltungen im Projekt
       views:
         calendar: Kalender
       card:
@@ -52,7 +58,11 @@ de:
         cancel_for: "Anmeldung von %{name} stornieren"
         cancel_confirmation: "Die Anmeldung von %{name} wirklich stornieren?"
         required_legend: Pflichtfeld
+        submit: Verbindlich anmelden
+        privacy_html: "Wir verwenden Ihre Angaben nur für die Anmeldung zu dieser Veranstaltung. Mehr dazu in der %{link}."
+        privacy_link: Datenschutzerklärung
       show:
+        support_title: Teilnahme
         text_title: Worum es geht
         kicker: Veranstaltung
         register_link: Zur Anmeldung

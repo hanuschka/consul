@@ -61,6 +61,32 @@ describe Projekts::ProjektEvents::CalendarComponent, type: :component do
     expect(day_link(7)).to have_css(".dt-calendar--entry.-bar.-ends")
   end
 
+  it "puts the time in front of a title and shows the full title to who points at it" do
+    create(:projekt_event, datetime: at(14, 9), title: "Planting trees in the south meadow")
+
+    render_calendar
+
+    entry = day_link(14).find(".dt-calendar--entry")
+    expect(entry).to have_css("small.dt-calendar--time", text: "09:00")
+    expect(entry["title"]).to eq "09:00 Planting trees in the south meadow"
+  end
+
+  it "lets the title of a bar run over its days up to the end of the week" do
+    monday = (month + 7.days).beginning_of_week(:monday)
+    create(:projekt_event, datetime: at(monday.day + 2, 10), end_datetime: at(monday.day + 9, 16),
+                           title: "Week in the park")
+
+    render_calendar
+
+    first = day_link(monday.day + 2).find(".dt-calendar--entry.-starts")
+    expect(first).to have_css(".dt-calendar--label[style='--dt-calendar-days: 5']", text: "Week in the park")
+    expect(first["title"]).to eq "10:00 Week in the park"
+    expect(day_link(monday.day + 7).find(".dt-calendar--entry")).to have_css(
+      ".dt-calendar--label[style='--dt-calendar-days: 3']"
+    )
+    expect(day_link(monday.day + 3)).not_to have_css(".dt-calendar--label")
+  end
+
   it "shows the events of the chosen day below the table in their short form" do
     create(:projekt_event, datetime: at(14), title: "Walk through the park")
     create(:projekt_event, datetime: at(21), title: "Planning workshop")

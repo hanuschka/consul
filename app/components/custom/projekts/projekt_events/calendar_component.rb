@@ -137,21 +137,35 @@ class Projekts::ProjektEvents::CalendarComponent < ApplicationComponent
        ("-has-events" if in_month?(day) && events_on(day).any?)]
     end
 
-    # A bar of an event over several days: where it begins, goes on or ends on this day.
-    # Its title stands where the bar begins and again at the start of a week.
+    # An event on a day: the time in front of its title. A bar of an event over several
+    # days begins, goes on or ends on this day; its title stands where the bar begins and
+    # again at the start of a week, and runs over the whole bar up to the end of the week.
+    # Pointed at, the entry shows the full title.
     def entry(event, day)
       classes = ["dt-calendar--entry"]
       classes << "-past" if last_day(event) < today
-      show_title = true
+      time = event.datetime.strftime("%H:%M")
+      full_title = "#{time} #{event.title}"
 
-      if several_days?(event)
-        classes << "-bar"
-        classes << "-starts" if day == first_day(event)
-        classes << "-ends" if day == last_day(event)
-        show_title = day == first_day(event) || day.monday? || day == month
+      unless several_days?(event)
+        text = safe_join([tag.small(time, class: "dt-calendar--time"), " ", event.title])
+        return tag.span(text, class: classes, title: full_title)
       end
 
-      tag.span(show_title ? event.title : " ", class: classes)
+      classes << "-bar"
+      classes << "-starts" if day == first_day(event)
+      classes << "-ends" if day == last_day(event)
+      return tag.span(" ", class: classes) unless day == first_day(event) || day.monday? || day == month
+
+      label = tag.span(event.title, class: "dt-calendar--label",
+                                    style: "--dt-calendar-days: #{bar_days(event, day)}")
+      tag.span(label, class: classes, title: full_title)
+    end
+
+    # On how many days of this week and month the bar runs on from this day.
+    def bar_days(event, day)
+      last = [last_day(event), day.end_of_week(:monday), month.end_of_month].min
+      (last - day).to_i + 1
     end
 
     def day_label(day)

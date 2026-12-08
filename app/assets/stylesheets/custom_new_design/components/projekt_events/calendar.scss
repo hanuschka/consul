@@ -112,7 +112,7 @@ body.custom-new-design .dt-calendar--cell.-outside {
   background: #fafbfc;
 
   .dt-calendar--number {
-    color: #8a929c;
+    color: #67707b;
   }
 }
 
@@ -185,8 +185,29 @@ body.custom-new-design .dt-calendar--entry {
     color: #3a424c;
   }
 
-  // A bar over several days reaches to the edges of the day where it goes on.
+  .dt-calendar--time {
+    margin-right: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // A bar over several days reaches to the edges of the day where it goes on. Its title
+  // runs over the days of the bar in this week: a day is the width of the entry plus the
+  // padding of the day and of the entry (6px and 7px on each side).
   &.-bar {
+    overflow: visible;
+
+    .dt-calendar--label {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: calc(var(--dt-calendar-days, 1) * (100% + 26px) - 26px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     &:not(.-starts) {
       margin-left: -6px;
       border-top-left-radius: 0;

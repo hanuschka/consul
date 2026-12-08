@@ -4,6 +4,8 @@
 // list of what it offers for accessibility and the block of the registration below the sheet.
 
 body.custom-new-design {
+  // A tinted sheet (Tobias, 08.12.2026, round 4 "getoentes Blatt"): the month in a tint of
+  // the brand with dark text, readable with light brand colours too, the day large below it.
   .dt-date-sheet {
     display: inline-flex;
     flex: none;
@@ -11,64 +13,88 @@ body.custom-new-design {
     min-width: 52px;
     overflow: hidden;
     background: #fff;
-    border: 1px solid var(--dt-line, #dde1e6);
-    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--dt-brand, #004a83) 24%, #fff);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.05), 0 6px 12px -8px rgba(27, 31, 36, 0.28);
     line-height: 1;
     text-align: center;
   }
 
   .dt-date-sheet--month {
-    padding: 4px 8px;
-    background: var(--dt-brand, #004a83);
-    font-size: 11px;
+    padding: 5px 8px 4px;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 14%, #fff);
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
     white-space: nowrap;
-    color: #fff;
+    color: color-mix(in srgb, var(--dt-brand, #004a83) 58%, #000);
   }
 
   .dt-date-sheet--day {
-    padding: 6px 8px 7px;
-    font-size: 20px;
-    font-weight: 700;
+    padding: 5px 8px 7px;
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
     white-space: nowrap;
     color: var(--dt-ink, #1b1f24);
   }
 
   // Two days in one sheet need smaller figures.
   .dt-date-sheet.-range .dt-date-sheet--day {
-    font-size: 16px;
+    font-size: 16.5px;
+    letter-spacing: -0.01em;
   }
 
   .dt-date-sheet.-large {
     min-width: 68px;
-    border-radius: 12px;
+    border-radius: 14px;
 
     .dt-date-sheet--month {
-      padding: 6px 10px;
-      font-size: 12.5px;
+      padding: 7px 10px 6px;
+      font-size: 12px;
     }
 
     .dt-date-sheet--day {
-      padding: 8px 10px 10px;
-      font-size: 28px;
+      padding: 7px 10px 10px;
+      font-size: 31px;
     }
 
     &.-range .dt-date-sheet--day {
-      font-size: 20px;
+      font-size: 22px;
     }
 
     @media (max-width: $small-tablet-viewport-start) {
       min-width: 56px;
 
+      .dt-date-sheet--month {
+        padding: 6px 8px 5px;
+        font-size: 11px;
+      }
+
       .dt-date-sheet--day {
-        font-size: 22px;
+        padding: 6px 8px 8px;
+        font-size: 24px;
       }
 
       &.-range .dt-date-sheet--day {
-        font-size: 16px;
+        font-size: 17px;
       }
+    }
+  }
+
+  // Over: the sheet loses the colour of the brand.
+  .dt-event-card.-past .dt-date-sheet {
+    border-color: #dde1e6;
+
+    .dt-date-sheet--month {
+      background: #eef1f4;
+      color: #5b6470;
+    }
+
+    .dt-date-sheet--day {
+      color: #5b6470;
     }
   }
 
@@ -273,7 +299,8 @@ body.custom-new-design {
       position: absolute;
       top: 12px;
       left: 12px;
-      box-shadow: 0 3px 10px rgba(27, 31, 36, 0.18);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(27, 31, 36, 0.28);
     }
   }
 
@@ -416,10 +443,6 @@ body.custom-new-design {
   .dt-event-card.-past {
     .dt-event-card--image {
       opacity: 0.7;
-    }
-
-    .dt-date-sheet--month {
-      background: #5b6470;
     }
 
     .dt-event-card--title {
@@ -593,5 +616,112 @@ body.custom-new-design main.dt-detail-event {
     &[open] > summary {
       margin-bottom: 10px;
     }
+  }
+}
+
+// Round 3 of the page of an event: when and where said once, the calendar file, the note on
+// privacy at the form and what else the project has coming.
+body.custom-new-design main.dt-detail-event {
+  // The link to the calendar file: wherever it stands, a target of its own.
+  .dt-event-ical {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 32px;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--dt-brand-text, var(--dt-brand, #004a83)) 85%, #000);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-event-ical-line {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 10px 0 0;
+    font-size: 15px;
+
+    > i {
+      flex: none;
+      width: 18px;
+      margin: 0;
+      text-align: center;
+      color: var(--dt-brand, #004a83);
+    }
+  }
+
+  .dt-event-registration--ical {
+    margin: -8px 0 20px;
+    font-size: 15px;
+  }
+
+  .dt-event-registration--privacy {
+    margin: 4px 0 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #4b5563;
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  // Up to three events of the project below the registration.
+  .dt-event-more {
+    margin-top: 28px;
+  }
+
+  .dt-event-more--title {
+    margin: 0 0 12px;
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  // Beside the text the card of the side column says when and where; the lines below the
+  // title would say it a second time.
+  // (Within the sheet: detail.scss comes later and shows the lines as flex.)
+  @media (min-width: $small-tablet-viewport-start + 1) {
+    .dt-detail-sheet .dt-detail-meta {
+      display: none;
+    }
+  }
+
+  // On a phone the lines below the title say it; the card would repeat it at the end.
+  @media (max-width: $small-tablet-viewport-start) {
+    .dt-detail-action > .dt-detail-summary {
+      display: none;
+    }
+
+    .dt-detail-meta .dt-event-ical {
+      min-height: 44px;
+    }
+  }
+}
+
+// The list of all events: a heading above the cards of each month.
+body.custom-new-design {
+  .dt-event-month + .dt-event-month {
+    margin-top: 28px;
+  }
+
+  .dt-event-month--title {
+    margin: 0 0 12px;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--dt-ink, #1b1f24);
   }
 }

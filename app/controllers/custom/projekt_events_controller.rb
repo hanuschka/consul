@@ -34,11 +34,22 @@ class ProjektEventsController < ApplicationController
   end
 
   # The page of one event. The project page and the home page lead here as well, so it
-  # does not depend on the setting of the list of events.
+  # does not depend on the setting of the list of events. As .ics the same event is a
+  # calendar file for the own calendar.
   def show
     @projekt_event = ProjektEvent.with_active_projekt.find(params[:id])
-    resolve_landing_page_for_projekt(@projekt_event.projekt)
-    @events_list_path = events_list_path
+
+    respond_to do |format|
+      format.html do
+        resolve_landing_page_for_projekt(@projekt_event.projekt)
+        @events_list_path = events_list_path
+      end
+      format.ics do
+        ical = ProjektEventIcal.new(@projekt_event, url: projekt_event_url(@projekt_event), host: request.host)
+        send_data ical.to_s, type: "text/calendar; charset=utf-8", disposition: "attachment",
+                             filename: ical.filename
+      end
+    end
   end
 
   private

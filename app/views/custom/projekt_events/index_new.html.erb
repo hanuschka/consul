@@ -30,7 +30,7 @@
                                                                   month: params[:month], day: params[:day]) %>
       <% else %>
         <%= render Projekts::ProjektEvents::List.new(projekt_events: @projekt_events, show_projekt_link: true,
-              filtered: @current_filter != valid_filters.first) %>
+              filtered: @current_filter != valid_filters.first, group_by_month: true) %>
         <%= paginate @projekt_events %>
       <% end %>
     </div>

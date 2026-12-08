@@ -41,6 +41,14 @@
           </li>
         <% end %>
       </ul>
+      <% if ical? %>
+        <p class="dt-event-registration--ical">
+          <%= link_to projekt_event_path(projekt_event, format: :ics), class: "dt-event-ical" do %>
+            <i class="far fa-calendar-plus" aria-hidden="true"></i>
+            <%= t("custom.projekt_events.ical.link") %>
+          <% end %>
+        </p>
+      <% end %>
     <% end %>
 
     <% if open? %>
@@ -65,6 +73,8 @@
             <%= f.email_field :email, value: prefill(:email), required: true,
                   autocomplete: "email", label: label_for(:email) %>
           </div>
+
+          <p class="dt-event-registration--privacy"><%= privacy_note %></p>
 
           <div class="dt-detail-form--footer">
             <p class="dt-detail-form--legend" aria-hidden="true">

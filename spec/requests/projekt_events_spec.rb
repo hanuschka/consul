@@ -168,6 +168,30 @@ describe "Projekt events", type: :request do
 
       expect(html).to have_css("li.dt-event-card.-past .dt-event-status[data-kind='past']")
     end
+
+    it "stands below a heading of its month, its title one level lower" do
+      first = start.next_month.beginning_of_month.change(hour: 18)
+      event(title: "Walk through the park", datetime: first)
+      event(title: "Planting trees", datetime: first + 1.day)
+      event(title: "Results evening", datetime: first.next_month)
+
+      get projekt_events_path
+
+      months = html.all("section.dt-event-month")
+      expect(months.map { |month| month.find("h2").text })
+        .to eq [I18n.l(first.to_date, format: "%B %Y"), I18n.l(first.next_month.to_date, format: "%B %Y")]
+      expect(months.first).to have_css("li.dt-event-card h3", count: 2)
+      expect(months.last).to have_css("li.dt-event-card h3", text: "Results evening")
+    end
+
+    it "names the weekday of its day" do
+      event
+
+      get projekt_events_path
+
+      expect(html).to have_css(".dt-event-card--when time[datetime='#{start.iso8601}']",
+                               text: I18n.l(start.to_date, format: "%a"))
+    end
   end
 
   describe "the calendar" do
@@ -324,6 +348,110 @@ describe "Projekt events", type: :request do
 
       expect(html).to have_css(".dt-event-status[data-kind='past']", text: key("status.past"))
       expect(html).not_to have_css(".dt-event-registration")
+    end
+
+    it "names the weekday and marks the day as a date for machines" do
+      shown = event(end_datetime: start + 2.hours)
+
+      get projekt_event_path(shown)
+
+      weekday = I18n.l(start.to_date, format: "%a")
+      expect(html).to have_css(".sidebar .dt-detail-facts time[datetime='#{start.iso8601}']", text: weekday)
+      expect(html).to have_css(".dt-detail-meta time[datetime='#{start.iso8601}']", text: weekday)
+    end
+
+    it "says when and where once in the card beside the text, without the places" do
+      shown = event(registration_enabled: true, max_attendees: 12, weblink: "https://example.org/walk")
+
+      get projekt_event_path(shown)
+
+      expect(html).not_to have_css(".sidebar .dt-detail-facts", text: key("show.facts.spots"))
+      expect(html).to have_css(".sidebar .dt-detail-facts a.dt-event-weblink[href='https://example.org/walk']")
+      # On a phone the lines below the title take the place of the card, the weblink included.
+      expect(html).to have_css(".dt-detail-meta a.dt-event-weblink[href='https://example.org/walk']")
+      expect(html).to have_css(".sidebar h2.dt-sr", text: key("show.support_title"))
+    end
+
+    it "offers the event as a calendar file" do
+      shown = event(title: "Walk; through, the park", location: "Town hall",
+                    end_datetime: start + 2.hours, description: "<p>Bring shoes.</p>")
+
+      get projekt_event_path(shown)
+      expect(html).to have_link(key("ical.link"), href: projekt_event_path(shown, format: :ics))
+
+      get projekt_event_path(shown, format: :ics)
+
+      expect(response.media_type).to eq "text/calendar"
+      expect(response.headers["Content-Disposition"]).to include "attachment"
+      body = response.body
+      expect(body).to start_with "BEGIN:VCALENDAR\r\n"
+      expect(body).to include "SUMMARY:Walk\\; through\\, the park\r\n"
+      expect(body).to include "DTSTART:#{start.utc.strftime("%Y%m%dT%H%M%SZ")}\r\n"
+      expect(body).to include "DTEND:#{(start + 2.hours).utc.strftime("%Y%m%dT%H%M%SZ")}\r\n"
+      expect(body).to include "LOCATION:Town hall\r\n"
+      expect(body).to include "Bring shoes."
+      expect(body).to include "URL:#{projekt_event_url(shown)}"
+      expect(body.split("\r\n").map(&:bytesize).max).to be <= 75
+    end
+
+    it "says at the form what happens with the details and sends them bindingly" do
+      shown = event(registration_enabled: true)
+
+      get projekt_event_path(shown)
+
+      expect(html).to have_css(".dt-event-registration--privacy a[href='/privacy']",
+                               text: key("registration.privacy_link"))
+      expect(html).to have_button key("registration.submit")
+    end
+
+    it "gives who is registered the calendar file at the registration" do
+      user = create(:user)
+      shown = event(registration_enabled: true)
+      shown.projekt_event_registrations.create!(first_name: "Anna", last_name: "Beispiel", email: user.email,
+                                                user: user, &:skip_email_confirmation!)
+      login_as(user)
+
+      get projekt_event_path(shown)
+
+      expect(html).to have_css(".dt-event-registration--ical a[href='#{projekt_event_path(shown, format: :ics)}']")
+    end
+
+    it "shows up to three coming events of the same project below" do
+      shown = event(title: "Walk through the park")
+      coming = (1..4).map { |n| event(title: "Coming #{n}", datetime: start + n.days) }
+      event(title: "Long over", datetime: 2.weeks.ago)
+      create(:projekt_event, title: "Other project", datetime: start + 1.day)
+
+      get projekt_event_path(shown)
+
+      more = html.find("section.dt-event-more")
+      expect(more).to have_css("h2", text: key("more.title"))
+      expect(more).to have_css(".dt-event-short", count: 3)
+      expect(more.text).to include(*coming.first(3).map(&:title))
+      expect(more.text).not_to include("Coming 4", "Walk through the park", "Long over", "Other project")
+    end
+
+    it "has no list of more events where the project has none coming" do
+      get projekt_event_path(event)
+
+      expect(html).not_to have_css(".dt-event-more")
+    end
+
+    it "describes the event for search engines and shares its picture" do
+      image = projekt.page.build_image(user: create(:user), title: "Picture")
+      image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      image.save!(validate: false)
+      shown = event(title: "Walk through the park", location: "Town hall")
+
+      get projekt_event_path(shown)
+
+      data = JSON.parse(html.find("script[type='application/ld+json']", visible: :all).text(:all))
+      expect(data).to include("@type" => "Event", "name" => "Walk through the park",
+                              "startDate" => start.iso8601, "url" => projekt_event_url(shown))
+      expect(data["location"]).to include("name" => "Town hall")
+      expect(data["image"]).to include "/rails/active_storage/"
+      expect(html.find("meta#ogimage", visible: :all)[:content]).to include "/rails/active_storage/"
+      expect(html.find("meta#ogdescription", visible: :all)[:content]).to include "Town hall"
     end
 
     it "leads the administration to the event in /adm, and nobody else" do

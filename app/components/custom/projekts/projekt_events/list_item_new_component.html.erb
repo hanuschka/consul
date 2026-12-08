@@ -14,14 +14,14 @@
   </div>
 
   <div class="dt-event-card--body">
-    <h2 class="dt-event-card--title">
+    <%= content_tag heading_tag, class: "dt-event-card--title" do %>
       <%= link_to projekt_event.title, projekt_event_path(projekt_event), class: "dt-event-card--link" %>
-    </h2>
+    <% end %>
 
     <p class="dt-event-card--when">
       <span class="dt-event-card--fact">
         <i class="far fa-clock" aria-hidden="true"></i>
-        <span><%= helpers.projekt_event_time_text(projekt_event) %></span>
+        <%= helpers.projekt_event_time_tag(projekt_event) %>
       </span>
       <% if projekt_event.location.present? %>
         <span class="dt-event-card--fact">

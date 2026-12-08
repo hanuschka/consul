@@ -10,12 +10,18 @@ class Projekts::ProjektEvents::ListItemNewComponent < ApplicationComponent
 
   attr_reader :projekt_event
 
-  def initialize(projekt_event:, show_projekt_link: false)
+  # heading_level: 3 where a heading of the month stands above the cards (the list of all events)
+  def initialize(projekt_event:, show_projekt_link: false, heading_level: 2)
     @projekt_event = projekt_event
     @show_projekt_link = show_projekt_link
+    @heading_level = heading_level
   end
 
   private
+
+    def heading_tag
+      "h#{@heading_level}"
+    end
 
     def status
       @status ||= Projekts::ProjektEvents::StatusComponent.new(projekt_event: projekt_event)
@@ -27,10 +33,7 @@ class Projekts::ProjektEvents::ListItemNewComponent < ApplicationComponent
     def picture
       return @picture if defined?(@picture)
 
-      projekt = projekt_event.projekt
-      @picture = if helpers.show_image_thumbnail?(projekt_event) then projekt_event.image
-                 elsif projekt.present? && helpers.show_image_thumbnail?(projekt) then projekt.image
-                 end
+      @picture = helpers.projekt_event_picture(projekt_event)
     end
 
     def image?

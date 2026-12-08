@@ -1,7 +1,7 @@
 # What every place that shows an event says the same way: when it takes place, how many
 # places are left and which registrations belong to the visitor.
 module ProjektEventsHelper
-  # A day is written once: "10. Dezember 2026, 17:00–19:00 Uhr".
+  # A day is written once, with its weekday: "Do., 10. Dezember 2026, 17:00–19:00 Uhr".
   def projekt_event_time_text(projekt_event)
     starts_at = projekt_event.datetime
     ends_at = projekt_event.end_datetime
@@ -10,7 +10,7 @@ module ProjektEventsHelper
       if ends_at.blank?
         projekt_event_moment_text(starts_at)
       elsif ends_at.to_date == starts_at.to_date
-        t("custom.content_cards.events.time.same_day", date: l(starts_at.to_date, format: :long),
+        t("custom.content_cards.events.time.same_day", date: projekt_event_date_text(starts_at),
                                                        from: starts_at.strftime("%H:%M"),
                                                        to: ends_at.strftime("%H:%M"))
       else
@@ -23,6 +23,62 @@ module ProjektEventsHelper
     end
 
     text
+  end
+
+  # The same as a date machines read: screen readers, translators and search engines.
+  def projekt_event_time_tag(projekt_event)
+    tag.time(projekt_event_time_text(projekt_event), datetime: projekt_event.datetime.iso8601)
+  end
+
+  # What shows the event: its photo, else the picture of its project (as on its page and
+  # on every tile), else nothing.
+  def projekt_event_picture(projekt_event)
+    projekt = projekt_event.projekt
+
+    if show_image_thumbnail?(projekt_event)
+      projekt_event.image
+    elsif projekt.present? && show_image_thumbnail?(projekt)
+      projekt.image
+    end
+  end
+
+  # The address of that picture in the size a shared link shows; nil without one.
+  def projekt_event_picture_path(projekt_event)
+    picture = projekt_event_picture(projekt_event)
+    return if picture.blank?
+
+    polymorphic_path(picture.variant(:projekt_image))
+  rescue ArgumentError, URI::InvalidURIError, ActiveStorage::InvariableError
+    nil
+  end
+
+  # The event for search engines (schema.org Event): its title, day, place and picture.
+  def projekt_event_json_ld(projekt_event, url:, image_url: nil)
+    data = {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: projekt_event.title,
+      startDate: projekt_event.datetime.iso8601,
+      endDate: projekt_event.end_datetime&.iso8601,
+      description: strip_tags(projekt_event.description.to_s).squish.truncate(500).presence,
+      url: url,
+      image: image_url,
+      eventStatus: "https://schema.org/EventScheduled",
+      location: ({ "@type": "Place", name: projekt_event.location, address: projekt_event.location } if projekt_event.location.present?),
+      organizer: ({ "@type": "Organization", name: Setting["org_name"], url: root_url } if Setting["org_name"].present?)
+    }.compact
+
+    tag.script(json_escape(data.to_json).html_safe, type: "application/ld+json")
+  end
+
+  # Up to three events of the same project still to come, below the page of an event.
+  def projekt_event_more_of_projekt(projekt_event, limit: 3)
+    ProjektEvent.with_active_projekt
+                .where(projekt_id: projekt_event.projekt_id)
+                .where.not(id: projekt_event.id)
+                .where("COALESCE(projekt_events.end_datetime, projekt_events.datetime) >= ?", Time.current)
+                .reorder("projekt_events.datetime ASC")
+                .limit(limit)
   end
 
   # Beside a calendar sheet the day is already there: "Do., 17:00–19:00 Uhr". The sheet is
@@ -109,7 +165,12 @@ module ProjektEventsHelper
     end
 
     def projekt_event_moment_text(time)
-      t("custom.content_cards.events.time.at", date: l(time.to_date, format: :long),
+      t("custom.content_cards.events.time.at", date: projekt_event_date_text(time),
                                                time: time.strftime("%H:%M"))
+    end
+
+    # "Do., 10. Dezember 2026": who plans a visit decides by the weekday.
+    def projekt_event_date_text(time)
+      l(time.to_date, format: t("custom.projekt_events.date_format"))
     end
 end

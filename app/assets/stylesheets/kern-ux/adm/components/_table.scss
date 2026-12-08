@@ -12,6 +12,13 @@
     // vertical-align: middle;
   }
 
+  // Opt-in for text columns of a wide table: long values wrap instead of
+  // pushing the last columns out of view.
+  .adm-table-cell--wrap {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
   // Add left padding to first column and right padding to last for breathing room
   .kern-table__head .kern-table__row > :first-child,
   .kern-table__body .kern-table__row > :first-child {

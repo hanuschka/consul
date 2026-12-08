@@ -3,57 +3,14 @@
   padding: 36px 40px;
   border-radius: $radius-base;
   background-color: var(--brand-color);
+  background-image: var(--brand-color-gradient);
   color: #fff;
   position: relative;
   overflow: hidden;
   isolation: isolate;
 
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    border-radius: 50%;
-    pointer-events: none;
-  }
-
-  &::before {
-    top: -70px;
-    right: -60px;
-    width: 200px;
-    height: 200px;
-    border: 40px solid rgba(255, 255, 255, 0.06);
-  }
-
-  &::after {
-    bottom: -190px;
-    left: 62%;
-    width: 260px;
-    height: 260px;
-    background-color: rgba(255, 255, 255, 0.05);
-  }
-
   @media (max-width: $mobile-viewport-start) {
     padding: 20px;
-
-    &::before {
-      top: -50px;
-      right: -50px;
-      width: 130px;
-      height: 130px;
-      border-width: 26px;
-    }
-
-    &::after {
-      display: none;
-    }
-  }
-
-  @media print {
-    &::before,
-    &::after {
-      display: none;
-    }
   }
 
   .municipal-plan-hero--chips,

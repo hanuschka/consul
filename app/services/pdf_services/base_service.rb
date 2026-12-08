@@ -1,6 +1,7 @@
 module PdfServices
   class BaseService < ApplicationService
     include Rails.application.routes.url_helpers
+    include PdfServices::Fonts
 
     COLORS = {
       header_bg: "e8ecf4",
@@ -22,17 +23,6 @@ module PdfServices
 
     private
 
-      def setup_fonts(pdf)
-        fonts_dir = Rails.root.join("app/assets/fonts/custom")
-        pdf.font_families.update("Asap" => {
-          normal: fonts_dir.join("Asap-Regular.ttf"),
-          bold: fonts_dir.join("Asap-Bold.ttf"),
-          italic: fonts_dir.join("Asap-Italic.ttf"),
-          bold_italic: fonts_dir.join("Asap-BoldItalic.ttf")
-        })
-        pdf.font "Asap"
-      end
-
       def render_header_banner(pdf, title_text:, qr_url: nil)
         banner_height = 65
         qr_size = 36
@@ -49,7 +39,12 @@ module PdfServices
           qr_y = pdf.bounds.top - (banner_height - qr_size) / 2
           pdf.fill_color COLORS[:white]
           pdf.fill_rounded_rectangle([pdf.bounds.width - 40 - qr_size - 4, qr_y + 4], qr_size + 8, qr_size + 8, 3)
-          pdf.svg(generate_qr_svg(qr_url), at: [pdf.bounds.width - 40 - qr_size, qr_y], width: qr_size)
+          pdf.svg(
+            generate_qr_svg(qr_url),
+            at: [pdf.bounds.width - 40 - qr_size, qr_y],
+            width: qr_size,
+            enable_web_requests: false
+          )
           title_width = pdf.bounds.width - 10 - qr_size - 24
         else
           title_width = pdf.bounds.width - 10
@@ -130,7 +125,12 @@ module PdfServices
         if qr_url
           qr_y = right_top_y
           qr_y -= ts_height + ts_gap if timestamp
-          pdf.svg(generate_qr_svg(qr_url), at: [right_x, qr_y], width: qr_size)
+          pdf.svg(
+            generate_qr_svg(qr_url),
+            at: [right_x, qr_y],
+            width: qr_size,
+            enable_web_requests: false
+          )
         end
 
         pdf.move_cursor_to(start_y - card_height - 12)

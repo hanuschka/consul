@@ -11,4 +11,5 @@ en:
           ideas: "Go to ideas management"
           municipal_plans: "Go to plan list"
           feature: "Go to %{feature}"
+          view_feature: "View %{feature}"
           default: "Go to website"

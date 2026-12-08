@@ -65,6 +65,8 @@ en:
             descending: sort descending
         overview_map:
           region_label: Map of the districts
+          close_popup: Close popup
+          to_plan: View plan
           note: The map shows the districts and where the plans are located. Every district can also be filtered through the "District" list.
       badges:
         new: new entry

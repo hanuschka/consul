@@ -12,6 +12,22 @@ describe "Projekt event registrations", type: :request do
          }
   end
 
+  %w[a..b@gmail.com .ab@gmail.com ab.@gmail.com].each do |malformed|
+    it "refuses #{malformed} without a registration or a mail" do
+      expect { register(email: malformed) }.not_to have_enqueued_mail
+
+      expect(ProjektEventRegistration.count).to eq 0
+    end
+  end
+
+  it "keeps an existing registration with such an address editable" do
+    register
+    registration = ProjektEventRegistration.sole
+    registration.update_column(:email, "a..b@gmail.com")
+
+    expect(registration.reload.update(first_name: "Anne")).to be true
+  end
+
   it "creates a registration for an ordinary submission" do
     expect { register }.to change { ProjektEventRegistration.count }.by(1)
   end

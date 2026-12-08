@@ -299,6 +299,8 @@ namespace :adm do
       resource :review, only: [:show, :update], controller: "imports/reviews" do
         post :execute
       end
+
+      resource :warnings, only: [:show], controller: "imports/warnings"
     end
 
     resources :projekts, only: [:new, :create, :update, :destroy], path: "" do

@@ -76,13 +76,15 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   def banner_class_name
-    "-#{resource.class.name.downcase}"
+    class_name = "-#{resource.class.name.downcase}"
+    class_name += " -with-image-and-cover-video" if show_image_input? && show_cover_video_input?
+    class_name
   end
 
   def base_class_name
     class_name = ""
 
-    unless helpers.projekt_phase_feature?(projekt_phase, "form.allow_attached_image") || resource.is_a?(Idea)
+    unless show_image_input? || show_cover_video_input?
       class_name += " -no-image"
     end
 
@@ -133,6 +135,10 @@ class UserResources::FormComponent < ApplicationComponent
     return true if resource.is_a?(Idea)
 
     projekt_phase_feature?(projekt_phase, "form.allow_attached_image")
+  end
+
+  def show_cover_video_input?
+    resource.respond_to?(:cover_video) && projekt_phase_feature?(projekt_phase, "form.allow_cover_video")
   end
 
   def show_map_input?

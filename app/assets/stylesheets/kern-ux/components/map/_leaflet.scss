@@ -96,6 +96,9 @@
 }
 
 // Map marker styles
+//
+// A round dot marks an entry on a map, centred on its location. A marker a
+// person places or moves is the same dot.
 .map-marker {
   width: 30px;
   height: 30px;
@@ -103,19 +106,31 @@
 }
 
 .map-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
+  position: relative;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  margin: 2px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
   display: flex;
   align-items: center;
   justify-content: center;
 
   &[class*="icon-"]::before {
+    position: relative;
+    z-index: 1;
     font-family: "Font Awesome 5 Free";
     font-weight: 900;
     color: #fff;
-    font-size: 14px;
-    transform: rotate(45deg);
+    font-size: 11px;
+    line-height: 1;
   }
 }
+
+// A dot without a category symbol stays plain.
+.map-marker .map-icon.icon-circle::before {
+  content: none;
+}
+

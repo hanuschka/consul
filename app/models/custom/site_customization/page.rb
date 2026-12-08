@@ -1,4 +1,4 @@
-require_dependency Rails.root.join("app", "models", "site_customization", "page").to_s
+load Rails.root.join("app", "models", "site_customization", "page.rb")
 
 class SiteCustomization::Page < ApplicationRecord
 include MachineTranslatable
@@ -10,11 +10,30 @@ include MachineTranslatable
   include SectionTrackable
   attr_reader :origin
 
+  AUDITED_ATTRIBUTES = %i[
+    slug status footer_position landing_show_in_top_nav landing_hide_title_and_subtitle
+    landing_site_logo_follow_to_landing_page landing_navigation_link_color brand_color
+  ].freeze
+
+  # Footer and landing pages are instance configuration; projekt pages are
+  # content saved by the studio editor far too often to keep every revision.
+  audited only: AUDITED_ATTRIBUTES, if: :configuration_page?
+  has_associated_audits
+  translation_class.class_eval do
+    audited(
+      associated_with: :globalized_model,
+      only: %i[title subtitle content header_title],
+      if: lambda do |translation|
+        translation.globalized_model&.configuration_page? && Audit.translation_write_audited?
+      end
+    )
+  end
+
   belongs_to :projekt, touch: true
 
   has_many :comments, through: :projekt
 
-  has_many :landing_projekts, class_name: 'Projekt', foreign_key: :landing_page_id, dependent: :nullify
+  has_many :landing_projekts, class_name: 'Projekt', foreign_key: :landing_page_id
   has_many :landing_page_manager_assignments, foreign_key: :page_id, dependent: :destroy
   has_many :landing_page_managers, through: :landing_page_manager_assignments
   has_many :navbar_items, foreign_key: :landing_page_id, dependent: :destroy
@@ -36,7 +55,7 @@ include MachineTranslatable
   # Pages linked from the public footer. footer_key is the immutable identity
   # of a footer page (slug and title are admin-editable).
   FOOTER_KEYS = %w[privacy additional_privacy conditions accessibility impressum
-                   netiquette contact_us open_source].freeze
+                   netiquette contact_us open_source accessibility_report].freeze
 
   validates :footer_key, uniqueness: true, inclusion: { in: FOOTER_KEYS }, allow_nil: true
 
@@ -67,6 +86,7 @@ include MachineTranslatable
   before_save :set_published_at
   after_update :sync_projekt_name
   after_update :sync_projekt_for_global_overview
+  before_destroy :release_landing_projekts
 
   scope :regular, -> {
     where(landing: false)
@@ -95,6 +115,10 @@ include MachineTranslatable
     projekt_id.present? && !landing?
   end
 
+  def configuration_page?
+    !projekt_page?
+  end
+
   def comments_count
     comments.count
   end
@@ -109,7 +133,7 @@ include MachineTranslatable
 
   def self.order_landing_pages(ordered_array)
     ordered_array.each_with_index do |page_id, position|
-      find(page_id).update_column(:landing_nav_position, (position + 1))
+      landing.find(page_id).update_column(:landing_nav_position, (position + 1))
     end
   end
 
@@ -192,5 +216,9 @@ include MachineTranslatable
 
   def sync_projekt_for_global_overview
     projekt&.sync_for_global_overview_from_page_changes(saved_changes)
+  end
+
+  def release_landing_projekts
+    Projekt.with_hidden.where(landing_page_id: id).update_all(landing_page_id: nil)
   end
 end

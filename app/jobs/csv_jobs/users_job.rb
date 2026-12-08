@@ -1,6 +1,8 @@
 class CsvJobs::UsersJob < ApplicationJob
   include Rails.application.routes.url_helpers
 
+  EXPIRES_IN = 24.hours
+
   queue_as :default
 
   def perform(exporting_user_id, users_to_export_ids, base_url)

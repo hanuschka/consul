@@ -19,7 +19,7 @@ class Image
     return attachment if style.blank?
     return if !attachment.attached?
 
-    attachment_variant(**self.class.styles[style])
+    attachment_variant(**style_options(style))
   end
 
   def keep_attachment_metadata?(_name, path)
@@ -55,6 +55,24 @@ class Image
   end
 
   private
+
+    # A style forcing JPEG without removing the alpha channel would turn the
+    # transparent areas of a PNG, WebP or AVIF black, so such a picture keeps
+    # its own format. Decided by content type: scanning the pixels here would
+    # download the blob on every render.
+    def style_options(style)
+      options = self.class.styles[style]
+
+      if options.present? && !options.key?(:alpha) && alpha_capable_attachment?
+        return options.except(:format)
+      end
+
+      options
+    end
+
+    def alpha_capable_attachment?
+      ::ImageUploadCompressor::ALPHA_FORMATS.key?(attachment.content_type)
+    end
 
     # A form can declare that a picture is AI-generated, which is a claim about
     # disclosure and safe to take at face value. It cannot be trusted to set

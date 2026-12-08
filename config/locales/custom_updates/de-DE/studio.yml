@@ -43,6 +43,10 @@ de:
         title: "Bilder verwalten"
         button_label: "Bild hochladen"
         load_failed: "Das ausgewählte Bild konnte nicht geladen werden. Das bisherige Bild bleibt erhalten."
+        no_preview: "Keine Vorschau verfügbar"
+        no_preview_hint: "Kann nicht eingefügt werden."
+      file_manager:
+        list_load_failed: "Die Dateien konnten nicht geladen werden. Bitte schließen Sie den Dialog und versuchen Sie es erneut."
       upload_document:
         title: "Dokumente verwalten"
         button_label: "Dokument hochladen"

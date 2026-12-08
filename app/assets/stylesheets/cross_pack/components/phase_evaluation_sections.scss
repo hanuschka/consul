@@ -793,7 +793,10 @@
   margin-bottom: 1rem;
 }
 
-.phase-evaluation-section.-hidden-from-public {
+// Dims a hidden section except the path down to its visibility switch, so the
+// switch stays readable as clickable. Opacity cannot be undone on a child.
+.phase-evaluation-section.-hidden-from-public > :not(.footer-evaluation-section-toggle, :has(.footer-evaluation-section-toggle)),
+.phase-evaluation-section.-hidden-from-public :has(.footer-evaluation-section-toggle) > :not(.footer-evaluation-section-toggle, :has(.footer-evaluation-section-toggle)) {
   opacity: 0.45;
   filter: grayscale(1);
 }

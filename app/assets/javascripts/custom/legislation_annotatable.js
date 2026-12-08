@@ -62,6 +62,10 @@
       event.preventDefault();
       event.stopPropagation();
       if (App.DtLegislationText.active()) {
+        // Text marked inside a commented passage is a new passage, not a click on the old one.
+        if (!window.getSelection().isCollapsed && $.trim(window.getSelection().toString()) !== "") {
+          return;
+        }
         App.DtLegislationText.openPassage(this);
         return;
       }
@@ -227,9 +231,10 @@
     initialize: function() {
       App.DtLegislationText.initialize();
       if (!this.initialized) {
-        $("body").on("renderLegislationAnnotation", App.LegislationAnnotatable.renderAnnotationComments);
-        $("body").on("click", "[data-annotation-id]", App.LegislationAnnotatable.onClick);
-        $("body").on("click", "[data-cancel-annotation]", function(e) {
+        // On the document: Turbolinks puts a new body in place on every visit and on Back.
+        $(document).on("renderLegislationAnnotation", App.LegislationAnnotatable.renderAnnotationComments);
+        $(document).on("click", "[data-annotation-id]", App.LegislationAnnotatable.onClick);
+        $(document).on("click", "[data-cancel-annotation]", function(e) {
           e.preventDefault();
           if (App.DtLegislationText.active()) {
             App.DtLegislationText.close();
@@ -243,6 +248,12 @@
       var current_user_id = $("html").data("current-user-id");
       $(".legislation-annotatable").each(function() {
         var ann_id, base_url;
+        // footer_tab.js.erb starts the annotator twice on the same text; a second one would draw
+        // every passage again inside the first.
+        if ($(this).data("annotator-started")) {
+          return;
+        }
+        $(this).data("annotator-started", true);
         ann_id = $(this).data("legislation-draft-version-id");
         base_url = $(this).data("legislation-annotatable-base-url");
         App.LegislationAnnotatable.app = new annotator.App().include(function() {
@@ -277,9 +288,16 @@
       this.initialized = true;
     },
     destroy: function() {
-      if ($(".legislation-annotatable").length > 0) {
-        App.LegislationAnnotatable.app.destroy();
+      var running = $(".legislation-annotatable").filter(function() {
+        return $(this).data("annotator-started");
+      });
+
+      // The text it runs on is still on the page: it keeps running (see initialize).
+      if (running.length > 0 || !App.LegislationAnnotatable.app) {
+        return;
       }
+      App.LegislationAnnotatable.app.destroy();
+      App.LegislationAnnotatable.app = null;
     }
   };
 }).call(this);

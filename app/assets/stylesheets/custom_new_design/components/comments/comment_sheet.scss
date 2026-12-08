@@ -303,13 +303,6 @@ body.custom-new-design .comment.dt-comment {
     font-size: 13px;
     font-variant-numeric: tabular-nums;
     color: var(--dt-muted, #5b6470);
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
   }
 
   .dt-comment--text {

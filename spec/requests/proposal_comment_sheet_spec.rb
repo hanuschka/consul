@@ -28,8 +28,9 @@ describe "The comment block on the detail page of a proposal" do
                               ".dt-comments--count.js-comments-count", exact_text: "2")
     expect(block).to have_css(".dt-comments--sheet > ul.comment-list > li > #comment_#{comment.id}.comment.dt-comment")
     expect(block).to have_css("#comment_#{comment.id} > .dt-comment--text", text: "A fountain children can reach")
-    expect(block).to have_css("#comment_#{comment.id} > .dt-comment--who .dt-comment--date time",
+    expect(block).to have_css("#comment_#{comment.id} > .dt-comment--who time.dt-comment--date",
                               text: I18n.l(comment.created_at, format: :date_only))
+    expect(block).not_to have_css("#comment_#{comment.id} > .dt-comment--who a.dt-comment--date")
     expect(block).to have_css("#comment_#{comment.id} > ul.comment-list .dt-comment .dt-comment--badge.-author",
                               text: I18n.t("comments.comment.author"))
     expect(block).to have_css("#comment_#{comment.id}_reply .responses-count .collapse-children",
@@ -188,13 +189,12 @@ describe "The comment block on the detail page of a proposal" do
     expect(response.body).to include("comment-moderation-#{reply.id}")
   end
 
-  it "shows a single comment on the sheet too" do
+  it "has no page for a single comment, its address leads to the comment on the proposal" do
     comment = create(:comment, commentable: proposal)
 
     get comment_path(comment)
 
-    expect(response).to have_http_status(:ok)
-    expect(Capybara.string(response.body)).to have_css("main.comments .dt-comments--sheet #comment_#{comment.id}.dt-comment")
+    expect(response).to redirect_to("#{proposal_path(proposal)}#comment_#{comment.id}")
   end
 
   it "keeps a line for screen readers that says a new comment is on the page" do

@@ -116,17 +116,13 @@ describe "The comment block of the other modules" do
 
     it_behaves_like "the comment sheet"
 
-    it "shows a single comment on the sheet too" do
+    it "has no page for a single comment, its address leads to the comment on the sheet" do
       comment = create(:comment, commentable: commentable)
 
       get comment_path(comment)
 
-      expect(response).to have_http_status(:ok)
-
-      page = Capybara.string(response.body)
-
-      expect(page).to have_css("main.comments .dt-comments--sheet #comment_#{comment.id}.dt-comment")
-      expect(page).not_to have_css(".comment-body")
+      expect(response).to have_http_status(:redirect)
+      expect(response.location).to end_with("#comment_#{comment.id}")
     end
   end
 

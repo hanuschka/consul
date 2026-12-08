@@ -25,6 +25,7 @@ $dt-text-mark-edge: #e0b400;
 }
 
 body.custom-new-design .dt-text {
+  position: relative; // for the button below a selection on a desktop
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -704,7 +705,8 @@ body.custom-new-design .dt-text {
 
   .dt-text--changes .dt-text--section-title { margin-top: 0; }
 
-  // The button below the text once a passage is selected (phone, tablet).
+  // The button once a passage is selected: at the bottom of a phone and a tablet, on a desktop
+  // below the end of the selection (-floating, placed by App.DtLegislationText).
   .dt-text--comment-this {
     position: fixed;
     left: 50%;
@@ -735,6 +737,19 @@ body.custom-new-design .dt-text {
 
     @media (min-width: $dt-text-two-columns) {
       display: none;
+    }
+
+    &.-floating {
+      @media (min-width: $dt-text-two-columns) {
+        position: absolute;
+        bottom: auto;
+        z-index: 20;
+        display: inline-flex;
+        min-height: 44px;
+        padding: 0 18px;
+        font-size: 15px;
+        box-shadow: 0 4px 14px rgba(17, 24, 39, 0.24);
+      }
     }
   }
 
@@ -813,9 +828,7 @@ html.dt-text-sheet-open body {
   overflow: hidden;
 }
 
-// On a phone and a tablet the selection gets the button above instead of the annotator's.
-@media (max-width: $dt-text-two-columns - 1px) {
-  body.custom-new-design:has(.dt-text .legislation-annotatable) .annotator-adder {
-    display: none !important;
-  }
+// The selection gets the button above instead of the annotator's small one.
+body.custom-new-design:has(.dt-text .legislation-annotatable) .annotator-adder {
+  display: none !important;
 }

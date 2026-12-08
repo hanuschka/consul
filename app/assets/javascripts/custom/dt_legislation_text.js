@@ -1,9 +1,10 @@
 // The text participation of a project page in the new design (galerie/textbeteiligung,
 // Tobias 06.12.2026). The comments of a passage stand in the column beside the text; on a phone
-// and a tablet they open in a window from below and the text stays behind it. There a selection
-// in the text gets the button „Diese Stelle kommentieren“, because a finger does not reach
-// the small button of the annotator. App.LegislationAnnotatable keeps loading and saving the
-// passages and hands the column over to this script.
+// and a tablet they open in a window from below and the text stays behind it. A selection in the
+// text gets the button „Diese Stelle kommentieren“ (at the bottom of a phone, below the selection
+// on a desktop) instead of the small button of the annotator, which a finger does not reach and
+// which collides with the browser's own menu for a selection. App.LegislationAnnotatable keeps
+// loading and saving the passages and hands the column over to this script.
 (function() {
   "use strict";
 
@@ -14,6 +15,7 @@
     initialized: false,
     trigger: null,
     range: null,
+    selecting: false,
 
     active: function() {
       return $(".dt-text .legislation-annotatable").length > 0;
@@ -216,13 +218,16 @@
       });
     },
 
-    // Phone and tablet: a selection in the text shows the button „Diese Stelle kommentieren“.
+    // A selection in the text shows the button „Diese Stelle kommentieren“ (instead of the
+    // annotator's small one, Tobias 06.12.2026). Phone and tablet: at the bottom of the screen.
+    // Desktop: below the end of the selection, clear of the browser's own menu above it, and only
+    // once the mouse button is up.
     onSelectionChange: function() {
       var selection = window.getSelection();
       var text = $(".dt-text .legislation-annotatable").get(0);
       var range;
 
-      if (!text || !this.sheet() || !this.thread().prop("hidden")) {
+      if (!text || this.selecting || (this.sheet() && !this.thread().prop("hidden"))) {
         return;
       }
 
@@ -238,7 +243,29 @@
       }
 
       this.range = range.cloneRange();
-      $(".js-dt-text-comment-this").prop("hidden", false);
+      this.showCommentButton();
+    },
+
+    showCommentButton: function() {
+      var $button = $(".js-dt-text-comment-this");
+      var lines, last, root, text, width, left;
+
+      if (this.sheet()) {
+        $button.removeClass("-floating").css({ left: "", top: "" }).prop("hidden", false);
+        return;
+      }
+
+      lines = $.grep(this.range.getClientRects(), function(rect) {
+        return rect.width > 0;
+      });
+      last = lines[lines.length - 1] || this.range.getBoundingClientRect();
+      root = this.root().get(0).getBoundingClientRect();
+      text = $(".dt-text .legislation-annotatable").get(0).getBoundingClientRect();
+
+      $button.addClass("-floating").prop("hidden", false);
+      width = $button.outerWidth();
+      left = Math.min(Math.max(last.right, text.left + width / 2), text.right - width / 2);
+      $button.css({ left: left - root.left, top: last.bottom - root.top + 10 });
     },
 
     hideCommentButton: function() {
@@ -266,6 +293,8 @@
         pageY: box.bottom + window.pageYOffset
       }));
       $(".annotator-adder button").trigger("click");
+      // The annotator holds the passage now; a selection left standing would bring the button back.
+      selection.removeAllRanges();
       this.hideCommentButton();
       this.range = null;
     },
@@ -330,7 +359,9 @@
       });
 
       $(document).on("keydown", function(event) {
-        if (event.key === "Escape" && self.active() && !self.thread().prop("hidden")) {
+        if (event.key === "Escape" && self.active() && !$(".js-dt-text-comment-this").prop("hidden")) {
+          self.hideCommentButton();
+        } else if (event.key === "Escape" && self.active() && !self.thread().prop("hidden")) {
           self.close();
         } else if (event.key === "Tab") {
           self.keepFocus(event);
@@ -363,6 +394,29 @@
         }
       });
 
+      // With the mouse the button waits until the selection is done.
+      $(document).on("mousedown", ".dt-text .legislation-annotatable", function(event) {
+        if (event.which === 1 && !self.sheet()) {
+          self.selecting = true;
+          self.hideCommentButton();
+        }
+      });
+      $(document).on("mouseup", function() {
+        if (self.selecting) {
+          self.selecting = false;
+          window.setTimeout(function() {
+            if (self.active()) {
+              self.onSelectionChange();
+            }
+          }, 0);
+        }
+      });
+      $(window).on("resize", function() {
+        if (self.active() && !self.sheet()) {
+          self.hideCommentButton();
+        }
+      });
+
       // The button must not take the selection away before it is read.
       $(document).on("mousedown touchstart", ".js-dt-text-comment-this", function(event) {
         event.preventDefault();
@@ -379,16 +433,21 @@
         }
       });
 
-      // The text is switched for another section or version: nothing of the window stays.
-      $(document).on("turbolinks:before-cache", function() {
-        $("html").removeClass("dt-text-sheet-open");
+      // Another page, section or version: nothing of the window stays. The layouts switch the
+      // Turbolinks cache off, so turbolinks:before-cache never comes; the html element stays.
+      $(document).on("turbolinks:visit turbolinks:load", function(event) {
+        if (event.type === "turbolinks:visit" || !self.active() || self.thread().prop("hidden")) {
+          $("html").removeClass("dt-text-sheet-open");
+        }
+        self.hideCommentButton();
+        self.range = null;
       });
 
       new MutationObserver(function() {
         if (self.active()) {
           self.decorate();
         }
-      }).observe(document.body, { childList: true, subtree: true });
+      }).observe(document.documentElement, { childList: true, subtree: true });
     }
   };
 }).call(this);

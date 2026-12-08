@@ -3,7 +3,7 @@ class ProjektEventRegistration < ApplicationRecord
   belongs_to :user, optional: true
 
   validates :first_name, :last_name, :email, presence: true
-  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, format: { with: Devise.email_regexp }, if: :will_save_change_to_email?
   validate :email_uniqueness_per_event, on: :create
 
   scope :confirmed, -> { where(status: "confirmed") }

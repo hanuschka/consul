@@ -1,0 +1,34 @@
+<%= form_with model: @prompt, url: form_url, scope: :projekt_import_prompt do |f| %>
+  <%= render Kern::FormFieldComponent.new(
+        label: t("adm.projekts.imports.prompts.form.name_label"),
+        hint: t("adm.projekts.imports.prompts.form.name_description"),
+        form: f,
+        attribute: :name,
+        stacked: true,
+        divider: false
+      ) do %>
+    <%= f.text_field :name,
+          label: false,
+          required: true,
+          maxlength: ::ProjektImportPrompt::NAME_MAX_LENGTH,
+          placeholder: t("adm.projekts.imports.prompts.form.name_placeholder") %>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(
+        label: t("adm.projekts.imports.prompts.form.body_label"),
+        hint: t("adm.projekts.imports.prompts.form.body_description"),
+        form: f,
+        attribute: :body,
+        stacked: true,
+        divider: false
+      ) do %>
+    <%= f.text_area :body,
+          label: false,
+          required: true,
+          rows: 10,
+          maxlength: ::ProjektImportPrompt::BODY_MAX_LENGTH,
+          placeholder: t("adm.projekts.imports.prompts.form.body_placeholder") %>
+  <% end %>
+
+  <%= form_submit_button(text: t("adm.projekts.imports.prompts.form.submit")) %>
+<% end %>

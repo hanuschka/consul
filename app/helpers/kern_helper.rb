@@ -60,8 +60,8 @@ module KernHelper
     end
   end
 
-  def kern_alert(title:, style: :info, &block)
-    content_tag(:div, class: "kern-alert kern-alert--#{style}", role: "alert") do
+  def kern_alert(title:, style: :info, **html_options, &block)
+    content_tag(:div, class: "kern-alert kern-alert--#{style}", role: "alert", **html_options) do
       header = content_tag(:div, class: "kern-alert__header") do
         concat(content_tag(:span, nil, class: "kern-icon kern-icon--#{style}", "aria-hidden": "true"))
         concat(content_tag(:span, title, class: "kern-title"))

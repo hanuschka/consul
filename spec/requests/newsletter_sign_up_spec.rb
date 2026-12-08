@@ -240,4 +240,32 @@ describe "Signing up for the newsletter without an account", type: :request do
       expect(flash[:alert]).to be_present
     end
   end
+
+  describe "one-click unsubscribe of a mail program" do
+    let(:subscriber) { UnregisteredNewsletterSubscriber.create!(email: "guest@example.org", confirmed: true) }
+
+    around do |example|
+      ActionController::Base.allow_forgery_protection = true
+      example.run
+    ensure
+      ActionController::Base.allow_forgery_protection = false
+    end
+
+    it "erases the subscriber without an authenticity token" do
+      post unregistered_newsletter_subscribers_unsubscribe_path(subscriber.unsubscribe_token),
+           params: { "List-Unsubscribe" => "One-Click" }
+
+      expect(UnregisteredNewsletterSubscriber.count).to eq 0
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "erases nobody with a wrong token and still answers" do
+      subscriber
+
+      post unregistered_newsletter_subscribers_unsubscribe_path("wrong")
+
+      expect(UnregisteredNewsletterSubscriber.count).to eq 1
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end

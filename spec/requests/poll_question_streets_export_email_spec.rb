@@ -1,5 +1,6 @@
 require "rails_helper"
 
+# The export is prepared in the background and mailed as an attachment (file_ready).
 describe "Email with the export of a poll question by street", type: :request do
   include ActiveJob::TestHelper
 

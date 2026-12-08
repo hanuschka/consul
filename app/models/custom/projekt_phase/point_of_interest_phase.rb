@@ -40,15 +40,36 @@ class ProjektPhase::PointOfInterestPhase < ProjektPhase
     option("general.max_number_of_pins_per_user").to_i
   end
 
+  # The place the permission check is asked from when a participant rates a
+  # pin; it shares its texts with the supports of other contributions.
+  RATING_LOCATION = :votes_component
+
+  def ratings_enabled?
+    feature?("general.pin_ratings")
+  end
+
+  def ratings_up_only?
+    ratings_enabled? && feature?("general.pin_ratings_up_only")
+  end
+
+  # Rating a pin is participation in the phase like any other, but it does not
+  # depend on whether citizens may set pins themselves or on the pin limit.
+  def rating_permission_problem(user)
+    permission_problem(user, location: RATING_LOCATION)
+  end
+
   private
 
     def phase_specific_permission_problems(user, location)
       return :organization if user.organization?
+      return if location == RATING_LOCATION
 
       :max_pins_reached if max_pins_reached?(user)
     end
 
     def phase_state_permission_problem(location)
+      return if location == RATING_LOCATION
+
       :not_enabled unless feature?("general.users_can_create_pins")
     end
 

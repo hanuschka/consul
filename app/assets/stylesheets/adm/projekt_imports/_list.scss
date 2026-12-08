@@ -22,6 +22,10 @@ $_list-neutral-bg: #f0f1f3;
 }
 
 .projekt-import-list--header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
 }
 

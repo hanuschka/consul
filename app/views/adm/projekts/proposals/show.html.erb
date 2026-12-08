@@ -4,7 +4,7 @@
 
 <%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase, current_action: "proposals")) %>
 
-<% may_administer = policy([:adm, @proposal]).update? %>
+<% may_answer = policy([:adm, @proposal]).update_official_answer? %>
 
 <div class="kern-container mb-5">
 
@@ -32,9 +32,11 @@
 
     <% has_image = @image_url.present? %>
     <% has_map = @proposal.map_location.present? %>
+    <% cover_video = @proposal.cover_video %>
+    <% media_count = [has_image, has_map, cover_video.present?].count(true) %>
 
-    <% if has_image || has_map %>
-      <div class="adm-detail-media-grid <%= (has_image && has_map) ? "adm-detail-media-grid--two adm-detail-media-grid--no-stretch" : "" %> mb-4">
+    <% if media_count.positive? %>
+      <div class="adm-detail-media-grid <%= media_count > 1 ? "adm-detail-media-grid--two adm-detail-media-grid--no-stretch" : "" %> mb-4">
         <% if has_image %>
           <div class="adm-detail-media-card adm-detail-media-card--bounded-image">
             <div class="adm-detail-media-card__label">
@@ -47,6 +49,57 @@
               alt: @proposal.title,
               gallery: "proposal-#{@proposal.id}"
             ) %>
+          </div>
+        <% end %>
+
+        <% if cover_video %>
+          <div class="adm-detail-media-card">
+            <div class="adm-detail-media-card__label">
+              <span class="material-symbols-outlined" aria-hidden="true">movie</span>
+              <%= t("adm.projekts.proposals.show.cover_video_label") %>
+            </div>
+            <% may_remove_cover_video = policy([:adm, @proposal]).destroy_cover_video? %>
+            <div class="d-flex flex-column">
+              <% if cover_video.playable? %>
+                <% still_frame = cover_video.still_frame(resize_to_limit: [500, 500], format: "jpeg") %>
+                <%= tag.video class: "adm-detail-media-card__video",
+                              controls: true,
+                              preload: "none",
+                              playsinline: true,
+                              poster: (polymorphic_path(still_frame) if still_frame) do %>
+                  <%= tag.source src: polymorphic_path(cover_video.attachment), type: "video/mp4" %>
+                <% end %>
+              <% end %>
+
+              <% if may_remove_cover_video || cover_video.failed? || cover_video.processing? %>
+                <div class="d-flex flex-column gap-3 p-3">
+                  <% if cover_video.failed? %>
+                    <div class="kern-alert kern-alert--danger" role="alert">
+                      <div class="kern-alert__header">
+                        <span class="kern-icon kern-icon--danger" aria-hidden="true"></span>
+                        <span class="kern-title"><%= t("adm.projekts.proposals.show.cover_video_failed") %></span>
+                      </div>
+                    </div>
+                  <% elsif cover_video.processing? %>
+                    <div class="kern-alert kern-alert--info" role="status">
+                      <div class="kern-alert__header">
+                        <span class="kern-icon kern-icon--info" aria-hidden="true"></span>
+                        <span class="kern-title"><%= t("adm.projekts.proposals.show.cover_video_processing") %></span>
+                      </div>
+                    </div>
+                  <% end %>
+
+                  <% if may_remove_cover_video %>
+                    <%= form_with url: cover_video_adm_projekts_phase_proposal_path(@projekt_phase, @proposal), method: :delete,
+                          class: "d-flex justify-content-end",
+                          data: { turbo_confirm: t("adm.projekts.proposals.show.cover_video_destroy_confirm") } do %>
+                      <%= kern_button(type: :submit, text: t("adm.projekts.proposals.show.cover_video_destroy"),
+                                      icon: "delete", style: :secondary) %>
+                    <% end %>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
           </div>
         <% end %>
 
@@ -141,23 +194,26 @@
   </section>
 
   <%# === Section 5: Offizielle Antwort === %>
-  <section class="adm-detail-section">
-    <% if may_administer %>
-      <%= render Adm::AttributeEditorComponent.new(
-        @proposal,
-        :official_answer,
-        :rich_text,
-        path: update_official_answer_adm_projekts_phase_proposal_path(@projekt_phase, @proposal),
-        label: t("adm.projekts.proposals.show.official_answer"),
-        description: t("adm.projekts.proposals.show.official_answer_hint")
-      ) %>
-    <% else %>
-      <h2 class="adm-detail-section-title mb-3"><%= t("adm.projekts.proposals.show.official_answer") %></h2>
+  <% if may_answer || @proposal.official_answer.present? %>
+    <section class="adm-detail-section">
+      <% if may_answer %>
+        <%= render Adm::AttributeEditorComponent.new(
+          @proposal,
+          :official_answer,
+          :rich_text,
+          path: update_official_answer_adm_projekts_phase_proposal_path(@projekt_phase, @proposal),
+          label: t("adm.projekts.proposals.show.official_answer"),
+          description: t("adm.projekts.proposals.show.official_answer_hint"),
+          policy_action: :update_official_answer?
+        ) %>
+      <% else %>
+        <h2 class="adm-detail-section-title mb-3"><%= t("adm.projekts.proposals.show.official_answer") %></h2>
 
-      <div class="adm-detail-description">
-        <%= auto_link_already_sanitized_html wysiwyg(@proposal.official_answer) %>
-      </div>
-    <% end %>
-  </section>
+        <div class="adm-detail-description">
+          <%= auto_link_already_sanitized_html wysiwyg(@proposal.official_answer) %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
 
 </div>

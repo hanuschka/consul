@@ -22,6 +22,8 @@ en:
         heading_filtered:
           one: "%{shown} of 1 place"
           other: "%{shown} of %{count} places"
+        show: Show list
+        hide: Hide list
         show_more: "Show more places (%{count})"
         hide_more: Hide further places
         read_more: Read more

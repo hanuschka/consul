@@ -22,6 +22,8 @@ de:
         heading_filtered:
           one: "%{shown} von 1 Ort"
           other: "%{shown} von %{count} Orten"
+        show: Liste zeigen
+        hide: Liste ausblenden
         show_more: "Weitere Orte zeigen (%{count})"
         hide_more: Weitere Orte ausblenden
         read_more: Weiterlesen

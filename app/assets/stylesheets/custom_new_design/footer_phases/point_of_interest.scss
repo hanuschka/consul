@@ -1,8 +1,8 @@
 // A phase with places (decided 09.12.2026, galerie/ort-von-interesse;
 // ProjektPointOfInterestPins::ListComponent and CategoryFilterComponent): the places as a
-// list that floats over the left of the map, the category buttons above both. The buttons
-// start with "Alle" and show which of them are pressed. On a phone the map stands above
-// the list.
+// list that floats over the left of the map once the visitor asks for it, the category
+// buttons above both. The buttons start with "Alle" and show which of them are pressed.
+// On a phone the map stands above the list.
 
 // How far the sheet of the larger view stays from the edge of the window: the values of
 // the detail page of an entry.
@@ -339,8 +339,19 @@ body.custom-new-design {
     pointer-events: none;
     animation: dt-places-larger-page 280ms ease both;
 
-    a {
+    a,
+    button {
       pointer-events: auto;
+    }
+
+    .dt-places-toggle {
+      margin-left: 0;
+      box-shadow: 0 1px 2px rgba(27, 31, 36, 0.1), 0 4px 12px rgba(27, 31, 36, 0.16);
+
+      // On a phone the larger view shows the map alone.
+      @media (max-width: 767px) {
+        display: none;
+      }
     }
 
     .projekt-point-of-interest-filter--chip,
@@ -392,6 +403,62 @@ body.custom-new-design {
         z-index: 3;
       }
     }
+  }
+
+  // ---------- The list, shown on request ----------
+  // The popups of the map tell about a place already: the list stays away until the
+  // visitor presses "Liste zeigen" (Tobias, 09.12.2026; custom/dt_places.js). A list that
+  // says there are no places is always shown, and the button is not needed then.
+
+  .dt-places:not(.-list-open) .dt-places--list:not(:has(.list-empty)) {
+    display: none;
+  }
+
+  .dt-places-toggle {
+    --toggle-brand: var(--dt-brand-text, var(--dt-brand, var(--brand-color, #004a83)));
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 0 0 auto;
+    padding: 6px 16px;
+    background: #fff;
+    border: 1px solid var(--dt-line-strong, #8a94a0);
+    border-radius: 999px;
+    color: var(--dt-ink, #1b1f24);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+
+    i {
+      color: var(--toggle-brand);
+      font-size: 14px;
+    }
+
+    &:hover {
+      border-color: var(--toggle-brand);
+    }
+
+    &[aria-expanded="true"] {
+      background: color-mix(in srgb, var(--toggle-brand) 9%, #fff);
+      border-color: var(--toggle-brand);
+      box-shadow: inset 0 0 0 1px var(--toggle-brand);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--toggle-brand);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .projekt-footer--inner:has(.dt-places-list > .list-empty) .dt-places-toggle {
+    display: none;
   }
 
   // The map that comes back after a category button was pressed does not move again.

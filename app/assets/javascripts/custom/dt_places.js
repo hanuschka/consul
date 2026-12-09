@@ -119,6 +119,82 @@
       }
     },
 
+    // ---------- The list, shown on request ----------
+    // The popups of the map tell about a place already: the list stays away until the
+    // visitor asks for it (Tobias, 09.12.2026), and then stays for the rest of the visit,
+    // through every reload of the tab. A list that says there are no places is always shown.
+
+    listWanted: function() {
+      try {
+        return window.sessionStorage.getItem("dtPlacesList") === "1";
+      } catch (error) {
+        return !!App.DtPlaces.wanted;
+      }
+    },
+
+    rememberList: function(open) {
+      App.DtPlaces.wanted = open;
+
+      try {
+        window.sessionStorage.setItem("dtPlacesList", open ? "1" : "0");
+      } catch (error) {
+        // A browser without storage keeps the wish until the page is left.
+      }
+    },
+
+    listButton: function(root) {
+      return root.parentElement ? root.parentElement.querySelector(".js-dt-places-toggle") : null;
+    },
+
+    setList: function(root, open) {
+      var button = App.DtPlaces.listButton(root);
+      var text = button ? button.querySelector(".js-dt-places-toggle-text") : null;
+
+      root.classList.toggle("-list-open", open);
+
+      if (button) {
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+
+      if (text) {
+        text.textContent = button.getAttribute(open ? "data-hide" : "data-show");
+      }
+    },
+
+    restoreList: function(root) {
+      App.DtPlaces.setList(root, App.DtPlaces.listWanted());
+    },
+
+    // The map moves by half of what the list covers: what stood in the middle of the map
+    // stands in the middle of what is left of it.
+    toggleList: function(button) {
+      var places = App.DtPlaces;
+      var frame = button.closest(".projekt-footer--inner");
+      var root = frame ? frame.querySelector(ROOT) : null;
+      var instance, open, covered;
+
+      if (!root) {
+        return;
+      }
+
+      open = !root.classList.contains("-list-open");
+      covered = places.cover(root);
+      places.setList(root, open);
+      places.rememberList(open);
+      places.measure(root);
+      covered = open ? places.cover(root) : covered;
+      instance = places.instance(root);
+
+      if (covered && instance && instance.map && instance.map.panBy) {
+        instance.map.panBy([(open ? -1 : 1) * covered / 2, 0], { animate: !places.reducedMotion() });
+      }
+
+      // A text that was not shown has no height: where it ends is measured now.
+      if (open && App.DtVoices && App.DtVoices.refresh) {
+        App.DtVoices.refresh();
+      }
+    },
+
     // ---------- The larger view of the map ----------
     // The map becomes a sheet above the blurred page; the category buttons and the list
     // stand in it (footer_phases/point_of_interest.scss).
@@ -222,6 +298,8 @@
       var pending = false;
 
       Array.prototype.forEach.call(document.querySelectorAll(ROOT), function(root) {
+        App.DtPlaces.restoreList(root);
+
         if (!App.DtPlaces.watch(root)) {
           pending = true;
         }
@@ -538,6 +616,10 @@
     $(this).closest(".js-dt-places-filter").addClass("-loading");
     App.DtPlaces.hold(frame && frame.querySelector(ROOT));
     App.DtPlaces.afterReload(this);
+  });
+
+  $(document).on("click", ".js-dt-places-toggle", function() {
+    App.DtPlaces.toggleList(this);
   });
 
   // A click beside the sheet closes the larger view: the blurred page is drawn by the

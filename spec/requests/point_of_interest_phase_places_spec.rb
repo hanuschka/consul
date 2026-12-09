@@ -1,9 +1,10 @@
 require "rails_helper"
 
 # A phase with places in the new design (galerie/ort-von-interesse, 09.12.2026): the places
-# as a list beside the map, the newest first, ten of them open and the rest behind "Weitere
-# Orte zeigen". The category buttons start with "Alle", tell which of them are pressed and
-# filter list and map alike. Each row carries the thumbs of its place.
+# as a list with the map, the newest first, ten of them open and the rest behind "Weitere
+# Orte zeigen". The list is in the page and shown on request: a button beside the category
+# buttons brings it up. The category buttons start with "Alle", tell which of them are
+# pressed and filter list and map alike. Each row carries the thumbs of its place.
 describe "The places of a phase", type: :request do
   let(:projekt) { create(:projekt, activated: true) }
   let(:phase) do
@@ -54,7 +55,20 @@ describe "The places of a phase", type: :request do
   end
 
   describe "the list" do
-    it "stands beside the map and shows the newest place first" do
+    it "is brought up by a button beside the category buttons that names what it opens" do
+      place(fountain, title: "Brunnen am Rathausplatz")
+
+      page = phase_page
+      button = page.find(".projekt-point-of-interest-toolbar > button.js-dt-places-toggle")
+
+      expect(button.text.strip).to eq text("list.show")
+      expect(button["aria-expanded"]).to eq "false"
+      expect(button["data-show"]).to eq text("list.show")
+      expect(button["data-hide"]).to eq text("list.hide")
+      expect(page).to have_css(".dt-places:not(.-list-open) > ##{button["aria-controls"]}.dt-places--list")
+    end
+
+    it "stands with the map and shows the newest place first" do
       place(fountain, title: "Brunnen am Rathausplatz", at: 3.days.ago)
       place(shade, title: "Linde am Markt", address: "Markt 1", at: 2.days.ago)
       newest = place(fountain, title: "Brunnen im Stadtpark", at: 1.day.ago)

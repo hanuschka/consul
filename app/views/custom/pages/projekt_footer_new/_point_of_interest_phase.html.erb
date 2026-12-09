@@ -1,10 +1,19 @@
 <%# A phase with places (decided 09.12.2026, galerie/ort-von-interesse): the category buttons,
-    below them the map with the list of the places floating over its left. On a phone the
-    map stands above the list. The list comes first in the page, so keyboard and screen
-    reader reach the places and their rating without the map. %>
+    below them the map. The list of the places is shown on request (the button beside the
+    category buttons, custom/dt_places.js): it floats over the left of the map, on a phone
+    it stands below the map. The list comes before the map in the page, so keyboard and
+    screen reader reach the places and their rating without the map. %>
 <div class="projekt-footer--inner">
 <div class="projekt-point-of-interest-toolbar">
   <%= render ProjektPointOfInterestPins::CategoryFilterComponent.new(projekt_phase_id: @projekt_phase.id) %>
+
+  <button type="button" class="dt-places-toggle js-dt-places-toggle"
+          aria-expanded="false" aria-controls="dt-places-list"
+          data-show="<%= t("custom.projekt_point_of_interest_pins.list.show") %>"
+          data-hide="<%= t("custom.projekt_point_of_interest_pins.list.hide") %>">
+    <i class="fas fa-list" aria-hidden="true"></i>
+    <span class="js-dt-places-toggle-text"><%= t("custom.projekt_point_of_interest_pins.list.show") %></span>
+  </button>
 
   <% if @projekt_phase.feature?("general.users_can_create_pins") %>
     <% content_for :phase_head_action do %>
@@ -16,7 +25,7 @@
 </div>
 
 <div class="dt-places js-dt-places">
-  <div class="dt-places--list">
+  <div class="dt-places--list" id="dt-places-list">
     <%= render ProjektPointOfInterestPins::ListComponent.new(projekt_phase: @projekt_phase, features: @pin_coordinates) %>
   </div>
 

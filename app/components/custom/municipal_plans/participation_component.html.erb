@@ -1,5 +1,8 @@
 <div class="new-card main-content-card municipal-plan-block municipal-plan-participation">
-  <h2 class="municipal-plan-block--title"><%= t("custom.municipal_plans.show.participation") %></h2>
+  <div class="municipal-plan-block--heading">
+    <span class="municipal-plan-block--icon" aria-hidden="true"><i class="fas fa-users"></i></span>
+    <h2 class="municipal-plan-block--title"><%= t("custom.municipal_plans.show.participation") %></h2>
+  </div>
 
   <div class="municipal-plan-participation--rows">
     <% rows.each do |row| %>

@@ -34,14 +34,14 @@ module CsvServices
         user_row = [
           user.id, sanitize_for_csv(user.name), sanitize_for_csv(user.email), sanitize_for_csv(user.first_name), sanitize_for_csv(user.last_name),
           sanitize_for_csv(user.city_name), sanitize_for_csv(user.formatted_address), user.plz,
-          user.document_type, user.document_last_digits,
+          sanitize_for_csv(user.document_type), sanitize_for_csv(user.document_last_digits),
           I18n.l(user.created_at, format: "%d.%m.%Y"), last_sign_in_date_formatted(user, "%d.%m.%Y")
         ]
 
         user_row.push(user.gender.present? ? I18n.t("custom.devise_views.users.gender.#{user.gender}") : "")
         user_row.push(user.date_of_birth.present? ? I18n.l(user.date_of_birth, format: "%d.%m.%Y") : "")
         user_row.push(display_user_roles(user))
-        user_row.push(user.unique_stamp.to_s)
+        user_row.push(user.erased? ? "" : user.unique_stamp.to_s)
         user_row.push(user.verified_at.present? ? I18n.l(user.verified_at, format: "%d.%m.%Y") : "")
         user_row.push(I18n.t("shared.#{user.reverify ? 'yes' : 'no'}"))
 

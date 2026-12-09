@@ -13,6 +13,8 @@ class Setting < ApplicationRecord
 
   attr_accessor :form_field_disabled, :dependent_setting_ids, :dependent_setting_action
 
+  audited only: :value, on: :update
+
   validate :validate_whatsapp_template_name
   validate :validate_whatsapp_template_language
   validate :validate_whatsapp_address_form
@@ -127,7 +129,7 @@ class Setting < ApplicationRecord
   end
 
   def type
-    if %w[feature process proposals map html homepage uploads projekts sdg welcomepage ideas].include? prefix
+    if %w[feature process proposals map html homepage uploads projekts sdg welcomepage ideas projekt_imports].include? prefix
       prefix
     elsif %w[remote_census].include? prefix
       key.rpartition(".").first
@@ -223,7 +225,6 @@ class Setting < ApplicationRecord
         "feature.bund_id_login": false,
         "feature.kobil_login": false,
         "feature.kobil_address_verification": false,
-        "feature.public_stats": true,
         "feature.signature_sheets": true,
         "feature.user.recommendations": true,
         "feature.user.recommendations_on_debates": true,
@@ -269,6 +270,13 @@ class Setting < ApplicationRecord
         "municipal_plans.officers_see_all": false,
         "municipal_plans.auto_archive": false,
         "municipal_plans.procedure_steps": false,
+        "municipal_plans.default_view": "list",
+        "process.offers": false,
+        "offers.reminder_interval": "off",
+        "offers.images": "active",
+        "offers.feature_name": nil,
+        "offers.map_collapsed": nil,
+        "offers.default_view": "tiles",
         "process.ideas": false,
         "proposals.successful_proposal_id": nil,
         "proposals.poll_short_title": nil,
@@ -279,6 +287,7 @@ class Setting < ApplicationRecord
         "proposals.poster_short_title": nil,
         "proposals.poster_description": nil,
         "proposals.email_on_official_answer": nil,
+        "email_templates.recipient_greeting": "username",
         # Images and Documents
         "uploads.images.max_size": 4,
         "uploads.images.title.min_length": 4,
@@ -311,6 +320,7 @@ class Setting < ApplicationRecord
         "direct_message_max_per_day": 3,
         "mailer_from_deficiency_report_address": "noreply@consul.dev",
         "moderation.reports_notification_email": nil,
+        "accessibility_report.recipient_email": nil,
         "min_age_to_participate": 16,
         "hot_score_period_in_days": 31,
         "related_content_score_threshold": -0.3,
@@ -326,6 +336,8 @@ class Setting < ApplicationRecord
         "ai.whatsapp_transport": nil,
         "ai.whatsapp_model_tier": ::Ai::Settings::WHATSAPP_TIER_FAST,
         "ai.evaluation_context": nil,
+        "projekt_imports.guidelines": nil,
+        "projekt_imports.include_evaluation_context": nil,
         "postal_codes": "",
         "remote_census.general.endpoint": "",
         "remote_census.request.method_name": "",
@@ -483,6 +495,9 @@ class Setting < ApplicationRecord
         "adm.municipal_plans.intro_text": nil,
         "adm.municipal_plans.notice_message": nil,
         "adm.municipal_plans.notice_active": nil,
+        "adm.offers.intro_text": nil,
+        "adm.offers.notice_message": nil,
+        "adm.offers.notice_active": nil,
         "adm.projekts.intro_text": nil,
         "adm.projekts.notice_message": nil,
         "adm.projekts.notice_active": nil,

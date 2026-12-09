@@ -6,3 +6,5 @@ de:
       new:
         category_hint: Bitte wählen Sie zunächst die passende Kategorie (Pflichtauswahl)
         title: "Neuen Pin erstellen"
+        short_text_label: "Kurztext (optional)"
+        short_text_help: "Was sollten andere über diesen Ort wissen? Höchstens %{count} Zeichen."

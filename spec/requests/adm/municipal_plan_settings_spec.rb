@@ -25,6 +25,17 @@ describe "Vorhabenliste settings in /adm", type: :request do
     expect(response.body).to include(I18n.t("setting.municipal_plans.procedure_steps"))
   end
 
+  it "shows the select for the start view, which is the list by default" do
+    login_as(admin)
+
+    get adm_municipal_plans_settings_path
+
+    expect(response.body).to include(I18n.t("setting.municipal_plans.default_view"))
+    expect(response.body).to include(I18n.t("setting.municipal_plans.default_view_options.list"))
+    expect(response.body).to include(I18n.t("setting.municipal_plans.default_view_options.tiles"))
+    expect(Setting.defaults[:"municipal_plans.default_view"]).to eq "list"
+  end
+
   it "turns an officer away" do
     login_as(officer.user)
 
@@ -95,6 +106,21 @@ describe "Vorhabenliste settings in /adm", type: :request do
       switch_on("municipal_plans.officers_see_all")
 
       expect(Setting["municipal_plans.officers_see_all"]).to be_blank
+    end
+
+    it "changes the start view to the tiles for an administrator" do
+      login_as(admin)
+      setting = Setting.find_by!(key: "municipal_plans.default_view")
+
+      patch adm_attribute_path(record_type: "setting", id: setting.id),
+            params: {
+              attribute: "value",
+              kind: "select",
+              field_token: Adm::AttributeEditorToken.generate(setting, "value", "select"),
+              setting: { value: "tiles" }
+            }
+
+      expect(Setting["municipal_plans.default_view"]).to eq "tiles"
     end
   end
 

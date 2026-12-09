@@ -19,7 +19,7 @@ class Image
     return attachment if style.blank?
     return if !attachment.attached?
 
-    attachment_variant(**self.class.styles[style])
+    attachment_variant(**style_options(style))
   end
 
   def keep_attachment_metadata?(_name, path)
@@ -49,7 +49,30 @@ class Image
     super
   end
 
+  def credits=(value)
+    @credits_assigned = true
+    super
+  end
+
   private
+
+    # A style forcing JPEG without removing the alpha channel would turn the
+    # transparent areas of a PNG, WebP or AVIF black, so such a picture keeps
+    # its own format. Decided by content type: scanning the pixels here would
+    # download the blob on every render.
+    def style_options(style)
+      options = self.class.styles[style]
+
+      if options.present? && !options.key?(:alpha) && alpha_capable_attachment?
+        return options.except(:format)
+      end
+
+      options
+    end
+
+    def alpha_capable_attachment?
+      ::ImageUploadCompressor::ALPHA_FORMATS.key?(attachment.content_type)
+    end
 
     # A form can declare that a picture is AI-generated, which is a claim about
     # disclosure and safe to take at face value. It cannot be trusted to set
@@ -96,10 +119,16 @@ class Image
       # than left for the next save of the same in-memory record to inherit.
       ai_declared = @ai_generated_assigned
       in_app_declared = @ai_generated_in_app_assigned
+      credits_declared = @credits_assigned
       @ai_generated_assigned = false
       @ai_generated_in_app_assigned = false
+      @credits_assigned = false
 
       return if attachment_changes["attachment"].blank?
+
+      if !credits_declared && credits.present?
+        self.credits = nil
+      end
 
       if !ai_declared && ai_generated?
         self.ai_generated = false
@@ -111,5 +140,6 @@ class Image
 
       @ai_generated_assigned = false
       @ai_generated_in_app_assigned = false
+      @credits_assigned = false
     end
 end

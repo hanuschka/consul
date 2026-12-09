@@ -74,10 +74,6 @@ module Abilities
           can?(:edit, wc.cardable.projekt)
       end
 
-      # Moderation: Users
-      can :block, User
-      cannot :block, User, id: user.id
-
       # Moderation: Proposals
       can :moderate, Proposal do |proposal|
         user.projekt_manager.allowed_to?("moderate", proposal.projekt)
@@ -157,16 +153,19 @@ module Abilities
       can [:read, :create, :update, :destroy], Budget do |budget|
         user.projekt_manager.allowed_to?("manage", budget&.projekt)
       end
-      can :publish, Budget, id: Budget.where(id: Budget.drafting.pluck(:id)).ids
-      can :calculate_winners, Budget, &:balloting_or_later?
-      can :recalculate_winners, Budget, &:balloting_or_later?
+      can :publish, Budget do |budget|
+        budget.drafting? && user.projekt_manager.allowed_to?("manage", budget.projekt)
+      end
+      can [:calculate_winners, :recalculate_winners], Budget do |budget|
+        budget.balloting_or_later? && user.projekt_manager.allowed_to?("manage", budget.projekt)
+      end
 
       can :read_results, Budget do |budget|
-        budget.balloting_or_later?
+        budget.balloting_or_later? && user.projekt_manager.allowed_to?("manage", budget.projekt)
         # budget.balloting_finished? && budget.has_winning_investments?
       end
       can :read_stats, Budget do |budget|
-        budget.accepting_or_later?
+        budget.accepting_or_later? && user.projekt_manager.allowed_to?("manage", budget.projekt)
       end
 
       can [:admin_update, :toggle_selection, :add_memo, :people, :milestones, :progress_bars, :audits],

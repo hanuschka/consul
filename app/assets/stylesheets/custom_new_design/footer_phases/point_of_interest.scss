@@ -4,11 +4,6 @@
 // buttons above both. The buttons start with "Alle" and show which of them are pressed.
 // On a phone the map stands above the list.
 
-// How far the sheet of the larger view stays from the edge of the window: the values of
-// the detail page of an entry.
-$dt-places-sheet-x: 5vw;
-$dt-places-sheet-y: 6vh;
-
 // The column that floats over the left of the map lets clicks through to the map beside
 // and below the list.
 @mixin dt-places-float-column {
@@ -33,7 +28,8 @@ $dt-places-sheet-y: 6vh;
   }
 }
 
-@keyframes dt-places-larger-page {
+// Buttons and list come into the sheet of the larger view once the map has grown.
+@keyframes dt-places-larger-in {
   from {
     opacity: 0;
   }
@@ -41,23 +37,6 @@ $dt-places-sheet-y: 6vh;
   to {
     opacity: 1;
   }
-}
-
-@keyframes dt-places-larger-sheet {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-// While the larger view of the map is open the page behind it stays where it is.
-html:has(body.custom-new-design .dt-places .map_location.expanded) {
-  overflow: hidden;
 }
 
 // A category button pressed in the larger view reloads the map: the page stays blurred
@@ -182,8 +161,7 @@ body.custom-new-design {
   }
 
   // On a phone the map comes first: the list tells what is on it.
-  // The block keeps the height of the map while the map is in its larger view: the page
-  // behind does not jump.
+  // The block is as high as the map before the map is drawn, and while a new one loads.
   .dt-places--map {
     order: -1;
     min-width: 0;
@@ -278,66 +256,26 @@ body.custom-new-design {
   }
 
   // ---------- The larger view of the map ----------
-  // As on the detail page of an entry (resource_page/detail.scss), never the whole window
-  // (Tobias, 09.12.2026): the map becomes a rounded sheet above the light, blurred page.
-  // The category buttons and the list stand in the sheet, over the left of the map. A click
-  // beside the sheet, Escape and the button of the map close it (custom/dt_places.js). On a
-  // phone the map takes the whole screen and the buttons lie in one row over it.
+  // The sheet, the blurred page behind it and the ways to close it are those of every map
+  // (custom/map_larger_view.js, map_larger_view.scss), never the whole window (Tobias,
+  // 09.12.2026). The frame of the tab is the companion of the map: while the view is open
+  // it carries -map-larger and the edges of the sheet (--map-larger-top, -right, -bottom,
+  // -left). The category buttons and the list take their place in the sheet from them, over
+  // the left of the map, and go back to theirs as soon as the map shrinks. On a phone the
+  // map takes the whole screen and the buttons lie in one row over it.
 
-  .dt-places--map:has(.map_location.expanded)::before {
+  .projekt-footer--inner.-map-larger:not(.is-shrinking) > .projekt-point-of-interest-toolbar {
     position: fixed;
-    inset: 0;
-    z-index: 0;
-    background: rgba(243, 244, 246, 0.5);
-    -webkit-backdrop-filter: blur(11px) saturate(0.9);
-    backdrop-filter: blur(11px) saturate(0.9);
-    content: "";
-    cursor: pointer;
-    animation: dt-places-larger-page 240ms ease both;
-
-    @media (forced-colors: active) {
-      background: Canvas;
-    }
-  }
-
-  .dt-places .map_location.map.expanded {
-    top: $dt-places-sheet-y;
-    right: $dt-places-sheet-x;
-    bottom: $dt-places-sheet-y;
-    left: $dt-places-sheet-x;
-    width: auto;
-    height: auto;
-    margin: 0;
-    border-radius: 18px !important;
-    box-shadow: 0 2px 6px rgba(20, 24, 28, 0.12), 0 30px 90px rgba(20, 24, 28, 0.34);
-    animation: dt-places-larger-sheet 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-
-    @media (max-width: 767px) {
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      border-radius: 0 !important;
-      box-shadow: none;
-    }
-
-    @media (forced-colors: active) {
-      border: 2px solid CanvasText;
-    }
-  }
-
-  .projekt-footer--inner:has(.dt-places .map_location.expanded) > .projekt-point-of-interest-toolbar {
-    position: fixed;
-    top: calc(#{$dt-places-sheet-y} + 16px);
-    left: calc(#{$dt-places-sheet-x} + 16px);
+    top: calc(var(--map-larger-top, 6vh) + 16px);
+    left: calc(var(--map-larger-left, 5vw) + 16px);
     z-index: 5001;
     // As wide as the list, and wider where the address search in the middle of the map
     // leaves room: three buttons stand in one row on a common screen.
     width: max-content;
-    max-width: unquote("max(var(--place-float), calc(50vw - #{$dt-places-sheet-x} - 172px))");
+    max-width: unquote("max(var(--place-float), calc(50vw - var(--map-larger-left, 5vw) - 172px))");
     margin: 0;
     pointer-events: none;
-    animation: dt-places-larger-page 280ms ease both;
+    animation: dt-places-larger-in 200ms ease 140ms both;
 
     a,
     button {
@@ -382,15 +320,15 @@ body.custom-new-design {
   }
 
   @media (min-width: 768px) {
-    .dt-places:has(.map_location.expanded) {
+    .projekt-footer--inner.-map-larger:not(.is-shrinking) {
       .dt-places--list {
         @include dt-places-float-column;
         position: fixed;
-        top: calc(#{$dt-places-sheet-y} + 16px + var(--place-filter-height, 44px) + 12px);
-        bottom: calc(#{$dt-places-sheet-y} + 16px);
-        left: calc(#{$dt-places-sheet-x} + 16px);
+        top: calc(var(--map-larger-top, 6vh) + 16px + var(--place-filter-height, 44px) + 12px);
+        bottom: calc(var(--map-larger-bottom, 6vh) + 16px);
+        left: calc(var(--map-larger-left, 5vw) + 16px);
         z-index: 5001;
-        animation: dt-places-larger-page 280ms ease both;
+        animation: dt-places-larger-in 200ms ease 140ms both;
       }
 
       .dt-places-list {
@@ -461,21 +399,21 @@ body.custom-new-design {
     display: none;
   }
 
-  // The map that comes back after a category button was pressed does not move again.
-  .dt-places.-still {
-    .map_location.map.expanded,
-    .dt-places--map::before,
+  // The map that comes back after a category button was pressed does not move again, and
+  // neither do the buttons and the list (custom/dt_places.js).
+  .projekt-footer--inner.-map-larger-instant {
+    > .projekt-point-of-interest-toolbar,
     .dt-places--list {
       animation: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .dt-places .map_location.map.expanded,
-    .dt-places--map::before,
-    .dt-places--list,
-    .projekt-point-of-interest-toolbar {
-      animation: none !important;
+    .projekt-footer--inner.-map-larger {
+      > .projekt-point-of-interest-toolbar,
+      .dt-places--list {
+        animation: none;
+      }
     }
   }
 

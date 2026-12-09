@@ -68,6 +68,16 @@ describe "The places of a phase", type: :request do
       expect(page).to have_css(".dt-places:not(.-list-open) > ##{button["aria-controls"]}.dt-places--list")
     end
 
+    it "stands with the category buttons in the companion of the map, for its larger view" do
+      place(fountain, title: "Brunnen am Rathausplatz")
+
+      frame = phase_page.find(".projekt-footer--inner[data-map-companion]")
+
+      expect(frame).to have_css("> .projekt-point-of-interest-toolbar .js-dt-places-chip")
+      expect(frame).to have_css("> .dt-places > .dt-places--list")
+      expect(frame).to have_css("> .dt-places > .dt-places--map")
+    end
+
     it "stands with the map and shows the newest place first" do
       place(fountain, title: "Brunnen am Rathausplatz", at: 3.days.ago)
       place(shade, title: "Linde am Markt", address: "Markt 1", at: 2.days.ago)

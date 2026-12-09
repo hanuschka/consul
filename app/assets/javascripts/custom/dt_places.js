@@ -196,8 +196,11 @@
     },
 
     // ---------- The larger view of the map ----------
-    // The map becomes a sheet above the blurred page; the category buttons and the list
-    // stand in it (footer_phases/point_of_interest.scss).
+    // The map becomes a sheet above the blurred page, as every map does
+    // (custom/map_larger_view.js). The frame of the tab is the companion of the map: the
+    // category buttons and the list stand in the sheet, placed from the edges the frame
+    // carries meanwhile (footer_phases/point_of_interest.scss), and the view stays open
+    // while they are used.
 
     larger: function(root) {
       return root.querySelector(".map_location.expanded");
@@ -210,14 +213,6 @@
 
       if (bar) {
         frame.style.setProperty("--place-filter-height", bar.offsetHeight + "px");
-      }
-    },
-
-    collapse: function(root) {
-      var instance = App.DtPlaces.instance(root);
-
-      if (instance && instance.collapseMap && App.DtPlaces.larger(root)) {
-        instance.collapseMap();
       }
     },
 
@@ -237,6 +232,8 @@
     },
 
     resume: function(root, instance) {
+      var frame = root.closest("[data-map-companion]");
+
       if (!App.DtPlaces.keepLarger) {
         return;
       }
@@ -244,9 +241,12 @@
       App.DtPlaces.keepLarger = false;
 
       if (instance.expandMap) {
-        root.classList.add("-still");
+        if (frame) {
+          frame.classList.add("-map-larger-instant");
+          window.setTimeout(function() { frame.classList.remove("-map-larger-instant"); }, 400);
+        }
+
         instance.expandMap();
-        window.setTimeout(function() { root.classList.remove("-still"); }, 400);
       }
 
       App.DtPlaces.release();
@@ -620,26 +620,6 @@
 
   $(document).on("click", ".js-dt-places-toggle", function() {
     App.DtPlaces.toggleList(this);
-  });
-
-  // A click beside the sheet closes the larger view: the blurred page is drawn by the
-  // block of the map, so that click arrives there.
-  document.addEventListener("click", function(event) {
-    var block = event.target;
-
-    if (block.classList && block.classList.contains("dt-places--map")) {
-      App.DtPlaces.collapse(block.closest(ROOT));
-    }
-  });
-
-  // Who leaves the larger view with the keyboard closes it: the focus never sits on
-  // something the sheet covers.
-  document.addEventListener("focusin", function(event) {
-    Array.prototype.forEach.call(document.querySelectorAll(ROOT), function(root) {
-      if (App.DtPlaces.larger(root) && !root.parentElement.contains(event.target)) {
-        App.DtPlaces.collapse(root);
-      }
-    });
   });
 
   window.addEventListener("resize", function() {

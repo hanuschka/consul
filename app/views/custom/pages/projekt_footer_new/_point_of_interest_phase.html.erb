@@ -3,7 +3,9 @@
     category buttons, custom/dt_places.js): it floats over the left of the map, on a phone
     it stands below the map. The list comes before the map in the page, so keyboard and
     screen reader reach the places and their rating without the map. %>
-<div class="projekt-footer--inner">
+<%# The frame is the companion of the map: in the larger view of the map the category
+    buttons and the list stand in the sheet with it (custom/map_larger_view.js). %>
+<div class="projekt-footer--inner" data-map-companion>
 <div class="projekt-point-of-interest-toolbar">
   <%= render ProjektPointOfInterestPins::CategoryFilterComponent.new(projekt_phase_id: @projekt_phase.id) %>
 

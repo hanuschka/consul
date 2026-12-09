@@ -36,9 +36,9 @@
 
     // A calm field in place of the frame (Tobias, 06.12.2026, galerie/iframe): whose content it
     // is, what loading it does, the way to the privacy policy and the button to load it.
+    // Words and button only, no symbol (Tobias, 09.12.2026).
     buildExplainer: function(texts, host) {
       const fill = function(text) { return (text || "").replace("%{host}", host); };
-      const $icon = $("<span class='iframe-consent-icon' aria-hidden='true'><span class='fas fa-globe'></span></span>");
       const $title = $("<p class='iframe-consent-title'></p>")
         .text(host ? fill(texts.title) : (texts.titleWithoutHost || ""));
       const $text = $("<p class='iframe-explainer-text'></p>")
@@ -54,7 +54,7 @@
         .text(texts.consentButton);
 
       return $("<div class='iframe-explainer iframe-consent js-iframe-consent-explainer'></div>")
-        .append($icon, $title, $text, $consentButton);
+        .append($title, $text, $consentButton);
     },
 
     initialize: function() {

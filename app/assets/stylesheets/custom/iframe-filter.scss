@@ -25,20 +25,8 @@
   border: 1px solid #dde1e6;
   border-radius: 12px;
 
-  .iframe-consent-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--brand-color) 10%, #fff);
-    color: var(--brand-color);
-    font-size: 22px;
-  }
-
   .iframe-consent-title {
-    margin: 4px 0 0;
+    margin: 0;
     font-size: 18px;
     font-weight: 700;
     line-height: 1.3;

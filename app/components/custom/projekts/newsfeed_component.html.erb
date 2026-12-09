@@ -2,8 +2,7 @@
   <div id="newsfeed-placeholder" class="dt-newsfeed js-dt-newsfeed" data-rss-id="<%= @rss_id %>" data-rss-type="<%= @rss_type %>">
     <% if two_click? %>
       <%# The field of an iframe before consent (App.IframeFilter.buildExplainer), built here
-          because there is no frame to wrap. It stands without the symbol of that field
-          (Tobias, 09.12.2026). %>
+          because there is no frame to wrap. %>
       <div class="dt-newsfeed--consent iframe-explainer iframe-consent js-dt-newsfeed-consent">
         <p class="iframe-consent-title"><%= t("shared.two_click_iframes.title", host: HOST) %></p>
         <p class="iframe-explainer-text"><%= t("shared.two_click_iframes.text", host: HOST) %> <%= privacy %></p>

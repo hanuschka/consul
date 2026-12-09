@@ -705,6 +705,24 @@ body.custom-new-design :is(main.dt-detail, .projekt-list-item) {
       color: #8a939d;
     }
 
+    // How many there are behind the row, in front of the arrow.
+    .dt-detail-row--count {
+      flex: none;
+      margin-left: auto;
+      padding: 2px 9px;
+      background: #eceef1;
+      border-radius: 999px;
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #3d444c;
+
+      + .dt-detail-row--go {
+        margin-left: 0;
+      }
+    }
+
     &:hover,
     &:focus {
       background: color-mix(in srgb, var(--dt-brand, #004a83) 6%, #fff);

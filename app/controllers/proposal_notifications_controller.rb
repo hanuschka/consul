@@ -23,13 +23,16 @@ class ProposalNotificationsController < ApplicationController
   end
 
   def edit
+    @proposal = @proposal_notification.proposal
   end
 
   def update
     if @proposal_notification.update(proposal_notification_params)
-      redirect_to messages_proposal_dashboard_path(@proposal_notification.proposal), notice: "Benachrichtigung aktualisiert"
+      redirect_to messages_proposal_dashboard_path(@proposal_notification.proposal),
+                  notice: t("custom.proposals.dashboard.notifications.updated")
     else
-      render :new
+      @proposal = @proposal_notification.proposal
+      render :edit
     end
   end
 
@@ -37,9 +40,10 @@ class ProposalNotificationsController < ApplicationController
     fallback_path = messages_proposal_dashboard_path(@proposal_notification.proposal)
 
     if @proposal_notification.destroy
-      redirect_back fallback_location: fallback_path, notice: "Benachrichtigung gelöscht"
+      redirect_back fallback_location: fallback_path, notice: t("custom.proposals.dashboard.notifications.deleted")
     else
-      redirect_back fallback_location: fallback_path, alert: "Benachrichtigung nicht gelöscht"
+      redirect_back fallback_location: fallback_path,
+                    alert: t("custom.proposals.dashboard.notifications.not_deleted")
     end
   end
 

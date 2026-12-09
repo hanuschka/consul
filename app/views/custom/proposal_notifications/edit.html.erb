@@ -1,30 +1,24 @@
 <% if Setting.new_design_enabled? %>
-  <main> <div class="flex-layout">
+  <main class="dt-detail proposal-dashboard">
+    <div class="flex-layout">
       <div class="main-column">
-        <div class="margin-bottom">
-          <%= back_link_to(messages_proposal_dashboard_path(@proposal_notification.proposal)) %>
-        </div>
+        <%= render Proposals::DashboardHeadComponent.new(
+              proposal: @proposal_notification.proposal,
+              title: t("custom.proposals.dashboard.notifications.edit.title"), back: :notifications
+            ) %>
 
-        <h1>Benachrichtigung bearbeiten</h1>
+        <div class="new-card main-content-card">
+          <%= form_for @proposal_notification do |f| %>
+            <%= render "shared/errors", resource: @proposal_notification %>
 
-        <%= render ResourcePage::BannerComponent.new(resource: @proposal_notification.proposal, compact: true)  %>
+            <%= f.text_field :title %>
+            <%= f.text_area :body, rows: "3", class: "html-area regular" %>
 
-        <%= form_for @proposal_notification do |f| %>
-          <%= render "shared/errors", resource: @proposal_notification %>
-
-          <%= f.text_field :title, label: false, placeholder: @proposal_notification.class.human_attribute_name(:title) %>
-          <%= f.text_area :body, rows: "3", label: false, placeholder: @proposal_notification.class.human_attribute_name(:body), class: "html-area regular" %>
-          <% unless @proposal_notification.persisted? %>
-            <%= f.hidden_field :proposal_id, value: @proposal.id %>
+            <%= f.submit t("custom.proposals.dashboard.notifications.edit.submit"), class: "button" %>
           <% end %>
-
-          <div class="small-12 medium-4">
-            <%= f.submit t("proposal_notifications.new.submit_button"), class: "button expanded" %>
-          </div>
-        <% end %>
+        </div>
       </div>
-      <div class="sidebar-placeholder">
-      </div>
+      <div class="sidebar-placeholder"></div>
     </div>
   </main>
 <% else %>

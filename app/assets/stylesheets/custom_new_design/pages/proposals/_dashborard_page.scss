@@ -1,44 +1,375 @@
-.proposal-dashboard-page--resources-links {
-  width: 100%;
-  justify-content: space-between;
-}
+// The dashboard an author has for an entry (main.proposal-dashboard, decided 09.12.2026,
+// galerie/autoren-dashboard). Every page starts with the same head: the way back, the
+// heading and one slim row that names the entry. The start page shows three numbers and
+// the chart of the support, beside them the ways on as rows of a side card
+// (ResourcePage::CardComponent); on a phone the rows follow the chart.
+body.custom-new-design main.proposal-dashboard {
+  .dt-dashboard-head {
+    margin-bottom: 20px;
 
-.proposal-dashboard-page--resource-link {
-  width: 300px;
-  height: 300px;
-  background-color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  color: $main-text-color;
-  font-size: 20px;
-  transition: color 100ms ease;
+    // Without the row of the entry (start page): the head stands above both columns and
+    // its last line keeps the distance to them.
+    &.-plain {
+      margin-bottom: 0;
 
-  &:hover {
-    text-decoration: none;
-    color: #5e6d7e;
-  }
-
-  i {
-    font-size: 100px;
-    margin-bottom: 30px;
-  }
-}
-
-.proposals-dashboard-progress-chart {
-  #proposal-graph {
-    position: relative;
-    height: 20rem;
-    margin-bottom: 35px;
-    background-color: white;
-    border-radius: 10px;
-  }
-
-  .proposals-dashboard-progress-chart--links {
-    .button {
-      margin-right: 10px;
+      .dt-dashboard-head--title:last-child {
+        margin-bottom: 20px;
+      }
     }
+  }
+
+  // On the start page the row of the entry opens the main column, level with the first
+  // card of the side column.
+  .main-column > .dt-dashboard-entry {
+    margin-bottom: 20px;
+  }
+
+  .dt-dashboard-head--title {
+    margin: 0 0 8px;
+  }
+
+  .dt-dashboard-head--intro {
+    max-width: 68ch;
+    margin: 0 0 20px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #3d444c;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // The entry the dashboard belongs to: its picture, its title, when it was handed in.
+  // The whole row leads to it.
+  .dt-dashboard-entry {
+    @include dt-card;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 16px;
+    text-decoration: none;
+    color: $dt-ink;
+    transition: background-color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 4%, #fff);
+      color: $dt-ink;
+      text-decoration: none;
+
+      .dt-dashboard-entry--title {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-dashboard-entry--thumb {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 54px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 12%, #fff);
+    border-radius: 8px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    i {
+      margin: 0;
+      font-size: 20px;
+      color: var(--dt-brand-text, #004a83);
+    }
+  }
+
+  .dt-dashboard-entry--text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .dt-dashboard-entry--title {
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-dashboard-entry--meta {
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: $dt-muted;
+  }
+
+  .dt-dashboard-entry--go {
+    display: inline-flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--dt-brand-text, #004a83);
+
+    i {
+      margin: 0;
+      font-size: 11px;
+    }
+
+    // On a phone the arrow says it; the words stay for a screen reader.
+    @media (max-width: $mobile-viewport-start) {
+      span {
+        @include element-invisible;
+      }
+
+      i {
+        color: #8a939d;
+      }
+    }
+  }
+
+  // Three numbers in one card, fine lines between. The number stands above its word.
+  .dt-dashboard-figures {
+    @include dt-card;
+    margin-bottom: 20px;
+  }
+
+  .dt-dashboard-figures--list {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    margin: 0;
+
+    // On a phone the support takes the first line over the full width, with its goal and
+    // bar; the other numbers share the line below.
+    @media (max-width: $mobile-viewport-start) {
+      display: flex;
+      flex-wrap: wrap;
+    }
+  }
+
+  .dt-dashboard-figure {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 14px 18px;
+    border-left: 1px solid $dt-card-separator;
+
+    &:first-child {
+      border-left: 0;
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      flex: 1 1 0;
+
+      &.-supports {
+        flex-basis: 100%;
+      }
+
+      &.-supports + & {
+        border-left: 0;
+      }
+
+      &:not(.-supports) {
+        border-top: 1px solid $dt-card-separator;
+      }
+    }
+
+    dt {
+      order: 2;
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.4;
+      font-weight: 400;
+      color: $dt-muted;
+      overflow-wrap: anywhere;
+    }
+
+    dd {
+      margin: 0;
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      padding: 12px;
+    }
+  }
+
+  .dt-dashboard-figure--number {
+    order: 1;
+    font-variant-numeric: tabular-nums;
+    color: $dt-muted;
+
+    strong {
+      font-size: 26px;
+      line-height: 1.15;
+      font-weight: 600;
+      color: $dt-ink;
+
+      @media (max-width: $mobile-viewport-start) {
+        font-size: 22px;
+      }
+    }
+
+    span {
+      font-size: 15px;
+      white-space: nowrap;
+    }
+  }
+
+  // How far the support has come, where the phase asks for a quorum: the bar of the
+  // support area of an entry.
+  .dt-dashboard-figure--goal {
+    order: 3;
+    margin-top: 10px;
+  }
+
+  .dt-dashboard-figure--bar {
+    display: block;
+    height: 6px;
+    overflow: hidden;
+    background: #e6e9ed;
+    border-radius: 999px;
+  }
+
+  .dt-dashboard-figure--fill {
+    display: block;
+    height: 100%;
+    background: var(--dt-brand, #004a83);
+    border-radius: 999px;
+
+    &.-started {
+      min-width: 6px;
+    }
+
+    @media (forced-colors: active) {
+      background: Highlight;
+    }
+  }
+
+  // The chart of the support. Its lines take the colour of the instance
+  // (App.ProposalProgressChartComponent reads the three values).
+  .proposals-dashboard-progress-chart {
+    --dt-chart-progress: var(--dt-brand, #004a83);
+    --dt-chart-success: #6b747e;
+    --dt-chart-goal: #5b6470;
+
+    margin-bottom: 20px;
+    padding: 18px 20px 16px;
+    // After a change of the span the page comes back to the chart, below the menu.
+    scroll-margin-top: calc(var(--dt-menu-height, 80px) + var(--dt-admin-bar-height, 0px) + 16px);
+
+    #proposal-graph {
+      position: relative;
+      height: 20rem;
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      padding: 16px 14px 14px;
+    }
+  }
+
+  .proposals-dashboard-progress-chart--head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .proposals-dashboard-progress-chart--title {
+    margin: 0 auto 0 0;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  // The switch of the views of a list (_resources_list.scss), here with words.
+  .proposals-dashboard-progress-chart--links {
+    cursor: default;
+
+    .resources-list--switch-view-option {
+      width: auto;
+      padding: 0 14px;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      color: inherit;
+
+      &:not(.-in-use):hover,
+      &:not(.-in-use):focus {
+        background: #f1f3f5;
+      }
+
+      &.-in-use {
+        color: #fff;
+      }
+
+      @media (max-width: $mobile-viewport-start) {
+        height: 44px;
+        padding: 0 12px;
+      }
+    }
+  }
+
+  // The heading of a list of the dashboard and the button that adds to it, in one line.
+  // On a phone the button follows over the full width.
+  .dt-dashboard-listhead {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 28px 0 14px;
+
+    .button {
+      margin: 0;
+    }
+
+    @media (max-width: $mobile-viewport-start) {
+      .button {
+        width: 100%;
+      }
+    }
+  }
+
+  .dt-dashboard-listhead--title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  // The dates of a poll: the name of the field is its label.
+  .poll-form-dates--row-title {
+    margin: 0;
+    cursor: pointer;
+  }
+
+  // The link that adds a question is as high as a finger needs.
+  .poll-form-add-question {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 

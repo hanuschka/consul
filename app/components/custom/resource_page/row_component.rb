@@ -8,10 +8,12 @@
 # label:  said before the word to who does not see the sign ("Telefon: 0821 …")
 # suffix: said after it ("an Maria Muster", ": Ihr Vorschlag", "öffnet in neuem Tab")
 # go:     :chevron or :external; false for no arrow
+# count:  how many there are behind the row (the notifications an author sent)
 class ResourcePage::RowComponent < ApplicationComponent
-  attr_reader :text, :icon, :url, :label, :suffix, :options
+  attr_reader :text, :icon, :url, :label, :suffix, :count, :options
 
-  def initialize(text:, icon:, url: nil, danger: false, go: :chevron, label: nil, suffix: nil, **options)
+  def initialize(text:, icon:, url: nil, danger: false, go: :chevron, label: nil, suffix: nil, count: nil,
+                 **options)
     @text = text
     @icon = icon
     @url = url
@@ -19,6 +21,7 @@ class ResourcePage::RowComponent < ApplicationComponent
     @go = go
     @label = label
     @suffix = suffix
+    @count = count
     @options = options
   end
 
@@ -46,6 +49,7 @@ class ResourcePage::RowComponent < ApplicationComponent
             (tag.span(suffix, class: "dt-sr") if suffix.present?)
           ].compact)
         end,
+        (tag.span(count, class: "dt-detail-row--count") unless count.nil?),
         go_icon
       ].compact)
     end

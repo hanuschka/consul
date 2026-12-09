@@ -96,12 +96,77 @@ de:
           one: "%{count} Stimmabgabe"
           other: "%{count} Stimmabgaben"
       dashboard:
-        default_welcome_text_html: Wollen Sie als Autor eines Vorschlages ein konkretes Meinungsbild zu einer Sachfrage einholen? Dann nutzen Sie hierfür die Abstimmungsfunktion. Sie können eine oder mehrere Abstimmungen initiieren.
+        default_welcome_text_html: Wollen Sie zu einer Sachfrage ein Meinungsbild einholen? Dann nutzen Sie die Abstimmungsfunktion. Sie können eine oder mehrere Abstimmungen anlegen.
+        back_to_entry: Zurück zum Beitrag
+        back_to_dashboard: Zurück zum Dashboard
+        back_to_notifications: Zurück zu den Benachrichtigungen
+        back_to_polls: Zurück zu den Abstimmungen
+        entry:
+          submitted: "Eingereicht am %{date}"
+          draft: Entwurf, noch nicht veröffentlicht
+          view: Beitrag ansehen
         show:
-          description: "Sie können Sich hier einen Überblick über die Unterstützung zu Ihrem Vorschlag verschaffen. Darüber hinaus stehen Ihnen mit der Benachrichtigungsfunktion sowie der Möglichkeit Abstimmungen zum Vorschlag zu initiieren, weitere Hilfsmittel zur Verfügung, um mit anderen BürgerInnen in Kontakt zu treten. Zusätzlich können Sie sich Material für Werbekampagnen herunterladen."
-          campaign_link: Material für Kampagne
-        campaign:
-          title: Material für eine Werbekampagne zu Ihrem Vorschlag
-        polls:
+          title: Dashboard zu Ihrem Beitrag
+          description: "Hier sehen Sie, wie viel Unterstützung Ihr Beitrag bekommt, und finden Werkzeuge, um mit Bürgerinnen und Bürgern in Kontakt zu treten."
+          campaign_link: Material für die Kampagne
+          tools: Werkzeuge
+          draft_notice: Ihr Beitrag ist noch ein Entwurf. Zahlen und Verlauf erscheinen hier, sobald er veröffentlicht ist.
+        figures:
+          title: Zahlen zu Ihrem Beitrag
+          supports: Unterstützungen
+          votes: Stimmabgaben
+          of: "von %{needed}"
+          goal_label: Unterstützungen bis zum Ziel
+          comments:
+            one: Kommentar
+            other: Kommentare
+          days_online:
+            one: Tag online
+            other: Tage online
+        chart:
+          title: Unterstützung im Verlauf
+          group_by: Zeitraum
+        notifications:
+          title: Benachrichtigungen
+          intro: Schreiben Sie allen, die Ihrem Beitrag folgen.
+          list_title: "Ihre Benachrichtigungen (%{count})"
+          empty_title: Noch keine Benachrichtigung gesendet
+          empty_text: Mit einer Benachrichtigung erreichen Sie alle, die Ihrem Beitrag folgen.
+          empty_closed: In dieser Phase können keine Benachrichtigungen gesendet werden.
+          delete: Löschen
+          updated: Benachrichtigung aktualisiert
+          deleted: Benachrichtigung gelöscht
+          not_deleted: Benachrichtigung nicht gelöscht
           new:
-            title: Abstimmungen erstellen
+            link: Neue Benachrichtigung
+            title: Neue Benachrichtigung
+          edit:
+            title: Benachrichtigung bearbeiten
+            submit: Änderungen speichern
+        campaign:
+          title: Material für die Kampagne
+          intro: Poster und E-Mail-Vorlage, um für Ihren Beitrag zu werben.
+          new_tab: ", öffnet in neuem Tab"
+          poster:
+            title: Poster
+            text: Ein Poster zu Ihrem Beitrag zum Ausdrucken und Aufhängen.
+            button: Poster herunterladen (PDF)
+          mail:
+            title: E-Mail-Vorlage
+            text: "Wir senden die Vorlage an %{address}. Von dort leiten Sie sie an Bekannte weiter."
+            button: E-Mail-Vorlage an mich senden
+        polls:
+          title: Abstimmungen
+          list_title: "Ihre Abstimmungen (%{count})"
+          empty_title: Noch keine Abstimmung
+          empty_text: Mit einer Abstimmung holen Sie ein Meinungsbild zu einer Sachfrage ein.
+          period: "%{from} bis %{to}"
+          results_public: Ergebnisse für alle sichtbar
+          results: Ergebnisse ansehen
+          delete: Löschen
+          new:
+            title: Abstimmung erstellen
+          edit:
+            title: Abstimmung bearbeiten
+          form:
+            choose_date: Bitte wählen

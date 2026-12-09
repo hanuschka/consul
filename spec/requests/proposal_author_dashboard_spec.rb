@@ -175,6 +175,18 @@ describe "The dashboard of the author of a proposal", type: :request do
       end
     end
 
+    it "names both forms in the browser tab" do
+      sent = notification
+
+      { new_proposal_notification_path(proposal_id: proposal.id) => "new",
+        edit_proposal_notification_path(sent) => "edit" }.each do |path, key|
+        get path
+
+        title = Nokogiri::HTML(response.body).at("head title").text
+        expect(title).to start_with I18n.t("custom.proposals.dashboard.notifications.#{key}.title")
+      end
+    end
+
     it "lets the author correct a notification right after sending it" do
       sent = notification(created_at: 1.hour.ago)
 

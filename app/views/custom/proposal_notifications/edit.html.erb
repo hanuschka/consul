@@ -1,4 +1,6 @@
 <% if Setting.new_design_enabled? %>
+  <%# The page names itself in the browser tab (axe document-title). %>
+  <% provide :title, t("custom.proposals.dashboard.notifications.edit.title") %>
   <main class="dt-detail proposal-dashboard">
     <div class="flex-layout">
       <div class="main-column">

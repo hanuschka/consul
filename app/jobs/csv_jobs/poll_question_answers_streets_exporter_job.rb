@@ -6,13 +6,8 @@ class CsvJobs::PollQuestionAnswersStreetsExporterJob < ApplicationJob
     @poll_question = Poll::Question.find(question_id)
 
     file_name = "poll_question_#{question_id}_answers_streets_#{Time.zone.now.strftime("%Y-%m-%d-%H-%M")}.csv"
-    file_path = "tmp/#{file_name}"
+    csv = CsvServices::PollQuestionAnswersStreetsExporter.call(@poll_question)
 
-    File.write(
-      Rails.root.join(file_path),
-      CsvServices::PollQuestionAnswersStreetsExporter.call(@poll_question)
-    )
-
-    Mailer.file_ready(@exporting_user, file_name, file_path).deliver_later
+    Mailer.file_ready(@exporting_user, file_name, csv).deliver_now
   end
 end

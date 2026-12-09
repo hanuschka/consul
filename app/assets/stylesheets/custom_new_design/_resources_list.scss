@@ -104,11 +104,35 @@
       }
     }
 
+    // The search form sits in a wrapper with role="search". The wrapper is the
+    // flex item, so it has to carry the width; otherwise the form shrinks to
+    // the browser's default width of a text input.
+    > [role="search"] {
+      flex-grow: 1;
+      width: 100%;
+      max-width: 420px;
+      margin-right: 20px;
+
+      .text-search-form {
+        max-width: none;
+        margin-right: 0;
+      }
+
+      // Below this width the sort dropdown needs the room next to the field.
+      @media (max-width: 970px) {
+        max-width: 330px;
+      }
+    }
+
     @media(max-width: $small-tablet-viewport-start) {
       flex-direction: column;
       align-items: center;
 
       .search-form-header {
+        margin-right: 0;
+      }
+
+      > [role="search"] {
         margin-right: 0;
       }
     }
@@ -205,6 +229,13 @@
   .resources-list--not-items-message {
     width: 100%;
     margin-top: 20px;
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+    line-height: 1.4;
+
+    @media (min-width: 40em) {
+      font-size: 1.1875rem;
+    }
   }
 
   @media (max-width: $mobile-viewport-start) {

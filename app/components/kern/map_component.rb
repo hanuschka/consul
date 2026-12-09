@@ -87,9 +87,10 @@ class Kern::MapComponent < ApplicationComponent
       if @feature_collection.present?
         @feature_collection.is_a?(String) ? @feature_collection : @feature_collection.to_json
       elsif @resources.present?
+        # Enriched like the public map (resource type, id, colour, icon), so a
+        # click on a feature can open its popup.
         items = MapLocation.where(mappable: @resources).flat_map do |ml|
-          parsed = ml.features.is_a?(String) ? JSON.parse(ml.features) : ml.features
-          parsed&.dig("features") || []
+          ml.features_json_data&.dig("features") || []
         end
 
         { type: "FeatureCollection", features: items }.to_json
@@ -129,7 +130,7 @@ class Kern::MapComponent < ApplicationComponent
                    MapLayer.default
                end
 
-      serialized = layers.filter_map { |layer| serialize_layer(layer) }
+      serialized = layers.to_a.sort_by(&:id).filter_map { |layer| serialize_layer(layer) }
 
       (masterportal_wms_layer_injection + serialized).to_json
     end

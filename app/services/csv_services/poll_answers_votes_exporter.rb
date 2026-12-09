@@ -7,8 +7,17 @@ module CsvServices
     end
 
     def call
+      root_questions = @poll.questions.root_questions.where(contextualize_by_poll_question_id: nil).order(given_order: :asc, id: :asc).to_a
+      question_ids = root_questions.flat_map { |question| [question.id, *question.nested_questions.map(&:id)] }
+      @vote_totals = ::Polls::AnswerVoteTotals.call(question_ids)
+      @respondents = Poll::Answer.where(question_id: question_ids).group(:question_id).distinct.count(:author_id)
+      @voters_count = @poll.voters.count
+
       CSV.generate(headers: false, col_sep: ";", force_quotes: true, encoding: "UTF-8") do |csv|
-        @poll.questions.root_questions.where(contextualize_by_poll_question_id: nil).order(given_order: :asc, id: :asc).each do |root_question|
+        csv << ["Teilnehmende insgesamt", @voters_count]
+        csv << []
+
+        root_questions.each do |root_question|
           csv << question_headers(root_question)
 
           root_question.question_answers.each do |question_answer|
@@ -38,7 +47,7 @@ module CsvServices
 
       def question_headers(question)
         headers = []
-        headers.push(question_title(question))
+        headers.push("#{question_title(question)} (Antwortende: #{@respondents.fetch(question.id, 0)})")
 
         if question.question_answers.any?
           headers.push("Stimmenanzahl")
@@ -56,10 +65,11 @@ module CsvServices
         question = question_answer.question
         row = []
         row.push question_answer.title
-        row.push question_answer.total_votes
+        votes = @vote_totals.votes_for(question_answer)
+        row.push votes
         row.push number_to_percentage(
-                   question_answer.total_votes_percentage,
-                   precision: 2,
+                   participants_percentage(votes),
+                   precision: 1,
                    strip_insignificant_zeros: true,
                    separator: ",",
                    format: "%n%"
@@ -72,6 +82,12 @@ module CsvServices
         end
 
         row
+      end
+
+      def participants_percentage(votes)
+        return 0 if @voters_count.zero?
+
+        (votes.to_f / @voters_count * 100).round(1)
       end
 
       def weighted?(question)

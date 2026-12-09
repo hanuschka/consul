@@ -364,6 +364,9 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
                              image: { attachment_attachment: :blob })
         )
         @similar_contributions_counts = ::SimilarContributions::StoredCounts.call(@investments)
+        if @budget.heading && policy([:adm, :projekts, @budget]).resolve_tie?
+          @budget_tie = ::Budget::Result.new(@budget, @budget.heading).pending_tie
+        end
 
         boolean_filter_options = [[true, t("shared.true")], [false, t("shared.false")]]
 
@@ -722,7 +725,7 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def projekt_point_of_interest_categories
     authorize_phase(:update?)
-    @categories = @projekt_phase.projekt_point_of_interest_categories.manual.ordered
+    @categories = @projekt_phase.projekt_point_of_interest_categories.manual.ordered.with_attached_icon_image
     @masterportal_collections = @projekt_phase.masterportal_collections.ordered
     enqueue_collection_taxonomy_sync
 
@@ -748,11 +751,14 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def projekt_point_of_interest_pins
     authorize_phase(:update?)
+    @origin = params[:origin].presence_in(%w[staff citizen])
     base_scope = @projekt_phase.projekt_point_of_interest_pins.ordered
+    base_scope = base_scope.public_send("#{@origin}_created") if @origin
 
     respond_to do |format|
       format.html do
-        @pagy, @pins = pagy(base_scope)
+        @pagy, @pins = pagy(base_scope.includes(:translations, :author, :map_location,
+                                                :projekt_point_of_interest_category))
 
         @breadcrumbs = [
           { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
@@ -761,7 +767,9 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
         ]
       end
       format.geojson do
-        send_data GeoServices::MappablesGeojsonExporter.call(base_scope.preload(:masterportal_pin)),
+        send_data GeoServices::MappablesGeojsonExporter.call(
+                    base_scope.preload(:masterportal_pin, :projekt_point_of_interest_category, :translations)
+                  ),
                   filename: "projekt_point_of_interest_pins-#{@projekt_phase.id}-#{Time.zone.today}.geojson",
                   type: "application/geo+json"
       end

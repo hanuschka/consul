@@ -11,4 +11,5 @@ de:
           ideas: "Zum Ideenmanagement"
           municipal_plans: "Zur Vorhabenliste"
           feature: "Zum %{feature}"
+          view_feature: "%{feature} ansehen"
           default: "Zur Webseite"

@@ -43,8 +43,7 @@ module ModerateActions
       ## @resources.where(id: resource_ids).each(&:ignore_flag)
       @resources.select { |r| can?(:ignore_flag, r) }.each(&:ignore_flag)
     elsif params[:block_authors].present?
-      author_ids = @resources.pluck(author_id)
-      User.where(id: author_ids).each { |user| block_user user }
+      block_authors
     end
 
     redirect_with_query_params_to(action: :index)
@@ -61,6 +60,14 @@ module ModerateActions
     def hide_resource(resource)
       resource.hide
       Activity.log(current_user, :hide, resource)
+    end
+
+    def block_authors
+      authorize! :block, User
+
+      authors = User.where(id: @resources.pluck(author_id))
+
+      authors.select { |author| can?(:block, author) }.each { |author| block_user author }
     end
 
     def block_user(user)

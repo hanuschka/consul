@@ -1,4 +1,8 @@
 class IndividualGroupValue < ApplicationRecord
+  translates :name, touch: true
+  include Globalizable
+  include MachineTranslatable
+
   belongs_to :individual_group
   has_many :user_individual_group_values, dependent: :destroy
   has_many :users, through: :user_individual_group_values
@@ -12,15 +16,38 @@ class IndividualGroupValue < ApplicationRecord
 
   around_save :update_user_assignments
 
-  def add_from_csv(file_path)
-    return unless File.exist?(file_path)
+  def self.normalize_email(email)
+    return if email.blank?
 
-    CSV.foreach(file_path, headers: true, encoding: "bom|utf-8") do |row|
-      apply_email(row["email"])
+    email.strip.downcase.gsub(/[[:space:]\u200B\uFEFF]/, "")
+  end
+
+  def self.valid_email_address(value)
+    email = normalize_email(value).to_s
+
+    email.match?(URI::MailTo::EMAIL_REGEXP) ? email : nil
+  end
+
+  def add_from_csv(file_path)
+    emails = IndividualGroupValues::CsvEmails.call(file_path).emails
+    return 0 if emails.empty?
+
+    registered_emails_by_user_id = User.where(email: emails).pluck(:id, :email).to_h
+    registered_emails = registered_emails_by_user_id.values
+    pending_emails = emails - registered_emails
+
+    transaction do
+      if registered_emails_by_user_id.any?
+        UserIndividualGroupValue.insert_all(
+          registered_emails_by_user_id.keys.map { { user_id: it, individual_group_value_id: id } }
+        )
+      end
+
+      self.auto_join_emails = (auto_join_emails.compact_blank - registered_emails) | pending_emails
+      save!
     end
 
-    auto_join_emails.reject!(&:blank?)
-    save!
+    emails.size
   end
 
   def add_email(email)
@@ -40,14 +67,14 @@ class IndividualGroupValue < ApplicationRecord
   end
 
   def stored_email?(email)
-    email = normalize_email(email)
+    email = self.class.normalize_email(email)
     return false if email.blank?
 
     auto_join_emails.include?(email) || users.exists?(["LOWER(users.email) = ?", email])
   end
 
   def remove_auto_join_email(email)
-    email = normalize_email(email)
+    email = self.class.normalize_email(email)
     return if email.blank?
     return unless auto_join_emails.include?(email)
 
@@ -58,7 +85,7 @@ class IndividualGroupValue < ApplicationRecord
   private
 
     def apply_email(email)
-      email = normalize_email(email)
+      email = self.class.valid_email_address(email)
       return false if email.blank?
 
       user = User.find_by(email: email)
@@ -80,11 +107,5 @@ class IndividualGroupValue < ApplicationRecord
       end
 
       yield
-    end
-
-    def normalize_email(email)
-      return if email.blank?
-
-      email.strip.downcase.gsub(/[[:space:]\u200B\uFEFF]/, '')
     end
 end

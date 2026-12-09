@@ -37,6 +37,7 @@ describe "The newsfeed of a phase", type: :request do
       field = box.find(".iframe-explainer.iframe-consent.js-dt-newsfeed-consent")
 
       expect(field).to have_css(".iframe-consent-title", exact_text: consent_text(:title, host: "rss.app"))
+      expect(field).not_to have_css(".iframe-consent-icon, .fa-globe")
       expect(field).to have_css(".iframe-explainer-text", text: consent_text(:text, host: "rss.app"))
       expect(field).to have_css(".iframe-explainer-text a[href='/privacy']", exact_text: consent_text(:privacy_link))
       expect(field).to have_css("button[type=button].js-dt-newsfeed-load", exact_text: consent_text(:consent_button))

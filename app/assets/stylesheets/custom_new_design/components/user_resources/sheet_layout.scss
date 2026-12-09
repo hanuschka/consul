@@ -2311,16 +2311,6 @@ body.custom-new-design main.user-resources-form.-sheet.-sheet {
   }
 }
 
-// Inside the AI flow the form already sits in the card of the flow: one frame
-// is enough, the sheet drops its own.
-body.custom-new-design main.user-resources-form.-sheet.-embbeded-in-ai-flow form .main-column:has(> .translatable-fields) {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-}
-
 // --- Video ---------------------------------------------------------------
 // The frame of "Dokumente" with the link entered right inside it. Once added,
 // the link stands there as a chip like a document does, and "Video ansehen"

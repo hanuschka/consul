@@ -4,6 +4,11 @@ class UserResources::FormComponent < ApplicationComponent
 
   delegate :suggest_data, :current_user, :projekt_phase_feature?, to: :helpers
 
+  # The AI flow sets a note above the fields and its own buttons in place of the submit
+  # button. Its head is the block of the component and stands above both columns.
+  renders_one :lead
+  renders_one :actions
+
   attr_reader :resource
 
   # The day the preview tile names below the author: the day the entry came in, today
@@ -24,6 +29,24 @@ class UserResources::FormComponent < ApplicationComponent
 
   def editing?
     @editing
+  end
+
+  # The AI flow hands the form a draft that is stored already and still has to pass what
+  # a new entry has to pass: the consent, and what the phase asks for.
+  def creating?
+    resource.new_record? || @embbeded_in_ai_flow
+  end
+
+  # The AI flow of the old look shows the form inside its own card: without the side
+  # column, and the check before sending is left to the server.
+  def compact?
+    @embbeded_in_ai_flow && !Setting.new_design_enabled?
+  end
+
+  def ai_flow_class
+    return "" unless @embbeded_in_ai_flow
+
+    compact? ? " -embbeded-in-ai-flow" : " dt-ai-flow"
   end
 
   # The sentences that speak of sending in have a twin that speaks of saving.
@@ -287,7 +310,7 @@ class UserResources::FormComponent < ApplicationComponent
 
   # The controller of reports takes no one to post for.
   def show_on_behalf_of?
-    show_sidebar? && !resource.is_a?(DeficiencyReport) &&
+    !@embbeded_in_ai_flow && !resource.is_a?(DeficiencyReport) &&
       helpers.allowed_to_post_on_behalf_of?(current_user, resource)
   end
 
@@ -390,7 +413,7 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   def show_sidebar?
-    !@embbeded_in_ai_flow
+    !compact?
   end
 
   def show_back_button?
@@ -422,13 +445,13 @@ class UserResources::FormComponent < ApplicationComponent
   def required_fields
     fields = [:title]
     fields << :description if description_required?
-    return fields unless resource.new_record?
+    return fields unless creating?
 
     fields << :labels if show_labels_selector? && resource_answers?(:labels_available?)
     fields << :sentiment if show_sentiments_selector? && resource_answers?(:sentiment_required?)
     fields << :category if category_required?
     fields << :map if map_required?
-    fields << :terms unless @embbeded_in_ai_flow
+    fields << :terms
     fields
   end
 

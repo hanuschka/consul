@@ -9,16 +9,16 @@
         layout_class: "-block"
       ) do %>
         <button
-          class="button expanded new-resource-button ai-flow-button"
+          class="<%= ai_flow_button_classes %>"
           disabled
         >
-          <%= t("ai_proposal_flow.entry_button") %>
+          <%= ai_flow_button_label %>
         </button>
       <% end %>
     </div>
   <% else %>
-    <%= link_to t("ai_proposal_flow.entry_button"), ai_flow_link_path,
-          class: "button expanded new-resource-button ai-flow-button",
+    <%= link_to ai_flow_button_label, ai_flow_link_path,
+          class: ai_flow_button_classes,
           data: { turbolinks: false } %>
   <% end %>
 <% end %>

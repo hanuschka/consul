@@ -5,8 +5,9 @@
 // (ResourcePage::CardComponent); on a phone the rows follow the chart.
 //
 // The pages of a working group (main.dt-community, pages/communities.scss) share the head,
-// the row of the entry and the heading of a list.
-body.custom-new-design main:is(.proposal-dashboard, .dt-community) {
+// the row of the entry and the heading of a list. The steps of the AI flow (main.dt-ai-flow,
+// pages/ai_flow.scss) share the head and the row of the entry.
+body.custom-new-design main:is(.proposal-dashboard, .dt-community, .dt-ai-flow) {
   .dt-dashboard-head {
     margin-bottom: 20px;
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_08_174217) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -86,7 +86,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.tsvector "tsv"
     t.string "alt_text", default: ""
     t.bigint "projekt_id"
+    t.text "search_text"
     t.index ["projekt_id"], name: "index_admin_assets_on_projekt_id"
+    t.index ["search_text"], name: "index_admin_assets_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["type"], name: "index_admin_assets_on_type"
   end
 
@@ -104,7 +106,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id"
+    t.text "search_text"
     t.index ["projekt_id"], name: "index_admin_images_on_projekt_id"
+    t.index ["search_text"], name: "index_admin_images_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_admin_images_on_tsv", using: :gin
     t.index ["user_id"], name: "index_admin_images_on_user_id"
   end
@@ -520,6 +524,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.boolean "selection_email_deferred", default: false, null: false
     t.string "external_source"
     t.string "external_id"
+    t.text "search_text"
     t.index ["administrator_id"], name: "index_budget_investments_on_administrator_id"
     t.index ["author_id"], name: "index_budget_investments_on_author_id"
     t.index ["budget_id", "external_source", "external_id"], name: "index_budget_investments_on_budget_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
@@ -530,6 +535,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["heading_id"], name: "index_budget_investments_on_heading_id"
     t.index ["incompatible"], name: "index_budget_investments_on_incompatible"
     t.index ["masterportal_pin_id"], name: "index_budget_investments_on_masterportal_pin_id"
+    t.index ["search_text"], name: "index_budget_investments_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["selected"], name: "index_budget_investments_on_selected"
     t.index ["sentiment_id"], name: "index_budget_investments_on_sentiment_id"
     t.index ["tsv"], name: "index_budget_investments_on_tsv", using: :gin
@@ -1052,6 +1058,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.bigint "deficiency_report_intake_channel_id"
     t.bigint "deficiency_report_subcategory_id"
     t.bigint "recorded_by_id"
+    t.text "search_text"
     t.index ["cached_anonymous_votes_total"], name: "index_deficiency_reports_on_cached_anonymous_votes_total"
     t.index ["cached_votes_down"], name: "index_deficiency_reports_on_cached_votes_down"
     t.index ["cached_votes_score"], name: "index_deficiency_reports_on_cached_votes_score"
@@ -1061,6 +1068,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["deficiency_report_intake_channel_id"], name: "index_deficiency_reports_on_intake_channel_id"
     t.index ["deficiency_report_officer_id"], name: "index_deficiency_reports_on_deficiency_report_officer_id"
     t.index ["deficiency_report_status_id"], name: "index_deficiency_reports_on_deficiency_report_status_id"
+    t.index ["search_text"], name: "index_deficiency_reports_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["deficiency_report_subcategory_id"], name: "index_deficiency_reports_on_subcategory_id"
     t.index ["hidden_at"], name: "index_deficiency_reports_on_hidden_at"
     t.index ["hot_score"], name: "index_deficiency_reports_on_hot_score"
@@ -1366,9 +1374,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.integer "timeframe", default: 50, null: false
     t.bigint "idea_officer_id"
     t.datetime "admin_accepted_at"
+    t.text "search_text"
     t.index ["author_id"], name: "index_ideas_on_author_id"
     t.index ["idea_category_id"], name: "index_ideas_on_idea_category_id"
     t.index ["idea_officer_id"], name: "index_ideas_on_idea_officer_id"
+    t.index ["search_text"], name: "index_ideas_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_ideas_on_tsv", using: :gin
   end
 
@@ -1598,6 +1608,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.tsvector "tsv"
     t.bigint "projekt_id"
     t.bigint "projekt_phase_id"
+    t.text "search_text"
     t.index ["allegations_end_date"], name: "index_legislation_processes_on_allegations_end_date"
     t.index ["allegations_start_date"], name: "index_legislation_processes_on_allegations_start_date"
     t.index ["debate_end_date"], name: "index_legislation_processes_on_debate_end_date"
@@ -1610,6 +1621,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["projekt_id"], name: "index_legislation_processes_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_legislation_processes_on_projekt_phase_id"
     t.index ["result_publication_date"], name: "index_legislation_processes_on_result_publication_date"
+    t.index ["search_text"], name: "index_legislation_processes_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["start_date"], name: "index_legislation_processes_on_start_date"
   end
 
@@ -1641,8 +1653,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.integer "cached_votes_down", default: 0
     t.boolean "selected"
     t.integer "cached_votes_score", default: 0
+    t.text "search_text"
     t.index ["cached_votes_score"], name: "index_legislation_proposals_on_cached_votes_score"
     t.index ["legislation_process_id"], name: "index_legislation_proposals_on_legislation_process_id"
+    t.index ["search_text"], name: "index_legislation_proposals_on_search_text", opclass: :gin_trgm_ops, using: :gin
   end
 
   create_table "legislation_question_option_translations", id: :serial, force: :cascade do |t|
@@ -2068,11 +2082,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.string "legacy_id"
     t.boolean "city_wide", default: false, null: false
     t.bigint "procedure_step_id"
+    t.text "search_text"
     t.index ["given_order"], name: "index_municipal_plans_on_given_order"
     t.index ["legacy_id"], name: "index_municipal_plans_on_legacy_id", unique: true
     t.index ["procedure_step_id"], name: "index_municipal_plans_on_procedure_step_id"
     t.index ["released_plan_id"], name: "index_municipal_plans_on_released_plan_id"
     t.index ["responsible_type", "responsible_id"], name: "index_municipal_plans_on_responsible"
+    t.index ["search_text"], name: "index_municipal_plans_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["status"], name: "index_municipal_plans_on_status"
     t.index ["tsv"], name: "index_municipal_plans_on_tsv", using: :gin
   end
@@ -2207,9 +2223,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.date "expires_on"
     t.datetime "deactivated_at"
     t.string "location_type", default: "on_site", null: false
+    t.text "search_text"
+    t.tsvector "tsv"
     t.index ["author_id"], name: "index_offers_on_author_id"
     t.index ["provider_id"], name: "index_offers_on_provider_id"
     t.index ["review_status"], name: "index_offers_on_review_status"
+    t.index ["search_text"], name: "index_offers_on_search_text", opclass: :gin_trgm_ops, using: :gin
+    t.index ["tsv"], name: "index_offers_on_tsv", using: :gin
   end
 
   create_table "officing_manager_assignments", force: :cascade do |t|
@@ -2449,6 +2469,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.boolean "randomize_answers", default: false, null: false
     t.boolean "randomize_position", default: false, null: false
     t.boolean "answers_in_columns", default: false, null: false
+    t.text "search_text"
     t.index ["author_id"], name: "index_poll_questions_on_author_id"
     t.index ["context_id"], name: "index_poll_questions_on_context_id"
     t.index ["contexted_clone_of_poll_question_id"], name: "index_poll_questions_on_contexted_clone_of_poll_question_id"
@@ -2457,6 +2478,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["parent_question_id"], name: "index_poll_questions_on_parent_question_id"
     t.index ["poll_id"], name: "index_poll_questions_on_poll_id"
     t.index ["proposal_id"], name: "index_poll_questions_on_proposal_id"
+    t.index ["search_text"], name: "index_poll_questions_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_poll_questions_on_tsv", using: :gin
   end
 
@@ -2561,11 +2583,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.string "ai_stats_refresh_status"
     t.datetime "ai_stats_refreshed_at"
     t.boolean "live", default: true, null: false
+    t.text "search_text"
     t.index ["budget_id"], name: "index_polls_on_budget_id", unique: true
     t.index ["geozone_restricted"], name: "index_polls_on_geozone_restricted"
     t.index ["projekt_id"], name: "index_polls_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_polls_on_projekt_phase_id"
     t.index ["related_type", "related_id"], name: "index_polls_on_related_type_and_related_id"
+    t.index ["search_text"], name: "index_polls_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["starts_at", "ends_at"], name: "index_polls_on_starts_at_and_ends_at"
   end
 
@@ -3121,6 +3145,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.datetime "whatsapp_broadcast_sent_at"
     t.string "whatsapp_broadcast_slug"
     t.integer "imported_content_block_template_ids", default: [], null: false, array: true
+    t.text "search_text"
     t.index ["activated"], name: "index_projekts_on_activated"
     t.index ["copied_from_projekt_id"], name: "index_projekts_on_copied_from_projekt_id"
     t.index ["imported_by_ai"], name: "index_projekts_on_imported_by_ai"
@@ -3129,6 +3154,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["on_dt_global_overview"], name: "index_projekts_on_on_dt_global_overview"
     t.index ["parent_id"], name: "index_projekts_on_parent_id"
     t.index ["published_at"], name: "index_projekts_on_published_at"
+    t.index ["search_text"], name: "index_projekts_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["show_in_homepage"], name: "index_projekts_on_show_in_homepage"
     t.index ["show_in_individual_list"], name: "index_projekts_on_show_in_individual_list"
     t.index ["show_in_navigation"], name: "index_projekts_on_show_in_navigation"
@@ -3211,6 +3237,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.jsonb "similar_contributions_matches"
     t.string "external_source"
     t.string "external_id"
+    t.text "search_text"
     t.index ["author_id", "hidden_at"], name: "index_proposals_on_author_id_and_hidden_at"
     t.index ["author_id"], name: "index_proposals_on_author_id"
     t.index ["cached_votes_down"], name: "index_proposals_on_cached_votes_down"
@@ -3225,6 +3252,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_153510) do
     t.index ["projekt_id"], name: "index_proposals_on_projekt_id"
     t.index ["projekt_phase_id", "external_source", "external_id"], name: "index_proposals_on_phase_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["projekt_phase_id"], name: "index_proposals_on_projekt_phase_id"
+    t.index ["search_text"], name: "index_proposals_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["selected"], name: "index_proposals_on_selected"
     t.index ["sentiment_id"], name: "index_proposals_on_sentiment_id"
     t.index ["tsv"], name: "index_proposals_on_tsv", using: :gin

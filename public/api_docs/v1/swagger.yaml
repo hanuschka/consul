@@ -13412,7 +13412,9 @@ paths:
       - name: search
         in: query
         required: false
-        description: Full-text search in title, description and tags
+        description: Every word must match the id, title, description, official answer,
+          tags, author name or "on behalf of" name — as a whole word, a word start,
+          a word part of 3+ characters or, from 4 characters, with a small typo
         schema:
           type: string
       - name: order

@@ -30,6 +30,15 @@ describe Projekts::CopyJob do
       expect(copy.copy_status).to eq "completed"
     end
 
+    it "completes even when reindexing the copy fails" do
+      copy = Projekts::DispatchCopy.call(source: source, user: admin).projekt
+      allow(Projekt).to receive(:reindex_search).and_raise(ActiveRecord::StatementTimeout)
+
+      Projekts::CopyJob.perform_now(source.id, copy.id)
+
+      expect(copy.reload.copy_status).to eq "completed"
+    end
+
     it "stays out of public view until it is activated" do
       source.update!(activated: true, show_in_navigation: true, show_in_overview_page: true,
                      show_in_homepage: true)

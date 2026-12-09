@@ -1,0 +1,7 @@
+<%# A file field without the browser's own widget: the button opens the file dialog and the form is sent as soon as a file is chosen. The label stays for assistive technology. %>
+<%= label_tag field_id, label, class: "kern-label kern-sr-only" %>
+<%= file_field_tag :file, id: field_id, accept: accept, required: true, hidden: true,
+      onchange: "if (this.files.length) this.form.requestSubmit();" %>
+<%= kern_button type: :button, text: text, icon: "upload", style: :secondary,
+      onclick: "document.getElementById('#{field_id}').click();",
+      data: local_assigns.fetch(:data, {}) %>

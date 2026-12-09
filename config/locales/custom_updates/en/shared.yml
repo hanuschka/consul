@@ -206,6 +206,11 @@ en:
         download_all_odt: "Download All Questions as ODT"
         retention_hint: "Download answers for offline access or archiving."
         no_resources: "No proposals found to analyze."
+        mitmachbox:
+          subtitle: "Ask your own questions about the responses to this survey and get a summarised evaluation."
+          placeholder: "Enter your question about the responses …"
+          processing_message: "I am checking the survey's figures and will answer shortly."
+        mitmachbox_no_data: "No responses for this phase yet."
         error: "An error occurred while generating the answer. Please try again."
         status_failed: "Failed"
         actions: "Actions"
@@ -246,11 +251,12 @@ en:
         resource_id: ID
         resource_title: Title
         resource_url: URL
-        pdf_title_topic: Topic Clustering Export
-        pdf_title_semantic: Semantic Clustering Export
+        pdf_title_topic: Topic clustering export
+        pdf_title_semantic: Semantic clustering export
         pdf_projekt: Project
         pdf_phase: Phase
         pdf_exported: Exported
+        pdf_page_number: Page <page> of <total>
       user_segments:
         title: User Segments
         men: Men

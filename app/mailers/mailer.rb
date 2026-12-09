@@ -249,18 +249,26 @@ class Mailer < ApplicationMailer
     @newsletter = newsletter
     @email_to = recipient_email
 
-    user = User.find_by(email: @email_to)
+    unregistered_newsletter_subscriber = UnregisteredNewsletterSubscriber.confirmed.find_by(email: @email_to)
 
-    if user.present?
-      manage_subscriptions_token(user)
+    if unregistered_newsletter_subscriber.present?
+      offer_unsubscribe_without_account(unregistered_newsletter_subscriber)
+    else
+      user = User.find_by(email: @email_to)
+
+      if user.present?
+        manage_subscriptions_token(user)
+      end
     end
 
     if Setting["advanced_newsletter"].present?
       mail(to: @email_to, from: @newsletter.from, subject: @newsletter.subject) do |f|
+        f.text { render("mailer/newsletter", layout: false) }
         f.html { render(layout: "newsletter_mail") }
       end
     else
       mail(to: @email_to, from: @newsletter.from, subject: @newsletter.subject) do |f|
+        f.text { render("mailer/newsletter", layout: false) }
         f.html { render("mailer/newsletter_simple", layout: "mailer") }
       end
     end
@@ -377,14 +385,13 @@ class Mailer < ApplicationMailer
     end
   end
 
-  def file_ready(user, file_name, file_path)
+  def file_ready(user, file_name, file_content)
     @email_to = user.email
     @user = user
     @file_name = file_name
-    @file_path = Rails.root.join(file_path)
 
     with_user(@user) do
-      attachments[@file_name] = File.read(@file_path)
+      attachments[@file_name] = file_content
       mail_with_custom_template(nil, {
         "username" => @user.username,
         "recipient_greeting" => @user.recipient_greeting,
@@ -566,5 +573,19 @@ class Mailer < ApplicationMailer
     def manage_subscriptions_token(user)
       user.add_subscriptions_token
       @subscriptions_token = user.subscriptions_token
+    end
+
+    def offer_unsubscribe_without_account(unregistered_newsletter_subscriber)
+      if unregistered_newsletter_subscriber.unsubscribe_token.blank?
+        unregistered_newsletter_subscriber.regenerate_unsubscribe_token
+      end
+
+      @unregistered_newletter_unsubscribe_token = unregistered_newsletter_subscriber.unsubscribe_token
+      one_click_unsubscribe_url = unregistered_newsletter_subscribers_unsubscribe_url(
+        unsubscribe_token: @unregistered_newletter_unsubscribe_token
+      )
+
+      headers["List-Unsubscribe"] = "<#{one_click_unsubscribe_url}>"
+      headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
     end
 end

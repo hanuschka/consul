@@ -711,9 +711,9 @@ export default class LeafletAdapter extends BaseAdapter {
   }
 
   markerIconHtml(color, iconName, title) {
-    color = color || getBrandColor()
-    iconName = iconName || "circle"
-    title = title || "Kartenmarkierung"
+    color = MapPopup.cssColor(color) || getBrandColor()
+    iconName = MapPopup.iconName(iconName)
+    title = MapPopup.escapeAttribute(title || "Kartenmarkierung")
 
     return `<div class="map-icon icon-${iconName}" role="img" aria-label="${title}" title="${title}" style="background-color: ${color}"></div>`
   }
@@ -740,6 +740,7 @@ export default class LeafletAdapter extends BaseAdapter {
   masterportalDotIcon(color) {
     const L = window.L
     const title = "Masterportal-Pin"
+    const safeColor = MapPopup.cssColor(color) || getBrandColor()
     const size = 20
     const half = size / 2
 
@@ -748,7 +749,7 @@ export default class LeafletAdapter extends BaseAdapter {
       iconSize: [size, size],
       iconAnchor: [half, half],
       popupAnchor: [0, -half],
-      html: `<span role="img" aria-label="${title}" title="${title}" style="background-color: ${color}"></span>`
+      html: `<span role="img" aria-label="${title}" title="${title}" style="background-color: ${safeColor}"></span>`
     })
   }
 

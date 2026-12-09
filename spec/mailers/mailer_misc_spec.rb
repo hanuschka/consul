@@ -44,15 +44,7 @@ describe Mailer do
   end
 
   describe "#file_ready" do
-    let(:file) do
-      Tempfile.new(["export", ".csv"]).tap do |tempfile|
-        tempfile.write("name;ort\nAnna;Muenchen\n")
-        tempfile.close
-      end
-    end
-    let(:email) { Mailer.file_ready(user, "export.csv", file.path) }
-
-    after { file.unlink }
+    let(:email) { Mailer.file_ready(user, "export.csv", "name;ort\nAnna;Muenchen\n") }
 
     it "goes to the user with the default subject" do
       expect(email.to).to eq [user.email]

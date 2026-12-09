@@ -96,12 +96,18 @@ class ProposalsController < ApplicationController
                   saver: { interlace: "JPEG", quality: 80 }
                 ) if @proposal.image&.attachment&.attached?
 
+    still_frame = @proposal.cover_video&.still_frame(
+      resize_to_fill: MapLocation::MAP_POPUP_STANDARD_IMAGE_SIZE, format: "jpeg"
+    ) if image_url.nil?
+    image_url = url_for(still_frame) if still_frame
+
     data = {
       resource_type: "proposal",
       id: @proposal.id,
       title: @proposal.title,
       projekt_phase_id: @proposal.projekt_phase_id,
       image_url: image_url,
+      cover_video: still_frame.present?,
       image_ai_label_html: helpers.ai_image_label_html(@proposal.image),
       image_credit_html: helpers.image_credit_html(@proposal.image),
       labels: @proposal.projekt_labels.map { |pl| pl.attributes.slice("name", "icon") },

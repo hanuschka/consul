@@ -186,6 +186,15 @@
                 <%= error_line(:image) %>
               </div>
             <% end %>
+
+            <% if show_cover_video_input? %>
+              <div class="banner-editor-cover-video-attachment">
+                <% f.object.build_cover_video if f.object.cover_video.nil? %>
+                <%= f.fields_for :cover_video, include_id: false do |cover_video_builder| %>
+                  <%= render CoverVideos::DirectUploadComponent.new(cover_video_builder, cover_videoable: f.object) %>
+                <% end %>
+              </div>
+            <% end %>
           </div>
 
           <div class="js-sheet-field<%= " dt-editor-short" if short_editor? %>" id="sheet_field_description" data-sheet-field="description">

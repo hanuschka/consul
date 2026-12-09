@@ -135,6 +135,7 @@ en:
           sidebar:
             user_votes: "My votes: %{count}"
           empty_list_text: No results
+          no_budget_text: There are no proposals in this phase.
           stat_phases:
             accepting: Accepting proposals
             selecting: Selecting proposals

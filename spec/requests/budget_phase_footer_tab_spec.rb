@@ -10,10 +10,11 @@ describe "Budget phase without a budget on the projekt page", type: :request do
     projekt_phase.reload.budget.destroy!
   end
 
-  it "loads the phase tab" do
+  it "loads the phase tab with an empty state" do
     get projekt_phase_footer_tab_page_path(page, projekt_phase), xhr: true
 
     expect(response).to have_http_status(:ok)
+    expect(response.body).to include("js-list-empty")
   end
 
   it "opens the page with the phase selected" do

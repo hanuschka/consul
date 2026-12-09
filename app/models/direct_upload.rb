@@ -70,6 +70,13 @@ class DirectUpload
       end
     end
 
+    def build_has_one_relation(reflection)
+      owner_name = reflection.options[:as]
+      return @resource.send("build_#{resource_relation}", relation_attributtes) if owner_name.blank?
+
+      reflection.klass.new(relation_attributtes.merge(owner_name => @resource))
+    end
+
     def relation_attributtes
       {
         attachment: @attachment,

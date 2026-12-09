@@ -57,6 +57,42 @@ export function dotMarkerImage(color, iconUnicode) {
   return canvas.toDataURL("image/png")
 }
 
+const iconMarkerImages = {}
+
+// An uploaded category icon as an image for 3D maps, loaded once per URL.
+// Script twin: App.Utils.getVirtualcityIconMarker in app/assets/javascripts/custom/utils.js.
+export function iconMarkerImage(iconUrl) {
+  if (!iconMarkerImages[iconUrl]) {
+    iconMarkerImages[iconUrl] = new Promise((resolve, reject) => {
+      const image = new Image()
+      image.onload = () => resolve(rasterizeIconMarker(image))
+      image.onerror = reject
+      image.src = iconUrl
+    })
+  }
+
+  return iconMarkerImages[iconUrl]
+}
+
+function rasterizeIconMarker(image) {
+  const size = 36
+  const canvas = document.createElement("canvas")
+  canvas.width = size
+  canvas.height = size
+
+  const naturalWidth = image.naturalWidth || size
+  const naturalHeight = image.naturalHeight || size
+  const scale = Math.min(size / naturalWidth, size / naturalHeight)
+  const drawWidth = naturalWidth * scale
+  const drawHeight = naturalHeight * scale
+
+  canvas
+    .getContext("2d")
+    .drawImage(image, (size - drawWidth) / 2, (size - drawHeight) / 2, drawWidth, drawHeight)
+
+  return canvas.toDataURL("image/png")
+}
+
 // The round dot as an element for Mapbox markers, centred on its location.
 export function dotMarkerElement(color, iconName = "circle", title = "Kartenmarkierung") {
   const element = document.createElement("div")
@@ -130,15 +166,22 @@ export const MapPopup = {
 
     // Title
     if (url) {
-      const finalUrl = data.projekt_phase_id ? `${url}?projekt_phase_id=${data.projekt_phase_id}` : url
-      popupHtml = `<h5><a href="${finalUrl}">${data.title}</a></h5>`
+      const finalUrl = data.projekt_phase_id ? `${url}?projekt_phase_id=${encodeURIComponent(data.projekt_phase_id)}` : url
+      popupHtml = `<h5><a href="${this.escapeAttribute(finalUrl)}">${this.escapeHtml(data.title)}</a></h5>`
     } else {
-      popupHtml = `<h5>${data.title}</h5>`
+      popupHtml = `<h5>${this.escapeHtml(data.title)}</h5>`
     }
 
     // Image
     if (data.image_url) {
-      popupHtml += `<img class="resource-map-popup-image" src="${data.image_url}" />`
+      if (data.cover_video === true) {
+        popupHtml += '<span style="position:relative;display:block;">'
+        popupHtml += `<img class="resource-map-popup-image" src="${this.escapeAttribute(data.image_url)}" />`
+        popupHtml += '<span class="material-symbols-outlined" aria-hidden="true" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-size:32px;pointer-events:none;">play_arrow</span>'
+        popupHtml += "</span>"
+      } else {
+        popupHtml += `<img class="resource-map-popup-image" src="${this.escapeAttribute(data.image_url)}" />`
+      }
     }
 
     // Labels and sentiments
@@ -149,8 +192,8 @@ export const MapPopup = {
         let labels = '<div class="projekt-labels">'
         data.labels.forEach(label => {
           labels += `<span class="projekt-label selected">`
-          labels += `<span class="material-symbols-outlined" style="margin-right:4px;font-size:inherit;vertical-align:middle;">${label.icon}</span>`
-          labels += label.name
+          labels += `<span class="material-symbols-outlined" style="margin-right:4px;font-size:inherit;vertical-align:middle;">${this.escapeHtml(label.icon)}</span>`
+          labels += this.escapeHtml(label.name)
           labels += `</span>`
         })
         labels += "</div>"
@@ -158,8 +201,12 @@ export const MapPopup = {
       }
 
       if (data.sentiment && Object.keys(data.sentiment).length) {
+        const background = this.cssColor(data.sentiment.backgroundColor)
+        const color = this.cssColor(data.sentiment.color)
+        const style = [background && `background-color:${background}`, color && `color:${color}`].filter(Boolean).join(";")
+        const styleAttribute = style ? ` style="${style}"` : ""
         let sentiments = '<div class="sentiments">'
-        sentiments += `<span class="sentiment" style="background-color:${data.sentiment.backgroundColor};color:${data.sentiment.color}">${data.sentiment.name}</span>`
+        sentiments += `<span class="sentiment"${styleAttribute}>${this.escapeHtml(data.sentiment.name)}</span>`
         sentiments += "</div>"
         popupHtml += sentiments
       }
@@ -175,10 +222,10 @@ export const MapPopup = {
   pointOfInterestPopupContent(data, properties) {
     const category = data.category_name || properties.feature_category_name
     const title = data.title || category || "Ort"
-    const color = this.escapeAttribute(properties.feature_color || "")
-    const icon = this.escapeAttribute(properties.feature_icon_name || "circle")
+    const color = this.cssColor(properties.feature_color)
+    const icon = this.iconName(properties.feature_icon_name)
 
-    let popupHtml = `<h5 style="color:${color}">`
+    let popupHtml = color ? `<h5 style="color:${color}">` : "<h5>"
     popupHtml += `<i style="margin-right: 7px" class="icon-${icon}"></i>`
     popupHtml += `${this.escapeHtml(title)}</h5>`
 
@@ -241,6 +288,16 @@ export const MapPopup = {
     if (type === "phone") return `<a href="tel:${safe}">${safe}</a>`
 
     return safe
+  },
+
+  cssColor(value) {
+    const color = String(value == null ? "" : value).trim()
+
+    return /^(#[0-9a-f]{3,8}|[a-z]+|rgba?\([0-9., %]+\))$/i.test(color) ? color : null
+  },
+
+  iconName(name) {
+    return /^[a-z0-9-]+$/.test(name || "") ? name : "circle"
   },
 
   escapeHtml(value) {

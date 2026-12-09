@@ -106,3 +106,14 @@ body:has(.dt-info-page) .custom-page--banner-chips { display: none !important; }
 
 .dt-info-page--content tr,
 .dt-info-page--content li { break-inside: avoid; }
+
+/* Print accordions expanded */
+
+/* Beats the inline display: none Foundation leaves on a closed item */
+.accordion-content { display: block !important; }
+
+details::details-content { display: block; content-visibility: visible; }
+
+summary { list-style: none; }
+
+summary::-webkit-details-marker { display: none; }

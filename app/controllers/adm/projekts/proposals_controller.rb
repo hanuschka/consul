@@ -49,6 +49,15 @@ class Adm::Projekts::ProposalsController < Adm::Projekts::BaseController
                 notice: t("adm.projekts.similar_contributions.excluded")
   end
 
+  def destroy_cover_video
+    authorize [:adm, @proposal], :destroy_cover_video?
+
+    @proposal.cover_video&.destroy!
+
+    redirect_to adm_projekts_phase_proposal_path(@projekt_phase, @proposal),
+                notice: t("adm.projekts.proposals.destroy_cover_video.success")
+  end
+
   def hide
     authorize [:adm, @proposal], :hide?
 

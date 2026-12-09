@@ -1,5 +1,5 @@
 class Mitmachbox::CreateRemoteSurveyService < ApplicationService
-  TITLE_MAX_LENGTH = 120
+  TITLE_MAX_LENGTH = Mitmachbox::SurveyAttributes::TITLE_MAX_LENGTH
 
   def initialize(projekt_phase:, acting_user:)
     @projekt_phase = projekt_phase
@@ -7,7 +7,7 @@ class Mitmachbox::CreateRemoteSurveyService < ApplicationService
   end
 
   def call
-    survey = client.surveys.create(title: survey_title)
+    survey = create(Mitmachbox::SurveyAttributes.new(@projekt_phase).to_h)
 
     @projekt_phase.update_columns(mitmachbox_survey_id: survey["id"].to_s)
 
@@ -16,21 +16,16 @@ class Mitmachbox::CreateRemoteSurveyService < ApplicationService
 
   private
 
+    # Without an answer the survey may exist anyway: then it is bound, so a
+    # second attempt does not leave an orphan on the platform.
+    def create(attributes)
+      client.surveys.create(**attributes)
+    rescue Mitmachbox::ConnectionError => e
+      found = Mitmachbox::FindCreatedSurveyService.call(surveys: client.surveys, title: attributes[:title])
+      found || raise(e)
+    end
+
     def client
       @client ||= Mitmachbox::Client.new(acting_user: @acting_user)
-    end
-
-    def survey_title
-      suffix = " (##{@projekt_phase.id})"
-
-      [projekt_title, @projekt_phase.title].map(&:presence).compact
-        .join(" – ")
-        .truncate(TITLE_MAX_LENGTH - suffix.length) + suffix
-    end
-
-    def projekt_title
-      projekt = @projekt_phase.projekt
-
-      projekt.page&.title.presence || projekt.title
     end
 end

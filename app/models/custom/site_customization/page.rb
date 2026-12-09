@@ -86,6 +86,7 @@ include MachineTranslatable
   before_save :set_published_at
   after_update :sync_projekt_name
   after_update :sync_projekt_for_global_overview
+  after_commit :reindex_projekt_search, on: [:create, :update]
   before_destroy :release_landing_projekts
 
   scope :regular, -> {
@@ -133,7 +134,7 @@ include MachineTranslatable
 
   def self.order_landing_pages(ordered_array)
     ordered_array.each_with_index do |page_id, position|
-      find(page_id).update_column(:landing_nav_position, (position + 1))
+      landing.find(page_id).update_column(:landing_nav_position, (position + 1))
     end
   end
 
@@ -195,6 +196,12 @@ include MachineTranslatable
 
   def capture_old_title
     @old_title = projekt&.name if title_changed?
+  end
+
+  def reindex_projekt_search
+    if Current.content_block_touched_projekt_ids.nil?
+      projekt&.reindex_search
+    end
   end
 
   def sync_projekt_name

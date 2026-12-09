@@ -5,7 +5,13 @@
   <% when :notification %>
     <span><i class="far fa-calendar" style="margin-right: 7px;" aria-hidden="true"></i><%= format_date(phase.projekt_notifications.last.updated_at.to_date) %></span>
   <% when :event %>
-    <span><i class="far fa-calendar" style="margin-right: 7px;" aria-hidden="true"></i><%= format_date(phase.tab_date) %></span>
+    <%# Once its last event is over the phase is finished on that day. %>
+    <% event_date = phase.tab_date %>
+    <% if event_date < Date.current %>
+      <span class="time-icon"><%= t("custom.shared.dates.ends_on", date: l(event_date, format: :long)) %></span>
+    <% else %>
+      <span><i class="far fa-calendar" style="margin-right: 7px;" aria-hidden="true"></i><%= format_date(event_date) %></span>
+    <% end %>
   <% when :livestream %>
     <span><i class="far fa-calendar" style="margin-right: 7px;" aria-hidden="true"></i><%= format_date(phase.projekt_livestreams.order(starts_at: :desc).first.starts_at&.to_date) %></span>
   <% when :budget %>

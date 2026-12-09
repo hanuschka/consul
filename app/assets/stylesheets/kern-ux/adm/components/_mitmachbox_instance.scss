@@ -1,0 +1,153 @@
+// Page Boxen & Leihe: the shipper form of a return label, the slim small
+// buttons (years, row actions).
+.mmb-instance-shipper {
+  max-width: 28rem;
+}
+
+.mmb-instance .kern-btn--xs .kern-label {
+  padding: 0.25rem;
+}
+
+// Dauertafel: the label on the tab of the way the plate is made now, and the
+// note offering to switch to the way of the tab shown.
+.mmb-instance-tab-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: middle;
+  color: #fff;
+  background: var(--kern-color-feedback-success, #2f7a1f);
+  border-radius: 999px;
+}
+
+.mmb-instance-source-note {
+  padding: 0.75rem 1rem;
+  background: oklch(0.97 0.01 var(--kern-darkblue-700-hue, 265.1));
+  border: 1px solid var(--kern-color-layout-border, #e4e7ec);
+  border-radius: var(--kern-metric-border-radius-large, 8px);
+}
+
+// The years as one bar in the look of the stat pills, above the year's figures.
+.mmb-instance-loan-stats .adm-dashboard__stat-pills {
+  margin-bottom: 0;
+}
+
+.mmb-instance-years {
+  display: inline-flex;
+  overflow: hidden;
+  background: oklch(0.97 0.01 var(--kern-darkblue-700-hue, 265.1));
+  border: 1px solid var(--kern-color-layout-border, #e4e7ec);
+  border-radius: var(--kern-metric-border-radius-large, 8px);
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    color: var(--kern-typography-color-default, #222);
+    text-decoration: none;
+
+    & + & {
+      border-left: 1px solid var(--kern-color-layout-border, #e4e7ec);
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &--current {
+      font-weight: 600;
+      color: #fff;
+      background: var(--kern-color-action-default, #26358c);
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+}
+
+.mmb-instance-shipper__fields {
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.mmb-instance-templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+.mmb-instance-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+}
+
+.mmb-instance-palette__swatch {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid #6c757d;
+  border-radius: 0.25rem;
+}
+
+// A description under a radio label sits in the label column of the
+// kern-form-check grid (32px | auto), not in the narrow radio column.
+.kern-form-check > .mmb-form-check__description {
+  grid-column: 2;
+}
+
+.kern-form-check:has(> .mmb-form-check__description) {
+  align-content: start;
+}
+
+// Druckaufträge: the operator's note under the status, the folded order details.
+.mmb-instance-order-note {
+  white-space: pre-line;
+  min-width: 11rem;
+  max-width: 18rem;
+}
+
+.mmb-instance-order-details {
+  max-width: 22rem;
+
+  summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+
+  &__list {
+    display: grid;
+    gap: 0.5rem;
+
+    dt { font-weight: 600; }
+    dd { margin: 0; white-space: pre-line; }
+  }
+
+  &__mark {
+    border-left: 3px solid var(--kern-color-feedback-warning, #c47f00);
+    padding-left: 0.5rem;
+  }
+}
+
+.mmb-instance-empty {
+  border: 1px dashed var(--kern-color-layout-border, #ccc);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  max-width: 40rem;
+}

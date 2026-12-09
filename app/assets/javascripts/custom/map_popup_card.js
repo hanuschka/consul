@@ -119,8 +119,12 @@
         return "";
       }
 
-      return "<div class=\"map-popup-card--media resource-map-popup-image-wrap\">" +
+      // A still frame of the cover video wears a play symbol.
+      var video = card.image.cover_video === true;
+
+      return "<div class=\"map-popup-card--media resource-map-popup-image-wrap" + (video ? " -cover-video" : "") + "\">" +
         "<img class=\"map-popup-card--image\" src=\"" + App.MapPopupCard.escapeHtml(card.image.url) + "\" alt=\"\">" +
+        (video ? "<span class=\"cover-video-play-icon\" aria-hidden=\"true\"><i class=\"fas fa-play\"></i></span>" : "") +
         (card.image.ai_label_html || "") +
         (card.image.credit_html || "") +
         App.MapPopupCard.pillsHtml(card) +

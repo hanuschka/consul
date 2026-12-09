@@ -21,7 +21,9 @@ describe PdfServices::AllStatQuestionsExporter do
       end
       let!(:newer) do
         create(:projekt_phase_stat_question, projekt_phase: phase, question: "Newer question about bikes",
-                                             answer: "<h3>Bike findings</h3><ul><li>Racks wanted</li></ul>")
+                                             answer: "<h3>Bike findings</h3><ul><li>Racks wanted</li></ul>" \
+                                                     "<ol><li>First step<ul><li>Nested point</li></ul></li></ol>" \
+                                                     "<table><tr><th>Topic</th></tr><tr><td>Lanes</td></tr></table>")
       end
 
       before do
@@ -64,6 +66,8 @@ describe PdfServices::AllStatQuestionsExporter do
         expect(text).to include("#{I18n.t("#{scope}.pdf_answer")}:")
         expect(text).to include("Bike findings")
         expect(text).to include("• Racks wanted")
+        expect(text).to include("1. First step", "• Nested point", "Topic", "Lanes")
+        expect(text.scan("Nested point").size).to eq 1
         expect(text).to include("Older answer text")
         expect(text).to match(row_pattern(I18n.t("#{scope}.pdf_date"), older.created_at.strftime("%d %b %Y %H:%M")))
         expect(text).to match(row_pattern(I18n.t("#{scope}.pdf_date"), newer.created_at.strftime("%d %b %Y %H:%M")))
@@ -79,6 +83,21 @@ describe PdfServices::AllStatQuestionsExporter do
         expect(pdf.page_count).to eq 1
         expect(pdf_text(pdf)).to include(I18n.t("#{scope}.pdf_no_questions"))
       end
+    end
+  end
+
+  describe "characters beyond Western European" do
+    before do
+      create(:projekt_phase_stat_question, projekt_phase: phase, question: "Frage → Вопрос 😀",
+                                           answer: "<p>Pfeil → Кириллица „Grüße“ ß 😀</p>")
+    end
+
+    it "prints arrows, Cyrillic and German typography and leaves out emoji" do
+      text = pdf_text(described_class.new(phase).call)
+
+      expect(text).to include "Frage → Вопрос"
+      expect(text).to include "Pfeil → Кириллица „Grüße“ ß"
+      expect(text).not_to include "😀"
     end
   end
 end

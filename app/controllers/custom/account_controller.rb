@@ -109,6 +109,8 @@ class AccountController < ApplicationController
       @unread_notifications_count = current_user.notifications.where(read_at: nil).count
       @read_notifications_count = current_user.notifications.where.not(read_at: nil).count
       @account_view = account_view_param == "settings" ? :settings : :overview
+      @mitmachbox_notifications_shown = Adm::MitmachboxInstancePolicy.new(current_user, :mitmachbox_instance).section?
+      @mitmachbox_notification_settings = mitmachbox_notification_settings if @mitmachbox_notifications_shown
     end
 
     # "Mein Konto" has two views: the overview and the settings.
@@ -145,6 +147,17 @@ class AccountController < ApplicationController
       return if params.dig(:account, :image_attributes).blank?
 
       @account.reload.image&.variant(:popup)
+    end
+
+    # The admin's own Mitmachbox mail switches (GET /membership as the acting
+    # admin), nil when the read fails: the card then says the platform cannot
+    # be reached and the rest of the page stays.
+    def mitmachbox_notification_settings
+      settings = ::Mitmachbox::Client.new(acting_user: current_user).notification_settings.find
+      settings.is_a?(Hash) ? settings : nil
+    rescue ::Mitmachbox::Error => e
+      Rails.logger.warn("[Mitmachbox] account notification settings unavailable: #{e.class}: #{e.message}")
+      nil
     end
 
     def account_page_template

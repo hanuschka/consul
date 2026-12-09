@@ -1,6 +1,6 @@
 class Shared::ModalComponent < ApplicationComponent
   attr_reader :id, :title, :closeable, :blur_backdrop, :close_on_backdrop,
-    :close_on_esc, :content_wrapper, :modal_class, :data, :aria
+    :close_on_esc, :content_wrapper, :modal_class, :data, :aria, :labelledby
 
   def initialize(
     id:,
@@ -12,7 +12,8 @@ class Shared::ModalComponent < ApplicationComponent
     content_wrapper: true,
     modal_class: nil,
     data: {},
-    aria: {}
+    aria: {},
+    labelledby: nil
   )
     @id = id
     @title = title
@@ -23,7 +24,8 @@ class Shared::ModalComponent < ApplicationComponent
     @content_wrapper = content_wrapper
     @modal_class = modal_class
     @data = data
-    @aria = aria
+    @labelledby = labelledby
+    @aria = labelledby ? aria.merge(labelledby: labelledby) : aria
   end
 
   def css_classes

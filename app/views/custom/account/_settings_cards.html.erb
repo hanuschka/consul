@@ -110,6 +110,11 @@
   <% end %>
 <% end %>
 
+<%# The Mitmachbox mails of an administrator of a connected instance. %>
+<% if @mitmachbox_notifications_shown %>
+  <%= render "account/mitmachbox_notifications", settings: @mitmachbox_notification_settings %>
+<% end %>
+
 <%# The groups are several boxes of one field: they keep their button. %>
 <% if @account_individial_groups_soft.any? %>
   <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.soft_user_groups_title"), icon_name: "user-friends", opened_on_mobile: true) do |c| %>

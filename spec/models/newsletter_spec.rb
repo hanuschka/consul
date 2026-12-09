@@ -88,13 +88,15 @@ describe Newsletter do
       expect(newsletter.list_of_recipient_emails).to eq ["guest@example.org"]
     end
 
-    it "keeps reaching a subscriber without an account who later registered and did not agree there" do
+    it "stops reaching a subscriber without an account who later registered and switched it off there" do
       UnregisteredNewsletterSubscriber.create!(email: "silent@example.org", confirmed: true)
-      silent
-
       newsletter = create(:newsletter, recipient_group: group_of_all_subscribers)
 
-      expect(newsletter.list_of_recipient_emails).to eq ["silent@example.org"]
+      expect(silent.newsletter).to be true
+
+      silent.update!(newsletter: false)
+
+      expect(newsletter.list_of_recipient_emails).to eq []
     end
 
     context "with the old group of all newsletter subscribers" do
@@ -113,15 +115,24 @@ describe Newsletter do
         expect(newsletter.list_of_recipient_emails).to eq ["guest@example.org"]
       end
 
-      it "also reaches those who never confirmed when the opt-out switch is off" do
+      it "leaves out those who never confirmed even when the opt-out switch is off" do
         newsletter = create(:newsletter, recipient_group: group, respect_newsletter_optout: false)
 
-        expect(newsletter.list_of_recipient_emails)
-          .to contain_exactly("guest@example.org", "pending@example.org")
+        expect(newsletter.list_of_recipient_emails).to contain_exactly("guest@example.org")
       end
 
-      it "lists an address only once, in lower case" do
-        UnregisteredNewsletterSubscriber.create!(email: "Guest@Example.org", confirmed: true)
+      it "lists an address from an account only once, in lower case" do
+        agreed_to_newsletter(create(:user)).update_column(:email, "Guest@Example.org")
+
+        newsletter = create(:newsletter, recipient_group: group)
+
+        expect(newsletter.list_of_recipient_emails).to eq ["guest@example.org"]
+      end
+
+      it "refuses a second sign-up with the same address in other capitals" do
+        duplicate = UnregisteredNewsletterSubscriber.new(email: "Guest@Example.org", confirmed: true)
+
+        expect(duplicate).not_to be_valid
 
         newsletter = create(:newsletter, recipient_group: group)
 

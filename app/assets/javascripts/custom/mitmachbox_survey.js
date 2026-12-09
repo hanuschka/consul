@@ -4,9 +4,23 @@
   // One question per screen, mirroring how the Mitmachbox itself asks. The
   // whole survey is in the DOM; without JavaScript it stays a plain long form
   // and the platform drops the answers that lie off the run's path.
+  //
+  // A random order (random_position / random_options) is dealt on the server
+  // (Mitmachbox::VisitOrder, a port of the platform's visitOrder.ts) and
+  // arrives as the DOM order, which everything here walks; nothing is
+  // shuffled in the browser, so the path below and the server's agree.
   App.MitmachboxSurvey = {
+    // Below this width (Foundation's small screens) the survey starts in the
+    // form instead of on the drawn box.
+    SMALL_SCREEN: "(max-width: 39.9375em)",
+    VIEWS: ["tafel", "formular"],
+    // Room kept above and below the box on the page, so it fits on screen.
+    TAFEL_MARGIN: 64,
+
     initialize: function() {
       var $forms = $(".js-mitmachbox-survey-form");
+
+      this.setupLanguageForms();
       if (!$forms.length) return;
 
       $forms.each(function() {
@@ -36,7 +50,9 @@
 
       $form.on("change", "input", function() {
         self.clearError($form);
+        self.toggleOpenAnswers($form);
         self.updateControls($form, state);
+        self.selectOnTafel($form, state);
       });
 
       $form.on("submit", function(event) {
@@ -48,9 +64,270 @@
         self.disableOffPath($form);
       });
 
+      this.toggleOpenAnswers($form);
+
       var first = this.indexOfQuestion(this.questions($form), this.reachedIds(this.questions($form))[0]);
 
       this.showQuestion($form, state, Math.max(first, 0), { focus: false });
+      this.setupTafel($form, state);
+    },
+
+    // The language list submits itself; its button is only there without
+    // JavaScript. The view travels along, so a language change keeps it.
+    setupLanguageForms: function() {
+      $(".js-mitmachbox-language-form").each(function() {
+        var $languageForm = $(this);
+
+        $languageForm.find(".js-mitmachbox-language-submit").prop("hidden", true);
+        $languageForm.on("change", ".js-mitmachbox-language-select", function() {
+          $languageForm.trigger("submit");
+        });
+      });
+    },
+
+    // The Tafel view: the same wizard, its question drawn on the box (the
+    // admin test run's BoxScreen) and answered with the box's keys. The form
+    // keeps the question for keyboards and screen readers and still does the
+    // saving, so nothing is stored before the submit button is pressed.
+    setupTafel: function($form, state) {
+      var self = this;
+      var $tafel = $form.find(".js-mitmachbox-tafel");
+      var $survey = $form.closest(".mitmachbox-survey");
+      var $views = $survey.find(".js-mitmachbox-views");
+
+      if (!$tafel.length || !$views.length) return;
+
+      state.tafel = { $el: $tafel, $views: $views, $viewField: $survey.find(".js-mitmachbox-view-field") };
+
+      $views.prop("hidden", false).on("click", ".js-mitmachbox-view", function() {
+        self.setView($form, state, $(this).data("view"));
+      });
+
+      $tafel.on("click", ".js-mitmachbox-key", function() {
+        self.pressKey($form, state, Number($(this).data("key")));
+      });
+
+      $form.on("focusin focusout", "input", function() {
+        self.markFocusedKey($form, state);
+      });
+
+      if (!window.MitmachboxBoxScreen) {
+        $(document).one("mitmachbox:box-screen-ready", function() {
+          self.drawTafel($form, state);
+        });
+      }
+
+      this.setupFullscreen($form, state);
+
+      $(window).on("resize.mitmachboxTafel", function() {
+        self.fitTafel($form, state);
+      });
+
+      $(document).one("turbolinks:before-cache", function() {
+        $(window).off(".mitmachboxTafel");
+        $(document).off(".mitmachboxTafel");
+        if (state.tafel.box) state.tafel.box.destroy();
+      });
+
+      this.setView($form, state, this.initialView());
+    },
+
+    // Full screen shows the whole form, so the keys, the text field of an
+    // open answer and the buttons stay at hand. Offered only where the
+    // browser can do it (not on an iPhone, for one).
+    setupFullscreen: function($form, state) {
+      var self = this;
+      var form = $form[0];
+      var $button = state.tafel.$el.find(".js-mitmachbox-fullscreen");
+      var label = $button.text();
+
+      if (!$button.length || !document.fullscreenEnabled || !form.requestFullscreen) return;
+
+      $button.prop("hidden", false).on("click", function() {
+        if (document.fullscreenElement === form) {
+          document.exitFullscreen();
+        } else {
+          form.requestFullscreen();
+        }
+      });
+
+      $(document).on("fullscreenchange.mitmachboxTafel", function() {
+        var full = document.fullscreenElement === form;
+
+        $form.toggleClass("is-fullscreen", full);
+        $button.text(full ? $button.data("label-exit") : label);
+        self.fitTafel($form, state);
+      });
+    },
+
+    // The box as large as there is room for: the column's width, the
+    // screen's height less the rest of the form in full screen; a little
+    // smaller where that shows the box's pixels sharp (BoxScreen.crispWidth).
+    fitTafel: function($form, state) {
+      if (!this.tafelShown(state) || !window.MitmachboxBoxScreen) return;
+
+      var $tafel = state.tafel.$el;
+      var $box = $tafel.find(".adm-mitmachbox-box");
+      var full = document.fullscreenElement === $form[0];
+      var maxHeight = window.innerHeight - this.TAFEL_MARGIN;
+
+      if (full) {
+        maxHeight = window.innerHeight - ($form.innerHeight() - $form.height()) -
+          ($tafel.outerHeight(true) - $box.outerHeight(true));
+        $form.children(":visible").not($tafel).each(function() {
+          maxHeight -= $(this).outerHeight(true);
+        });
+      }
+
+      var width = window.MitmachboxBoxScreen.crispWidth($form.width(), Math.max(maxHeight, 0));
+
+      $form[0].style.setProperty("--mitmachbox-box-width", width + "px");
+    },
+
+    // A view chosen before a language change wins, else the screen decides.
+    initialView: function() {
+      var match = window.location.search.match(/[?&]mitmachbox_view=([^&]*)/);
+      var chosen = match && decodeURIComponent(match[1]);
+
+      if (this.VIEWS.indexOf(chosen) !== -1) return chosen;
+
+      return window.matchMedia && window.matchMedia(this.SMALL_SCREEN).matches ? "formular" : "tafel";
+    },
+
+    setView: function($form, state, view) {
+      var tafel = view === "tafel";
+
+      state.view = view;
+      $form.toggleClass("is-tafel", tafel);
+      state.tafel.$el.prop("hidden", !tafel);
+      state.tafel.$viewField.val(view);
+      state.tafel.$views.find(".js-mitmachbox-view").each(function() {
+        $(this).attr("aria-pressed", String($(this).data("view") === view));
+      });
+
+      this.drawTafel($form, state);
+    },
+
+    tafelShown: function(state) {
+      return !!state.tafel && state.view === "tafel";
+    },
+
+    // The box, made once the module that draws it has loaded.
+    box: function(state) {
+      var tafel = state.tafel;
+
+      if (!tafel.box && window.MitmachboxBoxScreen) {
+        tafel.box = new window.MitmachboxBoxScreen({
+          canvas: tafel.$el.find("canvas")[0],
+          fontsUrl: tafel.$el.data("fonts-url"),
+          language: String(tafel.$el.data("language")),
+          uiTexts: tafel.$el.data("ui-texts") || {}
+        });
+      }
+
+      return tafel.box;
+    },
+
+    // The current question as the box draws it, in the texts the form shows
+    // (the chosen language, German where a translation is missing).
+    drawTafel: function($form, state) {
+      if (!this.tafelShown(state)) return;
+
+      var box = this.box(state);
+      if (!box) return;
+
+      var $question = this.questions($form).eq(state.current);
+      var $inputs = this.optionInputs($question);
+
+      box.question({
+        question: {
+          prompt: $.trim($question.find(".js-mitmachbox-question-prompt").text()),
+          multiple: $inputs.is("[type=checkbox]"),
+          options: $inputs.map(function() {
+            return { label: $.trim($form.find("label[for='" + this.id + "']").text()) };
+          }).get()
+        },
+        step: state.progress.step,
+        total: state.progress.total,
+        selection: this.selection($inputs)
+      });
+      this.updateKeys($form, state);
+      this.fitTafel($form, state);
+    },
+
+    selectOnTafel: function($form, state) {
+      if (!this.tafelShown(state) || !state.tafel.box) return;
+
+      state.tafel.box.select(this.selection(this.optionInputs(this.questions($form).eq(state.current))));
+      this.updateKeys($form, state);
+    },
+
+    // Keys 1 to 5 press the answers of the question on screen, key 6 goes on.
+    // On the last question it leads to the submit button instead of saving:
+    // the answers are only stored by pressing that button.
+    pressKey: function($form, state, key) {
+      if (key <= 5) {
+        var input = this.optionInputs(this.questions($form).eq(state.current))[key - 1];
+
+        if (input && !input.disabled) input.click();
+        return;
+      }
+
+      if (this.nextIndex($form, state.current) >= 0) {
+        this.goNext($form, state);
+      } else if (!this.answered($form, state.current)) {
+        this.showError($form, state);
+      } else {
+        var $submit = $form.find(".js-mitmachbox-submit");
+
+        $submit.trigger("focus");
+        this.scrollIntoView($submit);
+      }
+    },
+
+    updateKeys: function($form, state) {
+      var selection = this.selection(this.optionInputs(this.questions($form).eq(state.current)));
+
+      state.tafel.$el.find(".js-mitmachbox-key").each(function(index) {
+        $(this).toggleClass("is-down", !!selection[index]);
+      });
+    },
+
+    // A keyboard on the hidden answers shows its focus on the matching key.
+    markFocusedKey: function($form, state) {
+      if (!this.tafelShown(state)) return;
+
+      var $inputs = this.optionInputs(this.questions($form).eq(state.current));
+      var $keys = state.tafel.$el.find(".js-mitmachbox-key");
+
+      $inputs.each(function(index) {
+        var focused = this === document.activeElement && this.matches(":focus-visible");
+
+        $keys.eq(index).toggleClass("is-focused", focused);
+      });
+    },
+
+    optionInputs: function($question) {
+      return $question.find(".mitmachbox-survey-option input");
+    },
+
+    selection: function($inputs) {
+      return $inputs.map(function() {
+        return this.checked;
+      }).get();
+    },
+
+    // The text field of an open-answer option is shown and sent only while
+    // that option is chosen. Without JavaScript it stays open; the server
+    // drops a text whose option was not chosen.
+    toggleOpenAnswers: function($form) {
+      $form.find(".js-mitmachbox-open-answer").each(function() {
+        var $text = $(this);
+        var chosen = $("#" + $text.data("input-id")).is(":checked");
+
+        $text.prop("disabled", !chosen);
+        $text.closest(".js-mitmachbox-open-answer-field").prop("hidden", !chosen);
+      });
     },
 
     questions: function($form) {
@@ -66,17 +343,22 @@
 
       this.clearError($form);
       this.updateControls($form, state);
+      this.drawTafel($form, state);
 
       if (options && options.focus === false) return;
 
       var $prompt = $questions.eq(index).find(".js-mitmachbox-question-prompt");
       $prompt.trigger("focus");
-      this.scrollIntoView($questions.eq(index));
+      if (this.tafelShown(state)) {
+        this.scrollIntoView(state.tafel.$el, { onlyIfHidden: true });
+      } else {
+        this.scrollIntoView($questions.eq(index));
+      }
     },
 
     goNext: function($form, state) {
       if (!this.answered($form, state.current)) {
-        this.showError($form);
+        this.showError($form, state);
         return;
       }
 
@@ -101,6 +383,7 @@
       $form.find(".js-mitmachbox-prev").prop("hidden", !state.visited.length);
       $form.find(".js-mitmachbox-next").prop("hidden", last);
       $form.find(".js-mitmachbox-submit").prop("hidden", !last);
+      $form.find(".js-mitmachbox-access-code").prop("hidden", !last);
 
       this.updateProgress($form, state);
     },
@@ -115,9 +398,12 @@
       var $label = $form.find(".js-mitmachbox-progress-label");
       var $bar = $form.find(".js-mitmachbox-progress-bar");
 
+      state.progress = { step: step, total: 0 };
+
       if (range && range.min === range.max) {
         var total = step - 1 + range.max;
 
+        state.progress.total = total;
         $label.text($label.data("template").replace("{current}", step).replace("{total}", total));
       } else {
         $label.text($label.data("template-open").replace("{current}", step));
@@ -259,7 +545,7 @@
       if (missing < 0) return true;
 
       this.showQuestion($form, state, missing);
-      this.showError($form);
+      this.showError($form, state);
       return false;
     },
 
@@ -272,6 +558,7 @@
         var onPath = reached.indexOf($question.data("question-id")) !== -1;
 
         $question.find("input").prop("disabled", !onPath);
+        if (!onPath) $question.find(".js-mitmachbox-open-answer").prop("disabled", true);
       });
     },
 
@@ -352,18 +639,24 @@
       return found;
     },
 
-    showError: function($form) {
+    showError: function($form, state) {
       var $error = $form.find(".js-mitmachbox-error");
 
       $error.text($error.data("message")).prop("hidden", false);
+      if (state && this.tafelShown(state) && state.tafel.box) state.tafel.box.hint(true);
     },
 
     clearError: function($form) {
       $form.find(".js-mitmachbox-error").prop("hidden", true).text("");
     },
 
-    scrollIntoView: function($question) {
-      var top = $question.offset().top - 100;
+    // onlyIfHidden: leave the page where it is while the element's top is
+    // in the upper half of the window.
+    scrollIntoView: function($element, options) {
+      var top = $element.offset().top - 100;
+      var scrolled = $(window).scrollTop();
+
+      if (options && options.onlyIfHidden && top >= scrolled && top < scrolled + $(window).height() / 2) return;
 
       $("html, body").animate({ scrollTop: top }, 300);
     }

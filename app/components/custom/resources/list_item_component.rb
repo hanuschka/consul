@@ -8,28 +8,36 @@ class Resources::ListItemComponent < ApplicationComponent
   renders_one :subheading
   renders_one :author, Resources::ListItem::AuthorComponent
   renders_one :image, ->(image:, resource:, image_placeholder_icon_class: "fa-file", map_image: nil,
-                         map_marker: nil) do
-    @image_credits = image&.credits if helpers.show_image_thumbnail?(resource)
+                         map_marker: nil, cover_video: nil) do
+    if cover_video.present?
+      CoverVideos::StillFrameComponent.new(
+        image_url: cover_video.still_frame(resize_to_fill: IMAGE_THUMB_SIZE, format: "jpeg"),
+        image_url_2x: cover_video.still_frame(resize_to_fill: IMAGE_THUMB_SIZE_2X, format: "jpeg"),
+        resource: resource
+      )
+    else
+      @image_credits = image&.credits if helpers.show_image_thumbnail?(resource)
 
-    if map_image.present?
-      @map_credit = map_image.metadata["attribution"]
-      @map_credit_html = map_image.metadata["attribution_html"]
+      if map_image.present?
+        @map_credit = map_image.metadata["attribution"]
+        @map_credit_html = map_image.metadata["attribution_html"]
+      end
+
+      fallback = projekt_image_of(resource)
+
+      Shared::ResourceImageComponent.new(
+        image_url: image_variant(image, IMAGE_THUMB_SIZE),
+        image_url_2x: image_variant(image, IMAGE_THUMB_SIZE_2X),
+        image_placeholder_icon_class: image_placeholder_icon_class,
+        resource: resource,
+        ai_generated: image&.ai_generated?,
+        map_image: map_image,
+        map_marker: map_marker,
+        fallback_image_url: image_variant(fallback, IMAGE_THUMB_SIZE),
+        fallback_image_url_2x: image_variant(fallback, IMAGE_THUMB_SIZE_2X),
+        fallback_credits: fallback&.credits
+      )
     end
-
-    fallback = projekt_image_of(resource)
-
-    Shared::ResourceImageComponent.new(
-      image_url: image_variant(image, IMAGE_THUMB_SIZE),
-      image_url_2x: image_variant(image, IMAGE_THUMB_SIZE_2X),
-      image_placeholder_icon_class: image_placeholder_icon_class,
-      resource: resource,
-      ai_generated: image&.ai_generated?,
-      map_image: map_image,
-      map_marker: map_marker,
-      fallback_image_url: image_variant(fallback, IMAGE_THUMB_SIZE),
-      fallback_image_url_2x: image_variant(fallback, IMAGE_THUMB_SIZE_2X),
-      fallback_credits: fallback&.credits
-    )
   end
   renders_one :image_overlay_item
   # The topics of the entry, in the text below the description.

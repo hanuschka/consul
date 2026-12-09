@@ -27,12 +27,13 @@ describe "Notification settings through the link in an email", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 
-  it "leaves a subscription made without an account in place" do
+  it "leaves no subscription made without an account behind for the same address" do
     UnregisteredNewsletterSubscriber.create!(email: "lena@example.org", confirmed: true)
 
     switch_newsletter_off(user.subscriptions_token)
 
-    expect(UnregisteredNewsletterSubscriber.confirmed.pluck(:email)).to eq ["lena@example.org"]
+    expect(user.reload.newsletter).to be false
+    expect(UnregisteredNewsletterSubscriber.count).to eq 0
   end
 
   # The page looks like the settings of "Mein Konto": two cards, switches that save at once.

@@ -661,15 +661,7 @@ export default class MapboxAdapter extends BaseAdapter {
 
         let marker = this.readOnlyMarkers[id]
         if (!marker) {
-          const color = this.adminEditor ? "#ff0000" :
-            feature.properties?.feature_color || feature.properties?.color || this.defaultFeatureColor
-          const iconName = feature.properties?.feature_icon_name || "circle"
-
-          const el = document.createElement("div")
-          el.className = "map-marker"
-          el.innerHTML = `<div class="map-icon icon-${iconName}" style="background-color: ${color}"></div>`
-
-          marker = new mapboxgl.Marker({ element: el, anchor: "center" })
+          marker = new mapboxgl.Marker({ element: this.readOnlyMarkerElement(feature), anchor: "center" })
             .setLngLat(coords)
           this.readOnlyMarkers[id] = marker
         }
@@ -746,6 +738,31 @@ export default class MapboxAdapter extends BaseAdapter {
       })
       this.map.on("click", layerId, (e) => this.openFeaturePopup(e))
     })
+  }
+
+  // A category with an uploaded icon shows that icon instead of the dot.
+  readOnlyMarkerElement(feature) {
+    const properties = feature.properties || {}
+
+    if (properties.feature_icon_url && !this.adminEditor) {
+      const image = document.createElement("img")
+      image.src = properties.feature_icon_url
+      image.alt = ""
+      image.width = 36
+      image.height = 36
+
+      return image
+    }
+
+    const color = MapPopup.cssColor(this.adminEditor ? "#ff0000" :
+      properties.feature_color || properties.color || this.defaultFeatureColor) || getBrandColor()
+    const iconName = MapPopup.iconName(properties.feature_icon_name)
+
+    const element = document.createElement("div")
+    element.className = "map-marker"
+    element.innerHTML = `<div class="map-icon icon-${iconName}" style="background-color: ${color}"></div>`
+
+    return element
   }
 
   addAdminFeatures(features) {

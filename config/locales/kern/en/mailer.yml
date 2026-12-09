@@ -89,7 +89,7 @@ en:
       description: Sent to the user when a requested file is ready for download.
     individual_group_value_users_added:
       title: Group assignment
-      description: Sent to the user when they have been assigned to a group.
+      description: Sent to the person who uploaded a CSV list once its addresses were added to the group.
     existing_stamp_notify_existing_user:
       title: Duplicate registration notice
       description: Sent to the already-registered user when someone tries to register with the same identity data.
@@ -167,7 +167,11 @@ en:
     not_assigned_deficiency_reports:
       title: Unassigned deficiency reports
       description: Automatic reminder to administrators and deficiency report managers when deficiency reports have remained unassigned for an extended period.
-      recipient: Administrators.
+      recipient: Administrators and deficiency report managers.
+    overdue_deficiency_reports_overview:
+      title: Overview of overdue reports
+      description: Daily overview of all overdue reports for as long as any are still open. Newly overdue reports are listed first.
+      recipient: Officers who manage all reports.
   deficiency_report_mailer:
     notify_author_about_status_change:
       title: Deficiency report status change
@@ -193,6 +197,14 @@ en:
       title: Deficiency report feedback request
       description: Sent to the author about 24 hours after their deficiency report is closed (status changed to an archiving status), asking for feedback. Requires the feedback feature to be enabled in the %{settings_link}.
       recipient: The user who submitted the deficiency report.
+    notify_shared_report:
+      title: Report shared
+      description: Sent when someone in the administration shares a report with a colleague. That person then follows the report and is informed about changes.
+      recipient: The person the report was shared with.
+    notify_watcher_about_change:
+      title: Change to a followed report
+      description: Sent to everyone following a report as soon as it changes. Whoever made the change does not receive an e-mail.
+      recipient: Everyone following the report.
   mailers:
     welcome:
       subject: "Welcome to %{org_name}"

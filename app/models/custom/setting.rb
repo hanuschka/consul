@@ -129,7 +129,7 @@ class Setting < ApplicationRecord
   end
 
   def type
-    if %w[feature process proposals map html homepage uploads projekts sdg welcomepage ideas].include? prefix
+    if %w[feature process proposals map html homepage uploads projekts sdg welcomepage ideas projekt_imports].include? prefix
       prefix
     elsif %w[remote_census].include? prefix
       key.rpartition(".").first
@@ -336,6 +336,8 @@ class Setting < ApplicationRecord
         "ai.whatsapp_transport": nil,
         "ai.whatsapp_model_tier": ::Ai::Settings::WHATSAPP_TIER_FAST,
         "ai.evaluation_context": nil,
+        "projekt_imports.guidelines": nil,
+        "projekt_imports.include_evaluation_context": nil,
         "postal_codes": "",
         "remote_census.general.endpoint": "",
         "remote_census.request.method_name": "",

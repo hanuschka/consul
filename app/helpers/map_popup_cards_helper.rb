@@ -6,7 +6,8 @@
 # sanitised here.
 #
 #   title, url            the entry; without a url the title is plain text
-#   image                 { url, ai_label_html, credit_html }
+#   image                 { url, ai_label_html, credit_html, cover_video }: cover_video
+#                         marks a still frame of the cover video
 #   pills                 [{ text, color, icon, icon_style, dot }] over the image
 #   eyebrow               { text, icon, color }: the line above the title
 #   text, text_full       the short text; text_full shows all of it
@@ -52,7 +53,7 @@ module MapPopupCardsHelper
         id: proposal.id,
         title: proposal.title,
         url: proposal_path(proposal, projekt_phase_id: proposal.projekt_phase_id),
-        image: map_popup_image(proposal.image),
+        image: map_popup_proposal_image(proposal),
         eyebrow: map_popup_projekt_eyebrow(proposal.projekt),
         text: map_popup_text(proposal.description),
         chips: map_popup_topic_chips(proposal) + map_popup_sentiment_chips(proposal),
@@ -226,6 +227,19 @@ module MapPopupCardsHelper
 
       { url: url_for(variant), ai_label_html: ai_image_label_html(image),
         credit_html: image_credit_html(image) }.compact
+    end
+
+    # A proposal without an image shows a still frame of its cover video.
+    def map_popup_proposal_image(proposal)
+      map_popup_image(proposal.image) || map_popup_cover_video_image(proposal.cover_video)
+    end
+
+    def map_popup_cover_video_image(cover_video)
+      still_frame = cover_video&.still_frame(
+        resize_to_fill: MapLocation::MAP_POPUP_STANDARD_IMAGE_SIZE, format: "jpeg"
+      )
+
+      { url: url_for(still_frame), cover_video: true } if still_frame
     end
 
     # The words of a formatted text, without its markup, as far as a card has room for.

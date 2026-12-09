@@ -1,0 +1,85 @@
+<%# AI drafts of the press texts. Only with Consul AI; the actions answer 404 without it. Every text is escaped. %>
+<% if Ai::Settings.ai_available? %>
+  <% scope = "adm.projekts.projekts.press.texts" %>
+
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+  <section class="mb-5" id="press-texts" aria-labelledby="press-texts-title">
+    <h2 id="press-texts-title" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.title") %></h2>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.hint") %></p>
+
+    <% Press::TextDraft::KINDS.each do |kind, range| %>
+      <%
+        name = t("#{scope}.kinds.#{kind}")
+        status = @press_content.text_status(kind)
+        text = @press_content.text(kind)
+        entry = @press_content.text_entry(kind) || {}
+        edited = text.present? && entry["edited_at"].present?
+        unverified = Array(entry["unverified"])
+        field_id = "press_text_#{kind}"
+        if kind == "social_post"
+          counter_template = t("#{scope}.counter_max", count: "%{count}", max: range.max)
+          counter = t("#{scope}.counter_max", count: text.to_s.length, max: range.max)
+        else
+          from = number_with_delimiter(range.min, delimiter: ".")
+          to = number_with_delimiter(range.max, delimiter: ".")
+          counter_template = t("#{scope}.counter", count: "%{count}", from: from, to: to)
+          counter = t("#{scope}.counter", count: text.to_s.length, from: from, to: to)
+        end
+      %>
+
+      <div class="evaluation-stat-card mb-4" id="press-text-<%= kind %>" data-press-text="<%= kind %>" data-status="<%= status %>">
+        <h3 class="kern-title kern-title--small mb-3"><%= name %></h3>
+
+        <% if status == "failed" %>
+          <div class="mb-3">
+            <%= kern_alert(title: t("#{scope}.failed"), style: :danger) %>
+          </div>
+        <% end %>
+
+        <%# Redrafting over any text asks first, so typing that is not saved yet is never lost unasked. %>
+        <div class="mb-3">
+          <%= render Adm::AiActionButtonComponent.new(
+            url: press_text_draft_adm_projekts_projekt_path(@projekt, kind: kind, confirm: (1 if edited)),
+            text: text.present? ? t("#{scope}.redraft") : t("#{scope}.draft"),
+            icon: "auto_awesome",
+            style: :secondary,
+            processing_text: t("#{scope}.drafting"),
+            status_url: press_text_status_adm_projekts_projekt_path(@projekt, kind: kind),
+            confirm: (edited ? t("#{scope}.confirm_replace") : t("#{scope}.confirm_redraft") if text.present?),
+            loading: status == "running"
+          ) %>
+        </div>
+
+        <% if text.present? %>
+          <% unverified.each do |flag| %>
+            <% next unless %w[text length].include?(flag) %>
+            <div class="mb-3" data-unverified="<%= flag %>">
+              <%= kern_alert(title: t("#{scope}.#{flag == 'text' ? 'unverified_number' : 'unverified_length'}"), style: :warning) %>
+            </div>
+          <% end %>
+
+          <%= form_with url: update_press_text_adm_projekts_projekt_path(@projekt, kind: kind), method: :patch do %>
+            <div class="kern-form-input mb-3" data-controller="adm--mitmachbox-counter"
+                 data-adm--mitmachbox-counter-max-value="<%= range.max %>"
+                 data-adm--mitmachbox-counter-template-value="<%= counter_template %>">
+              <%= label_tag field_id, name, class: "kern-label" %>
+              <%= text_area_tag "text", text, id: field_id, rows: 16, maxlength: Adm::Projekts::PressActions::PRESS_TEXT_MAX,
+                    class: "kern-form-input__input",
+                    aria: { describedby: "#{field_id}_counter" },
+                    data: { "adm--mitmachbox-counter-target": "input", action: "input->adm--mitmachbox-counter#update" } %>
+              <p class="kern-body kern-body--small mt-1 mb-0" id="<%= field_id %>_counter"
+                 data-adm--mitmachbox-counter-target="output"><%= counter %></p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3">
+              <%= kern_button type: :submit, text: t("#{scope}.save"), icon: "save",
+                    aria: { label: t("#{scope}.save_aria", kind: name) } %>
+              <%= kern_link_button press_text_docx_adm_projekts_projekt_path(@projekt, kind: kind),
+                    text: t("#{scope}.docx"), icon: "download", style: :secondary, data: { turbo: false } %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+<% end %>

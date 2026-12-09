@@ -78,6 +78,10 @@ every 1.day, at: "1:00 am", roles: [:cron] do
   rake "files:remove_old_cached_attachments"
 end
 
+every 1.hour, roles: [:cron] do
+  rake "-s files:remove_expired_exports"
+end
+
 every 1.day, at: "3:00 am", roles: [:cron] do
   rake "votes:reset_hot_score"
 end

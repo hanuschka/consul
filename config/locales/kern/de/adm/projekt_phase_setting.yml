@@ -175,6 +175,8 @@ de:
           restrict_map_features_to_marked_areas_description: "Wenn aktiviert, können Nutzer Pins und Formen nur vollständig innerhalb der Flächen setzen, die im Tab „Karte“ dieser Phase eingezeichnet sind. Markierungen außerhalb werden abgelehnt. Sind dort keine Flächen eingezeichnet, bleibt die Karte unbeschränkt."
           allow_attached_image: Titelbild
           allow_attached_image_description: "Ermöglicht es dem Nutzer, beim Erstellen eines Vorschlags ein Titelbild hochzuladen. Das Bild wird im Frontend prominent in der Detailansicht und als Vorschaubild in der Listenübersicht dargestellt. Deaktivieren Sie diese Option, wenn keine visuellen Inhalte von Nutzern gewünscht sind oder wenn der Moderationsaufwand für Bildprüfungen reduziert werden soll."
+          allow_cover_video: Titelvideo
+          allow_cover_video_description: "Erlaubt Teilnehmenden, beim Erstellen eines Vorschlags ein eigenes Video als Titelvideo hochzuladen, an derselben Stelle wie das Titelbild. Das Video erscheint auf der Vorschlagsseite oben anstelle des Titelbilds. In der Übersicht und im Karten-Popup steht ein Standbild aus dem Video, sofern kein Titelbild vorhanden ist. Aktivieren Sie diese Funktion für Formate, bei denen Bürgerinnen und Bürger eigene Videos statt oder zusätzlich zu Fotos einreichen sollen."
           labels: Labels
           labels_description: "Aktiviert die Label-Funktion für Vorschläge, mit der Administratoren thematische Kategorien oder Schlagwörter vergeben können. Labels werden im Frontend als Icons an den Vorschlägen angezeigt und erleichtern die thematische Filterung. Nutzen Sie diese Funktion, um Projekte mit vielen Vorschlägen besser zu strukturieren."
           use_masterportal_collections_as_labels: Masterportal-Sammlungen statt Labels verwenden
@@ -275,7 +277,12 @@ de:
       feature:
         general:
           answer_survey_online: Umfrage zusätzlich online beantwortbar
-          answer_survey_online_description: "Ermöglicht, die Umfrage zusätzlich online auf der Projektseite zu beantworten. Dort erscheint sie als Fragen-Assistent ohne Anmeldung; die Antworten fließen mit denen der Geräte in eine gemeinsame Auswertung."
+          answer_survey_online_description: "Ermöglicht, die Umfrage zusätzlich online auf der Projektseite zu beantworten; wer teilnehmen darf, regelt der Schutz vor Mehrfachstimmen."
+        mitmachbox:
+          ai_open_answers: "Freitexte mit KI auswerten"
+          ai_open_answers_description: "Bündelt die eigenen Antworten dieser Phase zu Themen und bestimmt ihre Tonalität. Vorher entfernt Consul Namen, Kontaktdaten, Adressen und Bankverbindungen; die bereinigten Texte gehen an den KI-Anbieter dieser Instanz. Schalten Sie das nur ein, wenn der Auftragsverarbeitungsvertrag (AVV) dieser Instanz die KI-Auswertung von Freitexten abdeckt."
+          confirmation_level: Wer gilt als bestätigt
+          confirmation_level_description: "Bei der Stufe Bestätigung zählen Antworten von registrierten oder nur von verifizierten Konten. Leer bedeutet registriert."
     comment_phase:
       feature:
         general:

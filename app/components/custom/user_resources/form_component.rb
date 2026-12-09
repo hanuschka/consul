@@ -161,11 +161,13 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   def banner_class_name
-    "-#{resource.model_name.singular.dasherize}"
+    class_name = "-#{resource.model_name.singular.dasherize}"
+    class_name += " -with-image-and-cover-video" if show_image_input? && show_cover_video_input?
+    class_name
   end
 
   def base_class_name
-    show_image_input? ? "" : " -no-image"
+    show_image_input? || show_cover_video_input? ? "" : " -no-image"
   end
 
   # The title and the intro of the phase (for reports: of the module) invite to send in
@@ -383,6 +385,10 @@ class UserResources::FormComponent < ApplicationComponent
     return true if resource.is_a?(Idea)
 
     form_feature?("allow_attached_image", "image_upload")
+  end
+
+  def show_cover_video_input?
+    resource.respond_to?(:cover_video) && projekt_phase_feature?(projekt_phase, "form.allow_cover_video")
   end
 
   def show_map_input?

@@ -56,4 +56,15 @@ class Proposals::ListItemComponent < ApplicationComponent
 
     l(proposal.published_at, format: :date_only)
   end
+
+  def image_visible?
+    helpers.form_attached_image_visible?(proposal)
+  end
+
+  def cover_video_still_frame?
+    return false if image_visible? && helpers.show_image_thumbnail?(proposal)
+
+    cover_video = proposal.cover_video
+    cover_video.present? && cover_video.playable? && cover_video.attachment.previewable?
+  end
 end

@@ -1,6 +1,6 @@
 import BaseAdapter from "./base_adapter"
 import { loadLeafletStyles } from "../map_vendor_assets"
-import { dotMarkerImage, getBrandColor, hexToRgba, MapPopup } from "./map_utils"
+import { dotMarkerImage, getBrandColor, hexToRgba, iconMarkerImage, MapPopup } from "./map_utils"
 
 /**
  * Virtual City Map Adapter
@@ -388,6 +388,22 @@ export default class VirtualCityAdapter extends BaseAdapter {
       feature.resource_id = properties.id
       layer.addFeatures([feature])
     }
+
+    if (geometry.type === "Point" && properties.feature_icon_url && !options.isAdmin) {
+      this.showIconMarker(feature, properties.feature_icon_url)
+    }
+  }
+
+  // A category with an uploaded icon shows that icon instead of the dot, once
+  // it has loaded; the dot stays when it does not load.
+  showIconMarker(feature, iconUrl) {
+    iconMarkerImage(iconUrl)
+      .then((src) => {
+        const style = new window.vcs.VectorStyleItem({})
+        style.image = new window.ol.style.Icon({ src })
+        feature.setStyle(style.style)
+      })
+      .catch(() => {})
   }
 
   createPointFeature(coords, color, iconUnicode = null) {

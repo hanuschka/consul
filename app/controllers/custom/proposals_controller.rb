@@ -370,6 +370,7 @@ class ProposalsController
                     :sentiment_id,
                     projekt_label_ids: [],
                     image_attributes:,
+                    cover_video_attributes: [:id, :cached_attachment, :user_id, :_destroy],
                     documents_attributes: [:id, :title, :attachment, :cached_attachment,
                                            :user_id, :_destroy],
                     map_location_attributes:]

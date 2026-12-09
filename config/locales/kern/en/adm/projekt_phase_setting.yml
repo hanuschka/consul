@@ -175,6 +175,8 @@ en:
           restrict_map_features_to_marked_areas_description: "When enabled, users can only place pins and shapes entirely inside the areas drawn on this phase's Map tab. Entries outside are refused. If no areas are drawn there, the map stays unrestricted."
           allow_attached_image: Cover image
           allow_attached_image_description: "Lets users upload a cover image when creating a proposal. The image is prominently displayed in the detail view on the frontend and as a preview image in the list overview. Disable this option if visual content from users is not desired or if the moderation effort for image review should be reduced."
+          allow_cover_video: Cover video
+          allow_cover_video_description: "Lets participants upload their own video as a cover video when creating a proposal, in the same place as the cover image. The video appears at the top of the proposal page instead of the cover image. In the overview and in the map popup a still frame from the video is shown, as long as there is no cover image. Enable this feature for formats in which citizens should submit their own videos instead of or in addition to photos."
           labels: Labels
           labels_description: "Enables the label feature for proposals, with which administrators can assign thematic categories or keywords. Labels are displayed as icons on proposals on the frontend and make thematic filtering easier. Use this feature to better structure projects with many proposals."
           use_masterportal_collections_as_labels: Use masterportal collections instead of labels
@@ -275,7 +277,12 @@ en:
       feature:
         general:
           answer_survey_online: Survey can also be answered online
-          answer_survey_online_description: "Lets the survey be answered online on the projekt page as well as on the devices. There it appears as a question wizard that needs no sign-in, and its answers are evaluated together with the devices'."
+          answer_survey_online_description: "Lets the survey be answered online on the projekt page as well; who may take part is set by the protection against repeat votes."
+        mitmachbox:
+          ai_open_answers: "Analyse free texts with AI"
+          ai_open_answers_description: "Groups this phase's free texts into themes and determines their tone. Consul first removes names, contact details, addresses and bank details; the cleaned texts go to this instance's AI provider. Only switch this on if this instance's data processing agreement covers AI analysis of free texts."
+          confirmation_level: Who counts as confirmed
+          confirmation_level_description: "At the Confirmation level, answers from registered or only from verified accounts count. Empty means registered."
     comment_phase:
       feature:
         general:

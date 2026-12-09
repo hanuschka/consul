@@ -111,8 +111,13 @@ module Abilities
           line.budget.balloting?
         end
 
-        can [:create, :update], FormularAnswer do |formular_answer|
+        can :create, FormularAnswer do |formular_answer|
           formular_answer.formular.projekt_phase.permission_problem(user).blank?
+        end
+
+        can :update, FormularAnswer do |formular_answer|
+          formular_answer.submitter_id == user.id &&
+            formular_answer.formular.projekt_phase.permission_problem(user).blank?
         end
 
         can [:create], ProjektPointOfInterestPin do |pin|

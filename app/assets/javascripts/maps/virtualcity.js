@@ -379,6 +379,19 @@
       }
     }
 
+    // A category with an uploaded icon shows that icon instead of the dot, once
+    // it has loaded; the dot stays when it does not load.
+    showIconMarker(vcfeature, iconUrl) {
+      App.Utils
+        .getVirtualcityIconMarker(iconUrl)
+        .then((src) => {
+          const iconStyle = new vcs.VectorStyleItem({});
+          iconStyle.image = new ol.style.Icon({ src: src });
+          vcfeature.setStyle(iconStyle.style);
+        })
+        .catch(() => {});
+    }
+
     drawPredefinedFeature(feature, layerName, color) {
       const layer = this.app.layers.getByKey(layerName) || this.createMapLayer(layerName);
       let vcfeature;
@@ -397,6 +410,10 @@
 
         vcfeature.setStyle(pinStyle.style);
         vcfeature.set('olcs_altitudeMode', 'absolute');
+
+        if (feature.properties && feature.properties.feature_icon_url) {
+          this.showIconMarker(vcfeature, feature.properties.feature_icon_url);
+        }
 
         vcfeature.data = {
           resource_type: feature.properties.resource_type,

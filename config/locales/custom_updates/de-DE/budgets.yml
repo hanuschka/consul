@@ -128,6 +128,7 @@ de:
           sidebar:
             user_votes: "Abgegebene Stimmen: %{count}"
           empty_list_text: Keine Ergebnisse
+          no_budget_text: In dieser Phase gibt es keine Vorschläge.
           stat_phases:
             accepting: Vorschlagsphase
             selecting: Unterstützungsphase

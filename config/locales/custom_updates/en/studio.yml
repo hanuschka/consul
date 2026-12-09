@@ -51,6 +51,10 @@ en:
         title: "Manage images"
         button_label: "Upload image"
         load_failed: "The selected image could not be loaded. The previous image was kept."
+        no_preview: "No preview available"
+        no_preview_hint: "Cannot be inserted."
+      file_manager:
+        list_load_failed: "The files could not be loaded. Please close the dialog and try again."
       upload_document:
         title: "Manage documents"
         button_label: "Upload document"

@@ -37,7 +37,7 @@ module CsvServices
         [
           dr.id, dr.admin_accepted, sanitize_for_csv(dr.author.username),
           sanitize_for_csv(dr.title), sanitize_for_csv(strip_tags(dr.description)),
-          dr.status&.title, dr.map_location&.approximated_address,
+          dr.status&.title, sanitize_for_csv(dr.map_location&.approximated_address),
           dr.category&.name, dr.subcategory&.name,
           dr.district&.name,
           sanitize_for_csv(dr.responsible&.name), dr.assigned_at,

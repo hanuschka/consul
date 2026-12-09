@@ -2625,7 +2625,9 @@ paths:
       - Budgets
       security:
       - bearer_auth: []
-      description: "Create a new participatory budget for a projekt phase. Budgets
+      description: "Create a new participatory budget for a projekt phase that has
+        none. A budget phase creates its own budget, so for such a phase this returns
+        422 and the budget is changed with PATCH /api/budgets/{id} instead. Budgets
         define spending priorities, voting mechanisms, and investment categories.
         Supports optional image attachments for budget visualization or branding.
         Supports multiple voting styles (knapsack, plurality, etc.) and currency configurations.
@@ -2650,7 +2652,7 @@ paths:
                 required:
                 - data
         '422':
-          description: invalid request
+          description: invalid request, or the projekt phase already has a budget
           content:
             application/json:
               schema:
@@ -2661,6 +2663,8 @@ paths:
                     properties:
                       messages:
                         type: array
+                        items:
+                          type: string
         '403':
           description: forbidden - admin access required
           content:
@@ -13408,7 +13412,9 @@ paths:
       - name: search
         in: query
         required: false
-        description: Full-text search in title, description and tags
+        description: Every word must match the id, title, description, official answer,
+          tags, author name or "on behalf of" name — as a whole word, a word start,
+          a word part of 3+ characters or, from 4 characters, with a small typo
         schema:
           type: string
       - name: order
@@ -14588,12 +14594,30 @@ paths:
       security:
       - bearer_auth: []
       description: "Create the formular (form) for a FormularPhase. Each phase holds
-        a single formular; its fields are managed separately. No request body attributes
-        are required. \n\n*Authorization: Requires `admin` access level. Requests
-        with `public_data` access level will receive `403 Forbidden`.*"
+        a single formular, which the phase creates itself; if it already has one,
+        that formular is returned with status 200 instead of adding a second. Its
+        fields are managed separately. No request body attributes are required. \n\n*Authorization:
+        Requires `admin` access level. Requests with `public_data` access level will
+        receive `403 Forbidden`.*"
       responses:
+        '200':
+          description: the phase already has a formular, which is returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      formular:
+                        "$ref": "#/components/schemas/Formular"
+                    required:
+                    - formular
+                required:
+                - data
         '201':
-          description: formular created
+          description: formular created for a phase without one
           content:
             application/json:
               schema:
@@ -21128,7 +21152,10 @@ paths:
       - Polls
       security:
       - bearer_auth: []
-      description: "Create a new poll within a voting phase. Polls enable structured
+      description: "Create the poll of a voting phase that has none. A voting phase
+        creates its own poll, so for such a phase this returns 422; get its poll with
+        GET /api/projekt_phases/{id}/polls and change it with PATCH /api/polls/{id},
+        and add questions with POST /api/polls/{id}/questions. Polls enable structured
         voting on community decisions. Each poll must have a name and can optionally
         include summary, description, and scheduling information (starts_at and ends_at).
         \n\n*Authorization: Requires `admin` access level. Requests with `public_data`
@@ -21152,7 +21179,7 @@ paths:
                 required:
                 - data
         '422':
-          description: invalid request
+          description: invalid request, or the voting phase already has a poll
           content:
             application/json:
               schema:
@@ -31327,8 +31354,8 @@ components:
           type: string
           nullable: true
           description: URL of the uploaded icon image that replaces the Font Awesome
-            icon on the map (set by the Masterportal sync). Read-only.
-          example: https://example.com/rails/active_storage/blobs/icon.svg
+            icon on the map (uploaded in /adm or set by the Masterportal sync). Read-only.
+          example: https://example.com/blobs/6dqcjvb6ix0kq1n9oknlr9xwd2ff
         position:
           type: integer
           description: Display order among the categories of the phase (lower first)
@@ -31452,8 +31479,8 @@ components:
         rating_down:
           type: integer
           nullable: true
-          description: Number of thumbs down; null while the phase offers thumbs
-            up only. Read-only.
+          description: Number of thumbs down; null while the phase offers thumbs up
+            only. Read-only.
           example: 1
         image:
           "$ref": "#/components/schemas/ImageResponse"
@@ -32542,8 +32569,11 @@ components:
           type: integer
           example: 15
         features:
-          description: GeoJSON FeatureCollection with points, lines and polygons,
-            as an object or as a JSON string
+          description: 'GeoJSON FeatureCollection with points, lines and polygons,
+            as an object or as a JSON string. For deficiency reports, proposals, ideas,
+            budget investments and point of interest pins it is optional: without
+            it, a point at latitude and longitude is stored, which is the pin the
+            public map shows. When sent, it is used as is.'
           oneOf:
           - type: object
           - type: string
@@ -33798,6 +33828,9 @@ components:
           maxLength: 255
           nullable: true
           description: string (projekt_phase)
+        feature.general.sms_login:
+          type: boolean
+          description: boolean (projekt_phase)
         feature.general.show_questions_list:
           type: boolean
           description: boolean (projekt_phase)
@@ -33988,12 +34021,21 @@ components:
         feature.general.users_can_add_pin_short_text:
           type: boolean
           description: boolean (projekt_phase)
+        feature.general.pin_ratings:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.general.pin_ratings_up_only:
+          type: boolean
+          description: boolean (projekt_phase)
         option.general.max_number_of_pins_per_user:
           type: integer
           nullable: true
           minimum: 0
           description: integer (projekt_phase)
         feature.general.require_admin_acceptance:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.form.allow_cover_video:
           type: boolean
           description: boolean (projekt_phase)
         feature.form.anonimize_authors:

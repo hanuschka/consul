@@ -33,7 +33,8 @@ class ProjektPhase::VotingPhase < ProjektPhase
        poll_questions
        officing_managers officing_manager_audits
        email_templates
-       age_ranges_for_stats]
+       age_ranges_for_stats
+       evaluation]
   end
 
   def safe_to_destroy?

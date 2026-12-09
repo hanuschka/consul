@@ -54,7 +54,7 @@ module Adm
 
       file_path = Rails.root.join("tmp/csv_exports/users_#{current_user.id}_#{date}.csv")
 
-      if File.exist?(file_path)
+      if File.exist?(file_path) && File.mtime(file_path) > CsvJobs::UsersJob::EXPIRES_IN.ago
         send_file file_path, filename: "users_export.csv", type: "text/csv"
       else
         redirect_to adm_users_path, alert: t("adm.users.csv_download.not_found")

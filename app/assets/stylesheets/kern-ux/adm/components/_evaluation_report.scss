@@ -89,6 +89,28 @@ $er-max-tabs: 8;
     page-break-after: avoid;
   }
 
+  // Mitmachbox: a card (a chart, a question, a question of the round
+  // comparison, a cross tab, a theme) stays on one page; a heading stays
+  // with what follows. A card taller than a page still breaks.
+  .mitmachbox-evaluation {
+    .evaluation-stat-card,
+    .phase-key-metrics-card,
+    .phase-tone-pill,
+    .insight-card,
+    .mitmachbox-rounds__option {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .phase-segments-card__header,
+    h2,
+    h3,
+    h4 {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+  }
+
   .custom-collapse--body {
     display: block !important;
     padding-top: 20px;

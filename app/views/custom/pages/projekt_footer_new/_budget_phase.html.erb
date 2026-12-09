@@ -8,7 +8,7 @@
 <% end %>
 
 
-<% if can?(:read_results, @budget) || can?(:read_stats, @budget) %>
+<% if @budget.present? && (can?(:read_results, @budget) || can?(:read_stats, @budget)) %>
   <% content_for :phase_head_subnav do %>
     <%= render Pages::Projekts::BudgetsSubnavComponent.new(@budget, @projekt_phase) %>
   <% end %>

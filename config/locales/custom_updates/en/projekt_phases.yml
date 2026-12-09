@@ -14,11 +14,15 @@ en:
           debate_phase: Debates
           voting_phase: Polls
       footer_evaluation:
+        section_visibility_toggle_label: Public
+        section_visibility_toggle_aria_label: "Public: %{section}"
         section_visibility_toggle_title: "Show or hide the “%{section}” section for visitors"
         tab_visibility_toggle_label: Publicly visible
         tab_visibility_toggle_title: "Show or hide the “%{tab}” tab for visitors"
         tab_visibility_toggle_bulk_hint: Switching also shows or hides all sections of this tab.
         tab_hidden_from_public_tooltip: This tab is currently hidden from visitors
+        tab_no_data_title: No data for this tab yet
+        tab_no_data_description: Once contributions come in, the sections appear here after the next update.
       stats:
         title: Statistics
         banner_title: "Evaluation of %{phase_title}"
@@ -103,6 +107,7 @@ en:
         required: Required
         multiple_hint: Multiple answers possible
         thank_you: Thank you for taking part!
+        thank_you_not_counted: Thank you, your answer has arrived. It is currently not counted because the survey now sits in another project of the municipality.
         already_answered: You have already taken part in this survey. Thank you!
         closed: This survey is currently not open for participation.
         manager_preview:
@@ -111,7 +116,27 @@ en:
         unavailable: The survey is currently unavailable. Please try again later.
         no_answers: Please select at least one answer.
         missing_required: Please answer all required questions.
-        submit_failed: Your answer could not be saved. Please try again later.
+        submit_failed: Your answer could not be saved just now. Your entries are still here, please send them again.
+        survey_changed: The survey has just been changed. Please check your answers and send them again.
+        access_code_label: Your participation code (8 digits from 1 to 5)
+        access_code_required: Please enter your participation code.
+        access_code_invalid: This participation code is invalid or has already been used.
+        access_code_throttled: Too many wrong participation codes. Please try again in a few minutes.
+        open_answer_label: Your own answer (optional)
+        open_answer_hint: Please do not include names, addresses or phone numbers.
+        confirmation_hint:
+          verify: Your answer only counts once your account is verified.
+          sign_in: Sign in so that your answer is counted.
+        verify_link: Verify my account
+        sign_in_link: Sign in
+        language_label: Language
+        machine_note: Machine translated
+        language_change: Change language
+        view_label: View
+        view_tafel: Board
+        view_form: Form
+        fullscreen: Full screen
+        fullscreen_exit: Exit full screen
       iframe_gate:
         login_text: You can see this content as soon as you are signed in.
         other_title: Content not available right now

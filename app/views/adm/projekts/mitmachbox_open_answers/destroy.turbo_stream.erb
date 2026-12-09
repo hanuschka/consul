@@ -1,0 +1,6 @@
+<%# The fixed sentence in the frame, the counts in its title (when the platform told them), and the row gone. %>
+<%= mitmachbox_open_answers_notice_stream(@question_id, @notice) %>
+<% if @question_id.positive? && @total %>
+  <%= mitmachbox_open_answers_title_stream(@question_id, @total, @hidden) %>
+<% end %>
+<%= turbo_stream.remove "mitmachbox-open-answer-#{@answer_id}" %>

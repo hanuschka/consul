@@ -2,11 +2,173 @@ en:
   adm:
     projekts:
       phases:
+        mitmachbox_overview:
+          title: Overview
+          hint_text: 'Open and close the survey here, see its run dates, start a new round and archive it. Settings, questions, boxes, board and results each have a tab of their own.'
+          setup_first: Set up the survey in the Overview tab first.
+          go_to_overview: Go to overview
+          planned_badge: Planned from %{date}
+          schedule_row_title: Run dates
+          schedule_row_text: The survey opens and closes on these dates by itself, on all Mitmachbox devices and in the online survey. You set the dates in the Duration tab.
+          schedule_not_set: not set
+          schedule_from: from %{date}
+          schedule_until: until %{date}
+          schedule_change: Change duration
+          save_button: Save
+          box_participation_title: Participation numbers on the box
+          box_participation_text: After the thank-you screen the box shows how many people have taken part. This makes visible that the participation is alive and invites passers-by to join in.
+          box_participation_label: Show participation figures on the box
+          preview_title: Preview
+          preview_text: Shows the survey in a new tab the way participants see it. The preview uses the current editing state of the questions, so texts and order can be checked before publishing.
+          preview_button: Open preview
+          protection_title: Protection against repeat votes
+          protection_text: "Sets who counts and how repeat voting is prevented: open to everyone, confirmed via an account, or with participation codes. It can only be changed while the survey is not running."
+          protection_levels:
+            open: Open
+            confirmation: Confirmation
+            codes: Participation codes
+          protection_confirmation_hint: Answers from signed-in people are counted.
+          protection_count_unconfirmed: Also count unconfirmed answers
+          protection_count_unconfirmed_on: Unconfirmed answers are counted
+          protection_count_unconfirmed_hint: Answers without a confirmation or code count in the results too, otherwise only confirmed ones.
+          confirmation_title: Who counts as confirmed
+          confirmation_levels:
+            registered: Registered accounts
+            verified: Verified accounts only
+          codes_title: Participation codes
+          codes_text: With a code, one person can take part once. Download the codes as a PDF and hand them out. Batches from which no code has been used yet can be deleted again.
+          codes_summary: "%{total} codes, %{used} used (box %{device}, online %{web})"
+          codes_count_label: "Number (1 to %{max})"
+          codes_create_button: Create codes
+          codes_no_batches: No codes created yet.
+          codes_batch: "%{date}: %{count} codes, %{used} used"
+          codes_pdf_button: Download PDF
+          codes_delete_button: Delete
+          codes_delete_confirm: Really delete the batch of %{count} codes?
+          ai_provider: "AI provider of this instance: %{provider}"
+          ai_providers:
+            openai: "OpenAI"
+            anthropic: "Anthropic"
+            gemini: "Google Gemini"
+            deepseek: "DeepSeek"
+            mistral: "Mistral AI"
+            openrouter: "OpenRouter"
+            perplexity: "Perplexity"
+            gpustack: "GPUStack"
+            bedrock: "Amazon Bedrock"
+            vertexai: "Google Vertex AI"
+            ollama: "Ollama (self-hosted)"
+            custom_endpoint: "OpenAI-compatible service (own endpoint)"
+        mitmachbox_photo:
+          title: Photo with box
+          box_image: Download picture with box
+          box_image_hint: "The board with the box on its post as in the preview: 2,000 pixels wide, transparent around the post, for a presentation, report or post."
+          press: Download press photo
+          press_hint: "The board with the box in a street scene, landscape (3,000 × 2,000 pixels)."
+          backdrop: Backdrop
+          backdrops:
+            marktplatz: Market square
+            fussgaengerzone: Pedestrian zone
+            park: Park
+        mitmachbox_settings:
+          title: Settings
+          hint_text: 'Choose here whether the survey also runs online, whether the box shows participation numbers, whether AI analyses free texts and how multiple votes are prevented.'
+        mitmachbox_questions:
+          title: Questions
+          hint_text: Set the survey's questions and their order here.
+          publish_bar_text: Changes only reach the boxes once you publish them.
+          comparison_locked:
+            badge: Comparison question
+            note: "Comparison question: its text and answers stay the same so the rounds can be compared. To reword it, delete the question and create it again; it is then no longer compared."
+            delete_note: The question then permanently drops out of the comparison of the rounds.
+            list_note: "Comparison questions: text and answers stay the same so that the rounds can be compared. To reword one, delete the question and create it again; it is then no longer compared."
+            changed: "These comparison questions differ from another round: %{questions}. To publish, delete these questions; they are then no longer compared."
+            changed_unnamed: "Some questions can no longer be compared with earlier rounds because their text or answers were changed. Please check the comparison questions."
+        mitmachbox_insights:
+          title: Key figures
+          intro: 'Up to four figures per Mitmachbox phase that sum up its result. Once released, the press figures and the result board below can take them over; the result board exists only after the release.'
+          value: Figure
+          label: Label
+          add: Add figure
+          remove: Remove
+          suggestions:
+            responses:
+              one: "Response"
+              other: "Responses"
+            places:
+              one: "Survey location"
+              other: "Survey locations"
+            days:
+              one: "Day with responses"
+              other: "Days with responses"
+          suggested: 'Suggested from the figures of the evaluation (%{labels}). Please check and adjust.'
+          save: Save
+          approve: Release
+          approve_changes: 'Release changes'
+          withdraw: Withdraw release
+          status_draft: Draft, not released yet
+          status_approved: Released on %{date}
+          status_approved_undated: Released
+          unverified: This figure does not appear like this in the results. Please check.
+          saved: Key figures saved.
+          approved: Key figures released.
+          empty: Please enter at least one figure with a label.
+          unreachable: The key figures cannot be reached right now. Please try again later.
+        mitmachbox_result_tafel:
+          title: Result board
+          title_foil: Result foil
+          unavailable: "The result board is available once the key figures are released under “Press & publication”."
+          no_sources: "No survey is selected for the result board. Please select at least one below."
+          unreachable: "The result board cannot be reached right now. Please try again later."
+          sources: These surveys are included
+          save_sources: Save selection
+          sources_saved: Selection saved.
+          sources_empty: Please select at least one survey.
+          fields:
+            platform_header: Header
+            headline: Headline
+            dank: Thanks
+            kennzahlen: Key figures
+            naechste_schritte: What happens next
+            value: Figure
+            label: Label
+          add: Add key figure
+          take_over: Take over from the key figures
+          from_press: "Take over from “Figures for graphics and texts”"
+          from_press_hint: "Fills headline, thanks, figures and “What happens next” with the saved state from above. It is taken over only with “Save”."
+          preview_loading: Creating the preview …
+          naechste_schritte_hint: "What happens with the results and when. Required."
+          save: Save
+          saved: Result board saved.
+          stale: "The key figures have changed since the last save. Please check the figures."
+          download_pdf: Download PDF
+          download_foil_pdf: Result foil as PDF
+          foil_preview_hint: "There is no image preview for the result foil. The PDF shows the state after saving."
+          preview_overflow_hint: If a text is too long for the board, the PDF download names the reason.
+        mitmachbox_rounds:
+          start: Start new round
+          title: Rounds
+          intro: A new round is another Mitmachbox phase with the questions of the published version. Answers, boxes and duration are not copied; the evaluation compares the rounds.
+          start_confirm: "Create round %{n} as a new phase? It gets the questions of the published version. Answers, boxes and run dates are not carried over."
+          to_questions: Publish the questions first
+          later_round: "A new round starts from the last round, here round %{n}."
+          to_round: "Go to round %{n}"
+          round: "Round %{n}"
+          phase_name: "%{title} – Round %{n}"
+          started: "Round %{n} created. You set the run dates and boxes in this phase."
+          discard: Discard round
+          discard_confirm: "Discard round %{n}? The phase and the draft of the questions will be deleted."
+          discarded: "Round %{n} discarded."
+          discard_last: "Discard round %{n}"
+          discard_last_confirm: "Round %{n} is no longer assigned to a phase in Consul. Discard it on the platform? After that you can start a new round here again."
+          errors:
+            round_exists: "The series already goes up to round %{n}. The new round starts from the last round."
+            round_exists_unnumbered: "The series already goes on. Please reload the page."
+            unpublished: The survey has no published version yet.
+            round_not_discardable: "This round cannot be discarded: it has already been published, has answers or a later round."
+            consul_survey: This survey cannot be continued as a round.
+            failed: The new round could not be created.
         mitmachbox_survey:
-          title: Survey
-          hint_text: >
-            Create and manage the survey that runs on the Mitmachbox devices.
-            Changes are made on a draft and only reach the devices once published.
           unconfigured_title: Mitmachbox not configured
           unconfigured_text: The connection to the Mitmachbox platform is not set up on this instance. Please contact your administrator.
           missing_title: No survey created yet
@@ -16,62 +178,57 @@ en:
           create_survey_button: Create survey now
           recreate_survey_button: Create new survey
           survey_section_title: Survey
-          survey_scope_pill: Takes effect immediately on all devices and the online survey
           status_row_title: Survey status
-          status_row_text: Controls whether the survey is currently accepting responses. The status applies to all Mitmachbox devices and to the online survey on the project page at once. Close the survey when collection should end; the responses collected so far are kept.
+          status_row_text: Opening and closing take effect immediately on all Mitmachbox devices and the online survey on the project page. Closing keeps the collected answers, and the survey can be reopened later.
+          responses_count:
+            one: "%{count} response"
+            other: "%{count} responses"
+          responses_current:
+            one: ", %{count} of them on the current questions"
+            other: ", %{count} of them on the current questions"
           status_badges:
-            open: "Open: accepting responses"
-            closed: "Closed: not accepting responses"
+            open: Open
+            closed: Closed
             draft: Not opened yet
-            archived: "Archived: not accepting responses"
+            archived: Archived
           open_button: Open survey
           close_button: Close survey
           reopen_button: Reopen
           archive_button: Archive survey
           open_confirm: The survey will be opened for data collection on all devices and in the online survey.
           close_confirm: Data collection will stop on all devices and in the online survey. Responses collected so far are kept. You can reopen the survey later.
-          reopen_confirm: The survey will accept responses again, on all devices and in the online survey. The current version applies.
+          reopen_confirm: The survey will be opened again. The boxes then show the published questions again.
           archive_confirm: The survey will be ended and hidden from active lists. It cannot be reopened in the administration.
-          open_requires_published_hint: The survey can only be opened once a version has been published.
-          responses_total: "Total responses: %{count}"
-          current_section_title: Current version (version %{number})
-          current_scope_pill: What participants see right now
-          current_row_title: Questions in the current version
-          current_row_text: Participants currently see these questions on the devices and online. A published version can no longer be edited. Create a draft to change questions.
-          current_questions_toggle:
-            one: "Show %{count} question"
-            other: "Show %{count} questions"
-          new_draft_button: Create new draft
-          new_draft_confirm: The current version will be copied into an editable draft. Devices and the online survey keep showing the current version until you publish the draft.
+          open_requires_published_hint: To open the survey, first publish the questions in the Questions tab.
           test_run_button: Test run
-          draft_section_title: Draft (version %{number})
-          draft_scope_pill: Not visible to participants
-          draft_row_title: Edit questions
-          draft_row_text: Prepare changes to the questions here. Devices and the online survey keep showing the current version until you publish the draft. Check the draft with a test run first.
+          test_run_close_button: Close
           add_question_button: Add question
-          max_questions_hint: This version has reached the maximum of 20 questions – the Mitmachbox cannot load more.
-          publish_row_title: Publish draft
-          publish_row_text: Replaces the current version on all devices and in the online survey with this draft, even while the survey is open. The version can no longer be edited afterwards.
-          publish_button: Publish draft
-          publish_confirm_replace: Version %{draft} replaces the current version %{current} on all devices and in the online survey.
-          publish_confirm_first: Version %{draft} will run on all devices and in the online survey as soon as the survey is opened.
-          publish_confirm_while_open: The survey is open, so the switch happens during data collection.
-          publish_confirm_locked: Version %{draft} can no longer be edited afterwards.
+          max_questions_hint: A maximum of 20 questions is possible.
+          publish_button: Publish changes
+          publish_confirm_replace: The changes are transferred to the boxes and replace the previous questions.
+          publish_confirm_first: The questions are transferred to the boxes. Afterwards you change them again via this tab.
+          publish_confirm_while_open: The survey is currently running; answers to changed questions are counted separately.
           no_questions: No questions yet.
-          no_published_version: No version published yet.
-          end_section_title: End survey
-          end_scope_pill: Cannot be undone
           archive_row_title: Archive survey
           archive_row_text: Ends the survey and hides it from active lists. An archived survey cannot be reopened in the administration. Only archive once participation has finished and been evaluated.
           table:
             order: Order
+            number: No.
             prompt: Question
-            question_type: Question type
-            required: Required
-            options: Options
             actions: Actions
-            condition_summary: "Only if: %{question} = %{options}"
+            required_tag: Required
+            random_position: Random position
+            random_options: Random answer order
+            quoted: "“%{text}”"
+            condition_summary: "↳ only if question %{number} = %{options}"
+            condition_title: "Only asked if %{options} was chosen for “%{question}”."
             condition_options_connector: " or "
+            branch_to: "→ Question %{number}"
+            branch_to_title: "Continues with: %{prompt}"
+            branch_end: "→ End"
+            branch_end_title: This answer ends the survey.
+            branch_unreachable: never asked on this way
+            branch_unreachable_title: "Question %{number} depends on question %{source}, which does not come after this answer. The survey then skips question %{number}."
           move_up: Move up
           move_down: Move down
           edit: Edit
@@ -80,17 +237,19 @@ en:
         mitmachbox_test_run:
           title: Test run
           hint: Click through the survey the way a respondent at the Mitmachbox would. Your answers are not saved.
-          version_draft: "Draft (version %{number})"
-          version_current: "Published version %{number}"
+          nothing_saved: Nothing is saved in a test run.
+          version_draft: "Test run with the unpublished changes"
+          version_current: "Test run with the questions on the boxes"
           step: "Question %{current} of %{total}"
           step_open: "Question %{current}"
           next: Next
           required: Please choose an answer.
           finished: Thank you for taking part!
           restart: Start again
-          no_questions: This version has no questions yet.
+          no_questions: There are no questions yet.
+          language_label: Language in the test run
         mitmachbox_deployments:
-          title: Devices
+          title: Boxes & schedule
           hint_text: >
             See the Mitmachbox devices assigned to your municipality and control
             during which period this phase's survey runs on them.
@@ -98,12 +257,15 @@ en:
           assignments_empty: No devices are currently assigned to your municipality.
           deployments_title: Deployments of this survey
           deployments_empty: This survey is currently not running on any device.
+          deployments_empty_how: To start, choose “Assign to this survey” (the play icon) next to a device above.
           assignment_table:
-            serial: Serial number
+            serial: Box
             device_status: Device status
-            last_synced_at: Last synced
+            last_synced_at: Last sync
             window: Loan period
-            status: Status
+            battery: Battery
+            firmware: Firmware
+            survey: Showing now
             actions: Actions
           deployment_table:
             device: Device
@@ -111,8 +273,14 @@ en:
             status: Status
             actions: Actions
           deploy_button: Assign to this survey
-          showing_this_survey: Already showing this survey
-          showing_other_survey: "Currently showing: %{title}"
+          showing_this_survey: This survey
+          showing_no_survey: no survey
+          device_statuses:
+            in_inventory: In stock
+            loaned: On loan
+            in_repair: In repair
+            retired: Retired
+            sold: Sold
           adjust_button: Edit location
           end_button: End now
           end_confirm: The deployment will be ended immediately. Collected responses are retained. Continue?
@@ -124,39 +292,401 @@ en:
             ended: Ended
         mitmachbox_results:
           title: Results
-          latency_hint: Results are transferred from the devices in batches and may appear with a delay of up to one day.
-          responses_total: Total responses
-          version_label: Published version %{number}
-          published_at_label: published on %{date}
-          answered_label:
-            one: "%{count} participant answered this question"
-            other: "%{count} participants answered this question"
-          reached_label:
-            one: "%{count} run reached this question"
-            other: "%{count} runs reached this question"
+          hint_text: 'All answers live, with filters, timeline and cross tables, plus the free texts and possible duplicates. The prepared report is in the Evaluation tab.'
+          overview_hint: 'All answers to the current questions, from the Mitmachboxen and online.'
+          overview_hint_published: 'All answers to the current questions (published on %{date}), from the Mitmachboxen and online.'
+          latency_hint: 'The boxes send in batches, new answers can appear up to one day later.'
           count_label: Count
           option_label: Option
           source_device_label: Mitmachbox
           source_web_label: Online
-          export_button: Download as CSV
+          export_button: All answers as CSV
           empty_title: No results yet
-          empty_text: No version has been published yet or no responses have been received.
+          empty_text: No responses to the published questions yet.
+          empty_no_answers: There are no responses to the current questions yet. Responses to earlier versions of the questions are in the CSV export.
+          empty_filtered: There are no responses for this filter.
+          filter_reset_notice: The filter no longer fits this survey and has been reset.
+          answers:
+            one: 1 response
+            other: "%{n} responses"
+          live:
+            badge: Live · updates every minute
+          filters:
+            basis_label: Votes
+            channel_label: Responses from
+            language_label: Language
+            submit: Apply filter
+            reset: Reset filter
+            basis_confirmed: "Confirmed only (%{n})"
+            basis_all: "All votes (%{n})"
+            basis_project: As set in the overview
+            basis_project_all: As set in the overview (all votes)
+            basis_project_confirmed: As set in the overview (confirmed only)
+            channel_all: All locations and online
+            language_all: All languages
+            channel_web: "Online · %{answers}"
+            channel_box: "%{place} (%{boxes}) · %{answers}"
+            channel_place: "%{place} · %{answers}"
+            boxes: "%{count} boxes"
+            no_place: No location
+            language_option: "%{language} · %{answers}"
+          language_names:
+            de: German
+            ls: Easy language
+            en: English
+            tr: Turkish
+            uk: Ukrainian
+            ru: Russian
+            pl: Polish
+            ro: Romanian
+            hr: Croatian
+            sq: Albanian
+            bg: Bulgarian
+            it: Italian
+            fr: French
+            es: Spanish
+            nl: Dutch
+            cs: Czech
+          summary:
+            title: 'Overview'
+            all_device: all from boxes
+            all_web: all online
+            split: "%{device} from boxes · %{web} online"
+            period_label: Period
+            period: "%{from} – %{to}"
+            languages_label: Languages
+            languages_label_filtered: Languages · all answers
+            language_share: "%{language} %{percent} %"
+            few_answers:
+              one: "Only 1 response so far: with so few responses the percentages still swing a lot. A single response is worth %{points} percentage points here."
+              other: "Only %{n} responses so far: with so few responses the percentages still swing a lot. A single response is worth %{points} percentage points here."
+          timeline:
+            card_title: Responses over time
+            chip_daily: Per day
+            chip_hourly: Per hour
+            daily_title: "%{from} – %{to} · per day"
+            hourly_title: "%{day} · per hour"
+            hour_label: "%{hour}:00"
+            prev_day: Previous day
+            next_day: Next day
+            average: "Ø %{n} per day"
+            none: no responses
+          questions:
+            title: 'Answers per question'
+            hint: 'Per question the spread of the answers, split into Mitmachbox and online. Answers people wrote themselves sit folded under the question.'
+            crosstabs_html: 'How a question splits by place or by another question is shown in the %{link}.'
+            crosstabs_link: 'cross tabs of the evaluation'
+          downloads:
+            title: 'Download'
+            hint: 'The results as files to work with.'
+            answers_title: 'All answers'
+            answers_hint: 'One row per run, one column per question, plus date, source, box, location and language. Answers to earlier versions of the questions are included, for Excel or an analysis of your own.'
+            open_title: 'Free texts'
+            open_hint: 'All freely written texts, one row per text with question, option, source, location, language and date. Hidden texts are included and marked in a column of their own.'
+          question:
+            required: Required
+            types:
+              single: Single choice
+              multiple: Multiple choice
+              rating: Rating
+          question_figures:
+            average_of: Average out of 5
+            percent: "%{n} %"
+            footer_multiple: "Multiple choice: %{answered} of %{base} answered, percentages per participant."
+            footer: "%{answered} of %{base} answered."
+            skipped:
+              one: One run skipped this question.
+              other: "%{n} runs skipped this question."
+          open_answers:
+            toggle: 'Read and moderate free texts'
+            hint: 'What participants wrote themselves. Hidden texts stay here and in the export, but are left out of the report, the word cloud, the topics and the AI analysis.'
+            title: "Free texts (%{n})"
+            title_hidden: "Free texts (%{visible} visible, %{hidden} hidden)"
+            meta: "%{place} · %{time}"
+            meta_hidden: "%{place} · %{time} · hidden"
+            place_web: online
+            place_none: No location
+            hide: Hide
+            show: Show
+            delete: Delete
+            more: Load more
+            delete_confirm: Delete this answer permanently?
+            export_button: Free texts as CSV
+            load_failed: The answers could not be loaded.
+            change_failed: The answer could not be changed.
+            delete_failed: The answer could not be deleted.
+            hidden_done: Answer hidden.
+            shown_done: Answer shown.
+            deleted_done: Answer deleted.
+            gone: This answer no longer exists.
+          suspicious:
+            head:
+              one: 1 conspicuous cluster
+              other: "%{n} conspicuous clusters"
+            online: "Online: At least %{min} answers came on the same day from the same connection and the same browser. That can be one person who took part several times, or a school class or an office behind a shared Wi-Fi."
+            box: "At the box: At least %{min} runs with the same answers came right after one another, each at most %{seconds} seconds after the previous one. That can be one person who pressed several times, or a family or group that voted together."
+            row_box: "%{n} identical runs at box %{serial} on %{date}"
+            row_web: "%{n} answers online on %{date}"
+            remove: "Remove duplicates (%{n})"
+            confirm: "Remove duplicate answers? The first answer of each cluster stays, the %{n} others are deleted permanently and no longer count in any evaluation."
+            removed:
+              one: 1 duplicate answer removed.
+              other: "%{n} duplicate answers removed."
+            failed: The answers could not be removed.
+        mitmachbox_tafel:
+          title: Board
+          hint_text: 'Design the board for the box here or upload your own, check the PDF and order the print. After the survey, the results board is made here too.'
+          saved: Saved.
+          source:
+            title: Board
+            design: Design the board
+            upload: Upload a finished board
+            foil: Foil for the permanent board
+            legend: 'How is the board made? The choice is saved at once.'
+          fields:
+            title: Texts
+            hint: 'The texts appear on the board as written. The counter below each field shows how much room the style leaves; what does not fit yet is listed below the preview.'
+            platform_header: Header line
+            headline: Headline
+            thema: What it is about
+            leitfragen:
+              one: Guiding question
+              other: "Guiding questions (at most %{count})"
+            leitfrage_number: "Guiding question %{number}"
+            online_hinweis: Note on taking part online
+            printed_url: Address on the board
+            dauer_minuten: Duration in minutes
+            counter: "%{count} of %{max} characters"
+          style:
+            title: Style
+            change: Change
+            choose: Choose a style
+            card_unavailable: Preview not available right now
+            missing: Please choose a style.
+          colors:
+            title: Colours
+            hint: 'The main and the second colour set the colours of the board; the second one is optional. Best take the colours of the municipality''s corporate design, as a value in the format #rrggbb or with the colour field.'
+            primary: Main colour
+            secondary: Second colour (optional)
+            none: none
+          assets:
+            title: Logo and picture
+            logo: Logo
+            image: Picture
+            upload: Upload a picture
+            remove: Remove
+            none: No picture
+            no_logo: No logo
+            logo_hint: 'The logo of the municipality or the project appears on the board. You can choose from all pictures uploaded below; without a logo the space stays empty.'
+            image_hint: 'A photo or graphic of the place, large or small depending on the style. Not every style has room for a picture; the choice appears only for a style with one.'
+            upload_title: 'Upload pictures'
+            upload_hint: 'Upload logo and picture as PNG, JPEG or SVG. Uploaded pictures can then be chosen for logo and picture and removed here again.'
+            no_image_slot: This style has no room for a picture.
+            file_label: File (PNG, JPEG or SVG, at most 10 MB)
+            uploaded: The picture has been uploaded.
+            removed: The picture has been removed.
+            too_large: The file is larger than 10 MB.
+            wrong_type: Please choose a PNG, JPEG or SVG file.
+          save: Save
+          save_hint: 'Saves colours, style, logo, picture and texts at once.'
+          save_hint_foil: Saves the texts of the foil.
+          unsaved: The changes to the board are not saved yet. Leave the page anyway?
+          preview:
+            title: Preview
+            unavailable: The preview is not available right now.
+            unsaved_style: 'Preview of the chosen style with example texts. It is applied with “Save” at the bottom of the form, then with your texts.'
+          problems:
+            title: "To sort out before printing:"
+            missing: "“%{field}” is missing. Without this text the board cannot be printed."
+            too_long: "“%{field}” may be at most %{limit} characters long."
+          download:
+            pdf: Download the board as PDF
+            template: Download the template for agencies
+            foil_pdf: Download the foil as PDF
+            foil_template: Download the template for agencies
+          upload:
+            hint: 'Upload the agency''s finished PDF here, at most 50 MB. Bleed, colours and QR code are checked; the result appears below. If the check refuses a new file, the previous one is kept.'
+            file: PDF file
+            submit: Upload and check
+            remove: Remove
+            report_title: Check report
+            pending: The designed board stays in force until a PDF passes the check.
+            pending_foil: The generated foil stays in force until a PDF passes the check.
+            remove_confirm: Remove the uploaded board? The designed board applies again afterwards.
+            remove_confirm_foil: Remove the uploaded foil? The generated foil applies again afterwards.
+            removed: Removed, the designed board applies again.
+            removed_foil: Removed, the generated foil applies again.
+            status_ok: "Fine: "
+            status_warning: "Note: "
+            bleed_yes: Bleed present
+            bleed_no: No bleed
+            converted: Converted to CMYK
+            qr: "QR code leads to: %{targets}"
+            no_qr: No QR code found.
+            too_big: The file is larger than 50 MB.
+            wrong_type: Please choose a PDF file.
+          foil:
+            generated: Generate the foil
+            upload: Upload an own foil
+            look_hint: Colours, style and logo of the foil come from the permanent board; only the texts are edited here.
+            look_link: To the permanent board
+          draft:
+            title: Draft with AI
+            hint: 'From the project page and the questions of the survey, the AI suggests header line, headline, topic, guiding questions, note and duration, plus a style. The address on the board stays; nothing is saved until you click "Save".'
+            button: Draft texts with AI
+            applied: Draft inserted. Please check and save.
+            unavailable: The AI is not available right now. Please try again later.
+          shared_hint: Applies to all Mitmachbox phases of this project.
+          defaults_applied: The board is pre-filled with the colour, pictures and texts of the project page.
+          print:
+            title: 'Print'
+            pdf_title: 'Print file'
+            pdf: 'Print-ready for the A2 board: 426 × 600 mm with 3 mm bleed, colours in CMYK. The file goes to any print shop, your own one too.'
+            pdf_foil: 'Print-ready for the exchange foil with 3 mm bleed, colours in CMYK. The file goes to any print shop, your own one too.'
+            pdf_uploaded: 'The uploaded file as print file, as the check stored it; colours in CMYK. It goes to any print shop as it is.'
+            template_title: 'Template for agencies'
+            template: 'For an agency that designs the board: A2 with bleed, box area, drill holes and the QR code of this project.'
+            template_foil: 'For an agency that designs the foil: it shows bleed, margin, corners and the field for the QR code.'
+            result_title: 'Result board'
+            result_hint: 'After the participation the result board sums up the released key figures. It and the photo with the box are under Press & publication.'
+            result_link: 'To Press & publication'
+          orders:
+            title: Order the print
+            hint: 'Printed and delivered via the Mitmachbox platform. Price, delivery address and delivery time are in the order form; the invoice comes from demokratie.today.'
+            button_tafel: Order board
+            button_foil: Order foil
+            button_result_tafel: Have the result board printed
+            button_result_foil: Have the result foil printed
+            columns:
+              number: Number
+              kind: Type
+              quantity: Quantity
+              total: Total (net)
+              status: Status
+              ordered_by: Ordered by
+              date: Date
+            quantity: Quantity
+            total: "Total net: %{amount}"
+            delivery_address: Delivery address
+            contact_name: Contact person
+            contact_phone: Phone (optional)
+            billing_address: Different invoice address (optional)
+            order_reference: Your reference (optional)
+            message: Message (optional)
+            delivery_time: "Delivery time: %{days}"
+            invoice: The invoice comes from demokratie.today.
+            submit: Place binding order
+            cancel: Cancel
+            created: Order %{number} has been received. The confirmation goes to %{email}.
+            maybe_created: The order may have been placed. Please check the list before ordering again.
+            disabled_hint: Ordering through the platform is not enabled for this project. The print file above goes to any print shop.
+            errors:
+              required: Please enter the delivery address and a contact person.
+              quantity: The quantity must be between 1 and 10.
+            statuses:
+              bestellt: ordered
+              versendet: shipped
+              storniert: cancelled
       mitmachbox:
-        go_to_survey_tab: Go to survey
+        sync_failed: "Saved. The Mitmachbox platform was not updated: %{message}"
+        sync_foreign_project: "Saved. The title and run dates apply here in Consul only: on the Mitmachbox platform the survey now sits in another project and was not changed there."
         survey:
           created: The survey has been created.
           state_changed: "The survey status has been changed: %{state}."
-          draft_created: A new draft has been created.
-          published: The draft has been published.
+          published: The changes are now on the boxes.
+          publish_missing: "Translations are still missing before publishing:"
+          publish_missing_item: "%{language}: %{text}"
+          publish_missing_more: "… and %{count} more."
+          settings_saved: Saved.
+          access_codes_created: The participation codes have been created.
+          access_code_batch_deleted: The batch has been deleted.
           states:
             draft: Draft
             open: Open
             closed: Closed
             archived: Archived
+        languages:
+          title: Languages
+          hint: German is always key 1. Up to 4 more languages sit on keys 2 to 5, in this order. Publishing is only possible once all texts are translated.
+          col_key: Key
+          col_language: Language
+          col_state: State
+          col_actions: Actions
+          original: Original
+          missing:
+            one: "%{count} missing"
+            other: "%{count} missing"
+          stale:
+            one: "%{count} outdated"
+            other: "%{count} outdated"
+          all_current: all up to date
+          reviewed: reviewed
+          change: Change languages
+          edit_title: Change languages
+          chosen_title: On the box
+          more_title: More languages
+          move_up: "Move %{language} up"
+          move_down: "Move %{language} down"
+          remove: "Remove %{language}"
+          add: "Add %{language}"
+          add_short: Add
+          moved: "%{language} is now on key %{key}."
+          removed: "%{language} removed."
+          full: Four languages chosen. Remove one to add another.
+          new_draft: Saving opens a draft. The published version stays in force until the draft is published.
+          save: Save languages
+          cancel: Cancel
+          edit: Edit translation
+          too_many: Please choose at most 4 languages.
+          text_kinds:
+            question: Question
+            option: Answer
+        translations:
+          title: "Translation: %{language}"
+          col_german: German
+          col_state: Status
+          states:
+            current: up to date
+            stale: outdated (German changed)
+            missing: missing
+          save_all: Save all changes
+          saved: "%{count} texts saved."
+          confirm: Confirm as up to date
+          machine_deepl: Translate missing and outdated texts with DeepL
+          machine_ai: Translate missing and outdated texts with AI
+          machine_easy: Convert missing and outdated texts into Leichte Sprache with AI
+          manual_only: There is no machine translation for this language here. Please enter the texts by hand.
+          machine_done: "%{count} texts translated."
+          failed: "%{count} texts could not be saved:"
+          machine_unavailable: Machine translation is not available right now. Please try again later.
+          easy_title: Review by people
+          machine_hint: "Questions and answers are sent to %{service} for this."
+          easy_reviewed: Leichte Sprache checked
+          easy_review: Mark as checked
+          easy_withdraw: Withdraw the check
+          easy_hint: Before publishing, a person checks the texts in Leichte Sprache, ideally someone from the target group.
+          easy_outdated: The check no longer applies because texts have changed.
+          language_not_in_survey: This language does not (or no longer) belong to the survey.
         questions:
           created: The question has been added.
           updated: The question has been updated.
           destroyed: The question has been deleted.
+          block_inserted: The building block has been inserted.
+          block_button: Insert building block
+          block_dialog_title: Insert building block
+          block_already_asked: "%{block} (already asked as question %{number})"
+          block_hint: Inserts a ready-made question about the person, with matching answers.
+          block_label: Building block
+          address_label: Form of address
+          block_submit_button: Insert
+          block_cancel_button: Cancel
+          building_blocks:
+            age: Age
+            gender: Gender
+            occupation: Living situation
+          block_addresses:
+            sie: Formal
+            du: Informal
           prompt_label: Question text
           prompt_hint: Shown on the Mitmachbox display. Keep the question short and easy to understand.
           question_type_label: Question type
@@ -168,10 +698,15 @@ en:
           required_label: Required question
           required_hint: Required questions must be answered on the device before the next question is shown.
           required_checkbox_label: Answer required
+          random_title: Random order
+          random_hint: The Mitmachbox shuffles the order anew on every run. A question in random position cannot have a display condition or a follow-up question.
+          random_position_checkbox_label: Question position random
+          random_options_checkbox_label: Answers in random order
+          open_answer_badge: Free text
           save_button: Save
           options_title: Options
           options_hint: A maximum of 5 options – the Mitmachbox has 5 selection buttons.
-          add_option_button: Add option
+          add_option_button: Add answer
           no_options: No options yet.
           condition_title: Display condition
           condition_hint: The question is only shown if one of the ticked answers was chosen for the selected question. Questions in between are shown as usual. Only earlier single-choice questions can be selected.
@@ -192,10 +727,21 @@ en:
           follow_up_hint: Sets which question comes after this answer. Without a selection the run continues with the next question. A follow-up must lie further back in the order.
           follow_up_next: Next question in the order
           follow_up_end: End the survey
+          follow_up_choice: "Question %{number}: %{prompt}"
+          follow_up_choice_unreachable: "%{choice} (never asked on this way)"
+          leads_to: "→ Question %{number}"
+          leads_to_next: "Next question in the order: %{prompt}"
+          leads_to_end: "→ End"
+          leads_to_end_chosen: This answer ends the survey.
+          leads_to_end_last: This question is last in the order.
           follow_up_last_question: This question is last in the order, so there is no follow-up to choose.
+          open_answer_label: Free text
+          open_answer_hint: People can enter their own text here (max. 500 characters).
+          open_answer_checkbox_label: Own answer (free text)
           save_button: Save
           delete_confirm: Really delete this option?
           table:
+            number: No.
             label: Label
             value: Score
             follow_up: Follow-up question
@@ -209,9 +755,143 @@ en:
           location_label: Location
           location_hint: Optional. Where does the box stand during this survey, e.g. "town hall entrance"?
           save_button: Save
-          replace_warning: >
-            Attention: Assigning replaces any other survey currently running on this device.
-            Its assignment will be ended automatically.
+          assign_button: Assign
+          cancel: Cancel
+          replace_warning: If another survey is running on the box, assigning ends it there.
+          replace_running: "%{serial} is currently showing %{surveys}. Assigning ends it there."
+          replace_notice:
+            one: "Replaces the schedule: 1 deployment will end."
+            other: "Replaces the schedule: %{count} deployments will end."
+          replace_all_day: all day
+          replace_planned: "planned from %{date}"
+          replace_button: Replace schedule
+        boxes:
+          decimal_separator: "."
+          battery:
+            none: "–"
+            percent: "%{n}%"
+            low: "%{n}% · please charge"
+            days_one: lasts about 1 day
+            days_other: lasts about %{n} days
+            days_long: lasts more than 6 months
+          firmware:
+            version: "%{version}"
+            unknown: older version without a version number
+            update_pending: "%{version} · update waiting"
+            update_running: "%{version} · update being installed"
+            update_failed: "%{version} · update not installed, the previous version keeps running"
+          period:
+            since: since %{from}
+            since_until: since %{from} until %{to}
+            from: from %{from}
+            from_until: from %{from} until %{to}
+          interval:
+            live: Live – every minute
+            haeufig: Frequent – every 15 min.
+            normal: Normal – every 12 hrs.
+            normal_short_box: Normal – every 2 hrs.
+            short:
+              live: live
+              haeufig: frequent
+              normal: normal
+          window:
+            running: running now
+            past: over
+            estimate: "≈ %{mb} MB/month"
+            created: Time window created.
+            updated: Time window saved.
+            deleted: Time window deleted.
+            delete_confirm: "Delete time window %{label}?"
+            delete_confirm_last: " Without a time window the deployment runs all day again."
+          next_sync:
+            overdue: The box picks up the deployment at its next sync. To sync at once, hold keys 1 and 3 on the box for ten seconds.
+            upcoming: The box picks up the deployment by %{date} at %{time} at the latest. To sync at once, hold keys 1 and 3 on the box for ten seconds.
+            date_format: "%b %-d"
+            time_format: "%H:%M"
+          facts:
+            box: Box
+            location: Location
+            no_location: No location
+            loan: Loan
+            last_sync: Last sync
+            never_synced: never
+            battery: Battery
+            firmware: Firmware
+          legacy: Schedule and Wi-Fi networks need newer firmware on the box.
+          schedule:
+            title: Schedule
+            hint: In a time window the box shows the survey of its deployment and syncs at the chosen interval; outside all windows it syncs twice a day (boxes with older firmware every 2 hours). Times are German time. A deployment without time windows runs all day.
+            needs_firmware: This box needs newer firmware for schedules.
+            no_deployment: This box is not showing a survey right now. Deploy it in the tab "Boxes & schedule" or add a time window.
+            deployment_line: "%{survey} · %{location} · %{period}"
+            planned: Planned
+            other_survey: other survey
+            all_day: All day (no time windows)
+            window_line: "%{label} · %{interval}"
+            add_window: Add time window
+            add_window_for_deployment: Add time window to this deployment
+            change_window: Change
+            delete_window: Delete
+          window_form:
+            location_label: Location (optional)
+            location_hint: "Same location: the window joins the existing deployment of this survey."
+            deployment_label: Deployment
+            kind_label: Type
+            kinds:
+              weekly: Recurring
+              once: One-off
+            date_label: Date
+            weekdays_label: Weekdays
+            weekday_names: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+            from_label: From
+            to_label: To
+            interval_label: Interval
+            interval_hint: How often the box syncs with the platform during the window.
+            submit: Save
+            errors:
+              weekdays: Please choose at least one weekday.
+              date: Please choose a date.
+              end_after_start: The end must be after the start.
+              grid: Please choose a time on the quarter-hour grid.
+          plan:
+            footer: This schedule needs about %{mb} MB per month over mobile data, nothing over Wi-Fi.
+            baseline: Of that, about %{mb} MB for syncs outside the time windows.
+            over_budget: This schedule needs about %{mb} MB per month over mobile data, more than the budget of 4 MB – live is throttled then.
+          wifi:
+            title: Wi-Fi networks
+            hint: The box tries these networks in order, then its built-in ones. At most 5 networks. The password is stored on the box.
+            empty: No Wi-Fi networks. The box only uses its built-in networks.
+            needs_firmware: This box needs newer firmware for Wi-Fi networks.
+            not_active: This loan is not active right now. Wi-Fi networks can only be changed during the loan.
+            other_phase: Change Wi-Fi networks in the phase whose survey the box is showing right now.
+            has_password: Password set
+            col_position: Order
+            col_network: Network
+            col_password: Password
+            col_actions: Actions
+            open_network: Open network
+            add: Add Wi-Fi network
+            move_up: Move up
+            move_down: Move down
+            replace_password: Replace password
+            set_password: Set password
+            delete: Delete
+            delete_confirm: "The box forgets “%{ssid}” at its next sync."
+            created: "“%{ssid}” added. The box gets the network at its next sync."
+            password_replaced: "Password for “%{ssid}” replaced."
+            now_open: "“%{ssid}” is now an open network."
+            deleted: "“%{ssid}” deleted."
+            reordered: Order saved.
+          wifi_form:
+            ssid_label: Network name (SSID)
+            password_label: Password
+            new_password_label: New password
+            password_hint: 8 to 63 characters. The password is stored on the box and never shown here again.
+            open_label: Open network (no password)
+            submit: Save
+            errors:
+              ssid: Please enter the network name.
+              password: Please enter a password or choose “Open network (no password)”.
         errors:
           connection: The Mitmachbox platform is currently unreachable. Please try again later.
           auth: Authentication with the Mitmachbox platform failed. Please check the configured credentials.
@@ -219,15 +899,70 @@ en:
           not_found: The requested record was not found on the Mitmachbox platform.
           conflict: "This action is currently not possible: %{message}"
           validation: "The input was not accepted by the Mitmachbox platform: %{message}"
+          conflict_plain: This action is currently not possible.
+          validation_plain: The input was not accepted by the Mitmachbox platform.
           generic: An error occurred while communicating with the Mitmachbox platform.
-          no_draft: There is no editable draft. Create a new draft first.
           branch_order: "This order cannot be saved: a follow-up question must come after the question that branches to it."
           condition_order: "This order cannot be saved: a question with a display condition must come after the question it depends on."
           condition_dependency: "This is not possible because another question's display condition depends on it. Remove or change that condition first."
+          random_position_conflict: "The random order does not fit the branching of this question."
+          single_open_answer: "Only one free-text answer is possible per question."
+          building_block_exists: This building block is already in the survey.
+          invalid_block: Please choose a building block and a form of address from the list.
           stale_order: "The order was not saved because the question list has changed in the meantime. Please reorder the questions again."
           max_options_reached: A maximum of 5 options per question is possible – the Mitmachbox has 5 selection buttons.
-          max_questions_reached: A maximum of 20 questions per version is possible – the Mitmachbox cannot load more.
+          max_questions_reached: A maximum of 20 questions is possible – the Mitmachbox cannot load more.
+          survey_not_started: The survey only starts on the start date set in the "Duration" tab. Until then it is scheduled.
+          translations_incomplete: Translations are still missing for at least one language.
+          easy_language_unreviewed: The Easy Language texts have not been marked as checked yet.
+          version_immutable: This version is published. Languages can only be changed on a draft.
+          translation_running: A translation is running right now. Please try again in a moment.
+          unknown_language: This language is not (or no longer) part of the survey.
+          project_archived: The project is archived on the Mitmachbox platform.
+          invalid_project: The project data was rejected by the Mitmachbox platform.
+          foreign_project: The survey belongs to a different project on the Mitmachbox platform and cannot be linked.
+          deployment_foreign_project: On the Mitmachbox platform, this phase's survey is now in another project. Boxes, results and free texts can therefore no longer be managed here in Consul.
+          duplicate_protection_locked: The protection can only be changed while the survey is not running.
+          invalid_duplicate_protection: That protection level does not exist.
+          codes_off: Participation codes are only possible at the Participation codes level.
+          batch_used: This batch has already been used and is kept.
+          invalid_count: Please enter a number from 1 to 2000.
+          too_many: No more participation codes are possible, the limit has been reached.
+          field_not_allowed: This field cannot be changed from Consul.
+          tafel_format: The PDF does not have the board format (one page, 420 × 594 mm, for the foil 380 × 280 mm, each with or without 3 mm bleed).
+          upload_busy: Another file is being checked right now. Please try again in a moment.
+          dauertafel_missing: The organisation needs a permanent board before it can order the foil.
+          print_orders_disabled: Orders are not possible at the moment.
+          email_required: Your Consul account has no email address the Mitmachbox platform can write to.
+          file_unavailable: The file cannot be generated right now. Please try again later.
+          tafel_foreign_project: On the Mitmachbox platform this board belongs to another project.
           not_configured: The Mitmachbox integration is not configured on this instance.
+          schedule_unsupported: This box needs newer firmware for schedules.
+          wifi_unsupported: This box needs newer firmware for Wi-Fi networks.
+          assignment_inactive: This loan is not active right now.
+          insights_not_approved: No key figures have been approved yet.
+          result_tafel_invalid: "The result board is not complete yet: %{errors}"
+          result_tafel_invalid_plain: The result board is not complete yet.
+          mentions_location: "The text names a location of the box and would allow conclusions about individual places: %{passages}. Please word the passage more generally."
+          mentions_location_plain: The text names a location of the box and would allow conclusions about individual places. Please word the passage more generally.
+          tafel_text_overflow: A text is too long for the board. Please shorten it.
+          not_a_foil_project: A result foil only exists for projects with a permanent board.
+          graphic_unavailable: The picture cannot be created right now. Please try again later.
+          return_label_too_early: A return label can only be created shortly before the loan ends.
+          loan_ended: The loan has already ended.
+          loan_unbounded: This loan has no end date.
+          dhl_rejected: DHL rejected the return label. Please check the address.
+          dhl_unavailable: DHL is not reachable right now. Please try again later.
+          no_return_label: There is no return label for this box yet.
+          shipper_invalid: The sender address is incomplete. Please check first and last name, street, house number, postcode and town.
+          return_label_maybe_created: The answer did not arrive in time. The return label may already have been created. Please reload the page before you try again.
+          dauertafel_invalid: "The permanent board is not complete yet: %{errors}"
+          dauertafel_invalid_plain: The permanent board is not complete yet.
+          invalid_source: This kind of permanent board does not exist.
+          no_upload: Please upload a PDF first.
+          template_without_plate: This template needs a plate.
+          too_many_files: No more pictures are possible. Please remove a picture first.
+          invalid_brand_colors: "Please enter valid colours (#RRGGBB)."
       mitmachbox_questions:
         new:
           title: Add question
@@ -235,9 +970,23 @@ en:
           title: Edit question
       mitmachbox_options:
         new:
-          title: Add option
+          title: Add answer
         edit:
-          title: Edit option
+          title: Edit answer
+      mitmachbox_boxes:
+        show:
+          title: Box
+          title_with_serial: Box %{serial}
+      mitmachbox_box_windows:
+        new:
+          title: Add time window
+        edit:
+          title: Change time window
+      mitmachbox_box_wifi_networks:
+        new:
+          title: Add Wi-Fi network
+        edit:
+          title: "Password for “%{ssid}”"
       mitmachbox_deployments:
         new:
           title: Assign device to this survey

@@ -95,6 +95,7 @@ de:
         duration:
           title: Laufzeit
           dates_label: Laufzeit der Phase
+          dates_description_mitmachbox: Legt den Zeitraum fest, in dem die Umfrage läuft. Zu diesen Terminen öffnet und schließt sie sich von selbst, auf allen Mitmachbox-Geräten und in der Online-Umfrage.
           dates_description: Legt den Zeitraum fest, in dem diese Beteiligungsphase aktiv ist. Innerhalb dieser Laufzeit können Nutzer an der Phase teilnehmen. Außerhalb des Zeitraums wird die Phase als abgeschlossen oder noch nicht gestartet angezeigt. Die Laufzeit ist unabhängig von der übergeordneten Projektlaufzeit konfigurierbar.
         naming:
           title: Benennung
@@ -578,6 +579,14 @@ de:
         age_ranges_for_stats:
           title: Altersgruppen für Statistiken
           hint: "Wählen Sie die Altersgruppen aus, die für die statistische Auswertung dieser Beteiligungsphase herangezogen werden sollen. Die Auswertung zeigt, wie sich die Teilnahme auf die gewählten Gruppen verteilt. Die Altersgruppen werden zentral unter Einstellungen verwaltet und müssen dort vorab angelegt werden."
+        evaluation:
+          title: Auswertung
+          empty_title: Noch keine Auswertung
+          empty_text: Die Auswertung fasst die Ergebnisse dieser Phase zusammen und lässt sich auf der Projektseite veröffentlichen.
+          empty_button: Auswertung erzeugen
+          mitmachbox_intro:
+            text: 'Hier entsteht der Bericht zu dieser Phase: die Antworten wie unter „Ergebnisse“, live und aufbereitet als Diagramme und Tabellen. Der öffentliche Projekt-Footer zeigt den Stand der letzten stündlichen Aktualisierung. Welche Abschnitte dort erscheinen, legen Sie unter „Sichtbarkeit“ fest, als PDF gibt es den Bericht unter „Export“.'
+            insights: Die Kernaussagen für Presse und Ergebnis-Tafel geben Sie unter „Presse & Veröffentlichung“ frei.
         projekt_phase:
           duration: Laufzeit
           naming: Benennung
@@ -615,6 +624,10 @@ de:
           user_resource_criteria: KI Bewertungskriterien
           comments: Kommentare
           email_templates: System-E-Mails
-          mitmachbox_survey: Umfrage
-          mitmachbox_deployments: Geräte
+          mitmachbox_overview: Überblick
+          mitmachbox_settings: Einstellungen
+          mitmachbox_questions: Fragen
+          mitmachbox_deployments: Boxen & Zeitplan
+          mitmachbox_tafel: Tafel
           mitmachbox_results: Ergebnisse
+          evaluation: Auswertung

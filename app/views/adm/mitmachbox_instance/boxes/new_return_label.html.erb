@@ -1,0 +1,9 @@
+<%# The DHL return label of one loan, reached from its row. %>
+<% scope = "adm.mitmachbox_instance.boxes.return_label" %>
+<%= render "adm/mitmachbox_instance/header", page: :boxes, subtitle: t("#{scope}.create"), hint: t("#{scope}.hint") %>
+
+<div class="kern-container my-3 mmb-instance">
+  <%= render "adm/mitmachbox_instance/boxes/loan_line", loan: @loan %>
+  <%= render "adm/mitmachbox_instance/boxes/shipper_form", assignment_id: params[:assignment_id], shipper: @shipper_defaults || {},
+                                                                 refused: @shipper_form %>
+</div>

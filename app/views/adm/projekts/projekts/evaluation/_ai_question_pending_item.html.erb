@@ -13,7 +13,7 @@
       <%= truncate(stat_question.question, length: 150) %>
     </p>
     <p class="adm-ai-question-item--pending-status">
-      <%= t("custom.participation_stats.ai_question.processing_message") %>
+      <%= ai_question_copy("processing_message", projekt_phase) %>
     </p>
   </div>
 </div>

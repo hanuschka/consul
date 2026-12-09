@@ -13,10 +13,62 @@ module Adm::Projekts::EvaluationHelper
     topic_clustering
     semantic_clustering
     ai_questions
+    open_answer_themes
   ].freeze
+
+  MITMACHBOX_PHASE_TYPE = "ProjektPhase::MitmachboxPhase".freeze
+
+  # The phase types whose figures count as contributions resp. supports in the
+  # totals of ProjektEvaluations::AggregateStatistics.
+  CONTRIBUTION_PHASE_TYPES = %w[
+    ProjektPhase::ProposalPhase ProjektPhase::BudgetPhase ProjektPhase::CommentPhase ProjektPhase::VotingPhase
+  ].freeze
+  SUPPORT_PHASE_TYPES = %w[ProjektPhase::ProposalPhase ProjektPhase::BudgetPhase].freeze
 
   def evaluation_ai_section_keys
     EVALUATION_AI_SECTIONS
+  end
+
+  # The name of an evaluation section on the visibility page, in the PDF
+  # options and at the switches of the footer. A Mitmachbox phase uses the
+  # headings of its own blocks; its AI sections and the other phase types keep
+  # the shared names.
+  def evaluation_section_label(section_key, phase_type = nil)
+    evaluation_section_text(section_key, phase_type, "titles", "sections", section_key.to_s.humanize)
+  end
+
+  # The sentence under that name; for a Mitmachbox phase the one under the heading of its block.
+  def evaluation_section_description(section_key, phase_type = nil)
+    evaluation_section_text(section_key, phase_type, "hints", "section_descriptions", "")
+  end
+
+  def evaluation_section_text(section_key, phase_type, mitmachbox_kind, kind, fallback)
+    shared = :"adm.projekts.projekts.evaluation.pdf_options.#{kind}.#{section_key}"
+    return t(shared, default: fallback) unless phase_type.to_s == MITMACHBOX_PHASE_TYPE
+
+    own = :"adm.projekts.projekts.evaluation.mitmachbox.#{mitmachbox_kind}.#{section_key}"
+    t(own, default: [shared, fallback])
+  end
+
+  # The figures in the head of the PDF, as { value:, label: }. The participants
+  # (in a project of Mitmachbox phases only they are its answers, so named),
+  # then contributions and supports where a phase of the project brings them
+  # or they are not zero.
+  def evaluation_report_header_metrics(totals, phase_types)
+    scope = "adm.projekts.projekts.evaluation"
+    only_mitmachbox = phase_types.any? && phase_types.all?(MITMACHBOX_PHASE_TYPE)
+    contributions = totals["total_contributions"].to_i
+    supports = totals["total_supports"].to_i
+
+    metrics = [{ value: totals["total_participants"].to_i,
+                 label: t("#{scope}.#{only_mitmachbox ? "mitmachbox_responses" : "participants"}") }]
+    if contributions.positive? || phase_types.intersect?(CONTRIBUTION_PHASE_TYPES)
+      metrics << { value: contributions, label: t("#{scope}.contributions") }
+    end
+    if supports.positive? || phase_types.intersect?(SUPPORT_PHASE_TYPES)
+      metrics << { value: supports, label: t("#{scope}.supports") }
+    end
+    metrics
   end
 
   def evaluation_section_tabs(section_key)
@@ -31,13 +83,6 @@ module Adm::Projekts::EvaluationHelper
 
   def evaluation_section_has_data?(phase, section_key)
     ::ProjektEvaluations::SectionDataPresence.has_data?(phase, section_key)
-  end
-
-  def evaluation_section_label(section_key)
-    t(
-      "adm.projekts.projekts.evaluation.pdf_options.sections.#{section_key}",
-      default: section_key.to_s.humanize
-    )
   end
 
   def evaluation_visibility_subgroups(available_sections)
@@ -86,6 +131,11 @@ module Adm::Projekts::EvaluationHelper
         accent: "#7C3AED",
         accent_light: "#EDE9FE",
         shades: ["#7C3AED", "#8B5CF6", "#A78BFA", "#C4B5FD", "#DDD6FE", "#EDE9FE"]
+      },
+      "ProjektPhase::MitmachboxPhase" => {
+        accent: "#0E7490",
+        accent_light: "#CFFAFE",
+        shades: ["#0E7490", "#0891B2", "#06B6D4", "#22D3EE", "#67E8F9", "#CFFAFE"]
       }
     }
     palette.default = palette["ProjektPhase::ProposalPhase"]
@@ -93,29 +143,18 @@ module Adm::Projekts::EvaluationHelper
     palette
   end
 
-  def evaluation_phase_kpi_config
+  # The admin view of a single phase uses the backend blue (the KERN action colour) instead of the phase colour;
+  # the project page, the PDF and the overview of all phases keep the phase colours.
+  def evaluation_backend_palette
     {
-      "ProjektPhase::ProposalPhase" => {
-        kpi_key: "proposals_count",
-        kpi_label_key: "adm.projekts.projekts.evaluation.proposals",
-        subtitle_key: "adm.projekts.projekts.evaluation.proposal_phase"
-      },
-      "ProjektPhase::VotingPhase" => {
-        kpi_key: "participants_count",
-        kpi_label_key: "adm.projekts.projekts.evaluation.participants",
-        subtitle_key: "adm.projekts.projekts.evaluation.voting_phase"
-      },
-      "ProjektPhase::BudgetPhase" => {
-        kpi_key: "investments_count",
-        kpi_label_key: "adm.projekts.projekts.evaluation.investments",
-        subtitle_key: "adm.projekts.projekts.evaluation.budget_phase"
-      },
-      "ProjektPhase::CommentPhase" => {
-        kpi_key: "comments_count",
-        kpi_label_key: "adm.projekts.projekts.evaluation.comments",
-        subtitle_key: "adm.projekts.projekts.evaluation.comment_phase"
-      }
+      accent: "#1A3CA3",
+      accent_light: "#E4E8F4",
+      shades: ["#1A3CA3", "#3D5BC0", "#6580D2", "#8FA3E0", "#B9C6EC", "#E4E8F4"]
     }
+  end
+
+  def evaluation_phase_kpi_config
+    ::ProjektEvaluations::AggregateStatistics::PHASE_KPI_CONFIG
   end
 
   def evaluation_phase_section_partial
@@ -123,7 +162,8 @@ module Adm::Projekts::EvaluationHelper
       "ProjektPhase::ProposalPhase" => "proposal_phase_section",
       "ProjektPhase::VotingPhase" => "voting_phase_section",
       "ProjektPhase::BudgetPhase" => "budget_phase_section",
-      "ProjektPhase::CommentPhase" => "comment_phase_section"
+      "ProjektPhase::CommentPhase" => "comment_phase_section",
+      "ProjektPhase::MitmachboxPhase" => "mitmachbox_phase_section"
     }
   end
 
@@ -137,8 +177,11 @@ module Adm::Projekts::EvaluationHelper
         next if body.blank?
 
         heading = (section["heading"] || section[:heading]).to_s.strip
+        entry = { "heading" => heading.presence, "body" => body }
+        # Set by the number check of the Mitmachbox AI summary: a figure it could not back.
+        entry["unverified"] = true if (section["unverified"] || section[:unverified]) == true
 
-        { "heading" => heading.presence, "body" => body }
+        entry
       end
     when String
       text = short_summary.strip

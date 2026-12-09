@@ -29,7 +29,19 @@ class Adm::AttributeEditorComponent < ApplicationComponent
     (Rails::Html::SafeListSanitizer.allowed_attributes.to_a + %w[target rel]).freeze
 
   def sanitized_description
-    helpers.sanitize(description, attributes: DESCRIPTION_ALLOWED_ATTRIBUTES)
+    html = helpers.sanitize(description, attributes: DESCRIPTION_ALLOWED_ATTRIBUTES)
+    addendum = description_addendum
+    return html if addendum.blank?
+
+    helpers.safe_join([html, helpers.content_tag(:span, addendum, class: "d-block mt-2")])
+  end
+
+  # A record may carry a line that belongs under its description (opt-in, like
+  # ai_gated?); nothing else changes for the other callers.
+  def description_addendum
+    return nil if description.blank? || !@record.respond_to?(:description_addendum)
+
+    @record.description_addendum
   end
 
   def note

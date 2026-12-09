@@ -1,5 +1,12 @@
 class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
   include Adm::Projekts::MitmachboxPhaseActions
+  include Adm::Projekts::MitmachboxTafelActions
+  include Adm::Projekts::MitmachboxResultsActions
+  include Adm::Projekts::MitmachboxCrosstabActions
+  include Adm::Projekts::MitmachboxResultTafelActions
+  include Adm::Projekts::MitmachboxInsightsActions
+  include Adm::Projekts::MitmachboxSurveySync
+  include Adm::Projekts::PhaseEvaluationLoading
 
   before_action :find_projekt, only: [:new, :create, :reorder]
   before_action :find_projekt_phase, except: [:new, :create, :reorder]
@@ -39,15 +46,23 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def update
     authorize_phase
-    if @projekt_phase.update(projekt_phase_params)
+    attributes = projekt_phase_params
+
+    if @projekt_phase.update(attributes)
       flash.now[:success] = t("adm.attribute.update.success")
+      if attributes.key?(:start_date) || attributes.key?(:end_date)
+        sync_alert = sync_mitmachbox_survey(@projekt_phase, include_schedule: true)
+      end
     end
 
-    render turbo_stream: turbo_stream.replace(
-      turbo_frame_request_id,
-      partial: "adm/projekts/phases/#{frame_partial_path}",
-      locals: { projekt_phase: @projekt_phase }
-    )
+    render turbo_stream: [
+      turbo_stream.replace(
+        turbo_frame_request_id,
+        partial: "adm/projekts/phases/#{frame_partial_path}",
+        locals: { projekt_phase: @projekt_phase }
+      ),
+      sync_alert
+    ].compact
   end
 
   def duration
@@ -110,6 +125,23 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
     }
   end
 
+  # The evaluation of this phase between the phase tabs. The page is the one
+  # below the project evaluation; a phase without a completed evaluation shows
+  # the button that generates it.
+  def evaluation
+    @projekt = @projekt_phase.projekt
+    authorize [:adm, :projekts, @projekt], :show?
+
+    @evaluation_loaded = load_phase_evaluation(@projekt, @projekt_phase, completed_only: true)
+    @regeneration_status = @phase_row&.status
+
+    @breadcrumbs = [
+      { name: @projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt) },
+      { name: @projekt_phase.title },
+      { name: t(".title") }
+    ]
+  end
+
   def toggle_active
     authorize_phase(:update?)
     @projekt_phase.update(active: !@projekt_phase.active)
@@ -127,6 +159,8 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def destroy
     authorize_phase(:destroy?)
+    # A round phase takes its platform round with it, so the series can go on.
+    discard_mitmachbox_round_before_removal
     @projekt_phase.hide
 
     respond_to do |format|
@@ -153,6 +187,12 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
 
   def general_settings
     authorize_phase(:update?)
+    # A Mitmachbox phase has no Funktionen tab (its settings live on the
+    # Mitmachbox tabs); old links land on the overview.
+    if @projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
+      return redirect_to mitmachbox_overview_adm_projekts_phase_path(@projekt_phase), status: :moved_permanently
+    end
+
     @breadcrumbs = [
       { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },
       { name: @projekt_phase.title },

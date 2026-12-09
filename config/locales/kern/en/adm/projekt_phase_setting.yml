@@ -277,7 +277,12 @@ en:
       feature:
         general:
           answer_survey_online: Survey can also be answered online
-          answer_survey_online_description: "Lets the survey be answered online on the projekt page as well as on the devices. There it appears as a question wizard that needs no sign-in, and its answers are evaluated together with the devices'."
+          answer_survey_online_description: "Lets the survey be answered online on the projekt page as well; who may take part is set by the protection against repeat votes."
+        mitmachbox:
+          ai_open_answers: "Analyse free texts with AI"
+          ai_open_answers_description: "Groups this phase's free texts into themes and determines their tone. Consul first removes names, contact details, addresses and bank details; the cleaned texts go to this instance's AI provider. Only switch this on if this instance's data processing agreement covers AI analysis of free texts."
+          confirmation_level: Who counts as confirmed
+          confirmation_level_description: "At the Confirmation level, answers from registered or only from verified accounts count. Empty means registered."
     comment_phase:
       feature:
         general:

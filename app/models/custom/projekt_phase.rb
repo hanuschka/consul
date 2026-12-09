@@ -67,6 +67,12 @@ class ProjektPhase < ApplicationRecord
 
   FOOTER_HIDDEN_EVALUATION_SECTIONS = %w[kpis heatmap].freeze
 
+  # The evaluation sections the footer of the phase never shows, whatever the
+  # visibility switches say. A phase type may show more (see MitmachboxPhase).
+  def footer_hidden_evaluation_sections
+    FOOTER_HIDDEN_EVALUATION_SECTIONS
+  end
+
   # Every place a citizen can start a submission, and so every place the
   # per-user submission cap has to be enforced. The bot belongs here for the
   # same reason the new-proposal button does: naming only one of them lets the
@@ -519,7 +525,7 @@ class ProjektPhase < ApplicationRecord
     return [] if visibility.blank?
 
     evaluation_data = projekt_phase_evaluation&.data || {}
-    available = ::PdfServices::EvaluationPdfSelection.available_sections(type)
+    available = ::PdfServices::EvaluationPdfSelection.available_sections(type, phase: self)
     visible = visibility.visible_sections & available
     footer_visible = visible - FOOTER_HIDDEN_EVALUATION_SECTIONS
     present = footer_visible.select do |key|
@@ -530,7 +536,8 @@ class ProjektPhase < ApplicationRecord
     tabs = []
     tabs << "poll_stats" if visibility.show_poll_stats
     tabs << "stats" if present.any? { |key| !ai_keys.include?(key) }
-    tabs << "ai" if present.any? { |key| ai_keys.include?(key) }
+    # The public side (footer, WhatsApp results) stays without Mitmachbox AI: its findings are an admin and PDF matter.
+    tabs << "ai" if present.any? { |key| ai_keys.include?(key) } && !is_a?(ProjektPhase::MitmachboxPhase)
 
     tabs
   end

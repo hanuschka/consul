@@ -41,8 +41,10 @@
       const showLabelsInBars = container.dataset.chartShowLabelsInBars === "true";
       const showLegend = container.dataset.chartShowLegend === "true";
       const stacked = container.dataset.chartStacked === "true";
+      const maxBarThickness = parseInt(container.dataset.chartMaxBarThickness, 10);
 
       return {
+        maxBarThickness: maxBarThickness > 0 ? maxBarThickness : null,
         labels: labels,
         values: values,
         series: series,
@@ -230,29 +232,31 @@
     },
 
     createDatasets: function(chartData) {
-      const barThickness = chartData.isHorizontal ? 35 : 40;
+      // An optional cap (data-chart-max-bar-thickness) replaces the fixed
+      // thickness, so charts with many bars shrink them on a narrow screen.
+      const thickness = chartData.maxBarThickness
+        ? { maxBarThickness: chartData.maxBarThickness }
+        : { barThickness: chartData.isHorizontal ? 35 : 40 };
 
       if (!chartData.series) {
-        return [{
+        return [Object.assign({
           data: chartData.values,
           backgroundColor: chartData.backgroundColor,
           borderColor: chartData.borderColor,
           borderWidth: 0,
-          borderRadius: 4,
-          barThickness: barThickness
-        }];
+          borderRadius: 4
+        }, thickness)];
       }
 
       return chartData.series.map(function(entry) {
-        return {
+        return Object.assign({
           label: entry.label,
           data: entry.values,
           backgroundColor: entry.color,
           borderColor: entry.color,
           borderWidth: 0,
-          borderRadius: 4,
-          barThickness: barThickness
-        };
+          borderRadius: 4
+        }, thickness);
       });
     },
 

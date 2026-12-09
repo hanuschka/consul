@@ -93,6 +93,7 @@ de:
         required: Pflichtfrage
         multiple_hint: Mehrfachauswahl möglich
         thank_you: Vielen Dank für Ihre Teilnahme!
+        thank_you_not_counted: Vielen Dank, Ihre Antwort ist eingegangen. Sie wird derzeit nicht mitgezählt, weil die Umfrage inzwischen in einem anderen Projekt der Kommune liegt.
         already_answered: Sie haben an dieser Umfrage bereits teilgenommen. Vielen Dank!
         closed: Diese Umfrage ist derzeit nicht für die Teilnahme geöffnet.
         manager_preview:
@@ -101,7 +102,27 @@ de:
         unavailable: Die Umfrage ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.
         no_answers: Bitte wählen Sie mindestens eine Antwort aus.
         missing_required: Bitte beantworten Sie alle Pflichtfragen.
-        submit_failed: Ihre Antwort konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.
+        submit_failed: Ihre Antwort konnte gerade nicht gespeichert werden. Ihre Eingaben sind noch da, bitte senden Sie sie noch einmal.
+        survey_changed: Die Umfrage wurde gerade geändert. Bitte prüfen Sie Ihre Antworten und senden Sie sie noch einmal.
+        access_code_label: Ihr Teilnahmecode (8 Ziffern von 1 bis 5)
+        access_code_required: Bitte geben Sie Ihren Teilnahmecode ein.
+        access_code_invalid: Dieser Teilnahmecode ist ungültig oder wurde schon verwendet.
+        access_code_throttled: Zu viele falsche Teilnahmecodes. Bitte versuchen Sie es in einigen Minuten erneut.
+        open_answer_label: Ihre eigene Antwort (freiwillig)
+        open_answer_hint: Bitte keine Namen, Adressen oder Telefonnummern.
+        confirmation_hint:
+          verify: Ihre Antwort zählt erst, wenn Ihr Konto verifiziert ist.
+          sign_in: Melden Sie sich an, damit Ihre Antwort gezählt wird.
+        verify_link: Mein Konto verifizieren
+        sign_in_link: Anmelden
+        language_label: Sprache
+        machine_note: Maschinell übersetzt
+        language_change: Sprache wechseln
+        view_label: Ansicht
+        view_tafel: Tafel
+        view_form: Formular
+        fullscreen: Vollbild
+        fullscreen_exit: Vollbild beenden
       permission_problem:
         new_button_component:
           shared:

@@ -33,6 +33,13 @@ module Adm::Projekts::EvaluationHelper
     ::ProjektEvaluations::SectionDataPresence.has_data?(phase, section_key)
   end
 
+  def evaluation_section_label(section_key)
+    t(
+      "adm.projekts.projekts.evaluation.pdf_options.sections.#{section_key}",
+      default: section_key.to_s.humanize
+    )
+  end
+
   def evaluation_visibility_subgroups(available_sections)
     ai_sections = Ai::Settings.ai_available? ? (available_sections & EVALUATION_AI_SECTIONS) : []
 

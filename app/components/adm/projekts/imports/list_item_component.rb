@@ -164,7 +164,7 @@ class Adm::Projekts::Imports::ListItemComponent < ApplicationComponent
   def primary_action_label
     key =
       case display_state
-      when :completed then "open_chat"
+      when :completed then completed_action_key
       when :failed, :stalled then "open_details"
       else "continue"
       end
@@ -172,17 +172,34 @@ class Adm::Projekts::Imports::ListItemComponent < ApplicationComponent
     I18n.t("adm.projekts.imports.list.actions.#{key}")
   end
 
-  # A completed import's chat sends every plain visit on to the created
-  # projekt, so opening it from here — a deliberate look back at the
-  # conversation, not the landing after an import — has to say so.
   def primary_action_url
     case display_state
     when :completed
-      helpers.import_review_path(projekt_import, stay_in_chat: 1)
+      completed_action_url
     when :chatting, :submitting
       helpers.import_review_path(projekt_import)
     else
       helpers.adm_projekts_import_path(projekt_import)
+    end
+  end
+
+  def completed_action_key
+    if projekt_import.ai_negotiated?
+      "open_chat"
+    else
+      "open_details"
+    end
+  end
+
+  # A completed import's chat sends every plain visit on to the created
+  # projekt, so opening it from here — a deliberate look back at the
+  # conversation, not the landing after an import — has to say so. A copied
+  # projekt has no chat to reopen; its warnings page is the look back instead.
+  def completed_action_url
+    if projekt_import.ai_negotiated?
+      helpers.import_review_path(projekt_import, stay_in_chat: 1)
+    else
+      helpers.adm_projekts_import_warnings_path(projekt_import)
     end
   end
 

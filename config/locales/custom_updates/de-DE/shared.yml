@@ -101,6 +101,7 @@ de:
         pdf_projekt: Projekt
         pdf_phase: Phase
         pdf_exported: Exportiert
+        pdf_page_number: Seite <page> von <total>
       user_segments:
         title: Nutzersegmente
         men: Männer

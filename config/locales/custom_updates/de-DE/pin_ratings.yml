@@ -1,0 +1,13 @@
+de:
+  custom:
+    projekt_phases:
+      point_of_interest_phases:
+        pins:
+          rating:
+            up: Daumen hoch
+            down: Daumen runter
+            failed: Ihre Bewertung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.
+      permission_problem:
+        votes_component:
+          point_of_interest_phase:
+            organization: Organisationen können Orte nicht bewerten.

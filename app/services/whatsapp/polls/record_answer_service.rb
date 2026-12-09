@@ -42,8 +42,7 @@ class Whatsapp::Polls::RecordAnswerService < ApplicationService
 
     return withdraw if withdrawal?
     return refuse_over_maximum if !room?
-
-    record!
+    return refuse_over_maximum if !record!
 
     advance
   end
@@ -157,6 +156,10 @@ class Whatsapp::Polls::RecordAnswerService < ApplicationService
           answer.save_and_record_voter_participation
         end
       end
+
+      true
+    rescue ActiveRecord::RecordInvalid
+      false
     end
 
     # The choice comes off the ballot the way the page takes it off, the voter

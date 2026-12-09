@@ -97,11 +97,12 @@ en:
         resource_id: ID
         resource_title: Title
         resource_url: URL
-        pdf_title_topic: Topic Clustering Export
-        pdf_title_semantic: Semantic Clustering Export
+        pdf_title_topic: Topic clustering export
+        pdf_title_semantic: Semantic clustering export
         pdf_projekt: Project
         pdf_phase: Phase
         pdf_exported: Exported
+        pdf_page_number: Page <page> of <total>
       user_segments:
         title: User Segments
         men: Men

@@ -1,5 +1,5 @@
 import BaseAdapter from "./base_adapter"
-import { getBrandColor, hexToRgba, MapPopup } from "./map_utils"
+import { dotMarkerImage, getBrandColor, hexToRgba, iconMarkerImage, MapPopup } from "./map_utils"
 
 /**
  * Virtual City Map Adapter
@@ -349,7 +349,8 @@ export default class VirtualCityAdapter extends BaseAdapter {
 
     let feature
     if (geometry.type === "Point") {
-      feature = this.createPointFeature(geometry.coordinates, color)
+      const iconUnicode = options.isAdmin ? null : properties.feature_icon_unicode
+      feature = this.createPointFeature(geometry.coordinates, color, iconUnicode)
     } else if (geometry.type === "Polygon") {
       feature = this.createPolygonFeature(geometry.coordinates[0], color)
     }
@@ -359,15 +360,31 @@ export default class VirtualCityAdapter extends BaseAdapter {
       feature.resource_id = properties.id
       layer.addFeatures([feature])
     }
+
+    if (geometry.type === "Point" && properties.feature_icon_url && !options.isAdmin) {
+      this.showIconMarker(feature, properties.feature_icon_url)
+    }
   }
 
-  createPointFeature(coords, color) {
+  // A category with an uploaded icon shows that icon instead of the dot, once
+  // it has loaded; the dot stays when it does not load.
+  showIconMarker(feature, iconUrl) {
+    iconMarkerImage(iconUrl)
+      .then((src) => {
+        const style = new window.vcs.VectorStyleItem({})
+        style.image = new window.ol.style.Icon({ src })
+        feature.setStyle(style.style)
+      })
+      .catch(() => {})
+  }
+
+  createPointFeature(coords, color, iconUnicode = null) {
     const feature = new window.ol.Feature({
       geometry: new window.ol.geom.Point([coords[0], coords[1], coords[2] || 0])
     })
 
     const style = new window.vcs.VectorStyleItem({})
-    style.image = new window.ol.style.Icon({ src: this.buildPinSvg(color) })
+    style.image = new window.ol.style.Icon({ src: dotMarkerImage(color, iconUnicode) })
     feature.setStyle(style.style)
     feature.set("olcs_altitudeMode", "absolute")
 
@@ -398,13 +415,6 @@ export default class VirtualCityAdapter extends BaseAdapter {
 
   openFeaturePopup(feature) {
     this.showFeatureInfo(feature)
-  }
-
-  buildPinSvg(color) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 384 512">` +
-      `<path fill="${hexToRgba(color, 0.8)}" d="M172.3 501.7C27 291 0 269.4 0 192 0 86 86 0 192 0s192 86 192 192c0 77.4-27 99-172.3 309.7-9.5 13.8-29.9 13.8-39.5 0z"/>` +
-      `</svg>`
-    return "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)))
   }
 
   // ===========================================================================
@@ -509,7 +519,7 @@ export default class VirtualCityAdapter extends BaseAdapter {
       feature.setStyle(style.style)
     } else if (geometry instanceof window.ol.geom.Point) {
       const style = new window.vcs.VectorStyleItem({})
-      style.image = new window.ol.style.Icon({ src: this.buildPinSvg(this.defaultFeatureColor) })
+      style.image = new window.ol.style.Icon({ src: dotMarkerImage(this.defaultFeatureColor) })
       feature.setStyle(style.style)
     }
   }
@@ -780,8 +790,10 @@ export default class VirtualCityAdapter extends BaseAdapter {
     if (!url) return
 
     fetch(url)
-      .then(r => r.json())
+      .then(r => (r.ok ? r.json() : null))
       .then(data => {
+        if (!data) return
+
         this.showPopup(MapPopup.generatePopupContent(data, resourceType, feature.data))
       })
       .catch(e => console.error("Failed to load feature info:", e))

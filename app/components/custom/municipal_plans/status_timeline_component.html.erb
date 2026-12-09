@@ -1,6 +1,9 @@
 <div class="new-card main-content-card municipal-plan-block municipal-plan-timeline">
   <div class="municipal-plan-block--header">
-    <h2 class="municipal-plan-block--title"><%= t("custom.municipal_plans.show.timeline.title") %></h2>
+    <div class="municipal-plan-block--heading">
+      <span class="municipal-plan-block--icon" aria-hidden="true"><i class="fas fa-route"></i></span>
+      <h2 class="municipal-plan-block--title"><%= t("custom.municipal_plans.show.timeline.title") %></h2>
+    </div>
     <p class="municipal-plan-timeline--updated">
       <i class="fas fa-sync-alt" aria-hidden="true"></i>
       <%= updated_on_label %>

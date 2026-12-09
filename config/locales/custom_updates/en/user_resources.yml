@@ -14,7 +14,7 @@ en:
         video_card_title: "Add video"
         video_card_hint: "Are there videos that back up your reasoning and point of view? Then add them via a link."
         video_url_placeholder: "Enter a YouTube or Vimeo link"
-        on_behalf_of_card_title: "Publish on behalf of"
+        on_behalf_of_card_title: "Submit for someone else"
       image_upload:
         top_line_default: Choose a fitting image for your contribution. Contributions with an image usually receive more support.
         title_default: Add an image (optional)

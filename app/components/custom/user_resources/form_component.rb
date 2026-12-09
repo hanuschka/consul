@@ -48,6 +48,16 @@ class UserResources::FormComponent < ApplicationComponent
     (resource.author if editing? && resource.respond_to?(:author)) || current_user
   end
 
+  # A contribution filed for somebody else carries that name on its card, so
+  # the tile does too. The script follows the name field from here on.
+  def preview_author_name
+    on_behalf_of_name || preview_author.name
+  end
+
+  def preview_author_initial
+    on_behalf_of_name&.first&.upcase || preview_author.first_letter_of_name
+  end
+
   # The AI flow's step-2 loader hangs off the form it wraps, so the hook only
   # exists on the embedded render.
   def form_css_class
@@ -279,6 +289,26 @@ class UserResources::FormComponent < ApplicationComponent
   def show_on_behalf_of?
     show_sidebar? && !resource.is_a?(DeficiencyReport) &&
       helpers.allowed_to_post_on_behalf_of?(current_user, resource)
+  end
+
+  # The card is a line until it holds something: a name, or an address the
+  # server turned down.
+  def on_behalf_of_open?
+    [on_behalf_of_name, resource.on_behalf_of_company_name, resource.on_behalf_of_email].any?(&:present?) ||
+      on_behalf_of_email_error.present?
+  end
+
+  # A validation names its field, a sentence of the account service stands as it is.
+  def on_behalf_of_email_error
+    @on_behalf_of_email_error ||= resource.errors.where(:on_behalf_of_email).map do |error|
+      error.type.is_a?(Symbol) ? error.full_message : error.message
+    end.to_sentence.presence
+  end
+
+  def on_behalf_of_email_aria
+    return { describedby: "sheet_behalf_email_hint" } unless on_behalf_of_email_error
+
+    { invalid: true, describedby: "sheet_behalf_email_error sheet_behalf_email_hint" }
   end
 
   def voice_assistant_codename
@@ -566,6 +596,10 @@ class UserResources::FormComponent < ApplicationComponent
 
     def error_id(field)
       "sheet_error_#{field}"
+    end
+
+    def on_behalf_of_name
+      resource.try(:on_behalf_of).presence
     end
 
     # The same order as on the detail page: a link that names Vimeo is Vimeo.

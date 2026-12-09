@@ -338,6 +338,98 @@ describe "Proposal sheet form", type: :request do
     end
   end
 
+  describe "filing for somebody else" do
+    let(:admin) { create(:administrator).user }
+
+    def named(attributes)
+      invalid_params.deep_merge(proposal: attributes)
+    end
+
+    it "is not offered to citizens" do
+      get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+      expect(form).not_to have_css(".dt-behalf", visible: :all)
+      expect(form).not_to have_css(".js-sheet-behalf-slot", visible: :all)
+      expect(form).not_to have_css("[name='proposal[on_behalf_of]']", visible: :all)
+    end
+
+    context "as staff" do
+      before { login_as(admin) }
+
+      it "is one closed card below the checklist, with a place in the sheet for narrow windows" do
+        get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+        expect(form).to have_css("details.dt-behalf", count: 1)
+        expect(form).to have_css(".js-sheet-side > .dt-checklist + details.dt-behalf:not([open])")
+        expect(form).to have_css(".dt-behalf summary",
+                                 text: I18n.t("custom.user_resources.form.on_behalf_of_card_title"))
+        expect(form).to have_css(".js-sheet-behalf-summary[hidden]", visible: :all)
+        expect(form).to have_css(".main-column .js-sheet-behalf-slot:empty", visible: :all)
+      end
+
+      it "gives every field a label and says who sees the card" do
+        get new_proposal_path(projekt_phase_id: projekt_phase.id)
+
+        card = form.find("details.dt-behalf")
+
+        %w[on_behalf_of on_behalf_of_company_name on_behalf_of_email].each do |field|
+          expect(card).to have_css("label.dt-label[for='proposal_#{field}']", visible: :all)
+          expect(card).to have_css("input.dt-input#proposal_#{field}[name='proposal[#{field}]']", visible: :all)
+        end
+        expect(card).to have_css("label[for='proposal_on_behalf_of']",
+                                 exact_text: I18n.t("custom.on_behalf_of_account.name.label"), visible: :all)
+        expect(card).to have_css(".dt-behalf-badge", text: I18n.t("custom.on_behalf_of_account.badge"),
+                                                     visible: :all)
+        expect(card).to have_css("input#proposal_on_behalf_of[aria-describedby='sheet_behalf_intro']",
+                                 visible: :all)
+        expect(card).to have_css("input#proposal_on_behalf_of_email[aria-describedby='sheet_behalf_email_hint']",
+                                 visible: :all)
+        expect(card).not_to have_css(".dt-error-text", visible: :all)
+      end
+
+      it "comes back open, with the name in its head and on the preview tile" do
+        post proposals_path, params: named(on_behalf_of: "Maria Muster")
+
+        expect(form).to have_css("details.dt-behalf[open] input#proposal_on_behalf_of[value='Maria Muster']")
+        expect(form).to have_css(".js-sheet-behalf-summary:not([hidden])", exact_text: "Maria Muster")
+        expect(form).to have_css(".dt-preview .js-sheet-preview-author[data-own='#{admin.name}']",
+                                 exact_text: "Maria Muster", visible: :all)
+        expect(form).to have_css(".dt-preview .js-sheet-preview-initial[data-own='#{admin.first_letter_of_name}']",
+                                 exact_text: "M", visible: :all)
+      end
+
+      it "shows what is wrong with the address at its field" do
+        post proposals_path, params: named(on_behalf_of: "Maria Muster", on_behalf_of_email: "maria")
+
+        card = form.find("details.dt-behalf[open]")
+
+        expect(card).to have_css("input#proposal_on_behalf_of_email.dt-invalid[value='maria'][aria-invalid='true']" \
+                                 "[aria-describedby='sheet_behalf_email_error sheet_behalf_email_hint']")
+        expect(card).to have_css("#sheet_behalf_email_error.dt-error-text",
+                                 text: Proposal.human_attribute_name(:on_behalf_of_email))
+      end
+
+      it "stays open on the edit page of a contribution that names somebody" do
+        proposal = create(:proposal, author: admin, projekt_phase: projekt_phase, on_behalf_of: "Maria Muster")
+
+        get edit_proposal_path(proposal)
+
+        expect(form).to have_css("details.dt-behalf[open] .js-sheet-behalf-summary", exact_text: "Maria Muster")
+        expect(form).to have_css(".dt-preview .js-sheet-preview-author", exact_text: "Maria Muster", visible: :all)
+      end
+
+      it "stores the name with the contribution" do
+        proposal = create(:proposal, author: admin, projekt_phase: projekt_phase)
+
+        patch proposal_path(proposal), params: { proposal: { on_behalf_of: "Maria Muster" } }
+
+        expect(response).to redirect_to(proposal_path(proposal))
+        expect(proposal.reload.on_behalf_of).to eq "Maria Muster"
+        expect(proposal.author_name).to eq "Maria Muster"
+      end
+    end
+  end
+
   describe "settings of the phase" do
     it "shows no author in the preview tile when the phase keeps its authors anonymous" do
       switch_on("form.anonimize_authors")

@@ -51,6 +51,19 @@ describe "The sheet form for budget proposals and reports", type: :request do
       expect(response.body).to include("<title>#{I18n.t("custom.budgets.investments.form.start_new")}")
     end
 
+    it "offers staff the card for filing for somebody else, with the fields of a budget proposal" do
+      login_as(create(:administrator).user)
+
+      get new_budget_investment_path(budget)
+
+      card = form.find(".js-sheet-side > .dt-checklist + details.dt-behalf:not([open])")
+
+      %w[on_behalf_of on_behalf_of_company_name on_behalf_of_email].each do |field|
+        expect(card).to have_css("label[for='budget_investment_#{field}']", visible: :all)
+        expect(card).to have_css("input.dt-input[name='budget_investment[#{field}]']", visible: :all)
+      end
+    end
+
     it "offers the cost estimate and who carries it out as fields of the sheet" do
       switch_on("form.show_user_cost_estimate")
       switch_on("form.show_implementation_option_fields")
@@ -132,6 +145,16 @@ describe "The sheet form for budget proposals and reports", type: :request do
 
       expect(form).to have_css("#sheet_field_description label.dt-label .dt-optional")
       expect(form).not_to have_css("#sheet_field_description textarea[aria-required]", visible: :all)
+    end
+
+    it "has no card for filing for somebody else, not for staff either" do
+      login_as(create(:administrator).user)
+
+      get new_deficiency_report_path
+
+      expect(form).to have_css("aside.dt-sheet-side .dt-checklist")
+      expect(form).not_to have_css(".dt-behalf", visible: :all)
+      expect(form).not_to have_css(".js-sheet-behalf-slot", visible: :all)
     end
 
     it "shows the sheet and leads back to the list of reports" do

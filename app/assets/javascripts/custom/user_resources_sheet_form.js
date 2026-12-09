@@ -43,6 +43,7 @@
       this.bindChecklist();
       this.bindSide();
       this.bindOtherFields();
+      this.bindBehalf();
       this.bindVideo();
       this.bindPlace();
       this.bindDocument();
@@ -303,6 +304,68 @@
           wrapper.addEventListener("change", () => this.clearError(name));
         }
       });
+    },
+
+    // --- Filing for somebody else ----------------------------------------
+
+    // Staff can name the person a contribution is filed for. The name stands in
+    // the head of the card, so it is still seen when the card is closed, and on
+    // the preview tile, which names whoever the published card will name.
+    bindBehalf: function() {
+      const card = this.root.querySelector(".js-sheet-behalf");
+
+      if (this.behalfWidth) {
+        this.behalfWidth.removeEventListener("change", this.placeBehalf);
+        this.behalfWidth = null;
+      }
+
+      if (!card) {
+        return;
+      }
+
+      // The card is the last one of the side column. A narrow window has no
+      // side column: there it stands in the sheet, before the consent.
+      const side = card.parentElement;
+      const slot = this.root.querySelector(".js-sheet-behalf-slot");
+
+      this.behalfWidth = window.matchMedia("(max-width: 850px)");
+      this.placeBehalf = () => (this.behalfWidth.matches ? slot : side).appendChild(card);
+      this.behalfWidth.addEventListener("change", this.placeBehalf);
+      this.placeBehalf();
+
+      card.querySelector(".js-sheet-behalf-name").addEventListener("input", (event) => {
+        this.refreshBehalf(card, event.target.value.trim());
+      });
+      card.querySelector(".js-sheet-behalf-email").addEventListener("input", (event) => {
+        this.clearBehalfError(event.target);
+      });
+    },
+
+    refreshBehalf: function(card, name) {
+      const summary = card.querySelector(".js-sheet-behalf-summary");
+      const author = this.root.querySelector(".js-sheet-preview-author");
+      const initial = this.root.querySelector(".js-sheet-preview-initial");
+
+      summary.textContent = name;
+      summary.hidden = name === "";
+
+      if (author && initial) {
+        author.textContent = name || author.dataset.own;
+        initial.textContent = name ? name.charAt(0).toUpperCase() : initial.dataset.own;
+      }
+    },
+
+    // The server judges the address; its message goes as soon as the address changes.
+    clearBehalfError: function(input) {
+      const line = input.parentElement.querySelector(".dt-error-text");
+
+      if (!line) {
+        return;
+      }
+
+      this.describe(input, line.id, false);
+      input.classList.remove("dt-invalid");
+      line.remove();
     },
 
     // --- Video -----------------------------------------------------------

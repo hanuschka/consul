@@ -13,27 +13,69 @@
       <%= back_link %>
     <% end %>
 
+    <%# Staff can file a contribution for somebody else. A line until it is opened:
+        most contributions are the sender's own. Rendered once, at the end of the side
+        column; where that column is gone, the script moves the card into the sheet. %>
     <% on_behalf_of_html = capture do %>
       <% if show_on_behalf_of? %>
-        <%= render(Shared::SidebarCardComponent.new(
-          title: t("custom.user_resources.form.on_behalf_of_card_title"),
-          opened_on_mobile: true,
-          icon_name: "user")) do %>
-          <p>
-          dieses Feld sehen nur Admin. Sie können hier eine Diskussion im Namen von jemandem erstellen.
-          </p>
-          <%= f.text_field :on_behalf_of, label: false, placeholder: "Namen eingeben...", class: "light-input" %>
+        <details class="dt-behalf js-sheet-behalf" <%= "open" if on_behalf_of_open? %>>
+          <summary class="dt-behalf-head">
+            <span class="dt-behalf-title">
+              <%= t("custom.user_resources.form.on_behalf_of_card_title") %>
+              <span class="dt-behalf-name js-sheet-behalf-summary" <%= "hidden" if resource.on_behalf_of.blank? %>><%= resource.on_behalf_of %></span>
+            </span>
+            <span class="dt-behalf-chevron" aria-hidden="true"></span>
+          </summary>
 
-          <%= f.text_field :on_behalf_of_company_name,
-                label: t("custom.on_behalf_of_account.company_name.label"),
-                placeholder: t("custom.on_behalf_of_account.company_name.placeholder"),
-                class: "light-input" %>
-          <%= f.email_field :on_behalf_of_email,
-                label: t("custom.on_behalf_of_account.email.label"),
-                placeholder: t("custom.on_behalf_of_account.email.placeholder"),
-                class: "light-input" %>
-          <p><%= t("custom.on_behalf_of_account.email.description") %></p>
-        <% end %>
+          <div class="dt-behalf-body">
+            <span class="dt-behalf-badge">
+              <i class="fas fa-eye-slash" aria-hidden="true"></i>
+              <span><%= t("custom.on_behalf_of_account.badge") %></span>
+            </span>
+            <p class="dt-behalf-intro" id="sheet_behalf_intro"><%= t("custom.on_behalf_of_account.intro") %></p>
+
+            <%# Plain tags: the form builder drops the aria attributes. %>
+            <div class="dt-behalf-field">
+              <%= label_tag f.field_id(:on_behalf_of), t("custom.on_behalf_of_account.name.label"), class: "dt-label" %>
+              <%= text_field_tag f.field_name(:on_behalf_of), resource.on_behalf_of,
+                    id: f.field_id(:on_behalf_of),
+                    class: "dt-input js-sheet-behalf-name",
+                    autocomplete: "off",
+                    aria: { describedby: "sheet_behalf_intro" } %>
+            </div>
+
+            <div class="dt-behalf-field">
+              <%= label_tag f.field_id(:on_behalf_of_company_name), class: "dt-label" do %>
+                <%= t("custom.on_behalf_of_account.company_name.label") %>
+                <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+              <% end %>
+              <%= text_field_tag f.field_name(:on_behalf_of_company_name), resource.on_behalf_of_company_name,
+                    id: f.field_id(:on_behalf_of_company_name),
+                    class: "dt-input",
+                    autocomplete: "off",
+                    placeholder: t("custom.on_behalf_of_account.company_name.placeholder") %>
+            </div>
+
+            <div class="dt-behalf-field">
+              <%= label_tag f.field_id(:on_behalf_of_email), class: "dt-label" do %>
+                <%= t("custom.on_behalf_of_account.email.label") %>
+                <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+              <% end %>
+              <%= email_field_tag f.field_name(:on_behalf_of_email), resource.on_behalf_of_email,
+                    id: f.field_id(:on_behalf_of_email),
+                    class: "dt-input js-sheet-behalf-email#{" dt-invalid" if on_behalf_of_email_error}",
+                    autocomplete: "off",
+                    placeholder: t("custom.on_behalf_of_account.email.placeholder"),
+                    aria: on_behalf_of_email_aria %>
+              <% if on_behalf_of_email_error %>
+                <p class="dt-error-text" id="sheet_behalf_email_error">
+                  <i class="fas fa-exclamation-circle" aria-hidden="true"></i><span><%= on_behalf_of_email_error %></span>
+                </p>
+              <% end %>
+              <p class="dt-help" id="sheet_behalf_email_hint"><%= t("custom.on_behalf_of_account.email.description") %></p>
+            </div>
+          </div>
+        </details>
       <% end %>
     <% end %>
 
@@ -386,13 +428,8 @@
         <% end %>
 
         <% if on_behalf_of_html.present? %>
-          <div class="js-remove-on-desktop-section hide-on-desktop">
-            <aside class="sidebar">
-              <fieldset class="required-fields">
-                <%= on_behalf_of_html %>
-              </fieldset>
-            </aside>
-          </div>
+          <%# Phones have no side column: the card stands here, before the consent. %>
+          <div class="dt-behalf-slot js-sheet-behalf-slot"></div>
         <% end %>
 
         <% if @embbeded_in_ai_flow %>
@@ -445,12 +482,6 @@
       <% if show_sidebar? %>
         <aside class="sidebar dt-sheet-side">
           <fieldset class="required-fields js-sheet-side">
-            <% if on_behalf_of_html.present? %>
-              <div class="js-remove-on-mobile-section hide-on-mobile">
-                <%= on_behalf_of_html %>
-              </div>
-            <% end %>
-
             <% if show_preview? %>
               <div class="dt-preview js-sheet-preview" aria-hidden="true">
                 <span class="dt-preview-title">
@@ -524,13 +555,13 @@
                               <% unless projekt_phase.present? && projekt_phase_feature?(projekt_phase, "form.anonimize_authors") %>
                                 <div class="resource-item--author -dated">
                                   <div class="resource-item--author-photo">
-                                    <div class="resource-item--author-photo--placeholder">
-                                      <%= preview_author.first_letter_of_name %>
-                                    </div>
+                                    <div class="resource-item--author-photo--placeholder js-sheet-preview-initial"
+                                         data-own="<%= preview_author.first_letter_of_name %>"><%= preview_author_initial %></div>
                                   </div>
                                   <div class="resource-item--author-name">
                                     <div class="resource-item--author-head">
-                                      <div class="resource-item--author-full-name"><%= preview_author.name %></div>
+                                      <div class="resource-item--author-full-name js-sheet-preview-author"
+                                           data-own="<%= preview_author.name %>"><%= preview_author_name %></div>
                                     </div>
                                     <div class="resource-item--author-date">
                                       <span><%= t("custom.shared.author.submitted_on") %></span>
@@ -574,6 +605,8 @@
                 </p>
               </section>
             <% end %>
+
+            <%= on_behalf_of_html %>
           </fieldset>
         </aside>
       <% end %>

@@ -77,11 +77,23 @@
       }
 
       this.toggleEmptyContentBlocks(previewModeEnabled);
+      this.markEmptyHeadFields(previewModeEnabled);
       this.markPollPagesLeft(previewModeEnabled);
       this.watchLoadedContent(previewModeEnabled);
 
       // Tabs that left or came back change whether the phase bar needs its arrows.
       if (App.PhaseTabs) App.PhaseTabs.update();
+    },
+
+    // A field of the project head without text (mostly the subtitle) is not there for citizens.
+    // Asked on every switch: the field may have been filled in meanwhile.
+    markEmptyHeadFields(previewModeEnabled) {
+      document.querySelectorAll(".custom-page--banner .projekt-banner-edit-field-container").forEach((field) => {
+        const content = field.querySelector(".projekt-banner-edit-field-content");
+        const empty = !content || content.textContent.trim().length === 0;
+
+        field.classList.toggle("-preview-empty", previewModeEnabled && empty);
+      });
     },
 
     // The pages of a poll a citizen may open: where only the page shown is left, the list goes,

@@ -50,6 +50,27 @@ describe "The user view of a project page", type: :system do
     expect(page).to have_css("#filter-subnav-#{internal_phase.id}", visible: :visible)
   end
 
+  it "shows the head of the project as visitors get it: no empty subtitle, the title without the pencil room" do
+    projekt.page.update!(subtitle: "")
+
+    visit page_path(projekt.page.slug)
+
+    expect(displayed?(".custom-page--banner-description")).to be true
+
+    find(".js-user-view-button").click
+
+    expect(page).to have_css("body.-preview-mode")
+    expect(displayed?(".custom-page--banner-description")).to be false
+    padding = page.evaluate_script(<<~JS)
+      getComputedStyle(document.querySelector(".custom-page--banner .projekt-banner-edit-field-container")).padding
+    JS
+    expect(padding).to eq "0px"
+
+    find(".js-admin-view-button").click
+
+    expect(displayed?(".custom-page--banner-description")).to be true
+  end
+
   it "keeps the user view for a phase opened in place" do
     sidebar_card = "#proposals-sidebar .js-sidebar-card:has(.js-content-block)"
 

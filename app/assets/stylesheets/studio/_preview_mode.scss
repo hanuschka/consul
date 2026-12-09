@@ -18,6 +18,29 @@ body.-preview-mode {
     display: none !important;
   }
 
+  // The title and subtitle of the project head stand as citizens see them: without the frame
+  // and the room the pencil keeps (beside the title on the phone), and without an empty
+  // subtitle (marked by PreviewMode/base.js).
+  .custom-page--banner .projekt-banner-edit-field-container {
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+
+    &:hover {
+      background-color: transparent;
+    }
+
+    &.-preview-empty {
+      display: none !important;
+    }
+  }
+
+  // For citizens the subtitle stands in a paragraph, which brings its own line height.
+  .custom-page--banner .projekt-banner-edit-field-content > .custom-page--banner-description {
+    line-height: 1.5;
+  }
+
   // Pages of a poll that are not yet public, and the list once only the page shown is left
   // (marked by PreviewMode/base.js: a :has() inside a :has() is not allowed).
   .dt-poll-insights--links > li:has(.dt-poll-insights--flag.-hidden-from-public),

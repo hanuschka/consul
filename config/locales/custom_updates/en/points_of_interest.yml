@@ -1,10 +1,47 @@
 en:
   custom:
+    projekt_phases:
+      point_of_interest_phases:
+        pins:
+          create:
+            notice: Your place has been added.
     projekt_point_of_interest_pins:
       index:
-        add_pin: Add a new pin
+        add_pin: Add a place
+      filter:
+        label: Filter places by category
+        all: All
+        unit:
+          one: place
+          other: places
+      list:
+        label: Places
+        heading:
+          one: 1 place
+          other: "%{count} places"
+        heading_filtered:
+          one: "%{shown} of 1 place"
+          other: "%{shown} of %{count} places"
+        show_more: "Show more places (%{count})"
+        hide_more: Hide further places
+        read_more: Read more
+        read_less: Show less
+        show_on_map: show on the map
+        empty: There are no places here yet
+        empty_first: Add the first place.
+        empty_filtered: No place has been added for this selection.
       new:
-        category_hint: Please select the appropriate category first (required)
-        title: Create a new pin
+        title: Add a place
+        category_label: Category
+        category_hint: Which category does the place belong to?
+        map_label: Place on the map
+        map_help: Click on the map to mark the place. The address search takes you there faster.
         short_text_label: Short text (optional)
         short_text_help: What should others know about this place? At most %{count} characters.
+        checklist:
+          category: Category chosen
+          map: Place marked on the map
+        errors:
+          category: Please choose a category.
+          map: Please mark the place on the map.
+          short_text: "The short text may be at most %{count} characters long."

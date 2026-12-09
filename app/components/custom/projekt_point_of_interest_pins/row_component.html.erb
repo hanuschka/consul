@@ -1,0 +1,45 @@
+<%= tag.li class: "dt-place js-dt-place",
+           data: { pin_id: pin.id, refresh_url: json_data_projekt_point_of_interest_pin_path(pin) },
+           style: ("--place-color: #{color};" if color) do %>
+  <span class="dt-place--icon" aria-hidden="true"><i class="fas fa-<%= icon %>"></i></span>
+
+  <div class="dt-place--body">
+    <h4 class="dt-place--title">
+      <%# The button covers the whole row; the thumbs and "Weiterlesen" lie above it. %>
+      <button type="button" class="dt-place--show js-dt-place-show">
+        <%= title %><span class="show-for-sr">, <%= text("show_on_map") %></span>
+      </button>
+    </h4>
+
+    <% if meta.present? %>
+      <p class="dt-place--meta"><%= meta %></p>
+    <% end %>
+
+    <% if description %>
+      <p class="dt-place--text" id="<%= text_id %>"><%= description %></p>
+      <button type="button" class="dt-place--more js-dt-read-more" hidden
+              aria-expanded="false" aria-controls="<%= text_id %>"
+              data-more-text="<%= text("read_more") %>" data-less-text="<%= text("read_less") %>"><%= text("read_more") %></button>
+    <% end %>
+
+    <% if rating %>
+      <div class="dt-place--rating js-dt-place-rating" role="group" aria-label="<%= t("custom.shared.rating.group") %>"
+           data-url="<%= rating_projekt_point_of_interest_pin_path(pin) %>"
+           data-mine="<%= rating[:mine] %>" data-can-rate="<%= rating[:can_rate] %>">
+        <% sides.each do |side| %>
+          <% pressed = rating[:mine] == side %>
+          <button type="button" class="dt-place--vote -<%= side %> <%= "-active" if pressed %> js-dt-place-vote"
+                  data-side="<%= side %>" aria-pressed="<%= pressed %>" aria-label="<%= vote_label(side) %>">
+            <i class="<%= pressed ? "fas" : "far" %> fa-thumbs-<%= side %>" aria-hidden="true"></i>
+            <span class="dt-place--vote-count js-dt-place-count" aria-hidden="true"><%= rating[side.to_sym] %></span>
+          </button>
+        <% end %>
+        <span class="show-for-sr js-dt-place-status" role="status"></span>
+      </div>
+    <% end %>
+  </div>
+
+  <% if (image_url = thumbnail_url) %>
+    <img class="dt-place--image" src="<%= image_url %>" alt="" width="72" height="72" loading="lazy">
+  <% end %>
+<% end %>

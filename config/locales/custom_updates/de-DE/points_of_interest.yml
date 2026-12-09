@@ -1,10 +1,47 @@
 de:
   custom:
+    projekt_phases:
+      point_of_interest_phases:
+        pins:
+          create:
+            notice: Ihr Ort ist eingetragen.
     projekt_point_of_interest_pins:
       index:
-        add_pin: "Pin hinzufügen"
+        add_pin: "Ort eintragen"
+      filter:
+        label: Orte nach Kategorie filtern
+        all: Alle
+        unit:
+          one: Ort
+          other: Orte
+      list:
+        label: Orte
+        heading:
+          one: 1 Ort
+          other: "%{count} Orte"
+        heading_filtered:
+          one: "%{shown} von 1 Ort"
+          other: "%{shown} von %{count} Orten"
+        show_more: "Weitere Orte zeigen (%{count})"
+        hide_more: Weitere Orte ausblenden
+        read_more: Weiterlesen
+        read_less: Weniger zeigen
+        show_on_map: auf der Karte zeigen
+        empty: Hier gibt es noch keine Orte
+        empty_first: Tragen Sie den ersten Ort ein.
+        empty_filtered: Zu dieser Auswahl ist kein Ort eingetragen.
       new:
-        category_hint: Bitte wählen Sie zunächst die passende Kategorie (Pflichtauswahl)
-        title: "Neuen Pin erstellen"
+        title: "Einen Ort eintragen"
+        category_label: Kategorie
+        category_hint: Zu welcher Kategorie gehört der Ort?
+        map_label: Ort auf der Karte
+        map_help: Klicken Sie in die Karte, um den Ort zu markieren. Mit der Adresssuche finden Sie die Stelle schneller.
         short_text_label: "Kurztext (optional)"
         short_text_help: "Was sollten andere über diesen Ort wissen? Höchstens %{count} Zeichen."
+        checklist:
+          category: Kategorie gewählt
+          map: Ort auf der Karte markiert
+        errors:
+          category: Bitte wählen Sie eine Kategorie.
+          map: Bitte markieren Sie den Ort auf der Karte.
+          short_text: "Der Kurztext darf höchstens %{count} Zeichen lang sein."

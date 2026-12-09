@@ -1,5 +1,8 @@
+<%# A phase with places (decided 09.12.2026, galerie/ort-von-interesse): the category buttons,
+    below them the map with the list of the places floating over its left. On a phone the
+    map stands above the list. The list comes first in the page, so keyboard and screen
+    reader reach the places and their rating without the map. %>
 <div class="projekt-footer--inner">
-
 <div class="projekt-point-of-interest-toolbar">
   <%= render ProjektPointOfInterestPins::CategoryFilterComponent.new(projekt_phase_id: @projekt_phase.id) %>
 
@@ -11,21 +14,19 @@
     <% end %>
   <% end %>
 </div>
-<div class="resources-list--map">
-  <%= render Shared::MapComponent.new(
-    mappable: @projekt_phase,
-    features: @pin_coordinates,
-    process: 'point_of_interest_pins',
-    map_data_url: map_data_path(
-      source: "point_of_interest_phase",
-      projekt_phase_id: @projekt_phase.id,
-      category_ids: params[:category_ids]
-    )
-  ) %>
-</div>
-<div class="flex-layout">
-  <div class="main-column">
 
+<div class="dt-places js-dt-places">
+  <div class="dt-places--list">
+    <%= render ProjektPointOfInterestPins::ListComponent.new(projekt_phase: @projekt_phase, features: @pin_coordinates) %>
+  </div>
+
+  <div class="dt-places--map resources-list--map">
+    <%= render Shared::MapComponent.new(
+      mappable: @projekt_phase,
+      features: @pin_coordinates,
+      process: 'point_of_interest_pins',
+      map_data_url: map_data_path(source: "point_of_interest_phase", projekt_phase_id: @projekt_phase.id, category_ids: params[:category_ids])
+    ) %>
   </div>
 </div>
 </div>

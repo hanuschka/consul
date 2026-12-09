@@ -174,12 +174,8 @@ class PagesController < ApplicationController
 
       @resources = @projekt_phase.debates.for_public_render
 
-      if params[:search].present?
-        @resources = @resources.search(params[:search])
-      else
-        take_by_projekt_labels
-        take_by_sentiment
-      end
+      take_by_projekt_labels
+      take_by_sentiment
 
       @debates = @resources.perform_sort_by(@current_order, session[:random_seed]).page(params[:page]).per(24)
     end

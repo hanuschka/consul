@@ -508,7 +508,23 @@ class Projekt < ApplicationRecord
   def searchable_values
     { page&.title          => "A",
       title               => "A",
-      page&.content       => "C" }
+      page&.content       => "C",
+      searchable_content_blocks_body => "C" }
+  end
+
+  # Built from a fresh copy of the stored state. This instance may hold stale
+  # blocks, and loading fresh ones into it would change what its caller reads
+  # from it afterwards.
+  def self.reindex_search(projekt_id)
+    Projekt
+      .unscoped
+      .preload(page: :translations)
+      .find_by(id: projekt_id)
+      &.calculate_tsvector
+  end
+
+  def reindex_search
+    Projekt.reindex_search(id)
   end
 
   def projekt_phases_for(resource)
@@ -886,19 +902,27 @@ class Projekt < ApplicationRecord
     end
   end
 
-  def content_blocks_body
-    publicly_visible_content_blocks
+  def content_blocks_body(blocks = content_blocks)
+    publicly_visible_content_blocks(blocks)
       .map(&:body)
       .compact_blank
       .join("\n")
   end
 
+  # Read with a query of its own: loading the association during a save would
+  # leave callers holding this instance with the blocks of that moment.
+  def searchable_content_blocks_body
+    Globalize.with_locale(SiteCustomization::ContentBlock.canonical_locale) do
+      content_blocks_body(content_blocks.includes(:translations))
+    end
+  end
+
   # Filtered in memory so callers that preload content_blocks stay at one
   # query per page of projekts.
-  def publicly_visible_content_blocks
+  def publicly_visible_content_blocks(blocks = content_blocks)
     now = Time.current
 
-    content_blocks
+    blocks
       .select { |content_block| content_block.publicly_visible?(now) }
       .sort_by { |content_block| content_block.position.to_i }
   end

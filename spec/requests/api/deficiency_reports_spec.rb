@@ -55,7 +55,7 @@ RSpec.describe 'Deficiency Reports API', type: :request, openapi_spec: 'v1/swagg
       parameter name: :assigned, in: :query, type: :string, enum: %w[true false], required: false, description: 'true: only reports with a responsible officer or group, false: only unassigned ones. Admin clients only; read-only clients sending it get 403.'
       parameter name: :archived, in: :query, type: :string, enum: %w[true false], required: false, description: 'true: only archived reports, false: only reports that are not archived'
       parameter name: :closed, in: :query, type: :string, enum: %w[true false], required: false, description: 'true: only reports in a status that closes reports, false: only open ones'
-      parameter name: :search, in: :query, type: :string, required: false, description: 'Full-text search in title, description and tags'
+      parameter name: :search, in: :query, type: :string, required: false, description: 'Every word must match the id, title, description, official answer, tags, author name or "on behalf of" name — as a whole word, a word start, a word part of 3+ characters or, from 4 characters, with a small typo'
       parameter name: :order, in: :query, type: :string, enum: %w[hot_score most_commented newest], required: false, description: 'Sort order: hot_score (most active first), most_commented, or newest (**default**)'
 
       response '200', 'deficiency reports found and returned' do

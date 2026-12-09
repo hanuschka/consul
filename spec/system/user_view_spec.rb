@@ -59,9 +59,9 @@ describe "The user view of a project page", type: :system do
 
     visit page_path(projekt.page.slug, projekt_phase_id: comment_phase.id)
     find(".js-user-view-button").click
-    find("#phase-tab-#{proposal_phase.id}").click
+    find("#phase-link-#{proposal_phase.id}").click
 
-    expect(page).to have_css("#footer-content[aria-labelledby='phase-tab-#{proposal_phase.id}']")
+    expect(page).to have_css("#filter-subnav-#{proposal_phase.id} a[aria-current=page]")
     expect(page).to have_css("#proposals-sidebar", visible: :all)
     expect(page).to have_no_css(sidebar_card, visible: :visible)
     expect(displayed?(sidebar_card)).to be false
@@ -93,7 +93,7 @@ describe "The user view of a project page", type: :system do
       within("#footer-content .phase-head") do
         expect(page).to have_css("h2.phase-head-title--heading", text: "Talk", visible: :visible)
       end
-      expect(page).to have_css("[id='phase-tab-#{open_phase.id}']", count: 1, visible: :all)
+      expect(page).to have_css("[id='phase-link-#{open_phase.id}']", count: 1, visible: :all)
 
       find(".js-admin-view-button").click
 

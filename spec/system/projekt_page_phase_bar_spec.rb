@@ -22,7 +22,7 @@ describe "The phase bar of a projekt page", type: :system do
 
   def tab_ids
     page.evaluate_script(
-      "Array.from(document.querySelectorAll('#filter-subnav [role=tab]')).map(function(tab) { return tab.id })"
+      "Array.from(document.querySelectorAll('#filter-subnav .js-phase-tab-link')).map(function(tab) { return tab.id })"
     )
   end
 
@@ -30,19 +30,28 @@ describe "The phase bar of a projekt page", type: :system do
     page.evaluate_script("document.activeElement.id")
   end
 
-  it "marks the open phase on its tab and moves the mark with the phase" do
+  it "is a navigation of links that marks the open phase as the current page" do
     visit page_path(projekt.page.slug)
 
-    expect(page).to have_css("#filter-subnav-#{comment_phase.id} a[role=tab][aria-selected=true]")
-    expect(page).to have_css("#filter-subnav-#{proposal_phase.id} a[role=tab][aria-selected=false]")
-    expect(page).to have_css("#footer-content[role=tabpanel][aria-labelledby='phase-tab-#{comment_phase.id}']")
+    expect(page).to have_css("nav.js-phase-tabs[aria-label] ul#filter-subnav")
+    expect(page).to have_css("#filter-subnav-#{comment_phase.id} a[aria-current=page]")
+    expect(page).to have_no_css("#filter-subnav-#{proposal_phase.id} a[aria-current]")
+    expect(page).to have_no_css(".js-phase-tabs [role=tablist], .js-phase-tabs [role=tab], .js-phase-tabs [aria-selected]")
+    expect(page).to have_no_css("#footer-content[role]")
 
     find("#filter-subnav-#{proposal_phase.id} a.projekt-footer-phase-link").click
 
-    expect(page).to have_css("#filter-subnav-#{proposal_phase.id} a[role=tab][aria-selected=true]")
-    expect(page).to have_css("#filter-subnav-#{comment_phase.id} a[role=tab][aria-selected=false]")
-    expect(page).to have_css("#footer-content[aria-labelledby='phase-tab-#{proposal_phase.id}']")
-    expect(page).to have_no_css("#filter-subnav li[aria-selected]")
+    expect(page).to have_css("#filter-subnav-#{proposal_phase.id} a[aria-current=page]")
+    expect(page).to have_no_css("#filter-subnav-#{comment_phase.id} a[aria-current]")
+    expect(page).to have_css("#filter-subnav a[aria-current]", count: 1)
+  end
+
+  it "keeps the menu buttons of the admin beside the links, which a list of tabs would not allow" do
+    login_as(create(:administrator).user)
+    visit page_path(projekt.page.slug)
+
+    expect(page).to have_css("#filter-subnav-#{comment_phase.id} .js-phase-menu-button[aria-label]")
+    expect(page).to have_no_css(".js-phase-tabs [role=tablist], .js-phase-tabs [role=tab]")
   end
 
   it "names the phase on the tab and tells time and who may take part in the head of the phase" do
@@ -137,7 +146,7 @@ describe "The phase bar of a projekt page", type: :system do
     expect(joint).to eq ["20px", nil, nil]
   end
 
-  it "moves between the tabs with the arrow keys and opens a tab with the space bar" do
+  it "moves between the links with the arrow keys and opens a phase with the space bar" do
     visit page_path(projekt.page.slug)
     ids = tab_ids
 
@@ -153,10 +162,11 @@ describe "The phase bar of a projekt page", type: :system do
     find("##{ids.last}").send_keys(:home)
     expect(focused_id).to eq ids.first
 
-    find("#phase-tab-#{proposal_phase.id}").send_keys(:space)
+    find("#phase-link-#{proposal_phase.id}").send_keys(:space)
     expect(page).to have_css("li#filter-subnav-#{proposal_phase.id}.is-active")
-    expect(page).to have_css("#phase-tab-#{proposal_phase.id}[tabindex='0']")
-    expect(page).to have_css("#phase-tab-#{comment_phase.id}[tabindex='-1']")
+    expect(page).to have_css("#phase-link-#{proposal_phase.id}[aria-current=page]")
+    # Every link stays reachable with the Tab key.
+    expect(page).to have_no_css("#filter-subnav .js-phase-tab-link[tabindex]")
   end
 
   context "with more phases than fit in the line" do
@@ -191,7 +201,7 @@ describe "The phase bar of a projekt page", type: :system do
       expect(button["aria-expanded"]).to eq "true"
 
       within(".js-phase-tabs-panel") do
-        expect(page).to have_css("a[aria-current='true']", text: "Talk")
+        expect(page).to have_css("a[aria-current='page']", text: "Talk")
         find("a", text: "Ideas").click
       end
 
@@ -201,7 +211,7 @@ describe "The phase bar of a projekt page", type: :system do
       expect(page).to have_current_path(/projekt_phase_id=#{proposal_phase.id}/)
 
       find(".js-phase-tabs-all-button").click
-      expect(page).to have_css(".js-phase-tabs-panel a[aria-current='true']", text: "Ideas")
+      expect(page).to have_css(".js-phase-tabs-panel a[aria-current='page']", text: "Ideas")
 
       find(".js-phase-tabs-all-button").send_keys(:escape)
       expect(page).to have_no_css(".js-phase-tabs-panel")
@@ -212,7 +222,7 @@ describe "The phase bar of a projekt page", type: :system do
     it "offers neither arrows nor the list of all phases" do
       visit page_path(projekt.page.slug)
 
-      expect(page).to have_css("#filter-subnav [role=tab]", count: 2)
+      expect(page).to have_css("#filter-subnav .js-phase-tab-link", count: 2)
       expect(page).to have_no_css(".js-phase-tabs-arrow")
       expect(page).to have_no_css(".js-phase-tabs-all-button")
     end

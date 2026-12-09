@@ -1,13 +1,14 @@
 (function() {
   "use strict";
 
-  // The phase bar of a project page: one line of tabs that scrolls sideways. Arrows at the edges
-  // and the list of all phases appear once the tabs no longer fit.
+  // The phase bar of a project page: a navigation of links in one line that scrolls sideways.
+  // Arrows at the edges and the list of all phases appear once the links no longer fit. The
+  // opened phase carries aria-current="page", as every phase has an address of its own.
   App.PhaseTabs = {
     initialize: function() {
       $("body").off(".phaseTabs")
         .on("click.phaseTabs", ".js-phase-tabs-arrow", App.PhaseTabs.scrollByArrow)
-        .on("keydown.phaseTabs", ".js-phase-tabs [role='tab']", App.PhaseTabs.moveFocus)
+        .on("keydown.phaseTabs", ".js-phase-tabs .js-phase-tab-link", App.PhaseTabs.moveFocus)
         .on("click.phaseTabs", ".js-phase-tabs-all-button", App.PhaseTabs.togglePanel)
         .on("click.phaseTabs", ".js-phase-tabs-panel-link", App.PhaseTabs.openFromPanel)
         .on("keydown.phaseTabs", ".js-phase-tabs-all", App.PhaseTabs.closeOnEscape)
@@ -32,7 +33,7 @@
 
     // The tabs shown: the user view of the admin bar hides some.
     tabs: function() {
-      return Array.prototype.filter.call(App.PhaseTabs.list().querySelectorAll("[role='tab']"), function(tab) {
+      return Array.prototype.filter.call(App.PhaseTabs.list().querySelectorAll(".js-phase-tab-link"), function(tab) {
         return tab.getClientRects().length > 0;
       });
     },
@@ -46,30 +47,20 @@
         return;
       }
 
-      var tabs = App.PhaseTabs.tabs();
-      var panel = document.getElementById("footer-content");
       var selectedTab = null;
 
-      tabs.forEach(function(tab) {
-        var selected = tab.parentElement.classList.contains("is-active");
-
-        tab.setAttribute("aria-selected", selected ? "true" : "false");
-        tab.setAttribute("tabindex", selected ? "0" : "-1");
-
-        if (selected) {
+      Array.prototype.forEach.call(App.PhaseTabs.list().querySelectorAll(".js-phase-tab-link"), function(tab) {
+        if (tab.parentElement.classList.contains("is-active")) {
+          tab.setAttribute("aria-current", "page");
           selectedTab = tab;
+        } else {
+          tab.removeAttribute("aria-current");
         }
       });
 
-      if (selectedTab && panel) {
-        panel.setAttribute("aria-labelledby", selectedTab.id);
-      } else if (tabs.length) {
-        tabs[0].setAttribute("tabindex", "0");
-      }
-
       Array.prototype.forEach.call(bar.querySelectorAll(".js-phase-tabs-panel-link"), function(link) {
         if (selectedTab && link.dataset.projektPhaseId === selectedTab.parentElement.dataset.projektPhaseId) {
-          link.setAttribute("aria-current", "true");
+          link.setAttribute("aria-current", "page");
         } else {
           link.removeAttribute("aria-current");
         }
@@ -145,8 +136,8 @@
       list.scrollBy({ left: distance, behavior: calm ? "auto" : "smooth" });
     },
 
-    // Arrow keys, Home and End move the focus from tab to tab. Enter opens the tab as a link
-    // does, the space bar opens it too.
+    // Every link stays in the order of the Tab key. Arrow keys, Home and End move the focus from
+    // link to link as a shortcut; Enter opens the phase, the space bar opens it too.
     moveFocus: function(event) {
       var tabs = App.PhaseTabs.tabs();
       var index = tabs.indexOf(this);
@@ -194,7 +185,7 @@
     // The list of all phases opens a phase through its tab, so both ways behave alike. Without
     // the script the link loads the page with that phase.
     openFromPanel: function(event) {
-      var tab = document.querySelector("#filter-subnav-" + this.dataset.projektPhaseId + " [role='tab']");
+      var tab = document.querySelector("#filter-subnav-" + this.dataset.projektPhaseId + " .js-phase-tab-link");
 
       if (!tab) {
         return;

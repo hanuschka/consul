@@ -8,8 +8,8 @@ describe "A project page with one phase only", type: :system do
 
   after { Capybara.current_window.resize_to(*window_size) }
 
-  def labelled_by
-    page.evaluate_script("document.getElementById('footer-content').getAttribute('aria-labelledby')")
+  def panel_role
+    page.evaluate_script("document.getElementById('footer-content').getAttribute('role')")
   end
 
   [1440, 390].each do |width|
@@ -22,7 +22,8 @@ describe "A project page with one phase only", type: :system do
       within(".phase-head") do
         expect(page).to have_css("h2#phase-tab-#{phase.id}", text: "Ideas", visible: :visible)
       end
-      expect(labelled_by).to eq "phase-tab-#{phase.id}"
+      # The phases form a navigation of links, so the content is no tab panel.
+      expect(panel_role).to be_nil
     end
   end
 

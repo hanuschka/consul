@@ -2,14 +2,14 @@
   id="filter-subnav-<%= phase.id %>"
   class="phase-tab js-projekt-phase-tab projekt-footer-phase-tab <%= additional_classes %>"
   data-projekt-phase-id="<%= phase.id %>"
-  role="presentation"
 >
+  <%# A link in the navigation of the phases, not a tab: every phase has an address of its own,
+      and the admin menu button beside it would not be allowed inside a tab list. %>
   <%= link_to tab_url,
-    id: "phase-tab-#{phase.id}",
-    role: "tab",
-    aria: { selected: selected?, controls: "footer-content" },
+    id: "phase-link-#{phase.id}",
+    aria: { current: (selected? ? "page" : nil) },
     onclick: "var footer = $('#footer-content'); footer.css('min-height', footer.outerHeight()); footer.addClass('show-loader');",
-    class: "projekt-footer-phase-link js-remote-link-push-state",
+    class: "projekt-footer-phase-link js-phase-tab-link js-remote-link-push-state",
     data: {
       remote: true,
       "footer-tab-back-url": page_path(@projekt.page.slug, projekt_phase_id: phase.id, anchor: "projekt-footer"),

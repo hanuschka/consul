@@ -16,7 +16,7 @@
       <i class="fas fa-chevron-left" aria-hidden="true"></i>
     </button>
 
-    <ul id="filter-subnav" class="phase-tabs--list js-phases-list" role="tablist">
+    <ul id="filter-subnav" class="phase-tabs--list js-phases-list">
       <% projekt_phases.each do |projekt_phase| %>
         <%= render Pages::Projekts::FooterPhaseTabComponent.new(projekt_phase, @default_projekt_phase, namespace: @namespace, admin_controls: admin_controls?) %>
       <% end %>
@@ -63,7 +63,7 @@
               <%= link_to phase_page_path(phase),
                     class: "phase-tabs--panel-link js-phase-tabs-panel-link",
                     data: { projekt_phase_id: phase.id },
-                    aria: { current: (selected?(phase) ? "true" : nil) } do %>
+                    aria: { current: (selected?(phase) ? "page" : nil) } do %>
                 <span class="phase-tabs--panel-name"><%= phase.title %></span>
                 <span class="phase-tabs--panel-time">
                   <%= render Pages::Projekts::PhaseSummaryComponent.new(phase, restrictions: false) %>

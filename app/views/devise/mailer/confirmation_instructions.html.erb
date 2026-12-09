@@ -1,6 +1,10 @@
 <td style="<%= css_for_mailer_content %>">
 
   <p style="<%= css_for_mailer_text %>">
+    <%= @resource.recipient_greeting %>,
+  </p>
+
+  <p style="<%= css_for_mailer_text %>">
     <%= t("devise_views.mailer.confirmation_instructions.reg_welcome_html") %>
   </p>
 

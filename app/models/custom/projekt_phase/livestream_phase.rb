@@ -35,7 +35,7 @@ class ProjektPhase::LivestreamPhase < ProjektPhase
   end
 
   def admin_nav_bar_items
-    %w[duration naming restrictions].push(resources_name, "email_templates")
+    %w[duration naming restrictions general_settings].push(resources_name, "email_templates")
   end
 
   def safe_to_destroy?

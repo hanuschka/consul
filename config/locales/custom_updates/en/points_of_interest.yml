@@ -6,3 +6,5 @@ en:
       new:
         category_hint: Please select the appropriate category first (required)
         title: Create a new pin
+        short_text_label: Short text (optional)
+        short_text_help: What should others know about this place? At most %{count} characters.

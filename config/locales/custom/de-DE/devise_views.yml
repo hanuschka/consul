@@ -17,7 +17,6 @@ de:
         confirm_link: Mein Konto bestätigen
         text: "Bestätigen Sie Ihre E-Mail-Adresse mithilfe des folgenden Links:"
         title: Willkommen
-        welcome: Willkommen
         reg_welcome_html: "Herzlich willkommen bei <a href='http://mein.regensburg.de' target='_blank'>http://mein.regensburg.de</a>!"
         reg_p1_html: "Vielen Dank für Ihr Interesse an der Beteiligung. Gemeinsam mit Ihnen machen wir Regensburg grün, gerecht und produktiv."
         reg_p2_html: "Derzeit befinden sich die R_NEXT Projekte in der Strategiephase. Wir wollen dazu Ihre Meinung hören und sind gespannt auf die Vorschläge auf <a href='http://mein.regensburg.de' target='_blank'>http://mein.regensburg.de</a>."
@@ -27,7 +26,6 @@ de:
         reg_p6_html: "<br>Über R_NEXT<br>Das Projekt REGENSBURG_NEXT liegt in der Verantwortung der Stabsstelle Smart City im Referat für Wirtschaft, Wissenschaft und Finanzen der Stadt Regensburg. Das interdisziplinäre Projektteam ist jedoch über die gesamte Stadtverwaltung verteilt und bezieht weitere Akteur*innen aus Stadtgesellschaft, Wirtschaft und Wissenschaft mit ein."
       reset_password_instructions:
         change_link: Mein Passwort ändern
-        hello: Hallo
         ignore_text: Wenn Sie keine Anfrage zum Ändern Ihres Passworts gestellt haben, können Sie diese E-Mail ignorieren.
         info_text: Sie können Ihr Passwort nur ändern, wenn Sie den Link aufrufen und dann die notwendigen Schritte befolgen.
         text: "Wir haben eine Anfrage zur Änderung Ihres Passwort erhalten. Sie können dafür den folgenden Link verwenden:"

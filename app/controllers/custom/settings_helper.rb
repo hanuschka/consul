@@ -1,4 +1,4 @@
-require_dependency Rails.root.join("app", "helpers", "settings_helper").to_s
+load Rails.root.join("app", "helpers", "settings_helper.rb")
 
 module SettingsHelper
   def extended_feature?(name)
@@ -21,6 +21,14 @@ module SettingsHelper
 
   def ideas_feature?(name)
     setting["ideas.#{name}"].presence
+  end
+
+  def offers_feature_name
+    setting_text("offers.feature_name").presence || t("custom.offers.index.title")
+  end
+
+  def offers_images?
+    setting["offers.images"].present?
   end
 
   # form permissions

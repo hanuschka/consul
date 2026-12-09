@@ -58,4 +58,19 @@ describe NotificationServices::NotAssignedDeficiencyReportsReminder do
     expect(mail.to).to eq [manager.email]
     expect(mail.body.encoded).to include report.title
   end
+
+  it "delivers the reminder to an administrator at their own address and under their own name" do
+    create_list(:user, 2)
+    admin = create(:administrator, user: create(:user, adm_email_on_new_deficiency_report: true)).user
+    expect(admin.administrator.id).not_to eq admin.id
+    report = unassigned_report(created: 14.days.ago)
+    ActionMailer::Base.deliveries.clear
+
+    NotificationServices::NotAssignedDeficiencyReportsReminder.new.call
+
+    mail = ActionMailer::Base.deliveries.find { |delivery| delivery.to == [admin.email] }
+    expect(mail).to be_present
+    expect(mail.body.encoded).to include admin.recipient_greeting
+    expect(mail.body.encoded).to include report.title
+  end
 end

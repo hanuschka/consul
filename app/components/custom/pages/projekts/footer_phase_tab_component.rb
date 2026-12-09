@@ -15,7 +15,7 @@ class Pages::Projekts::FooterPhaseTabComponent < ApplicationComponent
   private
 
     def tab_url
-      additional_params = {}
+      additional_params = { keep_scroll: true }
 
       projekt_phase_footer_tab_page_path(@projekt.page, phase, **additional_params)
     end

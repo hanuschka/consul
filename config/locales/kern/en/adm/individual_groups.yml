@@ -75,8 +75,10 @@ en:
         csv_hint_html: >
           You can add multiple entries at once using the CSV uploader.
           The CSV only needs one column with the desired email addresses.
-          The column name must be "Email".
+          The column name must be "Email" or "E-Mail".
+          Entries without a valid email address are skipped.
           You can first look at the <a href="%{sample_url}">sample file</a>.
+        csv_file_label: CSV file
         import_button: Import CSV
         search_label: Search users
         search_description: Search by username or email to add individual users to the group.
@@ -118,7 +120,21 @@ en:
       add_from_csv:
         no_file: Please select a file.
         invalid_format: Please select a CSV file.
-        success: Your data is now being imported. You'll receive an email once the data has been fully added.
+        unreadable: The file could not be read. Please save it as a CSV file and upload it again.
+        missing_column: >
+          The file has no "Email" or "E-Mail" column. Please name the column holding the
+          email addresses accordingly and upload the file again.
+        no_valid_address: The email column holds no valid email address. Nobody was added.
+        success:
+          one: >
+            1 email address is now being imported. You'll receive an email once it has
+            been added.
+          other: >
+            %{count} email addresses are now being imported. You'll receive an email once
+            they have been fully added.
+        skipped_invalid:
+          one: 1 entry is not a valid email address and is skipped.
+          other: "%{count} entries are not valid email addresses and are skipped."
       form:
         submit: Save
         hints:

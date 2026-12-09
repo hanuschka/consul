@@ -25,7 +25,9 @@ class MunicipalPlans::OverviewMapComponent < ApplicationComponent
       longitude: overview_map.center&.dig(:longitude) || map_location.longitude || Setting["map.longitude"],
       zoom: map_location.zoom || Setting["map.zoom"],
       areas: overview_map.areas,
-      markers: overview_map.markers
+      markers: overview_map.markers,
+      close_popup_label: t("custom.municipal_plans.index.overview_map.close_popup"),
+      to_plan_label: t("custom.municipal_plans.index.overview_map.to_plan")
     }
 
     if rendering_library == "mapbox"

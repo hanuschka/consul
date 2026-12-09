@@ -3,6 +3,11 @@
 class Current < ActiveSupport::CurrentAttributes
   attribute :settings
   attribute :visible_projekt_ids
+
+  # The API client (ApiClient or InternalApiClient) changing configuration in
+  # this request, written onto every audit row as its comment.
+  attribute :api_client
+
   attribute :site_customization_images
   attribute :custom_content_blocks
   attribute :content_card_projekt_buckets
@@ -10,10 +15,12 @@ class Current < ActiveSupport::CurrentAttributes
   attribute :registered_address_first_city_names
 
   # Ids of the projekts whose content blocks changed while an API bulk write
-  # ran. Set and cleared by Api::ProjektsController around that write, which
-  # touches each projekt once afterwards instead of once per written block.
-  # While it is set, SiteCustomization::ContentBlock records its projekt here
-  # rather than touching it.
+  # or a projekt copy ran. Set and cleared by Api::ProjektsController and
+  # Projekts::Copying::CopyRunner around that write, which touch and reindex
+  # each projekt once afterwards instead of once per written block. While it
+  # is set, SiteCustomization::ContentBlock records its projekt here rather
+  # than touching and reindexing it, and SiteCustomization::Page leaves the
+  # reindex to that one run as well.
   attribute :content_block_touched_projekt_ids
 
   # Whether a WhatsApp assistant turn is running in this job. Set by

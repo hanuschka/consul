@@ -1,8 +1,5 @@
 <%
-  section_label = t(
-    "adm.projekts.projekts.evaluation.pdf_options.sections.#{section_key}",
-    default: section_key.to_s.humanize
-  )
+  section_label = evaluation_section_label(section_key)
   section_description = t(
     "adm.projekts.projekts.evaluation.pdf_options.section_descriptions.#{section_key}",
     default: ""
@@ -18,7 +15,8 @@
     <span class="footer-evaluation-section-toggle--trigger">
       <custom-switch
         <%= "checked" if checked %>
-        label="<%= section_label %>"
+        label="<%= t("custom.projekt_phases.footer_evaluation.section_visibility_toggle_label") %>"
+        aria-label="<%= t("custom.projekt_phases.footer_evaluation.section_visibility_toggle_aria_label", section: section_label) %>"
         input-class="js-footer-evaluation-section-toggle-input"
       ></custom-switch>
     </span>

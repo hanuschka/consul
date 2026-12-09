@@ -8,6 +8,8 @@
   height: var(--kern-48);
   border-radius: var(--kern-48);
   position: relative;
+  // A long label next to the switch must not squeeze it in a flex row.
+  flex-shrink: 0;
 
   &[aria-checked="false"] {
     background-color: var(--kern-grey-700);

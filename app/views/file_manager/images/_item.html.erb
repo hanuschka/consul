@@ -1,16 +1,25 @@
+<% previewable = image.previewable? %>
 <div
-  class="file-upload-manager-dialog--item"
+  class="file-upload-manager-dialog--item<%= " -no-preview" if !previewable %>"
+  role="button"
+  tabindex="0"
+  aria-pressed="false"
   data-id="<%= image.id %>"
   data-content-type="<%= image.data_content_type %>"
   data-description="<%= image.description %>"
   data-url="<%= image.url_content %>"
   data-custom-thumb-url="<%= image.content_block_thumb_url %>"
+  data-previewable="<%= previewable %>"
 >
   <div class="file-upload-manager-dialog--item-thumb">
-    <img
-      src="<%= image.custom_thumb_url(width: 600, height: 600) %>"
-      alt="<%= image.title.presence || image.data_file_name %>"
-    >
+    <% if previewable %>
+      <img
+        src="<%= image.custom_thumb_url(width: 600, height: 600) %>"
+        alt="<%= image.title.presence || image.data_file_name %>"
+      >
+    <% else %>
+      <%= render "file_manager/images/thumbnail_placeholder" %>
+    <% end %>
     <% metadata = image.storage_data.blob&.metadata || {} %>
     <% width = image.width.presence || metadata[:width] %>
     <% height = image.height.presence || metadata[:height] %>

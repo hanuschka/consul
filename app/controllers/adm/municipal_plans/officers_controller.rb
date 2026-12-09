@@ -48,4 +48,11 @@ class Adm::MunicipalPlans::OfficersController < Adm::MunicipalPlans::BaseControl
       redirect_to adm_municipal_plans_officers_path, alert: @officer.errors.full_messages.to_sentence
     end
   end
+
+  def toggle_manage_all
+    @officer = MunicipalPlan::Officer.find(params[:id])
+    authorize @officer, :update?, policy_class: Adm::MunicipalPlans::OfficerPolicy
+
+    @officer.update!(manage_all: !@officer.manage_all)
+  end
 end

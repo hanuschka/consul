@@ -7,6 +7,10 @@ class FormularFollowUpLetter < ApplicationRecord
     class_name: "FormularFollowUpLetterRecipient", inverse_of: :formular_follow_up_letter
   has_many :formular_answers, through: :recipients
 
+  def formular_answer_ids=(ids)
+    super(FormularAnswer.where(id: ids, formular_id: formular_id).ids)
+  end
+
   def draft?
     sent_at.nil?
   end

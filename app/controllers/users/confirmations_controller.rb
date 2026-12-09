@@ -1,4 +1,6 @@
 class Users::ConfirmationsController < Devise::ConfirmationsController
+  before_action :load_resource_by_confirmation_token, only: [:show, :update]
+
   # POST /resource/confirmation
   def create
     self.resource = resource_class.send_confirmation_instructions(resource_params)
@@ -15,17 +17,20 @@ class Users::ConfirmationsController < Devise::ConfirmationsController
   # new action, PATCH does not exist in the default Devise::ConfirmationsController
   # PATCH /resource/confirmation
   def update
-    self.resource = resource_class.find_by(confirmation_token: params[:confirmation_token])
-
     if resource.encrypted_password.blank?
       resource.assign_attributes(resource_params)
 
       if resource.valid? # password is set correctly
-        resource.save!
-        set_official_position if resource.has_official_email?
-        resource.confirm
-        set_flash_message(:notice, :confirmed) if is_flashing_format?
-        sign_in_and_redirect(resource_name, resource)
+        first_confirmation = resource.confirmed_at.nil?
+
+        if save_new_password_and_confirm
+          set_official_position if resource.has_official_email?
+          resource.send_welcome_email if first_confirmation
+          set_flash_message(:notice, :confirmed) if is_flashing_format?
+          sign_in_and_redirect(resource_name, resource)
+        else
+          render :new, status: :unprocessable_entity
+        end
       else
         render :show
       end
@@ -39,8 +44,6 @@ class Users::ConfirmationsController < Devise::ConfirmationsController
   def show
     # In the default implementation, this already confirms the resource:
     # self.resource = self.resource = resource_class.confirm_by_token(params[:confirmation_token])
-    self.resource = resource_class.find_by!(confirmation_token: params[:confirmation_token])
-
     yield resource if block_given?
 
     # New condition added to if: when no password was given, display the "show" view (which uses "update" above)
@@ -49,8 +52,10 @@ class Users::ConfirmationsController < Devise::ConfirmationsController
     elsif resource.errors.empty?
       set_official_position if resource.has_official_email?
       resource.update(custom_newsletter: params[:custom_newsletter]) # con-926
+      first_confirmation = resource.confirmed_at.nil?
 
       if resource.confirm
+        resource.send_welcome_email if first_confirmation
         set_flash_message(:notice, :confirmed) if is_flashing_format?
         respond_with_navigational(resource) { redirect_to after_confirmation_path_for(resource_name, resource) }
       else
@@ -72,6 +77,29 @@ class Users::ConfirmationsController < Devise::ConfirmationsController
     end
 
   private
+
+    def load_resource_by_confirmation_token
+      confirmation_token = params[:confirmation_token]
+
+      if confirmation_token.is_a?(String) && confirmation_token.present?
+        self.resource = resource_class.find_by(confirmation_token: confirmation_token)
+      end
+
+      return if resource
+
+      self.resource = resource_class.new
+      resource.errors.add(:confirmation_token, :invalid)
+
+      render :new, status: :unprocessable_entity
+    end
+
+    def save_new_password_and_confirm
+      if resource.confirmed? && !resource.pending_reconfirmation?
+        resource.save!
+      else
+        resource.confirm(ensure_valid: true)
+      end
+    end
 
     def set_official_position
       resource.add_official_position! (Setting["official_level_1_name"]), 1

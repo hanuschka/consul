@@ -20,7 +20,7 @@ class Adm::DeficiencyReports::HomeController < Adm::DeficiencyReports::BaseContr
     @stats = [
       { value: DeficiencyReport.count, label: t("adm.deficiency_reports.home.stats.total"), icon: "report" },
       { value: DeficiencyReport.where("created_at >= ?", 1.week.ago).count, label: t("adm.deficiency_reports.home.stats.new_this_week"), icon: "new_releases" },
-      { value: DeficiencyReport.not_closed.count, label: t("adm.deficiency_reports.home.stats.open"), icon: "error" },
+      *open_status_stats,
       { value: DeficiencyReport.closed.count, label: t("adm.deficiency_reports.home.stats.closed"), icon: "check_circle" }
     ]
 
@@ -28,4 +28,16 @@ class Adm::DeficiencyReports::HomeController < Adm::DeficiencyReports::BaseContr
       { name: t("adm.deficiency_reports.menu.items.home"), icon: "home" }
     ]
   end
+
+  private
+
+    # One pill per status that does not archive its reports, in the order set under "Status".
+    # Together they count the same reports as DeficiencyReport.not_closed.
+    def open_status_stats
+      counts = DeficiencyReport.group(:deficiency_report_status_id).count
+
+      DeficiencyReport::Status.where(archive_reports: false).includes(:translations).map do |status|
+        { value: counts.fetch(status.id, 0), label: status.title, icon: "error" }
+      end
+    end
 end

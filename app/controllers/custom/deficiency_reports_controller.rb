@@ -182,6 +182,7 @@ class DeficiencyReportsController < ApplicationController
       id: @deficiency_report.id,
       image_url: image_url,
       image_ai_label_html: helpers.ai_image_label_html(@deficiency_report.image),
+      image_credit_html: helpers.image_credit_html(@deficiency_report.image),
       title: @deficiency_report.title
     }.to_json
 
@@ -219,7 +220,7 @@ class DeficiencyReportsController < ApplicationController
                   documents_attributes: document_attributes,
                   image_attributes: image_attributes]
 
-    params.require(:deficiency_report).permit(attributes, translation_params(DeficiencyReport))
+    params.require(:deficiency_report).permit(attributes, translation_params(DeficiencyReport, except: [:official_answer, :reporter_answer]))
   end
 
   def destroy_map_location_association
@@ -243,7 +244,7 @@ class DeficiencyReportsController < ApplicationController
 
   def filter_by_selected_officer
     if @selected_officer == 'current_user'
-      @deficiency_reports = @deficiency_reports.joins(:officer).where(deficiency_report_officers: { user_id: current_user.id })
+      @deficiency_reports = @deficiency_reports.assigned_to_officer(current_user.deficiency_report_officer)
     else
       @deficiency_reports
     end

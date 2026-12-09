@@ -32,4 +32,11 @@
     <%= t("cli.devise_views.mailer.confirmation_instructions.expiration_warning") %>
   </p>
 
+  <% unless custom_email_footer_present? %>
+    <p style="<%= css_for_mailer_text %>">
+      <%= t("mailers.shared.sincerely") %>
+      <br>
+      <%= t("mailers.shared.signature") %>
+    </p>
+  <% end %>
 </td>

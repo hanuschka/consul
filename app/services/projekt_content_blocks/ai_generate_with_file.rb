@@ -13,6 +13,7 @@ class ProjektContentBlocks::AiGenerateWithFile < ApplicationService
     ai_result = ProjektImports::ProcessWithAiService.call(
       text: import_file_data["text"],
       additional_user_instructions: import_file_data["user_prompt"],
+      platform_guidelines: ProjektImports::PlatformGuidelines.current,
       response_language: response_language
     )
 

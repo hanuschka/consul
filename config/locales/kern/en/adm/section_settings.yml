@@ -5,12 +5,14 @@ en:
         ideas: Ideas
         deficiency_reports: "Deficiency reports"
         municipal_plans: Municipal plans
+        offers: Offers
         projekts: Projects
         moderation: Moderation
         valuation: Budget Assessment
         landing_pages: Topic pages
         officing: Officing
       intro_text_defaults:
+        offers: "Here you maintain the offers of your municipality in one place. Review new and changed offers of the providers, hide outdated offers, manage categories and providers and keep the overview for citizens up to date."
         municipal_plans: "Here you maintain your municipality's list of plans in one central place. Create new plans, assign them to the responsible officers, release changes for publication and keep citizens informed about the status and next steps of each plan."
         projekts: "Here you manage all your participation projects in one central place. Create new projects, configure phases and settings, assign project managers, and keep a clear overview of ongoing, scheduled, and completed participation processes. The quick links above take you directly to the most important actions."
         deficiency_reports: "Here you manage incoming deficiency reports from citizens in one central place and keep track of all submitted cases. Assign reports to the right caseworkers, follow the processing status, document responses, and coordinate the timely resolution of reported issues across the municipality."

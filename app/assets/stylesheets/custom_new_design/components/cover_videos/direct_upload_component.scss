@@ -1,0 +1,120 @@
+.cover-video-upload {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  border-radius: 10px;
+  overflow: hidden;
+  color: #5e5e5e;
+  background: #feebd3;
+
+  input[type=file] {
+    display: none;
+  }
+
+  .cover-video-upload--select {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    font: inherit;
+    line-height: 1.25;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--brand-color);
+      outline-offset: -3px;
+    }
+
+    .user-resource-image-upload--label {
+      margin-top: -15px;
+    }
+  }
+
+  &.-file-set .cover-video-upload--select {
+    display: none;
+  }
+}
+
+.cover-video-upload--file {
+  display: none;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 30px;
+  text-align: center;
+
+  .cover-video-upload.-file-set & {
+    display: flex;
+  }
+}
+
+.cover-video-upload--file-icon {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.cover-video-upload--file-name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.cover-video-upload--remove {
+  min-height: 44px;
+  padding: 0 12px;
+  color: #b3260e;
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--brand-color);
+    outline-offset: 2px;
+  }
+}
+
+.cover-video-upload--progress {
+  display: none;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 2;
+
+  .cover-video-upload.-uploading & {
+    display: block;
+  }
+}
+
+.cover-video-upload--progress-bar {
+  height: 5px;
+  width: 0;
+  background-color: green;
+  transition: width 500ms ease-out;
+}
+
+.cover-video-upload--errors {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 3;
+
+  .error {
+    display: block;
+    margin: 0;
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+}

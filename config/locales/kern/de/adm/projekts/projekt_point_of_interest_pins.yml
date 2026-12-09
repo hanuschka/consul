@@ -1,0 +1,27 @@
+de:
+  adm:
+    projekts:
+      projekt_point_of_interest_pins:
+        new:
+          title: Neuen Ort anlegen
+        edit:
+          title: Ort bearbeiten
+        create:
+          success: Ort erfolgreich angelegt.
+        update:
+          success: Ort erfolgreich aktualisiert.
+        form:
+          category_label: Kategorie
+          category_hint: "Die Kategorie bestimmt Symbol und Farbe des Pins auf der Karte und den Filter, unter dem der Ort erscheint."
+          title_label: Titel
+          title_hint: "Der Titel steht fett im Popup des Pins, z. B. „Rats-Apotheke“. Ohne Titel zeigt das Popup den Namen der Kategorie."
+          address_label: Adresse
+          address_hint: "Die Adresse erscheint im Popup unter dem Titel. Sie wird nur angezeigt, nicht zur Positionierung verwendet."
+          address_placeholder: "z. B. Markt 2, 07743 Jena"
+          description_label: Beschreibung
+          description_hint: "Ein kurzer Text im Popup, z. B. Öffnungszeiten oder ein Hinweis zum Zugang. Bei einem Pin aus der Bürgerschaft ist das der Kurztext der Person, er lässt sich hier ändern oder leeren."
+          image_label: Bild
+          image_hint: "Das Bild erscheint oben im Popup. Ohne Bild zeigt das Popup keinen Bildbereich."
+          map_location_label: Position
+          map_location_hint: "Setzen Sie den Pin auf der Karte an die Stelle des Ortes."
+          submit: Speichern

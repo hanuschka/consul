@@ -45,7 +45,9 @@ class ResourcePage::BannerComponent < ApplicationComponent
   def resource_class
     base_class = "-#{@resource.class.name.split("::").last.downcase}"
 
-    if @resource.respond_to?(:image) && @resource.image&.attached?
+    if cover_video_display == :player
+      base_class += " -with-video"
+    elsif show_image?
       base_class += " -with-image"
     end
 
@@ -54,6 +56,16 @@ class ResourcePage::BannerComponent < ApplicationComponent
     end
 
     base_class
+  end
+
+  def cover_video_display
+    return @cover_video_display if defined?(@cover_video_display)
+
+    @cover_video_display = helpers.cover_video_display(resource)
+  end
+
+  def show_image?
+    resource.respond_to?(:image) && resource.image&.attached? && cover_video_display != :player
   end
 
   def date_string

@@ -1,0 +1,32 @@
+.cover-video-player {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #000;
+  border-radius: 8px;
+}
+
+.cover-video-note {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 15px;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  background: #fff;
+  color: $main-text-color;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.cover-video-note.-failed i {
+  color: #b00020;
+}
+
+#admin-proposal-info .cover-video {
+  margin-bottom: 1rem;
+}

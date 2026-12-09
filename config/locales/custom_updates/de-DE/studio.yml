@@ -9,6 +9,10 @@ de:
       add_phase:
         title: "Phase hinzufügen"
         text: "Öffnet die Phasenverwaltung in einem neuen Tab, um diesem Projekt eine weitere Phase hinzuzufügen."
+      edit_field:
+        edit: "Text bearbeiten"
+        cancel: "Bearbeiten abbrechen"
+        save: "Text speichern"
       phase_menu:
         label: "Phase „%{name}“ verwalten"
         move_left: "Nach links verschieben"

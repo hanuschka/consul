@@ -8,8 +8,8 @@
       text: t("custom.studio.add_phase.text"),
       delay: 1200
     ) do %>
-      <%= link_to(phases_adm_projekts_projekt_path(@projekt), class: "projekt-footer-phase-tab--add-new js-projekt-footer-phase-tab--add-new", target: "_blank", tabindex: "-1") do %>
-        <i class="fas fa-plus"></i>
+      <%= link_to(phases_adm_projekts_projekt_path(@projekt), class: "projekt-footer-phase-tab--add-new js-projekt-footer-phase-tab--add-new", target: "_blank", tabindex: "-1", aria: { label: t("custom.studio.add_phase.title") }) do %>
+        <i class="fas fa-plus" aria-hidden="true"></i>
       <% end %>
     <% end %>
   <% end %>

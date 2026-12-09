@@ -159,14 +159,9 @@
   }
 
   App.MapLargerView = {
-    // Every map of the redesigned frontend. The places of interest keep the larger view of
-    // their own until their block names itself a companion (footer_phases/point_of_interest.scss).
+    // Every map of the redesigned frontend.
     handles: function(element) {
-      if (!element.closest("body.custom-new-design")) {
-        return false;
-      }
-
-      return !(element.closest(".dt-places") && !element.closest("[data-map-companion]"));
+      return !!element.closest("body.custom-new-design");
     },
 
     // Before the map leaves its place: what it looks like there, and what keeps the place.

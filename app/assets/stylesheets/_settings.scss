@@ -108,9 +108,9 @@ $breakpoints: (
   large: 1024px,
   xlarge: 1200px,
   xxlarge: 1440px,
-) !default;
-$print-breakpoint: large !default;
-$breakpoint-classes: (small medium large) !default;
+);
+$print-breakpoint: large;
+$breakpoint-classes: (small medium large);
 
 // 3. The Grid
 // -----------

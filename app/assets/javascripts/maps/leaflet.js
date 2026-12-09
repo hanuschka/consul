@@ -124,23 +124,76 @@
 
       this.setupEscKeyHandler();
 
+      // The redesigned frontend draws its areas and lines rounder and with a light edge; the
+      // drag handles take the colour of the map from this property (custom_new_design/map_shapes.scss).
+      this.newDesign = !!this.element.closest('body.custom-new-design');
+      if (this.newDesign) {
+        this.element.style.setProperty('--map-feature-color', this.defaultFeatureColor);
+      }
+
       this.map.pm.setGlobalOptions({
         markerStyle: {
           icon: App.Utils.getLeafletMarkerHTML(this.defaultFeatureColor),
         },
-        pathOptions: {
-          weight: 2,
-          color: this.defaultFeatureColor,
-          opacity: 1,
-          fillColor: this.defaultFeatureColor,
-          fillOpacity: 0.2
-        },
-        templineStyle: { color: this.defaultFeatureColor, dashArray: '5, 10' },
-        hintlineStyle: { color: this.defaultFeatureColor, dashArray: '5, 10' }
+        pathOptions: this.shapeStyle(this.defaultFeatureColor, 'Polygon'),
+        templineStyle: this.drawLineStyle('templine'),
+        hintlineStyle: this.drawLineStyle('hintline')
       });
 
       if (this.editableLayersLimit && this.editableLayersLimit > 1) {
         this.addHintAboutEditableLayersLimit();
+      }
+    }
+
+    // How an area or a line looks on the map. A line is a little thicker than the outline of an
+    // area, so that it reads as a route and not as a border. Corners are drawn as small arcs
+    // (custom/map_shapes.js).
+    shapeStyle(color, type) {
+      if (!this.newDesign) {
+        return { weight: 2, color: color, opacity: 1, fillColor: color, fillOpacity: 0.2 };
+      }
+
+      const line = /^(Line|LineString|MultiLineString)$/.test(type);
+
+      return {
+        weight: line ? 4 : 3,
+        color: color,
+        opacity: 1,
+        fillColor: color,
+        fillOpacity: 0.12,
+        lineCap: 'round',
+        lineJoin: 'round',
+        cornerRadius: 12,
+        className: line ? 'dt-shape dt-shape-line' : 'dt-shape dt-shape-area'
+      };
+    }
+
+    // While drawing: the sections already set are solid, the line to the pointer is dotted.
+    drawLineStyle(kind) {
+      const color = this.defaultFeatureColor;
+
+      if (!this.newDesign) {
+        return { color: color, dashArray: '5, 10' };
+      }
+
+      if (kind === 'hintline') {
+        return { color: color, weight: 3, opacity: 0.9, dashArray: '0.1, 8', lineCap: 'round' };
+      }
+
+      return { color: color, weight: 3, lineCap: 'round', lineJoin: 'round', cornerRadius: 12 };
+    }
+
+    // Geoman draws every shape with the area style; a finished line gets the line style.
+    styleDrawnLine(layer, shape) {
+      if (!this.newDesign || shape !== 'Line' || !layer.setStyle) return;
+
+      const style = this.shapeStyle(layer.options.color || this.defaultFeatureColor, 'Line');
+      layer.setStyle({ weight: style.weight });
+      layer.options.className = style.className;
+
+      if (layer._path) {
+        layer._path.classList.remove('dt-shape-area');
+        layer._path.classList.add('dt-shape-line');
       }
     }
 
@@ -274,6 +327,8 @@
         if (e.shape === 'Circle') {
           e.layer.options.shape = 'Circle';
         }
+
+        instance.styleDrawnLine(e.layer, e.shape);
 
         e.layer.options.feature_color = instance.featureColor;
         e.layer.options.feature_icon_name = instance.featureIconName;
@@ -651,10 +706,12 @@
             icon: App.Utils.getLeafletMarkerHTML('#008000', null, 'Verwaltungseintrag')
           });
         },
-        style: {
-          color: '#008000',
-          weight: 2,
-          fillOpacity: 0.2
+        style: (feature) => {
+          if (this.newDesign) {
+            return this.shapeStyle('#008000', feature.geometry && feature.geometry.type);
+          }
+
+          return { color: '#008000', weight: 2, fillOpacity: 0.2 };
         }
       }).addTo(this.map);
       this.adminFeaturesLayer = adminFeaturesLayer;
@@ -865,10 +922,13 @@
           return L.marker(latlng, { icon: icon });
         },
         style: function (feature) {
-          return {
-            weight: 2,
-            color: feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor
-          };
+          var color = feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor;
+
+          if (self.newDesign) {
+            return self.shapeStyle(color, feature.geometry && feature.geometry.type);
+          }
+
+          return { weight: 2, color: color };
         },
         onEachFeature: function (feature, layer) {
           if (self.editable) {

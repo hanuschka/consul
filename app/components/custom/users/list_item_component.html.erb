@@ -1,7 +1,7 @@
 <div class="user-list-item new-card -no-padding">
   <div class="user-list-item--background-image">
     <% if user.background_image.attached? %>
-      <%= image_tag(user.background_image.variant(resize_to_limit: [300, 300])) %>
+      <%= image_tag(user.background_image.variant(resize_to_fill: [700, 200])) %>
     <% end %>
   </div>
   <div class="user-list-item--info">
@@ -56,7 +56,7 @@
       <% if user.comments.exists? %>
         <%= link_to user_path(user), class: "sidebar-card--count-line -no-default-style" do %>
           <div class="sidebar-resource-author--resources-name">
-            Kommentare
+            <%= t("custom.general.resource_names.comments") %>
           </div>
           <div class="sidebar-resource-author--resoures-count">
             <%= user.comments.count %>

@@ -5,10 +5,11 @@
 
 <%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase %>
 
-<% if can?(:read_results, @budget) || can?(:read_stats, @budget) %>
+<% if @budget.present? && (can?(:read_results, @budget) || can?(:read_stats, @budget)) %>
   <%= render Pages::Projekts::BudgetsSubnavComponent.new(@budget, @projekt_phase) %>
 <% end %>
 
+<% if @budget.present? %>
 <div class="flex justify-between items-center">
   <div class="hide-on-small-tablet">
     <% if (@budget.current_phase.kind == "accepting" || (@budget.current_phase.kind == "reviewing" && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt))) && !params[:section].in?(%w[results stats evaluation ai_evaluation key_metrics analysis]) %>
@@ -18,6 +19,7 @@
     <% end %>
   </div>
 </div>
+<% end %>
 
 <% if @budget.present? %>
   <% if params[:section] == "results" && can?(:read_results, @budget) %>
@@ -31,13 +33,12 @@
     <div class="flex-layout">
       <div class="new-card">
         <h2>
-          Noch keine Vorschläge vorhanden
+          <%= t("custom.budgets.investments.index.informing.title") %>
         </h2>
           <% if @budget.phases.accepting.starts_at.present? %>
             <div>
-              Vorschläge können erst in der nächsten Phase
-              eingereicht werden. Diese beginnt am
-              <%= I18n.l(@budget.phases.accepting.starts_at, format: :new_date_with_year) %>.
+              <%= t("custom.budgets.investments.index.informing.starts_at",
+                    date: I18n.l(@budget.phases.accepting.starts_at, format: :new_date_with_year)) %>
             </div>
           <% end %>
       </div>
@@ -115,6 +116,6 @@
 
   <% end %>
 <% else %>
-  <h2>Dieses Projekt Phase hat kein zugehöriges Budget</h2>
+  <%= render Resources::List::EmptyComponent.new(text: t("custom.budgets.investments.index.no_budget_text")) %>
 <% end %>
 </div>

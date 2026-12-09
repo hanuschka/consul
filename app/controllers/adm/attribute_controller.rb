@@ -2,9 +2,16 @@ module Adm
   class AttributeController < Adm::BaseController
     include Translatable
 
+    RECORD_CLASS_NAMES =
+      Adm::PolicyLookup::POLICY_CLASS_NAMES
+        .keys
+        .index_by { it.underscore.tr("/", "-") }
+        .freeze
+
     def update
       @record = find_record
       authorize @record, :update?, policy_class: policy_class_for(@record)
+      authorize_rendered_field!
       @kind = params[:kind]&.to_sym
 
       if ai_gated_blocked?
@@ -24,15 +31,59 @@ module Adm
         end
       elsif @record.update(permitted_params)
         flash.now[:success] = t(".success")
+        register_whatsapp_webhook_if_enabled
+      else
+        flash.now[:error] = @record.errors.full_messages.to_sentence
       end
 
-      render turbo_stream: turbo_stream.replace(
-        helpers.dom_id(@record, params[:attribute]),
-        Adm::AttributeEditorComponent.new(@record, params[:attribute], params[:kind], **component_options)
-      )
+      render turbo_stream: [
+        turbo_stream.replace(
+          helpers.dom_id(@record, params[:attribute]),
+          Adm::AttributeEditorComponent.new(@record, params[:attribute], params[:kind], **component_options)
+        ),
+        credits_editor_stream,
+        @whatsapp_webhook_alert
+      ].compact
     end
 
     private
+
+      # Switching the bot on is the only moment we know both that WhatsApp should
+      # be live and which host the admin is working on, so the webhook is pushed
+      # to 360dialog from here rather than from a rake task or console.
+      #
+      # In the request rather than a job: a worker booted before the credentials
+      # existed skipped the job without a word, and 360dialog went on delivering
+      # without the header every delivery is then refused for. A failure is said
+      # on the page, to the admin who just switched the bot on.
+      def register_whatsapp_webhook_if_enabled
+        return if !@record.is_a?(::Setting)
+        return if @record.key != "feature.whatsapp_bot"
+        return if !@record.saved_change_to_value?
+        return if @record.value.blank?
+        return if !::Whatsapp.configured?
+
+        response = ::Whatsapp::Platform::RegisterWebhookService.call(base_url: request.base_url)
+
+        return if response.success?
+
+        @whatsapp_webhook_alert = turbo_stream.append(
+          "flash-messages",
+          ::Kern::FlashComponent.new(
+            flash: { alert: t("adm.whatsapp.show.webhook_registration_failed", code: response.code) }
+          )
+        )
+      end
+
+      def credits_editor_stream
+        return if @kind != :image || !@record.has_attribute?(:credits)
+
+        turbo_stream.replace(
+          helpers.dom_id(@record, :credits_editor),
+          partial: "adm/shared/image_credits_editor",
+          locals: { record: @record }
+        )
+      end
 
       def attachment_kind?
         [:image, :video].include?(@kind)
@@ -44,8 +95,20 @@ module Adm
       end
 
       def find_record
-        record_class = params[:record_type].tr("-", "/").classify.constantize
-        record_class.find(params[:id])
+        record_class_name = RECORD_CLASS_NAMES.fetch(params[:record_type].to_s) do
+          raise ActiveRecord::RecordNotFound
+        end
+
+        record_class_name.safe_constantize.find(params[:id])
+      end
+
+      def authorize_rendered_field!
+        field_token_valid = Adm::AttributeEditorToken.valid?(
+          params[:field_token], @record, params[:attribute], params[:kind]
+        )
+        return if field_token_valid
+
+        raise Pundit::NotAuthorizedError, "Field was not rendered as editable"
       end
 
       def permitted_params

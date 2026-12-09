@@ -24,13 +24,14 @@ class SiteCustomization::ContentCard < ApplicationRecord
     "events" => { "limit" => 3 }
   }.freeze
 
-  store :settings
+  store :settings, coder: YamlInJsonbCoder.new(:settings)
   store_accessor :settings, *DEFAULT_SETTINGS.map { |_k, v| v.keys }.flatten.uniq
 
   belongs_to :landing_page, class_name: "SiteCustomization::Page", optional: true
 
   translates :title, touch: true
   include Globalizable
+  include MachineTranslatable
 
   scope :active, -> { where(active: true).includes(:translations) }
   scope :homepage, -> { where(landing_page_id: nil) }

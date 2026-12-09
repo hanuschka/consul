@@ -1,4 +1,4 @@
-require_dependency Rails.root.join("app", "controllers", "pages_controller").to_s
+load Rails.root.join("app", "controllers", "pages_controller.rb")
 
 class PagesController < ApplicationController
   include CommentableActions
@@ -57,8 +57,8 @@ class PagesController < ApplicationController
 
       resolve_landing_page_for_projekt(@projekt)
 
-      if @projekt.feature?("sidebar.show_notification_subscription_toggler")
-        @projekt_subscription = ProjektSubscription.find_or_create_by!(projekt: @projekt, user: current_user)
+      if current_user.present?
+        @projekt_subscription = ProjektSubscription.find_or_initialize_by(projekt: @projekt, user: current_user)
       end
 
       if @projekt.projekt_phases.active.frontend_visible.any? || helpers.show_admin_controls_for_projekt?(@projekt)
@@ -87,15 +87,17 @@ class PagesController < ApplicationController
       render action: custom_page_name
 
     elsif @custom_page.present? && @custom_page.projekt.present?
-      @individual_group_value_names = @custom_page.projekt.individual_group_values.pluck(:name)
+      @individual_group_value_names = @custom_page.projekt.individual_group_values.map(&:name)
       render "custom/pages/forbidden", layout: false
 
     elsif @custom_page.present?
       @cards = @custom_page.cards
+      @accessibility_report = AccessibilityReport.new if @custom_page.footer_key == "accessibility_report"
+      if @custom_page.footer_key == "accessibility"
+        @accessibility_report_page = SiteCustomization::Page.find_by(footer_key: "accessibility_report", status: "published")
+      end
       render action: custom_page_name
 
-    elsif params[:id].to_s.match?(%r{\A[a-z0-9]+(?:[_\-/][a-z0-9]+)*\z}i)
-      render action: params[:id]
     else
       head :not_found, content_type: "text/html"
     end
@@ -104,8 +106,16 @@ class PagesController < ApplicationController
   end
 
   def projekt_phase_footer_tab
+    unless request.xhr? || request.format.csv?
+      return redirect_to helpers.url_to_footer_tab(extras: { anchor: "projekt-footer" }) if request.format.html?
+
+      return head :not_acceptable
+    end
+
     @projekt_phase = ProjektPhase.find(params[:projekt_phase_id])
     @projekt = @projekt_phase.projekt
+
+    head :not_found and return unless footer_tab_visible?
 
     params[:projekt_phase_id] = @projekt_phase.id
     params[:projekt_id] ||= @projekt.id
@@ -164,12 +174,8 @@ class PagesController < ApplicationController
 
       @resources = @projekt_phase.debates.for_public_render
 
-      if params[:search].present?
-        @resources = @resources.search(params[:search])
-      else
-        take_by_projekt_labels
-        take_by_sentiment
-      end
+      take_by_projekt_labels
+      take_by_sentiment
 
       @debates = @resources.perform_sort_by(@current_order, session[:random_seed]).page(params[:page]).per(24)
     end
@@ -355,7 +361,7 @@ class PagesController < ApplicationController
       params[:filter] ||= "winners" if @budget.current_phase.kind == "finished"
       @current_filter = @valid_filters.include?(params[:filter]) ? params[:filter] : "all"
 
-      @valid_orders = Budget::Investment::DEFAULT_ORDERS.dup
+      @valid_orders = @projekt_phase.investment_orders
       @valid_orders.delete("total_votes") unless @budget.current_phase.kind.in?(["selecting", "valuating",
   "publishing_prices"])
       @valid_orders.delete("ballot_line_weight") unless @budget.current_phase.kind == "balloting" && !@projekt_phase.setting("feature.resource.hide_ballots_count").enabled?
@@ -379,7 +385,9 @@ class PagesController < ApplicationController
         end
       end
 
-      params[:section] ||= "results" if @budget.current_phase.kind == "finished"
+      if @budget.current_phase.kind == "finished" && can?(:read_results, @budget)
+        params[:section] ||= "results"
+      end
 
       # con-1036
       if @budget.current_phase.kind == "publishing_prices" && @budget.show_results_after_first_vote?
@@ -493,6 +501,11 @@ class PagesController < ApplicationController
     end
 
     def set_mitmachbox_phase_footer_tab_variables
+      @mitmachbox_survey = Mitmachbox::PublicSurveyService.call(@projekt_phase)
+      return if @mitmachbox_survey.blank?
+
+      @mitmachbox_already_answered =
+        @projekt_phase.answered_by?(current_user, @mitmachbox_survey["version_id"])
     end
 
     def set_iframe_phase_footer_tab_variables
@@ -523,6 +536,13 @@ class PagesController < ApplicationController
         @formular_answer = @formular.formular_answers.new
         @formular_answer.answer_errors ||= {}
       end
+    end
+
+    def footer_tab_visible?
+      return true if helpers.show_admin_controls_for_projekt?(@projekt)
+
+      @projekt.visible_for?(current_user) &&
+        @projekt.projekt_phases.active.frontend_visible.exists?(@projekt_phase.id)
     end
 
     def get_default_projekt_phase(default_phase_id = nil)

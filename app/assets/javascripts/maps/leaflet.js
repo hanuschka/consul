@@ -3,6 +3,7 @@
 
   const SEARCH_COUNTRY_CODES = "de";
   const SEARCH_BIAS_DEGREES = 0.3;
+  const ADDRESS_MARKER_MIN_ZOOM = 16;
 
   class LeafletMapController {
     constructor(element) {
@@ -19,6 +20,7 @@
       this.renderFeatures();
       this.setupEditingControls();
       this.setupEventListenersForUpdatingFormInputs();
+      this.setupAddressInput();
       this.toggleControlVisibility();
       this.setupEventListenersForUpdatingMapCenter();
 
@@ -62,6 +64,8 @@
       this.enableShapes = $element.data("enable-shapes");
       this.editableLayers = [];
       this.editableLayersLimit = $element.data("map-features-limit")
+      this.markedAreasCheckUrl = $element.data("marked-areas-check-url");
+      this.markedAreasOutsideText = $element.data("marked-areas-outside-text");
       this.centerMarker = null;
       this.defaultFeatureColor = this.adminEditor ? "#ff0000" : App.Utils.getBrandColor();
       this.featureColor = null;
@@ -73,6 +77,10 @@
       this.longitudeInput = document.querySelector('[data-longitude-input-for="' + this.element.id + '"]');
       this.zoomInput = document.querySelector('[data-zoom-input-for="' + this.element.id + '"]');
       this.featuresInput = document.querySelector('[data-features-input-for="' + this.element.id + '"]');
+      this.markedAreasStatus = document.querySelector('[data-marked-areas-status-for="' + this.element.id + '"]');
+      this.addressInput = document.querySelector('[data-address-input-for="' + this.element.id + '"]');
+      this.addressStatus = document.querySelector('[data-address-status-for="' + this.element.id + '"]');
+      this.addressSuggestions = document.querySelector('[data-address-suggestions-for="' + this.element.id + '"]');
     }
 
     bindEventListeners() {
@@ -529,17 +537,26 @@
           color: '#008000',
           weight: 2,
           fillOpacity: 0.2
-        },
-        onEachFeature: (feature, layer) => {
+        }
+      }).addTo(this.map);
+      this.adminFeaturesLayer = adminFeaturesLayer;
+      this.overlayLayers['Verwaltungseinträge'] = adminFeaturesLayer;
+      this.updateAdminFeatureTooltips(this.map.pm.globalDrawModeEnabled());
+      this.map.on('pm:globaldrawmodetoggled', (e) => this.updateAdminFeatureTooltips(e.enabled));
+      this.renderAdminFeaturesNote();
+    }
+
+    updateAdminFeatureTooltips(drawModeEnabled) {
+      this.adminFeaturesLayer.eachLayer((layer) => {
+        layer.unbindTooltip();
+
+        if (!drawModeEnabled) {
           layer.bindTooltip('Vom System vorgegeben – nicht verschiebbar', {
             direction: 'top',
             sticky: true
           });
-          layer.bindPopup('<div class="map-popup-status-message">Alle markierten Flächen und Pins in grün sind vom System vorgegeben</div>');
         }
-      }).addTo(this.map);
-      this.overlayLayers['Verwaltungseinträge'] = adminFeaturesLayer;
-      this.renderAdminFeaturesNote();
+      });
     }
 
     addHintAboutEditableLayersLimit() {
@@ -594,6 +611,7 @@
         params: { countrycodes: SEARCH_COUNTRY_CODES }
       });
 
+      this.searchProvider = provider;
       this.updateSearchViewbox(provider);
       this.map.on('moveend', () => this.updateSearchViewbox(provider));
 
@@ -707,7 +725,20 @@
           } else if (feature.properties.resource_type === "masterportal_pin") {
             icon = App.Utils.getMasterportalDotMarker(feature.properties.feature_color || self.defaultFeatureColor);
           } else {
-            icon = App.Utils.getLeafletMarkerHTML(feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor, feature.properties.feature_icon_name, markerTitle);
+            var markerColor = feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor;
+            var rating = self.pinRating(feature.properties);
+
+            icon = App.Utils.getLeafletMarkerHTML(markerColor, feature.properties.feature_icon_name, markerTitle, rating);
+
+            if (rating) {
+              var ratedMarker = L.marker(latlng, { icon: icon });
+
+              self.rememberRatedPin(feature.properties.id, ratedMarker, function(newRating) {
+                return App.Utils.getLeafletMarkerHTML(markerColor, feature.properties.feature_icon_name, markerTitle, newRating);
+              });
+
+              return ratedMarker;
+            }
           }
 
           return L.marker(latlng, { icon: icon });
@@ -724,9 +755,11 @@
             self.editableLayers.push(layer);
 
             layer.addTo(self.map);
+            self.rememberMarkedAreasGeometry(layer);
 
             layer.on('pm:edit', function(e) {
               self.updateFeaturesInput(self.featuresInput, self.editableLayers);
+              self.checkEditedLayerInsideMarkedAreas(layer);
             });
           } else {
             if (feature.geometry.type === 'Point') {
@@ -750,6 +783,33 @@
       });
     }
 
+    // The counts of a point of interest in a phase with ratings, else null.
+    pinRating(properties) {
+      if (properties.resource_type !== "projekt_point_of_interest_pin" || !("rating_up" in properties)) {
+        return null;
+      }
+
+      return { up: properties.rating_up, down: properties.rating_down };
+    }
+
+    // Keeps the marker of a rated pin, so that a rating in its popup can
+    // redraw the badges without a reload.
+    rememberRatedPin(id, marker, iconFor) {
+      if (!this.ratedPins) {
+        this.ratedPins = {};
+
+        document.addEventListener("pin-rating:changed", (event) => {
+          const entry = this.ratedPins[event.detail.id];
+
+          if (entry) {
+            entry.marker.setIcon(entry.iconFor({ up: event.detail.up, down: event.detail.down }));
+          }
+        });
+      }
+
+      this.ratedPins[id] = { marker: marker, iconFor: iconFor };
+    }
+
     openMarkerPopup(e) {
       const resourceType = e.target.options.resource_type;
       const route = App.MapPopup.getPopupDataUrl(resourceType, e.target.options);
@@ -770,10 +830,22 @@
             popupOptions.offset = L.point(0, -20);
           }
 
+          const cardClass = App.MapPopup.cardPopupClass(data, resourceType);
+
+          if (cardClass) {
+            popupOptions.className = cardClass;
+            popupOptions.minWidth = App.MapPopupCard.WIDTH;
+            popupOptions.maxWidth = App.MapPopupCard.WIDTH;
+          }
+
           e.target.bindPopup(
             App.MapPopup.generatePopupContent(data, resourceType, properties, e.target.options.has_masterportal_context),
             popupOptions
           ).openPopup();
+
+          App.MapPopupCard.labelCloseButton(
+            e.target.getPopup().getElement(), ".leaflet-popup-close-button", App.MapPopup.mapLabel("popupCloseLabel")
+          );
         }
       });
     }
@@ -783,7 +855,8 @@
 
       const self = this;
 
-      this.map.pm.setLang('de');
+      // The stock German hint addresses the user informally ("Platziere …").
+      this.map.pm.setLang('de', { tooltips: { placeMarker: 'Marker per Klick platzieren' } }, 'de');
 
       this.map.pm.Toolbar.setBlockPosition('custom', 'topright');
       this.map.pm.Toolbar.setBlockPosition('draw', 'topright');
@@ -803,6 +876,11 @@
         cutPolygon: this.enableShapes,
         rotateMode: this.enableShapes
       })
+
+      // Marker drawing is switched on from the start, so its "Abbrechen" action
+      // would be on screen before anything has been started. Esc, the button
+      // itself and the selection mode still leave the drawing mode.
+      this.map.pm.Toolbar.changeActionsOfControl('drawMarker', []);
 
       this.map.pm.enableDraw('Marker');
 
@@ -831,7 +909,7 @@
         name: 'customDragMode',
         className: 'control-icon leaflet-pm-icon-custom-drag',
         block: 'edit',
-        title: 'Auswahl modus',
+        title: 'Auswahlmodus',
         disableGlobalEditMode: true
       });
 
@@ -851,6 +929,7 @@
       });
 
       this.rearrangeEditingControls();
+      this.labelEditingControls();
       App.Map.setupEventListenersForMarkerStyleChanges(this);
       this.setupEventListenersForNewFeatures();
     }
@@ -863,6 +942,212 @@
       if ( !customDragButtonContainer ) return;
 
       editToolbar.insertBefore(customDragButtonContainer, editToolbar.firstChild);
+    }
+
+    // The toolbar buttons are icon-only links; their name sits on the wrapping
+    // element, where neither screen readers nor keyboard users get it.
+    labelEditingControls() {
+      this.element.querySelectorAll('.leaflet-pm-toolbar .button-container').forEach(function(container) {
+        const button = container.querySelector('.leaflet-buttons-control-button');
+        const title = container.getAttribute('title');
+
+        if (button && title) {
+          button.setAttribute('title', title);
+          button.setAttribute('aria-label', title);
+        }
+      });
+    }
+
+    // Opt-in: a text input marked with data-address-input-for="<map id>" places
+    // the marker at the typed address when the field is left or Enter is
+    // pressed. It asks the same search service as the address search on the
+    // map. A list marked with data-address-suggestions-for="<map id>" offers
+    // the matches to choose from when there is more than one. The search runs
+    // once per entered address, never while typing: the public Nominatim
+    // service does not allow suggestions as you type.
+    setupAddressInput() {
+      if (!this.editable || !this.addressInput || !this.searchProvider) return;
+
+      const self = this;
+      const input = this.addressInput;
+      const list = this.addressSuggestions;
+      let lastQuery = null;
+      let active = -1;
+      let results = [];
+
+      if (list) {
+        this.searchProvider.options.params.addressdetails = 1;
+      }
+
+      const placeAt = function(result) {
+        const zoom = Math.max(self.map.getZoom(), ADDRESS_MARKER_MIN_ZOOM);
+
+        self.map.setView([result.y, result.x], zoom, { animate: false });
+        self.setMarkerTo(result.y, result.x, false);
+      };
+
+      const close = function() {
+        if (!list) return;
+
+        list.hidden = true;
+        list.innerHTML = "";
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        active = -1;
+      };
+
+      const highlight = function(index) {
+        const items = list.querySelectorAll('li');
+
+        active = index;
+        items.forEach(function(item, position) {
+          item.classList.toggle('-active', position === index);
+          item.setAttribute('aria-selected', position === index ? 'true' : 'false');
+        });
+
+        if (items[index]) {
+          input.setAttribute('aria-activedescendant', items[index].id);
+        }
+      };
+
+      const choose = function(index) {
+        const result = results[index];
+        if (!result) return;
+
+        input.value = self.shortAddress(result).main;
+        lastQuery = input.value.trim();
+        placeAt(result);
+        close();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+
+      const offer = function(found) {
+        results = [];
+        const seen = {};
+
+        found.forEach(function(result) {
+          const label = self.shortAddress(result);
+          const key = label.main + "|" + label.detail;
+
+          if (!seen[key]) {
+            seen[key] = true;
+            results.push(result);
+          }
+        });
+
+        if (results.length < 2) {
+          close();
+          return;
+        }
+
+        list.innerHTML = "";
+        results.forEach(function(result, index) {
+          const label = self.shortAddress(result);
+          const item = document.createElement('li');
+          const detail = document.createElement('small');
+
+          item.id = list.id + '-' + index;
+          item.setAttribute('role', 'option');
+          item.setAttribute('aria-selected', 'false');
+          item.textContent = label.main;
+          detail.textContent = label.detail;
+          if (label.detail) item.appendChild(detail);
+
+          item.addEventListener('mousedown', function(event) {
+            event.preventDefault();
+            choose(index);
+          });
+
+          list.appendChild(item);
+        });
+
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+      };
+
+      const search = function() {
+        const query = input.value.trim();
+
+        if (query === lastQuery) return;
+
+        lastQuery = query;
+        self.setAddressMessage("");
+        close();
+        if (!query) return;
+
+        self.searchProvider.search({ query: query }).then(function(found) {
+          if (input.value.trim() !== query) return;
+
+          if (!found.length) {
+            self.setAddressMessage(input.dataset.addressNotFoundText);
+            return;
+          }
+
+          placeAt(found[0]);
+          if (list) offer(found);
+        }, function() {
+          self.setAddressMessage(input.dataset.addressNotFoundText);
+        });
+      };
+
+      input.addEventListener('change', search);
+
+      if (!list) return;
+
+      input.addEventListener('keydown', function(event) {
+        const open = !list.hidden;
+
+        if (event.key === 'Enter') {
+          event.preventDefault();
+
+          if (open && active >= 0) {
+            choose(active);
+          } else {
+            search();
+          }
+        } else if (event.key === 'ArrowDown' && open) {
+          event.preventDefault();
+          highlight(Math.min(active + 1, results.length - 1));
+        } else if (event.key === 'ArrowUp' && open) {
+          event.preventDefault();
+          highlight(Math.max(active - 1, 0));
+        } else if (event.key === 'Escape' && open) {
+          event.preventDefault();
+          close();
+        }
+      });
+
+      input.addEventListener('input', function() {
+        if (input.value.trim() !== lastQuery) close();
+      });
+
+      document.addEventListener('click', function(event) {
+        if (!list.hidden && event.target !== input && !list.contains(event.target)) close();
+      });
+    }
+
+    // A short name for a match: street and number with postcode and town, the
+    // district and state as a second line. Falls back to the full label.
+    shortAddress(result) {
+      const address = (result.raw && result.raw.address) || {};
+      const street = [address.road || address.pedestrian || address.footway || address.square, address.house_number]
+        .filter(Boolean).join(' ');
+      const town = [address.postcode, address.city || address.town || address.village || address.municipality]
+        .filter(Boolean).join(' ');
+      const name = result.raw && result.raw.name && result.raw.name !== address.road ? result.raw.name : '';
+      const main = [name || street, town].filter(Boolean).join(', ');
+      const detail = [name ? street : '', address.suburb || address.city_district, address.state]
+        .filter(Boolean).join(' · ');
+
+      return { main: main || result.label, detail: main ? detail : '' };
+    }
+
+    setAddressMessage(text) {
+      const message = this.addressStatus && this.addressStatus.querySelector(".form-error");
+      if (!message) return;
+
+      message.textContent = text || "";
+      message.classList.toggle("is-visible", !!text);
     }
 
     placeCenterMarker(centerLatLng) {
@@ -918,18 +1203,24 @@
       });
 
       this.map.on('pm:create', function(e) {
+        const layer = e.layer;
+        let replacedLayer = null;
+
         if (!self.adminEditor && self.editableLayers.length >= self.editableLayersLimit) {
-          self.map.removeLayer(self.editableLayers.pop());
+          replacedLayer = self.editableLayers.pop();
+          self.map.removeLayer(replacedLayer);
         }
 
-        self.editableLayers.push(e.layer);
+        self.editableLayers.push(layer);
 
-        e.layer.on('pm:edit', function(e) {
+        layer.on('pm:edit', function(e) {
           self.updateFeaturesInput(self.featuresInput, self.editableLayers);
+          self.checkEditedLayerInsideMarkedAreas(layer);
         });
 
         self.updateFeaturesInput(self.featuresInput, self.editableLayers);
         self.zoomInput.value = self.map.getZoom();
+        self.checkLayerInsideMarkedAreas(layer, replacedLayer);
       });
 
       this.map.on('pm:dragend', function(e) {
@@ -972,6 +1263,154 @@
       };
 
       featuresInput.value = JSON.stringify(featureCollection);
+    }
+
+    checkEditedLayerInsideMarkedAreas(layer) {
+      if (!this.map.hasLayer(layer)) return;
+
+      this.checkLayerInsideMarkedAreas(layer);
+    }
+
+    checkLayerInsideMarkedAreas(layer, replacedLayer) {
+      if (!this.markedAreasCheckUrl) return;
+
+      const self = this;
+      const geometry = this.captureLayerGeometry(layer);
+      const checkId = (layer._markedAreasCheckId || 0) + 1;
+
+      layer._markedAreasCheckId = checkId;
+
+      if (replacedLayer) {
+        layer._markedAreasReplacedLayer = replacedLayer;
+      }
+
+      this.setMarkedAreasMessage("");
+
+      this.requestMarkedAreasCheck(layer).then(function(inside) {
+        if (layer._markedAreasCheckId !== checkId) return;
+        if (self.editableLayers.indexOf(layer) === -1) return;
+
+        if (inside) {
+          layer._markedAreasAcceptedGeometry = geometry;
+          delete layer._markedAreasReplacedLayer;
+          self.setMarkedAreasMessage("");
+        } else {
+          self.rejectMarkedAreasLayer(layer);
+          self.updateFeaturesInput(self.featuresInput, self.editableLayers);
+          self.setMarkedAreasMessage(self.markedAreasOutsideText);
+        }
+      }, function() {});
+    }
+
+    requestMarkedAreasCheck(layer) {
+      const token = document.querySelector("meta[name=csrf-token]");
+      const geometryLayer = layer.options.shape == 'Circle' ? L.PM.Utils.circleToPolygon(layer, 60) : layer;
+      const featureCollection = {
+        type: 'FeatureCollection',
+        features: [geometryLayer.toGeoJSON()]
+      };
+
+      return fetch(this.markedAreasCheckUrl, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "X-CSRF-Token": token ? token.getAttribute("content") : ""
+        },
+        body: JSON.stringify({ features: JSON.stringify(featureCollection) })
+      }).then(function(response) {
+        if (!response.ok) throw new Error(response.statusText);
+
+        return response.json();
+      }).then(function(body) {
+        return body.inside !== false;
+      });
+    }
+
+    rejectMarkedAreasLayer(layer) {
+      if (layer._markedAreasAcceptedGeometry) {
+        this.restoreLayerGeometry(layer, layer._markedAreasAcceptedGeometry);
+        return;
+      }
+
+      const index = this.editableLayers.indexOf(layer);
+      const replacedLayer = layer._markedAreasReplacedLayer;
+
+      this.map.removeLayer(layer);
+
+      if (replacedLayer && replacedLayer._markedAreasAcceptedGeometry) {
+        this.restoreLayerGeometry(replacedLayer, replacedLayer._markedAreasAcceptedGeometry);
+        replacedLayer.addTo(this.map);
+        this.editableLayers.splice(index, 1, replacedLayer);
+      } else {
+        this.editableLayers.splice(index, 1);
+      }
+    }
+
+    rememberMarkedAreasGeometry(layer) {
+      if (!this.markedAreasCheckUrl) return;
+
+      layer._markedAreasAcceptedGeometry = this.captureLayerGeometry(layer);
+    }
+
+    captureLayerGeometry(layer) {
+      const geometry = {};
+
+      if (layer instanceof L.Circle) {
+        geometry.latlng = layer.getLatLng().clone();
+        geometry.radius = layer.getRadius();
+      } else if (layer instanceof L.Marker) {
+        geometry.latlng = layer.getLatLng().clone();
+      } else {
+        geometry.latlngs = this.cloneLatLngs(layer.getLatLngs());
+      }
+
+      if (layer.pm && typeof layer.pm.getAngle === "function") {
+        geometry.angle = layer.pm.getAngle();
+      }
+
+      return geometry;
+    }
+
+    restoreLayerGeometry(layer, geometry) {
+      const editing = layer.pm.enabled();
+      const rotating = typeof layer.pm.rotateEnabled === "function" && layer.pm.rotateEnabled();
+
+      if (editing) layer.pm.disable();
+      if (rotating) layer.pm.disableRotate();
+
+      if (layer instanceof L.Circle) {
+        layer.setLatLng(geometry.latlng.clone());
+        layer.setRadius(geometry.radius);
+      } else if (layer instanceof L.Marker) {
+        layer.setLatLng(geometry.latlng.clone());
+      } else {
+        layer.setLatLngs(this.cloneLatLngs(geometry.latlngs));
+      }
+
+      if (typeof geometry.angle === "number") {
+        layer.pm.setInitAngle(geometry.angle);
+      }
+
+      if (rotating) layer.pm.enableRotate();
+      if (editing) layer.pm.enable();
+    }
+
+    cloneLatLngs(latlngs) {
+      if (Array.isArray(latlngs)) {
+        return latlngs.map((latlng) => this.cloneLatLngs(latlng));
+      }
+
+      return latlngs.clone();
+    }
+
+    setMarkedAreasMessage(text) {
+      const message = this.markedAreasStatus && this.markedAreasStatus.querySelector(".form-error");
+      if (!message) return;
+
+      message.textContent = text || "";
+      message.classList.toggle("is-visible", !!text);
     }
 
     toggleControlVisibility() {

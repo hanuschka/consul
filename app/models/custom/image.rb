@@ -1,4 +1,4 @@
-require_dependency Rails.root.join("app", "models", "image").to_s
+load Rails.root.join("app", "models", "image.rb")
 
 class Image
   # Uploaded photographs carry camera EXIF, including GPS, that must never
@@ -19,7 +19,13 @@ class Image
     return attachment if style.blank?
     return if !attachment.attached?
 
-    attachment_variant(**self.class.styles[style])
+    attachment_variant(**style_options(style))
+  end
+
+  def keep_attachment_metadata?(_name, path)
+    return true if ai_generated_in_app?
+
+    new_record? && path.present? && ::Images::AiMarker.marker_at?(path)
   end
 
   before_save :clear_generated_flags_on_replaced_attachment
@@ -43,7 +49,30 @@ class Image
     super
   end
 
+  def credits=(value)
+    @credits_assigned = true
+    super
+  end
+
   private
+
+    # A style forcing JPEG without removing the alpha channel would turn the
+    # transparent areas of a PNG, WebP or AVIF black, so such a picture keeps
+    # its own format. Decided by content type: scanning the pixels here would
+    # download the blob on every render.
+    def style_options(style)
+      options = self.class.styles[style]
+
+      if options.present? && !options.key?(:alpha) && alpha_capable_attachment?
+        return options.except(:format)
+      end
+
+      options
+    end
+
+    def alpha_capable_attachment?
+      ::ImageUploadCompressor::ALPHA_FORMATS.key?(attachment.content_type)
+    end
 
     # A form can declare that a picture is AI-generated, which is a claim about
     # disclosure and safe to take at face value. It cannot be trusted to set
@@ -69,13 +98,13 @@ class Image
     def generated_marker?(attachable)
       case attachable
       when ActionDispatch::Http::UploadedFile
-        marker_at?(attachable.tempfile.path)
+        ::Images::AiMarker.marker_at?(attachable.tempfile.path)
       when ActiveStorage::Blob
-        marker_in?(attachable.download)
+        ::Images::AiMarker.marker_in?(attachable.download)
       when String
         blob = ActiveStorage::Blob.find_signed(attachable)
 
-        blob.present? && marker_in?(blob.download)
+        blob.present? && ::Images::AiMarker.marker_in?(blob.download)
       else
         false
       end
@@ -85,36 +114,21 @@ class Image
       false
     end
 
-    def marker_in?(bytes)
-      file = Tempfile.new(["marker_check", ".jpg"], binmode: true)
-
-      begin
-        file.write(bytes)
-        file.flush
-
-        marker_at?(file.path)
-      ensure
-        file.close
-        file.unlink
-      end
-    end
-
-    def marker_at?(path)
-      ::ExiftoolCommand.read_tag(
-        path,
-        ::Images::MarkAiGeneratedService::DIGITAL_SOURCE_TYPE_TAG
-      ) == ::Images::MarkAiGeneratedService::TRAINED_ALGORITHMIC_MEDIA
-    end
-
     def clear_generated_flags_on_replaced_attachment
       # The declarations count for one save, so they are consumed here rather
       # than left for the next save of the same in-memory record to inherit.
       ai_declared = @ai_generated_assigned
       in_app_declared = @ai_generated_in_app_assigned
+      credits_declared = @credits_assigned
       @ai_generated_assigned = false
       @ai_generated_in_app_assigned = false
+      @credits_assigned = false
 
       return if attachment_changes["attachment"].blank?
+
+      if !credits_declared && credits.present?
+        self.credits = nil
+      end
 
       if !ai_declared && ai_generated?
         self.ai_generated = false
@@ -126,5 +140,6 @@ class Image
 
       @ai_generated_assigned = false
       @ai_generated_in_app_assigned = false
+      @credits_assigned = false
     end
 end

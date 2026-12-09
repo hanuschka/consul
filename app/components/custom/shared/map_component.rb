@@ -115,6 +115,9 @@ class Shared::MapComponent < ApplicationComponent
       options[:masterportal_default_icon_url] =
         helpers.path_to_image("masterportal/pins/default_pin.svg")
 
+      options[:popup_more_label] = I18n.t("custom.map.popup.more")
+      options[:popup_close_label] = I18n.t("custom.map.popup.close")
+
       options[:admin_features] = admin_features
 
       options[:editable] = @editable
@@ -122,6 +125,11 @@ class Shared::MapComponent < ApplicationComponent
       options[:admin_editor] = admin_editor?
       options[:editing_projekt_map] = editing_projekt_map?
       options[:map_features_limit] = map_features_limit if @editable
+
+      if marked_areas_check_phase
+        options[:marked_areas_check_url] = helpers.marked_areas_check_projekt_phase_path(marked_areas_check_phase)
+        options[:marked_areas_outside_text] = I18n.t("activerecord.errors.messages.map_features_outside_marked_areas")
+      end
 
       if rendering_library == "mapbox"
         options[:mapbox_public_token] = ExternalApiKey.mapbox_public_token
@@ -189,7 +197,9 @@ class Shared::MapComponent < ApplicationComponent
                  MapLayer.default
              end
 
-      base_layers = base.filter_map do |layer|
+      # The layers in the order they were created, so the layer menu does not depend on how the
+      # database happens to return them.
+      base_layers = base.to_a.sort_by(&:id).filter_map do |layer|
         json = layer.as_json
 
         if layer.geojson?
@@ -278,5 +288,15 @@ class Shared::MapComponent < ApplicationComponent
       else
         1
       end
+    end
+
+    def marked_areas_check_phase
+      return @marked_areas_check_phase if defined?(@marked_areas_check_phase)
+
+      @marked_areas_check_phase =
+        if @editable && !admin_editor?
+          phase = @mappable.try(:projekt_phase)
+          phase if phase&.map_features_restricted_to_marked_areas?
+        end
     end
 end

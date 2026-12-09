@@ -13,6 +13,19 @@ class UserResources::FormComponent < ApplicationComponent
     @embbeded_in_ai_flow = embbeded_in_ai_flow
   end
 
+  # The AI flow's step-2 loader hangs off the form it wraps, so the hook only
+  # exists on the embedded render.
+  def form_css_class
+    classes = ["js-rich-text-form", "user-resource-form"]
+    classes << "js-ai-flow-step2-form" if @embbeded_in_ai_flow
+
+    classes.join(" ")
+  end
+
+  def similar_contributions_check_running?
+    resource.persisted? && resource.similar_contributions_check_processing?
+  end
+
   def render?
     return true unless resource.is_a?(Debate) || resource.is_a?(Proposal)
 
@@ -63,13 +76,15 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   def banner_class_name
-    "-#{resource.class.name.downcase}"
+    class_name = "-#{resource.class.name.downcase}"
+    class_name += " -with-image-and-cover-video" if show_image_input? && show_cover_video_input?
+    class_name
   end
 
   def base_class_name
     class_name = ""
 
-    unless helpers.projekt_phase_feature?(projekt_phase, "form.allow_attached_image") || resource.is_a?(Idea)
+    unless show_image_input? || show_cover_video_input?
       class_name += " -no-image"
     end
 
@@ -120,6 +135,10 @@ class UserResources::FormComponent < ApplicationComponent
     return true if resource.is_a?(Idea)
 
     projekt_phase_feature?(projekt_phase, "form.allow_attached_image")
+  end
+
+  def show_cover_video_input?
+    resource.respond_to?(:cover_video) && projekt_phase_feature?(projekt_phase, "form.allow_cover_video")
   end
 
   def show_map_input?

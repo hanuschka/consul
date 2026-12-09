@@ -1,6 +1,5 @@
 @import "amsify.suggestags";
 @import "annotator.min";
-@import "c3";
 @import "social-share-button";
 @import "font-awesome-sprockets";
 @import "font-awesome/variables";
@@ -21,7 +20,6 @@
 @import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman";
 @import "glightbox/dist/css/glightbox.min";
 @import "select2/dist/css/select2.min";
-@import "cropperjs/dist/cropper";
 
 
 @import "foundation_and_overrides";
@@ -36,7 +34,6 @@
 @import "banner";
 @import "datepicker_overrides";
 @import "layout";
-@import "toasts";
 @import "participation";
 @import "milestones";
 @import "pages";

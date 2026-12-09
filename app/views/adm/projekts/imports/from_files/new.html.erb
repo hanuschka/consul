@@ -5,12 +5,14 @@
 <div class="kern-container my-5">
   <div class="adm-document-upload"
        data-controller="shared--document-upload"
-       data-shared--document-upload-create-url-value="<%= adm_projekts_imports_path %>"
+       data-shared--document-upload-create-url-value="<%= adm_projekts_imports_from_file_path %>"
        data-shared--document-upload-max-bytes-value="<%= Adm::Projekts::Imports::FromFilesController::MAX_AGGREGATE_BYTES %>"
+       data-shared--document-upload-max-file-bytes-value="<%= Adm::Projekts::Imports::FromFilesController::MAX_FILE_BYTES %>"
        data-shared--document-upload-allowed-value="<%= Adm::Projekts::Imports::FromFilesController::ALLOWED_EXTENSIONS.join(',') %>"
        data-shared--document-upload-csrf-value="<%= form_authenticity_token %>"
        data-shared--document-upload-progress-extracting-value="<%= t('.progress.extracting') %>"
-       data-shared--document-upload-error-too-large-value="<%= t('.errors.too_large') %>"
+       data-shared--document-upload-error-too-large-value="<%= t('adm.projekts.imports.from_files.new.errors.too_large') %>"
+       data-shared--document-upload-error-file-too-large-value="<%= t('adm.projekts.imports.errors.file_too_large', filename: '%{filename}', size: number_to_human_size(Adm::Projekts::Imports::FromFilesController::MAX_FILE_BYTES)) %>"
        data-shared--document-upload-error-unsupported-value="<%= t('.errors.unsupported_type') %>"
        data-shared--document-upload-error-no-files-value="<%= t('.errors.no_files') %>"
        data-shared--document-upload-error-session-expired-value="<%= t('.errors.session_expired') %>"
@@ -63,13 +65,16 @@
              aria-live="polite"></div>
 
         <div class="adm-document-upload--user-prompt">
-          <label for="projekt-import-instructions">
-            <%= t(".instructions_label") %>
-          </label>
-          <textarea id="projekt-import-instructions"
-                    data-shared--document-upload-target="instructions"
-                    rows="4"
-                    placeholder="<%= t('.instructions_placeholder') %>"></textarea>
+          <%= render Adm::Projekts::Imports::SavedPromptFieldComponent.new(prompts: @saved_prompts) do %>
+            <label for="projekt-import-instructions">
+              <%= t(".instructions_label") %>
+            </label>
+            <textarea id="projekt-import-instructions"
+                      data-shared--document-upload-target="instructions"
+                      data-projekt-imports--saved-prompts-target="field"
+                      rows="4"
+                      placeholder="<%= t('.instructions_placeholder') %>"></textarea>
+          <% end %>
         </div>
 
         <div class="adm-document-upload--inline-error"

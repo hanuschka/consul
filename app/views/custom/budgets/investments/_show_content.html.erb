@@ -50,6 +50,10 @@
             <% end %>
 
             <% if @investment.valuator_explanation.present? %>
+              <% if @investment.feasible_with_changes? %>
+                <h4><%= t("custom.budgets.investments.show.changes_explanation") %></h4>
+              <% end %>
+
               <%= auto_link_already_sanitized_html AdminWYSIWYGSanitizer.new.sanitize(@investment.valuator_explanation) %>
             <% end %>
           </div>
@@ -58,7 +62,7 @@
           <div class="callout success">
             <strong><%= t("budgets.investments.show.project_winner") %></strong>
           </div>
-        <% elsif @investment.selected? %>
+        <% elsif @investment.publicly_selected? %>
           <div class="callout success">
             <%= sanitize(t("budgets.investments.show.project_selected")) %>
           </div>

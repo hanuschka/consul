@@ -8,6 +8,7 @@
       App.ResourcesListComponent.initialize();
       App.StikyHeader.initialize();
       App.DirectUploadComponent.initialize();
+      App.CoverVideoDirectUploadComponent.initialize();
       App.ImageUploadComponent.initialize();
       App.TextSearchFormComponent.initialize();
       App.CollapseComponent.initialize();
@@ -36,6 +37,7 @@
       App.BarChartComponent.initialize();
       App.AreaChartComponent.initialize();
       App.PieChartComponent.initialize();
+      App.ProposalProgressChartComponent.initialize();
       App.HeatmapComponent.initialize();
       App.StatsRefresh.initialize();
       App.CkeditorInlineStylesWorkarounds.initialize();
@@ -52,6 +54,10 @@
       App.NotifyReviewers.initialize();
       App.LoaderSpinner.initialize();
       App.AccountUsernameEditComponent.initialize();
+      App.SimilarContributionsCheck.initialize();
+      App.MitmachboxSurvey.initialize();
+      App.TagFilter.initialize();
+      App.SmsSignInModal.initialize();
     }
   };
 }).call(this);

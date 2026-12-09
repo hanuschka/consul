@@ -134,7 +134,7 @@ class User < ApplicationRecord
     oauth_email_confirmed = oauth_email.present? && (auth.info.verified || auth.info.verified_email || auth.info.email_verified)
     oauth_user            = User.find_by(email: oauth_email) if oauth_email_confirmed
 
-    user = oauth_user || User.new(
+    oauth_user || User.new(
       email: oauth_email,
       oauth_email: oauth_email,
       password: Devise.friendly_token[0, 20],
@@ -144,19 +144,6 @@ class User < ApplicationRecord
       auth_image_link: auth.info.image, #custom
       confirmed_at: oauth_email_confirmed ? DateTime.current : nil
     )
-
-    if auth.info.image.present? && !user.image&.attached? #custom
-      image_path = Image.save_image_from_url(auth.info.image) #custom
-      image_file = File.open(image_path) #custom
-      image = Image.new(title: "avatar", imageable: user) #custom
-      image.attachment.attach(io: image_file, filename: "avatar.jpg", content_type: "image/jpg") #custom
-
-      if image.valid?
-        user.image = image #custom
-      end
-    end
-
-    user #custom
   end
 
   def name
@@ -246,6 +233,8 @@ class User < ApplicationRecord
     Proposal.hide_all proposal_ids
     Budget::Investment.hide_all budget_investment_ids
     ProposalNotification.hide_all ProposalNotification.where(author_id: id).ids
+    Idea.hide_all idea_ids
+    DeficiencyReport.hide_all deficiency_report_ids
     remove_roles
   end
 
@@ -259,6 +248,8 @@ class User < ApplicationRecord
       ProposalNotification.restore_all(
         ProposalNotification.only_hidden.where("hidden_at >= ?", hidden_at).where(author_id: id)
       )
+      Idea.restore_all Idea.only_hidden.where(author_id: id).where("hidden_at >= ?", hidden_at)
+      DeficiencyReport.restore_all deficiency_reports.where("hidden_at >= ?", hidden_at)
 
       restore
     end
@@ -266,6 +257,8 @@ class User < ApplicationRecord
 
   def erase(erase_reason = nil, destroy_votes: false)
     destroy_votes! if destroy_votes #custom
+    PhoneSignInCode.for_phone(confirmed_phone).delete_all if confirmed_phone.present? #custom
+    erased_identifiers = erased_identity_digests
     update!(
       erased_at: Time.current,
       erase_reason: erase_reason,
@@ -278,13 +271,15 @@ class User < ApplicationRecord
       reset_password_token: nil,
       email_verification_token: nil,
       confirmed_phone: nil,
-      unconfirmed_phone: nil
+      unconfirmed_phone: nil,
+      **User.erased_personal_data,
+      **erased_identifiers
     )
-    unverify! if verified? #custom
     identities.destroy_all
     remove_roles
     remove_audits #custom
     remove_subscriptions #custom
+    remove_personal_records
   end
 
   # custom: irreversibly removes the user's votes and refreshes the denormalized
@@ -323,8 +318,8 @@ class User < ApplicationRecord
   end
 
   def take_votes_if_erased_document(document_number, document_type)
-    erased_user = User.erased.find_by(document_number: document_number,
-                                      document_type: document_type)
+    erased_document = User.erased_document_identifier(document_number, document_type)
+    erased_user = User.erased.find_by(document_number: erased_document)
     if erased_user.present?
       take_votes_from(erased_user)
       erased_user.update!(document_number: nil, document_type: nil)
@@ -343,6 +338,14 @@ class User < ApplicationRecord
 
   def locked?
     Lock.find_or_create_by!(user: self).locked?
+  end
+
+  def self.client_erased_personal_data
+    []
+  end
+
+  def self.erased_personal_data
+    ERASED_PERSONAL_DATA.merge(client_erased_personal_data.index_with(nil))
   end
 
   def self.search(term)
@@ -375,11 +378,13 @@ class User < ApplicationRecord
   end
 
   def email_required?
+    return false if phone_account? #custom
+
     !erased? && (unverified? || registering_from_web)
   end
 
   def locale
-    self[:locale] ||= I18n.default_locale.to_s
+    self[:locale].presence || I18n.default_locale.to_s
   end
 
   def confirmation_required?

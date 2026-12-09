@@ -5,6 +5,7 @@ class DeficiencyReportsController < ApplicationController
   include ImageAttributes
   include DocumentAttributes
   include DeficiencyReportsHelper
+  include DeficiencyReportAiCategorization
   include Search
 
   before_action :ensure_submissions_open, only: [:new, :create]
@@ -42,6 +43,16 @@ class DeficiencyReportsController < ApplicationController
     filter_by_archived_status
     filter_by_my_posts
 
+    if request.format.json?
+      render json: JSON.generate(
+        MapLocation.flatten_feature_collections(
+          all_deficiency_report_map_locations(@deficiency_reports)
+        )
+      )
+
+      return
+    end
+
     @deficiency_reports = @deficiency_reports.send("sort_by_#{@current_order}").page(params[:page])
 
     @deficiency_reports_map_pin_count = deficiency_report_map_locations_count(@deficiency_reports)
@@ -64,15 +75,9 @@ class DeficiencyReportsController < ApplicationController
         end
       end
 
-      format.json do
-        render json: JSON.generate(
-          MapLocation.flatten_feature_collections(
-            all_deficiency_report_map_locations(@deficiency_reports)
-          )
-        )
-      end
-
       format.csv do
+        redirect_to deficiency_reports_path and return unless current_user&.administrator?
+
         formated_time = Time.current.strftime("%d-%m-%Y-%H-%M-%S")
         send_data CsvServices::DeficiencyReportsExporter.call(@deficiency_reports),
           filename: "deficiency_reports-#{formated_time}.csv"
@@ -123,9 +128,7 @@ class DeficiencyReportsController < ApplicationController
 
     if @deficiency_report.valid? && @deficiency_report.save
       @deficiency_report.assign_default_responsible
-      NotificationServices::NewDeficiencyReportNotifier.new(@deficiency_report.id).call
-      notify_responsible(@deficiency_report)
-      DeficiencyReportMailer.notify_author_about_submission(@deficiency_report).deliver_later
+      DeficiencyReports::SubmissionNotificationService.call(@deficiency_report)
       redirect_to deficiency_report_path(@deficiency_report), notice: t("custom.deficiency_reports.create.flash_success")
     else
       render :new
@@ -144,7 +147,7 @@ class DeficiencyReportsController < ApplicationController
   end
 
   def notify_officer_about_new_comments
-    return unless @deficiency_report.officer.present?
+    return unless @deficiency_report.responsible.present?
 
     enable = ["1", "true"].include?(deficiency_report_params[:notify_officer_about_new_comments])
     datetime = enable ? Time.current : nil
@@ -158,11 +161,9 @@ class DeficiencyReportsController < ApplicationController
       new_comments = @deficiency_report.comments.created_after_date(last_comment_date_expanded)
 
       if new_comments.any?
-        NotificationServiceMailer.new_comments_for_deficiency_report(
-          @deficiency_report,
-          last_comment_date_expanded,
-          initial: true
-        ).deliver_now
+        NotificationServices::NewCommentsDeficiencyReportsNotification.deliver(
+          @deficiency_report, last_comment_date_expanded, initial: true
+        )
       end
     end
 
@@ -181,6 +182,7 @@ class DeficiencyReportsController < ApplicationController
       id: @deficiency_report.id,
       image_url: image_url,
       image_ai_label_html: helpers.ai_image_label_html(@deficiency_report.image),
+      image_credit_html: helpers.image_credit_html(@deficiency_report.image),
       title: @deficiency_report.title
     }.to_json
 
@@ -218,21 +220,7 @@ class DeficiencyReportsController < ApplicationController
                   documents_attributes: document_attributes,
                   image_attributes: image_attributes]
 
-    params.require(:deficiency_report).permit(attributes, translation_params(DeficiencyReport))
-  end
-
-  # Runs before validation because the category is mandatory and the public form does not offer one
-  # while AI categorization is on. Deliberately synchronous: the responsible officer is derived from
-  # the category right after save and notified immediately, so classifying afterwards in a job would
-  # mail the wrong department first and re-route them silently.
-  def categorize_with_ai(deficiency_report)
-    return unless DeficiencyReports::AiCategorizationService.enabled?
-    return if deficiency_report.deficiency_report_category_id.present?
-
-    result = DeficiencyReports::AiCategorizationService.call(deficiency_report)
-
-    deficiency_report.category = result.category
-    deficiency_report.subcategory = result.subcategory
+    params.require(:deficiency_report).permit(attributes, translation_params(DeficiencyReport, except: [:official_answer, :reporter_answer]))
   end
 
   def destroy_map_location_association
@@ -256,7 +244,7 @@ class DeficiencyReportsController < ApplicationController
 
   def filter_by_selected_officer
     if @selected_officer == 'current_user'
-      @deficiency_reports = @deficiency_reports.joins(:officer).where(deficiency_report_officers: { user_id: current_user.id })
+      @deficiency_reports = @deficiency_reports.assigned_to_officer(current_user.deficiency_report_officer)
     else
       @deficiency_reports
     end
@@ -273,20 +261,5 @@ class DeficiencyReportsController < ApplicationController
 
   def resource_model
     DeficiencyReport
-  end
-
-  def notify_responsible(dr)
-    if dr.responsible.is_a?(DeficiencyReport::OfficerGroup) && dr.responsible.default_email.present?
-      DeficiencyReportMailer.notify_default_officer_group_email(dr).deliver_later
-    end
-
-    dr.responsible_officers.each do |officer|
-      if dr.email_officers_individually?
-        DeficiencyReportMailer.notify_officer(dr, officer).deliver_later
-        Activity.log(officer.user, "email", dr)
-      end
-
-      Notification.add(officer.user, dr)
-    end
   end
 end

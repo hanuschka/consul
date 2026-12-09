@@ -126,6 +126,10 @@
           ]
         },
 
+        link: {
+          defaultProtocol: 'https://'
+        },
+
         extraPlugins: [
           function(editor) {
             editor.data.processor.originalToView =  editor.data.processor.toView;
@@ -155,7 +159,36 @@
         if (editor.sourceElement.classList.contains("js-user-resource-form-description")) {
           App.HTMLEditor.instances["userResourceFromEditor"] = editor;
         }
+
+        App.HTMLEditor.announceRequired(editor);
       })
+    },
+
+    // The editor hides its textarea, so a field marked with aria-required would
+    // lose both its label and its required state for screen readers. Carry them
+    // over to the editing area and let the visible label focus the editor.
+    announceRequired: function(editor) {
+      const textarea = editor.sourceElement;
+
+      if (!textarea || textarea.getAttribute("aria-required") !== "true") {
+        return;
+      }
+
+      const label = textarea.id && document.querySelector('label[for="' + textarea.id + '"]');
+
+      editor.editing.view.change((writer) => {
+        const root = editor.editing.view.document.getRoot();
+
+        writer.setAttribute("aria-required", "true", root);
+
+        if (label) {
+          writer.setAttribute("aria-label", label.textContent.trim().replace(/\s+/g, " "), root);
+        }
+      });
+
+      if (label) {
+        label.addEventListener("click", () => editor.editing.view.focus());
+      }
     },
 
     toolbarFor: function(element) {

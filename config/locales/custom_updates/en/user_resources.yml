@@ -10,11 +10,17 @@ en:
         map_location_instructions: "Where should your contribution be implemented? Place a “pin” to bring others into the picture."
         map_location_instructions_mandatory: "Please place a pin on the map (mandatory)."
         map_location_instructions_optional: "Please place a pin on the map (optional)."
+        documents_card_title: "Add documents"
+        video_card_title: "Add video"
+        video_card_hint: "Are there videos that back up your reasoning and point of view? Then add them via a link."
+        video_url_placeholder: "Enter a YouTube or Vimeo link"
+        on_behalf_of_card_title: "Publish on behalf of"
       image_upload:
         title_default: Add an image (optional)
         bottom_line_default: "An image in a format of 490 x 290 pixels works best."
         max_image_size: Maximum image size is %{size} MB.
         supported_formats: "File format: %{formats}"
+        formats_connector: or
         credits_field_placeholder: Click here to add image credits
         generating_title: "AI is creating an image …"
         generating_subtitle: "This can take up to 25 seconds. You can also upload your own image instead."

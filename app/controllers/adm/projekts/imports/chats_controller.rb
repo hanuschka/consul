@@ -1,9 +1,12 @@
 class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
+  include Adm::Projekts::ProjektImportScoped
+
   ALLOWED_COMMANDS = %w[regenerate summarize import start_over].freeze
   MAX_AGGREGATE_BYTES = 500.megabytes
 
   before_action :authorize_create
   before_action :find_projekt_import
+  before_action :redirect_completed_import, only: [:show]
   before_action :find_ai_chat, except: [:extract, :show]
   before_action :ensure_ai_chat_for_show!, only: [:show]
 
@@ -13,10 +16,12 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
     @chat_user_initials = chat_user_initials(@chat_user)
     @chat_user_image_url = chat_user_image_url(@chat_user)
     @created_projekts = ordered_created_projekts
+    @import_warnings = helpers.import_warning_messages(@projekt_import)
+    @saved_prompts = ::ProjektImportPrompt.ordered.select(:id, :name)
 
     @breadcrumbs = [
       { name: t("adm.projekts.home.title"), url: adm_projekts_root_path },
-      { name: t("adm.projekts.imports.from_files.new.title"), url: new_adm_projekts_import_path },
+      { name: t("adm.projekts.imports.index.title"), url: adm_projekts_imports_path },
       { name: t(".title") }
     ]
   end
@@ -37,8 +42,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
       messages: combined.sort_by(&:id).map { |m| serialize_message(m) },
       import: {
         status: @projekt_import.status,
-        projekt_id: @projekt_import.projekt_id,
-        redirect_path: import_redirect_path,
+        submit_stage: @projekt_import.submit_stage,
         error: @projekt_import.error_message,
         warnings: @projekt_import.warnings
       }
@@ -109,9 +113,9 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
     case name
     when "start_over"
       @projekt_import.mark_abandoned!
-      render json: { status: "abandoned", redirect_path: new_adm_projekts_import_path }
+      render json: { status: "abandoned", redirect_path: helpers.import_source_new_path(@projekt_import) }
     when "import"
-      ProjektImports::ExecuteImportJob.perform_later(@projekt_import.id)
+      ProjektImports::StartSubmitService.call(projekt_import: @projekt_import)
 
       render json: { status: "importing" }
     else
@@ -153,7 +157,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
   end
 
   def execute
-    ProjektImports::ExecuteImportJob.perform_later(@projekt_import.id)
+    ProjektImports::StartSubmitService.call(projekt_import: @projekt_import)
 
     render json: { status: "importing" }
   end
@@ -181,10 +185,33 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
     }
   end
 
+  def apply_proposal
+    respond_to_proposal(ProjektImports::ApplyProposedEditService)
+  end
+
+  def discard_proposal
+    respond_to_proposal(ProjektImports::DiscardProposedEditService)
+  end
+
   private
 
   def authorize_create
     authorize [:adm, :projekts, Projekt], :create?
+  end
+
+  # The bubble is re-rendered server side and handed back, so the proposal's
+  # buttons, its resolved state and the applied-edit line come from one place.
+  def respond_to_proposal(service)
+    message = @ai_chat.ai_chat_messages.role_assistant.find(params[:message_id])
+    result = service.call(ai_chat_message: message, proposal_id: params[:proposal_id])
+
+    if !result.success?
+      render json: { error: result.error, messages: [serialize_message(message.reload)] },
+        status: :unprocessable_entity
+      return
+    end
+
+    render json: { status: "resolved", messages: [serialize_message(message.reload)] }
   end
 
   def pending_message_ids
@@ -200,7 +227,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
   end
 
   def find_projekt_import
-    @projekt_import = current_user.projekt_imports.find(params[:import_id])
+    @projekt_import = visible_projekt_imports.find(params[:import_id])
   end
 
   def import_redirect_path
@@ -208,6 +235,29 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
     return if !@projekt_import.completed?
 
     projekt_path(@projekt_import.projekt_id)
+  end
+
+  # A finished import has nothing left to discuss, so the chat is left behind
+  # for the created projekt's frontend page — the poller reloads onto this
+  # action when the import finishes live, and every later visit lands here too.
+  # The warnings ride along as a flash because this chat is the only screen that
+  # renders them; stay_in_chat is how the list and the flash reopen it anyway.
+  def redirect_completed_import
+    return if params[:stay_in_chat].present?
+
+    path = import_redirect_path
+    return if path.blank?
+
+    warnings_message = helpers.import_warnings_flash(
+      @projekt_import,
+      full_list_url: adm_projekts_import_chat_path(@projekt_import, stay_in_chat: 1)
+    )
+
+    if warnings_message.present?
+      flash[:warning] = warnings_message
+    end
+
+    redirect_to path
   end
 
   def find_ai_chat
@@ -245,7 +295,7 @@ class Adm::Projekts::Imports::ChatsController < Adm::Projekts::BaseController
     if result.success?
       { name: file.original_filename, filetype: ext, extracted_text: result.data[:text] }
     else
-      { name: file.original_filename, filetype: ext, error: result.error[:error] }
+      { name: file.original_filename, filetype: ext, error: result.error }
     end
   end
 

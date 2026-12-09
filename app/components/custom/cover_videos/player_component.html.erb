@@ -1,0 +1,15 @@
+<% if player? %>
+  <%= tag.video class: "cover-video-player",
+                controls: true,
+                preload: "none",
+                playsinline: true,
+                poster: poster_url,
+                aria: { label: t("cover_videos.show.aria_label", title: resource.title) } do %>
+    <%= tag.source src: video_url, type: "video/mp4" %>
+  <% end %>
+<% else %>
+  <p class="cover-video-note -<%= display %>">
+    <i class="fas <%= note_icon %>" aria-hidden="true"></i>
+    <span><%= t("cover_videos.show.#{display}") %></span>
+  </p>
+<% end %>

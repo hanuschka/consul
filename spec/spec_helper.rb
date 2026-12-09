@@ -8,10 +8,14 @@ Dir["./spec/shared/**/*.rb"].sort.each  { |f| require f }
 
 RSpec.configure do |config|
   config.use_transactional_fixtures = true
-  config.fixture_path = "spec/fixtures/files"
+  config.fixture_paths = ["spec/fixtures/files"]
 
   config.filter_run_when_matching :focus
   config.include RequestSpecHelper, type: :request
+  # Real have_css/have_link matchers instead of RSpec's dynamic have_* lookup:
+  # on Ruby 3.2+ that lookup loses keyword options (count:, href:) in Rails
+  # 6.1's routing-assertion method_missing.
+  config.include Capybara::RSpecMatchers, type: :request
   config.include Devise::Test::ControllerHelpers, type: :controller
   config.include Devise::Test::ControllerHelpers, type: :view
   config.include FactoryBot::Syntax::Methods
@@ -100,7 +104,7 @@ RSpec.configure do |config|
 
     allow(Rails.application).to receive(:env_config) do
       config.merge(
-        "action_dispatch.show_exceptions" => true,
+        "action_dispatch.show_exceptions" => :all,
         "action_dispatch.show_detailed_exceptions" => false,
         "consider_all_requests_local" => false
       )
@@ -122,11 +126,6 @@ RSpec.configure do |config|
 
   config.after(:each, :small_window) do
     Capybara.current_window.resize_to(*@window_size)
-  end
-
-  config.before(:each, :remote_translations) do
-    allow(RemoteTranslations::Microsoft::AvailableLocales)
-      .to receive(:available_locales).and_return(I18n.available_locales.map(&:to_s))
   end
 
   config.around(:each, :with_frozen_time) do |example|

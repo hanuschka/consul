@@ -9,9 +9,28 @@ de:
     title: Titel
     description: Beschreibung
     related_sdg_list: Ziele und Unterziele
-    resource_terms: Die AGBs und die Datenschutzbestimmung
+    resource_terms: Die AGB und die Datenschutzerklärung
+    terms_data_protection: Die Datenschutzerklärung
   activerecord:
     models:
+      municipal_plan:
+        one: "Vorhaben"
+        other: "Vorhaben"
+      municipal_plan/topic:
+        one: "Kategorie"
+        other: "Kategorien"
+      municipal_plan/procedure_step:
+        one: "Verfahrensschritt"
+        other: "Verfahrensschritte"
+      offer:
+        one: "Angebot"
+        other: "Angebote"
+      offer/category:
+        one: "Kategorie"
+        other: "Kategorien"
+      offer/provider:
+        one: "Anbieter"
+        other: "Anbieter"
       activity:
         one: "Aktivität"
         other: "Aktivitäten"
@@ -148,6 +167,95 @@ de:
         one: Import von Datensatz aus dem Melderegister
         other: Import von Datensätzen aus dem Melderegister
     attributes:
+      municipal_plan:
+        status: "Status"
+        responsible: "Zuständige Sachbearbeitung"
+        map_location: "Kartenposition"
+        districts: "Betroffenes Gebiet / Ortsteil"
+        city_wide: "Gesamtes Stadtgebiet"
+        procedure_step: "Verfahrensschritt"
+        procedure_step_id: "Verfahrensschritt"
+        topics: "Schwerpunktmäßig betroffene Kategorien"
+        links: "Links und Dokumente"
+        internal_notes: "Interne Notizen"
+        contact_name: "Name der Ansprechperson"
+        contact_role: "Funktion der Ansprechperson"
+        contact_phone: "Telefon der Ansprechperson"
+        contact_email: "E-Mail der Ansprechperson"
+        system_mailbox_email: "Systempostfach für Hinweise"
+        released_at: "Freigegeben am"
+        formal_participation: "Bürgerbeteiligung formell"
+        informal_participation: "Bürgerbeteiligung informell"
+        formal_participation_reason: "Begründung zur formellen Bürgerbeteiligung"
+        informal_participation_reason: "Begründung zur informellen Bürgerbeteiligung"
+        further_information: "Weitere Informationen"
+        last_resolution: "Letzter Beschluss"
+        costs: "Kosten soweit bezifferbar"
+        title: "Titel des Vorhabens"
+        short_description: "Kurze Beschreibung"
+        processing_status: "Aktueller Bearbeitungsstand"
+        next_steps: "Geplanter Zeitpunkt, nächste Schritte"
+      municipal_plan/translation:
+        title: "Titel des Vorhabens"
+        short_description: "Kurze Beschreibung"
+        processing_status: "Aktueller Bearbeitungsstand"
+        next_steps: "Geplanter Zeitpunkt, nächste Schritte"
+      municipal_plan/notice:
+        name: "Name"
+        email: "E-Mail-Adresse"
+        body: "Hinweis"
+      municipal_plan/link:
+        title: "Titel"
+        url: "Ziel"
+      municipal_plan/topic:
+        name: "Name"
+      municipal_plan/topic/translation:
+        name: "Name"
+      municipal_plan/procedure_step:
+        name: "Name"
+      municipal_plan/procedure_step/translation:
+        name: "Name"
+      municipal_plan/officer_group:
+        name: "Name"
+      offer:
+        title: "Titel"
+        short_description: "Kurzbeschreibung"
+        times: "Zeiten"
+        costs: "Kosten (Details)"
+        registration: "Anmeldung"
+        address: "Adresse"
+        location_type: "Art des Ortes"
+        map_location: "Kartenposition"
+        categories: "Kategorien"
+        contact_name: "Name der Ansprechperson"
+        contact_phone: "Telefon"
+        contact_email: "E-Mail"
+        contact_website: "Website"
+        author: "Erstellt von"
+        provider: "Anbieter"
+        provider_id: "Anbieter"
+        expires_on: "Ablaufdatum"
+      offer/provider:
+        name: "Name"
+        email_list: "E-Mail-Adressen"
+      offer/translation:
+        title: "Titel"
+        short_description: "Kurzbeschreibung"
+      offer/category:
+        name: "Name"
+        kind: "Kategorie"
+        kinds:
+          offer_type: "Angebotsart"
+          target_group: "Zielgruppe"
+          costs: "Kosten"
+          accessibility: "Barrierefreiheit"
+          social_area: "Sozialraum"
+      offer/category/translation:
+        name: "Name"
+      deficiency_report:
+        admin_accepted: "Sichtbarkeit"
+        admin_accepted_true: "Veröffentlicht"
+        admin_accepted_false: "Nicht veröffentlicht"
       budget:
         name: "Name"
         description_accepting: "Beschreibung während der Vorschlagsphase"
@@ -181,6 +289,7 @@ de:
         price_first_year: Jährliche Folgekosten (intern)
         duration: Umsetzungszeitraum (intern)
         feasibility_feasible: Entspricht den Kriterien
+        feasibility_feasible_with_changes: Entspricht mit Änderungen den Kriterien
         feasibility_undecided: Noch nicht bewertet
         feasibility_unfeasible: Entspricht nicht den Kriterien
         incompatible: Diesen Vorschlag nicht zur Kalkulation der Gewinner berücksichtigen
@@ -547,8 +656,20 @@ de:
         access_level: Zugriffsstufe
         auth_token: Authentifizierungstoken
         service_api_token: Service-API-Token
+        instance_configuration_access: Zugriff auf Instanz-Konfiguration
     errors:
       models:
+        municipal_plan:
+          districts_required: "Bitte wählen Sie mindestens einen Ortsteil aus."
+          too_many_districts: "Bitte wählen Sie höchstens %{count} Ortsteile aus."
+          city_wide_with_districts: "„Gesamtes Stadtgebiet“ kann nicht zusammen mit einzelnen Ortsteilen gewählt werden."
+          topics_required: "Bitte wählen Sie mindestens eine Kategorie aus."
+          release_required: "Bitte füllen Sie das Feld „%{field}“ aus, bevor Sie das Vorhaben veröffentlichen."
+          nested_working_copy: "Zu einer Bearbeitungsfassung kann keine weitere Bearbeitungsfassung angelegt werden."
+        offer:
+          category_required: "Bitte wählen Sie mindestens einen Wert für „%{category}“ aus."
+        offer/provider:
+          invalid_emails: "Diese E-Mail-Adressen sind ungültig: %{emails}"
         projekt:
           attributes:
             parent_id:
@@ -564,7 +685,7 @@ de:
               accepted: "Die Bedingungen zur Datenspeicherung müssen akzeptiert werden"
             terms_data_protection:
               format: "%{message}"
-              accepted: "Die Datenschutzvereinbarung muss akzeptiert werden"
+              accepted: "Die Datenschutzerklärung muss zur Kenntnis genommen werden"
             terms_general:
               format: "%{message}"
               accepted: "Die Allgemeinen Nutzungsbedingungen müssen akzeptiert werden"
@@ -613,6 +734,8 @@ de:
           attributes:
             domain:
               uniqueness: wird bereits verwendet
+            instance_configuration_access:
+              requires_admin_access_level: kann nur für API-Clients mit Admin-Zugriff aktiviert werden
         proposal:
           attributes:
             tag_list:

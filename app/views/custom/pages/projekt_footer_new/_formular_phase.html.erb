@@ -29,6 +29,9 @@
             individual_group_values: @projekt_phase&.individual_group_value_restriction_formatted
            )
         ) %>
+        <% if permission_problem_key.in?(%i[not_logged_in guest_not_logged_in]) %>
+          <%= link_to_sms_signin(projekt_phase: @projekt_phase) %>
+        <% end %>
 
       <% elsif @formular_fields.present? %>
         <div class="column medium-6">
@@ -42,7 +45,7 @@
     <aside class="margin-bottom">
       <% if current_user&.administrator? || ( current_user&.projekt_manager? && current_user.projekt_manager.allowed_to?(:manage, @projekt_phase.projekt) ) %>
         <div class="js-studio-hide-on-preview">
-          <%= link_to "Zu den Antworten", formular_answers_adm_projekts_phase_path(@projekt_phase), target: "_blank", class: "button", tabindex: "-1" %>
+          <%= link_to t("custom.formular_phase.to_answers"), formular_answers_adm_projekts_phase_path(@projekt_phase), target: "_blank", class: "button", tabindex: "-1" %>
         </div>
       <% end %>
     </aside>

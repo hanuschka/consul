@@ -35,12 +35,14 @@
           </div>
         <% else %>
           <ul class="account-settings-actions">
-            <li>
-              <%= link_to t("custom.account.show.change_credentials_link"), edit_user_registration_path, class: "button hollow expanded" %>
-            </li>
+            <% unless current_user.phone_account? %>
+              <li>
+                <%= link_to t("custom.account.show.change_credentials_link"), edit_user_registration_path, class: "button hollow expanded" %>
+              </li>
+            <% end %>
             <% if @account.extended_registration? %>
               <li>
-                <%= link_to t("custom.account.show.edit_details_link"), edit_details_account_path, class: "button hollowi expanded" %>
+                <%= link_to t("custom.account.show.edit_details_link"), edit_details_account_path, class: "button hollow expanded" %>
               </li>
             <% end %>
             <li>
@@ -115,6 +117,45 @@
           </div>
           -->
           <%= f.submit t("custom.account.show.save_settings"), class: "button margin-top" %>
+        <% end %>
+      <% end %>
+
+      <%= render Shared::SidebarCardComponent.new(
+        title: t("custom.account.show.projekt_subscriptions"),
+        icon_name: "bell"
+      ) do |c| %>
+        <p class="projekt-subscription-list--hint">
+          <%= t("custom.account.subscriptions.projekts.description") %>
+        </p>
+
+        <%= render Projekts::SubscriptionListComponent.new(
+          subscriptions: @projekt_subscriptions,
+          toggle_path: ->(projekt) { projekt_subscription_path(projekt) }
+        ) %>
+      <% end %>
+
+      <% if Whatsapp.enabled? %>
+        <%= render Shared::SidebarCardComponent.new(
+          title: t("whatsapp.account.title"),
+          icon_name: "comment-dots"
+        ) do %>
+          <% whatsapp_account = @account.whatsapp_account %>
+
+          <% if whatsapp_account.blank? %>
+            <p><%= t("whatsapp.account.not_linked") %></p>
+          <% elsif !whatsapp_account.subscribed? %>
+            <p><%= t("whatsapp.account.opted_out", phone: whatsapp_account.phone) %></p>
+            <%= button_to t("whatsapp.account.opt_in"),
+              whatsapp_subscription_path,
+              method: :post,
+              class: "button margin-top" %>
+          <% else %>
+            <p><%= t("whatsapp.account.subscribed", phone: whatsapp_account.phone) %></p>
+            <%= button_to t("whatsapp.account.opt_out"),
+              whatsapp_subscription_path,
+              method: :delete,
+              class: "button hollow margin-top" %>
+          <% end %>
         <% end %>
       <% end %>
 

@@ -39,6 +39,11 @@
       this.enableShapes = $element.data("enable-shapes");
       this.editableLayers = [];
       this.editableLayersLimit = $element.data("map-features-limit")
+      this.markedAreasCheckUrl = $element.data("marked-areas-check-url");
+      this.markedAreasOutsideText = $element.data("marked-areas-outside-text");
+      this.markedAreasAcceptedGeometries = {};
+      this.markedAreasReplacedFeatures = {};
+      this.markedAreasCheckIds = {};
       this.currentMarker = null;
       this.defaultFeatureColor = this.adminEditor ? "#ff0000" : App.Utils.getBrandColor();
       this.featureColor = null;
@@ -52,6 +57,7 @@
       this.longitudeInput = document.querySelector('[data-longitude-input-for="' + this.element.id + '"]');
       this.zoomInput = document.querySelector('[data-zoom-input-for="' + this.element.id + '"]');
       this.featuresInput = document.querySelector('[data-features-input-for="' + this.element.id + '"]');
+      this.markedAreasStatus = document.querySelector('[data-marked-areas-status-for="' + this.element.id + '"]');
     }
 
     // Public Interface method for assistant map update and external use
@@ -95,51 +101,7 @@
         if (callback) callback(map);
       }
 
-      if (window.mapboxgl) {
-        initMapInstance();
-        return;
-      }
-
-      window._mapboxMapQueue.push(initMapInstance);
-
-      if (window._mapboxScriptsLoading) return;
-      window._mapboxScriptsLoading = true;
-
-      const cssUrls = [
-        'https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.css',
-        'https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-draw/v1.5.0/mapbox-gl-draw.css',
-        'https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.3/mapbox-gl-geocoder.css'
-      ];
-      cssUrls.forEach(url => {
-        if (!document.querySelector(`link[href="${url}"]`)) {
-          const link = document.createElement('link');
-          link.rel = 'stylesheet';
-          link.href = url;
-          document.head.appendChild(link);
-        }
-      });
-
-      const jsUrls = [
-        'https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.js',
-        'https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-draw/v1.5.0/mapbox-gl-draw.js',
-        'https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.3/mapbox-gl-geocoder.min.js'
-      ];
-
-      function loadNext(index) {
-        if (index >= jsUrls.length) {
-          window._mapboxMapQueue.forEach(function(initFn) { initFn(); });
-          window._mapboxMapQueue = [];
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = jsUrls[index];
-        script.async = false; // preserve order
-        script.onload = function() { loadNext(index + 1); };
-        document.head.appendChild(script);
-      }
-
-      loadNext(0);
+      App.MapboxLoader.load(initMapInstance);
     }
 
     createMap() {
@@ -383,7 +345,8 @@
     }
 
     addLayerToControl(layerData) {
-      const isVisible = layerData.show_by_default || layerData.id === this.layersData[0].id;
+      // The box is ticked exactly when the layer is drawn, which follows show_by_default.
+      const isVisible = !!layerData.show_by_default;
       const label = this.layerControl.createLayerCheckbox(
         layerData.name,
         'ext-layer-' + layerData.id,
@@ -475,28 +438,6 @@
 
         this.layerControl.dropdownList.appendChild(label);
       }
-
-      const popupContent = '<div class="map-popup-status-message">Alle markierten Flächen und Pins in rot sind vom System vorgegeben</div>';
-      instance.map.on('click', 'admin-features-circles', function(e) {
-        new mapboxgl.Popup()
-          .setLngLat(e.lngLat)
-          .setHTML(popupContent)
-          .addTo(instance.map);
-      });
-
-      instance.map.on('click', 'admin-features-lines', function(e) {
-        new mapboxgl.Popup()
-          .setLngLat(e.lngLat)
-          .setHTML(popupContent)
-          .addTo(instance.map);
-      });
-
-      instance.map.on('click', 'admin-features-polygons', function(e) {
-        new mapboxgl.Popup()
-          .setLngLat(e.lngLat)
-          .setHTML(popupContent)
-          .addTo(instance.map);
-      });
 
       this.renderAdminFeaturesNote();
     }
@@ -610,17 +551,36 @@
           paint: { 'text-color': '#ffffff' }
         });
 
+        // The dot of an entry: white ring and a soft shadow, like the dots of
+        // the Leaflet maps. Next to Masterportal pins the entries keep the
+        // larger dot with a ring in the brand colour that sets them apart.
+        if (!this.hasMasterportalPins) {
+          this.map.addLayer({
+            id: 'user-features-circles-shadow',
+            type: 'circle',
+            source: 'user-features-points',
+            filter: ['all', ['!', ['has', 'point_count']], ['!', ['has', 'feature_icon_id']]],
+            paint: {
+              'circle-radius': 16,
+              'circle-color': '#000000',
+              'circle-opacity': 0.35,
+              'circle-blur': 0.6,
+              'circle-translate': [0, 1]
+            }
+          });
+        }
+
         this.map.addLayer({
           id: 'user-features-circles',
           type: 'circle',
           source: 'user-features-points',
-          filter: ['!', ['has', 'point_count']],
+          filter: ['all', ['!', ['has', 'point_count']], ['!', ['has', 'feature_icon_id']]],
           paint: {
-            'circle-radius': [ 'case', ['==', ['get', 'active'], 'true'], 16, 16 ],
+            'circle-radius': this.hasMasterportalPins ? 16 : 10,
             'circle-color':  [ 'coalesce', ['get', 'feature_color'], ['get', 'color'], this.defaultFeatureColor],
-            'circle-opacity': 0.75,
-            'circle-stroke-width': this.hasMasterportalPins ? 3 : 0,
-            'circle-stroke-color': App.Utils.getBrandColor()
+            'circle-opacity': this.hasMasterportalPins ? 0.75 : 1,
+            'circle-stroke-width': 3,
+            'circle-stroke-color': this.hasMasterportalPins ? App.Utils.getBrandColor() : '#ffffff'
           }
         });
 
@@ -628,15 +588,36 @@
           id: 'user-features-circles-icons',
           type: 'symbol',
           source: 'user-features-points',
-          filter: ['all', ['!', ['has', 'point_count']], ['has', 'feature_icon_unicode_processed']],
+          filter: [
+            'all',
+            ['!', ['has', 'point_count']],
+            ['!', ['has', 'feature_icon_id']],
+            ['has', 'feature_icon_unicode_processed']
+          ],
           layout: {
             'text-field': ['get', 'feature_icon_unicode_processed'],
             'text-font': ['Font Awesome 5 Free Regular', 'Font Awesome 5 Free Solid', 'Font Awesome 5 Brands Regular'],
-            'text-size': 14,
+            'text-size': this.hasMasterportalPins ? 14 : 11,
             'text-offset': [0, 0.2]
           },
           paint: { 'text-color': '#ffffff' }
         });
+
+        // A category with an uploaded icon shows that icon instead of the dot.
+        this.map.addLayer({
+          id: 'user-features-image-icons',
+          type: 'symbol',
+          source: 'user-features-points',
+          filter: ['all', ['!', ['has', 'point_count']], ['has', 'feature_icon_id']],
+          layout: {
+            'icon-image': ['get', 'feature_icon_id'],
+            'icon-size': this.hasMasterportalPins ? 1 : 0.75,
+            'icon-allow-overlap': true
+          }
+        });
+
+        this.addRatingBadgeLayers(pointFeatures);
+        this.addUserFeatureImageIcons(pointFeatures);
 
         this.map.on('click', 'user-features-circles-clusters', (e) => {
           const features = this.map.queryRenderedFeatures(e.point, {
@@ -681,7 +662,12 @@
         }
 
         if (this.process && App.MapPopup.excludedProcesses.indexOf(this.process) === -1) {
-          const userFeaturesLayers = ['user-features-circles', 'user-features-lines', 'user-features-polygons'];
+          const userFeaturesLayers = [
+            'user-features-circles',
+            'user-features-image-icons',
+            'user-features-lines',
+            'user-features-polygons'
+          ];
           const instance = this;
           userFeaturesLayers.forEach(function(layerId) {
             instance.map.on('mouseenter', layerId, () => {
@@ -710,6 +696,79 @@
           }
         }
       }
+    }
+
+    // The counts of rated points of interest as two small badges at the top
+    // right of the dot, thumbs up above thumbs down; clusters show none. A
+    // rating in a popup updates the counts in place.
+    addRatingBadgeLayers(pointFeatures) {
+      const rated = pointFeatures.features.some(function(feature) {
+        return feature.properties && "rating_up" in feature.properties;
+      });
+
+      if (!rated) return;
+
+      const radius = this.hasMasterportalPins ? 16 : 10;
+      const brandColor = App.Utils.getBrandColor();
+      const badges = [
+        { value: "up", translate: [radius + 3, -radius], fill: brandColor, text: "#ffffff" },
+        { value: "down", translate: [radius + 3, -radius + 15], fill: "#ffffff", text: "#1a1a1a" }
+      ];
+
+      badges.forEach((badge) => {
+        const count = ["coalesce", ["get", "rating_" + badge.value], 0];
+        const filter = ["all", ["!", ["has", "point_count"]], [">=", count, 1]];
+
+        this.map.addLayer({
+          id: "user-features-rating-" + badge.value,
+          type: "circle",
+          source: "user-features-points",
+          filter: filter,
+          paint: {
+            "circle-radius": 7,
+            "circle-color": badge.fill,
+            "circle-stroke-width": 1.5,
+            "circle-stroke-color": badge.value === "up" ? "#ffffff" : "#6b6b6b",
+            "circle-translate": badge.translate
+          }
+        });
+
+        this.map.addLayer({
+          id: "user-features-rating-" + badge.value + "-count",
+          type: "symbol",
+          source: "user-features-points",
+          filter: filter,
+          layout: {
+            "text-field": ["case", [">", count, App.PinRating.BADGE_MAX], App.PinRating.BADGE_MAX + "+", ["to-string", count]],
+            "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
+            "text-size": 9,
+            "text-allow-overlap": true,
+            "text-ignore-placement": true
+          },
+          paint: { "text-color": badge.text, "text-translate": badge.translate }
+        });
+      });
+
+      document.addEventListener("pin-rating:changed", (event) => {
+        const source = this.map.getSource("user-features-points");
+        const feature = pointFeatures.features.find(function(candidate) {
+          return candidate.properties &&
+            candidate.properties.resource_type === "projekt_point_of_interest_pin" &&
+            candidate.properties.id === event.detail.id;
+        });
+
+        if (!source || !feature) return;
+
+        feature.properties.rating_up = event.detail.up;
+
+        if (event.detail.down === null || event.detail.down === undefined) {
+          delete feature.properties.rating_down;
+        } else {
+          feature.properties.rating_down = event.detail.down;
+        }
+
+        source.setData(pointFeatures);
+      });
     }
 
     addMasterportalPinsLayers(featureCollection, clusterColor) {
@@ -771,72 +830,87 @@
     }
 
     addMasterportalPinIcons(featureCollection) {
-      const iconIdsByUrl = this.collectMasterportalIconIds(featureCollection);
+      this.loadPinIcons(featureCollection, 'masterportal-pin-icon-', (loadedIconsByUrl) => {
+        this.applyPinIcons('masterportal-pins-points', featureCollection, loadedIconsByUrl);
+        this.addMasterportalPinsIconsLayer();
+      });
+    }
 
+    addUserFeatureImageIcons(featureCollection) {
+      this.loadPinIcons(featureCollection, 'user-feature-icon-', (loadedIconsByUrl) => {
+        this.applyPinIcons('user-features-points', featureCollection, loadedIconsByUrl);
+      });
+    }
+
+    // Mapbox cannot load an SVG as a map image, so every icon goes through an
+    // image element and a canvas. Calls back once all icons have settled,
+    // with the ids of those that loaded.
+    loadPinIcons(featureCollection, iconIdPrefix, onLoaded) {
+      const iconIdsByUrl = this.collectPinIconIds(featureCollection, iconIdPrefix);
       const iconUrls = Object.keys(iconIdsByUrl);
 
       if (iconUrls.length === 0) return;
 
       const loadState = {
-        featureCollection: featureCollection,
         iconIdsByUrl: iconIdsByUrl,
         loadedIconsByUrl: {},
-        pendingLoads: iconUrls.length
+        pendingLoads: iconUrls.length,
+        onLoaded: onLoaded
       };
 
       iconUrls.forEach((iconUrl) => {
-        this.loadMasterportalIconImage(iconUrl, (error, image) => {
-          this.handleMasterportalPinIconLoad(loadState, iconUrl, error, image);
+        this.loadPinIconImage(iconUrl, (error, image) => {
+          this.handlePinIconLoad(loadState, iconUrl, error, image);
         });
       });
     }
 
-    loadMasterportalIconImage(iconUrl, callback) {
+    loadPinIconImage(iconUrl, callback) {
       const image = new Image();
 
       image.crossOrigin = 'anonymous';
       image.onload = function() { callback(null, image); };
-      image.onerror = function() { callback(new Error('Masterportal icon load failed: ' + iconUrl)); };
+      image.onerror = function() { callback(new Error('Pin icon load failed: ' + iconUrl)); };
       image.src = encodeURI(iconUrl);
     }
 
-    collectMasterportalIconIds(featureCollection) {
+    collectPinIconIds(featureCollection, iconIdPrefix) {
       const iconIdsByUrl = {};
 
       featureCollection.features.forEach(function(feature) {
         const iconUrl = feature.properties && feature.properties.feature_icon_url;
 
         if (iconUrl && !iconIdsByUrl[iconUrl]) {
-          iconIdsByUrl[iconUrl] = 'masterportal-pin-icon-' + Object.keys(iconIdsByUrl).length;
+          iconIdsByUrl[iconUrl] = iconIdPrefix + Object.keys(iconIdsByUrl).length;
         }
       });
 
       return iconIdsByUrl;
     }
 
-    handleMasterportalPinIconLoad(loadState, iconUrl, error, image) {
+    handlePinIconLoad(loadState, iconUrl, error, image) {
       if (!error && image) {
         const iconId = loadState.iconIdsByUrl[iconUrl];
 
         try {
           if (!this.map.hasImage(iconId)) {
-            this.map.addImage(iconId, this.rasterizeMasterportalIcon(image), { pixelRatio: 2 });
+            this.map.addImage(iconId, this.rasterizePinIcon(image), { pixelRatio: 2 });
           }
 
           loadState.loadedIconsByUrl[iconUrl] = iconId;
         } catch (rasterizationError) {
-          console.warn('Masterportal icon rasterization failed', iconUrl, rasterizationError);
+          console.warn('Pin icon rasterization failed', iconUrl, rasterizationError);
         }
       }
 
       loadState.pendingLoads -= 1;
 
-      if (loadState.pendingLoads === 0) {
-        this.applyMasterportalPinIcons(loadState.featureCollection, loadState.loadedIconsByUrl);
+      if (loadState.pendingLoads === 0 && Object.keys(loadState.loadedIconsByUrl).length > 0) {
+        loadState.onLoaded(loadState.loadedIconsByUrl);
       }
     }
 
-    rasterizeMasterportalIcon(image) {
+    rasterizePinIcon(image) {
       const size = 72;
       const canvas = document.createElement('canvas');
       canvas.width = size;
@@ -854,10 +928,8 @@
       return context.getImageData(0, 0, size, size);
     }
 
-    applyMasterportalPinIcons(featureCollection, loadedIconsByUrl) {
-      if (Object.keys(loadedIconsByUrl).length === 0) return;
-
-      const source = this.map.getSource('masterportal-pins-points');
+    applyPinIcons(sourceId, featureCollection, loadedIconsByUrl) {
+      const source = this.map.getSource(sourceId);
 
       if (!source) return;
 
@@ -872,7 +944,6 @@
       });
 
       source.setData(featureCollection);
-      this.addMasterportalPinsIconsLayer();
     }
 
     addMasterportalPinsIconsLayer() {
@@ -962,6 +1033,11 @@
       })
         .then(function(data) {
           popup.setHTML(App.MapPopup.generatePopupContent(data, resourceType, properties, hasMasterportalPins));
+
+          App.MapPopupCard.decorateMapboxPopup(popup, App.MapPopup.cardPopupClass(data, resourceType));
+          App.MapPopupCard.labelCloseButton(
+            popup.getElement(), ".mapboxgl-popup-close-button", App.MapPopup.mapLabel("popupCloseLabel")
+          );
         })
         .fail(function() {
           popup.setHTML('<div class="map-popup-status-message error">Failed to load data</div>');
@@ -1028,6 +1104,10 @@
 
       instance.map.on('draw.update', function(e) {
         instance.updateFeaturesInput(instance.featuresInput, instance.editableLayers);
+
+        e.features.forEach(function(feature) {
+          instance.checkFeatureInsideMarkedAreas(feature.id);
+        });
       });
 
       instance.map.addControl(this.draw, 'top-right');
@@ -1038,6 +1118,7 @@
 
         if (added && added.length > 0) {
           instance.editableLayers.push(added[0]);
+          instance.rememberMarkedAreasGeometry(added[0]);
         }
       });
 
@@ -1219,8 +1300,12 @@
           instance.draw.setFeatureProperty(newFeature.id, 'feature_category_name', instance.featureCategoryName);
         }
 
+        let replacedFeature = null;
+
         if (!instance.adminEditor && instance.editableLayers.length >= instance.editableLayersLimit) {
-          instance.draw.delete(instance.editableLayers.pop());
+          const replacedId = instance.editableLayers.pop();
+          replacedFeature = instance.draw.get(replacedId);
+          instance.draw.delete(replacedId);
         }
 
         setTimeout(() => {
@@ -1230,6 +1315,7 @@
         instance.editableLayers.push(newFeature.id);
         instance.updateFeaturesInput(instance.featuresInput, instance.editableLayers);
         instance.zoomInput.value = instance.map.getZoom();
+        instance.checkFeatureInsideMarkedAreas(newFeature.id, replacedFeature);
       });
 
       this.map.on('draw.delete', function(e) {
@@ -1261,6 +1347,107 @@
       };
 
       featuresInput.value = JSON.stringify(featureCollection);
+    }
+
+    checkFeatureInsideMarkedAreas(id, replacedFeature) {
+      if (!this.markedAreasCheckUrl) return;
+
+      const feature = this.draw.get(id);
+      if (!feature) return;
+
+      const instance = this;
+      const checkId = (this.markedAreasCheckIds[id] || 0) + 1;
+
+      this.markedAreasCheckIds[id] = checkId;
+
+      if (replacedFeature) {
+        this.markedAreasReplacedFeatures[id] = replacedFeature;
+      }
+
+      this.setMarkedAreasMessage("");
+
+      this.requestMarkedAreasCheck(feature).then(function(inside) {
+        if (instance.markedAreasCheckIds[id] !== checkId) return;
+        if (instance.editableLayers.indexOf(id) === -1 || !instance.draw.get(id)) return;
+
+        if (inside) {
+          instance.markedAreasAcceptedGeometries[id] = feature.geometry;
+          delete instance.markedAreasReplacedFeatures[id];
+          instance.setMarkedAreasMessage("");
+        } else {
+          instance.rejectMarkedAreasFeature(id);
+          instance.updateFeaturesInput(instance.featuresInput, instance.editableLayers);
+          instance.setMarkedAreasMessage(instance.markedAreasOutsideText);
+        }
+      }, function() {});
+    }
+
+    requestMarkedAreasCheck(feature) {
+      const token = document.querySelector("meta[name=csrf-token]");
+      const featureCollection = {
+        type: 'FeatureCollection',
+        features: [feature]
+      };
+
+      return fetch(this.markedAreasCheckUrl, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "X-CSRF-Token": token ? token.getAttribute("content") : ""
+        },
+        body: JSON.stringify({ features: JSON.stringify(featureCollection) })
+      }).then(function(response) {
+        if (!response.ok) throw new Error(response.statusText);
+
+        return response.json();
+      }).then(function(body) {
+        return body.inside !== false;
+      });
+    }
+
+    rejectMarkedAreasFeature(id) {
+      const acceptedGeometry = this.markedAreasAcceptedGeometries[id];
+
+      if (acceptedGeometry) {
+        const feature = this.draw.get(id);
+        feature.geometry = acceptedGeometry;
+        this.draw.add(feature);
+        return;
+      }
+
+      const index = this.editableLayers.indexOf(id);
+      const replacedFeature = this.markedAreasReplacedFeatures[id];
+
+      this.draw.delete(id);
+      delete this.markedAreasReplacedFeatures[id];
+
+      if (replacedFeature && this.markedAreasAcceptedGeometries[replacedFeature.id]) {
+        replacedFeature.geometry = this.markedAreasAcceptedGeometries[replacedFeature.id];
+        this.draw.add(replacedFeature);
+        this.editableLayers.splice(index, 1, replacedFeature.id);
+      } else {
+        this.editableLayers.splice(index, 1);
+      }
+    }
+
+    rememberMarkedAreasGeometry(id) {
+      if (!this.markedAreasCheckUrl) return;
+
+      const feature = this.draw.get(id);
+
+      if (feature) {
+        this.markedAreasAcceptedGeometries[id] = feature.geometry;
+      }
+    }
+
+    setMarkedAreasMessage(text) {
+      const message = this.markedAreasStatus && this.markedAreasStatus.querySelector(".form-error");
+      if (!message) return;
+
+      message.textContent = text || "";
+      message.classList.toggle("is-visible", !!text);
     }
 
     toggleControlVisibility() {
@@ -1305,13 +1492,17 @@
       });
     }
 
+    // A marker placed on the map is the same round dot as everywhere else.
+    dotMarker() {
+      return new mapboxgl.Marker({ element: App.Utils.markerElement(App.Utils.getBrandColor()), anchor: "center" });
+    }
+
     moveOrPlaceMarker(lat, lng) {
       if (this.currentMarker) {
         this.currentMarker.remove();
       }
 
-      this.currentMarker = new mapboxgl.Marker({ color: App.Utils.getBrandColor() })
-      this.currentMarker.setLngLat([lng, lat]).addTo(this.map);
+      this.currentMarker = this.dotMarker().setLngLat([lng, lat]).addTo(this.map);
 
       this.latitudeInput.value = lat.toFixed(6);
       this.longitudeInput.value = lng.toFixed(6);
@@ -1515,7 +1706,7 @@
       this.mapboxMapInstance = mapboxMapInstance;
       this.mapContainer = mapboxMapInstance.element;
       this.active = false;
-      this.mapboxMapInstance.currentMarker = new mapboxgl.Marker({ color: App.Utils.getBrandColor() })
+      this.mapboxMapInstance.currentMarker = this.mapboxMapInstance.dotMarker()
         .setLngLat([this.mapboxMapInstance.mapCenterLongitude, this.mapboxMapInstance.mapCenterLatitude])
         .addTo(this.mapboxMapInstance.map);
     }

@@ -3,16 +3,15 @@
 class Api::IdeaCategoriesController < Api::BaseController
   include Translatable
 
+  TRANSLATED_ATTRIBUTES = %w[name].freeze
+
   before_action :find_idea_category, only: [:show, :update, :destroy]
 
   def index
     check_read_access!
-    categories = Idea::Category
-      .includes(:ideas)
-      .page(params[:page])
-      .per(params[:per_page] || DEFAULT_PER_PAGE)
+    categories = paginate(Idea::Category.includes(:translations, default_idea_officer: :user))
 
-    serialized_categories = IdeaCategorySerializer.serialize_collection(categories)
+    serialized_categories = IdeaCategorySerializer.serialize_collection(categories, client: current_client)
 
     render json: {
       data: { idea_categories: serialized_categories },
@@ -22,7 +21,7 @@ class Api::IdeaCategoriesController < Api::BaseController
 
   def show
     check_read_access!
-    serialized_category = IdeaCategorySerializer.new(@idea_category).serialize
+    serialized_category = IdeaCategorySerializer.new(@idea_category, client: current_client).serialize
 
     render json: { data: { idea_category: serialized_category } }
   end
@@ -30,26 +29,28 @@ class Api::IdeaCategoriesController < Api::BaseController
   def create
     check_admin_access!
     category = Idea::Category.new(idea_category_params)
+    translations = assign_requested_translations(category, :idea_category, TRANSLATED_ATTRIBUTES)
 
-    if category.save
-      serialized_category = IdeaCategorySerializer.new(category).serialize
+    if save_with_translations(category, translations)
+      serialized_category = IdeaCategorySerializer.new(category, client: current_client).serialize
 
       render json: { data: { idea_category: serialized_category } }, status: 201
     else
-      render json: { error: { messages: category.errors.full_messages } }, status: 422
+      render_translated_record_errors(category)
     end
   end
 
   def update
     check_admin_access!
     @idea_category.assign_attributes(idea_category_params)
+    translations = assign_requested_translations(@idea_category, :idea_category, TRANSLATED_ATTRIBUTES)
 
-    if @idea_category.save
-      serialized_category = IdeaCategorySerializer.new(@idea_category).serialize
+    if save_with_translations(@idea_category, translations)
+      serialized_category = IdeaCategorySerializer.new(@idea_category, client: current_client).serialize
 
       render json: { data: { idea_category: serialized_category } }
     else
-      render json: { error: { messages: @idea_category.errors.full_messages } }, status: 422
+      render_translated_record_errors(@idea_category)
     end
   end
 
@@ -71,20 +72,14 @@ class Api::IdeaCategoriesController < Api::BaseController
   def idea_category_params
     params.require(:idea_category).permit(
       :name,
-      :idea_officer_id
+      :idea_officer_id,
+      :color,
+      :icon,
+      :given_order
     )
   end
 
   def find_idea_category
     @idea_category = Idea::Category.find(params[:id])
-  end
-
-  def pagination_meta(collection)
-    {
-      current_page: collection.current_page,
-      total_pages: collection.total_pages,
-      total_count: collection.total_count,
-      per_page: collection.limit_value
-    }
   end
 end

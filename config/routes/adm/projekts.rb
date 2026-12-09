@@ -14,7 +14,6 @@ namespace :adm do
 
     resource :inspiration, only: [:show], controller: "inspiration"
 
-    resource :instance_import, only: [:new, :create], controller: "instance_imports"
 
     resources :contact_persons, controller: "/adm/section_contact_people",
               only: [:new, :create, :edit, :update, :destroy],
@@ -61,6 +60,7 @@ namespace :adm do
         patch :mitmachbox_survey_state
         post :mitmachbox_create_draft
         post :mitmachbox_publish_draft
+        get :mitmachbox_test_run
         get :mitmachbox_deployments
         get :mitmachbox_results
         get :mitmachbox_results_export
@@ -104,6 +104,7 @@ namespace :adm do
 
         # Users & permissions
         get :ai_user_flow
+        get :whatsapp
         post :create_user_resource_criterion
         patch :update_user_resource_criterion
         delete :destroy_user_resource_criterion
@@ -115,6 +116,8 @@ namespace :adm do
         # AI
         get :ai_settings
         patch :update_ai_settings
+        post :recheck_similar_contributions
+        get :similar_contributions_recheck_status
 
         # Dynamic resources (from resources_name)
         get :projekt_notifications
@@ -138,6 +141,7 @@ namespace :adm do
         post :send_notifications, on: :collection
       end
       resources :projekt_point_of_interest_categories, except: %i[index show]
+      resources :projekt_point_of_interest_pins, only: %i[new create edit update]
       resources :milestones, controller: "milestones/phases", except: %i[index show]
       resources :progress_bars, controller: "progress_bars/phases", except: %i[index show]
       resources :legislation_draft_versions, except: %i[index show] do
@@ -149,6 +153,9 @@ namespace :adm do
         end
       end
       resources :mitmachbox_questions, only: %i[new create edit update destroy] do
+        collection do
+          patch :reorder
+        end
         member do
           patch :move_up
           patch :move_down
@@ -187,6 +194,9 @@ namespace :adm do
       end
       resources :proposals, only: [:show] do
         member do
+          get :similar_contributions
+          delete :exclude_similar_contribution
+          delete :cover_video, action: :destroy_cover_video
           patch :toggle_admin_accepted
           patch :update_official_answer
           put :hide
@@ -208,6 +218,7 @@ namespace :adm do
         member do
           put :calculate_winners
           put :recalculate_winners
+          put :resolve_tie
         end
       end
       resources :poll_question_imports, only: %i[index new create show destroy] do
@@ -229,6 +240,8 @@ namespace :adm do
         resources :milestones, controller: "milestones/budget_investments", except: %i[index show]
         resources :progress_bars, controller: "progress_bars/budget_investments", except: %i[index show]
         member do
+          get :similar_contributions
+          delete :exclude_similar_contribution
           get :administer
           get :people
           patch :frame_update
@@ -249,12 +262,26 @@ namespace :adm do
       end
     end
 
-    resources :imports, only: [:index, :new, :create, :show, :destroy],
-              controller: "imports/from_files",
+    # One screen per source, all of them creating the same ProjektImport. Declared
+    # before the collection so /imports/from_file/new is never read as an id.
+    scope :imports, module: :imports, as: :imports,
+          defaults: { adm_section: "projekts" } do
+      resource :from_file, only: [:new, :create], controller: "from_files"
+      resource :from_url, only: [:new, :create], controller: "from_urls"
+      resource :from_consul_projekt, only: [:new, :create], controller: "from_consul_projekts"
+      resources :prompts, controller: "prompts"
+      resource :guidelines, only: [:update], controller: "guidelines"
+    end
+
+    resources :imports, only: [:index, :show, :destroy],
               defaults: { adm_section: "projekts" } do
       member do
         get :status
+        get :source_text
         post :reset
+        # "retry" is a Ruby keyword, so the action it routes to cannot share
+        # its name.
+        post :retry, action: :retry_import
       end
 
       resource :chat, only: [:show], controller: "imports/chats" do
@@ -265,7 +292,15 @@ namespace :adm do
         post :extract
         post :execute
         post :title_image
+        post :apply_proposal
+        post :discard_proposal
       end
+
+      resource :review, only: [:show, :update], controller: "imports/reviews" do
+        post :execute
+      end
+
+      resource :warnings, only: [:show], controller: "imports/warnings"
     end
 
     resources :projekts, only: [:new, :create, :update, :destroy], path: "" do
@@ -298,6 +333,8 @@ namespace :adm do
       get :copy_status, on: :member
       patch :toggle_activated, on: :member
       post :notify_reviewers, on: :member
+      post :whatsapp_broadcast, on: :member
+      get :whatsapp, on: :member
       patch :toggle_hide_content_background, on: :member
       patch :update_color, on: :member
       patch :update_taxonomy, on: :member
@@ -305,6 +342,7 @@ namespace :adm do
       patch :update_default_phase, on: :member
       patch :update_image, on: :member
       patch :update_image_ai_generated, on: :member
+      patch :update_image_credits, on: :member
       delete :delete_image, on: :member
       post :generate_image, on: :member
       get :generate_image_status, on: :member

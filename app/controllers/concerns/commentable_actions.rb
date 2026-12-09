@@ -2,7 +2,6 @@ module CommentableActions
   extend ActiveSupport::Concern
   include Polymorphic
   include Search
-  include RemotelyTranslatable
 
   def index
     @resources = resource_model.all
@@ -17,13 +16,13 @@ module CommentableActions
 
     index_customization
 
+    return if performed?
+
     @tag_cloud = tag_cloud
 
     if params[:controller].include?("admin/")
       set_resources_instance
     end
-
-    @remote_translations = detect_remote_translations(@resources, featured_proposals)
   end
 
   def show
@@ -31,7 +30,6 @@ module CommentableActions
     @comment_tree = CommentTree.new(@commentable, params[:page], @current_order)
     set_comment_flags(@comment_tree.comments)
     set_resource_instance
-    @remote_translations = detect_remote_translations([@resource], @comment_tree.comments)
   end
 
   def new
@@ -61,7 +59,6 @@ module CommentableActions
     @resource.author = current_user
 
     if @resource.save
-      track_event
       redirect_path = url_for(controller: controller_name, action: :show, id: @resource.id)
       redirect_to redirect_path, notice: t("flash.actions.create.#{resource_name.underscore}")
     else
@@ -90,10 +87,6 @@ module CommentableActions
   end
 
   private
-
-    def track_event
-      ahoy.track "#{resource_name}_created".to_sym, "#{resource_name}_id": resource.id
-    end
 
     def tag_cloud
       TagCloud.new(resource_model, params[:tags])

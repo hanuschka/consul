@@ -1,5 +1,6 @@
 import BaseAdapter from "./base_adapter"
-import { getBrandColor, hexToRgba, MapPopup, numberOrDefault } from "./map_utils"
+import { loadMapbox } from "../map_vendor_assets"
+import { dotMarkerElement, getBrandColor, hexToRgba, MapPopup, numberOrDefault } from "./map_utils"
 
 /**
  * Mapbox GL JS Adapter
@@ -8,10 +9,6 @@ import { getBrandColor, hexToRgba, MapPopup, numberOrDefault } from "./map_utils
  * Scripts are loaded asynchronously on first use.
  */
 export default class MapboxAdapter extends BaseAdapter {
-  static scriptsLoaded = false
-  static scriptsLoading = false
-  static loadQueue = []
-
   // ===========================================================================
   // 1. INITIALIZATION & CONFIGURATION
   // ===========================================================================
@@ -64,60 +61,7 @@ export default class MapboxAdapter extends BaseAdapter {
    * Load Mapbox GL and all plugins asynchronously
    */
   loadScripts() {
-    return new Promise((resolve) => {
-      if (MapboxAdapter.scriptsLoaded) {
-        resolve()
-        return
-      }
-
-      MapboxAdapter.loadQueue.push(resolve)
-
-      if (MapboxAdapter.scriptsLoading) return
-
-      MapboxAdapter.scriptsLoading = true
-
-      const cssUrls = [
-        "https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.css",
-        "https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-draw/v1.5.0/mapbox-gl-draw.css",
-        "https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.3/mapbox-gl-geocoder.css"
-      ]
-
-      cssUrls.forEach(url => {
-        if (!document.querySelector(`link[href="${url}"]`)) {
-          const link = document.createElement("link")
-          link.rel = "stylesheet"
-          link.href = url
-          document.head.appendChild(link)
-        }
-      })
-
-      const jsUrls = [
-        "https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.js",
-        "https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-draw/v1.5.0/mapbox-gl-draw.js",
-        "https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.3/mapbox-gl-geocoder.min.js"
-      ]
-
-      const loadNext = (index) => {
-        if (index >= jsUrls.length) {
-          MapboxAdapter.scriptsLoaded = true
-          MapboxAdapter.loadQueue.forEach(cb => cb())
-          MapboxAdapter.loadQueue = []
-          return
-        }
-
-        const script = document.createElement("script")
-        script.src = jsUrls[index]
-        script.async = false
-        script.onload = () => loadNext(index + 1)
-        script.onerror = () => {
-          console.error(`Failed to load: ${jsUrls[index]}`)
-          loadNext(index + 1)
-        }
-        document.head.appendChild(script)
-      }
-
-      loadNext(0)
-    })
+    return loadMapbox()
   }
 
   // ===========================================================================
@@ -688,7 +632,7 @@ export default class MapboxAdapter extends BaseAdapter {
       paint: { "text-color": "#ffffff" }
     })
 
-    // Individual points as DOM markers (pin-shaped, matching Leaflet style)
+    // Individual points as DOM markers (round dots, matching Leaflet style)
     this.readOnlyMarkers = {}
     this.readOnlyMarkersOnScreen = {}
 
@@ -706,15 +650,7 @@ export default class MapboxAdapter extends BaseAdapter {
 
         let marker = this.readOnlyMarkers[id]
         if (!marker) {
-          const color = this.adminEditor ? "#ff0000" :
-            feature.properties?.feature_color || feature.properties?.color || this.defaultFeatureColor
-          const iconName = feature.properties?.feature_icon_name || "circle"
-
-          const el = document.createElement("div")
-          el.className = "map-marker"
-          el.innerHTML = `<div class="map-icon icon-${iconName}" style="background-color: ${color}"></div>`
-
-          marker = new mapboxgl.Marker({ element: el, anchor: "bottom" })
+          marker = new mapboxgl.Marker({ element: this.readOnlyMarkerElement(feature), anchor: "center" })
             .setLngLat(coords)
           this.readOnlyMarkers[id] = marker
         }
@@ -793,6 +729,31 @@ export default class MapboxAdapter extends BaseAdapter {
     })
   }
 
+  // A category with an uploaded icon shows that icon instead of the dot.
+  readOnlyMarkerElement(feature) {
+    const properties = feature.properties || {}
+
+    if (properties.feature_icon_url && !this.adminEditor) {
+      const image = document.createElement("img")
+      image.src = properties.feature_icon_url
+      image.alt = ""
+      image.width = 36
+      image.height = 36
+
+      return image
+    }
+
+    const color = MapPopup.cssColor(this.adminEditor ? "#ff0000" :
+      properties.feature_color || properties.color || this.defaultFeatureColor) || getBrandColor()
+    const iconName = MapPopup.iconName(properties.feature_icon_name)
+
+    const element = document.createElement("div")
+    element.className = "map-marker"
+    element.innerHTML = `<div class="map-icon icon-${iconName}" style="background-color: ${color}"></div>`
+
+    return element
+  }
+
   addAdminFeatures(features) {
     if (!features || Object.keys(features).length === 0) return
 
@@ -802,7 +763,7 @@ export default class MapboxAdapter extends BaseAdapter {
       if (!this.map.getSource("admin-features")) {
         const formatted = this.formatFeatures(features)
 
-        // Admin point markers as DOM elements (red pins)
+        // Admin point markers as DOM elements (red dots)
         formatted.features
           .filter(f => f.geometry.type === "Point")
           .forEach(feature => {
@@ -811,7 +772,7 @@ export default class MapboxAdapter extends BaseAdapter {
             el.className = "map-marker"
             el.innerHTML = '<div class="map-icon icon-circle" style="background-color: #ff0000"></div>'
 
-            new mapboxgl.Marker({ element: el, anchor: "bottom" })
+            new mapboxgl.Marker({ element: el, anchor: "center" })
               .setLngLat([lng, lat])
               .addTo(this.map)
           })
@@ -891,7 +852,7 @@ export default class MapboxAdapter extends BaseAdapter {
     const mapboxgl = window.mapboxgl
     const color = options.color || this.defaultFeatureColor
 
-    return new mapboxgl.Marker({ color })
+    return new mapboxgl.Marker({ element: dotMarkerElement(color), anchor: "center" })
       .setLngLat([latlng.lng, latlng.lat])
       .addTo(this.map)
   }

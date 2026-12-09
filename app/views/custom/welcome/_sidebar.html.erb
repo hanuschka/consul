@@ -11,7 +11,7 @@
       <% sidebar_card_class = sidebar_card_class.join(" ").presence %>
       <%= render Shared::SidebarCardComponent.new(title: t("custom.welcome.sidebar.information.title"), icon_name: "info-circle", class_name: sidebar_card_class) do |c| %>
         <% if admin_view %>
-          <div class="sidebar-card--admin-empty-hint js-studio-hide-on-preview" role="note">
+          <div class="sidebar-card--admin-empty-hint js-content-block-empty-hint js-studio-hide-on-preview" role="note">
             <i class="fas fa-eye-slash sidebar-card--admin-empty-hint-icon" aria-hidden="true"></i>
             <span><%= t("custom.welcome.sidebar.information.admin_empty_hint") %></span>
           </div>
@@ -126,10 +126,10 @@
   <% if setting["welcomepage.share_buttons"].present? %>
     <%= render Shared::SidebarCardComponent.new(title: t("custom.projekts.page.sidebar.share.title"), icon_name: "share-alt") do |c| %>
       <%= render "shared/social_share",
-        title: Setting["meta_title"],
+        title: setting_text("meta_title"),
         url: root_url,
-        description: Setting["meta_description"].to_s.truncate(200),
-        mobile: Setting["meta_title"]
+        description: setting_text("meta_description").to_s.truncate(200),
+        mobile: setting_text("meta_title")
       %>
     <% end %>
   <% end %>

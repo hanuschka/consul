@@ -45,12 +45,12 @@
           </div>
         <% end %>
         <div class="projekt-event-item-new-body--details">
-          <% if projekt_event.projekt.page.published? %>
+          <% if projekt_event.projekt.visible_for?(current_user) %>
             <div class="projekt-event-item-new-body--details-row">
-              <i class="fa fa-code-branch" aria-label="<%= t('custom.accessibility.events.projekt-aria-label', projekt_name: projekt_event.projekt.name) %>"></i>
+              <i class="fa fa-code-branch" aria-label="<%= t('custom.accessibility.events.projekt-aria-label', projekt_name: projekt_event.projekt.title) %>"></i>
               <span>
                 <%= link_to projekt_event.projekt.page.url, data: { turbolinks: "false"}, aria: { hidden: true }, tabindex: "-1" do %>
-                  <%= projekt_event.projekt.name %>
+                  <%= projekt_event.projekt.title %>
                 <% end %>
               </span>
             </div>
@@ -72,10 +72,10 @@
               <span><%= projekt_event.location %></span>
             </div>
           <% end %>
-          <% if projekt_event.weblink.present? %>
+          <% if weblink_url.present? %>
             <div class="projekt-event-item-new-body--details-row">
               <i class="fa fa-globe"></i>
-              <span><a href="<%= projekt_event.weblink %>"><%= projekt_event.weblink %></a></span>
+              <span><%= link_to weblink_url, weblink_url %></span>
             </div>
           <% end %>
           <%= render "custom/projekt_event_registrations/registration_section", projekt_event: projekt_event %>

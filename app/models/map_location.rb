@@ -1,5 +1,6 @@
 class MapLocation < ApplicationRecord
-  MAP_POPUP_STANDARD_IMAGE_SIZE = [250, 170].freeze
+  # Twice the size the popup card shows the image in, so it stays sharp on dense screens.
+  MAP_POPUP_STANDARD_IMAGE_SIZE = [560, 320].freeze
   RESOURCE_TYPE_MAPPING = {
     Projekt: "projekt",
     ProjektPhase: "projekt_phase",
@@ -11,7 +12,7 @@ class MapLocation < ApplicationRecord
     "RegisteredAddress::District": "district"
   }.freeze
 
-  enum rendering_library: { leaflet: 0, mapbox: 1, virtualcity: 2,
+  enum :rendering_library, { leaflet: 0, mapbox: 1, virtualcity: 2,
                             leaflet_plus_masterportal: 3 }
 
   attr_accessor :skip_masterportal_geocoding
@@ -215,22 +216,9 @@ class MapLocation < ApplicationRecord
     end
 
     def get_approximated_address
-      return unless geocoder_data.present?
+      return if !geocoder_data.is_a?(Hash)
 
-      locality = [
-        geocoder_data["address"]["neighbourhood"],
-        geocoder_data["address"]["suburb"],
-        geocoder_data["address"]["village"],
-        geocoder_data["address"]["town"],
-        geocoder_data["address"]["city"]
-      ].compact.join(", ")
-
-      street_address = [
-        geocoder_data["address"]["road"],
-        geocoder_data["address"]["house_number"]
-      ].compact.join(" ")
-
-      "#{street_address}, #{geocoder_data["address"]["postcode"]} #{locality}"
+      ::Geocoding::ApproximateAddress.call(geocoder_data["address"])
     end
 
     def get_feature_color(category: nil, sentiment: nil)

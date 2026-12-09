@@ -9,7 +9,7 @@
   <div class="file-upload-manager-dialog--content">
     <div class="file-upload-manager-dialog--header">
       <h3 class="file-upload-manager-dialog--title">
-        <%= mode_config[:title_text] %>
+        <%= title_text %>
       </h3>
       <button class="close-button round-icon-button js-file-upload-manager-dialog-close" data-close="" aria-label="Close Accessible Modal" type="button">
         <i class="fa fa-xmark">
@@ -62,10 +62,18 @@
         <% end %>
         <button type="button" class="studio-edit-button -green file-upload-manager-dialog--upload-button js-file-upload-manager-upload">
           <i class="fa fa-upload"></i>
-          <%= mode_config[:upload_text] %>
+          <%= upload_text %>
         </button>
       </div>
     </div>
+
+    <p
+      class="file-upload-manager-dialog--list-error js-file-upload-manager-list-error"
+      role="alert"
+      hidden
+    >
+      <%= t("custom.studio.file_manager.list_load_failed") %>
+    </p>
 
     <!-- Main content area -->
     <div class="file-upload-manager-dialog--body js-file-upload-manager-dialog--body">
@@ -82,7 +90,14 @@
 
     <!-- Template for temporary uploading images -->
     <template class="js-file-upload-manager-uploading-template">
-      <div class="file-upload-manager-dialog--item -uploading" data-id="">
+      <div
+        class="file-upload-manager-dialog--item -uploading"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+        data-id=""
+        data-previewable="true"
+      >
         <div class="file-upload-manager-dialog--item-thumb">
           <div class="file-upload-manager-dialog--item-uploading">
             <div class="file-upload-manager-dialog--item-thumb-overlay-backdrop"></div>
@@ -103,6 +118,12 @@
         </div>
       </div>
     </template>
+
+    <% if type == "picture" %>
+      <template class="js-file-upload-manager-placeholder-template">
+        <%= render "file_manager/images/thumbnail_placeholder" %>
+      </template>
+    <% end %>
 
     <div class="file-upload-manager-dialog--footer">
       <button type="button" class="studio-edit-button -green image-upload-gallery--select-image-btn js-file-upload-manager-select">
@@ -176,4 +197,11 @@
 
 <% if type == "picture" %>
   <%= render Shared::ImageCropperModalComponent.new %>
+
+  <template class="js-image-load-failed-toast">
+    <%= render(
+      "layouts/toast_stack",
+      messages: { "alert" => t("custom.studio.upload_image.load_failed") }
+    ) %>
+  </template>
 <% end %>

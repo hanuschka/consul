@@ -6,7 +6,7 @@ module Abilities
       merge Abilities::Everyone.new(user)
 
       can [:read, :update, :refresh_activities,
-           :update_username, :edit_details, :update_details], User, id: user.id
+           :update_username, :edit_details, :update_details, :disconnect_identity], User, id: user.id
 
       can :read, Debate
       can :update, Debate do |debate|
@@ -145,7 +145,11 @@ module Abilities
         # can :create, DirectMessage
         # can :show, DirectMessage, sender_id: user.id
       end
-      can :create, DirectMessage
+
+      if user.may_send_direct_messages?
+        can :create, DirectMessage
+      end
+
       can :show, DirectMessage, sender_id: user.id
 
       can [:create, :show, :edit, :update, :destroy], ProposalNotification, proposal: { author_id: user.id }
@@ -170,8 +174,7 @@ module Abilities
       can deficiency_report_read_actions, DeficiencyReport, author_id: user.id
       can [:create], DeficiencyReport if DeficiencyReport.submissions_open?
       can :destroy, DeficiencyReport do |dr|
-        dr.author_id == user.id &&
-          dr.official_answer.blank?
+        dr.author_id == user.id && !dr.answered?
       end
 
       can :create, Budget::Investment do |investment|
@@ -192,25 +195,25 @@ module Abilities
       can :access, :ckeditor
       can :create, AdminImage
       can [:update, :destroy], AdminImage do |admin_image|
-        admin_image.projekt.present? &&
-          user.has_pm_permission_to?("manage", admin_image.projekt)
+        (admin_image.projekt_id.nil? && admin_image.user_id == user.id) ||
+          (admin_image.projekt.present? &&
+            user.has_pm_permission_to?("manage", admin_image.projekt))
       end
 
-      can :toggle_subscription, ProjektSubscription do |subscription|
-        subscription.user == user
-      end
-
-      can :toggle_subscription, ProjektPhaseSubscription do |subscription|
-        subscription.user == user
-      end
+      can :update, ProjektSubscription, user_id: user.id
 
       can :create, RelatedContent
       can :destroy, RelatedContent do |related_content|
         related_content.author_id == user.id
       end
 
-      can [:create, :update], FormularAnswer do |formular_answer|
+      can :create, FormularAnswer do |formular_answer|
         formular_answer.formular.projekt_phase.permission_problem(user).blank?
+      end
+
+      can :update, FormularAnswer do |formular_answer|
+        formular_answer.submitter_id == user.id &&
+          formular_answer.formular.projekt_phase.permission_problem(user).blank?
       end
 
       can :show, Community do |community|
@@ -234,6 +237,17 @@ module Abilities
       can idea_read_actions, Idea, admin_accepted_at: (Time.zone.at(0)..)
       can idea_read_actions, Idea, author_id: user.id
       can [:create], Idea
+
+      offer_provider_ids = nil
+      provider_ids = -> { offer_provider_ids ||= Offer::Provider.for_user(user).ids }
+
+      can :create, Offer do |offer|
+        provider_ids.call.any? && (offer.provider_id.nil? || provider_ids.call.include?(offer.provider_id))
+      end
+
+      can :update, Offer do |offer|
+        offer.provider_id.present? && provider_ids.call.include?(offer.provider_id)
+      end
       can [:create], ProjektPointOfInterestPin do |pin|
         pin.projekt_phase.permission_problem(user).blank?
       end

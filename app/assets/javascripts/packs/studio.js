@@ -15,13 +15,14 @@
 //
 //= require ace-builds/src-min/ace
 //= require ace-builds/src-noconflict/mode-html
-//= require ace-builds/src-noconflict/worker-html
+//= require ../ace_worker_urls
 //
 // require idiomorph/dist/idiomorph.js
 //
 //= require ../lib/files/filter_serializer
 //= require ../html_editor
 //= require ../custom/lib/Ajax
+//= require ../custom/flash_messages
 //= require ../custom/components/shared/modal
 //= require ../custom/components/shared/image_cropper
 //= require ../custom/components/shared/dropdown_select_menu_component
@@ -30,6 +31,7 @@
 //= require ../studio/Evaluation/base
 //= require ../studio/PreviewMode/base
 //= require ../studio/Projekt/PageBrandColorPicker
+//= require ../studio/StudioColorPicker
 //= require_tree ../studio/utils
 //= require_tree ../studio/templates
 
@@ -45,6 +47,7 @@
 //= require ../studio/ContentBlocks/TemplateSelector
 //= require ../studio/ContentBlocks/Crud
 //= require ../studio/ContentBlocks/MapEmbed
+//= require ../studio/ContentBlocks/AiGenerationPoller
 //= require ../studio/ContentBlocks/EditModes/AiEditMode
 //= require ../studio/ContentBlocks/EditModes/CodeEditMode
 //= require ../studio/ContentBlocks/EditModes/EditModeSwitcher
@@ -52,8 +55,11 @@
 //= require ../studio/ContentBlocks/CopyFeedback
 //= require ../studio/ContentBlocks/Copy
 //= require ../studio/ContentBlocks/EmptyHintToggle
+//= require ../studio/ContentBlocks/Visibility
+//= require ../studio/ContentBlocks/ToolbarViewportClamp
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/EditPopup
+//= require ../studio/ContentBlocks/EditModes/SimpleEditMode/ControlLayer
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/TextFormat
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/HeaderEdit
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/ListEdit
@@ -62,6 +68,9 @@
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/MapEdit
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/MapSourceEdit
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/ImageAltEdit
+//= require ../studio/ContentBlocks/EditModes/SimpleEditMode/IconEdit
+//= require ../studio/ContentBlocks/EditModes/SimpleEditMode/YoutubeEdit
+//= require ../studio/ContentBlocks/EditModes/SimpleEditMode/ProgressBarEdit
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/FileManagerDialog
 //= require ../studio/ContentBlocks/EditModes/CKEditorMode
 //= require ../studio/ContentBlocks/SavedContentBlocks

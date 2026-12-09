@@ -22,11 +22,19 @@ $_list-neutral-bg: #f0f1f3;
 }
 
 .projekt-import-list--header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
 }
 
 // Positioning only — the chips themselves are the shared Kern::FilterChips.
 .projekt-import-list--filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 4px;
 }
 
@@ -181,6 +189,10 @@ $_list-neutral-bg: #f0f1f3;
   border-top-color: var(--kern-color-action-default);
   border-radius: 50%;
   animation: projekt-import-list-spin 0.8s linear infinite;
+}
+
+.projekt-import-list-item--stage {
+  color: var(--kern-color-action-default);
 }
 
 @keyframes projekt-import-list-spin {

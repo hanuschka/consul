@@ -3,11 +3,19 @@ de:
     budget_phase:
       feature:
         general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
           browse_mode_in_phase_footer: Blättern-Modus
           browse_mode_in_phase_footer_description: Aktiviert den Blättern-Modus im Footer-Bereich der Vorschlagsansicht. Nutzer können damit einzeln durch alle Vorschläge navigieren, ohne zur Übersichtsseite zurückkehren zu müssen. Dies verbessert die Nutzererfahrung bei vielen Einträgen. Deaktivieren Sie diese Option, wenn die Übersichtsseite bevorzugt genutzt werden soll.
           browse_mode_in_phase_footer_by_default: Blättern-Modus als Standard
           browse_mode_in_phase_footer_by_default_description: Legt den Blättern-Modus als Standardansicht fest, sodass Nutzer beim Aufruf der Seite direkt in der Einzelansicht starten und durch die Vorschläge blättern können. Ohne diese Einstellung sehen Nutzer zunächst die Listenansicht. Aktivieren Sie diese Option, wenn die sequentielle Darstellung der Vorschläge bevorzugt wird.
+          whatsapp_submissions: "WhatsApp-Bot: Einreichungen erlauben"
+          whatsapp_submissions_description: "Erlaubt Bürger:innen, Beiträge für diese Phase über den WhatsApp-Bot einzureichen. Der Bot bietet die Phase in seinen Auswahllisten an und nimmt Einreichungen dorthin an. Diese Einstellung ist unabhängig von der KI-Einreichung auf der Projektseite. Deaktivieren Sie sie, wenn Beiträge für diese Phase nur über die Website eingereicht werden sollen."
+          similar_contributions_check: Prüfung auf ähnliche Beiträge
+          similar_contributions_check_description: "Prüft neu eingereichte Beiträge dieser Phase auf inhaltlich ähnliche, bereits vorhandene Beiträge und zeigt der Verwaltung bei der Bearbeitung passende Beiträge aus demselben Projekt an. Im Frontend erscheint vor dem Absenden ein Hinweis mit bis zu drei ähnlichen Beiträgen, die stattdessen unterstützt werden können. Aktivieren Sie diese Funktion, um Doppeleinreichungen zu vermeiden und die Bearbeitung durch Verweise auf bereits beantwortete Beiträge zu beschleunigen."
         form:
+          restrict_map_features_to_marked_areas: Markierungen nur in markierten Flächen erlauben
+          restrict_map_features_to_marked_areas_description: "Wenn aktiviert, können Nutzer Pins und Formen nur vollständig innerhalb der Flächen setzen, die im Tab „Karte“ dieser Phase eingezeichnet sind. Markierungen außerhalb werden abgelehnt. Sind dort keine Flächen eingezeichnet, bleibt die Karte unbeschränkt."
           allow_attached_image: Titelbild
           allow_attached_image_description: Ermöglicht es dem Nutzer, beim Erstellen eines Vorschlags ein Titelbild hochzuladen. Dieses Bild wird im Frontend prominent in der Detailansicht und als Vorschaubild in der Listenübersicht angezeigt. Deaktivieren Sie diese Option, wenn keine visuellen Inhalte von Nutzern gewünscht sind oder die Moderation reduziert werden soll.
           labels: Labels
@@ -53,6 +61,8 @@ de:
           show_video_as_link_description: Stellt hinzugefügte Videos nicht als eingebetteten Player, sondern als anklickbaren Link dar. Im Frontend erscheint statt des Video-Players ein Textlink, der zum externen Anbieter führt. Aktivieren Sie diese Option, um die Ladezeit der Seite zu reduzieren oder wenn eingebettete Videos aus datenschutzrechtlichen Gründen vermieden werden sollen.
           hide_ballots_count: Stimmenanzahl ausblenden bei Abstimmung über Vorschläge
           hide_ballots_count_description: Blendet die aktuelle Stimmenanzahl während der laufenden Abstimmungsphase aus, sodass Nutzer die bisherige Stimmverteilung nicht einsehen können. Im Frontend wird der Zähler ausgeblendet. Aktivieren Sie diese Option, um eine Beeinflussung durch sichtbare Ergebnisse zu vermeiden und eine unbeeinflusste Stimmabgabe sicherzustellen.
+          hide_comments_count_order: Sortierung „Meist kommentiert“ ausblenden
+          hide_comments_count_order_description: Entfernt die Sortierung nach Anzahl der Kommentare aus der Auswahl. Im Frontend erscheint die Option nicht mehr, und ein Aufruf über die URL fällt auf die Standardsortierung zurück. Aktivieren Sie diese Option, wenn Beiträge nach Qualität und nicht nach Diskussionsvolumen wahrgenommen werden sollen.
       option:
         resource:
           max_submissions_per_user: Maximale Einreichungen pro Nutzer
@@ -73,12 +83,16 @@ de:
             total_votes: Aktuelles Ranking
             ballot_line_weight: Aktuelle Stimmenverteilung
             newest: Neueste zuerst
-            comments_count: Meist Kommentiert
+            comments_count: Meist kommentiert
     formular_phase:
+      feature:
+        general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
       option:
         general:
           submissions_limit: Maximale Anzahl an Einsendungen pro Nutzer
-          submissions_limit_description: "Begrenzt die Anzahl der Formulareinsendungen, die ein einzelner Nutzer abgeben darf. Im Frontend wird nach Erreichen des Limits der Absende-Button deaktiviert und ein Hinweis angezeigt. Nutzen Sie diesen Wert, um Mehrfacheinsendungen zu verhindern und die Datenqualität zu sichern. Ein Wert von eins stellt sicher, dass jeder Nutzer nur einmal."
+          submissions_limit_description: "Begrenzt die Anzahl der Formulareinsendungen, die ein einzelner Nutzer abgeben darf. Im Frontend wird nach Erreichen des Limits der Absende-Button deaktiviert und ein Hinweis angezeigt. Nutzen Sie diesen Wert, um Mehrfacheinsendungen zu verhindern und die Datenqualität zu sichern. Ein Wert von eins stellt sicher, dass jeder Nutzer nur einmal einsenden kann. 0 oder leer bedeutet unbegrenzt."
           primary_formular_cutoff_date: Ende der 1. Phase
           primary_formular_cutoff_date_description: "Legt das Enddatum der ersten Formularphase fest, ab dem keine neuen Einsendungen mehr möglich sind. Das Formular besteht aus zwei Phasen: In der 1. Phase füllen Nutzer die primären Felder aus. Nach Ablauf dieses Datums beginnt die Follow-up-Phase, in der Nutzer nur noch die ergänzenden Follow-up-Felder zu bestehenden Einsendungen ausfüllen können. Wenn Sie keine Follow-up-Felder planen, lassen Sie dieses Feld einfach leer."
     iframe_phase:
@@ -93,14 +107,26 @@ de:
     question_phase:
       feature:
         general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
           show_questions_list: Aktivieren Sie eine Übersicht aller Fragen
           show_questions_list_description: Zeigt eine Übersichtsseite mit allen Fragen der Kurzumfrage an, auf der Nutzer alle verfügbaren Fragen auf einen Blick sehen und gezielt navigieren können. Im Frontend erscheint eine listenbasierte Darstellung aller Fragen. Aktivieren Sie diese Option bei umfangreicheren Kurzumfragen, damit Nutzer die Gesamtheit der Fragen überblicken können.
     point_of_interest_phase:
       feature:
         general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
           users_can_create_pins: Pins setzen
           users_can_create_pins_description: "Erlaubt es registrierten Nutzern, eigene Pins auf der Karte der Phase zu setzen und damit ortsbezogene Hinweise oder Vorschläge einzureichen. Im Frontend wird ein Erstellen-Button auf der Kartenansicht angezeigt. Deaktivieren Sie diese Option, wenn Pins ausschliesslich von der Verwaltung gesetzt werden sollen und keine Nutzereingaben auf der Karte."
+          users_can_add_pin_short_text: Kurztext zum Pin
+          users_can_add_pin_short_text_description: "Bürger können zu ihrem Pin einen Kurztext schreiben (höchstens 150 Zeichen). Er erscheint im Popup des Pins. Wirkt nur, wenn „Pins setzen“ aktiv ist."
+          pin_ratings: Bürger können Orte bewerten (Daumen hoch / Daumen runter)
+          pin_ratings_description: "Zeigt im Popup jedes Pins Daumen hoch und Daumen runter mit der Anzahl der Bewertungen, am Pin erscheinen die Zahlen als kleine Abzeichen. Wer bewerten darf, richtet sich nach den Teilnahmebedingungen und der Laufzeit der Phase; „Pins setzen“ und die Höchstzahl an Pins spielen keine Rolle."
+          pin_ratings_up_only: Nur Daumen hoch anbieten (Daumen runter ausblenden)
+          pin_ratings_up_only_description: "Bietet nur Daumen hoch an. Bereits abgegebene Daumen runter bleiben gespeichert, werden aber nicht angezeigt und nicht gezählt. Wirkt nur, wenn „Bürger können Orte bewerten“ aktiv ist."
         form:
+          restrict_map_features_to_marked_areas: Markierungen nur in markierten Flächen erlauben
+          restrict_map_features_to_marked_areas_description: "Wenn aktiviert, können Nutzer Pins und Formen nur vollständig innerhalb der Flächen setzen, die im Tab „Karte“ dieser Phase eingezeichnet sind. Markierungen außerhalb werden abgelehnt. Sind dort keine Flächen eingezeichnet, bleibt die Karte unbeschränkt."
           use_masterportal_collections_as_labels: Masterportal-Sammlungen statt Kategorien verwenden
           use_masterportal_collections_as_labels_description: Wenn aktiviert, wählen Nutzer:innen beim Erstellen eines Pins die importierten Masterportal-Sammlungen dieser Phase statt der manuell angelegten Kategorien.
       option:
@@ -132,15 +158,25 @@ de:
     proposal_phase:
       feature:
         general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
           browse_mode_in_phase_footer: Blättern-Modus
           browse_mode_in_phase_footer_description: Aktiviert den Blättern-Modus im Footer-Bereich der Vorschlagsansicht. Nutzer können damit einzeln durch alle Vorschläge navigieren, ohne zur Übersichtsseite zurückkehren zu müssen. Dies verbessert die Nutzererfahrung bei vielen Einträgen. Deaktivieren Sie diese Option, wenn die Übersichtsseite bevorzugt genutzt werden soll.
           browse_mode_in_phase_footer_by_default: Blättern-Modus als Standard
           browse_mode_in_phase_footer_by_default_description: Legt den Blättern-Modus als Standardansicht fest, sodass Nutzer beim Aufruf der Seite direkt in der Einzelansicht starten und durch die Vorschläge blättern können. Ohne diese Einstellung sehen Nutzer zunächst die Listenansicht. Aktivieren Sie diese Option, wenn die sequentielle Darstellung der Vorschläge bevorzugt wird.
           require_admin_acceptance: Adminfreigabe
           require_admin_acceptance_description: "Erfordert eine manuelle Freigabe durch einen Administrator, bevor ein von Nutzern erstellter Vorschlag im Frontend sichtbar wird. Ohne Freigabe bleibt der Vorschlag im Status Entwurf. Aktivieren Sie diese Option bei sensiblen Beteiligungen, um die inhaltliche Qualität sicherzustellen."
+          whatsapp_submissions: "WhatsApp-Bot: Einreichungen erlauben"
+          whatsapp_submissions_description: "Erlaubt Bürger:innen, Beiträge für diese Phase über den WhatsApp-Bot einzureichen. Der Bot bietet die Phase in seinen Auswahllisten an und nimmt Einreichungen dorthin an. Diese Einstellung ist unabhängig von der KI-Einreichung auf der Projektseite. Deaktivieren Sie sie, wenn Beiträge für diese Phase nur über die Website eingereicht werden sollen."
+          similar_contributions_check: Prüfung auf ähnliche Beiträge
+          similar_contributions_check_description: "Prüft neu eingereichte Beiträge dieser Phase auf inhaltlich ähnliche, bereits vorhandene Beiträge und zeigt der Verwaltung bei der Bearbeitung passende Beiträge aus demselben Projekt an. Im Frontend erscheint vor dem Absenden ein Hinweis mit bis zu drei ähnlichen Beiträgen, die stattdessen unterstützt werden können. Aktivieren Sie diese Funktion, um Doppeleinreichungen zu vermeiden und die Bearbeitung durch Verweise auf bereits beantwortete Beiträge zu beschleunigen."
         form:
+          restrict_map_features_to_marked_areas: Markierungen nur in markierten Flächen erlauben
+          restrict_map_features_to_marked_areas_description: "Wenn aktiviert, können Nutzer Pins und Formen nur vollständig innerhalb der Flächen setzen, die im Tab „Karte“ dieser Phase eingezeichnet sind. Markierungen außerhalb werden abgelehnt. Sind dort keine Flächen eingezeichnet, bleibt die Karte unbeschränkt."
           allow_attached_image: Titelbild
           allow_attached_image_description: "Ermöglicht es dem Nutzer, beim Erstellen eines Vorschlags ein Titelbild hochzuladen. Das Bild wird im Frontend prominent in der Detailansicht und als Vorschaubild in der Listenübersicht dargestellt. Deaktivieren Sie diese Option, wenn keine visuellen Inhalte von Nutzern gewünscht sind oder wenn der Moderationsaufwand für Bildprüfungen reduziert werden soll."
+          allow_cover_video: Titelvideo
+          allow_cover_video_description: "Erlaubt Teilnehmenden, beim Erstellen eines Vorschlags ein eigenes Video als Titelvideo hochzuladen, an derselben Stelle wie das Titelbild. Das Video erscheint auf der Vorschlagsseite oben anstelle des Titelbilds. In der Übersicht und im Karten-Popup steht ein Standbild aus dem Video, sofern kein Titelbild vorhanden ist. Aktivieren Sie diese Funktion für Formate, bei denen Bürgerinnen und Bürger eigene Videos statt oder zusätzlich zu Fotos einreichen sollen."
           labels: Labels
           labels_description: "Aktiviert die Label-Funktion für Vorschläge, mit der Administratoren thematische Kategorien oder Schlagwörter vergeben können. Labels werden im Frontend als Icons an den Vorschlägen angezeigt und erleichtern die thematische Filterung. Nutzen Sie diese Funktion, um Projekte mit vielen Vorschlägen besser zu strukturieren."
           use_masterportal_collections_as_labels: Masterportal-Sammlungen statt Labels verwenden
@@ -213,6 +249,9 @@ de:
             random: Zufällig
     voting_phase:
       feature:
+        general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
         resource:
           wizard_mode: Sequentielle Abstimmung
           wizard_mode_description: "Stellt die Abstimmung im Wizard-Modus dar, bei dem die Fragen nacheinander einzeln angezeigt werden. Im Frontend navigiert der Nutzer schrittweise durch die Fragen, anstatt alle auf einer Seite zu sehen. Aktivieren Sie diesen Modus bei umfangreichen Abstimmungen mit vielen Fragen, um die Übersichtlichkeit zu verbessern und die Abbruchrate zu senken."
@@ -234,3 +273,18 @@ de:
           show_comments_description: "Aktiviert die Kommentarfunktion für das Abstimmungsmodul. Im Frontend wird unterhalb der Abstimmung ein Kommentarbereich mit Antwortfunktion angezeigt, in dem Nutzer ihre Meinungen austauschen können. Aktivieren Sie diese Funktion, um den Dialog rund um die Abstimmung zu fördern. Deaktivieren Sie sie bei Abstimmungen, die ohne begleitende."
           show_open_answer_author_name: Name veröffentlichen
           show_open_answer_author_name_description: "Zeigt den Nutzernamen des Verfassers bei offenen Antworten in der Abstimmung an. Im Frontend erscheint der Name neben dem Antworttext. Aktivieren Sie diese Option, wenn Transparenz über die Autorenschaft gewünscht ist. Deaktivieren Sie sie bei sensiblen Themen, um anonyme Antworten zu ermöglichen und eine unbeeinflusste Meinungsäusserung."
+    mitmachbox_phase:
+      feature:
+        general:
+          answer_survey_online: Umfrage zusätzlich online beantwortbar
+          answer_survey_online_description: "Ermöglicht, die Umfrage zusätzlich online auf der Projektseite zu beantworten. Dort erscheint sie als Fragen-Assistent ohne Anmeldung; die Antworten fließen mit denen der Geräte in eine gemeinsame Auswertung."
+    comment_phase:
+      feature:
+        general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."
+    livestream_phase:
+      feature:
+        general:
+          sms_login: Teilnahme per SMS-Code
+          sms_login_description: "Zeigt abgemeldeten Besuchern im Anmeldehinweis dieser Phase den Link „mit SMS-Code teilnehmen“. Sie melden sich mit Mobilfunknummer und SMS-Code an; gibt es zur Nummer kein Konto, wird eines ohne E-Mail-Adresse angelegt. Nur deutsche Nummern, erfordert einen SMS-Anbieter. Ohne Wirkung, wenn die Phase verifizierte Nutzer voraussetzt."

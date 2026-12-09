@@ -49,6 +49,8 @@ de:
     comment:
       admin: Administrator*in
       author: Verfasser*in
+      author_link_title: sagte
+      author_prefix: Kommentar von
       deleted: Dieser Kommentar wurde gelöscht
       moderator: Moderator*in
       projekt_manager: Projektmanager*in
@@ -525,6 +527,7 @@ de:
       supports: Unterstützung
       success: Idealer Fortschritt
       new_action: Neu
+      load_error: Die Grafik konnte nicht geladen werden. Bitte laden Sie die Seite später erneut.
     index:
       title: Edition
       edit_proposal_link: Vorschlag bearbeiten
@@ -720,6 +723,9 @@ de:
     show:
       back: "Zurück zu meiner Aktivität"
   shared:
+    two_click_iframes:
+      explainer_text: "Mit dem Aufruf des Inhaltes erklären Sie sich einverstanden, dass Ihre Daten an Drittanbieter übermittelt werden und dass Sie die Datenschutzerklärung gelesen haben."
+      consent_button: "Akzeptieren"
     edit: "Bearbeiten"
     filter: "Filtern"
     save: "Speichern"
@@ -839,18 +845,6 @@ de:
     youtube: "%{org} YouTube"
     telegram: "%{org} Telegramm"
     instagram: "%{org} Instagram"
-  stats:
-    index:
-      visits: Besuche
-      debates: Diskussionen
-      proposals: Vorschläge
-      comments: Kommentare
-      proposal_votes: Bewertungen der Vorschläge
-      debate_votes: Bewertungen der Diskussionen
-      comment_votes: Bewertungen der Kommentare
-      votes: Gesamtstimmen
-      verified_users: Verifizierte Benutzer*innen
-      unverified_users: Nicht verifizierte Benutzer*innen
   unauthorized:
     default: Sie sind nicht berechtigt, auf diese Seite zuzugreifen.
     manage:
@@ -1017,12 +1011,6 @@ de:
       surveys: Abstimmungen
     poll:
       take_part: Nimm Teil von %{from} bis %{to}
-  remote_translations:
-    text: Der Inhalt dieser Seite ist in Ihrer Sprache nicht verfügbar
-    all_remote_translations_enqueued_text: Nach einer zeitnahen Aktualisierung der Seite können Sie den gesamten Inhalt in Ihrer Sprache sehen.
-    create:
-      enqueue_remote_translation: Übersetzungen wurden korrekt angefordert.
-    button: Seite übersetzen
   tags:
     list:
       filter:

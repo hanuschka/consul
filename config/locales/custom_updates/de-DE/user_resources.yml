@@ -10,11 +10,17 @@ de:
         map_location_instructions: "Wo soll Ihr Beitrag umgesetzt werden? Platzieren Sie einen „Pin“, um andere ins Bild zu setzen."
         map_location_instructions_mandatory: "Bitte setzen Sie einen Eintrag auf die Karte (Pflichtfeld)."
         map_location_instructions_optional: "Bitte setzen Sie einen Eintrag auf die Karte."
+        documents_card_title: "Dokumente hinzufügen"
+        video_card_title: "Video hinzufügen"
+        video_card_hint: "Gibt es Videos, die Ihre Argumentation und Sichtweise stützen? Dann fügen Sie diese über einen Link hinzu."
+        video_url_placeholder: "YouTube oder Vimeo-Link eingeben"
+        on_behalf_of_card_title: "Veröffentlichen für"
       image_upload:
         title_default: Bild hinzufügen (optional)
         bottom_line_default: "Am besten eignet sich ein Bild im Format 490 x 290 Pixel."
         max_image_size: Die maximale Bildgröße beträgt %{size} MB.
         supported_formats: "Dateiformat: %{formats}"
+        formats_connector: oder
         credits_field_placeholder: Hier klicken, um Copyright des Bildes hinzuzufügen
         generating_title: "KI erstellt ein Bild …"
         generating_subtitle: "Das kann bis zu 25 Sekunden dauern. Sie können stattdessen auch ein eigenes Bild hochladen."

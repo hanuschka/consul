@@ -1,0 +1,62 @@
+<!-- BlockID: E03 Timeline - Mini-Karten als Meilensteine mit Datum und Status-Etikett -->
+<!-- Geeignet für: Meilenstein-Übersicht, Projektfortschritt mit Datumsanzeige -->
+<!-- Editor: jeder Meilenstein ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten (geplanten) Meilenstein; Datum, Texte und Etikett danach anpassen. Status über linke Kante, Datumskachel und Etikett: erreicht grün, demnächst Markenfarbe, geplant gestrichelt. -->
+<!-- Umbruch: Karten stehen immer untereinander und nutzen die volle Breite; Datumskachel bleibt links, Titel und Etikett brechen daneben um. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Blocktitel = Theme-H3, Meilensteintitel = Theme-H4, Datum, Etikett und Text 1rem -->
+
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 36px -16px rgba(16,24,40,0.18);">
+
+  <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 6px;">
+    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-flag-checkered" style="font-size: 18px;"></i></span>
+    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Meilensteine des Projekts</h3>
+  </div>
+  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">Was bereits erreicht ist und was als Nächstes ansteht.</p>
+
+  <ol style="display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none;">
+
+    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-left: 4px solid #047857; border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+      <span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 12px; background: #047857; color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700; text-align: center; padding: 6px 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><span style="display: block; font-size: 1rem; line-height: 1.6;">Jan</span><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 400;">2026</span></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 4px;">
+          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Stadtratsbeschluss</h4>
+          <span style="display: inline-block; background: #e7f5ee; border: 1px solid #b7e0c9; border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Erreicht</span>
+        </div>
+        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Freigabe des Beteiligungsbudgets und Beauftragung des Verfahrens durch den Stadtrat.</p>
+      </div>
+    </li>
+
+    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-left: 4px solid #047857; border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+      <span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 12px; background: #047857; color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700; text-align: center; padding: 6px 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><span style="display: block; font-size: 1rem; line-height: 1.6;">Mär</span><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 400;">2026</span></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 4px;">
+          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Plattform-Start</h4>
+          <span style="display: inline-block; background: #e7f5ee; border: 1px solid #b7e0c9; border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Erreicht</span>
+        </div>
+        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Online-Plattform für alle Bürgerinnen und Bürger geöffnet. Erste Einreichungen eingegangen.</p>
+      </div>
+    </li>
+
+    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-left: 4px solid var(--brand-color, #1779ba); border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+      <span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 12px; background: var(--brand-color, #1779ba); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700; text-align: center; padding: 6px 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><span style="display: block; font-size: 1rem; line-height: 1.6;">Aug</span><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 400;">2026</span></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 4px;">
+          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Abstimmungsphase startet</h4>
+          <span style="display: inline-block; background: var(--brand-color, #1779ba); border: 1px solid var(--brand-color, #1779ba); border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #ffffff;">Demnächst</span>
+        </div>
+        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Alle Bürgerinnen und Bürger können über die eingereichten Vorschläge abstimmen und Prioritäten setzen.</p>
+      </div>
+    </li>
+
+    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px dashed #c5cfdb; border-left: 4px solid #c5cfdb; border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+      <span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 12px; background: #ffffff; border: 2px dashed #c5cfdb; font-size: 1rem; line-height: 1.6; font-weight: 700; text-align: center; padding: 6px 4px;"><span style="display: block; font-size: 1rem; line-height: 1.6;">Okt</span><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 400;">2026</span></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 4px;">
+          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Ergebnisbericht</h4>
+          <span style="display: inline-block; background: #ffffff; border: 1px dashed #c5cfdb; border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Geplant</span>
+        </div>
+        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Öffentlicher Bericht mit allen Ergebnissen und Empfehlungen für den Stadtrat.</p>
+      </div>
+    </li>
+
+  </ol>
+</div>

@@ -1,13 +1,10 @@
 class Api::MilestoneStatusesController < Api::BaseController
-  before_action :find_milestone, only: [:create], if: -> { params[:milestone_id].present? }
   before_action :find_milestone_status, only: [:show, :update, :destroy]
 
   def index
     check_read_access!
 
-    milestone_statuses = Milestone::Status.all
-      .page(params[:page])
-      .per(params[:per_page] || DEFAULT_PER_PAGE)
+    milestone_statuses = paginate(Milestone::Status.all)
 
     serialized_statuses = MilestoneStatusSerializer.serialize_collection(milestone_statuses)
 
@@ -63,23 +60,10 @@ class Api::MilestoneStatusesController < Api::BaseController
   private
 
   def milestone_status_params
-    params.require(:milestone_status).permit(:name)
-  end
-
-  def find_milestone
-    Milestone.find(params[:milestone_id])
+    params.require(:milestone_status).permit(:name, :description)
   end
 
   def find_milestone_status
     @milestone_status = Milestone::Status.find(params[:id])
-  end
-
-  def pagination_meta(collection)
-    {
-      current_page: collection.current_page,
-      total_pages: collection.total_pages,
-      total_count: collection.total_count,
-      per_page: collection.limit_value
-    }
   end
 end

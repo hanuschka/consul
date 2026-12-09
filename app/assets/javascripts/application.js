@@ -55,8 +55,6 @@
 //= require turbolinks
 //= require turbolinks_anchors
 //= require social-share-button
-//= require initial
-//= require ahoy
 //= require app
 //= require config/map_zoom
 //= require check_all_none
@@ -73,7 +71,6 @@
 //= require annotator
 //= require jquery.amsify.suggestags
 //= require tags
-//= require users
 //= require participation_not_allowed
 //= require advanced_search
 //= require registration_form
@@ -139,6 +136,8 @@
 //= require custom
 //= require_tree ./custom
 //= require lib/files/filter_serializer
+//= require vendor_asset_urls
+//= require maps/mapbox_loader
 //= require_tree ./maps
 
 var initialize_modules = function() {
@@ -151,7 +150,6 @@ var initialize_modules = function() {
   App.Answers.initialize();
   App.Questions.initialize();
   App.Comments.initialize();
-  App.Users.initialize();
   App.ParticipationNotAllowed.initialize();
   App.Tags.initialize();
   App.FoundationExtras.initialize();
@@ -182,6 +180,10 @@ var initialize_modules = function() {
   App.Map.initialize();
   App.PollMapPoints.initialize();
   App.PollMapResults.initialize();
+  App.MunicipalPlansMap.initialize();
+  App.OffersMap.initialize();
+  App.OfferForm.initialize();
+  App.PinShortText.initialize();
   App.Polls.initialize();
   App.Sortable.initialize();
   App.TableSortable.initialize();
@@ -195,7 +197,6 @@ var initialize_modules = function() {
     App.ColumnsSelector.initialize();
   }
   App.AdminBudgetsWizardCreationStep.initialize();
-  App.AdminMachineLearningScripts.initialize();
   App.BudgetEditAssociations.initialize();
   App.BudgetHideMoney.initialize();
   App.Datepicker.initialize();
@@ -245,6 +246,9 @@ var destroy_non_idempotent_modules = function() {
   App.HTMLEditor.destroy();
   App.LegislationAnnotatable.destroy();
   App.Map.destroy();
+  App.MunicipalPlansMap.destroy();
+  App.OffersMap.destroy();
+  App.OfferForm.destroy();
   App.SocialShare.destroy();
   App.StikyHeader.destroy();
   App.PollsCustom.destroy();
@@ -252,6 +256,7 @@ var destroy_non_idempotent_modules = function() {
   App.VoiceAssistantWidget.destroy();
   App.FocusTrap.resetInert();
   App.SharedModal.reset();
+  App.SimilarContributionsCheck.destroy();
 };
 
 

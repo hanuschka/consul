@@ -6,10 +6,22 @@
 
 <td style="<%= css_for_mailer_content %>">
   <h1 style="<%= css_for_mailer_heading %>">
-    Anmeldung zum Newsletter
+    <%= t("custom.newsletters.subscription.title") %>
   </h1>
+
+  <p style="<%= css_for_mailer_text %>">
+    <%= t("mailers.shared.greeting_without_name") %>
+  </p>
 
   <p style="<%= css_for_mailer_text %>">
     <%= t("custom.newsletters.subscription.confirm_subscription_html", link: link_to("LINK", path)) %>
   </p>
+
+  <% unless custom_email_footer_present? %>
+    <p style="<%= css_for_mailer_text %>">
+      <%= t("mailers.shared.sincerely") %>
+      <br>
+      <%= t("mailers.shared.signature") %>
+    </p>
+  <% end %>
 </td>

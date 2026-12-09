@@ -8,6 +8,15 @@
     <% end %>
   </li>
 
+  <% if can?(:create, Offer.new) %>
+    <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+      <%= link_to new_offer_path, class: "flyout-item--link" do %>
+        <%= flyout_item_icon(icon_set: icon_set, material: "add_circle", font_awesome: "fa-plus-circle") %>
+        <%= t("custom.offers.add_offer") %>
+      <% end %>
+    </li>
+  <% end %>
+
   <% admin_links = !local_assigns[:compact] && (
        current_user.administrator? ||
        current_user.projekt_manager? ||
@@ -17,7 +26,9 @@
        current_user.poll_officer? ||
        current_user.officing_manager? ||
        Adm::DeficiencyReports::DeficiencyReportPolicy.new(current_user, nil).index? ||
-       Adm::Ideas::IdeaPolicy.new(current_user, nil).index?
+       Adm::MunicipalPlans::MunicipalPlanPolicy.new(current_user, nil).index? ||
+       Adm::Ideas::IdeaPolicy.new(current_user, nil).index? ||
+       Adm::Offers::OfferPolicy.new(current_user, nil).index?
      ) %>
 
   <% if admin_links %>
@@ -65,7 +76,25 @@
     <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
       <%= link_to adm_deficiency_reports_root_path, class: "flyout-item--link" do %>
         <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["deficiency_reports"]) %>
-        <%= Setting["deficiency_reports.feature_name"].presence || t("custom.layouts.header.deficiency_report_management") %>
+        <%= setting_text("deficiency_reports.feature_name").presence || t("custom.layouts.header.deficiency_report_management") %>
+      <% end %>
+    </li>
+  <% end %>
+
+  <% if Adm::MunicipalPlans::MunicipalPlanPolicy.new(current_user, nil).index? %>
+    <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+      <%= link_to adm_municipal_plans_root_path, class: "flyout-item--link" do %>
+        <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["municipal_plans"]) %>
+        <%= t("adm.municipal_plans.title") %>
+      <% end %>
+    </li>
+  <% end %>
+
+  <% if Adm::Offers::OfferPolicy.new(current_user, nil).index? %>
+    <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+      <%= link_to adm_offers_root_path, class: "flyout-item--link" do %>
+        <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["offers"]) %>
+        <%= t("adm.offers.title") %>
       <% end %>
     </li>
   <% end %>

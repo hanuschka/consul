@@ -7,7 +7,7 @@
   <%= link_to tab_url,
     role: "tab",
     aria: { selected: phase.id == params[:projekt_phase_id] },
-    onclick: "$('#footer-content').addClass('show-loader');",
+    onclick: "var footer = $('#footer-content'); footer.css('min-height', footer.outerHeight()); footer.addClass('show-loader');",
     class: "projekt-footer-phase-link js-remote-link-push-state",
     data: {
       remote: true,
@@ -19,17 +19,22 @@
     </h2>
 
     <div class='tab-info-summary'>
+      <% event_tab_date = phase.tab_date if phase.is_a?(ProjektPhase::EventPhase) %>
       <% if phase.is_a?(ProjektPhase::MilestonePhase) && phase.milestones.any?  %>
         <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.milestones.last.publication_date.to_date) %></span>
       <% elsif phase.is_a?(ProjektPhase::ProjektNotificationPhase) && phase.projekt_notifications.any? %>
         <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_notifications.last.updated_at.to_date) %></span>
-      <% elsif phase.is_a?(ProjektPhase::EventPhase) && phase.projekt_events.sort_by_incoming.any? %>
-        <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_events.sort_by_incoming.first.datetime.to_date) %></span>
+      <% elsif phase.is_a?(ProjektPhase::EventPhase) && event_tab_date.present? %>
+        <% if event_tab_date < Date.current %>
+          <span class="time-icon"><%= t("custom.shared.dates.ends_on", date: l(event_tab_date, format: :long)) %></span>
+        <% else %>
+          <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(event_tab_date) %></span>
+        <% end %>
       <% elsif phase.is_a?(ProjektPhase::LivestreamPhase) && phase.projekt_livestreams.any? %>
         <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_livestreams.order(starts_at: :desc).first.starts_at&.to_date) %></span>
       <% elsif phase.is_a?(ProjektPhase::BudgetPhase) && phase.budget.present? %>
         <span class="time-icon"><%= format_budget_phase_duration(phase.budget.current_phase) %></span>
-      <% elsif phase.start_date.present? && phase.regular? %>
+      <% elsif phase.start_date.present? && (phase.regular? || phase.is_a?(ProjektPhase::MitmachboxPhase)) %>
         <span class="time-icon"><%= format_date_range(phase.start_date, phase.end_date) %></span>
       <% else phase.regular? %>
         <span class="time-icon"><%= t("custom.shared.dates.no_dates") %></span>
@@ -46,22 +51,17 @@
     </div>
   <% end %>
 
-  <% if phase.subscribable? && projekt_feature?(phase.projekt, "sidebar.show_notification_subscription_toggler") %>
-    <div class="phase-subscription">
-      <%= render "custom/projekts/partials/phase_subscription", phase: phase %>
-    </div>
-  <% end %>
   <% if helpers.show_admin_controls_for_projekt?(phase.projekt) %>
     <div class="projekt-phase--actions">
       <div class="projekt-phase--actions-first-block d-flex">
         <%
-          hide_phase_title = "Phase ausblenden"
-          show_phase_title = "Phase einblenden"
+          hide_phase_title = t("custom.studio.toggle_phase_visibility.hide_title")
+          show_phase_title = t("custom.studio.toggle_phase_visibility.show_title")
         %>
         <%= studio_rich_tooltip(
           title: phase.active? ? hide_phase_title : show_phase_title,
-          text: "Steuert die Sichtbarkeit dieser Phase im öffentlichen Footer.",
-          note: "Versteckte Phasen sehen nur Administratoren.",
+          text: t("custom.studio.toggle_phase_visibility.text"),
+          note: t("custom.studio.toggle_phase_visibility.note"),
           delay: 1200
         ) do %>
           <button
@@ -75,13 +75,13 @@
           </button>
         <% end %>
         <%
-          make_default = "Als Standardphase festlegen"
-          unset_default_title = "Standardphase aufheben"
+          make_default = t("custom.studio.toggle_default_phase.make_default_title")
+          unset_default_title = t("custom.studio.toggle_default_phase.unset_default_title")
         %>
         <%= studio_rich_tooltip(
           title: phase == @default_projekt_phase ? unset_default_title : make_default,
-          text: "Diese Phase wird beim Öffnen des Projekts zuerst angezeigt.",
-          note: "Es kann nur eine Standardphase geben.",
+          text: t("custom.studio.toggle_default_phase.text"),
+          note: t("custom.studio.toggle_default_phase.note"),
           delay: 1200
         ) do %>
           <button
@@ -96,8 +96,8 @@
         <% end %>
         <% if show_send_notification_button? %>
           <%= studio_rich_tooltip(
-            title: "Benachrichtigung senden",
-            text: "Informiert die Abonnenten dieser Phase per Benachrichtigung.",
+            title: t("custom.studio.send_notification.title"),
+            text: t("custom.studio.send_notification.text"),
             delay: 1200
           ) do %>
             <button
@@ -112,9 +112,9 @@
           <% end %>
         <% end %>
         <%= studio_rich_tooltip(
-          title: "Phase bearbeiten",
-          text: "Öffnet die Einstellungen dieser Phase.",
-          note: "Wird in einem neuen Tab geöffnet.",
+          title: t("custom.studio.edit_phase.title"),
+          text: t("custom.studio.edit_phase.text"),
+          note: t("custom.studio.edit_phase.note"),
           delay: 1200
         ) do %>
           <%= link_to adm_phase_action_path(phase), class: "studio-icon-button", target: "_blank", tabindex: "-1" do %>
@@ -123,9 +123,9 @@
         <% end %>
 
         <%= studio_rich_tooltip(
-          title: "Phase löschen",
-          text: phase.safe_to_destroy? ? "Entfernt diese Phase dauerhaft." : t('custom.admin.projekt_phases.notice.not_destroyed'),
-          note: phase.safe_to_destroy? ? "Diese Aktion kann nicht rückgängig gemacht werden." : nil,
+          title: t("custom.studio.delete_phase.title"),
+          text: phase.safe_to_destroy? ? t("custom.studio.delete_phase.text") : t('custom.admin.projekt_phases.notice.not_destroyed'),
+          note: phase.safe_to_destroy? ? t("custom.studio.delete_phase.note") : nil,
           delay: 1200
         ) do %>
           <button

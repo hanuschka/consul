@@ -21,16 +21,24 @@
     <% end %>
   </div>
 
-  <% if @proposal.image.present? && ( !@proposal.image.concealed? || params[:controller] == 'admin/proposals' ) %>
+  <% cover_video_state = cover_video_display(@proposal) unless params[:controller] == 'admin/proposals' %>
+
+  <% if @proposal.image.present? && ( !@proposal.image.concealed? || params[:controller] == 'admin/proposals' ) && cover_video_state != :player %>
     <div class="image">
       <%= render_image(@proposal.image, :large, true) %>
+    </div>
+  <% end %>
+
+  <% if cover_video_state.present? %>
+    <div class="cover-video">
+      <%= render CoverVideos::PlayerComponent.new(resource: @proposal) %>
     </div>
   <% end %>
 
   <% if @proposal.image.present? && params[:controller] == 'admin/proposals' %>
     <div class='column'>
       <%= link_to polymorphic_path([@namespace, @projekt_phase, @proposal], action: :toggle_image_concealed), method: :patch, remote: true, class: 'button hollow' do %>
-        <% @proposal.image.concealed ? "Bild einblenden" : "Bild ausblenden" %>
+        <%= @proposal.image.concealed ? t("custom.proposals.info.show_image") : t("custom.proposals.info.hide_image") %>
       <% end %>
       <hr>
     </div>

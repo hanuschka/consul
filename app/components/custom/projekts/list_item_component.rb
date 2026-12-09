@@ -16,7 +16,7 @@ class Projekts::ListItemComponent < ApplicationComponent
       title: projekt.page.title,
       description: strip_tags(projekt.page.subtitle),
       url: projekt_url,
-      url_target: url_target,
+      url_target: link_target,
       title_heading_level: @title_heading_level
     }
   end
@@ -38,7 +38,7 @@ class Projekts::ListItemComponent < ApplicationComponent
   def date_formated
     base_formated_date = helpers.format_date_range(projekt.total_duration_start, projekt.total_duration_end)
 
-    base_formated_date.presence || "Fortlaufendes Projekt"
+    base_formated_date.presence || t("custom.projekts.list_item.ongoing")
   end
 
   def phase_icon_class(phase)
@@ -49,7 +49,7 @@ class Projekts::ListItemComponent < ApplicationComponent
     projekt_option(projekt, "general.external_participation_link").presence || projekt.page.url
   end
 
-  def url_target
+  def link_target
     "_blank" if projekt_option(projekt, "general.external_participation_link").present?
   end
 end

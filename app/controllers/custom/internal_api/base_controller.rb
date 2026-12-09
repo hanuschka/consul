@@ -1,7 +1,6 @@
 class InternalApi::BaseController < ActionController::API
   class UnauthentificatedError < StandardError; end
 
-  include GlobalizeFallbacks
   include AccessDeniedHandler
 
   before_action :find_api_client
@@ -28,6 +27,25 @@ class InternalApi::BaseController < ActionController::API
 
   def current_api_client
     @api_client
+  end
+
+  # Audit rows written during the action name the system user and carry the
+  # internal client in their comment.
+  def audit_changes_as_internal_client(&)
+    Current.api_client = current_api_client
+
+    ::Audit.as_user(User.system, &)
+  ensure
+    Current.api_client = nil
+  end
+
+  def render_setting_errors(errors)
+    render json: {
+      error: {
+        messages: errors.map { |key, messages| "#{key} #{Array(messages).to_sentence}" },
+        details: errors
+      }
+    }, status: :unprocessable_entity
   end
 
    def render_unauthentificated

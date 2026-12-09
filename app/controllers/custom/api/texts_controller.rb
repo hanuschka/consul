@@ -3,17 +3,21 @@ class Api::TextsController < Api::BaseController
 
   def index
     check_read_access!
+
+    if phase_hidden_from_client?(@projekt_phase)
+      raise ForbiddenError, "Access denied"
+    end
+
     legislation_process = @projekt_phase.legislation_process
-    return render json: { data: { texts: [] }, pagination: default_pagination_meta } unless legislation_process
 
-    texts = legislation_process.draft_versions
-      .page(params[:page])
-      .per(params[:per_page] || DEFAULT_PER_PAGE)
+    if legislation_process.blank?
+      return render json: { data: { texts: [] }, pagination: empty_pagination_meta }
+    end
 
-    serialized_texts = texts.map { |text| LegislationProcessSerializer.new(text).serialize }
+    texts = paginate(readable_draft_versions(legislation_process))
 
     render json: {
-      data: { texts: serialized_texts },
+      data: { texts: LegislationDraftVersionSerializer.serialize_collection(texts) },
       pagination: pagination_meta(texts)
     }
   end
@@ -24,21 +28,13 @@ class Api::TextsController < Api::BaseController
     @projekt_phase = ProjektPhase::LegislationPhase.find(params[:projekt_phase_id])
   end
 
-  def pagination_meta(collection)
-    {
-      current_page: collection.current_page,
-      total_pages: collection.total_pages,
-      total_count: collection.total_count,
-      per_page: collection.limit_value
-    }
-  end
+  def readable_draft_versions(legislation_process)
+    draft_versions = legislation_process.draft_versions.includes(:translations)
 
-  def default_pagination_meta
-    {
-      current_page: 1,
-      total_pages: 0,
-      total_count: 0,
-      per_page: params[:per_page] || DEFAULT_PER_PAGE
-    }
+    if current_client.public_data?
+      draft_versions.where(status: "published")
+    else
+      draft_versions
+    end
   end
 end

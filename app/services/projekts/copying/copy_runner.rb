@@ -9,7 +9,13 @@ class Projekts::Copying::CopyRunner < ApplicationService
     @id_map = id_map
   end
 
+  # Each copied block would refresh the copy on its own, rereading every block
+  # copied so far. The refreshes are only recorded while the copy runs, and the
+  # copy is refreshed once at the end. A failed refresh is reported, but the
+  # copy has committed by then and stays a success.
   def call
+    Current.content_block_touched_projekt_ids = Set.new
+
     ActiveRecord::Base.transaction do
       copy_projekt
       copy_phases
@@ -17,17 +23,15 @@ class Projekts::Copying::CopyRunner < ApplicationService
       rewire_references
     end
 
-    ServiceResult.success(projekt: copy)
+    refresh_copy
+
+    ServiceResult.success(projekt: copy, skipped_blobs: record_copier.blob_copier.skipped_blobs)
   rescue StandardError => e
-    Rails.logger.error(
-      "[Projekts::Copying::CopyRunner] failed: #{e.message}\n#{e.backtrace.first(10).join("\n")}"
-    )
+    report_error(e, "failed")
 
-    if defined?(Sentry)
-      Sentry.capture_exception(e, extra: { copy_projekt_id: copy.id })
-    end
-
-    ServiceResult.failure(error: e.message)
+    ServiceResult.failure(error: e.message, error_details: { class: e.class.name })
+  ensure
+    Current.content_block_touched_projekt_ids = nil
   end
 
   private
@@ -55,6 +59,27 @@ class Projekts::Copying::CopyRunner < ApplicationService
         bundle: bundle, copy: copy,
         record_copier: record_copier
       )
+    end
+
+    def refresh_copy
+      if Current.content_block_touched_projekt_ids.include?(copy.id)
+        copy.touch(:content_updated_at)
+      end
+
+      copy.reindex_search
+    rescue StandardError => e
+      report_error(e, "refresh failed")
+    end
+
+    def report_error(error, message)
+      Rails.logger.error(
+        "[Projekts::Copying::CopyRunner] #{message}: #{error.message}\n" \
+        "#{Array(error.backtrace).first(10).join("\n")}"
+      )
+
+      if defined?(Sentry)
+        Sentry.capture_exception(error, extra: { copy_projekt_id: copy.id })
+      end
     end
 
     def rewire_references

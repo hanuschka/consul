@@ -1,7 +1,7 @@
 @import "custom/1_colors";
 @import "custom/1_variables";
+@import "custom/components/ai_disabled";
 
-@import "cropperjs/dist/cropper";
 
 @import "studio/standalone_base";
 @import "cross_pack/1_colors";
@@ -20,9 +20,15 @@
 @import "studio/add_content_block";
 @import "studio/saved_content_blocks";
 @import "studio/edit_popup";
+@import "studio/content_block_visibility";
 @import "studio/image_controls";
 @import "studio/map_controls";
+@import "studio/youtube_controls";
+@import "studio/progress_bar_controls";
+@import "studio/studio_color_picker";
+@import "studio/content_block_icon_picker";
 @import "studio/link_editing";
+@import "studio/list_editing";
 @import "studio/ai_editing";
 @import "studio/code_editing";
 @import "studio/preview_mode";

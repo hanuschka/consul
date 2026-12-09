@@ -1,37 +1,40 @@
 class Api::ProjektPhasesController < Api::BaseController
   include Translatable
 
+  SERIALIZER_PRELOADS = ProjektPhaseSerializer::PRELOADS
+
   before_action :find_projekt, only: %i[index new create]
   before_action :find_projekt_phase, only: [:show, :update, :destroy, :update_setting, :update_settings]
+  around_action :audit_changes_as_client, only: [:update_setting, :update_settings]
 
   def index
     check_read_access!
-    projekt_phases = @projekt.projekt_phases
-      .includes(
-        :settings,
-        :individual_group_values,
-        :geozone_restrictions
-      )
+    projekt_phases = @projekt.projekt_phases.includes(*SERIALIZER_PRELOADS)
 
     if current_client.public_data?
+      return render_access_denied unless @projekt.visible_for?(nil)
+
       projekt_phases = projekt_phases.frontend_visible.active
     end
+
+    projekt_phases = paginate(projekt_phases.order(:id))
 
     serialized_projekt_phases = ProjektPhaseSerializer.serialize_collection(
       projekt_phases,
       current_api_client: current_client
     )
 
-    render json: { data: { projekt_phases: serialized_projekt_phases } }
+    render json: {
+      data: { projekt_phases: serialized_projekt_phases },
+      pagination: pagination_meta(projekt_phases)
+    }
   end
 
   def show
     check_read_access!
 
-    if current_client.public_data?
-      unless @projekt_phase.frontend_visibility && @projekt_phase.active?
-        return render json: { error: { type: 'forbidden', messages: ['Access denied'] } }, status: 403
-      end
+    if phase_hidden_from_client?(@projekt_phase)
+      return render_access_denied
     end
 
     serialized_projekt_phase = ProjektPhaseSerializer.new(
@@ -45,11 +48,12 @@ class Api::ProjektPhasesController < Api::BaseController
   def create
     check_admin_access!
     phase_class = resolve_phase_class(params.dig(:projekt_phase, :type))
-    projekt_phase = phase_class.new(projekt_phase_params.except(:type))
+    projekt_phase = phase_class.new(projekt_phase_params)
     projekt_phase.projekt = @projekt
+    translations = assign_requested_translations(projekt_phase, :projekt_phase, ProjektPhase.translated_attribute_names)
 
-    if projekt_phase.save
-      serialized_projekt_phase = ProjektPhaseSerializer.new(projekt_phase).serialize
+    if save_with_translations(projekt_phase, translations)
+      serialized_projekt_phase = ProjektPhaseSerializer.new(projekt_phase, current_api_client: current_client).serialize
 
       render json: { data: { projekt_phase: serialized_projekt_phase } }, status: 201
     else
@@ -59,8 +63,11 @@ class Api::ProjektPhasesController < Api::BaseController
 
   def update
     check_admin_access!
-    if @projekt_phase.update(projekt_phase_params)
-      serialized_projekt_phase = ProjektPhaseSerializer.new(@projekt_phase).serialize
+    @projekt_phase.assign_attributes(projekt_phase_params)
+    translations = assign_requested_translations(@projekt_phase, :projekt_phase, ProjektPhase.translated_attribute_names)
+
+    if save_with_translations(@projekt_phase, translations)
+      serialized_projekt_phase = ProjektPhaseSerializer.new(@projekt_phase, current_api_client: current_client).serialize
 
       render json: { data: { projekt_phase: serialized_projekt_phase } }
     else
@@ -79,50 +86,61 @@ class Api::ProjektPhasesController < Api::BaseController
 
   def update_setting
     check_admin_access!
-    name = params.dig(:projekt_phase_setting, :key)
+    key = params.dig(:projekt_phase_setting, :key).to_s
     value = params.dig(:projekt_phase_setting, :value)
 
-    unless name.present?
+    if key.blank?
       return render json: { error: { messages: ["name is required"] } }, status: 422
     end
 
-    setting = @projekt_phase.settings.find_or_initialize_by(key: name)
-    if setting.update(value: value)
-      render json: { data: { projekt_phase_setting: setting.as_json(only: [:id, :key, :value]).merge(key: setting.key) } }
+    configurable_keys = ProjektPhaseSetting::ConfigurableKeys.for_phase(@projekt_phase)
+
+    if !configurable_keys.key?(key)
+      return render json: { error: { messages: ["Setting not found"] } }, status: 404
+    end
+
+    result = ConfigurableKeys::UpdateService.call(
+      changes: { key => value },
+      configurable_keys:,
+      setting_rows: @projekt_phase.settings
+    )
+
+    if result.success?
+      setting = @projekt_phase.settings.find_by!(key:)
+
+      render json: { data: { projekt_phase_setting: setting.as_json(only: [:id, :key, :value]) } }
     else
-      render json: { error: { messages: setting.errors.full_messages } }, status: 422
+      render json: { error: { messages: result.error_details[key] } }, status: 422
     end
   end
 
+  # All or nothing: when one key is unknown or one value has the wrong type,
+  # no setting is written and every problem is listed under errors.
   def update_settings
     check_admin_access!
     settings_hash = params[:settings]
 
-    if settings_hash.blank?
+    if !settings_hash.is_a?(ActionController::Parameters) || settings_hash.blank?
       return render json: { error: { messages: ["settings parameter is required"] } }, status: 422
     end
 
-    updated = []
-    errors = {}
+    result = ConfigurableKeys::UpdateService.call(
+      changes: settings_hash.to_unsafe_h,
+      configurable_keys: ProjektPhaseSetting::ConfigurableKeys.for_phase(@projekt_phase),
+      setting_rows: @projekt_phase.settings
+    )
 
-    settings_hash.each do |key, value|
-      setting = @projekt_phase.settings.find_or_initialize_by(key: key)
-
-      if setting.update(value: value.to_s)
-        updated << key
-      else
-        errors[key] = setting.errors.full_messages
-      end
+    if result.success?
+      render json: { data: { updated: result.data[:values].keys, errors: {} } }
+    else
+      render json: { data: { updated: [], errors: result.error_details } }
     end
-
-    render json: { data: { updated: updated, errors: errors } }
   end
 
   private
 
   def projekt_phase_params
     params.require(:projekt_phase).permit(
-      :type,
       :start_date,
       :end_date,
       :active,
@@ -133,11 +151,14 @@ class Api::ProjektPhasesController < Api::BaseController
       :user_status,
       :lock_on,
       :registered_address_grouping_restriction,
-      *translation_params(ProjektPhase),
+      *ProjektPhase.translated_attribute_names,
+      translation_params(ProjektPhase),
       registered_address_grouping_restrictions: {},
       individual_group_value_ids: [],
       geozone_restriction_ids: [],
-      settings_attributes: [:id, :key, :value, :_destroy],
+      registered_address_district_ids: [],
+      registered_address_street_ids: [],
+      settings_attributes: [:id, :key, :value, :_destroy]
     )
   end
 
@@ -153,18 +174,16 @@ class Api::ProjektPhasesController < Api::BaseController
     end
   end
 
+  def render_access_denied
+    render json: { error: { type: "forbidden", messages: ["Access denied"] }}, status: :forbidden
+  end
+
   def find_projekt
     @projekt = Projekt.find(params[:projekt_id])
   end
 
   def find_projekt_phase
-    @projekt_phase = ProjektPhase
-      .includes(
-        :settings,
-        :individual_group_values,
-        :geozone_restrictions
-      )
-      .find(params[:id])
+    @projekt_phase = ProjektPhase.includes(*SERIALIZER_PRELOADS).find(params[:id])
   end
 end
 

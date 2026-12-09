@@ -3,14 +3,32 @@ en:
     projekts:
       proposals:
         show:
+          section_content: Proposal
+          section_admin: Administration
+          image_label: Image
+          map_label: Location
+          cover_video_label: Cover video
+          cover_video_processing: The video is being processed.
+          cover_video_failed: Processing failed
+          cover_video_destroy: Remove video
+          cover_video_destroy_confirm: Really remove the cover video?
+          author: Submitted by
+          on_behalf_of_label: On behalf of
+          created_at: Created at
+          votes: Votes in favour
+          votes_down: Votes against
+          comments: Comments
           video_url: Video
           view_on_site: View on the website
-          on_behalf_of: on behalf of
+          pdf: Download as PDF
           admin_accepted_status: Approval status
+          admin_accepted_status_hint: Controls whether this proposal is publicly visible on the website.
           accepted: Approved
           not_accepted: Not approved
           official_answer: Official response
           official_answer_hint: Please enter the official response for this proposal.
+        destroy_cover_video:
+          success: The cover video has been removed.
         update_official_answer:
           success: Official response updated successfully.
           official_answer: Official response

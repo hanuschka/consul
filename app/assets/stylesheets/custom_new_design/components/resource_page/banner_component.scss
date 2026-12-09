@@ -41,6 +41,18 @@
         min-height: 170px;
         width: 40%;
       }
+
+      .resource-page-banner--media {
+        width: 40%;
+
+        .resource-page-banner--image {
+          width: 100%;
+        }
+
+        @media(max-width: $small-tablet-viewport-start) {
+          width: 100%;
+        }
+      }
     }
   }
 
@@ -76,6 +88,26 @@
 
     .resource-image {
       max-height: 260px;
+    }
+  }
+
+  .resource-page-banner--media {
+    width: 48%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    .resource-page-banner--image {
+      width: 100%;
+    }
+
+    @media(max-width: $small-tablet-viewport-start) {
+      width: 100%;
+      margin-top: 20px;
+
+      .resource-page-banner--image {
+        margin-top: 0;
+      }
     }
   }
 

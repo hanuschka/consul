@@ -6,11 +6,18 @@ class ProjektPhaseSetting < ApplicationRecord
 
   AI_GATED_KEYS = %w[
     feature.form.voice_assistant
+    feature.general.similar_contributions_check
+  ].freeze
+
+  AI_SETTINGS_TAB_KEYS = %w[
+    feature.form.voice_assistant
   ].freeze
 
   attr_accessor :form_field_disabled, :dependent_setting_ids, :dependent_setting_action
 
   belongs_to :projekt_phase, touch: true
+
+  audited only: :value, on: :update, associated_with: :projekt_phase
 
   validates :projekt_phase_id, :key, presence: true
   validates :key, uniqueness: { scope: :projekt_phase_id }
@@ -45,8 +52,14 @@ class ProjektPhaseSetting < ApplicationRecord
     end
   end
 
+  # Nil rather than "translation missing" when a setting has no label yet: the
+  # WhatsApp assistant reads these to answer a citizen's question about the
+  # phase, and a missing label there has to fall back to the key rather than be
+  # read out as prose.
   def translated_name
-    I18n.t("custom.projekt_phase_settings.#{projekt_phase.resources_name}.#{key}")
+    I18n.t(
+      "custom.projekt_phase_settings.#{projekt_phase.resources_name}.#{key}", default: nil
+    )
   end
 
   class << self
@@ -65,19 +78,24 @@ class ProjektPhaseSetting < ApplicationRecord
         },
 
         "ProjektPhase::ProposalPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.browse_mode_in_phase_footer": "",
           "feature.general.browse_mode_in_phase_footer_by_default": "",
           "feature.general.require_admin_acceptance": "",
           "feature.general.public_kpi_stats": "",
           "feature.general.public_ai_stats": "",
+          "feature.general.similar_contributions_check": "",
+          "feature.general.whatsapp_submissions": "",
           "selectable_setting.general.default_order": "random",
 
           "feature.form.allow_attached_image": "active",
+          "feature.form.allow_cover_video": "",
           "feature.form.labels": "",
           "feature.form.use_masterportal_collections_as_labels": "",
           "feature.form.sentiments": "",
           "feature.form.show_map": "active",
           "feature.form.enable_geoman_controls_in_maps": "active",
+          "feature.form.restrict_map_features_to_marked_areas": "",
           "feature.form.allow_attached_documents": "",
           "feature.form.enable_external_video": "",
           "feature.form.voice_assistant": "",
@@ -107,6 +125,7 @@ class ProjektPhaseSetting < ApplicationRecord
         },
 
         "ProjektPhase::VotingPhase" => {
+          "feature.general.sms_login": "",
           "feature.resource.wizard_mode": "active",
           "feature.resource.show_on_home_page": "active",
           "feature.resource.show_on_index_page": "active",
@@ -122,10 +141,13 @@ class ProjektPhaseSetting < ApplicationRecord
         },
 
         "ProjektPhase::BudgetPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.browse_mode_in_phase_footer": "",
           "feature.general.browse_mode_in_phase_footer_by_default": "",
           "feature.general.public_kpi_stats": "",
           "feature.general.public_ai_stats": "",
+          "feature.general.similar_contributions_check": "",
+          "feature.general.whatsapp_submissions": "",
           "selectable_setting.general.default_order": "random",
 
           "feature.form.allow_attached_image": "active",
@@ -134,6 +156,7 @@ class ProjektPhaseSetting < ApplicationRecord
           "feature.form.sentiments": "",
           "feature.form.show_map": "active",
           "feature.form.enable_geoman_controls_in_maps": "active",
+          "feature.form.restrict_map_features_to_marked_areas": "",
           "feature.form.allow_attached_documents": "",
           "feature.form.enable_external_video": "",
           "feature.form.show_implementation_option_fields": "",
@@ -154,20 +177,24 @@ class ProjektPhaseSetting < ApplicationRecord
           "feature.resource.conditional_voting": "",
           "feature.resource.show_video_as_link": "",
           "feature.resource.hide_ballots_count": "",
+          "feature.resource.hide_comments_count_order": "",
           "option.resource.max_submissions_per_user": "",
           "option.resource.max_supports_per_user": ""
         },
 
         "ProjektPhase::CommentPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.public_kpi_stats": "",
           "feature.general.public_ai_stats": ""
         },
 
         "ProjektPhase::QuestionPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.show_questions_list": ""
         },
 
         "ProjektPhase::LivestreamPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.show_questions_list": ""
         },
 
@@ -186,8 +213,13 @@ class ProjektPhaseSetting < ApplicationRecord
         },
 
         "ProjektPhase::FormularPhase" => {
+          "feature.general.sms_login": "",
           "option.general.primary_formular_cutoff_date": "",
           "option.general.submissions_limit": "1"
+        },
+
+        "ProjektPhase::MitmachboxPhase" => {
+          "feature.general.answer_survey_online": ""
         },
 
         "ProjektPhase::IframePhase" => {
@@ -196,8 +228,13 @@ class ProjektPhaseSetting < ApplicationRecord
           "option.general.iframe_height": "800"
         },
         "ProjektPhase::PointOfInterestPhase" => {
+          "feature.general.sms_login": "",
           "feature.general.users_can_create_pins": "active",
+          "feature.general.users_can_add_pin_short_text": "",
+          "feature.general.pin_ratings": "",
+          "feature.general.pin_ratings_up_only": "",
           "feature.form.use_masterportal_collections_as_labels": "",
+          "feature.form.restrict_map_features_to_marked_areas": "",
           "option.general.max_number_of_pins_per_user": "",
           "option.form.map_features_limit": "1"
         }

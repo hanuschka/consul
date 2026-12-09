@@ -14,11 +14,15 @@ de:
           debate_phase: Diskussionen
           voting_phase: Abstimmungen
       footer_evaluation:
+        section_visibility_toggle_label: Öffentlich
+        section_visibility_toggle_aria_label: "Öffentlich: %{section}"
         section_visibility_toggle_title: "Abschnitt „%{section}“ für Besucher*innen anzeigen oder ausblenden"
         tab_visibility_toggle_label: Öffentlich sichtbar
         tab_visibility_toggle_title: "Tab „%{tab}“ für Besucher*innen anzeigen oder ausblenden"
         tab_visibility_toggle_bulk_hint: Beim Umschalten werden alle Abschnitte dieses Tabs entsprechend ein- oder ausgeblendet.
         tab_hidden_from_public_tooltip: Dieser Tab ist aktuell für Besucher*innen ausgeblendet
+        tab_no_data_title: Noch keine Daten für diesen Tab
+        tab_no_data_description: Sobald Beiträge vorliegen, erscheinen die Abschnitte nach der nächsten Aktualisierung hier.
       stats:
         title: Statistiken
         banner_title: "Auswertung der %{phase_title}"
@@ -79,6 +83,25 @@ de:
         mitmachbox_phase: Vor Ort mitmachen
       mitmachbox_phase:
         public_info: In dieser Phase können Sie vor Ort an einer Umfrage teilnehmen. Die Mitmachboxen finden Sie an den ausgewiesenen Standorten.
+        online_intro: Sie können die Umfrage hier direkt online beantworten oder eine Mitmachbox an einem der ausgewiesenen Standorte nutzen.
+        submit_button: Antwort absenden
+        next_question: Weiter
+        prev_question: Zurück
+        progress: Frage {current} von {total}
+        progress_open: Frage {current}
+        select_answer: Bitte wählen Sie eine Antwort.
+        required: Pflichtfrage
+        multiple_hint: Mehrfachauswahl möglich
+        thank_you: Vielen Dank für Ihre Teilnahme!
+        already_answered: Sie haben an dieser Umfrage bereits teilgenommen. Vielen Dank!
+        closed: Diese Umfrage ist derzeit nicht für die Teilnahme geöffnet.
+        manager_preview:
+          submittable: "Vorschau: Die Umfrage ist für Besucher*innen derzeit nicht geöffnet. Nur Sie (Admins & Manager*innen) sehen sie. Sie können sie trotzdem beantworten — Ihre Antwort fließt in die Ergebnisse ein."
+          not_submittable: "Vorschau: Die Umfrage ist für Besucher*innen derzeit nicht geöffnet. Nur Sie (Admins & Manager*innen) sehen sie. Absenden ist erst möglich, wenn die Umfrage im Reiter „Umfrage“ geöffnet wurde."
+        unavailable: Die Umfrage ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.
+        no_answers: Bitte wählen Sie mindestens eine Antwort aus.
+        missing_required: Bitte beantworten Sie alle Pflichtfragen.
+        submit_failed: Ihre Antwort konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.
       permission_problem:
         new_button_component:
           shared:

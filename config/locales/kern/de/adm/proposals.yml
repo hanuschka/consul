@@ -3,14 +3,32 @@ de:
     projekts:
       proposals:
         show:
+          section_content: Vorschlag
+          section_admin: Verwaltung
+          image_label: Bild
+          map_label: Standort
+          cover_video_label: Titelvideo
+          cover_video_processing: Das Video wird gerade verarbeitet.
+          cover_video_failed: Verarbeitung fehlgeschlagen
+          cover_video_destroy: Video entfernen
+          cover_video_destroy_confirm: Titelvideo wirklich entfernen?
+          author: Eingereicht von
+          on_behalf_of_label: Im Namen von
+          created_at: Erstellt am
+          votes: Zustimmungen
+          votes_down: Ablehnungen
+          comments: Kommentare
           video_url: Video
           view_on_site: Auf der Website anzeigen
-          on_behalf_of: im Namen von
+          pdf: Als PDF herunterladen
           admin_accepted_status: Freigabestatus
+          admin_accepted_status_hint: Legt fest, ob dieser Vorschlag auf der Website öffentlich sichtbar ist.
           accepted: Freigegeben
           not_accepted: Nicht freigegeben
           official_answer: Offizielle Antwort
           official_answer_hint: Bitte geben Sie die offizielle Antwort für diesen Vorschlag ein.
+        destroy_cover_video:
+          success: Das Titelvideo wurde entfernt.
         update_official_answer:
           success: Offizielle Antwort wurde erfolgreich aktualisiert.
           official_answer: Offizielle Antwort

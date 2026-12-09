@@ -71,6 +71,28 @@ en:
       messages:
         too_many_lines: must contain at most %{count} lines
       models:
+        setting:
+          attributes:
+            value:
+              # Every setting stores its value in the same "value" column, so the
+              # attribute name prefixes each message with a word that identifies
+              # nothing. The messages name their own field instead.
+              format: "%{message}"
+              whatsapp_template_name_invalid: >-
+                %{field} must match the template name at 360dialog: lowercase letters,
+                digits and underscores only, no spaces
+              whatsapp_template_language_invalid: >-
+                %{field} must be a language code, e.g. "de" or "de_DE"
+              whatsapp_address_form_invalid: >-
+                %{field} must be "sie" or "du"
+              whatsapp_locale_unavailable: >-
+                %{field} must be a language code the platform offers, e.g. "de" or "en"
+              whatsapp_positive_integer_invalid: >-
+                %{field} must be a whole number greater than zero
+              whatsapp_email_invalid: >-
+                %{field} must be a valid e-mail address, e.g. "citizen-service@city.gov"
+              whatsapp_url_invalid: >-
+                %{field} must be a full link starting with https:// or http://
         deficiency_report:
           attributes:
             map_location:
@@ -87,6 +109,12 @@ en:
           attributes:
             password:
               low_complexity: "must include minimum three of the following four cretiria: uppercase letter lower, case letter, digit, special symbol (e.g. ! or @)"
+            terms_data_protection:
+              format: "%{message}"
+              accepted: The Privacy Policy must be acknowledged
+            confirmation_token:
+              format: "%{message}"
+              invalid: This confirmation link is invalid. Please request a new link below.
         unregistered_newsletter_subscriber:
           attributes:
             email:
@@ -100,7 +128,7 @@ en:
             icon_image:
               invalid_content_type: must be SVG, PNG or JPEG
               too_large: is too large (max 512 KB)
-              unsafe_svg: SVG contains disallowed content
+              invalid_svg: is not a valid SVG file. Export the icon as SVG again.
         projekt_event_registration:
           attributes:
             email:
@@ -114,7 +142,15 @@ en:
             image:
               min_image_width: "Image width must be at least %{required_min_width}px"
               min_image_height: "Image height must be at least %{required_min_height}px"
+        site_customization/content_block:
+          attributes:
+            visible_until:
+              before_visible_from: must not be before the start of the visibility period
     attributes:
+      site_customization/content_block:
+        visible: Visible
+        visible_from: Visible from
+        visible_until: Visible until
       map_location:
         latitude: Latitude
         longitude: Longitude
@@ -165,6 +201,7 @@ en:
         implementation_contribution: How can you contribute?
         user_cost_estimate: Cost estimate
         on_behalf_of: Create investment proposal on behalf of someone
+        feasibility_feasible_with_changes: Meets the criteria with changes
       milestone:
         custom_date: Custom date
       map_layer:
@@ -283,3 +320,12 @@ en:
         icon: Icon
         color: Farbe
         icon_image: Category icon
+  attributes:
+    resource_terms: The General Terms of Use and the Privacy Policy
+    terms_data_protection: The Privacy Policy
+  errors:
+    attributes:
+      resource_terms:
+        accepted: must be confirmed
+      terms_data_protection:
+        accepted: must be acknowledged

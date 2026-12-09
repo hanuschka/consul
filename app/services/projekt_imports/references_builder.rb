@@ -48,14 +48,20 @@ module ProjektImports::ReferencesBuilder
     {}
   end
 
+  # Hidden templates are dropped here rather than in the prompt alone, so the
+  # resolver cannot render one either, even when the chat proposes its id.
   def self.fetch_content_block_templates
-    response = DtApi::Client.new(use_cache: true).content_block_templates.all(section: "general")
-    body = response.parsed_response
-    categories = body.is_a?(Hash) ? Array(body["content_block_templates_by_category"]) : []
+    templates_by_category = ContentBlockTemplates::Catalogue.call(section: "general")
 
-    categories.flat_map { |category| Array(category["templates"]) }
-  rescue StandardError => e
-    Rails.logger.warn("[ProjektImports::ReferencesBuilder] content block templates fetch failed: #{e.message}")
-    []
+    ContentBlockTemplates::Visibility
+      .without_hidden_templates(templates_by_category)
+      .flat_map do |category_data|
+        category = {
+          "category_id" => category_data.dig("category", "id"),
+          "category_name" => category_data.dig("category", "name_en")
+        }
+
+        category_data["templates"].map { |template| template.merge(category) }
+      end
   end
 end

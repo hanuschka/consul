@@ -3,6 +3,7 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
   include MapLocationAttributes
   include ImageAttributes
   include DocumentAttributes
+  include DeficiencyReportAiCategorization
 
   helper_method :assignment_scope_filter?
 
@@ -79,10 +80,15 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
     ))
     authorize @deficiency_report, :create?, policy_class: Adm::DeficiencyReports::DeficiencyReportPolicy
 
+    ai_result = categorize_with_ai(@deficiency_report)
+
     if @deficiency_report.valid? && link_on_behalf_of_account(@deficiency_report) && @deficiency_report.save
       @deficiency_report.assign_default_responsible
-      redirect_to adm_deficiency_reports_deficiency_report_path(@deficiency_report), notice: t("adm.attribute.create.success")
+      DeficiencyReports::SubmissionNotificationService.call(@deficiency_report)
+      redirect_to adm_deficiency_reports_deficiency_report_path(@deficiency_report),
+        notice: create_notice(ai_result)
     else
+      clear_ai_categorization(@deficiency_report) if ai_result
       @deficiency_report.build_image(user: current_user) unless @deficiency_report.image
       @deficiency_report.build_map_location unless @deficiency_report.map_location
       @breadcrumbs = new_breadcrumbs
@@ -251,7 +257,7 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
   end
 
   def audits
-    @deficiency_report = DeficiencyReport.find(params[:id])
+    @deficiency_report = DeficiencyReport.with_hidden.find(params[:id])
     authorize @deficiency_report, :show?, policy_class: Adm::DeficiencyReports::DeficiencyReportPolicy
 
     @breadcrumbs = [
@@ -277,7 +283,7 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
   end
 
   def feedback_form
-    @deficiency_report = DeficiencyReport.find(params[:id])
+    @deficiency_report = DeficiencyReport.with_hidden.find(params[:id])
     authorize @deficiency_report, policy_class: Adm::DeficiencyReports::DeficiencyReportPolicy
 
     @feedback_form = @deficiency_report.feedback_form
@@ -303,13 +309,26 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
     @deficiency_report = DeficiencyReport.find(params[:id])
     authorize @deficiency_report, :update?, policy_class: Adm::DeficiencyReports::DeficiencyReportPolicy
 
-    answer_was = @deficiency_report.official_answer.presence
+    answers_were = [@deficiency_report.official_answer.presence, @deficiency_report.reporter_answer.presence]
+    reporter_answer_was = @deficiency_report.official_answer_for_reporter.presence
     documents = Array(params[:deficiency_report][:official_answer_documents]).reject(&:blank?)
 
-    if @deficiency_report.update(params.require(:deficiency_report).permit(:official_answer))
-      answer_now = @deficiency_report.official_answer.presence
+    answer_params = params.require(:deficiency_report).permit(:official_answer, :reporter_answer, :same_public_answer)
+    same_public_answer = answer_params.delete(:same_public_answer) == "1"
 
-      notify_watchers_about_change(@deficiency_report) if answer_now != answer_was
+    if DeficiencyReport.separate_reporter_answer? && same_public_answer && answer_params.key?(:reporter_answer)
+      answer_params[:official_answer] = answer_params[:reporter_answer]
+    end
+
+    if @deficiency_report.update(answer_params)
+      answers_now = [@deficiency_report.official_answer.presence, @deficiency_report.reporter_answer.presence]
+      reporter_answer_now = @deficiency_report.official_answer_for_reporter.presence
+
+      notify_watchers_about_change(@deficiency_report) if answers_now != answers_were
+
+      if reporter_answer_now.present? && reporter_answer_now != reporter_answer_was
+        notify_reporter_about_official_answer(@deficiency_report)
+      end
 
       if documents.any? && !@deficiency_report.official_answer_documents.attach(documents)
         flash.now[:attachment_alert] = @deficiency_report.errors.full_messages.first
@@ -355,12 +374,24 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
     def deficiency_report_params
       attributes = [:title, :description, :video_url, :on_behalf_of,
                     :deficiency_report_category_id,
+                    :deficiency_report_subcategory_id,
                     :deficiency_report_status_id,
                     :deficiency_report_intake_channel_id,
                     map_location_attributes: map_location_attributes,
                     documents_attributes: document_attributes,
                     image_attributes: image_attributes]
       params.require(:deficiency_report).permit(attributes)
+    end
+
+    def create_notice(ai_result)
+      return t("adm.attribute.create.success") unless ai_result&.fallback?
+
+      t(".ai_fallback", category: ai_result.category&.name)
+    end
+
+    def clear_ai_categorization(deficiency_report)
+      deficiency_report.category = nil
+      deficiency_report.subcategory = nil
     end
 
     def create_params
@@ -428,6 +459,12 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
       %w[visible hidden].map do |state|
         [state, t("adm.deficiency_reports.deficiency_reports.index.hidden_state.#{state}")]
       end
+    end
+
+    def notify_reporter_about_official_answer(dr)
+      return unless dr.reporter_mailable?
+
+      DeficiencyReportMailer.notify_author_about_official_answer(dr).deliver_later
     end
 
     def notify_new_officer(dr)

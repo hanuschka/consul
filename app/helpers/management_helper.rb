@@ -1,6 +1,6 @@
 module ManagementHelper
   def menu_users?
-    ["users", "email_verifications", "document_verifications"].include?(controller_name)
+    ["users", "document_verifications"].include?(controller_name)
   end
 
   def menu_edit_password_email?

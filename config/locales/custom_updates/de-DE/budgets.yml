@@ -21,7 +21,9 @@ de:
         orders:
           random: Zufällig
           ballot_line_weight: Aktuelle Stimmenverteilung
+          total_votes: Aktuelles Ranking
           newest: Neueste zuerst
+          comments_count: Meist kommentiert
         sidebar:
           voted_info:
             distributed: Sie können jederzeit Ihre Stimme ändern bis zum Ende dieser Phase. Es besteht keine Notwendigkeit, das gesamte verfügbare Budget auszugeben.
@@ -29,6 +31,9 @@ de:
     budgets:
       investments:
         index:
+          informing:
+            title: Noch keine Vorschläge vorhanden
+            starts_at: "Vorschläge können erst in der nächsten Phase eingereicht werden. Diese beginnt am %{date}."
           title: Übersicht aller Vorschläge
           welcome_default_text_html: In Beteiligungsprojekten können Bürger*innen Vorschläge erstellen und auf dieser Seite sammeln. Vorschläge können nach dem jeweiligen Budget und der Durchführbarkeit gefiltert werden.
           search_form:
@@ -47,6 +52,7 @@ de:
           sidebar:
             user_votes: "Abgegebene Stimmen: %{count}"
           empty_list_text: Keine Ergebnisse
+          no_budget_text: In dieser Phase gibt es keine Vorschläge.
           stat_phases:
             accepting: Vorschlagsphase
             selecting: Unterstützungsphase
@@ -95,9 +101,10 @@ de:
           qualified_supports: "Gesamtstimmen: %{count}"
           line_weight_label: "Deine Stimmenanzahl"
           unverified_note: "Ihre Daten werden manuell überprüft. Dies kann 1-2 Werktage in Anspruch nehmen. Danach werden Ihre Stimmen freigegeben."
-          unverified_note_no_data_html: "Bitte %{verify_account}."
+          unverified_note_no_data_html: "Bitte %{verify_account}, damit Ihre Stimme gezählt wird."
           unfeasible_html: "Dieser Vorschlag entspricht <strong>nicht</strong> den Kriterien"
           feasible_html: "Dieser Vorschlag entspricht den Kriterien"
+          feasible_with_changes_html: "Dieser Vorschlag entspricht den Kriterien <strong>nur mit Änderungen</strong> der Verwaltung"
         show:
           callouts:
             publishing_prices:
@@ -111,6 +118,7 @@ de:
             Sie können den Beitrag an der rechten Seitenleiste unterstützen, indem Sie ihm Ihre Stimme geben. Außerdem können Sie dem Beitrag folgen, um auf dem Laufenden zu bleiben.
             Die Karte hilft Ihnen dabei, den Beitrag in der Stadt zu verorten, des Weiteren haben Sie die Möglichkeit, den Beitrag zu kommentieren."
           feasibility_explanation: Einschätzung der Verwaltung
+          changes_explanation: Änderungen der Verwaltung
           implementation_city_text: "Umsetzung: Soll von Stadtverwaltung umgesetzt werden"
           implementation_user_text: "Umsetzung: %{author} unterstützt bei der Durchführung"
           user_cost_estimate_text: "Preisliche Einschätzung des Nutzers: %{user_cost_estimate}"

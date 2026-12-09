@@ -6,20 +6,29 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
     password_field
     email_field
     url_field
+    telephone_field
   ].freeze
 
   INPUT_METHODS.each do |method|
     define_method(method) do |field, options = {}|
-      field_errors = field_errors(field)
-      hint_text = options.delete(:hint)
-
-      options[:class] = input_classes(options[:class], field_errors)
-      options[:aria]  = input_aria(field, field_errors, hint_text)
-
-      form_group(field, field_errors, options, hint_text) do
-        super(field, options)
-      end
+      input_group(field, options) { |input_options| super(field, input_options) }
     end
+  end
+
+  def kern_file_field(field, options = {})
+    input_group(field, options) { |input_options| file_field(field, input_options) }
+  end
+
+  def field_error(field)
+    error_html(field, field_errors(field))
+  end
+
+  def hint_id(field)
+    "#{sanitized_object_name}_#{field}_hint"
+  end
+
+  def error_id(field)
+    "#{sanitized_object_name}_#{field}_error"
   end
 
   def rich_text_area(field, options = {})
@@ -31,14 +40,14 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
   end
 
   def date_field(field, options = {})
-    value = options.fetch(:value) { object&.send(field) }
+    value = options.fetch(:value) { form_object&.send(field) }
     options[:value] = value.respond_to?(:strftime) ? value.strftime("%Y-%m-%d") : value.presence
 
     text_field(field, options.merge(type: "date"))
   end
 
   def datetime_local_field(field, options = {})
-    value = options.fetch(:value) { object&.send(field) }
+    value = options.fetch(:value) { form_object&.send(field) }
     options[:value] = value.respond_to?(:strftime) ? value.strftime("%Y-%m-%dT%H:%M") : value.presence
 
     text_field(field, options.merge(type: "datetime-local"))
@@ -152,6 +161,18 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
       end
     end
 
+    def input_group(field, options)
+      field_errors = field_errors(field)
+      hint_text = options.delete(:hint)
+
+      options[:class] = input_classes(options[:class], field_errors)
+      options[:aria] = input_aria(field, field_errors, hint_text)
+
+      form_group(field, field_errors, options, hint_text) do
+        yield options
+      end
+    end
+
     def form_group(field, field_errors, options, hint_text)
       wrapper_class = merge_css_classes(
         "kern-form-input",
@@ -209,7 +230,7 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
     ## Errors
 
     def field_errors(field)
-      object&.errors&.[](field) || []
+      form_object&.errors&.[](field) || []
     end
 
     def error_html(field, field_errors)
@@ -265,16 +286,6 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
       )
     end
 
-    ##  IDs
-
-    def hint_id(field)
-      "#{sanitized_object_name}_#{field}_hint"
-    end
-
-    def error_id(field)
-      "#{sanitized_object_name}_#{field}_error"
-    end
-
     def sanitized_object_name
       object_name.to_s.gsub(/[\[\]]+/, "_").chomp("_")
     end
@@ -301,5 +312,10 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
 
     def merge_css_classes(*classes)
       classes.compact.flatten.join(" ")
+    end
+
+    # form_with without a model passes false instead of nil since Rails 7.2
+    def form_object
+      object || nil
     end
 end

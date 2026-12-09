@@ -1,4 +1,4 @@
-require_dependency Rails.root.join("app", "controllers", "admin", 'site_customization', "cards_controller").to_s
+load Rails.root.join("app", "controllers", "admin", 'site_customization', "cards_controller.rb")
 
 class Admin::SiteCustomization::CardsController < Admin::SiteCustomization::BaseController
   def index
@@ -25,7 +25,7 @@ class Admin::SiteCustomization::CardsController < Admin::SiteCustomization::Base
     end
 
     def redirect_path
-      if @page.projekt.present? && @page.published? && params[:site_customization_page][:origin] == 'public_page'
+      if @page.projekt.present? && params[:site_customization_page][:origin] == 'public_page'
         page_path(@page.slug)
       elsif @page.projekt.present?
         namespace = params[:controller].split('/').first

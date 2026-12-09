@@ -13,7 +13,9 @@ class DeficiencyReport < ApplicationRecord
   translates :description, touch: true
   translates :summary, touch: true
   translates :official_answer, touch: true
+  translates :reporter_answer, touch: true
   include Globalizable
+  include MachineTranslatable
 
   acts_as_votable
   acts_as_paranoid column: :hidden_at
@@ -21,7 +23,8 @@ class DeficiencyReport < ApplicationRecord
 
   audited only: %i[video_url on_behalf_of recorded_by_id cached_votes_up cached_votes_down
                    deficiency_report_status_id deficiency_report_category_id
-                   deficiency_report_subcategory_id responsible_type responsible_id]
+                   deficiency_report_subcategory_id responsible_type responsible_id
+                   admin_accepted]
   has_associated_audits
   translation_class.class_eval do
     audited associated_with: :globalized_model,
@@ -70,7 +73,7 @@ class DeficiencyReport < ApplicationRecord
 
   before_save :calculate_hot_score
 
-  scope :assigned, -> { where.not(responsible_type: nil, responsible_id: nil, assigned_at: nil) }
+  scope :assigned, -> { where.not(responsible_type: nil).where.not(responsible_id: nil) }
   scope :not_assigned, -> { where(responsible_type: nil).or(where(responsible_id: nil)) }
 
   # A subquery rather than a join, so this stays structurally compatible with assigned_to_officer
@@ -108,19 +111,26 @@ class DeficiencyReport < ApplicationRecord
   scope :not_archived, -> { where(archived_at: nil) }
   scope :closed_to_archive, -> { closed.not_archived.where("status_changed_at < ?", 7.days.ago) }
 
-  pg_search_scope :pg_search,
-    against: [:id, :on_behalf_of],
-    associated_against: {
-      translations: [:title, :description, :official_answer],
-      author: :username
-    },
-    using: {
-      trigram: {
-        threshold: 0.03
-      }
-    },
-    ignoring: :accents,
-    ranked_by: ":trigram"
+  # Whichever of the two timestamps sits closer to now is the one the reminder delay counts from.
+  OVERDUE_EFFECTIVE_DATE_SQL = <<~SQL.squish.freeze
+    (
+      CASE
+        WHEN abs(EXTRACT(EPOCH FROM (deficiency_reports.assigned_at - CURRENT_TIMESTAMP))) <
+             abs(EXTRACT(EPOCH FROM (deficiency_reports.status_changed_at - CURRENT_TIMESTAMP))) THEN deficiency_reports.assigned_at
+        ELSE deficiency_reports.status_changed_at
+      END
+    )::date
+  SQL
+
+  OVERDUE_THRESHOLD_SQL = "CURRENT_DATE - (deficiency_report_statuses.reminder_delay || ' days')::interval".freeze
+
+  scope :overdue_candidates, -> {
+    assigned.not_closed
+      .where.not(status_changed_at: nil)
+      .where.not(deficiency_report_statuses: { reminder_delay: [nil, 0] })
+      .where(official_answer: [nil, ""], reporter_answer: [nil, ""])
+  }
+  scope :overdue, -> { overdue_candidates.where(Arel.sql("#{OVERDUE_EFFECTIVE_DATE_SQL} <= #{OVERDUE_THRESHOLD_SQL}")) }
 
   pg_search_scope :address_search,
     associated_against: {
@@ -181,13 +191,15 @@ class DeficiencyReport < ApplicationRecord
     {
       id.to_s               => "A",
       author&.username      => "B",
+      on_behalf_of => "B",
       tag_list.join(" ")    => "B"
     }.merge!(searchable_globalized_values)
   end
 
   def searchable_translations_definitions
     { title       => "A",
-      description => "D" }
+      description => "D",
+      official_answer => "D" }
   end
 
   def to_param
@@ -204,6 +216,32 @@ class DeficiencyReport < ApplicationRecord
 
   def on_behalf_of_account_linked?
     recorded_by.present? && recorded_by_id != author_id
+  end
+
+  def self.machine_translation_excluded_attributes
+    [:reporter_answer]
+  end
+
+  def self.separate_reporter_answer?
+    Setting["deficiency_reports.separate_reporter_answer"].present?
+  end
+
+  def answered?
+    official_answer.present? || reporter_answer.present?
+  end
+
+  def public_answer_same_as_reporter?
+    official_answer.presence == reporter_answer.presence
+  end
+
+  def official_answer_for_reporter
+    self.class.separate_reporter_answer? ? reporter_answer : official_answer
+  end
+
+  def reporter_mailable?
+    return false if author&.email.blank?
+
+    recorded_by_id.nil? || recorded_by_id != author_id
   end
 
   def publicly_visible?

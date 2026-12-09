@@ -36,10 +36,10 @@ class ProjektPhase::BudgetPhase::StatsService
         publishing_prices_not_selected_proposals_count: investments.feasible.where(selected: false).count,
 
         balloting_unique_voters_count:      balloting_unique_voters,
-        balloting_total_votes_count:        balloting_lines.count,
-        balloting_weighted_votes_total:     balloting_lines.sum(:line_weight),
-        balloting_weighted_votes_online:    balloting_lines.merge(Budget::Ballot.where(physical: false)).sum(:line_weight),
-        balloting_weighted_votes_offline:   balloting_lines.merge(Budget::Ballot.where(physical: true)).sum(:line_weight),
+        balloting_total_votes_count:        balloting_line_totals.lines_count,
+        balloting_weighted_votes_total:     balloting_line_totals.weight_total,
+        balloting_weighted_votes_online:    balloting_line_totals.weight_online,
+        balloting_weighted_votes_offline:   balloting_line_totals.weight_offline,
 
         finished_winners_count: investments.winners.count
       }
@@ -132,7 +132,12 @@ class ProjektPhase::BudgetPhase::StatsService
 
     def balloting_participant_ids
       @balloting_participant_ids ||=
-        budget.ballots.where(conditional: false).select(:user_id).distinct.pluck(:user_id).uniq.compact
+        budget.ballots
+          .where(conditional: false)
+          .where(id: Budget::Ballot::Line.where(budget_id: budget.id).select(:ballot_id))
+          .distinct
+          .pluck(:user_id)
+          .compact
     end
 
     def finished_participant_ids
@@ -154,6 +159,10 @@ class ProjektPhase::BudgetPhase::StatsService
         Budget::Ballot::Line
           .joins(:ballot)
           .where(budget_ballots: { budget_id: budget.id, conditional: false })
+    end
+
+    def balloting_line_totals
+      @balloting_line_totals ||= BudgetBallotLineTotalsQuery.call(budget.id)
     end
 
     def balloting_unique_voters

@@ -3,18 +3,18 @@ en:
     show:
       amount_available:
         distributed:
-          zero: "Sie können immer noch <span>%{count}</span> Stimmen abgeben."
-          one: "Sie können immer noch <span>%{count}</span> Stimme abgeben."
-          other: "Sie können immer noch <span>%{count}</span> Stimmen abgeben."
+          zero: "You can still cast <span>%{count}</span> votes."
+          one: "You can still cast <span>%{count}</span> vote."
+          other: "You can still cast <span>%{count}</span> votes."
       amount_spent:
         distributed:
-          zero: "Abgegebene Stimmen: <span>%{count}</span>"
-          one: "Abgegebene Stimme: <span>%{count}</span>"
-          other: "Abgegebene Stimmen: <span>%{count}</span>"
+          zero: "Votes cast: <span>%{count}</span>"
+          one: "Vote cast: <span>%{count}</span>"
+          other: "Votes cast: <span>%{count}</span>"
       amount_limit:
         distributed:
-          one: "Sie können noch <span>1</span> Stimme abgeben"
-          other: "Sie können bis zu <span>%{count}</span> Stimmen abgeben"
+          one: "You can cast <span>1</span> more vote"
+          other: "You can cast up to <span>%{count}</span> votes"
     investments:
       index:
         filters:
@@ -39,6 +39,9 @@ en:
     budgets:
       investments:
         index:
+          informing:
+            title: No proposals yet
+            starts_at: "Proposals can only be submitted in the next phase, which starts on %{date}."
           title: Investments overview
           welcome_default_text_html: In participation projects, citizens can create investment proposals and collect them on this page. Investment proposals can be filtered according to the respective budget and feasibility.
           search_form:
@@ -56,6 +59,7 @@ en:
           sidebar:
             user_votes: "My votes: %{count}"
           empty_list_text: No results
+          no_budget_text: There are no proposals in this phase.
           stat_phases:
             accepting: Accepting proposals
             selecting: Selecting proposals
@@ -102,9 +106,10 @@ en:
           qualified_supports: "Total votes: %{count}"
           line_weight_label: "Your votes"
           unverified_note: "Your data will be checked manually. This can take 1-2 working days. After that, your votes will be released."
-          unverified_note_no_data_html: "Plaese %{verify_account}, to make sure your votes are counted."
+          unverified_note_no_data_html: "Please %{verify_account} to make sure your votes are counted."
           unfeasible_html: "This investment proposal <strong>was marked as not feasible</strong> and will not take part in voting."
           feasible_html: "This proposal was classified as feasible."
+          feasible_with_changes_html: "This proposal meets the criteria <strong>only with changes</strong> by the administration"
         show:
           callouts:
             publishing_prices:
@@ -115,6 +120,7 @@ en:
               unfeasible: This investment proposal was marked as unfeasible.
           price: Cost estimation by the administration
           feasibility_explanation: Assessment of the administration
+          changes_explanation: Changes by the administration
           implementation_city_text: "Implementation: Should be implemented by the city administration"
           implementation_user_text: "Implementation: %{author} will assist with the implementation"
           user_cost_estimate_text: "User cost estimate: %{user_cost_estimate}"

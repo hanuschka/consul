@@ -45,16 +45,24 @@
 
   .sticky-ballot-progress-bar {
     position: sticky;
-    top: 90px;
+    top: $topbar-height;
     z-index: 500;
 
     @media screen and (max-width: $small-tablet-viewport-start) {
-      top: 109px;
+      top: $topbar-height-mobile;
       padding: 20px !important;
       border-top: 0 !important;
 
       #progress_bar #total_amount {
         display: none;
+      }
+    }
+
+    body:has(.studio-admin-topbar) & {
+      top: calc(#{$topbar-height} + var(--admin-topbar-height));
+
+      @media screen and (max-width: $small-tablet-viewport-start) {
+        top: $topbar-height-mobile;
       }
     }
   }
@@ -168,4 +176,8 @@
   .budget-heading {
     @include full-width-background;
   }
+}
+
+.supports.ballot .callout.alert a {
+  color: inherit;
 }

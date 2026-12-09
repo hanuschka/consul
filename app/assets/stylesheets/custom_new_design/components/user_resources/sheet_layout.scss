@@ -119,6 +119,8 @@ body.custom-new-design details.dt-tips summary {
   color: var(--dt-brand);
   font-weight: 600;
   width: fit-content;
+  // WCAG 2.2 target size (2.5.8): at least 24 pixels high.
+  min-height: 24px;
 }
 
 body.custom-new-design main.user-resources-form.-sheet .user-resources-form--banner-editor {

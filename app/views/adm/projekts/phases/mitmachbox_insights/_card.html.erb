@@ -1,0 +1,85 @@
+<% scope = "adm.projekts.phases.mitmachbox_insights" %>
+<% limits = Adm::Projekts::MitmachboxInsightsActions::INSIGHTS_LIMITS %>
+
+<%# The figures of one phase that the press figures and the result board take over once released. One block per Mitmachbox phase in the section "Kernaussagen" of the press page, which brings the heading and the explanation; the form leaves the frame, because a release changes the page below it. %>
+<div class="mb-5 mitmachbox-insights" role="group" aria-labelledby="mitmachbox-insights-title-<%= @projekt_phase.id %>">
+  <h3 id="mitmachbox-insights-title-<%= @projekt_phase.id %>" class="kern-title kern-title--small mb-3"><%= @projekt_phase.title %></h3>
+
+  <div>
+    <% if @mitmachbox_insights_unreachable %>
+      <p class="kern-body mb-0"><%= t("#{scope}.unreachable") %></p>
+    <% else %>
+      <% card = @mitmachbox_insights %>
+      <% filled = card[:figures].count { |figure| figure["value"].present? || figure["label"].present? } %>
+
+      <p class="kern-body kern-body--small mb-3">
+        <% if card[:status] == "approved" %>
+          <%= card[:approved_on] ? t("#{scope}.status_approved", date: l(card[:approved_on], format: "%d.%m.%Y")) : t("#{scope}.status_approved_undated") %>
+        <% elsif card[:status] == "draft" %>
+          <%= t("#{scope}.status_draft") %>
+        <% end %>
+        <% if card[:suggested] %>
+          <%= t("#{scope}.suggested", labels: card[:figures].map { |figure| figure["label"] }.compact_blank.join(", ")) %>
+        <% end %>
+      </p>
+
+      <%= form_with url: mitmachbox_insights_adm_projekts_phase_path(@projekt_phase), method: :patch,
+            data: { controller: "adm--mitmachbox-insights", turbo_frame: "_top" } do %>
+        <% card[:figures].each_with_index do |figure, index| %>
+          <% hidden = index >= [filled, 1].max %>
+          <%# The press page shows one card per phase: ids carry the phase, so each label finds its own %>
+          <%# field. %>
+          <% row_id = "#{@projekt_phase.id}_#{index}" %>
+          <%# hidden sits on a plain wrapper: d-flex (display: flex !important) would override it. %>
+          <div data-mitmachbox-insights-row data-adm--mitmachbox-insights-target="row" <%= "hidden" if hidden %>>
+          <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+            <div style="width: 9rem;">
+              <%= label_tag "insights_value_#{row_id}", t("#{scope}.value"), class: "kern-label" %>
+              <%= text_field_tag "insights[figures][][value]", figure["value"],
+                    id: "insights_value_#{row_id}",
+                    maxlength: limits["value"], size: 10, class: "kern-form-input__input",
+                    aria: { describedby: ("insights_unverified_#{row_id}" if figure["unverified"]) } %>
+            </div>
+            <div class="flex-grow-1">
+              <%= label_tag "insights_label_#{row_id}", t("#{scope}.label"), class: "kern-label" %>
+              <%= text_field_tag "insights[figures][][label]", figure["label"],
+                    id: "insights_label_#{row_id}",
+                    maxlength: limits["label"], class: "kern-form-input__input" %>
+            </div>
+            <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-insights#remove"
+                    aria-label="<%= t("#{scope}.remove") %> (<%= index + 1 %>)">
+              <span class="kern-label"><%= t("#{scope}.remove") %></span>
+            </button>
+            <% if figure["unverified"] %>
+              <p class="kern-body kern-body--small w-100 mb-0" id="insights_unverified_<%= row_id %>">
+                <%= t("#{scope}.unverified") %>
+              </p>
+            <% end %>
+          </div>
+          </div>
+        <% end %>
+
+        <div class="mb-4" data-adm--mitmachbox-insights-target="add" <%= "hidden" if filled >= card[:figures].size %>>
+          <button type="button" class="kern-btn kern-btn--tertiary" data-action="adm--mitmachbox-insights#add">
+            <span class="kern-label material-symbols-outlined" aria-hidden="true">add</span>
+            <span class="kern-label"><%= t("#{scope}.add") %></span>
+          </button>
+        </div>
+
+        <div class="d-flex flex-wrap gap-3">
+          <%= kern_button type: :submit, text: t(card[:status] == "approved" ? "#{scope}.approve_changes" : "#{scope}.approve"), icon: "check_circle",
+                name: "commit_action", value: "approve" %>
+          <%# An approved set has no plain save: it would withdraw the release, as withdraw does. %>
+          <% if card[:status] == "approved" %>
+            <%= kern_button type: :submit, text: t("#{scope}.withdraw"), style: :secondary,
+                  name: "commit_action", value: "withdraw" %>
+          <% else %>
+            <%= kern_button type: :submit, text: t("#{scope}.save"), style: :secondary,
+                  name: "commit_action", value: "save" %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+</div>

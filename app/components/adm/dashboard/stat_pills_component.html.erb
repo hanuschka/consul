@@ -1,11 +1,16 @@
 <div class="adm-dashboard__stat-pills">
+  <%# A stat with a path is a link to the page behind the figure, marked by an arrow. %>
   <% stats.each do |stat| %>
-    <div class="adm-stat-pill">
+    <%= content_tag(stat[:path] ? :a : :div, class: "adm-stat-pill", href: stat[:path],
+          style: ("text-decoration: none;" if stat[:path])) do %>
       <% if stat[:icon] %>
         <span class="adm-stat-pill__icon material-symbols-outlined" aria-hidden="true"><%= stat[:icon] %></span>
       <% end %>
       <span class="adm-stat-pill__value"><%= formatted_stat_value(stat) %></span>
       <span class="adm-stat-pill__label"><%= stat[:label] %></span>
-    </div>
+      <% if stat[:path] %>
+        <span class="adm-stat-pill__icon material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      <% end %>
+    <% end %>
   <% end %>
 </div>

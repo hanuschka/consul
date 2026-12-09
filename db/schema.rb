@@ -2835,6 +2835,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_174217) do
     t.boolean "show_budget_segments", default: true, null: false
     t.boolean "show_heatmap", default: false, null: false
     t.boolean "show_poll_stats", default: false, null: false
+    t.boolean "show_channels", default: false, null: false
+    t.boolean "show_hours", default: false, null: false
+    t.boolean "show_languages", default: false, null: false
+    t.boolean "show_crosstabs", default: false, null: false
+    t.boolean "show_rounds", default: false, null: false
+    t.boolean "show_open_answer_themes", default: false, null: false
     t.index ["projekt_phase_id"], name: "index_projekt_phase_evaluation_visibilities_on_projekt_phase_id", unique: true
   end
 
@@ -3002,6 +3008,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_174217) do
     t.index ["projekt_phase_id", "external_source", "external_id"], name: "index_poi_pins_on_phase_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["projekt_phase_id"], name: "index_projekt_point_of_interest_pins_on_projekt_phase_id"
     t.index ["projekt_point_of_interest_category_id"], name: "projekt_point_of_interest_category"
+  end
+
+  create_table "projekt_press_settings", force: :cascade do |t|
+    t.bigint "projekt_id", null: false
+    t.integer "phase_ids", array: true
+    t.jsonb "content", default: {}, null: false
+    t.jsonb "texts", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["projekt_id"], name: "index_projekt_press_settings_on_projekt_id", unique: true
   end
 
   create_table "projekt_question_answers", force: :cascade do |t|
@@ -4356,6 +4372,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_174217) do
   add_foreign_key "projekt_phase_subscriptions", "users"
   add_foreign_key "projekt_phases", "age_ranges"
   add_foreign_key "projekt_phases", "projekts"
+  add_foreign_key "projekt_press_settings", "projekts"
   add_foreign_key "projekt_questions", "projekt_phases"
   add_foreign_key "projekt_settings", "projekts"
   add_foreign_key "projekt_subscriptions", "projekts"

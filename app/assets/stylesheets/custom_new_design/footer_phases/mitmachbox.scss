@@ -1,8 +1,166 @@
+// The drawn box of the Tafel view, shared with the admin test run.
+@import "mitmachbox/box";
+
 $mitmachbox-answered-color: #207868;
 
 .custom-new-design {
-  .mitmachbox-survey-form [hidden] {
+  .mitmachbox-survey-form [hidden],
+  .mitmachbox-survey-toolbar [hidden] {
     display: none;
+  }
+
+  .mitmachbox-survey-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  // Two joined buttons; the pressed one is filled like a chosen answer.
+  .mitmachbox-survey-views {
+    display: inline-flex;
+  }
+
+  .mitmachbox-survey-view {
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid $mitmachbox-answered-color;
+    background-color: #fff;
+    color: $mitmachbox-answered-color;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+
+    &:first-child {
+      border-radius: $global-radius 0 0 $global-radius;
+    }
+
+    &:last-child {
+      margin-left: -1px;
+      border-radius: 0 $global-radius $global-radius 0;
+    }
+
+    &:hover {
+      background-color: lighten($mitmachbox-answered-color, 60%);
+    }
+
+    &[aria-pressed="true"] {
+      background-color: $mitmachbox-answered-color;
+      color: #fff;
+    }
+
+    &:focus-visible {
+      position: relative;
+      outline: $outline-focus;
+      outline-offset: 2px;
+    }
+  }
+
+  .mitmachbox-survey-languages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+
+    .mitmachbox-survey-language-select {
+      width: auto;
+      min-height: 2.75rem;
+      margin: 0;
+    }
+
+    .button {
+      margin: 0;
+    }
+  }
+
+  .mitmachbox-survey-languages-label {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .js-mitmachbox-machine-note {
+    margin: -0.75rem 0 1.5rem;
+  }
+
+  // The script sets the box's width (App.MitmachboxSurvey.fitTafel): as wide
+  // as the column, a little narrower where that draws the screen sharp.
+  .mitmachbox-survey-tafel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    width: var(--mitmachbox-box-width, 100%);
+    max-width: 100%;
+    margin: 0 auto 1.5rem;
+
+    .adm-mitmachbox-box {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+    }
+  }
+
+  .mitmachbox-survey-fullscreen {
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border: 1px solid $mitmachbox-answered-color;
+    border-radius: $global-radius;
+    background-color: #fff;
+    color: $mitmachbox-answered-color;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+
+    &:hover {
+      background-color: lighten($mitmachbox-answered-color, 60%);
+    }
+
+    &:focus-visible {
+      outline: $outline-focus;
+      outline-offset: 2px;
+    }
+  }
+
+  // Full screen (App.MitmachboxSurvey.setupFullscreen): the form alone, on
+  // white instead of the browser's black, lined up under the box.
+  .mitmachbox-survey-form.is-fullscreen {
+    overflow-y: auto;
+    padding: 1.5rem;
+    background-color: #fff;
+
+    > * {
+      max-width: var(--mitmachbox-box-width, 100%);
+      margin-right: auto;
+      margin-left: auto;
+    }
+  }
+
+  // In the Tafel view the box shows the question, its answers and the step;
+  // the form keeps them for keyboards and screen readers. The text field of
+  // an open answer, the code field, the error and the buttons stay visible.
+  .mitmachbox-survey-form.is-tafel {
+    .js-mitmachbox-progress,
+    .mitmachbox-survey-question-legend,
+    .mitmachbox-survey-question > .help-text,
+    .mitmachbox-survey-option {
+      @include element-invisible;
+    }
+
+    .mitmachbox-survey-question {
+      margin-bottom: 0;
+    }
+
+    .mitmachbox-survey-open-answer {
+      margin-bottom: 1rem;
+    }
   }
 
   .mitmachbox-survey-progress {

@@ -153,6 +153,12 @@ de:
               topic_clustering: Themengruppen
               semantic_clustering: Sentimentanalyse
               ai_questions: KI-Fragen
+              channels: Erhebungsorte
+              hours: Uhrzeiten
+              languages: Sprachen
+              crosstabs: Kreuztabellen
+              rounds: Rundenvergleich
+              open_answer_themes: Themen aus Freitexten
             section_descriptions:
               kpis: Wichtigste Kennzahlen der Phase — Teilnehmende, Vorschläge, Stimmen, Unterstützungen.
               key_metrics: Detaillierte Aufschlüsselung der Teilnahmewerte je Metrik.
@@ -171,6 +177,12 @@ de:
               topic_clustering: Beiträge gruppiert nach inhaltlichen Themenclustern.
               semantic_clustering: Gruppierung der Beiträge nach Stimmungslage.
               ai_questions: Auf Basis der Beiträge KI-generierte Anschlussfragen.
+              channels: Antworten nach Erhebungsort, über Boxen und online.
+              hours: Antworten nach Uhrzeit, getrennt nach Erhebungsort.
+              languages: Antworten nach Sprache der Umfrage.
+              crosstabs: Antworten einer Frage, aufgeteilt nach einem Merkmal.
+              rounds: Veränderung gegenüber früheren Runden bei wörtlich gleich gestellten Fragen.
+              open_answer_themes: KI-Themen und Tonalität der Freitexte.
           votes_label: Stimmen
           map_points:
             pin_count:
@@ -199,6 +211,131 @@ de:
           voting_phase: Abstimmungsphase
           budget_phase: Bürgerhaushaltsphase
           comment_phase: Kommentarphase
+          mitmachbox_phase: Mitmachbox
+          kpi_counts:
+            proposals:
+              one: "Vorschlag"
+              other: "Vorschläge"
+            participants:
+              one: "Teilnehmende"
+              other: "Teilnehmende"
+            investments:
+              one: "Vorschlag"
+              other: "Vorschläge"
+            comments:
+              one: "Kommentar"
+              other: "Kommentare"
+            mitmachbox_responses:
+              one: "Antwort"
+              other: "Antworten"
+          mitmachbox_responses: Antworten
+          mitmachbox:
+            live_note: "Hier sehen Sie die Antworten live. Der Projekt-Footer übernimmt neue Antworten stündlich, mit „Statistiken neu generieren“ sofort."
+            ai:
+              unverified: "Zahl nicht belegt, bitte prüfen."
+            themes:
+              title: Themen aus Freitexten
+              base: "%{analysed} von %{total} Freitexten ausgewertet"
+              count:
+                one: 1 Antwort
+                other: "%{n} Antworten"
+              too_few: Zu wenige Freitexte für Themen (mindestens 10).
+              disabled: Die Auswertung der Freitexte ist für diese Phase ausgeschaltet. Sie lässt sich in der Phasenübersicht einschalten.
+              tone: Tonalität der Freitexte
+              empty: "Noch keine Themen. Sie entstehen beim nächsten Klick auf „KI-Analyse neu generieren“."
+            kpis:
+              responses:
+                one: Antwort
+                other: Antworten
+              device: über Boxen
+              web: online
+              places:
+                one: Erhebungsort
+                other: Erhebungsorte
+              days:
+                one: Tag mit Antworten
+                other: Tage mit Antworten
+              open_texts:
+                one: Freitext
+                other: Freitexte
+            hints:
+              kpis: 'Gezählt über alle Mitmachboxen und die Online-Umfrage dieser Phase.'
+              timeline: 'Wie viele Antworten an welchem Tag eingegangen sind.'
+              channels: 'Wo geantwortet wurde, online oder am Standort einer Mitmachbox.'
+              hours: 'Zu welcher Tageszeit geantwortet wurde, getrennt nach Mitmachbox und online.'
+              languages: 'In welcher Sprache die Umfrage beantwortet wurde.'
+              questions: 'Je Frage die Verteilung der Antworten, getrennt nach Mitmachbox und online.'
+              rounds: 'Wie sich die Antworten gegenüber früheren Runden derselben Umfrage verändert haben.'
+              crosstabs: 'Eine Frage aufgeteilt nach einem Merkmal, etwa nach Erhebungsort. Angeheftete Tabellen stehen auch im Bericht.'
+              open_responses: 'Die frei geschriebenen Antworten je Frage als Wortwolke. Die Texte selbst erscheinen nie im Bericht.'
+              open_answer_themes: 'Themen, die die KI in den frei geschriebenen Antworten erkannt hat. Nur hier und im PDF, nie öffentlich.'
+            titles:
+              kpis: Kennzahlen
+              open_answer_themes: Themen aus Freitexten
+              timeline: Verlauf der Antworten
+              channels: Erhebungsorte
+              hours: Uhrzeiten
+              languages: Sprachen
+              questions: Fragen
+              crosstabs: Kreuztabellen
+              rounds: Vergleich mit früheren Runden
+              open_responses: Freitexte
+            open_responses:
+              count:
+                one: "1 Freitext"
+                other: "%{n} Freitexte"
+              too_few: Die Wortwolke erscheint ab 20 deutschen Antworten.
+              german_only: Wortwolke nur aus deutschen Antworten.
+              show: Freitexte anzeigen
+              hide: Freitexte ausblenden
+              pdf_hint: Die Freitexte stehen im CSV-Export der Phase.
+            crosstabs:
+              add_title: Kreuztabelle hinzufügen
+              title: "%{question} nach %{feature}"
+              channel: Erhebungsort
+              group: Gruppe
+              responses: Antworten
+              small_group: Tendenz (unter 10 Antworten)
+              highlight: "Größter Unterschied: %{option}, %{group_a} %{percent_a} % gegenüber %{group_b} %{percent_b} %"
+              question: Frage
+              by: aufgeteilt nach
+              preview: Vorschau
+              pin: Anheften
+              unpin: Aus dem Bericht entfernen
+              max_hint: "Höchstens %{max} Kreuztabellen können angeheftet werden."
+              dropped:
+                one: "1 angeheftete Kreuztabelle passt nicht mehr zu den aktuellen Fragen und wird nicht angezeigt."
+                other: "%{count} angeheftete Kreuztabellen passen nicht mehr zu den aktuellen Fragen und werden nicht angezeigt."
+              pinned: Kreuztabelle angeheftet.
+              unpinned: Kreuztabelle aus dem Bericht entfernt.
+              invalid: Diese Kreuztabelle lässt sich mit den aktuellen Fragen nicht bilden.
+              too_many: "Es sind schon %{max} Kreuztabellen angeheftet."
+            rounds:
+              lead: Verglichen werden die Fragen, die in jeder Runde wörtlich gleich gestellt wurden. Die Veränderung steht in Prozentpunkten (Pp) gegenüber der letzten Runde mit dieser Frage.
+              legend: "Runde %{n} · %{period} · %{responses}"
+              legend_without_period: "Runde %{n} · %{responses}"
+              responses:
+                one: 1 Antwort
+                other: "%{number} Antworten"
+              running: " · läuft noch"
+              round: "Runde %{n}"
+              meta: "Runde %{n}: n = %{answered}"
+              mean: " · Ø %{mean}"
+              small: " · nur Tendenz"
+              multiple: Mehrfachauswahl, Prozente je Teilnehmende
+              delta: "%{sign}%{n} Pp"
+              no_percent: "–"
+              small_foot: "Nur Tendenz: In dieser Runde haben weniger als 10 Personen die Frage beantwortet."
+              not_compared:
+                one: "Nicht verglichen: 1 Frage, die es nur in dieser Runde gibt"
+                other: "Nicht verglichen: %{n} Fragen, die es nur in dieser Runde gibt"
+            series:
+              device: Mitmachbox
+              web: Online
+            empty:
+              unlinked: Diese Phase ist noch mit keiner Mitmachbox-Umfrage verbunden.
+              unpublished: Noch keine veröffentlichte Version der Fragen.
+              no_answers: Noch keine Antworten.
           report_tab:
             title: Bericht
             kpi_label: Übersicht
@@ -272,8 +409,8 @@ de:
           heading: Sichtbarkeit der Auswertung konfigurieren
           description: >
             Wählen Sie je Phase aus, welche Auswertungsabschnitte im
-            Projekt-Footer angezeigt werden. Ausgeblendete Abschnitte werden
-            niemandem angezeigt – auch nicht Admins und Projektmanager:innen.
+            Projekt-Footer öffentlich angezeigt werden. Ausgeblendete Abschnitte
+            sehen nur Admins und Projektmanager, gekennzeichnet als nicht öffentlich.
           report_group_title: Bericht (Übersicht)
           report_sections:
             project_summary: Projektzusammenfassung
@@ -295,6 +432,7 @@ de:
           title: PDF-Export
           heading: PDF-Export konfigurieren
           description: Wählen Sie, welche Phasen und Abschnitte im PDF enthalten sein sollen.
+          preselected_public: Vorausgewählt ist, was öffentlich sichtbar ist.
           cancel: Abbrechen
           download: PDF herunterladen
           downloading: PDF wird vorbereitet…

@@ -1,0 +1,12 @@
+<%# A word cloud of one question: the aggregated words in the platform's order, sized in five steps, or the hint why there is none. Locals: wordcloud ({ words: [{ word:, size: }], hint: }). Every word is escaped. %>
+<% scope = "adm.projekts.projekts.evaluation.mitmachbox.open_responses" %>
+<% if wordcloud[:words].any? %>
+  <p class="adm-wordcloud mb-2">
+    <% wordcloud[:words].each do |entry| %>
+      <span class="adm-wordcloud__word -size-<%= entry[:size] %>"><%= entry[:word] %></span>
+    <% end %>
+  </p>
+<% end %>
+<% if wordcloud[:hint] %>
+  <p class="phase-empty-note"><%= t("#{scope}.#{wordcloud[:hint]}") %></p>
+<% end %>

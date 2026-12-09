@@ -56,6 +56,11 @@ de:
         download_all_odt: "Alle Fragen als ODT herunterladen"
         retention_hint: "Laden Sie Antworten für Offline-Zugriff oder Archivierung herunter."
         no_resources: "Keine Vorschläge gefunden, die analysiert werden können."
+        mitmachbox:
+          subtitle: "Stellen Sie eigene Fragen zu den Antworten dieser Umfrage und erhalten Sie eine zusammenfassende Auswertung."
+          placeholder: "Geben Sie Ihre Frage zu den Antworten ein …"
+          processing_message: "Ich prüfe die Zahlen der Umfrage und antworte in Kürze."
+        mitmachbox_no_data: "Für diese Phase liegen noch keine Antworten vor."
         error: "Bei der Generierung der Antwort ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
         status_failed: "Fehlgeschlagen"
         actions: "Aktionen"

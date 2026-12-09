@@ -149,6 +149,8 @@ class Adm::AttributeEditorComponent < ApplicationComponent
         "adm.attribute_editor.#{record_type_key}.#{name_key}_#{type}"
       elsif @record.is_a?(::SiteCustomization::ContentBlock) && @record.key.present?
         ["adm.attribute_editor", record_type_key, @record.key, "#{@attribute}_#{type}"].join(".")
+      elsif image_attachment?
+        ["adm.attribute_editor", record_type_key, imageable_key, "#{@attribute}_#{type}"].join(".")
       else
         ["adm.attribute_editor", record_type_key, suffix, "#{@attribute}_#{type}"].compact.join(".")
       end
@@ -163,6 +165,14 @@ class Adm::AttributeEditorComponent < ApplicationComponent
 
       return "projekt" if @record.projekt.present?
       return "landing" if @record.landing?
+    end
+
+    def image_attachment?
+      @record.is_a?(::Image) && @attribute.to_s == "attachment"
+    end
+
+    def imageable_key
+      @record.imageable_type.to_s.underscore.tr("/", "_")
     end
 
     def setting_type?

@@ -46,4 +46,20 @@ describe ResourcePage::BannerComponent, type: :component do
     expect(page).to have_css(".resource-image .image-credit-label", count: 1,
                              text: "©Stadt Rheinfelden (Baden)")
   end
+
+  it "shows the AI label on the poll banner only while the image is marked" do
+    poll = create(:poll)
+    image = poll.build_image(user: create(:user), ai_generated: true)
+    image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+    image.save!(validate: false)
+
+    render_inline(ResourcePage::BannerComponent.new(resource: poll.reload))
+
+    expect(page).to have_css(".resource-image .ai-image-label", count: 1)
+
+    image.update!(ai_generated: false)
+    render_inline(ResourcePage::BannerComponent.new(resource: poll.reload))
+
+    expect(page).not_to have_css(".ai-image-label")
+  end
 end

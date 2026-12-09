@@ -278,7 +278,7 @@ en:
       officers:
         index:
           title: Officers
-          page_hint: "Manage the people who are allowed to edit municipal plans. Search for an existing user account by email address and add it to the officers. Officers maintain the plans assigned to them and keep their processing status up to date. Only registered user accounts can be added."
+          page_hint: "Manage the people who are allowed to edit municipal plans. Search for an existing user account by email address and add it to the officers. Officers maintain the plans assigned to them and keep their processing status up to date. Only registered user accounts can be added. With management rights a person sees and edits all plans and maintains the team, officer groups, categories, procedure steps and the configuration including dashboard and contact persons. Only administrators can switch the module on and off."
           search_label: Search user
           search_description: Search by email address for registered users listed under <a href="/adm/users" target="_blank">Users</a>. Only registered users can be added as officers. Officers edit the plans assigned to them or to their officer group.
           no_items_title: No officers yet
@@ -286,6 +286,7 @@ en:
           table:
             name: Name
             email: Email
+            manage_all: Management rights
         officer:
           add: Add
         search:

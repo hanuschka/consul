@@ -157,7 +157,7 @@ Devise.setup do |config|
   # Email regex used to validate email formats. It simply asserts that
   # one (and only one) @ exists in the given string. This is mainly
   # to give user feedback and not to assert the e-mail validity.
-  # config.email_regexp = /\A[^@]+@[^@]+\z/
+  config.email_regexp = /\A(?!\.)(?!.*\.\.)[^@\s]+(?<!\.)@[^@\s]+\z/
 
   # ==> Configuration for :timeoutable
   # The time you want to timeout the user session without activity. After this
@@ -320,7 +320,7 @@ Devise.setup do |config|
       redirect_uri: Rails.application.secrets.openid_connect_redirect_uri
     },
     strategy_class: OmniAuth::Strategies::OpenIDConnect,
-    kc_idp_hint: Rails.application.secrets.bayern_id_kc_idp_hint
+    extra_authorize_params: { kc_idp_hint: Rails.application.secrets.bayern_id_kc_idp_hint }
   }
 
   # config.omniauth :m_login, {
@@ -344,7 +344,7 @@ Devise.setup do |config|
   #     redirect_uri: Rails.application.secrets.openid_connect_redirect_uri
   #   },
   #   strategy_class: OmniAuth::Strategies::OpenIDConnect,
-  #   kc_idp_hint: Rails.application.secrets.m_login_kc_idp_hint
+  #   extra_authorize_params: { kc_idp_hint: Rails.application.secrets.m_login_kc_idp_hint }
   # }
 
   # config.omniauth :keycloak_google, {
@@ -368,7 +368,7 @@ Devise.setup do |config|
   #     redirect_uri: Rails.application.secrets.openid_connect_redirect_uri
   #   },
   #   strategy_class: OmniAuth::Strategies::OpenIDConnect,
-  #   kc_idp_hint: Rails.application.secrets.keycloak_google_kc_idp_hint
+  #   extra_authorize_params: { kc_idp_hint: Rails.application.secrets.keycloak_google_kc_idp_hint }
   # }
 
   #ENDE Ergänzung für Keycloak-Anbindung

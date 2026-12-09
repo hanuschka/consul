@@ -1,0 +1,17 @@
+<%= render Adm::TabsComponent.new(tabs: [
+  {
+    label: t("adm.offers.settings.tabs.features"),
+    url: adm_offers_settings_path,
+    current: current == :features
+  },
+  {
+    label: t("adm.offers.settings.tabs.dashboard"),
+    url: dashboard_adm_offers_settings_path,
+    current: current == :dashboard
+  },
+  {
+    label: t("adm.offers.settings.tabs.contact_persons"),
+    url: contact_persons_adm_offers_settings_path,
+    current: current == :contact_persons
+  }
+]) %>

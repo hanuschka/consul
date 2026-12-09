@@ -1,11 +1,22 @@
 de:
   setting:
+    accessibility_report:
+      recipient_email: Empfänger-E-Mail-Adresse für Barrieremeldungen
+      recipient_email_description: "An diese Adresse werden alle Meldungen aus dem Formular „Barriere melden“ gesendet. Solange sie leer ist, gehen die Meldungen an alle Administratorinnen und Administratoren."
     handbook:
       url: Adresse des Nutzerhandbuchs
       url_description: "Legt die Adresse des Nutzerhandbuchs fest, das in allen Dashboards unter „Handbuch“ und in der Administration unter „Community“ angezeigt wird. Im Verwaltungsbereich erscheint in jedem Menü ganz unten der passende Eintrag, auf der Startseite der Administration zusätzlich eine Kachel. Die Adresse ist voreingestellt; lassen Sie das Feld leer, um Eintrag und Kachel auszublenden."
     proposals:
       email_on_official_answer: "E-Mail-Benachrichtigung bei offizieller Antwort (Vorschläge)"
       email_on_official_answer_description: "Versendet eine E-Mail an die einreichende Person, sobald zu ihrem Vorschlag eine offizielle Antwort gespeichert oder geändert wird. Die E-Mail enthält den Text der offiziellen Antwort sowie einen Link zum Vorschlag, auf der Vorschlagsseite selbst bleibt die Antwort wie bisher öffentlich sichtbar. Aktivieren Sie diese Einstellung, wenn Einreichende aktiv über die Rückmeldung der Verwaltung informiert werden sollen und nicht selbst auf die Plattform zurückkehren müssen."
+    email_templates:
+      recipient_greeting: "Anrede in System-E-Mails"
+      recipient_greeting_description: "Legt fest, wie die Variable {{ recipient_greeting }} die empfangende Person in angepassten System-E-Mails anspricht. Fehlen dafür Angaben im Nutzerkonto (Vorname, Nachname oder Geschlecht), wird automatisch eine passende Ersatzform verwendet, zuletzt der Nutzername. Vorlagen ohne diese Variable bleiben unverändert."
+      recipient_greeting_options:
+        username: "Nutzername (Hallo maxi84)"
+        first_name: "Vorname (Hallo Max)"
+        full_name: "Vor- und Nachname (Hallo Max Mustermann)"
+        formal: "Förmlich (Sehr geehrte Frau Mustermann)"
     feature:
       bund_id_login: "BundID-Anmeldung aktivieren"
       bund_id_login_description: "Ergänzt Anmelde- und Registrierungsseite um eine BundID-Schaltfläche zur Anmeldung mit BundID-Konto. Die Wohnsitz-Verifizierung ist davon unabhängig. Aktivieren Sie es für Verwaltungskonten. Erfordert Zugangsdaten in der Serverkonfiguration."
@@ -307,6 +318,37 @@ de:
       procedure_steps: Verfahrensschritte verwenden
       procedure_steps_description: >
         Bietet im Formular eines Vorhabens die im Verwaltungsbereich gepflegten Verfahrensschritte zur Auswahl an, in der dort festgelegten Reihenfolge. Die öffentliche Detailseite zeigt dann den Verfahrensschritt statt der Versionsnummer; im Verwaltungsbereich bleibt die Versionsnummer sichtbar. Aktivieren Sie diese Funktion, wenn Ihre Vorhaben ein förmliches Verfahren mit festen Schritten durchlaufen, etwa Bauleitplanverfahren nach dem BauGB.
+      default_view: Startansicht der Vorhabenliste
+      default_view_description: >
+        Legt fest, ob die Vorhabenliste und ihr Archiv beim ersten Aufruf als Liste oder als Kacheln erscheinen. Wer die Ansicht über den Umschalter neben „Sortieren nach“ wechselt, behält diese Wahl beim nächsten Besuch. Wählen Sie die Kacheln, wenn Ihre Vorhaben vor allem über Bilder und Kurzbeschreibungen wirken sollen.
+      default_view_options:
+        list: Liste
+        tiles: Kacheln
+    offers:
+      feature_name: Name des Moduls
+      feature_name_description: >
+        Legt fest, unter welchem Namen das Modul öffentlich erscheint. Der Name steht als Überschrift über der Übersicht der Angebote und im Link aus der Verwaltung zur öffentlichen Seite. Tragen Sie einen eigenen Namen ein, wenn das Modul bei Ihnen anders heißt, zum Beispiel „Angebotslandkarte“. Ohne Eintrag gilt „Angebote“.
+      images: Bilder für Angebote
+      images_description: >
+        Legt fest, ob Anbieter ihren Angeboten ein Bild hinzufügen können. Ist die Einstellung aktiv, erscheint im Eingabeformular das Bildfeld, und Übersicht und Detailseite zeigen das Bild oder eine Platzhalterfläche. Deaktivieren Sie die Einstellung, wenn die Angebote ohne Bilder dargestellt werden sollen.
+      map_collapsed: Karte der Angebotsübersicht standardmäßig eingeklappt
+      map_collapsed_description: >
+        Legt fest, ob die Karte über der Übersicht der Angebote beim ersten Besuch eingeklappt ist. Besucher können die Karte jederzeit über den Knopf „Karte ausblenden“ oben rechts auf der Karte ein- und ausblenden, ihr Browser merkt sich diese Wahl für weitere Besuche. Ist die Einstellung deaktiviert, ist die Karte beim ersten Besuch sichtbar.
+      default_view: Startansicht der Angebotsübersicht
+      default_view_description: >
+        Legt fest, ob die Angebotsübersicht beim ersten Aufruf als Liste oder als Kacheln erscheint. Wer die Ansicht über den Umschalter neben „Sortieren nach“ wechselt, behält diese Wahl beim nächsten Besuch. Wählen Sie die Liste, wenn Ihre Angebote vor allem über Titel und Eckdaten gefunden werden.
+      default_view_options:
+        list: Liste
+        tiles: Kacheln
+      reminder_interval: Erinnerung an Anbieter
+      reminder_interval_description: >
+        Legt fest, in welchem Abstand Anbieter per E-Mail gebeten werden, ihre Angebote auf Aktualität zu prüfen. Die E-Mail listet alle Angebote des Anbieters mit einem Direktlink zum Bearbeiten auf. Wählen Sie einen Abstand, der zur Änderungshäufigkeit der Angebote passt, zum Beispiel vierteljährlich.
+      reminder_interval_options:
+        "off": Keine Erinnerung
+        monthly: Monatlich
+        quarterly: Vierteljährlich
+        half_yearly: Halbjährlich
+        yearly: Jährlich
     deficiency_reports:
       feature_name: Bezeichnung des Bereichs
       feature_name_description: >
@@ -403,14 +445,24 @@ de:
       municipal_plans: Vorhabenliste
       municipal_plans_description: >
         Macht die Vorhabenliste öffentlich zugänglich: die Übersicht der veröffentlichten Vorhaben, das Archiv, die Detailseiten und das Hinweisformular. Ist die Einstellung deaktiviert, sind diese Seiten nicht erreichbar, und der Menüeintrag entfällt. Der Verwaltungsbereich der Vorhabenliste bleibt unabhängig davon nutzbar, sodass Vorhaben schon vor dem Start gepflegt werden können.
+      offers: Angebote
+      offers_description: >
+        Macht das Modul „Angebote“ öffentlich zugänglich: die Übersicht der Angebote und die Detailseiten. Ist die Einstellung deaktiviert, sind diese Seiten nicht erreichbar, und der Menüeintrag entfällt. Das Eingabeformular für berechtigte Anbieter und der Verwaltungsbereich bleiben unabhängig davon nutzbar, sodass Anbieter ihre Angebote schon vor dem Start erfassen können.
       deficiency_reports: Mängelmelder
       deficiency_reports_description: >
         Aktiviert den Mängelmelder, über den Bürger Schäden, Verschmutzungen oder andere Mängel im öffentlichen Raum melden können. Meldungen werden mit Standort, Kategorie und Beschreibung erfasst und können von Sachbearbeitern bearbeitet und beantwortet werden.
       ideas: Ideenplattform
       ideas_description: >
-        Aktiviert die Ideenplattform, auf der Bürger Ideen und Anregungen für die Stadtentwicklung einreichen können. Ideen können von anderen Nutzern bewertet und kommentiert werden. Das Modul eignet sich für offene Ideensammlungen ohne formalen Abstimmungsprozess.
+        Aktiviert die öffentliche Ideenplattform, auf der Bürgerinnen und Bürger Ideen einreichen und unterstützen. Im Frontend erscheinen die Übersicht mit Karte, die Detailseiten und das Formular „Neue Idee starten“. Aktivieren Sie diese Funktion, sobald Team, Kategorien und Zuständigkeiten im Ideenmanagement eingerichtet sind.
 
     adm:
+      offers:
+        intro_text: "Einleitungstext"
+        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        notice_message: "Hinweismeldung"
+        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_active: "Hinweis aktiv"
+        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
       ideas:
         intro_text: "Einleitungstext"
         intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."

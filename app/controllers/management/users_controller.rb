@@ -56,7 +56,13 @@ class Management::UsersController < Management::BaseController
     end
 
     def user_without_email
-      new_password = "aAbcdeEfghiJkmnpqrstuUvwxyz23456789$!".chars.sample(10).join
+      password_characters = "aAbcdeEfghiJkmnpqrstuUvwxyz23456789$!".chars #custom
+      new_password = [ #custom
+        password_characters.grep(/[A-Z]/).sample(random: SecureRandom), #custom
+        password_characters.grep(/[a-z]/).sample(random: SecureRandom), #custom
+        password_characters.grep(/\d/).sample(random: SecureRandom), #custom
+        *password_characters.sample(7, random: SecureRandom) #custom
+      ].shuffle(random: SecureRandom).join #custom
       @user.password = new_password
       @user.password_confirmation = new_password
 

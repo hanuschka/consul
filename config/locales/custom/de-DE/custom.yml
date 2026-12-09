@@ -20,6 +20,8 @@ de:
       too_many: "Es können höchstens %{count} Dokumente an die offizielle Antwort angehängt werden."
       too_large: "Angehängte Dokumente dürfen höchstens %{size} MB groß sein."
       wrong_type: "Nur folgende Dateitypen sind erlaubt: %{types}."
+  poll_answers:
+    max_votes_exceeded: "Sie haben die höchstmögliche Zahl an Stimmen für diese Frage bereits vergeben."
   activerecord:
     errors:
       models:

@@ -65,13 +65,16 @@
              aria-live="polite"></div>
 
         <div class="adm-document-upload--user-prompt">
-          <label for="projekt-import-instructions">
-            <%= t(".instructions_label") %>
-          </label>
-          <textarea id="projekt-import-instructions"
-                    data-shared--document-upload-target="instructions"
-                    rows="4"
-                    placeholder="<%= t('.instructions_placeholder') %>"></textarea>
+          <%= render Adm::Projekts::Imports::SavedPromptFieldComponent.new(prompts: @saved_prompts) do %>
+            <label for="projekt-import-instructions">
+              <%= t(".instructions_label") %>
+            </label>
+            <textarea id="projekt-import-instructions"
+                      data-shared--document-upload-target="instructions"
+                      data-projekt-imports--saved-prompts-target="field"
+                      rows="4"
+                      placeholder="<%= t('.instructions_placeholder') %>"></textarea>
+          <% end %>
         </div>
 
         <div class="adm-document-upload--inline-error"

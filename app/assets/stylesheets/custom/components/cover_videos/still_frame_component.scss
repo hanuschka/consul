@@ -1,0 +1,26 @@
+.cover-video-play-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 22px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+
+  i {
+    margin-left: 4px;
+  }
+}
+
+.resource-map-popup-image-wrap.-cover-video {
+  position: relative;
+  display: block;
+}

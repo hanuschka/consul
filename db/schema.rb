@@ -10,8 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_10_19_102809) do
-
+ActiveRecord::Schema[7.2].define(version: 2026_12_08_174217) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -51,6 +50,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "checksum", null: false
     t.datetime "created_at", null: false
     t.string "service_name", null: false
+    t.index "lower((key)::text)", name: "index_active_storage_blobs_on_lower_key"
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
@@ -86,7 +86,9 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.tsvector "tsv"
     t.string "alt_text", default: ""
     t.bigint "projekt_id"
+    t.text "search_text"
     t.index ["projekt_id"], name: "index_admin_assets_on_projekt_id"
+    t.index ["search_text"], name: "index_admin_assets_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["type"], name: "index_admin_assets_on_type"
   end
 
@@ -101,10 +103,12 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "alt_text", default: ""
     t.tsvector "tsv"
     t.bigint "projekt_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "user_id"
+    t.text "search_text"
     t.index ["projekt_id"], name: "index_admin_images_on_projekt_id"
+    t.index ["search_text"], name: "index_admin_images_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_admin_images_on_tsv", using: :gin
     t.index ["user_id"], name: "index_admin_images_on_user_id"
   end
@@ -139,8 +143,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "age_range_id"
     t.bigint "projekt_phase_id"
     t.string "used_for", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["age_range_id"], name: "index_age_range_projekt_phases_on_age_range_id"
     t.index ["projekt_phase_id"], name: "index_age_range_projekt_phases_on_projekt_phase_id"
   end
@@ -164,56 +168,6 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.boolean "only_for_stats", default: false
   end
 
-  create_table "ahoy_events", force: :cascade do |t|
-    t.bigint "visit_id"
-    t.bigint "user_id"
-    t.string "name"
-    t.jsonb "properties"
-    t.datetime "time"
-    t.index ["name", "time"], name: "index_ahoy_events_on_name_and_time"
-    t.index ["properties"], name: "index_ahoy_events_on_properties_jsonb_path_ops", opclass: :jsonb_path_ops, using: :gin
-    t.index ["user_id"], name: "index_ahoy_events_on_user_id"
-    t.index ["visit_id"], name: "index_ahoy_events_on_visit_id"
-  end
-
-  create_table "ahoy_events_old", id: :uuid, default: nil, force: :cascade do |t|
-    t.uuid "visit_id"
-    t.integer "user_id"
-    t.string "name"
-    t.jsonb "properties"
-    t.datetime "time"
-    t.string "ip"
-    t.index ["name", "time"], name: "index_ahoy_events_old_on_name_and_time"
-    t.index ["time"], name: "index_ahoy_events_old_on_time"
-    t.index ["user_id"], name: "index_ahoy_events_old_on_user_id"
-    t.index ["visit_id"], name: "index_ahoy_events_old_on_visit_id"
-  end
-
-  create_table "ahoy_visits", force: :cascade do |t|
-    t.string "visit_token"
-    t.string "visitor_token"
-    t.bigint "user_id"
-    t.string "ip"
-    t.text "user_agent"
-    t.text "referrer"
-    t.string "referring_domain"
-    t.text "landing_page"
-    t.string "browser"
-    t.string "os"
-    t.string "device_type"
-    t.string "country"
-    t.string "region"
-    t.string "city"
-    t.string "utm_source"
-    t.string "utm_medium"
-    t.string "utm_term"
-    t.string "utm_content"
-    t.string "utm_campaign"
-    t.datetime "started_at"
-    t.index ["user_id"], name: "index_ahoy_visits_on_user_id"
-    t.index ["visit_token"], name: "index_ahoy_visits_on_visit_token", unique: true
-  end
-
   create_table "ai_chat_messages", force: :cascade do |t|
     t.bigint "ai_chat_id", null: false
     t.string "role", null: false
@@ -222,8 +176,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.jsonb "attached_documents", default: [], null: false
     t.string "custom_command"
     t.bigint "user_message_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.jsonb "tool_activity", default: [], null: false
     t.index ["ai_chat_id", "created_at"], name: "index_ai_chat_messages_on_ai_chat_id_and_created_at"
     t.index ["ai_chat_id"], name: "index_ai_chat_messages_on_ai_chat_id"
@@ -236,8 +190,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "ai_provider"
     t.string "ai_model"
     t.boolean "running", default: false, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["resource_type", "resource_id"], name: "index_ai_chats_on_resource_type_and_resource_id"
   end
 
@@ -255,8 +209,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "thinking_tokens", default: 0, null: false
     t.float "audio_seconds", default: 0.0, null: false
     t.decimal "cost_total", precision: 14, scale: 6, default: "0.0", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "version", default: 0, null: false
     t.decimal "cost_input", precision: 14, scale: 6, default: "0.0", null: false
     t.decimal "cost_output", precision: 14, scale: 6, default: "0.0", null: false
@@ -273,9 +227,10 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "access_level"
     t.string "service_user_email"
     t.string "access_token"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "use_system_user", default: true, null: false
+    t.boolean "instance_configuration_access", default: false, null: false
   end
 
   create_table "api_request_logs", force: :cascade do |t|
@@ -286,8 +241,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.jsonb "body_params", default: {}, null: false
     t.integer "response_status"
     t.integer "api_client_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.float "duration_ms"
     t.float "db_runtime"
     t.float "view_runtime"
@@ -322,8 +277,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "name", null: false
     t.string "unicode", null: false
     t.boolean "shortlisted", default: false, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["name"], name: "index_awesome_icons_on_name", unique: true
   end
 
@@ -397,8 +352,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.integer "failed_count", default: 0, null: false
     t.text "error_message"
     t.jsonb "details", default: [], null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["created_at"], name: "index_brevo_sync_logs_on_created_at"
     t.index ["status", "created_at"], name: "index_brevo_sync_logs_on_status_and_created_at"
     t.index ["triggered_by_id"], name: "index_brevo_sync_logs_on_triggered_by_id"
@@ -439,6 +394,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.boolean "physical", default: false
     t.integer "poll_ballot_id"
     t.boolean "conditional", default: false
+    t.index ["budget_id"], name: "index_budget_ballots_on_budget_id"
   end
 
   create_table "budget_content_blocks", id: :serial, force: :cascade do |t|
@@ -511,7 +467,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.integer "administrator_id"
     t.string "external_url"
     t.bigint "price"
-    t.string "feasibility", limit: 15, default: "undecided"
+    t.string "feasibility", limit: 30, default: "undecided"
     t.text "price_explanation"
     t.text "unfeasibility_explanation"
     t.boolean "valuation_finished", default: false
@@ -566,8 +522,12 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "similar_contributions_check_status"
     t.jsonb "similar_contributions_matches"
     t.boolean "selection_email_deferred", default: false, null: false
+    t.string "external_source"
+    t.string "external_id"
+    t.text "search_text"
     t.index ["administrator_id"], name: "index_budget_investments_on_administrator_id"
     t.index ["author_id"], name: "index_budget_investments_on_author_id"
+    t.index ["budget_id", "external_source", "external_id"], name: "index_budget_investments_on_budget_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["budget_id"], name: "index_budget_investments_on_budget_id"
     t.index ["community_id"], name: "index_budget_investments_on_community_id"
     t.index ["draft"], name: "index_budget_investments_on_draft"
@@ -575,6 +535,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.index ["heading_id"], name: "index_budget_investments_on_heading_id"
     t.index ["incompatible"], name: "index_budget_investments_on_incompatible"
     t.index ["masterportal_pin_id"], name: "index_budget_investments_on_masterportal_pin_id"
+    t.index ["search_text"], name: "index_budget_investments_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["selected"], name: "index_budget_investments_on_selected"
     t.index ["sentiment_id"], name: "index_budget_investments_on_sentiment_id"
     t.index ["tsv"], name: "index_budget_investments_on_tsv", using: :gin
@@ -674,6 +635,9 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.boolean "show_percentage_values_only", default: false
     t.boolean "show_results_after_first_vote", default: false
     t.integer "max_preselected", default: 0
+    t.datetime "tie_resolved_at"
+    t.datetime "winners_calculated_at"
+    t.boolean "winners_tie_open", default: false, null: false
     t.index ["projekt_id"], name: "index_budgets_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_budgets_on_projekt_phase_id"
   end
@@ -746,6 +710,17 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "communities", id: :serial, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "cover_videos", force: :cascade do |t|
+    t.string "cover_videoable_type"
+    t.bigint "cover_videoable_id"
+    t.bigint "user_id"
+    t.string "status", default: "processing", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cover_videoable_type", "cover_videoable_id"], name: "index_cover_videos_on_cover_videoable"
+    t.index ["user_id"], name: "index_cover_videos_on_user_id"
   end
 
   create_table "dashboard_actions", id: :serial, force: :cascade do |t|
@@ -869,16 +844,16 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.integer "behavior", default: 0, null: false
     t.text "flash_notice"
     t.integer "position", default: 0, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["confirmation_popup_id"], name: "index_dr_confirmation_popup_answers_on_popup_id"
   end
 
   create_table "deficiency_report_confirmation_popups", force: :cascade do |t|
     t.boolean "enabled", default: false, null: false
     t.text "question"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "deficiency_report_feedback_forms", force: :cascade do |t|
@@ -889,16 +864,16 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.boolean "resolved"
     t.text "what_liked_note"
     t.text "what_improve_note"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["deficiency_report_id"], name: "index_deficiency_report_feedback_forms_on_deficiency_report_id"
   end
 
   create_table "deficiency_report_intake_channel_translations", force: :cascade do |t|
     t.bigint "deficiency_report_intake_channel_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.index ["deficiency_report_intake_channel_id"], name: "index_3ee3fbfe2e51b97debe9275dca58a65df747c9da"
     t.index ["locale"], name: "index_deficiency_report_intake_channel_translations_on_locale"
@@ -907,22 +882,41 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "deficiency_report_intake_channels", force: :cascade do |t|
     t.integer "given_order"
     t.boolean "default", default: false, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "deficiency_report_management_reports", force: :cascade do |t|
+    t.bigint "report_profile_id", null: false
+    t.string "profile_name", null: false
+    t.text "building_blocks", default: [], null: false, array: true
+    t.datetime "period_start", null: false
+    t.datetime "period_end", null: false
+    t.string "status", default: "pending", null: false
+    t.string "trigger", default: "manual", null: false
+    t.jsonb "figures", default: {}, null: false
+    t.jsonb "sections", default: [], null: false
+    t.text "error_message"
+    t.datetime "generated_at"
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "deliver", default: false, null: false
+    t.index ["report_profile_id"], name: "index_dr_management_reports_on_report_profile_id"
   end
 
   create_table "deficiency_report_managers", force: :cascade do |t|
     t.bigint "user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_deficiency_report_managers_on_user_id"
   end
 
   create_table "deficiency_report_officer_group_assignments", force: :cascade do |t|
     t.bigint "deficiency_report_officer_id", null: false
     t.bigint "deficiency_report_officer_group_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["deficiency_report_officer_group_id"], name: "index_dr_officer_group_assignments_on_dr_officer_group_id"
     t.index ["deficiency_report_officer_id", "deficiency_report_officer_group_id"], name: "index_dr_officer_group_assignments_on_dro_id_and_drog_id", unique: true
     t.index ["deficiency_report_officer_id"], name: "index_dr_officer_group_assignments_on_dr_officer_id"
@@ -930,8 +924,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
 
   create_table "deficiency_report_officer_groups", force: :cascade do |t|
     t.string "name"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "default_email"
   end
 
@@ -946,8 +940,25 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "deficiency_report_official_answer_templates", force: :cascade do |t|
     t.string "title"
     t.text "text"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "deficiency_report_report_profiles", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "building_blocks", default: [], null: false, array: true
+    t.integer "category_ids", default: [], null: false, array: true
+    t.integer "officer_group_ids", default: [], null: false, array: true
+    t.integer "recipient_user_ids", default: [], null: false, array: true
+    t.text "recipient_emails", default: [], null: false, array: true
+    t.text "instructions"
+    t.string "frequency", default: "weekly", null: false
+    t.integer "weekday"
+    t.integer "day_of_month"
+    t.integer "hour", default: 8, null: false
+    t.boolean "paused", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "deficiency_report_status_translations", force: :cascade do |t|
@@ -977,8 +988,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.integer "given_order"
     t.string "default_responsible_type"
     t.bigint "default_responsible_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "ai_hint"
     t.index ["default_responsible_type", "default_responsible_id"], name: "index_dr_subcategories_on_default_responsible"
     t.index ["deficiency_report_category_id"], name: "index_dr_subcategories_on_category_id"
@@ -987,8 +998,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "deficiency_report_subcategory_translations", force: :cascade do |t|
     t.bigint "deficiency_report_subcategory_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.index ["deficiency_report_subcategory_id"], name: "index_5cceb5c9355a5d7ca9bee41d38d557369ce7db46"
     t.index ["locale"], name: "index_deficiency_report_subcategory_translations_on_locale"
@@ -1003,6 +1014,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.text "description"
     t.text "summary"
     t.text "official_answer"
+    t.text "reporter_answer"
     t.index ["deficiency_report_id"], name: "index_deficiency_report_translations_on_deficiency_report_id"
     t.index ["locale"], name: "index_deficiency_report_translations_on_locale"
   end
@@ -1010,8 +1022,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "deficiency_report_watches", force: :cascade do |t|
     t.bigint "deficiency_report_id", null: false
     t.bigint "user_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["deficiency_report_id", "user_id"], name: "index_dr_watches_on_report_and_user", unique: true
     t.index ["user_id"], name: "index_dr_watches_on_user_id"
   end
@@ -1046,6 +1058,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "deficiency_report_intake_channel_id"
     t.bigint "deficiency_report_subcategory_id"
     t.bigint "recorded_by_id"
+    t.text "search_text"
     t.index ["cached_anonymous_votes_total"], name: "index_deficiency_reports_on_cached_anonymous_votes_total"
     t.index ["cached_votes_down"], name: "index_deficiency_reports_on_cached_votes_down"
     t.index ["cached_votes_score"], name: "index_deficiency_reports_on_cached_votes_score"
@@ -1055,6 +1068,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.index ["deficiency_report_intake_channel_id"], name: "index_deficiency_reports_on_intake_channel_id"
     t.index ["deficiency_report_officer_id"], name: "index_deficiency_reports_on_deficiency_report_officer_id"
     t.index ["deficiency_report_status_id"], name: "index_deficiency_reports_on_deficiency_report_status_id"
+    t.index ["search_text"], name: "index_deficiency_reports_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["deficiency_report_subcategory_id"], name: "index_deficiency_reports_on_subcategory_id"
     t.index ["hidden_at"], name: "index_deficiency_reports_on_hidden_at"
     t.index ["hot_score"], name: "index_deficiency_reports_on_hot_score"
@@ -1118,8 +1132,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "service"
     t.string "name"
     t.text "value"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "failed_census_calls", id: :serial, force: :cascade do |t|
@@ -1198,8 +1212,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "formular_field_translations", force: :cascade do |t|
     t.integer "formular_field_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.text "description"
     t.index ["formular_field_id", "locale"], name: "index_formular_field_translations_on_field_id_and_locale", unique: true
@@ -1277,8 +1291,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "graphql_users", force: :cascade do |t|
     t.string "auth_token"
     t.bigint "user_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_graphql_users_on_user_id"
   end
 
@@ -1302,8 +1316,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "color"
     t.string "icon"
     t.integer "given_order"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "idea_officer_id"
     t.index ["idea_officer_id"], name: "index_idea_categories_on_idea_officer_id"
   end
@@ -1311,8 +1325,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "idea_category_translations", force: :cascade do |t|
     t.bigint "idea_category_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.index ["idea_category_id"], name: "index_idea_category_translations_on_idea_category_id"
     t.index ["locale"], name: "index_idea_category_translations_on_locale"
@@ -1320,15 +1334,15 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
 
   create_table "idea_managers", force: :cascade do |t|
     t.bigint "user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_idea_managers_on_user_id"
   end
 
   create_table "idea_officers", force: :cascade do |t|
     t.bigint "user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "manage_all", default: false, null: false
     t.index ["user_id"], name: "index_idea_officers_on_user_id"
   end
@@ -1336,8 +1350,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "idea_translations", force: :cascade do |t|
     t.bigint "idea_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "description"
     t.text "official_answer"
@@ -1352,17 +1366,19 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.tsvector "tsv"
     t.string "on_behalf_of"
     t.integer "comments_count", default: 0
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "cached_votes_up", default: 0
     t.bigint "idea_category_id"
     t.integer "votes_needed_for_success", default: 100, null: false
     t.integer "timeframe", default: 50, null: false
     t.bigint "idea_officer_id"
     t.datetime "admin_accepted_at"
+    t.text "search_text"
     t.index ["author_id"], name: "index_ideas_on_author_id"
     t.index ["idea_category_id"], name: "index_ideas_on_idea_category_id"
     t.index ["idea_officer_id"], name: "index_ideas_on_idea_officer_id"
+    t.index ["search_text"], name: "index_ideas_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_ideas_on_tsv", using: :gin
   end
 
@@ -1394,6 +1410,26 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.boolean "ai_generated_in_app", default: false, null: false
     t.index ["imageable_type", "imageable_id"], name: "index_images_on_imageable_type_and_imageable_id"
     t.index ["user_id"], name: "index_images_on_user_id"
+  end
+
+  create_table "individual_group_translations", force: :cascade do |t|
+    t.bigint "individual_group_id", null: false
+    t.string "locale", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "name"
+    t.index ["individual_group_id"], name: "index_individual_group_translations_on_individual_group_id"
+    t.index ["locale"], name: "index_individual_group_translations_on_locale"
+  end
+
+  create_table "individual_group_value_translations", force: :cascade do |t|
+    t.bigint "individual_group_value_id", null: false
+    t.string "locale", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "name"
+    t.index ["individual_group_value_id"], name: "index_2b0ea2ce3f866d3faad4ccd3adf1ca7d3c778e95"
+    t.index ["locale"], name: "index_individual_group_value_translations_on_locale"
   end
 
   create_table "individual_group_values", force: :cascade do |t|
@@ -1442,8 +1478,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "landing_page_manager_assignments", force: :cascade do |t|
     t.bigint "landing_page_manager_id"
     t.bigint "page_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["landing_page_manager_id"], name: "idx_lpm_assignments_on_manager_id"
     t.index ["page_id"], name: "idx_lpm_assignments_on_page_id"
   end
@@ -1451,8 +1487,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "landing_page_managers", force: :cascade do |t|
     t.bigint "user_id"
     t.boolean "manage_all_landing_pages", default: false, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_landing_page_managers_on_user_id"
   end
 
@@ -1572,6 +1608,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.tsvector "tsv"
     t.bigint "projekt_id"
     t.bigint "projekt_phase_id"
+    t.text "search_text"
     t.index ["allegations_end_date"], name: "index_legislation_processes_on_allegations_end_date"
     t.index ["allegations_start_date"], name: "index_legislation_processes_on_allegations_start_date"
     t.index ["debate_end_date"], name: "index_legislation_processes_on_debate_end_date"
@@ -1584,6 +1621,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.index ["projekt_id"], name: "index_legislation_processes_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_legislation_processes_on_projekt_phase_id"
     t.index ["result_publication_date"], name: "index_legislation_processes_on_result_publication_date"
+    t.index ["search_text"], name: "index_legislation_processes_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["start_date"], name: "index_legislation_processes_on_start_date"
   end
 
@@ -1615,8 +1653,10 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.integer "cached_votes_down", default: 0
     t.boolean "selected"
     t.integer "cached_votes_score", default: 0
+    t.text "search_text"
     t.index ["cached_votes_score"], name: "index_legislation_proposals_on_cached_votes_score"
     t.index ["legislation_process_id"], name: "index_legislation_proposals_on_legislation_process_id"
+    t.index ["search_text"], name: "index_legislation_proposals_on_search_text", opclass: :gin_trgm_ops, using: :gin
   end
 
   create_table "legislation_question_option_translations", id: :serial, force: :cascade do |t|
@@ -1775,8 +1815,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.integer "last_imported_count", default: 0, null: false
     t.string "destroy_status"
     t.text "destroy_error"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "source", default: "geoserver", null: false
     t.string "icon_url"
     t.string "feature_color"
@@ -1798,8 +1838,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.jsonb "properties", default: {}, null: false
     t.jsonb "raw_feature"
     t.datetime "last_imported_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "collection_title"
     t.bigint "masterportal_collection_id"
     t.jsonb "geometry"
@@ -1820,8 +1860,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "user_id"
     t.text "text"
     t.datetime "hidden_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "ancestry"
     t.datetime "last_notification_sent_at"
     t.index ["ancestry"], name: "index_memos_on_ancestry"
@@ -1866,8 +1906,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "projekt_phase_id", null: false
     t.bigint "user_id", null: false
     t.bigint "survey_version_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_phase_id", "user_id", "survey_version_id"], name: "index_mitmachbox_participations_on_phase_user_version", unique: true
     t.index ["projekt_phase_id"], name: "index_mitmachbox_participations_on_projekt_phase_id"
     t.index ["user_id"], name: "index_mitmachbox_participations_on_user_id"
@@ -1907,8 +1947,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "municipal_plan_district_assignments", force: :cascade do |t|
     t.bigint "municipal_plan_id", null: false
     t.bigint "registered_address_district_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["municipal_plan_id", "registered_address_district_id"], name: "index_mp_district_assignments_unique", unique: true
     t.index ["municipal_plan_id"], name: "index_mp_district_assignments_on_plan_id"
     t.index ["registered_address_district_id"], name: "index_mp_district_assignments_on_district_id"
@@ -1919,8 +1959,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "title"
     t.string "url"
     t.integer "given_order"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["municipal_plan_id"], name: "index_municipal_plan_links_on_plan_id"
   end
 
@@ -1929,16 +1969,16 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "name"
     t.string "email", null: false
     t.text "body", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["municipal_plan_id"], name: "index_municipal_plan_notices_on_municipal_plan_id"
   end
 
   create_table "municipal_plan_officer_group_assignments", force: :cascade do |t|
     t.bigint "municipal_plan_officer_id", null: false
     t.bigint "municipal_plan_officer_group_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["municipal_plan_officer_group_id"], name: "index_mp_officer_group_assignments_on_group_id"
     t.index ["municipal_plan_officer_id", "municipal_plan_officer_group_id"], name: "index_mp_officer_group_assignments_unique", unique: true
     t.index ["municipal_plan_officer_id"], name: "index_mp_officer_group_assignments_on_officer_id"
@@ -1946,14 +1986,15 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
 
   create_table "municipal_plan_officer_groups", force: :cascade do |t|
     t.string "name"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "municipal_plan_officers", force: :cascade do |t|
     t.bigint "user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "manage_all", default: false, null: false
     t.index ["user_id"], name: "index_municipal_plan_officers_on_user_id", unique: true
   end
 
@@ -1961,23 +2002,23 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "municipal_plan_procedure_step_id", null: false
     t.string "locale", null: false
     t.string "name"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["locale"], name: "index_mp_procedure_step_translations_on_locale"
     t.index ["municipal_plan_procedure_step_id"], name: "index_mp_procedure_step_translations_on_procedure_step_id"
   end
 
   create_table "municipal_plan_procedure_steps", force: :cascade do |t|
     t.integer "given_order"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "municipal_plan_topic_assignments", force: :cascade do |t|
     t.bigint "municipal_plan_id", null: false
     t.bigint "municipal_plan_topic_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["municipal_plan_id", "municipal_plan_topic_id"], name: "index_mp_topic_assignments_unique", unique: true
     t.index ["municipal_plan_id"], name: "index_mp_topic_assignments_on_plan_id"
     t.index ["municipal_plan_topic_id"], name: "index_mp_topic_assignments_on_topic_id"
@@ -1987,16 +2028,16 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "municipal_plan_topic_id", null: false
     t.string "locale", null: false
     t.string "name"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["locale"], name: "index_mp_topic_translations_on_locale"
     t.index ["municipal_plan_topic_id"], name: "index_mp_topic_translations_on_topic_id"
   end
 
   create_table "municipal_plan_topics", force: :cascade do |t|
     t.integer "given_order"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "municipal_plan_translations", force: :cascade do |t|
@@ -2012,8 +2053,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.text "formal_participation_reason"
     t.text "informal_participation_reason"
     t.string "contact_role"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["locale"], name: "index_municipal_plan_translations_on_locale"
     t.index ["municipal_plan_id"], name: "index_municipal_plan_translations_on_plan_id"
   end
@@ -2031,8 +2072,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "system_mailbox_email"
     t.string "responsible_type"
     t.bigint "responsible_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.tsvector "tsv"
     t.datetime "submitted_at"
     t.bigint "released_plan_id"
@@ -2041,11 +2082,13 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "legacy_id"
     t.boolean "city_wide", default: false, null: false
     t.bigint "procedure_step_id"
+    t.text "search_text"
     t.index ["given_order"], name: "index_municipal_plans_on_given_order"
     t.index ["legacy_id"], name: "index_municipal_plans_on_legacy_id", unique: true
     t.index ["procedure_step_id"], name: "index_municipal_plans_on_procedure_step_id"
     t.index ["released_plan_id"], name: "index_municipal_plans_on_released_plan_id"
     t.index ["responsible_type", "responsible_id"], name: "index_municipal_plans_on_responsible"
+    t.index ["search_text"], name: "index_municipal_plans_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["status"], name: "index_municipal_plans_on_status"
     t.index ["tsv"], name: "index_municipal_plans_on_tsv", using: :gin
   end
@@ -2055,8 +2098,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "preset"
     t.bigint "projekt_id"
     t.string "external_url"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "parent_id"
     t.integer "position", default: 0, null: false
     t.integer "landing_page_id"
@@ -2098,11 +2141,102 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
+  create_table "offer_categories", force: :cascade do |t|
+    t.string "kind", null: false
+    t.integer "given_order"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kind", "given_order"], name: "index_offer_categories_on_kind_and_given_order"
+  end
+
+  create_table "offer_category_assignments", force: :cascade do |t|
+    t.bigint "offer_id", null: false
+    t.bigint "offer_category_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["offer_category_id"], name: "index_offer_category_assignments_on_offer_category_id"
+    t.index ["offer_id", "offer_category_id"], name: "index_offer_category_assignments_unique", unique: true
+    t.index ["offer_id"], name: "index_offer_category_assignments_on_offer_id"
+  end
+
+  create_table "offer_category_translations", force: :cascade do |t|
+    t.bigint "offer_category_id", null: false
+    t.string "locale", null: false
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_offer_category_translations_on_locale"
+    t.index ["offer_category_id"], name: "index_offer_category_translations_on_offer_category_id"
+  end
+
+  create_table "offer_managers", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_offer_managers_on_user_id", unique: true
+  end
+
+  create_table "offer_provider_users", force: :cascade do |t|
+    t.bigint "offer_provider_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["offer_provider_id", "user_id"], name: "index_offer_provider_users_unique", unique: true
+    t.index ["offer_provider_id"], name: "index_offer_provider_users_on_offer_provider_id"
+    t.index ["user_id"], name: "index_offer_provider_users_on_user_id"
+  end
+
+  create_table "offer_providers", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "auto_join_emails", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "last_reminded_at"
+  end
+
+  create_table "offer_translations", force: :cascade do |t|
+    t.bigint "offer_id", null: false
+    t.string "locale", null: false
+    t.string "title"
+    t.text "short_description"
+    t.text "times"
+    t.text "costs"
+    t.text "registration"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["locale"], name: "index_offer_translations_on_locale"
+    t.index ["offer_id"], name: "index_offer_translations_on_offer_id"
+  end
+
+  create_table "offers", force: :cascade do |t|
+    t.string "address"
+    t.string "contact_name"
+    t.string "contact_phone"
+    t.string "contact_email"
+    t.string "contact_website"
+    t.bigint "author_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "provider_id"
+    t.integer "review_status", default: 0, null: false
+    t.datetime "suspended_at"
+    t.date "expires_on"
+    t.datetime "deactivated_at"
+    t.string "location_type", default: "on_site", null: false
+    t.text "search_text"
+    t.tsvector "tsv"
+    t.index ["author_id"], name: "index_offers_on_author_id"
+    t.index ["provider_id"], name: "index_offers_on_provider_id"
+    t.index ["review_status"], name: "index_offers_on_review_status"
+    t.index ["search_text"], name: "index_offers_on_search_text", opclass: :gin_trgm_ops, using: :gin
+    t.index ["tsv"], name: "index_offers_on_tsv", using: :gin
+  end
+
   create_table "officing_manager_assignments", force: :cascade do |t|
     t.bigint "officing_manager_id", null: false
     t.bigint "projekt_phase_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["officing_manager_id", "projekt_phase_id"], name: "index_om_assignments_on_om_id_and_projekt_phase_id", unique: true
     t.index ["officing_manager_id"], name: "index_officing_manager_assignments_on_officing_manager_id"
     t.index ["projekt_phase_id"], name: "index_officing_manager_assignments_on_projekt_phase_id"
@@ -2110,8 +2244,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
 
   create_table "officing_managers", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_officing_managers_on_user_id"
   end
 
@@ -2129,8 +2263,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "role_type", null: false
     t.jsonb "metadata", default: {}
     t.bigint "created_by_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "invitation_token"
     t.index ["email", "role_type"], name: "index_pending_role_assignments_on_email_and_role_type", unique: true
     t.index ["email"], name: "index_pending_role_assignments_on_email"
@@ -2138,12 +2272,26 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.index ["role_type"], name: "index_pending_role_assignments_on_role_type"
   end
 
+  create_table "phone_sign_in_codes", force: :cascade do |t|
+    t.string "phone_digest", null: false
+    t.string "code_digest", null: false
+    t.string "ip_digest"
+    t.integer "attempts", default: 0, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "consumed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_phone_sign_in_codes_on_created_at"
+    t.index ["ip_digest", "created_at"], name: "index_phone_sign_in_codes_on_ip_digest_and_created_at"
+    t.index ["phone_digest", "created_at"], name: "index_phone_sign_in_codes_on_phone_digest_and_created_at"
+  end
+
   create_table "poll_answer_map_points", force: :cascade do |t|
     t.bigint "poll_answer_id", null: false
     t.float "latitude", null: false
     t.float "longitude", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["poll_answer_id"], name: "index_poll_answer_map_points_on_poll_answer_id"
   end
 
@@ -2275,8 +2423,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.jsonb "result"
     t.jsonb "created_question_ids", default: []
     t.text "error_message"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["author_id"], name: "index_poll_question_imports_on_author_id"
     t.index ["projekt_phase_id", "status"], name: "index_poll_question_imports_on_projekt_phase_id_and_status"
   end
@@ -2320,6 +2468,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "context_id"
     t.boolean "randomize_answers", default: false, null: false
     t.boolean "randomize_position", default: false, null: false
+    t.boolean "answers_in_columns", default: false, null: false
+    t.text "search_text"
     t.index ["author_id"], name: "index_poll_questions_on_author_id"
     t.index ["context_id"], name: "index_poll_questions_on_context_id"
     t.index ["contexted_clone_of_poll_question_id"], name: "index_poll_questions_on_contexted_clone_of_poll_question_id"
@@ -2328,6 +2478,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.index ["parent_question_id"], name: "index_poll_questions_on_parent_question_id"
     t.index ["poll_id"], name: "index_poll_questions_on_poll_id"
     t.index ["proposal_id"], name: "index_poll_questions_on_proposal_id"
+    t.index ["search_text"], name: "index_poll_questions_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_poll_questions_on_tsv", using: :gin
   end
 
@@ -2432,11 +2583,13 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "ai_stats_refresh_status"
     t.datetime "ai_stats_refreshed_at"
     t.boolean "live", default: true, null: false
+    t.text "search_text"
     t.index ["budget_id"], name: "index_polls_on_budget_id", unique: true
     t.index ["geozone_restricted"], name: "index_polls_on_geozone_restricted"
     t.index ["projekt_id"], name: "index_polls_on_projekt_id"
     t.index ["projekt_phase_id"], name: "index_polls_on_projekt_phase_id"
     t.index ["related_type", "related_id"], name: "index_polls_on_related_type_and_related_id"
+    t.index ["search_text"], name: "index_polls_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["starts_at", "ends_at"], name: "index_polls_on_starts_at_and_ends_at"
   end
 
@@ -2479,8 +2632,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.jsonb "selected_question_ids", default: []
     t.datetime "generated_at"
     t.string "status", default: "pending", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_id"], name: "index_projekt_evaluations_on_projekt_id"
     t.index ["status"], name: "index_projekt_evaluations_on_status"
   end
@@ -2492,8 +2645,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "last_name"
     t.string "email"
     t.string "status", default: "confirmed", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "confirmation_token"
     t.datetime "confirmed_at"
     t.index ["confirmation_token"], name: "index_projekt_event_registrations_on_confirmation_token", unique: true
@@ -2504,8 +2657,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "projekt_event_translations", force: :cascade do |t|
     t.integer "projekt_event_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.text "description"
     t.string "location"
@@ -2540,6 +2693,16 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.index ["projekt_phase_id"], name: "index_projekt_events_on_projekt_phase_id"
   end
 
+  create_table "projekt_import_prompts", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "body", null: false
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_projekt_import_prompts_on_lower_name", unique: true
+    t.index ["user_id"], name: "index_projekt_import_prompts_on_user_id"
+  end
+
   create_table "projekt_imports", force: :cascade do |t|
     t.string "status", default: "pending", null: false
     t.text "extracted_text"
@@ -2551,8 +2714,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.jsonb "warnings", default: [], null: false
     t.string "image_status", default: "pending", null: false
     t.text "image_error"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "created_projekt_ids", default: [], null: false, array: true
     t.string "failure_stage"
     t.jsonb "error_details", default: {}, null: false
@@ -2667,8 +2830,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.boolean "show_ai_questions", default: false, null: false
     t.boolean "show_questions", default: false, null: false
     t.boolean "show_open_responses", default: false, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "show_budget_segments", default: true, null: false
     t.boolean "show_heatmap", default: false, null: false
     t.boolean "show_poll_stats", default: false, null: false
@@ -2681,8 +2844,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.jsonb "data", default: {}
     t.string "status", default: "pending", null: false
     t.datetime "generated_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_evaluation_id", "projekt_phase_id"], name: "index_projekt_phase_evaluations_on_eval_and_phase", unique: true
     t.index ["projekt_evaluation_id"], name: "index_projekt_phase_evaluations_on_projekt_evaluation_id"
     t.index ["projekt_phase_id"], name: "index_projekt_phase_evaluations_on_projekt_phase_id"
@@ -2709,8 +2872,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "projekt_phase_similar_search_projekts", force: :cascade do |t|
     t.integer "projekt_phase_id"
     t.integer "projekt_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_id"], name: "index_projekt_phase_similar_search_projekts_on_projekt_id"
     t.index ["projekt_phase_id", "projekt_id"], name: "index_projekt_phase_similar_search_projekts_on_pair", unique: true
   end
@@ -2720,8 +2883,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.text "question", null: false
     t.text "answer"
     t.string "status", default: "pending", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_phase_id", "created_at"], name: "idx_stat_questions_phase_created"
     t.index ["projekt_phase_id"], name: "index_projekt_phase_stat_questions_on_projekt_phase_id"
   end
@@ -2802,8 +2965,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "color", null: false
     t.string "icon", null: false
     t.integer "position", default: 0
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "masterportal_collection_id"
     t.index ["projekt_phase_id", "masterportal_collection_id"], name: "index_poi_categories_on_phase_and_masterportal_collection", unique: true, where: "(masterportal_collection_id IS NOT NULL)"
     t.index ["projekt_phase_id"], name: "index_projekt_point_of_interest_categories_on_projekt_phase_id"
@@ -2813,8 +2976,9 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "projekt_point_of_interest_pin_id", null: false
     t.string "locale", null: false
     t.text "description"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.string "title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["locale"], name: "index_projekt_point_of_interest_pin_translations_on_locale"
     t.index ["projekt_point_of_interest_pin_id"], name: "index_poi_pin_translations_on_poi_pin_id"
   end
@@ -2823,11 +2987,19 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "projekt_phase_id", null: false
     t.integer "projekt_point_of_interest_category_id"
     t.bigint "author_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "masterportal_pin_id"
+    t.string "external_source"
+    t.string "external_id"
+    t.string "address"
+    t.boolean "created_by_staff", default: false, null: false
+    t.integer "cached_votes_total", default: 0, null: false
+    t.integer "cached_votes_up", default: 0, null: false
+    t.integer "cached_votes_down", default: 0, null: false
     t.index ["author_id"], name: "index_projekt_point_of_interest_pins_on_author_id"
     t.index ["masterportal_pin_id"], name: "index_projekt_point_of_interest_pins_on_masterportal_pin_id"
+    t.index ["projekt_phase_id", "external_source", "external_id"], name: "index_poi_pins_on_phase_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["projekt_phase_id"], name: "index_projekt_point_of_interest_pins_on_projekt_phase_id"
     t.index ["projekt_point_of_interest_category_id"], name: "projekt_point_of_interest_category"
   end
@@ -2913,7 +3085,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["projekt_id"], name: "index_projekt_subscriptions_on_projekt_id"
-    t.index ["user_id"], name: "index_projekt_subscriptions_on_user_id"
+    t.index ["user_id", "projekt_id"], name: "index_projekt_subscriptions_on_user_id_and_projekt_id", unique: true
   end
 
   create_table "projekt_translations", force: :cascade do |t|
@@ -2972,6 +3144,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "municipal_plan_id"
     t.datetime "whatsapp_broadcast_sent_at"
     t.string "whatsapp_broadcast_slug"
+    t.integer "imported_content_block_template_ids", default: [], null: false, array: true
+    t.text "search_text"
     t.index ["activated"], name: "index_projekts_on_activated"
     t.index ["copied_from_projekt_id"], name: "index_projekts_on_copied_from_projekt_id"
     t.index ["imported_by_ai"], name: "index_projekts_on_imported_by_ai"
@@ -2980,6 +3154,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.index ["on_dt_global_overview"], name: "index_projekts_on_on_dt_global_overview"
     t.index ["parent_id"], name: "index_projekts_on_parent_id"
     t.index ["published_at"], name: "index_projekts_on_published_at"
+    t.index ["search_text"], name: "index_projekts_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["show_in_homepage"], name: "index_projekts_on_show_in_homepage"
     t.index ["show_in_individual_list"], name: "index_projekts_on_show_in_individual_list"
     t.index ["show_in_navigation"], name: "index_projekts_on_show_in_navigation"
@@ -3060,6 +3235,9 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.boolean "generated_image", default: false, null: false
     t.string "similar_contributions_check_status"
     t.jsonb "similar_contributions_matches"
+    t.string "external_source"
+    t.string "external_id"
+    t.text "search_text"
     t.index ["author_id", "hidden_at"], name: "index_proposals_on_author_id_and_hidden_at"
     t.index ["author_id"], name: "index_proposals_on_author_id"
     t.index ["cached_votes_down"], name: "index_proposals_on_cached_votes_down"
@@ -3072,7 +3250,9 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.index ["hot_score"], name: "index_proposals_on_hot_score"
     t.index ["masterportal_pin_id"], name: "index_proposals_on_masterportal_pin_id"
     t.index ["projekt_id"], name: "index_proposals_on_projekt_id"
+    t.index ["projekt_phase_id", "external_source", "external_id"], name: "index_proposals_on_phase_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["projekt_phase_id"], name: "index_proposals_on_projekt_phase_id"
+    t.index ["search_text"], name: "index_proposals_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["selected"], name: "index_proposals_on_selected"
     t.index ["sentiment_id"], name: "index_proposals_on_sentiment_id"
     t.index ["tsv"], name: "index_proposals_on_tsv", using: :gin
@@ -3084,8 +3264,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "kind", null: false
     t.string "operator", default: "include", null: false
     t.jsonb "params", default: {}, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["kind"], name: "index_recipient_group_filters_on_kind"
     t.index ["recipient_group_id", "position"], name: "index_rgf_on_recipient_group_id_and_position"
     t.index ["recipient_group_id"], name: "index_recipient_group_filters_on_recipient_group_id"
@@ -3096,8 +3276,10 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "origin_class_name"
     t.string "origin_class_object_id"
     t.string "access_method"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "projekt_id"
+    t.index ["projekt_id"], name: "index_recipient_groups_on_projekt_id", unique: true
   end
 
   create_table "registered_address_cities", force: :cascade do |t|
@@ -3109,16 +3291,16 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "registered_address_district_projekt_phases", force: :cascade do |t|
     t.bigint "registered_address_district_id"
     t.bigint "projekt_phase_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_phase_id"], name: "index_rad_projekt_phases_on_projekt_phase_id"
     t.index ["registered_address_district_id"], name: "index_rad_projekt_phases_on_rad_id"
   end
 
   create_table "registered_address_districts", force: :cascade do |t|
     t.string "name"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "default_deficiency_report_responsible_type"
     t.bigint "default_deficiency_report_responsible_id"
     t.bigint "idea_officer_id"
@@ -3196,8 +3378,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "relay_states", force: :cascade do |t|
     t.string "token"
     t.jsonb "data", default: {}
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["token"], name: "index_relay_states_on_token"
   end
 
@@ -3245,8 +3427,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.jsonb "capabilities", default: []
     t.jsonb "pricing", default: {}
     t.jsonb "metadata", default: {}
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["capabilities"], name: "index_ruby_llm_models_on_capabilities", using: :gin
     t.index ["family"], name: "index_ruby_llm_models_on_family"
     t.index ["modalities"], name: "index_ruby_llm_models_on_modalities", using: :gin
@@ -3256,8 +3438,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
 
   create_table "saved_content_blocks", force: :cascade do |t|
     t.text "content"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "user_id"
     t.string "context", default: "projekt", null: false
     t.index ["context"], name: "index_saved_content_blocks_on_context"
@@ -3356,8 +3538,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "email"
     t.string "phone"
     t.integer "position", default: 0
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["section", "position"], name: "index_section_contact_people_on_section_and_position"
     t.index ["user_id"], name: "index_section_contact_people_on_user_id"
   end
@@ -3414,8 +3596,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "excluded_contribution_type", null: false
     t.bigint "excluded_contribution_id", null: false
     t.bigint "excluded_by_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["contribution_type", "contribution_id", "excluded_contribution_type", "excluded_contribution_id"], name: "index_similar_contribution_exclusions_on_pair", unique: true
     t.index ["contribution_type", "contribution_id"], name: "index_similar_contribution_exclusions_on_contribution"
     t.index ["excluded_by_id"], name: "index_similar_contribution_exclusions_on_excluded_by_id"
@@ -3423,8 +3605,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
 
   create_table "similar_contribution_groups", force: :cascade do |t|
     t.bigint "projekt_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_id"], name: "index_similar_contribution_groups_on_projekt_id"
   end
 
@@ -3434,8 +3616,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "contribution_id", null: false
     t.integer "relevance"
     t.string "reason"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["contribution_type", "contribution_id"], name: "index_similar_contribution_memberships_on_contribution", unique: true
     t.index ["similar_contribution_group_id"], name: "index_similar_contribution_memberships_on_group_id"
   end
@@ -3446,8 +3628,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "contribution_id", null: false
     t.integer "relevance"
     t.string "reason"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["contribution_type", "contribution_id"], name: "index_similar_contribution_references_on_contribution"
     t.index ["similar_contribution_group_id", "contribution_type", "contribution_id"], name: "index_similar_contribution_references_on_group_and_contribution", unique: true
   end
@@ -3455,8 +3637,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "site_customization_content_block_translations", force: :cascade do |t|
     t.integer "site_customization_content_block_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "body"
     t.index ["locale"], name: "index_scb_translations_on_locale"
     t.index ["site_customization_content_block_id", "locale"], name: "index_scb_translations_on_content_block_id_and_locale", unique: true
@@ -3487,8 +3669,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "site_customization_content_card_translations", force: :cascade do |t|
     t.bigint "site_customization_content_card_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "title"
     t.index ["locale"], name: "index_site_customization_content_card_translations_on_locale"
     t.index ["site_customization_content_card_id"], name: "index_6a35fd735afb61c8b9736c45c2156ce1e4ec47e6"
@@ -3499,8 +3681,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.boolean "active", default: false
     t.jsonb "settings", default: {}
     t.string "kind"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "landing_page_id"
     t.index ["landing_page_id"], name: "index_site_customization_content_cards_on_landing_page_id"
   end
@@ -3512,8 +3694,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "locale", default: "de", null: false
     t.string "subject"
     t.text "body"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_phase_id", "mailer_class", "mailer_action", "locale"], name: "idx_email_templates_on_phase_mailer_action_locale", unique: true
     t.index ["projekt_phase_id"], name: "index_site_customization_email_templates_on_projekt_phase_id"
   end
@@ -3526,6 +3708,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.datetime "image_updated_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "credits"
     t.index ["name"], name: "index_site_customization_images_on_name", unique: true
   end
 
@@ -3570,8 +3753,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
 
   create_table "site_customization_videos", force: :cascade do |t|
     t.string "name", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["name"], name: "index_site_customization_videos_on_name", unique: true
   end
 
@@ -3645,6 +3828,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "unsubscribe_token"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_unregistered_newsletter_subscribers_on_email", unique: true
   end
 
   create_table "user_individual_group_values", force: :cascade do |t|
@@ -3661,8 +3845,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "projekt_phase_id", null: false
     t.text "text"
     t.integer "position", default: 0, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "kind", default: "hard", null: false
     t.string "name", null: false
     t.text "description"
@@ -3777,6 +3961,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "company_name"
     t.bigint "brevo_contact_id"
     t.datetime "brevo_synced_at"
+    t.datetime "welcome_email_sent_at"
     t.index ["bam_street_id"], name: "index_users_on_bam_street_id"
     t.index ["brevo_contact_id"], name: "index_users_on_brevo_contact_id", unique: true, where: "(brevo_contact_id IS NOT NULL)"
     t.index ["city_street_id"], name: "index_users_on_city_street_id"
@@ -3853,8 +4038,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   create_table "votation_type_translations", force: :cascade do |t|
     t.bigint "votation_type_id", null: false
     t.string "locale", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "min_rating_scale_label"
     t.string "max_rating_scale_label"
     t.index ["locale"], name: "index_votation_type_translations_on_locale"
@@ -3908,8 +4093,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.datetime "last_inbound_at"
     t.string "link_token"
     t.datetime "link_token_sent_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "notify_new_projekt", default: true, null: false
     t.boolean "notify_deadline_approaching", default: true, null: false
     t.boolean "notify_deadline_passed", default: true, null: false
@@ -3935,8 +4120,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.jsonb "context", default: {}, null: false
     t.integer "revisions_count", default: 0, null: false
     t.datetime "last_inbound_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "draft_resource_type"
     t.bigint "draft_resource_id"
     t.index ["draft_resource_type", "draft_resource_id"], name: "index_whatsapp_conversations_on_draft_resource"
@@ -3953,8 +4138,8 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.string "status"
     t.datetime "sent_at"
     t.jsonb "error", default: {}, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "projekt_id"
     t.string "language"
     t.index ["created_at"], name: "index_whatsapp_messages_on_created_at"
@@ -3970,16 +4155,16 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
     t.bigint "projekt_phase_id"
     t.string "kind", null: false
     t.datetime "sent_at", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["whatsapp_account_id", "projekt_phase_id", "kind"], name: "index_whatsapp_notification_deliveries_on_account_phase_kind", unique: true
   end
 
   create_table "whatsapp_webhook_events", force: :cascade do |t|
     t.jsonb "payload", default: {}, null: false
     t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["created_at"], name: "index_whatsapp_webhook_events_on_created_at"
     t.index ["processed_at"], name: "index_whatsapp_webhook_events_on_processed_at"
   end
@@ -4046,6 +4231,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   add_foreign_key "debates", "sentiments"
   add_foreign_key "deficiency_report_confirmation_popup_answers", "deficiency_report_confirmation_popups", column: "confirmation_popup_id", on_delete: :cascade
   add_foreign_key "deficiency_report_feedback_forms", "deficiency_reports"
+  add_foreign_key "deficiency_report_management_reports", "deficiency_report_report_profiles", column: "report_profile_id", on_delete: :cascade
   add_foreign_key "deficiency_report_managers", "users"
   add_foreign_key "deficiency_report_officer_group_assignments", "deficiency_report_officer_groups"
   add_foreign_key "deficiency_report_officer_group_assignments", "deficiency_report_officers"
@@ -4108,6 +4294,13 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   add_foreign_key "navbar_items", "projekts"
   add_foreign_key "newsletters", "recipient_groups"
   add_foreign_key "notifications", "users"
+  add_foreign_key "offer_category_assignments", "offer_categories"
+  add_foreign_key "offer_category_assignments", "offers"
+  add_foreign_key "offer_managers", "users"
+  add_foreign_key "offer_provider_users", "offer_providers"
+  add_foreign_key "offer_provider_users", "users"
+  add_foreign_key "offers", "offer_providers", column: "provider_id"
+  add_foreign_key "offers", "users", column: "author_id", on_delete: :nullify
   add_foreign_key "officing_manager_assignments", "officing_managers"
   add_foreign_key "officing_manager_assignments", "projekt_phases"
   add_foreign_key "officing_managers", "users"
@@ -4175,6 +4368,7 @@ ActiveRecord::Schema.define(version: 2026_10_19_102809) do
   add_foreign_key "proposals", "projekts"
   add_foreign_key "proposals", "sentiments"
   add_foreign_key "recipient_group_filters", "recipient_groups"
+  add_foreign_key "recipient_groups", "projekts", on_delete: :nullify
   add_foreign_key "registered_address_district_projekt_phases", "projekt_phases"
   add_foreign_key "registered_address_district_projekt_phases", "registered_address_districts"
   add_foreign_key "registered_address_districts", "idea_officers"

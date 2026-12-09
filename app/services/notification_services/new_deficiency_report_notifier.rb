@@ -17,6 +17,7 @@ module NotificationServices
       def users_to_notify
         [administrators, deficiency_report_administrators]
           .flatten.uniq(&:id)
+          .select { |user| user.email.present? }
       end
 
       def administrators

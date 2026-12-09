@@ -34,7 +34,7 @@
         <%= render Resources::List::BaseComponent.new(
           empty_text: @municipal_plans.empty? ? empty_list_text : nil,
           view_cookie: "municipal_plans_wide",
-          wide_by_default: true
+          wide_by_default: Setting["municipal_plans.default_view"] != "tiles"
         ) do |c| %>
           <% c.with_toolbar(
             i18n_namespace: "custom.municipal_plans.index",

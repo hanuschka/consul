@@ -26,7 +26,7 @@ class TopicsController < ApplicationController
       NotificationServices::NewTopicNotifier.new(@topic.id).call
       redirect_to community_path(@community), notice: I18n.t("flash.actions.create.topic")
     else
-      render :new
+      render Setting.new_design_enabled? ? :new_v2 : :new
     end
   end
 

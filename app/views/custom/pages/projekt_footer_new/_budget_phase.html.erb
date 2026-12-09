@@ -168,6 +168,11 @@
 
   <% end %>
 <% else %>
-  <h2>Dieses Projekt Phase hat kein zugehöriges Budget</h2>
+  <%# A budget phase whose budget is gone (a mistake in the set-up): the card of an empty list. %>
+  <%= render Resources::List::EmptyComponent.new(
+        text: t("custom.empty_states.not_set_up.title"),
+        sentence: t("custom.empty_states.not_set_up.text"),
+        icon: "tools"
+      ) %>
 <% end %>
 </div>

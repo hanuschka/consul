@@ -21,4 +21,13 @@ describe "Budget phase without a budget on the projekt page", type: :request do
 
     expect(response).to have_http_status(:ok)
   end
+
+  it "shows the card of an empty list instead of a bare sentence" do
+    get projekt_phase_footer_tab_page_path(page, projekt_phase), xhr: true
+
+    expect(response.body).to include("js-list-empty")
+    expect(response.body).to include(I18n.t("custom.empty_states.not_set_up.title"))
+    expect(response.body).to include(I18n.t("custom.empty_states.not_set_up.text"))
+    expect(response.body).not_to include("Dieses Projekt Phase")
+  end
 end

@@ -94,6 +94,24 @@ describe "Signing up for the newsletter without an account", type: :request do
       expect(response.body).to include "guest@example.org"
     end
 
+    it "answers with a notice in place of the form that takes the focus" do
+      sign_up("guest@example.org")
+
+      expect(response.body).to include("dt-notice -success js-newsletter-answer")
+      expect(response.body).to include('role=\\"status\\"')
+      expect(response.body).to include('.trigger("focus")')
+    end
+
+    it "answers an address that is already confirmed in the tone of a hint" do
+      UnregisteredNewsletterSubscriber.create!(email: "guest@example.org", confirmed: true)
+
+      sign_up("guest@example.org")
+
+      expect(response.body).to include("dt-notice -info js-newsletter-answer")
+      expect(response.body).to include(I18n.t("custom.newsletters.subscription.already_subscribed",
+                                              email: "guest@example.org"))
+    end
+
     it "stores nothing for the address of an account and points its owner to the account by email" do
       create(:user, email: "lena@example.org")
 

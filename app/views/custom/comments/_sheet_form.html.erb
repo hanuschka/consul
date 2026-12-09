@@ -3,7 +3,7 @@
     fields are those of comments/_form, App.Comments and comments/new.js.erb rely on them. %>
 <% valuation = local_assigns.fetch(:valuation, false) %>
 <% css_id = parent_or_commentable_dom_id(parent_id, commentable) %>
-<% label = parent_id.present? ? t("custom.comments.reply_form.leave_comment") : leave_comment_text(commentable) %>
+<% label = parent_id.present? ? t("custom.comments.reply_form.leave_comment") : comment_sheet_leave_text(commentable) %>
 <div id="js-comment-form-<%= css_id %>"
      class="comment-form dt-comment-form js-comment-sheet-form<%= " -reply" if parent_id.present? %>">
   <%= form_for Comment.new, remote: true, html: { id: "new_comment_#{css_id}" } do |f| %>

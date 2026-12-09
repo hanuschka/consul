@@ -41,7 +41,7 @@
         <% end %>
 
         <% if root_comments.none? %>
-          <p class="dt-comments--empty"><%= t("custom.shared.comment_sheet.empty") %></p>
+          <p class="dt-comments--empty"><%= helpers.comment_sheet_empty_text(record) %></p>
         <% end %>
 
         <%= render "comments/comment_list", comments: root_comments %>

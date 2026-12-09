@@ -320,6 +320,8 @@ en:
         comments_count: "%{count} open answers"
         comment_votes_count: "%{count} up- & downvotes"
         comments_title: Open answers
+        comments_placeholder: Write your answer
+        comments_empty: No answers yet.
         new_question_notification: "New question: %{question_title}"
         all_questions: All questions
         go_to_question: Go to question

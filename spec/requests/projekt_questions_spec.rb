@@ -202,6 +202,14 @@ describe "The questions of a Kurzumfrage", type: :request do
       expect(sheet).to have_css(".dt-quiz--comments .dt-comment--text", text: "Mehr Schatten")
     end
 
+    it "asks for an answer and says when there is none yet" do
+      login_as(user)
+
+      expect(sheet).to have_css(".dt-quiz--comments .dt-comments--empty", exact_text: text(:comments_empty))
+      expect(sheet).to have_css(".dt-quiz--comments textarea[placeholder='#{text(:comments_placeholder)}']")
+      expect(sheet).not_to have_css(".dt-comments--empty", text: I18n.t("custom.shared.comment_sheet.empty"))
+    end
+
     it "leave the title of every other comment block as it is" do
       Setting["process.ideas"] = true
       Setting["ideas.enable_comments"] = true

@@ -55,6 +55,19 @@ module CommentsHelper
     "#{l(comment.created_at, format: :date_only)}, #{l(comment.created_at, format: "%H:%M")}"
   end
 
+  # A Kurzumfrage calls its comments "Antworten": the line to write and the empty sheet too.
+  def comment_sheet_leave_text(commentable)
+    return t("custom.projekts.projekt_questions.comments_placeholder") if commentable.is_a?(ProjektQuestion)
+
+    leave_comment_text(commentable)
+  end
+
+  def comment_sheet_empty_text(commentable)
+    return t("custom.projekts.projekt_questions.comments_empty") if commentable.is_a?(ProjektQuestion)
+
+    t("custom.shared.comment_sheet.empty")
+  end
+
   def comment_sheet_submit_text(parent_id, commentable = nil)
     return t("custom.shared.comment_sheet.submit_reply") if parent_id.present?
     return t("custom.projekts.projekt_questions.comments_button") if commentable.is_a?(ProjektQuestion)

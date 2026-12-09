@@ -326,6 +326,8 @@ de:
         comments_count: "%{count} offene Antworten"
         comment_votes_count: "%{count} Up- & Downvotes"
         comments_title: Offene Antworten
+        comments_placeholder: Schreiben Sie Ihre Antwort
+        comments_empty: Noch keine Antworten.
         previous_question: Vorherige Frage
         next_question: Nächste Frage
         first_question: Erste Frage

@@ -379,6 +379,15 @@ en:
       newsfeed:
         empty: There is no news yet
         label: News
+      projekt_notifications:
+        empty: There are no notifications yet
+        label: Notifications
+        older_label: Older notifications
+        date_format: "%-d %B %Y"
+        read_more: Read more
+        read_less: Show less
+        show_older: "Show older notifications (%{count})"
+        hide_older: Hide older notifications
 
       selector:
         connected_resources:

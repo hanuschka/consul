@@ -389,6 +389,15 @@ de:
       newsfeed:
         empty: Hier gibt es noch keine Neuigkeiten
         label: Neuigkeiten
+      projekt_notifications:
+        empty: Hier gibt es noch keine Benachrichtigungen
+        label: Benachrichtigungen
+        older_label: Ältere Benachrichtigungen
+        date_format: "%-d. %B %Y"
+        read_more: Weiterlesen
+        read_less: Weniger zeigen
+        show_older: "Ältere Benachrichtigungen zeigen (%{count})"
+        hide_older: Ältere Benachrichtigungen ausblenden
       selector:
         connected_resources:
           debate_description: Bitte ordnen Sie Ihre Diskussion einem der nachfolgenden Projekte oder Unterprojekte zu. Dies dient dazu, dass die Diskussionen in der Diskussionsübersicht besser auffindbar sind.

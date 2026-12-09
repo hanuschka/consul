@@ -1,9 +1,3 @@
 <div class="projekt-footer--inner">
-
-<div class="flex-layout">
-  <div class="main-column">
-    <%= render Shared::NotificationsComponent.new(notifiable: @projekt_phase) %>
-  <div class="sidebar-placeholder">
-  </div>
-</div>
+  <%= render Projekts::ProjektNotifications::LogComponent.new(projekt_phase: @projekt_phase) %>
 </div>

@@ -121,11 +121,15 @@ describe Projekts::CopyJob do
       question = create(:poll_question, poll: poll_of(phase), title: "Welche Farbe?")
       create(:poll_question_answer, question: question, title: "Grün")
       create(:poll_question_answer, question: question, title: "Blau")
+      poll_image = poll_of(phase).build_image(user: admin, ai_generated: true)
+      poll_image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      poll_image.save!(validate: false)
 
       copy = copy_of(source)
 
       copied_poll = poll_of(copy.projekt_phases.sole)
       expect(Poll.where(projekt_phase_id: copy.projekt_phases.sole.id).count).to eq 1
+      expect(copied_poll.image.ai_generated).to be true
       expect(copied_poll.questions.map(&:title)).to eq ["Welche Farbe?"]
       expect(copied_poll.questions.sole.question_answers.map(&:title)).to match_array %w[Grün Blau]
       expect(question.reload.poll).to eq poll_of(phase)

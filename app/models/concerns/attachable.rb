@@ -9,7 +9,7 @@ module Attachable
       presence: true,
       file_content_type: {
         allow: ->(record) { record.accepted_content_types },
-        if: -> { association_class && attachment.attached? },
+        if: -> { association_class && new_attachment? },
         message: ->(record, *) do
           I18n.t("#{record.model_name.plural}.errors.messages.wrong_content_type",
                  content_type: record.attachment_content_type,
@@ -18,7 +18,7 @@ module Attachable
       },
       file_size: {
         less_than_or_equal_to: ->(record) { record.max_file_size.megabytes },
-        if: -> { association_class && attachment.attached? },
+        if: -> { association_class && new_attachment? },
         message: ->(record, *) do
           I18n.t("#{record.model_name.plural}.errors.messages.in_between",
                  min: "0 Bytes",
@@ -49,6 +49,10 @@ module Attachable
 
   def set_attachment_from_cached_attachment
     self.attachment = cached_attachment
+  end
+
+  def new_attachment?
+    attachment.attached? && attachment_changes["attachment"].present?
   end
 
   def new_cached_attachment?

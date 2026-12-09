@@ -99,7 +99,7 @@ class SearchableQuery < ApplicationQuery
       ]
 
       if word.normalized.length >= MIN_TYPO_LENGTH
-        conditions << "#{quote(word.normalized)} <% #{search_text}"
+        conditions << "#{quote(word.normalized)} <<% #{search_text}"
       end
 
       "(#{conditions.join(" OR ")})"

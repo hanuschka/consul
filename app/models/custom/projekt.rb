@@ -506,10 +506,14 @@ class Projekt < ApplicationRecord
   end
 
   def searchable_values
-    { page&.title          => "A",
-      title               => "A",
-      page&.content       => "C",
-      searchable_content_blocks_body => "C" }
+    Globalize.with_locale(SiteCustomization::ContentBlock.canonical_locale) do
+      {
+        page&.title => "A",
+        title => "A",
+        page&.content => "C",
+        searchable_content_blocks_body => "C"
+      }
+    end
   end
 
   # Built from a fresh copy of the stored state. This instance may hold stale
@@ -924,9 +928,7 @@ class Projekt < ApplicationRecord
   # Read with a query of its own: loading the association during a save would
   # leave callers holding this instance with the blocks of that moment.
   def searchable_content_blocks_body
-    Globalize.with_locale(SiteCustomization::ContentBlock.canonical_locale) do
-      content_blocks_body(content_blocks.includes(:translations))
-    end
+    content_blocks_body(content_blocks.includes(:translations))
   end
 
   # Filtered in memory so callers that preload content_blocks stay at one

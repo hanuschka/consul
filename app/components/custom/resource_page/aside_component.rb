@@ -98,6 +98,25 @@ class ResourcePage::AsideComponent < ApplicationComponent
     @community && resource.try(:community).present?
   end
 
+  # The working group of the entry: one card with one row that leads to its topics. Without
+  # a topic the row invites whoever may bring one in; nobody else sees the card then.
+  def community_card?
+    community? && (community_topics_count.positive? || can?(:create_topic, resource.community))
+  end
+
+  def community_topics_count
+    @community_topics_count ||= resource.community.topics.count
+  end
+
+  def community_row
+    if community_topics_count.positive?
+      { url: community_path(resource.community), text: t("custom.community.card.topics"),
+        count: community_topics_count }
+    else
+      { url: new_community_topic_path(resource.community), text: t("custom.community.card.first_topic") }
+    end
+  end
+
   def video_link?
     @video_link && resource.try(:video_url).present?
   end

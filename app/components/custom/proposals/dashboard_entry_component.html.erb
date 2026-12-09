@@ -1,13 +1,13 @@
-<%= link_to proposal_path(proposal), class: "dt-dashboard-entry" do %>
+<%= link_to url, class: "dt-dashboard-entry" do %>
   <span class="dt-dashboard-entry--thumb" aria-hidden="true">
     <% if image_url.present? %>
       <%= image_tag image_url, alt: "" %>
     <% else %>
-      <i class="fas fa-lightbulb"></i>
+      <i class="<%= icon %>"></i>
     <% end %>
   </span>
   <span class="dt-dashboard-entry--text">
-    <span class="dt-dashboard-entry--title"><%= proposal.title %></span>
+    <span class="dt-dashboard-entry--title"><%= resource.title %></span>
     <span class="dt-dashboard-entry--meta"><%= meta %></span>
   </span>
   <span class="dt-dashboard-entry--go">

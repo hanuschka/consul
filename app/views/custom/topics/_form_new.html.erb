@@ -3,7 +3,7 @@
   <%= render "shared/errors", resource: @topic %>
 
   <%= f.text_field :title %>
-  <%= f.text_area :description, rows: "5" %>
+  <%= f.text_area :description, rows: "6" %>
 
   <%= f.submit(class: "button", value: t("community.topic.form.#{action_name}.submit_button")) %>
 <% end %>

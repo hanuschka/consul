@@ -3,7 +3,10 @@
 // heading and one slim row that names the entry. The start page shows three numbers and
 // the chart of the support, beside them the ways on as rows of a side card
 // (ResourcePage::CardComponent); on a phone the rows follow the chart.
-body.custom-new-design main.proposal-dashboard {
+//
+// The pages of a working group (main.dt-community, pages/communities.scss) share the head,
+// the row of the entry and the heading of a list.
+body.custom-new-design main:is(.proposal-dashboard, .dt-community) {
   .dt-dashboard-head {
     margin-bottom: 20px;
 

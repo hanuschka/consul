@@ -83,36 +83,6 @@
         </div>
       <% end %>
 
-      <% if can?(:show, proposal.community) %>
-        <div class="proposal-resources-section">
-          <%= render Shared::CollapseComponent.new(opened_by_default: true) do |c| %>
-            <% c.with_head do %>
-              <h3>
-                <%= t("custom.proposals.show.communities.topics.title", count: proposal.community.topics.count) %>
-              </h3>
-            <% end %>
-            <% c.with_body do %>
-              <% if can?(:create_topic, proposal.community) %>
-                <%= link_to t("community.show.sidebar.new_topic"),
-                            create_topic_link(proposal.community),
-                            class: "button" %>
-              <% end %>
-              <%= render Resources::List::BaseComponent.new(
-                empty: { kind: :contributions, filtered: false }
-              ) do |c| %>
-                <% if proposal.community.topics.present? %>
-                  <% c.with_items do %>
-                    <% proposal.community.topics.each do |topic| %>
-                      <%= render Topics::ListItemComponent.new(topic: topic) %>
-                    <% end %>
-                  <% end %>
-                <% end %>
-              <% end %>
-            <% end %>
-          <% end %>
-        </div>
-      <% end %>
-
       <% if comments_shown %>
         <div id="proposal-comments" class="proposal-resources-section">
           <%= render Shared::NewCommentsComponent.new(proposal, comment_tree,

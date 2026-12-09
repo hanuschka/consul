@@ -13,6 +13,12 @@
     }
   }
 
+  // The rule above outweighs the error state Foundation gives a field, but only for a
+  // one-line field: it stayed white next to a red text area. Both show an error alike.
+  form [type].is-invalid-input:not(:focus) {
+    @include form-input-error;
+  }
+
   input::placeholder, textarea::placeholder, select {
     color: #67788A;
     visibility: visible;

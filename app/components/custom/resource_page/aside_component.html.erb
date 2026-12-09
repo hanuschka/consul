@@ -52,33 +52,11 @@
 
   <%= cards if cards? %>
 
-  <% if community? %>
-    <%= render(Shared::SidebarCardComponent.new(
-        title: t("custom.proposals.show.community_section.title"),
-        icon_name: "users")
-      ) do %>
-      <% if resource.community.topics.count > 0 %>
-        <div class="margin-bottom-10">
-          <%= t("custom.proposals.show.community_section.description") %>
-        </div>
-        <div>
-          <%= resource.community.participants_count %>
-          <%= t("custom.proposals.show.community_section.particapated_users_count") %>
-        </div>
-        <div>
-          <%= resource.community.topics.count %>
-          <%= t("custom.proposals.show.community_section.topics_count") %>
-        </div>
-        <div>
-          <%= resource.community.comments_count %>
-          <%= t("custom.proposals.show.community_section.comments_count") %>
-        </div>
-        <%= render(Sidebar::UsersListComponent.new(users: resource.community.participants)) %>
-        <%= link_to t("custom.community.sidebar.particapate"), community_path(resource.community), class: "button u-full-width" %>
-      <% elsif can?(:create_topic, resource.community) %>
-        <%= t("custom.proposals.show.community_section.description_create_first") %>
-        <%= link_to t("custom.community.sidebar.be_first"), community_path(resource.community), class: "button u-full-width" %>
-      <% end %>
+  <% if community_card? %>
+    <%= render ResourcePage::CardComponent.new(title: t("custom.community.card.title"),
+                                               html_class: "dt-detail-community") do |card| %>
+      <p><%= t("custom.community.card.text") %></p>
+      <% card.with_row(icon: "fas fa-users", **community_row) %>
     <% end %>
   <% end %>
 

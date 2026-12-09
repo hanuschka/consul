@@ -144,6 +144,8 @@ en:
             visible_until:
               before_visible_from: must not be before the start of the visibility period
     attributes:
+      topic:
+        description: Description
       site_customization/content_block:
         visible: Visible
         visible_from: Visible from

@@ -1,0 +1,27 @@
+en:
+  adm:
+    projekts:
+      projekt_point_of_interest_pins:
+        new:
+          title: Add a new place
+        edit:
+          title: Edit place
+        create:
+          success: Place added successfully.
+        update:
+          success: Place updated successfully.
+        form:
+          category_label: Category
+          category_hint: "The category sets icon and colour of the pin on the map and the filter the place appears under."
+          title_label: Title
+          title_hint: "The title is shown in bold in the pin's popup, e.g. „Council pharmacy“. Without a title the popup shows the category name."
+          address_label: Address
+          address_hint: "The address is shown in the popup below the title. It is only displayed, not used for positioning."
+          address_placeholder: "e.g. Markt 2, 07743 Jena"
+          description_label: Description
+          description_hint: "A short text in the popup, e.g. opening hours or a note on access. For a pin set by a citizen this is their short text, which can be changed or cleared here."
+          image_label: Image
+          image_hint: "The image is shown at the top of the popup. Without an image the popup has no image area."
+          map_location_label: Position
+          map_location_hint: "Place the pin on the map where the place is."
+          submit: Save

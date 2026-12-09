@@ -30,7 +30,7 @@ module Adm
       end
 
       def edit
-        @landing_page = ::SiteCustomization::Page.find(params[:id])
+        @landing_page = ::SiteCustomization::Page.landing.find(params[:id])
         authorize [:adm, :landing_pages, @landing_page], policy_class: Adm::LandingPages::LandingPagePolicy
 
         @breadcrumbs = [
@@ -40,7 +40,7 @@ module Adm
       end
 
       def update
-        @landing_page = ::SiteCustomization::Page.find(params[:id])
+        @landing_page = ::SiteCustomization::Page.landing.find(params[:id])
         authorize [:adm, :landing_pages, @landing_page], policy_class: Adm::LandingPages::LandingPagePolicy
 
         if remove_attachment_request?
@@ -50,10 +50,10 @@ module Adm
         end
         flash.now[:success] = t(".success")
 
-        if params[:respond_with].present?
+        if params[:respond_with] == "manager_assignments"
           render turbo_stream: turbo_stream.replace(
-            params[:respond_with],
-            partial: params[:respond_with],
+            "manager_assignments",
+            partial: "manager_assignments",
             locals: { landing_page: @landing_page }
           )
         end
@@ -72,14 +72,14 @@ module Adm
       end
 
       def toggle_active
-        @landing_page = ::SiteCustomization::Page.find(params[:id])
+        @landing_page = ::SiteCustomization::Page.landing.find(params[:id])
         authorize [:adm, :landing_pages, @landing_page], :update?, policy_class: Adm::LandingPages::LandingPagePolicy
 
         @landing_page.update!(status: landing_page_params[:status])
       end
 
       def update_navigation_link_color
-        @landing_page = ::SiteCustomization::Page.find(params[:id])
+        @landing_page = ::SiteCustomization::Page.landing.find(params[:id])
         authorize [:adm, :landing_pages, @landing_page], :update?, policy_class: Adm::LandingPages::LandingPagePolicy
 
         raw_color = params[:color].to_s.strip
@@ -97,7 +97,7 @@ module Adm
       end
 
       def reorder
-        authorize [:adm, :landing_pages, :landing_page], :index?
+        authorize [:adm, :landing_pages, :landing_page], :reorder?
 
         ::SiteCustomization::Page.order_landing_pages(params[:tree].map { |item| item[:id] })
         head :ok

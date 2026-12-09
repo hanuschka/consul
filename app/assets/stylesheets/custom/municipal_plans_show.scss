@@ -2,17 +2,22 @@
   .municipal-plan-block--header {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 8px 16px;
     margin-bottom: 20px;
   }
 
+  // Every content block starts the same way: a symbol and the title.
   .municipal-plan-block--heading {
     display: flex;
     align-items: flex-start;
     gap: 12px;
     margin-bottom: 20px;
+  }
+
+  .municipal-plan-block--header .municipal-plan-block--heading {
+    margin-bottom: 0;
   }
 
   .municipal-plan-block--icon {
@@ -27,34 +32,53 @@
     color: var(--brand-color);
   }
 
+  // Centred on the 36px symbol while it fits on one line.
   .municipal-plan-block--title {
     margin: 0;
+    padding-top: 3px;
     font-size: 24px;
     font-weight: 700;
     line-height: 1.25;
 
     @media (max-width: $mobile-viewport-start) {
+      padding-top: 5px;
       font-size: 20px;
     }
-  }
-
-  .municipal-plan-block--eyebrow {
-    margin: 0 0 8px;
-    color: var(--brand-color);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    line-height: 1.4;
-    text-transform: uppercase;
   }
 
   .municipal-plan-block--text > :last-child {
     margin-bottom: 0;
   }
+
+  // The reading text of every block: slightly larger and in lines of a
+  // comfortable length instead of the full width of the card.
+  .municipal-plan-block--text,
+  .municipal-plan-timeline--text,
+  .municipal-plan-participation--reason {
+    p,
+    li {
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    p,
+    ul,
+    ol,
+    blockquote {
+      max-width: 74ch;
+    }
+  }
 }
 
 .municipal-plan-intro {
   border-left: 4px solid var(--brand-color);
+}
+
+// Without a text above the header the empty block takes no room, so the link
+// back keeps the same distance to the header as on an offer. Admins keep
+// their editable block.
+.municipal-plans-show .common-page-description:has(> :only-child:empty:not(.js-site-content-block)) {
+  display: none;
 }
 
 .municipal-plan-timeline {
@@ -165,10 +189,6 @@
 }
 
 .municipal-plan-participation {
-  .municipal-plan-block--title {
-    margin-bottom: 20px;
-  }
-
   .municipal-plan-participation--row {
     display: grid;
     grid-template-columns: 140px 1fr;
@@ -268,17 +288,27 @@
     border-radius: $radius-large;
   }
 
-  .municipal-plan-location--map .map.map_location {
-    margin: 0;
-    border-radius: $radius-large $radius-large 0 0;
-  }
-
-  .municipal-plan-location--footer {
+  // The address comes first and the map supplements it, at a height that
+  // leaves the texts the larger part of the page. A map opened to full screen
+  // (.expanded) keeps its own height.
+  .municipal-plan-location--head {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 16px 20px;
+  }
+
+  .municipal-plan-location--head + .municipal-plan-location--map {
     border-top: 1px solid $border-color;
+  }
+
+  .municipal-plan-location--map .map.map_location {
+    margin: 0;
+    border-radius: 0;
+
+    &:not(.expanded) {
+      height: 340px;
+    }
   }
 
   .municipal-plan-location--icon {
@@ -321,6 +351,7 @@
     gap: 16px;
     padding: 20px 30px;
     background-color: var(--brand-color);
+    background-image: var(--brand-color-gradient);
     color: #fff;
 
     @media (max-width: $mobile-viewport-start) {
@@ -341,6 +372,7 @@
   }
 
   .municipal-plan-notice--title {
+    padding-top: 0;
     color: #fff;
   }
 

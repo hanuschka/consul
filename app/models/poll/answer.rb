@@ -55,7 +55,7 @@ class Poll::Answer < ApplicationRecord
                           question.votation_type.max_votes_per_answer].compact.min
 
       if answer_weight > available_weight
-        raise "Maximum number of votes per user exceeded"
+        errors.add(:base, I18n.t("poll_answers.max_votes_exceeded"))
       end
     end
 

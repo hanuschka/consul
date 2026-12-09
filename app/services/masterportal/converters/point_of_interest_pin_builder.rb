@@ -9,6 +9,7 @@ class Masterportal::Converters::PointOfInterestPinBuilder < ApplicationService
       author: User.system,
       description: description_with_title,
       masterportal_pin_id: @pin.id,
+      created_by_staff: true,
       skip_marked_areas_check: true
     )
 

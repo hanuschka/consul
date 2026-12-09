@@ -132,20 +132,6 @@ class DeficiencyReport < ApplicationRecord
   }
   scope :overdue, -> { overdue_candidates.where(Arel.sql("#{OVERDUE_EFFECTIVE_DATE_SQL} <= #{OVERDUE_THRESHOLD_SQL}")) }
 
-  pg_search_scope :pg_search,
-    against: [:id, :on_behalf_of],
-    associated_against: {
-      translations: [:title, :description, :official_answer],
-      author: :username
-    },
-    using: {
-      trigram: {
-        threshold: 0.03
-      }
-    },
-    ignoring: :accents,
-    ranked_by: ":trigram"
-
   pg_search_scope :address_search,
     associated_against: {
       map_location: :approximated_address
@@ -205,13 +191,15 @@ class DeficiencyReport < ApplicationRecord
     {
       id.to_s               => "A",
       author&.username      => "B",
+      on_behalf_of => "B",
       tag_list.join(" ")    => "B"
     }.merge!(searchable_globalized_values)
   end
 
   def searchable_translations_definitions
     { title       => "A",
-      description => "D" }
+      description => "D",
+      official_answer => "D" }
   end
 
   def to_param
@@ -240,6 +228,10 @@ class DeficiencyReport < ApplicationRecord
 
   def answered?
     official_answer.present? || reporter_answer.present?
+  end
+
+  def public_answer_same_as_reporter?
+    official_answer.presence == reporter_answer.presence
   end
 
   def official_answer_for_reporter

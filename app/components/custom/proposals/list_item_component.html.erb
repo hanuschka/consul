@@ -3,7 +3,9 @@
     <% c.with_author(resource: proposal) %>
   <% end %>
 
-  <% if helpers.form_attached_image_visible?(proposal) %>
+  <% if cover_video_still_frame? %>
+    <% c.with_image(image: nil, resource: proposal, cover_video: proposal.cover_video) %>
+  <% elsif image_visible? %>
     <% c.with_image(image: proposal.image, image_placeholder_icon_class: "fa-lightbulb", resource: proposal) %>
   <% end %>
 

@@ -46,18 +46,6 @@ class Mailer < ApplicationMailer
     end
   end
 
-  def email_verification(user, recipient, token, document_type, document_number)
-    @user = user
-    @email_to = recipient
-    @token = token
-    @document_type = document_type
-    @document_number = document_number
-
-    with_user(user) do
-      mail(to: @email_to, subject: t("mailers.email_verification.subject"))
-    end
-  end
-
   def direct_message_for_receiver(direct_message)
     @direct_message = direct_message
     @receiver = @direct_message.receiver
@@ -207,6 +195,24 @@ class Mailer < ApplicationMailer
     end
   end
 
+  def budget_investment_feasible_with_changes(investment)
+    @investment = investment
+    @projekt = investment.projekt
+    @author = investment.author
+    @email_to = @author.email
+
+    with_user(@author) do
+      mail_with_custom_template(investment.budget&.projekt_phase, {
+        "username" => @author.username,
+        "recipient_greeting" => @author.recipient_greeting,
+        "investment_title" => @investment.title,
+        "projekt_title" => @projekt&.name,
+        "changes_explanation" => view_context.mailer_inline_html(@investment.valuator_explanation),
+        "investment_url" => budget_investment_url(@investment.budget, @investment)
+      }, to: @email_to, default_subject: t("mailers.budget_investment_feasible_with_changes.subject"))
+    end
+  end
+
   def budget_investment_selected(investment)
     @investment = investment
     @author = investment.author
@@ -243,18 +249,26 @@ class Mailer < ApplicationMailer
     @newsletter = newsletter
     @email_to = recipient_email
 
-    user = User.find_by(email: @email_to)
+    unregistered_newsletter_subscriber = UnregisteredNewsletterSubscriber.confirmed.find_by(email: @email_to)
 
-    if user.present?
-      manage_subscriptions_token(user)
+    if unregistered_newsletter_subscriber.present?
+      offer_unsubscribe_without_account(unregistered_newsletter_subscriber)
+    else
+      user = User.find_by(email: @email_to)
+
+      if user.present?
+        manage_subscriptions_token(user)
+      end
     end
 
     if Setting["advanced_newsletter"].present?
       mail(to: @email_to, from: @newsletter.from, subject: @newsletter.subject) do |f|
+        f.text { render("mailer/newsletter", layout: false) }
         f.html { render(layout: "newsletter_mail") }
       end
     else
       mail(to: @email_to, from: @newsletter.from, subject: @newsletter.subject) do |f|
+        f.text { render("mailer/newsletter", layout: false) }
         f.html { render("mailer/newsletter_simple", layout: "mailer") }
       end
     end
@@ -277,6 +291,20 @@ class Mailer < ApplicationMailer
         "recipient_greeting" => @user.recipient_greeting,
         "new_password_url" => new_user_password_url
       }, to: @email_to, default_subject: t("mailers.already_confirmed.subject"))
+    end
+  end
+
+  def welcome(user)
+    @email_to = user.email
+    @user = user
+
+    with_user(user) do
+      mail_with_custom_template(nil, {
+        "username" => @user.username,
+        "recipient_greeting" => @user.recipient_greeting,
+        "org_name" => Setting["org_name"],
+        "platform_url" => root_url
+      }, to: @email_to, default_subject: t("mailers.welcome.subject", org_name: Setting["org_name"]))
     end
   end
 
@@ -357,14 +385,13 @@ class Mailer < ApplicationMailer
     end
   end
 
-  def file_ready(user, file_name, file_path)
+  def file_ready(user, file_name, file_content)
     @email_to = user.email
     @user = user
     @file_name = file_name
-    @file_path = Rails.root.join(file_path)
 
     with_user(@user) do
-      attachments[@file_name] = File.read(@file_path)
+      attachments[@file_name] = file_content
       mail_with_custom_template(nil, {
         "username" => @user.username,
         "recipient_greeting" => @user.recipient_greeting,
@@ -544,5 +571,19 @@ class Mailer < ApplicationMailer
     def manage_subscriptions_token(user)
       user.add_subscriptions_token
       @subscriptions_token = user.subscriptions_token
+    end
+
+    def offer_unsubscribe_without_account(unregistered_newsletter_subscriber)
+      if unregistered_newsletter_subscriber.unsubscribe_token.blank?
+        unregistered_newsletter_subscriber.regenerate_unsubscribe_token
+      end
+
+      @unregistered_newletter_unsubscribe_token = unregistered_newsletter_subscriber.unsubscribe_token
+      one_click_unsubscribe_url = unregistered_newsletter_subscribers_unsubscribe_url(
+        unsubscribe_token: @unregistered_newletter_unsubscribe_token
+      )
+
+      headers["List-Unsubscribe"] = "<#{one_click_unsubscribe_url}>"
+      headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
     end
 end

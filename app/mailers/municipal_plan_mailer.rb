@@ -15,12 +15,13 @@ class MunicipalPlanMailer < ApplicationMailer
     end
   end
 
-  def submitted_for_release(municipal_plan, administrator)
+  # Goes to a user who may release: an administrator or an officer with management rights.
+  def submitted_for_release(municipal_plan, recipient)
     @municipal_plan = municipal_plan
-    @administrator = administrator
+    @recipient = recipient
     @responsible_name = municipal_plan.responsible&.name
     @review_url = adm_municipal_plans_municipal_plan_url(municipal_plan)
-    email_to = administrator.email
+    email_to = recipient.email
 
     return if email_to.blank?
 

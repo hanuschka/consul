@@ -1,0 +1,19 @@
+<div class="offers-map js-offers-map margin-bottom<%= " -collapsed" if collapsed? %>" data-cookie="<%= COLLAPSED_COOKIE %>">
+  <button type="button"
+          class="offers-map--toggle js-offers-map-toggle"
+          aria-controls="<%= PANEL_ID %>"
+          data-show-label="<%= show_label %>"
+          data-hide-label="<%= hide_label %>">
+    <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+    <span class="js-offers-map-toggle-label"><%= toggle_label %></span>
+    <i class="offers-map--chevron fas fa-chevron-down" aria-hidden="true"></i>
+  </button>
+
+  <%= tag.div id: PANEL_ID, class: "offers-map--panel js-offers-map-panel", hidden: collapsed? do %>
+    <p id="<%= NOTE_ID %>" class="show-for-sr"><%= t("custom.offers.index.overview_map.note") %></p>
+    <%= tag.div class: "js-offers-map-container map_location map #{rendering_library}",
+                role: "region",
+                aria: { label: t("custom.offers.index.overview_map.region_label"), describedby: NOTE_ID },
+                data: map_data %>
+  <% end %>
+</div>

@@ -506,9 +506,29 @@ class Projekt < ApplicationRecord
   end
 
   def searchable_values
-    { page&.title          => "A",
-      title               => "A",
-      page&.content       => "C" }
+    Globalize.with_locale(SiteCustomization::ContentBlock.canonical_locale) do
+      {
+        page&.title => "A",
+        title => "A",
+        page&.content => "C",
+        searchable_content_blocks_body => "C"
+      }
+    end
+  end
+
+  # Built from a fresh copy of the stored state. This instance may hold stale
+  # blocks, and loading fresh ones into it would change what its caller reads
+  # from it afterwards.
+  def self.reindex_search(projekt_id)
+    Projekt
+      .unscoped
+      .preload(page: :translations)
+      .find_by(id: projekt_id)
+      &.calculate_tsvector
+  end
+
+  def reindex_search
+    Projekt.reindex_search(id)
   end
 
   def projekt_phases_for(resource)
@@ -556,11 +576,19 @@ class Projekt < ApplicationRecord
       hard_individual_group_values.none?
   end
 
+  # What may be announced to every WhatsApp subscriber: published, and seen by
+  # an anonymous visitor. The publish criteria count only hard group values,
+  # while a soft one hides the projekt from the public as well.
+  def announceable_on_whatsapp?
+    meets_publish_criteria? && visible_for?(nil)
+  end
+
   # Geo-restricted projekts are left out: most subscribers live outside the
   # affiliated districts and could not take part in what they were notified
   # about. Staff can still send those from the projekt details page.
   def eligible_for_whatsapp_publication_broadcast?
     published_at.present? &&
+      announceable_on_whatsapp? &&
       geozone_affiliated != "only_geozones"
   end
 
@@ -854,16 +882,14 @@ class Projekt < ApplicationRecord
     preview_code.present? && preview_code == code
   end
 
+  def actual_subscribers
+    subscribers.merge(User.actual)
+  end
+
   def acceptable_to_be_exported_for_global_overview?
     !special &&
       activated? &&
       feature?("general.show_in_overview_page")
-  end
-
-  def any_phase_subscribers_ids
-    User.joins(:projekt_phase_subscriptions)
-      .where(projekt_phase_subscriptions: { projekt_phase_id: projekt_phases.ids })
-      .ids.uniq
   end
 
   def page_content
@@ -880,19 +906,25 @@ class Projekt < ApplicationRecord
     end
   end
 
-  def content_blocks_body
-    publicly_visible_content_blocks
+  def content_blocks_body(blocks = content_blocks)
+    publicly_visible_content_blocks(blocks)
       .map(&:body)
       .compact_blank
       .join("\n")
   end
 
+  # Read with a query of its own: loading the association during a save would
+  # leave callers holding this instance with the blocks of that moment.
+  def searchable_content_blocks_body
+    content_blocks_body(content_blocks.includes(:translations))
+  end
+
   # Filtered in memory so callers that preload content_blocks stay at one
   # query per page of projekts.
-  def publicly_visible_content_blocks
+  def publicly_visible_content_blocks(blocks = content_blocks)
     now = Time.current
 
-    content_blocks
+    blocks
       .select { |content_block| content_block.publicly_visible?(now) }
       .sort_by { |content_block| content_block.position.to_i }
   end

@@ -82,6 +82,8 @@ controller :unregistered_newsletter_subscribers do
     get "unsubscribe/:unsubscribe_token",
       action: "unsubscribe",
       as: :unregistered_newsletter_subscribers_unsubscribe
+    post "unsubscribe/:unsubscribe_token",
+      action: "unsubscribe_one_click"
   end
 end
 
@@ -100,6 +102,8 @@ get "users", to: "users#index"
 resources :projekt_point_of_interest_pins, only: [:new, :create] do
   member do
     get :json_data
+    post :rating, action: :rate
+    delete :rating, action: :unrate
   end
 end
 
@@ -130,7 +134,6 @@ get "/:landing_page_slug/budgets/:budget_id/investments/:id",
   to: redirect("/budgets/%{budget_id}/investments/%{id}")
 
 
-post "/voice_assistant/create_session",               to: "voice_assistant#create_session"
 post "/voice_assistant/create_session_v2",            to: "voice_assistant#create_session_v2"
 get  "/voice_assistant/geocode_location_coordinates", to: "voice_assistant#geocode_location_coordinates"
 
@@ -156,3 +159,5 @@ namespace :api do
     resources :category_icons, only: [:create]
   end
 end
+
+resources :accessibility_reports, only: :create

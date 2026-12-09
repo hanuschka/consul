@@ -96,4 +96,17 @@ describe "Stored files served by BlobsController", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  it "serves a point-of-interest category SVG icon as an image that cannot run scripts" do
+    category = ProjektPointOfInterestCategory.create!(
+      projekt_phase: create(:point_of_interest_phase), name: "Wickelort", color: "#004a83", icon: "baby",
+      icon_image: fixture_file_upload("poi_category_icon.svg", "image/svg+xml")
+    )
+
+    get category.icon_image_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq "image/svg+xml"
+    expect(response.headers["Content-Security-Policy"]).to eq BlobsController::SVG_CONTENT_SECURITY_POLICY
+  end
 end

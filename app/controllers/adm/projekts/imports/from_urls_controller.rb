@@ -3,6 +3,7 @@ class Adm::Projekts::Imports::FromUrlsController < Adm::Projekts::BaseController
 
   def new
     @projekt_import = current_user.projekt_imports.build(source_kind: "url")
+    @saved_prompts = ::ProjektImportPrompt.ordered.select(:id, :name)
 
     @breadcrumbs = [
       { name: t("adm.projekts.home.title"), url: adm_projekts_root_path },

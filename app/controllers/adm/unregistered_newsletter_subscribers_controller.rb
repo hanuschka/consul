@@ -3,7 +3,7 @@ module Adm
     def index
       authorize [:adm, :unregistered_newsletter_subscriber]
       @pagy, @unregistered_newsletter_subscribers = pagy(
-        policy_scope([:adm, UnregisteredNewsletterSubscriber]).order(created_at: :desc),
+        policy_scope([:adm, UnregisteredNewsletterSubscriber]).not_expired.order(created_at: :desc),
         items: 25
       )
 
@@ -17,7 +17,7 @@ module Adm
         format.html
         format.csv do
           send_data CsvServices::UnregisteredNewsletterSubscribersExporter.call(
-            UnregisteredNewsletterSubscriber.all
+            UnregisteredNewsletterSubscriber.not_expired
           ), filename: "unregistered-newsletter-subscribers-#{Time.zone.today}.csv"
         end
       end

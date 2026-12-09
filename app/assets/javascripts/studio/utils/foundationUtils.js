@@ -22,7 +22,7 @@ App.Studio.utils.resetFoundationAccordionStateFor = function(accordionRoot) {
   });
 
   accordionRoot.querySelectorAll(".accordion-content").forEach((element) => {
-    element.style.display = "none";
+    element.style.removeProperty("display");
     element.ariaHidden = "true";
   });
 

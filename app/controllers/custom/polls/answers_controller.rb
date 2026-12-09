@@ -11,7 +11,12 @@ class Polls::AnswersController < ApplicationController
          params[:button] != "remove_answer"
       answer = @question.find_or_initialize_user_answer(current_user, @answer.question_answer)
       answer.answer_weight = updated_weight
-      answer.save_and_record_voter_participation
+
+      begin
+        answer.save_and_record_voter_participation
+      rescue ActiveRecord::RecordInvalid
+        @answer.reload
+      end
 
     else
       @answer.destroy_and_remove_voter_participation

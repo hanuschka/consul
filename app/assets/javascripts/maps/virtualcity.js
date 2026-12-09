@@ -243,12 +243,18 @@
     }
 
     expandMap() {
+      const grows = this.growsFromItsPlace();
+
+      if (grows) {
+        App.MapLargerView.hold(this.element);
+      }
+
       this.element.classList.add('expanded');
       this.updateExpandButton(true);
       this.resizeMap();
       this.toggleControlVisibility();
 
-      if (this.growsFromItsPlace()) {
+      if (grows) {
         App.MapLargerView.grow(this.element);
       }
     }
@@ -271,8 +277,8 @@
       }
     }
 
-    // On the redesigned detail page the map grows out of its strip and shrinks back into
-    // it (custom/map_larger_view.js).
+    // In the redesigned frontend the map grows out of its place into a sheet and shrinks
+    // back into it (custom/map_larger_view.js).
     growsFromItsPlace() {
       return !!(App.MapLargerView && App.MapLargerView.handles(this.element));
     }

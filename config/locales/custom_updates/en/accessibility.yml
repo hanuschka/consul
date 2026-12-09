@@ -89,6 +89,8 @@ en:
     map:
       expand: Enlarge map
       collapse: Shrink map
+      marker_placed: "The marker is set."
+      place_by_keyboard: "Move the map with the arrow keys and press Enter to set the marker in the middle of the map."
       popup:
         more: View details
         more_short: Details

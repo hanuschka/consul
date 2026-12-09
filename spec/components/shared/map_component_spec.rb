@@ -41,6 +41,20 @@ describe Shared::MapComponent, type: :component do
     expect(page).not_to have_css("[data-keyboard-controls]")
   end
 
+  it "tells only a map somebody draws on how the keyboard sets the marker, in the polite form" do
+    render_inline(Shared::MapComponent.new(process: "proposals", editable: true))
+
+    map = page.find("#proposals_map")
+
+    expect(map["data-place-by-keyboard-label"]).to eq I18n.t("custom.map.place_by_keyboard")
+    expect(map["data-marker-placed-label"]).to eq I18n.t("custom.map.marker_placed")
+    expect(I18n.t("custom.map.place_by_keyboard", locale: :de)).to start_with "Verschieben Sie"
+
+    render_inline(Shared::MapComponent.new(process: "proposals"))
+
+    expect(page).not_to have_css("[data-place-by-keyboard-label], [data-marker-placed-label]")
+  end
+
   it "lists the map layers in the order they were created" do
     phase = create(:projekt_phase)
     layers = %w[Basis Hitze Schulen].map do |name|

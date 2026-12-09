@@ -89,6 +89,8 @@ de:
     map:
       expand: Karte vergrößern
       collapse: Karte verkleinern
+      marker_placed: "Der Marker ist gesetzt."
+      place_by_keyboard: "Verschieben Sie die Karte mit den Pfeiltasten und setzen Sie den Marker mit der Eingabetaste in die Kartenmitte."
       popup:
         more: Details ansehen
         more_short: Details

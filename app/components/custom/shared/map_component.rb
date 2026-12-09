@@ -132,6 +132,8 @@ class Shared::MapComponent < ApplicationComponent
       options[:admin_features] = admin_features
 
       options[:editable] = @editable
+      options[:place_by_keyboard_label] = I18n.t("custom.map.place_by_keyboard") if @editable
+      options[:marker_placed_label] = I18n.t("custom.map.marker_placed") if @editable
       options[:enable_shapes] = enable_shapes
       options[:admin_editor] = admin_editor?
       options[:editing_projekt_map] = editing_projekt_map?

@@ -1195,6 +1195,13 @@ body.custom-new-design main .map_location.map[data-editable="true"] {
   overflow: hidden;
 }
 
+// The keyboard reaches the map itself: arrow keys move it, Enter sets the marker in its
+// middle (maps/leaflet.js). The focus is to be seen.
+body.custom-new-design main .map_location.map[data-editable="true"]:focus-visible {
+  outline: 3px solid var(--dt-brand-text, var(--dt-brand, #004a83));
+  outline-offset: 2px;
+}
+
 @media (min-width: 851px) {
   body.custom-new-design main .map_location.map[data-editable="true"]:not(.expanded) {
     height: 440px;

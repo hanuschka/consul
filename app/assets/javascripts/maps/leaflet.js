@@ -66,6 +66,8 @@
       this.masterportalDefaultIconUrl = $element.data("masterportal-default-icon-url");
       this.expandLabel = $element.data("expand-label") || "Karte vergrößern";
       this.collapseLabel = $element.data("collapse-label") || "Karte verkleinern";
+      this.placeByKeyboardLabel = $element.data("place-by-keyboard-label");
+      this.markerPlacedLabel = $element.data("marker-placed-label");
       this.masterportalImageIcons = {};
       this.masterportalPinsClusterGroup = null;
       this.hasMasterportalPins = false;
@@ -191,6 +193,80 @@
       });
     }
 
+    // Who works the map with the keyboard moves it with the arrow keys and sets the marker
+    // in its middle with Enter or Space. The marker that follows the mouse is no stop of
+    // the Tab key: it has no name and nothing to do for the keyboard. While the map has the
+    // keyboard focus it stands in the middle and shows where the marker will be set.
+    setupKeyboardPlacing() {
+      const map = this.map;
+      const container = map.getContainer();
+      let hint = null;
+      let status = null;
+
+      const quiet = () => {
+        const element = hint && hint.getElement ? hint.getElement() : null;
+
+        if (!element) return;
+
+        element.setAttribute('tabindex', '-1');
+        element.setAttribute('aria-hidden', 'true');
+        element.removeAttribute('role');
+      };
+
+      const centre = () => {
+        if (hint && hint._map && document.activeElement === container) {
+          hint.setLatLng(map.getCenter());
+        }
+      };
+
+      map.on('pm:drawstart', (event) => {
+        if (event.shape !== 'Marker' || !(event.workingLayer instanceof L.Marker)) return;
+
+        hint = event.workingLayer;
+        // A new picture of the marker (another category) is not made a stop of the Tab key.
+        hint.options.keyboard = false;
+        quiet();
+      });
+
+      map.on('pm:globaloptionschanged', quiet);
+      map.on('move', centre);
+      container.addEventListener('focus', centre);
+
+      if (this.placeByKeyboardLabel) {
+        const note = document.createElement('p');
+
+        note.id = container.id + '-keyboard-hint';
+        note.className = 'show-for-sr';
+        note.textContent = this.placeByKeyboardLabel;
+        container.parentNode.insertBefore(note, container.nextSibling);
+        container.setAttribute('aria-describedby', note.id);
+      }
+
+      if (this.markerPlacedLabel) {
+        status = document.createElement('p');
+        status.className = 'show-for-sr';
+        status.setAttribute('role', 'status');
+        container.parentNode.insertBefore(status, container.nextSibling);
+      }
+
+      container.addEventListener('keydown', (event) => {
+        if (event.target !== container || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+
+        const draw = map.pm.Draw.Marker;
+
+        if (!draw || !draw.enabled()) return;
+
+        event.preventDefault();
+        draw._createMarker({ latlng: map.getCenter() });
+
+        if (status) {
+          status.textContent = '';
+          window.setTimeout(() => { status.textContent = this.markerPlacedLabel; }, 50);
+        }
+      });
+    }
+
     setupEventListenersForNewFeatures() {
       const instance = this;
 
@@ -277,12 +353,18 @@
     }
 
     expandMap() {
+      const grows = this.growsFromItsPlace();
+
+      if (grows) {
+        App.MapLargerView.hold(this.element);
+      }
+
       this.element.classList.add('expanded');
       this.updateExpandButton(true);
       this.map.invalidateSize();
       this.toggleControlVisibility();
 
-      if (this.growsFromItsPlace()) {
+      if (grows) {
         App.MapLargerView.grow(this.element);
       }
     }
@@ -304,8 +386,8 @@
       }
     }
 
-    // On the redesigned detail page the map does not cover the whole screen at once: it
-    // grows out of its strip and shrinks back into it (custom/map_larger_view.js).
+    // In the redesigned frontend the map does not cover the whole screen: it grows out of
+    // its place into a sheet and shrinks back into it (custom/map_larger_view.js).
     growsFromItsPlace() {
       return !!(App.MapLargerView && App.MapLargerView.handles(this.element));
     }
@@ -880,6 +962,7 @@
       this.map.pm.setLang('de', {
         tooltips: {
           placeMarker: 'Marker per Klick platzieren',
+          placeMarkerTouch: 'Tippen Sie auf die Karte, um den Marker zu setzen',
           firstVertex: 'Ersten Punkt per Klick setzen',
           continueLine: 'Nächsten Punkt per Klick setzen',
           finishLine: 'Zum Abschließen den letzten Punkt noch einmal anklicken',
@@ -929,6 +1012,7 @@
       // itself and the selection mode still leave the drawing mode.
       this.map.pm.Toolbar.changeActionsOfControl('drawMarker', []);
 
+      this.setupKeyboardPlacing();
       this.map.pm.enableDraw('Marker');
 
       if (this.editingProjektMap) {

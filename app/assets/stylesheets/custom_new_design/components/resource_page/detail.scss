@@ -14,21 +14,6 @@
   }
 }
 
-@keyframes dt-detail-larger-view-out {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-// While the larger view of the map is open the page behind it stays where it is.
-html:has(body.custom-new-design main .dt-detail-place .map_location.map.expanded) {
-  overflow: hidden;
-}
-
 body.custom-new-design main.dt-detail {
   // Sheet, side cards and what stands below the sheet carry the shadow of the tiles of the
   // lists and of the side cards of the other pages ($dt-card-shadow).
@@ -504,85 +489,10 @@ body.custom-new-design main {
     }
   }
 
-  // The larger view of the map grows out of the strip into a rounded sheet with a soft
-  // shadow; the page behind it turns light and blurred. The strip keeps its place
-  // meanwhile, so the page does not jump. The movement is in custom/map_larger_view.js;
-  // a click beside the map, Escape and the button close the view. On a phone the map
-  // takes the whole screen.
+  // The larger view of the map grows out of the strip into a rounded sheet; the strip keeps
+  // its place meanwhile (custom/map_larger_view.js, custom_new_design/map_larger_view.scss).
   .dt-detail-place {
     min-height: var(--dt-detail-band);
-
-    &:has(.map_location.map.expanded) {
-      &::before,
-      &::after {
-        position: fixed;
-        z-index: 4999;
-        content: "";
-        animation: dt-detail-larger-view 340ms ease both;
-
-        @media (prefers-reduced-motion: reduce) {
-          animation: none;
-        }
-      }
-
-      // The page behind the map.
-      &::before {
-        inset: 0;
-        background: rgba(243, 244, 246, 0.5);
-        -webkit-backdrop-filter: blur(11px) saturate(0.9);
-        backdrop-filter: blur(11px) saturate(0.9);
-        cursor: pointer;
-
-        @media (forced-colors: active) {
-          background: Canvas;
-        }
-      }
-
-      // The shadow of the sheet: the map itself is cut to shape while it grows, and a
-      // shadow of its own would be cut away with it.
-      &::after {
-        inset: 6vh 5vw;
-        border-radius: 18px;
-        box-shadow: 0 2px 6px rgba(20, 24, 28, 0.12), 0 30px 90px rgba(20, 24, 28, 0.34);
-        pointer-events: none;
-
-        @media (max-width: $small-tablet-viewport-start) {
-          display: none;
-        }
-      }
-
-      &.is-shrinking::before,
-      &.is-shrinking::after {
-        animation: dt-detail-larger-view-out 240ms ease both;
-
-        @media (prefers-reduced-motion: reduce) {
-          animation: none;
-        }
-      }
-    }
-  }
-
-  .dt-detail-place .map_location.map.expanded {
-    top: 6vh;
-    right: 5vw;
-    bottom: 6vh;
-    left: 5vw;
-    width: auto;
-    height: auto;
-    margin: 0;
-    border-radius: 18px !important;
-
-    @media (max-width: $small-tablet-viewport-start) {
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      border-radius: 0 !important;
-    }
-
-    @media (forced-colors: active) {
-      border: 2px solid CanvasText;
-    }
   }
 
   // In the larger view: which entry the map belongs to.
@@ -592,8 +502,8 @@ body.custom-new-design main {
 
   .dt-detail-place:has(.map_location.map.expanded):not(.is-shrinking) .dt-detail-place-label {
     position: fixed;
-    bottom: calc(6vh + 14px);
-    left: calc(5vw + 14px);
+    bottom: calc(var(--map-larger-bottom, 6vh) + 14px);
+    left: calc(var(--map-larger-left, 5vw) + 14px);
     z-index: 5001;
     display: inline-flex;
     gap: 8px;
@@ -614,10 +524,10 @@ body.custom-new-design main {
 
     @media (max-width: 1240px) {
       // Above the credits of the map: label and credit line do not fit side by side.
-      bottom: calc(6vh + 32px);
+      bottom: calc(var(--map-larger-bottom, 6vh) + 32px);
     }
 
-    @media (max-width: $small-tablet-viewport-start) {
+    @media (max-width: 767px) {
       // Above the credits of the map, which take two lines on a narrow screen.
       bottom: calc(48px + env(safe-area-inset-bottom, 0px));
       left: 14px;
@@ -626,8 +536,8 @@ body.custom-new-design main {
 
     // A Mapbox map has its logo in that corner, and the logo has to stay in sight.
     &:is(.dt-detail-place:has(.mapboxgl-map) *) {
-      @media (min-width: $small-tablet-viewport-start + 1) {
-        bottom: calc(6vh + 46px);
+      @media (min-width: 768px) {
+        bottom: calc(var(--map-larger-bottom, 6vh) + 46px);
       }
     }
 

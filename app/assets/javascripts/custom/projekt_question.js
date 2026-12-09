@@ -35,6 +35,7 @@
       var $elementLabel = $element.parent('label')
 
       $elementLabel.parent().find('label input[type="radio"]').prop('disabled', true)
+      $element.closest('.js-projekt-question-section').find('.js-projekt-answer-state').text('')
 
       $elementLabel.siblings('label').removeClass('is-active')
       $elementLabel.addClass('is-active')
@@ -43,7 +44,7 @@
 
     handleSubmitError: function(e, xhr) {
       var $form = $(e.currentTarget);
-      var $labels = $form.find(".projekt-question-answer-option");
+      var $labels = $form.find(".js-projekt-answer-option, .projekt-question-answer-option");
       var $radios = $labels.find('input[type="radio"]');
 
       $(".js-projekt-question-section").removeClass("show-loader");

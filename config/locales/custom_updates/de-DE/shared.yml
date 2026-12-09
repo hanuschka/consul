@@ -1,5 +1,51 @@
 de:
   custom:
+    list_views:
+      switch: Ansicht
+      tiles: Kacheln
+      rows: Liste
+      table: Tabelle
+      table_action: Mitmachen
+      sort_by: "Nach %{column} sortieren"
+      quorum: "%{count} von %{needed}"
+      agree: "%{count} dafür"
+      disagree: "%{count} dagegen"
+      captions:
+        proposals: Beiträge
+        investments: Vorschläge
+        reports: Meldungen
+        ideas: Ideen
+        polls: Abstimmungen
+        projekts: Projekte
+      columns:
+        contribution: Beitrag
+        kind: Art
+        topic: Thema
+        submitted: Eingereicht
+        support: Unterstützung
+        proposal: Vorschlag
+        costs: Kosten
+        votes: Stimmen
+        review: Stand der Prüfung
+        supports: Unterstützungen
+        report: Meldung
+        category: Kategorie
+        status: Status
+        reported: Gemeldet
+        rating: Bewertung
+        idea: Idee
+        runtime: Laufzeit
+        poll: Abstimmung
+        projekt: Projekt
+        period: Zeitraum
+        state: Stand
+        tags: Schlagworte
+        ends: Läuft bis
+        running: Läuft gerade
+      states:
+        running: Läuft
+        ended: Beendet
+        upcoming: Demnächst
     shared:
       search: Suchen
       address_search: Adresse suchen
@@ -9,6 +55,109 @@ de:
         comments: Kommentare
       participate_as_guest: als Gast teilnehmen
       conditional_vote_note: "Ihre Stimme wird erst nach erfolgreicher Verifizierung gezählt."
+      author:
+        submitted_on: Eingereicht am
+      comment_sheet:
+        reply: Antworten
+        submit: Kommentieren
+        submit_reply: Antworten
+        cancel: Abbrechen
+        replies_show:
+          one: "%{count} Antwort anzeigen"
+          other: "%{count} Antworten anzeigen"
+        replies_hide:
+          one: "%{count} Antwort ausblenden"
+          other: "%{count} Antworten ausblenden"
+        sign_in_hint: "Melden Sie sich an, um mitzudiskutieren."
+        sign_up_hint: "Noch kein Konto?"
+        sign_up: Registrieren
+        sign_in: Anmelden
+        empty: Noch keine Kommentare.
+        published: Ihr Kommentar wurde veröffentlicht.
+        reply_gate_html: "Um zu antworten, bitte %{sign_in} oder %{sign_up}."
+        reply_gate_sign_in: anmelden
+        reply_gate_sign_up: registrieren
+        moderation:
+          title: Moderation
+          hide_comment: Kommentar ausblenden
+          hide_author: Verfasser*in verbergen
+          confirm_hide_comment: "Diesen Kommentar ausblenden? Wer ihn geschrieben hat, bekommt dazu eine E-Mail."
+          confirm_hide_author: "Dieses Konto verbergen? Alle Kommentare dieser Person verschwinden von der Seite."
+      external_video:
+        from: "Video von %{provider}"
+        name: "Video"
+        load: "Akzeptieren und Video laden"
+      detail:
+        conditions:
+          title: Wer mitmachen kann
+          place: Wohnort
+          address: Adresse
+          age: Alter
+          group: Gruppe
+          account: Konto
+          period: Zeitraum
+          concerns: Betrifft
+          citizens: "Bürgerinnen und Bürger von %{city}"
+          more: "%{list} und %{count} weitere"
+          account_guest: auch ohne Konto, als Gast
+          account_registered: mit Anmeldung
+          account_verified: mit verifiziertem Konto
+          period_range: "%{from} bis %{to}"
+          period_until: "bis %{to}"
+        place: Ort
+        own_entry: Ihr Beitrag
+        edit: Bearbeiten
+        retire: Zurückziehen
+        delete: Löschen
+        administer: Administrieren
+        official_answer: Offizielle Antwort
+        delete_confirmation: Möchten Sie diesen Beitrag wirklich löschen?
+        comment_first: Kommentieren
+        comments_count:
+          one: "%{count} Kommentar"
+          other: "%{count} Kommentare"
+        officer_notification: Sachbearbeitung bei neuen Kommentaren benachrichtigen
+        following: Folge ich
+        flagged: Sie haben diesen Beitrag gemeldet.
+      cast_vote:
+        offer: Stimme geben
+        unsupport: Zurückziehen
+        supported: Stimme gegeben
+        unsupport_title: Stimme zurückziehen
+        supports_count:
+          one: "%{count} Stimme"
+          other: "%{count} Stimmen"
+        supported_live: "Stimme gegeben. %{supports}."
+        unsupported_live: "Stimme zurückgezogen. %{supports}."
+        supported_plain_live: Stimme gegeben.
+        unsupported_plain_live: Stimme zurückgezogen.
+      support:
+        unsupport: Zurückziehen
+        supported_plain_live: Unterstützt.
+        unsupported_plain_live: Unterstützung zurückgezogen.
+        supported: Unterstützt
+        unsupport_title: Unterstützung zurückziehen
+        supports_count:
+          one: "%{count} Unterstützung"
+          other: "%{count} Unterstützungen"
+        supported_live: "Unterstützt. %{supports}."
+        unsupported_live: "Unterstützung zurückgezogen. %{supports}."
+        support_failed: Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.
+        quorum_text: "%{count} von %{needed}"
+        quorum_label: "%{count} von %{needed} benötigten Unterstützungen"
+        quorum_words_html: "<strong>%{count}</strong> von %{needed} <span class=\"dt-support-quorum--unit\">Unterstützungen</span>"
+        quorum_reached: Ziel erreicht
+        quorum_reached_label: "Ziel erreicht: %{count} von %{needed} Unterstützungen"
+      rating:
+        group: Bewertung
+        agree_count:
+          one: "%{count} Zustimmung"
+          other: "%{count} Zustimmungen"
+        disagree_count:
+          one: "%{count} Ablehnung"
+          other: "%{count} Ablehnungen"
+        agree_live: "Zustimmung gezählt. %{agree}, %{disagree}."
+        disagree_live: "Ablehnung gezählt. %{agree}, %{disagree}."
       enter_missing_user_data: zusätzliche Daten zu Ihrem Konto bereit
       save_form: Speichern
       destroy_confirmation: Sind Sie sicher?

@@ -5,7 +5,7 @@
 <!-- Umbruch: Karten stehen am Handy untereinander, ab etwa 760 px Blockbreite drei nebeneinander; in jeder Zeile steht die Bezeichnung über dem Wert, damit auch schmale Karten lesbar bleiben. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Variantentitel = Theme-H4, aller Text 1rem; Bezeichnungen über Gewicht 600 abgesetzt -->
 
-<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 36px -16px rgba(16,24,40,0.18);">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
 
   <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 8px;">
     <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-balance-scale" style="font-size: 18px;"></i></span>
@@ -15,7 +15,7 @@
 
   <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
       <img src="https://placehold.co/600x338/1a2e44/ffffff?text=Variante+A" alt="Visualisierung des Neubaus von der Parkseite" style="display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0;">
       <div style="flex: 1 1 auto; padding: 18px;">
         <span style="display: inline-block; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);">Variante A</span>
@@ -42,7 +42,7 @@
       </div>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
       <img src="https://placehold.co/600x338/1a2e44/ffffff?text=Variante+B" alt="Ansicht der sanierten Stadthalle mit neuem Foyer" style="display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0;">
       <div style="flex: 1 1 auto; padding: 18px;">
         <span style="display: inline-block; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);">Variante B</span>
@@ -69,7 +69,7 @@
       </div>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
       <img src="https://placehold.co/600x338/1a2e44/ffffff?text=Variante+C" alt="Lageplan der Stadthalle mit Instandhaltungsbereichen" style="display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0;">
       <div style="flex: 1 1 auto; padding: 18px;">
         <span style="display: inline-block; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);">Variante C</span>

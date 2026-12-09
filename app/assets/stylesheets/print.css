@@ -74,6 +74,39 @@ a:after { content: none !important; }
 
 .filters { height: 48px !important;}
 
+/* Pages of the administration without a project, such as the terms of use or the privacy
+   notice (Pages::InfoPageComponent): the title and the text, without the head and the foot
+   of the page, the table of contents, the print button and what lies above the page. */
+
+body:has(.dt-info-page) > *:not(#main-content) { display: none !important; }
+
+body:has(.dt-info-page) { margin: 0; color: #000; background: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5; }
+
+body:has(.dt-info-page) h1 { font-size: 20pt; margin: 0 0 12pt; }
+
+body:has(.dt-info-page) .custom-page--banner-image,
+body:has(.dt-info-page) .custom-page--banner-chips { display: none !important; }
+
+.dt-info-page--toc,
+.dt-info-page--tools,
+.dt-info-page--more { display: none !important; }
+
+.dt-info-page--content h2 { font-size: 14pt; margin: 16pt 0 6pt; break-after: avoid; }
+
+.dt-info-page--content h3 { font-size: 12pt; margin: 12pt 0 4pt; break-after: avoid; }
+
+.dt-info-page--content hr { border: 0; border-top: 1px solid #999; margin: 12pt 0; }
+
+.dt-info-page--content a { color: #000; }
+
+.dt-info-page--content table { border-collapse: collapse; width: 100%; }
+
+.dt-info-page--content th,
+.dt-info-page--content td { border: 1px solid #999; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+
+.dt-info-page--content tr,
+.dt-info-page--content li { break-inside: avoid; }
+
 /* Print accordions expanded */
 
 /* Beats the inline display: none Foundation leaves on a closed item */

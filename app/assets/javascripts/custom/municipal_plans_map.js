@@ -11,8 +11,12 @@
     maps: [],
 
     initialize: function() {
+      // A hidden map is only drawn once the visitor shows it (App.ListToolbar): a map
+      // drawn in a hidden area has no size and would show neither areas nor markers.
       document.querySelectorAll(".js-municipal-plans-map .js-municipal-plans-map-container").forEach(function(container) {
-        App.MunicipalPlansMap.setup(container);
+        if (!container.closest(".js-list-map-panel[hidden]")) {
+          App.MunicipalPlansMap.setup(container);
+        }
       });
     },
 
@@ -101,27 +105,13 @@
       checkbox.click();
     },
 
-    escapeHtml: function(value) {
-      return String(value === undefined || value === null ? "" : value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    },
-
-    // The card of a plan (see App.MapPopupCard).
-    popupCard: function(properties, settings) {
-      return { title: properties.title, url: properties.url, moreLabel: settings.toPlanLabel };
-    },
-
     colors: function() {
       return { brand: App.Utils.getBrandColor() };
     },
 
     leaflet: {
       create: function(entry, settings, areas, markers) {
-        var map = L.map(entry.container, { gestureHandling: true, zoomControl: true });
+        var map = L.map(entry.container, { gestureHandling: true, zoomControl: false });
         var bounds = settings.bounds;
 
         entry.map = map;
@@ -143,17 +133,14 @@
 
         App.MunicipalPlansMap.leaflet.baseLayer(settings.tileLayer).addTo(map);
         App.MunicipalPlansMap.leaflet.render(map, areas, markers, settings);
+        App.MapDress.apply(entry.container, map);
       },
 
       baseLayer: function(item) {
         var zoomLimits = App.MapZoom;
 
         if (!item) {
-          return L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; <a href=\"http://osm.org/copyright\">OpenStreetMap</a> contributors",
-            maxZoom: zoomLimits.MAX,
-            maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-          });
+          return App.MapTiles.standardLayer();
         }
 
         if (item.protocol === "wms") {
@@ -167,11 +154,11 @@
           });
         }
 
-        return L.tileLayer(item.provider, {
+        return App.MapTiles.guard(L.tileLayer(item.provider, {
           attribution: item.attribution,
           maxZoom: zoomLimits.MAX,
-          maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-        });
+          maxNativeZoom: zoomLimits.nativeTileLimit(item.provider)
+        }));
       },
 
       render: function(map, areas, markers, settings) {
@@ -191,7 +178,7 @@
           onEachFeature: function(feature, layer) {
             var properties = feature.properties || {};
 
-            layer.bindTooltip(App.MunicipalPlansMap.escapeHtml(properties.name), { sticky: true });
+            layer.bindTooltip(App.MapPopupCard.escapeHtml(properties.name), { sticky: true });
 
             layer.on("click", function() {
               App.MunicipalPlansMap.toggleDistrict(properties.district_id);
@@ -208,14 +195,15 @@
           }
 
           var properties = feature.properties || {};
-          var title = App.MunicipalPlansMap.escapeHtml(properties.title);
-          var card = App.MunicipalPlansMap.popupCard(properties, settings);
+          var title = App.MapPopupCard.escapeHtml(properties.title);
+          var card = App.MapPopupCard.fromProperties(properties, settings.toPlanLabel);
 
-          L.marker([coordinates[1], coordinates[0]], {
+          var marker = L.marker([coordinates[1], coordinates[0]], {
             icon: App.Utils.getLeafletMarkerHTML(null, null, title)
-          })
-            .bindPopup(App.MapPopupCard.html(card), App.MapPopupCard.leafletOptions(card))
-            .addTo(clusters);
+          });
+
+          App.MapPopupCard.attach(map, marker, card);
+          marker.addTo(clusters);
         });
       }
     },
@@ -227,16 +215,21 @@
             return;
           }
 
+          // Hidden again before Mapbox finished loading: the next showing builds the map.
+          if (entry.container.closest(".js-list-map-panel[hidden]")) {
+            delete entry.container.dataset.initialized;
+            App.MunicipalPlansMap.maps = App.MunicipalPlansMap.maps.filter(function(other) {
+              return other !== entry;
+            });
+            return;
+          }
+
           var bounds = settings.bounds;
           var options = {
             container: entry.container,
             style: settings.mapboxStyle,
             cooperativeGestures: true,
-            locale: {
-              "ScrollZoomBlocker.CtrlMessage": "Zum Zoomen der Karte Strg + Scrollen verwenden",
-              "ScrollZoomBlocker.CmdMessage": "⌘ gedrückt halten und scrollen, um die Karte zu zoomen",
-              "TouchPanBlocker.Message": "Zum Verschieben der Karte zwei Finger verwenden"
-            }
+            locale: App.MapGestures.mapboxLocale()
           };
 
           if (bounds) {
@@ -304,7 +297,7 @@
 
           namePopup
             .setLngLat(event.lngLat)
-            .setHTML(App.MunicipalPlansMap.escapeHtml(feature.properties.name))
+            .setHTML(App.MapPopupCard.escapeHtml(feature.properties.name))
             .addTo(map);
         });
 
@@ -342,7 +335,7 @@
       marker: function(feature, settings) {
         var coordinates = feature.geometry.coordinates;
         var properties = feature.properties || {};
-        var card = App.MunicipalPlansMap.popupCard(properties, settings);
+        var card = App.MapPopupCard.fromProperties(properties, settings.toPlanLabel);
 
         var popup = new window.mapboxgl.Popup(App.MapPopupCard.mapboxOptions(card))
           .setHTML(App.MapPopupCard.html(card));

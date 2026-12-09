@@ -1,44 +1,111 @@
-<div class="resources-list--actions">
-  <% if @text_search_enabled && @i18n_namespace.present? %>
-    <div role="search" aria-label="<%= t('custom.accessibility.search.region_label') %>">
-      <%= render(
-        Shared::TextSearchFormComponent.new(
-          url: @remote_url,
-          remote: @remote_url.present?,
-          i18n_namespace: "#{@i18n_namespace}.search_form",
-        )
-      ) %>
-    </div>
-  <% end %>
+<%= tag.div class: head_classes, data: head_data do %>
+  <div class="list-toolbar">
+    <div class="list-toolbar--main">
+      <% if search? %>
+        <div class="list-toolbar--search" role="search" aria-label="<%= t('custom.accessibility.search.region_label') %>">
+          <%= render(
+            Shared::TextSearchFormComponent.new(
+              url: @remote_url,
+              remote: @remote_url.present?,
+              i18n_namespace: "custom.list_toolbar.search_form",
+              placeholder: search_placeholder
+            )
+          ) %>
+        </div>
+      <% end %>
 
-  <div class="items-list-line-divider">
+      <%# Phone: opens the filter box of the page as a sheet (App.ListToolbar). Stays away
+          without a filter box and without scripts, then the box stands in the page. %>
+      <button type="button"
+              class="list-toolbar--button list-toolbar--filter-button js-list-filter-button"
+              hidden
+              aria-haspopup="dialog"
+              data-close-label="<%= t("custom.list_toolbar.sheet_close") %>"
+              data-done-label="<%= t("custom.list_toolbar.sheet_done") %>">
+        <i class="fas fa-sliders-h" aria-hidden="true"></i>
+        <span><%= t("custom.sidebar_filter.box.title") %></span>
+        <span class="list-toolbar--badge js-list-filter-badge" hidden></span>
+      </button>
+    </div>
+
+    <%# In the line of the search: the number of entries and the chosen filters, written by
+        App.ListToolbar from the filter box of the page. On a phone a line of its own below. %>
+    <div class="list-toolbar--meta">
+      <% if count_text %>
+        <p class="list-toolbar--count"><%= count_text %></p>
+      <% end %>
+
+      <ul class="list-toolbar--chips js-list-filter-chips" hidden
+          aria-label="<%= t("custom.list_toolbar.chosen_filters") %>"
+          data-remove-label="<%= t("custom.list_toolbar.remove_filter", name: "{name}") %>"></ul>
+
+      <button type="button" class="list-toolbar--reset js-list-filter-reset" hidden>
+        <%= t("custom.list_toolbar.reset_filters") %>
+      </button>
+    </div>
+
+    <% if controls? %>
+      <% if search? %>
+        <span class="list-toolbar--separator" aria-hidden="true"></span>
+      <% end %>
+
+      <div class="list-toolbar--controls">
+        <% if sorting? %>
+          <%= render(
+            Shared::FilterDropdownComponent.new(
+              title: filter_title,
+              options: @filters,
+              selected_option: selected_filter_option,
+              i18n_namespace: "#{@i18n_namespace}.#{@param&.pluralize || "filters"}",
+              url_param_name: @param,
+              remote_url: @remote_url,
+              in_projekt_footer_tab: @in_projekt_footer_tab
+            )
+          ) %>
+        <% end %>
+
+        <% if map_switch? %>
+          <%# The pressed button says that the map is shown. %>
+          <button type="button"
+                  class="list-toolbar--button list-toolbar--map-switch js-list-map-switch"
+                  aria-pressed="<%= !map_collapsed? %>"
+                  aria-controls="<%= @map[:id] %>"
+                  data-cookie="<%= @map[:cookie] %>">
+            <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+            <span class="list-toolbar--button-text"><%= t("custom.list_toolbar.map") %></span>
+          </button>
+        <% end %>
+
+        <% if show_view_mode_button? %>
+          <% if sorting? || map_switch? %>
+            <span class="list-toolbar--separator" aria-hidden="true"></span>
+          <% end %>
+
+          <%# One button per view, the one in use is pressed and dark (App.ResourcesListComponent
+              keeps the state). Views with the same markup switch at once, the others load
+              the page again. %>
+          <div class="resources-list--switch-view-button js-resource-list-switch-view"
+               role="group" aria-label="<%= t("custom.list_views.switch") %>">
+            <% views.options.each do |view| %>
+              <button type="button"
+                      class="resources-list--switch-view-option js-resource-list-view-option"
+                      data-view-mode="<%= view.key %>"
+                      data-view-markup="<%= view.markup %>"
+                      aria-pressed="<%= views.current?(view.key) %>"
+                      title="<%= view.label %>">
+                <i class="<%= view.icon %>" aria-hidden="true"></i>
+                <span class="show-for-sr"><%= view.label %></span>
+              </button>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if action? %>
+      <div class="<%= action_classes %>">
+        <%= action %>
+      </div>
+    <% end %>
   </div>
-
-  <% if @filters.present? %>
-    <%= render(
-      Shared::FilterDropdownComponent.new(
-        title: filter_title,
-        options: @filters,
-        selected_option: selected_filter_option,
-        i18n_namespace: "#{@i18n_namespace}.#{@param&.pluralize || "filters"}",
-        url_param_name: @param,
-        remote_url: @remote_url,
-        in_projekt_footer_tab: @in_projekt_footer_tab
-      )
-    ) %>
-  <% end %>
-
-  <% if show_view_mode_button? %>
-    <div class="resources-list--switch-view-button js-resource-list-switch-view-button"
-         role="button"
-         tabindex="0"
-         aria-label="<%= switch_view_mode_label %>"
-         title="<%= switch_view_mode_label %>"
-         data-label-to-list="<%= t('custom.accessibility.shared.switch-view-button.to-list') %>"
-         data-label-to-tile="<%= t('custom.accessibility.shared.switch-view-button.to-tile') %>"
-         onkeydown="if (event.key === 'Enter') { this.click(); }"
-         >
-      <i class="fa <%= switch_view_mode_icon %>"></i>
-    </div>
-  <% end %>
-</div>
+<% end %>

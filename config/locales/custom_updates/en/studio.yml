@@ -9,6 +9,14 @@ en:
       add_phase:
         title: "Add phase"
         text: "Opens phase management in a new tab so you can add another phase to this project."
+      edit_field:
+        edit: "Edit text"
+        cancel: "Cancel editing"
+        save: "Save text"
+      phase_menu:
+        label: "Manage phase “%{name}”"
+        move_left: "Move left"
+        move_right: "Move right"
       delete_phase:
         title: "Delete phase"
         text: "Permanently removes this phase."
@@ -35,7 +43,7 @@ en:
         title: "Edit section"
         text: "Opens the settings for this sidebar section."
       copy_template:
-        title: "Copy template"
+        title: "Copy HTML code"
         text: "Copies this template's HTML to the clipboard so you can paste it elsewhere."
       toggle_section:
         text: "Controls whether this section appears in the public sidebar. Hidden sections are only visible to administrators."

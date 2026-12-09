@@ -64,6 +64,45 @@ class Polls::Questions::AnswerFormComponent < ApplicationComponent
     end
   end
 
+  # The points one answer of a weighted question has. Up to five per answer they are
+  # dots to tap (a tap on the highest one set takes them back); above that a minus and
+  # a plus. Each button submits the form it stands in, with the new weight in `field`.
+  def render_points(field:, current:, allowed:)
+    title = question_answer.title
+    control =
+      if weight_cap <= 5
+        tag.span(class: "dt-points--dots") do
+          safe_join((1..weight_cap).map do |n|
+            tag.button("", type: "submit", name: field, value: (n == current ? 0 : n),
+                           class: (n <= current ? "dt-points--dot -on" : "dt-points--dot"),
+                           disabled: n > allowed,
+                           "aria-pressed": n <= current,
+                           "aria-label": t("custom.polls.questions.points.dot", count: n, answer: title))
+          end)
+        end
+      else
+        tag.span(class: "dt-points--step") do
+          safe_join([
+            tag.button("−", type: "submit", name: field, value: current - 1, class: "dt-points--minus",
+                            disabled: current.zero?,
+                            "aria-label": t("custom.polls.questions.points.less", answer: title)),
+            tag.span(current, class: "dt-points--value"),
+            tag.button("+", type: "submit", name: field, value: current + 1, class: "dt-points--plus",
+                            disabled: current + 1 > allowed,
+                            "aria-label": t("custom.polls.questions.points.more", answer: title))
+          ])
+        end
+      end
+
+    tag.div(class: (current.positive? ? "dt-points -on" : "dt-points")) do
+      safe_join([tag.span(title, class: "dt-points--label"), control])
+    end
+  end
+
+  def weight_cap
+    question.votation_type.max_votes_per_answer.presence || question.max_votes
+  end
+
   private
 
     def user_answers

@@ -18,6 +18,8 @@ describe "Creating a proposal", type: :system do
   before do
     page.driver.browser.manage.window.resize_to(1200, 800)
     InvisibleCaptcha.timestamp_enabled = false
+    # A saved place looks up its address; no spec goes out to the network.
+    allow(Geocoder).to receive(:search).and_return([])
     login_as(user)
   end
 

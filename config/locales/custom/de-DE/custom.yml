@@ -83,13 +83,76 @@ de:
           cancelled: Generierung wurde abgebrochen
       destroy_all:
         success: Alle Inhaltsblöcke gelöscht
+    list_refresh:
+      updated: "Die Liste wurde aktualisiert. Einträge auf dieser Seite: %{shown}"
+    list_toolbar:
+      search_form:
+        placeholder: Suchen…
+      search_placeholder:
+        contributions: Beiträge durchsuchen
+        proposals: Vorschläge durchsuchen
+        debates: Diskussionen durchsuchen
+        polls: Abstimmungen durchsuchen
+        ideas: Ideen durchsuchen
+        projekts: Projekte durchsuchen
+        plans: Vorhaben durchsuchen
+      map: Karte
+      sheet_close: Filter schließen
+      sheet_done: Fertig
+      chosen_filters: Gewählte Filter
+      remove_filter: "Filter entfernen: %{name}"
+      reset_filters: Filter zurücksetzen
+      count:
+        entries:
+          one: "%{count} Eintrag"
+          other: "%{count} Einträge"
+        contributions:
+          one: "%{count} Beitrag"
+          other: "%{count} Beiträge"
+        polls:
+          one: "%{count} Abstimmung"
+          other: "%{count} Abstimmungen"
+        projekts:
+          one: "%{count} Projekt"
+          other: "%{count} Projekte"
+        reports:
+          one: "%{count} Meldung"
+          other: "%{count} Meldungen"
+        plans:
+          one: "%{count} Vorhaben"
+          other: "%{count} Vorhaben"
+        offers:
+          one: "%{count} Angebot"
+          other: "%{count} Angebote"
+        events:
+          one: "%{count} Veranstaltung"
+          other: "%{count} Veranstaltungen"
+      count_of:
+        entries: "%{count} von %{total} Einträgen"
+        contributions: "%{count} von %{total} Beiträgen"
+        polls: "%{count} von %{total} Abstimmungen"
+        projekts: "%{count} von %{total} Projekten"
+        reports: "%{count} von %{total} Meldungen"
+        plans: "%{count} von %{total} Vorhaben"
+        offers: "%{count} von %{total} Angeboten"
+        events: "%{count} von %{total} Veranstaltungen"
     sidebar_filter:
+      box:
+        title: Filter
+        reset: Zurücksetzen
+        reset_label: Alle Filter zurücksetzen
+        all: Alle
+        none: keine
+        selected:
+          one: 1 gewählt
+          other: "%{count} gewählt"
       checkbox:
-        updates_on_change: Die Liste wird bei jeder Auswahl neu geladen.
+        updates_on_change: Die Liste wird bei jeder Auswahl aktualisiert.
       my_posts:
         title: 'Meine Beiträge'
         all: 'Alle'
         my_posts: 'Meine Beiträge'
+        only_mine: Nur meine
     welcome:
       active_projekt_cards:
         title: Aktive Beteiligungsprozesse
@@ -309,8 +372,7 @@ de:
         title_archived: 'Abgelaufene Projekte'
         filter_button: Nach Projekte filtern
         phases:
-          title: 'Phasen'
-          all_phases: 'Alle Phasen'
+          title: 'Art der Beteiligung'
       errors:
         presence: 'Bitte wählen Sie ein Projekt'
       backlink: Zur Projektübersicht

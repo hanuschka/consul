@@ -5,6 +5,19 @@ class MapLocation < ApplicationRecord
   # to take the scale from.
   DEFAULT_PIN_ZOOM = 15
 
+  # What shows its place on its card.
+  CARD_IMAGE_MAPPABLES = %w[Proposal Idea DeficiencyReport Budget::Investment].freeze
+
+  # The crop of the map a card shows when the entry has no photo.
+  has_one_attached :card_image
+
+  # Places that were set before the cards showed them.
+  scope :missing_card_image, -> {
+    where(mappable_type: CARD_IMAGE_MAPPABLES).where.missing(:card_image_attachment)
+  }
+
+  after_commit :refresh_card_image, on: %i[create update], if: :card_image_outdated?
+
   # The one pin a drafting flow puts on a resource: geocoded from the citizen's
   # own wording, or shared through WhatsApp's picker. Both used to assemble it
   # themselves, which made the coordinate order, the zoom fallback and the
@@ -207,6 +220,15 @@ class MapLocation < ApplicationRecord
     end
 
     { "type" => "FeatureCollection", "features" => features }
+  end
+
+  def card_image_outdated?
+    mappable_type.in?(CARD_IMAGE_MAPPABLES) &&
+      (saved_change_to_features? || saved_change_to_latitude? || saved_change_to_longitude?)
+  end
+
+  def refresh_card_image
+    MapLocations::CardImageJob.perform_later(id)
   end
 
   def self.enriched_feature_collection(map_locations, category_icons: nil, extra_features: [])

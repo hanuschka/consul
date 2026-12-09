@@ -71,8 +71,22 @@ de:
         next: "Weiter"
         back: "Zurück"
         first: "Erster Vorschlag"
+      tabs:
+        all: "Alle %{count}"
+        all_label: "Alle %{count} Phasen anzeigen"
+        groups:
+          running: Läuft gerade
+          upcoming: Startet bald
+          finished: Abgeschlossen
+        state:
+          upcoming: startet bald
+          finished: abgeschlossen
+      head:
+        range: "vom %{start} bis %{end}"
+        finished: Abgeschlossen
       cta:
         title: Beteiligung
+        deadline_html: "Noch bis <strong>%{date}</strong> können Sie mitmachen."
         voting_phase: An Abstimmung teilnehmen
         question_phase: An Kurzumfrage teilnehmen
         budget_phase: Jetzt mitmachen
@@ -123,6 +137,9 @@ de:
         view_form: Formular
         fullscreen: Vollbild
         fullscreen_exit: Vollbild beenden
+      iframe_gate:
+        login_text: "Diesen Inhalt sehen Sie, sobald Sie angemeldet sind."
+        other_title: Inhalt gerade nicht sichtbar
       permission_problem:
         new_button_component:
           shared:

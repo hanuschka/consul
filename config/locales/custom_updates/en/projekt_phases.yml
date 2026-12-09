@@ -71,8 +71,22 @@ en:
         next: "Next"
         back: "Back"
         first: "First proposal"
+      tabs:
+        all: "All %{count}"
+        all_label: "Show all %{count} phases"
+        groups:
+          running: Running now
+          upcoming: Starting soon
+          finished: Finished
+        state:
+          upcoming: starting soon
+          finished: finished
+      head:
+        range: "from %{start} to %{end}"
+        finished: Finished
       cta:
         title: Participation
+        deadline_html: "You can take part until <strong>%{date}</strong>."
         voting_phase: Take part in the poll
         question_phase: Take part in the short survey
         budget_phase: Participate now
@@ -123,6 +137,9 @@ en:
         view_form: Form
         fullscreen: Full screen
         fullscreen_exit: Exit full screen
+      iframe_gate:
+        login_text: You can see this content as soon as you are signed in.
+        other_title: Content not available right now
       permission_problem:
         new_button_component:
           shared:

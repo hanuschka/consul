@@ -1,0 +1,21 @@
+<div class="formular-gate">
+  <%= render Resources::List::EmptyComponent.new(text: title, sentence: sentence, icon: icon) do |card| %>
+    <% if login? %>
+      <% card.with_action do %>
+        <div class="formular-gate--buttons">
+          <%= link_to t("custom.formular_answer.gate.login.sign_in"),
+                      helpers.new_user_session_path(intended_path: return_path), class: "button" %>
+          <%= link_to t("custom.formular_answer.gate.login.sign_up"),
+                      helpers.new_user_registration_path(intended_path: return_path), class: "button hollow" %>
+          <% if guests? %>
+            <%= link_to t("custom.formular_answer.gate.login.guest"),
+                        helpers.new_guest_user_registration_path(intended_path: return_path), class: "button hollow" %>
+          <% end %>
+        </div>
+        <% if sms_hint.present? %>
+          <p class="formular-gate--hint"><%= sms_hint %></p>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

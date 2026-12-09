@@ -1,26 +1,22 @@
 <%= render(Resources::ListItemComponent.new(**component_attributes)) do |c| %>
-  <% c.with_author(resource: idea) %>
+  <% c.with_author(resource: idea, date: idea.created_at) %>
 
   <% c.with_subheading do %>
-    <%= idea.category&.name %>
+    <%= render Resources::CategoryComponent.new(resource: idea) %>
   <% end %>
 
-  <% c.with_image(image: idea.image, image_placeholder_icon_class: "fa-lightbulb", resource: idea) %>
+  <% c.with_image(image: idea.image, image_placeholder_icon_class: "fa-lightbulb", resource: idea,
+                  map_image: map_image, map_marker: map_marker) %>
 
+  <%# A running idea says how long it still runs, any other its status. %>
   <% c.with_header do %>
-    <div>
-      <%= t("ideas.status.#{idea.status}") %>
-    </div>
+    <%= render Resources::PillsComponent.new(resource: idea) %>
   <% end %>
 
+  <%# The answer to a support replaces the area; the holder stays and tells the script. %>
   <% c.with_footer_section do %>
-    <div>
-      <i class="fas fa-clock"></i>
-      <%= t("ideas.remaining_days", count: idea.remaining_days) %>
+    <div class="supports-container js-support-holder">
+      <%= render Ideas::VotesComponent.new(idea) %>
     </div>
-  <% end %>
-
-  <% c.with_footer_section do %>
-    <%= render Ideas::VotesComponent.new(idea) %>
   <% end %>
 <% end %>

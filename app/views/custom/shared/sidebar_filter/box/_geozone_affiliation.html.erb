@@ -1,0 +1,17 @@
+<%# Group "Gebiet" of Sidebar::FilterBoxComponent. Local: box. %>
+<% selected = @selected_geozone_affiliation.presence || "all_resources" %>
+<% chosen_names = if selected == "only_geozones"
+     (@districts.presence || @geozones.presence || [])
+       .select { |zone| zone.id.in?(@districts.present? ? @affiliated_districts.to_a : @affiliated_geozones.to_a) }
+       .map { |zone| zone.try(:name_for_display) || zone.name }
+   end %>
+<% box.with_group(
+     title: t("custom.geozones.sidebar_filter.affiliations.title"),
+     summary: chosen_names.presence&.to_sentence || t("custom.geozones.sidebar_filter.affiliations.filter.#{selected}"),
+     selected_count: selected == "all_resources" ? 0 : 1,
+     param_keys: %w[geozone_affiliation affiliated_districts affiliated_geozones]
+   ) do %>
+  <%= render "shared/sidebar_filter/geozone_affiliations",
+        resource_name: @resource_name, districts: @districts,
+        selected_affiliated_districts: @affiliated_districts %>
+<% end %>

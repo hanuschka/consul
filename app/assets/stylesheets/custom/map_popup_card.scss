@@ -1,248 +1,923 @@
-// Popup of a map marker (App.MapPopupCard): a small card with the image (if
-// any), a line above the title, the title, further lines and a pointer to the
-// page of the entry. Used by every map of the public site.
+// Popup of a map marker (App.MapPopupCard): one card for every module, a small
+// version of the tiles of the lists. From top to bottom: the image with the
+// pills on it, a line above the title, the title, a short text, then below a
+// line the facts (lines with a symbol, a short list, chips, the author) and a
+// foot with the support or rating (App.MapPopupVote) next to the pointer to
+// the page of the entry. A frame or a filled ground belongs to what can be
+// clicked; everything else is text.
+// Where a map is too narrow for a card next to its marker, the same card docks
+// at the bottom of the map (.map-popup-dock).
 
-// The popup around the card. The shared popup styles of the maps remove the
-// padding of a popup, so the card brings its own.
+@keyframes map-popup-card-count-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes map-popup-card-layer-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes map-popup-dock-in {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: none; }
+}
+
+.map-popup-card,
+.map-popup-card--content {
+  --dt-brand: var(--brand-color, #004a83);
+  --dt-rate-against: #b3261e;
+}
+
+// The popup around the card. The shared popup styles of the maps give a popup
+// padding and a width, the card brings its own.
+.leaflet-container .leaflet-popup.map-popup-card .leaflet-popup-content-wrapper,
 .map.map_location .map-popup-card .leaflet-popup-content-wrapper,
 .map-popup-card .mapboxgl-popup-content {
   padding: 0;
   overflow: hidden;
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+  border: 1px solid $dt-card-line;
+  border-radius: $dt-card-radius;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(27, 31, 36, 0.08), 0 16px 32px -14px rgba(27, 31, 36, 0.38);
 }
 
+.leaflet-container .leaflet-popup.map-popup-card .leaflet-popup-content,
 .map.map_location .map-popup-card .leaflet-popup-content {
   margin: 0;
   padding: 0;
+
+  // A card taller than the map scrolls inside its popup.
+  &.leaflet-popup-scrolled {
+    border: 0;
+    overscroll-behavior: contain;
+  }
+}
+
+.leaflet-container .leaflet-popup.map-popup-card .leaflet-popup-tip {
+  border: 1px solid $dt-card-line;
+  box-shadow: none;
 }
 
 .map-popup-card .mapboxgl-popup-content {
-  width: 280px;
+  width: 300px;
 }
 
-// Above the link that covers the card.
+// The close button: a plain cross with a round ground on hover, above the link
+// that covers the card and above the layer with the reason somebody cannot
+// take part.
 .leaflet-container .map-popup-card a.leaflet-popup-close-button,
 .map-popup-card .mapboxgl-popup-close-button,
-#vc-popup .popup-close-button {
-  z-index: 2;
-}
-
-.leaflet-container .map-popup-card a.leaflet-popup-close-button,
-.map-popup-card .mapboxgl-popup-close-button {
-  top: 6px;
-  right: 6px;
-}
-
-// On top of the image the close button needs a background of its own.
-.leaflet-container .map-popup-card.-with-image a.leaflet-popup-close-button,
-.map-popup-card.-with-image .mapboxgl-popup-close-button {
+.map-popup-dock--close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  color: #333;
+  background: none;
+  color: $dt-muted;
+  font-size: 22px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
 
   &:hover,
   &:focus {
-    background: white;
+    background: #eef0f3;
+    color: $dt-ink;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--dt-brand, #004a83);
+    outline-offset: 2px;
+  }
+}
+
+#vc-popup .popup-close-button {
+  z-index: 6;
+}
+
+// On top of the image the close button is white.
+.leaflet-container .map-popup-card.-with-image a.leaflet-popup-close-button,
+.map-popup-card.-with-image .mapboxgl-popup-close-button {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 2px rgba(27, 31, 36, 0.2);
+  color: $dt-ink;
+
+  &:hover,
+  &:focus {
+    background: #fff;
   }
 }
 
 // The card itself
 .map-popup-card--content {
   position: relative;
-  color: $main-text-color;
+  background: #fff;
+  color: $dt-ink;
   font-family: $new-body-font-family;
+  font-size: 14.5px;
   line-height: 1.4;
   text-align: left;
-}
 
-.map-popup-card--image {
-  display: block;
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
-}
+  // Room for the reason somebody cannot take part.
+  &.-layered {
+    min-height: 230px;
+  }
 
-.map-popup-card--body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  // Without an image the close button sits next to the first lines.
-  padding: 14px 44px 14px 18px;
-}
+  .map-popup-card--media {
+    position: relative;
+    height: 132px;
+    overflow: hidden;
+    background: #e9edf1;
+  }
 
-.resource-map-popup-image-wrap + .map-popup-card--body {
-  padding-right: 18px;
-}
+  // A card without an image: a low band in its place, with the ground and the
+  // pattern of the tiles of the lists (mixins/placeholder.scss). The pills
+  // stand on it in one line.
+  .map-popup-card--media.-placeholder {
+    height: 52px;
+    @include dt-placeholder-surface;
+  }
 
-// Line above the title, title, rows and button follow the tiles of the lists.
-.map-popup-card--eyebrow {
-  font-size: 11px;
-  text-transform: uppercase;
-}
+  .map-popup-card--media.-placeholder .map-popup-card--pills {
+    top: 13px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
 
-.leaflet-container a.map-popup-card--title,
-.map-popup-card--title {
-  color: $main-text-color;
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1.25;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
+  // The rich text of a page sizes every image it finds, the one of a map in
+  // a content block included.
+  .map-popup-card--image {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    object-fit: cover;
+  }
 
-a.map-popup-card--title {
-  // The title is the only link and covers the whole card.
-  &::after {
-    content: "";
+  // The close button stands in the corner the label of an AI image takes
+  // elsewhere: on a card the label moves to the bottom and, as on every small
+  // image, keeps to its sign. Its name and its tooltip still say what it is.
+  .map-popup-card--media .ai-image-label {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+    padding: 3px;
+  }
+
+  .map-popup-card--media .ai-image-label--text {
+    display: none;
+  }
+
+  .map-popup-card--media .image-credit-label {
+    max-width: calc(100% - 16px);
+  }
+
+  .map-popup-card--media:has(.ai-image-label) .image-credit-label {
+    max-width: calc(100% - 56px);
+  }
+
+  .map-popup-card--pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .map-popup-card--media .map-popup-card--pills {
+    position: absolute;
+    top: 10px;
+    right: 48px;
+    left: 10px;
+    z-index: 2;
+  }
+
+  .map-popup-card--pill {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    max-width: 100%;
+    height: 26px;
+    padding: 0 10px 0 9px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.18);
+    color: $dt-ink;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+
+    > span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    i {
+      flex: none;
+      color: $dt-muted;
+      font-size: 12px;
+    }
+  }
+
+  .map-popup-card--pill-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: $dt-muted;
+  }
+
+  .map-popup-card--body {
+    padding: 20px 20px 18px;
+  }
+
+  .map-popup-card--media + .map-popup-card--body {
+    padding-top: 16px;
+  }
+
+  .map-popup-card--body > .map-popup-card--pills {
+    margin: 0 0 8px;
+
+    .map-popup-card--pill {
+      border: 1px solid $dt-card-line;
+      box-shadow: none;
+    }
+  }
+
+  // With an image or the band in its place the pills stand on it.
+  &:is(.-with-image, .-with-band) .map-popup-card--body > .map-popup-card--pills {
+    display: none;
+  }
+
+  // Without either the close button sits next to the first lines.
+  &:not(.-with-image):not(.-with-band) .map-popup-card--body > :is(.map-popup-card--pills, .map-popup-card--eyebrow, .map-popup-card--title) {
+    margin-right: 34px;
+  }
+
+  .map-popup-card--eyebrow {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+    color: $dt-muted;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+    text-transform: uppercase;
+
+    i {
+      flex: none;
+      font-size: 13px;
+    }
+
+    span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .map-popup-card--title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: $dt-ink;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.28;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  // The title is the only link to the entry and covers the whole card.
+  a.map-popup-card--title {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    &:hover,
+    &:focus {
+      color: $dt-ink;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: none !important;
+    }
+  }
+
+  // The whole card is the link, so the focus ring goes around the card. Inside
+  // the popup, which cuts off whatever sticks out.
+  &:has(.map-popup-card--title:focus-visible) {
+    outline: 3px solid var(--dt-brand, #004a83);
+    outline-offset: -3px;
+    border-radius: $dt-card-radius;
+  }
+
+  .map-popup-card--text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin: 8px 0 0;
+    color: #4b5563;
+    font-size: 14.5px;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+
+    // An entry without a page of its own shows all of its text.
+    &.-full {
+      display: block;
+      overflow: visible;
+      white-space: pre-line;
+    }
+  }
+
+
+  .map-popup-card--rows {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 10px 0 0;
+    padding: 0;
+    color: #374151;
+    font-size: 14px;
+    line-height: 1.4;
+    list-style: none;
+  }
+
+  .map-popup-card--row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 0;
+
+    > i {
+      flex: none;
+      width: 16px;
+      margin-top: 3px;
+      color: $dt-muted;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    > span,
+    > a {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    a {
+      position: relative;
+      z-index: 2;
+      color: $dt-ink;
+      text-decoration: underline;
+
+      &:hover,
+      &:focus {
+        color: var(--dt-brand, #004a83);
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .map-popup-card--text + .map-popup-card--rows,
+  .map-popup-card--rows + .map-popup-card--text {
+    margin-top: 8px;
+  }
+
+  // Whatever else an entry carries: name on the left, value on the right.
+  .map-popup-card--details {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: 3px 12px;
+    margin: 10px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid $dt-card-line;
+    font-size: 13.5px;
+    line-height: 1.4;
+
+    > div {
+      display: contents;
+    }
+
+    dt {
+      max-width: 112px;
+      margin: 0;
+      color: $dt-muted;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+    }
+
+    dd {
+      margin: 0;
+      color: $dt-ink;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .map-popup-card--chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .map-popup-card--chip {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    max-width: 100%;
+    height: 24px;
+    margin: 0;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 10%, #fff);
+    color: $dt-ink;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+
+    > span:not(.show-for-sr) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    i {
+      flex: none;
+      color: var(--dt-brand, #004a83);
+      font-size: 11px;
+    }
+
+    &.-badge,
+    &.-more {
+      background: #eef1f4;
+      color: #374151;
+
+      i {
+        color: $dt-muted;
+      }
+    }
+  }
+
+  // The author is a line of text: the name, then the date.
+  .map-popup-card--author {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    margin: 10px 0 0;
+    color: $dt-muted;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .map-popup-card--author-name {
+    max-width: 100%;
+    overflow: hidden;
+    color: #374151;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // The facts of an entry stand apart from its title and text: more room and
+  // a line as wide as the text. The line goes to the first of them only.
+  .map-popup-card--body > :is(.map-popup-card--title, .map-popup-card--text) +
+    :is(.map-popup-card--rows, .map-popup-card--details, .map-popup-card--chips, .map-popup-card--author) {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid $dt-card-line;
+  }
+
+  // The foot: the support or rating on the left, the pointer to the page of
+  // the entry on the right.
+  .map-popup-card--footer {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 60px;
+    padding: 11px 16px 11px 20px;
+    border-top: 1px solid $dt-card-line;
+  }
+
+  // The pointer to the page is plain text with an arrow; the link itself is
+  // the title and covers the card.
+  .map-popup-card--more {
+    display: inline-flex;
+    flex: none;
+    gap: 7px;
+    align-items: center;
+    height: 34px;
+    margin-left: auto;
+    padding: 0 4px;
+    color: $dt-ink;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+
+    i {
+      font-size: 12px;
+      transition: transform 160ms ease;
+    }
+  }
+
+  &:hover .map-popup-card--more i {
+    transform: translateX(3px);
+  }
+
+  // Support or rating. Above the link that covers the card, the space between
+  // two buttons included.
+  .map-popup-card--vote {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+
+    &.-busy {
+      cursor: progress;
+      opacity: 0.6;
+    }
+  }
+
+  // Nothing to point to: the buttons stand in the middle.
+  .map-popup-card--footer:not(.-shared) .map-popup-card--vote {
+    margin: 0 auto;
+  }
+
+  .map-popup-card--vote-button {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    min-width: 56px;
+    height: 38px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #c5ccd4;
+    border-radius: 9px;
+    background: #fff;
+    color: $dt-ink;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+    -webkit-tap-highlight-color: transparent;
+
+    // A thumb takes its colour once it is the answer given.
+    i {
+      flex: none;
+      color: $dt-muted;
+      font-size: 15px;
+    }
+
+    &:hover,
+    &.-active {
+      border-color: var(--dt-brand, #004a83);
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 8%, #fff);
+    }
+
+    &.-active i {
+      color: var(--dt-brand, #004a83);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+
+    &.-down {
+      &:hover i,
+      &.-active i {
+        color: var(--dt-rate-against);
+      }
+
+      &:hover,
+      &.-active {
+        border-color: var(--dt-rate-against);
+        background: color-mix(in srgb, var(--dt-rate-against) 6%, #fff);
+      }
+    }
+
+    // Nothing to do any more: the counts stay to be read.
+    &.-static,
+    &.-static:hover {
+      border-color: transparent;
+      background: #f5f6f8;
+      cursor: default;
+      transform: none;
+    }
+  }
+
+  .map-popup-card--vote-goal {
+    color: $dt-muted;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  // Just answered: the count of the side taken pops.
+  .map-popup-card--vote.-fresh .map-popup-card--vote-button.-active .map-popup-card--vote-count {
+    display: inline-block;
+    animation: map-popup-card-count-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  // Why somebody cannot take part, or that a click did not get through: a
+  // layer over the card, with the way to sign in and the way back.
+  .map-popup-card--layer {
     position: absolute;
     inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 22px;
+    overflow: auto;
+    background: #fff;
+    text-align: center;
+    animation: map-popup-card-layer-in 160ms ease-out;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: -3px;
+      border-radius: $dt-card-radius;
+    }
   }
 
-  &:hover {
-    text-decoration: underline;
+  .map-popup-card--layer-icon {
+    display: grid;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 10%, #fff);
+    color: var(--dt-brand, #004a83);
+    font-size: 17px;
+    place-items: center;
   }
 
-}
+  .map-popup-card--layer-text {
+    color: $dt-ink;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 
-// The whole card is the link, so the focus ring goes around the card. Inside
-// the popup, which cuts off whatever sticks out.
-.map-popup-card--content:has(.map-popup-card--title:focus-visible) {
-  outline: $outline-focus;
-  outline-offset: -3px;
-  border-radius: 12px;
-}
+    a {
+      color: $dt-ink;
+      font-weight: 700;
+      text-decoration: underline;
 
-.map-popup-card--content a.map-popup-card--title:focus-visible {
-  outline: none !important;
-}
+      &:hover,
+      &:focus {
+        color: var(--dt-brand, #004a83);
+      }
 
-.map-popup-card--caption {
-  color: #595959;
-  font-size: 13px;
-  font-style: italic;
-}
-
-.map-popup-card--meta {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 9px 18px;
-  border-top: 1px solid $border-color;
-  font-size: 14px;
-}
-
-// A short text of the entry, below the address if there is one.
-.map-popup-card--text {
-  padding: 9px 18px 14px;
-  border-top: 1px solid $border-color;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.map-popup-card--meta + .map-popup-card--text {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.map-popup-card--tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 2px;
-
-  .projekt-labels,
-  .sentiments {
-    display: contents;
+      &:focus-visible {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+      }
+    }
   }
 
-  // The gap of the row spaces the chips, also where the lists of a page give
-  // them margins of their own.
-  .projekt-labels .projekt-label,
-  .sentiments .sentiment {
+  .map-popup-card--layer-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 8px;
+    background: var(--dt-brand, #004a83);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      color: #fff;
+      filter: brightness(1.08);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .map-popup-card--layer-back {
+    min-height: 36px;
     margin: 0;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: #374151;
+    font-family: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover {
+      color: $dt-ink;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
   }
-
-  .projekt-labels .projekt-label i {
-    margin-right: 4px;
-  }
 }
 
-.map-popup-card--footer {
-  display: flex;
-  justify-content: center;
-  padding: 10px 18px 12px;
-  border-top: 1px solid $border-color;
+// Older rules pad and tighten every paragraph inside the popup of a map.
+.map.map_location .leaflet-popup-content .map-popup-card--content p.map-popup-card--text {
+  padding: 0;
+  font-size: 14.5px;
+  line-height: 1.42;
 }
 
-.map-popup-card--more {
-  padding: 7px 20px;
-  border-radius: 7px;
-  background: $grey-button-color;
-  color: black;
-  font-size: 15px;
-  line-height: 1;
-}
-
-.map-popup-card--content:hover .map-popup-card--more {
-  background: lighten($grey-button-color, 5%);
-}
-
-// Thumbs up and thumbs down of a point of interest (App.PinRating), centred
-// at the bottom and shaped like the button of a card.
-.map-popup-card--rating {
+// The docked card: a sheet at the bottom of a narrow map, the image as a
+// thumbnail on the left. A card that leads to a page keeps to the lines that
+// name the entry; the page shows the rest.
+.map-popup-dock {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 1100;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
+  max-height: calc(100% - 64px);
+  overflow: hidden;
+  border: 1px solid $dt-card-line;
+  border-radius: $dt-card-radius;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(27, 31, 36, 0.08), 0 -8px 28px -12px rgba(27, 31, 36, 0.4);
+  cursor: auto;
+  animation: map-popup-dock-in 180ms ease-out;
+
+  .map-popup-dock--close {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .map-popup-card--content {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .map-popup-card--media {
+    grid-column: 1;
+    width: 84px;
+    height: 84px;
+    margin: 12px 0 12px 12px;
+    border-radius: 10px;
+  }
+
+  .map-popup-card--media .map-popup-card--pills {
+    display: none;
+  }
+
+  // The sheet stays low: no band where the image is missing.
+  .map-popup-card--media.-placeholder {
+    display: none;
+  }
+
+  // A thumbnail has no room for the credit of its image: the page of the
+  // entry names it.
+  .map-popup-card--media .image-credit-label {
+    display: none;
+  }
+
+  // The sheet stays low: the reason stands there without its sign.
+  .map-popup-card--layer-icon {
+    display: none;
+  }
+
+  .map-popup-card--content:is(.-with-image, .-with-band) .map-popup-card--body > .map-popup-card--pills {
+    display: flex;
+  }
+
+  .map-popup-card--body {
+    grid-column: 2;
+    min-width: 0;
+    padding: 12px 56px 12px 12px;
+  }
+
+  .map-popup-card--content:not(.-with-image) .map-popup-card--body {
+    grid-column: 1 / -1;
+    padding-left: 14px;
+  }
+
+  // The sheet stays low: the facts follow the title without a line.
+  .map-popup-card--content .map-popup-card--media + .map-popup-card--body {
+    padding-top: 12px;
+  }
+
+  .map-popup-card--content .map-popup-card--body > :is(.map-popup-card--title, .map-popup-card--text) +
+    :is(.map-popup-card--rows, .map-popup-card--chips, .map-popup-card--author) {
+    margin-top: 8px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .map-popup-card--content:not(.-with-image) .map-popup-card--body > :is(.map-popup-card--pills, .map-popup-card--eyebrow, .map-popup-card--title) {
+    margin-right: 0;
+  }
+
+  .map-popup-card--title {
+    font-size: 16.5px;
+  }
+
+  .map-popup-card--content.-linked:not(.-masterportal-pin) :is(.map-popup-card--text, .map-popup-card--chips, .map-popup-card--author) {
+    display: none;
+  }
+
+  .map-popup-card--footer {
+    grid-column: 1 / -1;
+    padding: 8px 12px 8px 14px;
+  }
+
+  // Fingers need more room than a pointer.
+  .map-popup-card--more,
+  .map-popup-card--vote-button {
+    height: 44px;
+  }
+
+  .map-popup-card--vote-button {
+    min-width: 60px;
+  }
+
+  .map-popup-card--layer-action,
+  .map-popup-card--layer-back {
+    min-height: 44px;
+  }
 }
 
-.map-popup-card--rating-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
+// The marker a docked card belongs to.
+.leaflet-marker-icon.-popup-open .map-icon {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-color, #004a83) 35%, transparent);
 }
 
-.map-popup-card--rating-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 32px;
-  padding: 7px 14px;
-  border: 2px solid transparent;
-  border-radius: 7px;
-  background: $grey-button-color;
-  color: black;
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-
-  &:hover:not([disabled]) {
-    background: lighten($grey-button-color, 5%);
+@media (prefers-reduced-motion: reduce) {
+  .map-popup-dock,
+  .map-popup-card--content .map-popup-card--layer,
+  .map-popup-card--content .map-popup-card--vote.-fresh .map-popup-card--vote-button.-active .map-popup-card--vote-count {
+    animation: none;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--brand-color, #004a83);
-    outline-offset: 2px;
+  .map-popup-card--content .map-popup-card--vote-button,
+  .map-popup-card--content .map-popup-card--more i {
+    transition: none;
   }
 
-  &.-active {
-    border-color: var(--brand-color, #004a83);
-    background: var(--brand-color, #004a83);
-    color: $white;
+  .map-popup-card--content:hover .map-popup-card--more i {
+    transform: none;
   }
 
-  &[disabled] {
-    cursor: not-allowed;
-    opacity: 0.65;
+  .map-popup-card--content .map-popup-card--vote-button:active {
+    transform: none;
   }
-}
-
-.map-popup-card--rating-reason {
-  font-size: 13px;
-  line-height: 1.35;
-  text-align: center;
 }

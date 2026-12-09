@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["maxVotes", "maxVotesPerAnswer", "ratingScaleLabels", "randomizeAnswers",
-                    "maxMapPoints", "boundary", "hint"]
+                    "maxMapPoints", "boundary", "hint", "answersInColumns"]
 
   connect() {
     this.toggle()
@@ -32,6 +32,11 @@ export default class extends Controller {
 
     if (ratingScale || mapPoints) {
       this.randomizeAnswersTarget.querySelector("input[type=checkbox]").checked = false
+    }
+
+    if (this.hasAnswersInColumnsTarget) {
+      this.answersInColumnsTarget.style.display =
+        ["unique", "multiple"].includes(voteType) ? "block" : "none"
     }
 
     this.hintTargets.forEach(hint => {

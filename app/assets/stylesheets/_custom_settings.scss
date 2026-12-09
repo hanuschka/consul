@@ -62,6 +62,14 @@ $welcomespan:                 $brand;
   --brand-color-secondary: color-mix(in srgb, var(--brand-color), white 70%);
   --brand-color-accent: color-mix(in srgb, var(--brand-color), white 50%);
   --brand-color-dark: color-mix(in srgb, var(--brand-color), black 30%);
+  // From the brand colour into a darker shade, for coloured headers. It only
+  // darkens, so white text keeps at least the contrast it has on the brand colour.
+  --brand-color-gradient: linear-gradient(
+    115deg,
+    var(--brand-color) 0%,
+    color-mix(in srgb, var(--brand-color) 72%, #0b2540) 45%,
+    color-mix(in srgb, var(--brand-color) 48%, #0b2540) 100%
+  );
   --effective-brand-color: var(--brand-color);
   --main-background-color: #{$main-background-color};
 }

@@ -15,7 +15,7 @@
 <% end %>
 
   <div class="projekt-import-chat"
-       data-controller="projekt-imports--chat"
+       data-controller="projekt-imports--chat projekt-imports--saved-prompts"
        data-projekt-imports--chat-messages-url-value="<%= messages_adm_projekts_import_chat_path(@projekt_import) %>"
        data-projekt-imports--chat-send-url-value="<%= message_adm_projekts_import_chat_path(@projekt_import) %>"
        data-projekt-imports--chat-command-url-value="<%= command_adm_projekts_import_chat_path(@projekt_import) %>"
@@ -34,7 +34,8 @@
        data-projekt-imports--chat-error-extract-failed-value="<%= t('.errors.extract_failed') %>"
        data-projekt-imports--chat-user-initials-value="<%= @chat_user_initials %>"
        data-projekt-imports--chat-user-image-url-value="<%= @chat_user_image_url %>"
-       data-projekt-imports--chat-import-status-value="<%= @projekt_import.status %>">
+       data-projekt-imports--chat-import-status-value="<%= @projekt_import.status %>"
+       data-projekt-imports--saved-prompts-load-failed-message-value="<%= t("adm.projekts.imports.saved_prompts.load_failed") %>">
 
     <%# Import error banner (shown once on failure, dismissible) %>
     <div class="projekt-import-chat--banner -error -hidden"
@@ -159,6 +160,28 @@
           <%= render "adm/projekts/imports/chats/action_tooltip", key: "summarize" %>
         </rich-tooltip>
       </div>
+
+      <% if @saved_prompts.present? %>
+        <div class="projekt-import-chat--topbar-group">
+          <label class="kern-sr-only" for="projekt-import-chat-saved-prompt">
+            <%= t("adm.projekts.imports.saved_prompts.insert_label") %>
+          </label>
+          <select
+            id="projekt-import-chat-saved-prompt"
+            class="projekt-import-chat--saved-prompt-select"
+            data-projekt-imports--saved-prompts-target="select"
+            data-action="change->projekt-imports--saved-prompts#insert"
+          >
+            <option value=""><%= t("adm.projekts.imports.saved_prompts.insert_blank") %></option>
+            <%= render partial: "adm/projekts/imports/prompts/option", collection: @saved_prompts %>
+          </select>
+          <span
+            class="projekt-import-chat--saved-prompt-status"
+            role="status"
+            data-projekt-imports--saved-prompts-target="status"
+          ></span>
+        </div>
+      <% end %>
     </div>
 
     <%# Input area %>
@@ -188,6 +211,7 @@
         <textarea class="projekt-import-chat--textarea"
                   rows="1"
                   data-projekt-imports--chat-target="textarea"
+                  data-projekt-imports--saved-prompts-target="field"
                   placeholder="<%= t('.input_placeholder') %>"
                   data-action="keydown->projekt-imports--chat#textareaKeydown input->projekt-imports--chat#textareaInput"></textarea>
       </div>

@@ -21,6 +21,8 @@ module ProjektEvaluations::SectionDataPresence
       ((full["heatmap"] || {})["coordinates"] || []).any?
     when "ranking"
       ((phase_data["stats"] || {})["top_proposals"] || []).any?
+    when "key_findings"
+      (phase_data["key_findings"] || []).any?
     when "topic_clustering", "semantic_clustering"
       clustering = (phase_data["ai_stats"] || {})[section_key.to_s] || {}
       categories = clustering.is_a?(Array) ? clustering : clustering.values

@@ -52,7 +52,7 @@ class ProjektImports::ChatSystemPromptService < ApplicationService
       the user's message.
 
       #{ProjektImports::UntrustedContentPolicy.section}
-
+      #{admin_instructions_block}
       ## Data model rules
 
       These constraints hold for every edit you make. They repeat the rules the
@@ -109,6 +109,18 @@ class ProjektImports::ChatSystemPromptService < ApplicationService
         The history marks each proposal as pending, applied or discarded.
       - After a tool succeeds, tell the user in one short sentence what changed.
     PROMPT
+  end
+
+  # Built like the first analysis's section, but from the platform guidelines
+  # as they are now: an edit to them reaches running chats too.
+  def admin_instructions_block
+    section = ProjektImports::InstructionsSection.call(
+      additional_user_instructions: projekt_import.additional_user_instructions,
+      platform_guidelines: ProjektImports::PlatformGuidelines.current
+    )
+    return "" if section.blank?
+
+    "\n#{section}\n"
   end
 
   def response_language

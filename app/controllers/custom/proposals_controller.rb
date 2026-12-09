@@ -1,4 +1,4 @@
-require_dependency Rails.root.join("app", "controllers", "proposals_controller").to_s
+load Rails.root.join("app", "controllers", "proposals_controller.rb")
 
 class ProposalsController
   include ProposalsHelper
@@ -244,7 +244,7 @@ class ProposalsController
       redirect_to proposal_path(@proposal), status: :moved_permanently
 
     elsif !@projekt.visible_for?(current_user)
-      @individual_group_value_names = @projekt.individual_group_values.pluck(:name)
+      @individual_group_value_names = @projekt.individual_group_values.map(&:name)
       render "custom/pages/forbidden", layout: false
 
     elsif Setting.new_design_enabled?
@@ -370,6 +370,7 @@ class ProposalsController
                     :sentiment_id,
                     projekt_label_ids: [],
                     image_attributes:,
+                    cover_video_attributes: [:id, :cached_attachment, :user_id, :_destroy],
                     documents_attributes: [:id, :title, :attachment, :cached_attachment,
                                            :user_id, :_destroy],
                     map_location_attributes:]

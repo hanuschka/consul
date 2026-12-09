@@ -46,6 +46,7 @@ de:
       budget/investment:
         feasibility_undecided: Nicht bewertet
         feasibility_feasible: Entspricht den Kriterien
+        feasibility_feasible_with_changes: Entspricht mit Änderungen den Kriterien
         feasibility_unfeasible: Entspricht nicht den Kriterien
       tag:
         name: Name des Tags
@@ -56,6 +57,7 @@ de:
         answer_mandatory: Pflichtfrage
         show_images: Bilder bei Antwortoptionen
         randomize_answers: Antwortreihenfolge randomisieren
+        answers_in_columns: Antworten in Spalten anzeigen
         randomize_position: Position randomisieren
         contextualize_by_poll_question_id: Kontextualisierung
       votation_type:

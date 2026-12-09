@@ -146,6 +146,9 @@ de:
               low_complexity: "muss mindestens drei der nachfolgenden Kriterien erfüllen: Großbuchstaben, Kleinbuchstaben, Ziffern, Sonderzeichen."
             newsletter_chosen:
               blank: "muss ausgewählt werden."
+            confirmation_token:
+              format: "%{message}"
+              invalid: Dieser Bestätigungslink ist ungültig. Bitte fordern Sie unten einen neuen Link an.
         unregistered_newsletter_subscriber:
           attributes:
             email:
@@ -167,7 +170,7 @@ de:
             icon_image:
               invalid_content_type: muss SVG, PNG oder JPEG sein
               too_large: ist zu groß (max 512 KB)
-              unsafe_svg: SVG enthält unzulässige Inhalte
+              invalid_svg: ist keine gültige SVG-Datei. Exportieren Sie das Symbol erneut als SVG.
         projekt_event_registration:
           attributes:
             email:

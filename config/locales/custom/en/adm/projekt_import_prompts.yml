@@ -1,0 +1,87 @@
+en:
+  activerecord:
+    attributes:
+      projekt_import_prompt:
+        name: "Name"
+        body: "Instruction"
+  adm:
+    projekts:
+      imports:
+        prompts:
+          link: "Guidelines and prompts"
+          index:
+            title: "Guidelines and saved prompts"
+            intro: "Set the guidelines the AI follows when it builds imported projects, and save instructions everyone can reuse when importing."
+            list_title: "Saved prompts"
+            list_description: "Saved prompts are available to everyone who may import projects. When importing from a URL or a file, a selected prompt fills the field for additional notes; in the import chat it can be inserted into the message."
+            new: "New prompt"
+            empty_title: "No saved prompts yet"
+            empty_description: "Save instructions you need for several imports, for example \"Accessible participation project\" or \"Youth participation\"."
+            unknown_author: "Unknown"
+            table:
+              name: "Name"
+              body: "Instruction"
+              author: "Saved by"
+              updated_at: "Last changed"
+              actions: "Actions"
+              edit: "Edit"
+              delete: "Delete"
+              delete_confirm: "Delete the prompt \"%{name}\"? Imports that were already started stay unchanged."
+          new:
+            title: "New prompt"
+          edit:
+            title: "Edit prompt"
+          create:
+            success: "Prompt saved"
+          update:
+            success: "Prompt updated"
+          destroy:
+            success: "Prompt deleted"
+          form:
+            name_label: "Name"
+            name_description: "Everyone finds the prompt under this name when importing. Each name can only be used once."
+            name_placeholder: "Youth participation"
+            body_label: "Instruction"
+            body_description: "This text is copied into the field for additional notes when importing. Describe what the AI should pay attention to for this kind of project."
+            body_placeholder: "Aim the project at young people between 14 and 21. Address them informally and keep the texts short."
+            submit: "Save prompt"
+        guidelines:
+          form:
+            guidelines_label: "Guidelines for project imports"
+            guidelines_description: "Set the guidelines the AI follows when it builds imported projects, for example the structure of the page content, how citizens are addressed or fixed text passages. The guidelines apply to every new project import, to the import chat and to page content the AI creates from an uploaded file, in addition to the instructions you enter for a single import. Store your guidelines here so that all imported projects on your platform are built consistently."
+            guidelines_placeholder: "Start every project with a short paragraph on why it exists. Address citizens formally. Always end with a contact person from the administration."
+            evaluation_context_title: "Global AI context"
+            evaluation_context_label: "Send the global AI context with project imports"
+            evaluation_context_description: "When enabled, the AI also receives the background information about your municipality stored as the global AI context in the AI settings, for the project import, in the import chat and when creating page content from a file."
+            evaluation_context_empty: "No text is stored there at the moment, so this setting has no effect yet."
+            submit: "Save guidelines"
+          read_only:
+            description: "The AI builds imported projects and page content created from files following these guidelines, in addition to the instructions given for a single import. Only administrators can change them."
+            empty: "No guidelines have been stored yet."
+            evaluation_context_included: "The global AI context is sent with project imports."
+            evaluation_context_excluded: "The global AI context is not sent with project imports."
+          update:
+            success: "Guidelines saved"
+            too_long: "The guidelines may be at most %{count} characters long."
+        saved_prompts:
+          select_label: "Use a saved prompt"
+          select_hint: "Fills the field below with the prompt's text. You can keep editing it before you start; the saved prompt stays unchanged."
+          select_blank: "No prompt selected"
+          manage: "Manage prompts"
+          save_button: "Save as prompt"
+          saved: "Prompt \"%{name}\" saved"
+          empty_body: "First write the notes you want to save into the field."
+          request_failed: "The prompt could not be saved. Please try again."
+          load_failed: "The prompt could not be loaded. Please try again."
+          applied: "Prompt \"%{name}\" applied."
+          undo: "Undo"
+          restored: "Your previous notes are restored."
+          insert_label: "Insert a saved prompt into the message"
+          insert_blank: "Insert prompt"
+          dialog:
+            title: "Save prompt"
+            message: "The notes from the field are saved under a name and become available to everyone who may import projects."
+            name_label: "Prompt name"
+            name_hint: "For example \"Accessible participation project\". Each name can only be used once."
+            cancel: "Cancel"
+            confirm: "Save"

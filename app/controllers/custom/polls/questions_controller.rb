@@ -1,4 +1,4 @@
-require_dependency Rails.root.join("app", "controllers", "polls", "questions_controller").to_s
+load Rails.root.join("app", "controllers", "polls", "questions_controller.rb")
 
 class Polls::QuestionsController < ApplicationController
   include GuestUsers
@@ -23,7 +23,13 @@ class Polls::QuestionsController < ApplicationController
 
     @answer = @question.find_or_initialize_user_answer(current_user, @question_answer)
     @answer.answer_weight = weight
-    @answer.save_and_record_voter_participation
+
+    begin
+      @answer.save_and_record_voter_participation
+    rescue ActiveRecord::RecordInvalid
+      @answer = nil
+      return respond_to { |format| format.js { render "polls/questions/answers" } }
+    end
 
     unless providing_an_open_answer?(@answer)
       @answer_updated = "answered"

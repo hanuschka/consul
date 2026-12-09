@@ -4,8 +4,8 @@
   var AREAS_SOURCE_ID = "municipal-plans-areas";
   var AREAS_FILL_LAYER_ID = "municipal-plans-areas-fill";
   var AREAS_LINE_LAYER_ID = "municipal-plans-areas-line";
-  var MARKER_LIFT = 10;
   var FIT_PADDING = 20;
+  var CLUSTER_SOURCE_ID = "municipal-plans-markers";
 
   App.MunicipalPlansMap = {
     maps: [],
@@ -66,6 +66,8 @@
         zoom: parseFloat(data.zoom),
         mapboxToken: data.mapboxToken,
         mapboxStyle: data.mapboxStyle,
+        closePopupLabel: data.closePopupLabel,
+        toPlanLabel: data.toPlanLabel,
         tileLayer: App.MunicipalPlansMap.parseJson(data.tileLayer)
       };
     },
@@ -108,10 +110,9 @@
         .replace(/'/g, "&#39;");
     },
 
-    popupHtml: function(properties) {
-      var escape = App.MunicipalPlansMap.escapeHtml;
-
-      return "<a href=\"" + escape(properties.url) + "\">" + escape(properties.title) + "</a>";
+    // The card of a plan (see App.MapPopupCard).
+    popupCard: function(properties, settings) {
+      return { title: properties.title, url: properties.url, moreLabel: settings.toPlanLabel };
     },
 
     colors: function() {
@@ -125,6 +126,12 @@
 
         entry.map = map;
 
+        map.on("popupopen", function(event) {
+          App.MapPopupCard.labelCloseButton(
+            event.popup.getElement(), ".leaflet-popup-close-button", settings.closePopupLabel
+          );
+        });
+
         if (bounds) {
           map.fitBounds(
             [[bounds.south, bounds.west], [bounds.north, bounds.east]],
@@ -135,7 +142,7 @@
         }
 
         App.MunicipalPlansMap.leaflet.baseLayer(settings.tileLayer).addTo(map);
-        App.MunicipalPlansMap.leaflet.render(map, areas, markers);
+        App.MunicipalPlansMap.leaflet.render(map, areas, markers, settings);
       },
 
       baseLayer: function(item) {
@@ -167,7 +174,7 @@
         });
       },
 
-      render: function(map, areas, markers) {
+      render: function(map, areas, markers, settings) {
         var brand = App.MunicipalPlansMap.colors().brand;
 
         L.geoJSON(areas, {
@@ -192,6 +199,8 @@
           }
         }).addTo(map);
 
+        var clusters = App.MapMarkerClusters.leafletGroup(map);
+
         markers.features.forEach(function(feature) {
           var coordinates = feature.geometry && feature.geometry.coordinates;
           if (!coordinates) {
@@ -200,12 +209,13 @@
 
           var properties = feature.properties || {};
           var title = App.MunicipalPlansMap.escapeHtml(properties.title);
+          var card = App.MunicipalPlansMap.popupCard(properties, settings);
 
           L.marker([coordinates[1], coordinates[0]], {
             icon: App.Utils.getLeafletMarkerHTML(null, null, title)
           })
-            .bindPopup(App.MunicipalPlansMap.popupHtml(properties), { offset: L.point(0, -30) })
-            .addTo(map);
+            .bindPopup(App.MapPopupCard.html(card), App.MapPopupCard.leafletOptions(card))
+            .addTo(clusters);
         });
       }
     },
@@ -246,12 +256,12 @@
           map.addControl(new window.mapboxgl.NavigationControl({ showCompass: false }));
 
           map.once("load", function() {
-            App.MunicipalPlansMap.mapbox.render(map, areas, markers);
+            App.MunicipalPlansMap.mapbox.render(map, areas, markers, settings);
           });
         });
       },
 
-      render: function(map, areas, markers) {
+      render: function(map, areas, markers, settings) {
         var brand = App.MunicipalPlansMap.colors().brand;
         var selected = ["==", ["get", "selected"], true];
 
@@ -278,7 +288,7 @@
         });
 
         App.MunicipalPlansMap.mapbox.bindAreaEvents(map);
-        App.MunicipalPlansMap.mapbox.addMarkers(map, markers);
+        App.MunicipalPlansMap.mapbox.addMarkers(map, markers, settings);
       },
 
       bindAreaEvents: function(map) {
@@ -309,6 +319,11 @@
             return;
           }
 
+          // A click on a bubble of bundled plans zooms in and is not meant for the district below.
+          if (App.MapMarkerClusters.mapboxClusterAt(map, CLUSTER_SOURCE_ID, event.point)) {
+            return;
+          }
+
           var feature = event.features && event.features[0];
           if (!feature) {
             return;
@@ -318,27 +333,32 @@
         });
       },
 
-      addMarkers: function(map, markers) {
-        markers.features.forEach(function(feature) {
-          var coordinates = feature.geometry && feature.geometry.coordinates;
-          if (!coordinates) {
-            return;
-          }
-
-          var properties = feature.properties || {};
-
-          var popup = new window.mapboxgl.Popup({ offset: 30 })
-            .setHTML(App.MunicipalPlansMap.popupHtml(properties));
-
-          new window.mapboxgl.Marker({
-            element: App.MunicipalPlansMap.mapbox.markerElement(properties.title),
-            anchor: "bottom",
-            offset: [0, -MARKER_LIFT]
-          })
-            .setLngLat([coordinates[0], coordinates[1]])
-            .setPopup(popup)
-            .addTo(map);
+      addMarkers: function(map, markers, settings) {
+        App.MapMarkerClusters.mapbox(map, CLUSTER_SOURCE_ID, markers, function(feature) {
+          return App.MunicipalPlansMap.mapbox.marker(feature, settings);
         });
+      },
+
+      marker: function(feature, settings) {
+        var coordinates = feature.geometry.coordinates;
+        var properties = feature.properties || {};
+        var card = App.MunicipalPlansMap.popupCard(properties, settings);
+
+        var popup = new window.mapboxgl.Popup(App.MapPopupCard.mapboxOptions(card))
+          .setHTML(App.MapPopupCard.html(card));
+
+        popup.on("open", function() {
+          App.MapPopupCard.labelCloseButton(
+            popup.getElement(), ".mapboxgl-popup-close-button", settings.closePopupLabel
+          );
+        });
+
+        return new window.mapboxgl.Marker({
+          element: App.MunicipalPlansMap.mapbox.markerElement(properties.title),
+          anchor: "center"
+        })
+          .setLngLat([coordinates[0], coordinates[1]])
+          .setPopup(popup);
       },
 
       markerElement: function(title) {

@@ -5,18 +5,7 @@ class Ckeditor::PicturesController < ApplicationController
     picture = AdminImage.new(user: current_user)
     authorize! :create, picture
 
-    image = params[:upload]
-    width =  params[:width].to_i
-    height = params[:height].to_i
-
-    image_max_width = 3000 if width.zero?
-    image_max_height = 2000 if height.zero?
-
-    picture.attach_processed_upload(
-      image,
-      max_width: image_max_width,
-      max_height: image_max_height
-    )
+    picture.attach_processed_upload(params[:upload])
 
     if picture.save
       render json:

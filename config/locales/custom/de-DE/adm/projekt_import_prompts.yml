@@ -1,0 +1,87 @@
+de:
+  activerecord:
+    attributes:
+      projekt_import_prompt:
+        name: "Name"
+        body: "Anweisung"
+  adm:
+    projekts:
+      imports:
+        prompts:
+          link: "Vorgaben und Anweisungen"
+          index:
+            title: "Vorgaben und gespeicherte Anweisungen"
+            intro: "Legen Sie fest, nach welchen Vorgaben die KI importierte Projekte aufbaut, und speichern Sie Anweisungen, die alle beim Import wiederverwenden können."
+            list_title: "Gespeicherte Anweisungen"
+            list_description: "Gespeicherte Anweisungen stehen allen zur Verfügung, die Projekte importieren dürfen. Beim Import aus einer URL oder Datei füllt eine ausgewählte Anweisung das Feld für zusätzliche Hinweise, im Chat zum Import lässt sie sich in die Nachricht einfügen."
+            new: "Neue Anweisung"
+            empty_title: "Noch keine gespeicherten Anweisungen"
+            empty_description: "Speichern Sie Anweisungen, die Sie bei mehreren Importen brauchen, zum Beispiel „Barrierefreies Beteiligungsprojekt“ oder „Jugendbeteiligung“."
+            unknown_author: "Unbekannt"
+            table:
+              name: "Name"
+              body: "Anweisung"
+              author: "Gespeichert von"
+              updated_at: "Zuletzt geändert"
+              actions: "Aktionen"
+              edit: "Bearbeiten"
+              delete: "Löschen"
+              delete_confirm: "Anweisung „%{name}“ löschen? Bereits gestartete Importe bleiben unverändert."
+          new:
+            title: "Neue Anweisung"
+          edit:
+            title: "Anweisung bearbeiten"
+          create:
+            success: "Anweisung gespeichert"
+          update:
+            success: "Anweisung aktualisiert"
+          destroy:
+            success: "Anweisung gelöscht"
+          form:
+            name_label: "Name"
+            name_description: "Unter diesem Namen finden alle die Anweisung beim Import in der Auswahl. Jeder Name kann nur einmal vergeben werden."
+            name_placeholder: "Jugendbeteiligung"
+            body_label: "Anweisung"
+            body_description: "Dieser Text wird beim Import in das Feld für zusätzliche Hinweise übernommen. Beschreiben Sie, worauf die KI bei dieser Art von Projekt achten soll."
+            body_placeholder: "Richte das Projekt an Jugendliche zwischen 14 und 21 Jahren. Sprich sie mit „du“ an und halte die Texte kurz."
+            submit: "Anweisung speichern"
+        guidelines:
+          form:
+            guidelines_label: "Vorgaben für den Projektimport"
+            guidelines_description: "Hier legen Sie fest, nach welchen Vorgaben die KI importierte Projekte aufbaut, zum Beispiel den Aufbau der Seiteninhalte, die Anrede der Bürgerinnen und Bürger oder feste Textbausteine. Die Vorgaben gelten für jeden neuen Projektimport, für den Chat zum Import und für Seiteninhalte, die die KI aus einer hochgeladenen Datei erstellt, zusätzlich zu den Anweisungen, die Sie beim einzelnen Import eingeben. Hinterlegen Sie hier Ihre Vorgaben, damit alle importierten Projekte auf Ihrer Plattform einheitlich aufgebaut sind."
+            guidelines_placeholder: "Beginne jedes Projekt mit einem kurzen Absatz zum Anlass. Sprich die Bürgerinnen und Bürger mit „Sie“ an. Nenne am Ende immer eine Ansprechperson aus der Verwaltung."
+            evaluation_context_title: "Globaler KI-Kontext"
+            evaluation_context_label: "Globalen KI-Kontext beim Projektimport mitsenden"
+            evaluation_context_description: "Wenn aktiviert, erhält die KI beim Projektimport, im Chat zum Import und beim Erstellen von Seiteninhalten aus einer Datei zusätzlich die Hintergrundinformationen zu Ihrer Kommune, die in den KI-Einstellungen als globaler KI-Kontext hinterlegt sind."
+            evaluation_context_empty: "Derzeit ist dort kein Text hinterlegt, die Einstellung hat also noch keine Wirkung."
+            submit: "Vorgaben speichern"
+          read_only:
+            description: "Nach diesen Vorgaben baut die KI importierte Projekte und aus Dateien erstellte Seiteninhalte auf, zusätzlich zu den Anweisungen beim einzelnen Import. Ändern können sie nur Administratorinnen und Administratoren."
+            empty: "Es sind noch keine Vorgaben hinterlegt."
+            evaluation_context_included: "Der globale KI-Kontext wird beim Projektimport mitgesendet."
+            evaluation_context_excluded: "Der globale KI-Kontext wird beim Projektimport nicht mitgesendet."
+          update:
+            success: "Vorgaben gespeichert"
+            too_long: "Die Vorgaben dürfen höchstens %{count} Zeichen lang sein."
+        saved_prompts:
+          select_label: "Gespeicherte Anweisung übernehmen"
+          select_hint: "Füllt das Feld darunter mit dem Text der Anweisung. Sie können ihn vor dem Start weiter anpassen, die gespeicherte Anweisung bleibt dabei unverändert."
+          select_blank: "Keine Anweisung ausgewählt"
+          manage: "Anweisungen verwalten"
+          save_button: "Als Anweisung speichern"
+          saved: "Anweisung „%{name}“ gespeichert"
+          empty_body: "Schreiben Sie zuerst die Hinweise in das Feld, die Sie speichern möchten."
+          request_failed: "Die Anweisung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+          load_failed: "Die Anweisung konnte nicht geladen werden. Bitte versuchen Sie es erneut."
+          applied: "Anweisung „%{name}“ übernommen."
+          undo: "Rückgängig"
+          restored: "Ihre vorherigen Hinweise sind wiederhergestellt."
+          insert_label: "Gespeicherte Anweisung in die Nachricht einfügen"
+          insert_blank: "Anweisung einfügen"
+          dialog:
+            title: "Anweisung speichern"
+            message: "Die Hinweise aus dem Feld werden unter einem Namen gespeichert und stehen allen zur Verfügung, die Projekte importieren dürfen."
+            name_label: "Name der Anweisung"
+            name_hint: "Zum Beispiel „Barrierefreies Beteiligungsprojekt“. Jeder Name kann nur einmal vergeben werden."
+            cancel: "Abbrechen"
+            confirm: "Speichern"

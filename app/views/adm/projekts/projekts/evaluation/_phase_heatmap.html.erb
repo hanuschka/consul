@@ -7,7 +7,10 @@
 <% base_layer_json = (base_layer&.tile_layer_attributes || {}).to_json %>
 
 <div class="card phase-heatmap-card">
-  <div class="card-title"><%= t("adm.projekts.projekts.evaluation.heatmap_title") %></div>
+  <div class="phase-evaluation-section-header">
+    <div class="card-title"><%= t("adm.projekts.projekts.evaluation.heatmap_title") %></div>
+    <%= local_assigns[:header_actions] %>
+  </div>
   <div class="card-subtitle"><%= t("adm.projekts.projekts.evaluation.heatmap_subtitle") %></div>
   <div
     class="phase-heatmap"

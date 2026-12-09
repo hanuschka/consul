@@ -41,6 +41,10 @@ every 1.day, at: "3:30 am", roles: [:cron] do
   rake "-s municipal_plans:apply_due_archiving"
 end
 
+every 1.day, at: "8:00 am", roles: [:cron] do
+  rake "-s offers:send_reminders"
+end
+
 every 2.hours do
   rake "-s stats:generate"
 end
@@ -61,6 +65,10 @@ every 1.day, at: "3:30 am", roles: [:cron] do
   rake "-s similar_contributions:prune_abandoned_drafts"
 end
 
+every 1.day, at: "3:30 am", roles: [:cron] do
+  rake "-s newsletter_subscribers:remove_expired"
+end
+
 # Temporally not send dashboard's notifications
 # every 1.day, at: "7:00 am" do
 #   rake "dashboards:send_notifications"
@@ -68,6 +76,10 @@ end
 
 every 1.day, at: "1:00 am", roles: [:cron] do
   rake "files:remove_old_cached_attachments"
+end
+
+every 1.hour, roles: [:cron] do
+  rake "-s files:remove_expired_exports"
 end
 
 every 1.day, at: "3:00 am", roles: [:cron] do
@@ -103,6 +115,10 @@ every 1.day, at: "3:30 am", roles: [:cron] do
   rake "deficiency_reports:archive_closed"
 end
 
+every 1.hour, roles: [:cron] do
+  rake "deficiency_reports:management_reports"
+end
+
 every 1.day, at: "6:00 am", roles: [:cron] do
   rake "reminders:overdue_deficiency_reports"
   rake "reminders:not_assigned_deficiency_reports"
@@ -118,6 +134,7 @@ end
 
 every 1.day, at: "4:45 am", roles: [:cron] do
   rake "machine_translation:setting_cleanup"
+  rake "machine_translation:chrome_cleanup"
 end
 
 every 1.day, at: "3:00 am", roles: [:cron] do

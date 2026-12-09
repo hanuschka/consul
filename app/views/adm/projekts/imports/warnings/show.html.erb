@@ -1,0 +1,30 @@
+<%= content_for :title, t("adm.projekts.imports.warnings_page.title") %>
+
+<%= render Adm::HeaderComponent.new(
+      title: t("adm.projekts.imports.warnings_page.title"),
+      breadcrumbs: @breadcrumbs,
+      back_button_url: adm_projekts_imports_path,
+      compact: true
+    ) %>
+
+<div class="kern-container my-3">
+  <% if @warning_messages.any? %>
+    <%= kern_alert(title: t("adm.projekts.imports.warnings_flash.lead"), style: :warning) do %>
+      <ul class="kern-body">
+        <% @warning_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% else %>
+    <%= empty_state(title: t("adm.projekts.imports.warnings_page.empty"), icon: "check_circle") %>
+  <% end %>
+
+  <div class="mt-3">
+    <%= kern_link_button(
+          projekt_path(@projekt_import.projekt_id),
+          text: t("adm.projekts.imports.warnings_page.open_projekt"),
+          style: :primary
+        ) %>
+  </div>
+</div>

@@ -1,0 +1,2510 @@
+mails:
+
+  # ---- account ----
+  # Devise mails go through User#send_devise_notification (app/models/user.rb), which queues them with
+  # deliver_later instead of Devise's deliver_now; they still go out at once, so their timing is
+  # immediate. Devise runs with paranoid: true, so every form answers the same way whether or not an
+  # account exists. Mailer drops every email whose recipient has no address (SMS accounts) or a
+  # placeholder address at example.com (web guests, WhatsApp numbers); the job is still queued.
+  "DeviseMailer#confirmation_instructions":
+    block: account
+    summary: A person gets the link to confirm a new account or a new email address.
+    status: active
+    sites:
+      - via: devise
+        trigger: >-
+          Somebody signs up with the web form; asks for the confirmation link again; asks for a new
+          password before the account is confirmed; signs up again with the address of an account that
+          is still unconfirmed; changes the email address in the account settings or in the old /admin
+          user form; finishes the sign-up after a login service (Google, Facebook, X, WordPress, KOBIL)
+          when the address was not confirmed by the service or a different address is entered; or a
+          staff member opens an account with an email address in the management desk (/management).
+        recipient: >-
+          The account's address; for a change of address the new (still unconfirmed) address.
+        condition: >-
+          Not sent when the sign-up comes with the link of a role invitation (the account is confirmed
+          at once), when the form is invalid, for an address without an account, to a blocked account,
+          when the account is already confirmed and has no pending change, when the current password is
+          wrong, for an address change made in /adm (applied at once without confirmation), when the
+          management desk opens an account without an address, or while an account opened through a
+          login service has not finished the sign-up. When the login service confirmed the address and
+          the same address is kept, nothing is sent. A capitalised address in the forgotten password
+          form gets the password link instead. Not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/users/confirmation_emails_spec.rb
+          not_sent: spec/requests/users/confirmation_emails_spec.rb
+  "DeviseMailer#email_changed":
+    block: account
+    summary: The old address would learn that the account's email address was changed.
+    # Devise's send_email_changed_notification is not set in config/initializers/devise.rb, so it keeps
+    # Devise's default false, and nothing in the app calls this mail directly.
+    status: unreachable
+    sites: []
+  "DeviseMailer#password_change":
+    block: account
+    summary: The account holder would learn that the password was changed.
+    # Devise's send_password_change_notification is not set in config/initializers/devise.rb, so it
+    # keeps Devise's default false, and nothing in the app calls this mail directly.
+    status: unreachable
+    sites: []
+  "DeviseMailer#reset_password_instructions":
+    block: account
+    summary: An account holder gets the link to choose a new password.
+    status: active
+    sites:
+      - via: devise
+        trigger: >-
+          Somebody uses the forgotten password form, or a staff member at the management desk
+          (/management) presses "reset password" for the citizen they are serving.
+        recipient: The account's address.
+        condition: >-
+          Not sent for an address without an account (same answer), to a blocked account, or to an
+          unconfirmed account (that one gets the confirmation link instead, unless the address is typed
+          with different capitals). The management desk only sends it for a verified citizen; for an
+          unverified one it redirects to the document check. Not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/users/password_reset_emails_spec.rb
+          not_sent: spec/requests/users/password_reset_emails_spec.rb
+  "DeviseMailer#unlock_instructions":
+    block: account
+    summary: An account holder would get a link to unlock an account locked after failed logins.
+    # The User model does not use Devise's lockable module (app/models/custom/user.rb, the devise
+    # call), so accounts are never locked by Devise and this mail cannot be sent.
+    status: unreachable
+    sites: []
+  "Mailer#already_confirmed":
+    block: account
+    summary: Somebody who asks for a confirmation link learns that the account is already confirmed.
+    status: active
+    sites:
+      - file: app/controllers/users/confirmations_controller.rb
+        trigger: Somebody asks for the confirmation link again with the form "Didn't receive confirmation instructions?".
+        recipient: The account holder of the address entered, at the account's current address.
+        condition: >-
+          Only for an account that is already confirmed. Not sent for an unconfirmed account (it gets
+          the link instead), for an address without an account, or to a blocked account. A confirmed
+          account with a pending change of address gets this notice and also the link to the new
+          address. Not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/users/confirmation_emails_spec.rb
+          not_sent: spec/requests/users/confirmation_emails_spec.rb
+  "Mailer#existing_stamp_notify_existing_user":
+    block: account
+    summary: A verified account holder learns that somebody tried to sign up again with the same personal data.
+    status: active
+    sites:
+      - file: app/controllers/custom/users/registrations_controller.rb
+        trigger: Somebody signs up with the web form, entering first name, last name, date of birth and postcode.
+        recipient: >-
+          The existing account whose stored identity stamp (first name, last name, date of birth,
+          postcode) matches the new sign-up; only verified accounts carry such a stamp.
+        condition: >-
+          Only when the extended sign-up asks for the personal data and the stamp matches an account
+          that is not blocked. Not sent when the form is invalid, when no verified account has the same
+          stamp, or when an unconfirmed account already holds the entered address (that one only gets
+          its confirmation link again). The new account is not created. Not delivered to placeholder
+          addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/users/registration_duplicate_person_emails_spec.rb
+          not_sent: spec/requests/users/registration_duplicate_person_emails_spec.rb
+  "Mailer#existing_stamp_notify_new_user":
+    block: account
+    summary: Somebody who signs up again as a person who already has an account learns that no new account was opened.
+    status: active
+    sites:
+      - file: app/controllers/custom/users/registrations_controller.rb
+        trigger: Somebody signs up with the web form, entering first name, last name, date of birth and postcode.
+        recipient: The address entered in the sign-up form.
+        condition: >-
+          Same as Mailer#existing_stamp_notify_existing_user: only when the personal data matches a
+          verified account that is not blocked; not sent for an invalid form, when nobody matches, or
+          when an unconfirmed account already holds the entered address. Not delivered to placeholder
+          addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/users/registration_duplicate_person_emails_spec.rb
+          not_sent: spec/requests/users/registration_duplicate_person_emails_spec.rb
+  "Mailer#individual_group_value_users_added":
+    block: account
+    summary: The staff member who uploaded a CSV list learns that its users were added to the user group.
+    status: active
+    sites:
+      - file: app/jobs/csv_jobs/add_users_to_individual_group_values.rb
+        unit: CsvJobs::AddUsersToIndividualGroupValues
+        callers:
+          app/controllers/adm/individual_group_values_controller.rb: spec/requests/adm/user_group_csv_import_emails_spec.rb
+          # old /admin backend; /adm offers the same upload on the user group value page
+          app/controllers/custom/admin/individual_group_values_controller.rb: legacy
+        trigger: >-
+          A staff member uploads a CSV file of email addresses on a user group value in /adm (or the old
+          /admin); the background import adds the matching accounts and then sends the mail.
+        recipient: The administrator who uploaded the file (only administrators may upload).
+        condition: >-
+          Not sent when no file is chosen, when somebody who is not an administrator tries it, or when the
+          import adds no address (stored file gone, no "Email"/"E-Mail" column, no valid address). /adm also
+          rejects files not ending in .csv, without an "Email"/"E-Mail" column (any letter case) or without a valid
+          address at upload, with an alert instead of queuing the job. Not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/user_group_csv_import_emails_spec.rb
+          not_sent: spec/requests/adm/user_group_csv_import_emails_spec.rb
+  "Mailer#manual_verification_confirmation":
+    block: account
+    summary: A citizen learns that an administrator verified the account.
+    status: active
+    sites:
+      - file: app/controllers/adm/users_controller.rb
+        trigger: An administrator presses "verify" for a user in the user list of /adm.
+        recipient: The verified user.
+        condition: >-
+          Only administrators can do it. Not sent when the verification fails because another account
+          already holds the same personal data (identity stamp), or when the verification is removed.
+          Sent again on every press, also for a user who is already verified and for blocked users. Not
+          delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/user_verification_emails_spec.rb
+          not_sent: spec/requests/adm/user_verification_emails_spec.rb
+      - file: app/controllers/custom/admin/users_controller.rb
+        # old /admin backend; /adm offers the same verify action in its user list
+        status: legacy
+        trigger: An administrator presses "verify" for a user in the old /admin user list.
+        recipient: The verified user.
+        condition: >-
+          Not sent when the verification fails because another account already holds the same personal
+          data. Not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "Mailer#pending_role_invite":
+    block: account
+    summary: Somebody invited to a staff role gets the link to register with that role.
+    status: active
+    sites:
+      - file: app/controllers/adm/role_assignments_controller.rb
+        trigger: A staff member invites an email address to a role in the role management of /adm.
+        recipient: The invited email address.
+        condition: >-
+          Only administrators (any role), offer managers (offer managers only) and landing page managers
+          who manage all landing pages (landing page managers only) can invite. Not sent for an invalid
+          address or when the address is already invited for the same role. An address that already has
+          an account is invited too, although the invitation is only fulfilled when a new account is
+          created. Not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/role_invitation_emails_spec.rb
+          not_sent: spec/requests/adm/role_invitation_emails_spec.rb
+  "Mailer#user_verification_failed":
+    block: account
+    summary: A citizen learns that the verification against the population register failed.
+    status: active
+    sites:
+      - file: app/controllers/custom/verification/residence_controller.rb
+        trigger: An unverified citizen sends the verification form (personal data and address).
+        recipient: The citizen who sent the form.
+        condition: >-
+          Only while the population register check (feature.melderegister) is switched on and the user
+          is not verified (a verified user gets NotificationServiceMailer#user_reverification_failed
+          instead). Sent for every failed form, also for plain form errors such as an unticked box,
+          without asking the register. Not sent when the register finds the citizen, while the register
+          is switched off, or while the account is locked after too many attempts. Not delivered to
+          placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/verification/residence_emails_spec.rb
+          not_sent: spec/requests/verification/residence_emails_spec.rb
+  "Mailer#welcome":
+    block: account
+    summary: A new account holder gets a welcome email once the account is ready to use.
+    status: active
+    sites:
+      - file: app/models/custom/user.rb
+        trigger: >-
+          A new account is confirmed for the first time with the confirmation link (also through the
+          set-password form of accounts opened at the management desk), an account is registered with
+          the link of a role invitation (confirmed at once), or a new account is created by a login
+          service that confirms the address.
+        recipient: The account holder.
+        condition: >-
+          Only once per account (welcome_email_sent_at). Not sent when a changed address is confirmed,
+          after a login service reset the confirmation, or on later logins. Not delivered to
+          placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/welcome_email_spec.rb
+          not_sent: spec/requests/welcome_email_spec.rb
+  "NotificationServiceMailer#new_manual_verification_request":
+    block: account
+    summary: Administrators learn that a citizen asked to be verified and the data must be checked by hand.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_manual_verification_request_notifier.rb
+        unit: NotificationServices::NewManualVerificationRequestNotifier
+        callers:
+          app/controllers/custom/verification/residence_controller.rb: spec/requests/verification/residence_emails_spec.rb
+        trigger: A citizen sends the verification form (personal data and address) successfully.
+        recipient: >-
+          Every administrator whose "email on new manual verification request" setting
+          (adm_email_on_new_manual_verification) is on; there is no filter on confirmed accounts.
+        condition: >-
+          Only while the population register check (feature.melderegister) is switched off. Not sent
+          when the form has errors, while the account is locked after too many attempts, or to
+          administrators with the setting off.
+        timing: immediate
+        specs:
+          sent: spec/requests/verification/residence_emails_spec.rb
+          not_sent: spec/requests/verification/residence_emails_spec.rb
+  "NotificationServiceMailer#user_reverification_failed":
+    block: account
+    summary: A verified citizen learns that the verification was removed because the register no longer confirms it.
+    status: active
+    sites:
+      - file: app/services/notification_services/user_reverification_failed_notifier.rb
+        unit: NotificationServices::UserReverificationFailedNotifier
+        callers:
+          app/controllers/custom/verification/residence_controller.rb: spec/requests/verification/residence_emails_spec.rb
+          app/models/custom/user.rb: spec/models/user_reverification_emails_spec.rb
+        trigger: >-
+          The nightly task maintenance:reverify_users checks every user verified more than six months
+          ago and marked for it again, each five minutes later in a background job. The same check runs
+          at once when an administrator saves the user form in /adm with "check again" ticked, when the
+          citizen changes the personal data in the account (via User#reverify!, and from the old /admin
+          user form), and when a verified citizen sends the verification form again and it fails.
+        recipient: The citizen whose verification was removed.
+        condition: >-
+          Only while the population register check (feature.melderegister) is switched on and only for a
+          user who was verified before and is not confirmed by the register now. Not sent when the
+          register confirms the user, for users verified less than six months ago or not marked for the
+          check (nightly task), for organisations, or when "check again" is not ticked. In the
+          verification form any error, also an unticked box, removes the verification and sends it.
+          Not sent to users without an address. The account form for personal data
+          (spec/requests/account_details_reverification_emails_spec.rb) sends nothing when the new data
+          cannot be saved; with the register switched off it removes the verification without a mail. A
+          hand-made request while the extended registration is switched off still saves, checks and
+          mails before the request fails.
+        timing: immediate
+        schedule: ["rake maintenance:reverify_users"]
+        specs:
+          sent: spec/models/user_reverification_emails_spec.rb
+          not_sent: spec/models/user_reverification_emails_spec.rb
+  "NotificationServiceMailer#user_reverification_succeeded":
+    block: account
+    summary: An unverified citizen learns that the register now confirms the data and the account is verified.
+    status: active
+    sites:
+      - file: app/services/notification_services/user_reverification_succeeded_notifier.rb
+        unit: NotificationServices::UserReverificationSucceededNotifier
+        callers:
+          app/models/custom/user.rb: spec/models/user_reverification_emails_spec.rb
+        trigger: >-
+          An administrator saves the user form in /adm with "check again" ticked, or the citizen changes
+          the personal data in the account (also from the old /admin user form), and the register check
+          (User#reverify!) now confirms a user who was not verified. The nightly task only checks users
+          who are already verified, so it never sends this mail.
+        recipient: The citizen who is now verified.
+        condition: >-
+          Only while the population register check (feature.melderegister) is switched on and only for a
+          user who was not verified before and has complete personal data the register confirms. Not
+          sent when the user stays unverified or was verified already, for organisations, or when
+          "check again" is not ticked. Unlike the failed mail, it has no check for a missing address.
+        timing: immediate
+        specs:
+          sent: spec/models/user_reverification_emails_spec.rb
+          not_sent: spec/requests/adm/user_verification_emails_spec.rb
+  "OnBehalfOfAccountMailer#account_created":
+    block: account
+    summary: Somebody for whom staff opened an account learns that it exists and how to set a password.
+    status: active
+    sites:
+      - file: app/models/concerns/custom/on_behalf_of_submittable.rb
+        trigger: >-
+          A staff member submits a contribution on behalf of somebody (Anliegen in /adm, idea, proposal
+          or budget proposal) and enters an email address that has no account yet; the account is opened
+          confirmed and the mail goes out once the contribution is saved.
+        recipient: >-
+          The entered address. Allowed to submit on behalf of somebody: administrators, deficiency
+          report managers (Anliegen), idea managers (ideas), moderators (proposals and budget proposals)
+          and projekt managers with the on-behalf permission on that projekt.
+        condition: >-
+          Only for an account opened for this very submission. Not sent when the address already has an
+          account, when no address is entered, for a blocked account (the form shows an error), or when
+          the contribution fails to save. Not sent to an empty address.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/deficiency_report_recording_user_spec.rb
+          not_sent: spec/requests/adm/deficiency_report_recording_user_spec.rb
+
+  # ---- project_notifications ----
+  # Two kinds of recipients appear in this block:
+  #   subscribers: users who follow the projekt and have a confirmed account
+  #   staff: administrators, moderators and projekt managers, each with their own switch in the user settings
+  "NotificationServiceMailer#memo":
+    block: project_notifications
+    summary: An internal note (memo) on a contribution, idea, Vorhaben or Anliegen is passed on to the staff.
+    status: active
+    sites:
+      - file: app/services/notification_services/memo_notifier.rb
+        unit: NotificationServices::MemoNotifier
+        callers:
+          app/controllers/concerns/adm/memo_actions.rb: spec/requests/adm/municipal_plan_memos_spec.rb
+          # same button in /admin, /projekt_management and /deficiency_report_management
+          app/controllers/concerns/custom/admin_actions/memos.rb: legacy
+        trigger: A staff member presses "send notification" on an internal note. Every press sends again.
+        recipient: >-
+          All administrators (there is no switch for this email), the projekt managers of the note's projekt
+          who may get notifications, the responsible officers of the Anliegen and the responsible officer or
+          officer group of the Vorhaben.
+        condition: Never the author of the note, only users with a confirmed account, each user once.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/memo_notifier_spec.rb
+          not_sent: spec/services/notification_services/memo_notifier_spec.rb
+  "NotificationServiceMailer#new_budget_investment":
+    block: project_notifications
+    summary: Staff learn that a citizen published a budget proposal.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_budget_investment_notifier.rb
+        unit: NotificationServices::NewBudgetInvestmentNotifier
+        callers:
+          # its create action is replaced by app/controllers/custom/budgets/investments_controller.rb
+          app/controllers/budgets/investments_controller.rb: unreachable
+          app/services/user_resources/publish_service.rb: spec/services/user_resources/publish_service_staff_emails_spec.rb
+        trigger: >-
+          A budget proposal is published: through the form, after the check for similar contributions, through
+          the AI flow or the WhatsApp bot. Budget proposals created through the public API do not send it.
+        recipient: >-
+          Administrators and the projekt managers of the projekt who may get notifications, each only with
+          "email on new budget proposal" switched on.
+        condition: Never the author, only users with a confirmed account, each user once.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_budget_investment_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_budget_investment_notifier_spec.rb
+  "NotificationServiceMailer#new_comment":
+    block: project_notifications
+    summary: Staff learn about a new comment in a comment phase.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_comment_notifier.rb
+        unit: NotificationServices::NewCommentNotifier
+        callers:
+          app/controllers/custom/comments_controller.rb: spec/requests/comment_staff_emails_spec.rb
+          app/controllers/custom/legislation/annotations_controller.rb: spec/requests/legislation_annotation_staff_emails_spec.rb
+          app/models/custom/legislation/annotation.rb: spec/requests/legislation_annotation_staff_emails_spec.rb
+        trigger: Somebody posts a comment directly in a comment phase.
+        recipient: >-
+          Administrators and the projekt managers of the projekt who may get notifications, each only with
+          "email on new comment" switched on.
+        condition: >-
+          Only when the comment belongs to a projekt phase itself. Never the author of the comment, only users
+          with a confirmed account, each user once.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_comment_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_comment_notifier_recipients_spec.rb
+  "NotificationServiceMailer#new_contribution_comment":
+    block: project_notifications
+    summary: Staff learn about a new comment on a contribution, e.g. a proposal, a budget proposal or a text passage.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_comment_notifier.rb
+        unit: NotificationServices::NewCommentNotifier
+        callers:
+          app/controllers/custom/comments_controller.rb: spec/requests/comment_staff_emails_spec.rb
+          app/controllers/custom/legislation/annotations_controller.rb: spec/requests/legislation_annotation_staff_emails_spec.rb
+          app/models/custom/legislation/annotation.rb: spec/requests/legislation_annotation_staff_emails_spec.rb
+        trigger: >-
+          Somebody posts a comment on anything but a projekt phase, or marks a passage in a text phase (the
+          first comment of the annotation) or comments on such a passage.
+        recipient: >-
+          Administrators and the projekt managers of the projekt who may get notifications, each only with
+          "email on new comment" switched on.
+        condition: >-
+          Only when the comment does not belong to a projekt phase itself. Never the author of the comment,
+          only users with a confirmed account, each user once.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_comment_notifier_spec.rb
+          not_sent: spec/requests/comment_staff_emails_spec.rb
+  "NotificationServiceMailer#new_poll":
+    block: project_notifications
+    summary: Subscribers of a projekt learn about a poll.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_poll_notifier.rb
+        unit: NotificationServices::NewPollNotifier
+        callers:
+          # the button exists only in /admin and /projekt_management, /adm has none
+          app/controllers/concerns/custom/admin_actions/poll/polls.rb: spec/requests/admin/poll_notifications_spec.rb
+        trigger: A staff member presses "send notifications" on a poll in the old backend. Every press sends again.
+        recipient: The subscribers of the poll's projekt.
+        condition: Only when the poll belongs to a projekt phase.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_poll_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_poll_notifier_spec.rb
+  "NotificationServiceMailer#new_projekt":
+    block: project_notifications
+    summary: Reviewers are asked to look at a projekt.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_projekt_notifier.rb
+        unit: NotificationServices::NewProjektNotifier
+        callers:
+          app/controllers/adm/projekts/projekts_controller.rb: spec/requests/adm/projekts/notify_reviewers_spec.rb
+          # same button in /admin and /projekt_management
+          app/controllers/concerns/custom/projekt_admin_actions.rb: legacy
+        trigger: A staff member presses "notify reviewers" on a projekt. Every press sends again.
+        recipient: The projekt managers of this projekt with the permission to review.
+        condition: >-
+          Only projekt managers assigned to this projekt with "review". Unlike the other emails of this block
+          it also goes to the person who pressed the button and to users without a confirmed account.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_projekt_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_projekt_notifier_spec.rb
+  "NotificationServiceMailer#new_projekt_event":
+    block: project_notifications
+    summary: Subscribers of a projekt learn about an event.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_projekt_event_notifier.rb
+        unit: NotificationServices::NewProjektEventNotifier
+        callers:
+          app/controllers/adm/projekts/projekt_events_controller.rb: spec/requests/adm/projekts/projekt_events_spec.rb
+          # same button in /admin and /projekt_management
+          app/controllers/concerns/custom/projekt_event_admin_actions.rb: legacy
+        trigger: >-
+          A staff member presses "send notifications" on an event. Creating or changing an event sends nothing.
+          Every press sends again.
+        recipient: The subscribers of the event's projekt.
+        condition: Only when the event belongs to a projekt phase.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_projekt_event_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_projekt_event_notifier_spec.rb
+  "NotificationServiceMailer#new_projekt_livestream":
+    block: project_notifications
+    summary: Subscribers of a projekt learn about a livestream.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_projekt_livestream_notifier.rb
+        unit: NotificationServices::NewProjektLivestreamNotifier
+        callers:
+          app/controllers/adm/projekts/projekt_livestreams_controller.rb: spec/requests/adm/projekts/projekt_livestreams_spec.rb
+          # same button in /admin and /projekt_management
+          app/controllers/concerns/custom/projekt_livestream_admin_actions.rb: legacy
+        trigger: >-
+          A staff member presses "send notifications" on a livestream. Creating or changing a livestream sends
+          nothing. Every press sends again.
+        recipient: The subscribers of the livestream's projekt.
+        condition: Only users who follow the projekt and have a confirmed account.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_projekt_livestream_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_projekt_livestream_notifier_spec.rb
+  "NotificationServiceMailer#new_projekt_milestone":
+    block: project_notifications
+    summary: Subscribers of a projekt learn about a new milestone.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_projekt_milestone_notifier.rb
+        unit: NotificationServices::NewProjektMilestoneNotifier
+        callers:
+          app/controllers/adm/projekts/milestones/phases_controller.rb: spec/requests/adm/projekts/milestones_spec.rb
+          # same form in /admin and /projekt_management
+          app/controllers/concerns/custom/projekt_phase_milestone_actions.rb: legacy
+        trigger: A staff member creates a milestone. It is sent on saving, there is no button. Changing a milestone sends nothing.
+        recipient: The subscribers of the milestone's projekt.
+        condition: Only for milestones of a milestone phase, not for milestones of a budget proposal.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_projekt_milestone_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_projekt_milestone_notifier_spec.rb
+  "NotificationServiceMailer#new_projekt_notification":
+    block: project_notifications
+    summary: Subscribers of a projekt receive a message (Mitteilung) the staff wrote for them.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_projekt_notification_notifier.rb
+        unit: NotificationServices::NewProjektNotificationNotifier
+        callers:
+          app/controllers/adm/projekts/projekt_notifications_controller.rb: spec/requests/adm/projekts/projekt_notifications_spec.rb
+          # same form in /admin and /projekt_management
+          app/controllers/concerns/custom/projekt_notification_admin_actions.rb: legacy
+        trigger: A staff member creates a message. It is sent on saving, there is no button. Changing a message sends nothing.
+        recipient: The subscribers of the message's projekt.
+        condition: Only users who follow the projekt and have a confirmed account.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_projekt_notification_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_projekt_notification_notifier_spec.rb
+  "NotificationServiceMailer#new_proposal":
+    block: project_notifications
+    summary: Staff learn that a citizen published a proposal.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_proposal_notifier.rb
+        unit: NotificationServices::NewProposalNotifier
+        callers:
+          app/controllers/custom/proposals_controller.rb: spec/requests/proposal_staff_emails_spec.rb
+          app/models/custom/proposal.rb: spec/requests/proposal_staff_emails_spec.rb
+        trigger: >-
+          A proposal is published: through the form, after the check for similar contributions, through the AI
+          flow, the WhatsApp bot, the public API or the author's publish button. It is sent again every time a
+          published proposal is edited and saved by its author.
+        recipient: >-
+          Administrators, moderators and the projekt managers of the projekt who may get notifications, each
+          only with "email on new proposal" switched on.
+        condition: Never the author, only users with a confirmed account, each user once.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/new_proposal_notifier_spec.rb
+          not_sent: spec/services/notification_services/new_proposal_notifier_spec.rb
+  "NotificationServiceMailer#projekt_arguments":
+    block: project_notifications
+    summary: Subscribers of a projekt learn about the arguments of an argument phase.
+    status: active
+    sites:
+      - file: app/services/notification_services/projekt_arguments_notifier.rb
+        unit: NotificationServices::ProjektArgumentsNotifier
+        callers:
+          app/controllers/adm/projekts/phases_controller.rb: spec/requests/adm/projekts/phase_notifications_spec.rb
+          app/controllers/adm/projekts/projekt_arguments_controller.rb: spec/requests/adm/projekts/projekt_arguments_spec.rb
+          # same buttons in /admin and /projekt_management
+          app/controllers/concerns/custom/projekt_argument_admin_actions.rb: legacy
+          app/controllers/concerns/custom/projekt_phase_admin_actions.rb: legacy
+          app/controllers/custom/internal_api/projekt_phases_controller.rb: spec/requests/internal_api/projekt_phase_notifications_spec.rb
+        trigger: >-
+          A staff member presses "send notifications" in the list of arguments, or the internal API asks for it
+          (any internal API client, the permission check is commented out). Every press sends again.
+        recipient: The subscribers of the phase's projekt.
+        condition: Only when the phase has at least one argument.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/projekt_arguments_notifier_spec.rb
+          not_sent: spec/services/notification_services/projekt_arguments_notifier_spec.rb
+  "NotificationServiceMailer#projekt_questions":
+    block: project_notifications
+    summary: Subscribers of a projekt learn about the questions of a question phase.
+    status: active
+    sites:
+      - file: app/services/notification_services/projekt_questions_notifier.rb
+        unit: NotificationServices::ProjektQuestionsNotifier
+        callers:
+          app/controllers/adm/projekts/phases_controller.rb: spec/requests/adm/projekts/phase_notifications_spec.rb
+          app/controllers/adm/projekts/projekt_questions_controller.rb: spec/requests/adm/projekts/projekt_questions_spec.rb
+          # same buttons in /admin and /projekt_management
+          app/controllers/concerns/custom/projekt_phase_admin_actions.rb: legacy
+          app/controllers/concerns/custom/projekt_question_admin_actions.rb: legacy
+          app/controllers/custom/internal_api/projekt_phases_controller.rb: spec/requests/internal_api/projekt_phase_notifications_spec.rb
+        trigger: >-
+          A staff member presses "send notifications" in the list of questions, or the internal API asks for it
+          (any internal API client, the permission check is commented out). Every press sends again.
+        recipient: The subscribers of the phase's projekt.
+        condition: Only when the phase has at least one question.
+        timing: immediate
+        specs:
+          sent: spec/services/notification_services/projekt_questions_notifier_spec.rb
+          not_sent: spec/services/notification_services/projekt_questions_notifier_spec.rb
+
+  # ---- contributions ----
+  # Placeholder addresses: guests (web guest participation and the WhatsApp bot without a linked account)
+  # get an address ending in @example.com. The Mailer drops every email to such an address after it was
+  # built, so these people never receive a Mailer email even where one is queued for them.
+  "Mailer#comment":
+    block: contributions
+    summary: The author of a contribution learns that somebody posted a new comment on it.
+    status: active
+    sites:
+      - file: app/models/comment_notifier.rb
+        trigger: >-
+          Somebody posts a new top-level comment on the portal (comment form) on a proposal, budget proposal,
+          idea, Anliegen, poll or other commentable item. Comments written through the public API, the
+          WhatsApp bot or on text passages of a draft (annotations) do not send it.
+        recipient: >-
+          The author of the commented item. The switch "email me about new comments" in the account is not
+          read: the author is mailed even with it off. For a comment written directly in a comment phase the
+          phase passes on the author of its projekt, i.e. the staff member who created the projekt in /adm.
+        condition: >-
+          Not for replies. Not when the commenter is the author of the item. Not when the item has no
+          author. Not saved comments send nothing. For comments in a comment phase and on a question of a
+          question phase the email is queued but fails while it is built (the mailer has no link for a
+          phase or a question), so nothing is delivered. Delivered for proposals, budget proposals, polls,
+          Anliegen and ideas. Not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/comment_author_emails_spec.rb
+          not_sent: spec/requests/comment_author_emails_spec.rb
+  "Mailer#evaluation_comment":
+    block: contributions
+    summary: Valuators of a budget proposal would learn about a new internal valuation comment.
+    # The only call is in the create action of app/controllers/comments_controller.rb, which
+    # app/controllers/custom/comments_controller.rb replaces; there the call is commented out (line 14).
+    status: unreachable
+    sites:
+      - file: app/models/evaluation_comment_notifier.rb
+        trigger: Nothing triggers it any more; the comment form no longer calls the notifier.
+        recipient: Would be the valuators and the administrator of the budget proposal, except the commenter.
+        condition: The notifier is never called.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "Mailer#formular_answer_confirmation":
+    block: contributions
+    summary: Somebody who submits a form gets a confirmation at the address they typed into the form.
+    status: active
+    sites:
+      - file: app/controllers/custom/formular_answers_controller.rb
+        trigger: Somebody submits a form in a form phase and the answers are saved.
+        recipient: >-
+          The address typed into the form's email field that is marked "send confirmation to this address"
+          (the first such field). Subject and text come from that field's settings, with a default subject.
+          Signed-in or not makes no difference.
+        condition: >-
+          Not when the answers are not saved (missing required field, invalid value, phase closed, no
+          permission, honeypot). Queued but not delivered when the form has no such field or it was left
+          empty, and not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/formular_answer_emails_spec.rb
+          not_sent: spec/requests/formular_answer_emails_spec.rb
+  "Mailer#formular_answer_created":
+    block: contributions
+    summary: The account of somebody who submitted a form gets a notice that the answer was received.
+    status: active
+    sites:
+      - file: app/controllers/custom/formular_answers_controller.rb
+        trigger: A signed-in user (or a guest in a phase open to guests) submits a form and the answers are saved.
+        recipient: The email address of the submitting account.
+        condition: >-
+          Only when somebody is signed in (including guests). Not when the answers are not saved. Queued but
+          not delivered when the address typed into the confirmation field equals the account address
+          (ignoring case and surrounding spaces), so the person gets only the confirmation, and not delivered
+          to placeholder addresses (guests).
+        timing: immediate
+        specs:
+          sent: spec/requests/formular_answer_emails_spec.rb
+          not_sent: spec/requests/formular_answer_emails_spec.rb
+  "Mailer#formular_follow_up_letter":
+    block: contributions
+    summary: People who answered a form get a follow-up letter from staff with a link to add more answers.
+    status: active
+    sites:
+      - file: app/models/custom/formular_follow_up_letter.rb
+        trigger: >-
+          A staff member presses "send" on a follow-up letter of a form phase in /adm (the same button
+          exists in the old /admin and /projekt_management backends). Every press sends the letter again,
+          also when it was sent before.
+        recipient: >-
+          The recipients chosen for the letter: staff pick form answers, and each recipient gets the
+          address typed into that answer's confirmation field when the recipient was added. Administrators
+          and projekt managers with the manage permission on the projekt can send.
+        condition: >-
+          Recipients without an address are skipped. Not delivered to placeholder addresses.
+        timing: delayed
+        specs:
+          sent: spec/requests/adm/projekts/formular_follow_up_letters_spec.rb
+          not_sent: spec/requests/adm/projekts/formular_follow_up_letters_spec.rb
+  "Mailer#projekt_event_registration_confirmation_email":
+    block: contributions
+    summary: Somebody who registers for an event gets a link to confirm the address they gave.
+    status: active
+    sites:
+      - file: app/controllers/adm/projekts/projekt_event_registrations_controller.rb
+        trigger: A staff member presses "resend confirmation" for a registration in the event's list in /adm.
+        recipient: The address of the registration.
+        condition: >-
+          Only for registrations that still wait for confirmation; for any other the staff member gets a
+          message instead. Administrators and projekt managers with the manage permission on the projekt.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/projekts/projekt_event_registrations_spec.rb
+          not_sent: spec/requests/adm/projekts/projekt_event_registrations_spec.rb
+      - file: app/controllers/custom/projekt_event_registrations_controller.rb
+        trigger: >-
+          Somebody registers for an event on the portal with first name, last name and address. The portal
+          does not check whether registration is switched on for the event.
+        recipient: The address typed into the registration form.
+        condition: >-
+          Not when the registration is not saved (missing or malformed address, address already registered
+          for the event, honeypot). Not when a signed-in user registers with the address of the account
+          (ignoring case) or the address is one of the event's organiser addresses: then the registration
+          is final at once and projekt_event_registration_email is sent instead.
+        timing: immediate
+        specs:
+          sent: spec/requests/projekt_event_registration_emails_spec.rb
+          not_sent: spec/requests/projekt_event_registration_emails_spec.rb
+  "Mailer#projekt_event_registration_email":
+    block: contributions
+    summary: Somebody registered for an event gets the event's text for a confirmed place or for the waiting list.
+    status: active
+    sites:
+      - file: app/controllers/custom/projekt_event_registrations_controller.rb
+        trigger: >-
+          Somebody follows the confirmation link of a registration, or a signed-in user registers with the
+          account's address, or somebody registers with one of the event's organiser addresses.
+        recipient: >-
+          The address of the registration. The text is the event's confirmation text when a place was free,
+          otherwise its waiting list text.
+        condition: >-
+          Following the link again sends nothing. Not when the registration is not saved. Queued but not
+          delivered when the event has no text for the outcome or the address is blank.
+        timing: immediate
+        specs:
+          sent: spec/requests/projekt_event_registration_emails_spec.rb
+          not_sent: spec/requests/projekt_event_registration_emails_spec.rb
+      - file: app/models/custom/projekt_event_registration.rb
+        trigger: >-
+          A registration with a confirmed place is deleted, by the citizen on the portal ("cancel") or by a
+          staff member in /adm; the oldest registration on the waiting list moves up.
+        recipient: The person who moved up from the waiting list, with the event's confirmation text.
+        condition: >-
+          Only when the deleted registration had a confirmed place and somebody is on the waiting list.
+          Queued but not delivered when the event has no confirmation text.
+        timing: immediate
+        specs:
+          sent: spec/requests/projekt_event_registration_emails_spec.rb
+          not_sent: spec/requests/adm/projekts/projekt_event_registrations_spec.rb
+  "Mailer#proposal_created":
+    block: contributions
+    summary: A citizen gets a confirmation once their proposal is published.
+    status: active
+    sites:
+      - file: app/services/user_resources/publish_service.rb
+        unit: UserResources::PublishService
+        callers:
+          app/controllers/custom/ai_proposal_flow_base_controller.rb: spec/requests/proposal_created_emails_spec.rb
+          # calls the service for budget proposals only, which send budget_investment_created instead
+          app/controllers/custom/budgets/investments_controller.rb: spec/requests/investment_publication_author_email_spec.rb
+          app/controllers/custom/proposals_controller.rb: spec/requests/proposal_created_emails_spec.rb
+          app/services/whatsapp/drafting/publish_draft_service.rb: spec/services/whatsapp/drafting/publish_draft_proposal_created_spec.rb
+        trigger: >-
+          A proposal is published through the form, after the check for similar contributions ("publish
+          anyway" or nothing similar found), through the assistant flow or the WhatsApp bot. A draft saved
+          with "save as draft" and later published with the publish button, a proposal published from the
+          proposal dashboard and proposals created or published through the public API do not send it.
+        recipient: The author of the proposal.
+        condition: >-
+          Not for budget proposals (they get budget_investment_created). Not when the form is invalid, while
+          the similarity check runs, for a draft that is only saved, when the assistant flow or the bot finds
+          the proposal already published, or when the bot stops for missing choices or failed criteria. The
+          publish step after the similarity check does not check whether the proposal is already published
+          and mails again. Not delivered to placeholder addresses (bot guests).
+        timing: immediate
+        specs:
+          sent: spec/requests/proposal_created_emails_spec.rb
+          not_sent: spec/requests/proposal_created_emails_spec.rb
+  "Mailer#proposal_official_answer":
+    block: contributions
+    summary: The author of a proposal gets the official answer staff saved on it.
+    status: active
+    sites:
+      - file: app/models/custom/proposal.rb
+        trigger: >-
+          The official answer of a proposal is saved with a new text: by a staff member in /adm (proposal
+          page of the projekt) or by an API client (the old /admin and /projekt_management forms too). Every
+          change of the text sends again.
+        recipient: The author of the proposal.
+        condition: >-
+          Only with the global switch "email on official answer (proposals)" on (off by default). Not when
+          the text did not change or the answer was cleared. Not when the author has no address. Not
+          delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/projekts/proposal_official_answer_emails_spec.rb
+          not_sent: spec/requests/adm/projekts/proposal_official_answer_emails_spec.rb
+  "Mailer#reply":
+    block: contributions
+    summary: The author of a comment learns that somebody answered it.
+    status: active
+    sites:
+      - file: app/models/comment_notifier.rb
+        trigger: Somebody answers a comment through the comment form on the portal.
+        recipient: >-
+          The author of the answered comment: always when that person is also the author of the commented
+          contribution, otherwise only with "email me about replies to my comments" switched on.
+        condition: >-
+          Not when somebody answers their own comment. Not when the answered comment has no author. Not
+          saved replies send nothing. Not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/comment_author_emails_spec.rb
+          not_sent: spec/requests/comment_author_emails_spec.rb
+  "Mailer#resource_hidden":
+    block: contributions
+    summary: The author of a proposal, budget proposal or comment learns that moderation hid it.
+    status: active
+    sites:
+      - file: app/controllers/concerns/adm/hides_contributions.rb
+        trigger: >-
+          A moderator or projekt manager hides a proposal, budget proposal or comment in /adm, in the
+          moderation area or in the projekt view.
+        recipient: The author of the hidden item.
+        condition: >-
+          Not when the item is already hidden. Not when the author has no address. Restoring sends nothing.
+          Not delivered to placeholder addresses.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/hidden_contribution_email_spec.rb
+          not_sent: spec/requests/adm/hidden_contribution_email_spec.rb
+      - file: app/controllers/concerns/moderate_actions.rb
+        # old /moderation and /projekt_management backends; /adm offers hiding the same three kinds of items
+        # (proposals, budget proposals, comments) in its moderation area and projekt view
+        status: legacy
+        trigger: >-
+          A moderator hides an item in the old /moderation or /projekt_management lists, singly or with the
+          bulk "hide" button.
+        recipient: The author of the hidden item.
+        condition: >-
+          Only for proposals, budget proposals and comments whose author has an address; no check whether
+          the item was already hidden.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "ModerationMailer#flag_report":
+    block: contributions
+    summary: The moderation team learns that somebody flagged a contribution or comment as inappropriate.
+    status: active
+    sites:
+      - file: app/jobs/flags/notify_moderation_job.rb
+        unit: Flags::NotifyModerationJob
+        callers:
+          app/controllers/comments_controller.rb: spec/requests/flag_report_emails_spec.rb
+          # only reached by the proposals of legislation processes, an original module that /adm does not
+          # offer (projekt legislation phases have no proposals step)
+          app/controllers/concerns/flag_actions.rb: legacy
+          app/controllers/custom/budgets/investments_controller.rb: spec/requests/flag_report_emails_spec.rb
+          # the debate module is no longer offered
+          app/controllers/custom/debates_controller.rb: legacy
+          app/controllers/custom/proposals_controller.rb: spec/requests/flag_report_emails_spec.rb
+        trigger: A signed-in user flags a proposal, budget proposal or comment on the portal.
+        recipient: >-
+          The address set in the setting "moderation.reports_notification_email" (one address, no user
+          switch).
+        condition: >-
+          Not when the setting is empty. Not when the same user already flagged the item. Users cannot flag
+          their own items. Not when the flag was removed again before the job ran.
+        timing: immediate
+        specs:
+          sent: spec/requests/flag_report_emails_spec.rb
+          not_sent: spec/requests/flag_report_emails_spec.rb
+
+  # ---- budget ----
+  # All emails of this block go to one person through Mailer. The mailer drops every email whose
+  # recipient has no address (accounts created by SMS sign-in) or a placeholder address at
+  # example.com (web guests and WhatsApp numbers not linked to an account); the job is still queued.
+  # "Author" of a budget proposal: the citizen who submitted it, the person a staff member submitted
+  # it for (on behalf of, with an email address), or for proposals created through the public API the
+  # API client's service user or the system user.
+  "Mailer#budget_investment_created":
+    block: budget
+    summary: The author of a budget proposal gets a confirmation that it was published.
+    status: active
+    sites:
+      - file: app/controllers/budgets/investments_controller.rb
+        # its create action is replaced by app/controllers/custom/budgets/investments_controller.rb,
+        # which publishes through UserResources::PublishService instead
+        status: unreachable
+        trigger: A citizen submits the budget proposal form (old create action, no longer routed to).
+        recipient: The author of the budget proposal.
+        condition: Only when the budget proposal is saved.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/services/user_resources/publish_service.rb
+        unit: UserResources::PublishService
+        callers:
+          app/controllers/custom/ai_proposal_flow_base_controller.rb: spec/requests/budget_investment_ai_flow_emails_spec.rb
+          app/controllers/custom/budgets/investments_controller.rb: spec/requests/budget_investment_created_emails_spec.rb
+          # publishes proposals only, which get Mailer#proposal_created instead
+          app/controllers/custom/proposals_controller.rb: spec/requests/proposal_no_budget_investment_email_spec.rb
+          app/services/whatsapp/drafting/publish_draft_service.rb: spec/services/whatsapp/drafting/publish_draft_service_budget_email_spec.rb
+        trigger: >-
+          A budget proposal is published: the citizen submits the form, or presses publish after the check
+          for similar contributions, or confirms the draft in the AI flow (directly, or with the submit
+          button after the criteria evaluation), or confirms the draft with the WhatsApp bot. Budget
+          proposals created through the public API do not send it.
+        recipient: The author of the budget proposal.
+        condition: >-
+          Only for budget proposals (a published proposal gets Mailer#proposal_created instead). Nothing is
+          sent while the form is invalid, while the check for similar contributions is running, while the
+          AI flow shows the evaluation, or when the WhatsApp bot refuses the draft (a hard criterion failed,
+          the evaluation was unreachable, a required category or sentiment is missing). The web AI flow
+          publishes and mails even when a hard criterion failed. The form's publish step after the
+          similarity check mails again if it is sent for an already published proposal. Not delivered to
+          guests (placeholder address).
+        timing: immediate
+        specs:
+          sent: spec/services/user_resources/publish_service_budget_author_email_spec.rb
+          not_sent: spec/services/user_resources/publish_service_budget_author_email_spec.rb
+  "Mailer#budget_investment_feasible":
+    block: budget
+    summary: The author of a budget proposal learns that it meets the criteria (feasible).
+    status: active
+    sites:
+      - file: app/controllers/valuation/budget_investments_controller.rb
+        # old /valuation backend (its form is also embedded in the /admin and /projekt_management
+        # investment pages); /adm offers the same action in the valuation form and the feasibility editor
+        status: legacy
+        trigger: >-
+          A valuator or administrator saves the old valuation form with a feasibility and "valuation
+          finished".
+        recipient: The author of the budget proposal.
+        condition: >-
+          Only when the feasibility field is sent, the valuation is finished and no feasibility email was
+          sent before. The old form offers no "feasible with changes"; a request carrying it would get this
+          email instead of the one for changes.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/models/custom/budget/investment.rb
+        trigger: >-
+          Staff save the feasibility editor of a budget proposal in /adm (administrators and projekt
+          managers who may manage the projekt), an assigned valuator or an administrator saves the
+          valuation form in /adm, or an API client with admin access updates the budget proposal with
+          feasibility or valuation_finished.
+        recipient: The author of the budget proposal.
+        condition: >-
+          Only when the feasibility is "feasible" and the valuation is finished, and only once per budget
+          proposal: a later change of the result sends nothing. In /adm only when the feasibility field is
+          sent (the forms always send it). Not delivered to guests (placeholder address).
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/budget_investment_feasibility_spec.rb
+          not_sent: spec/requests/adm/budget_investment_feasibility_spec.rb
+  "Mailer#budget_investment_feasible_with_changes":
+    block: budget
+    summary: The author of a budget proposal learns that it meets the criteria with changes, with the explanation.
+    status: active
+    sites:
+      - file: app/models/custom/budget/investment.rb
+        trigger: >-
+          Staff save the feasibility editor of a budget proposal in /adm (administrators and projekt
+          managers who may manage the projekt), an assigned valuator or an administrator saves the
+          valuation form in /adm, or an API client with admin access updates the budget proposal with
+          feasibility or valuation_finished.
+        recipient: The author of the budget proposal.
+        condition: >-
+          Only when the feasibility is "feasible with changes", the valuation is finished and an explanation
+          is given (without it the form is refused), and only once per budget proposal: a later change of
+          the result sends nothing. In /adm only when the feasibility field is sent (the forms always send
+          it). Not delivered to guests (placeholder address).
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/budget_investment_valuation_emails_spec.rb
+          not_sent: spec/requests/adm/budget_investment_valuation_emails_spec.rb
+  "Mailer#budget_investment_not_preselected":
+    block: budget
+    summary: The author of a feasible budget proposal learns that it did not make the preselection (top N by votes).
+    status: active
+    sites:
+      - file: app/models/budget.rb
+        trigger: >-
+          The nightly job finds a budget whose stored phase is still the support phase while the valuation
+          phase has become current; it moves the budget on and makes the preselection.
+        recipient: >-
+          The author of every feasible budget proposal of the budget (feasible or feasible with changes)
+          that is not among the "max preselected" proposals with the most votes.
+        condition: >-
+          Only when the budget has a preselection limit above 0, only once per budget (the job runs when
+          the stored phase changes from support to valuation, so a budget whose support phase is switched
+          off never gets it), never for unfeasible or undecided proposals. It does not wait for the
+          valuation to be finished. Not delivered to guests (placeholder address).
+        timing: scheduled
+        schedule: ["rake budgets:process_preselected_investments"]
+        specs:
+          sent: spec/lib/tasks/budgets_mail_jobs_spec.rb
+          not_sent: spec/models/budget_preselection_spec.rb
+  "Mailer#budget_investment_preselected":
+    block: budget
+    summary: The author of a feasible budget proposal learns that it made the preselection (top N by votes).
+    status: active
+    sites:
+      - file: app/models/budget.rb
+        trigger: >-
+          The nightly job finds a budget whose stored phase is still the support phase while the valuation
+          phase has become current; it moves the budget on and makes the preselection.
+        recipient: >-
+          The author of each of the "max preselected" feasible budget proposals (feasible or feasible with
+          changes) with the most votes.
+        condition: >-
+          Only when the budget has a preselection limit above 0, only once per budget (the job runs when
+          the stored phase changes from support to valuation, so a budget whose support phase is switched
+          off never gets it), never for unfeasible or undecided proposals. It does not wait for the
+          valuation to be finished. Not delivered to guests (placeholder address).
+        timing: scheduled
+        schedule: ["rake budgets:process_preselected_investments"]
+        specs:
+          sent: spec/lib/tasks/budgets_mail_jobs_spec.rb
+          not_sent: spec/models/budget_preselection_spec.rb
+  "Mailer#budget_investment_selected":
+    block: budget
+    summary: The author of a budget proposal learns that it was selected for the final vote.
+    status: active
+    sites:
+      - file: app/controllers/valuation/budget_investments_controller.rb
+        # old /valuation backend (its form is also embedded in the /admin and /projekt_management
+        # investment pages); /adm offers the same action in the selection editor
+        status: legacy
+        trigger: A valuator or administrator saves the selection in the old valuation form.
+        recipient: The author of the budget proposal.
+        condition: >-
+          Only when the same request sends no feasibility and no selection email was sent before. Unlike
+          /adm it does not check feasibility or the budget phase and never holds the email back.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/models/budget.rb
+        # Budget#email_selected has no caller left
+        status: unreachable
+        trigger: Nothing calls it any more (it would mail all selected budget proposals of a budget).
+        recipient: The authors of all selected budget proposals of the budget.
+        condition: none
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/models/custom/budget/investment.rb
+        # also sent by the nightly job for emails that were held back; one site cannot carry both timings
+        schedule: ["rake budgets:send_deferred_selection_emails"]
+        trigger: >-
+          Staff save the selection editor of a budget proposal in /adm as "selected" (administrators and
+          projekt managers who may manage the projekt), or an API client with admin access updates the
+          budget proposal with selected. When the budget has an enabled price phase that has not started
+          yet, the email is held back and the nightly job sends it once the price phase is current.
+        recipient: The author of the budget proposal.
+        condition: >-
+          Only for feasible budget proposals (feasible or feasible with changes; for others the email stays
+          pending and goes out at the next save once the proposal is feasible), only once per budget
+          proposal (a later change of the selection sends nothing), never once the voting has ended
+          (reviewing ballots or finished; an email held back until then is dropped). Held back while the
+          budget has an enabled price phase that has not started. Not delivered to guests (placeholder
+          address).
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/budget_investment_selection_spec.rb
+          not_sent: spec/requests/adm/budget_investment_selection_spec.rb
+  "Mailer#budget_investment_unfeasible":
+    block: budget
+    summary: The author of a budget proposal learns that it does not meet the criteria, with the explanation.
+    status: active
+    sites:
+      - file: app/controllers/valuation/budget_investments_controller.rb
+        # old /valuation backend (its form is also embedded in the /admin and /projekt_management
+        # investment pages); /adm offers the same action in the valuation form and the feasibility editor
+        status: legacy
+        trigger: >-
+          A valuator or administrator saves the old valuation form as unfeasible with "valuation
+          finished".
+        recipient: The author of the budget proposal.
+        condition: >-
+          Only when the feasibility field is sent, the valuation is finished and no feasibility email was
+          sent before.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/models/budget/investment.rb
+        # Budget::Investment#send_unfeasible_email has no caller left
+        status: unreachable
+        trigger: Nothing calls it any more.
+        recipient: The author of the budget proposal.
+        condition: none
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/models/custom/budget/investment.rb
+        trigger: >-
+          Staff save the feasibility editor of a budget proposal in /adm (administrators and projekt
+          managers who may manage the projekt), an assigned valuator or an administrator saves the
+          valuation form in /adm, or an API client with admin access updates the budget proposal with
+          feasibility or valuation_finished.
+        recipient: The author of the budget proposal.
+        condition: >-
+          Only when the feasibility is "unfeasible", the valuation is finished and an explanation is given
+          (without it the form is refused), and only once per budget proposal: a later change of the result
+          sends nothing. In /adm only when the feasibility field is sent (the forms always send it). Not
+          delivered to guests (placeholder address).
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/budget_investment_feasibility_spec.rb
+          not_sent: spec/requests/adm/budget_investment_feasibility_spec.rb
+  "Mailer#budget_investment_unselected":
+    block: budget
+    summary: The author of a budget proposal learns that it was not selected for the final vote.
+    status: active
+    sites:
+      - file: app/controllers/valuation/budget_investments_controller.rb
+        # old /valuation backend (its form is also embedded in the /admin and /projekt_management
+        # investment pages); /adm offers the same action in the selection editor
+        status: legacy
+        trigger: A valuator or administrator saves the selection in the old valuation form as not selected.
+        recipient: The author of the budget proposal.
+        condition: >-
+          Only when the same request sends no feasibility and no selection email was sent before. Unlike
+          /adm it does not check feasibility or the budget phase and never holds the email back.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/models/budget.rb
+        # Budget#email_unselected has no caller left
+        status: unreachable
+        trigger: Nothing calls it any more (it would mail all not selected budget proposals of a budget).
+        recipient: The authors of all budget proposals of the budget that are not selected and not unfeasible.
+        condition: none
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/models/custom/budget/investment.rb
+        # also sent by the nightly job for emails that were held back; one site cannot carry both timings
+        schedule: ["rake budgets:send_deferred_selection_emails"]
+        trigger: >-
+          Staff save the selection editor of a budget proposal in /adm as "not selected" (administrators and
+          projekt managers who may manage the projekt), also for a proposal that was never selected, or an
+          API client with admin access updates the budget proposal with selected false. When the budget has
+          an enabled price phase that has not started yet, the email is held back and the nightly job sends
+          it once the price phase is current.
+        recipient: The author of the budget proposal.
+        condition: >-
+          Only for feasible budget proposals (feasible or feasible with changes; for others the email stays
+          pending and goes out at the next save once the proposal is feasible), only once per budget
+          proposal (a later change of the selection sends nothing), never once the voting has ended
+          (reviewing ballots or finished; an email held back until then is dropped). Held back while the
+          budget has an enabled price phase that has not started. Not delivered to guests (placeholder
+          address).
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/budget_investment_selection_spec.rb
+          not_sent: spec/requests/adm/budget_investment_selection_spec.rb
+  "Mailer#new_valuator_assignment":
+    block: budget
+    summary: A valuator learns that a budget proposal was assigned to them for the criteria check.
+    status: active
+    sites:
+      - file: app/models/budget/valuator_assignment.rb
+        trigger: >-
+          Staff tick a valuator in the people tab of a budget proposal in /adm (administrators and projekt
+          managers who may manage the projekt) and save; the old /admin people form does the same.
+          Assigning a valuator group creates no assignment and sends nothing.
+        recipient: The newly ticked valuator.
+        condition: >-
+          Only for valuators newly assigned to this budget proposal: saving an assigned valuator again sends
+          nothing, removing one sends nothing, removing and ticking again sends again. Members of an
+          assigned valuator group get nothing. No check of a confirmed account; not delivered to a
+          placeholder address.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/budget_investment_valuator_assignment_emails_spec.rb
+          not_sent: spec/requests/adm/budget_investment_valuator_assignment_emails_spec.rb
+
+  # ---- deficiency_reports ----
+  # Who is who in this block:
+  #   officer (Sachbearbeiter): a DeficiencyReport::Officer, always linked to a user account; mails go to
+  #     the address of that account. An Idea::Officer is the same for ideas.
+  #   officer group: a DeficiencyReport::OfficerGroup, a team of officers. An Anliegen is assigned
+  #     (responsible) either to one officer or to one group.
+  #   group address ("default officer group email"): the column default_email of the officer group, a
+  #     shared mailbox that is not a user account. It is optional.
+  #   Setting "deficiency_reports.officer_groups_only_for_assignment": when it is on and the responsible
+  #     group has a group address, only the group address is mailed and the members get no own mail
+  #     (DeficiencyReport#email_officers_individually?). Without a group address the members are always
+  #     mailed.
+  #   manager: a user with the DeficiencyReportManager role (all rights for Anliegen in /adm).
+  "DeficiencyReportMailer#management_report":
+    block: deficiency_reports
+    summary: The recipients of a report profile get the generated management report as a PDF.
+    status: active
+    sites:
+      - file: app/services/deficiency_reports/management_reports/deliver.rb
+        unit: DeficiencyReports::ManagementReports::Deliver
+        callers:
+          app/jobs/deficiency_reports/generate_management_report_job.rb: spec/jobs/deficiency_reports/management_report_mails_spec.rb
+        # also sent at once when a manager presses "generate and send" on a report profile in /adm
+        schedule: ["rake deficiency_reports:management_reports"]
+        trigger: >-
+          The hourly task starts the report of every report profile that is due in this hour (weekly on its
+          weekday or monthly on its day of the month, at its hour); the job generates the report and then
+          sends it. A manager can also press "generate" with "send" on a report profile in /adm, which sends
+          it as soon as the report is generated.
+        recipient: >-
+          Every user account chosen on the profile (administrators, managers and officers) and every plain
+          address entered on the profile; a plain address that equals the address of a chosen account
+          (ignoring case) gets one mail only.
+        condition: >-
+          Only for profiles that are not paused, at most one scheduled report per profile and hour, only when
+          the report was generated successfully (it needs AI; without it the report fails and a retry sends
+          it), only once per report. Generating without "send" mails nothing. Accounts without an address are
+          skipped.
+        timing: scheduled
+        specs:
+          sent: spec/jobs/deficiency_reports/management_report_mails_spec.rb
+          not_sent: spec/jobs/deficiency_reports/management_report_mails_spec.rb
+  "DeficiencyReportMailer#notify_author_about_official_answer":
+    block: deficiency_reports
+    summary: The reporter of an Anliegen gets the answer of the administration.
+    status: active
+    sites:
+      - file: app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb
+        trigger: >-
+          A manager or a responsible officer saves the answer of an Anliegen in /adm. With the setting
+          "deficiency_reports.separate_reporter_answer" on, the answer for the reporter counts; otherwise the
+          public answer.
+        recipient: The reporter (the author account of the Anliegen).
+        condition: >-
+          Only when the answer for the reporter is filled and differs from before; only when the reporter has
+          an address and the Anliegen was not recorded by staff under their own account.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/deficiency_report_notifications_spec.rb
+          not_sent: spec/requests/adm/deficiency_report_notifications_spec.rb
+  "DeficiencyReportMailer#notify_author_about_status_change":
+    block: deficiency_reports
+    summary: The reporter of an Anliegen learns that its status changed.
+    status: active
+    sites:
+      - file: app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb
+        trigger: >-
+          A manager or a responsible officer saves the edit form or the "administer" form of an Anliegen in
+          /adm with another status.
+        recipient: The reporter (the author account of the Anliegen).
+        condition: >-
+          Only when the status changes. There is no check whether the reporter has an address or whether
+          staff recorded the Anliegen under their own account (unlike the answer and the confirmation).
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/deficiency_report_author_notifications_spec.rb
+          not_sent: spec/requests/adm/deficiency_report_author_notifications_spec.rb
+      - file: app/controllers/custom/deficiency_report_management/deficiency_reports_controller.rb
+        # old /deficiency_report_management backend; /adm offers the same action in the edit form
+        status: legacy
+        trigger: Staff save the old edit form of an Anliegen with another status.
+        recipient: The reporter (the author account of the Anliegen).
+        condition: Only when the status changes.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "DeficiencyReportMailer#notify_author_about_submission":
+    block: deficiency_reports
+    summary: The reporter gets a confirmation that the Anliegen was received.
+    status: active
+    sites:
+      - file: app/services/deficiency_reports/submission_notification_service.rb
+        unit: DeficiencyReports::SubmissionNotificationService
+        callers:
+          app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb: spec/requests/deficiency_report_submission_mails_spec.rb
+          app/controllers/custom/deficiency_reports_controller.rb: spec/requests/deficiency_report_submission_mails_spec.rb
+        trigger: >-
+          A citizen submits the Anliegen form, or a manager records an Anliegen in /adm (on behalf of a
+          reporter or without one).
+        recipient: >-
+          The reporter: the citizen, or in /adm the account linked to the reporter address entered in the
+          form.
+        condition: >-
+          Only when the reporter has an address and the Anliegen was not recorded by staff under their own
+          account (in /adm without a reporter address nothing goes out). The citizen form only accepts
+          submissions while "deficiency_reports.show_create_report_button" is on.
+        timing: immediate
+        specs:
+          sent: spec/requests/deficiency_report_submission_mails_spec.rb
+          not_sent: spec/requests/deficiency_report_submission_mails_spec.rb
+  "DeficiencyReportMailer#notify_default_officer_group_email":
+    block: deficiency_reports
+    summary: The shared mailbox of an officer group learns that an Anliegen was assigned to the group.
+    status: active
+    sites:
+      - file: app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb
+        trigger: >-
+          A manager or a responsible officer saves the edit form or the "administer" form of an Anliegen in
+          /adm with an officer group as the new responsible.
+        recipient: The group address (default_email) of the officer group, in German.
+        condition: Only when the responsible changes to a group, and only when the group has a group address.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/deficiency_report_assignment_notifications_spec.rb
+          not_sent: spec/requests/adm/deficiency_report_assignment_notifications_spec.rb
+      - file: app/controllers/custom/deficiency_report_management/deficiency_reports_controller.rb
+        # old /deficiency_report_management backend; /adm offers the same action in the edit form
+        status: legacy
+        trigger: Staff save the old edit form of an Anliegen with an officer group as the new responsible.
+        recipient: The group address (default_email) of the officer group, in German.
+        condition: Only when the responsible changes to a group, and only when the group has a group address.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/services/deficiency_reports/submission_notification_service.rb
+        unit: DeficiencyReports::SubmissionNotificationService
+        callers:
+          app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb: spec/requests/deficiency_report_submission_mails_spec.rb
+          app/controllers/custom/deficiency_reports_controller.rb: spec/requests/deficiency_report_submission_mails_spec.rb
+        trigger: >-
+          A citizen submits the Anliegen form, or a manager records an Anliegen in /adm, and the Anliegen gets
+          an officer group as its default responsible (from the district, else the subcategory, else the
+          category).
+        recipient: The group address (default_email) of the officer group, in German.
+        condition: Only when the default responsible is a group with a group address.
+        timing: immediate
+        specs:
+          sent: spec/requests/deficiency_report_submission_mails_spec.rb
+          not_sent: spec/requests/deficiency_report_submission_mails_spec.rb
+  "DeficiencyReportMailer#notify_officer":
+    block: deficiency_reports
+    summary: An officer learns that an Anliegen was assigned to them or to their group.
+    status: active
+    sites:
+      - file: app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb
+        trigger: >-
+          A manager or a responsible officer saves the edit form or the "administer" form of an Anliegen in
+          /adm with a new responsible officer or officer group.
+        recipient: >-
+          The new responsible officer, or every officer of the new responsible group. The mail links to /adm,
+          and to the public page only while the Anliegen is publicly visible.
+        condition: >-
+          Only when the responsible changes (removing it sends nothing). For a group with a group address
+          the members are not mailed while "deficiency_reports.officer_groups_only_for_assignment" is on.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/deficiency_report_assignment_notifications_spec.rb
+          not_sent: spec/requests/adm/deficiency_report_assignment_notifications_spec.rb
+      - file: app/controllers/custom/deficiency_report_management/deficiency_reports_controller.rb
+        # old /deficiency_report_management backend; /adm offers the same action in the edit form
+        status: legacy
+        trigger: Staff save the old edit form of an Anliegen with a new responsible officer or officer group.
+        recipient: The new responsible officer, or every officer of the new responsible group.
+        condition: >-
+          Only when the responsible changes. Unlike /adm it mails every group member even while
+          "deficiency_reports.officer_groups_only_for_assignment" is on.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/services/deficiency_reports/submission_notification_service.rb
+        unit: DeficiencyReports::SubmissionNotificationService
+        callers:
+          app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb: spec/requests/deficiency_report_submission_mails_spec.rb
+          app/controllers/custom/deficiency_reports_controller.rb: spec/requests/deficiency_report_submission_mails_spec.rb
+        trigger: >-
+          A citizen submits the Anliegen form, or a manager records an Anliegen in /adm, and the Anliegen gets
+          a default responsible (from the district, else the subcategory, else the category).
+        recipient: The default responsible officer, or every officer of the default responsible group.
+        condition: >-
+          Only when there is a default responsible. For a group with a group address the members are not
+          mailed while "deficiency_reports.officer_groups_only_for_assignment" is on (they still get the
+          in-app notification).
+        timing: immediate
+        specs:
+          sent: spec/requests/deficiency_report_submission_mails_spec.rb
+          not_sent: spec/requests/deficiency_report_submission_mails_spec.rb
+  "DeficiencyReportMailer#notify_shared_report":
+    block: deficiency_reports
+    summary: A colleague learns that an Anliegen was shared with them in /adm and now follows it.
+    status: active
+    sites:
+      - file: app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb
+        trigger: >-
+          A manager or an officer who may read the Anliegen shares it in /adm with officers or officer groups;
+          each recipient becomes a watcher.
+        recipient: >-
+          Each chosen officer and each officer of a chosen group (not the group address), with the name of
+          the person who shared.
+        condition: >-
+          Never the person who shares, never somebody who already watches the Anliegen. An officer account
+          without an address gets no mail (the job runs, the mailer drops it).
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/deficiency_report_watcher_mails_spec.rb
+          not_sent: spec/requests/adm/deficiency_report_watcher_mails_spec.rb
+  "DeficiencyReportMailer#notify_watcher_about_change":
+    block: deficiency_reports
+    summary: People who follow an Anliegen in /adm learn that something changed on it.
+    status: active
+    sites:
+      - file: app/controllers/adm/deficiency_reports/base_controller.rb
+        trigger: >-
+          In /adm: the responsible of an Anliegen changes (also when it is removed), its status changes (edit
+          form or "administer" form), its public answer or answer for the reporter changes, or somebody adds
+          an internal note or a reply to one.
+        recipient: Every watcher of the Anliegen (users who switched on the bell or with whom it was shared).
+        condition: >-
+          Never the person who made the change. On a new responsible, the officers who get their own
+          assignment mail are left out. A save that changes both responsible and status mails each watcher
+          twice. Nothing when the answer is saved unchanged. Accounts without an address get no mail.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/deficiency_report_watcher_mails_spec.rb
+          not_sent: spec/requests/adm/deficiency_report_watcher_mails_spec.rb
+  "DeficiencyReportMailer#send_feedback_form_link":
+    block: deficiency_reports
+    summary: The reporter is asked a day after the Anliegen was closed to fill in the feedback form.
+    status: active
+    sites:
+      - file: app/controllers/adm/deficiency_reports/deficiency_reports_controller.rb
+        trigger: >-
+          A manager or a responsible officer saves the edit form or the "administer" form of an Anliegen in
+          /adm with a status that archives Anliegen.
+        recipient: The reporter (the author account of the Anliegen).
+        condition: >-
+          Only while "deficiency_reports.send_feedback_form_link" is on, only when the status changes and the
+          new status has "archive reports" set. No check of the reporter's address or of staff recording.
+        timing: delayed
+        specs:
+          sent: spec/requests/adm/deficiency_report_author_notifications_spec.rb
+          not_sent: spec/requests/adm/deficiency_report_author_notifications_spec.rb
+      - file: app/controllers/custom/deficiency_report_management/deficiency_reports_controller.rb
+        # old /deficiency_report_management backend; /adm offers the same action in the edit form
+        status: legacy
+        trigger: Staff save the old edit form of an Anliegen with a status that archives Anliegen.
+        recipient: The reporter (the author account of the Anliegen).
+        condition: >-
+          Only while "deficiency_reports.send_feedback_form_link" is on, only when the status changes and the
+          new status has "archive reports" set.
+        timing: delayed
+        specs:
+          sent:
+          not_sent:
+  "IdeaMailer#notify_officer":
+    block: deficiency_reports
+    summary: An idea officer learns that an idea was assigned to them.
+    status: active
+    sites:
+      - file: app/controllers/adm/ideas/ideas_controller.rb
+        trigger: An idea manager or an administrator saves an idea in /adm with another officer.
+        recipient: The new idea officer.
+        condition: >-
+          Only when the officer changes. Removing the officer queues the mail without an officer, and the
+          mailer then sends nothing.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/ideas/ideas_spec.rb
+          not_sent: spec/requests/adm/ideas/ideas_spec.rb
+      - file: app/controllers/custom/idea_management/ideas_controller.rb
+        # old /idea_management backend; /adm offers the same action in the idea form
+        status: legacy
+        trigger: Staff save an idea in the old idea backend with another officer.
+        recipient: The new idea officer.
+        condition: Only when the officer changes; removing the officer sends nothing.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/controllers/ideas_controller.rb
+        trigger: A citizen submits an idea while the ideas module is on.
+        recipient: >-
+          The default idea officer of the idea's district (from its map location), else of its category; the
+          idea is assigned to that officer.
+        condition: Only when the district or the category has a default idea officer.
+        timing: immediate
+        specs:
+          sent: spec/requests/idea_officer_mails_spec.rb
+          not_sent: spec/requests/idea_officer_mails_spec.rb
+  "NotificationServiceMailer#new_comments_for_deficiency_report":
+    block: deficiency_reports
+    summary: The responsible officers of an Anliegen get the new public comments on it.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_comments_deficiency_reports_notification.rb
+        unit: NotificationServices::NewCommentsDeficiencyReportsNotification
+        callers:
+          app/controllers/custom/deficiency_reports_controller.rb: spec/requests/deficiency_report_new_comments_mails_spec.rb
+          config/schedule.rb: spec/services/notification_services/new_comments_deficiency_reports_schedule_spec.rb
+        # also sent at once (deliver_now) when an administrator or manager switches it on
+        schedule: ["runner NotificationServices::NewCommentsDeficiencyReportsNotification.call"]
+        trigger: >-
+          An administrator or manager switches on "notify the officer about new comments" on the public page
+          of an Anliegen: the comments of the last five minutes before the latest comment go out at once. After
+          that the daily run sends the comments since its last run.
+        recipient: >-
+          The group address of a responsible group (in German) and, unless the group has a group address and
+          "deficiency_reports.officer_groups_only_for_assignment" is on, every responsible officer.
+        condition: >-
+          Only while the switch is on and somebody is responsible, only when there are new comments. The daily
+          run skips an Anliegen whose last run is more than six days back, and fails as a whole on an Anliegen
+          whose switch is on without a time (the public form allows that on create).
+        timing: scheduled
+        specs:
+          sent: spec/services/notification_services/new_comments_deficiency_reports_schedule_spec.rb
+          not_sent: spec/services/notification_services/new_comments_deficiency_reports_schedule_spec.rb
+  "NotificationServiceMailer#new_deficiency_report":
+    block: deficiency_reports
+    summary: Staff learn that a new Anliegen was submitted.
+    status: active
+    sites:
+      - file: app/services/notification_services/new_deficiency_report_notifier.rb
+        unit: NotificationServices::NewDeficiencyReportNotifier
+        callers:
+          app/services/deficiency_reports/submission_notification_service.rb: spec/services/deficiency_reports/submission_notification_service_spec.rb
+        trigger: A citizen submits the Anliegen form, or a manager records an Anliegen in /adm.
+        recipient: >-
+          Administrators with "email on new Anliegen" switched on (adm_email_on_new_deficiency_report) and
+          every manager, each once.
+        condition: >-
+          Administrators only with their switch on. The author or the recording manager is not left out, and
+          there is no check of a confirmed account.
+        timing: immediate
+        specs:
+          sent: spec/requests/deficiency_report_submission_mails_spec.rb
+          not_sent: spec/requests/deficiency_report_submission_mails_spec.rb
+  "NotificationServiceMailer#not_assigned_deficiency_reports":
+    block: deficiency_reports
+    summary: Staff are reminded of Anliegen that nobody was assigned to for 14 days.
+    status: active
+    sites:
+      - file: app/services/notification_services/not_assigned_deficiency_reports_reminder.rb
+        unit: NotificationServices::NotAssignedDeficiencyReportsReminder
+        callers:
+          lib/tasks/reminders.rake: spec/lib/tasks/reminders_deficiency_reports_spec.rb
+        schedule: ["rake reminders:not_assigned_deficiency_reports"]
+        trigger: The daily reminder task at 6 am.
+        recipient: >-
+          Administrators with "email on new Anliegen" switched on and every manager, each once, with the list
+          of the Anliegen.
+        condition: >-
+          Only for Anliegen without a responsible whose assignment (or, without one, creation) lies exactly on
+          the day 14 days back; an Anliegen that stays unassigned is not mentioned again.
+        timing: scheduled
+        specs:
+          sent: spec/lib/tasks/reminders_deficiency_reports_spec.rb
+          not_sent: spec/lib/tasks/reminders_deficiency_reports_spec.rb
+  "NotificationServiceMailer#overdue_deficiency_reports":
+    block: deficiency_reports
+    summary: An officer is reminded of their Anliegen that have been waiting longer than their status allows.
+    status: active
+    sites:
+      - file: app/services/notification_services/overdue_deficiency_reports_reminder.rb
+        unit: NotificationServices::OverdueDeficiencyReportsReminder
+        callers:
+          lib/tasks/reminders.rake: spec/lib/tasks/reminders_deficiency_reports_spec.rb
+        schedule: ["rake reminders:overdue_deficiency_reports"]
+        trigger: The daily reminder task at 6 am.
+        recipient: >-
+          The responsible officers (the officer, or every officer of the responsible group) of the Anliegen
+          that became overdue today; officers with "manage all" get the overview instead.
+        condition: >-
+          Only for assigned, open, unanswered Anliegen whose status has a reminder delay, on the one day the
+          later of assignment and last status change reaches that delay.
+        timing: scheduled
+        specs:
+          sent: spec/lib/tasks/reminders_deficiency_reports_spec.rb
+          not_sent: spec/lib/tasks/reminders_deficiency_reports_spec.rb
+  "NotificationServiceMailer#overdue_deficiency_reports_overview":
+    block: deficiency_reports
+    summary: Officers who manage all Anliegen get the list of every overdue Anliegen, with the new ones marked.
+    status: active
+    sites:
+      - file: app/services/notification_services/overdue_deficiency_reports_reminder.rb
+        unit: NotificationServices::OverdueDeficiencyReportsReminder
+        callers:
+          lib/tasks/reminders.rake: spec/lib/tasks/reminders_deficiency_reports_spec.rb
+        schedule: ["rake reminders:overdue_deficiency_reports"]
+        trigger: The daily reminder task at 6 am.
+        recipient: Every officer with "manage all" (skipped when the officer has no account).
+        condition: >-
+          Every day as long as at least one assigned, open, unanswered Anliegen is past the reminder delay of
+          its status; nothing once that list is empty.
+        timing: scheduled
+        specs:
+          sent: spec/lib/tasks/reminders_deficiency_reports_spec.rb
+          not_sent: spec/lib/tasks/reminders_deficiency_reports_spec.rb
+
+  # ---- newsletter ----
+  # Every mail of Mailer passes an after_action that drops the delivery when the address is blank or
+  # contains "@example.com"; this applies to all Mailer rows of this block.
+  # Unconfirmed sign-ups older than 14 days are deleted by rake newsletter_subscribers:remove_expired, which
+  # sends no email.
+  "Mailer#custom_mail":
+    block: newsletter
+    summary: A console tool mails a free text to a list of user ids.
+    # NotificationServices::CustomMailNotifier is the only sender and nothing in app/, lib/, config/ or db/
+    # calls it, neither by constant nor by string (constantize, public_send); it can only be run by hand
+    # in a Rails console.
+    status: unreachable
+    sites:
+      - file: app/services/notification_services/custom_mail_notifier.rb
+        unit: NotificationServices::CustomMailNotifier
+        callers: {}
+        trigger: Someone runs NotificationServices::CustomMailNotifier by hand in a Rails console.
+        recipient: The users among the given ids that have a confirmed account with an address.
+        condition: Only confirmed accounts that are not erased and not guests (User.actual).
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "Mailer#customizable_test_email":
+    block: newsletter
+    summary: The person editing an email template gets a test copy of it.
+    status: active
+    sites:
+      - file: app/controllers/adm/email_templates_controller.rb
+        trigger: >-
+          Someone presses "send test email" on an email template in /adm. The stored subject and body are sent
+          with every placeholder shown as [name]; a template without own text sends its key as subject and an
+          empty body.
+        recipient: The person who pressed the button, at the address of their own account.
+        condition: >-
+          Only someone who may edit that template: an administrator for a global template, an administrator or
+          a deficiency report manager for a deficiency report template, a projekt manager with "manage" on the
+          projekt for a phase template. Everyone else is sent back with "not authorized".
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/newsletter_block_customizable_test_email_spec.rb
+          not_sent: spec/requests/adm/newsletter_block_customizable_test_email_spec.rb
+  "Mailer#newsletter":
+    block: newsletter
+    summary: Citizens in a recipient group receive a newsletter; the editor can send a test copy to themselves.
+    status: active
+    sites:
+      - file: app/controllers/adm/newsletters_controller.rb
+        trigger: >-
+          An administrator presses "send test" on a newsletter in /adm. Pressing "send" there does not mail
+          directly but queues the delivery job of app/models/newsletter.rb.
+        recipient: The administrator who pressed the button, at the address of their own account.
+        condition: Only administrators; projekt managers and citizens are turned away.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/newsletters_spec.rb
+          not_sent: spec/requests/adm/newsletters_spec.rb
+      - file: app/controllers/admin/newsletters_controller.rb
+        # the old backend /admin; /adm offers the same "send test" and "send" actions
+        status: legacy
+        trigger: >-
+          An administrator presses "send test" on a newsletter in /admin. Its "send" queues the delivery job
+          like /adm, but without the check that the newsletter has content.
+        recipient: The administrator who pressed the button, at the address of their own account.
+        condition: Only administrators.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/models/newsletter.rb
+        trigger: >-
+          The delivery job queued by "send" in /adm or /admin runs. /adm refuses a newsletter with neither
+          content blocks nor body text. The mails go out in batches of 10,000 addresses, the first batch at
+          once and each further batch 20 minutes after the previous one. Nothing stops a second sending: the
+          button stays and every press mails the whole list again.
+        recipient: >-
+          The members of the newsletter's recipient group, lowercased and each address once. While
+          "respect newsletter opt-out" is on (the default), only confirmed accounts with the newsletter switched
+          on and confirmed sign-ups without an account are kept; it is skipped for a group of only projekt
+          subscribers. Group filters take only confirmed accounts that are not erased and not guests; older
+          groups without filters take their user list as it is, unconfirmed accounts included. A confirmed
+          sign-up without an account gets an unsubscribe link and the one-click unsubscribe header; an
+          account gets the link to its notification settings.
+        condition: Addresses without a top level domain are skipped.
+        timing: delayed
+        specs:
+          sent: spec/models/newsletter_recipients_spec.rb
+          not_sent: spec/models/newsletter_recipients_spec.rb
+  "Mailer#newsletter_subscription_for_existing_user":
+    block: newsletter
+    summary: Someone who signs up for the newsletter with the address of an account is told to use the account.
+    status: active
+    sites:
+      - file: app/controllers/unregistered_newsletter_subscribers_controller.rb
+        trigger: >-
+          The public newsletter sign-up form is sent with an address that belongs to an account (compared in
+          lower case). Sent again on every sign-up.
+        recipient: The account with that address.
+        condition: >-
+          Not when the hidden bot field is filled in, the form came too fast, or the 5 sign-ups per hour are
+          used up. Sent whatever the account's state: also unconfirmed accounts and accounts that already
+          have the newsletter on; a pending sign-up with the same address does not change that.
+        timing: immediate
+        specs:
+          sent: spec/requests/newsletter_sign_up_account_email_spec.rb
+          not_sent: spec/requests/newsletter_sign_up_account_email_spec.rb
+  "NewsletterSubscriptionMailer#confirm":
+    block: newsletter
+    summary: Someone who signs up for the newsletter without an account gets a link to confirm the address.
+    status: active
+    sites:
+      - file: app/controllers/unregistered_newsletter_subscribers_controller.rb
+        trigger: >-
+          The public newsletter sign-up form is sent with an address that belongs to no account. Expired
+          pending sign-ups of that address are deleted first; a new sign-up is stored, a pending one gets the
+          link again.
+        recipient: The address entered in the form.
+        condition: >-
+          Not for an address that is already confirmed, not for an invalid address, not when the hidden bot
+          field is filled in, the form came too fast, or the 5 sign-ups per hour are used up.
+        timing: immediate
+        specs:
+          sent: spec/requests/newsletter_sign_up_spec.rb
+          not_sent: spec/requests/newsletter_sign_up_spec.rb
+
+  # ---- exports_and_other ----
+  # Mails of Mailer pass an after_action that drops the delivery when the address is blank or contains
+  # "@example.com"; this applies to csv_download_ready and file_ready.
+  # rake municipal_plans:apply_due_archiving archives plans whose archive date has come (only with the setting
+  # municipal_plans.auto_archive on) and sends no email.
+  "AccessibilityReportMailer#confirmation":
+    block: exports_and_other
+    summary: Someone who reports an accessibility barrier gets a confirmation.
+    status: active
+    sites:
+      - file: app/controllers/custom/accessibility_reports_controller.rb
+        trigger: The public form "report a barrier" is sent and the report is valid (it needs a description).
+        recipient: The address the reporter entered, in the language of the page.
+        condition: >-
+          Only when an address was entered and it is a valid address. Not when the hidden bot field is filled
+          in. The form only works while the page "accessibility_report" is published, or for an administrator.
+        timing: immediate
+        specs:
+          sent: spec/requests/accessibility_report_emails_spec.rb
+          not_sent: spec/requests/accessibility_report_emails_spec.rb
+  "AccessibilityReportMailer#report_submitted":
+    block: exports_and_other
+    summary: The platform team learns about a reported accessibility barrier.
+    status: active
+    sites:
+      - file: app/controllers/custom/accessibility_reports_controller.rb
+        trigger: The public form "report a barrier" is sent and the report is valid (it needs a description).
+        recipient: >-
+          The address in the setting accessibility_report.recipient_email, or every administrator when it is
+          empty. A fixed address of the software vendor and the configured bcc address get a blind copy of
+          every report; replies go to the reporter.
+        condition: >-
+          Not when the hidden bot field is filled in or the address entered is not valid. The form only works
+          while the page "accessibility_report" is published, or for an administrator.
+        timing: immediate
+        specs:
+          sent: spec/requests/accessibility_report_emails_spec.rb
+          not_sent: spec/requests/accessibility_report_emails_spec.rb
+  "Mailer#csv_download_ready":
+    block: exports_and_other
+    summary: Whoever asked for the user export gets a download link once the file is ready.
+    status: active
+    sites:
+      - file: app/jobs/csv_jobs/users_job.rb
+        unit: CsvJobs::UsersJob
+        callers:
+          app/controllers/adm/users_controller.rb: spec/requests/adm/users_export_email_spec.rb
+          # the old backend /admin; /adm offers the same user export
+          app/controllers/custom/admin/users_controller.rb: legacy
+        trigger: >-
+          Someone asks for the CSV export of the user list; a background job writes the file and then sends
+          the link to the download page in /adm.
+        recipient: The person who asked for the export, and nobody else.
+        condition: Only administrators may ask for the export; anyone else is turned away and nothing is written.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/users_export_email_spec.rb
+          not_sent: spec/requests/adm/users_export_email_spec.rb
+  "Mailer#file_ready":
+    block: exports_and_other
+    summary: Whoever asked for a comment or poll answer export gets the CSV file attached.
+    status: active
+    sites:
+      - file: app/jobs/csv_jobs/comments_job.rb
+        unit: CsvJobs::CommentsJob
+        callers:
+          # /adm has no such export; its comment lists of a phase download directly
+          app/controllers/custom/admin/comments_controller.rb: spec/requests/comment_exports_email_spec.rb
+          app/controllers/custom/admin/proposals_controller.rb: spec/requests/comment_exports_email_spec.rb
+          app/controllers/custom/projekt_management/comments_controller.rb: spec/requests/comment_exports_email_spec.rb
+        trigger: >-
+          Someone asks for the CSV export of comments: all comments or the comments on proposals in /admin,
+          or the comments a projekt manager may moderate in /projekt_management (at most 20,000). A background
+          job writes the file to tmp/ and mails it as an attachment; the file stays in tmp/.
+        recipient: The person who asked for the export.
+        condition: >-
+          Only administrators in /admin and projekt managers in /projekt_management; anyone else is turned
+          away and nothing is written. A projekt manager with nothing to moderate still gets a mail with an
+          empty file.
+        timing: immediate
+        specs:
+          sent: spec/requests/comment_exports_email_spec.rb
+          not_sent: spec/requests/comment_exports_email_spec.rb
+      - file: app/jobs/csv_jobs/poll_question_answers_streets_exporter_job.rb
+        unit: CsvJobs::PollQuestionAnswersStreetsExporterJob
+        callers:
+          app/controllers/custom/polls/questions_controller.rb: spec/requests/poll_question_streets_export_email_spec.rb
+        trigger: >-
+          Someone asks for the CSV export of a poll question's answers by street. A background job writes the
+          file to tmp/ and mails it as an attachment; the browser only gets an empty answer.
+        recipient: The person who asked for the export.
+        condition: >-
+          Only administrators and projekt managers with "manage" on the poll's projekt; anyone else is turned
+          away and nothing is written.
+        timing: immediate
+        specs:
+          sent: spec/requests/poll_question_streets_export_email_spec.rb
+          not_sent: spec/requests/poll_question_streets_export_email_spec.rb
+  "MunicipalPlanMailer#notice_submitted":
+    block: exports_and_other
+    summary: The officers in charge of a municipal plan learn about a notice a citizen sent on it.
+    status: active
+    sites:
+      - file: app/services/municipal_plans/notice_notification_service.rb
+        unit: MunicipalPlans::NoticeNotificationService
+        callers:
+          app/controllers/municipal_plan_notices_controller.rb: spec/requests/municipal_plan_notice_emails_spec.rb
+        trigger: A citizen sends a valid notice (address and text required) on a published municipal plan.
+        recipient: >-
+          The officer the plan is assigned to, or every member when it is assigned to an officer group, plus
+          the system mailbox of the plan when one is set; each address once. Not the citizen.
+        condition: >-
+          Only while the municipal plans module is on and the plan is published. Not when the notice is
+          refused or the hidden bot field is filled in. No check of the officers' accounts.
+        timing: immediate
+        specs:
+          sent: spec/requests/municipal_plan_notice_emails_spec.rb
+          not_sent: spec/requests/municipal_plan_notice_emails_spec.rb
+  "MunicipalPlanMailer#submitted_for_release":
+    block: exports_and_other
+    summary: Those who may release a municipal plan learn that a plan was submitted for release.
+    status: active
+    sites:
+      - file: app/services/municipal_plans/submission_notification_service.rb
+        unit: MunicipalPlans::SubmissionNotificationService
+        callers:
+          app/controllers/adm/municipal_plans/municipal_plans_controller.rb: spec/requests/adm/municipal_plan_submission_emails_spec.rb
+        trigger: >-
+          Someone presses "submit for release" on a municipal plan in /adm. Every press mails again; releasing
+          a plan sends nothing.
+        recipient: >-
+          Every administrator and every officer with "manage all", each once and only with an address. The
+          person who submits is included when they are one of them; the plain officer who submits is not.
+        condition: >-
+          Only the officer the plan is assigned to or someone who manages plans may submit. Not when the plan
+          is incomplete, or is a working copy without changes.
+        timing: immediate
+        specs:
+          sent: spec/requests/adm/municipal_plan_submission_emails_spec.rb
+          not_sent: spec/requests/adm/municipal_plan_submission_emails_spec.rb
+  "OfferMailer#provider_reminder":
+    block: exports_and_other
+    summary: The accounts of an offer provider are reminded to check their offers.
+    status: active
+    sites:
+      - file: app/models/offer/provider.rb
+        trigger: >-
+          The daily job rake offers:send_reminders. It reminds each provider once per period of the setting
+          offers.reminder_interval (monthly, quarterly, half-yearly or yearly; "off" by default sends
+          nothing), on the first run after the period has started.
+        recipient: The confirmed accounts of the provider that are not erased.
+        condition: >-
+          Only providers with at least one offer whose last reminder (or creation, if never reminded) lies
+          before the start of the current period. A provider without a confirmed account is not marked as
+          reminded and is tried again every day; addresses without an account are never mailed. The offers
+          module switch is not checked.
+        timing: scheduled
+        schedule: ["rake offers:send_reminders"]
+        specs:
+          sent: spec/lib/tasks/offers_send_reminders_spec.rb
+          not_sent: spec/lib/tasks/offers_send_reminders_spec.rb
+
+  # ---- legacy ----
+  # Mails of the original platform whose modules are no longer offered. Five of them can still go out today
+  # through pages citizens or staff reach, so they are marked active and still need specs.
+  "Dashboard::Mailer#forward":
+    block: legacy
+    summary: The author of a proposal mails the proposal to their own address from the proposal dashboard.
+    # active: the proposal page shows its author a dashboard button (views/custom/proposals/_show_content.html.erb
+    # 146-156), the dashboard leads to the campaign page (views/custom/dashboard/campaign.html.erb 25-28) with a
+    # "send to <own address>" link that posts to this action (config/routes/proposal.rb 17).
+    status: active
+    sites:
+      - file: app/controllers/dashboard/mailing_controller.rb
+        trigger: >-
+          The author of a proposal presses "send to my address" on the campaign page of the proposal dashboard.
+          Every press sends again, there is no limit.
+        recipient: The author of the proposal, at the address of their account.
+        condition: >-
+          Only the author can trigger it (ability manage_mailing); other citizens and administrators who are not
+          the author are sent to the start page, visitors who are not logged in to the login page. Not
+          suppressed by the setting "dashboard notification emails", which leaves this mail out; there is no
+          address guard in this mailer.
+        timing: immediate
+        specs:
+          sent: spec/requests/proposal_dashboard_mailing_emails_spec.rb
+          not_sent: spec/requests/proposal_dashboard_mailing_emails_spec.rb
+  "Dashboard::Mailer#new_actions_notification_on_create":
+    block: legacy
+    summary: The author of a new proposal would learn about dashboard actions newly available to them.
+    # unreachable: the only caller is the callback send_new_actions_notification_on_create, and its registration
+    # is commented out (app/models/proposal.rb 63 "# after_create :send_new_actions_notification_on_create").
+    # No other code in app/, lib/ or config/ calls the method.
+    status: unreachable
+    sites:
+      - file: app/models/proposal.rb
+        trigger: Would be sent when a proposal is created; the callback is switched off in the code.
+        recipient: The author of the proposal.
+        condition: >-
+          Never sent today. If the callback were switched on: only with an active dashboard action newly
+          reached since yesterday, and only with the setting "dashboard notification emails" switched on.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "Dashboard::Mailer#new_actions_notification_on_published":
+    block: legacy
+    summary: The author of a proposal learns, on publishing it, which dashboard actions are now available.
+    # legacy: the code runs on every publish (app/models/custom/proposal.rb 208-212), but the mail needs an active
+    # Dashboard::Action, which can only be created in the old /admin dashboard section (config/routes/admin.rb
+    # 536-539; no seeds create one), and the setting feature.dashboard.notification_emails, default off
+    # (app/models/custom/setting.rb 328), checked in Dashboard::Mailer#check_deliverability (mailer.rb 3, 49-51).
+    status: legacy
+    sites:
+      - file: app/models/proposal.rb
+        trigger: >-
+          A citizen publishes a proposal (form, dashboard publish button, publish service of the similarity
+          check and AI flow, public API).
+        recipient: The author of the proposal.
+        condition: >-
+          Only if an active dashboard action for published proposals with day offset 0 exists whose required
+          supports the proposal already has, and only with the setting "dashboard notification emails"
+          switched on (default off, in the old /admin feature settings and the settings API).
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "Dashboard::Mailer#new_actions_notification_rake_created":
+    block: legacy
+    summary: The author of an unpublished proposal would learn about dashboard actions newly available to them.
+    # legacy: sent only by the rake task dashboards:send_notifications, whose cron entry is commented out
+    # (config/schedule.rb 72-75 "Temporally not send dashboard's notifications"). Also needs an active
+    # Dashboard::Action (old /admin only) and feature.dashboard.notification_emails (default off).
+    status: legacy
+    sites:
+      - file: lib/tasks/dashboards.rake
+        trigger: Somebody with server access runs the rake task dashboards:send_notifications by hand.
+        recipient: The author of each proposal that is not archived and not yet published.
+        condition: >-
+          Only for proposals with a dashboard action newly reached since yesterday, and only with the setting
+          "dashboard notification emails" switched on (default off).
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "Dashboard::Mailer#new_actions_notification_rake_published":
+    block: legacy
+    summary: The author of a published proposal would learn about dashboard actions newly available to them.
+    # legacy: same task as rake_created, not scheduled (config/schedule.rb 72-75 commented out), needs an active
+    # Dashboard::Action and feature.dashboard.notification_emails (default off).
+    status: legacy
+    sites:
+      - file: lib/tasks/dashboards.rake
+        trigger: Somebody with server access runs the rake task dashboards:send_notifications by hand.
+        recipient: The author of each published proposal that is not archived.
+        condition: >-
+          Only for proposals with a dashboard action newly reached since yesterday, and only with the setting
+          "dashboard notification emails" switched on (default off).
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "Mailer#direct_message_for_receiver":
+    block: legacy
+    summary: A user learns that another user sent them a private message.
+    # active: the user profile (views/custom/users/show_new.html.erb 9-21) shows a "send private message"
+    # button, routed in config/routes/user.rb 2, handled by direct_messages_controller.rb 9-25 (no override).
+    status: active
+    sites:
+      - file: app/controllers/direct_messages_controller.rb
+        trigger: >-
+          A logged-in user sends a private message from another user's profile page. Every message sends again.
+        recipient: >-
+          The user whose profile it is, if they have "receive private messages" switched on, or regardless of
+          that switch if the sender is an administrator, Anliegen manager or Anliegen officer (moderators are
+          not exempt). The switch is off for every account created while the setting "GDPR conformity" is on
+          (default on); only accounts created with it off start with the switch on.
+        condition: >-
+          Refused (page shown again with status 403, nothing saved) when the receiver does not accept messages
+          from this sender. A sender with their own switch off is sent to the start page unless they are one
+          of the staff above. The message needs a title and a text, and the sender may send at most
+          "direct message max per day" messages a day (default 3, applies to staff too, 0 means no limit).
+          The mail is queued but not delivered when the address is blank or contains @example.com.
+        timing: immediate
+        specs:
+          sent: spec/requests/direct_message_emails_spec.rb
+          not_sent: spec/requests/direct_message_emails_spec.rb
+  "Mailer#direct_message_for_sender":
+    block: legacy
+    summary: The sender of a private message gets a copy of it.
+    # active: same action as direct_message_for_receiver, sent right after it.
+    status: active
+    sites:
+      - file: app/controllers/direct_messages_controller.rb
+        trigger: >-
+          A logged-in user sends a private message from another user's profile page. Every message sends again.
+        recipient: The sender of the message, at the address of their account.
+        condition: >-
+          Same as the receiver mail: the receiver must accept messages from this sender, the sender must have
+          "receive private messages" on (administrators, Anliegen managers and officers exempt), the message
+          needs a title and a text and must stay within the daily limit (default 3). Queued but not delivered
+          when the sender's address is blank or contains @example.com.
+        timing: immediate
+        specs:
+          sent: spec/requests/direct_message_emails_spec.rb
+          not_sent: spec/requests/direct_message_emails_spec.rb
+  "Mailer#proposal_notification_digest":
+    block: legacy
+    summary: A user would get one digest of the proposal notifications they have not been mailed yet.
+    status: legacy
+    sites:
+      - file: lib/email_digest.rb
+        unit: EmailDigest
+        callers:
+          # Notification.send_pending is called only by Admin::SystemEmailsController#send_pending
+          # (admin/system_emails_controller.rb 58-63, route config/routes/admin.rb 453-458). Its menu link is
+          # commented out (components/admin/menu_component.rb 218) and the index redirects to the admin root,
+          # so no page shows the button; no rake task or cron entry calls it.
+          app/models/notification.rb: legacy
+        trigger: >-
+          An administrator sends a hand-made request to the old /admin system emails "send pending" action;
+          no page offers it.
+        recipient: >-
+          Every user with "email digest" switched on (default on) who has proposal notifications not yet
+          mailed, in batches of 10000 users, 20 minutes apart.
+        condition: >-
+          Only users with a valid address and at least one un-mailed proposal notification; the
+          notifications are marked as mailed afterwards. Blank and @example.com addresses are suppressed.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "Mailer#user_invite":
+    block: legacy
+    summary: Somebody would be invited by email to register on the platform.
+    # legacy: only the old /management backend sends it (config/routes/management.rb 8). Its entry link lives
+    # only in shared/_admin_login_items, rendered by the old /admin header; the current header
+    # (views/custom/layouts/_header.html.erb) has no link to it, and /adm has no invite action.
+    status: legacy
+    sites:
+      - file: app/controllers/management/user_invites_controller.rb
+        trigger: An administrator or manager enters a comma-separated list of addresses in the old /management backend.
+        recipient: Each address typed in, whether or not it belongs to a user.
+        condition: Addresses that are blank or contain @example.com are suppressed.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "NotificationServiceMailer#new_debate":
+    block: legacy
+    summary: Staff learn that a citizen started a debate.
+    status: legacy
+    sites:
+      - file: app/services/notification_services/new_debate_notifier.rb
+        unit: NotificationServices::NewDebateNotifier
+        callers:
+          # The debate phase is deprecated (DEPRECATED_PHASE_TYPES, app/models/custom/projekt_phase.rb 31-33),
+          # hidden in /adm (policies/adm/projekts/projekt_phase_policy.rb 30) and the new-debate form redirects
+          # unless a selectable debate phase exists (custom/debates_controller.rb 82-91). The create action
+          # itself does not check the phase, so a hand-made request could still send it.
+          app/controllers/custom/debates_controller.rb: legacy
+        trigger: A citizen creates a debate (only possible with a hand-made request today).
+        recipient: >-
+          Administrators and moderators with "email on new debate" switched on (default off), and the projekt
+          managers of the debate's projekt who may get notifications, with the same switch.
+        condition: Never the author, only users with a confirmed account, each user once.
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+  "NotificationServiceMailer#new_proposal_notification":
+    block: legacy
+    summary: Followers of a proposal get the message its author sent them.
+    # active: the author reaches the form from the proposal dashboard (views/custom/dashboard/messages.html.erb
+    # 34-39, route config/routes/custom.rb 73) when the phase setting "proposal notifications tab" is switched on
+    # in /adm (adm/projekts/phases/user_functions/_proposal_phase.html.erb 8).
+    status: active
+    sites:
+      - file: app/services/notification_services/new_proposal_notification_notifier.rb
+        unit: NotificationServices::NewProposalNotificationNotifier
+        callers:
+          app/controllers/proposal_notifications_controller.rb: spec/requests/proposal_notification_emails_spec.rb
+        trigger: >-
+          The author of a proposal sends a message to its followers from the proposal dashboard. Every saved
+          message sends to all followers.
+        recipient: >-
+          Every follower of the proposal, through the delayed job queue in batches (default 300 per batch,
+          10 minutes apart). The user switch "email on proposal notification" is not checked.
+        condition: >-
+          Never the author, only users with a confirmed account and an address (no guests). Only the author
+          of the proposal can send (others, administrators included, are sent to the start page). The message
+          needs a title and a text, and only one message per proposal within the minimum interval (default
+          3 days). The button only shows with the phase setting "proposal notifications tab" switched on,
+          but the action does not check it.
+        timing: immediate
+        specs:
+          sent: spec/requests/proposal_notification_emails_spec.rb
+          not_sent: spec/requests/proposal_notification_emails_spec.rb
+  "NotificationServiceMailer#new_topic":
+    block: legacy
+    summary: Staff learn that somebody opened a new topic in the community of a proposal or budget proposal.
+    # active: the community button is offered per phase in /adm (_proposal_phase.html.erb 7,
+    # _budget_phase.html.erb 4), feature.community defaults to on (app/models/custom/setting.rb 232).
+    status: active
+    sites:
+      - file: app/services/notification_services/new_topic_notifier.rb
+        unit: NotificationServices::NewTopicNotifier
+        callers:
+          app/controllers/topics_controller.rb: spec/requests/community_topic_emails_spec.rb
+        trigger: >-
+          A logged-in user creates a topic in the community of a proposal or budget proposal. Every topic
+          sends again; also when the setting "community" is switched off, which only hides the community page.
+        recipient: >-
+          Administrators with "email on new topic" switched on (default off), and for a proposal community the
+          projekt managers assigned to the proposal's projekt with the permission to get notifications, with
+          the same switch. No projekt managers for a budget proposal community, none through "manage all
+          projekts" alone, no moderators.
+        condition: >-
+          Only staff with the switch on, each user once. Not suppressed for the author of the topic nor for
+          users without a confirmed account. Nothing is sent when the topic is not saved (no title, not logged
+          in).
+        timing: immediate
+        specs:
+          sent: spec/requests/community_topic_emails_spec.rb
+          not_sent: spec/requests/community_topic_emails_spec.rb
+
+dynamic_sites:
+  app/services/notification_services/new_comment_notifier.rb:
+    mailer: NotificationServiceMailer
+    actions: [new_comment, new_contribution_comment]
+
+bulk_sites:
+  lib/tasks/test_custom_emails.rake:
+    trigger: >-
+      Somebody with shell access to the server runs the rake task email_templates:test_all by hand and presses
+      ENTER after each mail. It is not scheduled. Each mail is sent twice: once with the default text and once
+      with a "[TEST CUSTOM]" email template that the task writes (and restores only if the second send works).
+    recipient: >-
+      The first user in the database for the user-based mails, and the real people behind the first records
+      otherwise: the author of the first proposal, of the last budget proposal, of the first comment, of the
+      parent of the first reply, the receiver of the first private message and the invitee of the first
+      pending role assignment.
+    condition: >-
+      A mail is skipped only when the record it needs does not exist. Production and staging deliver through
+      SMTP (letter_opener only in development), so on a live server the mails reach real people. The mailers'
+      own guards still apply (Mailer suppresses blank and @example.com addresses).
+    timing: immediate
+    mails:
+      - "Mailer#already_confirmed"
+      - "Mailer#budget_investment_created"
+      - "Mailer#budget_investment_feasible"
+      - "Mailer#budget_investment_feasible_with_changes"
+      - "Mailer#budget_investment_not_preselected"
+      - "Mailer#budget_investment_preselected"
+      - "Mailer#budget_investment_selected"
+      - "Mailer#budget_investment_unfeasible"
+      - "Mailer#budget_investment_unselected"
+      - "Mailer#comment"
+      - "Mailer#csv_download_ready"
+      - "Mailer#direct_message_for_receiver"
+      - "Mailer#existing_stamp_notify_existing_user"
+      - "Mailer#existing_stamp_notify_new_user"
+      - "Mailer#individual_group_value_users_added"
+      - "Mailer#manual_verification_confirmation"
+      - "Mailer#newsletter_subscription_for_existing_user"
+      - "Mailer#pending_role_invite"
+      - "Mailer#proposal_created"
+      - "Mailer#reply"
+      - "Mailer#resource_hidden"
+      - "Mailer#user_invite"
+      - "Mailer#user_verification_failed"
+      - "NotificationServiceMailer#new_budget_investment"
+      - "NotificationServiceMailer#new_comment"
+      - "NotificationServiceMailer#new_contribution_comment"
+      - "NotificationServiceMailer#new_poll"
+      - "NotificationServiceMailer#new_projekt_event"
+      - "NotificationServiceMailer#new_projekt_livestream"
+      - "NotificationServiceMailer#new_projekt_milestone"
+      - "NotificationServiceMailer#new_projekt_notification"
+      - "NotificationServiceMailer#new_proposal"
+      - "NotificationServiceMailer#projekt_arguments"
+      - "NotificationServiceMailer#projekt_questions"
+      - "NotificationServiceMailer#user_reverification_failed"
+      - "NotificationServiceMailer#user_reverification_succeeded"
+
+devise:
+  settings:
+    mailer: DeviseMailer
+    modules: [confirmable, database_authenticatable, omniauthable, password_expirable, recoverable, registerable, rememberable, secure_validatable, timeoutable, trackable, validatable]
+    reconfirmable: true
+    send_email_changed_notification: false
+    send_password_change_notification: false
+  call_sites:
+    app/controllers/custom/users/registrations_controller.rb:
+      calls: [resend_confirmation_instructions]
+      note: >-
+        resend_confirmation_instructions sends DeviseMailer#confirmation_instructions again when
+        somebody signs up with the address of an account that is still unconfirmed; no new account is
+        created.
+    app/controllers/management/account_controller.rb:
+      calls: [send_reset_password_instructions]
+      note: >-
+        send_reset_password_instructions sends DeviseMailer#reset_password_instructions when a staff
+        member at the management desk presses "reset password" for the verified citizen they are
+        serving.
+    app/controllers/users/confirmations_controller.rb:
+      calls: [send_confirmation_instructions]
+      note: >-
+        send_confirmation_instructions sends DeviseMailer#confirmation_instructions to an unconfirmed
+        account, or to the pending new address of a confirmed one, when somebody asks for the
+        confirmation link again.
+    app/controllers/users/passwords_controller.rb:
+      calls: [send_confirmation_instructions, send_reset_password_instructions]
+      note: >-
+        The forgotten password form calls send_confirmation_instructions
+        (DeviseMailer#confirmation_instructions) when the address, compared as typed, belongs to an
+        unconfirmed account, and send_reset_password_instructions
+        (DeviseMailer#reset_password_instructions) otherwise.
+    app/controllers/users/registrations_controller.rb:
+      calls: [send_oauth_confirmation_instructions]
+      note: >-
+        send_oauth_confirmation_instructions runs when a sign-up through a login service is finished; it
+        sends DeviseMailer#confirmation_instructions when the address differs from the one the service
+        gave or the account is not confirmed (and then marks it unconfirmed).
+    app/models/user.rb:
+      calls: [devise_mailer, send_confirmation_instructions, send_devise_notification, send_oauth_confirmation_instructions]
+      note: >-
+        send_devise_notification queues every Devise mail through devise_mailer with deliver_later
+        instead of Devise's deliver_now; send_oauth_confirmation_instructions calls
+        send_confirmation_instructions (DeviseMailer#confirmation_instructions) for the login service
+        case described above.
+
+references:
+  app/components/adm/deficiency_reports/menu_component.rb: >-
+    Builds an unsaved email template record (DeficiencyReportMailer#notify_officer) only to check the
+    permission for the email templates menu entry.
+  app/controllers/custom/application_controller.rb: >-
+    Reads the constant OnBehalfOfAccountMailer::PREVIEW_PURPOSE to verify a preview token in the URL.
+  app/helpers/mailer_footer_helper.rb: >-
+    Lists mailer classes and actions (DeviseMailer, Mailer#newsletter) that get no custom footer, while
+    rendering mails that are already being sent.
+  app/models/custom/projekt_phase/argument_phase.rb: >-
+    Names NotificationServiceMailer#projekt_arguments as the email template editable for this phase type.
+  app/models/custom/projekt_phase/budget_phase.rb: >-
+    Names the budget proposal mails (Mailer and NotificationServiceMailer) as the email templates editable
+    for this phase type, grouped for the template page.
+  app/models/custom/projekt_phase/comment_phase.rb: >-
+    Names NotificationServiceMailer#new_comment as the email template editable for this phase type.
+  app/models/custom/projekt_phase/event_phase.rb: >-
+    Names NotificationServiceMailer#new_projekt_event as the email template editable for this phase type.
+  app/models/custom/projekt_phase/formular_phase.rb: >-
+    Names Mailer#formular_answer_created as the email template editable for this phase type.
+  app/models/custom/projekt_phase/livestream_phase.rb: >-
+    Names NotificationServiceMailer#new_projekt_livestream as the email template editable for this phase type.
+  app/models/custom/projekt_phase/milestone_phase.rb: >-
+    Names NotificationServiceMailer#new_projekt_milestone as the email template editable for this phase type.
+  app/models/custom/projekt_phase/projekt_notification_phase.rb: >-
+    Names NotificationServiceMailer#new_projekt_notification as the email template editable for this phase
+    type.
+  app/models/custom/projekt_phase/proposal_phase.rb: >-
+    Names Mailer#proposal_created and NotificationServiceMailer#new_proposal as the email templates editable
+    for this phase type.
+  app/models/custom/projekt_phase/question_phase.rb: >-
+    Names NotificationServiceMailer#projekt_questions as the email template editable for this phase type.
+  app/models/custom/projekt_phase/voting_phase.rb: >-
+    Names NotificationServiceMailer#new_poll as the email template editable for this phase type.
+  app/models/site_customization/email_template.rb: >-
+    Registry of customizable email templates (mailer class, action, variables) used to store and look up
+    edited subjects and bodies; it sends nothing.
+  app/views/layouts/_mailer_footer.html.erb: >-
+    Checks whether the mail being rendered comes from NotificationServiceMailer to choose the unsubscribe
+    block in the footer.
+  app/views/mailer/newsletter.html.erb: >-
+    Checks whether the mail being rendered comes from NotificationServiceMailer to choose the unsubscribe
+    link of the newsletter template.
+  config/initializers/devise.rb: >-
+    Configures Devise to use DeviseMailer with ApplicationMailer as parent and the mailer layout; the Devise
+    mails themselves are listed in the devise section.
+
+indirect_delivery_calls:
+  app/controllers/adm/projekts/formular_follow_up_letters_controller.rb:
+    sends_email: true
+    note: >-
+      "@letter.delay.deliver" (line 45) runs FormularFollowUpLetter#deliver
+      (app/models/custom/formular_follow_up_letter.rb 14-26), which queues Mailer#formular_follow_up_letter for
+      every recipient with an address, in batches 20 minutes apart. Triggered by a staff member pressing
+      "send emails" on a follow-up letter of a form phase in /adm.
+  app/controllers/admin/admin_notifications_controller.rb:
+    sends_email: false
+    note: >-
+      AdminNotification#deliver (app/models/admin_notification.rb 31-34) only creates in-app notifications
+      (Notification.add) for the chosen user segment; no mail. Old /admin backend.
+  app/controllers/concerns/custom/formular_follow_up_letters_admin_actions.rb:
+    sends_email: true
+    note: >-
+      "@formular_follow_up_letter.delay.deliver" (line 51) runs FormularFollowUpLetter#deliver, which queues
+      Mailer#formular_follow_up_letter per recipient as above. Included only by the old /admin and
+      /projekt_management follow-up letter controllers; /adm has the same action.
+  app/controllers/custom/deficiency_reports_controller.rb:
+    sends_email: true
+    note: >-
+      NotificationServices::NewCommentsDeficiencyReportsNotification.deliver (lines 164-166) sends
+      NotificationServiceMailer#new_comments_for_deficiency_report at once (deliver_now) to the default
+      address of the responsible officer group and, if the Anliegen mails officers individually, to each
+      responsible officer. Triggered when an administrator switches on "notify officer about new comments" on
+      the public Anliegen page and the Anliegen has a comment from the last five minutes before its newest.
+  app/lib/ai/tools/whatsapp_ai_assistant/show_help.rb:
+    sends_email: false
+    note: Whatsapp::HelpMessage.deliver sends the help menu as a WhatsApp message (Whatsapp::Send); no mail.
+  app/models/custom/phone_sign_in_code.rb:
+    sends_email: false
+    note: Sms::Gateway.deliver sends the sign-in code as an SMS; no mail.
+  app/models/notification.rb:
+    sends_email: true
+    note: >-
+      EmailDigest#deliver in Notification.send_pending queues Mailer#proposal_notification_digest per user;
+      reachable only through the hidden old /admin system emails action (see the legacy block).
+  app/services/whatsapp/inbound/process_message_service.rb:
+    sends_email: false
+    note: Whatsapp::HelpMessage.deliver sends the help menu as a WhatsApp message; no mail.
+  lib/sms/gateway.rb:
+    sends_email: false
+    note: >-
+      Delivers SMS through the configured adapter (Esendex HTTP API, or the log adapter in development and
+      test); no mail.
+
+raw_transports: {}
+
+scheduled_jobs:
+  "command date > ~/cron-test.txt":
+    sends_email: false
+    note: Every minute writes the date to a file to show cron runs. Cron output mail is off (MAILTO "").
+  "rake ai_models:refresh":
+    sends_email: false
+    note: Every 5 hours, staggered; refreshes the AI model catalogue.
+  "rake api_request_logs:cleanup":
+    sends_email: false
+    note: Daily 4:30; deletes API request logs older than 7 months.
+  "rake budgets:process_preselected_investments":
+    sends_email: true
+    mails:
+      - "Mailer#budget_investment_preselected"
+      - "Mailer#budget_investment_not_preselected"
+    note: >-
+      Daily 1:00. For each budget still cached in phase "selecting" whose current phase is "valuating" and
+      that has a maximum of preselected proposals of 1 or more (set in /adm), marks the top feasible proposals
+      by votes and mails every feasible proposal's author preselected or not preselected
+      (app/models/budget.rb 71-79, 273-290).
+  "rake budgets:send_deferred_selection_emails":
+    sends_email: true
+    mails:
+      - "Mailer#budget_investment_selected"
+      - "Mailer#budget_investment_unselected"
+    note: >-
+      Daily 1:00. Sends the selection mails that were held back until the budget's price phase made the
+      selection public (app/models/custom/budget.rb 26-33, custom/budget/investment.rb 127-137).
+  "rake budgets:update_cached_current_phase":
+    sends_email: false
+    note: Daily 2:00; writes the current phase kind into the budget's phase column with update_column.
+  "rake deficiency_reports:archive_closed":
+    sends_email: false
+    note: Daily 3:30; archives Anliegen closed for over 7 days with update_all, no callbacks.
+  "rake deficiency_reports:management_reports":
+    sends_email: true
+    mails:
+      - "DeficiencyReportMailer#management_report"
+    note: >-
+      Hourly. For each active (not paused) report profile due this hour, creates a management report and
+      queues GenerateManagementReportJob, which generates it and mails it to the profile's recipient users
+      and extra addresses (app/services/deficiency_reports/management_reports/deliver.rb).
+  "rake files:remove_expired_exports":
+    sends_email: false
+    note: Hourly; deletes export files in tmp/ that are more than a day old.
+  "rake files:remove_old_cached_attachments":
+    sends_email: false
+    note: Daily 1:00; purges unattached files older than a day.
+  "rake machine_translation:chrome_cleanup":
+    sends_email: false
+    note: Daily 4:45; deletes stale stored UI translations.
+  "rake machine_translation:setting_cleanup":
+    sends_email: false
+    note: Daily 4:45; deletes stored setting translations whose source changed.
+  "rake maintenance:reverify_users":
+    sends_email: true
+    mails:
+      - "NotificationServiceMailer#user_reverification_failed"
+      - "NotificationServiceMailer#user_reverification_succeeded"
+    note: >-
+      Daily 3:00, only with the Melderegister feature on (default off). Queues User#reverify! 5 minutes later
+      for active verified users verified over 6 months ago with reverify set; a user who loses verification
+      gets the failed mail (app/models/custom/user.rb 389-401). The succeeded mail needs a user who was not
+      verified when the job runs, which this selection only contains if their state changed in the 5 minutes.
+  "rake municipal_plans:apply_due_archiving":
+    sends_email: false
+    note: Daily 3:30, only with auto archiving on; sets due Vorhaben to archived. No mail callbacks.
+  "rake newsletter_subscribers:remove_expired":
+    sends_email: false
+    note: Daily 3:30; deletes unconfirmed newsletter sign-ups past their deadline.
+  "rake offers:send_reminders":
+    sends_email: true
+    mails:
+      - "OfferMailer#provider_reminder"
+    note: >-
+      Daily 8:00. Only with the reminder interval set (default "off"); mails the active confirmed users of
+      each offer provider with offers not reminded in the current period (app/models/offer/provider.rb 24-51).
+  "rake projekt_phase_stats:refresh":
+    sends_email: false
+    note: Hourly; recalculates statistics of proposal, budget and comment phases.
+  "rake projekt_phases:check_currentness_change":
+    sends_email: false
+    note: Daily 2:30; touches phases and projekts that start today or ended yesterday to expire caches.
+  "rake reminders:not_assigned_deficiency_reports":
+    sends_email: true
+    mails:
+      - "NotificationServiceMailer#not_assigned_deficiency_reports"
+    note: >-
+      Daily 6:00. If Anliegen have been unassigned for exactly 14 days, mails administrators with "email on
+      new Anliegen" switched on and all Anliegen managers.
+  "rake reminders:overdue_deficiency_reports":
+    sends_email: true
+    mails:
+      - "NotificationServiceMailer#overdue_deficiency_reports"
+      - "NotificationServiceMailer#overdue_deficiency_reports_overview"
+    note: >-
+      Daily 6:00. Mails each responsible officer whose Anliegen cross their status reminder delay today, and
+      every day while anything is overdue mails the overview to officers who manage all Anliegen.
+  "rake similar_contributions:prune_abandoned_drafts":
+    sends_email: false
+    note: Daily 3:30; deletes abandoned check and AI drafts older than 24 hours.
+  "rake sitemap:refresh":
+    sends_email: false
+    note: Daily 5:00; regenerates the sitemap (sitemap_generator gem, config/sitemap.rb).
+  "rake stats:generate":
+    sends_email: false
+    note: Every 2 hours; generates budget and poll statistics.
+  "rake votes:reset_hot_score":
+    sends_email: false
+    note: Daily 3:00; recalculates hot scores with update_columns.
+  "runner AiUsageRecords::PushCurrentMonths.call":
+    sends_email: false
+    note: Every 6 hours, staggered; pushes AI usage records to the central DT API over HTTP.
+  "runner NotificationServices::NewCommentsDeficiencyReportsNotification.call":
+    sends_email: true
+    mails:
+      - "NotificationServiceMailer#new_comments_for_deficiency_report"
+    note: >-
+      Daily 14:00. For each Anliegen with "notify officer about new comments" on and a last notice within
+      6 days, mails new comments to the officer group's default address and, if set, each responsible
+      officer (deliver_now).
+  "runner ProjektImports::PurgeOldImportsJob.perform_later":
+    sends_email: false
+    note: Daily 3:00; marks stale projekt imports abandoned and deletes old ones.
+  "runner Whatsapp::NotifyPhaseDeadlineJob.perform_later":
+    sends_email: false
+    note: Daily 9:00; sends WhatsApp template messages about phase deadlines to subscribed accounts, no mail.
+  "runner Whatsapp::NotifyVotingPhaseJob.perform_later":
+    sends_email: false
+    note: Daily 16:15; sends WhatsApp template messages about votes opening and closing, no mail.
+  "runner Whatsapp::PurgeOldMessagesJob.perform_later":
+    sends_email: false
+    note: Daily 3:15; deletes old WhatsApp messages, webhook events and idle chat memory.

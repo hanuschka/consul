@@ -35,6 +35,9 @@ describe Projekt, "search" do
 
     expect(found?("Sommerkonzert")).to be true
     expect(found?("Stadtteilfest")).to be false
+
+    I18n.with_locale(:de) { projekt.page.update!(title: "Sommerfest") }
+    expect(found?("Sommerkonzert")).to be true
   end
 
   it "finds an AI-generated block once the generation completes" do

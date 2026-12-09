@@ -10,8 +10,10 @@ describe SearchableQuery do
   it "finds typos and word parts but needs every word" do
     create(:projekt, name: "Spielplatz am Stadtpark")
     create(:projekt, name: "Radweg an der Ach")
+    create(:projekt, name: "Partizipation im Quartier")
 
     expect(names("Spilplatz")).to eq ["Spielplatz am Stadtpark"]
+    expect(names("Park")).to eq ["Spielplatz am Stadtpark"]
     expect(names("Platz")).to eq ["Spielplatz am Stadtpark"]
     expect(names("Stadtp")).to eq ["Spielplatz am Stadtpark"]
     expect(names("Spilplatz Stadtpark")).to eq ["Spielplatz am Stadtpark"]

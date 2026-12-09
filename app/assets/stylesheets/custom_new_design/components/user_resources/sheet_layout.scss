@@ -2462,3 +2462,10 @@ body.custom-new-design main.user-resources-form.-sheet .dt-field.dt-field-video 
     }
   }
 }
+
+// Links in the consent sentence are underlined, not only coloured: colour alone does not
+// tell them from the text around them (WCAG 1.4.1, axe link-in-text-block).
+body.custom-new-design main.user-resources-form.-sheet .checkbox-label span.checkbox a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

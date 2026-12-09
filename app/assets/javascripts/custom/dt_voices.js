@@ -6,12 +6,16 @@
   // five lines is cut and gets "Weiterlesen", which opens and closes it in the card; the
   // whole text stays in the page. On a phone a switch shows one of the two sides at a time.
   // Without this script every text stands in full and the sides below each other.
+  // The buttons that open a cut text: of a voice, and of the description of a livestream
+  // (ProjektLivestreams::StageComponent), which is cut and opened the same way.
+  var MORE = ".js-dt-voice-more, .js-dt-read-more";
+
   App.DtVoices = {
     refresh: function() {
       $(".js-dt-voices").each(function() {
         App.DtVoices.prepareSwitch($(this));
       });
-      $(".js-dt-voice-more").each(function() {
+      $(MORE).each(function() {
         App.DtVoices.measure($(this));
       });
     },
@@ -71,7 +75,7 @@
     App.DtVoices.refresh();
   });
 
-  $(document).on("click", ".js-dt-voice-more", function() {
+  $(document).on("click", MORE, function() {
     App.DtVoices.toggle($(this));
   });
 

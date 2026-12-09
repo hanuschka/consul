@@ -378,7 +378,17 @@ de:
       projekt_livestreams:
         links_title: Livestreams
         no_livestreams: Keine Livestreams
+        empty: Hier gibt es noch keinen Livestream
+        all_streams: Alle Streams
+        now_showing: Wird gezeigt
+        untitled: Livestream
+        date_format: "%A, %-d. %B %Y, %H:%M Uhr"
+        read_more: Weiterlesen
+        read_less: Weniger zeigen
         video_platform_not_supported: "Videoplattform wird nicht unterstützt. Unterstützte Plattformen: YouTube, Vimeo"
+      newsfeed:
+        empty: Hier gibt es noch keine Neuigkeiten
+        label: Neuigkeiten
       selector:
         connected_resources:
           debate_description: Bitte ordnen Sie Ihre Diskussion einem der nachfolgenden Projekte oder Unterprojekte zu. Dies dient dazu, dass die Diskussionen in der Diskussionsübersicht besser auffindbar sind.

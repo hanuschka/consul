@@ -1,0 +1,20 @@
+<% if configured? %>
+  <div id="newsfeed-placeholder" class="dt-newsfeed js-dt-newsfeed" data-rss-id="<%= @rss_id %>" data-rss-type="<%= @rss_type %>">
+    <% if two_click? %>
+      <%# The field of an iframe before consent (App.IframeFilter.buildExplainer), built here
+          because there is no frame to wrap. %>
+      <div class="dt-newsfeed--consent iframe-explainer iframe-consent js-dt-newsfeed-consent">
+        <span class="iframe-consent-icon" aria-hidden="true"><span class="fas fa-globe"></span></span>
+        <p class="iframe-consent-title"><%= t("shared.two_click_iframes.title", host: HOST) %></p>
+        <p class="iframe-explainer-text"><%= t("shared.two_click_iframes.text", host: HOST) %> <%= privacy %></p>
+        <button type="button" class="button iframe-consent-button js-dt-newsfeed-load"><%= t("shared.two_click_iframes.consent_button") %></button>
+      </div>
+      <div class="dt-newsfeed--feed js-dt-newsfeed-feed" role="region" aria-label="<%= t("custom.projekts.newsfeed.label") %>" tabindex="-1" hidden></div>
+    <% else %>
+      <%= widget %>
+      <script src="<%= script_url %>" type="text/javascript" async></script>
+    <% end %>
+  </div>
+<% else %>
+  <%= render Resources::List::EmptyComponent.new(text: t("custom.projekts.newsfeed.empty"), icon: "rss") %>
+<% end %>

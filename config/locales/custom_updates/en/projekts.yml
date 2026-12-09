@@ -369,6 +369,16 @@ en:
         links_title: Livestreams
         current_livestream: Actual Livestream
         no_livestreams: No Livestreams
+        empty: There is no livestream yet
+        all_streams: All streams
+        now_showing: Now showing
+        untitled: Livestream
+        date_format: "%A, %-d %B %Y, %H:%M"
+        read_more: Read more
+        read_less: Show less
+      newsfeed:
+        empty: There is no news yet
+        label: News
 
       selector:
         connected_resources:

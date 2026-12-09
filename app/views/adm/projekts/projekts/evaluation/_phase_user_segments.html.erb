@@ -20,6 +20,7 @@
       <span class="phase-segments-card__title">
         <%= t("adm.projekts.projekts.evaluation.user_segments_title") %>
       </span>
+      <%= local_assigns[:header_actions] %>
     </div>
     <%= render partial: "adm/projekts/projekts/evaluation/user_segments_charts",
       locals: { segments: segments, accent: accent } %>

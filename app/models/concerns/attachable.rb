@@ -26,8 +26,7 @@ module Attachable
         end
       }
 
-    before_validation :set_attachment_from_cached_attachment,
-      if: -> { cached_attachment.present? && !attachment.attached? }
+    before_validation :set_attachment_from_cached_attachment, if: :new_cached_attachment?
     after_validation :verify_presence # custom
   end
 
@@ -50,6 +49,14 @@ module Attachable
 
   def set_attachment_from_cached_attachment
     self.attachment = cached_attachment
+  end
+
+  def new_cached_attachment?
+    cached_attachment.present? && (!attachment.attached? || attachment.blob.signed_id != cached_attachment)
+  end
+
+  def changed_for_autosave?
+    super || new_cached_attachment?
   end
 
   def attachment_file_name

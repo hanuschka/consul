@@ -141,6 +141,7 @@ namespace :adm do
         post :send_notifications, on: :collection
       end
       resources :projekt_point_of_interest_categories, except: %i[index show]
+      resources :projekt_point_of_interest_pins, only: %i[new create edit update]
       resources :milestones, controller: "milestones/phases", except: %i[index show]
       resources :progress_bars, controller: "progress_bars/phases", except: %i[index show]
       resources :legislation_draft_versions, except: %i[index show] do
@@ -195,6 +196,7 @@ namespace :adm do
         member do
           get :similar_contributions
           delete :exclude_similar_contribution
+          delete :cover_video, action: :destroy_cover_video
           patch :toggle_admin_accepted
           patch :update_official_answer
           put :hide
@@ -216,6 +218,7 @@ namespace :adm do
         member do
           put :calculate_winners
           put :recalculate_winners
+          put :resolve_tie
         end
       end
       resources :poll_question_imports, only: %i[index new create show destroy] do
@@ -266,6 +269,8 @@ namespace :adm do
       resource :from_file, only: [:new, :create], controller: "from_files"
       resource :from_url, only: [:new, :create], controller: "from_urls"
       resource :from_consul_projekt, only: [:new, :create], controller: "from_consul_projekts"
+      resources :prompts, controller: "prompts"
+      resource :guidelines, only: [:update], controller: "guidelines"
     end
 
     resources :imports, only: [:index, :show, :destroy],
@@ -294,6 +299,8 @@ namespace :adm do
       resource :review, only: [:show, :update], controller: "imports/reviews" do
         post :execute
       end
+
+      resource :warnings, only: [:show], controller: "imports/warnings"
     end
 
     resources :projekts, only: [:new, :create, :update, :destroy], path: "" do
@@ -335,6 +342,7 @@ namespace :adm do
       patch :update_default_phase, on: :member
       patch :update_image, on: :member
       patch :update_image_ai_generated, on: :member
+      patch :update_image_credits, on: :member
       delete :delete_image, on: :member
       post :generate_image, on: :member
       get :generate_image_status, on: :member

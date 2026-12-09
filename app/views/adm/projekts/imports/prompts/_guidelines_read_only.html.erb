@@ -1,0 +1,20 @@
+<%= render Kern::FormFieldComponent.new(
+      label: t("adm.projekts.imports.guidelines.form.guidelines_label"),
+      hint: t("adm.projekts.imports.guidelines.read_only.description"),
+      stacked: true,
+      divider: false
+    ) do %>
+  <% if @guidelines.present? %>
+    <div class="kern-body projekt-import-guidelines--text"><%= @guidelines %></div>
+  <% else %>
+    <p class="kern-body"><%= t("adm.projekts.imports.guidelines.read_only.empty") %></p>
+  <% end %>
+
+  <p class="kern-body projekt-import-guidelines--note">
+    <% if @evaluation_context_included %>
+      <%= t("adm.projekts.imports.guidelines.read_only.evaluation_context_included") %>
+    <% else %>
+      <%= t("adm.projekts.imports.guidelines.read_only.evaluation_context_excluded") %>
+    <% end %>
+  </p>
+<% end %>

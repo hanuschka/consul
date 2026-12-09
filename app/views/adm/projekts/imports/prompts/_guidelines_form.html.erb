@@ -1,0 +1,36 @@
+<%= form_with url: adm_projekts_imports_guidelines_path,
+      method: :patch,
+      scope: :projekt_import_guidelines,
+      id: "projekt-import-guidelines-form" do |f| %>
+  <%= render Kern::FormFieldComponent.new(
+        label: t("adm.projekts.imports.guidelines.form.guidelines_label"),
+        hint: t("adm.projekts.imports.guidelines.form.guidelines_description"),
+        form: f,
+        attribute: :guidelines,
+        stacked: true,
+        divider: false
+      ) do %>
+    <%= f.text_area :guidelines,
+          value: @guidelines,
+          rows: 10,
+          maxlength: ::ProjektImports::PlatformGuidelines::MAX_LENGTH,
+          label: false,
+          placeholder: t("adm.projekts.imports.guidelines.form.guidelines_placeholder") %>
+  <% end %>
+
+  <%= render Kern::FormFieldComponent.new(
+        label: t("adm.projekts.imports.guidelines.form.evaluation_context_title"),
+        hint: [
+          t("adm.projekts.imports.guidelines.form.evaluation_context_description"),
+          (t("adm.projekts.imports.guidelines.form.evaluation_context_empty") if !@evaluation_context_present)
+        ].compact.join(" "),
+        stacked: true,
+        divider: false
+      ) do %>
+    <%= f.check_box :include_evaluation_context,
+          checked: @evaluation_context_included,
+          label: t("adm.projekts.imports.guidelines.form.evaluation_context_label") %>
+  <% end %>
+
+  <%= form_submit_button(text: t("adm.projekts.imports.guidelines.form.submit")) %>
+<% end %>

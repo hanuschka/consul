@@ -1,0 +1,184 @@
+en:
+  custom:
+    offers:
+      add_offer: Add offer
+      location_types:
+        on_site: On site
+        online: Online
+        hybrid: On site and online
+      index:
+        title: Offers
+        intro_text: Here you find offers from local associations, institutions and initiatives. The map shows where the offers take place. Use the filters and the search to narrow the selection, for example by type of offer, target group or social area. Select an offer to see times, costs and contact details.
+        empty_list_title: No offers yet
+        empty_list_text: Offers appear here as soon as they are published.
+        no_matches_title: No matching offers found
+        no_matches_text: Change the filters or the search to see more offers.
+        to_offer: View offer
+        updated_on: Updated on %{date}
+        suspended_label: Hidden
+        deactivated_label: Deactivated
+        expired_label: Expired
+        count: Number of offers
+        reset_filters: Reset all filters
+        sidebar_information: Find offers from local providers. Use the filters to narrow down the list and the map.
+        search_form:
+          placeholder: e.g. swimming
+          button_title: Search offers
+        orders:
+          title: Title (A–Z)
+          title_desc: Title (Z–A)
+          created_at: Newest first
+          updated_at: Recently updated
+        table:
+          caption: List of offers
+          region_label: List of offers, scrolls horizontally
+          columns:
+            title: Offer
+            location_type: Location
+        overview_map:
+          region_label: Map of offers
+          close_popup: Close popup
+          note: The map shows offers that have a location. All offers are also listed below the map.
+          show: Show map
+          hide: Hide map
+      show:
+        back: Back to the overview
+        edit: Edit
+        opens_in_new_tab: (opens in a new tab)
+        suspended_notice: The administration has hidden this offer, so it is not publicly visible. You can still edit it.
+        deactivated_notice: This offer is deactivated. It is not publicly visible until it is activated again.
+        expired_notice: This offer has passed its expiry date. It is not publicly visible until the expiry date is changed.
+        deactivate: Deactivate
+        deactivate_hint: The offer will not be publicly visible until you activate it again.
+        activate: Activate
+        activate_hint: The offer is shown publicly again unless it has expired or the administration has hidden it.
+        intro:
+          title: About this offer
+        details:
+          title: At a glance
+          location: Location
+        location:
+          title: Location
+        contact:
+          title: Contact
+          name: Contact person
+      new:
+        title: Add offer
+      edit:
+        title: Edit offer
+      create:
+        success: The offer has been saved.
+      update:
+        success: Your changes have been saved.
+      deactivate:
+        success: The offer was deactivated and is no longer publicly visible.
+      activate:
+        success: The offer is active again.
+      form:
+        page_description: "Introduce your offer: what it is about, who it is for and how people can take part."
+        required: Required
+        optional: optional
+        address_not_found: The address was not found. The marker on the map stays where it is.
+        provider_prompt: Please choose
+        provider_blank: No provider
+        provider_from: Offer by
+        location_type_label: Where does the offer take place?
+        address_suggestions: Addresses found
+        registration_switch: Registration required
+        expires_on_label: Visible until
+        fill_contact: Use the contact of the last offer
+        counters:
+          title: Short and specific, the most important first.
+          short_description: Two to four sentences are enough.
+        times:
+          label: When does it take place?
+          from_label: from
+          to_label: to
+          by_arrangement_label: by arrangement
+          by_arrangement: By arrangement
+          range: "%{from}–%{to}"
+          from: "from %{from}"
+          separator: " · "
+        costs:
+          label: Costs
+          none: Not specified
+          free: Free of charge
+          paid: With a fee
+          free_text: Free of charge
+        preview:
+          title: How it looks in the overview
+          title_placeholder: Title of your offer
+          description_placeholder: Your short description appears here.
+          jump: Preview
+        sublines:
+          offer: What is it about and who is it for?
+          image: A photo makes your offer stand out.
+          categories: So people find your offer through the filters.
+          location: With a location, your offer appears on the map.
+          details: When, what does it cost and how to register?
+          contact: Who should people contact?
+        no_categories: There are no values to choose from for this category yet.
+        sections:
+          offer: The offer
+          image: Image
+          categories: Categories
+          location: Location
+          details: Details
+          contact: Contact
+        progress:
+          label: Sections of the form
+          required_tag: Required
+          head:
+            complete: All required details are there
+            missing:
+              one: "%{count} required detail left"
+              other: "%{count} required details left"
+          item:
+            done: done
+            open: missing
+          optional: optional
+          complete: Required details complete
+          filled: filled in
+          missing:
+            one: "%{count} required detail missing"
+            other: "%{count} required details missing"
+        submit:
+          new: Publish offer
+          edit: Save changes
+          note:
+            new: The offer is then publicly visible right away. You can edit it at any time.
+            edit: The changes are then publicly visible right away.
+        hints:
+          provider: Choose the provider this offer belongs to.
+          category_kinds:
+            offer_type: What kind of offer is it? Select all that apply.
+            target_group: Who is the offer for? Select all that apply.
+            costs: Is there a fee for the offer? Select all that apply.
+            accessibility: Which accessibility features does the offer provide? Select all that apply.
+            social_area: In which social area does the offer take place? Select all that apply.
+          address: Press Enter or leave the field to set the marker on the map to this address. If there are several matches, choose the right one from the list.
+          online: You can enter the link for taking part under "Contact" as "Website".
+          map_location: Place a pin so your offer appears on the map.
+          times: Created from the selection above. You can change or add to the text, for example for school holidays.
+          costs: Details on costs, such as reduced rates.
+          registration: Whether and how people need to register.
+          contact_website: Full address starting with https://
+          expires_on: The offer is shown publicly up to and including this day. After that, only your provider can see it until you change the date.
+          image_credits: For example the name of the photographer.
+        image_upload:
+          title: Choose image
+          top_line: For the overview and the detail page
+          hint: "490 × 290 px, up to %{size} MB, %{formats}"
+          credits_label: Image credits
+          rights_notice: Please only upload images you hold the rights to or that may be published.
+        placeholders:
+          title: Title of the offer
+          short_description: Short description of the offer
+          address: e.g. 1 Market Square, 12345 Sampletown
+          times: e.g. Tuesdays 3–5 pm, except during school holidays
+          costs: e.g. €5, reduced €3
+          registration: e.g. Register by Friday on 0123 456789
+          contact_name: e.g. Maria Muster
+          contact_phone: e.g. 0123 456-0
+          contact_email: e.g. offers@example.org
+          contact_website: https://

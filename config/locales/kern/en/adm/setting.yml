@@ -1,11 +1,22 @@
 en:
   setting:
+    accessibility_report:
+      recipient_email: Recipient email address for barrier reports
+      recipient_email_description: "All reports from the \"Report a barrier\" form are sent to this address. While it is empty, reports go to all administrators."
     handbook:
       url: User manual address
       url_description: "Sets the address of the user manual shown under “Help” in every dashboard. In the administration area each menu ends with a “Help” entry that opens the matching section of the manual. The address is preset. Leave the field empty to hide the entry."
     proposals:
       email_on_official_answer: "Email notification on official answer (proposals)"
       email_on_official_answer_description: "Sends an email to the submitting person as soon as an official answer to their proposal is saved or changed. The email contains the text of the official answer and a link to the proposal; on the proposal page itself the answer stays publicly visible as before. Enable this setting if submitters should be actively informed about the administration's response instead of having to return to the platform themselves."
+    email_templates:
+      recipient_greeting: "Greeting in system emails"
+      recipient_greeting_description: "Sets how the {{ recipient_greeting }} variable addresses the recipient in customized system emails. If the user account lacks the required details (first name, last name or gender), a suitable fallback is used, ending with the username. Templates without this variable stay unchanged."
+      recipient_greeting_options:
+        username: "Username (Hello maxi84)"
+        first_name: "First name (Hello Max)"
+        full_name: "Full name (Hello Max Mustermann)"
+        formal: "Formal (Dear Ms Mustermann)"
     feature:
       bund_id_login: "Enable BundID login"
       bund_id_login_description: "Adds a BundID button to the sign-in and registration pages for signing in with a BundID account. Residence verification is independent of this. Enable it for existing accounts. Requires the credentials to be configured on the server."
@@ -304,6 +315,37 @@ en:
       procedure_steps: Use procedure steps
       procedure_steps_description: >
         Offers the procedure steps maintained in the administration area for selection in the plan form, in the order set there. The public detail page then shows the procedure step instead of the version number; the administration area keeps showing the version number. Enable this when your plans go through a formal procedure with fixed steps, such as land-use planning procedures under the BauGB.
+      default_view: Start view of the plan list
+      default_view_description: >
+        Sets whether the plan list and its archive open as a list or as cards on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the cards if your plans are best presented through images and short descriptions.
+      default_view_options:
+        list: List
+        tiles: Cards
+    offers:
+      feature_name: Name of the module
+      feature_name_description: >
+        Sets the name under which the module appears in public. The name is the heading above the overview of offers and the label of the link from the administration to the public page. Enter a name of your own if the module is called differently on your platform, for example “Offers map”. Without an entry, “Offers” is used.
+      images: Images for offers
+      images_description: >
+        Sets whether providers can add an image to their offers. When the setting is active, the form shows the image field, and the overview and the detail page show the image or a placeholder area. Switch the setting off if offers should be shown without images.
+      map_collapsed: Collapse the map of the offers overview by default
+      map_collapsed_description: >
+        Sets whether the map above the overview of offers is collapsed on a first visit. Visitors can show or hide the map at any time with the “Hide map” button in the top right corner of the map, and their browser remembers that choice for later visits. While the setting is off, the map is visible on a first visit.
+      default_view: Start view of the offers overview
+      default_view_description: >
+        Sets whether the offers overview opens as a list or as cards on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the list if your offers are mainly found by title and key facts.
+      default_view_options:
+        list: List
+        tiles: Cards
+      reminder_interval: Provider reminder
+      reminder_interval_description: >
+        Sets how often providers are asked by e-mail to check that their offers are up to date. The e-mail lists all of the provider's offers with a direct link to edit each one. Choose an interval that matches how often the offers change, for example quarterly.
+      reminder_interval_options:
+        "off": No reminder
+        monthly: Monthly
+        quarterly: Quarterly
+        half_yearly: Every six months
+        yearly: Yearly
     deficiency_reports:
       feature_name: Feature name
       feature_name_description: >
@@ -371,6 +413,9 @@ en:
       send_feedback_form_link: Send feedback form
       send_feedback_form_link_description: >
         When enabled, users receive an email with a link to a feedback form after their deficiency report is closed. They can rate the processing of their concern and give feedback on their satisfaction with the workflow. This helps administration monitor and improve the quality of deficiency processing.
+      separate_reporter_answer: Separate reporter answer and public answer
+      separate_reporter_answer_description: >
+        Splits the official answer to a report into two fields: an answer e-mailed to the reporter and a public answer on the platform. The frontend shows only the public answer above the report; if it is empty, no answer box is shown. Enable this to answer reporters in more detail or more personally than should be publicly visible.
       show_create_report_button: Submission of new deficiency reports
       show_create_report_button_description: >
         Controls whether users can submit new deficiency reports. When this option is disabled, all submit buttons are hidden and the report form can no longer be reached through a direct link either; reports already received stay publicly visible. Disable this option when no new reports should be accepted temporarily, for example during a break in operations.
@@ -397,14 +442,24 @@ en:
       municipal_plans: Municipal plans
       municipal_plans_description: >
         Makes the municipal plan list publicly available: the overview of published plans, the archive, the detail pages and the notice form. While disabled, these pages are unreachable and the menu entry is hidden. The administration area of the plan list stays usable either way, so plans can be prepared before launch.
+      offers: Offers
+      offers_description: >
+        Makes the "Offers" module publicly available: the overview of offers and the detail pages. While disabled, these pages are unreachable and the menu entry is hidden. The entry form for authorized providers and the administration area stay usable either way, so providers can enter their offers before launch.
       deficiency_reports: Deficiency reporter
       deficiency_reports_description: >
         Enables the deficiency reporter, through which citizens can report damage, pollution, or other deficiencies in public space. Reports are captured with location, category, and description, and can be processed and responded to by officers.
       ideas: Ideas platform
       ideas_description: >
-        Enables the ideas platform, on which citizens can submit ideas and suggestions for urban development. Ideas can be rated and commented on by other users. The module is suitable for open idea collection without a formal voting process.
+        Enables the public ideas platform, where citizens submit and support ideas. The frontend shows the overview with map, the detail pages and the form "Start a new idea". Enable it once team, categories and responsibilities are set up in idea management.
 
     adm:
+      offers:
+        intro_text: "Intro text"
+        intro_text_description: "This text is shown on the start page of this administration area as a short orientation for your team. Describe in a few sentences what the area is responsible for (max. 350 characters)."
+        notice_message: "Notice message"
+        notice_message_description: "The notice is shown as a yellow info box at the very top of the start page of the area. Use it for current information, deadlines or processing notes. The message can be hidden per session."
+        notice_active: "Notice active"
+        notice_active_description: "Controls whether the notice entered above is shown on the start page as a yellow info box. Deactivate this option to hide the message temporarily without deleting the text."
       ideas:
         intro_text: "Intro text"
         intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."

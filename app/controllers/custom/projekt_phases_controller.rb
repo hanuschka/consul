@@ -5,19 +5,6 @@ class ProjektPhasesController < ApplicationController
 
   skip_authorization_check only: [:map_html]
 
-  def toggle_subscription
-    @projekt_phase = ProjektPhase.find(params[:id])
-    authorize! :toggle_subscription, @projekt_phase
-
-    redirect_to new_user_session_path and return unless current_user
-
-    if @projekt_phase.subscribed?(current_user)
-      @projekt_phase.unsubscribe(current_user)
-    else
-      @projekt_phase.subscribe(current_user)
-    end
-  end
-
   def map_html
     @projekt_phase = ProjektPhase.find(params[:id])
     @projekt = @projekt_phase.projekt
@@ -142,6 +129,16 @@ class ProjektPhasesController < ApplicationController
                 type: "text/plain",
                 disposition: "attachment"
     end
+  end
+
+  def download_clustering
+    @projekt_phase = ProjektPhase.find(params[:id])
+    authorize!(:refresh_stats, @projekt_phase)
+
+    export = ProjektPhase::ClusteringExportService.call(@projekt_phase, params[:clustering_type], params[:format])
+    return head(:not_found) if export.nil?
+
+    send_data export.data, filename: export.filename, type: export.content_type, disposition: "attachment"
   end
 
   private

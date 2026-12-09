@@ -24,6 +24,10 @@ FactoryBot.define do
     type { "ProjektPhase::BudgetPhase" }
   end
 
+  factory :voting_phase, parent: :projekt_phase, class: "ProjektPhase::VotingPhase" do
+    type { "ProjektPhase::VotingPhase" }
+  end
+
   factory :point_of_interest_phase, parent: :projekt_phase, class: "ProjektPhase::PointOfInterestPhase" do
     type { "ProjektPhase::PointOfInterestPhase" }
   end
@@ -31,5 +35,13 @@ FactoryBot.define do
   factory :mitmachbox_phase, parent: :projekt_phase, class: "ProjektPhase::MitmachboxPhase" do
     type { "ProjektPhase::MitmachboxPhase" }
     mitmachbox_survey_id { 7 }
+  end
+
+  factory :comment_phase, parent: :projekt_phase, class: "ProjektPhase::CommentPhase" do
+    type { "ProjektPhase::CommentPhase" }
+  end
+
+  factory :formular_phase, parent: :projekt_phase, class: "ProjektPhase::FormularPhase" do
+    type { "ProjektPhase::FormularPhase" }
   end
 end

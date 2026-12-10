@@ -10,11 +10,11 @@
     <%= f.hidden_field :matrix, value: true %>
   <% end %>
 <% elsif question.matrix_in_database && reason %>
-  <div class="mb-4">
+  <div class="kern-row mb-4"><div class="kern-col-12 kern-col-md-10">
     <%= kern_alert(title: t("#{scope}.drifted_title"), style: :warning) do %>
       <p class="kern-body"><%= t("#{scope}.drifted", reason: reason_text) %></p>
     <% end %>
-  </div>
+  </div></div>
 
   <%= render Kern::FormFieldComponent.new(label: Poll::Question.human_attribute_name(:matrix),
                                           hint: t("#{scope}.switch_hint")) do %>
@@ -30,28 +30,28 @@
 
 <% if setup %>
   <% if question.persisted? && !question.poll.safe_to_delete_answer? %>
-    <div class="mb-4">
+    <div class="kern-row mb-4"><div class="kern-col-12 kern-col-md-10">
       <%= kern_alert(title: t("#{scope}.locked_title"), style: :info) do %>
         <p class="kern-body"><%= t("#{scope}.locked") %></p>
       <% end %>
-    </div>
+    </div></div>
   <% end %>
 
   <% if setup.errors[:base].any? %>
-    <div class="mb-4">
+    <div class="kern-row mb-4"><div class="kern-col-12 kern-col-md-10">
       <%= kern_alert(title: setup.errors[:base].first, style: :danger) %>
-    </div>
+    </div></div>
   <% end %>
 
   <%= fields :matrix_setup, model: setup do |mf| %>
     <%= render Kern::FormFieldComponent.new(label: t("#{scope}.rows_label"), hint: t("#{scope}.rows_hint"),
                                             stacked: true, required: true, form: mf, attribute: :rows) do %>
-      <%= mf.text_area :rows, label: false, rows: 8 %>
+      <%= mf.text_area :rows, label: false, rows: 8, class: "adm-matrix-lines" %>
     <% end %>
 
     <%= render Kern::FormFieldComponent.new(label: t("#{scope}.answers_label"), hint: t("#{scope}.answers_hint"),
                                             stacked: true, required: true, form: mf, attribute: :answers) do %>
-      <%= mf.text_area :answers, label: false, rows: 5 %>
+      <%= mf.text_area :answers, label: false, rows: 5, class: "adm-matrix-lines" %>
     <% end %>
 
     <%= render Kern::FormFieldComponent.new(label: t("#{scope}.vote_type_label"), hint: t("#{scope}.vote_type_hint"),

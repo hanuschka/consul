@@ -4,8 +4,7 @@ describe "Matrix questions in /adm", type: :request do
   let(:poll) { create(:poll) }
   let(:projekt_phase) { poll.projekt_phase }
   let(:admin) { create(:administrator).user }
-  let(:rows) do
- ["Lebensmittel", "Kleidung", "Elektronik", "Moebel", "Buecher", "Spielzeug", "Werkzeug", "Pflanzen"] end
+  let(:rows) { %w[Lebensmittel Kleidung Elektronik Moebel Buecher Spielzeug Werkzeug Pflanzen] }
   let(:answers) { ["sehr wichtig", "wichtig", "neutral", "unwichtig", "egal"] }
 
   before { login_as(admin) }
@@ -15,11 +14,11 @@ describe "Matrix questions in /adm", type: :request do
   end
 
   def create_matrix(rows: self.rows, answers: self.answers, vote_type: "multiple", max_votes: 2,
-mandatory: "1")
+                    mandatory: "1")
     post adm_projekts_phase_poll_questions_path(projekt_phase),
          params: {
-           poll_question: { poll_id: poll.id, title: "Wie wichtig ist Ihnen das?", bundle_question: true,
-matrix: true },
+           poll_question: { poll_id: poll.id, title: "Wie wichtig ist Ihnen das?",
+                            bundle_question: true, matrix: true },
            matrix_setup: { rows: rows.join("\n"), answers: answers.join("\n"), vote_type: vote_type,
                            max_votes: max_votes, mandatory: mandatory }
          }
@@ -45,8 +44,8 @@ matrix: true },
   it "offers a third button on the list of questions" do
     get poll_questions_adm_projekts_phase_path(projekt_phase)
 
-    link = html.css("a").find do |a|
- a.text.include?(I18n.t("adm.projekts.phases.poll_questions.create_matrix_question")) end
+    label = I18n.t("adm.projekts.phases.poll_questions.create_matrix_question")
+    link = html.css("a").find { |a| a.text.include?(label) }
 
     expect(link).to be_present
     expect(link["href"]).to include("bundle_question=true")
@@ -67,9 +66,10 @@ matrix: true },
 
     expect(bundle.matrix).to be true
     expect(bundle.nested_questions.map(&:title)).to eq rows
-    expect(bundle.nested_questions.map do |row|
- row.question_answers.sort_by(&:given_order).map(&:title) end.uniq)
-      .to eq [answers]
+    answers_per_row = bundle.nested_questions.map do |row|
+      row.question_answers.sort_by(&:given_order).map(&:title)
+    end
+    expect(answers_per_row.uniq).to eq [answers]
     expect(bundle.nested_questions.map(&:max_votes).uniq).to eq [2]
     expect(bundle.nested_questions.map(&:answer_mandatory).uniq).to eq [true]
     expect(bundle).to be_show_as_matrix

@@ -23,6 +23,21 @@ class Setting < ApplicationRecord
   validate :validate_whatsapp_administration_contact_email
   validate :validate_whatsapp_administration_contact_url
 
+  # The intro text on the start page of each admin section is a short
+  # orientation for the team; the field and the saved value share one limit.
+  INTRO_TEXT_MAX_LENGTH = 350
+  INTRO_TEXT_KEY_FORMAT = /\Aadm\.[a-z_]+\.intro_text\z/
+
+  validates :value, length: { maximum: INTRO_TEXT_MAX_LENGTH }, if: :intro_text?
+
+  def intro_text?
+    key.to_s.match?(INTRO_TEXT_KEY_FORMAT)
+  end
+
+  def max_length
+    INTRO_TEXT_MAX_LENGTH if intro_text?
+  end
+
   WHATSAPP_TEMPLATE_NAME_KEYS = %w[
     whatsapp.broadcast_template
     whatsapp.broadcast_card_template

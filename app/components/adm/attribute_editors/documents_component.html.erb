@@ -6,6 +6,6 @@
   <% end %>
 
   <% if helpers.flash[:success].present? %>
-    <div class="input-success-message mt-2" data-controller="auto-remove"><%= helpers.flash[:success] %></div>
+    <div class="input-success-message mt-2" role="status" data-controller="auto-remove" data-auto-remove-delay-value="<%= Adm::AttributeEditorComponent::SUCCESS_MESSAGE_DELAY %>"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> <%= helpers.flash[:success] %></div>
   <% end %>
 <% end %>

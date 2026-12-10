@@ -45,8 +45,9 @@ describe CsvServices::FormularAnswersExporter do
   end
 
   it "puts the ticked choices of a multiple choice comma-separated into one column" do
-    choice_field = formular.formular_fields.create!(name: "Angebot", kind: "checkbox",
+    choice_field = formular.formular_fields.create!(name: "Angebot", kind: "checkbox", given_order: 2,
                                                     drop_down_options: "Obst, Gemüse, Käse")
+    field.update!(given_order: 1)
     formular.formular_answers.create!(answers: { field.key => "Stand 4", choice_field.key => %w[Obst Käse] })
 
     expect(export.headers).to eq ["Anliegen", "Angebot", "Submitter ID", "Submitter Email", "Submitted At"]

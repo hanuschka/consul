@@ -12,7 +12,8 @@ textarea{
   max-height: unset;
 }
 
-body.home-page .homepage-image-header {
+// Old design only: fixed heights for the background image header.
+body.home-page:not(.custom-new-design) .homepage-image-header {
   @media(max-width: 850px) {
     background-size: contain;
     background-repeat: no-repeat;
@@ -33,6 +34,18 @@ body.home-page .homepage-image-header {
 
   @media(max-width: 450px) {
     height: 435px;
+  }
+}
+
+// New design: on phones the header uses the square mobile image (1000x1000),
+// so the header is as tall as it is wide and the whole image stays visible.
+// Tablets keep the standard header height.
+body.home-page.custom-new-design .homepage-image-header {
+  @media(max-width: 750px) {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    padding-bottom: 0;
   }
 }
 

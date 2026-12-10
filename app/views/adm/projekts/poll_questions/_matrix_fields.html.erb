@@ -1,0 +1,73 @@
+<%# A bundle shown as one table (CON-3628). A new matrix question takes its rows and answers
+    here; an existing bundle gets the switch, and while it is a table the same fields again,
+    filled from its rows. %>
+<% scope = "adm.projekts.poll_questions.matrix" %>
+<% reason = question.persisted? ? question.matrix_block_reason : nil %>
+<% reason_text = reason && t("activerecord.errors.models.poll/question.attributes.matrix.#{reason}") %>
+
+<% if question.new_record? %>
+  <% if question.matrix? %>
+    <%= f.hidden_field :matrix, value: true %>
+  <% end %>
+<% elsif question.matrix_in_database && reason %>
+  <div class="mb-4">
+    <%= kern_alert(title: t("#{scope}.drifted_title"), style: :warning) do %>
+      <p class="kern-body"><%= t("#{scope}.drifted", reason: reason_text) %></p>
+    <% end %>
+  </div>
+
+  <%= render Kern::FormFieldComponent.new(label: Poll::Question.human_attribute_name(:matrix),
+                                          hint: t("#{scope}.switch_hint")) do %>
+    <%= f.check_box :matrix %>
+  <% end %>
+<% else %>
+  <%= render Kern::FormFieldComponent.new(
+        label: Poll::Question.human_attribute_name(:matrix),
+        hint: reason && !question.matrix? ? t("#{scope}.blocked", reason: reason_text) : t("#{scope}.switch_hint")) do %>
+    <%= f.check_box :matrix, disabled: reason.present? && !question.matrix? %>
+  <% end %>
+<% end %>
+
+<% if setup %>
+  <% if question.persisted? && !question.poll.safe_to_delete_answer? %>
+    <div class="mb-4">
+      <%= kern_alert(title: t("#{scope}.locked_title"), style: :info) do %>
+        <p class="kern-body"><%= t("#{scope}.locked") %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if setup.errors[:base].any? %>
+    <div class="mb-4">
+      <%= kern_alert(title: setup.errors[:base].first, style: :danger) %>
+    </div>
+  <% end %>
+
+  <%= fields :matrix_setup, model: setup do |mf| %>
+    <%= render Kern::FormFieldComponent.new(label: t("#{scope}.rows_label"), hint: t("#{scope}.rows_hint"),
+                                            stacked: true, required: true, form: mf, attribute: :rows) do %>
+      <%= mf.text_area :rows, label: false, rows: 8 %>
+    <% end %>
+
+    <%= render Kern::FormFieldComponent.new(label: t("#{scope}.answers_label"), hint: t("#{scope}.answers_hint"),
+                                            stacked: true, required: true, form: mf, attribute: :answers) do %>
+      <%= mf.text_area :answers, label: false, rows: 5 %>
+    <% end %>
+
+    <%= render Kern::FormFieldComponent.new(label: t("#{scope}.vote_type_label"), hint: t("#{scope}.vote_type_hint"),
+                                            form: mf, attribute: :vote_type) do %>
+      <%= mf.select :vote_type,
+            Poll::Question::MATRIX_VOTE_TYPES.map { |vt| [t("activerecord.attributes.votation_type/vote_type.#{vt}"), vt] },
+            {}, { label: false } %>
+    <% end %>
+
+    <%= render Kern::FormFieldComponent.new(label: t("#{scope}.max_votes_label"), hint: t("#{scope}.max_votes_hint"),
+                                            form: mf, attribute: :max_votes) do %>
+      <%= mf.number_field :max_votes, label: false, min: 2, max: 99 %>
+    <% end %>
+
+    <%= render Kern::FormFieldComponent.new(label: t("#{scope}.mandatory_label"), hint: t("#{scope}.mandatory_hint")) do %>
+      <%= mf.check_box :mandatory, label: t("#{scope}.mandatory_label") %>
+    <% end %>
+  <% end %>
+<% end %>

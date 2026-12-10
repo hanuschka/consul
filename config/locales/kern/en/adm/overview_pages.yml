@@ -15,13 +15,6 @@ en:
         projekt: Projects overview
         others: Other overview pages
       projekt:
-        navigation_heading: Display in the navigation bar
-        navigation_description: >
-          Control which project lists appear as tabs in the upper filter bar of the
-          projects overview page. Each enabled tab serves citizens as a filter option
-          for a specific project status, such as active, completed or upcoming projects.
-          Disabled tabs are hidden from citizens — the projects themselves remain
-          reachable through other filters and direct links.
         footer_heading: Display in the footer
         footer_description: >
           In addition to the filter bar at the top, project lists can be shown as

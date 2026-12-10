@@ -220,13 +220,13 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
       page = render_section(visibility_toggle: true, visibility: ProjektPhaseEvaluationVisibility.new,
                             visibility_toggle_url: "/toggle")
       label = lambda do |key|
-        page.find(".footer-evaluation-section-toggle[data-section-key='#{key}'] custom-switch")["label"]
+        page.find(".footer-evaluation-section-toggle[data-section-key='#{key}'] custom-switch")["aria-label"]
       end
 
-      expect(label.call("open_responses")).to eq "Freitexte"
-      expect(label.call("timeline")).to eq "Verlauf der Antworten"
-      expect(label.call("questions")).to eq "Fragen"
-      expect(label.call("kpis")).to eq "Kennzahlen"
+      expect(label.call("open_responses")).to eq "Öffentlich: Freitexte"
+      expect(label.call("timeline")).to eq "Öffentlich: Verlauf der Antworten"
+      expect(label.call("questions")).to eq "Öffentlich: Fragen"
+      expect(label.call("kpis")).to eq "Öffentlich: Kennzahlen"
     end
   end
 

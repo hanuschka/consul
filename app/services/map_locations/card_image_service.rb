@@ -2,13 +2,20 @@ require "faraday"
 
 # The crop of the map a card shows for a contribution without a photo: the tiles
 # of the base layer around the place, put together into one image when the place
-# is saved. The form preview draws the same crop in the browser
-# (user_resources_sheet_form.js): size, zoom and centre have to stay in step.
+# is saved; on a Mapbox map one picture of the crop in the style of the map. The
+# form preview draws the same crop in the browser (user_resources_sheet_form.js):
+# size, zoom and centre have to stay in step.
 class MapLocations::CardImageService < ApplicationService
   WIDTH = 590
   HEIGHT = 355
   ZOOM = 16
   TILE_SIZE = 256
+  # Mapbox counts its zoom in tiles of 512 pixels: one level less shows the same
+  # piece of the world.
+  MAPBOX_ZOOM = ZOOM - 1
+  MAPBOX_STYLE = %r{\Amapbox://styles/([\w.-]+/[\w.-]+)\z}
+  MAPBOX_ATTRIBUTION = '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> ' \
+                       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'.freeze
   EARTH_CIRCUMFERENCE = 2 * Math::PI * 6_378_137
   MAX_LATITUDE = 85.0511
   BACKGROUND = "#e9ecef".freeze
@@ -80,7 +87,7 @@ class MapLocations::CardImageService < ApplicationService
       nil
     end
 
-    # Tells us that the server of the standard map picture did not deliver.
+    # Tells us that the first server asked for the map picture did not deliver.
     def report_fallback
       return if !defined?(Sentry)
 
@@ -114,6 +121,7 @@ class MapLocations::CardImageService < ApplicationService
     # and the credit it needs. Only the standard map picture has a fallback: what a
     # project has set up for itself is not replaced by another map.
     def sources
+      return mapbox_sources if @map_location.mapbox?
       return [] if !@map_location.leaflet?
 
       if base_layer.nil?
@@ -132,6 +140,47 @@ class MapLocations::CardImageService < ApplicationService
 
     def tile_source(tiles)
       source(tile_parts(tiles[:provider]), tiles[:attribution])
+    end
+
+    # A Mapbox map is drawn from a style, not from tiles: Mapbox hands out one
+    # picture of the whole crop in that style. Where it does not, or where the
+    # instance has no style or key, the standard map picture stands in.
+    def mapbox_sources
+      [
+        (source(mapbox_parts, MAPBOX_ATTRIBUTION) if mapbox_parts.any?),
+        tile_source(MapLayer::STANDARD_TILES),
+        tile_source(MapLayer::FALLBACK_TILES)
+      ].compact
+    end
+
+    # The credit moves from the picture into the line of the card; the mark of
+    # Mapbox stays on the picture.
+    def mapbox_parts
+      @mapbox_parts ||= begin
+        style = mapbox_style.to_s[MAPBOX_STYLE, 1]
+        token = ExternalApiKey.mapbox_public_token
+
+        if style.present? && token.present?
+          place = format("%<longitude>s,%<latitude>s", longitude: center[:longitude].round(6),
+                                                        latitude: center[:latitude].round(6))
+          url = "https://api.mapbox.com/styles/v1/#{style}/static/#{place},#{MAPBOX_ZOOM},0,0/" \
+                "#{WIDTH}x#{HEIGHT}?#{{ access_token: token, attribution: false }.to_query}"
+
+          [{ url: url, left: 0, top: 0, width: WIDTH, height: HEIGHT }]
+        else
+          []
+        end
+      end
+    end
+
+    # The style of the map the entry is shown on, as Shared::MapComponent picks
+    # it: the one set on a map, else the one of the instance.
+    def mapbox_style
+      maps = [@map_location, @map_location.mappable.try(:projekt_phase)&.map_location,
+              MapLocation.find_by(default: true)]
+
+      maps.compact.filter_map { |map| map.mapbox_style_id.presence }.first ||
+        Rails.application.secrets.dig(:mapbox, :style_id)
     end
 
     def source(parts, attribution)

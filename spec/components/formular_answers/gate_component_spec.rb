@@ -22,7 +22,8 @@ describe FormularAnswers::GateComponent, type: :component do
   it "offers the way in as a guest where guests may take part" do
     render_inline(described_class.new(phase, :guest_not_logged_in))
 
-    expect(page).to have_link(I18n.t("custom.formular_answer.gate.login.guest"))
+    expect(page).to have_link(I18n.t("custom.formular_answer.gate.login.guest"),
+                              class: %w[button hollow js-auth-window])
   end
 
   it "says that somebody has already taken part, with the sentence of the phase below" do

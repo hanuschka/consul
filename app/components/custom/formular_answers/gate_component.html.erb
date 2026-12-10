@@ -9,7 +9,8 @@
                       helpers.new_user_registration_path(intended_path: return_path), class: "button hollow" %>
           <% if guests? %>
             <%= link_to t("custom.formular_answer.gate.login.guest"),
-                        helpers.new_guest_user_registration_path(intended_path: return_path), class: "button hollow" %>
+                        helpers.new_guest_user_registration_path(intended_path: return_path),
+                        class: "button hollow js-auth-window" %>
           <% end %>
         </div>
         <% if sms_hint.present? %>

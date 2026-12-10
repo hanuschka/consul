@@ -228,6 +228,8 @@ describe "Signing in inside the window on the same page", type: :system do
       expect(page).to have_css("dialog#auth-window[open]")
       expect(page).to have_current_path(proposal_path(proposal))
       expect(page.evaluate_script("document.activeElement.id")).to eq "auth-window-plz"
+      expect(page).to have_css("#auth-window label[for='auth-window-plz']",
+                               text: I18n.t("custom.polls.detail.gate.data.plz"), visible: :visible)
 
       within("#auth-window") do
         fill_in I18n.t("custom.polls.detail.gate.data.plz"), with: "80331"

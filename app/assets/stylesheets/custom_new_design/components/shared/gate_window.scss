@@ -336,6 +336,12 @@ body.custom-new-design {
       font-weight: 700;
       line-height: 1.3;
     }
+
+    // The card of the sign-in pages hides its labels; the fields of missing account data
+    // keep theirs, as in the window of a poll.
+    .dt-poll-gate--field label {
+      display: block;
+    }
   }
 
   // The warning of the chosen category below the categories of the report form.

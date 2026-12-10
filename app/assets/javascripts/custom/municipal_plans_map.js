@@ -341,10 +341,7 @@
           .setHTML(App.MapPopupCard.html(card));
 
         popup.on("open", function() {
-          App.MapPopupCard.labelCloseButton(
-            popup.getElement(), ".mapboxgl-popup-close-button", settings.closePopupLabel
-          );
-          App.MapPopupCard.keepMapboxPopupInView(map, popup);
+          App.MapPopupCard.finishMapboxPopup(map, popup, { closeLabel: settings.closePopupLabel });
         });
 
         return new window.mapboxgl.Marker({

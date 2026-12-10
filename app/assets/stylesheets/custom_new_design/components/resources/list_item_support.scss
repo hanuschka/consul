@@ -476,13 +476,19 @@ body.custom-new-design :is(li.resource-item, .dt-detail-action, .similar-contrib
   }
 
   // The notice of a plan (Vorhabenliste) invites a question, it does not ask to act
-  // now: it wears the light shade of the client's colour instead of the orange.
+  // now: an outlined button in the client's colour instead of the orange.
   a.dt-card-action.municipal-plan-notice-link {
-    background: var(--brand-color-secondary, color-mix(in srgb, var(--dt-brand, #004a83), white 70%));
+    background: #fff;
+    border-color: var(--brand-color, var(--dt-brand, #004a83));
+    color: var(--brand-color, var(--dt-brand, #004a83));
 
-    &:hover {
-      background: color-mix(in srgb, var(--brand-color, var(--dt-brand, #004a83)), white 78%);
-      box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--brand-color, var(--dt-brand, #004a83)) 75%, transparent);
+    &:hover,
+    &:focus,
+    &:active {
+      background: color-mix(in srgb, var(--brand-color, var(--dt-brand, #004a83)) 7%, #fff);
+      border-color: var(--brand-color, var(--dt-brand, #004a83));
+      box-shadow: none;
+      color: var(--brand-color, var(--dt-brand, #004a83));
     }
   }
 

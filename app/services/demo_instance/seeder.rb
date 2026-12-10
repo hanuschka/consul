@@ -137,14 +137,20 @@ class DemoInstance::Seeder
 
     def seed_single_projekt(data)
       projekt = find_or_create_projekt(data)
+      phase = seed_phase(projekt, data)
+      seed_phase_content(phase, data)
+      log.call("Projekt #{projekt.id} #{projekt.name}: #{data["type"]} #{phase.id}")
+      [projekt, phase]
+    end
+
+    # The one phase of a projekt page, running around today.
+    def seed_phase(projekt, data)
       phase = projekt.projekt_phases.find_by(type: phase_class(data["type"]).name) ||
               phase_class(data["type"]).create!(projekt: projekt, given_order: 1, phase_tab_name: data["tab"],
                                                  active: true, frontend_visibility: true).reload
       phase.update!(active: true, frontend_visibility: true, phase_tab_name: data["tab"],
                     start_date: date(PHASE_START), end_date: date(PHASE_END))
-      seed_phase_content(phase, data)
-      log.call("Projekt #{projekt.id} #{projekt.name}: #{data["type"]} #{phase.id}")
-      [projekt, phase]
+      phase
     end
 
     # Pages of the demo projekts by key, for blocks that link from one page to another.
@@ -671,15 +677,19 @@ class DemoInstance::Seeder
 
     # ---- Mitmachboxen page and navigation ---------------------------------------------
 
-    # A projekt page without phases: unlike a landing page it keeps the top navigation.
-    # Hidden from the projekt overview, reached through its own navigation entry.
+    # A projekt page: unlike a landing page it keeps the top navigation. Hidden from the projekt
+    # overview, reached through its own navigation entry. Its one phase is a Mitmachbox to try
+    # out below the text: the survey is answered on the page, so a visitor needs no box.
     def seed_mitmachboxen_page(projekts, links)
       data = content["mitmachboxen_page"]
       body = DemoInstance::MitmachboxenPage.html(projekts.compact)
       page = find_or_create_projekt(data)
       page.update!(show_in_overview_page: false)
-      DemoInstance::PageBlocks.call(projekt: page, key: data["key"], fallback_body: body, user: staff,
-                                    links: links)
+      phase = seed_phase(page, data)
+      phase_setting(phase, "feature.general.answer_survey_online", "active")
+      seed_mitmachbox_content(phase, data)
+      DemoInstance::PageBlocks.call(projekt: page, key: data["key"], phase: phase, fallback_body: body,
+                                    user: staff, links: links)
       page
     end
 

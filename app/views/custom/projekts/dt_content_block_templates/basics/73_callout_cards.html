@@ -4,40 +4,43 @@
 <!-- Umbruch: Raster bricht selbständig um, 1 Spalte am Handy, 2 bis 3 auf breiten Bildschirmen. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Kartentitel = Theme-H4, Untertitel, Etiketten und Text 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #eef4fa; background: linear-gradient(160deg, #e3eef8 0%, #ffffff 70%); background: linear-gradient(160deg, color-mix(in srgb, var(--brand-color, #1779ba) 14%, #ffffff) 0%, #ffffff 70%); border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+<div style="position: relative; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
 
-  <div style="position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 14px; margin: 0 0 20px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--brand-color, #1779ba); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-exclamation" style="font-size: 18px;"></i></span>
+  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
+    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-exclamation" style="font-size: 16px;"></i></span>
     <div style="flex: 1 1 auto; min-width: 0;">
-      <h3 style="margin: 0 0 2px; hyphens: auto; overflow-wrap: break-word;">Wichtige Hinweise zur Einreichung</h3>
-      <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Bitte beachten Sie die folgenden Regelungen</p>
+      <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Wichtige Hinweise zur Einreichung</h3>
+      
     </div>
   </div>
 
+  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
+  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px;">Bitte beachten Sie die folgenden Regelungen</p>
+
   <ul style="position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; padding: 20px; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="far fa-clock" style="font-size: 20px;"></i></span>
-        <span style="display: inline-block; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);">Frist</span>
+        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-clock" style="font-size: 20px;"></i></span>
+        <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Frist</span>
       </div>
       <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Einreichungsschluss</h4>
       <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Einreichungen sind nur bis zum <strong>30. September 2026, 23:59 Uhr</strong> möglich.</p>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; padding: 20px; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-user-shield" style="font-size: 20px;"></i></span>
-        <span style="display: inline-block; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);">DSGVO</span>
+        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-user-shield" style="font-size: 20px;"></i></span>
+        <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">DSGVO</span>
       </div>
       <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Datenschutz</h4>
       <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Keine personenbezogenen Daten Dritter. Alle Beiträge werden DSGVO-konform verarbeitet.</p>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; padding: 20px; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-balance-scale" style="font-size: 20px;"></i></span>
-        <span style="display: inline-block; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);">Regeln</span>
+        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-balance-scale" style="font-size: 20px;"></i></span>
+        <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Regeln</span>
       </div>
       <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Verhaltensrichtlinien</h4>
       <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Beiträge mit beleidigendem oder diskriminierendem Inhalt werden ohne Rückfrage gelöscht.</p>
@@ -45,4 +48,5 @@
 
   </ul>
 
+  </div>
 </div>

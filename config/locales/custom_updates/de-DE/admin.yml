@@ -943,6 +943,7 @@ de:
             email: Email
             date: Datum
             dropdown: Dropdown
+            checkbox: Mehrfachauswahl (Checkboxen)
             image: Bild
             document: Dokument
             description: Beschreibung

@@ -9,9 +9,9 @@
 // marker. The marker is set initially by ERB (`content_block_body_blank?`) and
 // kept in sync live by `App.ContentBlockEditor.EmptyHintToggle`.
 // A slim line (galerie/inhaltsblock-hinweis): sign, title and one short sentence, which
-// wrap below each other only where the room is too small. No outer margin: the space
-// above and below is the one between the blocks, the same on both sides. The hint
-// in the sidebar card (sidebar_card.scss) has the same look.
+// wrap below each other only where the room is too small. The row itself has no outer
+// margin; the wrap around it keeps the gap between the blocks (below). The hint in the
+// sidebar card (sidebar_card.scss) has the same look.
 .content-block-empty-hint {
   display: none;
   align-items: flex-start;
@@ -28,6 +28,34 @@
 
 .content-block-empty-hint-wrap.is-content-empty .content-block-empty-hint {
   display: flex;
+}
+
+// A hint keeps the usual gap between content blocks to the block above and below, also
+// where the block above has no stored gap; a larger gap of that block still wins, as the
+// vertical margins collapse. Hints in a row sit close together. The gap the empty block
+// stores does not count while it is empty: visitors do not see the block at all.
+.content-block-empty-hint-wrap.is-content-empty {
+  margin: 30px 0;
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:has(+ .content-block-empty-hint-wrap.is-content-empty) {
+    margin-bottom: 0;
+  }
+
+  + .content-block-empty-hint-wrap.is-content-empty {
+    margin-top: 8px;
+  }
+
+  > .custom-content-block-wrapper {
+    margin-bottom: 0 !important; // the stored gap is an inline style
+  }
 }
 
 // Inside the studio block frame (`wrapContentBlocks`) the hint keeps no outer

@@ -349,6 +349,9 @@
       }
 
       item.classList.add("-missing");
+      if (App.PollMatrix) {
+        App.PollMatrix.reveal(item);
+      }
 
       var message = document.createElement("p");
       message.className = "poll-question--missing js-poll-missing";
@@ -375,6 +378,11 @@
     goTo: function(item) {
       if (!item) {
         return;
+      }
+
+      // A row of a matrix question may be closed on a phone.
+      if (App.PollMatrix) {
+        App.PollMatrix.reveal(item);
       }
 
       item.scrollIntoView({ behavior: App.PollFeedback.reducedMotion() ? "auto" : "smooth", block: "start" });

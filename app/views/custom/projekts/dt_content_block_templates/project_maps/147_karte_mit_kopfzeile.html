@@ -1,20 +1,29 @@
-<!-- BlockID: Projekt Karten - Karte mit Kopfzeile (Etikett, Titel, Beschreibung) -->
+<!-- BlockID: Projekt Karten - Karte mit farbiger Kopfzeile (Etikett, Titel, Beschreibung, Themen) -->
 <!-- Geeignet für: Karten, die vorab erklärt werden müssen, etwa Maßnahmenpläne oder Planungsgebiete -->
 <!-- Der Kartenbereich wird auf der Projektseite zur echten interaktiven Karte; Platzhalter, Klassen und Kartenhöhe im Kartenbereich nicht ändern (die Höhe stellt der Editor ein). -->
-<!-- Umbruch: die Kopfzeile bricht als Fließtext um, die Karte nutzt immer die volle Breite. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Titel = Theme-H3, Etikett und Beschreibung 1rem, Etikett über Chip und Gewicht -->
+<!-- Editor: die Themen rechts in der Kopfzeile sind Listenelemente, „Weiteres Element hinzufügen“ kopiert das letzte; Symbol über die Klasse fa-… tauschen, nur im Code-Modus. -->
+<!-- Umbruch: Beschreibung links und Themen rechts in der farbigen Kopfzeile auf breiten Bildschirmen, am Handy stehen die Themen unter der Beschreibung; die Karte nutzt immer die volle Breite im weißen Rahmen. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Titel = Theme-H3, Etikett, Beschreibung und Themen 1rem, Etikett über Chip und Gewicht -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-  <div style="padding: 24px; padding: clamp(20px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #e3e6ea;">
-    <span style="display: inline-flex; align-items: center; gap: 8px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 14px; margin: 0 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 700;"><i class="fas fa-map" aria-hidden="true" style="font-size: 13px;"></i> Interaktive Karte</span>
-    <h3 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Klimaanpassungsplan 2040 – Planungsgebiet Innenstadt</h3>
-    <p style="font-size: 1rem; line-height: 1.6; margin: 0; max-width: 42rem;">Das Planungsgebiet umfasst rund 8,4 km² im Innenstadtbereich. Die Karte zeigt geplante Maßnahmen zu Überflutungsschutz, Begrünung und Hitzeentlastung. Klicken Sie auf einen Bereich, um Detailinformationen abzurufen.</p>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden;">
+  <div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-wrap: wrap; align-items: center; gap: 22px 36px;">
+    <div style="flex: 2.2 1 20rem; min-width: 0;">
+      <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0 0 14px;"><i class="fas fa-map" aria-hidden="true" style="font-size: 12px;"></i> Interaktive Karte</p>
+      <h3 style="margin: 0 0 10px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Klimaanpassungsplan 2040: Planungsgebiet Innenstadt</h3>
+      <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0; max-width: 42rem;">Das Planungsgebiet umfasst rund 8,4 km² im Innenstadtbereich. Die Karte zeigt geplante Maßnahmen zu Überflutungsschutz, Begrünung und Hitzeentlastung. Klicken Sie auf einen Bereich, um Detailinformationen abzurufen.</p>
+    </div>
+    <ul style="flex: 1 1 13rem; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;"><li style="margin: 0; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-water" style="font-size: 16px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Überflutungsschutz</span></li>
+<li style="margin: 0; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-leaf" style="font-size: 16px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Begrünung</span></li>
+<li style="margin: 0; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-sun" style="font-size: 16px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Hitzeentlastung</span></li>
+</ul>
   </div>
-  <div class="projekt-map-embed js-projekt-map-embed js-content-block-element-not-editable" data-controller="projekt-map-embed" style="height: 460px; border-radius: 0 0 10px 10px;">
-    <span class="projekt-map-embed--placeholder" aria-hidden="true">
-      <i class="fas fa-map-marker-alt projekt-map-embed--pin"></i>
-      <span class="projekt-map-embed--label">Kartenansicht</span>
-    </span>
-    {{projekt_map}}
+  <div style="padding: 12px;">
+    <div class="projekt-map-embed js-projekt-map-embed js-content-block-element-not-editable" data-controller="projekt-map-embed" style="height: 460px; border-radius: 10px;">
+      <span class="projekt-map-embed--placeholder" aria-hidden="true">
+        <i class="fas fa-map-marker-alt projekt-map-embed--pin"></i>
+        <span class="projekt-map-embed--label">Kartenansicht</span>
+      </span>
+      {{projekt_map}}
+    </div>
   </div>
 </div>

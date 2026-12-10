@@ -6,7 +6,6 @@ describe "Help texts on adm > Startseite" do
   video_keys = %w[header_video mobile_header_video]
                  .map { |name| "adm.attribute_editor.site_customization/video.#{name}_description" }
   setting_keys = %w[
-    extended_option.general.homepage_navigation_link_color
     extended_option.general.city_name
     extended_option.general.subtitle
     extended_option.general.homepage_button_link

@@ -259,12 +259,8 @@ en:
           show_on_home_page_description: "Controls whether the vote is shown on the platform's homepage. When enabled, a voting widget appears in the homepage area on the frontend, directly inviting users to participate. Enable this option to maximize visibility and participation in the vote."
           show_on_index_page: Overview page visibility
           show_on_index_page_description: "Controls whether the vote is shown on the general overview page of all votes. Note: the overview page itself must first be enabled by an administrator under Application. Disable this option if the vote should only be reachable via the direct project link."
-          results_enabled: Results
-          results_enabled_description: "Enables the display of voting results after the end of the voting phase. A results area with a graphical analysis of the vote distribution is displayed on the frontend. Enable this option to offer users transparency about the voting result. Disable it when results are only analyzed internally."
           intermediate_poll_results_for_admins: Intermediate results (admins / project managers)
           intermediate_poll_results_for_admins_description: "Allows administrators and project managers to view intermediate results of an ongoing vote before it is officially closed. An additional results area appears for authorized users on the frontend. Enable this option when the administration must follow voting progress in real time."
-          stats_enabled: Statistics
-          stats_enabled_description: "Enables the display of statistics for the vote after its close. A statistics area with metrics such as participation rate and demographic distribution is displayed on the frontend. Enable this option to give users a transparent overview of participation."
           advanced_stats_enabled: Advanced statistics
           advanced_stats_enabled_description: "Enables additional advanced statistics for the vote that go beyond the basic statistics. More detailed analyses such as age distribution and geographic origin are displayed on the frontend. Enable this option for projects where a deeper analysis of participation is desired."
           evaluation_enabled: Show report for citizens

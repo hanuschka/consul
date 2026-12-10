@@ -33228,12 +33228,6 @@ components:
           example: "#004a83"
           nullable: true
           description: color (branding)
-        extended_option.general.homepage_navigation_link_color:
-          type: string
-          pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"
-          example: "#004a83"
-          nullable: true
-          description: color (branding)
         extended_option.general.title:
           type: string
           maxLength: 255
@@ -33460,27 +33454,6 @@ components:
         extended_feature.deficiency_reports.enable_my_posts_filter:
           type: boolean
           description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_all:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_underway:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_ongoing:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_upcoming:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_expired:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_individual_list:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_drafts:
-          type: boolean
-          description: boolean (module_options)
         extended_feature.projekts_overview_page_navigation.show_in_navigation:
           type: boolean
           description: boolean (module_options)
@@ -33572,9 +33545,6 @@ components:
           type: boolean
           description: boolean (module_options)
         ideas.enable_geoman_controls_in_maps:
-          type: boolean
-          description: boolean (module_options)
-        ideas.admin_acceptance_required:
           type: boolean
           description: boolean (module_options)
         ideas.document_upload:
@@ -33699,11 +33669,6 @@ components:
           type: integer
           minimum: 1
           maximum: 1440
-          description: integer (gdpr)
-        extended_option.gdpr.devise_verification_token_validity_days:
-          type: integer
-          minimum: 1
-          maximum: 365
           description: integer (gdpr)
         uploads.images.max_size:
           type: integer
@@ -34071,13 +34036,7 @@ components:
         feature.resource.show_on_index_page:
           type: boolean
           description: boolean (projekt_phase)
-        feature.resource.results_enabled:
-          type: boolean
-          description: boolean (projekt_phase)
         feature.resource.intermediate_poll_results_for_admins:
-          type: boolean
-          description: boolean (projekt_phase)
-        feature.resource.stats_enabled:
           type: boolean
           description: boolean (projekt_phase)
         feature.resource.report_visible_for_citizens:

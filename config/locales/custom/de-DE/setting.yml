@@ -123,8 +123,6 @@ de:
         gdpr:
           devise_timeout_min: Dauer von Nutzer-Sitzungen
           devise_timeout_min_description: Legen Sie fest, wie lange ein Nutzer pro Sitzung eingeloggt bleiben soll in Minuten
-          devise_verification_token_validity_days: Gültigkeit des Verifikationslinks in Tagen
-          devise_verification_token_validity_days_description: Legen Sie fest, wie lange der Verifikationslink gültig ist
         proposals:
           description_max_length: Maximale Zeichenanzahl für die Vorschlagsbeschreibung
           description_max_length_description: Legen Sie fest, wie viele Zeichen für Vorschläge maximal verwendet werden dürfen
@@ -346,8 +344,6 @@ de:
         enable_my_posts_filter_description: Zeigt einen Filter für meine Beiträge in der Diskussionsübersichtsseite
         enable_geoman_controls_in_maps: Nutzer*innen ermöglichen Figuren in die Karte einzuzeichnen.
         enable_geoman_controls_in_maps_description: Ermöglicht es den Nutzer*innen Rechtecke, Kreise etc. einzuzeichnen.
-        admin_acceptance_required: Bestätigung durch Administratoren
-        admin_acceptance_required_description: Administratoren müssen neue Idee vor der Veröffentlichung zunächst bestätigen.
         document_upload: Zusätzliche Dokumente
         document_upload_description: Ermöglicht es den Nutzer:innen Dokumente den Ideen anzuhängen
         external_video: Externes Video einbinden

@@ -137,12 +137,8 @@ de:
             show_on_home_page_description: Zeigt die Abstimmung auf der Homepage an
             show_on_index_page: Sichtbarkeit Übersichtsseite
             show_on_index_page_description: Zeigt die Abstimmung auf der Übersichtsseite aller Abstimmungen an
-            results_enabled: Ergebnisse
-            results_enabled_description: Zeigt die Ergebnisse der Abstimmung am Ende der Abstimmung an
             intermediate_poll_results_for_admins: Zwischenergebnisse (Admins / Projektmanager)
             intermediate_poll_results_for_admins_description: Aktivieren Sie die Einsicht in Zwischenergebnisse zu Abstimmungen für Administratoren
-            stats_enabled: Statistiken
-            stats_enabled_description: Zeigt die Statistiken zur Abstimmung am Ende der Abstimmung an
             report_visible_for_citizens: Report-Tab für Bürger sichtbar
             report_visible_for_citizens_description: Macht den Report-Tab mit der KI-generierten Zusammenfassung der Abstimmungsergebnisse für Bürger sichtbar. Admins und Projektmanager sehen den Tab immer.
             evaluation_enabled: Bewertung für Bürger anzeigen

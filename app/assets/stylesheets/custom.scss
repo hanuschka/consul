@@ -39,13 +39,22 @@ body.home-page:not(.custom-new-design) .homepage-image-header {
 
 // New design: on phones the header uses the square mobile image (1000x1000),
 // so the header is as tall as it is wide and the whole image stays visible.
-// Tablets keep the standard header height.
+// Above phones the desktop image is a wide banner (1920x424): a lower header
+// keeps its lettering readable (424px on desktop, 320px on tablets).
 body.home-page.custom-new-design .homepage-image-header {
   @media(max-width: 750px) {
     height: auto;
     min-height: 0;
     aspect-ratio: 1 / 1;
     padding-bottom: 0;
+  }
+
+  @media(min-width: 751px) {
+    height: 424px;
+  }
+
+  @media(min-width: 751px) and (max-width: 1245px) {
+    height: 320px;
   }
 }
 

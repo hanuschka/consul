@@ -25,16 +25,7 @@ body.admin .tabs-title > a[aria-selected='true'],
 }
 
 .footer {
-  background: $accent;
-  color: $white;
-
-  a, a:hover {
-    color: $white;
-  }
-
-  .subfooter {
-    border-color: $white;
-  }
+  background: #e8e8e8;
 }
 
 .subfooter p {

@@ -1,0 +1,40 @@
+<%# The free texts block: per question its count and the word cloud (aggregated words, stored). Only the admin page (admin_tools) lists the texts, loaded live in 6a's lazy frame on demand; the footer and the PDF never get a text. Locals: phase, results, report, admin_tools, pdf_mode, plain (without the own header and the cards; the block brings the heading). %>
+<% scope = "adm.projekts.projekts.evaluation.mitmachbox" %>
+<% plain = local_assigns.fetch(:plain, false) %>
+<% unless plain %>
+  <div class="phase-segments-card__header">
+    <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">edit_note</span>
+    <i class="fas fa-pen projekt-evaluation-icon-fa" aria-hidden="true"></i>
+    <span class="phase-segments-card__title"><%= t("#{scope}.titles.open_responses") %></span>
+  </div>
+<% end %>
+
+<% mitmachbox_evaluation_open_responses(results, report).each do |question| %>
+  <div class="<%= plain ? "mb-5" : "evaluation-stat-card mb-4" %>">
+    <%= content_tag(plain ? :h3 : :h4, question[:prompt], class: "kern-title kern-title--small mb-1") %>
+    <p class="<%= plain ? "kern-body kern-body--small kern-body--muted mb-3" : "mb-2" %>"><%= t("#{scope}.open_responses.count", count: question[:count], n: mitmachbox_number(question[:count])) %></p>
+
+    <%= render "adm/projekts/projekts/evaluation/mitmachbox/wordcloud", wordcloud: question[:wordcloud] %>
+
+    <% if admin_tools && question[:id].present? && phase["phase_id"].present? %>
+      <%# Folded like the free texts of the tab Ergebnisse: the frame loads when the fold opens. %>
+      <% load_on_open = "if (this.open) this.querySelector('turbo-frame[loading=lazy]')" \
+                        "?.setAttribute('loading', 'eager');" %>
+      <div class="kern-accordion-group w-100 mt-3">
+        <details class="kern-accordion w-100 mitmachbox-open-responses__fold" ontoggle="<%= load_on_open %>">
+          <summary class="kern-accordion__header">
+            <span class="kern-label -when-closed"><%= t("#{scope}.open_responses.show") %></span>
+            <span class="kern-label -when-open"><%= t("#{scope}.open_responses.hide") %></span>
+          </summary>
+          <div class="kern-accordion__body">
+            <%= turbo_frame_tag mitmachbox_open_answers_dom_id(question[:id]), loading: :lazy,
+                  src: mitmachbox_open_answers_frame_path(question[:id], Mitmachbox::ResultsFilter.new,
+                                                          phase: phase["phase_id"]) %>
+          </div>
+        </details>
+      </div>
+    <% elsif pdf_mode %>
+      <p class="phase-empty-note"><%= t("#{scope}.open_responses.pdf_hint") %></p>
+    <% end %>
+  </div>
+<% end %>

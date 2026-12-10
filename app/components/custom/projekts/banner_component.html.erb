@@ -1,6 +1,14 @@
 <div class="<%= banner_wrapper_class %>">
   <div class="custom-page--banner">
     <div class="custom-page--banner-text-section-wrapper">
+      <% if parent_projekt %>
+        <%= link_to parent_projekt.page.url, class: "custom-page--banner-parent" do %>
+          <i class="fas fa-chevron-left" aria-hidden="true"></i>
+          <span class="show-for-sr"><%= t("custom.projekts.page.sidebar.banner.parent_prefix") %></span>
+          <span><%= parent_projekt.page.title %></span>
+        <% end %>
+      <% end %>
+
       <div class="custom-page--banner-title-wrapper">
         <% if show_admin_controls? %>
           <%= render Admin::FieldEditComponent.new(record: @custom_page, attribute: :title, kind: :string) do %>
@@ -31,19 +39,13 @@
 
       <% if show_meta_chips? %>
         <div class="custom-page--banner-chips">
-          <% if start_date_chip_text.present? %>
-            <span class="custom-page--banner-chip">
+          <% if date_chip_text.present? %>
+            <span class="custom-page--banner-chip -date">
               <i class="far fa-clock" aria-hidden="true"></i>
-              <%= start_date_chip_text %>
+              <%= date_chip_text %>
             </span>
           <% end %>
-          <% if end_date_chip_text.present? %>
-            <span class="custom-page--banner-chip">
-              <i class="far fa-clock" aria-hidden="true"></i>
-              <%= end_date_chip_text %>
-            </span>
-          <% end %>
-          <% status_chips.each do |chip| %>
+          <% shown_status_chips.each do |chip| %>
             <% if chip[:phase].present? %>
               <%= link_to projekt_phase_footer_tab_page_path(@projekt.page, chip[:phase]),
                 class: ["custom-page--banner-chip", chip[:modifier], "js-banner-phase-chip",
@@ -67,10 +69,16 @@
               </span>
             <% end %>
           <% end %>
+          <% if more_phase_chips_count.positive? %>
+            <%= link_to "#projekt-footer",
+              class: ["custom-page--banner-chip", "-more", "js-banner-phase-chip",
+                      ("-deactivated" if phase_chips_deactivated?)].compact.join(" ") do %>
+              <%= t("custom.projekts.page.sidebar.banner.more_phases_chip", count: more_phase_chips_count) %>
+              <span class="show-for-sr"><%= t("custom.projekts.page.sidebar.banner.more_phases_hidden", count: more_phase_chips_count) %></span>
+            <% end %>
+          <% end %>
         </div>
       <% end %>
-
-
     </div>
 
     <% if (@custom_page.image.present? || show_admin_controls?) %>
@@ -102,11 +110,8 @@
           </span>
           <%= render(
             Shared::ResourceImageComponent.new(
-              image_url: @custom_page.image&.attachment_variant(
-                resize_to_fill: [590, 355],
-                saver: { quality: 95 },
-                format: "jpeg"
-              ),
+              image_url: banner_image_variant(IMAGE_SIZE),
+              image_url_2x: banner_image_variant(IMAGE_SIZE_2X),
               image_placeholder_icon_class: "fa-comments",
               resource: @custom_page,
               ai_generated: @custom_page.image&.ai_generated?,
@@ -147,6 +152,32 @@
               ></span>
             </div>
             <%= banner_image %>
+            <div class="custom-page--banner-empty">
+              <p class="custom-page--banner-empty-title"><%= t("custom.projekts.banner_upload.empty_title") %></p>
+              <p class="custom-page--banner-empty-note">
+                <i class="far fa-eye-slash" aria-hidden="true"></i>
+                <%= t("custom.projekts.banner_upload.empty_note") %>
+              </p>
+              <div class="custom-page--banner-empty-actions">
+                <button type="button" class="custom-page--banner-empty-button -primary js-projekt-banner--image-upload-trigger">
+                  <i class="fas fa-upload" aria-hidden="true"></i>
+                  <%= t("custom.projekts.banner_upload.empty_upload") %>
+                </button>
+                <%= studio_rich_tooltip(
+                  title: generate_image_tooltip_title,
+                  text: generate_image_tooltip_text,
+                  delay: 1200
+                ) do %>
+                  <button type="button"
+                          class="custom-page--banner-empty-button js-projekt-banner--image-generate-button"
+                          <%= "disabled" if !ai_available? %>>
+                    <i class="fas fa-magic" aria-hidden="true"></i>
+                    <%= t("custom.projekts.banner_upload.empty_generate") %>
+                  </button>
+                <% end %>
+              </div>
+              <p class="custom-page--banner-empty-hint"><%= banner_image_empty_size_hint %></p>
+            </div>
             <template class="js-projekt-banner--ai-label-template"><%= render Shared::AiImageLabelComponent.new %></template>
             <img class="projekt-image-upload-preview js-projekt-image-upload-preview" src="" alt="" aria-hidden="true">
             <div

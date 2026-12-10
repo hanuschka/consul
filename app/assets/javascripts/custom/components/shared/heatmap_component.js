@@ -25,15 +25,12 @@
 
       const map = L.map(container, {
         gestureHandling: true,
-        zoomControl: true,
+        zoomControl: false,
         maxZoom: zoomLimits.MAX
       }).setView(center, zoom);
 
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: zoomLimits.MAX,
-        maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-      }).addTo(map);
+      App.MapTiles.standardLayer().addTo(map);
+      App.MapDress.apply(container, map);
 
       const boostedCoordinates = coordinates.map((coord) => {
         return [coord[0], coord[1], 1];

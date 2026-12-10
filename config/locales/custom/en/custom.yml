@@ -30,6 +30,7 @@ en:
         procedure_step_id: "Procedure step"
         topics: "Main topics affected"
         links: "Links and documents"
+        image: "Image"
         internal_notes: "Internal notes"
         contact_name: "Contact name"
         contact_role: "Contact role"
@@ -206,11 +207,11 @@ en:
         success: All content blocks deleted
     projekt:
       content_block_templates_selector:
-        loading: "Loading content block templates..."
-        load_error: "Content block templates could not be loaded."
+        loading: "Loading templates …"
+        load_error: "The templates could not be loaded."
         retry: "Try again"
         blank_create_button:
-          label: Add blank block
+          label: Blank block
           title: Add an empty content block to design yourself
         ai_create_button:
           label: Create with AI
@@ -220,18 +221,16 @@ en:
           hidden: Hidden
           hidden_until: "Hidden until %{date}"
         tabs:
-          internal_content_blocks: Internal content blocks
-          own_content_blocks: Own content blocks
+          internal_content_blocks: Shared blocks
+          own_content_blocks: My blocks
         saved_content_blocks:
-          global_explanation: "Internal content blocks are reusable HTML templates that can be used by all users. They can be edited by administrators and project managers and are available across projects."
-          global_create_title: Create new internal content block template
-          global_add_button: Add new internal content block
-          global_form_heading: Create new internal content block template
-          user_explanation: "Own content blocks are personal HTML templates that are only visible and usable by you. You can create and manage them according to your individual needs."
-          user_create_title: Create new own content block template
-          user_add_button: Add new own content block
-          user_form_heading: Create new own content block template
-          html_code_hint: Add HTML code here
+          global_explanation: "All administrators and project managers can insert and edit shared blocks in every project."
+          global_add_button: Add shared block
+          global_form_heading: New shared block
+          user_explanation: "Only you see and use your blocks, in every project."
+          user_add_button: Add own block
+          user_form_heading: New own block
+          html_code_hint: Paste HTML code here
           save: Save
           cancel: Cancel
     proposals:
@@ -244,44 +243,35 @@ en:
         third_level: 'Third level'
         fourth_level: 'Fourth level'
       content_start_section:
-        title: "Start your project with one of the following options"
+        title: "How would you like to start?"
         file_import_button:
-          title: Upload document
-          button_title: Import file
-          description: Create a visually appealing project page by automatically structuring content from a PDF or Word file.
-          action: Get started →
+          button_title: From a document
+          description: Upload a PDF or Word file. The AI arranges the content in blocks.
         prompt_button:
-          title: Enter prompt
-          button_title: Enter prompt
-          description: Create a visually appealing project page by describing the project and generating content using AI.
-          action: Get started →
+          button_title: From a description
+          description: Describe in a few sentences what it is about. The AI writes the first draft.
         template_button:
-          title: Choose template
-          button_title: Choose template
-          description: Create a single content block by selecting a template and adapting it specifically to your project.
-          action: Get started →
+          button_title: From a template
+          description: Choose a ready-made block and adapt it to your project.
         empty_block_button:
-          title: Empty block
-          button_title: Empty block
-          description: Create a single content block and design the content and structure completely according to your own specifications.
-          action: Get started →
+          button_title: From an empty block
+          description: "Start from scratch: decide on text, images and structure yourself."
         file_import_preview:
           select_other_file: Choose file
           cancel: Cancel
-          additional_instructions: "Additional instructions for the AI (optional):"
-          submit: Get started
+          additional_instructions: "Additional notes for the AI (optional)"
+          submit: Create page
         prompt_form:
-          header: Enter prompt
-          label: "Describe the project and what content should be created:"
+          header: Describe the project
+          label: "What is it about, and what should be on the page?"
           placeholder: "E.g. Create a project description for a new playground with information about location, facilities and schedule..."
           cancel: Cancel
-          submit: Generate content
+          submit: Create page
         loader:
           message: Processing document...
       sidebar_filter:
         phases:
-          title: 'Phases'
-          all_phases: 'All phases'
+          title: 'Type of participation'
       sidebar_section:
         show: 'Show section'
         hide: 'Hide section'

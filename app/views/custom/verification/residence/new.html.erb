@@ -1,3 +1,7 @@
+<% provide :title do %><%= t("verification.residence.new.title") %><% end %>
+
+<% section = ->(key) { tag.h2(t("custom.devise_views.users.registrations.new.sections.#{key}")) } %>
+
 <% base_form = capture do %>
   <%= back_link_to account_path, t("verification.back") %>
 
@@ -6,118 +10,97 @@
   <% if feature?("bund_id_verification") %>
     <p><%= t("custom.verification.residence.new.verification_with_bund_id_description_html", city_name: Setting["extended_option.general.city_name"]) %></p>
     <p><strong><%= t("custom.verification.residence.new.bund_id_block_title") %></strong></p>
-    <%= link_to users_bund_id_send_request_path(purpose: "verification"), class: "button-bund-id button expanded", title: "Login with BundId", style: "width:150px;margin-left: 0 !important;margin-bottom:30px;", data: { turbolinks: false } do %>
-      <%= image_tag "bund_id_logo.svg", alt: "BundId Logo", style: "" %>
-    <% end %>
+    <div class="oauth-logins--grid auth-page-template--bund-id">
+      <%= link_to users_bund_id_send_request_path(purpose: "verification"), class: "button button-bund-id", data: { turbolinks: false } do %>
+        <%= image_tag "bund_id_logo.svg", alt: t("omniauth.bund_id.name"), class: "bund-id-logo" %>
+      <% end %>
+    </div>
     <p><strong><%= t("custom.verification.residence.new.form_block_title", city_name: Setting["extended_option.general.city_name"]) %></strong></p>
   <% end %>
 
   <%= form_for @residence, as: "residence", url: residence_path do |f| %>
     <%= render "errors" %>
 
-    <% column_classes = Setting.new_design_enabled? ? "" : "small-12 medium-10 large-5 column" %>
+    <div class="auth-page-template--section">
+      <%= section.call(:person) %>
 
-    <div class="row">
-      <div class="<%= column_classes %>">
-
-        <div class="">
-          <%= f.label :first_name, t("custom.verification.residence.new.first_name") %>
-          <%= f.text_field :first_name, autocomplete: "given-name", label: false, placeholder: t("custom.verification.residence.new.first_name") %>
+      <div class="auth-page-template--pair">
+        <div>
+          <%= f.text_field :first_name, autocomplete: "given-name",
+                           label: t("custom.verification.residence.new.first_name"),
+                           label_options: { class: "auth-page-template--field-label" } %>
         </div>
-
-        <div class="">
-          <%= f.label :last_name, t("custom.verification.residence.new.last_name") %>
-          <%= f.text_field :last_name, autocomplete: "family-name", label: false, placeholder: t("custom.verification.residence.new.last_name") %>
+        <div>
+          <%= f.text_field :last_name, autocomplete: "family-name",
+                           label: t("custom.verification.residence.new.last_name"),
+                           label_options: { class: "auth-page-template--field-label" } %>
         </div>
+      </div>
 
-        <%= render Users::RegisteredAddressFieldsComponent.new(
-          resource: @residence,
-          selected_city_id: params[:form_registered_address_city_id].presence,
-          selected_street_id: params[:form_registered_address_street_id].presence,
-          selected_address_id: params[:form_registered_address_id].presence
-        ) %>
-        <%= render Users::RegularAddressFieldsComponent.new(f: f, user: @residence ) %>
+      <%= render "users/date_of_birth_fields", f: f %>
 
-        <div class="user-date-of-birth sign-up">
-          <%= f.date_select :date_of_birth,
-            prompt: true,
-            start_year: 1900, end_year: minimum_required_age.years.ago.year %>
-        </div>
+      <%= f.select :gender, options_for_gender_select,
+        { prompt: t("custom.helpers.select.prompt"),
+          label: t("custom.verification.residence.new.gender"),
+          label_options: { class: "auth-page-template--field-label" } },
+        { class: "show-arrow", autocomplete: "sex" } %>
+    </div>
 
-        <div class="">
-          <%= f.label :gender, t("custom.verification.residence.new.gender") %>
-          <%= f.select :gender, options_for_gender_select,
-            {
-              prompt: t('custom.helpers.select.prompt'),
-              label: false
-            },
-            { class: "show-arrow", autocomplete: "sex" } %>
-        </div>
+    <div class="auth-page-template--section">
+      <%= section.call(:address) %>
 
-        <% if @residence.document_required? %>
-          <div class='user-document'>
-            <div class='small-12 medium-5 column'>
+      <%= render Users::RegisteredAddressFieldsComponent.new(
+        resource: @residence,
+        selected_city_id: params[:form_registered_address_city_id].presence,
+        selected_street_id: params[:form_registered_address_street_id].presence,
+        selected_address_id: params[:form_registered_address_id].presence
+      ) %>
+      <%= render Users::RegularAddressFieldsComponent.new(f: f, user: @residence) %>
+    </div>
 
-              <%= f.select :document_type, user_document_types, prompt: "" %>
-            </div>
-            <div class='small-12 medium-6 column'>
-              <%= f.label :document_last_digits, t("custom.verification.residence.new.document_last_digits") %>
-              <%= f.text_field :document_last_digits, autocomplete: "off", label: false, placeholder: t("custom.verification.residence.new.document_last_digits") %>
-            </div>
-          </div>
+    <% if @residence.document_required? %>
+      <div class="auth-page-template--section">
+        <%= section.call(:document) %>
 
-          <div>
-            <label><%= t('custom.users.document_help') %></label>
+        <%= f.select :document_type, user_document_types,
+          prompt: t("custom.helpers.select.document_prompt"),
+          label_options: { class: "auth-page-template--field-label" } %>
+        <%= f.text_field :document_last_digits, autocomplete: "off",
+                         label: t("custom.verification.residence.new.document_last_digits"),
+                         label_options: { class: "auth-page-template--field-label" } %>
 
-            <div class='row margin-bottom'>
-              <div class='column small-12 medium-6'>
-                <label><%= t('custom.users.card_label') %></label>
-                <p><%= t('custom.users.card_help') %></p>
-                <%= image_tag 'card.jpg' %>
-              </div>
+        <%= render "users/document_help" %>
+      </div>
+    <% end %>
 
-              <div class='column small-12 medium-6'>
-                <label><%= t('custom.users.pass_label') %></label>
-                <p><%= t('custom.users.pass_help') %></p>
-                <%= image_tag 'pass_new.png' %>
-              </div>
-            </div>
-          </div>
-        <% end %>
+    <div class="auth-page-template--section">
+      <%= section.call(:consents) %>
 
-        <div class="small-12 clear">
+      <%= f.check_box :terms_data_storage,
+        title: t("custom.terms.data_storage.title"),
+        label: t("custom.terms.data_storage.label"),
+        class: "checkbox-label--aligned" %>
 
-          <%= f.check_box :terms_data_storage,
-            title: t("custom.terms.data_storage.title"),
-            label: t("custom.terms.data_storage.label"),
-            class: "checkbox-label--aligned" %>
-
-          <%= f.check_box :terms_data_protection,
-            title: t("custom.terms.data_protection.title"),
-            label: t("custom.terms.data_protection.label",
-                     privacy_link: link_to(t("custom.terms.privacy_link.text"), "/privacy",
-                                           title: t("shared.target_blank"), target: "_blank")),
-          class: "checkbox-label--aligned" %>
-
-        <%= f.check_box :terms_general,
-          title: t("custom.terms.general.title"),
-          label: t("custom.terms.general.label",
-                   terms_link: link_to(t("custom.terms.terms_link.text"), "/conditions",
+      <%= f.check_box :terms_data_protection,
+        title: t("custom.terms.data_protection.title"),
+        label: t("custom.terms.data_protection.label",
+                 privacy_link: link_to(t("custom.terms.privacy_link.text"), "/privacy",
                                        title: t("shared.target_blank"), target: "_blank")),
         class: "checkbox-label--aligned" %>
 
+      <%= f.check_box :terms_general,
+        title: t("custom.terms.general.title"),
+        label: t("custom.terms.general.label",
+                 terms_link: link_to(t("custom.terms.terms_link.text"), "/conditions",
+                                     title: t("shared.target_blank"), target: "_blank")),
+        class: "checkbox-label--aligned" %>
+
       <p><%= t("custom.terms.revoke_consent.text") %></p>
-
-        </div>
-
-        <div class="small-12 clear">
-          <%= f.submit t("verification.residence.new.verify_residence"),
-            id: "new_residence_submit",
-            style: "max-width: none;",
-            class: "button" %>
-        </div>
-      </div>
     </div>
+
+    <%= f.submit t("verification.residence.new.verify_residence"),
+      id: "new_residence_submit",
+      class: "button expanded" %>
   <% end %>
 <% end %>
 

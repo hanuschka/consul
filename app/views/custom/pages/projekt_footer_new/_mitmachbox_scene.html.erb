@@ -1,0 +1,38 @@
+<%# The street scene of a Mitmachbox phase: the project's board (Tafel) on a lamp post in front
+    of a blurred backdrop, the drawn box at its place on the board. Rendered as a layout; the
+    block fills the box's place. overlay: what lies on the scene (the call to take part, or a
+    line saying why nobody can).
+
+    The board always carries its plain text (platform, projekt, phase). The platform's picture
+    of the real board lies over it where there is one, and gives way again when it does not
+    load (App.MitmachboxSurvey.setupBoardPictures). %>
+<% backdrop = if @projekt_phase.scene_backdrop_image.attached?
+     url_for(@projekt_phase.scene_backdrop_image)
+   else
+     asset_path("mitmachbox/backdrops/#{@projekt_phase.scene_backdrop}.webp")
+   end %>
+<% picture = if Mitmachbox::PublicTafelImage.available_for?(@projekt_phase)
+     mitmachbox_tafel_image_projekt_phase_path(@projekt_phase)
+   end %>
+
+<%= tag.div class: "mitmachbox-scene js-mitmachbox-scene",
+            style: "--mitmachbox-backdrop: url('#{backdrop}')" do %>
+  <div class="mitmachbox-tafel">
+    <%= tag.div class: ["mitmachbox-tafel--face", "js-mitmachbox-tafel-face", ("-pictured" if picture)],
+                data: { picture: picture } do %>
+      <p class="mitmachbox-tafel--band"><%= Setting["org_name"] %></p>
+      <p class="mitmachbox-tafel--title"><%= @projekt_phase.projekt.title %></p>
+      <p class="mitmachbox-tafel--sub"><%= @projekt_phase.title %></p>
+      <% if picture %>
+        <%= tag.div class: "mitmachbox-tafel--picture", style: "background-image: url('#{picture}')",
+                    aria: { hidden: true } %>
+      <% end %>
+    <% end %>
+
+    <div class="mitmachbox-tafel--box">
+      <%= yield %>
+    </div>
+  </div>
+
+  <%= local_assigns[:overlay] %>
+<% end %>

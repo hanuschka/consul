@@ -1,0 +1,20 @@
+<% scope = "adm.mitmachbox_instance.alerts" %>
+<%= render "adm/mitmachbox_instance/header", page: :alerts,
+      hint: safe_join([t("#{scope}.hint"), " ",
+                       t("#{scope}.mail_hint_html", link: link_to(t("#{scope}.mail_link"), account_path, class: "kern-link"))]) %>
+
+<div class="kern-container my-3 mmb-instance">
+  <section aria-label="<%= t("adm.mitmachbox_instance.pages.alerts") %>">
+    <% if @alerts.nil? %>
+      <%= render "adm/mitmachbox_instance/unavailable" %>
+    <% elsif @alerts.empty? %>
+      <%= empty_state(title: t("#{scope}.none"), description: t("#{scope}.none_hint"), icon: "notifications_off") %>
+    <% else %>
+      <ul class="kern-body mmb-instance-alerts">
+        <% @alerts.each do |alert| %>
+          <li class="mb-1"><%= mitmachbox_instance_alert_line(alert) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,18 @@
+<%# A dot list as group of Sidebar::FilterBoxComponent.
+    Locals: box, identifier, title, options ([[label, value], ...]);
+    optional: selected (default: the param), all_label, all_value, clear. %>
+<% filter = Sidebar::RadioFilterComponent.new(
+     identifier: identifier,
+     title: title,
+     options: options,
+     selected: local_assigns.fetch(:selected) { params[identifier] },
+     **local_assigns.slice(:all_label, :all_value, :clear)
+   ) %>
+<% box.with_group(
+     title: title,
+     summary: filter.selected_label,
+     selected_count: filter.active? ? 1 : 0,
+     param_keys: [identifier, *local_assigns[:clear]]
+   ) do %>
+  <%= render filter %>
+<% end %>

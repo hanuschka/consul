@@ -17,6 +17,12 @@ class PagesController < ApplicationController
 
   before_action :set_random_seed
 
+  FOOTER_EVALUATION_SECTION_TABS = {
+    "evaluation" => "stats",
+    "ai_evaluation" => "ai",
+    "poll_stats" => "poll_stats"
+  }.freeze
+
   def show
     @custom_page = SiteCustomization::Page.find_by(slug: params[:id])
 
@@ -69,6 +75,7 @@ class PagesController < ApplicationController
 
           params[:projekt_phase_id] = @default_projekt_phase.id
           params[:projekt_id] ||= @projekt.id
+          reset_unavailable_footer_section
           send("set_#{@default_projekt_phase.name}_footer_tab_variables")
         end
       end
@@ -88,7 +95,7 @@ class PagesController < ApplicationController
 
     elsif @custom_page.present? && @custom_page.projekt.present?
       @individual_group_value_names = @custom_page.projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
 
     elsif @custom_page.present?
       @cards = @custom_page.cards
@@ -99,10 +106,10 @@ class PagesController < ApplicationController
       render action: custom_page_name
 
     else
-      head :not_found, content_type: "text/html"
+      render_not_found
     end
   rescue ActionView::MissingTemplate
-    head :not_found, content_type: "text/html"
+    render_not_found
   end
 
   def projekt_phase_footer_tab
@@ -119,6 +126,7 @@ class PagesController < ApplicationController
 
     params[:projekt_phase_id] = @projekt_phase.id
     params[:projekt_id] ||= @projekt.id
+    reset_unavailable_footer_section
 
     send("set_#{@projekt_phase.name}_footer_tab_variables")
 
@@ -145,6 +153,16 @@ class PagesController < ApplicationController
   end
 
   private
+
+    # An address without a page: for a person the error page of the platform, as for any other
+    # missing page (ErrorsController), for a picture or file the status alone.
+    def render_not_found
+      self.response_body = nil
+      return head :not_found unless request.format.html? || request.format == Mime::ALL
+
+      @status_code = 404
+      render "errors/show", status: :not_found, formats: [:html]
+    end
 
     def set_comment_phase_footer_tab_variables
       @valid_orders = %w[most_voted newest oldest]
@@ -174,12 +192,10 @@ class PagesController < ApplicationController
 
       @resources = @projekt_phase.debates.for_public_render
 
-      if params[:search].present?
-        @resources = @resources.search(params[:search])
-      else
-        take_by_projekt_labels
-        take_by_sentiment
-      end
+      # Search term and filters narrow together.
+      @resources = @resources.search(params[:search]) if params[:search].present?
+      take_by_projekt_labels
+      take_by_sentiment
 
       @debates = @resources.perform_sort_by(@current_order, session[:random_seed]).page(params[:page]).per(24)
     end
@@ -210,13 +226,11 @@ class PagesController < ApplicationController
       if params[:section].in?(["key_metrics", "analysis", "evaluation", "ai_evaluation"]) && can?(:read_stats, @projekt_phase) && can_view_stats_section?(params[:section], @projekt_phase)
         @stats = @projekt_phase
       else
-        if params[:search].present?
-          @resources = @resources.search(params[:search])
-        else
-          take_by_projekt_labels
-          take_by_sentiment
-          take_by_my_posts
-        end
+        # Search term and filters narrow together.
+        @resources = @resources.search(params[:search]) if params[:search].present?
+        take_by_projekt_labels
+        take_by_sentiment
+        take_by_my_posts
 
         @proposals_map_pin_count =
           proposal_map_pin_count_up_to(@resources, Shared::MapComponent::LAZY_LOAD_THRESHOLD,
@@ -358,11 +372,7 @@ class PagesController < ApplicationController
       @all_resources = []
 
       @valid_filters = @budget.investments_filters
-      params[:filter] ||= "feasible" if @budget.current_phase.kind.in?(["selecting"])
-      params[:filter] ||= "preselected" if @budget.current_phase.kind.in?(["valuating"])
-      params[:filter] ||= "selected" if @budget.current_phase.kind.in?(["publishing_prices", "balloting",
-  "reviewing_ballots"])
-      params[:filter] ||= "winners" if @budget.current_phase.kind == "finished"
+      params[:filter] ||= @budget.default_investments_filter
       @current_filter = @valid_filters.include?(params[:filter]) ? params[:filter] : "all"
 
       @valid_orders = @projekt_phase.investment_orders
@@ -410,20 +420,19 @@ class PagesController < ApplicationController
 
         @resources = @budget.investments
 
-        if params[:search].present?
-          @resources = @resources.search(params[:search])
-        else
-          take_by_projekt_labels
-          take_by_sentiment
-        end
+        # Search term and filters narrow together.
+        @resources = @resources.search(params[:search]) if params[:search].present?
+        take_by_projekt_labels
+        take_by_sentiment
 
         @investments = @resources.send(@current_filter)
         @investment_ids = @investments.ids
         @investment_coordinates = MapLocation.with_investment_associations
   .where(mappable_id: @investment_ids).map(&:features_json_data)
         @investment_coordinates += MasterportalPin.standalone_features_for_phase(@projekt_phase)
-        @investments = @investments.perform_sort_by(@current_order,
-  session[:random_seed]).page(params[:page]).per(24)
+        @investments = @investments.perform_sort_by(@current_order, session[:random_seed])
+                                   .preload(map_location: { card_image_attachment: :blob })
+                                   .page(params[:page]).per(24)
       end
 
       if helpers.browse_mode_in_projekt_footer_tab?(@projekt_phase)
@@ -465,14 +474,25 @@ class PagesController < ApplicationController
       @rss_type = @projekt_phase.settings.find_by(key: "option.general.newsfeed_type").value
     end
 
+    # As the overview of events: opens on what is coming (else on all), with the search;
+    # what is coming in the order of the phase's setting, all and past ones latest first.
     def set_event_phase_footer_tab_variables
-      @valid_filters = %w[all incoming past]
-      @current_filter = @valid_filters.include?(params[:filter]) ? params[:filter] : "all"
-      order = @projekt_phase.feature?("general.reverse_order_for_incoming_events") ? :desc : :asc
+      @valid_filters = ProjektEvent::FILTERS
+      events = @projekt_phase.projekt_events
+      events = events.search(params[:search]) if params[:search].present?
+      @current_filter = ProjektEvent.list_filter(events, params[:filter])
+      order =
+        if @current_filter != "incoming" || @projekt_phase.feature?("general.reverse_order_for_incoming_events")
+          :desc
+        else
+          :asc
+        end
 
-      @projekt_events = @projekt_phase.projekt_events
-                                      .send("sort_by_#{@current_filter}")
-                                      .reorder(datetime: order)
+      @projekt_events = events.send("sort_by_#{@current_filter}")
+                              .reorder(datetime: order)
+                              .includes(:translations, :projekt_phase)
+      # The old design shows every event and has no page numbers.
+      @projekt_events = @projekt_events.page(params[:page]).per(10) if Setting.new_design_enabled?
     end
 
     def set_question_phase_footer_tab_variables
@@ -505,11 +525,45 @@ class PagesController < ApplicationController
     end
 
     def set_mitmachbox_phase_footer_tab_variables
-      @mitmachbox_survey = Mitmachbox::PublicSurveyService.call(@projekt_phase)
+      # The evaluation tabs read stored data only: no call to the platform.
+      return if params[:section].in?(%w[evaluation ai_evaluation])
+
+      @mitmachbox_survey = Mitmachbox::VisitOrder.apply(
+        Mitmachbox::PublicSurveyService.call(@projekt_phase), session
+      )
       return if @mitmachbox_survey.blank?
 
+      @mitmachbox_language = Mitmachbox::FormLanguage.resolve(
+        requested: params[:mitmachbox_lang], locale: I18n.locale, languages: @mitmachbox_survey["languages"]
+      )
       @mitmachbox_already_answered =
         @projekt_phase.answered_by?(current_user, @mitmachbox_survey["version_id"])
+      @mitmachbox_draft = take_mitmachbox_draft
+      @mitmachbox_confirmation_hint = mitmachbox_confirmation_hint
+    end
+
+    # The answers of a refused or failed submission
+    # (MitmachboxResponsesController#keep_answers), shown once.
+    def take_mitmachbox_draft
+      draft = session[:mitmachbox_draft]
+      return unless draft.is_a?(Hash) && draft["phase_id"] == @projekt_phase.id
+
+      session.delete(:mitmachbox_draft)
+      draft
+    end
+
+    # Under "Bestätigung" an answer counts only if Consul vouches for it
+    # (Mitmachbox::ConfirmationFor); it is accepted either way, so the form
+    # says beforehand what would make it count.
+    def mitmachbox_confirmation_hint
+      return unless @mitmachbox_survey["duplicate_protection"] == "confirmation"
+      return if Mitmachbox::ConfirmationFor.call(user: current_user, phase: @projekt_phase)
+
+      if current_user.blank? || current_user.guest?
+        "sign_in"
+      elsif @projekt_phase.confirmation_level == "verified"
+        "verify"
+      end
     end
 
     def set_iframe_phase_footer_tab_variables
@@ -549,18 +603,56 @@ class PagesController < ApplicationController
         @projekt.projekt_phases.active.frontend_visible.exists?(@projekt_phase.id)
     end
 
-    def get_default_projekt_phase(default_phase_id = nil)
-      scope =
-        if helpers.show_admin_controls_for_projekt?(@projekt)
-          @projekt.projekt_phases
-        else
-          @projekt.projekt_phases.active.frontend_visible
-        end
+    # A requested phase outside the viewer's scope (hidden, inactive) falls
+    # back to the configured default tab before the first visible phase.
+    def get_default_projekt_phase(requested_phase_id = nil)
+      scope = helpers.footer_projekt_phases(@projekt)
 
-      default_phase_id ||= ProjektSetting.find_by(projekt: @projekt,
-        key: "projekt_custom_feature.default_footer_tab")&.value
+      @default_projekt_phase =
+        phase_in_scope(scope, requested_phase_id) ||
+        phase_in_scope(scope, configured_default_phase_id) ||
+        scope.first
+    end
 
-      @default_projekt_phase = scope.find_by(id: default_phase_id) || scope.first
+    def phase_in_scope(scope, phase_id)
+      return if phase_id.blank?
+
+      scope.find_by(id: phase_id)
+    end
+
+    def configured_default_phase_id
+      ProjektSetting
+        .find_by(projekt: @projekt, key: "projekt_custom_feature.default_footer_tab")
+        &.value
+    end
+
+    # A section the viewer cannot see falls back to the phase overview, so a
+    # stale ?section= never leaves the footer blank.
+    def reset_unavailable_footer_section
+      evaluation_tab = FOOTER_EVALUATION_SECTION_TABS[params[:section].to_s]
+      return if evaluation_tab.nil?
+      return if footer_evaluation_section_available?(evaluation_tab)
+
+      params.delete(:section)
+    end
+
+    def footer_evaluation_section_available?(evaluation_tab)
+      budget_phase = @projekt_phase.is_a?(ProjektPhase::BudgetPhase)
+
+      if budget_phase && cannot?(:read_stats, @projekt_phase.budget)
+        return false
+      end
+
+      if evaluation_tab == "poll_stats" && !footer_poll_stats_present?
+        return false
+      end
+
+      helpers.footer_evaluation_tab_available?(@projekt_phase, evaluation_tab)
+    end
+
+    def footer_poll_stats_present?
+      @projekt_phase.is_a?(ProjektPhase::VotingPhase) &&
+        @projekt_phase.polls.for_public_render.exists?
     end
 
     def set_resources(resource_model)

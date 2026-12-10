@@ -48,7 +48,7 @@ class ProjektEvaluations::ToggleTabVisibilityService < ApplicationService
     end
 
     def tab_sections
-      available = ::PdfServices::EvaluationPdfSelection.available_sections(@projekt_phase.type)
+      available = ::PdfServices::EvaluationPdfSelection.available_sections(@projekt_phase.type, phase: @projekt_phase)
       ai_sections = ::Adm::Projekts::EvaluationHelper::EVALUATION_AI_SECTIONS
 
       if @tab == "ai"

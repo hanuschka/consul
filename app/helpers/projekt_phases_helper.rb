@@ -125,6 +125,8 @@ class: "resources-link" do
       "fa-file-alt"
     when ProjektPhase::IframePhase
       "fa-laptop-code"
+    when ProjektPhase::MitmachboxPhase
+      "fa-mitmachbox"
     when ProjektPhase::PointOfInterestPhase
       "fa-map-pin"
     end

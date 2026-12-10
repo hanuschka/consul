@@ -115,7 +115,7 @@ describe "Image credits in /adm", type: :request do
             as: :turbo_stream
 
       expect(header_image.reload.credits).to be_nil
-      expect(response.body).to include(%(target="credits_editor_site_customization_image_#{header_image.id}"))
+      expect(response.body).to include(%(target="details_editor_site_customization_image_#{header_image.id}"))
       expect(response.body).not_to include("©Alter Fotograf")
     end
   end

@@ -4,6 +4,11 @@
   var MAP_WAIT_INTERVAL = 50;
   var MAP_WAIT_ATTEMPTS = 200;
 
+  // A citizen's pins on a map question. Decided in round 7 (galerie/abstimmungen/
+  // ENTSCHEIDUNGEN.md): how many are still free stands above the map, the pins carry
+  // numbers, and below the map they are listed with "Entfernen". A click on the map
+  // sets a pin; a click on a pin shows its line in the list. Whether it saved is said
+  // at the question (App.PollFeedback), a pin that could not be set right under the map.
   App.PollMapPoints = {
     initialize: function() {
       document.querySelectorAll(".js-poll-map-points").forEach(function(wrapper) {
@@ -32,7 +37,8 @@
         renderer: container.classList.contains("mapbox") ? App.PollMapPoints.mapbox : App.PollMapPoints.leaflet,
         maxMapPoints: parseInt(wrapper.dataset.maxMapPoints, 10) || 1,
         canPlace: wrapper.dataset.canPlaceMapPoints === "true",
-        features: App.PollMapPoints.parseFeatures(wrapper.dataset.mapPoints)
+        features: App.PollMapPoints.parseFeatures(wrapper.dataset.mapPoints),
+        busy: false
       };
 
       state.renderer.create(state);
@@ -78,30 +84,51 @@
       }, MAP_WAIT_INTERVAL);
     },
 
+    pinHTML: function(number) {
+      return '<span class="dt-map-pin--num">' + number + "</span>";
+    },
+
     leaflet: {
       create: function(state) {
         state.layer = L.layerGroup().addTo(state.map);
+        state.pins = [];
       },
 
       clear: function(state) {
         state.layer.clearLayers();
+        state.pins = [];
       },
 
-      addMarker: function(state, latitude, longitude, hint, onRemove) {
+      addMarker: function(state, latitude, longitude, number, label, onClick) {
         var marker = L.marker([latitude, longitude], {
-          icon: App.Utils.getLeafletMarkerHTML(null, null, hint),
-          keyboard: true,
-          title: hint
+          icon: L.divIcon({
+            className: "dt-map-pin",
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+            html: App.PollMapPoints.pinHTML(number)
+          }),
+          keyboard: false,
+          title: label,
+          alt: label
         });
 
-        if (onRemove) {
+        if (onClick) {
           marker.on("click", function(event) {
             L.DomEvent.stopPropagation(event);
-            onRemove();
+            onClick();
           });
         }
 
         marker.addTo(state.layer);
+        state.pins.push(marker);
+      },
+
+      show: function(state, index) {
+        var marker = state.pins[index];
+        if (!marker) return null;
+
+        state.map.panTo(marker.getLatLng());
+        return marker.getElement();
       },
 
       bindMapClick: function(state, callback) {
@@ -113,31 +140,29 @@
 
     mapbox: {
       create: function(state) {
-        state.markers = [];
+        state.pins = [];
       },
 
       clear: function(state) {
-        state.markers.forEach(function(marker) {
+        state.pins.forEach(function(marker) {
           marker.remove();
         });
 
-        state.markers = [];
+        state.pins = [];
       },
 
-      addMarker: function(state, latitude, longitude, hint, onRemove) {
-        var element = App.PollMapPoints.markerElement(hint, !!onRemove);
+      addMarker: function(state, latitude, longitude, number, label, onClick) {
+        var element = document.createElement("div");
+        element.className = "dt-map-pin";
+        element.innerHTML = App.PollMapPoints.pinHTML(number);
+        element.setAttribute("role", "img");
+        element.setAttribute("aria-label", label);
+        element.setAttribute("title", label);
 
-        if (onRemove) {
+        if (onClick) {
           element.addEventListener("click", function(event) {
             event.stopPropagation();
-            onRemove();
-          });
-
-          element.addEventListener("keydown", function(event) {
-            if (event.key !== "Enter" && event.key !== " ") return;
-
-            event.preventDefault();
-            onRemove();
+            onClick();
           });
         }
 
@@ -146,7 +171,15 @@
           anchor: "center"
         }).setLngLat([longitude, latitude]).addTo(state.map);
 
-        state.markers.push(marker);
+        state.pins.push(marker);
+      },
+
+      show: function(state, index) {
+        var marker = state.pins[index];
+        if (!marker) return null;
+
+        state.map.panTo(marker.getLngLat());
+        return marker.getElement();
       },
 
       bindMapClick: function(state, callback) {
@@ -154,28 +187,6 @@
           callback(event.lngLat.lat, event.lngLat.lng);
         });
       }
-    },
-
-    markerElement: function(hint, removable) {
-      var element = document.createElement("div");
-      element.className = "map-marker";
-
-      var icon = document.createElement("div");
-      icon.className = "map-icon icon-circle";
-      icon.style.backgroundColor = App.Utils.getBrandColor();
-      element.appendChild(icon);
-
-      if (removable) {
-        element.setAttribute("role", "button");
-        element.setAttribute("tabindex", "0");
-        element.setAttribute("aria-label", hint);
-        element.setAttribute("title", hint);
-      } else {
-        element.setAttribute("role", "img");
-        element.setAttribute("aria-label", hint || "Kartenmarkierung");
-      }
-
-      return element;
     },
 
     parseFeatures: function(value) {
@@ -186,26 +197,95 @@
       }
     },
 
+    pinLabel: function(state, number) {
+      return (state.wrapper.dataset.pinText || "%{n}").replace("%{n}", number);
+    },
+
     render: function(state) {
       state.renderer.clear(state);
 
-      var hint = state.canPlace ? state.wrapper.dataset.removeHintText : null;
-
-      state.features.forEach(function(feature) {
+      state.features.forEach(function(feature, index) {
         var coordinates = feature.geometry && feature.geometry.coordinates;
         if (!coordinates) return;
 
-        var mapPointId = feature.properties && feature.properties.id;
-
-        var onRemove = state.canPlace ? function() {
-          App.PollMapPoints.remove(state, mapPointId);
+        var onClick = state.canPlace ? function() {
+          App.PollMapPoints.highlight(state, index);
         } : null;
 
-        state.renderer.addMarker(state, coordinates[1], coordinates[0], hint, onRemove);
+        state.renderer.addMarker(state, coordinates[1], coordinates[0], index + 1,
+                                 App.PollMapPoints.pinLabel(state, index + 1), onClick);
       });
 
       App.PollMapPoints.updateCounter(state);
+      App.PollMapPoints.renderList(state);
       App.PollMapPoints.updateAnsweredState(state);
+    },
+
+    // The pins set, under the map: the number and name show the pin, "Entfernen"
+    // takes it away.
+    renderList: function(state) {
+      var list = state.wrapper.querySelector(".js-poll-map-points-list");
+      if (!list) return;
+
+      var data = state.wrapper.dataset;
+      list.textContent = "";
+      list.hidden = state.features.length === 0;
+
+      state.features.forEach(function(feature, index) {
+        var label = App.PollMapPoints.pinLabel(state, index + 1);
+        var item = document.createElement("li");
+        item.className = "dt-map-pins--item";
+
+        var show = document.createElement("button");
+        show.type = "button";
+        show.className = "dt-map-pins--show";
+        show.setAttribute("aria-label", label + ": " + (data.showText || ""));
+        show.title = data.showText || "";
+        show.innerHTML = App.PollMapPoints.pinHTML(index + 1);
+        show.addEventListener("click", function() {
+          App.PollMapPoints.showPin(state, index);
+        });
+
+        var remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "dt-map-pins--remove";
+        remove.innerHTML = '<span aria-hidden="true">&times;</span>';
+        remove.title = data.removeText || "";
+        remove.setAttribute("aria-label", label + ": " + (data.removeText || ""));
+        remove.addEventListener("click", function() {
+          App.PollMapPoints.remove(state, feature.properties && feature.properties.id, index);
+        });
+
+        item.appendChild(show);
+        item.appendChild(remove);
+        list.appendChild(item);
+      });
+    },
+
+    showPin: function(state, index) {
+      var element = state.renderer.show(state, index);
+      if (!element) return;
+
+      element.classList.remove("-pulse");
+      void element.offsetWidth;
+      element.classList.add("-pulse");
+    },
+
+    // A click on a pin: its line in the list lights up and takes the keyboard.
+    highlight: function(state, index) {
+      var items = state.wrapper.querySelectorAll(".dt-map-pins--item");
+      var item = items[index];
+      if (!item) return;
+
+      items.forEach(function(other) { other.classList.remove("-active"); });
+      item.classList.add("-active");
+      item.querySelector(".dt-map-pins--show").focus({ preventScroll: true });
+      if (item.getBoundingClientRect().bottom > window.innerHeight) {
+        item.scrollIntoView({ block: "nearest" });
+      }
+
+      clearTimeout(state.highlightTimer);
+      state.highlightTimer = setTimeout(function() { item.classList.remove("-active"); }, 1800);
     },
 
     updateAnsweredState: function(state) {
@@ -216,52 +296,132 @@
       }
     },
 
+    // "Noch 2 von 3 Pins frei", with a dot per pin; the same bar as the points.
     updateCounter: function(state) {
       var counter = state.wrapper.querySelector(".js-poll-map-points-counter");
       if (!counter) return;
 
-      var remaining = Math.max(state.maxMapPoints - state.features.length, 0);
-      var data = state.wrapper.dataset;
-      var template;
+      clearTimeout(state.fullTimer);
+      counter.classList.remove("-hint");
+      counter.style.height = "";
 
-      if (remaining === 0) {
-        template = data.remainingZero;
-      } else if (remaining === 1) {
-        template = data.remainingOne;
-      } else {
-        template = data.remainingOther;
+      var data = state.wrapper.dataset;
+      var max = state.maxMapPoints;
+      var free = Math.max(max - state.features.length, 0);
+      var text = free === 0 ?
+        (data.budgetFull || "").replace("%{max}", max) :
+        (data.budgetHtml || "").replace("%{free}", free).replace("%{max}", max);
+
+      var pips = "";
+      if (max <= 10) {
+        for (var i = 0; i < max; i++) {
+          pips += i >= max - free ? '<i class="-free"></i>' : "<i></i>";
+        }
+        pips = '<span class="dt-points-budget--pips" aria-hidden="true">' + pips + "</span>";
       }
 
-      counter.textContent = (template || "").replace("%{count}", remaining);
+      counter.innerHTML = "<span>" + text + "</span>" + pips;
+    },
+
+    // Round 10 (2B): a tap into a full map is answered by the counter above it, not by
+    // a red box. It shakes once, its dots pop, and for three seconds it says what to
+    // do. The full sentence is read out to screen readers only.
+    showFull: function(state) {
+      var counter = state.wrapper.querySelector(".js-poll-map-points-counter");
+      var status = state.wrapper.querySelector(".js-poll-map-points-status");
+
+      if (status) {
+        status.classList.remove("-error");
+        status.textContent = state.wrapper.dataset.limitReachedText || "";
+      }
+
+      if (!counter) return;
+
+      var text = counter.querySelector("span");
+      if (!counter.classList.contains("-hint")) counter.style.height = counter.offsetHeight + "px";
+      counter.classList.add("-hint");
+      if (text) {
+        text.textContent = (state.wrapper.dataset.budgetFullHint || "").replace("%{max}", state.maxMapPoints);
+      }
+
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (counter.animate && !reduce) {
+        counter.animate([
+          { transform: "none" },
+          { transform: "translateX(-5px)" },
+          { transform: "translateX(5px)" },
+          { transform: "translateX(-3px)" },
+          { transform: "none" }
+        ], { duration: 320, easing: "ease-out" });
+
+        counter.querySelectorAll(".dt-points-budget--pips i").forEach(function(pip, index) {
+          pip.animate([
+            { transform: "scale(1)" },
+            { transform: "scale(1.35)" },
+            { transform: "scale(1)" }
+          ], { duration: 320, delay: index * 60 });
+        });
+      }
+
+      clearTimeout(state.fullTimer);
+      state.fullTimer = setTimeout(function() {
+        App.PollMapPoints.updateCounter(state);
+        if (status && !status.classList.contains("-error")) status.textContent = "";
+      }, 3200);
     },
 
     setStatus: function(state, message) {
       var status = state.wrapper.querySelector(".js-poll-map-points-status");
-      if (status) status.textContent = message || "";
+      if (!status) return;
+
+      status.textContent = message || "";
+      status.classList.toggle("-error", !!message);
     },
 
     place: function(state, latitude, longitude) {
+      if (state.busy) return;
+
       if (state.features.length >= state.maxMapPoints) {
-        App.PollMapPoints.setStatus(state, state.wrapper.dataset.limitReachedText);
+        App.PollMapPoints.showFull(state);
         return;
       }
 
       App.PollMapPoints.request(state, state.wrapper.dataset.addMapPointUrl, "POST", {
         latitude: latitude,
         longitude: longitude
-      }, state.wrapper.dataset.placedText);
+      });
     },
 
-    remove: function(state, mapPointId) {
-      if (!mapPointId) return;
+    remove: function(state, mapPointId, index) {
+      if (!mapPointId || state.busy) return;
+
+      var button = state.wrapper.querySelectorAll(".dt-map-pins--remove")[index];
+      if (button) button.classList.add("-busy");
 
       App.PollMapPoints.request(state, state.wrapper.dataset.removeMapPointUrl, "DELETE", {
         map_point_id: mapPointId
-      }, state.wrapper.dataset.removedText);
+      });
     },
 
-    request: function(state, url, method, payload, successMessage) {
+    answersId: function(state) {
+      var box = state.wrapper.closest("[id$='_answers']");
+      return box ? box.id : null;
+    },
+
+    request: function(state, url, method, payload) {
       var token = document.querySelector("meta[name=csrf-token]");
+
+      state.busy = true;
+      state.wrapper.classList.add("-saving");
+      App.PollMapPoints.setStatus(state, "");
+
+      var done = function() {
+        state.busy = false;
+        state.wrapper.classList.remove("-saving");
+        state.wrapper.querySelectorAll(".-busy").forEach(function(button) {
+          button.classList.remove("-busy");
+        });
+      };
 
       fetch(url, {
         method: method,
@@ -277,15 +437,23 @@
           return { ok: response.ok, body: body };
         });
       }).then(function(result) {
+        done();
+
         if (!result.ok) {
-          App.PollMapPoints.setStatus(state, App.PollMapPoints.errorMessage(state, result.body));
+          if (result.body && result.body.error === "limit_reached") {
+            App.PollMapPoints.showFull(state);
+          } else {
+            App.PollMapPoints.setStatus(state, App.PollMapPoints.errorMessage(state, result.body));
+          }
           return;
         }
 
         state.features = (result.body.features && result.body.features.features) || [];
         App.PollMapPoints.render(state);
-        App.PollMapPoints.setStatus(state, successMessage);
+
+        if (App.PollFeedback) App.PollFeedback.flash(App.PollMapPoints.answersId(state));
       }).catch(function() {
+        done();
         App.PollMapPoints.setStatus(state, state.wrapper.dataset.errorText);
       });
     },

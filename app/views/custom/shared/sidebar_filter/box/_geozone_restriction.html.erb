@@ -1,0 +1,15 @@
+<%# Group "Teilnahme" of Sidebar::FilterBoxComponent (who may take part). Local: box. %>
+<% if @geozones.present? && show_affiliation_filter_in_sidebar? %>
+  <% selected = @selected_geozone_restriction.presence || "no_restriction" %>
+  <% chosen_names = if selected == "only_geozones"
+       @geozones.select { |geozone| geozone.id.in?(@restricted_geozones.to_a) }.map(&:name)
+     end %>
+  <% box.with_group(
+       title: t("custom.geozones.sidebar_filter.restrictions.title"),
+       summary: chosen_names.presence&.to_sentence || t("custom.geozones.sidebar_filter.restrictions.#{selected}"),
+       selected_count: selected == "no_restriction" ? 0 : 1,
+       param_keys: %w[geozone_restriction restricted_geozones]
+     ) do %>
+    <%= render "shared/sidebar_filter/geozone_restrictions" %>
+  <% end %>
+<% end %>

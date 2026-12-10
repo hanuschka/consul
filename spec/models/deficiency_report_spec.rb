@@ -315,4 +315,24 @@ describe DeficiencyReport do
       end
     end
   end
+
+  describe ".search" do
+    it "finds a report by its official answer and by the name it was filed on behalf of" do
+      report = create(:deficiency_report, :on_behalf_of, official_answer: "Der Gehweg wird repariert")
+      create(:deficiency_report)
+
+      expect(DeficiencyReport.search("Mustermann")).to eq [report]
+      expect(DeficiencyReport.search("repariert")).to eq [report]
+    end
+  end
+
+  describe ".address_search" do
+    it "still finds a report by a similar address" do
+      report = create(:deficiency_report)
+      report.map_location.update_column(:approximated_address, "Hauptstraße 1, 49074 Osnabrück")
+      create(:deficiency_report)
+
+      expect(DeficiencyReport.address_search("Hauptstrasse 1")).to eq [report]
+    end
+  end
 end

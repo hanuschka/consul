@@ -82,9 +82,7 @@ class ContentCard::LatestResourcesComponent < ApplicationComponent
       end
 
       Proposal
-        .published
-        .not_archived
-        .not_retired
+        .base_selection
         .with_current_projekt
         .meets_minimum_supports
         .merge(Projekt.show_in_homepage)
@@ -98,6 +96,7 @@ class ContentCard::LatestResourcesComponent < ApplicationComponent
         Budget::Investment
         .joins(budget: { projekt_phase: :projekt })
         .merge(Projekt.show_in_homepage)
+        .merge(Projekt.visible_for(current_user))
         .where.not(budgets: { projekt_phase_id: nil })
 
       if @custom_page&.landing?

@@ -19,9 +19,8 @@ class Ai::Tools::WhatsappAiAssistant::ListEvents < Ai::Tools::WhatsappAiAssistan
 
   private
 
-    # The event's own weblink wins where it has one: an event that lives on the
-    # organiser's site is reached there rather than through the phase that lists
-    # it.
+    # Every event links to its own page, which also carries the organiser's
+    # weblink where there is one, so registration is never skipped.
     def row_for(event)
       {
         title: event.title,
@@ -29,7 +28,7 @@ class Ai::Tools::WhatsappAiAssistant::ListEvents < Ai::Tools::WhatsappAiAssistan
         starts_in: ::Whatsapp::DatePhrase.relative(event.datetime),
         location: event.location.presence,
         projekt: projekt_title(event.projekt_phase.projekt),
-        url: event.weblink_url || ::Whatsapp::ProjektLink.phase_url(event.projekt_phase)
+        url: ::Whatsapp::ProjektLink.event_url(event)
       }.compact
     end
 end

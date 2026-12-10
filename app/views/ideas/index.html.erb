@@ -1,37 +1,58 @@
-<main>
-  <h1>
-    <%= t("ideas.index.title") %>
-  </h1>
+<% provide :title do %><%= t("ideas.index.title") %><% end %>
 
-  <% if ideas_feature?("intro_text") %>
-    <div class="flex-layout">
-      <div class="main-column">
-        <div class="resource-page--intro-text hide-on-mobile">
-          <%= render_custom_block("ideas_index_welcome", default_content: t("ideas.index.welcome_default_text_html")) %>
-        </div>
-      </div>
-    </div>
+<main>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: t("ideas.index.title"),
+    intro_block: "ideas_index_welcome",
+    intro_default: t("ideas.index.welcome_default_text_html"),
+    intro: ideas_feature?("intro_text")
+  ) %>
+
+  <% map_switch = Resources::List::MapPanelComponent.switch_for(:ideas) %>
+
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.ideas.index",
+    filters: @valid_orders,
+    current_filter: @current_order,
+    param: "order",
+    text_search_enabled: true,
+    search_placeholder: :ideas,
+    map: map_switch,
+    count: @ideas.total_count,
+    kind: :contributions,
+    views: Resources::List::Views::ALL
+  ) do |toolbar| %>
+    <%# The button to create stands at the end of the bar like on every overview, on a phone
+        in the bar at the bottom (Tobias, 05.12.2026). %>
+    <% toolbar.with_action do %>
+      <%= link_to t("ideas.index.sidebar.button_new"), new_idea_path, class: "button -orange" %>
+    <% end %>
   <% end %>
 
-  <%= render Shared::MapComponent.new(
-    features: @ideas_coordinates,
-    process: 'ideas'
-  ) %>
+  <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
+    <%= render Shared::MapComponent.new(
+      features: @ideas_coordinates,
+      process: 'ideas'
+    ) %>
+  <% end %>
 
   <div class="flex-layout">
     <div class="main-column">
       <%= render Resources::List::BaseComponent.new(
-        empty_text: t("custom.ideas.index.empty_list_text")
+        empty: { kind: :contributions },
+        views: Resources::List::Views::ALL
       ) do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.ideas.index",
-          filters: @valid_orders,
-          current_filter: @current_order,
-          param: "order",
-          text_search_enabled: true
-        ) %>
+        <% c.with_empty_action do %>
+          <%= link_to t("ideas.index.sidebar.button_new"), new_idea_path, class: "button -orange" %>
+        <% end %>
 
         <% if @ideas.present? %>
+          <% c.with_table do %>
+            <%= render Ideas::TableComponent.new(
+              resources: @ideas, orders: @valid_orders, current_order: @current_order
+            ) %>
+          <% end %>
+
           <% c.with_items do %>
             <% @ideas.each do |idea| %>
               <%= render Ideas::ListItemComponent.new(idea: idea) %>
@@ -44,56 +65,22 @@
     </div>
 
     <div id="ideas-sidebar" class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
-        <div class="margin-bottom-half">
-          <%= render_custom_block "ideas_index_sidebar", default_content: t("ideas.index.sidebar.information_default_text") %>
-        </div>
+      <%= render Sidebar::InformationCardComponent.new(block: "ideas_index_sidebar") %>
 
-        <div class="resources--info-count margin-bottom-half">
-          <span>
-            <%= t("ideas.index.sidebar.count") %>
-          </span>
-          <span>
-            <%= @ideas.total_count %>
-          </span>
-        </div>
-
-        <div class="hide-on-mobile">
-          <%= link_to t("ideas.index.sidebar.button_new"), new_idea_path,
-            class: "button -orange", style: "display:inline-flex;" %>
-        </div>
+      <%= render Sidebar::FilterBoxComponent.new do |box| %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "idea_category",
+              title: t("ideas.index.sidebar.category_filter.title"),
+              options: Idea::Category.all.map { |category| [category.name, category.id] } %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "status",
+              title: t("ideas.index.sidebar.status_filter.title"),
+              options: %w[active archived].map { |status| [t("ideas.index.sidebar.status_filter.#{status}"), status] } %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "quorum",
+              title: t("ideas.index.sidebar.quorum_filter.title"),
+              options: %w[reached not_reached].map { |state| [t("ideas.index.sidebar.quorum_filter.#{state}"), state] } %>
       <% end %>
-
-      <%= render Sidebar::RadioFilterComponent.new(
-        identifier: :idea_category,
-        options: Idea::Category.all.map { |c| [c.name, c.id] },
-        title: t("ideas.index.sidebar.category_filter.title")
-      ) %>
-
-      <%= render Sidebar::RadioFilterComponent.new(
-        identifier: :status,
-        options: [
-          [t("ideas.index.sidebar.status_filter.active"), :active],
-          [t("ideas.index.sidebar.status_filter.archived"), :archived]
-        ],
-        title: t("ideas.index.sidebar.status_filter.title")
-      ) %>
-
-      <%= render Sidebar::RadioFilterComponent.new(
-        identifier: :quorum,
-        options: [
-          [t("ideas.index.sidebar.quorum_filter.reached"), :reached],
-          [t("ideas.index.sidebar.quorum_filter.not_reached"), :not_reached]
-        ],
-        title: t("ideas.index.sidebar.quorum_filter.title")
-      ) %>
-
-      <div class="show-on-small-tablet">
-        <%= render(Mobile::FixedBottomActionComponent.new) do %>
-          <%= link_to t("ideas.index.sidebar.button_new"), new_idea_path,
-            class: "button -orange", style: "display:inline-flex;" %>
-        <% end %>
-      </div>
     </div>
   </div>
 </main>

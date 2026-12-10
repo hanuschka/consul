@@ -95,11 +95,10 @@ en:
         duration:
           title: Duration
           dates_label: Phase duration
+          dates_description_mitmachbox: Defines the period during which the survey runs. On these dates it opens and closes by itself, on all Mitmachbox devices and in the online survey.
           dates_description: Defines the period during which this participation phase is active. Within this period, users can participate in the phase. Outside the period, the phase is shown as completed or not yet started. The duration is configurable independently of the overall project duration.
         naming:
           title: Naming
-          poll_image_label: Poll image
-          poll_image_description: "Shown as a thumbnail next to the title in the polls overview to aid quick visual recognition. Use a landscape image with a clear subject that fits the topic of the poll. Recommended format: at least 600 pixels wide, JPG or PNG."
         restrictions:
           title: Participation restriction
           intro_title: About participation restrictions
@@ -477,6 +476,7 @@ en:
             email: Email
             date: Date
             dropdown: Dropdown
+            checkbox: Multiple choice (checkboxes)
             image: Image
             document: Document
             description: Description
@@ -580,6 +580,14 @@ en:
         age_ranges_for_stats:
           title: Age groups for statistics
           hint: "Choose the age groups used for the statistical analysis of this participation phase. The analysis shows how participation is distributed across the selected groups. Age groups are managed centrally under Settings and must be created there beforehand."
+        evaluation:
+          title: Evaluation
+          empty_title: No evaluation yet
+          empty_text: The evaluation summarises the results of this phase and can be published on the project page.
+          empty_button: Generate evaluation
+          mitmachbox_intro:
+            text: 'This is where the report of this phase comes together: the answers as under "Results", live and as charts and tables. The public project footer shows the state of the last hourly update. Under "Visibility" you choose which sections appear there, the report as a PDF is under "Export".'
+            insights: You release the key figures for the press and the result board under "Press & publication".
         projekt_phase:
           duration: Duration
           naming: Naming
@@ -617,6 +625,10 @@ en:
           user_resource_criteria: AI evaluation criteria
           comments: Comments
           email_templates: System emails
-          mitmachbox_survey: Survey
-          mitmachbox_deployments: Devices
+          mitmachbox_overview: Overview
+          mitmachbox_settings: Settings
+          mitmachbox_questions: Questions
+          mitmachbox_deployments: Boxes & schedule
+          mitmachbox_tafel: Board
           mitmachbox_results: Results
+          evaluation: Evaluation

@@ -22,6 +22,16 @@ en:
             form_registered_address_street_label: Street
             submit: Create a new account
             organization_signup_link: Register as an organization or collective
+            sections:
+              access: Access
+              person: About you
+              address: Address
+              document: ID document
+              consents: Consent
+            birth:
+              day: Day
+              month: Month
+              year: Year
           sign_in_guest:
             title: Sign in as a guest
             username_placeholder: username

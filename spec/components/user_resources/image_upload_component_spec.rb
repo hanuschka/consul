@@ -18,7 +18,7 @@ describe UserResources::ImageUploadComponent, type: :component, controller: Appl
   end
 
   def hint
-    render_inline(described_class.new(builder, imageable: deficiency_report))
+    render_inline(UserResources::ImageUploadComponent.new(builder, imageable: deficiency_report))
     page.text
   end
 
@@ -38,5 +38,23 @@ describe UserResources::ImageUploadComponent, type: :component, controller: Appl
     expect(hint).to include(
       I18n.t("custom.user_resources.image_upload.max_image_size", size: 10)
     )
+  end
+
+  it "keeps the banner placeholder for the forms outside the sheet" do
+    render_inline(UserResources::ImageUploadComponent.new(builder, imageable: deficiency_report))
+
+    expect(page).to have_css(".user-resource-image-upload--placeholder-inner")
+    expect(page).not_to have_css(".js-sheet-image-drop")
+  end
+
+  it "renders the placeholder as one row with a button in the sheet layout" do
+    set_setting("uploads.images.max_size", 4)
+
+    render_inline(UserResources::ImageUploadComponent.new(builder, imageable: deficiency_report,
+                                                          layout: :sheet))
+
+    expect(page).to have_css(".js-sheet-image-drop .dt-upload button.dt-upload-button",
+                             text: I18n.t("custom.user_resources.sheet.image_button"))
+    expect(page).to have_css(".dt-upload-text", text: "4 MB")
   end
 end

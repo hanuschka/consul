@@ -6,8 +6,4 @@
   <%= render Kern::Form::VideoComponent.new(form: form, attribute: @attribute, auto_submit: true, disabled: disabled?) %>
 <% end %>
 
-<% if flash[:success].present? %>
-  <div class="input-success-message mt-2" data-controller="auto-remove">
-    <%= flash[:success] %>
-  </div>
-<% end %>
+<%= success_message %>

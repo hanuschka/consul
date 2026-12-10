@@ -1,0 +1,37 @@
+<%# The filters: a GET form to the tab, kern selects in one row. The selects submit on change; the button is for use without JavaScript and takes no room otherwise. The view and the day of the timeline are carried along. mmb-results-filters only marks the form. %>
+<%= form_with url: mitmachbox_results_adm_projekts_phase_path(@projekt_phase),
+      method: :get,
+      class: "mmb-results-filters d-flex flex-wrap align-items-end gap-3 mb-4",
+      data: { controller: "shared--auto-submit-form",
+              action: "change->shared--auto-submit-form#submit" } do %>
+  <% filter.to_h.slice(:view, :day).each do |name, value| %>
+    <%= hidden_field_tag name, value, id: nil %>
+  <% end %>
+
+  <% fields = [] %>
+  <% if mitmachbox_show_basis_filter?(results, filter) %>
+    <% fields << [:basis, "mitmachbox-results-basis", t(".basis_label"), mitmachbox_basis_options(results, filter), filter.basis.to_s] %>
+  <% end %>
+  <% if mitmachbox_show_channel_filter?(results) %>
+    <% fields << [:channel, "mitmachbox-results-channel", t(".channel_label"), mitmachbox_channel_options(results, filter), filter.channel.to_s] %>
+  <% end %>
+  <% if mitmachbox_show_language_filter?(results, filter) %>
+    <% fields << [:language, "mitmachbox-results-language", t(".language_label"), mitmachbox_language_options(results, filter), filter.language.to_s] %>
+  <% end %>
+
+  <% fields.each do |name, id, label, options, selected| %>
+    <div style="min-width: 17rem;">
+      <%= label_tag id, label, class: "kern-label" %>
+      <div class="kern-form-input__select-wrapper">
+        <%= select_tag name, options_for_select(options, selected), id: id, class: "kern-form-input__select" %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="d-flex align-items-center gap-3">
+    <noscript><%= kern_button type: :submit, text: t(".submit"), style: :secondary, name: nil %></noscript>
+    <% if filter.active? %>
+      <%= link_to t(".reset"), mitmachbox_results_path_for(Mitmachbox::ResultsFilter.new), class: "kern-link" %>
+    <% end %>
+  </div>
+<% end %>

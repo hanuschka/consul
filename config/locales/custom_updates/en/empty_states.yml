@@ -1,0 +1,6 @@
+en:
+  custom:
+    empty_states:
+      not_set_up:
+        title: This phase is not set up yet
+        text: Its contents appear here as soon as it is set up.

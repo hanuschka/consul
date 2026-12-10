@@ -130,6 +130,10 @@
     }
   }
 
+  .breadcrumb-item--back {
+    flex-shrink: 0;
+  }
+
   .breadcrumb-item--back + .breadcrumb-item {
     margin-left: 1rem;
   }

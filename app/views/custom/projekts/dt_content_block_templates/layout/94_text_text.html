@@ -4,42 +4,45 @@
 <!-- Umbruch: Spalten untereinander am Handy, nebeneinander ab etwa 600 px Breite. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Spaltentitel = Theme-H4, Text und Listenpunkte 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #eef4fa; background: linear-gradient(160deg, #e3eef8 0%, #ffffff 70%); background: linear-gradient(160deg, color-mix(in srgb, var(--brand-color, #1779ba) 14%, #ffffff) 0%, #ffffff 70%); border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 36px -16px rgba(16,24,40,0.18);">
+<div style="position: relative; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
 
   <div style="position: relative; z-index: 1;">
-  <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 16px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-book-open" style="font-size: 18px;"></i></span>
+  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
+    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-book-open" style="font-size: 16px;"></i></span>
     <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Hintergrund &amp; Ihre Möglichkeiten</h3>
   </div>
 
+  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
+
   <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
 
-    <li style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22); padding: 20px; padding: clamp(18px, 3vw, 24px);">
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px; padding: clamp(18px, 3vw, 24px);">
       <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 12px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-landmark" style="font-size: 18px;"></i></span>
+        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-landmark" style="font-size: 18px;"></i></span>
         <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Hintergrund</h4>
       </div>
       <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">Die Innenstadt steht vor einem Wandel: Der Autoverkehr soll zurückgehen, Aufenthaltsqualität und Grünflächen zunehmen. Diese Neugestaltung betrifft alle – deshalb wollen wir Sie einbeziehen.</p>
       <ul style="display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none;">
-        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba);"></span><span style="flex: 1 1 auto; min-width: 0;">Grundlage ist der Stadtratsbeschluss vom 15. Januar 2025 (Drucksache 25/001)</span></li>
-        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba);"></span><span style="flex: 1 1 auto; min-width: 0;">Planungsgebiet: historischer Stadtkern zwischen Rathausplatz, Postgasse und Lindenring</span></li>
+        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h);"></span><span style="flex: 1 1 auto; min-width: 0;">Grundlage ist der Stadtratsbeschluss vom 15. Januar 2025 (Drucksache 25/001)</span></li>
+        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h);"></span><span style="flex: 1 1 auto; min-width: 0;">Planungsgebiet: historischer Stadtkern zwischen Rathausplatz, Postgasse und Lindenring</span></li>
       </ul>
     </li>
 
-    <li style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22); padding: 20px; padding: clamp(18px, 3vw, 24px);">
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px; padding: clamp(18px, 3vw, 24px);">
       <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 12px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--brand-color, #1779ba); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-hands-helping" style="font-size: 18px;"></i></span>
+        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff;"><i class="fas fa-hands-helping" style="font-size: 18px;"></i></span>
         <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Ihre Beteiligung</h4>
       </div>
       <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">So können Sie sich in den kommenden Monaten einbringen:</p>
       <ul style="display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none;">
-        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba);"></span><span style="flex: 1 1 auto; min-width: 0;">Ideen und Wünsche für die Neugestaltung einreichen</span></li>
-        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba);"></span><span style="flex: 1 1 auto; min-width: 0;">Vorschläge anderer Bürger:innen bewerten</span></li>
-        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba);"></span><span style="flex: 1 1 auto; min-width: 0;">An Online-Umfragen teilnehmen</span></li>
-        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba);"></span><span style="flex: 1 1 auto; min-width: 0;">Zu Präsenz-Workshops anmelden</span></li>
+        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h);"></span><span style="flex: 1 1 auto; min-width: 0;">Ideen und Wünsche für die Neugestaltung einreichen</span></li>
+        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h);"></span><span style="flex: 1 1 auto; min-width: 0;">Vorschläge anderer Bürgerinnen und Bürger bewerten</span></li>
+        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h);"></span><span style="flex: 1 1 auto; min-width: 0;">An Online-Umfragen teilnehmen</span></li>
+        <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1rem; line-height: 1.6;"><span aria-hidden="true" style="flex: 0 0 auto; width: 8px; height: 8px; margin: 9px 0 0; border-radius: 50%; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h);"></span><span style="flex: 1 1 auto; min-width: 0;">Zu Präsenz-Workshops anmelden</span></li>
       </ul>
     </li>
 
   </ul>
-  </div>
+    </div>
+</div>
 </div>

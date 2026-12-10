@@ -53,11 +53,15 @@ module SimilarContributionsCheck
     # The AJAX submission consumed the invisible_captcha timestamp, so without
     # a fresh one the corrected resubmission from the same page would be
     # flagged as spam and redirected away.
+    #
+    # field_errors feeds the sheet form, which shows every error at its own
+    # field; errors_html stays for the forms that still show a summary.
     def similar_contributions_invalid_payload(resource)
       session[:invisible_captcha_timestamp] = Time.zone.now.iso8601
 
       {
         status: "invalid",
+        field_errors: UserResourceFormErrors.new(resource).to_h,
         errors_html: render_to_string(
           partial: "shared/form_errors_summary",
           locals: { resource: resource },

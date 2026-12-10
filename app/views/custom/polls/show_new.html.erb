@@ -9,129 +9,164 @@
               og_image_url: "social_media_polls.jpg" %>
 <% end %>
 
-<main>
-  <div id="<%= dom_id(@poll) %>">
-    <div class="flex-layout">
-      <div class="main-column">
-        <div class="margin-bottom">
-          <% fallback_path = if @poll.related.present?
-                                proposal_path(@poll.related)
-                              elsif @poll.projekt_phase&.projekt&.visible_for?(current_user)
-                                page_path(@poll.projekt_phase.projekt.page.slug)
-                              else
-                                polls_path
-                              end %>
-          <%= resources_back_link(fallback_path: fallback_path) %>
-        </div>
-        <div class="resource-page--title-subline">
-          <%= render_custom_block(
-            "polls_show_welcome_text",
-            default_content: t("custom.polls.show.welcome_default_text")) %>
-        </div>
+<%# The detail page of a poll in the look of the other detail pages (main.dt-detail): one
+    sheet with the image, the project, the title, the run time and the description, the
+    first question right below it, and on the side where the citizen stands. Back and next
+    stand once on a screen: at the foot of the question, on a phone in the bar at the
+    lower edge. %>
+<% can_answer = can?(:answer, @poll) %>
+<% gate = Polls::GateComponent.new(poll: @poll, user: current_user, answerable: can_answer) %>
+<% phase = @poll.projekt_phase %>
+<% progress = Polls::ProgressComponent.new(poll: @poll, user: current_user, order_seed: poll_participant_order_seed) %>
+<% question_count = @poll.in_wizard_mode? ? @wizard_question_ids.size : @questions.size %>
+<% if @poll.in_wizard_mode? %>
+  <% step_template = progress.branching? ? t("custom.polls.detail.step_open", n: "%{n}") : t("custom.polls.detail.step", n: "%{n}", total: "%{total}") %>
+  <% step_text = step_template.sub("%{n}", "1").sub("%{total}", @wizard_question_ids.size.to_s) %>
+<% end %>
+
+<%= render ResourcePage::DetailComponent.new(resource: @poll, html_class: "dt-poll") do |detail| %>
+  <% detail.with_intro do %>
+    <%= render "polls/detail_top" %>
+  <% end %>
+
+  <%= render "polls/detail_sheet", question_count: question_count, hint: can_answer, conditions: true %>
+
+  <%# On a phone the side column is left out; the number and the links stand here. %>
+  <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "vote") %>
+
+  <%= render "polls/detail_access" %>
+
+  <%# A poll without questions has no step line, no back and next and nothing to close:
+      one line says so, unless the card of the ended poll already stands above. %>
+  <% if @questions.empty? %>
+    <% unless @poll.expired? %>
+      <div class="dt-poll-access -no-questions">
+        <p class="dt-poll-access--text"><%= t("custom.polls.detail.no_questions") %></p>
       </div>
-      <div class="sidebar-placeholder"></div>
-    </div>
+    <% end %>
+  <% else %>
+  <%# The questions are h3: this heading, read out only, stands between them and the h1. %>
+  <h2 class="show-for-sr"><%= t("custom.polls.detail.questions_heading") %></h2>
 
-    <div class="flex-layout">
-      <div class="main-column">
-        <%= render ResourcePage::BannerComponent.new(resource: @poll) do |c| %>
-          <% c.with_links_section do %>
-             <%= render Polls::SubNavComponent.new(poll: @poll) %>
-          <% end %>
-        <% end %>
+  <div class="margin-bottom dt-poll-questions <%= "-locked" unless can_answer %> <%= "-gate" if gate.render? %> <%= "-ended" if @poll.expired? %>"
+       data-feedback="<%= t("custom.polls.questions.feedback").to_json %>">
+    <% if @poll.in_wizard_mode? %>
+      <% single_question = !@wizard_first_has_next %>
+      <div
+        class="question-wizard js-question-wizard"
+        data-wizard-question-ids="<%= @wizard_question_ids.to_json %>"
+        data-next-text="<%= t("custom.polls.detail.nav.next") %>"
+        data-skip-text="<%= t("custom.polls.detail.nav.skip") %>"
+        data-done-text="<%= t("custom.polls.detail.nav.done") %>"
+      >
+        <%# Round 8 (galerie/abstimmungen/ENTSCHEIDUNGEN.md): "Von vorn" is a small link
+            in the step line; back and next stand only under the question. %>
+        <div class="dt-poll-step" data-step-template="<%= step_template %>">
+          <span class="dt-poll-step--label js-question-wizard--step"><%= step_text %></span>
+          <div class="progress question-wizard--progress js-question-wizard--progress" aria-hidden="true">
+            <span class="meter js-question-wizard--progress-bar"></span>
+          </div>
+          <button type="button" class="d-none dt-poll-step--restart js-question-wizard-go-to-start">
+            <%= t("custom.polls.detail.nav.restart") %>
+          </button>
+        </div>
 
-        <%= render "poll_header", projekt_phase: @projekt_phase %>
+        <div class="question-wizard--questions">
+          <%= render partial: "polls/wizard_item",
+                     collection: @wizard_questions,
+                     as: :question,
+                     locals: { has_next: @wizard_first_has_next } %>
+        </div>
 
-        <%= render "callout" %>
+        <%= render "polls/detail_done", poll: @poll %>
 
-        <div class="margin-bottom">
-          <% if @poll.in_wizard_mode? %>
-            <div
-              class="question-wizard js-question-wizard"
-              data-wizard-question-ids="<%= @wizard_question_ids.to_json %>"
-            >
-              <div class="progress question-wizard--progress js-question-wizard--progress">
-                <span class="meter js-question-wizard--progress-bar"></span>
-              </div>
+        <%# On a phone this row is the bar at the lower edge, with where the citizen stands between the buttons. %>
+        <div class="questions-navigation dt-poll-nav">
+          <button type="button" class="d-none button hollow question-wizard-prev js-question-wizard-prev">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            <span><%= t("custom.polls.detail.nav.prev") %></span>
+          </button>
 
-              <div class="question-wizard--questions">
-                <%= render partial: "polls/wizard_item",
-                           collection: @wizard_questions,
-                           as: :question,
-                           locals: { has_next: @wizard_first_has_next } %>
-              </div>
-
-              <%= render partial: "polls/poll/closing_note", locals: { poll: @poll } %>
-
-              <div class="questions-navigation margin-bottom">
-                <div class="d-flex">
-                  <button type="button" class="d-none button hollow question-wizard-prev js-question-wizard-prev">
-                    <%= t("custom.polls.questions.prev_question") %>
-                  </button>
-
-                  <% single_question = !@wizard_first_has_next %>
-
-                  <button type="button" class="<%= 'd-none' if single_question %> button margin-left hollow js-question-wizard-next">
-                    <%= t("custom.polls.questions.next_question") %>
-                  </button>
-
-                  <button type="button" class="<%= 'd-none' unless single_question %> button margin-left js-poll-closing-note">
-                    <%= t("custom.polls.questions.closing_note") %>
-                  </button>
-                </div>
-                <button type="button" class="d-none button hollow js-question-wizard-go-to-start">
-                  <%= t("custom.polls.questions.go_to_start") %>
-                </button>
-              </div>
+          <div class="dt-poll-nav--state" aria-hidden="true">
+            <span class="dt-poll-step--label js-question-wizard--step"><%= step_text %></span>
+            <div class="progress question-wizard--progress js-question-wizard--progress">
+              <span class="meter js-question-wizard--progress-bar"></span>
             </div>
-          <% else %>
-            <%= render Polls::Questions::QuestionComponent.with_collection(@questions) %>
+          </div>
 
-            <button type="button" class="button js-poll-closing-note float-right">
-              <%= t("custom.polls.questions.closing_note") %>
-            </button>
+          <button type="button" class="<%= 'd-none' if single_question %> button js-question-wizard-next">
+            <span class="js-wizard-next-label"><%= t("custom.polls.detail.nav.next") %></span>
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
 
-            <%= render partial: "polls/poll/closing_note", locals: { poll: @poll } %>
-          <% end %>
+          <button type="button" class="<%= 'd-none' unless single_question %> button js-poll-closing-note">
+            <%= t("custom.polls.questions.closing_note") %>
+          </button>
         </div>
-
-        <% @questions.each do |question| %>
-          <% question.question_answers.each do |answer| %>
-            <% if answer_with_description?(answer) %>
-              <%= render partial: "polls/questions/answer_more_info_modal", locals: { answer: answer } %>
-            <% end %>
-          <% end %>
-
-          <% question.nested_questions.each do |question| %>
-            <% question.question_answers.each do |answer| %>
-              <% if answer_with_description?(answer) %>
-                <%= render partial: "polls/questions/answer_more_info_modal", locals: { answer: answer } %>
-              <% end %>
-            <% end %>
-          <% end %>
-        <% end %>
-
-        <% if projekt_phase_feature?(@poll.projekt_phase, "resource.show_comments") || @poll.comments.exists? %>
-          <%= render Shared::NewCommentsComponent.new(@poll, @comment_tree) %>
-        <% end %>
       </div>
-    <aside class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
-        <div class="margin-bottom-half">
-          <%= format_date_range(@poll.projekt_phase.start_date, @poll.projekt_phase.end_date, separator: t("custom.polls.poll.date.to")) %>
+    <% else %>
+      <%= render Polls::Questions::QuestionComponent.with_collection(@questions) %>
+
+      <% if can_answer %>
+        <div class="dt-poll-finish">
+          <button type="button" class="button js-poll-closing-note">
+            <%= t("custom.polls.questions.closing_note") %>
+          </button>
         </div>
       <% end %>
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.share"), icon_name: "share-alt") do |c| %>
-        <div class="margin-bottom-half">
-          <%= render "shared/social_share",
-            share_title: t("shared.share"),
-            title: @poll.name,
-            url: poll_url(@poll),
-            description: @poll.name,
-            mobile: @poll.name %>
+
+      <%= render "polls/detail_done", poll: @poll %>
+
+      <% if progress.render? && can_answer %>
+        <div class="dt-poll-mobilebar">
+          <%= render Polls::ProgressComponent.new(poll: @poll, user: current_user, order_seed: poll_participant_order_seed, compact: true) %>
         </div>
       <% end %>
-    </aside>
-    </div>
+    <% end %>
   </div>
-</main>
+  <% end %>
+
+  <% @questions.each do |question| %>
+    <% question.question_answers.each do |answer| %>
+      <% if answer_with_description?(answer) %>
+        <%= render partial: "polls/questions/answer_view", locals: { answer: answer } %>
+      <% end %>
+    <% end %>
+
+    <% question.nested_questions.each do |question| %>
+      <% question.question_answers.each do |answer| %>
+        <% if answer_with_description?(answer) %>
+          <%= render partial: "polls/questions/answer_view", locals: { answer: answer } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# The window for who cannot answer yet: opened from the line in the head or by a tap on an answer. %>
+  <%= render gate %>
+
+  <% if projekt_phase_feature?(phase, "resource.show_comments") || @poll.comments.exists? %>
+    <%= render Shared::NewCommentsComponent.new(@poll, @comment_tree) %>
+  <% end %>
+
+  <%# Beside the questions a card of its own, above the card all pages of the poll
+      share, says where the citizen stands, or how a visitor gets in. No button to
+      go on: that stands at the question. %>
+  <% side_own = capture do %>
+    <% if progress.render? && !@poll.in_wizard_mode? && !@poll.expired? %>
+      <div class="dt-poll-side--progress">
+        <h2 class="dt-detail-card--title"><%= t("custom.polls.detail.progress.title") %></h2>
+        <%= render progress %>
+      </div>
+    <% elsif !can_answer && @poll.reason_for_not_being_answerable_by(current_user).in?(%i[not_logged_in guest_not_logged_in]) %>
+      <div>
+        <h2 class="dt-detail-card--title"><%= t("custom.polls.detail.join.title") %></h2>
+        <p class="dt-detail-note"><%= t("custom.polls.detail.join.text") %></p>
+        <%= link_to t("custom.polls.detail.access.sign_in"), new_user_session_path, class: "button expanded dt-poll-side--sign-in" %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%# The side column: declared here, drawn by the frame beside the column above. %>
+  <% render "polls/detail_side", detail: detail, current: "vote", own: side_own %>
+<% end %>

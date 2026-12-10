@@ -1,0 +1,17 @@
+<%# Group "Projekte" of Sidebar::FilterBoxComponent. Local: box. The component renders
+    nothing when there is nothing to choose from, then the group is left out. %>
+<% box.with_group(
+     title: t("custom.projekts.sidebar_filter.title"),
+     selected_count: Array(params[:filter_projekt_ids]).compact_blank.size,
+     param_keys: %w[filter_projekt_ids]
+   ) do %>
+  <%= render Sidebar::ProjektsFilterComponent.new(
+    top_level_active_projekts: @top_level_active_projekts,
+    top_level_archived_projekts: @top_level_archived_projekts,
+    scoped_projekt_ids: @scoped_projekt_ids,
+    all_resources: @all_resources,
+    current_tab_phase: @current_tab_phase,
+    current_projekt: @current_projekt,
+    boxed: true
+  ) %>
+<% end %>

@@ -45,6 +45,13 @@ describe "Adm order of the entries inside a homepage tile", type: :request do
       )
     end
 
+    it "carries the title of the backend in its header, not a missing translation" do
+      edit_page
+
+      expect(response.body).not_to include("Translation missing")
+      expect(response.body).to include(I18n.t("adm.title"))
+    end
+
     it "reloads in place after a move, while giving the order back reloads the page with its notice" do
       page = edit_page
 

@@ -33,9 +33,10 @@ de:
           edit: Matrixfrage bearbeiten
           locked_title: Die Abstimmung hat schon Teilnehmende
           locked: >
-            Neue Zeilen und Antworten können Sie weiterhin ergänzen. Vorhandene Antworten
-            umbenennen oder entfernen, Zeilen entfernen und die Antwortart ändern geht nicht mehr,
-            weil die abgegebenen Stimmen an den Antworten hängen.
+            Neue Zeilen und Antworten können Sie weiterhin ergänzen. Vorhandene Zeilen und Antworten
+            umbenennen oder entfernen und die Antwortart ändern geht hier nicht mehr, weil die
+            abgegebenen Stimmen an ihnen hängen. Einen Tippfehler in einer Zeile korrigieren Sie
+            auf der Seite dieser Unterfrage.
           rows_label: Zeilen
           rows_hint: >
             Eine Aussage oder Frage je Zeile, z. B. „Lebensmittel“. Jede Zeile wird eine Unterfrage
@@ -66,9 +67,12 @@ de:
             vote_type: Bitte wählen Sie Einzel- oder Mehrfachauswahl.
             max_votes: Die Höchstzahl muss zwischen 2 und der Zahl der Antworten liegen.
             locked: >
-              Die Abstimmung hat schon Teilnehmende: Antworten lassen sich nicht mehr umbenennen
-              oder entfernen, Zeilen nicht mehr entfernen und die Antwortart nicht mehr ändern.
-              Ergänzen Sie nur neue Zeilen oder Antworten.
+              Die Abstimmung hat schon Teilnehmende. Zeilen und Antworten lassen sich deshalb nicht
+              mehr umbenennen oder entfernen, und die Antwortart bleibt. Ergänzen Sie nur neue
+              Zeilen oder Antworten.
+            rows_in_use: >
+              Eine Zeile, die Sie entfernen möchten, dient einer anderen Frage als Kontextualisierung.
+              Heben Sie dort zuerst die Kontextualisierung auf.
             invalid: Die Matrixfrage konnte nicht gespeichert werden. Bitte prüfen Sie Zeilen und Antworten.
         show:
           edit_question: Frage bearbeiten

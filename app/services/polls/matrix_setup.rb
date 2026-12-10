@@ -10,6 +10,7 @@ class Polls::MatrixSetup
     rows_blank: :rows,
     rows_duplicate: :rows,
     rows_too_short: :rows,
+    rows_in_use: :rows,
     answers_too_few: :answers,
     answers_duplicate: :answers,
     vote_type: :vote_type,
@@ -42,8 +43,9 @@ class Polls::MatrixSetup
   end
 
   def apply(bundle)
-    builder = Polls::MatrixBuilder.new(bundle, rows: rows, answers: answers, vote_type: vote_type,
-                                               max_votes: max_votes, mandatory: mandatory)
+    @builder = Polls::MatrixBuilder.new(bundle, rows: rows, answers: answers, vote_type: vote_type,
+                                                max_votes: max_votes, mandatory: mandatory)
+    builder = @builder
     return true if builder.call
 
     builder.errors.each do |key|
@@ -52,5 +54,10 @@ class Polls::MatrixSetup
                         minimum: Polls::MatrixBuilder::ROW_TITLE_MINIMUM))
     end
     false
+  end
+
+  # The questions contextualized by one of the rows, to rebuild their clones after a save.
+  def contextualized_dependents
+    @builder ? @builder.contextualized_dependents.to_a : []
   end
 end

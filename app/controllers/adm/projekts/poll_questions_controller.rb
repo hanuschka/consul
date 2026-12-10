@@ -94,7 +94,7 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
     end
 
     if saved
-      regenerate_contexted_clones_for(@question)
+      regenerate_contexted_clones_for(@question, *@matrix_setup&.contextualized_dependents)
 
       redirect_path = if @question.parent_question.present?
                         adm_projekts_phase_poll_question_path(@projekt_phase, @question.parent_question)

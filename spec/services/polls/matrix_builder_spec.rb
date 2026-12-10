@@ -141,4 +141,39 @@ describe Polls::MatrixBuilder do
     expect(build_matrix(rows: "Erste Zeile\nZweite Zeile", answers: "Ja\nNein\nWeiß nicht").call).to be true
     expect(rows_of(bundle).map { |row| titles_of(row) }.uniq).to eq [["Ja", "Nein", "Weiß nicht"]]
   end
+
+  it "refuses renaming a row once the poll has voters, so no votes move to another row" do
+    build_matrix(rows: "Erste Zeile\nZweite Zeile", answers: "Ja\nNein").call
+    go_live_with_voter
+
+    builder = build_matrix(rows: "Zweite Zeile\nDritte Zeile", answers: "Ja\nNein")
+
+    expect(builder.call).to be false
+    expect(builder.errors).to eq [:locked]
+    expect(rows_of(bundle).map(&:title)).to eq ["Erste Zeile", "Zweite Zeile"]
+  end
+
+  context "with another question contextualized by a row" do
+    let!(:dependent) do
+      build_matrix(rows: "Erste Zeile\nZweite Zeile", answers: "Ja\nNein\nWeiß nicht").call
+      create(:poll_question, poll: poll, contextualize_by_question: rows_of(bundle).first)
+        .tap(&:regenerate_contexted_clones)
+    end
+
+    it "removes an answer the clones of that question point to" do
+      expect(dependent.contexted_clones.count).to eq 3
+
+      expect(build_matrix(rows: "Erste Zeile\nZweite Zeile", answers: "Ja\nNein").call).to be true
+
+      expect(titles_of(rows_of(bundle).first)).to eq %w[Ja Nein]
+    end
+
+    it "refuses removing that row" do
+      builder = build_matrix(rows: "Zweite Zeile", answers: "Ja\nNein\nWeiß nicht")
+
+      expect(builder.call).to be false
+      expect(builder.errors).to eq [:rows_in_use]
+      expect(rows_of(bundle).map(&:title)).to eq ["Erste Zeile", "Zweite Zeile"]
+    end
+  end
 end

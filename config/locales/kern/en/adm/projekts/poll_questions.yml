@@ -31,9 +31,9 @@ en:
           edit: Edit matrix question
           locked_title: The poll already has participants
           locked: >
-            You can still add rows and answers. Renaming or removing answers, removing rows and
-            changing the kind of choice is no longer possible, because the votes given are tied to
-            the answers.
+            You can still add rows and answers. Renaming or removing rows and answers and changing
+            the kind of choice is no longer possible here, because the votes given are tied to them.
+            Fix a typo in a row on the page of that sub-question.
           rows_label: Rows
           rows_hint: >
             One statement or question per line, e.g. "Groceries". Every line becomes a sub-question
@@ -63,9 +63,11 @@ en:
             vote_type: Please choose single or multiple choice.
             max_votes: The maximum must be between 2 and the number of answers.
             locked: >
-              The poll already has participants: answers can no longer be renamed or removed, rows
-              can no longer be removed and the kind of choice can no longer change. Only add new rows
-              or answers.
+              The poll already has participants. Rows and answers can therefore no longer be renamed
+              or removed, and the kind of choice stays. Only add new rows or answers.
+            rows_in_use: >
+              A row you want to remove is used by another question for contextualization. Remove the
+              contextualization there first.
             invalid: The matrix question could not be saved. Please check rows and answers.
         show:
           edit_question: Edit question

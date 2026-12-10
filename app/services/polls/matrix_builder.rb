@@ -5,8 +5,13 @@
 # Existing records are kept where a line matches them: first by the exact title, then
 # the lines left over are paired in order with the records left over (a rename). Further
 # lines are created, further records removed. Votes are matched by the title of the
-# answer, so once a live poll has voters, answers are neither renamed nor removed, rows
-# are not removed and the kind of choice stays; rows and answers can still be added.
+# answer and stay with their row, so once a live poll has voters, rows and answers are
+# neither renamed nor removed and the kind of choice stays; rows and answers can still be
+# added.
+#
+# A row another question is contextualized by is not removed. When answers of such a
+# row are removed, the clones of that question go first (they point to the answers);
+# the caller rebuilds them afterwards from contextualized_dependents.
 #
 # Nothing is written unless everything can be written (errors holds what stopped it).
 class Polls::MatrixBuilder
@@ -33,17 +38,24 @@ class Polls::MatrixBuilder
   def call
     @errors = input_errors
     @errors = [:locked] if errors.empty? && locked_change?
+    @errors = [:rows_in_use] if errors.empty? && removes_row_in_use?
     return false if errors.any?
 
     ActiveRecord::Base.transaction do
       sync_rows
-    rescue ActiveRecord::RecordInvalid
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::InvalidForeignKey
       @errors = [:invalid]
       raise ActiveRecord::Rollback
     end
 
     bundle.nested_questions.reset
     errors.empty?
+  end
+
+  # The questions of the poll contextualized by one of the rows: their clones follow
+  # the answers of the row and are rebuilt after a change.
+  def contextualized_dependents
+    bundle.poll.questions.where(contextualize_by_poll_question_id: bundle.nested_questions.select(:id))
   end
 
   private
@@ -92,13 +104,19 @@ class Polls::MatrixBuilder
       pairs, removed_rows = row_pairs
       return true if removed_rows.any?
 
-      pairs.any? do |_line, row|
+      pairs.any? do |line, row|
         next false if row.nil?
-        next true if row.vote_type != vote_type
+        next true if row.title != line || row.vote_type != vote_type
 
         answer_pairs, removed_answers = pair(answers, ordered_answers(row))
-        removed_answers.any? || answer_pairs.any? { |line, answer| answer && answer.title != line }
+        removed_answers.any? ||
+          answer_pairs.any? { |answer_line, answer| answer && answer.title != answer_line }
       end
+    end
+
+    def removes_row_in_use?
+      _pairs, removed_rows = row_pairs
+      removed_rows.any? { |row| row.contextualized_dependents.exists? }
     end
 
     def ordered_answers(row)
@@ -142,6 +160,9 @@ class Polls::MatrixBuilder
 
     def sync_answers(row)
       answer_pairs, removed_answers = pair(answers, ordered_answers(row))
+      if removed_answers.any?
+        row.contextualized_dependents.each { |dependent| dependent.contexted_clones.each(&:really_destroy!) }
+      end
       removed_answers.each(&:destroy!)
 
       kept = answer_pairs.filter_map(&:last)

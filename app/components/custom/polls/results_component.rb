@@ -63,7 +63,8 @@ class Polls::ResultsComponent < ApplicationComponent
       end
 
       Poll::Question.where(id: bundle_ids, matrix: true)
-        .includes(nested_questions: [:translations, :votation_type, { question_answers: :translations }])
+        .includes(nested_questions: [:translations, :votation_type,
+                                    { question_answers: [:translations, :images, :documents, :videos] }])
         .select(&:show_as_matrix?)
         .to_set(&:id)
     end

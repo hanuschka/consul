@@ -28,10 +28,10 @@ describe "Matrix questions in /adm", type: :request do
     poll.questions.where(bundle_question: true).order(:id).last
   end
 
-  def update_matrix(question, rows:, answers:, matrix: "1", vote_type: "multiple")
+  def update_matrix(question, rows:, answers:, matrix: "1", vote_type: "multiple", title: question.title)
     patch adm_projekts_phase_poll_question_path(projekt_phase, question),
           params: {
-            poll_question: { title: question.title, matrix: matrix },
+            poll_question: { title: title, matrix: matrix },
             matrix_setup: { rows: rows.join("\n"), answers: answers.join("\n"), vote_type: vote_type,
                             max_votes: 2, mandatory: "1" }
           }
@@ -112,6 +112,31 @@ describe "Matrix questions in /adm", type: :request do
     expect(question.nested_questions.map(&:id).first(8)).to eq kept_ids
     expect(question.matrix_columns).to eq ["sehr wichtig", "eher wichtig", "neutral", "unwichtig", "egal"]
     expect(question).to be_show_as_matrix
+  end
+
+  it "keeps the rows and answers when the bundle itself cannot be saved" do
+    create_matrix
+    question = bundle
+
+    expect do
+      update_matrix(question, rows: rows + ["Fahrraeder"], answers: answers + ["weiss nicht"], title: "")
+    end.not_to change { counts }
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(question.reload.nested_questions.map(&:title)).to eq rows
+    expect(question.matrix_columns).to eq answers
+  end
+
+  it "rebuilds the clones of a question contextualized by a row when its answers change" do
+    create_matrix
+    dependent = create(:poll_question, poll: poll, contextualize_by_question: bundle.nested_questions.first)
+    dependent.regenerate_contexted_clones
+    new_answers = ["sehr wichtig", "wichtig", "egal", "ganz neu"]
+
+    update_matrix(bundle, rows: rows, answers: new_answers)
+
+    expect(response).to redirect_to(poll_questions_adm_projekts_phase_path(projekt_phase))
+    expect(dependent.reload.contexted_clones.map { |clone| clone.context.title }).to match_array new_answers
   end
 
   it "switches a fitting bundle on and off without touching its rows and answers" do

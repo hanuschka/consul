@@ -1,96 +1,204 @@
+// The cover video field of the sheet form. It takes the look of the image field next to it:
+// the empty state is the shared upload row (tile, limits, button), the chosen video a card
+// with a frame on the left and the name and the actions on the right.
+
+body.custom-new-design main.user-resources-form.-sheet .banner-editor-cover-video-attachment {
+  display: block;
+  width: 100%;
+  margin-top: 26px;
+}
+
 .cover-video-upload {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 220px;
-  border-radius: 10px;
-  overflow: hidden;
-  color: #5e5e5e;
-  background: #feebd3;
 
   input[type=file] {
     display: none;
   }
+}
 
-  .cover-video-upload--select {
-    flex: 1 1 auto;
-    width: 100%;
-    height: auto;
-    border-radius: 10px;
-    font: inherit;
-    line-height: 1.25;
-    color: inherit;
-    cursor: pointer;
+body.custom-new-design main.user-resources-form.-sheet .cover-video-upload--empty {
+  transition: border-color 120ms ease, background-color 120ms ease;
 
-    &:focus-visible {
-      outline: 3px solid var(--brand-color);
-      outline-offset: -3px;
-    }
-
-    .user-resource-image-upload--label {
-      margin-top: -15px;
-    }
+  &:hover {
+    background: var(--dt-field-background-active);
+    border-color: var(--dt-brand);
   }
 
-  &.-file-set .cover-video-upload--select {
+  .dt-upload-button {
+    cursor: pointer;
+  }
+
+  .dt-upload-button:focus-visible {
+    outline: 0;
+    box-shadow: var(--dt-field-focus);
+  }
+
+  &:hover .dt-upload-button {
+    background: var(--dt-tint);
+  }
+}
+
+.cover-video-upload.-file-set .cover-video-upload--empty {
+  display: none;
+}
+
+// The chosen video
+.cover-video-upload--card {
+  display: none;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding: 12px 18px 12px 12px;
+  background: var(--dt-field-background, #fff);
+  border: 1px solid var(--dt-field-border, #8a94a0);
+  border-radius: var(--dt-field-radius, 10px);
+  box-shadow: var(--dt-field-shadow);
+
+  .cover-video-upload.-file-set & {
+    display: grid;
+  }
+}
+
+.cover-video-upload--frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--dt-ink, #1b1f24);
+  transition: opacity 0.15s ease-out;
+
+  .cover-video-upload.-uploading & {
+    opacity: 0.4;
+  }
+}
+
+.cover-video-upload--still,
+.cover-video-upload--preview {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-video-upload--preview[hidden] {
+  display: none;
+}
+
+.cover-video-upload--frame-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding-left: 3px;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  font-size: 17px;
+  color: var(--dt-ink, #1b1f24);
+  pointer-events: none;
+}
+
+.cover-video-upload--side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cover-video-upload--name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dt-ink, #1b1f24);
+  }
+}
+
+.cover-video-upload--note {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--dt-muted, #5b6470);
+
+  &:empty {
     display: none;
   }
 }
 
-.cover-video-upload--file {
-  display: none;
-  flex: 1 1 auto;
-  flex-direction: column;
+.cover-video-upload--actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 20px 30px;
-  text-align: center;
+  gap: 4px;
 
-  .cover-video-upload.-file-set & {
-    display: flex;
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 12px;
+    border-radius: var(--dt-radius-s, 8px);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:focus-visible {
+    outline: 0;
+    box-shadow: var(--dt-field-focus);
   }
 }
 
-.cover-video-upload--file-icon {
-  font-size: 48px;
-  line-height: 1;
-}
+.cover-video-upload--replace {
+  background: #fff;
+  border: 1px solid var(--dt-brand);
+  color: var(--dt-brand-text, var(--dt-brand));
 
-.cover-video-upload--file-name {
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-weight: 600;
+  &:hover {
+    background: var(--dt-tint);
+  }
 }
 
 .cover-video-upload--remove {
-  min-height: 44px;
-  padding: 0 12px;
-  color: #b3260e;
-  font: inherit;
-  font-size: 15px;
-  text-decoration: underline;
-  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--dt-ink, #1b1f24);
 
   &:hover {
-    text-decoration: none;
+    background: var(--dt-soft, #f5f6f8);
   }
 
-  &:focus-visible {
-    outline: 3px solid var(--brand-color);
-    outline-offset: 2px;
+  i {
+    font-size: 14px;
+    color: var(--dt-muted, #5b6470);
   }
 }
 
+// Upload progress: a thin bar along the bottom edge of the field.
 .cover-video-upload--progress {
   display: none;
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  z-index: 2;
+  right: 1px;
+  bottom: 1px;
+  left: 1px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 0 0 var(--dt-field-radius, 10px) var(--dt-field-radius, 10px);
 
   .cover-video-upload.-uploading & {
     display: block;
@@ -98,23 +206,51 @@
 }
 
 .cover-video-upload--progress-bar {
-  height: 5px;
   width: 0;
-  background-color: green;
-  transition: width 500ms ease-out;
+  height: 100%;
+  background: var(--dt-brand);
+  transition: width 300ms ease-out;
 }
 
-.cover-video-upload--errors {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  z-index: 3;
+.cover-video-upload--errors:empty {
+  display: none;
+}
 
-  .error {
-    display: block;
-    margin: 0;
-    padding: 12px 20px;
-    font-size: 14px;
+@media (max-width: 1100px) {
+  .cover-video-upload--card {
+    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cover-video-upload--card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .cover-video-upload--actions {
+    gap: 8px;
+
+    button {
+      flex: 1 1 0;
+      justify-content: center;
+      min-height: 44px;
+    }
+  }
+
+  .cover-video-upload--progress {
+    position: static;
+    margin-top: 8px;
+    border-radius: 2px;
+    background: var(--dt-soft, #f5f6f8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-video-upload--frame,
+  .cover-video-upload--progress-bar {
+    transition: none;
   }
 }

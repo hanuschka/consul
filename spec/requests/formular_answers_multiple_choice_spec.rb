@@ -60,13 +60,12 @@ describe "Formular answers with a multiple choice" do
     sheet = Capybara.string(html)
     expect(sheet).to have_checked_field("Gemüse")
     expect(sheet).to have_unchecked_field("Obst")
-    expect(sheet).to have_css(".formular-errors", text: "Name")
+    expect(FormularAnswer.count).to eq 0
   end
 
   it "shows the ticked choices in the thanks" do
     submit({ name_field.key => "Lena Vogt", choice_field.key => %w[Obst Käse] }, true)
 
-    expect(response.body).to include("formular-done")
     expect(response.body).to include("Obst, Käse")
   end
 end

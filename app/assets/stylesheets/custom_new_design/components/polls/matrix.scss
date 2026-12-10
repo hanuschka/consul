@@ -267,3 +267,123 @@
     }
   }
 }
+
+// The results of a matrix question: one table from 768px, below it the bars of every
+// row as for any bundle. A cell is tinted with the brand colour by its share.
+body.custom-new-design main.dt-poll {
+  .dt-result-matrix-wrap {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .dt-result-card.-matrix {
+      .dt-result-matrix-wrap {
+        display: block;
+        margin-top: 12px;
+        overflow-x: auto;
+
+        &:focus-visible {
+          outline: 3px solid var(--dt-brand);
+          outline-offset: 2px;
+        }
+      }
+
+      .dt-result-matrix-bars {
+        display: none;
+      }
+    }
+  }
+
+  .dt-result-matrix {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    color: #1b1f24;
+    font-size: 0.875rem;
+    line-height: 1.35;
+
+    th,
+    td {
+      padding: 10px 8px;
+      border: 0;
+      border-bottom: 1px solid #e6e9ed;
+    }
+
+    thead th,
+    thead td {
+      border-bottom-color: #c4cad1;
+      vertical-align: bottom;
+    }
+
+    tbody tr:last-child {
+      th,
+      td {
+        border-bottom: 0;
+      }
+    }
+  }
+
+  .dt-result-matrix--column {
+    min-width: 64px;
+    color: #3a424d;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    &.-people {
+      color: #5b6470;
+      font-weight: 400;
+    }
+  }
+
+  .dt-result-matrix--row {
+    min-width: 160px;
+    font-weight: 600;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-result-matrix--cell {
+    background: color-mix(in srgb, var(--dt-brand) var(--tint, 0%), #fff);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+
+    strong {
+      font-weight: 400;
+    }
+
+    &.-lead strong {
+      font-weight: 700;
+    }
+  }
+
+  .dt-result-matrix--people {
+    color: #5b6470;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .dt-result-matrix--details {
+    width: 100%;
+    min-height: 32px;
+    margin: 0;
+    padding: 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover strong {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand);
+      outline-offset: 1px;
+    }
+  }
+}

@@ -11,7 +11,8 @@
             poll_id: poll_data["id"],
             details: details?,
             descriptions: descriptions,
-            heading: polls.size > 1 ? 3 : 2
+            heading: polls.size > 1 ? 3 : 2,
+            matrix: matrix_ids.include?(question["id"])
           ) %>
     <% end %>
 

@@ -1,0 +1,462 @@
+// Matrix questions (CON-3628, galerie/abstimmungen/ENTSCHEIDUNGEN.md, round 16): the
+// sub-questions of a bundle as the rows of one table, their answers as its columns.
+// Without anything else the rows stand one below the other like any bundle; from 768px
+// the rows become a table, every cell a circle or a box to tick. Where the table does
+// not fit, or from eight answers on (-stacked), the rows stay one below the other, and
+// poll_matrix.js lets them open one after the other (-accordion).
+.custom-new-design .dt-poll {
+  .dt-matrix {
+    margin-top: 4px;
+  }
+
+  .dt-matrix--head,
+  .dt-matrix--toggle,
+  .dt-matrix--chosen {
+    display: none;
+  }
+
+  .dt-matrix--label {
+    position: relative;
+  }
+
+  // Heard, not seen: "Gespeichert" for the rows of the table.
+  .dt-matrix--live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  // One row open at a time; a closed row shows what was chosen in it.
+  .dt-matrix.-accordion {
+    .dt-matrix--row {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 1px solid #dfe3e8;
+    }
+
+    .dt-matrix--label {
+      min-height: 52px;
+      padding: 14px 44px 12px 0;
+    }
+
+    .dt-matrix--toggle {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: 14px;
+        width: 10px;
+        height: 10px;
+        border-right: 2px solid #5b6470;
+        border-bottom: 2px solid #5b6470;
+        transform: translateY(-70%) rotate(45deg);
+      }
+
+      &[aria-expanded="true"]::after {
+        transform: translateY(-20%) rotate(-135deg);
+      }
+
+      &:focus-visible {
+        outline-offset: -3px;
+      }
+    }
+
+    .dt-matrix--chosen {
+      display: block;
+      margin-top: 2px;
+      color: color-mix(in srgb, var(--dt-brand) 85%, #000);
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.35;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    .dt-matrix--row.-open .dt-matrix--chosen {
+      display: none;
+    }
+
+    .dt-matrix--row:not(.-open) {
+      > [id$="_answers"],
+      > .poll-question--description {
+        display: none;
+      }
+
+      > .poll-question--hint {
+        margin-top: -8px;
+      }
+    }
+  }
+}
+
+// The table. Subgrid lets every row and every answer form keep the columns of the head
+// without changing their markup; a browser without it keeps the rows stacked.
+@media (min-width: 768px) {
+  @supports (grid-template-columns: subgrid) {
+    .custom-new-design .dt-poll .dt-matrix:not(.-stacked):not(.-overflow) {
+      display: grid;
+      grid-template-columns: minmax(160px, 1.4fr) repeat(var(--dt-matrix-columns), minmax(64px, 1fr));
+      column-gap: 4px;
+
+      .dt-matrix--head,
+      .dt-matrix--row {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        align-items: center;
+      }
+
+      .dt-matrix--head {
+        padding: 0 0 10px;
+        border-bottom: 2px solid #dfe3e8;
+      }
+
+      .dt-matrix--column {
+        padding: 0 4px;
+        color: #3d4550;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: center;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+      }
+
+      .dt-matrix--row {
+        margin: 0;
+        padding: 6px 0;
+        border-top: 1px solid #eef0f2;
+
+        &:nth-child(odd) {
+          background: #f7f8fa;
+        }
+
+        &.-missing {
+          box-shadow: inset 3px 0 0 #b42318;
+        }
+      }
+
+      .dt-matrix--label {
+        grid-row: 1;
+        grid-column: 1;
+        padding: 4px 8px 0 10px;
+      }
+
+      .poll-question--nested-question-title {
+        font-size: 1rem;
+      }
+
+      .dt-matrix--row > .poll-question--description {
+        grid-row: 2;
+        grid-column: 1;
+        margin: 2px 8px 0 10px;
+      }
+
+      // Round 17: a row keeps its height whatever it says. The line under its name
+      // does not break; where the column is too narrow for "2 gewählt" and
+      // "Beantwortet" side by side, the tick stays and the word is only read out.
+      .dt-matrix--row > .poll-question--hint {
+        grid-row: 3;
+        grid-column: 1;
+        flex-wrap: nowrap;
+        margin: 2px 0 4px;
+        padding: 0 8px 0 10px;
+        white-space: nowrap;
+        container-type: inline-size;
+
+        @container (max-width: 160px) {
+          .poll-question--chosen + .poll-question--state.-done {
+            font-size: 0;
+            gap: 0;
+
+            &::before {
+              font-size: 0.8125rem;
+            }
+          }
+        }
+
+        // An answer that did not save: a line of its own under the row.
+        &.-has-error {
+          grid-row: 4;
+          grid-column: 1 / -1;
+          flex-wrap: wrap;
+          margin: 4px 10px 6px;
+          padding: 0;
+          white-space: normal;
+          container-type: normal;
+
+          .poll-question--state {
+            height: auto;
+            margin-left: 0;
+            line-height: 1.4;
+          }
+        }
+      }
+
+      .dt-matrix--row > .poll-question--missing {
+        grid-column: 1 / -1;
+        margin: 6px 10px;
+      }
+
+      .dt-matrix--row > [id$="_answers"] {
+        display: grid;
+        grid-row: 1 / span 3;
+        grid-column: 2 / -1;
+        grid-template-columns: subgrid;
+        align-self: center;
+
+        > .poll-question-answers {
+          display: grid;
+          grid-column: 1 / -1;
+          grid-template-columns: subgrid;
+          align-items: center;
+          margin: 0;
+        }
+
+        > .answer-counted {
+          display: none;
+        }
+      }
+
+      // "1 von 2 gewählt" is said in the line under the row's name.
+      .dt-answers-count {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+
+      .poll-question-answers.regular .poll-answer-group {
+        display: flex;
+        justify-content: center;
+        width: auto;
+        margin: 0;
+      }
+
+      .poll-question-answers.regular .poll-answer-form,
+      .poll-question-answers.regular .button_to {
+        flex: none;
+        width: auto;
+      }
+
+      // A cell is its circle or its box; the answer stays the name of the button.
+      .poll-question-answers.regular .button {
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0 !important;
+        border-color: transparent;
+        border-radius: 50%;
+        background: transparent;
+        font-size: 0;
+        gap: 0;
+
+        &::before {
+          width: 22px;
+          height: 22px;
+        }
+
+        &:hover:not(:disabled):not(.disabled),
+        &:focus-visible {
+          border-color: transparent;
+          background: color-mix(in srgb, var(--dt-brand) 10%, #fff);
+        }
+
+        &.answered {
+          border-color: transparent;
+          background: transparent;
+        }
+
+        // Saved: the box itself says so (round 17), the row stays as it is.
+        &.-just-saved::before {
+          animation: dt-matrix-saved 0.7s ease-out;
+
+          @media (prefers-reduced-motion: reduce) {
+            animation: none;
+          }
+        }
+
+        // The maximum of the row is reached: the other cells cannot be ticked.
+        &:disabled,
+        &.disabled {
+          border-color: transparent;
+          background: transparent;
+
+          &::before {
+            border-style: dashed;
+            border-color: #c4cad1;
+          }
+        }
+      }
+
+      .button.-readonly .dt-answer-label,
+      .button.-readonly .dt-answer-yours {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+@keyframes dt-matrix-saved {
+  0% {
+    transform: scale(0.7);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--dt-brand) 55%, transparent);
+  }
+
+  35% {
+    transform: scale(1.15);
+  }
+
+  55% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+// The results of a matrix question: one table from 768px, below it the bars of every
+// row as for any bundle. A cell is tinted with the brand colour by its share.
+body.custom-new-design main.dt-poll {
+  .dt-result-matrix-wrap {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .dt-result-card.-matrix {
+      .dt-result-matrix-wrap {
+        display: block;
+        margin-top: 12px;
+        overflow-x: auto;
+
+        &:focus-visible {
+          outline: 3px solid var(--dt-brand);
+          outline-offset: 2px;
+        }
+      }
+
+      .dt-result-matrix-bars {
+        display: none;
+      }
+    }
+  }
+
+  .dt-result-matrix {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    color: #1b1f24;
+    font-size: 0.875rem;
+    line-height: 1.35;
+
+    th,
+    td {
+      padding: 10px 8px;
+      border: 0;
+      border-bottom: 1px solid #e6e9ed;
+    }
+
+    thead th,
+    thead td {
+      border-bottom-color: #c4cad1;
+      vertical-align: bottom;
+    }
+
+    tbody tr:last-child {
+      th,
+      td {
+        border-bottom: 0;
+      }
+    }
+  }
+
+  .dt-result-matrix--column {
+    min-width: 64px;
+    color: #3a424d;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    &.-people {
+      color: #5b6470;
+      font-weight: 400;
+    }
+  }
+
+  .dt-result-matrix--row {
+    min-width: 160px;
+    font-weight: 600;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-result-matrix--cell {
+    background: color-mix(in srgb, var(--dt-brand) var(--tint, 0%), #fff);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+
+    strong {
+      font-weight: 400;
+    }
+
+    &.-lead strong {
+      font-weight: 700;
+    }
+  }
+
+  .dt-result-matrix--people {
+    color: #5b6470;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .dt-result-matrix--details {
+    width: 100%;
+    min-height: 32px;
+    margin: 0;
+    padding: 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover strong {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand);
+      outline-offset: 1px;
+    }
+  }
+}

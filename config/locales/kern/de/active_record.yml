@@ -12,6 +12,17 @@ de:
               too_large: ist zu groß (maximal %{max} MB erlaubt)
           choropleth_colors_count: Die Anzahl der Farben muss um eins größer sein als die Anzahl der Schwellenwerte.
           choropleth_breaks_order: Die Schwellenwerte müssen in aufsteigender Reihenfolge angegeben werden.
+        poll/question:
+          attributes:
+            matrix:
+              not_bundle: ist nur bei Fragenbündeln möglich.
+              no_rows: ist erst möglich, wenn das Bündel Unterfragen hat und jede Unterfrage Antworten.
+              vote_types: ist nur möglich, wenn alle Unterfragen „Einzelne Stimme“ oder alle „Mehrere Stimmen“ haben.
+              max_votes: ist nur möglich, wenn alle Unterfragen dieselbe maximale Stimmanzahl haben.
+              answers: ist nur möglich, wenn alle Unterfragen dieselben Antworten in derselben Reihenfolge haben.
+              open_answers: ist nicht möglich, solange eine Unterfrage eine Antwort mit freiem Text hat.
+              answer_details: ist nicht möglich, solange Antworten Bilder, Beschreibungen, Dokumente oder Videos haben.
+              shuffled: ist nicht möglich, solange eine Unterfrage ihre Antworten zufällig ordnet.
     models:
       projekt: Projekt
     attributes:
@@ -58,6 +69,7 @@ de:
         show_images: Bilder bei Antwortoptionen
         randomize_answers: Antwortreihenfolge randomisieren
         answers_in_columns: Antworten in Spalten anzeigen
+        matrix: Als Tabelle anzeigen
         randomize_position: Position randomisieren
         contextualize_by_poll_question_id: Kontextualisierung
       votation_type:

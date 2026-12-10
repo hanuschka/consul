@@ -1,40 +1,27 @@
 <!-- Block 1/4: Jugendbudget 2027 - Einstieg: Leitfrage mit Knopf links, rechts der Topf mit drei Eckdaten -->
-<!-- Editor: die Eckdaten im getönten Feld sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte Zeile. Die große Zahl oben im Feld ist der Betrag des Bürgerhaushalts. Icons nur im Code-Modus tauschbar. -->
-<!-- Umbruch: Text und Feld nebeneinander ab etwa 700 px Blockbreite, darunter das Feld unter dem Text. Weiße Karte, ruhiges getöntes Feld, keine Farbfläche. -->
+<!-- Editor: die Eckdaten im Glasfeld sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte Zeile. Die große Zahl oben im Feld ist der Betrag des Bürgerhaushalts. Icons nur im Code-Modus tauschbar. -->
+<!-- Umbruch: Text und Feld nebeneinander ab etwa 700 px Blockbreite, darunter das Feld unter dem Text. Farbfläche aus der Kundenfarbe mit weißem Knopf und Glasfeld. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 24px; gap: clamp(20px, 4vw, 40px); align-items: center;">
-
-    <div style="min-width: 0;">
-      <p style="display: flex; align-items: center; gap: 8px; font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 8px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-coins" aria-hidden="true" style="font-size: 16px;"></i> <span>Bürgerhaushalt für Jugendliche</span></p>
-      <h3 style="margin: 0 0 12px; hyphens: auto; overflow-wrap: break-word;">Welche Idee bekommt das Geld?</h3>
-      <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">Jugendliche entscheiden selbst, wofür die Stadt 20.000 Euro ausgibt. Ob Pumptrack, Bandraum oder WLAN im Jugendtreff: Reichen Sie Ihre Idee ein, im Frühjahr stimmen alle Jugendlichen darüber ab.</p>
-      <p style="display: flex; align-items: center; gap: 8px; font-size: 1rem; line-height: 1.6; margin: 0 0 20px;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 16px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> <span>Ideen einreichen bis <strong>{{demo_phase_end}}</strong></span></p>
-      <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-        <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;">Idee einreichen <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
-      </div>
-    </div>
-
-    <div style="min-width: 0; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 8%, #ffffff); border: 1px solid #dde1e6; border-radius: 10px; padding: 20px; padding: clamp(16px, 3vw, 24px);">
-      <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Im Topf</p>
-      <p style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; margin: 0 0 16px; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">20.000 €</p>
-
-      <ul style="list-style: none; margin: 0; padding: 0;">
-        <li style="margin: 0; display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #dde1e6;">
-          <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6;"><i class="fas fa-user-friends" aria-hidden="true" style="font-size: 15px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i></span>
-          <p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; margin: 0;"><strong>12 bis 21 Jahre</strong> alt sind alle, die mitentscheiden</p>
-        </li>
-        <li style="margin: 0; display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #dde1e6;">
-          <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6;"><i class="fas fa-lightbulb" aria-hidden="true" style="font-size: 15px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i></span>
-          <p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; margin: 0;"><strong>5 Ideen</strong> sind schon eingereicht</p>
-        </li>
-        <li style="margin: 0; display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #dde1e6;">
-          <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6;"><i class="fas fa-vote-yea" aria-hidden="true" style="font-size: 15px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i></span>
-          <p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; margin: 0;"><strong>Im Frühjahr</strong> stimmen die Jugendlichen ab</p>
-        </li>
-      </ul>
-    </div>
-
+<div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: radial-gradient(90% 130% at 100% 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.52) min(c, 0.2) h) 0%, transparent 62%), linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.22) min(c, 0.09) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) min(c, 0.15) h) 100%); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); color: #ffffff; padding: 28px 20px; padding: clamp(28px, 5vw, 52px) clamp(20px, 5vw, 44px); display: flex; flex-wrap: wrap; align-items: center; gap: 28px 44px;">
+  <div style="flex: 3 1 22rem; min-width: 0;">
+    <ul style="list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-coins" aria-hidden="true" style="font-size: 12px;"></i> Bürgerhaushalt für Jugendliche</li>
+</ul>
+    <h3 style="margin: 0 0 14px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Welche Idee bekommt das Geld?</h3>
+    <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 14px; max-width: 34rem;">Jugendliche entscheiden selbst, wofür die Stadt 20.000 Euro ausgibt. Ob Pumptrack, Bandraum oder WLAN im Jugendtreff: Reichen Sie Ihre Idee ein, im Frühjahr stimmen alle Jugendlichen darüber ab.</p>
+    <p style="display: flex; align-items: center; gap: 10px; font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 24px;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 16px; color: #ffffff;"></i> <span>Ideen einreichen bis <strong>{{demo_phase_end}}</strong></span></p>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px;"><div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; background: #ffffff; color: #1b1f24;">Idee einreichen <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+</div>
+  </div>
+  <div style="flex: 2 1 16rem; min-width: 0; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 14px; padding: 20px; padding: clamp(18px, 3vw, 24px);">
+    <p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0;">Im Topf</p>
+    <p style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: #ffffff; margin: 4px 0 18px;">20.000 €</p>
+    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+      <li style="margin: 0; display: flex; align-items: center; gap: 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-user-friends" style="font-size: 15px;"></i></span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;"><strong>12 bis 21 Jahre</strong> alt sind alle, die mitentscheiden</p>
+</li>
+      <li style="margin: 0; display: flex; align-items: center; gap: 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-lightbulb" style="font-size: 15px;"></i></span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;"><strong>5 Ideen</strong> sind schon eingereicht</p>
+</li>
+      <li style="margin: 0; display: flex; align-items: center; gap: 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-vote-yea" style="font-size: 15px;"></i></span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;"><strong>Im Frühjahr</strong> stimmen die Jugendlichen ab</p>
+</li>
+    </ul>
   </div>
 </div>

@@ -2,6 +2,8 @@ en:
   components:
     adm:
       header_component:
+        breadcrumb_label: "Breadcrumb"
+        more_levels: "Show more levels"
         frontend_link: "Back to website"
         frontend_labels:
           projekt: "Go to project page"

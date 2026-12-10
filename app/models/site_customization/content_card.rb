@@ -24,6 +24,11 @@ class SiteCustomization::ContentCard < ApplicationRecord
     "events" => { "limit" => 3 }
   }.freeze
 
+  # Kinds whose entries an admin can put in order by hand. The order is kept in the settings
+  # next to the limits, as a list of record ids.
+  ITEM_ORDER_KINDS = %w[active_projekts current_projekts current_polls expired_projekts events].freeze
+  ITEM_ORDER_KEY = "item_order".freeze
+
   store :settings, coder: YamlInJsonbCoder.new(:settings)
   store_accessor :settings, *DEFAULT_SETTINGS.map { |_k, v| v.keys }.flatten.uniq
 
@@ -72,6 +77,35 @@ class SiteCustomization::ContentCard < ApplicationRecord
     ordered_array.each_with_index do |card_id, order|
       find(card_id).update_column(:given_order, (order + 1))
     end
+  end
+
+  def item_order_supported?
+    ITEM_ORDER_KINDS.include?(kind)
+  end
+
+  # Ids of the entries in the order an admin chose; empty while the tile sorts on its own.
+  def item_order
+    Array((settings || {})[ITEM_ORDER_KEY]).map(&:to_i)
+  end
+
+  def item_order=(ids)
+    ids = Array(ids).map(&:to_i).select(&:positive?).uniq
+    other_settings = (settings || {}).to_h.except(ITEM_ORDER_KEY)
+
+    self.settings = ids.empty? ? other_settings : other_settings.merge(ITEM_ORDER_KEY => ids)
+  end
+
+  # The records in the chosen order. Everything the order does not name yet (an entry that
+  # joined later, such as a new project) comes first, in the order it came in, so the newest
+  # entries stay in front.
+  def in_item_order(records)
+    records = records.to_a
+    positions = item_order.each_with_index.to_h
+    return records if positions.empty?
+
+    unordered, ordered = records.partition { |record| positions.exclude?(record.id) }
+
+    unordered + ordered.sort_by { |record| positions[record.id] }
   end
 
   def self.default_titles

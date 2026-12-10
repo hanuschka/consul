@@ -4,6 +4,11 @@ module Schemas
   module Polls
     VOTE_TYPES = %w[unique multiple multiple_with_weight rating_scale map_points].freeze
 
+    MATRIX_DESCRIPTION = "Show the nested questions of this bundle as one table " \
+                         "(rows: nested questions, columns: their answers). Takes effect only while all " \
+                         "nested questions share the same answers, order and answer type " \
+                         "(unique or multiple); otherwise the bundle is shown stacked."
+
     RATING_LABEL_TRANSLATIONS = Schemas::Miscellaneous.translations_schema(
       %w[min_rating_scale_label max_rating_scale_label]
     )
@@ -80,6 +85,7 @@ example: 1 },
 description: "Shuffle the answer options per participant (ignored for rating_scale and map_points)" },
         answers_in_columns: { type: :boolean, nullable: true,
 description: "Show the answers in equal-width columns (single and multiple choice without images only)" },
+        matrix: { type: :boolean, nullable: true, description: MATRIX_DESCRIPTION },
         randomize_position: { type: :boolean, nullable: true,
 description: "Shuffle the question position (cleared for bundle, contextualized or branching questions)" },
         map_location: { "$ref" => "#/components/schemas/MapLocation" },
@@ -286,6 +292,7 @@ description: "Display order (auto-assigned on create if omitted)" },
 description: "Shuffle the answer options per participant (ignored for rating_scale and map_points)" },
       answers_in_columns: { type: :boolean, nullable: true,
 description: "Show the answers in equal-width columns (single and multiple choice without images only)" },
+      matrix: { type: :boolean, nullable: true, description: MATRIX_DESCRIPTION },
       randomize_position: { type: :boolean, nullable: true,
 description: "Shuffle the question position (cleared for bundle, contextualized or branching questions)" },
       votation_type_attributes: VOTATION_TYPE_ATTRIBUTES_SCHEMA,

@@ -145,6 +145,12 @@ every 1.day, at: "3:15 am", roles: [:cron] do
   runner "Whatsapp::PurgeOldMessagesJob.perform_later"
 end
 
+# Demo instance only (this branch): removes what visitors added and builds the sample content
+# again. The task itself refuses to run on any instance other than demo.demokratie.today.
+every 1.day, at: "3:45 am", roles: [:cron] do
+  rake "demo_instance:reset"
+end
+
 # Late enough in the morning to be a reasonable hour to receive a push, which
 # the 3am maintenance slot is not.
 every 1.day, at: "9:00 am", roles: [:cron] do

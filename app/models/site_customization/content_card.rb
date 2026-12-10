@@ -95,17 +95,17 @@ class SiteCustomization::ContentCard < ApplicationRecord
     self.settings = ids.empty? ? other_settings : other_settings.merge(ITEM_ORDER_KEY => ids)
   end
 
-  # The records with the hand-ordered ones first, in the chosen order. Everything the order
-  # does not name (an entry that joined later) follows in the order it came in.
+  # The records in the chosen order. Everything the order does not name yet (an entry that
+  # joined later, such as a new project) comes first, in the order it came in, so the newest
+  # entries stay in front.
   def in_item_order(records)
     records = records.to_a
     positions = item_order.each_with_index.to_h
     return records if positions.empty?
 
-    records
-      .each_with_index
-      .sort_by { |record, index| [positions.fetch(record.id, positions.size), index] }
-      .map(&:first)
+    unordered, ordered = records.partition { |record| positions.exclude?(record.id) }
+
+    unordered + ordered.sort_by { |record| positions[record.id] }
   end
 
   def self.default_titles

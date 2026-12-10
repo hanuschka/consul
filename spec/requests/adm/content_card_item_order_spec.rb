@@ -73,13 +73,58 @@ describe "Adm order of the entries inside a homepage tile", type: :request do
       expect(rows.last).to have_no_css("form[action*='move_item_down']")
     end
 
-    it "says how many entries the tile shows" do
+    it "says where the entries come from and how many of them visitors see" do
       content_card.update!(limit: 2)
 
-      expect(edit_page).to have_css(
+      page = edit_page
+
+      expect(page).to have_css(
         "#item-order p",
-        text: I18n.t("adm.site_customization.content_cards.item_order.shown_count", count: 2)
+        text: I18n.t("adm.site_customization.content_cards.item_order.sources.active_projekts")
       )
+      expect(page).to have_css(
+        "#item-order p",
+        text: I18n.t("adm.site_customization.content_cards.item_order.usage.limited", count: 2)
+      )
+    end
+
+    it "numbers the entries and marks the ones within the tile's limit as shown" do
+      content_card.update!(limit: 2)
+
+      rows = edit_page.all("#item-order tbody tr")
+      shown = I18n.t("adm.site_customization.content_cards.item_order.status.shown")
+      hidden = I18n.t("adm.site_customization.content_cards.item_order.status.hidden")
+
+      expect(rows.map { |row| row.all("td")[1].text.strip }).to eq(%w[1 2 3])
+      expect(rows.first(2)).to all(have_css(".kern-badge", text: shown))
+      expect(rows.last).to have_no_css(".kern-badge")
+      expect(rows.last).to have_text(hidden)
+    end
+
+    it "marks every running poll as shown, since that tile has no limit" do
+      poll_card = card("current_polls")
+      poll_card.update!(limit: 1)
+      4.times { create(:voting_phase, active: true, start_date: 1.week.ago, end_date: 1.week.from_now) }
+
+      get edit_adm_site_customization_content_card_path(poll_card)
+      rows = Capybara.string(response.body).all("#item-order tbody tr")
+
+      expect(rows.size).to eq(4)
+      expect(rows).to all(have_css(".kern-badge"))
+    end
+
+    it "shows what visitors see, without projects that are switched off" do
+      create(:projekt, :deactivated, name: "Hidden", show_in_homepage: true)
+
+      expect(listed_titles(edit_page)).to eq(%w[Alpha Beta Gamma])
+    end
+
+    it "has no arrow up in the first row, not even a hidden one that could be seen" do
+      first_row = edit_page.all("#item-order tbody tr").first
+      placeholder = first_row.find("span[aria-hidden='true'][style*='visibility: hidden']", match: :first)
+
+      expect(placeholder).to have_css("span.material-symbols-outlined[style*='visibility: hidden']")
+      expect(first_row).to have_no_css("button", text: "arrow_upward")
     end
 
     it "says so when the tile has nothing to show" do

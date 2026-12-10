@@ -71,7 +71,8 @@ describe "Homepage tiles and sidebar", type: :request do
         create(:projekt_event, projekt_phase: phase, title: title, datetime: distance.from_now)
       end
       SiteCustomization::ContentCard.homepage.find_by!(kind: "events")
-                                    .update!(item_order: [events.last.id], limit: 2)
+                                    .update!(item_order: [events.last.id, events.first.id, events.second.id],
+                                             limit: 2)
 
       get root_path
 

@@ -106,8 +106,8 @@ class Api::Configuration::ContentCardsController < Api::Configuration::BaseContr
     end
 
     # The manual order of the entries inside a card: the ids of its records (projects, polls
-    # or events, depending on the kind), first to last. An empty list hands the order back to
-    # the card.
+    # or events, depending on the kind), first to last. Entries it does not name come before
+    # them. An empty list hands the order back to the card.
     def parsed_item_order(raw_item_order)
       if !@content_card.item_order_supported?
         return [nil, "cannot be set for #{@content_card.kind} cards"]

@@ -618,8 +618,9 @@ RSpec.describe 'Configuration Navigation API', type: :request, openapi_spec: 'v1
                 type: :array,
                 items: { type: :integer, minimum: 1 },
                 description: "Ids of the card's entries (projects, polls or events, depending on " \
-                             "the kind), first to last. Entries the list leaves out follow in the " \
-                             "card's own order; an empty list hands the order back to the card. " \
+                             "the kind), first to last. Entries the list leaves out, such as new " \
+                             "projects, come before them in the card's own order; an empty list " \
+                             "hands the order back to the card. " \
                              "Kinds with an order: " \
                              "#{SiteCustomization::ContentCard::ITEM_ORDER_KINDS.join(", ")}."
               },

@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # The entries of one system tile as a list an admin puts in order: by drag and drop, or with
-# the two arrow buttons of a row for everyone who works without a mouse.
+# the two arrow buttons of a row for everyone who works without a mouse. The list says where
+# its entries come from and marks the ones the tile shows to visitors.
 class Adm::SiteCustomization::ContentCardItemsComponent < ApplicationComponent
   LOCALE_SCOPE = "adm.site_customization.content_cards.item_order"
   FRAME_ID = "item-order-list"
@@ -20,6 +21,31 @@ class Adm::SiteCustomization::ContentCardItemsComponent < ApplicationComponent
       return if @content_card.kind == "current_polls"
 
       @content_card.settings["limit"].to_i
+    end
+
+    def shown?(index)
+      shown_count.nil? || index < shown_count
+    end
+
+    # Which entries qualify for the tile, in the words of the settings an admin switches.
+    def source_text
+      key = @content_card.kind
+      key = "landing_#{key}" if landing_page? && key == "events"
+      text = scoped_t("sources.#{key}")
+
+      landing_page? ? "#{text} #{scoped_t("sources.landing_page")}" : text
+    end
+
+    def usage_text
+      if shown_count
+        scoped_t("usage.limited", count: shown_count)
+      else
+        scoped_t("usage.all")
+      end
+    end
+
+    def landing_page?
+      @content_card.landing_page.present?
     end
 
     # What tells two entries with similar titles apart: the day of an event, the project a

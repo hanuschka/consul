@@ -63,18 +63,18 @@ describe SiteCustomization::ContentCard do
       expect(card("events").in_item_order(records).map(&:id)).to eq([1, 2, 3, 4, 5])
     end
 
-    it "puts the hand-ordered records first and the others behind them, as they came" do
+    it "puts records the order does not know yet in front, as they came, the hand-ordered ones behind" do
       content_card = card("events")
       content_card.item_order = [5, 2]
 
-      expect(content_card.in_item_order(records).map(&:id)).to eq([5, 2, 1, 3, 4])
+      expect(content_card.in_item_order(records).map(&:id)).to eq([1, 3, 4, 5, 2])
     end
 
     it "ignores ids of records that are no longer there" do
       content_card = card("events")
       content_card.item_order = [9, 4, 8, 1]
 
-      expect(content_card.in_item_order(records).map(&:id)).to eq([4, 1, 2, 3, 5])
+      expect(content_card.in_item_order(records).map(&:id)).to eq([2, 3, 5, 4, 1])
     end
   end
 end

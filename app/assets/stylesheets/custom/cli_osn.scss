@@ -51,6 +51,11 @@ h5 {
     color: #fff !important;
   }
 
+  // Beats the old white footer colour kept in the head-code setting
+  .footer {
+    color: #222;
+  }
+
   footer {
     a {
       color: inherit;

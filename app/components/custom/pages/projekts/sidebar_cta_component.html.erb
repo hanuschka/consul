@@ -1,4 +1,7 @@
-<%= render Shared::SidebarCardComponent.new(title: I18n.t("custom.projekt_phases.cta.title"), icon_name: "pen-fancy", opened_on_mobile: true) do |c| %>
+<%= render Shared::SidebarCardComponent.new(title: I18n.t("custom.projekt_phases.cta.title"), icon_name: "pen-fancy", class_name: "projekt-sidebar-cta", opened_on_mobile: true) do |c| %>
+  <% if deadline %>
+    <p class="projekt-sidebar-cta--deadline"><%= t("custom.projekt_phases.cta.deadline_html", date: format_date(deadline)) %></p>
+  <% end %>
   <% case @projekt_phase.sidebar_cta_kind %>
   <% when :poll %>
     <%= link_to @projekt_phase.sidebar_cta_label, poll_path(@projekt_phase.poll), class: "button -orange" %>

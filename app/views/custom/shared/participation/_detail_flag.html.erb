@@ -1,0 +1,27 @@
+<%# "Report" in the side card of the redesigned detail page: one sentence and one button.
+    Once reported the card says so and offers the way back. The answer of the click swaps
+    this block (shared/_refresh_flag_actions.js.erb). %>
+<div class="dt-detail-flag js-detail-flag">
+  <% if show_unflag_action?(resource) %>
+    <p class="dt-detail-flag--done" id="<%= dom_id(resource, :flagged) %>">
+      <i class="fas fa-check" aria-hidden="true"></i>
+      <%= t("custom.shared.detail.flagged") %>
+    </p>
+    <%= button_to polymorphic_path(resource, action: :unflag),
+          method: :put, remote: true,
+          class: "dt-detail-button -quiet -plain js-detail-flag-button",
+          form_class: "button_to dt-detail-flag--form",
+          aria: { describedby: dom_id(resource, :flagged) } do %>
+      <%= t("shared.unflag") %>
+    <% end %>
+  <% else %>
+    <p class="dt-detail-flag--text"><%= t("custom.shared.show.report_text") %></p>
+    <%= button_to polymorphic_path(resource, action: :flag),
+          method: :put, remote: true,
+          class: "dt-detail-button js-detail-flag-button",
+          form_class: "button_to dt-detail-flag--form" do %>
+      <i class="far fa-flag" aria-hidden="true"></i>
+      <%= t("shared.flag") %>
+    <% end %>
+  <% end %>
+</div>

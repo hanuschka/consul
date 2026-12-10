@@ -16,15 +16,17 @@ class Shared::FollowIconComponent < ApplicationComponent
 
     def follow_icon_html
       link_to follows_path(followable_id: @resource.id, followable_type: @resource.class.name, kind: "icon"),
-          method: :post, remote: true, title: follow_text(@resource), style: "color:#{icon_color}" do
-        helpers.content_tag(:i, nil, class: "far fa-bell")
+          method: :post, remote: true, title: follow_text(@resource), style: "color:#{icon_color}",
+          aria: { label: follow_text(@resource) } do
+        helpers.content_tag(:i, nil, class: "far fa-bell", aria: { hidden: true })
       end
     end
 
     def unfollow_icon_html
       link_to follow_path(follow_obj, kind: "icon"), method: :delete, remote: true,
-          title: unfollow_text(@resource), style: "color:#{icon_color}" do
-        helpers.content_tag(:i, nil, class: "fas fa-bell")
+          title: unfollow_text(@resource), style: "color:#{icon_color}",
+          aria: { label: unfollow_text(@resource) } do
+        helpers.content_tag(:i, nil, class: "fas fa-bell", aria: { hidden: true })
       end
     end
 

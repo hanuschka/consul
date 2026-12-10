@@ -18,14 +18,12 @@ body.custom-new-design {
   h1 {
     font-size: 35px;
     font-weight: 500;
-    margin-top: 20px;
-    margin-bottom: 30px;
+    margin-top: 10px;
+    margin-bottom: 20px;
     line-height: 1.2;
 
     @media(max-width: $mobile-viewport-start) {
       font-size: 25px;
-      margin-top: 20px;
-      margin-bottom: 20px;
     }
   }
 
@@ -305,6 +303,30 @@ ul.no-ul-style {
   &:focus-visible {
     border-radius: 999px;
     outline-offset: 4px;
+  }
+
+  // A link that names where it leads can be long: it breaks beside the arrow
+  // instead of running out of the page, and on a phone it is as easy to hit as a button.
+  &.dt-back-link {
+    max-width: 100%;
+    text-align: left;
+    overflow-wrap: anywhere;
+
+    @media (max-width: 640px) {
+      min-height: 44px;
+    }
+
+    &:focus-visible {
+      border-radius: 16px;
+    }
+  }
+}
+
+// The fixed tabs of a phone reach a little over the top of the page: a name of
+// several lines would lose its first line there.
+@media (max-width: 480px) {
+  .custom-new-design .wrapper.has-custom-fixed-tabs a.back.dt-back-link {
+    margin-top: 14px;
   }
 }
 

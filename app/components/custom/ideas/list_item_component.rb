@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Ideas::ListItemComponent < ApplicationComponent
+  include Resources::PlaceOnCard
+
   attr_reader :idea
 
   def initialize(idea:)
@@ -14,5 +16,14 @@ class Ideas::ListItemComponent < ApplicationComponent
       description: idea.description,
       url: helpers.idea_path(idea)
     }
+  end
+
+  # The crop of the map an idea with a place shows where it has no photo.
+  def map_image
+    card_map_image(idea)
+  end
+
+  def map_marker
+    card_marker_by_category(idea)
   end
 end

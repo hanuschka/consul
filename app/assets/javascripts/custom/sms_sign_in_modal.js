@@ -27,25 +27,18 @@
       });
     },
 
+    // The window (users/sms_sessions/_modal) is the native dialog of the other windows; it
+    // closes through App.DtWindow and gives the focus back to the link that opened it.
     show: function(containerHtml, contentHtml, focusId) {
-      let $modal = $("#" + this.modalId);
+      let modal = document.getElementById(this.modalId);
 
-      if ($modal.length > 0 && !$modal.data("zfPlugin")) {
-        $modal.closest(".reveal-overlay").remove();
-        $modal.remove();
-        $modal = $();
+      if (!modal) {
+        $(containerHtml).appendTo("body");
+        modal = document.getElementById(this.modalId);
       }
 
-      if ($modal.length === 0) {
-        $modal = $(containerHtml).appendTo("body");
-        $modal.foundation();
-      }
-
-      $modal.find(".js-sms-sign-in-modal-content").html(contentHtml);
-
-      if (!$modal.data("zfPlugin").isActive) {
-        $modal.foundation("open");
-      }
+      $(modal).find(".js-sms-sign-in-modal-content").html(contentHtml);
+      App.DtWindow.open(modal);
 
       const field = document.getElementById(focusId);
 
@@ -55,15 +48,15 @@
     },
 
     destroy: function() {
-      const $modal = $("#" + this.modalId);
+      const modal = document.getElementById(this.modalId);
 
-      if ($modal.length === 0) return;
+      if (!modal) return;
 
-      if ($modal.data("zfPlugin")) {
-        $modal.foundation("destroy");
+      if (modal.open) {
+        modal.close();
       }
 
-      $modal.remove();
+      modal.remove();
     }
   };
 }).call(this);

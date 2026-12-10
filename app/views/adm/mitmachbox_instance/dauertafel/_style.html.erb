@@ -1,0 +1,63 @@
+<%# The style choice as on the Tafel tab of a phase: folded to the chosen style, open while none is chosen.
+    With `cards` every style shows the plate in it, drawn by the platform with the saved colours,
+    pictures and texts; the cards load one after another once the section is open, and a chosen but
+    unsaved style shows its card in the preview. An uploaded plate (no `cards`) chooses only the style
+    of the foils. The radios join the form `design_form`. %>
+<% scope = "adm.mitmachbox_instance.dauertafel" %>
+<% tafel_scope = "adm.projekts.phases.mitmachbox_tafel" %>
+<% form_values = @form %>
+<% directions = Array.wrap(@options["style_directions"]).select { |direction| direction.is_a?(Hash) && direction["key"].is_a?(String) } %>
+<% current_direction = directions.find { |direction| direction["key"] == form_values["template"] } %>
+<% direction_label = ->(direction) { direction["label"].is_a?(String) && direction["label"].present? ? direction["label"] : direction["key"] } %>
+<% cards &&= plate.present? %>
+<% card_frame, card_image = dauertafel_frame_styles %>
+<% card_version = dauertafel_card_version(plate) if cards %>
+
+<fieldset class="kern-fieldset mb-5">
+  <legend class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.fields.#{cards ? "template" : "foil_style"}")) %></legend>
+  <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.fields.#{cards ? "template_hint" : "foil_style_hint"}") %></p>
+  <% if directions.any? %>
+    <div class="kern-accordion-group w-100">
+      <details class="kern-accordion w-100" <%= "open" unless current_direction %>
+               data-action="toggle->adm--mitmachbox-tafel#loadCards">
+        <summary class="kern-accordion__header">
+          <span class="kern-label">
+            <span data-adm--mitmachbox-tafel-target="styleLabel"><%= current_direction ? direction_label.call(current_direction) : t("#{tafel_scope}.style.choose") %></span>
+            · <%= t("#{tafel_scope}.style.change") %>
+          </span>
+        </summary>
+        <div class="kern-accordion__body">
+          <div class="mmb-instance-templates" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem;">
+            <% directions.each do |direction| %>
+              <% key = direction["key"] %>
+              <% label = direction_label.call(direction) %>
+              <% description = direction["description"].is_a?(String) ? direction["description"] : "" %>
+              <% description_id = "dauertafel_template_#{key.parameterize}_description" %>
+              <div class="kern-form-check" style="border: 1px solid var(--kern-color-layout-border); border-radius: 8px; padding: 1rem;">
+                <% if cards %>
+                  <label for="dauertafel_template_<%= key %>" class="d-block mb-3" style="grid-column: 1 / -1; cursor: pointer;" aria-hidden="true">
+                    <span class="d-block" style="<%= card_frame %>">
+                      <img data-src="<%= adm_mitmachbox_dauertafel_style_preview_path(style: key, v: card_version) %>"
+                           alt="" style="<%= card_image %>" data-adm--mitmachbox-tafel-target="card">
+                      <span class="kern-body kern-body--small kern-body--muted d-block p-3" hidden><%= t("#{tafel_scope}.style.card_unavailable") %></span>
+                    </span>
+                  </label>
+                <% end %>
+                <%= radio_button_tag "dauertafel[template]", key, form_values["template"] == key,
+                      id: "dauertafel_template_#{key}", form: design_form, class: "kern-form-check__radio",
+                      aria: { describedby: description_id },
+                      data: { label: label, "adm--mitmachbox-tafel-target": "style",
+                              action: "change->adm--mitmachbox-tafel#togglePicture" } %>
+                <%= label_tag "dauertafel_template_#{key}", label, class: "kern-label" %>
+                <p id="<%= description_id %>" class="kern-body kern-body--small mb-2 mmb-form-check__description"><%= description %></p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </details>
+    </div>
+  <% else %>
+    <%= hidden_field_tag "dauertafel[template]", form_values["template"], id: nil, form: design_form %>
+    <%= render "adm/mitmachbox_instance/unavailable" %>
+  <% end %>
+</fieldset>

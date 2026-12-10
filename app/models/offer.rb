@@ -12,6 +12,7 @@ class Offer < ApplicationRecord
   translates :registration, touch: true
   include Globalizable
   include MachineTranslatable
+  include Searchable
 
   belongs_to :author, class_name: "User", optional: true
   belongs_to :provider, class_name: "Offer::Provider", optional: true, inverse_of: :offers
@@ -60,6 +61,10 @@ class Offer < ApplicationRecord
   validates :contact_email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   validates :contact_website, format: { with: %r{\Ahttps?://[^\s]+\z}i }, allow_blank: true
   validate :required_categories_present
+
+  def self.search(terms)
+    pg_search(terms)
+  end
 
   def self.listed_for(user)
     return published if user.blank?
@@ -114,6 +119,23 @@ class Offer < ApplicationRecord
 
   def section_tracking_section
     "offers"
+  end
+
+  def searchable_values
+    {
+      provider&.name => "B",
+      address => "C"
+    }.merge!(searchable_globalized_values)
+  end
+
+  def searchable_translations_definitions
+    {
+      title => "A",
+      short_description => "B",
+      times => "D",
+      costs => "D",
+      registration => "D"
+    }
   end
 
   def section_tracking_user

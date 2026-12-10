@@ -21,6 +21,14 @@
   pointer-events: auto;
 }
 
+// The block keeps its height while it loads (App.LoaderSpinner.keepPhaseHeight): the spinner
+// stays in the middle of the window, not in the middle of a block taller than the window.
+#footer-content.show-loader .loader-spinner-overlay > .shared-loading-spinner-container {
+  position: sticky;
+  top: calc(50vh - 40px);
+  align-self: flex-start;
+}
+
 #footer-content {
   // height: 100%;
   margin-bottom: 20px;

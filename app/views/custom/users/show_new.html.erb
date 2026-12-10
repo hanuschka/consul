@@ -1,32 +1,19 @@
-<main class="user-page">
-  <div class="flex-layout">
-    <div class="main-column">
-      <%= render "shared/loader_spinner" %>
-      <%= render(Users::ProfileBannerComponent.new(user: @user)) %>
-      <%= render Users::NewPublicActivityComponent.new(@user) %>
-    </div>
-    <aside class="sidebar">
-      <% if @user != current_user %>
-        <%= render Shared::SidebarCardComponent.new(title: t("custom.users.contact"), icon_name: "envelope-open") do |c| %>
-          <% if !@user.email_on_direct_message? %>
-            <div class="callout primary">
-              <%= t("users.show.no_private_messages") %>
-            </div>
-          <% elsif current_user && !current_user.may_send_direct_messages? %>
-            <%= render "direct_messages/own_reception_required" %>
-          <% else %>
-            <%= link_to t("users.show.send_private_message"),
-              new_user_direct_message_path(@user),
-              class: "button" %>
-          <% end %>
+<% page_title = t("custom.users.show.title", name: @user.name) %>
+<% provide :title do %><%= page_title %><% end %>
 
-          <% if current_user&.administrator? %>
-            <div>
-              <%= @user.email %>
-            </div>
-          <% end %>
-        <% end %>
+<main class="user-page">
+  <%# Whose profile this is: said to a screen reader, the head with the name says it to the eye. %>
+  <h1 class="show-for-sr"><%= page_title %></h1>
+
+  <%# One column (decided 05.12.2026, galerie/nutzerkonto): the contact stands in the head.
+      It is a .main-column as well, because the filter of the activity shows its loader there. %>
+  <div class="full-width-column main-column">
+    <%= render "shared/loader_spinner" %>
+    <%= render(Users::ProfileBannerComponent.new(user: @user)) do |banner| %>
+      <% banner.with_contact do %>
+        <%= render Users::ProfileContactComponent.new(user: @user) %>
       <% end %>
-    </aside>
+    <% end %>
+    <%= render Users::NewPublicActivityComponent.new(@user) %>
   </div>
 </main>

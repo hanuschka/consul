@@ -54,8 +54,14 @@ de:
         show_in_sidebar_filter_label: Projekt im Seitenleisten-Filter
         show_in_sidebar_filter_description: Nimmt das Projekt in den Projektfilter der Seitenleiste auf, mit dem Nutzer Vorschläge, Debatten und Abstimmungen nach Projekt einschränken können. Deaktivieren Sie die Option, wenn das Projekt in diesen Filterlisten nicht erscheinen soll.
       image:
-        attachment_label: Bild
-        attachment_description: "Das Bild wird im oberen Bereich des Newsletters als visueller Aufmacher angezeigt, direkt unterhalb des Logos und oberhalb des Titels. Verwenden Sie ein Querformat-Bild mit klarem Motiv, das thematisch zum Newsletter-Inhalt passt. Empfohlenes Format: mindestens 600 Pixel breit, JPG oder PNG. Das Bild ist ein Pflichtfeld und muss vor dem Versand hochgeladen werden."
+        newsletter:
+          attachment_label: Bild
+          attachment_description: "Das Bild wird im oberen Bereich des Newsletters als visueller Aufmacher angezeigt, direkt unterhalb des Logos und oberhalb des Titels. Verwenden Sie ein Querformat-Bild mit klarem Motiv, das thematisch zum Newsletter-Inhalt passt. Empfohlenes Format: mindestens 600 Pixel breit, JPG oder PNG. Das Bild ist ein Pflichtfeld und muss vor dem Versand hochgeladen werden."
+        poll:
+          attachment_label: Bild der Abstimmung
+          attachment_description: "Wird in der Übersicht der Abstimmungen als Vorschaubild neben dem Titel angezeigt und unterstützt die schnelle visuelle Wiedererkennung. Verwenden Sie ein Querformat-Bild mit klarem Motiv, das thematisch zur Abstimmung passt. Empfohlenes Format: mindestens 600 Pixel breit, JPG oder PNG."
+        ai_generated_label: KI-generiertes Bild
+        ai_generated_description: "Zeigt auf dem Bild öffentlich den Hinweis „KI-generiertes Bild“. Aktivieren Sie die Option für Bilder, die mit KI erstellt oder bearbeitet wurden – diese Kennzeichnung ist gesetzlich vorgeschrieben. Beim Ersetzen des Bildes wird die Kennzeichnung entfernt."
         credits_label: Bildnachweis
         credits_description: "Wird klein unten auf dem Bild angezeigt, im Banner der Seite und auf der Kachel in Übersichten, z. B. „©Name_stock.adobe.com“. Leer lassen, wenn kein Nachweis nötig ist. Beim Ersetzen des Bildes wird der Nachweis entfernt."
       newsletter:

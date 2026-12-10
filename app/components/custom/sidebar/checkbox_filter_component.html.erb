@@ -1,30 +1,17 @@
-<% if @options.any? || @empty_text.present? %>
-  <%= render Shared::SidebarCardComponent.new(title: @title, icon_name: @icon) do %>
+<fieldset class="filter-check-list" aria-describedby="filter-box-hint">
+  <legend class="show-for-sr"><%= @title %></legend>
 
-    <div class="sidebar-filter-checkbox">
-      <% if @options.any? %>
-        <fieldset aria-describedby="<%= hint_id %>">
-          <legend class="show-for-sr"><%= @title %></legend>
-          <p id="<%= hint_id %>" class="show-for-sr"><%= t("custom.sidebar_filter.checkbox.updates_on_change") %></p>
-
-          <ul data-identifier="<%= @identifier %>">
-            <% @options.each do |option| %>
-              <li class="<%= option_class(option) %>">
-                <%= label_tag "#{@id_prefix}_#{option[1]}" do %>
-                  <%= check_box_tag "#{@identifier}[]", option[1], checked?(option[1]),
-                        id: "#{@id_prefix}_#{option[1]}", class: "js-sidebar-checkbox-filter" %>
-                  <%= option[0] %>
-                  <span class="checkmark"></span>
-                <% end %>
-                <%= render option[2] if option[2] %>
-              </li>
-            <% end %>
-          </ul>
-        </fieldset>
-      <% else %>
-        <p><%= @empty_text %></p>
-      <% end %>
-    </div>
-
-  <% end %>
-<% end %>
+  <ul data-identifier="<%= @identifier %>">
+    <% @options.each do |option| %>
+      <li class="<%= option_class(option) %>">
+        <%= label_tag "#{@id_prefix}_#{option[1]}", class: "filter-check" do %>
+          <%= check_box_tag "#{@identifier}[]", option[1], checked?(option[1]),
+                id: "#{@id_prefix}_#{option[1]}", class: "filter-check--input js-sidebar-checkbox-filter" %>
+          <span class="filter-check--box" aria-hidden="true"></span>
+          <span class="filter-check--text"><%= option[0] %></span>
+        <% end %>
+        <%= render option[2] if option[2] %>
+      </li>
+    <% end %>
+  </ul>
+</fieldset>

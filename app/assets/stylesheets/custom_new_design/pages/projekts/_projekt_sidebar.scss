@@ -1,0 +1,350 @@
+// The cards of the side column of a project page: what they hold. The card itself (line,
+// title, symbol, padding) comes from shared/sidebar_card.scss.
+// Decisions: product-management/consul/design/galerie/seitenleiste (cards 7 to 11).
+
+$projekt-sidebar-ink: $dt-ink;
+$projekt-sidebar-muted: $dt-muted;
+$projekt-sidebar-line: $dt-card-line;
+$projekt-sidebar-soft: var(--dt-soft, #f5f6f8);
+$projekt-sidebar-brand: var(--brand-color, #004a83);
+
+// ---------- Phases: the steps of a budget open on demand ----------
+// Without the new design too: the row carries a class, the button says open or closed.
+.sidebar-projekt-phase:not(.-steps-open) .sidebar-projekt-budget-phases {
+  display: none;
+}
+
+body.custom-new-design aside.sidebar {
+  .sidebar-projekt-phase-details {
+    .sidebar-projekt-phase-name {
+      font-size: 15px;
+    }
+
+    .sidebar-projekt-phase-duration {
+      font-size: 13px;
+    }
+  }
+
+  // Grey that keeps 4.5:1 on white for what is over and what comes later.
+  .sidebar-projekt-phase.-completed,
+  .sidebar-projekt-phase.-upcoming {
+    color: $projekt-sidebar-muted;
+
+    > .sidebar-projekt-phase-details .sidebar-projekt-phase-duration {
+      color: $projekt-sidebar-muted;
+    }
+  }
+
+  .sidebar-projekt-phase.-current > .sidebar-projekt-phase-details {
+    > .sidebar-projekt-phase-name,
+    > .sidebar-projekt-phase-link .sidebar-projekt-phase-name {
+      color: $projekt-sidebar-ink;
+    }
+  }
+
+  // The steps of a running budget do not all run: only the current one is dark and bold,
+  // only its time stands in the colour of the platform.
+  .sidebar-projekt-budget-phases .sidebar-projekt-phase {
+    .sidebar-projekt-phase-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: $projekt-sidebar-muted;
+    }
+
+    .sidebar-projekt-phase-duration {
+      font-size: 13px;
+      font-weight: 400;
+      color: $projekt-sidebar-muted;
+    }
+
+    &.-current {
+      .sidebar-projekt-phase-name {
+        font-weight: 600;
+        color: $projekt-sidebar-ink;
+      }
+
+      .sidebar-projekt-phase-duration {
+        font-weight: 500;
+        color: $projekt-sidebar-brand;
+      }
+    }
+  }
+
+  .sidebar-projekt-phase-steps-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: calc(100% + 16px);
+    min-height: 32px;
+    margin: 6px -8px 0;
+    padding: 4px 8px;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    color: $projekt-sidebar-ink;
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: $projekt-sidebar-soft;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $projekt-sidebar-brand;
+      outline-offset: -1px;
+    }
+
+    .fas {
+      flex: none;
+      margin-left: auto;
+      color: $projekt-sidebar-muted;
+      font-size: 12px;
+      transition: transform 160ms ease;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &[aria-expanded="true"] .fas {
+      transform: rotate(180deg);
+    }
+  }
+
+  .sidebar-projekt-phase-steps-toggle--text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .sidebar-projekt-phase-steps-toggle--now {
+    font-weight: 600;
+  }
+
+  .sidebar-projekt-phase-steps-toggle--count {
+    color: $projekt-sidebar-muted;
+  }
+
+  // ---------- Taking part: until when, then the one main button over the full width ----------
+  .projekt-sidebar-cta--deadline {
+    margin: 0 0 12px;
+    color: $projekt-sidebar-ink;
+    font-size: 15px;
+    line-height: 1.4;
+
+    strong {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  }
+
+  .projekt-sidebar-cta .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+
+    + .button,
+    + * .button {
+      margin-top: 8px;
+    }
+  }
+
+  // ---------- Related projects: the tree of the project above and those below ----------
+  // Names in ink, the open project heavier: its place does not hang on the colour alone.
+  .projekt-sidebar-related {
+    li.projekt-navigator a {
+      color: $projekt-sidebar-ink;
+
+      &:hover,
+      &:focus {
+        color: $projekt-sidebar-ink;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      &:focus-visible {
+        outline: 3px solid $projekt-sidebar-brand;
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+    }
+
+    li.projekt-navigator.current-projekt > a {
+      color: $projekt-sidebar-ink;
+      font-weight: 700;
+    }
+
+    li.projekt-navigator > .toggle-arrow {
+      top: -2px;
+      width: 24px;
+      height: 24px;
+      color: $projekt-sidebar-muted;
+
+      &:focus-visible {
+        outline: 3px solid $projekt-sidebar-brand;
+        outline-offset: 1px;
+      }
+    }
+  }
+
+  // ---------- Subscribe: one sentence, then the switch with its name ----------
+  // The switch has the measures of the one for the newsletter on the home page.
+  .sidebar-projekt-subscription--hint {
+    margin: 0 0 10px;
+    color: $projekt-sidebar-muted;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .sidebar-projekt-subscription--sign-in {
+    margin: 0;
+    color: $projekt-sidebar-ink;
+
+    a {
+      color: $projekt-sidebar-ink;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .sidebar-projekt-subscription--row {
+    gap: 12px;
+  }
+
+  .sidebar-projekt-subscription--label {
+    color: $projekt-sidebar-ink;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .sidebar-projekt-subscription .toggle-attribute-component {
+    flex: none;
+
+    [aria-checked] {
+      display: block;
+      width: 48px;
+      height: 28px;
+      // Grey that keeps 3:1 on white: the switch is seen while it is off.
+      background: var(--dt-line-strong, #8a94a0);
+
+      &::after {
+        top: 3px;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+      }
+
+      &:hover {
+        background: color-mix(in srgb, var(--dt-line-strong, #8a94a0) 85%, #000);
+      }
+
+      &:focus-visible {
+        outline: 3px solid $projekt-sidebar-brand;
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &,
+        &::after {
+          transition: none;
+        }
+      }
+    }
+
+    [aria-checked="true"] {
+      background: $projekt-sidebar-brand;
+
+      &:hover {
+        background: color-mix(in srgb, #{$projekt-sidebar-brand} 90%, #000);
+      }
+    }
+  }
+
+  // ---------- Map: a preview, the larger view has the knobs ----------
+  .sidebar-projekt-map .map_location:not(.expanded) {
+    height: 180px;
+    border-radius: 10px;
+  }
+
+  // custom_pages.js sets -preview once the map has a larger view to open.
+  .sidebar-projekt-map.-preview {
+    cursor: pointer;
+
+    .map_location:not(.expanded) {
+      // Nothing is moved or zoomed in the preview; a press arrives at the preview itself.
+      pointer-events: none;
+
+      .leaflet-top,
+      .dt-map-hint,
+      .dt-map-credit-knob {
+        display: none;
+      }
+
+      // The credits stay on show and within reach, small: they are owed for the tiles.
+      .dt-map-credit {
+        margin: 0 6px 6px 0;
+        pointer-events: auto;
+        cursor: auto;
+      }
+
+      .dt-map-credit .leaflet-control-attribution {
+        min-height: 0;
+        margin: 0;
+        padding: 2px 8px;
+        border-radius: 9px;
+        font-size: 11px;
+        line-height: 1.4;
+
+        &[hidden] {
+          display: block;
+        }
+      }
+    }
+  }
+
+  .sidebar-projekt-map--larger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin: 10px 0 0;
+    padding: 0 14px;
+    background: #fff;
+    border: 1.5px solid var(--dt-line-strong, #8a94a0);
+    border-radius: 10px;
+    color: $projekt-sidebar-ink;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover {
+      background: $projekt-sidebar-soft;
+      border-color: $projekt-sidebar-ink;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $projekt-sidebar-brand;
+      outline-offset: 2px;
+    }
+
+    .fas {
+      font-size: 14px;
+    }
+  }
+}

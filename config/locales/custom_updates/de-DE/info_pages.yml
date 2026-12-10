@@ -1,0 +1,13 @@
+de:
+  custom:
+    info_pages:
+      empty:
+        text: Diese Seite hat noch keinen Inhalt.
+        title: Hier steht noch nichts
+      print: Drucken
+      table: Tabelle
+      toc:
+        count:
+          one: 1 Abschnitt
+          other: "%{count} Abschnitte"
+        title: Inhalt

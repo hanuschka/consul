@@ -45,9 +45,10 @@ describe "Email with a comment export", type: :request do
       login_as(create(:user))
 
       expect do
-        expect { get admin_comments_path(format: :csv) }.to raise_error(ActionController::UnknownFormat)
+        get admin_comments_path(format: :csv)
       end.not_to have_enqueued_job(CsvJobs::CommentsJob)
 
+      expect(response).to have_http_status(:forbidden)
       expect(enqueued_jobs).to be_empty
     end
   end
@@ -68,10 +69,10 @@ describe "Email with a comment export", type: :request do
       login_as(create(:projekt_manager, :manage_all).user)
 
       expect do
-        expect { get comments_admin_proposals_path(format: :csv) }
-          .to raise_error(ActionController::UnknownFormat)
+        get comments_admin_proposals_path(format: :csv)
       end.not_to have_enqueued_job(CsvJobs::CommentsJob)
 
+      expect(response).to have_http_status(:forbidden)
       expect(enqueued_jobs).to be_empty
     end
   end

@@ -28,6 +28,15 @@ class ProjektPhaseSetting < ApplicationRecord
     AI_GATED_KEYS.include?(key)
   end
 
+  # A line the attribute editor adds under the description of the switch, here
+  # the AI provider that receives the free texts. Read on every render, so it
+  # survives the turbo-stream refresh after the switch was toggled.
+  def description_addendum
+    return if key != ProjektPhase::MitmachboxPhase::AI_OPEN_ANSWERS_KEY || !::Ai::Settings.ai_available?
+
+    I18n.t("adm.projekts.phases.mitmachbox_overview.ai_provider", provider: Mitmachbox::AiProviderLabel.call)
+  end
+
   def kind_prefix
     key.split(".").first
   end
@@ -219,7 +228,9 @@ class ProjektPhaseSetting < ApplicationRecord
         },
 
         "ProjektPhase::MitmachboxPhase" => {
-          "feature.general.answer_survey_online": ""
+          "feature.general.answer_survey_online": "",
+          "feature.mitmachbox.confirmation_level": "registered",
+          "feature.mitmachbox.ai_open_answers": ""
         },
 
         "ProjektPhase::IframePhase" => {

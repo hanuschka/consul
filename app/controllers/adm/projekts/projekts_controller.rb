@@ -1,4 +1,7 @@
 class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
+  include Adm::Projekts::PhaseEvaluationLoading
+  include Adm::Projekts::PressActions
+
   PROJEKT_IMAGE_MAX_FILE_SIZE_MB = 40
 
   # Switches on the visibility page, in display order. The first six are
@@ -16,8 +19,8 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
     consider_underway
   ].freeze
 
-  before_action :find_projekt, only: [:details, :visibility, :projekt_managers, :map, :phases, :images, :documents, :evaluation, :report_summary, :evaluation_phase, :poll_answer_participation, :poll_answer_crossectional, :evaluation_visibility, :update_evaluation_visibility, :toggle_evaluation_section_visibility, :toggle_evaluation_tab_visibility, :generate_evaluation, :evaluation_status, :regenerate_phase_evaluation, :regenerate_phase_regular_stats, :regenerate_phase_ai_stats, :phase_evaluation_status, :evaluation_pdf_options, :evaluation_pdf, :update, :destroy, :toggle_activated, :update_default_phase, :notify_reviewers, :toggle_hide_content_background, :convert_to_new_content_block_mode, :update_color, :update_taxonomy, :update_image, :update_image_ai_generated, :update_image_credits, :delete_image, :generate_image, :generate_image_status, :copy, :copy_status, :whatsapp, :whatsapp_broadcast]
-  before_action :set_back_button_url, only: [:details, :visibility, :projekt_managers, :map, :phases, :images, :documents, :evaluation]
+  before_action :find_projekt, only: [:details, :visibility, :projekt_managers, :map, :phases, :images, :documents, :evaluation, :press, :update_press_content, :update_press_phases, :press_graphic, :press_social_zip, :press_package, :press_text_draft, :press_text_status, :update_press_text, :press_text_docx, :report_summary, :evaluation_phase, :poll_answer_participation, :poll_answer_crossectional, :evaluation_visibility, :update_evaluation_visibility, :toggle_evaluation_section_visibility, :toggle_evaluation_tab_visibility, :generate_evaluation, :evaluation_status, :regenerate_phase_evaluation, :regenerate_phase_regular_stats, :regenerate_phase_ai_stats, :phase_evaluation_status, :evaluation_pdf_options, :evaluation_pdf, :update, :destroy, :toggle_activated, :update_default_phase, :notify_reviewers, :toggle_hide_content_background, :convert_to_new_content_block_mode, :update_color, :update_taxonomy, :update_image, :update_image_ai_generated, :update_image_credits, :delete_image, :generate_image, :generate_image_status, :copy, :copy_status, :whatsapp, :whatsapp_broadcast]
+  before_action :set_back_button_url, only: [:details, :visibility, :projekt_managers, :map, :phases, :images, :documents, :evaluation, :press, :update_press_content, :update_press_phases]
   before_action :process_tags, only: [:update]
 
   def list
@@ -204,43 +207,12 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
 
     return redirect_to(evaluation_adm_projekts_projekt_path(@projekt)) if @evaluation.blank? || !@evaluation.completed?
 
-    @phase_row = @evaluation.phase_rows.find do |row|
-      (row.data || {})["phase_id"].to_i == params[:phase_id].to_i
-    end
+    projekt_phase = @projekt.projekt_phases.find_by(id: params[:phase_id])
+    return redirect_to(evaluation_adm_projekts_projekt_path(@projekt)) if projekt_phase.nil?
 
-    return redirect_to(evaluation_adm_projekts_projekt_path(@projekt)) if @phase_row.nil?
+    load_phase_evaluation(@projekt, projekt_phase)
 
-    @active_phase_id = params[:phase_id].to_i
-    @projekt_phase = @projekt.projekt_phases.find_by(id: @active_phase_id)
-    @selection = PdfServices::EvaluationPdfSelection.all(@evaluation)
-
-    @poll_stats_entries =
-      if @projekt_phase.is_a?(ProjektPhase::VotingPhase)
-        @projekt_phase.polls.order(id: :desc).map do |poll|
-          { poll: poll, stats: Poll::Stats.new(poll) }
-        end
-      else
-        []
-      end
-
-    @live_phase_stats =
-      if @projekt_phase.is_a?(ProjektPhase::VotingPhase)
-        ProjektEvaluations::AggregateStatistics
-          .new(@projekt)
-          .call_for_phase(@projekt_phase)
-          &.dig(:stats)
-          &.deep_stringify_keys
-      end
-
-    if @projekt_phase.is_a?(ProjektPhase::BudgetPhase)
-      budget = @projekt_phase.budget
-
-      if budget.present? && budget.finished? && budget.results_enabled?
-        @budget = budget
-        @heading = budget.heading
-        @budget_results_investments = ::Budget::Result.new(budget, budget.heading).investments
-      end
-    end
+    return redirect_to(evaluation_adm_projekts_projekt_path(@projekt)) unless phase_row_with_data?(@phase_row)
 
     @back_button_url = evaluation_adm_projekts_projekt_path(@projekt)
 
@@ -324,7 +296,12 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
       format.html do
         flash[:notice] = t(".success")
 
-        redirect_to evaluation_visibility_adm_projekts_projekt_path(@projekt, phase_id: params[:phase_id].presence)
+        # return_to is whitelisted: only the press tab, which embeds the same form
+        if params[:return_to] == "press"
+          redirect_to press_adm_projekts_projekt_path(@projekt, anchor: "press-publish")
+        else
+          redirect_to evaluation_visibility_adm_projekts_projekt_path(@projekt, phase_id: params[:phase_id].presence)
+        end
       end
     end
   end
@@ -389,7 +366,7 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
   end
 
   def regenerate_phase_ai_stats
-    enqueue_phase_regeneration(ProjektEvaluations::RegeneratePhaseAiStatsJob)
+    enqueue_phase_regeneration(ProjektEvaluations::RegeneratePhaseAiStatsJob, ai: true)
   end
 
   def phase_evaluation_status
@@ -419,6 +396,9 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
       phase_id: @originating_phase_id,
       section_group: params[:section_group].presence
     )
+    # Opened from a phase with its visibility set, the ticks are its public sections (see .defaults_for).
+    @preselected_public = @originating_phase_id.present? &&
+                          ProjektPhaseEvaluationVisibility.exists?(projekt_phase_id: @originating_phase_id)
 
     @back_button_url =
       if @originating_phase_id.present?
@@ -729,11 +709,18 @@ class Adm::Projekts::ProjektsController < Adm::Projekts::BaseController
       }
     end
 
-    def enqueue_phase_regeneration(job_class)
+    # Without AI, a Mitmachbox phase's AI regeneration is refused before the
+    # row changes, or the row would stay on "processing".
+    def enqueue_phase_regeneration(job_class, ai: false)
       authorize [:adm, :projekts, @projekt], :update?
 
-      evaluation = @projekt.projekt_evaluation || @projekt.create_projekt_evaluation!(status: :pending)
       projekt_phase = @projekt.projekt_phases.find(params[:phase_id])
+
+      if ai && projekt_phase.is_a?(ProjektPhase::MitmachboxPhase) && !Ai::Settings.ai_available?
+        return render json: { error: "ai_not_available" }, status: :unprocessable_entity
+      end
+
+      evaluation = @projekt.projekt_evaluation || @projekt.create_projekt_evaluation!(status: :pending)
 
       row = evaluation.projekt_phase_evaluations.find_or_initialize_by(projekt_phase_id: projekt_phase.id)
       row.update!(status: :processing)

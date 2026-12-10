@@ -1,0 +1,18 @@
+<% attached = record.is_a?(SiteCustomization::Image) ? record.persisted_attachment? : record.persisted? && record.attachment.attached? %>
+<div id="<%= dom_id(record, :details_editor) %>">
+  <% if attached %>
+    <%= render Adm::AttributeEditorComponent.new(
+      record,
+      :credits,
+      :string
+    ) %>
+
+    <% if record.has_attribute?(:ai_generated) %>
+      <%= render Adm::AttributeEditorComponent.new(
+        record,
+        :ai_generated,
+        :boolean
+      ) %>
+    <% end %>
+  <% end %>
+</div>

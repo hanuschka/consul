@@ -12,7 +12,7 @@ class Adm::MenuComponent < Adm::BaseMenuComponent
       { label: t("adm.menu.items.apps"),              icon: "dashboard",        path: adm_apps_path },
       { label: t("adm.menu.items.api"),               icon: "integration_instructions", path: "#", subitems: api_subitems },
       { label: t("adm.menu.items.developer"),         icon: "logo_dev",         path: "#", subitems: developer_subitems }
-    ]
+    ].compact
   end
 
   private

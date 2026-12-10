@@ -109,6 +109,17 @@
   margin-bottom: 35px;
 }
 
+// An intro nobody filled in takes no room: the page starts right below the link back.
+// Empty means no element with content in it: an unfilled custom block leaves an empty
+// paragraph behind. Only the wrapping div counts, a paragraph of plain text keeps its room.
+div.common-page-description:not(:has(> :not(:empty))) {
+  margin-bottom: 0;
+
+  > :empty {
+    margin: 0;
+  }
+}
+
 .documents .document-link {
   border-radius: 5px;
 }

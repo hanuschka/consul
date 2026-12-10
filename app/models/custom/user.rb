@@ -53,6 +53,7 @@ User.class_eval do
   after_create :assign_individual_group_values_based_on_auto_join_emails
   after_create :assign_offer_providers_based_on_auto_join_emails
   after_create :fulfill_pending_role_assignments
+  after_save :move_unregistered_newsletter_subscription, if: :saved_change_to_confirmed_email?
 
   has_many :projekts, -> { with_hidden }, foreign_key: :author_id, inverse_of: :author
   has_many :projekt_imports, dependent: :destroy
@@ -646,5 +647,14 @@ User.class_eval do
       PendingRoleAssignment.for_email(email).find_each do |pending|
         pending.fulfill!(self)
       end
+    end
+
+    def saved_change_to_confirmed_email?
+      confirmed? && email.present? && !guest? &&
+        (saved_change_to_confirmed_at? || saved_change_to_email?)
+    end
+
+    def move_unregistered_newsletter_subscription
+      UnregisteredNewsletterSubscribers::MoveToAccount.call(self)
     end
 end

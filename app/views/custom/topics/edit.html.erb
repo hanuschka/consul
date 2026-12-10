@@ -1,0 +1,26 @@
+<% if Setting.new_design_enabled? %>
+  <%# The form that changes a topic of a working group, in the form card. %>
+  <main class="dt-detail dt-community">
+    <div class="flex-layout">
+      <div class="main-column">
+        <%= render Communities::HeadComponent.new(
+              community: @community, resource: @communitable_resource,
+              title: t("custom.topics.edit.title"), back: :topic, topic: @topic
+            ) %>
+
+        <div class="new-card main-content-card">
+          <%= render "form_new" %>
+        </div>
+      </div>
+      <div class="sidebar-placeholder"></div>
+    </div>
+  </main>
+<% else %>
+  <main class="topic-edit">
+    <%= back_link_to community_path(@community) %>
+
+    <h1><%= t("community.topic.edit") %></h1>
+
+    <%= render "form" %>
+  </main>
+<% end %>

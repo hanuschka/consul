@@ -27,6 +27,18 @@ class Projekts::Copying::IdMap
     @record_ids[[model_class.base_class.name, source_id]]
   end
 
+  # The reverse of copy_id_for: which source record a copy was made from.
+  def source_id_for(model_class, copy_id)
+    return nil if copy_id.blank?
+
+    base_name = model_class.base_class.name
+    @record_ids.each do |(model_name, source_id), id|
+      return source_id if model_name == base_name && id == copy_id
+    end
+
+    nil
+  end
+
   attr_reader :blob_keys
 
   private

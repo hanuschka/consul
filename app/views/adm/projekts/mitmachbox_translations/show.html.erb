@@ -1,0 +1,158 @@
+<% language = language_name(@lang) %>
+<% title = t("adm.projekts.mitmachbox.translations.title", language: language) %>
+<% engine = translation_engine %>
+<% easy = @lang == Mitmachbox::TranslationEngine::EASY_LANGUAGE %>
+<% review = @working_detail["easy_language_review"] %>
+<% state_badges = { "current" => "kern-badge--success", "stale" => "kern-badge--warning", "missing" => "kern-badge--danger" } %>
+<% confirm_rows = translation_rows.select { |row| row[:state] == "stale" } %>
+<%= content_for :title, [@projekt_phase.title, title].join(" | ") %>
+
+<%= render Adm::HeaderComponent.new(title: @projekt_phase.title,
+                                    breadcrumbs: @breadcrumbs,
+                                    back_button_url: mitmachbox_questions_adm_projekts_phase_path(@projekt_phase)) %>
+
+<%= render Adm::TabsComponent.new(tabs: projekt_phase_tabs(@projekt_phase, current_action: "mitmachbox_questions")) %>
+
+<div class="kern-container mb-5">
+  <h2 class="kern-title kern-title--medium mt-5 mb-4"><%= title %></h2>
+
+  <div class="d-flex flex-column align-items-start gap-2 mb-4">
+    <% if engine %>
+      <%# Without Turbo: the answer is the rendered page (200), which Turbo Drive refuses for a form. %>
+      <%= form_with url: machine_adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, @lang),
+            method: :post, data: { turbo: false } do %>
+        <%= kern_button type: :submit,
+              text: t("adm.projekts.mitmachbox.translations.#{easy ? 'machine_easy' : (engine == :deepl ? 'machine_deepl' : 'machine_ai')}"),
+              icon: "translate",
+              style: :secondary %>
+      <% end %>
+      <p class="kern-body kern-body--small mb-0">
+        <%= t("adm.projekts.mitmachbox.translations.machine_hint",
+              service: engine == :deepl ? "DeepL" : Mitmachbox::AiProviderLabel.call) %>
+      </p>
+    <% else %>
+      <p class="kern-body kern-body--small mb-0"><%= t("adm.projekts.mitmachbox.translations.manual_only") %></p>
+    <% end %>
+  </div>
+
+  <% if easy && review %>
+    <% review_path = easy_language_review_adm_projekts_phase_mitmachbox_translation_path(@projekt_phase,
+                                                                                          @lang) %>
+    <%= render layout: "adm/projekts/phases/mitmachbox_survey/setting_row",
+          locals: { title: t("adm.projekts.mitmachbox.translations.easy_title"),
+                    text: t("adm.projekts.mitmachbox.translations.easy_hint") } do %>
+      <% if review["outdated"] %>
+        <p class="kern-body mb-3"><%= t("adm.projekts.mitmachbox.translations.easy_outdated") %></p>
+      <% end %>
+      <% if review["reviewed"] %>
+        <% reviewed_at = easy_language_reviewed_at(review) %>
+        <p class="kern-body mb-3">
+          <span class="kern-badge kern-badge--success">
+            <%= t("adm.projekts.mitmachbox.translations.easy_reviewed") %>
+          </span>
+          <% if reviewed_at %>
+            <%= l(reviewed_at, format: "%d.%m.%Y") %>
+          <% end %>
+        </p>
+        <%= form_with url: review_path, method: :delete do %>
+          <%= kern_button type: :submit,
+                text: t("adm.projekts.mitmachbox.translations.easy_withdraw"),
+                style: :secondary %>
+        <% end %>
+      <% else %>
+        <%= form_with url: review_path, method: :post do %>
+          <%= kern_button type: :submit,
+                text: t("adm.projekts.mitmachbox.translations.easy_review"),
+                icon: "check" %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# One form for every text of the language; "confirm" buttons in the table belong to their own forms below it (form attribute), so no form is nested. Without Turbo, as the machine run: refused texts come back in the rendered page (200). %>
+  <%= form_with url: adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, @lang),
+        method: :patch, id: "mitmachbox_translation_texts", data: { turbo: false } do %>
+    <div class="kern-table-responsive mb-4" tabindex="0">
+      <table class="kern-table mmb-translation-table">
+        <thead class="kern-table__head">
+          <tr class="kern-table__row">
+            <th scope="col" class="kern-table__header"><%= t("adm.projekts.mitmachbox.translations.col_german") %></th>
+            <th scope="col" class="kern-table__header"><%= language %></th>
+            <th scope="col" class="kern-table__header"><%= t("adm.projekts.mitmachbox.translations.col_state") %></th>
+          </tr>
+        </thead>
+
+        <tbody class="kern-table__body">
+          <% question_number = 0 %>
+          <% option_number = 0 %>
+          <% translation_rows.each do |row| %>
+            <% question = row[:kind] == "question" %>
+            <% question ? (question_number += 1; option_number = 0) : option_number += 1 %>
+            <% dom_key = row[:key].tr(":", "_") %>
+            <% field_id = "translation_text_#{dom_key}" %>
+            <% error_id = "#{field_id}_error" %>
+            <% row_kind = question ? "mmb-translation-question" : "mmb-translation-option" %>
+            <tr class="kern-table__row <%= row_kind %>"
+                data-translation-key="<%= row[:key] %>">
+              <th scope="row" class="kern-table__header">
+                <span class="mmb-translation-label">
+                  <span class="mmb-translation-number"><%= question ? question_number : option_number %></span>
+                  <span><%= row[:german] %></span>
+                </span>
+              </th>
+
+              <td class="kern-table__cell">
+                <%= hidden_field_tag "originals[#{row[:key]}]", row[:stored], id: nil %>
+                <% field_options = { id: field_id,
+                                     class: "kern-form-input__input",
+                                     maxlength: Mitmachbox::TextLimits::MAX.fetch(row[:kind]),
+                                     lang: @lang,
+                                     aria: { label: row[:german],
+                                             invalid: ("true" if row[:error]),
+                                             describedby: (error_id if row[:error]) } } %>
+                <% if question %>
+                  <%= text_area_tag "texts[#{row[:key]}]", row[:text], rows: 2, **field_options %>
+                <% else %>
+                  <%= text_field_tag "texts[#{row[:key]}]", row[:text], **field_options %>
+                <% end %>
+                <% if row[:error] %>
+                  <p class="kern-error mt-1 mb-0" id="<%= error_id %>">
+                    <span class="kern-icon kern-icon--danger kern-icon--md" aria-hidden="true"></span>
+                    <span class="kern-body"><%= row[:error] %></span>
+                  </p>
+                <% end %>
+              </td>
+
+              <td class="kern-table__cell">
+                <span class="kern-badge <%= state_badges.fetch(row[:state]) %>">
+                  <%= t("adm.projekts.mitmachbox.translations.states.#{row[:state]}") %>
+                </span>
+                <% if row[:state] == "stale" %>
+                  <div class="mt-2">
+                    <%= kern_button type: :submit,
+                          form: "mitmachbox_translation_confirm_#{dom_key}",
+                          text: t("adm.projekts.mitmachbox.translations.confirm"),
+                          icon: "check",
+                          style: :secondary %>
+                  </div>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <%= kern_button type: :submit,
+          text: t("adm.projekts.mitmachbox.translations.save_all"),
+          icon: "save" %>
+  <% end %>
+
+  <% confirm_rows.each do |row| %>
+    <%= form_with url: confirm_adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, @lang),
+          method: :patch, id: "mitmachbox_translation_confirm_#{row[:key].tr(':', '_')}", hidden: true do %>
+      <%= hidden_field_tag :question_id, row[:question_id], id: nil %>
+      <%= hidden_field_tag :option_id, row[:option_id], id: nil if row[:option_id] %>
+    <% end %>
+  <% end %>
+</div>

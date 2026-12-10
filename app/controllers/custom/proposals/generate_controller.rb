@@ -1,7 +1,7 @@
 class Proposals::GenerateController < AiProposalFlowBaseController
   def new_flow
     @generate_draft_url = generate_proposal_draft_path(projekt_phase_id: @projekt_phase.id)
-    render "ai_proposal_flow/new_flow"
+    render flow_template(:new_flow)
   end
 
   def generate_draft
@@ -22,14 +22,14 @@ class Proposals::GenerateController < AiProposalFlowBaseController
     @back_to_edit_url = generate_proposal_edit_draft_path(@draft_resource)
     @publish_url      = generate_proposal_publish_path(@draft_resource)
 
-    render "ai_proposal_flow/evaluation"
+    render flow_template(:evaluation)
   end
 
   def success
     @new_idea_url = generate_proposal_new_path(projekt_phase_id: @draft_resource.projekt_phase_id)
     @resource_url = proposal_path(@draft_resource)
 
-    render "ai_proposal_flow/success"
+    render flow_template(:success)
   end
 
   private
@@ -81,12 +81,16 @@ class Proposals::GenerateController < AiProposalFlowBaseController
       proposal
     end
 
+    # What the form of the draft sends: the fields of "create a proposal", so title and
+    # text arrive the way that form sends them, as a translation.
     def draft_resource_params
-      params.require(:proposal).permit(
-        :title, :description, :tag_list, :video_url, :on_behalf_of, :responsible_name,
-        :sentiment_id,
-        projekt_label_ids: [],
-        image_attributes: [:attachment, :title, :credits, :cached_attachment, :_destroy, :user_id]
-      )
+      attributes = [:tag_list, :video_url, :on_behalf_of, :responsible_name,
+                    :sentiment_id, :resource_terms,
+                    projekt_label_ids: [],
+                    image_attributes: draft_image_attributes,
+                    documents_attributes: document_attributes,
+                    map_location_attributes: map_location_attributes]
+
+      params.require(:proposal).permit(attributes, translation_params(Proposal, except: :retired_explanation))
     end
 end

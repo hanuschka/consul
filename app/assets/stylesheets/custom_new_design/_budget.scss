@@ -1,4 +1,13 @@
 .custom-new-design {
+  // Ground and line of the head of a budget stay inside the column. The page is wider
+  // than the old grid, so what reaches for the edge of the window (full-width-background,
+  // full-width-border) ends beyond it and the page scrolls sideways.
+  .jumbo-budget.budget-heading::before,
+  .jumbo-budget.budget-heading::after {
+    left: 0;
+    right: 0;
+  }
+
   .budget--current-phase-name {
     font-size: 34px;
     font-weight: bold;

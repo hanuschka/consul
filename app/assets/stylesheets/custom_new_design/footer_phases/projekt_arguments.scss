@@ -1,140 +1,292 @@
-.custom-new-design {
-  .projekt-arguments-containerr {
+// The voices of a phase ("Stimmen / Meinungen", decided 08.12.2026, galerie/stimmen-meinungen):
+// Pro and Contra as two columns over the full width (Projekts::ProjektArguments::BoardComponent),
+// each voice a quote card (VoiceComponent). The two sides keep their own colours, green and
+// red, whatever the colour of the instance; sign and word always stand beside the colour.
+body.custom-new-design {
+  .dt-voices {
+    --voice-brand: var(--dt-brand, var(--brand-color, #004a83));
+    --voice-brand-text: var(--dt-brand-text, var(--voice-brand));
+    --voice-ink: var(--dt-ink, #1b1f24);
+    --voice-muted: var(--dt-muted, #5b6470);
+    --voice-line: var(--dt-line, #e3e6ea);
+    color: var(--voice-ink);
+    text-align: left;
+
+    .-pro {
+      --voice-side: #1a7f37;
+      --voice-side-bg: #e8f5ec;
+    }
+
+    .-con {
+      --voice-side: #b42318;
+      --voice-side-bg: #fdecea;
+    }
+  }
+
+  // ---------- The two sides ----------
+
+  .dt-voices--cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  // Both columns are equally wide; the line between them runs down the longer one.
+  .dt-voices--col {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-width: 0;
+    padding-right: 32px;
+
+    + .dt-voices--col {
+      padding-right: 0;
+      padding-left: 32px;
+      border-left: 1px solid #dfe3e8;
+    }
+  }
+
+  // One side only: its voices stand in two columns, no half stays empty.
+  .dt-voices--cols.-single {
+    grid-template-columns: minmax(0, 1fr);
+
+    .dt-voices--col {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px 20px;
+      align-items: start;
+      padding-right: 0;
+    }
+
+    .dt-voices--head {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .dt-voices--head {
     display: flex;
-    justify-content: left;
+    gap: 10px;
+    align-items: center;
+    margin: 0;
+    color: var(--voice-ink);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
 
-    .projekt-arguments-nav {
-      display: none;
+    small {
+      color: var(--voice-muted);
+      font-size: 15px;
+      font-weight: 400;
+    }
+  }
+
+  .dt-voices--sign {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    background: var(--voice-side-bg);
+    border-radius: 50%;
+    color: var(--voice-side);
+    font-size: 15px;
+  }
+
+  // The switch of the phone; the script shows it.
+  .dt-voices--switch {
+    display: none;
+  }
+
+  .dt-voices--side {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    color: var(--voice-ink);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+
+    i {
+      color: var(--voice-side);
+      font-size: 14px;
     }
 
-    input[type='checkbox']#show_cons {
-      display: none;
+    &[aria-pressed="true"] {
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(27, 31, 36, 0.16);
     }
 
-    @media (max-width: 640px) {
-      flex-direction: column;
-      align-items: center;
-
-      .projekt-arguments-nav {
-        display: block;
-        width: 100%;
-        margin-bottom: 20px;
-
-        .projekt-arguments-nav-list {
-          list-style: none;
-          padding: 0;
-          margin: 0;
-          display: flex;
-          gap: 10px;
-
-          .projekt-arguments-nav-item {
-            display: inline-block;
-
-            a {
-              text-decoration: none;
-              color: #222;
-              font-size: 30px;
-              font-weight: bold;
-            }
-          }
-        }
-      }
-
-      input[type='checkbox']#show_cons {
-        &:checked ~ .projekt-arguments.--pro {
-          display: none;
-        }
-
-        &:not(:checked) ~ .projekt-arguments.--contra {
-          display: none;
-        }
-
-        &:not(:checked) ~ .projekt-arguments-nav {
-          a.pro {
-            text-decoration: underline;
-            font-weight: bold;
-          }
-
-          a.contra {
-            text-decoration: none;
-            font-weight: normal;
-          }
-        }
-
-        &:checked ~ .projekt-arguments-nav {
-          a.pro {
-            text-decoration: none;
-            font-weight: normal;
-          }
-
-          a.contra {
-            text-decoration: underline;
-            font-weight: bold;
-          }
-        }
-      }
-
-      .projekt-arguments-title {
-        display: none;
-      }
+    &:focus-visible {
+      outline: 3px solid var(--voice-brand);
+      outline-offset: 2px;
     }
+  }
 
-    .projekt-arguments-separator {
-      border-left: 1px solid #e5e5e5;
-      margin: 0 30px;
+  // ---------- One voice ----------
 
-      @media (max-width: 640px) {
-        display: none;
-      }
-    }
+  .dt-voice {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    margin: 0;
+    padding: 20px 22px;
+    background: #fff;
+    border: 1px solid var(--voice-line);
+    border-top: 3px solid var(--voice-side);
+    border-radius: 16px;
+    box-shadow: $dt-card-shadow;
+  }
 
-    .projekt-arguments-title {
-      font-size: 30px;
-      font-weight: bold;
-    }
+  .dt-voice--quote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+  }
 
-    .projekt-arguments.--pro {
-      .projekt-arguments-title {
-        text-align: right;
-      }
-    }
+  .dt-voice--text {
+    margin: 0;
+    color: var(--voice-ink);
+    font-size: 17px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
 
-    .projekt-argument {
-      border: 1px solid #e5e5e5;
-      border-radius: 8px;
-      background-color: #fff;
+    // Set by the script on a text longer than five lines, taken off by "Weiterlesen".
+    &.-clamp {
+      display: -webkit-box;
       overflow: hidden;
-      max-width: 437px;
-      margin-bottom: 24px;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 5;
+    }
+  }
 
-      > * {
-        padding: 0 20px;
+  .dt-voice--more {
+    align-self: flex-start;
+    min-height: 24px;
+    margin: -8px 0 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--voice-brand-text);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--voice-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-voice--who {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .dt-voice--avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    background: #eef0f3;
+    border-radius: 50%;
+    color: #374151;
+    font-size: 16px;
+    font-weight: 700;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .dt-voice--person {
+    min-width: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-voice--name {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .dt-voice--role {
+    color: var(--voice-muted);
+    font-size: 14.5px;
+  }
+
+  // ---------- Narrow ----------
+
+  @media (max-width: 640px) {
+    .dt-voices--cols,
+    .dt-voices--cols.-single .dt-voices--col {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dt-voices--col {
+      padding-right: 0;
+    }
+
+    .dt-voices--col + .dt-voices--col {
+      margin-top: 28px;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .dt-voices--switch:not([hidden]) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 14px;
+      padding: 4px;
+      background: #e6e9ed;
+      border-radius: 12px;
+    }
+
+    // With the switch one side shows at a time; its head stays for screen readers.
+    .dt-voices--cols[data-side] {
+      .dt-voices--col + .dt-voices--col {
+        margin-top: 0;
       }
 
-      .projekt-argument-header {
-        background-color: var(--brand-color);
-        color: #fff;
-        padding-top: 12px;
-        padding-bottom: 12px;
-        margin-bottom: 12px;
-        font-size: 22px;
+      .dt-voices--head {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
       }
+    }
 
-      .projekt-argument-photo {
-        margin-top: 48px;
-        margin-bottom: 24px;
-      }
+    .dt-voices--cols[data-side="pro"] .dt-voices--col.-con,
+    .dt-voices--cols[data-side="con"] .dt-voices--col.-pro {
+      display: none;
+    }
 
-      .projekt-argument-position {
-        margin-bottom: 12px;
-        font-size: 20px;
-        font-weight: bold;
-        color: #222;
-      }
+    .dt-voice {
+      padding: 18px 16px;
+    }
 
-      .projekt-argument-note {
-        margin-bottom: 12px;
-      }
+    .dt-voice--more {
+      min-height: 32px;
     }
   }
 }

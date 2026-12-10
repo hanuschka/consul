@@ -1,24 +1,32 @@
 <div class="projekt-footer--inner">
 <% if @budget.present? %>
-  <%= render Pages::Projekts::BudgetsTabComponent.new(@budget, @ballot, current_user) %>
+  <% content_for :phase_head_details do %>
+    <%= render Pages::Projekts::BudgetHeadDetailsComponent.new(@budget) %>
+  <% end %>
+  <%= render Pages::Projekts::BudgetsTabComponent.new(@budget, @ballot, current_user, head: false,
+                                                      investment_ids: @investment_ids) %>
 <% end %>
 
-<%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase %>
 
 <% if @budget.present? && (can?(:read_results, @budget) || can?(:read_stats, @budget)) %>
-  <%= render Pages::Projekts::BudgetsSubnavComponent.new(@budget, @projekt_phase) %>
+  <% content_for :phase_head_subnav do %>
+    <%= render Pages::Projekts::BudgetsSubnavComponent.new(@budget, @projekt_phase) %>
+  <% end %>
 <% end %>
 
-<% if @budget.present? %>
-<div class="flex justify-between items-center">
-  <div class="hide-on-small-tablet">
-    <% if (@budget.current_phase.kind == "accepting" || (@budget.current_phase.kind == "reviewing" && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt))) && !params[:section].in?(%w[results stats evaluation ai_evaluation key_metrics analysis]) %>
-      <div class="new-resource-cta <%= 'hide-on-small-tablet' if projekt_feature?(@projekt_phase.projekt, 'sidebar.new_resource_button_in_sidebar') %> <%= 'js-studio-hide-on-preview' if @budget.current_phase.kind == 'reviewing' %>">
+<%# The button of the phase stands in the bar of the list while everybody may hand in. It
+    stays in the head of the phase where no list is shown (one entry at a time) and while
+    only the editors may still add. %>
+<% new_button_in_list = false %>
+<% if @budget.present? && (@budget.current_phase.kind == "accepting" || (@budget.current_phase.kind == "reviewing" && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt))) && !params[:section].in?(%w[results stats evaluation ai_evaluation key_metrics analysis]) %>
+  <% new_button_in_list = @budget.current_phase.kind == "accepting" && !browse_mode_in_projekt_footer_tab?(@projekt_phase) %>
+  <% unless new_button_in_list %>
+    <% content_for :phase_head_action do %>
+      <div class="new-resource-cta <%= 'js-studio-hide-on-preview' if @budget.current_phase.kind == 'reviewing' %>">
         <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
       </div>
     <% end %>
-  </div>
-</div>
+  <% end %>
 <% end %>
 
 <% if @budget.present? %>
@@ -30,21 +38,20 @@
     <%= render "custom/pages/projekt_footer_new/footer_evaluation_dispatch" %>
   <% else %>
   <% if @budget.current_phase.kind == 'informing' %>
-    <div class="flex-layout">
-      <div class="new-card">
-        <h2>
-          <%= t("custom.budgets.investments.index.informing.title") %>
-        </h2>
-          <% if @budget.phases.accepting.starts_at.present? %>
-            <div>
-              <%= t("custom.budgets.investments.index.informing.starts_at",
-                    date: I18n.l(@budget.phases.accepting.starts_at, format: :new_date_with_year)) %>
-            </div>
-          <% end %>
-      </div>
-    </div>
+    <%# Nothing to see yet: the empty list of all lists, with the day the proposals begin. %>
+    <% accepting_start = @budget.phases.accepting.starts_at %>
+    <%= render Resources::List::EmptyComponent.new(
+          kind: :budget_informing,
+          filtered: false,
+          sentence: (if accepting_start.present?
+                       t("custom.budgets.investments.index.informing.starts_on",
+                         date: I18n.l(accepting_start, format: :new_date_with_year))
+                     end)
+        ) %>
   <% else %>
       <% if browse_mode_in_projekt_footer_tab?(@projekt_phase) %>
+        <%# Below the state of the ballot, which hangs on the head. %>
+        <%= render "pages/projekt_footer/partials/phase_intro_below_bar" %>
         <div class="navigable-proposal-list">
           <% if @investments.any? %>
             <div class="margin-bottom">
@@ -56,48 +63,93 @@
           <div class="current-proposal">
             <%= render "budgets/investments/show_content", investment: @investment, in_projekt_footer: true, comment_tree: @comment_tree %>
           </div>
+        <% else %>
+          <%= render Resources::List::EmptyComponent.new(kind: :contributions, projekt_phase: @projekt_phase) %>
         <% end %>
       <% else %>
-        <% if projekt_phase_feature?(@projekt_phase, "form.show_map") %>
-          <%= render Shared::MapComponent.new(
-            mappable: @projekt_phase,
-            features: @investment_coordinates,
-            process: 'investments',
-            map_data_url: map_data_path(
-              source: "budget_phase",
-              projekt_phase_id: @projekt_phase.id,
-              filter: params[:filter],
-              search: params[:search],
-              projekt_label_ids: params[:projekt_label_ids],
-              sentiment_id: params[:sentiment_id]
-            )
-          ) %>
+        <% budget_investments_footer_url = projekt_phase_footer_tab_page_path(@projekt_phase.projekt.page, @projekt_phase.id) %>
+        <% map_switch = { id: "phase-map-panel-#{@projekt_phase.id}", cookie: "phase_map_collapsed" } %>
+        <% show_map = projekt_phase_feature?(@projekt_phase, "form.show_map") %>
+        <% new_button = (render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) if new_button_in_list) %>
+
+        <%= render Resources::List::ToolbarComponent.new(
+          i18n_namespace: "custom.budgets.investments.index",
+          filters: @valid_orders,
+          current_filter: @current_order,
+          param: "order",
+          text_search_enabled: true,
+          search_placeholder: :contributions,
+          remote_url: budget_investments_footer_url,
+          in_projekt_footer_tab: true,
+          map: (map_switch if show_map),
+          count: @investments.total_count,
+          kind: :contributions,
+          action_on_phone: @projekt_phase.sidebar_cta_kind.blank?,
+          views: Resources::List::Views::ALL
+        ) do |toolbar| %>
+          <% if new_button.present? %>
+            <% toolbar.with_action do %>
+              <div class="new-resource-cta"><%= new_button %></div>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%= render "pages/projekt_footer/partials/phase_intro_below_bar" %>
+
+        <% if show_map %>
+          <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
+            <%= render Shared::MapComponent.new(
+              mappable: @projekt_phase,
+              features: @investment_coordinates,
+              process: 'investments',
+              map_data_url: map_data_path(
+                source: "budget_phase",
+                projekt_phase_id: @projekt_phase.id,
+                filter: params[:filter],
+                search: params[:search],
+                projekt_label_ids: params[:projekt_label_ids],
+                sentiment_id: params[:sentiment_id]
+              )
+            ) %>
+          <% end %>
         <% end %>
 
         <div class="flex-layout">
-          <% budget_investments_footer_url = projekt_phase_footer_tab_page_path(@projekt_phase.projekt.page, @projekt_phase.id) %>
           <div class="main-column">
             <% investment_ids = @investments.pluck(:id) %>
+            <% show_status = Budgets::Investments::ListItemComponent.statuses_differ?(@investments) %>
             <%= render Resources::List::BaseComponent.new(
-              empty_text: t("custom.budgets.investments.index.empty_list_text")
+              empty: { kind: :contributions, projekt_phase: @projekt_phase },
+              views: Resources::List::Views::ALL
             ) do |c| %>
-              <% c.with_toolbar(
-                i18n_namespace: "custom.budgets.investments.index",
-                filters: @valid_orders,
-                current_filter: @current_order,
-                param: "order",
-                text_search_enabled: true,
-                remote_url: budget_investments_footer_url,
-                in_projekt_footer_tab: true
-              ) %>
+              <%# The same condition as the button above the list. %>
+              <% if @budget.current_phase.kind == "accepting" || (@budget.current_phase.kind == "reviewing" && current_user&.has_pm_permission_to?("manage", @projekt_phase.projekt)) %>
+                <% c.with_empty_action do %>
+                  <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
+                <% end %>
+              <% end %>
 
               <% if @investments.present? %>
+                <% c.with_table do %>
+                  <%= render Budgets::Investments::TableComponent.new(
+                    investments: @investments,
+                    investment_ids: investment_ids,
+                    ballot: @ballot,
+                    show_status: show_status,
+                    orders: @valid_orders,
+                    current_order: @current_order,
+                    remote_url: budget_investments_footer_url,
+                    in_projekt_footer_tab: true
+                  ) %>
+                <% end %>
+
                 <% c.with_items do %>
                   <% @investments.each do |investment| %>
                     <%= render Budgets::Investments::ListItemComponent.new(
                       budget_investment: investment,
                       budget_investment_ids: investment_ids,
-                      ballot: @ballot
+                      ballot: @ballot,
+                      show_status: show_status
                     ) %>
                   <% end %>
                 <% end %>
@@ -116,6 +168,11 @@
 
   <% end %>
 <% else %>
-  <%= render Resources::List::EmptyComponent.new(text: t("custom.budgets.investments.index.no_budget_text")) %>
+  <%# A budget phase whose budget is gone (a mistake in the set-up): the card of an empty list. %>
+  <%= render Resources::List::EmptyComponent.new(
+        text: t("custom.empty_states.not_set_up.title"),
+        sentence: t("custom.empty_states.not_set_up.text"),
+        icon: "tools"
+      ) %>
 <% end %>
 </div>

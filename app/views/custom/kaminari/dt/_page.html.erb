@@ -1,0 +1,11 @@
+<% attrs ||= {} %>
+<% if page.current? %>
+  <li class="dt-pagination--page -current">
+    <span class="dt-pagination--link" aria-current="page"><span class="show-for-sr"><%= t("custom.pagination.page") %> </span><%= page %></span>
+  </li>
+<% else %>
+  <li class="dt-pagination--page">
+    <%= link_to url, { remote: remote, rel: page.next? ? "next" : page.prev? ? "prev" : nil,
+                       class: "dt-pagination--link", **attrs } do %><span class="show-for-sr"><%= t("custom.pagination.page") %> </span><%= page %><% end %>
+  </li>
+<% end %>

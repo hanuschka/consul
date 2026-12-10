@@ -270,7 +270,7 @@ class Setting < ApplicationRecord
         "municipal_plans.officers_see_all": false,
         "municipal_plans.auto_archive": false,
         "municipal_plans.procedure_steps": false,
-        "municipal_plans.default_view": "list",
+        "municipal_plans.default_view": "table",
         "process.offers": false,
         "offers.reminder_interval": "off",
         "offers.images": "active",
@@ -392,7 +392,9 @@ class Setting < ApplicationRecord
         "deficiency_reports.officers_see_all_reports": false,
         "deficiency_reports.allow_voting": false,
         "deficiency_reports.enable_comments": true,
-        "deficiency_reports.intro_text": false,
+        # On from the start like on the other overviews (Tobias, 05.12.2026). A default reaches
+        # new instances only: a running one keeps what it has stored.
+        "deficiency_reports.intro_text": true,
         "deficiency_reports.show_map": true,
         "deficiency_reports.enable_geoman_controls_in_maps": true,
         "deficiency_reports.map_location_required": true,
@@ -412,7 +414,7 @@ class Setting < ApplicationRecord
 
         "ideas.admins_must_assign_officer": false,
         "ideas.enable_comments": true,
-        "ideas.intro_text": false,
+        "ideas.intro_text": true,
         "ideas.enable_geoman_controls_in_maps": true,
         "ideas.admin_acceptance_required": false,
         "ideas.document_upload": true,

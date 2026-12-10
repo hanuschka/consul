@@ -440,6 +440,62 @@ schema: Schemas::Polls::POLL_QUESTION_UPDATE_PARAMS
         run_test!
       end
 
+      response "200", "bundle shown as a table (matrix)" do
+        let(:projekt) { Projekt.create!(name: "Projekt") }
+        let(:voting_phase) { projekt.projekt_phases.create!(type: "ProjektPhase::VotingPhase", active: true) }
+        let(:poll) { voting_phase.polls.create!(name: "Test Poll") }
+        let(:bundle) do
+          create_poll_question(poll, title: "How important is it?").tap do |question|
+            question.update!(bundle_question: true)
+            Polls::MatrixBuilder.new(question, rows: "Groceries\nClothing", answers: "yes\nno",
+                                               vote_type: "unique").call
+          end
+        end
+        let(:id) { bundle.id }
+        let(:question) { { question: { matrix: true }} }
+
+        schema type: :object,
+               properties: {
+                 data: {
+                   type: :object,
+                   properties: {
+                     question: { "$ref" => "#/components/schemas/PollQuestion" }
+                   },
+                   required: ["question"]
+                 }
+               },
+               required: ["data"]
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+          expect(data["data"]["question"]["matrix"]).to eq(true)
+          expect(bundle.reload).to be_show_as_matrix
+        end
+      end
+
+      response "422", "matrix refused while the rows of the bundle differ" do
+        let(:projekt) { Projekt.create!(name: "Projekt") }
+        let(:voting_phase) { projekt.projekt_phases.create!(type: "ProjektPhase::VotingPhase", active: true) }
+        let(:poll) { voting_phase.polls.create!(name: "Test Poll") }
+        let(:bundle) do
+          create_poll_question(poll, title: "How important is it?").tap do |question|
+            question.update!(bundle_question: true)
+            Polls::MatrixBuilder.new(question, rows: "Groceries\nClothing", answers: "yes\nno",
+                                               vote_type: "unique").call
+            question.nested_questions.last.question_answers.last.update!(title: "maybe")
+          end
+        end
+        let(:id) { bundle.id }
+        let(:question) { { question: { matrix: true }} }
+
+        run_test! do |response|
+          messages = JSON.parse(response.body).dig("error", "messages").join(" ")
+          refusal = I18n.t("activerecord.errors.models.poll/question.attributes.matrix.answers")
+          expect(messages).to include(refusal)
+          expect(bundle.reload.matrix).to be(false)
+        end
+      end
+
       response "403", "forbidden - admin access required" do
         before do
           api_client.update!(access_level: :public_data)

@@ -20697,6 +20697,10 @@ paths:
                       nullable: true
                       description: Show the answers in equal-width columns (single
                         and multiple choice without images only)
+                    matrix:
+                      type: boolean
+                      nullable: true
+                      description: "Show the nested questions of this bundle as one table (rows: nested questions, columns: their answers). Takes effect only while all nested questions share the same answers, order and answer type (unique or multiple); otherwise the bundle is shown stacked."
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -20980,6 +20984,10 @@ paths:
                       nullable: true
                       description: Show the answers in equal-width columns (single
                         and multiple choice without images only)
+                    matrix:
+                      type: boolean
+                      nullable: true
+                      description: "Show the nested questions of this bundle as one table (rows: nested questions, columns: their answers). Takes effect only while all nested questions share the same answers, order and answer type (unique or multiple); otherwise the bundle is shown stacked."
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -32841,6 +32849,10 @@ components:
           nullable: true
           description: Show the answers in equal-width columns (single and multiple
             choice without images only)
+        matrix:
+          type: boolean
+          nullable: true
+          description: "Show the nested questions of this bundle as one table (rows: nested questions, columns: their answers). Takes effect only while all nested questions share the same answers, order and answer type (unique or multiple); otherwise the bundle is shown stacked."
         randomize_position:
           type: boolean
           nullable: true

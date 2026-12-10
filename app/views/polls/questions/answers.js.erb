@@ -30,6 +30,7 @@ $("#poll-participation-confirmed-callout").remove();
 App.PollsCustom.showOpenAnswers();
 App.PollsCustom.growOpenAnswers();
 if (App.PollFeedback) App.PollFeedback.refresh();
+if (App.PollMatrix) App.PollMatrix.answered("<%= dom_id(@question) %>_answers");
 App.PollsCustom.formatVisibleRatingScalesAfterRepaint();
 
 <%# Where the citizen stands, in the side card and in the bar at the lower edge of a phone.

@@ -213,6 +213,7 @@ de:
           title: Fragen
           create_question: Normale Frage erstellen
           create_bundle_question: Fragenbündel erstellen
+          create_matrix_question: Matrixfrage erstellen
           download_individual_answers: Einzelantworten herunterladen
           test_mode:
             banner_title: Testmodus
@@ -220,7 +221,7 @@ de:
             go_live: Abstimmung freischalten
             go_live_confirm: Abstimmung freischalten? Alle Teststimmen werden unwiderruflich gelöscht und die Abstimmung wird öffentlich zugänglich. Dies kann nicht rückgängig gemacht werden.
           intro_text_p1: >
-            Hier verwalten Sie die Fragen dieser Abstimmungsphase. Es gibt zwei Fragetypen:
+            Hier verwalten Sie die Fragen dieser Abstimmungsphase. Es gibt drei Fragetypen:
           intro_question_types:
             normal:
               title: Normale Frage
@@ -228,6 +229,9 @@ de:
             bundle:
               title: Fragenbündel
               description: "Fasst mehrere thematisch zusammengehörige Unterfragen unter einer gemeinsamen Überschrift zusammen. Im Frontend wird das Bündel als zusammenhängender Abschnitt dargestellt. Jede Unterfrage kann einen eigenen Abstimmungsmodus und eigene Antwortoptionen haben. Fragenbündel eignen sich, wenn ein Thema aus mehreren Perspektiven beleuchtet werden soll."
+            matrix:
+              title: Matrixfrage
+              description: "Mehrere Aussagen, die alle mit denselben Antworten bewertet werden, in einer Tabelle: Die Aussagen sind die Zeilen, die Antworten die Spalten. Auf dem Handy klappen die Zeilen nacheinander auf, die Ergebnisse erscheinen ebenfalls als Tabelle. Matrixfragen eignen sich für Fragen wie „Wie wichtig sind Ihnen die folgenden Punkte?“ mit einer gemeinsamen Skala."
           bundle_intro_text_p1: >
             Ein Fragenbündel fasst mehrere thematisch zusammengehörige Fragen unter einer gemeinsamen
             Überschrift zusammen. Im Frontend wird das Bündel als ein zusammenhängender Abschnitt dargestellt,
@@ -264,6 +268,7 @@ de:
             contextualized_by: "Kontextualisiert durch:"
             randomized_position: Position randomisiert
             bundle_question: Fragenbündel
+            matrix_question: Matrixfrage
             edit_answers: Antwortliste
             edit_questions: Fragenliste
             edit_question: Frage bearbeiten

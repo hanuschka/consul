@@ -55,6 +55,21 @@ class Polls::ResultsComponent < ApplicationComponent
     @details ||= can?(:results, poll) || can?(:stats, poll)
   end
 
+  # The bundles shown as one table (CON-3628), by id, for all questions in one query.
+  def matrix_ids
+    @matrix_ids ||= begin
+      bundle_ids = (phase.dig("stats", "polls") || []).flat_map do |poll_data|
+        questions(poll_data).filter_map { |question| question["id"] if question["nested_questions"].present? }
+      end
+
+      Poll::Question.where(id: bundle_ids, matrix: true)
+        .includes(nested_questions: [:translations, :votation_type,
+                                    { question_answers: [:translations, :images, :documents, :videos] }])
+        .select(&:show_as_matrix?)
+        .to_set(&:id)
+    end
+  end
+
   private
 
     def question_ids

@@ -58,6 +58,15 @@ class Shared::NewButtonComponent < ApplicationComponent
                                              projekt_phase: @projekt_phase)].compact, " ")
     end
 
+    # In the new design the soft note of the support button (mixins/note.scss), in the old
+    # one the red box. The click on the button moves the focus here, hence the tabindex.
+    def not_allowed_message_classes
+      classes = %w[new-resource-not-allowed-message]
+      classes.unshift("callout", "alert") if !Setting.new_design_enabled?
+
+      classes.join(" ")
+    end
+
     def path_to_key(permission_problem_key)
       if @projekt_phase &&
           I18n.exists?("custom.projekt_phases.permission_problem.new_button_component.#{@projekt_phase.name}.#{permission_problem_key}")

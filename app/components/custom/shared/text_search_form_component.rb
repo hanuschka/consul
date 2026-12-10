@@ -8,7 +8,8 @@ class Shared::TextSearchFormComponent < ApplicationComponent
     disable_reset_button_submit: false,
     standalone: false,
     input_extra_class: nil,
-    input_id: "search_text"
+    input_id: "search_text",
+    placeholder: nil
   )
     @i18n_namespace = i18n_namespace
     @url = url
@@ -17,6 +18,16 @@ class Shared::TextSearchFormComponent < ApplicationComponent
     @standalone = standalone
     @input_extra_class = input_extra_class
     @input_id = input_id
+    @placeholder = placeholder
+  end
+
+  # What the field searches, as its placeholder and its name; without one the general text.
+  def placeholder
+    @placeholder.presence || t("placeholder", scope: i18n_namespace)
+  end
+
+  def input_label
+    @placeholder.presence || t("custom.accessibility.search.search_input.aria-label")
   end
 
   def standalone?

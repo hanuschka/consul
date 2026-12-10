@@ -1,0 +1,34 @@
+<%= tag.div(id: html_id, class: ["supports", "-counter", "-rating"],
+            data: { support_live: live_text, support_error: t("custom.shared.support.support_failed") }) do %>
+  <div class="dt-support-row -pair" role="group" aria-label="<%= rating_t("group") %>">
+    <% sides.each do |side| %>
+      <% inner = capture do %>
+        <%= icon(side) %>
+        <span class="dt-rate-button--count" aria-hidden="true"><%= number_with_delimiter(count(side)) %></span>
+        <span class="dt-sr"><%= title(side) %>. <%= count_text(side) %>.</span>
+      <% end %>
+
+      <% if !button? %>
+        <%# Rating is switched off: the counts stay to be read. %>
+        <%= tag.span(class: button_classes(side)) do %>
+          <%= inner %>
+        <% end %>
+      <% elsif sign_in_url.present? %>
+        <%# Nobody can rate without an account: the buttons lead to the sign-in. %>
+        <%= link_to sign_in_url, class: button_classes(side), title: title(side) do %>
+          <%= inner %>
+        <% end %>
+      <% else %>
+        <%= button_to url(side),
+              class: "#{button_classes(side)} js-support-button",
+              form_class: "button_to dt-support-form",
+              method: "post", remote: true, params: fields,
+              title: title(side), aria: { pressed: chosen?(side) }, data: { support_key: side } do %>
+          <%= inner %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= content %>
+<% end %>

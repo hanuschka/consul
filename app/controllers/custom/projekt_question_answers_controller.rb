@@ -34,6 +34,7 @@ class ProjektQuestionAnswersController < ApplicationController
 
       @comment_tree = CommentTree.new(@commentable, params[:page], @current_order)
       set_comment_flags(@comment_tree.comments)
+      @answer_saved = true
 
       render "custom/projekt_questions/show", formats: [:js]
     end
@@ -58,6 +59,7 @@ class ProjektQuestionAnswersController < ApplicationController
 
       @comment_tree = CommentTree.new(@commentable, params[:page], @current_order)
       set_comment_flags(@comment_tree.comments)
+      @answer_saved = true
 
       render "custom/projekt_questions/show", formats: [:js]
     end

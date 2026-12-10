@@ -41,6 +41,24 @@ describe MunicipalPlans::WorkingCopyService do
     expect(copy.map_location.id).not_to eq(plan.map_location.id)
   end
 
+  it "carries the picture with its credit, on the same stored file" do
+    image = plan.build_image(user: officer.user, credits: "Foto: Stadt Jena")
+    image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+    image.save!(validate: false)
+
+    copy = MunicipalPlans::WorkingCopyService.call(plan.reload)
+
+    expect(copy.image.id).not_to eq(image.id)
+    expect(copy.image.credits).to eq("Foto: Stadt Jena")
+    expect(copy.image.attachment.blob).to eq(image.attachment.blob)
+    expect(copy.image_signature).to eq(plan.image_signature)
+    expect(plan.reload.image).to eq(image)
+  end
+
+  it "leaves a Vorhaben without a picture without one" do
+    expect(MunicipalPlans::WorkingCopyService.call(plan).image).to be_nil
+  end
+
   it "stays an Entwurf nobody has handed in yet" do
     copy = MunicipalPlans::WorkingCopyService.call(plan)
 

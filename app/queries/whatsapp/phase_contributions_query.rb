@@ -162,10 +162,9 @@ class Whatsapp::PhaseContributionsQuery < ApplicationQuery
       Rails.application.routes.url_helpers.poll_url(poll, **UrlOptions.default.to_h)
     end
 
-    # An event's own weblink points outside the portal when the organiser set
-    # one; otherwise the phase page is where it is described.
+    # The event's own page, which also carries the organiser's weblink.
     def event_url(event)
-      event.weblink_url || phase_url
+      ::Whatsapp::ProjektLink.event_url(event)
     end
 
     def phase_url

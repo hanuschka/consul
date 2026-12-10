@@ -6,6 +6,11 @@ en:
         processing: "Processing image…"
         generating: "Generating banner image with AI…"
         min_image_size_hint: "Recommended minimum image size: %{width}×%{height} px"
+        empty_title: "No image yet"
+        empty_note: "Visitors see the head without an image."
+        empty_upload: "Upload image"
+        empty_generate: "Generate with AI"
+        empty_size_hint: "Recommended: at least %{width} × %{height} px"
         upload_failed: "The image could not be uploaded. Please try again."
         generate_failed: "The image could not be generated. Please try again."
         generate_tooltip_title: "Generate banner image with AI"
@@ -31,6 +36,38 @@ en:
         use_content_hint: "Includes the projekt page content blocks in the image generation."
         empty_content_warning: "The projekt page has no content yet. Describe the desired image in the prompt as precisely as possible, or add projekt content first."
         submit: "Generate"
+      content_start_section:
+        visitors_note: "Visitors do not see this area."
+        ai_way:
+          badge: "AI"
+          title: "Let the AI build the page"
+          disabled_note: "AI is not enabled for this platform."
+        own_way:
+          title: "Build it yourself, block by block"
+        back: "Back to the choice"
+        file_import_preview:
+          header: "Page from a document"
+          drop: "Drag a file here or"
+          drop_choose: "choose one"
+          select_other_file: "Choose a file"
+          formats_with_size: "PDF, Word (DOCX) or OpenDocument (ODT), up to %{size} MB"
+          select_another_file: "Choose another file"
+          missing_file: "Please choose a file first."
+          user_prompt_placeholder: "For example: Make the introduction easier to understand."
+          suggestions_label: "Suggestions:"
+          suggestions:
+            - label: "Add plain language"
+              text: "Also create a separate content block in plain language."
+            - label: "Shorten the introduction"
+              text: "Shorten the introduction and make the start easier to understand."
+            - label: "Bullet points instead of long paragraphs"
+              text: "Summarise long sections in bullet points."
+            - label: "Put in order"
+              text: "Reorder the content logically if the order in the document is unclear."
+        prompt_form:
+          help: "Helpful: place, occasion, schedule and how people can take part."
+          placeholder: "For example: New playground in the city park, construction from spring 2027, collecting ideas until the end of March."
+          missing: "Please describe first what it is about."
       overview_page:
         projekt_name: Overview page
         projekt_name_for_proposal: New projekt proposal
@@ -41,7 +78,14 @@ en:
       errors:
         presence: Please select a project
       list_item:
+        in_projekt: "in the project %{title}"
         ongoing: Ongoing projekt
+        phases_count:
+          one: 1 phase
+          other: "%{count} phases"
+        more_phases:
+          one: 1 more phase
+          other: "%{count} more phases"
       index:
         current_projekts: Current projekts
         expired_projekts: Expired projekts
@@ -51,9 +95,8 @@ en:
         social_share:
           title: Projekt overview
           description:  Overview of all projekts
-        information_default_text: Be active and participate in our projects. Your contribution is very important!
         count: Projects
-        welcome_default_text_html: In the project overview we list all projects that are currently being discussed. Use the filter to view all projects or display them according to recentness, activity, appointment or individually according to your preferences. The map also helps you locate the projects in the city.
+        welcome_default_text_html: In the project overview we list all projects that are currently being discussed. Use the filter to view all projects or display them according to recentness, activity, appointment or individually according to your preferences. The map also helps you locate the projects in the city. Click on a project to see what it is about, how far it has come and how you can take part.
       filters:
         index_order_all: 'All Projects'
         index_order_all_title: 'All Projects'
@@ -160,7 +203,7 @@ en:
             projekt_labels:
               title: Labels
             sentiments:
-              title: Sentiment
+              title: Type of contribution
           budget:
             investments_subtab: Proposals
         projekt_events_tab:
@@ -188,13 +231,17 @@ en:
             notify_reviewers: Notify reviewers
           projekt_information:
             title: Project information
-            admin_empty_hint: "You can add extra project info here, e.g. contacts. This block is only shown when it contains content."
+            admin_empty_hint: "Room for project info such as contacts. Shown once the block has content."
           map:
             title: Map
           navigator:
             title: Project index
           phases:
             title: Phases
+            steps_now: "Now: %{name}"
+            steps_count:
+              one: 1 step
+              other: "%{count} steps"
             participate: Open for participation!
             running: Running
             running_until: Running until %{date}
@@ -205,6 +252,14 @@ en:
           banner:
             end_date_chip: "until %{date}"
             start_date_chip: "from %{date}"
+            date_range_chip: "%{start} to %{end}"
+            more_phases_chip:
+              one: "+ 1 more"
+              other: "+ %{count} more"
+            more_phases_hidden:
+              one: "running phase"
+              other: "running phases"
+            parent_prefix: "Parent projekt:"
             projekt_completed_chip: Projekt completed
             projekt_starts_soon_chip: Starting soon
             go_to_phase: "Go to phase: %{title}"
@@ -213,13 +268,13 @@ en:
           tags:
             title: Categories
           navigator:
-            title: Composition
+            title: Related projects
           projekt_start: Projekt start
           projekt_end: Planned completion
           projekt_subscription:
             title: Subscribe to project
-            switch_label: Receive messages about this project
-            hint: You will receive messages from the city about this project, such as newsletters and announcements. You will not be notified about individual new contributions.
+            switch_label: Receive messages
+            hint: Newsletters and announcements about this project, no message about single contributions.
             sign_in_html: "%{link} to subscribe to this project."
             sign_in_link: Sign in
           share:
@@ -265,11 +320,28 @@ en:
         comments_count: "%{count} open answers"
         comment_votes_count: "%{count} up- & downvotes"
         comments_title: Open answers
+        comments_placeholder: Write your answer
+        comments_empty: No answers yet.
         new_question_notification: "New question: %{question_title}"
         all_questions: All questions
         go_to_question: Go to question
         answer_error: Your vote was not saved. Please reload the page and try again.
         answer_closed: Voting has closed. Your vote was not saved.
+        step: "Question %{number} of %{total}"
+        one_answer: One answer possible
+        one_answer_until: "One answer possible, can be changed until %{date}"
+        answered: Answered
+        saved: Saved
+        state_open: Open
+        votes:
+          one: 1 vote
+          other: "%{count} votes"
+        votes_total:
+          one: 1 vote in total
+          other: "%{count} votes in total"
+        open_answers:
+          one: 1 open answer
+          other: "%{count} open answers"
         participation_not_allowed:
           login_to_answer: Please %{signin} or %{signup} to proceed.
           organizations: Organizations cannot take part
@@ -280,6 +352,14 @@ en:
       projekt_arguments:
         pro: Pro
         cons: Contra
+        voices:
+          one: 1 voice
+          other: "%{count} voices"
+        empty: There are no voices here yet
+        switch_label: Choose a side
+        read_more: Read more
+        read_less: Show less
+        quote: "“%{text}”"
         fields:
           name: Name
           party: Party
@@ -289,6 +369,25 @@ en:
         links_title: Livestreams
         current_livestream: Actual Livestream
         no_livestreams: No Livestreams
+        empty: There is no livestream yet
+        all_streams: All streams
+        now_showing: Now showing
+        untitled: Livestream
+        date_format: "%A, %-d %B %Y, %H:%M"
+        read_more: Read more
+        read_less: Show less
+      newsfeed:
+        empty: There is no news yet
+        label: News
+      projekt_notifications:
+        empty: There are no notifications yet
+        label: Notifications
+        older_label: Older notifications
+        date_format: "%-d %B %Y"
+        read_more: Read more
+        read_less: Show less
+        show_older: "Show older notifications (%{count})"
+        hide_older: Hide older notifications
 
       selector:
         connected_resources:

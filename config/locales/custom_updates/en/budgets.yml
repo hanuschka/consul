@@ -37,13 +37,89 @@ en:
             distributed: You can change your vote at any time until the end of this phase. There is no need to spend all available budget.
   custom:
     budgets:
+      phase_head:
+        step: "Step %{number} of %{total}: %{name}"
+        amount: "%{amount} to allocate"
+        amount_total: "%{amount} in total"
+        note:
+          reviewing: "The administration is checking the submitted proposals."
+          valuating: "The administration is evaluating the proposals and estimating their costs."
+          publishing_prices: "The administration is publishing the estimated costs of the proposals."
+          reviewing_ballots: "The vote is over. The votes are being counted."
+        next: "Next: %{name} from %{date}."
+        votes:
+          approval:
+            one: "1 vote each"
+            other: "%{count} votes each"
+          distributed:
+            one: "1 vote each"
+            other: "%{count} votes each, to hand out freely"
+      ballot_status:
+        free:
+          money: "%{amount} left"
+          votes:
+            one: "1 vote left"
+            other: "%{count} votes left"
+        spent:
+          money: "%{spent} of %{limit} allocated"
+          votes:
+            one: "%{spent} of 1 vote given"
+            other: "%{spent} of %{count} votes given"
+        complete:
+          money: Budget fully allocated
+          votes: All votes given
+          short: Everything allocated
+        label: Status of your ballot
+        start: You decide what for.
+        saved: Your choice is saved.
+        full: Nothing more fits. Your choice is saved.
+        note:
+          given: "Chosen: %{title}"
+          given_short: Vote given
+          taken: "Taken back: %{title}"
+          taken_short: Vote taken back
+        preview:
+          money: "Then left: %{amount}"
+          votes:
+            one: "Then left: 1 vote"
+            other: "Then left: %{count} votes"
+          complete: Then everything is allocated
+        live:
+          given: "Vote given: %{title}."
+          taken: "Vote taken back: %{title}."
+          full: No other proposal fits into what you have left.
+        reason:
+          money: "Costs more than the %{amount} you have left."
+          money_complete: Budget fully allocated. Take a vote back to choose again.
+          votes: All votes given. Take one back to choose again.
+        reason_short:
+          money: more than you have left
+          money_complete: budget allocated
+          votes: all votes given
+        mine:
+          title: My votes
+          chosen:
+            one: "1 proposal chosen"
+            other: "%{count} proposals chosen"
+          weight:
+            one: "1 vote"
+            other: "%{count} votes"
+          empty: Nothing chosen yet. Choose proposals from the list.
+          hint: "You can change your choice until %{date}."
+          remove: "Take back the vote for “%{title}”"
+          sum: Spent
+          sum_votes:
+            one: "%{spent} of 1 vote"
+            other: "%{spent} of %{count} votes"
+          close: Close
       investments:
         index:
           informing:
             title: No proposals yet
             starts_at: "Proposals can only be submitted in the next phase, which starts on %{date}."
+            starts_on: "Proposals can be submitted from %{date}."
           title: Investments overview
-          welcome_default_text_html: In participation projects, citizens can create investment proposals and collect them on this page. Investment proposals can be filtered according to the respective budget and feasibility.
+          welcome_default_text_html: In participation projects, citizens can create investment proposals and collect them on this page. Investment proposals can be filtered according to the respective budget and feasibility. The map shows where the proposals are located. Click on a proposal to see its description, its cost and the assessment of the administration. Use the search and the filters to find proposals on a topic or in a district.
           search_form:
             placeholder: Search...
           orders:
@@ -125,8 +201,43 @@ en:
           implementation_user_text: "Implementation: %{author} will assist with the implementation"
           user_cost_estimate_text: "User cost estimate: %{user_cost_estimate}"
         statuses:
+          card:
+            submitted: Submitted
+            in_review: Under review
+            counting: Votes are being counted
+            feasible: Meets the criteria
+            feasible_with_changes: Meets the criteria, changed
+            unfeasible: Does not meet the criteria
+            not_selected: Not put to the vote
+            winner: Winner
           phases:
             accepting: The investment proposal was successfully submitted.
             reviewing: The feasibility of the investment proposal is currently evaluated.
             reviewing_ballots: We're currently checking the votes.
             valuating: The costs for this investment proposal are evaluated internally.
+      results:
+        winners: Won
+        price: Amount
+        spent: "%{spent} of %{total} spent"
+        won:
+          one: "1 proposal won"
+          other: "%{count} proposals won"
+        cast:
+          one: "1 vote cast"
+          other: "%{count} votes cast"
+        votes:
+          one: "1 vote"
+          other: "%{count} votes"
+        share: "%{share}% of the votes"
+        stats: "Statistics for “%{title}”"
+        rest:
+          one: "1 more proposal without a win"
+          other: "%{count} more proposals without a win"
+        all:
+          one: "1 proposal with its votes"
+          other: "%{count} proposals with their votes"
+        none: The winners are not known yet.
+        reason:
+          money: "Did not fit into the budget any more (%{rest} left)"
+          votes: Too few votes
+          incompatible: Marked by the administration as incompatible with a winner

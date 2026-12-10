@@ -1,0 +1,182 @@
+<%= render "adm/mitmachbox_instance/header", page: :overview %>
+<% scope = "adm.mitmachbox_instance.overview" %>
+<% boxes = @surveys&.flat_map { |survey| Array.wrap(survey["boxes"]).select { |box| box.is_a?(Hash) }.map { |box| [survey, box] } } %>
+
+<%# The start page of the area: four figures, then sections with a title and one sentence each, parted by dividers: the running surveys, the boxes counting for them, the answers of the last 14 days and every Mitmachbox phase of the instance. %>
+<div class="kern-container my-3 mmb-instance">
+  <%
+    missing = Adm::MitmachboxInstanceHelper::MITMACHBOX_MISSING
+    next_return = @next_return && @next_return[:value]
+    next_return_value =
+      if @next_return.nil? then missing
+      elsif next_return.nil? then t("#{scope}.stats.next_return_none")
+      else mitmachbox_instance_next_return_day(next_return)
+      end
+    serial = next_return && mitmachbox_instance_text(next_return["serial"])
+    next_return_label =
+      if serial.present? && serial != missing then t("#{scope}.stats.next_return_box", box: serial)
+      elsif @next_return && next_return.nil? then t("#{scope}.stats.next_return_none_label")
+      else t("#{scope}.stats.next_return")
+      end
+    survey_link = lambda do |survey|
+      title = mitmachbox_instance_value(survey["title"].to_s)
+      phase = @survey_phases[survey["survey_id"].to_s]
+      phase ? link_to(title, mitmachbox_overview_adm_projekts_phase_path(phase), class: "kern-link") : title
+    end
+    stats = [
+      { icon: "today", label: t("#{scope}.stats.answers_today"),
+        value: @surveys ? @surveys.sum { |survey| survey["today"].is_a?(Numeric) ? survey["today"].to_i : 0 } : missing },
+      { icon: "inventory_2", label: t("#{scope}.stats.boxes"), value: boxes ? boxes.size : missing },
+      { icon: "notifications", label: t("#{scope}.stats.open_alerts"), value: @open_alerts || missing,
+        path: adm_mitmachbox_alerts_path },
+      { icon: "event", value: next_return_value, label: next_return_label, path: adm_mitmachbox_boxes_path }
+    ]
+  %>
+  <div class="mb-5 mmb-instance-stats">
+    <%= render Adm::Dashboard::StatPillsComponent.new(stats: stats) %>
+  </div>
+
+  <section class="mb-5" aria-labelledby="mmb-instance-running">
+    <h2 id="mmb-instance-running" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.running") %></h2>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.running_hint") %></p>
+
+    <% if @surveys.nil? %>
+      <%= render "adm/mitmachbox_instance/unavailable" %>
+    <% elsif @surveys.empty? %>
+      <p class="kern-body mb-0"><%= t("#{scope}.none") %></p>
+    <% else %>
+      <div class="kern-table-responsive mmb-instance-surveys" tabindex="0">
+        <table class="kern-table">
+          <thead class="kern-table__head">
+            <tr class="kern-table__row">
+              <% %i[survey today last_7_days total web].each do |key| %>
+                <th scope="col" class="kern-table__header"><%= t("#{scope}.#{key}") %></th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody class="kern-table__body">
+            <% @surveys.each do |survey| %>
+              <tr class="kern-table__row mmb-instance-survey">
+                <th scope="row" class="kern-table__cell"><%= survey_link.call(survey) %></th>
+                <td class="kern-table__cell"><%= mitmachbox_instance_number(survey["today"]) %></td>
+                <td class="kern-table__cell"><%= mitmachbox_instance_number(survey["last_7_days"]) %></td>
+                <td class="kern-table__cell"><%= mitmachbox_instance_number(survey["total"]) %></td>
+                <td class="kern-table__cell"><%= mitmachbox_instance_web_share(survey) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </section>
+
+  <% if @surveys.present? %>
+    <hr class="kern-divider mb-5" aria-hidden="true" />
+
+    <section class="mb-5" aria-labelledby="mmb-instance-boxes">
+      <h2 id="mmb-instance-boxes" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.boxes") %></h2>
+      <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.boxes_hint") %></p>
+
+      <% if boxes.empty? %>
+        <p class="kern-body mb-0"><%= t("#{scope}.no_boxes") %></p>
+      <% else %>
+        <div class="kern-table-responsive mmb-instance-boxes" tabindex="0">
+          <table class="kern-table">
+            <thead class="kern-table__head">
+              <tr class="kern-table__row">
+                <% t("#{scope}.box_columns").split(" · ").each do |column| %>
+                  <th scope="col" class="kern-table__header"><%= column %></th>
+                <% end %>
+              </tr>
+            </thead>
+            <tbody class="kern-table__body">
+              <% boxes.each do |survey, box| %>
+                <tr class="kern-table__row">
+                  <td class="kern-table__cell"><%= survey_link.call(survey) %></td>
+                  <td class="kern-table__cell"><%= mitmachbox_instance_value(box["serial"].to_s) %></td>
+                  <td class="kern-table__cell"><%= mitmachbox_instance_value(box["location"].to_s) %></td>
+                  <td class="kern-table__cell"><%= mitmachbox_instance_number(box["today"]) %></td>
+                  <td class="kern-table__cell">
+                    <%= mitmachbox_instance_time(box["last_synced_at"]) %>
+                    <span class="d-block kern-body--small kern-body--muted"><%= mitmachbox_instance_sync_state(box["sync_state"]) %></span>
+                  </td>
+                  <td class="kern-table__cell"><%= mitmachbox_instance_percent(box["battery_percent"]) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+
+  <section class="mb-5 mmb-instance-trend" aria-labelledby="mmb-instance-trend">
+    <h2 id="mmb-instance-trend" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.trend") %></h2>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.trend_hint") %></p>
+
+    <% if @trend.nil? %>
+      <%= render "adm/mitmachbox_instance/unavailable" %>
+    <% else %>
+      <% chart = mitmachbox_instance_trend_chart(@trend) %>
+      <% sum = @trend.sum { |day| day[:count] } %>
+      <div data-controller="adm-charts">
+        <div class="phase-segments-card__chart" data-bar-chart data-chart-max-bar-thickness="24"
+             data-chart-labels="<%= chart[:labels].to_json %>" data-chart-values="<%= chart[:values].to_json %>"
+             data-chart-colors="<%= "#1A3CA3".to_json %>">
+          <canvas aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <%# The figures of the chart for screen readers, one day each. %>
+      <ol class="kern-sr-only">
+        <% @trend.each do |day| %>
+          <li class="mmb-instance-trend__day"><%= t("#{scope}.trend_day", date: mitmachbox_instance_date(day[:date]), count: day[:count]) %></li>
+        <% end %>
+      </ol>
+      <% if @trend.any? %>
+        <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0">
+          <%= t("#{scope}.trend_range", from: mitmachbox_instance_date(@trend.first[:date]), to: mitmachbox_instance_date(@trend.last[:date]),
+                count: sum, number: mitmachbox_instance_number(sum)) %>
+        </p>
+      <% end %>
+    <% end %>
+  </section>
+
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+
+  <section class="mmb-instance-phases-section" aria-labelledby="mmb-instance-phases">
+    <h2 id="mmb-instance-phases" class="kern-title kern-title--small fs-4 mb-2"><%= t("#{scope}.phases") %></h2>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.phases_hint") %></p>
+
+    <% if @phases.empty? %>
+      <p class="kern-body mb-0"><%= t("#{scope}.no_phases") %></p>
+    <% else %>
+      <div class="kern-table-responsive mmb-instance-phases" tabindex="0">
+        <table class="kern-table">
+          <thead class="kern-table__head">
+            <tr class="kern-table__row">
+              <% t("#{scope}.phase_columns").split(" · ").each do |column| %>
+                <th scope="col" class="kern-table__header"><%= column %></th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody class="kern-table__body">
+            <% @phases.each do |phase| %>
+              <tr class="kern-table__row">
+                <th scope="row" class="kern-table__cell">
+                  <%= link_to phase.projekt.name, mitmachbox_overview_adm_projekts_phase_path(phase), class: "kern-link" %>
+                  <% if phase.phase_tab_name.present? %>
+                    <span class="d-block kern-body--small kern-body--muted"><%= phase.phase_tab_name %></span>
+                  <% end %>
+                </th>
+                <td class="kern-table__cell"><%= mitmachbox_instance_phase_period(phase) %></td>
+                <td class="kern-table__cell"><%= t("#{scope}.phase_states.#{mitmachbox_instance_phase_state(phase)}") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,65 @@
+en:
+  custom:
+    ai_flow:
+      steps:
+        label: Steps
+        idea: Idea
+        draft: Draft
+        evaluation: Evaluation
+        submitted: Submitted
+        done: done
+        short: "Step %{number} of %{total} · %{name}"
+      idea:
+        title: Your idea
+        intro: Describe your idea in a few sentences. The AI turns it into a draft that you then check and change.
+        label: What would you like to improve?
+        help: "Name the problem, the place and the solution in brief. For example: “I would like a drinking fountain in the park near the playground.”"
+        count_html: "%{typed} / %{max} characters"
+        transfer: Your text is sent to an AI service for processing.
+        submit: Create draft
+      criteria:
+        title: What is looked at
+        show:
+          one: View criterion (1)
+          other: "View criteria (%{count})"
+        hard_title: Mandatory
+        hard_hint: Has to be met before you can submit.
+        soft_title: Evaluation
+        soft_hint: Goes into the score.
+      draft:
+        title: Check the draft
+        intro: This is your draft. You can change and add anything before you go on.
+        lead_title: Written by the AI from your idea
+        lead_text: Check the title and the text and change what does not fit.
+        idea_summary: View your idea
+        back: Back to the idea
+        next: Go on to the evaluation
+        submit: Submit contribution
+      evaluation:
+        title: Evaluation
+        intro: This is how your draft does against the criteria.
+        total_of: "of %{max} points"
+        score: "%{score} of %{max} points"
+        passed_title: Your draft meets the criteria
+        hard_failed_title: A mandatory criterion is not met
+        hard_failed_text: Please revise the draft. It is evaluated again afterwards.
+        hard_badge: Mandatory
+        feedback_label: Note from the AI
+        error_title: The evaluation did not go through
+        error_text: Your draft is saved. Please have it evaluated again.
+        revise: Revise draft
+        submit: Submit contribution
+        retry: Evaluate again
+      submitted:
+        title: Thank you for your contribution
+        intro: Your contribution has been submitted.
+        review: It is reviewed before it appears.
+        again: Submit another idea
+        back: Back to the project
+      loader:
+        generating_title: The AI is writing your draft …
+        generating_text: Title and text are being written. This takes a moment.
+        evaluating_title: The AI is evaluating your draft …
+        evaluating_text: The draft is compared with the criteria.
+        submitting_title: Your contribution is being submitted …
+        submitting_text: One moment please.

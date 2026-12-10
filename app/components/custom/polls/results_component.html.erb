@@ -1,0 +1,43 @@
+<div class="dt-results js-poll-results">
+  <% polls.each do |poll_data| %>
+    <% if polls.size > 1 %>
+      <h2 class="dt-results--poll"><%= poll_data["name"] %></h2>
+    <% end %>
+
+    <% questions(poll_data).each do |question| %>
+      <%= render Polls::ResultQuestionComponent.new(
+            question: question,
+            respondents: respondents,
+            poll_id: poll_data["id"],
+            details: details?,
+            descriptions: descriptions,
+            heading: polls.size > 1 ? 3 : 2
+          ) %>
+    <% end %>
+
+    <% entries = comments(poll_data) %>
+    <% if entries.any? %>
+      <section class="dt-result-card">
+        <%= content_tag "h#{polls.size > 1 ? 3 : 2}", t("custom.polls.detail.figures.comments"), class: "dt-result-card--title" %>
+        <p class="dt-result-card--sub"><%= t("custom.polls.detail.figures.comments_count", count: entries.size) %></p>
+        <%= render Polls::ResultQuotesComponent.new(entries: entries, more_key: "comments_more") %>
+      </section>
+    <% end %>
+  <% end %>
+
+  <% if details? %>
+    <%# One window for all answers; "Details" loads what belongs to the answer into it. %>
+    <dialog class="dt-answer-view -plain dt-result-view js-result-view" aria-labelledby="result-view-title"
+            data-loading="<%= t("custom.polls.detail.figures.view.loading") %>"
+            data-failed="<%= t("custom.polls.detail.figures.view.failed") %>">
+      <div class="dt-answer-view--head">
+        <h2 class="dt-answer-view--title js-result-view-title" id="result-view-title"></h2>
+        <button type="button" class="dt-answer-view--close js-result-view-close"
+                aria-label="<%= t("custom.polls.questions.view.close") %>">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="dt-answer-view--body dt-result-view--body js-result-view-body" aria-live="polite"></div>
+    </dialog>
+  <% end %>
+</div>

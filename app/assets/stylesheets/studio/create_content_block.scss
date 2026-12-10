@@ -1,373 +1,556 @@
-:root {
-  --content-start-btn-file-import-color: #7aa97c;
-  --content-start-btn-prompt-color: #d5791c;
-  --content-start-btn-template-color: #1964a6;
-  --content-start-btn-empty-block-color: #d2a131;
+// Start of an empty project page (galerie/projektstart). Only the administration sees it,
+// so it speaks the language of the other admin-only places: dashed frame and the line
+// that visitors do not see it. The four options are two ways to the first content.
+// The values fall back to fixed ones where the variables of the new design are missing.
+.projekt-content-start-section {
+  --start-ink: var(--dt-ink, #1b1f24);
+  --start-muted: var(--dt-muted, #5b6470);
+  --start-line: var(--dt-line, #dde1e6);
+  --start-line-strong: var(--dt-line-strong, #8a94a0);
+  --start-brand: var(--dt-brand, var(--brand-color, #004a83));
+  --start-brand-text: var(--dt-brand-text, var(--brand-color, #004a83));
+  --start-tint: color-mix(in srgb, var(--start-brand) 11%, #fff);
+  --start-error: #b42318;
+
+  container-type: inline-size;
+  margin-bottom: 30px;
+  padding: 22px 24px 24px;
+  border: 1.5px dashed var(--start-line-strong);
+  border-radius: var(--dt-radius, 14px);
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--start-ink);
+  text-align: left;
+
+  @media (max-width: 640px) {
+    padding: 18px 14px;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--start-brand-text);
+    outline-offset: 2px;
+  }
 }
 
-.projekt-content-start-section {
+.projekt-content-start-section--head {
   display: flex;
-  justify-content: center;
-  flex-direction: column;
-  align-items: center;
-  min-height: 170px;
-  margin-bottom: 30px;
-  padding: 30px 35px;
-  background-color: #f8f9fa;
-  border-radius: 8px;
-  text-align: center;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+
+.projekt-content-start-section--title,
+.projekt-content-start-form--title,
+.projekt-content-start-way--title {
+  margin: 0 !important;
+  color: var(--start-ink) !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
 }
 
 .projekt-content-start-section--title {
-  margin-top: 0 !important;
-  margin-bottom: 2rem !important;
+  font-size: 22px !important;
+}
+
+.projekt-content-start-section--note {
+  margin: 0;
+  color: var(--start-muted);
+  font-size: 14px;
+  line-height: 1.4;
+
+  i {
+    margin-right: 4px;
+    font-size: 13px;
+  }
 }
 
 .projekt-content-start-buttons {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 17px;
-  width: 100%;
-  max-width: 1200px;
-
-  @media (max-width: 1024px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (max-width: 640px) {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 22px;
 }
 
-.projekt-content-start-button {
+.projekt-content-start-way {
   display: flex;
   flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.projekt-content-start-way--title {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 15px 20px;
-  background-color: color-mix(in srgb, var(--brand-color) 10%, transparent);
-  border: 2px solid color-mix(in srgb, var(--brand-color) 24%, transparent);
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.1s ease;
-  text-align: center;
-  min-height: 210px;
-  position: relative;
+  gap: 8px;
+  min-height: 24px;
+  font-size: 15px !important;
+}
+
+.projekt-content-start-way--badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--start-tint);
+  color: var(--start-ink);
+  font-size: 12px;
+  line-height: 1.5;
 
   i {
-    // min-height: 50px;
-  }
-
-  &:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border-color: color-mix(in srgb, var(--brand-color) 48%, transparent);
-    background-color: color-mix(in srgb, var(--brand-color) 20%, transparent);
-    // transform: scale(1.01);
-  }
-
-  &:active,
-  &.-active {
-    background-color: color-mix(in srgb, var(--brand-color) 36%, transparent);
-    border-color: color-mix(in srgb, var(--brand-color) 60%, transparent);
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  i {
-    font-size: 32px;
-    margin-bottom: 15px;
-    color: var(--brand-color);
+    color: var(--start-brand-text);
+    font-size: 10px;
   }
 }
 
+.projekt-content-start-way--sign {
+  flex: none;
+  color: var(--start-muted);
+  font-size: 13px;
+}
 
-.projekt-content-start-button--content {
+.projekt-content-start-way--note {
+  margin: -4px 0 0;
+  color: var(--start-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.projekt-content-start-way.-ai-off .projekt-content-start-way--badge {
+  background: #e9ecef;
+  color: var(--start-muted);
+
+  i {
+    color: inherit;
+  }
+}
+
+// One option: the whole row is the button. Sign on the left, title and two lines of
+// description beside it, the arrow says that it goes on.
+.projekt-content-start-button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-areas: "sign title arrow" "sign description arrow";
+  align-items: center;
+  gap: 2px 14px;
   width: 100%;
-  min-height: 190px;
-  display: flex;
-  justify-content: space-between;
-  flex-direction: column;
+  margin: 0;
+  padding: 14px 16px 14px 14px;
+  border: 1px solid var(--start-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06);
+  color: var(--start-ink);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--start-line-strong);
+    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06), 0 10px 24px -14px rgba(27, 31, 36, 0.22);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--dt-soft, #f5f6f8);
+  }
+
+  &:disabled {
+    background: var(--dt-soft, #f5f6f8);
+    box-shadow: none;
+    color: var(--start-muted);
+    cursor: not-allowed;
+  }
+}
+
+.projekt-content-start-button--sign {
+  display: grid;
+  grid-area: sign;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--start-tint);
+  color: var(--start-brand-text);
+  font-size: 18px;
 }
 
 .projekt-content-start-button--title {
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 8px;
+  grid-area: title;
+  align-self: end;
+  font-size: 17px;
+  font-weight: 700;
 }
 
+// Every description stands in two lines: the width is capped where the row is wide, and
+// two lines are kept free where a translation is shorter.
 .projekt-content-start-button--description {
-  font-size: 14px;
+  grid-area: description;
+  align-self: start;
+  max-width: 330px;
+  min-height: 2.8em;
+  color: #3d4550;
+  font-size: 14.5px;
   line-height: 1.4;
-  margin-bottom: 12px;
+  text-wrap: balance;
 }
 
-.projekt-content-start-button--action {
-  font-size: 15px;
+.projekt-content-start-button--arrow {
+  grid-area: arrow;
+  color: var(--start-muted);
+  font-size: 13px;
+}
+
+.projekt-content-start-button:disabled {
+  .projekt-content-start-button--sign {
+    background: #e9ecef;
+    color: var(--start-muted);
+  }
+
+  .projekt-content-start-button--description {
+    color: var(--start-muted);
+  }
+
+  .projekt-content-start-button--arrow {
+    visibility: hidden;
+  }
+}
+
+// The forms behind "document" and "description" take the place of the options: over the
+// full width of the frame and left aligned like them (galerie/projektstart, round 2).
+.projekt-file-import-preview,
+.projekt-start-with-prompt-form {
+  label {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--start-ink);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 150px;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--dt-field-border, #8a94a0);
+    border-radius: var(--dt-field-radius, 10px);
+    background: #fff;
+    box-shadow: var(--dt-field-shadow, 0 1px 2px rgba(27, 31, 36, 0.08));
+    color: var(--start-ink);
+    font-size: 16px;
+    line-height: 1.5;
+    resize: vertical;
+
+    &:focus {
+      border-color: var(--start-brand);
+      box-shadow: var(--dt-field-focus, 0 0 0 3px rgba(0, 74, 131, 0.25));
+      outline: none;
+    }
+
+    &.-error {
+      border-color: var(--start-error);
+      box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15);
+    }
+  }
+
+  #projekt-file-import-user-prompt {
+    min-height: 110px;
+  }
+}
+
+// The way back says where it goes: to the four options, nothing is lost.
+.projekt-content-start-form--back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0 0 4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--start-brand-text);
+  font-size: 14.5px;
   font-weight: 600;
-  color: var(--brand-color);
-}
+  line-height: 1.3;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 
-.projekt-content-start-buttons {
-  .projekt-content-start-button.-file-import {
-    background-color: color-mix(in srgb, var(--content-start-btn-file-import-color) 10%, transparent);
-    border-color: color-mix(in srgb, var(--content-start-btn-file-import-color) 24%, transparent);
-
-    i {
-      color: var(--content-start-btn-file-import-color);
-    }
-
-    &:hover {
-      border-color: color-mix(in srgb, var(--content-start-btn-file-import-color) 48%, transparent);
-      background-color: color-mix(in srgb, var(--content-start-btn-file-import-color) 20%, transparent);
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--content-start-btn-file-import-color) 20%, transparent);
-    }
-
-    &:active,
-    &.-active {
-      background-color: color-mix(in srgb, var(--content-start-btn-file-import-color) 36%, transparent);
-      border-color: color-mix(in srgb, var(--content-start-btn-file-import-color) 60%, transparent);
-      box-shadow: inset 0 2px 4px color-mix(in srgb, var(--content-start-btn-file-import-color) 30%, transparent);
-    }
-
-    .projekt-content-start-button--action {
-      color: var(--content-start-btn-file-import-color);
-    }
+  i {
+    font-size: 11px;
   }
 
-  .projekt-content-start-button.-prompt {
-    background-color: color-mix(in srgb, var(--content-start-btn-prompt-color) 10%, transparent);
-    border-color: color-mix(in srgb, var(--content-start-btn-prompt-color) 24%, transparent);
-
-    i {
-      color: var(--content-start-btn-prompt-color);
-    }
-
-    &:hover {
-      border-color: color-mix(in srgb, var(--content-start-btn-prompt-color) 48%, transparent);
-      background-color: color-mix(in srgb, var(--content-start-btn-prompt-color) 20%, transparent);
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--content-start-btn-prompt-color) 20%, transparent);
-    }
-
-    &:active,
-    &.-active {
-      background-color: color-mix(in srgb, var(--content-start-btn-prompt-color) 36%, transparent);
-      border-color: color-mix(in srgb, var(--content-start-btn-prompt-color) 60%, transparent);
-      box-shadow: inset 0 2px 4px color-mix(in srgb, var(--content-start-btn-prompt-color) 30%, transparent);
-    }
-
-    .projekt-content-start-button--action {
-      color: var(--content-start-btn-prompt-color);
-    }
-  }
-
-  .projekt-content-start-button.-template {
-    background-color: color-mix(in srgb, var(--content-start-btn-template-color) 10%, transparent);
-    border-color: color-mix(in srgb, var(--content-start-btn-template-color) 24%, transparent);
-
-    i {
-      color: var(--content-start-btn-template-color);
-    }
-
-    &:hover {
-      border-color: color-mix(in srgb, var(--content-start-btn-template-color) 48%, transparent);
-      background-color: color-mix(in srgb, var(--content-start-btn-template-color) 20%, transparent);
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--content-start-btn-template-color) 20%, transparent);
-    }
-
-    &:active,
-    &.-active {
-      background-color: color-mix(in srgb, var(--content-start-btn-template-color) 36%, transparent);
-      border-color: color-mix(in srgb, var(--content-start-btn-template-color) 60%, transparent);
-      box-shadow: inset 0 2px 4px color-mix(in srgb, var(--content-start-btn-template-color) 30%, transparent);
-    }
-
-    .projekt-content-start-button--action {
-      color: var(--content-start-btn-template-color);
-    }
-  }
-
-  .projekt-content-start-button.-empty-block {
-    background-color: color-mix(in srgb, var(--content-start-btn-empty-block-color) 10%, transparent);
-    border-color: color-mix(in srgb, var(--content-start-btn-empty-block-color) 24%, transparent);
-
-    i {
-      color: var(--content-start-btn-empty-block-color);
-    }
-
-    &:hover {
-      border-color: color-mix(in srgb, var(--content-start-btn-empty-block-color) 48%, transparent);
-      background-color: color-mix(in srgb, var(--content-start-btn-empty-block-color) 20%, transparent);
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--content-start-btn-empty-block-color) 20%, transparent);
-    }
-
-    &:active,
-    &.-active {
-      background-color: color-mix(in srgb, var(--content-start-btn-empty-block-color) 36%, transparent);
-      border-color: color-mix(in srgb, var(--content-start-btn-empty-block-color) 60%, transparent);
-      box-shadow: inset 0 2px 4px color-mix(in srgb, var(--content-start-btn-empty-block-color) 30%, transparent);
-    }
-
-    .projekt-content-start-button--action {
-      color: var(--content-start-btn-empty-block-color);
-    }
+  &:hover,
+  &:focus {
+    background: none;
+    color: var(--start-brand-text);
+    text-decoration-thickness: 2px;
   }
 }
 
-.projekt-file-import-wrapper {
-  display: flex;
-  flex-direction: column;
+.projekt-content-start-form--title {
+  margin-bottom: 14px !important;
+  font-size: 20px !important;
+}
+
+.projekt-file-import-preview-select {
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 15px;
-}
+  gap: 7px;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--start-line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--start-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 
-.custom-new-design {
-  .projekt-file-import-button {
-    padding: 12px 25px !important;
-    font-size: 17px;
-    border-radius: 8px;
+  i {
+    font-size: 12px;
+  }
 
-    // &:hover:not(:disabled) {
-    //   background-color: $dt-base-hover;
-    // }
-
-    &:disabled {
-      background-color: #a8b3d6;
-      cursor: not-allowed;
-    }
+  &:hover {
+    background: var(--dt-soft, #f5f6f8);
+    color: var(--start-ink);
   }
 }
 
-.projekt-file-import-preview {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+// One dark button in both forms. It stays usable: without a file or a text the field says
+// what is missing.
+.projekt-content-start-form--submit {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  align-items: center;
-  width: 100%;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid var(--start-ink);
+  border-radius: 8px;
+  background: var(--start-ink);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  i {
+    font-size: 14px;
+  }
+
+  &:hover,
+  &:focus {
+    background: #000;
+    color: #fff;
+  }
 }
 
-.projekt-file-import-preview-header {
+// Before a file is chosen: the drop area, the whole of it is the button. Solid line,
+// because the frame around it is already dashed.
+.projekt-file-import-drop {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
   flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 26px 16px 22px;
+  border: 1.5px solid #c3c9d1;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--start-ink);
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover,
+  &:focus-visible,
+  &.-dragging {
+    border-color: var(--start-brand-text);
+    background: color-mix(in srgb, var(--start-brand) 4%, #fff);
+    color: var(--start-ink);
+  }
+
+  &.-dragging {
+    border-style: dashed;
+  }
+
+  &.-error {
+    border-color: var(--start-error);
+    box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15);
+  }
 }
 
-.projekt-file-import-preview-info-wrapper {
-  min-height: 42px;
+.projekt-file-import-drop--sign {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--start-tint);
+  color: var(--start-brand-text);
+  font-size: 18px;
+}
+
+.projekt-file-import-drop--main {
+  font-size: 16.5px;
+  font-weight: 600;
+
+  u {
+    color: var(--start-brand-text);
+    text-underline-offset: 3px;
+  }
+}
+
+.projekt-file-import-drop--narrow {
+  display: none;
+}
+
+.projekt-file-import-preview-formats {
+  margin: 0;
+  color: var(--start-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+// After a file is chosen: its row with name, size and the way to another file.
+.projekt-file-import-preview-header {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  margin-bottom: 16px;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid var(--start-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.projekt-file-import-preview.-has-file {
+  .projekt-file-import-preview-header {
+    display: flex;
+  }
+
+  .projekt-file-import-drop {
+    display: none;
+  }
 }
 
 .projekt-file-import-preview-info {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  background-color: #f0f0f0;
-  font-weight: 500;
-  font-size: 17px;
-  text-align: start;
+  min-width: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 
   i {
-    font-size: 20px;
-  }
-  background-color: color-mix(in srgb, #2b579a 16%, transparent);
-  color: #2b579a;
-
-  // &.-pdf {
-  //   color: #dc3545;
-  // }
-
-  // &.-docx {
-  //   color: #2b579a;
-  // }
-
-  // &.-odt {
-  //   color: #0066cc;
-  // }
-}
-
-.projekt-file-import-preview-actions {
-}
-
-.js-projekt-file-import-cancel {
-  position: absolute;
-  top: 5px;
-  right: 10px;
-}
-
-.projekt-file-import-preview-prompt {
-  margin-bottom: 15px;
-  min-width: 590px;
-  max-width: 590px;
-
-  label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 500;
-    color: #333;
-  }
-
-  textarea {
-    padding: 20px;
-    border-radius: 8px;
-    resize: vertical;
-    min-height: 150px;
+    flex: none;
+    color: var(--start-brand-text);
   }
 }
 
-.projekt-start-with-prompt-form {
-  position: relative;
+.projekt-file-import-preview-name {
+  min-width: 0;
+}
+
+.projekt-file-import-preview-size {
+  color: var(--start-muted);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+// What is missing stands at the field, in words and not only in red.
+.projekt-content-start-form--error {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  width: 100%;
-  padding: 15px 0;
+  gap: 6px;
+  margin: -8px 0 14px;
+  color: var(--start-error);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  &[hidden] {
+    display: none;
+  }
+
+  i {
+    flex: none;
+  }
 }
 
-.projekt-start-with-prompt-form-header {
+.projekt-content-start-form--help {
+  margin: -2px 0 8px;
+  color: var(--start-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+// Ready sentences below the hints to the AI: a click writes the sentence into the field,
+// they stay visible while typing.
+.projekt-content-start-form--suggestions {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  width: 100%;
-  max-width: 590px;
-  margin-bottom: 20px;
-  // padding-bottom: 15px;
-  // border-bottom: 1px solid #e0e0e0;
+  gap: 8px;
+  margin: -4px 0 18px;
 
-  h3 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 0 !important;
-    margin-top: 0 !important;
+  > span {
+    color: var(--start-muted);
+    font-size: 14px;
   }
 }
 
-.js-projekt-prompt-cancel {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-}
+.projekt-content-start-form--suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid #c3c9d1;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--start-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
 
-.projekt-start-with-prompt-form-content {
-  margin-bottom: 15px;
-  min-width: 590px;
-  max-width: 590px;
-
-  label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 500;
-    color: #333;
+  i {
+    color: var(--start-brand-text);
+    font-size: 11px;
   }
 
-  textarea {
-    padding: 20px;
-    border-radius: 8px;
-    resize: vertical;
-    min-height: 150px;
+  &:hover,
+  &:focus {
+    border-color: var(--start-brand-text);
+    background: #fff;
+    color: var(--start-ink);
   }
 }
 
@@ -376,14 +559,58 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  padding: 24px 0;
 
   span {
-    color: #7e7e7e;
+    color: var(--start-muted);
   }
 
   .bars-scale-loader {
     width: 2.5em;
     height: 2.5em;
+  }
+}
+
+// Where the frame is too narrow for two ways side by side, they stand below each other.
+@container (max-width: 840px) {
+  .projekt-content-start-buttons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// On the phone the description takes the full width below sign and title, so that it
+// still fits into two lines.
+@container (max-width: 480px) {
+  .projekt-content-start-button {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-areas: "sign title arrow" "description description description";
+    gap: 10px 12px;
+  }
+
+  .projekt-content-start-button--sign {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+
+  .projekt-content-start-button--title {
+    align-self: center;
+  }
+
+  .projekt-content-start-button--description {
+    max-width: none;
+  }
+
+  .projekt-content-start-form--submit {
+    width: 100%;
+  }
+
+  .projekt-file-import-drop--wide {
+    display: none;
+  }
+
+  .projekt-file-import-drop--narrow {
+    display: inline;
   }
 }
 

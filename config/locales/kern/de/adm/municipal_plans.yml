@@ -113,6 +113,7 @@ de:
             administration: Verwaltung
           links: Links und Dokumente
           map_label: Kartenposition
+          image: Bild
           further_information: Weitere Informationen
           last_resolution: Letzter Beschluss
           processing_status: Aktueller Bearbeitungsstand
@@ -206,6 +207,7 @@ de:
             contact_phone: Telefon
             contact_email: E-Mail
             map_location: Kartenposition
+            image: Bild
             responsible: Zuständige Sachbearbeitung
             system_mailbox_email: Systempostfach für Hinweise
           hints:
@@ -229,6 +231,7 @@ de:
             contact_phone: Telefonnummer der Ansprechperson. Verwenden Sie möglichst eine Durchwahl, die auch bei Abwesenheit erreichbar ist.
             contact_email: E-Mail-Adresse der Ansprechperson. Eine Funktionsadresse ist einer persönlichen Adresse vorzuziehen.
             map_location: Setzen Sie die Kartenposition des Vorhabens per Klick in die Karte. Die Position ist erforderlich und wird in der öffentlichen Kartenansicht angezeigt.
+            image: Das Bild erscheint in der öffentlichen Vorhabenliste auf der Kachel und im Kopf der Detailseite. Dieses Feld ist optional. Ohne Bild steht dort ein Muster.
             responsible: Legen Sie fest, wer das Vorhaben in der Verwaltung pflegt. Sie können eine einzelne Person aus der Sachbearbeitung oder eine ganze Sachbearbeitergruppe auswählen.
             system_mailbox_email: An dieses Postfach werden Hinweise von Bürgerinnen und Bürgern zu diesem Vorhaben weitergeleitet. Verwenden Sie eine Funktionsadresse, damit Hinweise auch bei Abwesenheit bearbeitet werden.
           placeholders:

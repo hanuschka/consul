@@ -7,6 +7,12 @@
     <%= sanitize(@body, tags: %w[a br], attributes: %w[href]) %>
   </p>
 
+  <% if @calendar_url.present? %>
+    <p style="<%= css_for_mailer_text %>">
+      <a href="<%= @calendar_url %>"><%= t("custom.projekt_events.ical.mail_link") %></a>
+    </p>
+  <% end %>
+
   <% unless custom_email_footer_present? %>
     <p style="<%= css_for_mailer_text %>">
       <%= t("mailers.budget_investment_created.sincerely") %>

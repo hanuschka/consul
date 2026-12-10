@@ -1,3 +1,6 @@
+# A flash value may be a String or an Array: a list with more than one entry
+# shows its first entry as a heading line and the others as a list (missing
+# translations, refused texts).
 class Kern::FlashComponent < ApplicationComponent
   def initialize(flash:)
     @flash = flash
@@ -7,7 +10,9 @@ class Kern::FlashComponent < ApplicationComponent
 
     def messages
       @flash.map do |type, message|
-        { type: type.to_s, message: message, variant: variant_for(type) }
+        lines = Array(message)
+        { type: type.to_s, message: (lines.size > 1 ? lines.first : lines.first.to_s),
+          items: lines.drop(1), variant: variant_for(type) }
       end
     end
 

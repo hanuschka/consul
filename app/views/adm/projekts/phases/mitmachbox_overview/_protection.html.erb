@@ -1,0 +1,91 @@
+<% scope = "adm.projekts.phases.mitmachbox_overview" %>
+<% project = @survey["project"] || {} %>
+<% current = project["duplicate_protection"].to_s %>
+<% locked = project["duplicate_protection_locked"] == true %>
+<% stage = @projekt_phase.confirmation_level %>
+
+<%= render layout: "adm/projekts/phases/mitmachbox_survey/setting_row",
+      locals: { title: t("#{scope}.protection_title"), text: t("#{scope}.protection_text") } do %>
+  <% if locked %>
+    <%# Locked while the survey runs: show the value instead of greyed-out inputs. %>
+    <% if current.present? %>
+      <p class="kern-body fw-semibold mb-1"><%= t("#{scope}.protection_levels.#{current}", default: current) %></p>
+    <% end %>
+    <% if current == "confirmation" %>
+      <p class="kern-body mb-1">
+        <%= t("#{scope}.confirmation_title") %>: <%= t("#{scope}.confirmation_levels.#{stage}") %>
+      </p>
+    <% end %>
+    <% if project["count_unconfirmed"] == true %>
+      <p class="kern-body mb-0"><%= t("#{scope}.protection_count_unconfirmed_on") %></p>
+    <% end %>
+    <p class="kern-body kern-body--small mt-2 mb-0 d-flex align-items-start gap-2">
+      <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+      <span><%= t("adm.projekts.mitmachbox.errors.duplicate_protection_locked") %></span>
+    </p>
+  <% else %>
+    <%# Which accounts count as confirmed sits under "Bestätigung", the counting of unconfirmed answers
+        under the two levels it applies to; the script shows each only while its level is chosen. %>
+    <%= form_with url: mitmachbox_protection_adm_projekts_phase_path(@projekt_phase), method: :patch,
+                  data: { controller: "adm--mitmachbox-protection",
+                          action: "change->adm--mitmachbox-protection#toggle" } do %>
+      <fieldset class="kern-fieldset">
+        <legend class="kern-label kern-sr-only"><%= t("#{scope}.protection_title") %></legend>
+        <div class="kern-fieldset__body">
+          <% %w[open confirmation codes].each do |level| %>
+            <div class="kern-form-check">
+              <%= radio_button_tag :duplicate_protection, level, current == level,
+                    class: "kern-form-check__radio" %>
+              <%= label_tag "duplicate_protection_#{level}",
+                    t("#{scope}.protection_levels.#{level}"),
+                    class: "kern-label" %>
+            </div>
+            <% if level == "confirmation" %>
+              <p class="kern-body kern-body--small text-muted mb-2">
+                <%= t("#{scope}.protection_confirmation_hint") %>
+              </p>
+              <%# The wrapper carries hidden: kern-fieldset sets its own display. %>
+              <%= tag.div class: "mmb-protection-stage", hidden: current != "confirmation",
+                          data: { show_for: "confirmation",
+                                  "adm--mitmachbox-protection-target": "dependent" } do %>
+                <fieldset class="kern-fieldset">
+                  <legend class="kern-label"><%= t("#{scope}.confirmation_title") %></legend>
+                  <div class="kern-fieldset__body">
+                    <% ProjektPhase::MitmachboxPhase::CONFIRMATION_LEVELS.each do |option| %>
+                      <div class="kern-form-check">
+                        <%= radio_button_tag :confirmation_level, option, stage == option,
+                              class: "kern-form-check__radio" %>
+                        <%= label_tag "confirmation_level_#{option}",
+                              t("#{scope}.confirmation_levels.#{option}"),
+                              class: "kern-label" %>
+                      </div>
+                    <% end %>
+                  </div>
+                </fieldset>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <%= tag.div class: "mt-3", hidden: %w[confirmation codes].exclude?(current),
+                  data: { show_for: "confirmation codes",
+                          "adm--mitmachbox-protection-target": "dependent" } do %>
+        <div class="kern-form-check">
+          <%= hidden_field_tag :count_unconfirmed, "0", id: nil %>
+          <%= check_box_tag :count_unconfirmed, "1", project["count_unconfirmed"] == true,
+                class: "kern-form-check__checkbox", aria: { describedby: "count_unconfirmed_hint" } %>
+          <%= label_tag :count_unconfirmed, t("#{scope}.protection_count_unconfirmed"),
+                class: "kern-label" %>
+        </div>
+        <p class="kern-body kern-body--small text-muted mb-0" id="count_unconfirmed_hint">
+          <%= t("#{scope}.protection_count_unconfirmed_hint") %>
+        </p>
+      <% end %>
+
+      <div class="mt-3">
+        <%= kern_button type: :submit, text: t("#{scope}.save_button"), icon: "save" %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

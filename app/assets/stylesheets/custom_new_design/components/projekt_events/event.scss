@@ -1,0 +1,716 @@
+// What the events share wherever one is shown: the calendar sheet of its day
+// (Projekts::ProjektEvents::DateSheetComponent) and the chip that says where it stands for
+// the visitor (StatusComponent). Then the page of one event (main.dt-detail-event): the
+// list of what it offers for accessibility and the block of the registration below the sheet.
+
+body.custom-new-design {
+  // A tinted sheet (Tobias, 08.12.2026, round 4 "getoentes Blatt"): the month in a tint of
+  // the brand with dark text, readable with light brand colours too, the day large below it.
+  .dt-date-sheet {
+    display: inline-flex;
+    flex: none;
+    flex-direction: column;
+    min-width: 52px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid color-mix(in srgb, var(--dt-brand, #004a83) 24%, #fff);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.05), 0 6px 12px -8px rgba(27, 31, 36, 0.28);
+    line-height: 1;
+    text-align: center;
+  }
+
+  .dt-date-sheet--month {
+    padding: 5px 8px 4px;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 14%, #fff);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--dt-brand, #004a83) 58%, #000);
+  }
+
+  .dt-date-sheet--day {
+    padding: 5px 8px 7px;
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  // Two days in one sheet need smaller figures.
+  .dt-date-sheet.-range .dt-date-sheet--day {
+    font-size: 16.5px;
+    letter-spacing: -0.01em;
+  }
+
+  .dt-date-sheet.-large {
+    min-width: 68px;
+    border-radius: 14px;
+
+    .dt-date-sheet--month {
+      padding: 7px 10px 6px;
+      font-size: 12px;
+    }
+
+    .dt-date-sheet--day {
+      padding: 7px 10px 10px;
+      font-size: 31px;
+    }
+
+    &.-range .dt-date-sheet--day {
+      font-size: 22px;
+    }
+
+    @media (max-width: $small-tablet-viewport-start) {
+      min-width: 56px;
+
+      .dt-date-sheet--month {
+        padding: 6px 8px 5px;
+        font-size: 11px;
+      }
+
+      .dt-date-sheet--day {
+        padding: 6px 8px 8px;
+        font-size: 24px;
+      }
+
+      &.-range .dt-date-sheet--day {
+        font-size: 17px;
+      }
+    }
+  }
+
+  // Over: the sheet loses the colour of the brand.
+  .dt-event-card.-past .dt-date-sheet {
+    border-color: #dde1e6;
+
+    .dt-date-sheet--month {
+      background: #eef1f4;
+      color: #5b6470;
+    }
+
+    .dt-date-sheet--day {
+      color: #5b6470;
+    }
+  }
+
+  // The words say where the event stands; the colour only repeats it.
+  .dt-event-status {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 28px;
+    padding: 2px 10px;
+    background: #eef0f2;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: #374151;
+
+    i {
+      margin: 0;
+      font-size: 11px;
+    }
+
+    &:is([data-kind="spots"], [data-kind="registration"], [data-kind="own_confirmed"]) {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 12%, #fff);
+      color: color-mix(in srgb, var(--dt-brand, #004a83) 80%, #000);
+    }
+
+    &:is([data-kind="full"], [data-kind="own_waitlisted"], [data-kind="own_pending_confirmation"]) {
+      background: #fdf1dc;
+      color: #6b4300;
+    }
+  }
+
+  // In the head of the page the chip of the event is the chip of the sheet.
+  .dt-detail-chip.-status:has(> .dt-event-status) {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+
+  // ---------- Short form (ShortListComponent, ShortItemComponent) ----------
+  // One card, a row each; the whole row is the link to the event. Where the card is narrow
+  // (a phone, a column) the chip moves below the text.
+  .dt-event-shorts {
+    container: dt-event-shorts / inline-size;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    background: #fff;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: var(--dt-card-radius, 14px);
+    box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27, 31, 36, 0.06));
+  }
+
+  .dt-event-short {
+    position: relative;
+    display: grid;
+    grid-template-areas: "sheet main status arrow";
+    // One width for the sheet, so that titles start on one line also beside two days.
+    grid-template-columns: 68px minmax(0, 1fr) auto auto;
+    gap: 4px 14px;
+    align-items: center;
+    margin: 0;
+    padding: 12px 16px;
+    border-top: 1px solid var(--dt-line, #dde1e6);
+
+    &:first-child {
+      border-top: 0;
+    }
+
+    &:hover {
+      background: #f7f8f9;
+    }
+
+    > .dt-date-sheet {
+      grid-area: sheet;
+      justify-self: center;
+    }
+  }
+
+  .dt-event-short--main {
+    grid-area: main;
+    min-width: 0;
+  }
+
+  .dt-event-short--title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  // The link covers the whole row for the pointer; the focus ring stays the one of every
+  // link on the site, round the title.
+  .dt-event-short--link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .dt-event-short--when {
+    margin: 2px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #3a424c;
+  }
+
+  .dt-event-short--status {
+    grid-area: status;
+  }
+
+  .dt-event-short--arrow {
+    grid-area: arrow;
+    margin: 0;
+    font-size: 13px;
+    color: #5b6470;
+  }
+
+  // Over: the sheet loses the colour of the brand, the title its weight.
+  .dt-event-short.-past {
+    .dt-date-sheet--month {
+      background: #5b6470;
+    }
+
+    .dt-event-short--title {
+      font-weight: 600;
+      color: #3a424c;
+    }
+  }
+
+  @container dt-event-shorts (max-width: 520px) {
+    .dt-event-short {
+      grid-template-areas:
+        "sheet main arrow"
+        "sheet status arrow";
+      grid-template-columns: 68px minmax(0, 1fr) auto;
+      align-items: start;
+      padding: 12px;
+    }
+
+    .dt-event-short--status {
+      justify-self: start;
+    }
+
+    .dt-event-short--arrow {
+      align-self: center;
+    }
+  }
+
+  // ---------- Card (ListItemNewComponent) ----------
+  // The picture on the left with the sheet of the day on its corner; without a picture the
+  // pattern of events in the same place. The whole card is the link to
+  // the event. Where the list is narrow (a phone, the footer beside its column) the
+  // picture becomes a band above the text.
+  .dt-event-cards {
+    container: dt-event-cards / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dt-event-card {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    margin: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: var(--dt-card-radius, 14px);
+    box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27, 31, 36, 0.06));
+
+    &:hover {
+      border-color: #c9d0d8;
+      box-shadow: 0 3px 10px rgba(27, 31, 36, 0.08);
+    }
+  }
+
+  .dt-event-card--side {
+    position: relative;
+    flex: none;
+    width: 200px;
+    min-height: 150px;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 9%, #fff);
+
+    > .dt-date-sheet {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(27, 31, 36, 0.28);
+    }
+  }
+
+  // Without the photo of the event and of its project: the surface of every tile without a
+  // picture (mixins/placeholder.scss) with the waves of events. No symbol, like every placeholder.
+  .dt-event-card.-no-image .dt-event-card--side {
+    @include dt-placeholder-surface;
+
+    &::before {
+      $wave: map-get($dt-placeholder-signs, wave);
+      @include dt-placeholder-mask(dt-placeholder-tile(wave), nth($wave, 1) * 1px, nth($wave, 2) * 1px, 0.28);
+    }
+
+    > .dt-date-sheet {
+      z-index: 1;
+    }
+  }
+
+  .dt-event-card--image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .dt-event-card--body {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 14px 18px 16px;
+  }
+
+  .dt-event-card--title {
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  // The link covers the whole card.
+  .dt-event-card--link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      content: "";
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    // The ring of the site stays round the title; a second one in its colour marks the card.
+    &:focus-visible::after {
+      outline: 3px solid $focus-outline-color;
+      outline-offset: -3px;
+    }
+  }
+
+  .dt-event-card--when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    margin: 6px 0 0;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: #3a424c;
+  }
+
+  .dt-event-card--fact {
+    display: inline-flex;
+    gap: 7px;
+    align-items: baseline;
+
+    i {
+      width: 14px;
+      margin: 0;
+      font-size: 13px;
+      text-align: center;
+      color: #5b6470;
+    }
+  }
+
+  .dt-event-card--teaser {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    margin: 8px 0 0;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #3a424c;
+  }
+
+  .dt-event-card--projekt {
+    margin: 8px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #5b6470;
+
+    i {
+      margin-right: 6px;
+    }
+  }
+
+  // Lies above the link of the card.
+  .dt-event-card--projekt-link {
+    position: relative;
+    z-index: 1;
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .dt-event-card--chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  // Over: the picture fades, the sheet loses the colour of the brand, the title its weight.
+  .dt-event-card.-past {
+    .dt-event-card--image {
+      opacity: 0.7;
+    }
+
+    .dt-event-card--title {
+      font-weight: 600;
+      color: #3a424c;
+    }
+  }
+
+  @container dt-event-cards (max-width: 560px) {
+    .dt-event-card {
+      flex-direction: column;
+
+      .dt-event-card--side {
+        width: 100%;
+        min-height: 140px;
+      }
+    }
+
+    .dt-event-card--body {
+      padding: 12px 14px 14px;
+    }
+  }
+}
+
+body.custom-new-design main.dt-detail-event {
+  .dt-event-access {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--dt-ink, #1b1f24);
+    }
+
+    i {
+      flex: none;
+      width: 18px;
+      margin: 0;
+      text-align: center;
+      color: var(--dt-muted, #5b6470);
+    }
+  }
+
+  .dt-event-weblink {
+    overflow-wrap: anywhere;
+  }
+
+  .dt-event-registration--message {
+    margin: 0 0 18px;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-event-registration--own-title {
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  .dt-event-registration--own {
+    margin: 0 0 20px;
+    padding: 0;
+    border: 1px solid var(--dt-line, #dde1e6);
+    border-radius: 10px;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      margin: 0;
+      padding: 10px 14px;
+    }
+
+    li + li {
+      border-top: 1px solid var(--dt-line, #dde1e6);
+    }
+  }
+
+  .dt-event-registration--name {
+    flex: 1 1 160px;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  .dt-event-registration--state {
+    padding: 4px 10px;
+    background: #fdf1dc;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: #6b4300;
+
+    &.-confirmed {
+      background: color-mix(in srgb, var(--dt-brand, #004a83) 12%, #fff);
+      color: color-mix(in srgb, var(--dt-brand, #004a83) 80%, #000);
+    }
+  }
+
+  .dt-event-registration--cancel-form {
+    margin: 0;
+  }
+
+  .dt-event-registration--cancel {
+    min-height: 36px;
+    margin: 0;
+    padding: 0 14px;
+    background: #fff;
+    border: 1.5px solid #b3261e;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #b3261e;
+    cursor: pointer;
+
+    @media (pointer: coarse), (max-width: $small-tablet-viewport-start) {
+      min-height: 44px;
+    }
+
+    &:hover,
+    &:focus {
+      background: #b3261e;
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-event-registration--more {
+    > summary {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--dt-brand, #004a83);
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+      }
+    }
+
+    &[open] > summary {
+      margin-bottom: 10px;
+    }
+  }
+}
+
+// Round 3 of the page of an event: when and where said once, the calendar file, the note on
+// privacy at the form and what else the project has coming.
+body.custom-new-design main.dt-detail-event {
+  // The link to the calendar file: wherever it stands, a target of its own.
+  .dt-event-ical {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 32px;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--dt-brand-text, var(--dt-brand, #004a83)) 85%, #000);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-event-ical-line {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 10px 0 0;
+    font-size: 15px;
+
+    > i {
+      flex: none;
+      width: 18px;
+      margin: 0;
+      text-align: center;
+      color: var(--dt-brand, #004a83);
+    }
+  }
+
+  .dt-event-registration--ical {
+    margin: -8px 0 20px;
+    font-size: 15px;
+  }
+
+  .dt-event-registration--privacy {
+    margin: 4px 0 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #4b5563;
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  // Up to three events of the project below the registration.
+  .dt-event-more {
+    margin-top: 28px;
+  }
+
+  .dt-event-more--title {
+    margin: 0 0 12px;
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--dt-ink, #1b1f24);
+  }
+
+  // Beside the text the card of the side column says when and where; the lines below the
+  // title would say it a second time.
+  // (Within the sheet: detail.scss comes later and shows the lines as flex.)
+  @media (min-width: $small-tablet-viewport-start + 1) {
+    .dt-detail-sheet .dt-detail-meta {
+      display: none;
+    }
+  }
+
+  // On a phone the lines below the title say it; the card would repeat it at the end.
+  @media (max-width: $small-tablet-viewport-start) {
+    .dt-detail-action > .dt-detail-summary {
+      display: none;
+    }
+
+    .dt-detail-meta .dt-event-ical {
+      min-height: 44px;
+    }
+  }
+}
+
+// The list of all events: a heading above the cards of each month.
+body.custom-new-design {
+  .dt-event-month + .dt-event-month {
+    margin-top: 28px;
+  }
+
+  .dt-event-month--title {
+    margin: 0 0 12px;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--dt-ink, #1b1f24);
+  }
+}

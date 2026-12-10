@@ -13,6 +13,10 @@ App.Studio.Projekt.AiFileImport = {
     $document.on("click", ".js-projekt-file-import-submit", this.handleSubmit.bind(this));
     $document.on("click", ".js-projekt-file-import-cancel", this.handleCancel.bind(this));
     $document.on("click", ".js-projekt-file-import-select-other", this.handleSelectOther.bind(this));
+    $document.on("dragenter dragover", ".js-projekt-file-import-drop", this.handleDragOver.bind(this));
+    $document.on("dragleave", ".js-projekt-file-import-drop", this.handleDragLeave.bind(this));
+    $document.on("drop", ".js-projekt-file-import-drop", this.handleDrop.bind(this));
+    $document.on("click", ".js-projekt-prompt-suggestion", this.handleSuggestion.bind(this));
     $document.on("turbolinks:before-visit", () => { this.stopStatusCheck(); });
   },
 
@@ -27,24 +31,84 @@ App.Studio.Projekt.AiFileImport = {
   showFileImportForm() {
     $(".js-projekt-content-start-buttons").hide();
     $(".js-content-start-section--title").hide();
-    $(".projekt-file-import-preview-info").hide();
-    $(".js-projekt-file-import-submit").prop("disabled", true);
-    $(".js-projekt-file-import-preview").show();
+    $(".js-projekt-file-import-preview").removeClass("-has-file").show();
+    this.clearError();
+    $(".js-projekt-file-import-drop").trigger("focus");
   },
 
   handleFileSelect(e) {
     const file = e.target.files[0];
     if (!file) return;
 
+    this.chooseFile(file);
+  },
+
+  // A file dragged onto the drop area goes the same way as one from the dialog.
+  handleDragOver(e) {
+    e.preventDefault();
+    $(e.currentTarget).addClass("-dragging");
+  },
+
+  handleDragLeave(e) {
+    $(e.currentTarget).removeClass("-dragging");
+  },
+
+  handleDrop(e) {
+    e.preventDefault();
+    $(e.currentTarget).removeClass("-dragging");
+
+    const files = e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.files;
+    if (files && files[0]) this.chooseFile(files[0]);
+  },
+
+  chooseFile(file) {
     const validation = this.validateFile(file);
     if (!validation.valid) {
-      alert(validation.error);
-      e.target.value = '';
+      $(".js-projekt-file-import-input").val('');
+      this.showError(validation.error);
       return;
     }
 
     this.selectedFile = file;
+    this.clearError();
     this.showFilePreview(file);
+  },
+
+  // A suggestion writes its sentence into its field, below what is already there.
+  handleSuggestion(e) {
+    e.preventDefault();
+
+    const $button = $(e.currentTarget);
+    const $field = $($button.data("target"));
+    const sentence = String($button.data("text"));
+    const current = $field.val().trim();
+
+    if (!current.includes(sentence)) {
+      $field.val(current ? `${current}\n${sentence}` : sentence);
+    }
+    $field.trigger("focus");
+  },
+
+  showError(message) {
+    $(".js-projekt-file-import-error-text").text(message);
+    $(".js-projekt-file-import-error").prop("hidden", false);
+
+    if (!this.selectedFile) {
+      $(".js-projekt-file-import-drop").addClass("-error").trigger("focus");
+    }
+  },
+
+  clearError() {
+    $(".js-projekt-file-import-error").prop("hidden", true);
+    $(".js-projekt-file-import-error-text").text("");
+    $(".js-projekt-file-import-drop").removeClass("-error");
+  },
+
+  formatFileSize(bytes) {
+    const megabytes = Math.max(bytes / 1048576, 0.1);
+    const locale = document.documentElement.lang || "de";
+
+    return `${megabytes.toLocaleString(locale, { maximumFractionDigits: 1 })} MB`;
   },
 
   showFilePreview(file) {
@@ -54,11 +118,10 @@ App.Studio.Projekt.AiFileImport = {
 
     $(".js-projekt-file-import-filename").text(displayName);
     $(".js-projekt-file-import-icon").removeClass().addClass(`fas ${iconClass} js-projekt-file-import-icon`);
-    $(".projekt-file-import-preview-info").removeClass("-pdf -docx -odt").addClass(`-${extension}`).show();
-    $(".js-projekt-file-import-submit").prop("disabled", false);
+    $(".js-projekt-file-import-size").text(this.formatFileSize(file.size));
     $(".js-projekt-content-start-buttons").hide();
     $(".js-content-start-section--title").hide();
-    $(".js-projekt-file-import-preview").show();
+    $(".js-projekt-file-import-preview").addClass("-has-file").show();
     $(".js-projekt-file-import-user-prompt").focus();
   },
 
@@ -89,7 +152,11 @@ App.Studio.Projekt.AiFileImport = {
 
   handleSubmit(e) {
     e.preventDefault();
-    if (!this.selectedFile) return;
+
+    if (!this.selectedFile) {
+      this.showError($(".js-projekt-file-import-error").data("missing-file"));
+      return;
+    }
 
     const userPrompt = $(".js-projekt-file-import-user-prompt").val().trim();
     this.uploadFile(this.selectedFile, userPrompt);
@@ -110,8 +177,8 @@ App.Studio.Projekt.AiFileImport = {
     this.selectedFile = null;
     $(".js-projekt-file-import-input").val('');
     $(".js-projekt-file-import-user-prompt").val('');
-    $(".projekt-file-import-preview-info").removeClass("-pdf -docx -odt");
-    $(".js-projekt-file-import-preview").hide();
+    this.clearError();
+    $(".js-projekt-file-import-preview").removeClass("-has-file").hide();
     $(".js-projekt-content-start-buttons").show();
     $(".js-content-start-section--title").show();
   },

@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="adm--form--image"
 export default class extends Controller {
-  static targets = ["input", "preview", "previewImage", "empty", "destroy", "credits", "creditsInput"]
+  static targets = ["input", "preview", "previewImage", "empty", "destroy", "credits", "creditsInput", "aiGenerated"]
 
   triggerInput() {
     this.inputTarget.click()
@@ -18,6 +18,10 @@ export default class extends Controller {
 
     if (this.hasCreditsInputTarget) {
       this.creditsInputTarget.value = ""
+    }
+
+    if (this.hasAiGeneratedTarget) {
+      this.aiGeneratedTarget.querySelector("custom-switch").checked = false
     }
 
     const reader = new FileReader()

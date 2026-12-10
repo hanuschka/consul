@@ -57,6 +57,7 @@
 //= require social-share-button
 //= require app
 //= require config/map_zoom
+//= require config/map_tiles
 //= require check_all_none
 //= require comments
 //= require foundation_extras
@@ -125,6 +126,8 @@
 //= require Leaflet.Deflate/dist/L.Deflate
 //= require @geoman-io/leaflet-geoman-free/dist/leaflet-geoman.min
 //= require ckeditor5/ckeditor5.umd
+//= require ckeditor5/translations/de
+//= require ckeditor5/translations/en
 //= require ckeditor5/file-upload-plugin
 // require ckeditor5/file-upload-manager
 //= require html2canvas/dist/html2canvas.min
@@ -144,6 +147,9 @@ var initialize_modules = function() {
   "use strict";
   App.FocusTrap.resetInert();
   App.FocusTrap.initialize();
+  // The main navigation first: an error in any module below would otherwise leave the
+  // bar without its overflow menu "Mehr", and the entries would wrap to a second line.
+  App.ResponsiveMenu.initialize();
   App.SharedModal.reset();
   App.Map.destroy();
   App.RemoveOnMobileSections.initialize();
@@ -207,9 +213,14 @@ var initialize_modules = function() {
   App.ExpandOverviewMap.initialize();
   App.MapRefresh.initialize();
   App.PollsCustom.initialize();
+  App.PollFeedback.initialize();
+  App.PollAnswerView.initialize();
+  App.PollGate.initialize();
+  App.PollResults.initialize();
   App.RadioButtonFilter.initialize();
   App.DeficiencyReports.initialize();
   App.AccessibilityFixes.initialize();
+  App.ErrorSummary.initialize();
   App.CustomPages.initialize();
   App.CustomAdmin.initialize();
   App.ModerationCustom.initialize();
@@ -220,6 +231,8 @@ var initialize_modules = function() {
   App.ProjektQuestionCustom.initialize();
   App.LivesubmitCheckboxCustom.initialize();
   App.OrbitInPopupFixCustom.initialize();
+  App.DtWindow.initialize();
+  App.DtInfoPage.initialize();
   App.ModalNotification.initialize();
   App.VerificationForm.initialize();
   App.SharedNewButtonComponent.initialize();
@@ -229,7 +242,7 @@ var initialize_modules = function() {
   App.IframeFilter.initialize();
   App.ClickOutWarning.initialize();
   App.Projekts.initialize();
-  App.ResponsiveMenu.initialize();
+  App.HomeTiles.initialize();
   App.MapScreenshot.initialize();
   App.RecipientGroups.initialize();
 
@@ -252,6 +265,12 @@ var destroy_non_idempotent_modules = function() {
   App.SocialShare.destroy();
   App.StikyHeader.destroy();
   App.PollsCustom.destroy();
+  App.PollFeedback.destroy();
+  App.PollAnswerView.destroy();
+  App.PollGate.destroy();
+  App.DtWindow.destroy();
+  App.DtInfoPage.destroy();
+  App.PollResults.destroy();
   App.ResponsiveMenu.destroy();
   App.VoiceAssistantWidget.destroy();
   App.FocusTrap.resetInert();

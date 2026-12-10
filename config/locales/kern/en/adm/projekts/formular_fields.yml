@@ -31,7 +31,8 @@ en:
           drop_down_options_label: Selection options
           drop_down_options_hint: >
             Enter the selection options as a comma-separated list — e.g. "Option A, Option B,
-            Option C". Each entry is shown on the frontend as a selectable option in the dropdown menu.
+            Option C". Each entry is shown on the frontend as a selectable option in the dropdown menu,
+            or for a multiple choice as a checkbox of its own, several of which users can tick.
             Use unambiguous, short labels. The order of input matches the display order on the frontend.
           email_for_confirmation_label: Send confirmation email
           email_for_confirmation_hint: >

@@ -1,0 +1,45 @@
+<%= tag.div(id: "ballot_status", class: ["ballot-status", ("-long" if long?)], data: script_data) do %>
+  <%= tag.div(id: "ballot_status_figures", class: "ballot-status--figures", data: figures_data) do %>
+    <p class="ballot-status--free"><%= free_parts %></p>
+
+    <%# Every choice a piece of its own. The pieces are decoration: the value says it in words. %>
+    <div class="ballot-status--track" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="<%= percentage %>" aria-valuetext="<%= value_text %>"
+         aria-label="<%= words("label") %>">
+      <% if slots? %>
+        <% lines.each do |line| %>
+          <% worth(line).times do %>
+            <span class="ballot-status--piece -slot" data-id="<%= line.investment_id %>" aria-hidden="true"></span>
+          <% end %>
+        <% end %>
+        <% available.times do %>
+          <span class="ballot-status--piece -slot -empty" aria-hidden="true"></span>
+        <% end %>
+      <% else %>
+        <% lines.each do |line| %>
+          <span class="ballot-status--piece" data-id="<%= line.investment_id %>"
+                style="flex-grow: <%= worth(line) %>" aria-hidden="true"></span>
+        <% end %>
+        <% if available.positive? %>
+          <span class="ballot-status--piece -empty" style="flex-grow: <%= available %>" aria-hidden="true"></span>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# The note takes the place of the text for a moment: what was just chosen, what a vote would leave. %>
+    <p id="ballot_status_state" class="ballot-status--state">
+      <%= tag.span(class: "ballot-status--text") do %><%= tag.i(class: "fas fa-check", "aria-hidden": true) if full? %><%= state %><% end %>
+      <span class="ballot-status--note" aria-hidden="true"></span>
+    </p>
+  <% end %>
+
+  <%# Only on a small screen, where the side column with the own votes is out of sight. %>
+  <button type="button" class="ballot-status--mine js-shared-modal-open" aria-haspopup="dialog"
+          data-shared-modal-id="<%= SHEET_ID %>">
+    <%= words("mine.title") %>
+    <span id="ballot_status_count" class="ballot-status--count">
+      <span aria-hidden="true"><%= chosen %></span>
+      <span class="dt-sr"><%= words("mine.chosen", count: chosen) %></span>
+    </span>
+  </button>
+<% end %>

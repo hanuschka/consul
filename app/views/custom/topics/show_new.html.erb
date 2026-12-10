@@ -1,59 +1,52 @@
-<main class="topic-show">
-  <div class="flex-layout">
-    <div class="main-column">
-      <%= back_link_to community_path(@community), t("community.show.back",
-                                                     community: community_text(@community),
-                                                     proposal: community_title(@community)) %>
-      <h1>
-        Thema kommentieren
-      </h1>
-      <div class="resource-page--intro-text">
-        <%= t("custom.topics.show.intro") %>
-      </div>
-    </div>
+<%# A topic of a working group: its title is the heading of the page, below who brought it
+    in and when, the text and the comments. Beside it what its author may do with it and
+    what the administration may do. %>
+<main class="dt-detail dt-community">
+  <div class="dt-community-back">
+    <%= back_link_to community_path(@community), t("custom.community.back_to_community") %>
   </div>
+
   <div class="flex-layout">
     <div class="main-column">
+      <%= render Proposals::DashboardEntryComponent.new(@communitable_resource) %>
 
-      <%= render ResourcePage::BannerComponent.new(resource: @communitable_resource, compact: true) %>
-      <div class="new-card main-content-card margin-bottom">
-        <h3><%= @topic.title %></h3>
-        <p><%= @topic.description %></p>
-      </div>
-      <%= render Shared::NewCommentsComponent.new(@topic, @comment_tree) %>
+      <article class="new-card main-content-card dt-topic">
+        <h1 class="dt-topic--title"><%= @topic.title %></h1>
+        <div class="dt-topic--by">
+          <%= render Resources::ListItem::AuthorComponent.new(resource: @topic, date: @topic.created_at) %>
+        </div>
+        <div class="dt-topic--text">
+          <%= simple_format(h(@topic.description)) %>
+        </div>
+      </article>
+
+      <%= render Shared::NewCommentsComponent.new(@topic, @comment_tree, heading_level: 2) %>
     </div>
 
     <aside class="sidebar">
-      <%= render Sidebar::ResourceAuthorComponent.new(resource: @topic) %>
-
       <% if @topic.author == current_user %>
-        <%= render(Shared::SidebarCardComponent.new(title: t("community.show.author"), icon_name: "user", opened_on_mobile: true)) do |c| %>
-          <%= link_to t("community.show.topic.edit"),
-            edit_community_topic_path(@community.id, @topic),
-            class: "button hollow expanded" %>
-
-          <%= link_to t("community.show.topic.destroy"),
-                    community_topic_path(@community.id, @topic), method: :delete,
-                    class: "button hollow expanded alert" %>
+        <%= render ResourcePage::CardComponent.new(title: t("custom.topics.show.own")) do |card| %>
+          <% card.with_row(url: edit_community_topic_path(@community, @topic),
+                           text: t("custom.shared.detail.edit"), icon: "fas fa-pen") %>
+          <% card.with_row(url: community_topic_path(@community, @topic),
+                           text: t("custom.shared.detail.delete"), icon: "fas fa-trash-alt", danger: true,
+                           method: :delete, data: { confirm: t("custom.topics.show.delete_confirm") }) %>
         <% end %>
       <% end %>
 
       <% if can?(:hide, @topic) && can?(:restore, @topic) %>
-        <%= render(Shared::SidebarCardComponent.new(title: t("custom.shared.show.admin"), icon_name: "user-cog")) do |c| %>
+        <%= render ResourcePage::CardComponent.new(title: t("custom.shared.show.admin")) do |card| %>
           <% if @topic.hidden? %>
-            <%= button_to t("custom.community.sidebar.topic.restore"),
-              restore_community_topic_path(@community.id, @topic),
-              class: "button hollow expanded" %>
+            <% card.with_row(url: restore_community_topic_path(@community, @topic),
+                             text: t("custom.community.sidebar.topic.restore"), icon: "fas fa-eye",
+                             method: :post) %>
           <% else %>
-            <%= button_to t("custom.community.sidebar.topic.hide"),
-              hide_community_topic_path(@community.id, @topic),
-              data: { confirm: t("custom.shared.destroy_confirmation") },
-              class: "button hollow expanded alert" %>
+            <% card.with_row(url: hide_community_topic_path(@community, @topic),
+                             text: t("custom.community.sidebar.topic.hide"), icon: "fas fa-eye-slash",
+                             method: :post, data: { confirm: t("custom.topics.show.hide_confirm") }) %>
           <% end %>
         <% end %>
       <% end %>
-
     </aside>
   </div>
-
 </main>

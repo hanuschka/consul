@@ -37,6 +37,16 @@ module MailerFooterHelper
     email_footer_block_body(customizable_email_footer_block_key).present?
   end
 
+  def mailer_unsubscribe_url
+    if @subscriptions_token.present?
+      edit_subscriptions_url(token: @subscriptions_token)
+    elsif @unregistered_newletter_unsubscribe_token.present?
+      unregistered_newsletter_subscribers_unsubscribe_url(
+        unsubscribe_token: @unregistered_newletter_unsubscribe_token
+      )
+    end
+  end
+
   private
 
     def tighten_block_margins(html)

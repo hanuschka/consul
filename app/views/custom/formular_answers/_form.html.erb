@@ -10,7 +10,7 @@
       <% if ff.kind == "description" %>
         <h3 style="margin-top:2rem;margin-bottom:0;"><%= ff.name %></h3>
         <%= AdminWYSIWYGSanitizer.new.sanitize(ff.description) %>
-      <% else %>
+      <% elsif !ff.multiple_choice? %>
         <% label_class = [] %>
         <% invalid_field_class = formular_answer.answer_errors.include?(ff.key) %>
         <% label_class.push("is-invalid-label") if invalid_field_class %>
@@ -53,6 +53,28 @@
           required: ff.required?, "aria-describedby": describedby,
           "aria-invalid": (true if invalid_field_class),
           prompt: t("custom.formular_answer.form.select_prompt"), class: "show-arrow #{"is-invalid-input" if invalid_field_class}" %>
+      <% elsif ff.multiple_choice? %>
+        <% invalid_field_class = formular_answer.answer_errors.include?(ff.key) %>
+        <%= tag.fieldset class: "formular-choices", aria: { describedby: describedby } do %>
+          <%= tag.legend ff.name, class: ("is-invalid-label" if invalid_field_class) %>
+          <% if ff.required? %>
+            <%= content_tag(:small, t("custom.shared.required")) %>
+          <% end %>
+          <% if ff.description.present? %>
+            <%= content_tag :div, class: "help-text", id: "#{ff.key}_hint" do %>
+              <%= AdminWYSIWYGSanitizer.new.sanitize(ff.description) %>
+            <% end %>
+          <% end %>
+          <% ff.choices.each_with_index do |choice, index| %>
+            <div class="formular-choice">
+              <%= check_box_tag "formular_answer[answers][#{ff.key}][]", choice,
+                    Array(formular_answer.answers[ff.key]).include?(choice),
+                    id: "formular_answer_answers_#{ff.key}_#{index}",
+                    "aria-invalid": (true if invalid_field_class) %>
+              <%= label_tag "formular_answer_answers_#{ff.key}_#{index}", choice %>
+            </div>
+          <% end %>
+        <% end %>
       <% elsif ff.kind == "image" %>
         <%= render FormularAnswers::NestedImageComponent.new(f: f, formular_field: ff, block_id: "nested-image-#{ff.id}") %>
       <% elsif ff.kind == "document" %>

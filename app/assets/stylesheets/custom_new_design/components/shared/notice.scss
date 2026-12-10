@@ -1,0 +1,163 @@
+// One box for what a page has to tell somebody outside a form field: a hint, a success, a
+// warning, an error or a refusal (decided 06.12.2026, galerie/alt-elemente).
+//
+//   <div class="dt-notice -warning">
+//     <p class="dt-notice--title">…</p>
+//     <p>…</p>
+//   </div>
+//
+// Tones: -info (the default), -success, -warning, -error. The symbol says the tone as well,
+// never the colour alone. The four colours are fixed and do not follow the colour of the
+// instance.
+//
+// The boxes of the old design (.callout) get the same look by the same rule, so no page
+// keeps the old colours. Left out are the boxes that are something else: toasts, the
+// browser warning, the hint why somebody may not take part, the line below the comment
+// field, and the boxes inside the old cards.
+
+$dt-notice-icon-info: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279.5%27/%3E%3Cpath d=%27M12 11v6%27/%3E%3Ccircle cx=%2712%27 cy=%277.4%27 r=%27.6%27 fill=%27%23000%27/%3E%3C/svg%3E")';
+$dt-notice-icon-success: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279.5%27/%3E%3Cpath d=%27M7.6 12.4l3 3 5.8-6.2%27/%3E%3C/svg%3E")';
+$dt-notice-icon-warning: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 3.2L1.9 20.4h20.2z%27/%3E%3Cpath d=%27M12 9.6v5.2%27/%3E%3Ccircle cx=%2712%27 cy=%2717.6%27 r=%27.6%27 fill=%27%23000%27/%3E%3C/svg%3E")';
+$dt-notice-icon-error: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279.5%27/%3E%3Cpath d=%27M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8%27/%3E%3C/svg%3E")';
+
+@mixin dt-notice-tone($tone, $tint, $edge, $icon) {
+  --dt-notice-tone: #{$tone};
+  --dt-notice-tint: #{$tint};
+  --dt-notice-edge: #{$edge};
+  --dt-notice-icon: #{$icon};
+}
+
+body.custom-new-design {
+  .dt-notice,
+  .callout:where(:not(.notice, .ie-callout, .new-resource-not-allowed-message, .dt-comment-form .callout, .resource-item .callout, .callot-section .callout)) {
+    @include dt-notice-tone(#3b5b7a, #f1f5f9, #c9d6e2, $dt-notice-icon-info);
+
+    position: relative;
+    margin-bottom: 16px;
+    padding: 16px 20px 16px 50px;
+    background: var(--dt-notice-tint);
+    border: 1px solid var(--dt-notice-edge);
+    border-radius: var(--dt-radius-s, 8px);
+    box-shadow: none;
+    color: var(--dt-ink, #1b1f24);
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: left;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 17px;
+      left: 16px;
+      width: 22px;
+      height: 22px;
+      background: var(--dt-notice-tone);
+      -webkit-mask: var(--dt-notice-icon) center / contain no-repeat;
+      mask: var(--dt-notice-icon) center / contain no-repeat;
+    }
+
+    &.success,
+    &.-success {
+      @include dt-notice-tone(#1e7b34, #eef7f0, #b9dcc2, $dt-notice-icon-success);
+    }
+
+    &.warning,
+    &.-warning {
+      @include dt-notice-tone(#8a5a00, #fdf6e3, #ead9a6, $dt-notice-icon-warning);
+    }
+
+    &.alert,
+    &.error,
+    &.-error {
+      @include dt-notice-tone(var(--dt-error, #b3261e), var(--dt-error-tint, #fbf4f4), var(--dt-error-line, #e6bab7), $dt-notice-icon-error);
+    }
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    p {
+      margin: 0 0 6px;
+      font-size: inherit;
+      line-height: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .dt-notice--title,
+    > h2,
+    > h3 {
+      margin: 0 0 4px;
+      font-family: inherit;
+      font-size: 18px;
+      line-height: 1.3;
+      font-weight: 600;
+      color: var(--dt-ink, #1b1f24);
+
+      strong,
+      b {
+        font-weight: 700;
+      }
+    }
+
+    // The small line above a part of the box, e.g. above what the administration changed.
+    .dt-notice--label {
+      margin: 8px 0 0;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--dt-muted, #5b6470);
+    }
+
+    // What to check, one entry per line; an entry that leads into its field is a link.
+    .dt-notice--list {
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+
+      li {
+        margin: 0;
+        padding: 3px 0;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+
+      a {
+        font-weight: 600;
+        color: var(--dt-error, #b3261e);
+      }
+    }
+
+    // A box with a cross keeps room for it.
+    &[data-closable] {
+      padding-right: 44px;
+    }
+
+    // A summary that takes the focus after the page came back.
+    &[tabindex="-1"] {
+      scroll-margin-top: calc(var(--dt-menu-height, 0px) + 24px);
+    }
+
+    &[tabindex="-1"]:focus {
+      outline: 0;
+      box-shadow: 0 0 0 1px var(--dt-notice-tone), 0 0 0 4px var(--dt-notice-edge);
+    }
+
+    @media (forced-colors: active) {
+      &::before {
+        forced-color-adjust: none;
+        background: CanvasText;
+      }
+    }
+  }
+}

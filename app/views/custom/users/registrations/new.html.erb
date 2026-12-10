@@ -1,5 +1,11 @@
 <% provide :title do %><%= t("devise_views.users.registrations.new.title") %><% end %>
 
+<%# The long form (more data asked by the municipality) is split into sections with a heading each. %>
+<% long_form = resource.extended_registration? || resource.document_required? %>
+<% section_class = "auth-page-template--section" if long_form %>
+<% heading = ->(key) { long_form ? tag.h2(t("custom.devise_views.users.registrations.new.sections.#{key}")) : "" } %>
+<% services = oauth_logins.any? || feature?("bund_id_login") %>
+
 <% form_html = capture do %>
   <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
     <%= render "shared/errors", resource: resource %>
@@ -24,156 +30,150 @@
 
         <% invitation_pending = PendingRoleAssignment.find_by_invitation_token(params[:invitation_token]) if params[:invitation_token].present? %>
 
-        <%= f.text_field :username,  autofocus: true, maxlength: User.username_max_length,
-                                     autocomplete: "username",
-                                     label: t("devise_views.users.registrations.new.username_label"),
-                                     label_options: { class: "auth-page-template--field-label" },
-                                     hint: username_hint %>
-        <%= f.email_field :email,
-                          autocomplete: "email",
-                          label: t("devise_views.users.registrations.new.email_label"),
-                          label_options: { class: "auth-page-template--field-label" },
-                          value: invitation_pending&.email || resource.email,
-                          readonly: invitation_pending&.email.present? %>
+        <div class="<%= section_class %>">
+          <%= heading.call(:access) %>
 
-        <%= f.invisible_captcha :address %>
+          <%= f.text_field :username,  autofocus: true, maxlength: User.username_max_length,
+                                       autocomplete: "username",
+                                       label: t("devise_views.users.registrations.new.username_label"),
+                                       label_options: { class: "auth-page-template--field-label" },
+                                       hint: username_hint %>
+          <%= f.email_field :email,
+                            autocomplete: "email",
+                            label: t("devise_views.users.registrations.new.email_label"),
+                            label_options: { class: "auth-page-template--field-label" },
+                            value: invitation_pending&.email || resource.email,
+                            readonly: invitation_pending&.email.present? %>
 
-        <% if resource.extended_registration? %>
-          <%= f.select :gender, options_for_gender_select,
-            { prompt: t("custom.helpers.select.gender_prompt"),
-              label_options: { class: "auth-page-template--field-label" } },
-            { class: "show-arrow" } %>
-          <%= label_tag :title, "Titel", class: "auth-page-template--field-label" %>
-          <%= text_field_tag :title %>
-          <%= f.text_field :first_name, autocomplete: "given-name",
-                           label: t("custom.devise_views.users.registrations.new.first_name_label"),
-                           label_options: { class: "auth-page-template--field-label" } %>
-          <%= f.text_field :last_name, autocomplete: "family-name",
-                           label: t("custom.devise_views.users.registrations.new.last_name_label"),
-                           label_options: { class: "auth-page-template--field-label" } %>
+          <%= f.invisible_captcha :address %>
 
-          <%= render Users::RegisteredAddressFieldsComponent.new(
-            resource: resource,
-            selected_city_id: params[:form_registered_address_city_id].presence,
-            selected_street_id: params[:form_registered_address_street_id].presence,
-            selected_address_id: params[:form_registered_address_id].presence
-          ) %>
-          <%= render Users::RegularAddressFieldsComponent.new(f: f, user: resource) %>
-
-          <fieldset class="user-date-of-birth sign-up">
-            <legend><%= User.human_attribute_name(:date_of_birth) %></legend>
-            <%= f.date_select :date_of_birth,
-              { label: false,
-                prompt: { year: t("custom.helpers.select.birth_year"), month: t("custom.helpers.select.birth_month"), day: t("custom.helpers.select.birth_day") },
-                start_year: 1900, end_year: minimum_required_age.years.ago.year },
-              { autocomplete: "bday" } %>
-          </fieldset>
-        <% end %>
-
-        <% if resource.document_required? && false #cli specific fix %>
-          <%= f.select :document_type, user_document_types,
-            prompt: t("custom.helpers.select.document_prompt"),
-            label_options: { class: "auth-page-template--field-label" } %>
-          <%= f.text_field :document_last_digits,
-                           label: t("custom.devise_views.users.registrations.new.document_last_digits_label"),
-                           label_options: { class: "auth-page-template--field-label" } %>
-
-          <div>
-            <label><%= t('custom.users.document_help') %></label>
-
-            <div class='row margin-bottom'>
-              <div class='column small-12 medium-6'>
-                <label><%= t('custom.users.card_label') %></label>
-                <p><%= t('custom.users.card_help') %></p>
-                <%= image_tag 'card.jpg' %>
-              </div>
-
-              <div class='column small-12 medium-6'>
-                <label><%= t('custom.users.pass_label') %></label>
-                <p><%= t('custom.users.pass_help') %></p>
-                <%= image_tag 'pass_new.png' %>
-              </div>
-            </div>
-          </div>
-        <% end %>
-
-        <% if IndividualGroup.soft.visible.any? %>
-          <% IndividualGroup.soft.visible.each do |individual_group| %>
-            <div class="options-group">
-              <label><%= individual_group.name %></label>
-              <%= f.collection_check_boxes :individual_group_value_ids, individual_group.individual_group_values, :id, :name do |b| %>
-                <div>
-                  <%= b.label(class: "checkbox-label checkbox-label--inline") { b.check_box + b.text } %>
-                </div>
-              <% end %>
-            </div>
-          <% end %>
-        <% end %>
-
-        <div class="sign-up--password-field">
           <%= f.password_field :password, autocomplete: "new-password",
                                hint: t("devise_views.users.registrations.new.password_hint"),
                                label: t("devise_views.users.registrations.new.password_label"),
                                label_options: { class: "auth-page-template--field-label" } %>
+
+          <%= f.password_field :password_confirmation, autocomplete: "new-password",
+                               label: t("devise_views.users.registrations.new.password_confirmation_label"),
+                               label_options: { class: "auth-page-template--field-label" } %>
+
+          <% if resource.use_redeemable_code %>
+            <%= f.text_field :redeemable_code,
+                             label: t("devise_views.users.registrations.new.redeemable_code"),
+                             label_options: { class: "auth-page-template--field-label" } %>
+          <% end %>
         </div>
 
-        <%= f.password_field :password_confirmation, autocomplete: "new-password",
-                             label: t("devise_views.users.registrations.new.password_confirmation_label"),
-                             label_options: { class: "auth-page-template--field-label" } %>
+        <% if resource.extended_registration? %>
+          <div class="<%= section_class %>">
+            <%= heading.call(:person) %>
 
-        <% if resource.use_redeemable_code %>
-          <%= f.text_field :redeemable_code,
-                           label: t("devise_views.users.registrations.new.redeemable_code"),
-                           label_options: { class: "auth-page-template--field-label" } %>
+            <%= f.select :gender, options_for_gender_select,
+              { prompt: t("custom.helpers.select.gender_prompt"),
+                label_options: { class: "auth-page-template--field-label" } },
+              { class: "show-arrow" } %>
+
+            <%= label_tag :title, "Titel", class: "auth-page-template--field-label" %>
+            <%= text_field_tag :title %>
+
+            <div class="auth-page-template--pair">
+              <div>
+                <%= f.text_field :first_name, autocomplete: "given-name",
+                                 label: t("custom.devise_views.users.registrations.new.first_name_label"),
+                                 label_options: { class: "auth-page-template--field-label" } %>
+              </div>
+              <div>
+                <%= f.text_field :last_name, autocomplete: "family-name",
+                                 label: t("custom.devise_views.users.registrations.new.last_name_label"),
+                                 label_options: { class: "auth-page-template--field-label" } %>
+              </div>
+            </div>
+
+            <%= render "users/date_of_birth_fields", f: f %>
+
+            <%= render "users/registrations/soft_groups", f: f %>
+          </div>
+
+          <div class="<%= section_class %>">
+            <%= heading.call(:address) %>
+
+            <%= render Users::RegisteredAddressFieldsComponent.new(
+              resource: resource,
+              selected_city_id: params[:form_registered_address_city_id].presence,
+              selected_street_id: params[:form_registered_address_street_id].presence,
+              selected_address_id: params[:form_registered_address_id].presence
+            ) %>
+            <%= render Users::RegularAddressFieldsComponent.new(f: f, user: resource) %>
+          </div>
         <% end %>
 
-        <%= f.check_box :terms_data_storage,
-          title: t("custom.terms.data_storage.title"),
-          label: t("custom.terms.data_storage.label"),
-          class: "checkbox-label--aligned" %>
+        <% if resource.document_required? && false #cli specific fix %>
+          <div class="<%= section_class %>">
+            <%= heading.call(:document) %>
 
-        <%= f.check_box :terms_data_protection,
-          title: t("custom.terms.data_protection.title"),
-          label: t("custom.terms.data_protection.label",
-                   privacy_link: link_to(t("custom.terms.privacy_link.text"), "/privacy",
+            <%= f.select :document_type, user_document_types,
+              prompt: t("custom.helpers.select.document_prompt"),
+              label_options: { class: "auth-page-template--field-label" } %>
+            <%= f.text_field :document_last_digits,
+                             label: t("custom.devise_views.users.registrations.new.document_last_digits_label"),
+                             label_options: { class: "auth-page-template--field-label" } %>
+
+            <%= render "users/document_help" %>
+          </div>
+        <% end %>
+
+        <% unless resource.extended_registration? %>
+          <%= render "users/registrations/soft_groups", f: f %>
+        <% end %>
+
+        <div class="<%= section_class %>">
+          <%= heading.call(:consents) %>
+
+          <%= f.check_box :terms_data_storage,
+            title: t("custom.terms.data_storage.title"),
+            label: t("custom.terms.data_storage.label"),
+            class: "checkbox-label--aligned" %>
+
+          <%= f.check_box :terms_data_protection,
+            title: t("custom.terms.data_protection.title"),
+            label: t("custom.terms.data_protection.label",
+                     privacy_link: link_to(t("custom.terms.privacy_link.text"), "/privacy",
+                                           title: t("shared.target_blank"), target: "_blank")),
+            class: "checkbox-label--aligned" %>
+
+          <%= f.check_box :terms_general,
+            title: t("custom.terms.general.title"),
+            label: t("custom.terms.general.label",
+                     terms_link: link_to(t("custom.terms.terms_link.text"), "/conditions",
                                          title: t("shared.target_blank"), target: "_blank")),
-          class: "checkbox-label--aligned" %>
+            class: "checkbox-label--aligned" %>
 
-        <%= f.check_box :terms_general,
-          title: t("custom.terms.general.title"),
-          label: t("custom.terms.general.label",
-                   terms_link: link_to(t("custom.terms.terms_link.text"), "/conditions",
-                                       title: t("shared.target_blank"), target: "_blank")),
-          class: "checkbox-label--aligned" %>
+          <%= f.check_box :newsletter,
+            title: t("custom.terms.newsletter.title"),
+            label: t("custom.terms.newsletter.label"),
+            class: "checkbox-label--aligned" %>
 
-        <%= f.check_box :newsletter,
-          title: t("custom.terms.newsletter.title"),
-          label: t("custom.terms.newsletter.label"),
-          class: "checkbox-label--aligned" %>
-
-        <p><%= t("custom.terms.revoke_consent.text") %></p>
-
-        <div class="small-12 small-centered margin-top">
-          <%= f.submit t("custom.devise_views.users.registrations.new.submit"), class: "button expanded -green" %>
+          <p><%= t("custom.terms.revoke_consent.text") %></p>
         </div>
+
+        <%= f.submit t("custom.devise_views.users.registrations.new.submit"), class: "button expanded" %>
       </div>
     </div>
   <% end %>
 
   <%= render "devise/shared/links" %>
-
-  <div class="auth-page-template--oauth">
-    <%= render "devise/omniauth_form", action: "sign_up" %>
-  </div>
 <% end %>
 
 <% if Setting.new_design_enabled? %>
   <%= render Auth::AuthPageTemplateComponent.new do |c| %>
     <% c.with_form do %>
-      <h2><%= t("devise_views.users.registrations.new.title") %></h2>
-      <p>
-        <%= t("custom.devise_views.users.registrations.new.message") %>
-      </p>
+      <h1><%= t("devise_views.users.registrations.new.title") %></h1>
+      <p class="auth-page-template--hint"><%= t("custom.devise_views.users.registrations.new.message") %></p>
+      <% if services %>
+        <%# The other services first: who uses one of them needs none of the fields below. %>
+        <div class="auth-page-template--oauth -first">
+          <%= render "devise/omniauth_form", action: "sign_up", divider_after: true %>
+        </div>
+      <% end %>
       <%= form_html %>
     <% end %>
   <% end %>
@@ -181,4 +181,6 @@
   <h2><%= t("devise_views.users.registrations.new.title") %></h2>
 
   <%= form_html %>
+
+  <%= render "devise/omniauth_form", action: "sign_up" %>
 <% end %>

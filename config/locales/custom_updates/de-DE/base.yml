@@ -10,7 +10,7 @@ de:
         author: Autor
     content_blocks:
       admin_empty_hint_title: "Leerer Inhaltsblock"
-      admin_empty_hint: "Nur Sie (Admins & Manager*innen) sehen diesen Hinweis. Bewegen Sie den Mauszeiger über den Block und klicken Sie auf die Symbolleiste, um Inhalte hinzuzufügen — der Block bleibt für Besucher*innen verborgen, bis er Inhalt enthält."
+      admin_empty_hint: "Nur für Admins und Manager*innen sichtbar. Besucher*innen sehen den Block erst, wenn er Inhalt hat."
     account:
       settings:
         email_digest: E-Mail-Erinnerung bei ungelesenen Benachrichtigungen
@@ -43,9 +43,12 @@ de:
       reply_form:
         leave_comment: Schreiben Sie eine Antwort
     content_cards:
+      show_all: Alle anzeigen
+      show_all_of: "Alle anzeigen: %{title}"
+      page_back: "Zurückblättern: %{title}"
+      page_forward: "Weiterblättern: %{title}"
       active_projekts:
         title: Aktive Beteiligung
-        all_projekts_link: Alle Projekte anzeigen
       latest_user_activity:
         title: Meine Aktivität
       current_polls:
@@ -56,6 +59,10 @@ de:
         title: Abgeschlossene Projekte
       events:
         title: Veranstaltungen
+        time:
+          at: "%{date}, %{time} Uhr"
+          same_day: "%{date}, %{from}–%{to} Uhr"
+          range: "%{from} – %{to}"
     devise_views:
       users:
         registrations:
@@ -101,11 +108,16 @@ de:
           all_resources: Alle %{resource_name}
           entire_city: Stadtweite %{resource_name}
           entire_city_short: Stadtweit
+          filter:
+            all_resources: Alle Gebiete
+            entire_city: Ganze Stadt
+            no_affiliation: Ohne Gebiet zugeordnet
+            only_geozones: Bestimmter Stadtteil
           filter_button: Nach Gebiete filtern
           no_affiliation: Keine Gebietszuordnung
           only_geozones: Zuordnung zu Stadtteil
           show_more: Mehr anzeigen
-          title: Gebiete
+          title: Gebiet
         restrictions:
           filter_button: Nach Partizipation filtern
           no_restriction: Alle Nutzer:innen der Plattform
@@ -113,7 +125,7 @@ de:
           only_geozones: Nur Bürger:innen des Stadtteils
           only_streets: Nur Bürger:innen aus Straße
           show_more: Mehr anzeigen
-          title: Gebiet
+          title: Teilnahme
     images:
       form:
         image_name: Name des Titelbildes
@@ -254,7 +266,6 @@ de:
       user_entries: Neueste Beiträge
       latest_activity:
         title: Meine Aktivität
-        all_activity_link: Meine gesamte Aktivität anzeigen
         filters:
           proposals: Vorschläge
           debates: Diskussionen
@@ -270,15 +281,20 @@ de:
       sidebar:
         information:
           title: Information
-          admin_empty_hint: "Hier können zusätzliche Informationen oder Hinweise eingegeben werden. Dieser Block wird nur angezeigt, wenn er Inhalt enthält."
+          admin_empty_hint: "Platz für weitere Informationen. Sichtbar, sobald der Block Inhalt hat."
         users:
           title: Nutzer*innen
           sign_in: Jetzt anmelden
+          summary_html:
+            one: "<strong>%{number} Mensch</strong> macht mit"
+            other: "<strong>%{number} Menschen</strong> machen mit"
         activity:
           title: Aktivität
         newsletter:
           title: Newsletter
+          description: Neuigkeiten zu Projekten und Beteiligungen per E-Mail.
           cta: Nicht registriert? Jetzt abonnieren
+          switch_label: Newsletter erhalten
           submit: Anmelden
 
     welcome_launch:

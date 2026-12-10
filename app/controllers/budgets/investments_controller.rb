@@ -81,7 +81,7 @@ module Budgets
 
       if !@investment.projekt.visible_for?(current_user)
         @individual_group_value_names = @investment.projekt.individual_group_values.map(&:name)
-        render "custom/pages/forbidden", layout: false
+        render "custom/pages/forbidden"
 
       elsif Setting.new_design_enabled?
         @investment.description = process_oembeds(@investment.description)
@@ -142,7 +142,8 @@ module Budgets
         budget_id: investment.budget.id,
         image_url: image_url,
         image_ai_label_html: helpers.ai_image_label_html(investment.image),
-        image_credit_html: helpers.image_credit_html(investment.image)
+        image_credit_html: helpers.image_credit_html(investment.image),
+        card: helpers.map_popup_card(investment)
       }.to_json
 
       respond_to do |format|

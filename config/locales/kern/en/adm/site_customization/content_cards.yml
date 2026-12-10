@@ -10,3 +10,21 @@ en:
             proposals_limit: Number of proposals shown
             investments_limit: Number of proposals shown
             deficiency_reports_limit: Number of deficiency reports shown
+        item_order:
+          title: Order of the entries
+          description: This list holds every entry the tile can show right now. Drag an entry by its handle to the place you want, or move it with the arrows. The order is saved at once. Entries that join later are added at the end of the list.
+          shown_count:
+            one: The tile shows the first entry of this list.
+            other: The tile shows the first %{count} entries of this list.
+          empty: Right now there are no entries this tile can show.
+          headers:
+            drag: Move by drag and drop
+            title: Entry
+            move: Move
+          move_up: Move “%{title}” up
+          move_down: Move “%{title}” down
+          reset: Restore the automatic order
+        update:
+          notice: The tile has been saved.
+        reset_item_order:
+          notice: The tile sorts its entries automatically again.

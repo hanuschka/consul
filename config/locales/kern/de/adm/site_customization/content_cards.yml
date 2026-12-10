@@ -10,4 +10,21 @@ de:
             proposals_limit: Anzahl an angezeigten Vorschläge
             investments_limit: Anzahl an angezeigten Vorschläge
             deficiency_reports_limit: Anzahl an angezeigten Mangelmeldungen
-
+        item_order:
+          title: Reihenfolge der Einträge
+          description: Hier stehen alle Einträge, die diese Kachel im Moment anzeigen kann. Ziehen Sie einen Eintrag am Griff an die gewünschte Stelle oder verschieben Sie ihn mit den Pfeilen. Die Reihenfolge wird sofort gespeichert. Einträge, die später dazukommen, stehen am Ende der Liste.
+          shown_count:
+            one: Die Kachel zeigt den ersten Eintrag dieser Liste.
+            other: Die Kachel zeigt die ersten %{count} Einträge dieser Liste.
+          empty: Im Moment gibt es keine Einträge, die diese Kachel anzeigen kann.
+          headers:
+            drag: Verschieben per Drag & Drop
+            title: Eintrag
+            move: Verschieben
+          move_up: "„%{title}“ nach oben verschieben"
+          move_down: "„%{title}“ nach unten verschieben"
+          reset: Automatische Reihenfolge wiederherstellen
+        update:
+          notice: Die Kachel wurde gespeichert.
+        reset_item_order:
+          notice: Die Kachel sortiert ihre Einträge wieder automatisch.

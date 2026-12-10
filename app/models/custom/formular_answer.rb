@@ -13,6 +13,13 @@ class FormularAnswer < ApplicationRecord
 
   attr_accessor :answer_errors
 
+  # The answer to a field as one line of text: the ticked choices of a checkbox field are
+  # joined with commas, every other answer stays as it was given.
+  def answer_text(formular_field)
+    value = answers.to_h[formular_field.key]
+    value.is_a?(Array) ? value.compact_blank.join(", ") : value
+  end
+
   def email_address
     answers[email_formular_field&.key]
   end

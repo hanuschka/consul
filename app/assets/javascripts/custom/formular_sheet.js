@@ -103,6 +103,11 @@
         }).length > 0;
       }
 
+      // A multiple choice is filled in as soon as one of its boxes is ticked.
+      if (kind === "checkbox") {
+        return $(block).find("[data-formular-input]:checked").length > 0;
+      }
+
       return $.trim($(block).find("[data-formular-input]").val() || "") !== "";
     },
 

@@ -197,6 +197,15 @@ button {
     }
   }
 
+  // Why a visitor cannot create an entry yet, shown in the place of the button after a click
+  // on it: the soft note of the support button instead of a red box (10.12.2026). Where it
+  // stands say the head of the phase, the bar of the list and the empty list.
+  .new-resource-not-allowed-message {
+    @include dt-participation-note;
+
+    margin: 0;
+  }
+
   .button.button-support.unvote {
     background-color: antiquewhite;
   }

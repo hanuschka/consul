@@ -3,6 +3,9 @@ class Adm::AttributeEditorComponent < ApplicationComponent
   # Controls operated with one click sit right of the explanation; anything
   # typed or uploaded gets the room below it.
   BESIDE_KINDS = %i[boolean select color].freeze
+  # Uploads keep the width of the explanation; typed fields run across the
+  # whole row so their save button lines up with the controls on the right.
+  NARROW_BELOW_KINDS = %i[image video].freeze
   SUCCESS_MESSAGE_DELAY = 5000
 
   def initialize(record, attribute, kind, **options)
@@ -128,6 +131,10 @@ class Adm::AttributeEditorComponent < ApplicationComponent
 
   def beside?
     BESIDE_KINDS.include?(@kind)
+  end
+
+  def below_column_class
+    NARROW_BELOW_KINDS.include?(@kind) ? "kern-col-12 kern-col-md-7" : "kern-col-12"
   end
 
   def max_length

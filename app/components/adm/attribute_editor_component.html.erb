@@ -59,7 +59,7 @@
         </div>
         <% unless beside? %>
           <div class="kern-row">
-            <div class="kern-col-12 kern-col-md-7">
+            <div class="<%= below_column_class %>">
               <div class="attribute-form attribute-form--below <%= @kind %>">
                 <%= render component_for_type.new(@record, @attribute, **@options.merge(aria_options).merge(disabled: input_disabled?)) %>
               </div>

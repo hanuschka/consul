@@ -31,6 +31,7 @@ class Poll::QuestionSerializer < BaseSerializer
         :bundle_question,
         :randomize_answers,
         :answers_in_columns,
+        :matrix,
         :randomize_position,
         :parent_question_id,
         :contextualize_by_poll_question_id,

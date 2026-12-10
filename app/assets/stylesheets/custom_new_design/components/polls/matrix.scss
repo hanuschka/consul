@@ -19,6 +19,16 @@
     position: relative;
   }
 
+  // Heard, not seen: "Gespeichert" for the rows of the table.
+  .dt-matrix--live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   // One row open at a time; a closed row shows what was chosen in it.
   .dt-matrix.-accordion {
     .dt-matrix--row {
@@ -158,11 +168,45 @@
         margin: 2px 8px 0 10px;
       }
 
+      // Round 17: a row keeps its height whatever it says. The line under its name
+      // does not break; where the column is too narrow for "2 gewählt" and
+      // "Beantwortet" side by side, the tick stays and the word is only read out.
       .dt-matrix--row > .poll-question--hint {
         grid-row: 3;
         grid-column: 1;
+        flex-wrap: nowrap;
         margin: 2px 0 4px;
         padding: 0 8px 0 10px;
+        white-space: nowrap;
+        container-type: inline-size;
+
+        @container (max-width: 160px) {
+          .poll-question--chosen + .poll-question--state.-done {
+            font-size: 0;
+            gap: 0;
+
+            &::before {
+              font-size: 0.8125rem;
+            }
+          }
+        }
+
+        // An answer that did not save: a line of its own under the row.
+        &.-has-error {
+          grid-row: 4;
+          grid-column: 1 / -1;
+          flex-wrap: wrap;
+          margin: 4px 10px 6px;
+          padding: 0;
+          white-space: normal;
+          container-type: normal;
+
+          .poll-question--state {
+            height: auto;
+            margin-left: 0;
+            line-height: 1.4;
+          }
+        }
       }
 
       .dt-matrix--row > .poll-question--missing {
@@ -242,6 +286,15 @@
           background: transparent;
         }
 
+        // Saved: the box itself says so (round 17), the row stays as it is.
+        &.-just-saved::before {
+          animation: dt-matrix-saved 0.7s ease-out;
+
+          @media (prefers-reduced-motion: reduce) {
+            animation: none;
+          }
+        }
+
         // The maximum of the row is reached: the other cells cannot be ticked.
         &:disabled,
         &.disabled {
@@ -265,6 +318,26 @@
         white-space: nowrap;
       }
     }
+  }
+}
+
+@keyframes dt-matrix-saved {
+  0% {
+    transform: scale(0.7);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--dt-brand) 55%, transparent);
+  }
+
+  35% {
+    transform: scale(1.15);
+  }
+
+  55% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 14px transparent;
   }
 }
 

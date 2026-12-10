@@ -9,6 +9,11 @@
   // "Weiter" and "Abschließen" lead to it. After a single choice in the list the page
   // moves on to the next question.
   //
+  // In the table of a matrix question (round 17) the row never changes its height: no
+  // "Gespeichert" beside the row, the box that was ticked answers itself with a short
+  // ring, a screen reader hears "Gespeichert" from the line the table keeps for it, and
+  // an answer that did not save gets a line of its own under the row.
+  //
   // The answers are sent by jquery-ujs and drawn again by polls/questions/answers.js.erb,
   // which replaces the inside of "#<question>_answers"; that block itself stays.
   var SAVED_MS = 1600;
@@ -148,7 +153,7 @@
 
       xhr.done(function() {
         settle();
-        App.PollFeedback.flash(box.id);
+        App.PollFeedback.flash(box.id, index);
         if (hadFocus) {
           App.PollFeedback.restoreFocus(box, index);
         }
@@ -167,10 +172,57 @@
       return document.querySelector(".js-poll-state[data-for='" + id + "']");
     },
 
+    // The row of a matrix question that is drawn as a table right now.
+    inTable: function(element) {
+      var matrix = element && element.closest(".dt-matrix");
+      return !!(matrix && App.PollMatrix && App.PollMatrix.isTable(matrix));
+    },
+
+    // The box that was clicked, drawn again by the answer: a short ring around it.
+    pulse: function(id, index) {
+      var box = document.getElementById(id);
+      var button = box && box.querySelectorAll("button")[index];
+      if (!button) {
+        return;
+      }
+
+      button.classList.remove("-just-saved");
+      button.getBoundingClientRect();
+      button.classList.add("-just-saved");
+      button.addEventListener("animationend", function() {
+        button.classList.remove("-just-saved");
+      }, { once: true });
+    },
+
+    // "<row>: Gespeichert" in the line of the table only a screen reader gets.
+    announce: function(state) {
+      var live = state.closest(".dt-matrix").querySelector(".js-matrix-live");
+      if (!live) {
+        return;
+      }
+
+      var title = state.closest(".dt-matrix--row").querySelector(".poll-question--nested-question-title");
+      clearTimeout(live.clearTimer);
+      live.textContent = (title ? title.textContent.trim() + ": " : "") + (App.PollFeedback.texts.saved || "");
+      live.clearTimer = setTimeout(function() {
+        live.textContent = "";
+      }, SAVED_MS);
+    },
+
     // "Gespeichert" for a moment, then whatever the question holds.
-    flash: function(id) {
+    flash: function(id, index) {
       var state = App.PollFeedback.stateFor(id);
       delete App.PollFeedback.retryButtons[id];
+
+      if (state && App.PollFeedback.inTable(state)) {
+        clearTimeout(state.flashTimer);
+        delete state.dataset.flash;
+        delete state.dataset.error;
+        App.PollFeedback.refresh();
+        App.PollFeedback.pulse(id, index);
+        App.PollFeedback.announce(state);
+        return;
+      }
 
       if (state) {
         clearTimeout(state.flashTimer);
@@ -197,6 +249,7 @@
       clearTimeout(state.flashTimer);
       delete state.dataset.flash;
       state.dataset.error = "true";
+      state.parentNode.classList.add("-has-error");
       state.className = "poll-question--state js-poll-state -error";
       state.textContent = "";
 
@@ -237,6 +290,7 @@
     refresh: function() {
       document.querySelectorAll(".dt-poll-questions .js-poll-state").forEach(function(state) {
         App.PollFeedback.showChosen(state);
+        state.parentNode.classList.toggle("-has-error", !!state.dataset.error);
         if (state.dataset.flash || state.dataset.error) {
           return;
         }

@@ -44,6 +44,13 @@ describe Polls::Questions::QuestionComponent do
       expect(page).to have_css ".dt-matrix--row .js-matrix-toggle[aria-expanded='true']", count: 3
     end
 
+    it "keeps one line for screen readers to hear that a row is saved" do
+      render_question(matrix)
+
+      expect(page).to have_css ".dt-matrix > .js-matrix-live[role='status'][aria-live='polite']",
+                               count: 1, visible: :all
+    end
+
     it "stacks the rows from eight answers on" do
       render_question(matrix(answers: (1..8).map { |n| "Ort #{n}" }))
 

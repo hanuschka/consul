@@ -56,8 +56,11 @@ class Polls::Questions::QuestionComponent < ApplicationComponent
 
     classes = ["dt-matrix", "js-poll-matrix"]
     classes << "-stacked" if matrix_columns.size >= Poll::Question::MATRIX_STACKED_FROM
+    # In the table "Gespeichert" is not written beside the row (the row would change its
+    # height); a screen reader hears it from this line, see poll_feedback.js.
+    live = tag.span("", class: "dt-matrix--live js-matrix-live", role: "status", "aria-live": "polite")
 
-    tag.div(safe_join([head, rows]), class: classes,
+    tag.div(safe_join([head, rows, live]), class: classes,
                                      style: "--dt-matrix-columns: #{matrix_columns.size}",
                                      data: { max: question.matrix_max_votes || 1 })
   end

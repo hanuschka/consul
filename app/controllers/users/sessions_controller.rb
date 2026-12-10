@@ -13,6 +13,9 @@ class Users::SessionsController < Devise::SessionsController
       session[:auth_window_intended_path] = session[stored_location_key_for(:user)] if request.format.js?
     end
 
+    # The phase the visitor wants to take part in: the window offers its other ways (guest, SMS code).
+    @auth_window_phase = ProjektPhase.find_by(id: params[:projekt_phase_id]) if request.format.js?
+
     super
   end
 

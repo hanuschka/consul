@@ -127,6 +127,44 @@ describe "Signing in inside the window on the same page", type: :request do
     expect(response.body).to include("App.AuthWindow.show(")
   end
 
+  describe "other ways to take part" do
+    let(:phase) { create(:proposal_phase, user_status: "guest") }
+
+    it "offers the guest way and the SMS code where the phase allows them" do
+      phase.settings.find_by!(key: "feature.general.sms_login").update!(value: "active")
+
+      open_window(projekt_phase_id: phase.id, intended_path: "/proposals/new")
+
+      expect(response.body).to include("dt-poll-gate--other")
+      # Escaped twice, as in the notes: the controllers unescape the parameter once more.
+      expect(response.body).to include("sign_in_guest?intended_path=%252Fproposals%252Fnew")
+      expect(response.body).to include("sms_sign_in?intended_path=%252Fproposals%252Fnew")
+      expect(response.body).to include("projekt_phase_id=#{phase.id}")
+    end
+
+    it "offers neither where the phase asks for an account" do
+      phase.update!(user_status: "registered")
+
+      open_window(projekt_phase_id: phase.id)
+
+      expect(response.body).not_to include("dt-poll-gate--other")
+      expect(response.body).not_to include("sign_in_guest")
+      expect(response.body).not_to include("sms_sign_in")
+    end
+
+    it "offers neither without a phase" do
+      open_window
+
+      expect(response.body).not_to include("dt-poll-gate--other")
+    end
+
+    it "offers neither on the sign-in page" do
+      get new_user_session_path(projekt_phase_id: phase.id)
+
+      expect(response.body).not_to include("dt-poll-gate--other")
+    end
+  end
+
   it "keeps the page for a visit without JavaScript" do
     get new_user_session_path
 

@@ -50,3 +50,10 @@
     <%= render "devise/omniauth_form", action: "sign_in" %>
   </div>
 <% end %>
+
+<% if remote %>
+  <% other_ways = auth_window_other_ways(@auth_window_phase, intended_path: session[:auth_window_intended_path]) %>
+  <% if other_ways.any? %>
+    <p class="dt-poll-gate--other"><%= safe_join(other_ways, " · ") %></p>
+  <% end %>
+<% end %>

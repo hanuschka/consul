@@ -319,13 +319,16 @@ body.custom-new-design {
     }
   }
 
-  // The sign-in by SMS: the forms keep the look of the sign-in pages, without their card.
-  .dt-poll-gate.-sms {
+  // The sign-in by SMS and the sign-in window (auth_window.js): the forms keep the look of
+  // the sign-in pages, without their card.
+  .dt-poll-gate.-sms,
+  .dt-poll-gate.-auth {
     .auth-page-template--form-card {
       padding: 0;
     }
 
-    #sms-sign-in-title {
+    #sms-sign-in-title,
+    #auth-window-title {
       margin: 0 0 8px;
       padding-right: 48px;
       color: #1b1f24;

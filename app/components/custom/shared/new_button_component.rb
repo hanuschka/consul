@@ -37,7 +37,7 @@ class Shared::NewButtonComponent < ApplicationComponent
     def permission_problem_message(permission_problem_key)
       message = sanitize(
         t(path_to_key(permission_problem_key),
-              sign_in: link_to_signin(intended_path: CGI::escape(link_path)),
+              sign_in: link_to_signin(intended_path: CGI::escape(link_path), projekt_phase: @projekt_phase),
               sign_up: link_to_signup(intended_path: CGI::escape(link_path)),
               guest_sign_in: link_to_guest_signin(intended_path: CGI::escape(link_path)),
               enter_missing_user_data: link_to_enter_missing_user_data,

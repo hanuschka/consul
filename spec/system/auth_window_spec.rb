@@ -1,0 +1,111 @@
+require "rails_helper"
+
+# Signing in on the page the visitor is on (CON-3642): the links of the notes open one window
+# over the page; after the sign-in the visitor goes on where they were.
+describe "Signing in inside the window on the same page", type: :system do
+  let(:password) { "Aa12345678!" }
+  let!(:user) { create(:user, password: password, password_confirmation: password) }
+  let(:phase) { create(:proposal_phase, active: true, start_date: 1.day.ago, end_date: 1.day.from_now) }
+  let!(:proposal) { create(:proposal, projekt_phase: phase, title: "More trees on the square") }
+
+  # The page scripts read the CSRF meta tag, which is only rendered with forgery protection on.
+  around do |example|
+    ActionController::Base.allow_forgery_protection = true
+    example.run
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
+  before do
+    page.driver.browser.manage.window.resize_to(1200, 800)
+    phase.projekt.update!(activated: true)
+  end
+
+  def open_window_from_support_note
+    visit proposal_path(proposal)
+    find("div.supports [type='submit']", match: :first).click
+    within("div.participation-not-allowed", match: :first) { click_link I18n.t("users.signin") }
+
+    expect(page).to have_css("dialog#auth-window[open]")
+  end
+
+  def fill_in_sign_in(password)
+    within("#auth-window") do
+      fill_in I18n.t("devise_views.sessions.new.login_label"), with: user.email
+      fill_in I18n.t("devise_views.sessions.new.password_label"), with: password
+      click_button I18n.t("devise_views.sessions.new.submit")
+    end
+  end
+
+  it "signs in from the create button and opens the form for the new entry" do
+    visit page_path(phase.projekt.page.slug)
+    start_path = page.current_path
+
+    find("a.new-resource-button", match: :first).click
+    within(".new-resource-not-allowed-message", match: :first) { click_link I18n.t("users.signin") }
+
+    expect(page).to have_css("dialog#auth-window[open]")
+    expect(page).to have_current_path(start_path, ignore_query: true)
+    expect(page.evaluate_script("document.activeElement.id")).to eq "auth-window_user_login"
+
+    fill_in_sign_in(password)
+
+    expect(page).to have_current_path(/proposals\/new/)
+    expect(page).to have_no_css("dialog#auth-window", visible: :all)
+  end
+
+  it "signs in from the note of the support button and shows the same proposal signed in" do
+    open_window_from_support_note
+    fill_in_sign_in(password)
+
+    expect(page).to have_no_css("dialog#auth-window", visible: :all)
+    expect(page).to have_current_path(proposal_path(proposal))
+    expect(page).to have_no_css("div.participation-not-allowed", visible: :all)
+  end
+
+  it "reports a wrong password in the window and keeps it open" do
+    open_window_from_support_note
+    fill_in_sign_in("falsch-Passwort1")
+
+    within("dialog#auth-window[open]") do
+      expect(page).to have_css(".js-auth-window-errors[role='alert']", text: "password")
+      expect(page).to have_button(I18n.t("devise_views.sessions.new.submit"), disabled: false)
+    end
+    focus_on_report = "document.activeElement.classList.contains('js-auth-window-errors')"
+    expect(page.evaluate_script(focus_on_report)).to be true
+    expect(page).to have_current_path(proposal_path(proposal))
+
+    fill_in_sign_in(password)
+
+    expect(page).to have_no_css("dialog#auth-window", visible: :all)
+    expect(page).to have_no_css("div.participation-not-allowed", visible: :all)
+  end
+
+  it "closes with Escape and gives the focus back to the link" do
+    open_window_from_support_note
+
+    find("#auth-window_user_login").send_keys(:escape)
+
+    expect(page).to have_no_css("dialog#auth-window[open]")
+    expect(page.evaluate_script("document.activeElement.classList.contains('js-auth-window')")).to be true
+  end
+
+  it "closes with the close button" do
+    open_window_from_support_note
+
+    find("#auth-window .js-dt-window-close").click
+
+    expect(page).to have_no_css("dialog#auth-window[open]")
+  end
+
+  it "leads on to the SMS window from inside the sign-in window" do
+    ProjektPhaseSetting.find_or_initialize_by(projekt_phase: phase, key: "feature.general.sms_login")
+                       .update!(value: "active")
+
+    open_window_from_support_note
+    within("#auth-window .dt-poll-gate--other") { click_link I18n.t("sms_sign_in.hint.link") }
+
+    expect(page).to have_css("dialog#sms-sign-in-modal[open]")
+    expect(page).to have_no_css("dialog#auth-window[open]")
+  end
+end

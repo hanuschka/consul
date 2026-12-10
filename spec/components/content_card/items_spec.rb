@@ -48,11 +48,12 @@ describe ContentCard::Items do
       expect(titles(items(content_card).first(3))).to eq(%w[E A B])
     end
 
-    it "add a project that qualifies later behind the ordered ones" do
+    it "put a project that qualifies later in front of the ordered ones" do
       content_card.update!(item_order: projekts.reverse.map(&:id))
       create(:projekt, name: "F", show_in_homepage: true)
 
-      expect(titles(items(content_card).to_a)).to eq(%w[E D C B A F])
+      expect(titles(items(content_card).to_a)).to eq(%w[F E D C B A])
+      expect(titles(items(content_card).first(3))).to eq(%w[F E D])
     end
 
     it "drop a project that no longer qualifies without breaking the order of the rest" do
@@ -94,17 +95,18 @@ describe ContentCard::Items do
       expect(titles(items(content_card).first(2))).to eq(%w[First Second])
     end
 
-    it "start with the hand-ordered ones, the rest follows by date" do
-      content_card.update!(item_order: [third_event.id])
+    it "follow the hand-made order, an event it does not know yet comes first" do
+      content_card.update!(item_order: [third_event.id, first_event.id])
 
-      expect(titles(items(content_card).first(2))).to eq(%w[Third First])
+      expect(titles(items(content_card).to_a)).to eq(%w[Second Third First])
+      expect(titles(items(content_card).first(2))).to eq(%w[Second Third])
     end
 
     it "leave out an event that is over, whatever the order says" do
       content_card.update!(item_order: [third_event.id, first_event.id])
       first_event.update!(datetime: 2.days.ago)
 
-      expect(titles(items(content_card).to_a)).to eq(%w[Third Second])
+      expect(titles(items(content_card).to_a)).to eq(%w[Second Third])
     end
   end
 
@@ -117,14 +119,14 @@ describe ContentCard::Items do
       phase.poll
     end
 
-    it "start with the hand-ordered ones, the rest follows oldest first" do
+    it "follow the hand-made order, a poll it does not know yet comes first" do
       polls = %w[Alpha Beta Gamma].map { |name| running_poll(name) }
 
       expect(titles(items(content_card).to_a)).to eq(%w[Alpha Beta Gamma])
 
-      content_card.update!(item_order: [polls.last.id])
+      content_card.update!(item_order: [polls.last.id, polls.first.id])
 
-      expect(titles(items(content_card).to_a)).to eq(%w[Gamma Alpha Beta])
+      expect(titles(items(content_card).to_a)).to eq(%w[Beta Gamma Alpha])
     end
   end
 

@@ -12,15 +12,29 @@ de:
             deficiency_reports_limit: Anzahl an angezeigten Mangelmeldungen
         item_order:
           title: Reihenfolge der Einträge
-          description: Hier stehen alle Einträge, die diese Kachel im Moment anzeigen kann. Ziehen Sie einen Eintrag am Griff an die gewünschte Stelle oder verschieben Sie ihn mit den Pfeilen. Die Reihenfolge wird sofort gespeichert. Einträge, die später dazukommen, stehen am Ende der Liste.
-          shown_count:
-            one: Die Kachel zeigt den ersten Eintrag dieser Liste.
-            other: Die Kachel zeigt die ersten %{count} Einträge dieser Liste.
+          sources:
+            active_projekts: "In der Liste stehen alle aktivierten Projekte mit der Einstellung „Projekt auf der Startseite“, die nicht schon in der Kachel für Projekte mit aktiver Beteiligungsphase oder für abgeschlossene Projekte stehen."
+            current_projekts: "In der Liste stehen alle Projekte mit den Einstellungen „Projekt auf der Startseite“ und „Projekt auf Projektübersichtsseite“, die gerade eine laufende Beteiligungsphase haben."
+            expired_projekts: "In der Liste stehen alle beendeten Projekte mit den Einstellungen „Projekt auf der Startseite“ und „Projekt auf Projektübersichtsseite“."
+            events: "In der Liste stehen alle kommenden Veranstaltungen aus aktiven Veranstaltungsphasen, bei denen „Veranstaltung auf Homepage anzeigen“ eingeschaltet ist."
+            landing_events: "In der Liste stehen alle kommenden Veranstaltungen aus aktiven Veranstaltungsphasen der Projekte dieser Landingpage."
+            current_polls: "In der Liste stehen alle laufenden Abstimmungen, bei denen in der Phase „Sichtbarkeit Homepage“ eingeschaltet ist."
+            landing_page: Es zählen nur Projekte, die dieser Landingpage zugeordnet sind.
+          usage:
+            limited:
+              one: "Besucher sehen in der Kachel nur den ersten Eintrag (Feld „Anzahl an angezeigten Einträgen“ oben). Ziehen Sie einen Eintrag am Griff an die gewünschte Stelle oder verschieben Sie ihn mit den Pfeilen, die Reihenfolge wird sofort gespeichert. Einträge, die nach Ihrem Sortieren neu dazukommen, stehen immer ganz oben."
+              other: "Besucher sehen in der Kachel nur die ersten %{count} Einträge (Feld „Anzahl an angezeigten Einträgen“ oben). Ziehen Sie einen Eintrag am Griff an die gewünschte Stelle oder verschieben Sie ihn mit den Pfeilen, die Reihenfolge wird sofort gespeichert. Einträge, die nach Ihrem Sortieren neu dazukommen, stehen immer ganz oben."
+            all: "Die Kachel zeigt alle Einträge dieser Liste. Ziehen Sie einen Eintrag am Griff an die gewünschte Stelle oder verschieben Sie ihn mit den Pfeilen, die Reihenfolge wird sofort gespeichert. Einträge, die nach Ihrem Sortieren neu dazukommen, stehen immer ganz oben."
           empty: Im Moment gibt es keine Einträge, die diese Kachel anzeigen kann.
           headers:
             drag: Verschieben per Drag & Drop
+            position: Platz
             title: Eintrag
+            status: In der Kachel
             move: Verschieben
+          status:
+            shown: Wird angezeigt
+            hidden: Nicht angezeigt
           move_up: "„%{title}“ nach oben verschieben"
           move_down: "„%{title}“ nach unten verschieben"
           reset: Automatische Reihenfolge wiederherstellen

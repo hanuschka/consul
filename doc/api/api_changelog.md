@@ -11,7 +11,8 @@ The cards of projects, polls and events (`active_projekts`,
 their entries in an order set by hand. The configuration API returns it as
 `item_order`, a list of record ids from first to last, and
 `PATCH /api/configuration/content_cards/{id}` accepts the same list. Entries
-the list does not name follow in the card's own order, ids the card cannot
+the list does not name, such as projects added later, come before the listed
+ones in the card's own order, so the newest stay in front. Ids the card cannot
 show are skipped, and an empty list hands the order back to the card. For any
 other kind of card `item_order` answers `422`.
 

@@ -90,8 +90,10 @@ module Adm
           redirect_to item_order_path(moved: params[:item_id], direction: offset.negative? ? "up" : "down")
         end
 
+        # As a visitor sees the tile: an admin would also be shown projects that are switched off
+        # or restricted to a group, and the list has to say which entries visitors get to see.
         def orderable_items
-          ContentCard::Items.new(@content_card, custom_page: @content_card.landing_page, user: current_user)
+          ContentCard::Items.new(@content_card, custom_page: @content_card.landing_page)
         end
 
         def item_order_path(**query)

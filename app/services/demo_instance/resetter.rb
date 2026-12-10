@@ -17,17 +17,20 @@ class DemoInstance::Resetter
 
   AUTHOR_COLUMNS = %w[author_id user_id voter_id sender_id].freeze
 
-  attr_reader :log
+  attr_reader :log, :force
 
   def self.call(...)
     new(...).call
   end
 
-  def initialize(log: ->(message) { Rails.logger.info("[DemoInstance] #{message}") })
+  def initialize(force: false, log: ->(message) { Rails.logger.info("[DemoInstance] #{message}") })
+    @force = force
     @log = log
   end
 
   def call
+    DemoInstance.ensure_instance!(force: force)
+
     baseline = DemoInstance.baseline_at
     raise DemoInstance::Error,
 "No baseline: run demo_instance:seed once before the first reset" if baseline.blank?
@@ -37,7 +40,7 @@ class DemoInstance::Resetter
     refresh_vote_counters
     log.call("Removed #{removed} records created after #{baseline.iso8601}")
 
-    DemoInstance::Seeder.call(log: log)
+    DemoInstance::Seeder.call(force: force, log: log)
     DemoInstance.baseline_at = Time.current
     removed
   end

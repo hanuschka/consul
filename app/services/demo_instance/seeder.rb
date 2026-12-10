@@ -21,19 +21,23 @@ class DemoInstance::Seeder
     extended_feature.general.enable_projekt_events_page
   ].freeze
 
-  attr_reader :today, :content, :log
+  attr_reader :today, :content, :log, :force
 
   def self.call(...)
     new(...).call
   end
 
-  def initialize(today: Date.current, log: ->(message) { Rails.logger.info("[DemoInstance] #{message}") })
+  def initialize(today: Date.current, force: false,
+                 log: ->(message) { Rails.logger.info("[DemoInstance] #{message}") })
     @today = today
+    @force = force
     @log = log
     @content = DemoInstance.content
   end
 
   def call
+    DemoInstance.ensure_instance!(force: force)
+
     I18n.with_locale(:de) do
       enable_modules
       single_projekts = content["projekts"].map { |data| seed_single_projekt(data) }

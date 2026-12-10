@@ -19,13 +19,16 @@ describe DemoInstance do
       expect { DemoInstance.ensure_instance! }.to raise_error(DemoInstance::NotDemoInstance)
     end
 
-    it "can be forced outside production only" do
+    it "can be forced on a developer's machine only, never on staging or production servers" do
       use_url("https://www.example.org")
 
       expect { DemoInstance.ensure_instance!(force: true) }.not_to raise_error
 
-      allow(Rails.env).to receive(:production?).and_return(true)
-      expect { DemoInstance.ensure_instance!(force: true) }.to raise_error(DemoInstance::NotDemoInstance)
+      %w[staging preproduction production].each do |environment|
+        allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new(environment))
+
+        expect { DemoInstance.ensure_instance!(force: true) }.to raise_error(DemoInstance::NotDemoInstance)
+      end
     end
   end
 

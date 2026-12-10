@@ -328,11 +328,11 @@
 
       addMarkers: function(map, markers, settings) {
         App.MapMarkerClusters.mapbox(map, CLUSTER_SOURCE_ID, markers, function(feature) {
-          return App.MunicipalPlansMap.mapbox.marker(feature, settings);
+          return App.MunicipalPlansMap.mapbox.marker(feature, settings, map);
         });
       },
 
-      marker: function(feature, settings) {
+      marker: function(feature, settings, map) {
         var coordinates = feature.geometry.coordinates;
         var properties = feature.properties || {};
         var card = App.MapPopupCard.fromProperties(properties, settings.toPlanLabel);
@@ -344,6 +344,7 @@
           App.MapPopupCard.labelCloseButton(
             popup.getElement(), ".mapboxgl-popup-close-button", settings.closePopupLabel
           );
+          App.MapPopupCard.keepMapboxPopupInView(map, popup);
         });
 
         return new window.mapboxgl.Marker({

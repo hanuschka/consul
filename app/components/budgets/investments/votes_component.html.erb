@@ -1,3 +1,21 @@
+<% if card? %>
+  <%= render Resources::SupportComponent.new(**support_attributes) do |support| %>
+    <% if weight_choice? %>
+      <% support.with_lead do %>
+        <div class="dt-support-weight">
+          <%= label_tag weight_field_id, t("custom.budgets.investments.investment.line_weight_label") %>
+          <%= select_tag :vote_weight, options_for_select([1, 2, 3]), id: weight_field_id, form: support_form_id %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if current_user && investment.conditional_vote_cast_by?(current_user) %>
+      <p class="dt-support-note"><%= t("custom.shared.conditional_vote_note") %></p>
+    <% end %>
+
+    <%= render Shared::ParticipationNotAllowedComponent.new(investment, cannot_vote_text: cannot_vote_text) %>
+  <% end %>
+<% else %>
 <div class="supports">
 
   <% if investment.budget.distributed_voting? %>
@@ -60,3 +78,4 @@
 
   <%= render Shared::ParticipationNotAllowedComponent.new(investment, cannot_vote_text: cannot_vote_text) %>
 </div>
+<% end %>

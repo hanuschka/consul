@@ -230,7 +230,9 @@ class ProjektPhaseSetting < ApplicationRecord
         "ProjektPhase::MitmachboxPhase" => {
           "feature.general.answer_survey_online": "",
           "feature.mitmachbox.confirmation_level": "registered",
-          "feature.mitmachbox.ai_open_answers": ""
+          "feature.mitmachbox.ai_open_answers": "",
+          "selectable_setting.general.start_view": "tafel",
+          "selectable_setting.general.scene_backdrop": "marktplatz"
         },
 
         "ProjektPhase::IframePhase" => {

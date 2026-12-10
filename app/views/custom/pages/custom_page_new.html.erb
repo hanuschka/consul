@@ -73,6 +73,7 @@
 <% end %>
 
 <% if @custom_page.landing? %>
+  <% provide :title do %><%= @custom_page.title %><% end %>
   <%= render "pages/landing_page_content" %>
 <% else %>
   <% landing_page = @custom_page&.projekt&.landing_page %>
@@ -135,12 +136,29 @@
       </div>
 
     <% else %>
-      <div class="main-column">
-        <%= render 'custom_page_content' %>
-      </div>
+      <%# A page without a project: terms of use, privacy notice, imprint and the like. %>
+      <%= render Pages::InfoPageComponent.new(@custom_page) do %>
+        <% if @accessibility_report.present? %>
+          <%= render "pages/accessibility_report_form" %>
+        <% end %>
+
+        <% if @accessibility_report_page.present? %>
+          <section aria-labelledby="accessibility-report-link-title">
+            <h2 id="accessibility-report-link-title"><%= t("accessibility_reports.accessibility_link.title") %></h2>
+            <p>
+              <%= t("accessibility_reports.accessibility_link.text_html",
+                    link: link_to(@accessibility_report_page.title, page_path(@accessibility_report_page.slug))) %>
+            </p>
+          </section>
+        <% end %>
+      <% end %>
+
+      <% if @cards.any? %>
+        <%= render "shared/cards", cards: @cards %>
+      <% end %>
     <% end %>
 
-    <% if @custom_page.projekt.present? && (@custom_page.projekt.projekt_phases.active.any? || show_admin_controls_for_projekt?(@custom_page.projekt)) %>
+    <% if @custom_page.projekt.present? && (@custom_page.projekt.active_and_visible_projekt_phases.any? || show_admin_controls_for_projekt?(@custom_page.projekt)) %>
       <div class="js-anchor-navigation-content" id="projekt-particapation">
         <div class="projekt-footer flex-layout" id="projekt-footer">
           <div class="full-width-column">
@@ -148,8 +166,7 @@
             <% if @default_projekt_phase.present? %>
               <div id="footer-content" class="js-projekt-footer-content">
                 <%= render Shared::LoaderSpinnerWrapperComponent.new do %>
-                  <%= render "pages/projekt_footer_new/#{@default_projekt_phase.name}" %>
-                  <%= render "pages/projekt_footer/partials/phase_outro", projekt_phase: @default_projekt_phase %>
+                  <%= render "pages/projekt_footer_new/phase_with_head", projekt_phase: @default_projekt_phase %>
                 <% end %>
               </div>
             <% end %>

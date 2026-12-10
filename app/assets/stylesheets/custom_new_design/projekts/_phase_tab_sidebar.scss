@@ -1,0 +1,20 @@
+// A phase tab whose sidebar shows nothing (App.PhaseTabSidebar): the list takes the whole
+// width. The sidebar stays in the page without width, so fixed parts in it still show.
+body.custom-new-design #footer-content .flex-layout.-sidebar-empty {
+  > .main-column {
+    max-width: none;
+    margin-right: 0;
+  }
+
+  > .sidebar {
+    flex: 0 0 0;
+    width: 0;
+    min-width: 0;
+    max-width: 0;
+    height: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}

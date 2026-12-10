@@ -1,146 +1,107 @@
-<ul id="contentBlockSelectorTabs" class="shared-tabs custom-content-block-templates-selector--tabs js-tabs">
-  <% if newsletter_context? %>
-    <li class="custom-content-block-templates-selector--tab shared-tabs--item is-active">
-      <a class="shared-tabs--link js-tab" href="#contentBlockSelectorTab--emailDefaults" aria-selected="true">
-        <%= t('custom.newsletters.content_block_templates_selector.tabs.email_defaults') %>
-      </a>
+<ul
+  id="contentBlockSelectorTabs"
+  class="custom-content-block-templates-selector--rail js-tabs js-content-block-templates-rail"
+  role="tablist"
+  aria-orientation="vertical"
+  aria-label="<%= selector_text("rail.label") %>"
+>
+  <% if template_tabs.any? %>
+    <li class="custom-content-block-templates-selector--rail-group" aria-hidden="true">
+      <%= selector_text("rail.templates") %>
     </li>
   <% end %>
-  <% templates_by_category.each_with_index do |category_data, index| %>
-    <% category = category_data["category"] %>
-    <% is_first = index == 0 && !newsletter_context? %>
-    <li class="custom-content-block-templates-selector--tab shared-tabs--item <%= 'is-active' if is_first %>">
+  <% tabs.each do |tab| %>
+    <% if tab.id == GLOBAL_BLOCKS_ID %>
+      <li class="custom-content-block-templates-selector--rail-group -saved" aria-hidden="true">
+        <%= selector_text("rail.saved") %>
+      </li>
+    <% end %>
+    <li class="custom-content-block-templates-selector--tab <%= "is-active" if tab.active? %>" role="presentation">
       <a
-        class="shared-tabs--link js-tab"
-        href="#contentBlockSelectorTab--<%= category_id(category) %>"
-        aria-selected="<%= is_first %>"
+        id="<%= tab_link_id(tab.id) %>"
+        class="custom-content-block-templates-selector--tab-link js-tab"
+        href="#<%= panel_id(tab.id) %>"
+        role="tab"
+        aria-controls="<%= panel_id(tab.id) %>"
+        aria-selected="<%= tab.active? %>"
+        tabindex="<%= tab.active? ? 0 : -1 %>"
       >
-        <%= category['name_de'] %>
+        <span class="custom-content-block-templates-selector--tab-name"><%= tab.name %></span>
+        <span class="custom-content-block-templates-selector--tab-count"><%= tab.count %></span>
       </a>
     </li>
   <% end %>
-  <li class="shared-tabs--item custom-content-block-templates-selector--tab">
-    <a class="shared-tabs--link js-tab" href="#contentBlockSelectorTab--globalContentBlocks">
-      <%= t('custom.projekt.content_block_templates_selector.tabs.internal_content_blocks') %>
-    </a>
-  </li>
-  <li class="shared-tabs--item custom-content-block-templates-selector--tab">
-    <a class="shared-tabs--link js-tab" href="#contentBlockSelectorTab--userContentBlocks">
-      <%= t('custom.projekt.content_block_templates_selector.tabs.own_content_blocks') %>
-    </a>
-  </li>
 </ul>
-<div class="shared-tabs-panels">
+<div class="shared-tabs-panels custom-content-block-templates-selector--panels">
   <% if newsletter_context? %>
-    <div id="contentBlockSelectorTab--emailDefaults" class="shared-tabs-panel is-active">
-      <% newsletter_email_template_names.each do |template_name| %>
-        <%= render Projekts::ContentBlockTemplateItemComponent.new(
-          template_name: template_name,
-          template_dir: newsletter_email_template_dir
-        ) %>
-      <% end %>
-    </div>
+    <%= tag.div(**panel_attributes(EMAIL_DEFAULTS_ID)) do %>
+      <div class="custom-content-template--grid">
+        <% newsletter_email_template_names.each do |template_name| %>
+          <%= render Projekts::ContentBlockTemplateItemComponent.new(
+            template_name: template_name,
+            template_dir: newsletter_email_template_dir
+          ) %>
+        <% end %>
+      </div>
+    <% end %>
   <% end %>
-  <% templates_by_category.each_with_index do |category_data, index| %>
-    <% category = category_data["category"] %>
-    <% templates = category_data["templates"] || [] %>
-    <% is_first = index == 0 && !newsletter_context? %>
-    <div
-      id="contentBlockSelectorTab--<%= category_id(category) %>"
-      class="shared-tabs-panel <%= 'is-active' if is_first %>"
-    >
-      <% templates.each do |template| %>
-        <%= render Projekts::DtContentBlockTemplateItemComponent.new(template: template) %>
-      <% end %>
-    </div>
+  <% templates_by_category.each do |category_data| %>
+    <%= tag.div(**panel_attributes(category_id(category_data["category"]))) do %>
+      <div class="custom-content-template--grid">
+        <% (category_data["templates"] || []).each do |template| %>
+          <%= render Projekts::DtContentBlockTemplateItemComponent.new(template: template) %>
+        <% end %>
+      </div>
+    <% end %>
   <% end %>
-  <div id="contentBlockSelectorTab--globalContentBlocks" class="shared-tabs-panel">
-    <p class="saved-content-blocks-explanation"><%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.global_explanation') %></p>
-    <div
-      class="add-new-saved-content-block-section js-show-content-block-templates-section"
-      data-editor-name="new-global-content-block-form"
-      data-saved-content-block-type="global"
-    >
-      <div class="add-new-content-block-section--plus-button-wrapper">
-        <button
-          title="<%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.global_create_title') %>"
-          type="button"
-          class="js-toggle-saved-content-block-form add-new-content-block-template-button"
-        >
-          <i class="fas fa-plus"></i>
-          <%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.global_add_button') %>
-        </button>
+  <% saved_sections.each do |section| %>
+    <%= tag.div(**panel_attributes(section[:id])) do %>
+      <p class="saved-content-blocks-explanation">
+        <%= saved_text("#{section[:type]}_explanation") %>
+      </p>
+      <div
+        class="add-new-saved-content-block-section js-show-content-block-templates-section"
+        data-editor-name="new-<%= section[:type] %>-content-block-form"
+        data-saved-content-block-type="<%= section[:type] %>"
+      >
+        <div class="add-new-content-block-section--plus-button-wrapper">
+          <button
+            type="button"
+            class="content-block-templates-selector--button js-toggle-saved-content-block-form"
+          >
+            <i class="fas fa-plus" aria-hidden="true"></i>
+            <%= saved_text("#{section[:type]}_add_button") %>
+          </button>
+        </div>
+        <div class="js-saved-content-block-form saved-content-block-form">
+          <h3 class="saved-content-block-form--heading">
+            <%= saved_text("#{section[:type]}_form_heading") %>
+          </h3>
+          <p class="saved-content-block-form--hint"><%= saved_text("html_code_hint") %></p>
+          <textarea
+            id="<%= section[:type] %>-content-block-form--textarea"
+            name="content"
+            class="saved-content-block-form--textarea"
+            aria-label="<%= saved_text("html_code_hint") %>"
+          ></textarea>
+        </div>
+        <div class="saved-content-block-form--controlls">
+          <button type="button" class="content-block-templates-selector--button -dark js-create-saved-content-block">
+            <i class="fas fa-save" aria-hidden="true"></i>
+            <%= saved_text("save") %>
+          </button>
+          <button type="button" class="content-block-templates-selector--button js-cancel-create-saved-content-block">
+            <%= saved_text("cancel") %>
+          </button>
+        </div>
       </div>
-      <div class="js-saved-content-block-form saved-content-block-form">
-        <h3><%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.global_form_heading') %></h3>
-        <p><i><%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.html_code_hint') %></i></p>
-        <textarea
-          id="global-content-block-form--textarea"
-          name="content"
-          class="saved-content-block-form--textarea"
-        ></textarea>
-      </div>
-      <div class="saved-content-block-form--controlls d-flex u-gap-10">
-        <button type="button" class="studio-edit-button -green js-create-saved-content-block">
-          <i class="fas fa-save"></i>
-          <%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.save') %>
-        </button>
-        <button type="button" class="studio-edit-button js-cancel-create-saved-content-block">
-          <i class="fas fa-xmark"></i>
-          <%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.cancel') %>
-        </button>
-      </div>
-    </div>
 
-    <div class="saved-content-blocks-list js-saved-content-blocks-list">
-      <% global_content_blocks.each do |saved_content_block| %>
-        <%= render SavedContentBlocks::ItemComponent.new(saved_content_block: saved_content_block) %>
-      <% end %>
-    </div>
-  </div>
-
-  <div id="contentBlockSelectorTab--userContentBlocks" class="shared-tabs-panel">
-    <p class="saved-content-blocks-explanation"><%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.user_explanation') %></p>
-    <div
-      class="add-new-saved-content-block-section js-show-content-block-templates-section"
-      data-editor-name="new-user-content-block-form"
-      data-saved-content-block-type="user"
-    >
-      <div class="add-new-content-block-section--plus-button-wrapper">
-        <button
-          title="<%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.user_create_title') %>"
-          type="button"
-          class="js-toggle-saved-content-block-form add-new-content-block-template-button"
-        >
-          <i class="fas fa-plus"></i>
-          <%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.user_add_button') %>
-        </button>
+      <div class="saved-content-blocks-list custom-content-template--grid js-saved-content-blocks-list">
+        <% section[:blocks].each do |saved_content_block| %>
+          <%= render SavedContentBlocks::ItemComponent.new(saved_content_block: saved_content_block) %>
+        <% end %>
       </div>
-      <div class="js-saved-content-block-form saved-content-block-form">
-        <h3><%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.user_form_heading') %></h3>
-        <p><i><%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.html_code_hint') %></i></p>
-        <textarea
-          id="user-content-block-form--textarea"
-          name="content"
-          class="saved-content-block-form--textarea"
-        ></textarea>
-      </div>
-      <div class="saved-content-block-form--controlls d-flex u-gap-10">
-        <button type="button" class="studio-edit-button -green js-create-saved-content-block">
-          <i class="fas fa-save"></i>
-          <%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.save') %>
-        </button>
-        <button type="button" class="studio-edit-button js-cancel-create-saved-content-block">
-          <i class="fas fa-xmark"></i>
-          <%= t('custom.projekt.content_block_templates_selector.saved_content_blocks.cancel') %>
-        </button>
-      </div>
-    </div>
-
-    <div class="saved-content-blocks-list js-saved-content-blocks-list">
-      <% user_content_blocks.each do |saved_content_block| %>
-        <%= render SavedContentBlocks::ItemComponent.new(saved_content_block: saved_content_block) %>
-      <% end %>
-    </div>
-  </div>
+      <p class="saved-content-blocks-empty"><%= saved_text("empty") %></p>
+    <% end %>
+  <% end %>
 </div>

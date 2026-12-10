@@ -983,6 +983,7 @@
       })
         .then(function(data) {
           popup.setHTML(App.MapPopup.generatePopupContent(data, resourceType));
+          App.MapPopupCard.decorateMapboxPopup(popup, App.MapPopup.cardPopupClass(data));
         })
         .fail(function() {
           popup.setHTML('<div class="map-popup-status-message error">Failed to load data</div>');
@@ -1032,6 +1033,7 @@
             })
               .then(function(data) {
                 popup.setHTML(App.MapPopup.generatePopupContent(data, shapeData.resource_type));
+                App.MapPopupCard.decorateMapboxPopup(popup, App.MapPopup.cardPopupClass(data));
               })
               .fail(function() {
                 popup.setHTML('<div class="map-popup-status-message">Shape information</div>');

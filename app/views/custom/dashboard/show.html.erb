@@ -1,38 +1,68 @@
 <% if Setting.new_design_enabled? %>
-  <main>
+  <%# The start page of the dashboard an author has for an entry: the numbers and the chart
+      of the support, beside them the ways on as rows (the cards of a detail page). On a
+      phone the rows follow the chart. %>
+  <% phase = @proposal.projekt_phase %>
+  <% notifications_count = @proposal.notifications.not_moderated.count %>
+  <% notifications_area = notifications_count.positive? ||
+       projekt_phase_feature?(phase, "resource.enable_proposal_notifications_tab") %>
+
+  <main class="dt-detail proposal-dashboard">
+    <%# The head stands above both columns: the row of the entry and the first card of the
+        side column start at the same height. %>
+    <%= render Proposals::DashboardHeadComponent.new(
+          proposal: @proposal, title: t("custom.proposals.dashboard.show.title"), back: :entry, entry: false
+        ) do %>
+      <p><%= t("custom.proposals.dashboard.show.description") %></p>
+    <% end %>
+
     <div class="flex-layout">
       <div class="main-column">
-        <%= back_link_to(@proposal) %>
+        <%= render Proposals::DashboardEntryComponent.new(@proposal) %>
 
-        <h1>Dashboard zu Ihrem Vorschlag</h1>
-        <p class="common-page-description">
-        <%= t("custom.proposals.dashboard.show.description") %>
-        </p>
-        <%= render ResourcePage::BannerComponent.new(resource: @proposal, compact: true)  %>
-
-        <%= render Proposals::DashboardProgressChartComponent.new(@proposal) %>
-
-        <div class="proposal-dashboard-page--resources-links d-flex">
-          <%= link_to messages_proposal_dashboard_path(@proposal), class: "proposal-dashboard-page--resource-link new-card" do %>
-            <i class="fa fa-bell proposal-dashboard-page--resource-link-icon"></i>
-            <div class="proposal-dashboard-page--resource-link-title">
-              Benachrichtigungen
-            </div>
-          <% end %>
-          <%= link_to proposal_dashboard_polls_path(@proposal), class: "proposal-dashboard-page--resource-link new-card" do %>
-            <i class="fa fa-vote-yea proposal-dashboard-page--resource-link-icon"></i>
-            <div class="proposal-dashboard-page--resource-link-title">
-              Abstimmungen
-            </div>
-          <% end %>
-          <%= link_to proposal_dashbord_campaign_path, class: "proposal-dashboard-page--resource-link new-card" do %>
-            <i class="fa fa-mail-bulk proposal-dashboard-page--resource-link-icon"></i>
-            <div class="proposal-dashboard-page--resource-link-title">
-              <%= t("custom.proposals.dashboard.show.campaign_link") %>
-            </div>
-          <% end %>
-        </div>
+        <% if @proposal.published? %>
+          <%= render Proposals::DashboardFiguresComponent.new(@proposal) %>
+          <%= render Proposals::DashboardProgressChartComponent.new(@proposal) %>
+        <% else %>
+          <div class="dt-notice -info">
+            <p><%= t("custom.proposals.dashboard.show.draft_notice") %></p>
+          </div>
+        <% end %>
       </div>
+
+      <aside class="sidebar">
+        <%= render ResourcePage::CardComponent.new(title: t("custom.proposals.dashboard.show.tools")) do |card| %>
+          <% if notifications_area %>
+            <% card.with_row(url: messages_proposal_dashboard_path(@proposal),
+                             text: t("custom.proposals.dashboard.notifications.title"),
+                             icon: "fas fa-bell", count: notifications_count.nonzero?) %>
+          <% end %>
+          <% if can?(:manage_polls, @proposal) %>
+            <% card.with_row(url: proposal_dashboard_polls_path(@proposal),
+                             text: t("custom.proposals.dashboard.polls.title"),
+                             icon: "fas fa-vote-yea", count: Poll.for(@proposal).count.nonzero?) %>
+          <% end %>
+          <% card.with_row(url: proposal_dashbord_campaign_path(@proposal),
+                           text: t("custom.proposals.dashboard.show.campaign_link"),
+                           icon: "fas fa-bullhorn") %>
+        <% end %>
+
+        <%# What the author may do with the entry, as on the page of the entry. %>
+        <%= render ResourcePage::CardComponent.new(title: t("custom.shared.detail.own_entry")) do |card| %>
+          <% if current_editable?(@proposal) %>
+            <% card.with_row(url: edit_proposal_path(@proposal), text: t("custom.shared.detail.edit"),
+                             icon: "fas fa-pen") %>
+          <% end %>
+          <% if can?(:publish, @proposal) %>
+            <% card.with_row(url: publish_proposal_path(@proposal), text: t("dashboard.index.publish"),
+                             icon: "fas fa-paper-plane", method: :patch) %>
+          <% end %>
+          <% if !@proposal.retired? && can?(:retire, @proposal) %>
+            <% card.with_row(url: retire_form_proposal_path(@proposal), text: t("custom.shared.detail.retire"),
+                             icon: "fas fa-undo-alt", danger: true, target: "_blank") %>
+          <% end %>
+        <% end %>
+      </aside>
     </div>
   </main>
 

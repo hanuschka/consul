@@ -108,6 +108,6 @@ class Users::LatestActivityComponent < ApplicationComponent
     end
 
     def title
-      @title || t("custom.welcome.latest_activity.title")
+      @title.presence || t("custom.welcome.latest_activity.title")
     end
 end

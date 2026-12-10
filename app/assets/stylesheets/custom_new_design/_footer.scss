@@ -1,275 +1,302 @@
-// Footer-Redesign (CON-2821) — citizen-facing footer with 4-column layout,
-// modern spacing, and an admin-only empty-hint pattern for the two
-// `footer_block_*` content blocks. Mirrors the sidebar-card empty-hint
-// approach (see `components/shared/sidebar_card.scss`).
-//
-// Stays inside `.custom-new-design { ... }` so Foundation resets don't win
-// on specificity (Spec-Falle, siehe Memory `custom_new_design_specificity`).
-.custom-new-design {
-  .footer {
-    margin-top: 50px;
-    width: 100%;
-    max-width: 100%;
-    // Dezent gray background + top-corner radius (matching .homepage-image-header)
-    // replace the previous 1px top border as the visual separator from the page
-    // content above. No border-top here — it would clip awkwardly against the
-    // rounded top corners.
-    background: #dfdfdf;
-    border-radius: 20px 20px 0 0;
-    box-shadow: 0 -4px 16px -4px rgba(0, 0, 0, 0.08);
+// Footer (CON-2821, CON-3574): a light surface with the columns of the platform (two content
+// blocks, contact column) and a dark closing strip with the legal links, the year and the
+// note on CONSUL. The surface above the strip stays light, because the content blocks of the
+// platforms are written for a light ground.
 
-    @media (max-width: $big-tablet-viewport-start) {
-      padding: 0 20px;
+$footer-ink: var(--dt-ink, #1b1f24);
+$footer-muted: var(--dt-muted, #5b6470);
+$footer-line: var(--dt-line, #dde1e6);
+$footer-line-strong: var(--dt-line-strong, #8a94a0);
+$footer-soft: var(--dt-soft, #f5f6f8);
+$footer-strip: #1b1f24;
+$footer-strip-text: #fff;
+$footer-strip-quiet: #c9ced6;
+
+// The strip reaches from edge to edge on every screen, so the footer has no width of its own.
+body.custom-new-design div.footer {
+  width: 100%;
+  max-width: none;
+  margin-top: 56px;
+  padding: 0;
+  background: #fff;
+  border-top: 1px solid $footer-line;
+  border-radius: 0;
+  box-shadow: none;
+  color: $footer-ink;
+
+  // Without a column the strip closes the page on its own.
+  &:not(:has(.footer-main)) {
+    border-top: 0;
+  }
+
+  @media (max-width: $small-tablet-viewport-start) {
+    margin-top: 40px;
+  }
+}
+
+// The user view of the studio shows the page as a citizen sees it: while both content blocks
+// are empty and there is no contact column, the light surface is gone there too, not only its
+// hints (Tobias, 05.12.2026). A block filled in the studio counts at once.
+body.custom-new-design.-preview-mode div.footer:not(:has(.footer-content-block:not(.is-content-empty), .footer-contact)) {
+  border-top: 0;
+
+  .footer-main {
+    display: none;
+  }
+}
+
+// Narrower than the page width the rows keep a distance to the edge of the screen.
+body.custom-new-design .footer .footer-main,
+body.custom-new-design .footer .subfooter-inner {
+  @media (max-width: $big-tablet-viewport-start) {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
+// ---------- Columns: as many as are filled, each of the same width ----------
+body.custom-new-design .footer .footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  padding-top: 44px;
+  padding-bottom: 44px;
+
+  @media (max-width: $small-tablet-viewport-start) {
+    gap: 28px;
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .footer-column {
+    flex: 1 1 220px;
+    min-width: 0;
+    margin-bottom: 0;
+    padding-right: 0;
+    font-size: 15px;
+    line-height: 1.55;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      flex: 1 1 100%;
     }
 
-    // Flex layout so the *actually rendered* columns fill the available width
-    // evenly — regardless of whether 2, 3 or 4 columns end up rendering. Avoids
-    // the right-side gap when admin-only blocks are hidden or contact column is
-    // skipped. Foundation grid classes were removed from the markup on purpose;
-    // gap + flex-basis handle spacing/wrapping instead.
-    .footer-main {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 32px;
-      padding: 48px 0 24px;
-
-      @media (max-width: $small-tablet-viewport-start) {
-        gap: 24px;
-        padding: 32px 0 16px;
-      }
-
-      .footer-column {
-        flex: 1 1 220px;
-        padding-right: 0;
-        margin-bottom: 0;
-
-        @media (max-width: $small-tablet-viewport-start) {
-          flex: 1 1 100%;
-        }
-      }
-    }
-
-    .footer-heading {
-      font-size: 22px;
-      font-weight: 600;
-      line-height: 1.25;
-      margin: 0 0 12px;
-      color: inherit;
-    }
-
-    .footer-description {
-      font-size: 14px;
-      line-height: 1.55;
-      margin: 0;
-
-      a {
-        text-decoration: underline;
-        transition: color 150ms ease;
-
-        &:hover,
-        &:focus {
-          color: var(--brand-color);
-        }
-      }
-    }
-
-    // ---- Contact / social column -------------------------------------------
-    .footer-contact {
-      .footer-social-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 0 0 16px;
-        padding: 0;
-        list-style: none;
-
-        li {
-          margin: 0;
-        }
-
-        a {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          min-width: 44px;
-          min-height: 44px;
-          padding: 8px;
-          border-radius: 50%;
-          color: inherit;
-          transition: color 150ms ease, background-color 150ms ease;
-
-          &:hover,
-          &:focus {
-            color: var(--brand-color);
-            background-color: rgba(0, 0, 0, 0.04);
-          }
-
-          [class^="icon-"] {
-            font-size: 20px;
-            line-height: 1;
-          }
-        }
-      }
-
-      .footer-contact-block {
-        font-size: 14px;
-        line-height: 1.55;
-
-        a {
-          text-decoration: underline;
-          transition: color 150ms ease;
-
-          &:hover,
-          &:focus {
-            color: var(--brand-color);
-          }
-        }
-      }
-
-      @media (max-width: $small-tablet-viewport-start) {
-        .footer-social-list {
-          justify-content: center;
-        }
-
-        .footer-heading,
-        .footer-contact-block {
-          text-align: center;
-        }
-      }
-    }
-
-    // ---- Subfooter ---------------------------------------------------------
-    // Copyright + legal links share one centered, wrapping row instead of
-    // pinning to the far left / far right with a big gap in between.
-    // We keep the Foundation `.row` class on the wrapper for max-width and the
-    // outer margins, and force its display + Foundation column widths here.
-    .subfooter {
-      padding: 16px 0 24px;
-      border-top: 1px solid rgba(0, 0, 0, 0.06);
-      font-size: 13px;
-
-      @media(max-width: $small-tablet-viewport-start) {
-        flex-direction: column;
-      }
-
-      &.row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 8px 16px;
-      }
-
-      .subfooter-copyright,
-      .subfooter-legal {
-        width: auto;
-        // Allow these columns to shrink (flex-shrink 1 + min-width 0) and cap
-        // their width to the row, so the legal-links list can actually wrap
-        // instead of forcing one max-content line that overflows on mobile
-        // (flexbox min-width:auto trap).
-        max-width: 100%;
-        flex: 0 1 auto;
-        min-width: 0;
-        padding: 0;
-        margin: 0;
-        display: flex;
-        align-items: center;
-      }
-
-      .subfooter-copyright {
-        p {
-          margin: 0;
-          line-height: 1.5;
-        }
-      }
-
-      .subfooter-legal-list {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 4px 0;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-
-        @media(max-width: $small-tablet-viewport-start) {
-          flex-direction: column;
-        }
-
-        li {
-          margin: 0;
-          padding: 0;
-          display: inline-flex;
-          align-items: center;
-        }
-
-        // Neutral dot separator between legal links — replaces hardcoded `|`
-        // pipes that used to live in the markup.
-        li + li::before {
-          content: "·";
-          margin: 0 8px;
-          color: rgba(0, 0, 0, 0.3);
-        }
-
-        a {
-          transition: color 150ms ease;
-
-          &:hover,
-          &:focus {
-            color: var(--brand-color);
-          }
-        }
-      }
-
-      // Also draw a dot between the copyright block and the legal list so the
-      // centered row reads as one continuous line.
-      .subfooter-copyright + .subfooter-legal::before {
-        content: "·";
-        margin-right: 16px;
-        color: rgba(0, 0, 0, 0.3);
-
-        @media (max-width: $small-tablet-viewport-start) {
-          display: none;
-        }
-      }
-    }
-
-    // ---- Admin-only empty hint for footer content blocks -------------------
-    // Dezent: inline italic note (no box, no background) so the hint doesn't
-    // outshine the actual brand content. Marker class is toggled live by
-    // `App.ContentBlockEditor.EmptyHintToggle` based on
-    // `.custom-content-block-body` content (see EmptyHintToggle.js).
-    .footer-content-block--admin-empty-hint {
-      display: none;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding: 8px 0;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      color: rgba(0, 0, 0, 0.45);
-      font-size: 12.5px;
-      font-style: italic;
-      line-height: 1.4;
-    }
-
-    .footer-content-block.is-content-empty .footer-content-block--admin-empty-hint {
-      display: flex;
-    }
-
-    .footer-content-block--admin-empty-hint-icon {
-      flex-shrink: 0;
-      margin-top: 2px;
-      font-size: 12px;
-      color: rgba(0, 0, 0, 0.4);
+    // The distance between the columns comes from the row alone, not from the last
+    // paragraph of a column as well.
+    .custom-content-block-body,
+    .custom-content-block-body > :last-child,
+    > :last-child {
+      margin-bottom: 0;
     }
   }
 
+  a:not(.button) {
+    color: $footer-ink;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--dt-brand-text, var(--brand-color, #004a83));
+    }
+
+    // The colour of the focus ring comes from the site-wide accessibility styles.
+    &:focus-visible {
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+}
+
+body.custom-new-design .footer .footer-heading {
+  margin: 0 0 10px;
+  color: $footer-ink;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+// ---------- Contact: social networks as round buttons ----------
+body.custom-new-design .footer .footer-social-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+
+  a:not(.button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid $footer-line-strong;
+    border-radius: 50%;
+    color: $footer-ink;
+    text-decoration: none;
+
+    &:hover {
+      background: $footer-soft;
+      color: $footer-ink;
+    }
+
+    &:focus-visible {
+      border-radius: 50%;
+    }
+
+    [class^="icon-"] {
+      font-size: 20px;
+      line-height: 1;
+    }
+  }
+}
+
+body.custom-new-design .footer .footer-contact-block {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+// ---------- Closing strip: legal links, below the year and the note on CONSUL ----------
+body.custom-new-design .footer .subfooter {
+  margin: 0;
+  padding: 16px 0 20px;
+  background: $footer-strip;
+  border-top: 0;
+  color: $footer-strip-quiet;
+  font-size: 14px;
+
+  @media (max-width: $small-tablet-viewport-start) {
+    padding: 10px 0 20px;
+  }
+
+  // The site-wide focus ring is blue, which is too dark on the strip (2.7:1). Here it is white.
+  a:focus-visible {
+    outline-color: $footer-strip-text !important;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+body.custom-new-design .footer .subfooter-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  @media (max-width: $small-tablet-viewport-start) {
+    gap: 10px;
+  }
+}
+
+body.custom-new-design .footer .subfooter-legal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: $footer-strip-text;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      color: $footer-strip-text;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  // A phone shows two columns, every row high enough for a finger.
+  @media (max-width: $small-tablet-viewport-start) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+
+    a {
+      min-height: 44px;
+      padding: 6px 0;
+      line-height: 1.3;
+    }
+  }
+}
+
+body.custom-new-design .footer .subfooter-credit {
+  margin: 0;
+  color: $footer-strip-quiet;
+  font-size: 13px;
+  line-height: 1.5;
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover,
+    &:focus {
+      color: $footer-strip-text;
+    }
+  }
+}
+
+body.custom-new-design .footer .subfooter-description {
+  &::before {
+    content: "\00b7";
+    margin: 0 4px;
+  }
+
+  @media (max-width: $small-tablet-viewport-start) {
+    display: block;
+    margin-top: 4px;
+
+    &::before {
+      content: none;
+    }
+  }
+}
+
+// ---------- Admin-only empty hint for the two content blocks ----------
+// The marker class is toggled live by `App.ContentBlockEditor.EmptyHintToggle`, depending
+// on the content of `.custom-content-block-body`.
+body.custom-new-design .footer .footer-content-block--admin-empty-hint {
+  display: none;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 0;
+  color: $footer-muted;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+body.custom-new-design .footer .footer-content-block.is-content-empty .footer-content-block--admin-empty-hint {
+  display: flex;
+}
+
+body.custom-new-design .footer .footer-content-block--admin-empty-hint-icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: $footer-muted;
+  font-size: 12px;
+}
+
+.custom-new-design {
   .footer::before {
-    left: 0;
     right: 0;
+    left: 0;
   }
 
   footer .logo a {

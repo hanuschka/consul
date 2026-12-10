@@ -79,11 +79,13 @@
 
     <%= link_to "#",
       class: 'ssb-icon ssb-copy-link js-copy-data-url',
-      data: { url: local_assigns[:url], site: "kopieren" },
+      data: { url: local_assigns[:url], site: "kopieren",
+              copied_text: t('custom.accessibility.share-links.link-copied') },
       role: "button",
       title: t('custom.accessibility.share-links.copy-link'),
       aria: { label: t('custom.accessibility.share-links.copy-link') } do %>
       <span class="show-for-sr"><%= t('custom.accessibility.share-links.copy-link') %></span>
     <% end %>
+    <span class="show-for-sr js-copy-data-url-status" role="status"></span>
   </div>
 </div>

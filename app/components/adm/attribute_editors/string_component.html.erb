@@ -7,24 +7,25 @@
 
   <% input_options = {
         label: false,
-        placeholder: label,
         class: class_names("kern-form-input__input", "kern-form-input__input--error": invalid?),
+        maxlength: max_length,
         disabled: disabled?,
         data: {"components-adm-attribute-editor-target": "input" },
-        aria: input_aria_attributes
+        **input_aria_attributes
       } %>
 
-  <%= form.text_field @attribute, **input_options %>
+  <div class="attribute-form__field">
+    <%= form.text_field @attribute, **input_options %>
+    <% if max_length %>
+      <p class="attribute-form__hint" id="<%= max_length_hint_id %>"><%= t("adm.components.attribute_editors.max_length", count: max_length) %></p>
+    <% end %>
+  </div>
 
-  <%= kern_button(icon: "save", autofocus: request.format.turbo_stream?, type: "submit", disabled: disabled?) %>
+  <%= kern_button(icon: "save", text: t("shared.submit"), autofocus: request.format.turbo_stream?, type: "submit", disabled: disabled?) %>
 <% end %>
 
 <% if invalid? %>
   <p class="kern-error mt-2" id="<%= error_id %>" role="alert"><%= error_message %></p>
 <% end %>
 
-<% if flash[:success].present? %>
-  <div class="input-success-message mt-2" data-controller="auto-remove">
-    <%= flash[:success] %>
-  </div>
-<% end %>
+<%= success_message %>

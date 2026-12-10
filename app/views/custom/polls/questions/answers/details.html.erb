@@ -1,0 +1,65 @@
+<%# What the window "Details" of an answer on the results page shows (round 14,
+    App.PollResults loads it): how the people who chose the answer answered the other
+    questions, and who they are, each only where the poll releases it. What has no data
+    is left out, so the window never opens empty-handed without saying so. %>
+<% cross = Polls::AnswerCrossFigures.new(@question_answer) %>
+<% questions = @show_results ? cross.questions : [] %>
+<% sections = if @show_stats
+                Polls::StatsOverviewComponent.new(stats: Poll::Question::Answer::Stats.new(@question_answer)).sections
+              else
+                []
+              end %>
+<% tabs = questions.any? && sections.any? %>
+
+<% if tabs %>
+  <div class="dt-result-tabs" role="tablist" aria-label="<%= t("custom.polls.detail.figures.view.tabs") %>">
+    <button type="button" class="dt-result-tab js-result-tab" role="tab" id="result-tab-answers"
+            aria-controls="result-panel-answers" aria-selected="true">
+      <%= t("custom.polls.detail.figures.view.answers") %>
+    </button>
+    <button type="button" class="dt-result-tab js-result-tab" role="tab" id="result-tab-people"
+            aria-controls="result-panel-people" aria-selected="false" tabindex="-1">
+      <%= t("custom.polls.detail.figures.view.people") %>
+    </button>
+  </div>
+<% end %>
+
+<% if questions.empty? && sections.empty? %>
+  <p class="dt-result-view--note"><%= t("custom.polls.detail.figures.view.none") %></p>
+<% end %>
+
+<% if questions.any? %>
+  <div class="dt-result-panel" id="result-panel-answers"
+       <% if tabs %>role="tabpanel" aria-labelledby="result-tab-answers" tabindex="0"<% end %>>
+    <% unless tabs %>
+      <h3 class="dt-result-panel--title"><%= t("custom.polls.detail.figures.view.answers") %></h3>
+    <% end %>
+    <p class="dt-result-view--note"><%= t("custom.polls.results.scoped_popup_callout") %></p>
+
+    <% questions.each do |question| %>
+      <%= render Polls::ResultQuestionComponent.new(
+            question: question,
+            respondents: cross.respondents,
+            poll_id: @poll.id,
+            level: :plain,
+            heading: 3
+          ) %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if sections.any? %>
+  <div class="dt-result-panel" id="result-panel-people"
+       <% if tabs %>role="tabpanel" aria-labelledby="result-tab-people" tabindex="0" hidden<% end %>>
+    <% unless tabs %>
+      <h3 class="dt-result-panel--title"><%= t("custom.polls.detail.figures.view.people") %></h3>
+    <% end %>
+
+    <% sections.each do |section| %>
+      <div class="dt-result-sub">
+        <h3 class="dt-result-sub--title"><%= section.title %></h3>
+        <%= render Polls::ResultRowsComponent.new(rows: section.rows) %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

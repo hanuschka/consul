@@ -234,6 +234,11 @@ en:
           edit: Edit
           delete: Delete
           delete_confirm: Really delete this question?
+        mitmachbox_scene:
+          unreadable: The photo could not be read. Please choose an image in JPEG, PNG or WebP format.
+          too_small: The photo is too small. It must be at least 800 pixels wide.
+          image_type: must be an image in JPEG, PNG or WebP format
+          image_size: "must be %{megabytes} MB at most"
         mitmachbox_test_run:
           title: Test run
           hint: Click through the survey the way a respondent at the Mitmachbox would. Your answers are not saved.

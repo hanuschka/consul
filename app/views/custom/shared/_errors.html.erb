@@ -1,29 +1,30 @@
 <% if resource.errors.any? %>
-  <div id="error_explanation" data-alert class="callout alert" data-closable>
-    <button class="close-button" aria-label="<%= t("application.close") %>" type="button" data-close>
-      <span aria-hidden="true">&times;</span>
-    </button>
+  <%# The summary above a form: how many entries to check and which. App.ErrorSummary
+      moves the focus here and turns an entry into a link when its field stands on the
+      page. The classes of the old box stay for pages outside the new design. %>
+  <div id="error_explanation" class="callout alert dt-notice -error js-error-summary" role="alert" tabindex="-1">
+    <p class="dt-notice--title">
+      <strong><%= t("custom.notices.errors_title", count: resource.errors.count) %></strong>
+    </p>
 
-    <strong role="alert" aria-live="assertive">
-      <% errors_count = resource.errors.count %>
+    <% if local_assigns[:message].present? %>
+      <p><%= message %></p>
+    <% end %>
 
-      <%= pluralize errors_count, t("form.error"), t("form.errors") %>
-
-      <% if local_assigns[:message].present? %>
-        <%= message %>
-      <% else %>
-        <%= sanitize(t("form.not_saved")) %>
-      <% end %>
-
-      <ul>
-        <% resource.errors.each do |error| %>
+    <ul class="dt-notice--list">
+      <% resource.errors.each do |error| %>
+        <%# An entry of a translated field names the field itself, not "translations". %>
+        <% attribute = error.attribute.to_s.delete_prefix("translations.") %>
+        <li data-error-field="<%= "#{resource.model_name.param_key}_#{attribute}" %>" data-error-attribute="<%= attribute %>">
           <% if error.attribute.in? %i[projekt_labels sentiment_id] %>
-            <li><%= error.message %></li>
+            <%= error.message %>
+          <% elsif attribute != error.attribute.to_s %>
+            <%= resource.class.translation_class.human_attribute_name(attribute) %> <%= error.message %>
           <% else %>
-            <li><%= error.full_message %></li>
+            <%= error.full_message %>
           <% end %>
-        <% end %>
-      </ul>
-    </strong>
+        </li>
+      <% end %>
+    </ul>
   </div>
 <% end %>

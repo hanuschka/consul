@@ -1,5 +1,12 @@
 class Adm::AttributeEditorComponent < ApplicationComponent
   SETTING_TYPES = [Setting, ProjektSetting, ProjektPhaseSetting].freeze
+  # Controls operated with one click sit right of the explanation; anything
+  # typed or uploaded gets the room below it.
+  BESIDE_KINDS = %i[boolean select color].freeze
+  # Uploads keep the width of the explanation; typed fields run across the
+  # whole row so their save button lines up with the controls on the right.
+  NARROW_BELOW_KINDS = %i[image video].freeze
+  SUCCESS_MESSAGE_DELAY = 5000
 
   def initialize(record, attribute, kind, **options)
     @record = record
@@ -122,6 +129,35 @@ class Adm::AttributeEditorComponent < ApplicationComponent
     @options[:hide_label] == true
   end
 
+  def beside?
+    BESIDE_KINDS.include?(@kind)
+  end
+
+  def below_column_class
+    NARROW_BELOW_KINDS.include?(@kind) ? "kern-col-12 kern-col-md-7" : "kern-col-12"
+  end
+
+  def max_length
+    @options[:max_length].presence ||
+      (@record.respond_to?(:max_length) && @attribute.to_s == "value" ? @record.max_length : nil)
+  end
+
+  def max_length_hint_id
+    "#{dom_id(@record)}_#{@attribute}_max_length"
+  end
+
+  def success_message
+    message = helpers.flash[:success]
+    return if message.blank?
+
+    tag.div(class: "input-success-message mt-2",
+            role: "status",
+            data: { controller: "auto-remove", auto_remove_delay_value: SUCCESS_MESSAGE_DELAY }) do
+      safe_join([tag.span("check_circle", class: "material-symbols-outlined", aria: { hidden: true }),
+                 message], " ")
+    end
+  end
+
   def field_token(kind)
     Adm::AttributeEditorToken.generate(@record, @attribute, kind)
   end
@@ -153,9 +189,9 @@ class Adm::AttributeEditorComponent < ApplicationComponent
 
     def i18n_key(type)
       if @record.is_a?(::ProjektPhaseSetting)
-        "projekt_phase_setting.#{@record.projekt_phase.name}.#{@record.key}#{'_description' if type == :description}"
+        "projekt_phase_setting.#{@record.projekt_phase.name}.#{@record.key}#{"_description" if type == :description}"
       elsif setting_type?
-        "setting.#{@record.key}#{'_description' if type == :description}"
+        "setting.#{@record.key}#{"_description" if type == :description}"
       elsif @record.is_a?(::SiteCustomization::Image) || @record.is_a?(::SiteCustomization::Video)
         name_key = @attribute.to_s.in?(%w[image video]) ? @record.name : "#{@record.name}_#{@attribute}"
         "adm.attribute_editor.#{record_type_key}.#{name_key}_#{type}"
@@ -176,7 +212,8 @@ class Adm::AttributeEditorComponent < ApplicationComponent
       return unless @record.is_a?(::SiteCustomization::Page)
 
       return "projekt" if @record.projekt.present?
-      return "landing" if @record.landing?
+
+      "landing" if @record.landing?
     end
 
     def image_attachment?

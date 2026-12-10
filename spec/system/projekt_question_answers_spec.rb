@@ -15,7 +15,7 @@ describe "Answering a Kurzumfrage", type: :system do
   end
 
   def choose_option(value)
-    find("label.projekt-question-answer-option", text: value).click
+    find("label.js-projekt-answer-option", text: value).click
   end
 
   it "unlocks the options and asks to retry when the vote fails to send" do
@@ -47,7 +47,8 @@ describe "Answering a Kurzumfrage", type: :system do
     choose_option("Gut")
 
     expect(page).not_to have_css(".show-loader")
-    expect(page).to have_css("label.projekt-question-answer-option.-active", text: "Gut")
+    expect(page).to have_css("label.js-projekt-answer-option.-active", text: "Gut")
+    expect(page).to have_css(".js-projekt-answer-state", text: I18n.t("custom.projekts.projekt_questions.saved"))
     expect(ProjektQuestionAnswer.find_by!(user: user, question: question).question_option).to eq good
   end
 end

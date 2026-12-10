@@ -1,0 +1,26 @@
+<div class="formular-upload-row direct-upload nested-fields -<%= formular_field.kind %>">
+  <%= f.hidden_field :id %>
+  <%= f.hidden_field :cached_attachment %>
+  <%= f.hidden_field :formular_field_key, value: formular_field.key %>
+
+  <% if preview? %>
+    <div class="image-preview"><%= render_image(attachment, :large, false) %></div>
+  <% end %>
+
+  <div class="formular-upload-row--main attachment-actions">
+    <span class="dt-upload-tile" aria-hidden="true"><i class="fas fa-<%= icon %>"></i></span>
+
+    <div class="formular-upload-row--file">
+      <p class="file-name"><%= attachment.attachment_file_name %></p>
+      <div class="action-add attachment-errors"><%= file_field %></div>
+    </div>
+
+    <div class="action-remove"><%= remove_link %></div>
+  </div>
+
+  <div class="progress-bar-placeholder"><div class="loading-bar"></div></div>
+
+  <div class="formular-upload-row--title title">
+    <%= f.text_field :title, class: "formular-input" %>
+  </div>
+</div>

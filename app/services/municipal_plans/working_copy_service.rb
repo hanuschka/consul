@@ -30,7 +30,12 @@ module MunicipalPlans
       return municipal_plan if municipal_plan.working_copy?
       return municipal_plan.working_copy if municipal_plan.working_copy.present?
 
-      MunicipalPlan.transaction { build_copy.tap(&:save!) }
+      MunicipalPlan.transaction do
+        build_copy.tap do |copy|
+          copy.save!
+          copy.copy_image_from(municipal_plan.image)
+        end
+      end
     end
 
     private

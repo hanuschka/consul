@@ -1,0 +1,282 @@
+// A page of the administration without a project: terms of use, privacy notice, accessibility
+// statement, imprint (Pages::InfoPageComponent, decided 06.12.2026, galerie/rechtsseiten).
+// The text in a white card; beside it on a desktop the table of contents that runs along, on
+// a phone the same list to open above the card. How it is printed: print.css (only that
+// stylesheet is loaded for print).
+
+$info-page-two-columns: 1024px;
+$info-page-toc-top: 104px; // below the sticky head of the page
+
+body.custom-new-design .dt-info-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 24px 0 48px;
+  color: $dt-ink;
+
+  @media (min-width: $info-page-two-columns) {
+    &.-with-toc {
+      display: grid;
+      // The card takes the room up to the table of contents, which stands at the right edge
+      // like the side column of a project page.
+      grid-template-columns: minmax(0, 1fr) 300px;
+      align-items: start;
+      gap: 32px;
+
+      .dt-info-page--main { grid-column: 1; grid-row: 1; }
+      .dt-info-page--toc { grid-column: 2; grid-row: 1; }
+    }
+
+    &:not(.-with-toc) .dt-info-page--main { max-width: 940px; }
+  }
+
+  .dt-info-page--main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+
+    .list-empty { margin-top: 0; }
+  }
+
+  .dt-info-page--card {
+    background: #fff;
+    border: 1px solid $dt-card-line;
+    border-radius: $dt-card-radius;
+    box-shadow: $dt-card-shadow;
+    padding: 32px 40px 36px;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      padding: 22px 18px 26px;
+    }
+  }
+
+  .dt-info-page--tools {
+    display: flex;
+    justify-content: flex-end;
+    margin: -12px -16px 8px 0;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      margin: -6px -4px 8px 0;
+    }
+  }
+
+  .button.dt-info-page--print {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    margin: 0;
+    border-radius: 999px;
+    border-color: var(--dt-brand-text);
+    color: var(--dt-brand-text);
+    font-weight: 700;
+    font-size: 15px;
+
+    i { width: auto; }
+  }
+
+  // The text of the administration.
+  .dt-info-page--content {
+    font-size: 17px;
+    line-height: 1.65;
+
+    > :first-child { margin-top: 0; }
+    > :last-child { margin-bottom: 0; }
+
+    p, li { font-size: inherit; line-height: inherit; color: inherit; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px 1.4em; }
+    li { margin-bottom: 6px; }
+
+    h2, h3, h4 {
+      font-weight: 700;
+      color: $dt-ink;
+      line-height: 1.3;
+      scroll-margin-top: $info-page-toc-top + 8px;
+    }
+
+    h2 {
+      font-size: 24px;
+      margin: 36px 0 12px;
+    }
+
+    h3 {
+      font-size: 19px;
+      margin: 26px 0 8px;
+    }
+
+    h4 {
+      font-size: 17px;
+      margin: 20px 0 6px;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid $dt-card-separator;
+      margin: 32px 0;
+      max-width: none;
+
+      + h2, + h3 { margin-top: 0; }
+    }
+
+    @media (max-width: $small-tablet-viewport-start) {
+      font-size: 16px;
+
+      h2 { font-size: 21px; margin-top: 28px; }
+      h3 { font-size: 18px; }
+      hr { margin: 24px 0; }
+    }
+  }
+
+  .dt-info-page--table {
+    overflow-x: auto;
+    margin: 0 0 18px;
+    border: 1px solid $dt-card-line;
+    border-radius: 10px;
+
+    &:focus-visible {
+      outline: 3px solid var(--focus-outline-color);
+      outline-offset: 2px;
+    }
+
+    table {
+      width: 100%;
+      margin: 0;
+      border: 0;
+      border-collapse: collapse;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    thead, tbody, tr { background: none; border: 0; }
+
+    th, td {
+      padding: 10px 14px;
+      border: 0;
+      border-bottom: 1px solid $dt-card-separator;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    tr:last-child > td { border-bottom: 0; }
+
+    th {
+      background: #f4f6f8;
+      font-weight: 700;
+      color: $dt-ink;
+    }
+
+    tbody tr:nth-child(even) { background: none; }
+  }
+
+  // Table of contents. Desktop: a card beside the text that runs along. Phone: a list to open.
+  .dt-info-page--toc {
+    background: #fff;
+    border: 1px solid $dt-card-line;
+    border-radius: $dt-card-radius;
+    box-shadow: $dt-card-shadow;
+  }
+
+  .dt-info-page--toc-title {
+    display: none;
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: $dt-ink;
+  }
+
+  .dt-info-page--toc-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: $dt-card-radius;
+    font-size: 16px;
+    font-weight: 700;
+    color: $dt-ink;
+    text-align: left;
+
+    i {
+      margin-left: auto;
+      font-size: 14px;
+      transition: transform 150ms ease;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--focus-outline-color);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-info-page--toc-count {
+    font-weight: 400;
+    color: $dt-muted;
+
+    &::before { content: "· "; }
+  }
+
+  .dt-info-page--toc-list {
+    list-style: none;
+    margin: 0;
+
+    li { margin: 0; }
+
+    a {
+      display: block;
+      padding: 8px 0 8px 12px;
+      border-left: 2px solid $dt-card-separator;
+      color: $dt-ink;
+      font-size: 15px;
+      line-height: 1.35;
+      text-decoration: none;
+
+      &:hover { color: var(--dt-brand-text); text-decoration: underline; }
+
+      &:focus-visible {
+        outline: 3px solid var(--focus-outline-color);
+        outline-offset: 0;
+      }
+
+      &[aria-current="true"] {
+        border-left-color: var(--dt-brand-text);
+        color: var(--dt-brand-text);
+        font-weight: 700;
+      }
+    }
+  }
+
+  @media (max-width: $info-page-two-columns - 1px) {
+    .dt-info-page--toc:not(.-open) .dt-info-page--toc-list { display: none; }
+
+    .dt-info-page--toc.-open {
+      .dt-info-page--toc-toggle i { transform: rotate(180deg); }
+
+      .dt-info-page--toc-list {
+        padding: 0 16px 8px;
+
+        a {
+          border-left: 0;
+          border-top: 1px solid $dt-card-separator;
+          padding: 12px 0;
+          min-height: 44px;
+        }
+      }
+    }
+  }
+
+  @media (min-width: $info-page-two-columns) {
+    .dt-info-page--toc {
+      position: sticky;
+      top: $info-page-toc-top;
+      max-height: calc(100vh - #{$info-page-toc-top + 24px});
+      overflow-y: auto;
+      padding: 18px 18px 14px;
+    }
+
+    .dt-info-page--toc-toggle { display: none; }
+    .dt-info-page--toc-title { display: block; }
+  }
+}

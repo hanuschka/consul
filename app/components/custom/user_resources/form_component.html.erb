@@ -1,98 +1,111 @@
-<main class="user-resources-form js-user-resources-form <%= base_class_name %><%= ' -embbeded-in-ai-flow' if @embbeded_in_ai_flow %>">
-  <% if !@embbeded_in_ai_flow && projekt_phase_feature?(projekt_phase, "form.voice_assistant") && Ai::Settings.voice_assistant_allowed? %>
+<main class="user-resources-form -sheet js-user-resources-form js-sheet-form <%= base_class_name %><%= ai_flow_class %>"
+      data-sheet-texts="<%= sheet_texts.to_json %>"
+      data-sheet-validate="<%= !compact? %>">
+  <% if voice_assistant_codename %>
     <%= render Dt::VoiceAssistantComponent.new(
-      assistant_codename: "proposal_voice_assistant",
+      assistant_codename: voice_assistant_codename,
       projekt_phase: projekt_phase
     ) %>
   <% end %>
 
-  <%= translatable_form_for(resource, url: @url, html: { class: form_css_class, id: dom_id(resource, :form) }) do |f| %>
+  <%= translatable_form_for(resource, url: @url, html: { class: form_css_class, id: dom_id(resource, :form), novalidate: true }) do |f| %>
     <% if show_back_button? %>
       <%= back_link %>
     <% end %>
 
-    <% sidebar_html = capture do %>
-      <% if show_sidebar? %>
-        <aside class="sidebar">
-        <fieldset class="required-fields">
-          <%= hidden_field_tag :order, params[:order] %>
+    <%# The head of the AI flow, above both columns. %>
+    <%= content %>
 
-          <% if show_documents_input? %>
-            <%= render(Shared::SidebarCardComponent.new(
-              title: t("custom.user_resources.form.documents_card_title"),
-              icon_name: "file")) do %>
-              <div class="documents" id="attach-documents">
-                <%= render "documents/nested_documents", f: f %>
-              </div>
-            <% end %>
-          <% end %>
+    <%# Staff can file a contribution for somebody else. A line until it is opened:
+        most contributions are the sender's own. Rendered once, at the end of the side
+        column; where that column is gone, the script moves the card into the sheet. %>
+    <% on_behalf_of_html = capture do %>
+      <% if show_on_behalf_of? %>
+        <details class="dt-behalf js-sheet-behalf" <%= "open" if on_behalf_of_open? %>>
+          <summary class="dt-behalf-head">
+            <span class="dt-behalf-title">
+              <%= t("custom.user_resources.form.on_behalf_of_card_title") %>
+              <span class="dt-behalf-name js-sheet-behalf-summary" <%= "hidden" if resource.on_behalf_of.blank? %>><%= resource.on_behalf_of %></span>
+            </span>
+            <span class="dt-behalf-chevron" aria-hidden="true"></span>
+          </summary>
 
-          <% if show_external_video_input? %>
-            <%= render(Shared::SidebarCardComponent.new(
-              title: t("custom.user_resources.form.video_card_title"),
-              opened_on_mobile: true,
-              icon_name: "video")) do %>
-              <p>
-              <%= t("custom.user_resources.form.video_card_hint") %>
-              </p>
-              <%= f.text_field :video_url, label: false, placeholder: t("custom.user_resources.form.video_url_placeholder"), class: "light-input" %>
-            <% end %>
-          <% end %>
+          <div class="dt-behalf-body">
+            <span class="dt-behalf-badge">
+              <i class="fas fa-eye-slash" aria-hidden="true"></i>
+              <span><%= t("custom.on_behalf_of_account.badge") %></span>
+            </span>
+            <p class="dt-behalf-intro" id="sheet_behalf_intro"><%= t("custom.on_behalf_of_account.intro") %></p>
 
-          <%= f.invisible_captcha :subtitle %>
+            <%# Plain tags: the form builder drops the aria attributes. %>
+            <div class="dt-behalf-field">
+              <%= label_tag f.field_id(:on_behalf_of), t("custom.on_behalf_of_account.name.label"), class: "dt-label" %>
+              <%= text_field_tag f.field_name(:on_behalf_of), resource.on_behalf_of,
+                    id: f.field_id(:on_behalf_of),
+                    class: "dt-input js-sheet-behalf-name",
+                    autocomplete: "off",
+                    aria: { describedby: "sheet_behalf_intro" } %>
+            </div>
 
-          <% if helpers.allowed_to_post_on_behalf_of?(current_user, resource) %>
-            <%= render(Shared::SidebarCardComponent.new(
-              title: t("custom.user_resources.form.on_behalf_of_card_title"),
-              opened_on_mobile: true,
-              icon_name: "user")) do %>
-              <p>
-              dieses Feld sehen nur Admin. Sie können hier eine Diskussion im Namen von jemandem erstellen.
-              </p>
-              <%= f.text_field :on_behalf_of, label: false, placeholder: "Namen eingeben...", class: "light-input" %>
+            <div class="dt-behalf-field">
+              <%= label_tag f.field_id(:on_behalf_of_company_name), class: "dt-label" do %>
+                <%= t("custom.on_behalf_of_account.company_name.label") %>
+                <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+              <% end %>
+              <%= text_field_tag f.field_name(:on_behalf_of_company_name), resource.on_behalf_of_company_name,
+                    id: f.field_id(:on_behalf_of_company_name),
+                    class: "dt-input",
+                    autocomplete: "off",
+                    placeholder: t("custom.on_behalf_of_account.company_name.placeholder") %>
+            </div>
 
-              <%= f.text_field :on_behalf_of_company_name,
-                    label: t("custom.on_behalf_of_account.company_name.label"),
-                    placeholder: t("custom.on_behalf_of_account.company_name.placeholder"),
-                    class: "light-input" %>
-              <%= f.email_field :on_behalf_of_email,
-                    label: t("custom.on_behalf_of_account.email.label"),
+            <div class="dt-behalf-field">
+              <%= label_tag f.field_id(:on_behalf_of_email), class: "dt-label" do %>
+                <%= t("custom.on_behalf_of_account.email.label") %>
+                <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+              <% end %>
+              <%= email_field_tag f.field_name(:on_behalf_of_email), resource.on_behalf_of_email,
+                    id: f.field_id(:on_behalf_of_email),
+                    class: "dt-input js-sheet-behalf-email#{" dt-invalid" if on_behalf_of_email_error}",
+                    autocomplete: "off",
                     placeholder: t("custom.on_behalf_of_account.email.placeholder"),
-                    class: "light-input" %>
-              <p><%= t("custom.on_behalf_of_account.email.description") %></p>
-            <% end %>
-          <% end %>
-        </fieldset>
-        </aside>
+                    aria: on_behalf_of_email_aria %>
+              <% if on_behalf_of_email_error %>
+                <p class="dt-error-text" id="sheet_behalf_email_error">
+                  <i class="fas fa-exclamation-circle" aria-hidden="true"></i><span><%= on_behalf_of_email_error %></span>
+                </p>
+              <% end %>
+              <p class="dt-help" id="sheet_behalf_email_hint"><%= t("custom.on_behalf_of_account.email.description") %></p>
+            </div>
+          </div>
+        </details>
       <% end %>
     <% end %>
 
     <div class="flex-layout">
       <div class="main-column">
-        <% unless @embbeded_in_ai_flow %>
-          <h1 class="user-resources-form--title">
-            <%= form_title %>
-          </h1>
+        <% if @embbeded_in_ai_flow %>
+          <%= lead %>
+        <% else %>
+          <div class="dt-form-head<%= " dt-form-head-short" unless form_intro? %>">
+            <h1 class="user-resources-form--title">
+              <%= form_title %>
+            </h1>
 
-          <div class="user-resources-form--description js-user-resource-form-description">
-            <%= projekt_phase&.resource_form_intro&.html_safe.presence ||
-              helpers.render_custom_block("user_resource_form_#{resource.class.name.downcase}", default_content: t("custom.user_resources.form.page_description")) %>
+            <% if form_intro? %>
+              <div class="user-resources-form--description js-user-resource-form-description">
+                <%= form_intro %>
+              </div>
+            <% end %>
           </div>
         <% end %>
-
-        <div class="js-user-resource-form-errors">
-          <%= render "shared/errors", resource: resource %>
-        </div>
 
         <% if params[:origin].present? %>
           <%= hidden_field_tag :origin, params[:origin] %>
         <% end %>
-      </div>
-    </div>
 
-    <div class="flex-layout">
-      <div class="main-column">
-        <% if projekt_phase.present? %>
+        <%# A budget proposal finds its phase through its budget. %>
+        <% if projekt_phase.present? && resource.has_attribute?(:projekt_phase_id) %>
           <%= f.hidden_field :projekt_phase_id, value: projekt_phase.id %>
         <% end %>
 
@@ -105,125 +118,532 @@
           <div class="js-suggest" data-locale="<%= translations_form.locale %>"></div>
 
           <div class="user-resources-form--banner-editor <%= banner_class_name %>">
-              <div class="user-resources-form--title-wrapper">
-                <%= translations_form.text_area :title,
-                  maxlength: title_max_length,
-                  data: suggest_data(resource),
-                  label: false,
-                  class: "user-resources-form--banner-editor-title js-user-resource-form-title",
-                  placeholder: title_placeholder,
-                  autocomplete: "off" %>
+            <div class="user-resources-form--title-wrapper js-sheet-field" id="sheet_field_title" data-sheet-field="title">
+              <div class="dt-label-row">
+                <%= label_tag translations_form.field_id(:title), t("custom.user_resources.sheet.title_label"), class: "dt-label" %>
+                <span class="dt-counter js-sheet-title-counter" aria-hidden="true">
+                  <%= translations_form.object.title.to_s.length %> / <%= title_max_length %>
+                </span>
               </div>
 
-              <% if show_image_input? %>
-                <div class="banner-editor-image-attachment">
-                  <% f.object.build_image if f.object.image.nil? %>
-                  <%= f.fields_for :image do |image_builder| %>
-                    <%= render UserResources::ImageUploadComponent.new(image_builder, imageable: f.object) %>
-                  <div class="image-upload-meta-row">
-                    <%= render Images::AiGeneratedFieldComponent.new(image_builder) %>
-                    <%= image_builder.text_field :credits, label: false, placeholder: t("custom.user_resources.image_upload.credits_field_placeholder"), class: "light-input image-upload-credits-input" %>
+              <%= text_area_tag translations_form.field_name(:title), translations_form.object.title,
+                id: translations_form.field_id(:title),
+                rows: 1,
+                maxlength: title_max_length,
+                data: title_suggest_data,
+                class: "user-resources-form--banner-editor-title js-user-resource-form-title js-sheet-title#{" dt-invalid" if field_errors[:title]}",
+                placeholder: title_placeholder,
+                autocomplete: "off",
+                aria: field_aria(:title, required: true) %>
+              <%= error_line(:title) %>
+            </div>
+
+            <% if show_image_input? %>
+              <div class="banner-editor-image-attachment js-sheet-field js-sheet-image<%= " dt-has-image" if image_chosen? %>"
+                   data-sheet-field="image">
+                <span class="dt-label" id="sheet_image_label">
+                  <%= t("custom.user_resources.sheet.image_label") %>
+                  <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+                </span>
+
+                <% f.object.build_image if f.object.image.nil? %>
+                <%= f.fields_for :image do |image_builder| %>
+                  <%= render UserResources::ImageUploadComponent.new(image_builder, imageable: f.object, layout: :sheet) %>
+
+                  <div class="dt-image-card js-sheet-image-card">
+                    <div class="dt-image-frame">
+                      <%= image_tag chosen_image_url || "",
+                        class: "dt-image-large js-sheet-image-large",
+                        alt: t("custom.user_resources.sheet.image_alt") %>
+                      <strong class="dt-image-name js-sheet-image-name"><%= chosen_image_name %></strong>
+                    </div>
+
+                    <div class="dt-image-side">
+                      <div class="image-upload-meta-row">
+                        <%= label_tag image_builder.field_id(:credits), class: "dt-label dt-image-credits-label" do %>
+                          <%= t("custom.user_resources.sheet.image_credits_label") %>
+                          <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+                        <% end %>
+                        <%= render Images::AiGeneratedFieldComponent.new(
+                          image_builder,
+                          switch_label: t("custom.user_resources.sheet.image_ai_label")
+                        ) %>
+                        <%= image_builder.text_field :credits,
+                          label: false,
+                          placeholder: t("custom.user_resources.sheet.image_credits_placeholder"),
+                          class: "light-input image-upload-credits-input" %>
+                      </div>
+
+                      <div class="dt-image-actions-row">
+                        <span class="dt-image-actions">
+                          <button type="button" class="dt-image-replace js-sheet-image-replace">
+                            <%= t("custom.user_resources.sheet.image_replace") %>
+                          </button>
+                          <button type="button" class="dt-image-remove js-sheet-image-remove">
+                            <i class="fas fa-trash" aria-hidden="true"></i>
+                            <%= t("custom.user_resources.sheet.image_remove") %>
+                          </button>
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <% end %>
-                </div>
-              <% end %>
+                <% end %>
+                <%= error_line(:image) %>
+              </div>
+            <% end %>
 
-              <% if show_cover_video_input? %>
-                <div class="banner-editor-cover-video-attachment">
-                  <% f.object.build_cover_video if f.object.cover_video.nil? %>
-                  <%= f.fields_for :cover_video, include_id: false do |cover_video_builder| %>
-                    <%= render CoverVideos::DirectUploadComponent.new(cover_video_builder, cover_videoable: f.object) %>
-                  <% end %>
-                </div>
-              <% end %>
+            <% if show_cover_video_input? %>
+              <div class="banner-editor-cover-video-attachment">
+                <% f.object.build_cover_video if f.object.cover_video.nil? %>
+                <%= f.fields_for :cover_video, include_id: false do |cover_video_builder| %>
+                  <%= render CoverVideos::DirectUploadComponent.new(cover_video_builder, cover_videoable: f.object) %>
+                <% end %>
+              </div>
+            <% end %>
           </div>
-          <%= translations_form.text_area :description,
-            value: AdminWYSIWYGSanitizer.new.sanitize(resource.description),
-            label: false,
-            placeholder: description_placeholder,
-            class: "html-area #{helpers.ck_editor_class(current_user)} js-user-resource-form-description" %>
+
+          <div class="js-sheet-field<%= " dt-editor-short" if short_editor? %>" id="sheet_field_description" data-sheet-field="description">
+            <div class="dt-label-row">
+              <%= label_tag translations_form.field_id(:description), class: "dt-label" do %>
+                <%= t("custom.user_resources.sheet.description_label") %>
+                <% unless description_required? %>
+                  <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+                <% end %>
+              <% end %>
+              <% if description_max_length %>
+                <span class="dt-counter js-sheet-description-counter" aria-hidden="true" data-max="<%= description_max_length %>"><%= description_length(translations_form.object.description) %> / <%= description_max_length %></span>
+              <% end %>
+            </div>
+
+            <details class="dt-tips">
+              <summary><%= t("custom.user_resources.sheet.tips_summary") %></summary>
+              <ul>
+                <% %w[start place reason sentences lists personal].each do |tip| %>
+                  <li><%= t("custom.user_resources.sheet.tips.#{tip}") %></li>
+                <% end %>
+              </ul>
+            </details>
+
+            <%= text_area_tag translations_form.field_name(:description),
+              AdminWYSIWYGSanitizer.new.sanitize(resource.description),
+              id: translations_form.field_id(:description),
+              placeholder: description_placeholder,
+              class: "html-area #{helpers.ck_editor_class(current_user)} js-user-resource-form-description js-sheet-description",
+              data: { editor_language: editor_language },
+              aria: field_aria(:description, required: description_required?) %>
+            <%= error_line(:description) %>
+          </div>
         <% end %>
         <% end %>
 
-        <% if show_labels_selector? || show_sentiments_selector? || show_idea_category_selector? || show_map_input? %>
+        <% if show_labels_selector? || show_sentiments_selector? || category_choice || show_map_input? %>
           <div class="new-card" id='map-container'>
             <% if show_labels_selector? %>
-              <div class="margin-bottom">
-                <%= render partial: "shared/user_resources_form/projekt_labels", locals: { f: f, projekt_phase: projekt_phase, model: resource } %>
+              <div class="margin-bottom js-sheet-field" id="sheet_field_labels" data-sheet-field="labels">
+                <%= render partial: "shared/user_resources_form/projekt_labels",
+                      locals: { f: f, projekt_phase: projekt_phase, model: resource, sheet_error: field_errors[:labels] || false } %>
               </div>
             <% end %>
 
             <% if show_sentiments_selector? %>
-              <div class="margin-bottom">
-                <%= render partial: "shared/user_resources_form/sentiments", locals: { f: f, projekt_phase: projekt_phase, model: resource } %>
+              <div class="margin-bottom js-sheet-field" id="sheet_field_sentiment" data-sheet-field="sentiment">
+                <%= render partial: "shared/user_resources_form/sentiments",
+                      locals: { f: f, projekt_phase: projekt_phase, model: resource, sheet_error: field_errors[:sentiment] || false } %>
               </div>
             <% end %>
 
-            <% if show_idea_category_selector? %>
-              <div class="margin-bottom">
-                <%= render partial: "custom/shared/user_resources_form/idea_category", locals: { f: f } %>
+            <% if category_choice %>
+              <div class="margin-bottom js-sheet-field" id="sheet_field_category" data-sheet-field="category">
+                <%= render partial: "custom/shared/user_resources_form/choice_chips",
+                      locals: category_choice.slice(:attribute, :id, :heading, :hint, :icon).merge(
+                        f: f, options: category_options, sheet_field: "category",
+                        sheet_error: field_errors[:category] || false,
+                        map_style: true, group_class: "js-sheet-category-choice"
+                      ) %>
+
+                <% warning_categories.each do |category| %>
+                  <div class="dt-notice -warning dt-category-warning js-category-warning"
+                       data-category-id="<%= category.id %>"
+                       <%= "hidden" unless chosen_category?(category) %>>
+                    <%= warning_text(category) %>
+                  </div>
+                <% end %>
               </div>
+
+              <% if subcategory_options.any? %>
+                <div class="margin-bottom">
+                  <%= render partial: "custom/shared/user_resources_form/choice_chips",
+                        locals: {
+                          f: f, attribute: :deficiency_report_subcategory_id, options: subcategory_options,
+                          id: "deficiency_report_subcategory_selector", icon: "list",
+                          heading: t("custom.deficiency_reports.form.subcategory.title"),
+                          hint: t("custom.deficiency_reports.form.subcategory.description"),
+                          group_class: "js-sheet-subcategories", hidden: true
+                        } %>
+                </div>
+              <% end %>
             <% end %>
 
             <% if show_map_input? %>
-              <h2 class="rich-form-label">
-                <i class="fas fa-map"></i>
-                <%= t("custom.user_resources.form.map_location_label") %>
-                <span class="small" style="margin-left:0.25rem;margin-right:0.25rem">|</span>
-                <span class="small"><%= t("custom.user_resources.form.map_location_instructions_optional") %></span>
-              </h2>
+              <div class="js-sheet-field" id="sheet_field_map" data-sheet-field="map">
+                <h2 class="rich-form-label">
+                  <i class="fas fa-map" aria-hidden="true"></i>
+                  <%= t("custom.user_resources.form.map_location_label") %>
+                  <span class="small" style="margin-left:0.25rem;margin-right:0.25rem">|</span>
+                  <span class="small"><%= t("custom.user_resources.form.map_location_instructions_#{map_required? ? "mandatory" : "optional"}") %></span>
+                </h2>
 
-              <%= render "map_locations/form_fields",
-                form:            f,
-                mappable:        resource,
-                nesting_prefix: "proposals" %>
+                <% if districts.any? %>
+                  <%= select_tag :deficiency_report_district,
+                        options_for_select(districts.map { |district|
+                          [district.name, district.id,
+                           { data: { latitude: district.map_location.latitude, longitude: district.map_location.longitude } }]
+                        }),
+                        prompt: t("custom.deficiency_reports.form.district.placeholder"),
+                        aria: { label: t("custom.deficiency_reports.form.district.placeholder") },
+                        class: "js-update-map-center dt-district-select hide-on-big-tablet",
+                        data: { default_latitude: MapLocation.default.latitude, default_longitude: MapLocation.default.longitude } %>
+                <% end %>
+
+                <%= render "map_locations/form_fields",
+                  form:            f,
+                  mappable:        resource,
+                  nesting_prefix: map_nesting_prefix %>
+                <%= error_line(:map) %>
+              </div>
             <% end %>
           </div>
         <% end %>
 
-        <div class="js-remove-on-desktop-section hide-on-desktop">
-          <%= sidebar_html %>
-        </div>
+        <% if show_sidebar? %>
+          <%# The AI flow sends its draft to its own controller, which takes neither. %>
+          <% unless @embbeded_in_ai_flow %>
+            <%= hidden_field_tag :order, params[:order] %>
+            <%= f.invisible_captcha :subtitle %>
+          <% end %>
 
-        <% unless @embbeded_in_ai_flow %>
-        <div class="user-resources-form--submit-section">
-          <% if resource.new_record? %>
-            <h3 class="user-resources-form--submit-section--privacy-policy">
-              <%= t("custom.user_resources.form.privacy_policy_heading") %>
-            </h3>
+          <% if show_documents_input? %>
+            <div class="dt-field dt-field-documents documents js-sheet-field js-sheet-documents<%= " dt-has-documents" if resource.documents.any? %><%= " dt-documents-full" if max_documents_reached? %>"
+                 id="attach-documents" data-sheet-field="documents"
+                 data-upload-failed-text="<%= documents_upload_failed_text %>">
+              <span class="dt-label" id="sheet_documents_label">
+                <%= t("custom.user_resources.sheet.documents_label") %>
+                <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+              </span>
 
-            <div>
-              <%= f.check_box :resource_terms,
-                title: t("custom.terms.resource_terms.title"),
-                label: t("custom.terms.resource_terms.label",
-                         privacy_link: link_to(
-                           t("custom.terms.privacy_link.text"), "/privacy",
-                           title: t("shared.target_blank"),
-                           target: "_blank"
-                         ),
-                         terms_link: link_to(
-                           t("custom.terms.terms_link.text"),
-                           "/conditions",
-                           title: t("shared.target_blank"),
-                           target: "_blank"
-                         )
-                        ) %>
+              <%# The documents take the place of the words inside the frame, so the
+                  field keeps its height and the button its place. %>
+              <div class="dt-documents-line">
+                <div class="dt-upload dt-upload-field js-sheet-documents-drop">
+                  <span class="dt-upload-tile" aria-hidden="true"><i class="fas fa-file"></i></span>
+                  <div class="dt-upload-text">
+                    <span class="dt-upload-words">
+                      <strong><%= t("custom.user_resources.sheet.documents_empty_title") %></strong>
+                      <%= documents_limits %>
+                    </span>
+                    <div id="nested-documents" data-max-documents-allowed="<%= max_documents_allowed %>">
+                      <%= f.fields_for :documents do |documents_builder| %>
+                        <%= render Documents::FieldsComponent.new(documents_builder) %>
+                      <% end %>
+                    </div>
+                  </div>
+                  <%= helpers.link_to_add_association t("custom.user_resources.sheet.documents_button"), f, :documents,
+                        partial: "documents/document_fields",
+                        id: "new_document_link",
+                        role: "button",
+                        class: "dt-upload-button",
+                        data: {
+                          association_insertion_node: "#nested-documents",
+                          association_insertion_method: "append"
+                        } %>
+                </div>
+              </div>
+
+              <div id="max-documents-notice" class="max-documents-notice dt-help <%= "hide" unless max_documents_reached? %>">
+                <%= t("custom.user_resources.sheet.documents_max_reached", count: max_documents_allowed) %>
+              </div>
+              <%= error_line(:documents) %>
+            </div>
+          <% end %>
+
+          <% if show_external_video_input? %>
+            <div class="dt-field dt-field-video js-sheet-field<%= " dt-has-video" if video_added? %>" data-sheet-field="video">
+              <%= label_tag f.field_id(:video_url), class: "dt-label" do %>
+                <%= t("custom.user_resources.sheet.video_label") %>
+                <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+              <% end %>
+
+              <%# The frame of "Dokumente": the link is entered right inside it and
+                  stands there as a chip once it is added. The link field stays the
+                  one that is sent. Nothing is asked of YouTube or Vimeo. %>
+              <div class="dt-upload dt-upload-field">
+                <span class="dt-upload-tile" aria-hidden="true"><i class="fas fa-play"></i></span>
+                <div class="dt-upload-text">
+                  <%= url_field_tag f.field_name(:video_url), resource.video_url,
+                    id: f.field_id(:video_url),
+                    class: "dt-input js-sheet-video-input#{" dt-invalid" if field_errors[:video]}",
+                    placeholder: t("custom.user_resources.sheet.video_placeholder"),
+                    aria: field_aria(:video, describedby: "sheet_video_hint") %>
+                  <div class="dt-video-chip">
+                    <i class="far fa-play-circle" aria-hidden="true"></i>
+                    <span class="dt-video-chip-text">
+                      <span class="dt-video-chip-name js-sheet-video-provider"><%= video_provider_name if video_added? %></span>
+                      <span class="dt-video-chip-link js-sheet-video-link"><%= video_short_link if video_added? %></span>
+                    </span>
+                    <%= button_tag type: "button", class: "dt-video-remove js-sheet-video-remove",
+                          title: t("custom.user_resources.sheet.video_remove"),
+                          aria: { label: t("custom.user_resources.sheet.video_remove") } do %>
+                      <i class="fas fa-trash" aria-hidden="true"></i>
+                    <% end %>
+                  </div>
+                </div>
+                <%= button_tag t("custom.user_resources.sheet.video_button"),
+                      type: "button", class: "dt-upload-button js-sheet-video-add" %>
+                <%= link_to video_watch_url || "#", class: "dt-video-watch js-sheet-video-watch",
+                      target: "_blank", rel: "noopener", hidden: video_watch_url.blank? do %>
+                  <%= t("custom.user_resources.sheet.video_watch") %><span class="show-for-sr"><%= t("shared.target_blank") %></span>
+                <% end %>
+              </div>
+
+              <p class="show-for-sr" id="sheet_video_hint"><%= t("custom.user_resources.sheet.video_hint") %></p>
+              <span class="show-for-sr js-sheet-video-status" role="status"></span>
+              <%= error_line(:video) %>
+            </div>
+          <% end %>
+
+          <% if show_user_cost_estimate? %>
+            <div class="dt-field dt-field-cost">
+              <%= label_tag f.field_id(:user_cost_estimate), class: "dt-label" do %>
+                <%= t("custom.budgets.investments.form.user_cost_estimate.title") %>
+                <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+              <% end %>
+              <p class="dt-help" id="sheet_cost_hint"><%= t("custom.budgets.investments.form.user_cost_estimate.description") %></p>
+              <%# The plain tag: the form builder drops the aria attributes. %>
+              <%= text_field_tag f.field_name(:user_cost_estimate), resource.user_cost_estimate,
+                    id: f.field_id(:user_cost_estimate),
+                    class: "dt-input js-budget-user-cost-estimate-field",
+                    placeholder: t("custom.budgets.investments.form.user_cost_estimate.placeholder"),
+                    aria: { describedby: "sheet_cost_hint" } %>
+            </div>
+          <% end %>
+
+          <% if show_implementation_choice? %>
+            <div class="dt-field dt-field-implementation">
+              <%= render partial: "custom/shared/user_resources_form/choice_chips",
+                    locals: {
+                      f: f, attribute: :implementation_performer, options: implementation_options,
+                      id: "implementation_performer_selector", icon: "hands-helping",
+                      heading: t("custom.budgets.investments.form.implementation.title"),
+                      hint: t("custom.budgets.investments.form.implementation.description"),
+                      group_class: "js-implementation-performer-choice"
+                    } %>
+
+              <%# Shown once the citizen offers to help. %>
+              <div class="js-sheet-reveal" data-reveal-when="implementation_performer_selector_user"
+                   <%= "hidden" unless resource.implementation_performer == "user" %>>
+                <%= label_tag f.field_id(:implementation_contribution),
+                      t("activerecord.attributes.budget/investment.implementation_contribution"), class: "dt-label" %>
+                <%= f.text_field :implementation_contribution, label: false,
+                      class: "dt-input js-budget-implementation-contribution" %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+
+        <% if on_behalf_of_html.present? %>
+          <%# Phones have no side column: the card stands here, before the consent. %>
+          <div class="dt-behalf-slot js-sheet-behalf-slot"></div>
+        <% end %>
+
+        <%# The consent, asked of every entry that is being created. %>
+        <% terms_html = capture do %>
+          <% if creating? %>
+            <div class="js-sheet-field" id="sheet_field_terms" data-sheet-field="terms">
+              <%= label_tag f.field_id(:resource_terms), class: "checkbox-label#{" dt-invalid" if field_errors[:terms]}" do %>
+                <%= check_box f.object_name, :resource_terms,
+                  object: resource,
+                  title: t("custom.terms.resource_terms.title"),
+                  aria: field_aria(:terms, required: true) %>
+                <span class="checkbox"><%= terms_label %></span>
+              <% end %>
+              <%= error_line(:terms) %>
+            </div>
+          <% end %>
+        <% end %>
+
+        <% if compact? %>
+          <%= terms_html %>
+
+          <div class="js-user-resource-form-errors js-sheet-general-error">
+            <%= error_line(:general) %>
+          </div>
+        <% else %>
+          <div class="user-resources-form--submit-section">
+            <%= terms_html %>
+
+            <% if show_checklist? %>
+              <div class="dt-checklist-short js-sheet-checklist-short" role="group" tabindex="-1"
+                   aria-label="<%= t("custom.user_resources.sheet.checklist.short_open") %>">
+                <div class="dt-checklist-short-head">
+                  <span class="dt-checklist-title js-sheet-short-title"><%= t("custom.user_resources.sheet.checklist.short_open") %></span>
+                  <span class="dt-checklist-count js-sheet-count"><%= checklist_count_text(0) %></span>
+                </div>
+                <span class="dt-checklist-progress js-sheet-progress" role="progressbar"
+                      aria-valuemin="0" aria-valuemax="<%= checklist_items.size %>" aria-valuenow="0"
+                      aria-label="<%= checklist_progress_text(0) %>"><span style="width: 0%"></span></span>
+                <ul class="dt-checklist-chips js-sheet-chips"></ul>
+              </div>
+            <% end %>
+
+            <div class="js-user-resource-form-errors js-sheet-general-error">
+              <%= error_line(:general) %>
             </div>
 
-          <% end %>
-          <% if !similar_contributions_check_running? %>
-            <%= f.submit(t("custom.user_resources.form.submit_button"),
-                         class: "button js-user-resource-submit") %>
-          <% end %>
+            <% if !similar_contributions_check_running? %>
+              <% if actions? %>
+                <%= actions %>
+              <% else %>
+                <%= f.submit(submit_label,
+                             class: "button js-user-resource-submit") %>
+              <% end %>
+            <% end %>
 
-          <%= render ::SimilarContributions::ProgressComponent.new(resource) %>
-        </div>
+            <%= render ::SimilarContributions::ProgressComponent.new(resource) %>
+          </div>
         <% end %>
       </div>
 
-      <div class="js-remove-on-mobile-section hide-on-mobile">
-        <%= sidebar_html %>
-      </div>
+      <% if show_sidebar? %>
+        <aside class="sidebar dt-sheet-side">
+          <fieldset class="required-fields js-sheet-side">
+            <% if show_preview? %>
+              <div class="dt-preview js-sheet-preview" aria-hidden="true">
+                <span class="dt-preview-title">
+                  <%= t("custom.user_resources.sheet.preview_title") %>
+                  <small><%= t("custom.user_resources.sheet.preview_context") %></small>
+                </span>
+
+                <div class="resources-list">
+                  <div class="no-ul-style resources-list--body">
+                    <ul class="no-ul-style resources-list--inner">
+                      <li class="resource-item <%= preview_item_class %><%= " -no-image" unless show_image_input? %>">
+                        <div class="resource-item--header js-sheet-preview-header" hidden>
+                          <div class="resource-item--sentiment-pill js-sheet-preview-sentiment"></div>
+                        </div>
+
+                        <% if show_image_input? %>
+                          <div class="resource-item--image-container">
+                            <div class="resource-image js-sheet-preview-image">
+                              <% if image_chosen? %>
+                                <%= image_tag chosen_image_url, class: "resource-image--main", alt: "" %>
+                              <% else %>
+                                <div class="resource-image--missing-image-placeholder">
+                                  <i class="resource-image--missing-image-placeholder-icon fa fa-lightbulb" aria-hidden="true"></i>
+                                </div>
+                              <% end %>
+                            </div>
+                            <%# The preview is hidden from assistive technology, so its button stays out of the tab order. %>
+                            <button type="button" tabindex="-1" aria-pressed="false" hidden
+                                    class="resource-image--map-toggle js-resource-image-map-toggle js-sheet-preview-map-toggle"
+                                    title="<%= t("custom.accessibility.shared.map-image.toggle") %>">
+                              <i class="far fa-map" aria-hidden="true"></i>
+                            </button>
+                          </div>
+                        <% end %>
+
+                        <div class="resource-item--content">
+                          <div class="resource-item--body-wrapper">
+                            <div class="resource-item--body-and-author">
+                              <div class="resource-item--body">
+                                <div class="resource-item--body-heading">
+                                  <% if projekt_phase.present? %>
+                                    <div class="resource-item--head-title-projekt-breadcrumbs">
+                                      <nav class="custom-breadcrumbs">
+                                        <ol class="breadcrumbs-list">
+                                          <li class="breadcrumbs-list-item">
+                                            <span class="breadcrumbs-item"><%= projekt_phase.projekt.title %></span>
+                                          </li>
+                                        </ol>
+                                      </nav>
+                                    </div>
+                                  <% elsif category_choice %>
+                                    <%# The line the card of an idea or a report gives its category. %>
+                                    <span class="js-sheet-preview-category"><%= resource.category&.name %></span>
+                                  <% end %>
+                                </div>
+
+                                <h3 class="resource-item--title-heading">
+                                  <span class="resource-item--title js-sheet-preview-title"></span>
+                                </h3>
+
+                                <div class="resource-item--description js-sheet-preview-description"></div>
+
+                                <% if show_labels_selector? %>
+                                  <div class="resource-item--topics js-sheet-preview-labels" hidden>
+                                    <div class="resource-topics"></div>
+                                  </div>
+                                <% end %>
+                              </div>
+
+                              <%# A phase with anonymous contributions shows no author on its cards. %>
+                              <% unless projekt_phase.present? && projekt_phase_feature?(projekt_phase, "form.anonimize_authors") %>
+                                <div class="resource-item--author -dated">
+                                  <div class="resource-item--author-photo">
+                                    <div class="resource-item--author-photo--placeholder js-sheet-preview-initial"
+                                         data-own="<%= preview_author.first_letter_of_name %>"><%= preview_author_initial %></div>
+                                  </div>
+                                  <div class="resource-item--author-name">
+                                    <div class="resource-item--author-head">
+                                      <div class="resource-item--author-full-name js-sheet-preview-author"
+                                           data-own="<%= preview_author.name %>"><%= preview_author_name %></div>
+                                    </div>
+                                    <div class="resource-item--author-date">
+                                      <span><%= t("custom.shared.author.submitted_on") %></span>
+                                      <time datetime="<%= preview_date.iso8601 %>"><%= l(preview_date, format: :date_only) %></time>
+                                    </div>
+                                  </div>
+                                </div>
+                              <% end %>
+                            </div>
+                          </div>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <% if show_checklist? %>
+              <section class="dt-checklist js-sheet-checklist" aria-label="<%= sheet_wording("checklist.title") %>">
+                <span class="dt-checklist-title"><%= sheet_wording("checklist.title") %></span>
+                <span class="dt-checklist-count js-sheet-count"><%= checklist_count_text(0) %></span>
+                <span class="dt-checklist-progress js-sheet-progress" role="progressbar"
+                      aria-valuemin="0" aria-valuemax="<%= checklist_items.size %>" aria-valuenow="0"
+                      aria-label="<%= checklist_progress_text(0) %>"><span style="width: 0%"></span></span>
+
+                <ul class="dt-checklist-list">
+                  <% checklist_items.each do |item| %>
+                    <li class="dt-open js-sheet-item" data-sheet-item="<%= item[:key] %>">
+                      <a href="#<%= item[:target] %>">
+                        <span class="dt-checklist-mark"></span>
+                        <span><%= item[:label] %></span>
+                        <span class="show-for-sr js-sheet-item-state"><%= t("custom.user_resources.sheet.checklist.open_state") %></span>
+                      </a>
+                    </li>
+                  <% end %>
+                </ul>
+
+                <p class="dt-checklist-note js-sheet-note" role="status">
+                  <%= sheet_wording("checklist.note_open") %>
+                </p>
+              </section>
+            <% end %>
+
+            <%= on_behalf_of_html %>
+          </fieldset>
+        </aside>
+      <% end %>
     </div>
 
   <% end %>
@@ -232,11 +652,24 @@
       their own support buttons, and button_to inside a form is dropped by the
       HTML parser. The layout wrapper is the form's own, so the block keeps the
       width and the left edge of the fields above it. %>
-  <% if !@embbeded_in_ai_flow %>
+  <% if !compact? %>
     <div class="flex-layout">
       <div class="main-column">
         <%= render ::SimilarContributions::DecisionComponent.new(resource) %>
       </div>
     </div>
+  <% end %>
+
+  <%# A category of reports can warn when it is chosen, e.g. to call the police instead:
+      a window, and the same text stays below the categories (warning_text). %>
+  <% warning_categories.each do |category| %>
+    <%= render Shared::GateWindowComponent.new(id: dom_id(category, :warning_popup), kind: :warning,
+                                               icon: "fas fa-exclamation-triangle", title: category.name,
+                                               behaviour: "dt-window") do %>
+      <div class="dt-poll-gate--content"><%= warning_text(category) %></div>
+      <div class="dt-poll-gate--actions">
+        <button type="button" class="button js-dt-window-close"><%= t("custom.notices.understood") %></button>
+      </div>
+    <% end %>
   <% end %>
 </main>

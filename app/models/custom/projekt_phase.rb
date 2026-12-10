@@ -391,6 +391,14 @@ class ProjektPhase < ApplicationRecord
     end_date.present? && end_date < Time.zone.today
   end
 
+  # Where the phase stands in time: over after its last day, still to come before its first.
+  def time_state
+    return :finished if expired?
+    return :upcoming if start_date.present? && start_date > Time.zone.today
+
+    :running
+  end
+
   def current?(timestamp = Time.zone.today)
     hidden_at.blank? &&
       active? &&
@@ -422,6 +430,17 @@ class ProjektPhase < ApplicationRecord
   # answer is cached while the vote row still does not exist.
   def reset_permission_problem_cache!
     @permission_problem_cache = nil
+  end
+
+  # What stands behind the permission problem :missing_user_data: the fields of the account
+  # a restriction of this phase asks for and the user has left empty.
+  def missing_user_data_fields(user)
+    return [] if user.blank?
+
+    fields = []
+    fields << :date_of_birth if age_restriction.present? && user.date_of_birth.blank?
+    fields << :plz if geozone_restricted.in?(%w[only_citizens only_geozones]) && user.plz.blank?
+    fields
   end
 
   # Whether this phase accepts submissions from someone with no account. Asked

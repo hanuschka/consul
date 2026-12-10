@@ -1,0 +1,12 @@
+<%= render Shared::GateWindowComponent.new(id: DIALOG_ID, kind: :data, icon: "fas fa-user-edit",
+                                           title: t("#{KEYS}.title"), text: t("#{KEYS}.text")) do %>
+  <%= render Users::MissingDataFormComponent.new(fields: @fields, return_to: account_path,
+                                                 id_prefix: DIALOG_ID, required: false) %>
+
+  <% if @address_path %>
+    <p class="dt-poll-gate--note -after">
+      <%= t("#{KEYS}.address") %>
+      <%= link_to t("#{KEYS}.address_link"), @address_path %>
+    </p>
+  <% end %>
+<% end %>

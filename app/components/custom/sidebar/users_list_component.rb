@@ -8,16 +8,17 @@ class Sidebar::UsersListComponent < ApplicationComponent
     { image: { attachment_attachment: :blob } }
   ].freeze
 
-  def initialize(users:)
+  def initialize(users:, limit: VISIBLE_USERS_LIMIT)
     @users = users
+    @limit = limit
   end
 
   def visible_users
     @visible_users ||=
       if @users.respond_to?(:includes)
-        @users.includes(PRELOAD_ASSOCIATIONS).last(VISIBLE_USERS_LIMIT)
+        @users.includes(PRELOAD_ASSOCIATIONS).last(@limit)
       else
-        @users.last(VISIBLE_USERS_LIMIT).tap do |users|
+        @users.last(@limit).tap do |users|
           ActiveRecord::Associations::Preloader.new(records: users, associations: PRELOAD_ASSOCIATIONS).call
         end
       end

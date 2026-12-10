@@ -1,0 +1,654 @@
+// Cookie notice and cookie settings (Klaro) in the new design
+// ---------------------------------------------------------
+// Klaro renders the markup and brings its own stylesheet at runtime, custom/klaro.scss
+// holds the look of the old design. Everything here hangs below body.custom-new-design
+// #klaro and wins by that. !important only stands where custom/klaro.scss carries it.
+//
+// The notice is a white card at the lower left (galerie/cookie-banner, round 1):
+// - no optional service: one line of text and "OK",
+// - one optional service: text and two buttons of the same look,
+// - from two on: a switch per service in the notice, added by custom/klaro_banner.js.
+// The buttons take the colour of the client, darkened until white can be read on it.
+
+$cookie-ease: cubic-bezier(0.2, 0, 0, 1);
+$cookie-phone: 39.9375em; // < 640px
+
+@mixin cookie-button {
+  flex: 1 1 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1.5px solid var(--dt-brand-text);
+  border-radius: 10px;
+  background: var(--dt-brand-text);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+
+  &:hover {
+    filter: brightness(0.92);
+  }
+
+  &:focus-visible {
+    @include dt-focus-ring(2px);
+  }
+}
+
+@mixin cookie-button-line {
+  border-color: var(--dt-line-strong);
+  background: #fff;
+  color: var(--dt-ink);
+
+  &:hover {
+    filter: none;
+    background: var(--dt-soft);
+  }
+}
+
+@mixin cookie-link {
+  color: var(--dt-ink) !important; // custom/klaro.scss colours every link with !important
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--dt-brand-text) !important;
+  }
+
+  &:focus-visible {
+    @include dt-focus-ring(2px);
+    border-radius: 4px;
+  }
+}
+
+// The knob carries a sign for its state (cross, tick), so that the state is not told by
+// colour alone (WCAG 1.4.1).
+@mixin cookie-switch-knob {
+  position: absolute;
+  top: 3px;
+  bottom: auto;
+  left: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff !important;
+  color: var(--dt-muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  content: "\2715" !important;
+  transform: none;
+  transition: transform 0.18s $cookie-ease;
+}
+
+@mixin cookie-switch-knob-on {
+  color: var(--dt-brand-text);
+  content: "\2713" !important;
+  transform: translateX(20px) !important;
+}
+
+@mixin cookie-badge {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--dt-soft);
+  color: var(--dt-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+@keyframes dt-cookie-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dt-cookie-window-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dt-cookie-shade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+// Where the bar at the bottom of a phone carries the button of the page ("Neue Idee",
+// "Mangel melden"), the notice stands above the bar: the button stays in reach. The body
+// carries the class while the bar is shown (App.MobileFixedBottomActionComponentCustom).
+body.custom-new-design.has-mobile-sticky-cta #klaro .cookie-notice:not(.cookie-modal-notice) {
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100% - 98px);
+}
+
+body.custom-new-design #klaro {
+  // Read by custom/klaro_banner.js: it only adds its parts where this sheet is at work.
+  --dt-cookie-banner: 1;
+
+  .klaro {
+    font-family: inherit;
+  }
+
+  // The notice
+  // ----------
+  .cookie-notice:not(.cookie-modal-notice) {
+    position: fixed;
+    top: auto;
+    right: auto;
+    bottom: 20px;
+    left: 20px;
+    box-sizing: border-box;
+    width: 430px;
+    max-width: calc(100% - 40px);
+    max-height: calc(100% - 40px);
+    overflow: auto;
+    padding: 0;
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-radius);
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06), 0 14px 32px -10px rgba(27, 31, 36, 0.3);
+    color: var(--dt-ink);
+    font-size: 15px;
+    line-height: 1.5;
+    // The short wait lets custom/klaro_banner.js add title and links before the card shows.
+    animation: dt-cookie-notice-in 0.28s $cookie-ease 0.06s both;
+
+    @media (max-width: $cookie-phone) {
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: 12px;
+      width: auto;
+      max-width: none;
+      max-height: calc(100% - 24px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+
+    .cn-body {
+      display: block;
+      margin: 0;
+      padding: 20px;
+
+      @media (max-width: $cookie-phone) {
+        padding: 18px;
+      }
+    }
+
+    .cn-body p {
+      margin: 0;
+      color: var(--dt-ink);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    // Klaro's line for visitors whose earlier decision misses a service: a plain note.
+    .cn-body p.cn-changes {
+      margin: 8px 0 0;
+      color: var(--dt-muted);
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .cn-body p strong {
+      color: var(--dt-ink);
+      font-weight: 700;
+    }
+
+    .cn-body p a {
+      @include cookie-link;
+    }
+
+    .dt-cookie-title {
+      margin: 0 0 6px;
+      color: var(--dt-ink);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .cn-ok {
+      display: block;
+      margin: 16px 0 0 !important; // custom/klaro.scss sets the upper margin with !important
+    }
+
+    // Klaro's own link to the settings: "Einstellungen" of the row of links clicks it.
+    .cn-learn-more {
+      display: none;
+    }
+
+    .cn-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cm-btn {
+      @include cookie-button;
+    }
+
+    .cm-btn.dt-cookie-save {
+      @include cookie-button-line;
+      flex-basis: 100%;
+    }
+
+    .dt-cookie-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 16px;
+      margin: 10px 0 -4px;
+      font-size: 14px;
+    }
+
+    .dt-cookie-link {
+      @include cookie-link;
+      margin: 0;
+      padding: 4px 0;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      font-size: 14px !important; // custom/klaro.scss sizes every button with !important
+      line-height: 1.5;
+      cursor: pointer;
+    }
+
+    .dt-cookie-choices {
+      margin: 14px 0 0;
+      padding: 0;
+      border-top: 1px solid var(--dt-line);
+      list-style: none;
+    }
+
+    .dt-cookie-choice {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--dt-line);
+      color: var(--dt-ink);
+    }
+
+    .dt-cookie-choice-text {
+      display: block;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .dt-cookie-choice-title {
+      display: block;
+    }
+
+    .dt-cookie-choice-description {
+      display: block;
+      color: var(--dt-muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .dt-cookie-badge {
+      @include cookie-badge;
+    }
+
+    .dt-cookie-switch {
+      position: relative;
+      flex: none;
+      width: 46px;
+      height: 26px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: var(--dt-muted);
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+
+      &::before {
+        @include cookie-switch-knob;
+      }
+
+      &[aria-checked="true"] {
+        background: var(--dt-brand-text);
+
+        &::before {
+          @include cookie-switch-knob-on;
+        }
+      }
+
+      &:focus-visible {
+        @include dt-focus-ring(2px);
+      }
+    }
+  }
+
+  // No optional service: one line and "OK"
+  &[data-optional-services="none"] .cookie-notice:not(.cookie-modal-notice) {
+    width: 400px;
+
+    @media (max-width: $cookie-phone) {
+      width: auto;
+    }
+
+    .cn-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 16px 16px 18px;
+    }
+
+    .cn-body p {
+      flex: 1 1 auto;
+    }
+
+    .cn-ok {
+      flex: none;
+      margin: 0 !important;
+    }
+
+    .cm-btn {
+      flex: none;
+      min-width: 72px;
+    }
+  }
+
+  // The settings window
+  // -------------------
+  .cookie-modal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .cm-bg {
+      background: rgba(27, 31, 36, 0.45);
+      animation: dt-cookie-shade-in 0.2s ease both;
+    }
+
+    .cm-modal.cm-klaro {
+      position: relative;
+      top: auto;
+      box-sizing: border-box;
+      width: 600px;
+      max-width: calc(100% - 24px);
+      height: auto;
+      max-height: calc(100% - 24px);
+      margin: auto;
+      overflow: auto;
+      border: 0;
+      border-radius: var(--dt-radius);
+      background: #fff;
+      box-shadow: 0 24px 60px -12px rgba(27, 31, 36, 0.45);
+      color: var(--dt-ink);
+      font-size: 15px;
+      line-height: 1.5;
+      transform: none;
+      animation: dt-cookie-window-in 0.22s $cookie-ease both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cm-bg,
+      .cm-modal.cm-klaro {
+        animation: none;
+      }
+    }
+
+    .cm-header {
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid var(--dt-line);
+
+      h1.title {
+        margin: 0 0 6px;
+        padding: 0 44px 0 0;
+        border: 0;
+        color: var(--dt-ink);
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      p {
+        margin: 0;
+        color: var(--dt-ink);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      a {
+        @include cookie-link;
+      }
+
+      .hide {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        display: flex !important; // Foundation hides every .hide with !important
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        cursor: pointer;
+
+        svg {
+          width: 14px;
+          height: 14px;
+          stroke: var(--dt-ink);
+        }
+
+        line {
+          stroke-width: 1.4;
+        }
+
+        &:hover {
+          background: var(--dt-soft);
+        }
+
+        &:focus-visible {
+          @include dt-focus-ring(1px);
+        }
+      }
+    }
+
+    .cm-body {
+      padding: 0 24px;
+    }
+
+    ul.cm-services {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li.cm-service {
+      position: relative;
+      min-height: 0;
+      margin: 0;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--dt-line);
+      color: var(--dt-ink);
+      line-height: 1.5;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
+      > div {
+        position: relative;
+      }
+
+      p {
+        margin: 2px 70px 0 0;
+        padding: 0;
+        color: var(--dt-muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+    }
+
+    // The checkbox itself lies unseen above the switch and keeps keyboard and pointer.
+    .cm-list-input {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: auto;
+      width: 46px;
+      height: 26px;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .cm-list-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 26px;
+      margin: 0;
+      color: var(--dt-ink);
+      font-size: 15px;
+      line-height: 1.5;
+      cursor: pointer;
+
+      .cm-list-title {
+        flex: 1 1 auto;
+        min-width: 0;
+        color: var(--dt-ink);
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .cm-switch {
+        position: relative;
+        left: auto;
+        display: block;
+        flex: none;
+        width: 46px;
+        height: 26px;
+      }
+
+      // Foundation has a .slider of its own (height, margins), which made a line of the switch.
+      .slider {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: auto;
+        height: auto;
+        margin: 0;
+        border-radius: 999px;
+        background-color: var(--dt-muted) !important;
+        box-shadow: none;
+        opacity: 1;
+        cursor: pointer;
+        transition: background-color 0.18s ease;
+
+        &::before {
+          @include cookie-switch-knob;
+        }
+      }
+    }
+
+    .cm-list-input:checked + .cm-list-label .slider {
+      background-color: var(--dt-brand-text) !important;
+
+      &::before {
+        @include cookie-switch-knob-on;
+      }
+    }
+
+    .cm-list-input:focus-visible + .cm-list-label .slider {
+      @include dt-focus-ring(2px);
+    }
+
+    // Necessary cookies: a note instead of a switch that cannot be moved.
+    .cm-list-input.required {
+      display: none;
+
+      + .cm-list-label {
+        cursor: default;
+
+        .cm-switch {
+          display: none;
+        }
+
+        &:focus-visible {
+          @include dt-focus-ring(2px);
+          border-radius: 4px;
+        }
+      }
+    }
+
+    .cm-list-label .cm-required {
+      @include cookie-badge;
+    }
+
+    .cm-footer {
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--dt-line);
+    }
+
+    .cm-footer-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cm-btn {
+      @include cookie-button;
+
+      @media (max-width: $cookie-phone) {
+        flex-basis: 100%;
+      }
+    }
+
+    .cm-btn.cm-btn-accept {
+      @include cookie-button-line;
+    }
+
+    @media (max-width: $cookie-phone) {
+      .cm-header {
+        padding: 18px 18px 14px;
+      }
+
+      .cm-body {
+        padding: 0 18px;
+      }
+
+      .cm-footer {
+        padding: 14px 18px 18px;
+      }
+    }
+  }
+}

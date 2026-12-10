@@ -1,47 +1,40 @@
-<div class="new-card poll-form">
+<%# The form of a poll an author starts for an entry, in the form card: every field
+    carries its name, the list of what to check stands above. %>
+<div class="new-card main-content-card poll-form">
   <%= form_for [proposal, :dashboard, poll] do |f| %>
 
     <%= render "shared/errors", resource: poll %>
 
     <div class="poll-form-dates">
       <div class="poll-form-dates--row">
-        <div class="poll-form-dates--row-title">
-          Anfangsdatum
-        </div>
-        <div class="icon-calendar"></div>
+        <%= f.label :starts_at, poll.class.human_attribute_name(:starts_at), class: "poll-form-dates--row-title" %>
         <div class="poll-form-dates--input-wrap">
           <%= f.text_field :starts_at,
             autocomplete: "off",
             label: false,
-            placeholder: 'Bitte wählen',
+            placeholder: t("custom.proposals.dashboard.polls.form.choose_date"),
             value: poll.starts_at.present? ? l(poll.starts_at.to_date) : nil,
             class: "js-calendar-full" %>
         </div>
+        <div class="icon-calendar" aria-hidden="true"></div>
       </div>
 
       <div class="poll-form-dates--row">
-        <div class="poll-form-dates--row-title">
-          Enddatum
-        </div>
-        <div class="icon-calendar"></div>
+        <%= f.label :ends_at, poll.class.human_attribute_name(:ends_at), class: "poll-form-dates--row-title" %>
         <div class="poll-form-dates--input-wrap">
           <%= f.text_field :ends_at,
             autocomplete: "off",
             label: false,
-            placeholder: 'Bitte wählen',
+            placeholder: t("custom.proposals.dashboard.polls.form.choose_date"),
             value: poll.ends_at.present? ? l(poll.ends_at.to_date) : nil,
             class: "js-calendar-full" %>
         </div>
+        <div class="icon-calendar" aria-hidden="true"></div>
       </div>
     </div>
 
-    <% if Setting.new_design_enabled? %>
-      <%= f.text_field :name, label: false, placeholder: t("dashboard.polls.form.name") %>
-      <%= f.text_area :description, rows: 8, label: false, placeholder: f.object.class.human_attribute_name(:description) %>
-    <% else %>
-      <%= f.text_field :name, label: t("dashboard.polls.form.name") %>
-      <%= f.text_area :description, rows: 8 %>
-    <% end %>
+    <%= f.text_field :name, label: t("dashboard.polls.form.name") %>
+    <%= f.text_area :description, rows: 8 %>
 
     <div class="js-questions">
       <%= f.fields_for :questions do |question| %>
@@ -51,7 +44,7 @@
       <div class="margin-bottom">
         <%= link_to_add_association f, :questions, class: "poll-form-add-question" do %>
           <%= t("dashboard.polls.form.add_question") %>
-          <i class="fa fa-plus"></i>
+          <i class="fa fa-plus" aria-hidden="true"></i>
         <% end %>
       </div>
     </div>

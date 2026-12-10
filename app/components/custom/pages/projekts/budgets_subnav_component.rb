@@ -10,7 +10,18 @@ class Pages::Projekts::BudgetsSubnavComponent < ApplicationComponent
     @projekt_phase = projekt_phase
   end
 
+  # One section alone is no choice: the head of the phase then stays without sections.
+  def render?
+    budget_subnav_items_for(budget).size > 1
+  end
+
   private
+
+    # In the user view of the studio nothing is left to choose when only editors see the
+    # sections beside the overview.
+    def hide_on_preview?
+      budget_subnav_items_for(budget).drop(1).all? { |item| item[:hidden_from_public] }
+    end
 
     def budget_subnav_items_for(budget)
       items = []

@@ -32,7 +32,8 @@ de:
           drop_down_options_label: Auswahloptionen
           drop_down_options_hint: >
             Geben Sie die Auswahlmöglichkeiten als kommagetrennte Liste ein – z. B. „Option A, Option B,
-            Option C". Jeder Eintrag wird im Frontend als auswählbare Option im Dropdown-Menü angezeigt.
+            Option C". Jeder Eintrag wird im Frontend als auswählbare Option im Dropdown-Menü angezeigt,
+            bei der Mehrfachauswahl als eigene Checkbox, von denen Nutzer mehrere anhaken können.
             Achten Sie auf eindeutige, kurze Bezeichnungen. Die Reihenfolge der Eingabe entspricht der
             Anzeigereihenfolge im Frontend.
           email_for_confirmation_label: Bestätigungsmail senden

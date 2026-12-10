@@ -51,14 +51,13 @@ class DebatesController < ApplicationController
     @resources = @resources.by_projekt_id(@scoped_projekt_ids)
     @all_resources = @resources
 
-    unless params[:search].present?
-      take_by_my_posts
-      # take_by_tag_names(related_projekts)
-      # take_by_sdgs(related_projekts)
-      take_by_geozone_affiliations
-      take_by_geozone_restrictions
-      take_by_projekts(@scoped_projekt_ids)
-    end
+    # Search term and filters narrow together.
+    take_by_my_posts
+    # take_by_tag_names(related_projekts)
+    # take_by_sdgs(related_projekts)
+    take_by_geozone_affiliations
+    take_by_geozone_restrictions
+    take_by_projekts(@scoped_projekt_ids)
 
     @debates = @resources.perform_sort_by(@current_order, session[:random_seed]).page(params[:page]).per(24)
 
@@ -186,7 +185,7 @@ class DebatesController < ApplicationController
 
     elsif !@projekt.visible_for?(current_user)
       @individual_group_value_names = @projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
 
     elsif Setting.new_design_enabled?
       render :show_new

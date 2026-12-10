@@ -2,7 +2,7 @@
 
 <%= render Auth::AuthPageTemplateComponent.new do |c| %>
   <% c.with_form do %>
-    <h2><%= t("custom.devise_views.users.registrations.sign_in_guest.title") %></h2>
+    <h1><%= t("custom.devise_views.users.registrations.sign_in_guest.title") %></h1>
 
     <%= form_with(model: @guest_user, url: users_registrations_create_guest_path) do |f| %>
       <%= render "shared/errors", resource: @guest_user %>
@@ -11,7 +11,8 @@
         <div class="small-12">
 
           <%= f.text_field :username, autofocus: true, maxlength: User.username_max_length,
-            placeholder: t("custom.devise_views.users.registrations.sign_in_guest.username_placeholder"),
+            label: t("custom.devise_views.users.registrations.sign_in_guest.username_placeholder"),
+            label_options: { class: "auth-page-template--field-label" },
             hint: t("custom.devise_views.users.registrations.sign_in_guest.username_hint") %>
 
           <%= f.invisible_captcha :address %>
@@ -35,9 +36,7 @@
                                          title: t("shared.target_blank"), target: "_blank")),
             class: "checkbox-label--aligned" %>
 
-          <div class="small-12 medium-6 small-centered margin-top">
-            <%= f.submit t("custom.devise_views.users.registrations.sign_in_guest.submit"), class: "button expanded -green" %>
-          </div>
+          <%= f.submit t("custom.devise_views.users.registrations.sign_in_guest.submit"), class: "button expanded" %>
         </div>
       </div>
     <% end %>

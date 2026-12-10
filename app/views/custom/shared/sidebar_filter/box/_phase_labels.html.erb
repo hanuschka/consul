@@ -1,0 +1,13 @@
+<%# The keywords of a phase as groups of Sidebar::FilterBoxComponent: its labels (several
+    at once) and the kind of contribution (one at a time, with its colour). Both keep
+    their order whatever the list is filtered by.
+    Locals: box, projekt_phase. %>
+<%= render "shared/sidebar_filter/box/chips", box: box,
+      identifier: "projekt_label_ids", id_prefix: "projekt_label",
+      title: projekt_phase.projekt_labels_label_text,
+      options: projekt_phase.projekt_labels.sort_by(&:id).map { |label| [label.name, label.id, { icon: label.icon }] } %>
+
+<%= render "shared/sidebar_filter/box/chips", box: box,
+      identifier: "sentiment_id", id_prefix: "sentiment", single: true,
+      title: projekt_phase.sentiment_label_text,
+      options: projekt_phase.sentiments.sort_by(&:id).map { |sentiment| [sentiment.name, sentiment.id, { color: sentiment.color }] } %>

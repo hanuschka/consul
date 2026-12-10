@@ -1,8 +1,17 @@
-$('#formular').html("<%= j render("form", formular_answer: @formular_answer, formular_fields: @formular_fields) %>");
-App.Imageable.initialize();
-App.Documentable.initialize();
+<% if Setting.new_design_enabled? %>
+  <%# No second submit handler here: jquery-ujs already sends every remote form of the page,
+      also one that was put in later. A handler of its own sent the form twice. %>
+  $('#formular').html("<%= j render(FormularAnswers::SheetComponent.new(formular_answer: @formular_answer, formular_fields: @formular_fields, token: params[:token])) %>");
+  App.Imageable.initialize();
+  App.Documentable.initialize();
+  App.FormularSheet.afterErrors();
+<% else %>
+  $('#formular').html("<%= j render("form", formular_answer: @formular_answer, formular_fields: @formular_fields) %>");
+  App.Imageable.initialize();
+  App.Documentable.initialize();
 
-$('#formular form[data-remote]').off('submit').on('submit', function(e) {
-  e.preventDefault();
-  $.rails.handleRemote($(this));
-});
+  $('#formular form[data-remote]').off('submit').on('submit', function(e) {
+    e.preventDefault();
+    $.rails.handleRemote($(this));
+  });
+<% end %>

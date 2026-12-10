@@ -22,6 +22,16 @@ de:
             form_registered_address_street_label: Straße
             submit: Neues Konto erstellen
             organization_signup_link: Als Organisation oder Kollektiv registrieren
+            sections:
+              access: Zugang
+              person: Zur Person
+              address: Adresse
+              document: Ausweis
+              consents: Einwilligungen
+            birth:
+              day: Tag
+              month: Monat
+              year: Jahr
           sign_in_guest:
             title: Melden Sie sich als Gast an
             username_placeholder: Benutzer*innenname

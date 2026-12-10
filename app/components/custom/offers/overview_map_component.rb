@@ -2,8 +2,6 @@
 
 class Offers::OverviewMapComponent < ApplicationComponent
   NOTE_ID = "offers-map-note"
-  PANEL_ID = "offers-map-panel"
-  COLLAPSED_COOKIE = "offers_map_collapsed"
 
   attr_reader :overview_map
 
@@ -15,25 +13,11 @@ class Offers::OverviewMapComponent < ApplicationComponent
     overview_map.show?
   end
 
-  # A visitor who collapsed or expanded the map keeps that choice in a cookie,
-  # like the switch between tiles and list. Until then the setting decides.
-  def collapsed?
-    return @collapsed if defined?(@collapsed)
-
-    choice = helpers.cookies[COLLAPSED_COOKIE]
-    @collapsed = %w[true false].include?(choice) ? choice == "true" : Setting["offers.map_collapsed"].present?
-  end
-
-  def toggle_label
-    collapsed? ? show_label : hide_label
-  end
-
-  def show_label
-    t("custom.offers.index.overview_map.show")
-  end
-
-  def hide_label
-    t("custom.offers.index.overview_map.hide")
+  # The switch "Karte" in the head of the list shows and hides the map
+  # (Resources::List::MapPanelComponent). Until a visitor chose, the setting decides.
+  def self.map_switch
+    Resources::List::MapPanelComponent.switch_for(:offers)
+                                      .merge(collapsed_by_default: Setting["offers.map_collapsed"].present?)
   end
 
   def rendering_library
@@ -49,8 +33,7 @@ class Offers::OverviewMapComponent < ApplicationComponent
       zoom: map_location.zoom || Setting["map.zoom"],
       markers: markers,
       close_popup_label: t("custom.offers.index.overview_map.close_popup"),
-      to_offer_label: t("custom.offers.index.to_offer"),
-      provider_label: Offer.human_attribute_name(:provider)
+      to_offer_label: t("custom.offers.index.to_offer")
     }
 
     if rendering_library == "mapbox"
@@ -66,37 +49,26 @@ class Offers::OverviewMapComponent < ApplicationComponent
 
   private
 
-    # An offer with an image carries it into its popup, like the popups of the
-    # project and proposal maps do. While images are switched off, and for an
-    # offer without one, the popup shows the card without an image.
+    # Every marker carries the card its popup shows (MapPopupCardsHelper#map_popup_card).
     def markers
       collection = overview_map.markers
-      return collection unless helpers.offers_images?
-
-      images = overview_map.images_by_offer_id
-      return collection if images.empty?
+      offers = popup_offers(collection)
 
       features = collection[:features].map do |feature|
-        image = images[feature[:properties][:id]]
+        card = helpers.map_popup_card(offers[feature[:properties][:id]])
 
-        image ? feature.merge(properties: feature[:properties].merge(popup_image(image))) : feature
+        card ? feature.merge(properties: feature[:properties].merge(card: card)) : feature
       end
 
       collection.merge(features: features)
     end
 
-    def popup_image(image)
-      variant = image.attachment_variant(
-        resize_to_fill: MapLocation::MAP_POPUP_STANDARD_IMAGE_SIZE,
-        format: "jpeg",
-        saver: { interlace: "JPEG", quality: 80 }
-      )
+    def popup_offers(collection)
+      ids = collection[:features].map { |feature| feature[:properties][:id] }
 
-      {
-        image_url: helpers.url_for(variant),
-        image_ai_label_html: helpers.ai_image_label_html(image),
-        image_credit_html: helpers.image_credit_html(image)
-      }.compact
+      Offer.where(id: ids)
+           .includes(:translations, :provider, categories: :translations, image: { attachment_attachment: :blob })
+           .index_by(&:id)
     end
 
     def map_location

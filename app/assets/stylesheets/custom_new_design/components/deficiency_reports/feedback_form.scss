@@ -1,0 +1,137 @@
+// The feedback page of a report (deficiency_reports/feedback_form/new): one card, the
+// head and one question below the other, separated by a line.
+body.custom-new-design .dr-feedback {
+  .dr-feedback--card {
+    margin-bottom: 40px;
+
+    h1 {
+      margin: 0 0 8px;
+    }
+  }
+
+  .dr-feedback--intro {
+    margin: 0 0 24px;
+    color: var(--dt-muted, #5b6470);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .dr-feedback--question {
+    min-width: 0;
+    margin: 0;
+    padding: 24px 0;
+    border: 0;
+    border-top: 1px solid var(--dt-line, #dde1e6);
+
+    legend {
+      display: block;
+      float: left;
+      width: 100%;
+      margin: 0 0 8px;
+      padding: 0;
+
+      + * {
+        clear: both;
+      }
+    }
+
+    textarea {
+      min-height: 120px;
+      margin: 8px 0 0;
+    }
+  }
+
+  .dr-feedback--title {
+    margin: 0;
+    color: var(--dt-ink, #1b1f24);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    label {
+      margin: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+  }
+
+  .dr-feedback--choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .dr-feedback--choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 18px 8px 14px;
+    border: 1px solid #8a929c;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--dt-ink, #1b1f24);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.3;
+    cursor: pointer;
+
+    input[type="radio"] {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--brand-color, #004a83);
+    }
+
+    &:has(input:checked) {
+      border-color: var(--brand-color, #004a83);
+      box-shadow: inset 0 0 0 1px var(--brand-color, #004a83);
+      font-weight: 600;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 3px solid var(--brand-color, #004a83);
+      outline-offset: 2px;
+    }
+  }
+
+  .dr-feedback--error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 4px 0 0;
+    color: var(--dt-error, #b3261e);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    scroll-margin-top: calc(var(--dt-menu-height, 0px) + 160px);
+
+    &:focus {
+      outline: 0;
+    }
+
+    i {
+      margin-top: 3px;
+    }
+  }
+
+  .dr-feedback--submit {
+    padding-top: 24px;
+    border-top: 1px solid var(--dt-line, #dde1e6);
+
+    .button {
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dr-feedback--submit .button {
+      width: 100%;
+    }
+  }
+}

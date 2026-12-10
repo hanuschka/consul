@@ -5,7 +5,8 @@
     stands for an unchecked box. %>
 <% scope = "adm.mitmachbox_instance.notifications" %>
 <% description = settings && settings["email"].present? ? t("#{scope}.hint", email: settings["email"].to_s) : nil %>
-<%= render Shared::SidebarCardComponent.new(title: t("#{scope}.title"), description: description, icon_name: "box") do %>
+<%= render Shared::SidebarCardComponent.new(title: t("#{scope}.title"), description: description, icon_name: "box",
+                                                   opened_on_mobile: true) do %>
   <% if settings.nil? %>
     <p><%= t("adm.mitmachbox_instance.unavailable") %></p>
   <% else %>

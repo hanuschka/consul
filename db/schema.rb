@@ -1068,12 +1068,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_174217) do
     t.index ["deficiency_report_intake_channel_id"], name: "index_deficiency_reports_on_intake_channel_id"
     t.index ["deficiency_report_officer_id"], name: "index_deficiency_reports_on_deficiency_report_officer_id"
     t.index ["deficiency_report_status_id"], name: "index_deficiency_reports_on_deficiency_report_status_id"
-    t.index ["search_text"], name: "index_deficiency_reports_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["deficiency_report_subcategory_id"], name: "index_deficiency_reports_on_subcategory_id"
     t.index ["hidden_at"], name: "index_deficiency_reports_on_hidden_at"
     t.index ["hot_score"], name: "index_deficiency_reports_on_hot_score"
     t.index ["recorded_by_id"], name: "index_deficiency_reports_on_recorded_by_id"
     t.index ["responsible_type", "responsible_id"], name: "index_deficiency_reports_on_responsible"
+    t.index ["search_text"], name: "index_deficiency_reports_on_search_text", opclass: :gin_trgm_ops, using: :gin
     t.index ["tsv"], name: "index_deficiency_reports_on_tsv", using: :gin
   end
 
@@ -3015,8 +3015,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_174217) do
     t.integer "phase_ids", array: true
     t.jsonb "content", default: {}, null: false
     t.jsonb "texts", default: {}, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["projekt_id"], name: "index_projekt_press_settings_on_projekt_id", unique: true
   end
 

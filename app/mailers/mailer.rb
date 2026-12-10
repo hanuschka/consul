@@ -552,6 +552,8 @@ class Mailer < ApplicationMailer
 
     @title = event.title
     @body = email_text
+    # Who has a place takes the date along into the own calendar.
+    @calendar_url = projekt_event_url(event, format: :ics) if registration.status == "confirmed"
 
     mail(to: @email_to, subject: @title, template_name: "custom_mail")
   end

@@ -1,9 +1,5 @@
-<div class="new-card main-content-card municipal-plan-block municipal-plan-participation">
-  <div class="municipal-plan-block--heading">
-    <span class="municipal-plan-block--icon" aria-hidden="true"><i class="fas fa-users"></i></span>
-    <h2 class="municipal-plan-block--title"><%= t("custom.municipal_plans.show.participation") %></h2>
-  </div>
-
+<%= render ResourcePage::SectionComponent.new(title: t("custom.municipal_plans.show.participation"),
+                                              html_class: "municipal-plan-participation") do %>
   <div class="municipal-plan-participation--rows">
     <% rows.each do |row| %>
       <div class="municipal-plan-participation--row">
@@ -45,4 +41,4 @@
       <% end %>
     </div>
   <% end %>
-</div>
+<% end %>

@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# The card Mitmachbox-Benachrichtigungen on /account: the admin's own switches
+# The card Mitmachbox-Benachrichtigungen in the settings view of /account: the admin's own switches
 # for the alert mails and the weekly report, read from the platform (GET
 # /membership as the acting admin). Only administrators of an instance
 # connected to the Mitmachbox see it; a failing read leaves the page usable.
@@ -24,7 +24,7 @@ describe "Account Mitmachbox notifications", type: :request do
 
   def account_page(user)
     login_as(user)
-    get account_path
+    get account_path(view: "settings")
     Capybara.string(response.body)
   end
 

@@ -8,6 +8,12 @@ class SiteCustomization::ContentBlock < ApplicationRecord
   # Matches the editor's datetime-local inputs. Values are read and written in
   # the app time zone, which is German local time.
   VISIBILITY_TIME_FORMAT = "%Y-%m-%dT%H:%M".freeze
+  # Blocks no page renders any more: the recommendations above the forms of the old design
+  # (Tobias, 06.12.2026: not brought back). Their texts stay, the backend no longer offers them.
+  RETIRED_KEYS = %w[
+    budget_investments_creation_recommendations deficiency_reports_creation_recommendations
+    debates_creation_recommendations proposals_creation_recommendations
+  ].freeze
 
   attribute :margin_bottom, :integer, default: DEFAULT_MARGIN_BOTTOM
 
@@ -62,6 +68,8 @@ class SiteCustomization::ContentBlock < ApplicationRecord
       "OR ai_generation_data->>'mode' <> 'add'"
     )
   }
+
+  scope :offered_for_editing, -> { where(key: nil).or(where.not(key: RETIRED_KEYS)) }
 
   scope :with_ai_in_progress, -> {
     unscoped.where("ai_generation_data->>'status' IN (?)", %w[pending processing cancelled failed])

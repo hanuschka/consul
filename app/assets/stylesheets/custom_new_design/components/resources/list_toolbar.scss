@@ -1,0 +1,628 @@
+// The head of a list (Resources::List::ToolbarComponent): one bar as a card with search,
+// sorting, the switch of the map, the switch of the view and the button that creates an
+// entry; in the line of the search the number of entries and the chosen filters. The bar
+// stays in view while the list scrolls. On a phone only search and "Filter" stay, the number
+// with the filters and then sorting and the switches stand in lines below.
+// Decision and measures: product-management/consul/design/galerie/phasenseite.
+$list-toolbar-control: 44px;
+$list-toolbar-separator: $dt-card-separator;
+$list-toolbar-hover: $dt-card-hover;
+// Layer, room above the bar and the mixins of a bar that stays in view: mixins/list_toolbar.scss.
+
+body.custom-new-design {
+  // No boxes of their own: the bar sticks as long as the block around the head is in view.
+  .list-head,
+  .list-toolbar--main,
+  .list-toolbar--controls {
+    display: contents;
+  }
+
+  .list-toolbar {
+    @include dt-card;
+    @include list-toolbar-sticky;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 16px;
+    padding: 6px;
+  }
+
+  .list-head.-stuck .list-toolbar {
+    @include list-toolbar-stuck;
+  }
+
+  // Without a search there is nothing to stretch: the controls stand on the right.
+  .list-head.-without-search .list-toolbar {
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+  }
+
+  // On its own above the columns of a page (events) the bar keeps the width of the page, as
+  // on the pages with a search: the number of entries on the left, the controls on the right.
+  main > .list-head.-without-search {
+    .list-toolbar {
+      width: auto;
+      margin-left: 0;
+    }
+
+    @media (min-width: $small-tablet-viewport-start + 1px) {
+      .list-toolbar--meta {
+        max-width: none;
+        margin-right: auto;
+        padding-left: 12px;
+      }
+    }
+  }
+
+  .list-toolbar--search {
+    flex: 1 1 180px;
+    min-width: 0;
+    border-radius: 10px;
+
+    &:focus-within {
+      box-shadow: inset 0 0 0 2px var(--dt-brand, #004a83);
+    }
+
+    .text-search-form {
+      margin: 0;
+      max-width: none;
+    }
+
+    input[type="text"] {
+      height: $list-toolbar-control;
+      margin: 0;
+      padding: 0 44px 0 42px;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      font-size: 16px;
+      color: $dt-ink;
+      // What the field searches is said in full where it fits, else it ends in "…".
+      text-overflow: ellipsis;
+
+      &::placeholder {
+        color: $dt-muted;
+        opacity: 1;
+      }
+
+      &:focus {
+        outline: none;
+        border: 0;
+        box-shadow: none;
+      }
+    }
+
+    // The cross shows only once something is typed; until then its room is the text's.
+    .text-search-form:not(.-active) input[type="text"] {
+      padding-right: 8px;
+    }
+
+    // The lens stands on the left and sends the search, the cross on the right empties it.
+    .text-search-form--search-button,
+    .text-search-form.-active .text-search-form--search-button {
+      left: 4px;
+      right: auto;
+      width: 36px;
+      height: 36px;
+      color: $dt-muted;
+    }
+
+    .text-search-form--reset-button {
+      right: 4px;
+      width: 36px;
+      height: 36px;
+    }
+
+    .text-search-form--search-button:focus-visible,
+    .text-search-form--reset-button:focus-visible {
+      @include dt-focus-ring;
+    }
+  }
+
+  .list-toolbar--separator {
+    flex: none;
+    width: 1px;
+    height: 28px;
+    margin: 0 4px;
+    background: $list-toolbar-separator;
+  }
+
+  .list-toolbar--button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: $list-toolbar-control;
+    margin: 0;
+    padding: 0 13px;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    color: $dt-ink;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      background: $list-toolbar-hover;
+    }
+
+    &:focus-visible {
+      @include dt-focus-ring;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--dt-tint, #eef3f8);
+      color: var(--dt-brand-text, #004a83);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+
+  // Only a phone has the button: there the filter box opens as a sheet.
+  .list-toolbar--filter-button {
+    display: none;
+  }
+
+  .list-toolbar--badge {
+    min-width: 20px;
+    padding: 3px 6px;
+    // Darkened where the colour of the client is light: white text keeps its contrast.
+    background: var(--dt-brand-text, #004a83);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // The sorting (Shared::FilterDropdownComponent) as a button of the bar: its name is the
+  // accessible name of the button, the value in use is what is shown.
+  .list-toolbar .resources-list--filter {
+    position: static;
+    flex: none;
+    height: auto;
+    margin: 0;
+  }
+
+  .list-toolbar .resources-list--filter-title {
+    display: none;
+  }
+
+  .list-toolbar .filter-dropdown-component--item {
+    position: relative;
+
+    &::before {
+      content: "\f0dc";
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      z-index: 1;
+      transform: translateY(-50%);
+      font-family: "Font Awesome 5 Free";
+      font-size: 14px;
+      font-weight: 900;
+      color: $dt-muted;
+      pointer-events: none;
+    }
+  }
+
+  // A long name is cut by the rule of every sorting (_resources_list.scss).
+  .list-toolbar .dropdown-select-container .dropdown-select-menu-toggle {
+    height: $list-toolbar-control;
+    max-width: 240px;
+    padding: 0 30px 0 36px;
+    border-radius: 10px;
+    color: $dt-ink;
+    font-size: 15px;
+    font-weight: 600;
+
+    &:hover {
+      background: $list-toolbar-hover;
+    }
+
+    &:focus-visible {
+      @include dt-focus-ring;
+    }
+  }
+
+  .list-toolbar .resources-list--switch-view-button {
+    margin: 0 3px;
+  }
+
+  // The button that creates an entry. On a phone it stands in a fixed bar at the bottom:
+  // this element takes the look of Mobile::FixedBottomActionComponent there, or stays away
+  // where the page has that bar already.
+  @media (min-width: $small-tablet-viewport-start + 1px) {
+    .list-toolbar--action {
+      flex: none;
+      width: auto;
+      margin-left: 6px;
+
+      .new-resource-cta {
+        display: flex;
+        gap: 6px;
+        margin: 0;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        width: auto;
+        min-height: $list-toolbar-control;
+        margin: 0;
+        padding: 0 18px;
+        // The size and weight of the other controls of the bar.
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      // Why a visitor may not take part opens below the bar.
+      .new-resource-not-allowed-message {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        width: 420px;
+        max-width: 100%;
+        margin: 0;
+      }
+    }
+  }
+
+  // In the line of the search, right of the field. Many chosen filters scroll sideways
+  // instead of making the bar taller; the search keeps at least its 180px.
+  .list-toolbar--meta {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 60%;
+    padding: 0 8px 0 4px;
+    font-size: 14.5px;
+    color: $dt-ink;
+    white-space: nowrap;
+  }
+
+  // A list without a number of entries and without chosen filters.
+  .list-toolbar--meta:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+
+  .list-toolbar--count {
+    flex: none;
+    margin: 0;
+    font-size: inherit;
+    font-weight: 600;
+  }
+
+  .list-toolbar--chips {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 2px;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    li {
+      display: flex;
+      flex: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  .list-toolbar--chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-height: 34px;
+    margin: 0;
+    padding: 4px 10px 4px 13px;
+    background: var(--dt-tint, #eef3f8);
+    border: 1px solid var(--dt-brand, #004a83);
+    border-radius: 999px;
+    color: var(--dt-brand-text, #004a83);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--dt-tint-line, #d5e2ee);
+    }
+
+    &:focus-visible {
+      @include dt-focus-ring(2px);
+    }
+
+    i {
+      font-size: 12px;
+    }
+  }
+
+  .list-toolbar--reset {
+    flex: none;
+    min-height: 34px;
+    margin: 0;
+    padding: 4px 6px;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    color: $dt-ink;
+    font-size: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include dt-focus-ring;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // The map of a list. Its knobs keep to the map: the layers of a map library do not reach
+  // over the bar that stays in view. The larger view of the map fills the window.
+  .list-map-panel {
+    position: relative;
+    z-index: 0;
+
+    &:has(.map_location.expanded) {
+      z-index: 5000;
+    }
+
+    // High enough for the popup card of an entry with its picture (Tobias, 05.12.2026).
+    .map_location.map:not(.expanded) {
+      height: 550px;
+      min-height: 0;
+
+      // The card with its picture fits here too.
+      @media (max-width: $mobile-viewport-start) {
+        height: 400px;
+      }
+    }
+  }
+
+  @media (max-width: 970px) {
+    .list-head.-view-switch-wide-only {
+      .resources-list--switch-view-button,
+      .list-toolbar--separator:has(+ .resources-list--switch-view-button) {
+        display: none;
+      }
+    }
+  }
+
+  @media (max-width: $small-tablet-viewport-start) {
+    .list-toolbar {
+      display: contents;
+
+      // Without a box of its own the bar has no strip either: the strip belongs to the card of
+      // the search below, and one left here would hang on the next box around the head.
+      &::before {
+        content: none;
+      }
+    }
+
+    .list-toolbar--main {
+      @include dt-card;
+      @include list-toolbar-sticky;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .list-head.-stuck .list-toolbar--main {
+      @include list-toolbar-stuck;
+    }
+
+    // Nothing of the head stays in view where it has neither search nor filter.
+    .list-toolbar--main:not(:has(.list-toolbar--search, .list-toolbar--filter-button:not([hidden]))) {
+      display: none;
+    }
+
+    .list-toolbar--filter-button {
+      display: inline-flex;
+      position: relative;
+      margin-left: 9px;
+
+      // The line between search and button.
+      &::before {
+        content: "";
+        position: absolute;
+        left: -7px;
+        top: 8px;
+        bottom: 8px;
+        width: 1px;
+        background: $list-toolbar-separator;
+      }
+    }
+
+    .list-toolbar > .list-toolbar--separator {
+      display: none;
+    }
+
+    // Sorting on the left, the switches on the right, in a line of their own: a long name of
+    // the sorting ("Meiste Unterstützung") leaves no room for the number of entries beside them.
+    .list-toolbar--controls {
+      display: flex;
+      align-items: center;
+      // Without a sorting the switches still stand on the right.
+      justify-content: flex-end;
+      gap: 2px;
+      margin: 8px 0 12px;
+
+      // The sorting gives way to the switches: beside the map and the view its name is cut
+      // short on a narrow phone instead of pushing the line out of the page.
+      > .resources-list--filter {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 230px;
+        margin-right: auto;
+      }
+    }
+
+    .list-toolbar--map-switch .list-toolbar--button-text {
+      @include element-invisible;
+    }
+
+    // The sorting has the line to itself up to the switches: its name ends in dots at the
+    // width that is left for it.
+    .list-toolbar .dropdown-select-container .dropdown-select-menu-toggle {
+      max-width: 100%;
+    }
+
+    // Below the search, as a line of its own: here the chosen filters wrap.
+    .list-toolbar--meta {
+      flex-wrap: wrap;
+      max-width: none;
+      margin: 10px 2px 0;
+      padding: 0;
+      white-space: normal;
+    }
+
+    // The number of entries is not shown on a phone (Tobias, 05.12.2026), a screen reader
+    // still reads it. Without chosen filters the line has nothing to show and gives up its room.
+    .list-toolbar--count {
+      @include element-invisible;
+    }
+
+    .list-toolbar--meta:not(:has(> :not([hidden]):not(.list-toolbar--count))) {
+      margin: 0;
+    }
+
+    .list-toolbar--chips {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+
+    // The fixed bar at the bottom: the button over the whole width, what it has to say above it.
+    .list-toolbar--action.mobile-fixed-on-bottom-action {
+      flex-direction: column-reverse;
+      align-items: stretch;
+
+      .button {
+        margin-bottom: 0;
+      }
+
+      .new-resource-not-allowed-message {
+        margin: 0 20px 8px;
+      }
+    }
+  }
+}
+
+// Phone: the filter box of the page opens as a sheet from the bottom (App.ListToolbar).
+@media (max-width: $small-tablet-viewport-start) {
+  body.custom-new-design .sidebar-card.filter-box.-in-sheet {
+    display: none;
+
+    &.-open {
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1011;
+      max-height: 86vh;
+      margin: 0;
+      border-bottom: 0;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -10px 30px rgba(27, 31, 36, 0.25);
+
+      // The title is no switch here, the sheet has a button that closes it.
+      .sidebar-card--title {
+        pointer-events: none;
+      }
+
+      .sidebar-collapse-icon {
+        display: none;
+      }
+
+      .sidebar-card--title-action {
+        right: 64px;
+      }
+
+      .sidebar-card--content {
+        display: block !important;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+    }
+  }
+
+  body.custom-new-design .list-filter-sheet--close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 10px;
+    color: $dt-ink;
+    font-size: 18px;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include dt-focus-ring;
+    }
+  }
+
+  body.custom-new-design .list-filter-sheet--done {
+    flex: none;
+    width: auto;
+    margin: 10px 20px calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .list-filter-backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1010;
+    background: rgba(27, 31, 36, 0.45);
+  }
+
+  html.-list-filter-sheet-open {
+    overflow: hidden;
+  }
+}

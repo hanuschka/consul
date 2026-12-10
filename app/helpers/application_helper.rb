@@ -108,6 +108,19 @@ module ApplicationHelper
     Pundit.policy(current_user, [:adm, :projekts, projekt])&.update? || false
   end
 
+  def footer_projekt_phases(projekt)
+    if show_admin_controls_for_projekt?(projekt)
+      projekt.projekt_phases
+    else
+      projekt.projekt_phases.active.frontend_visible
+    end
+  end
+
+  def footer_projekt_phase_ids(projekt)
+    @footer_projekt_phase_ids ||= {}
+    @footer_projekt_phase_ids[projekt.id] ||= footer_projekt_phases(projekt).ids
+  end
+
   def projekt_content_blocks_generate_url(projekt)
     if current_user&.administrator?
       generate_with_ai_admin_projekt_projekt_content_blocks_path(projekt)

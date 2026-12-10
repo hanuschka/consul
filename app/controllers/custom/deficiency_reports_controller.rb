@@ -246,11 +246,16 @@ class DeficiencyReportsController < ApplicationController
   end
 
   def filter_by_selected_officer
-    if @selected_officer == 'current_user'
-      @deficiency_reports = @deficiency_reports.assigned_to_officer(current_user.deficiency_report_officer)
-    else
-      @deficiency_reports
-    end
+    return if @selected_officer != "current_user"
+    return if !officer_filter_available?
+
+    @deficiency_reports = @deficiency_reports.assigned_to_officer(current_user.deficiency_report_officer)
+  end
+
+  def officer_filter_available?
+    return false if current_user.blank?
+
+    current_user.deficiency_report_officer? || current_user.administrator?
   end
 
   def set_view

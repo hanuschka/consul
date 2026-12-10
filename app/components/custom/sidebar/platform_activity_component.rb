@@ -33,7 +33,7 @@ class Sidebar::PlatformActivityComponent < ApplicationComponent
     end
 
     def projekts_count
-      Projekt.regular.index_order_all.count
+      Projekt.visible_for(current_user).index_order_all.count
     end
 
     def proposals_count

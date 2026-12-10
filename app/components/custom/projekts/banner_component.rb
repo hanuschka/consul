@@ -188,18 +188,14 @@ class Projekts::BannerComponent < ApplicationComponent
       end
     end
 
-    # Mirrors the iteration used by Pages::Projekts::SidebarPhasesComponent
-    # (`projekt.projekt_phases.active.sorted` with the same skip rules) so the
-    # data-index attribute on the banner chips lines up with the sidebar links
-    # and is consumed identically by FooterPhasesComponentCustom JS.
+    # Position of the phase among the footer tabs the viewer gets, like the
+    # sidebar links of Pages::Projekts::SidebarPhasesComponent, so the
+    # data-index attribute is consumed identically by
+    # FooterPhasesComponentCustom JS.
     def footer_tab_index_for(target_phase)
-      sidebar_phases = @projekt.projekt_phases.active.sorted.to_a
-      raw_index = sidebar_phases.each_with_index.find do |phase, _idx|
-        next false if phase.name == "budget_phase" && phase.budget.blank?
+      tab_position =
+        helpers.footer_projekt_phase_ids(@projekt).index(target_phase.id)
 
-        phase.id == target_phase.id
-      end&.last
-
-      raw_index ? raw_index - 1 : 0
+      tab_position ? tab_position - 1 : 0
     end
 end

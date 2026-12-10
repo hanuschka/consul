@@ -6,8 +6,10 @@ class MunicipalPlansController < ApplicationController
 
   feature_flag :municipal_plans
 
-  before_action :parse_search_terms, only: :archive
-  before_action :set_search_order, only: :archive
+  # Declaring a callback again replaces the one Search set up for index, so
+  # both actions are listed here.
+  before_action :parse_search_terms, only: [:index, :archive]
+  before_action :set_search_order, only: [:index, :archive]
 
   has_orders %w[relevance given_order content_updated_at content_updated_at_asc title title_desc
                 topics topics_desc districts districts_desc],

@@ -17,6 +17,12 @@ class PagesController < ApplicationController
 
   before_action :set_random_seed
 
+  FOOTER_EVALUATION_SECTION_TABS = {
+    "evaluation" => "stats",
+    "ai_evaluation" => "ai",
+    "poll_stats" => "poll_stats"
+  }.freeze
+
   def show
     @custom_page = SiteCustomization::Page.find_by(slug: params[:id])
 
@@ -69,6 +75,7 @@ class PagesController < ApplicationController
 
           params[:projekt_phase_id] = @default_projekt_phase.id
           params[:projekt_id] ||= @projekt.id
+          reset_unavailable_footer_section
           send("set_#{@default_projekt_phase.name}_footer_tab_variables")
         end
       end
@@ -119,6 +126,7 @@ class PagesController < ApplicationController
 
     params[:projekt_phase_id] = @projekt_phase.id
     params[:projekt_id] ||= @projekt.id
+    reset_unavailable_footer_section
 
     send("set_#{@projekt_phase.name}_footer_tab_variables")
 
@@ -595,18 +603,56 @@ class PagesController < ApplicationController
         @projekt.projekt_phases.active.frontend_visible.exists?(@projekt_phase.id)
     end
 
-    def get_default_projekt_phase(default_phase_id = nil)
-      scope =
-        if helpers.show_admin_controls_for_projekt?(@projekt)
-          @projekt.projekt_phases
-        else
-          @projekt.projekt_phases.active.frontend_visible
-        end
+    # A requested phase outside the viewer's scope (hidden, inactive) falls
+    # back to the configured default tab before the first visible phase.
+    def get_default_projekt_phase(requested_phase_id = nil)
+      scope = helpers.footer_projekt_phases(@projekt)
 
-      default_phase_id ||= ProjektSetting.find_by(projekt: @projekt,
-        key: "projekt_custom_feature.default_footer_tab")&.value
+      @default_projekt_phase =
+        phase_in_scope(scope, requested_phase_id) ||
+        phase_in_scope(scope, configured_default_phase_id) ||
+        scope.first
+    end
 
-      @default_projekt_phase = scope.find_by(id: default_phase_id) || scope.first
+    def phase_in_scope(scope, phase_id)
+      return if phase_id.blank?
+
+      scope.find_by(id: phase_id)
+    end
+
+    def configured_default_phase_id
+      ProjektSetting
+        .find_by(projekt: @projekt, key: "projekt_custom_feature.default_footer_tab")
+        &.value
+    end
+
+    # A section the viewer cannot see falls back to the phase overview, so a
+    # stale ?section= never leaves the footer blank.
+    def reset_unavailable_footer_section
+      evaluation_tab = FOOTER_EVALUATION_SECTION_TABS[params[:section].to_s]
+      return if evaluation_tab.nil?
+      return if footer_evaluation_section_available?(evaluation_tab)
+
+      params.delete(:section)
+    end
+
+    def footer_evaluation_section_available?(evaluation_tab)
+      budget_phase = @projekt_phase.is_a?(ProjektPhase::BudgetPhase)
+
+      if budget_phase && cannot?(:read_stats, @projekt_phase.budget)
+        return false
+      end
+
+      if evaluation_tab == "poll_stats" && !footer_poll_stats_present?
+        return false
+      end
+
+      helpers.footer_evaluation_tab_available?(@projekt_phase, evaluation_tab)
+    end
+
+    def footer_poll_stats_present?
+      @projekt_phase.is_a?(ProjektPhase::VotingPhase) &&
+        @projekt_phase.polls.for_public_render.exists?
     end
 
     def set_resources(resource_model)

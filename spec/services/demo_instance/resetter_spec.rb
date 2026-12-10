@@ -1,7 +1,41 @@
 require "rails_helper"
 
 describe DemoInstance::Resetter do
-  before { allow(Geocoder).to receive(:search).and_return([]) }
+  def use_url(url)
+    Setting["url"] = url
+    Current.settings = nil
+  end
+
+  before do
+    allow(Geocoder).to receive(:search).and_return([])
+    use_url("https://demo.demokratie.today")
+  end
+
+  describe "on any other instance" do
+    let!(:proposal) { create(:proposal, title: "Vorschlag einer Bürgerin") }
+    let!(:user) { create(:user) }
+
+    before do
+      DemoInstance.baseline_at = 1.day.ago
+      use_url("https://beteiligung.example.org")
+    end
+
+    it "stops before it removes anything" do
+      expect { DemoInstance::Resetter.call }.to raise_error(DemoInstance::NotDemoInstance)
+
+      expect(Proposal.exists?(proposal.id)).to be true
+      expect(User.exists?(user.id)).to be true
+    end
+
+    it "stops on a production server even when forced" do
+      allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new("production"))
+
+      expect { DemoInstance::Resetter.call(force: true) }.to raise_error(DemoInstance::NotDemoInstance)
+
+      expect(Proposal.exists?(proposal.id)).to be true
+      expect(User.exists?(user.id)).to be true
+    end
+  end
 
   it "refuses to run before the first build" do
     expect { DemoInstance::Resetter.call }.to raise_error(DemoInstance::Error, /baseline/)

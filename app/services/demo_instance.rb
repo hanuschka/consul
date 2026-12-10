@@ -1,8 +1,9 @@
 # The demo instance (demo.demokratie.today) is shown to prospects. DemoInstance::Seeder builds
 # its sample content, DemoInstance::Resetter returns it to that state every night.
 #
-# Both only ever run on the demo: they check the instance's own address (Setting "url").
-# Outside production a run can be forced (DEMO_INSTANCE_FORCE=1) to try it on a local copy.
+# Both only ever run on the demo: they check the instance's own address (Setting "url") before
+# they touch anything. Only on a developer's machine (development, test) can a run be forced
+# (DEMO_INSTANCE_FORCE=1) to try it on a local copy; staging and production servers never allow it.
 module DemoInstance
   HOST = "demo.demokratie.today".freeze
   CONTENT_DIR = Rails.root.join("db", "demo_instance")
@@ -23,7 +24,7 @@ module DemoInstance
 
   def self.ensure_instance!(force: false)
     return if instance?
-    return if force && !Rails.env.production?
+    return if force && (Rails.env.development? || Rails.env.test?)
 
     raise NotDemoInstance,
           "Not the demo instance (Setting url is #{Setting["url"].inspect}, expected #{HOST})"

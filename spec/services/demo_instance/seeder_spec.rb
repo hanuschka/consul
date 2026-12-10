@@ -3,7 +3,34 @@ require "rails_helper"
 describe DemoInstance::Seeder do
   let(:content) { DemoInstance.content }
 
-  before { allow(Geocoder).to receive(:search).and_return([]) }
+  def use_url(url)
+    Setting["url"] = url
+    Current.settings = nil
+  end
+
+  before do
+    allow(Geocoder).to receive(:search).and_return([])
+    use_url("https://demo.demokratie.today")
+  end
+
+  describe "on any other instance" do
+    before { use_url("https://beteiligung.example.org") }
+
+    it "stops before it changes anything" do
+      counts = record_counts
+
+      expect { DemoInstance::Seeder.call }.to raise_error(DemoInstance::NotDemoInstance)
+      expect(record_counts).to eq counts
+    end
+
+    it "stops on a staging server even when forced" do
+      allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new("staging"))
+      counts = record_counts
+
+      expect { DemoInstance::Seeder.call(force: true) }.to raise_error(DemoInstance::NotDemoInstance)
+      expect(record_counts).to eq counts
+    end
+  end
 
   def record_counts
     [Projekt, ProjektPhase, User, Comment, Proposal, Vote, Poll::Answer, Budget::Investment,

@@ -211,6 +211,10 @@ namespace :adm do
     resources :content_cards, only: [:edit, :update] do
       patch :toggle_active, on: :member
       patch :reorder, on: :collection
+      patch :reorder_items, on: :member
+      patch :move_item_up, on: :member
+      patch :move_item_down, on: :member
+      patch :reset_item_order, on: :member
     end
   end
 

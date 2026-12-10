@@ -1,0 +1,92 @@
+<section id="item-order" class="mt-5" aria-labelledby="item-order-title">
+  <h2 class="kern-title kern-title--small mb-3" id="item-order-title"><%= scoped_t("title") %></h2>
+
+  <p class="kern-body mb-2"><%= source_text %></p>
+  <p class="kern-body mb-3"><%= usage_text %></p>
+
+  <%# The list reloads in place: after a move by arrow and after a drop, so the arrows of the first
+      and the last row and the marks of the entries shown always match the order. %>
+  <%= turbo_frame_tag FRAME_ID do %>
+    <% if @items.empty? %>
+      <p class="kern-body kern-body--muted"><%= scoped_t("empty") %></p>
+    <% else %>
+      <div class="kern-table-responsive mb-3" tabindex="0">
+        <table class="kern-table">
+          <thead class="kern-table__head">
+            <tr class="kern-table__row">
+              <th scope="col" class="kern-table__header">
+                <span class="kern-sr-only"><%= scoped_t("headers.drag") %></span>
+              </th>
+              <th scope="col" class="kern-table__header"><%= scoped_t("headers.position") %></th>
+              <th scope="col" class="kern-table__header"><%= scoped_t("headers.title") %></th>
+              <th scope="col" class="kern-table__header"><%= scoped_t("headers.status") %></th>
+              <th scope="col" class="kern-table__header"><%= scoped_t("headers.move") %></th>
+            </tr>
+          </thead>
+          <tbody class="kern-table__body"
+                 data-controller="sortable"
+                 data-sortable-url-value="<%= reorder_items_adm_site_customization_content_card_path(@content_card) %>"
+                 data-sortable-frame-value="<%= FRAME_ID %>">
+            <% @items.each_with_index do |item, index| %>
+              <tr class="kern-table__row" data-sortable-id="<%= item.id %>" data-shown="<%= shown?(index) %>">
+                <td class="kern-table__cell" data-sortable-handle style="cursor: grab;">
+                  <span class="material-symbols-outlined" aria-hidden="true">drag_indicator</span>
+                </td>
+                <td class="kern-table__cell"><%= index + 1 %></td>
+                <th scope="row" class="kern-table__header">
+                  <%= item.title %>
+                  <% if details(item).present? %>
+                    <span class="d-block kern-body kern-body--small kern-body--muted"><%= details(item) %></span>
+                  <% end %>
+                </th>
+                <td class="kern-table__cell">
+                  <% if shown?(index) %>
+                    <span class="kern-badge kern-badge--success"><%= scoped_t("status.shown") %></span>
+                  <% else %>
+                    <span class="kern-body kern-body--muted"><%= scoped_t("status.hidden") %></span>
+                  <% end %>
+                </td>
+                <td class="kern-table__cell">
+                  <div class="d-flex gap-2">
+                    <% if first?(index) %>
+                      <%# Keeps the arrow down in its column although the first row has no arrow up. %>
+                      <span class="kern-btn kern-btn--tertiary kern-btn--small" style="visibility: hidden;" aria-hidden="true">
+                        <span class="kern-label material-symbols-outlined" style="visibility: hidden;">arrow_upward</span>
+                      </span>
+                    <% else %>
+                      <%= button_to move_item_up_adm_site_customization_content_card_path(@content_card, item_id: item.id),
+                            method: :patch,
+                            class: "kern-btn kern-btn--tertiary kern-btn--small",
+                            autofocus: autofocus?(item, index, :up),
+                            title: scoped_t("move_up", title: item.title),
+                            aria: { label: scoped_t("move_up", title: item.title) } do %>
+                        <span class="kern-label material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+                      <% end %>
+                    <% end %>
+                    <% unless last?(index) %>
+                      <%= button_to move_item_down_adm_site_customization_content_card_path(@content_card, item_id: item.id),
+                            method: :patch,
+                            class: "kern-btn kern-btn--tertiary kern-btn--small",
+                            autofocus: autofocus?(item, index, :down),
+                            title: scoped_t("move_down", title: item.title),
+                            aria: { label: scoped_t("move_down", title: item.title) } do %>
+                        <span class="kern-label material-symbols-outlined" aria-hidden="true">arrow_downward</span>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <%= button_to reset_item_order_adm_site_customization_content_card_path(@content_card),
+            method: :patch,
+            class: "kern-btn kern-btn--secondary",
+            form: { data: { turbo_frame: "_top" } } do %>
+        <span class="kern-label"><%= scoped_t("reset") %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

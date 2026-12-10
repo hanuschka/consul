@@ -23,4 +23,13 @@
       </div>
     </div>
   <% end %>
+
+  <% if @items %>
+    <%= render Adm::SiteCustomization::ContentCardItemsComponent.new(
+          @content_card,
+          items: @items,
+          moved_item_id: @moved_item_id,
+          moved_direction: @moved_direction
+        ) %>
+  <% end %>
 </div>

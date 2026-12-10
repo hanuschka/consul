@@ -21,6 +21,6 @@ class ContentCard::ExpiredProjektsComponent < ApplicationComponent
 
     def expired_projekts
       @expired_projekts ||=
-        ContentCard::ProjektBuckets.for(@custom_page, current_user).expired.first(@limit)
+        ContentCard::Items.new(@content_card, custom_page: @custom_page, user: current_user).first(@limit)
     end
 end

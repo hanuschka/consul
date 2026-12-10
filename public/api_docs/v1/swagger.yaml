@@ -223,6 +223,28 @@ info:
 
     Notable changes to the Consul Projekt API, most recent first.
 
+    ## 2026-12-10
+
+    ### Manual order of the entries inside a content card
+
+    The cards of projects, polls and events (`active_projekts`,
+    `current_projekts`, `expired_projekts`, `current_polls`, `events`) can show
+    their entries in an order set by hand. The configuration API returns it as
+    `item_order`, a list of record ids from first to last, and
+    `PATCH /api/configuration/content_cards/{id}` accepts the same list. Entries
+    the list does not name follow in the card's own order, ids the card cannot
+    show are skipped, and an empty list hands the order back to the card. For any
+    other kind of card `item_order` answers `422`.
+
+    ## 2026-12-04
+
+    ### Content block `polls_help` removed
+
+    The lists no longer show a help block below them, so the configuration API
+    no longer offers `polls_help`: `GET /api/configuration/content_blocks`
+    leaves it out and reading or writing it answers `404` like any unknown key.
+    The stored texts of the help blocks are deleted by a migration.
+
     ## 2026-11-19
 
     ### Every content field readable and writable
@@ -7240,6 +7262,7 @@ paths:
                               - projekts
                               - investments
                               - municipal_plans
+                              - offers
                               - polls
                               - proposals
                               -
@@ -7369,6 +7392,7 @@ paths:
                             - projekts
                             - investments
                             - municipal_plans
+                            - offers
                             - polls
                             - proposals
                             -
@@ -7474,6 +7498,7 @@ paths:
                       - projekts
                       - investments
                       - municipal_plans
+                      - offers
                       - polls
                       - proposals
                       description: 'Required for `presets` items. Landing page menus
@@ -7559,6 +7584,7 @@ paths:
                             - projekts
                             - investments
                             - municipal_plans
+                            - offers
                             - polls
                             - proposals
                             -
@@ -7679,6 +7705,7 @@ paths:
                             - projekts
                             - investments
                             - municipal_plans
+                            - offers
                             - polls
                             - proposals
                             -
@@ -7784,6 +7811,7 @@ paths:
                       - projekts
                       - investments
                       - municipal_plans
+                      - offers
                       - polls
                       - proposals
                       description: 'Required for `presets` items. Landing page menus
@@ -7876,7 +7904,6 @@ paths:
                               - home_page_7
                               - home_page_sidebar
                               - polls_welcome
-                              - polls_help
                               - footer_block_1
                               - footer_block_2
                               - footer
@@ -7966,7 +7993,6 @@ paths:
         - home_page_7
         - home_page_sidebar
         - polls_welcome
-        - polls_help
         - footer_block_1
         - footer_block_2
         - footer
@@ -8006,7 +8032,6 @@ paths:
                             - home_page_7
                             - home_page_sidebar
                             - polls_welcome
-                            - polls_help
                             - footer_block_1
                             - footer_block_2
                             - footer
@@ -8118,7 +8143,6 @@ paths:
                             - home_page_7
                             - home_page_sidebar
                             - polls_welcome
-                            - polls_help
                             - footer_block_1
                             - footer_block_2
                             - footer
@@ -8285,6 +8309,13 @@ paths:
                               type: object
                               additionalProperties:
                                 type: integer
+                            item_order:
+                              type: array
+                              items:
+                                type: integer
+                              description: 'Manual order of the entries inside the
+                                card: ids of its projects, polls or events, first
+                                to last. Empty while the card sorts on its own.'
                             translations:
                               type: object
                               description: Texts per language, keyed by locale (`de`,
@@ -8336,6 +8367,7 @@ paths:
                           - id
                           - kind
                           - settings
+                          - item_order
                           - translations
         '401':
           description: unauthorized - missing or invalid token
@@ -8426,6 +8458,13 @@ paths:
                             type: object
                             additionalProperties:
                               type: integer
+                          item_order:
+                            type: array
+                            items:
+                              type: integer
+                            description: 'Manual order of the entries inside the card:
+                              ids of its projects, polls or events, first to last.
+                              Empty while the card sorts on its own.'
                           translations:
                             type: object
                             description: Texts per language, keyed by locale (`de`,
@@ -8477,6 +8516,7 @@ paths:
                         - id
                         - kind
                         - settings
+                        - item_order
                         - translations
         '401':
           description: unauthorized - missing or invalid token
@@ -8518,7 +8558,7 @@ paths:
       security:
       - bearer_auth: []
       description: |-
-        Switches a card on or off, moves it, renames it per language or changes its limits. Only the limits of the card's kind can be set.
+        Switches a card on or off, moves it, renames it per language, changes its limits or puts its entries in a manual order. Only the limits of the card's kind can be set.
 
         *Authorization: Requires an `admin` client with the instance configuration access right ("Zugriff auf Instanz-Konfiguration" in /adm). Other clients, including internal ones, receive `403 Forbidden`. Every change is recorded in the audit trail with the client, the time, and the old and new value.*
       parameters: []
@@ -8561,6 +8601,13 @@ paths:
                             type: object
                             additionalProperties:
                               type: integer
+                          item_order:
+                            type: array
+                            items:
+                              type: integer
+                            description: 'Manual order of the entries inside the card:
+                              ids of its projects, polls or events, first to last.
+                              Empty while the card sorts on its own.'
                           translations:
                             type: object
                             description: Texts per language, keyed by locale (`de`,
@@ -8612,6 +8659,7 @@ paths:
                         - id
                         - kind
                         - settings
+                        - item_order
                         - translations
         '422':
           description: setting of another kind
@@ -8675,6 +8723,17 @@ paths:
                       additionalProperties:
                         type: integer
                         minimum: 0
+                    item_order:
+                      type: array
+                      items:
+                        type: integer
+                        minimum: 1
+                      description: 'Ids of the card''s entries (projects, polls or
+                        events, depending on the kind), first to last. Entries the
+                        list leaves out follow in the card''s own order; an empty
+                        list hands the order back to the card. Kinds with an order:
+                        active_projekts, current_projekts, current_polls, expired_projekts,
+                        events.'
                     translations:
                       type: object
                       description: Texts per language, keyed by locale (`de`, `en`).
@@ -30261,8 +30320,8 @@ components:
         options:
           type: object
           description: 'Input options of the field: drop_down_options (comma-separated
-            choices of a dropdown or checkbox field) and validates (length or format rules). Admin clients
-            also receive the confirmation email settings (email_for_confirmation,
+            choices of a dropdown or checkbox field) and validates (length or format
+            rules). Admin clients also receive the confirmation email settings (email_for_confirmation,
             email_for_confirmation_subject, email_for_confirmation_text).'
           example:
             drop_down_options: Nord, Süd, Mitte
@@ -33818,6 +33877,12 @@ components:
       additionalProperties: false
       properties:
         feature.general.answer_survey_online:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.mitmachbox.confirmation_level:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.mitmachbox.ai_open_answers:
           type: boolean
           description: boolean (projekt_phase)
         option.general.newsfeed_id:

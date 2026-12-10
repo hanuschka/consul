@@ -1,13 +1,13 @@
-<!-- BlockID: E08 Kennzahl zentral - eine Hauptkennzahl und drei unterstützende Kacheln auf dunklem Grund -->
+<!-- BlockID: E08 Kennzahl zentral - eine Hauptkennzahl und drei unterstützende Kacheln auf einer Farbfläche in der Kundenfarbe -->
 <!-- Geeignet für: eine dominante Zahl hervorheben und Kontext geben (Budget, Teilnahme, Ergebnis) -->
 <!-- Editor: die drei Kacheln sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte Kachel. Icon über die Klasse fa-… tauschen (fontawesome.com, Version 5), nur im Code-Modus. -->
 <!-- Umbruch: Hauptkennzahl immer volle Breite; die Kacheln stehen am Handy untereinander und auf breiten Bildschirmen nebeneinander. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Kennzahlen = Zahl-Ausnahme, aller Text 1rem; die Hauptkennzahl hebt sich über die Markenfläche ab, nicht über die Größe -->
 
-<div style="position: relative; overflow: hidden; background: #1a2e44; background: linear-gradient(135deg, #1a2e44 0%, var(--brand-color, #1779ba) 140%); border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; color: #ffffff; box-shadow: 0 1px 2px rgba(16,24,40,0.12), 0 18px 40px -14px rgba(26,46,68,0.55);">
+<div style="position: relative; overflow: hidden; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(135deg, oklch(from var(--brand-color, #1779ba) min(l, 0.34) min(c, 0.12) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.44) min(c, 0.15) h) 100%); border-radius: 14px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; color: #ffffff; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
 
-  <div style="position: relative; z-index: 1; background: var(--brand-color, #1779ba); background: linear-gradient(180deg, #2a89c9 0%, var(--brand-color, #1779ba) 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 86%, #ffffff) 0%, var(--brand-color, #1779ba) 100%); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 24px 16px; padding: clamp(20px, 4vw, 36px) clamp(16px, 4vw, 32px); margin: 0 0 12px; text-align: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 28px -12px rgba(0,0,0,0.6);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.18); color: #ffffff; margin: 0 0 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);"><i class="fas fa-coins" aria-hidden="true" style="font-size: 20px;"></i></span>
+  <div style="position: relative; z-index: 1; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 10px; padding: 24px 16px; padding: clamp(20px, 4vw, 36px) clamp(16px, 4vw, 32px); margin: 0 0 12px; text-align: center;">
+    <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.18); color: #ffffff; margin: 0 0 12px;"><i class="fas fa-coins" aria-hidden="true" style="font-size: 20px;"></i></span>
     <div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0 0 4px;">Gesamtbudget Bürgerbeteiligung 2025</div>
     <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: #ffffff; margin: 0 0 8px; overflow-wrap: break-word;">&euro; 1.200.000</div>
     <div style="font-size: 1rem; line-height: 1.6; color: #ffffff;">Vom Stadtrat beschlossen &middot; Haushaltsjahr 2025</div>
@@ -15,27 +15,27 @@
 
   <ul style="position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 12px;">
 
-    <li style="display: flex; align-items: center; gap: 14px; margin: 0; background: rgba(255,255,255,0.10); background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%); border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 12px 24px -12px rgba(0,0,0,0.55);">
-      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.18); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);"><i class="fas fa-check" aria-hidden="true" style="font-size: 18px;"></i></span>
+    <li style="display: flex; align-items: center; gap: 14px; margin: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 16px;">
+      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.18); color: #ffffff;"><i class="fas fa-check" aria-hidden="true" style="font-size: 18px;"></i></span>
       <div style="flex: 1 1 auto; min-width: 0;">
         <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: #ffffff; white-space: nowrap;">34</div>
         <div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 4px 0 0;">Abgeschlossene Projekte</div>
       </div>
     </li>
 
-    <li style="display: flex; align-items: center; gap: 14px; margin: 0; background: rgba(255,255,255,0.10); background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%); border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 12px 24px -12px rgba(0,0,0,0.55);">
-      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.18); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);"><i class="fas fa-comments" aria-hidden="true" style="font-size: 18px;"></i></span>
+    <li style="display: flex; align-items: center; gap: 14px; margin: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 16px;">
+      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.18); color: #ffffff;"><i class="fas fa-comments" aria-hidden="true" style="font-size: 18px;"></i></span>
       <div style="flex: 1 1 auto; min-width: 0;">
         <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: #ffffff; white-space: nowrap;">8</div>
         <div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 4px 0 0;">Aktive Beteiligungen</div>
       </div>
     </li>
 
-    <li style="display: flex; align-items: center; gap: 14px; margin: 0; background: rgba(255,255,255,0.10); background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%); border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 12px 24px -12px rgba(0,0,0,0.55);">
-      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.18); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);"><i class="fas fa-users" aria-hidden="true" style="font-size: 18px;"></i></span>
+    <li style="display: flex; align-items: center; gap: 14px; margin: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 16px;">
+      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.18); color: #ffffff;"><i class="fas fa-users" aria-hidden="true" style="font-size: 18px;"></i></span>
       <div style="flex: 1 1 auto; min-width: 0;">
         <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: #ffffff; white-space: nowrap;">2.847</div>
-        <div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 4px 0 0;">Registrierte Bürger:innen</div>
+        <div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 4px 0 0;">Registrierte Bürgerinnen und Bürger</div>
       </div>
     </li>
 

@@ -1,45 +1,47 @@
 <!-- BlockID: E02 Timeline - Schritte nebeneinander, mobil untereinander -->
 <!-- Geeignet für: Schritt-für-Schritt-Anleitung, Prozessübersicht mit Stand -->
-<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten (offenen) Schritt; Nummer, Texte und Etikett danach anpassen. Status über Kreis, obere Kante und Etikett: erledigt grün, aktiv Markenfarbe, offen gestrichelt. -->
+<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten (offenen) Schritt; Nummer, Texte und Etikett danach anpassen. Status über Kreis und Etikett: erledigt grün, aktiv Markenfarbe, offen gestrichelt. -->
 <!-- Umbruch: 1 Spalte am Handy, 2 auf mittleren, 4 auf breiten Bildschirmen. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Schritttitel = Theme-H4, Text, Nummer und Etiketten 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #eef4fa; background: linear-gradient(160deg, #e3eef8 0%, #ffffff 70%); background: linear-gradient(160deg, color-mix(in srgb, var(--brand-color, #1779ba) 14%, #ffffff) 0%, #ffffff 70%); border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+<div style="position: relative; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
 
-  <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 0 0 6px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-color, #1779ba); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-shoe-prints" style="font-size: 16px;"></i></span>
+  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
+    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-shoe-prints" style="font-size: 16px;"></i></span>
     <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">In 4 Schritten zur Beteiligung</h3>
   </div>
+
+  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
   <p style="position: relative; z-index: 1; font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">Vom kostenlosen Konto bis zum Ergebnis – so läuft die Beteiligung ab.</p>
 
   <ol style="position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px); margin: 0; padding: 0; list-style: none;">
 
-    <li style="display: flex; flex-direction: column; align-items: center; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid #047857; border-radius: 12px; padding: 20px 16px; text-align: center; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #047857; color: #ffffff; margin: 0 0 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-check" style="font-size: 18px;"></i></span>
-      <span style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #047857; margin: 0 0 2px;">Schritt 1</span>
+    <li style="display: flex; flex-direction: column; align-items: center; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px 16px; text-align: center;">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #1e7b34; color: #ffffff; margin: 0 0 12px;"><i class="fas fa-check" style="font-size: 18px;"></i></span>
+      <span style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1e7b34; margin: 0 0 2px;">Schritt 1</span>
       <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Registrieren</h4>
       <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px; flex-grow: 1;">Kostenloses Konto auf der Plattform anlegen.</p>
-      <span style="display: inline-block; background: #e7f5ee; border: 1px solid #b7e0c9; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Erledigt</span>
+      <span style="display: inline-block; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Erledigt</span>
     </li>
 
-    <li style="display: flex; flex-direction: column; align-items: center; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid var(--brand-color, #1779ba); border-radius: 12px; padding: 20px 16px; text-align: center; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-      <span style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--brand-color, #1779ba); color: #ffffff; margin: 0 0 12px; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);">2</span>
-      <span style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); margin: 0 0 2px;">Schritt 2</span>
+    <li style="display: flex; flex-direction: column; align-items: center; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px 16px; text-align: center;">
+      <span style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; margin: 0 0 12px; font-size: 1rem; line-height: 1.6; font-weight: 700;">2</span>
+      <span style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0 0 2px;">Schritt 2</span>
       <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Idee einreichen</h4>
       <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px; flex-grow: 1;">Vorschlag mit Begründung und Ort beschreiben.</p>
-      <span style="display: inline-block; background: var(--brand-color, #1779ba); border: 1px solid var(--brand-color, #1779ba); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #ffffff;">Jetzt aktiv</span>
+      <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); border: 1px solid var(--brand-color, #1779ba); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #ffffff;">Jetzt aktiv</span>
     </li>
 
-    <li style="display: flex; flex-direction: column; align-items: center; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid #c5cfdb; border-radius: 12px; padding: 20px 16px; text-align: center; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-      <span style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #ffffff; border: 2px dashed #c5cfdb; margin: 0 0 12px; font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span>
+    <li style="display: flex; flex-direction: column; align-items: center; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px 16px; text-align: center;">
+      <span style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #ffffff; border: 2px dashed #8a94a0; margin: 0 0 12px; font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span>
       <span style="font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 2px;">Schritt 3</span>
       <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Abstimmen</h4>
       <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px; flex-grow: 1;">Vorschläge anderer bewerten und unterstützen.</p>
       <span style="display: inline-block; background: #ffffff; border: 1px dashed #c5cfdb; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Ab August 2026</span>
     </li>
 
-    <li style="display: flex; flex-direction: column; align-items: center; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid #c5cfdb; border-radius: 12px; padding: 20px 16px; text-align: center; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-      <span style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #ffffff; border: 2px dashed #c5cfdb; margin: 0 0 12px; font-size: 1rem; line-height: 1.6; font-weight: 700;">4</span>
+    <li style="display: flex; flex-direction: column; align-items: center; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px 16px; text-align: center;">
+      <span style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #ffffff; border: 2px dashed #8a94a0; margin: 0 0 12px; font-size: 1rem; line-height: 1.6; font-weight: 700;">4</span>
       <span style="font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 2px;">Schritt 4</span>
       <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Ergebnis sehen</h4>
       <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px; flex-grow: 1;">Bericht und umgesetzte Maßnahmen verfolgen.</p>
@@ -47,4 +49,5 @@
     </li>
 
   </ol>
+  </div>
 </div>

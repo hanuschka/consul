@@ -1,0 +1,42 @@
+<!-- Block 1/4: Ehrenamtsbörse - Einstieg mit Titel und drei Karten nach verfügbarer Zeit -->
+<!-- Editor: jede Karte ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte; den Link des Knopfes über den Stift setzen. -->
+<!-- Umbruch: Titelfläche mittig, die Karten stehen am Handy untereinander, auf breiten Bildschirmen nebeneinander; die Knöpfe stehen in jeder Karte unten bündig. Weiße Karte mit getönter Titelfläche. -->
+
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
+
+  <div style="text-align: center; padding: 28px 16px; padding: clamp(24px, 5vw, 44px) clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to bottom, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 14px;">
+      <span style="display: inline-flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid #dde1e6; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700;"><i class="fas fa-hands-helping" aria-hidden="true" style="font-size: 13px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> Ehrenamtsbörse</span>
+      <span style="display: inline-flex; align-items: center; gap: 8px; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px; color: #1e7b34;"></i> Vereine suchen Verstärkung</span>
+    </div>
+    <h2 style="margin: 0 0 12px; hyphens: auto; overflow-wrap: break-word;">Schon ein paar Stunden bewegen etwas</h2>
+    <p style="font-size: 1rem; line-height: 1.6; max-width: 36rem; margin: 0 auto;">Vereine, Initiativen und Nachbarschaftshilfen suchen Menschen, die mitmachen. Sie bestimmen, wie viel Zeit Sie geben, wir bringen Sie mit der passenden Gruppe zusammen.</p>
+  </div>
+
+  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
+    <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
+
+      <li style="display: flex; flex-direction: column; margin: 0; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
+        <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 0 14px; border-radius: 50%; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-clock" style="font-size: 22px;"></i></span>
+        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Eine Stunde pro Woche</h4>
+        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px; flex-grow: 1;">Zum Beispiel Kindern vorlesen oder jemandem beim Einkaufen helfen.</p>
+        <a href="{{demo_phase_link}}" class="button" style="text-decoration: none; width: 100%; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700;">Dafür melden</a>
+      </li>
+
+      <li style="display: flex; flex-direction: column; margin: 0; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
+        <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 0 14px; border-radius: 50%; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-calendar-check" style="font-size: 22px;"></i></span>
+        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Ein Nachmittag im Monat</h4>
+        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px; flex-grow: 1;">Zum Beispiel ein Beet pflegen oder im Repair-Café Geräte reparieren.</p>
+        <a href="{{demo_phase_link}}" class="button" style="text-decoration: none; width: 100%; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700;">Dafür melden</a>
+      </li>
+
+      <li style="display: flex; flex-direction: column; margin: 0; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
+        <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 0 14px; border-radius: 50%; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-glass-cheers" style="font-size: 22px;"></i></span>
+        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Einmalig bei einem Fest</h4>
+        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px; flex-grow: 1;">Zum Beispiel beim Aufbau, am Getränkestand oder beim Kinderschminken.</p>
+        <a href="{{demo_phase_link}}" class="button" style="text-decoration: none; width: 100%; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700;">Dafür melden</a>
+      </li>
+
+    </ul>
+  </div>
+</div>

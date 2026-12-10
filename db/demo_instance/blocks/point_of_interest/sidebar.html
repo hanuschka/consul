@@ -1,0 +1,50 @@
+<!-- Seitenleiste: Lieblingsorte im Quartier - Inhalt der Karte Projektinformation: vier Schritte als Zeitstrahl, aktueller Schritt hervorgehoben, Knopf darunter (Rahmen und Titel setzt die Plattform) -->
+<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten (geplanten) Schritt; Nummer im Kreis danach anpassen. Der hervorgehobene Schritt steht nie an letzter Stelle. Erledigt = grüner Kreis mit Haken, aktuell = Markenfarbe, geplant = gestrichelt. Die Verbindungslinie liegt auf der Liste und läuft über alle Schritte. Die Zeiträume setzt der Demo-Seed bei jedem Lauf neu. -->
+<!-- Umbruch: kein Raster; der Kreis bleibt links, Zeitraum und Titel brechen rechts daneben um; der Knopf ist immer volle Breite. -->
+
+<div style="margin: 0;">
+
+  <ol style="position: relative; display: flex; flex-direction: column; gap: 18px; margin: 0 0 20px; padding: 0; list-style: none; background: linear-gradient(180deg, #e3e8ef, #e3e8ef); background-repeat: no-repeat; background-size: 2px 100%; background-size: 2px calc(100% - 40px); background-position: 15px 16px;">
+
+    <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #1e7b34; color: #ffffff;"><i class="fas fa-check" style="font-size: 14px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0; padding: 3px 0 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Vor Beginn der Phase</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6;">Auftakt mit dem Quartiersbeirat</span>
+      </div>
+    </li>
+
+    <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">2</span>
+      <div style="flex: 1 1 auto; min-width: 0; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 8%, #ffffff); border: 1px solid #dde1e6; border-radius: 10px; padding: 10px 12px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;">
+          <span style="font-size: 1rem; line-height: 1.6; font-weight: 600;">{{demo_phase_start}} bis {{demo_phase_end}}</span>
+          <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 700;">Aktuell</span>
+        </div>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Orte auf der Karte markieren</span>
+      </div>
+    </li>
+
+    <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #ffffff; border: 2px dashed #8a94a0; font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span>
+      <div style="flex: 1 1 auto; min-width: 0; padding: 3px 0 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Vier Wochen nach Ende der Phase</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6;">Auswertung der Karte</span>
+      </div>
+    </li>
+
+    <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #ffffff; border: 2px dashed #8a94a0; font-size: 1rem; line-height: 1.6; font-weight: 700;">4</span>
+      <div style="flex: 1 1 auto; min-width: 0; padding: 3px 0 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Im Frühjahr</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6;">Quartierskonzept im Ausschuss</span>
+      </div>
+    </li>
+
+  </ol>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+    <div style="flex: 1 1 12rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700;">Jetzt Orte markieren</a></div>
+  </div>
+
+</div>

@@ -155,6 +155,18 @@ describe DemoInstance::Seeder do
     expect(projekt.content_blocks.map(&:body).join).not_to include("{{")
   end
 
+  it "puts a Mitmachbox to try out on the Mitmachboxen page, answered online" do
+    page = DemoInstance::Seeder.call[:page]
+
+    phase = page.projekt_phases.sole
+    expect(phase).to be_a ProjektPhase::MitmachboxPhase
+    expect(phase).to be_current
+    expect(phase.online_answering_enabled?).to be true
+    folder = DemoInstance::CONTENT_DIR.join("blocks", content.dig("mitmachboxen_page", "key"))
+    expect(page.content_blocks.count).to eq folder.glob("[0-9][0-9]-*.html").size
+    expect(page.content_blocks.map(&:body).join).to include("?projekt_phase_id=#{phase.id}#projekt-footer")
+  end
+
   it "creates nothing twice when it runs again" do
     DemoInstance::Seeder.call
     counts = record_counts

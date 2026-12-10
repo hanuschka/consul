@@ -400,12 +400,20 @@ municipal_plans:
     - { title: "Renaturierung des Mühlbachs", short_description: "Der Bach erhält ein natürliches Bett und neue Uferzonen.", processing_status: "Die Genehmigung liegt vor.", next_steps: "Ausschreibung der Bauarbeiten.", topic: 2, offset: [-0.004, -0.008] }
     - { title: "Digitalisierung der Schulen", short_description: "Alle Schulen erhalten schnelles Internet und digitale Tafeln.", processing_status: "Die Hälfte der Schulen ist ausgestattet.", next_steps: "Ausstattung der übrigen Schulen bis Jahresende.", topic: 1, city_wide: true }
 
-# Content page of the Mitmachboxen tab: a projekt page without phases.
+# Content page of the Mitmachboxen tab: a projekt page with one phase, a Mitmachbox to try out
+# below the text, answered online. Its survey is created with these questions when the phase
+# has none (at most 5 answers each).
 mitmachboxen_page:
   key: mitmachboxen
+  type: MitmachboxPhase
   name: "Mitmachboxen"
+  tab: "Mitmachbox"
   subtitle: "Beteiligung dort, wo die Menschen sind"
   image: mitmachboxen.jpg
+  survey_questions:
+    - { title: "Wie oft kommen Sie auf den Wochenmarkt?", options: ["Jede Woche", "Ab und zu", "Selten", "Heute zum ersten Mal"] }
+    - { title: "Was fehlt Ihnen auf dem Markt am meisten?", options: ["Sitzplätze", "Schatten", "Fahrradständer", "Toiletten"] }
+    - { title: "Würden Sie auch an einem Abendmarkt teilnehmen?", options: ["Ja", "Vielleicht", "Nein"] }
 
 # Titles of top navigation entries that differ from the preset name.
 navigation_titles:

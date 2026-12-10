@@ -1921,6 +1921,16 @@ mails:
     status: active
     sites:
       - file: app/controllers/dashboard/mailing_controller.rb
+        # its create action is replaced by app/controllers/custom/dashboard/mailing_controller.rb
+        status: unreachable
+        trigger: The author of a proposal presses "send to my address" (old create action, no longer routed to).
+        recipient: The author of the proposal, at the address of their account.
+        condition: Only the author can trigger it (ability manage_mailing).
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/controllers/custom/dashboard/mailing_controller.rb
         trigger: >-
           The author of a proposal presses "send to my address" on the campaign page of the proposal dashboard.
           Every press sends again, there is no limit.

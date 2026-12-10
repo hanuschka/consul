@@ -6,7 +6,6 @@ describe "Help texts on adm > Startseite" do
   video_keys = %w[header_video mobile_header_video]
                  .map { |name| "adm.attribute_editor.site_customization/video.#{name}_description" }
   setting_keys = %w[
-    extended_option.general.homepage_navigation_link_color
     extended_option.general.city_name
     extended_option.general.subtitle
     extended_option.general.homepage_button_link
@@ -17,7 +16,9 @@ describe "Help texts on adm > Startseite" do
   landing_prefix = "adm.attribute_editor.site_customization/page.landing.landing_"
   landing_keys = %w[desktop_header_image desktop_header_video mobile_header_image mobile_header_video]
                    .map { |name| "#{landing_prefix}#{name}_description" }
-  outdated = /470 × 246|80 × 80|1920 × 760|BundID|gegenseitig aus|mutually exclusive/
+  # The city name was once said to be matched against the registry during BundID verification; it is
+  # only shown on the residence page (CON-3345). Naming BundID as the condition is correct (CON-3618).
+  outdated = /470 × 246|80 × 80|1920 × 760|Melderegister|abzugleichen|gegenseitig aus|mutually exclusive/
 
   homepage_keys = image_keys + video_keys + setting_keys
 

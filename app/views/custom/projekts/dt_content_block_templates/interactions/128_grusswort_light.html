@@ -1,40 +1,27 @@
-<!-- BlockID: F10 Grußwort - Zitat mit ausklappbarem Grußwort auf heller Fläche -->
+<!-- BlockID: F10 Grußwort - getönte Fläche, links gerahmtes Porträt mit Name und Funktion, rechts Zitat und ausklappbares Grußwort -->
 <!-- Geeignet für: Bürgermeister-Grußwort, Projektleiter-Statement, offizielle Einleitung -->
 <!-- Voraussetzung: Foundation 6 JS ist auf der Seite geladen (in Consul enthalten) -->
-<!-- Editor: Porträt über das Bild-Werkzeug austauschen (Maus auf das Bild, Alternativtext setzen). Das vollständige Grußwort steht im aufklappbaren Bereich, dort Absätze wie gewohnt bearbeiten. -->
-<!-- Umbruch: Porträt steht neben Name und Funktion, das Zitat läuft darunter über die volle Breite, damit es am Handy nicht eingeengt wird. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Zitat = Zitat-Ausnahme 1.25rem im abgesetzten Zitatblock, Etikett, Name, Funktion und Grußworttext 1rem -->
+<!-- Editor: Porträt über das Bild-Werkzeug austauschen (Maus auf das Bild, Alternativtext setzen), quadratische Fotos passen am besten. Das vollständige Grußwort steht im aufklappbaren Bereich, dort Absätze wie gewohnt bearbeiten. -->
+<!-- Umbruch: Porträtkarte und Zitat nebeneinander auf breiten Bildschirmen, am Handy steht die Porträtkarte über dem Zitat. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Zitat = Zitat-Ausnahme 1.25rem im eigenen Zitatelement, Etikett, Name, Funktion und Grußworttext 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #eef4fa; background: linear-gradient(160deg, #e3eef8 0%, #ffffff 70%); background: linear-gradient(160deg, color-mix(in srgb, var(--brand-color, #1779ba) 14%, #ffffff) 0%, #ffffff 70%); border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; margin: 0 0 20px;">
-    <img src="https://placehold.co/192x192/1779ba/ffffff?text=BM" alt="Bürgermeisterin Dr. Maria Schneider" style="flex: 0 0 auto; width: 88px; height: auto; aspect-ratio: 1 / 1; object-fit: cover; display: block; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.3); margin: 0;">
-    <div style="flex: 1 1 auto; min-width: 0;">
-      <span style="display: inline-flex; align-items: center; gap: 8px; background: #dce8f4; background: color-mix(in srgb, var(--brand-color, #1779ba) 16%, #ffffff); color: var(--brand-color, #1779ba); border-radius: 999px; padding: 2px 14px; margin: 0 0 6px; font-size: 1rem; line-height: 1.6; font-weight: 700;">Grußwort</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Dr. Maria Schneider</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">Bürgermeisterin</span>
-    </div>
+<div style="background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-wrap: wrap; align-items: center; gap: 24px 36px;">
+  <div style="flex: 1 1 13rem; max-width: 17rem; min-width: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 12px;"><img src="/content_block_samples/portrait_1.jpg" alt="Bürgermeisterin Dr. Maria Schneider" style="display: block; width: 100%; object-fit: cover; margin: 0; height: auto; aspect-ratio: 1 / 1; border-radius: 10px;">
+<div style="padding: 14px 6px 6px;"><p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 0;">Dr. Maria Schneider</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Bürgermeisterin</p>
+</div>
+</div>
+  <div style="flex: 2.2 1 20rem; min-width: 0;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin: 0 0 18px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-quote-left" style="font-size: 22px;"></i></span><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;">Grußwort</span></div>
+    <blockquote style="margin: 0 0 22px; padding: 0; border: 0;"><p style="font-size: 1.25rem; line-height: 1.5; font-weight: 600; color: #1b1f24; margin: 0;">„Gute Stadtentwicklung lebt vom Dialog. Ich freue mich, dass Sie sich die Zeit nehmen, sich einzubringen. Gemeinsam gestalten wir eine lebenswerte Zukunft.“</p>
+</blockquote>
+    <ul class="accordion" data-accordion data-allow-all-closed="true" style="list-style: none; margin: 0; padding: 0; background: transparent; border: 0;"><li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); overflow: hidden;"><a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); padding: 14px 48px 14px 18px; min-height: 48px; border: 0; background: transparent;">Vollständiges Grußwort lesen</a><div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 18px; background: transparent;"><p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px;">Liebe Bürgerinnen und Bürger,</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px;">unsere Stadt steht vor spannenden Veränderungen. Mit diesem Beteiligungsverfahren möchten wir sicherstellen, dass Ihre Perspektiven und Ideen von Anfang an in die Planung einfließen.</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px;">Ob jung oder alt, ob alteingesessen oder neu zugezogen: Jede Stimme zählt. Nutzen Sie diese Plattform, um Vorschläge einzureichen, Ideen anderer zu unterstützen und den Dialog mitzugestalten. Alle Beiträge werden ausgewertet und dem Stadtrat als Entscheidungsgrundlage vorgelegt.</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 16px;">Ich freue mich auf Ihre Beteiligung!</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Ihre Dr. Maria Schneider</span><span style="display: block; font-size: 1rem; line-height: 1.6;">Bürgermeisterin der Stadt Musterstadt</span></p>
+</div>
+</li>
+</ul>
   </div>
-
-  <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 14px; margin: 0 0 20px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--brand-color, #1779ba); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-quote-left" style="font-size: 18px;"></i></span>
-    <p style="flex: 1 1 17rem; min-width: 0; font-size: 1.25rem; line-height: 1.5; font-weight: 600; margin: 0;">„Gute Stadtentwicklung lebt vom Dialog. Ich freue mich, dass Sie sich die Zeit nehmen, sich einzubringen – gemeinsam gestalten wir eine lebenswerte Zukunft.“</p>
-  </div>
-
-  <ul class="accordion" data-accordion data-allow-all-closed="true" style="position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; background: transparent; border: 0;">
-    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-      <a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); padding: 14px 48px 14px 18px; min-height: 44px; border: 0; background: transparent;">Vollständiges Grußwort lesen</a>
-
-      <div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 18px; background: transparent;">
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">Liebe Bürgerinnen und Bürger,</p>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">unsere Stadt steht vor spannenden Veränderungen. Mit diesem Beteiligungsverfahren möchten wir sicherstellen, dass Ihre Perspektiven und Ideen von Anfang an in die Planung einfließen.</p>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">Ob jung oder alt, ob alteingesessen oder neu zugezogen – jede Stimme zählt. Nutzen Sie diese Plattform, um Vorschläge einzureichen, Ideen anderer zu unterstützen und den Dialog mitzugestalten. Alle Beiträge werden ausgewertet und dem Stadtrat als Entscheidungsgrundlage vorgelegt.</p>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px;">Ich freue mich auf Ihre Beteiligung!</p>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Ihre Dr. Maria Schneider</span><span style="display: block; font-size: 1rem; line-height: 1.6;">Bürgermeisterin der Stadt Musterstadt</span></p>
-      </div>
-
-    </li>
-  </ul>
-
 </div>

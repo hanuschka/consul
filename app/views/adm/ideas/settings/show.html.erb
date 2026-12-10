@@ -27,7 +27,6 @@
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "ideas.enable_comments"), :value, :boolean) %>
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "ideas.intro_text"), :value, :boolean) %>
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "ideas.enable_geoman_controls_in_maps"), :value, :boolean) %>
-  <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "ideas.admin_acceptance_required"), :value, :boolean) %>
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "ideas.document_upload"), :value, :boolean) %>
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "ideas.external_video"), :value, :boolean) %>
 </div>

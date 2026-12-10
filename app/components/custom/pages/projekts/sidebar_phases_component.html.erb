@@ -21,7 +21,7 @@
     </div>
   <% end %>
 
-  <% phases.each_with_index do |phase, index| %>
+  <% phases.each do |phase| %>
     <% next if phase.name == 'budget_phase' && phase.budget.blank? %>
     <% next unless phase.active? %>
 
@@ -40,7 +40,7 @@
           onclick: "$('#footer-content').addClass('show-loader');",
           class: "sidebar-projekt-phase-link js-remote-link-push-state js-sidebar-phase-link",
           data: {
-            index: index - 1,
+            index: footer_tab_index(phase),
             remote: true,
             "footer-tab-back-url": page_path(@projekt.page.slug, projekt_phase_id: phase.id, anchor: "projekt-footer"),
           } do %>

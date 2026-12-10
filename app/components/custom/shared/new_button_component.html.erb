@@ -24,7 +24,7 @@
 <% end %>
 
 <% if permission_problem_key.present? %>
-  <div class="callout alert new-resource-not-allowed-message" style='display:none'>
+  <div class="<%= not_allowed_message_classes %>" tabindex="-1" style='display:none'>
     <%= permission_problem_message(permission_problem_key) %>
   </div>
 <% end %>

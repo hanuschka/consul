@@ -18,6 +18,10 @@ en:
           bundle:
             one: 1 sub-question
             other: "%{count} sub-questions"
+          matrix_unique: One answer per row
+          matrix_multiple:
+            one: One answer per row
+            other: "Up to %{count} answers per row"
         chosen: "%{count} of %{max} chosen"
         chosen_short: "%{count} chosen"
         points:

@@ -80,6 +80,47 @@ describe Proposals::ListItemComponent, type: :component do
     expect(page).not_to have_css(".resource-item--topics")
   end
 
+  describe "the support in the foot of the card" do
+    def phase_setting(key, value)
+      proposal.projekt_phase.settings.find_or_initialize_by(key: key).update!(value: value)
+    end
+
+    before do
+      allow_any_instance_of(ProjektPhase).to receive(:permission_problem).and_return(nil)
+    end
+
+    it "leaves no empty foot behind where the phase offers no support" do
+      phase_setting("feature.resource.allow_voting", "")
+      phase_setting(Proposal::VOTES_FOR_SUCCESS_KEY, "0")
+
+      render_inline(Proposals::ListItemComponent.new(proposal: proposal.reload))
+
+      expect(proposal).to be_successful
+      expect(page).to have_css(".resource-item.proposal-list-item .resource-item--author")
+      expect(page).not_to have_css(".resource-item--footer")
+      expect(page).not_to have_css(".supports-container", visible: :all)
+    end
+
+    it "offers the support where the phase allows it" do
+      phase_setting("feature.resource.allow_voting", "active")
+
+      render_inline(Proposals::ListItemComponent.new(proposal: proposal.reload))
+
+      expect(page).to have_css(".resource-item--footer-section #proposal_#{proposal.id}_votes" \
+                               ".supports-container .supports.-counter button.dt-support-button", count: 1)
+    end
+
+    it "keeps the count and the note of an archived proposal" do
+      phase_setting("feature.resource.allow_voting", "")
+      proposal.update_columns(created_at: (Setting["months_to_archive_proposals"].to_i + 1).months.ago)
+
+      render_inline(Proposals::ListItemComponent.new(proposal: proposal.reload))
+
+      expect(page).to have_css(".resource-item--footer-section #proposal_#{proposal.id}_votes" \
+                               ".supports-container", text: I18n.t("proposals.proposal.archived"))
+    end
+  end
+
   describe "image area" do
     let(:map_location) { create(:map_location, mappable: proposal) }
 

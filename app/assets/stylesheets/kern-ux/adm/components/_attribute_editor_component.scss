@@ -1,3 +1,6 @@
+@use "sass:map";
+@use "../../abstracts/breakpoints" as bp;
+
 .attribute-editor-component {
   .kern-body {
     font-size: var(--kern-font-size-16, 16px);
@@ -8,31 +11,102 @@
     font-size: var(--kern-font-size-16, 16px);
   }
 
+  // One-click controls (switch, select, colour) sit right of the explanation
+  // on wide screens and under it on phones.
+  .attribute-form--beside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    @media (min-width: map.get(bp.$grid-breakpoints, md)) {
+      align-items: flex-end;
+    }
+
+    form {
+      display: flex;
+      align-items: center;
+      gap: var(--kern-metric-space-small, 8px);
+    }
+  }
+
+  // Typed values and uploads get the full width under the explanation.
+  .attribute-form--below {
+    margin-top: var(--kern-metric-space-default, 16px);
+  }
+
+  .attribute-form__state {
+    color: var(--kern-color-layout-text-subtle, #555);
+    font-size: var(--kern-font-size-14, 14px);
+  }
+
+  .attribute-form__field {
+    flex: 1;
+    min-width: 0;
+
+    .kern-form-input__input {
+      width: 100%;
+    }
+  }
+
+  .attribute-form__hint {
+    margin: var(--kern-metric-space-2x-small, 4px) 0 0;
+    color: var(--kern-color-layout-text-subtle, #555);
+    font-size: var(--kern-font-size-14, 14px);
+  }
+
   .attribute-form.string,
+  .attribute-form.text,
   .attribute-form.date {
     form {
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--kern-metric-space-default, 16px);
 
-      .kern-form-input__input {
+      // Phones: field full width, save button under it.
+      @media (min-width: map.get(bp.$grid-breakpoints, md)) {
+        flex-direction: row;
+      }
+
+      > .kern-form-input__input,
+      > .attribute-form__field {
         flex: 1;
+        align-self: stretch;
       }
     }
   }
 
-  .attribute-form.boolean {
+  .attribute-form__color {
+    display: flex;
+    align-items: center;
+    gap: var(--kern-metric-space-small, 8px);
   }
 
-  .attribute-form.select {
-    form {
-      display: flex;
-      gap: 8px;
+  .attribute-form__color-value {
+    font-family: var(--kern-font-family-mono, ui-monospace, monospace);
+    font-size: var(--kern-font-size-14, 14px);
+  }
+
+  .attribute-form.image .form-error {
+    display: none;
+  }
+
+  .attribute-form.image,
+  .attribute-form.video {
+    .kern-form-image__dropzone {
+      min-height: 140px;
     }
-  }
 
-  .attribute-form.image {
-    .kern-form-input .form-error {
-      display: none;
+    .kern-form-image__preview {
+      display: inline-block;
+
+      img,
+      video {
+        display: block;
+        max-width: 100%;
+        max-height: 160px;
+        border-radius: var(--kern-metric-border-radius-default, 4px);
+      }
     }
   }
 

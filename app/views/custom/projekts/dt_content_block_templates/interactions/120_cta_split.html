@@ -1,23 +1,24 @@
-<!-- BlockID: F02 Split Text CTA - Links Text und Kontext, rechts Buttons -->
-<!-- Geeignet für: Bereichsabschluss mit Erklärung und Handlungsaufforderung -->
-<!-- Editor: Etikett, Titel, Text und beide Buttons direkt im Block ändern; jeder Button bekommt einen Bearbeiten-Stift für den Link. -->
-<!-- Umbruch: zwei Spalten auf breiten Bildschirmen, unter etwa 600 px stehen die Buttons volle Breite unter dem Text. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Titel = Theme-H3, Text, Etikett und Buttons = 1rem -->
+<!-- BlockID: F02 Aufruf geteilt - weiße Karte, links Etikett, Titel, Text und Eckpunkte, rechts farbiges Feld mit Kennzahl und Buttons -->
+<!-- Geeignet für: Bereichsabschluss mit Erklärung und Handlungsaufforderung, Start einer neuen Phase -->
+<!-- Editor: Etikett, Titel, Text, Kennzahl und beide Buttons direkt im Block ändern; jeder Button bekommt einen Bearbeiten-Stift für den Link. Die Eckpunkte sind eine Liste, „Weiteres Element hinzufügen“ kopiert den letzten. Icon über die Klasse fa-… tauschen, nur im Code-Modus. -->
+<!-- Umbruch: Text und Farbfeld nebeneinander auf breiten Bildschirmen, am Handy steht das Farbfeld mit den Buttons volle Breite unter dem Text. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Titel = Theme-H3, Kennzahl = Kennzahl-Ausnahme, Text, Etikett, Eckpunkte und Buttons = 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #eef4fa; background: linear-gradient(160deg, #e3eef8 0%, #ffffff 70%); background: linear-gradient(160deg, color-mix(in srgb, var(--brand-color, #1779ba) 14%, #ffffff) 0%, #ffffff 70%); border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <div style="position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 20px; align-items: center;">
-
-    <div style="border-left: 4px solid var(--brand-color, #1779ba); padding: 2px 0 2px 18px;">
-      <span style="display: inline-flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid #e8edf3; border-radius: 999px; padding: 2px 14px; margin: 0 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 6px 14px -8px rgba(16,24,40,0.2);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px;"></i> Phase 2 gestartet</span>
-      <h3 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Jetzt Vorschläge bewerten und priorisieren</h3>
-      <p style="font-size: 1rem; line-height: 1.6; margin: 0;">In Phase 2 können Sie alle eingegangenen Vorschläge bewerten und die wichtigsten nach oben voten. Die Top-10-Ideen fließen in die Stadtplanung ein.</p>
-    </div>
-
-    <div style="display: flex; flex-direction: column; gap: 12px;">
-      <a href="#" class="button" style="text-decoration: none; width: 100%; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px -6px rgba(16,24,40,0.45);">Vorschläge bewerten</a>
-      <a href="#" class="button hollow" style="text-decoration: none; width: 100%; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; background: #ffffff;">Alle Beiträge sehen</a>
-    </div>
-
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden; display: flex; flex-wrap: wrap;">
+  <div style="flex: 2.2 1 20rem; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-direction: column; justify-content: center;">
+    <div style="margin: 0 0 14px;"><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-circle" aria-hidden="true" style="font-size: 12px;"></i> Phase 2 gestartet</span></div>
+    <h3 style="margin: 0 0 10px; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Jetzt Vorschläge bewerten und priorisieren</h3>
+    <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 20px;">In Phase 2 können Sie alle eingegangenen Vorschläge bewerten und die wichtigsten nach oben voten. Die Top-10-Ideen fließen in die Stadtplanung ein.</p>
+    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="flex: 1 1 auto; margin: 0; display: flex; align-items: center; gap: 10px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 14px;"><i class="fas fa-list-ul" aria-hidden="true" style="flex: 0 0 auto; width: 18px; text-align: center; font-size: 15px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Alle Vorschläge sichtbar</span></li>
+<li style="flex: 1 1 auto; margin: 0; display: flex; align-items: center; gap: 10px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 14px;"><i class="fas fa-thumbs-up" aria-hidden="true" style="flex: 0 0 auto; width: 18px; text-align: center; font-size: 15px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Ein Klick je Bewertung</span></li></ul>
+  </div>
+  <div style="flex: 1 1 16rem; min-width: 0; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-direction: column; justify-content: center;">
+    <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 18px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-sort-amount-up" style="font-size: 22px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><p style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: #ffffff; margin: 0;">Top 10</p>
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 4px 0 0;">Ideen gehen in die Planung</p>
+</div>
+</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px;"><div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0; max-width: none;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; background: #ffffff; color: #1b1f24;">Vorschläge bewerten <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+<div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0; max-width: none;"><a href="#" class="button hollow" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; color: #ffffff; border: 2px solid rgba(255,255,255,0.85); background: transparent;">Alle Beiträge sehen</a></div>
+</div>
   </div>
 </div>

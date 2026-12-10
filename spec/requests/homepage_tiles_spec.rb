@@ -63,6 +63,49 @@ describe "Homepage tiles and sidebar", type: :request do
       expect(page).not_to have_css("li.dt-event-short form")
       expect(page).not_to have_css(".home-event")
     end
+
+    it "shows the events in the order an admin has given them, up to the tile's limit" do
+      phase = ProjektPhase::EventPhase.create!(projekt: create(:projekt), active: true)
+      phase.settings.find_or_initialize_by(key: "feature.general.show_on_home_page").update!(value: "active")
+      events = [["Early", 1.week], ["Middle", 2.weeks], ["Late", 3.weeks]].map do |title, distance|
+        create(:projekt_event, projekt_phase: phase, title: title, datetime: distance.from_now)
+      end
+      SiteCustomization::ContentCard.homepage.find_by!(kind: "events")
+                                    .update!(item_order: [events.last.id, events.first.id, events.second.id],
+                                             limit: 2)
+
+      get root_path
+
+      shown = Capybara.string(response.body).all("ul.dt-event-shorts li.dt-event-short h3")
+                      .map { |heading| heading.text.strip }
+
+      expect(shown).to eq(%w[Late Early])
+    end
+  end
+
+  describe "the tile of the projects" do
+    before do
+      SiteCustomization::ContentCard.get_or_create_for_homepage
+      SiteCustomization::ContentCard.homepage.where.not(kind: "active_projekts").update_all(active: false)
+      SiteCustomization::ContentCard.homepage.where(kind: "active_projekts").update_all(active: true)
+    end
+
+    it "shows the project an admin moved to the top first, followed by the next ones up to the limit" do
+      projekts = %w[Alpha Beta Gamma Delta Epsilon].map do |name|
+        create(:projekt, name: name, show_in_homepage: true)
+      end
+      SiteCustomization::ContentCard.homepage.find_by!(kind: "active_projekts")
+                                    .update!(item_order: [projekts.last.id] + projekts.first(4).map(&:id))
+
+      get root_path
+
+      tile = Capybara.string(response.body).find("section.home-tile.-projekts").text
+
+      expect(tile.index("Epsilon")).to be < tile.index("Alpha")
+      expect(tile.index("Alpha")).to be < tile.index("Beta")
+      expect(tile).not_to include("Gamma")
+      expect(tile).not_to include("Delta")
+    end
   end
 
   describe "the newsletter card" do

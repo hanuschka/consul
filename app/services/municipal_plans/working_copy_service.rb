@@ -77,9 +77,11 @@ module MunicipalPlans
       end
 
       def copy_links(copy)
-        municipal_plan.links.each do |link|
+        # The copy gets fresh ids, so the position is written out: the order the editors see
+        # survives, even for links that still share a position.
+        municipal_plan.links.each_with_index do |link, index|
           copy.links.build(link.attributes.except("id", "municipal_plan_id", "created_at",
-                                                  "updated_at"))
+                                                  "updated_at").merge("given_order" => index + 1))
         end
       end
 

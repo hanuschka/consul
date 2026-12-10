@@ -1,25 +1,27 @@
-<!-- BlockID: Projekt Karten - Karte mit Aktionsleiste (Aufruf und Button darunter) -->
+<!-- BlockID: Projekt Karten - Karte mit farbiger Aktionsleiste (Aufruf, Frist und Button darunter) -->
 <!-- Geeignet für: Beteiligungskarten, Standortmeldungen, Kartenaufrufe mit Frist -->
 <!-- Der Kartenbereich wird auf der Projektseite zur echten interaktiven Karte; Platzhalter, Klassen und Kartenhöhe im Kartenbereich nicht ändern (die Höhe stellt der Editor ein). -->
-<!-- Umbruch: Aufruf und Button nebeneinander auf breiten Bildschirmen, am Handy steht der Button in voller Breite unter dem Aufruf. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Aufruf 1rem fett, Hinweis und Button 1rem -->
+<!-- Umbruch: Aufruf und Button nebeneinander auf breiten Bildschirmen, am Handy steht der Button in voller Breite unter dem Aufruf. Karte und Aktionsleiste sitzen als zwei Felder im weißen Rahmen. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Aufruf = Theme-H3, Hinweis, Etikett und Button 1rem -->
 
-<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-  <div class="projekt-map-embed js-projekt-map-embed js-content-block-element-not-editable" data-controller="projekt-map-embed" style="height: 440px; border-radius: 12px 12px 0 0;">
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 12px;">
+  <div class="projekt-map-embed js-projekt-map-embed js-content-block-element-not-editable" data-controller="projekt-map-embed" style="height: 440px; border-radius: 10px;">
     <span class="projekt-map-embed--placeholder" aria-hidden="true">
       <i class="fas fa-map-marker-alt projekt-map-embed--pin"></i>
       <span class="projekt-map-embed--label">Kartenansicht</span>
     </span>
     {{projekt_map}}
   </div>
-  <div style="padding: 18px 20px; padding: clamp(16px, 3vw, 24px) clamp(16px, 4vw, 28px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; background: #eef4fa; background: linear-gradient(100deg, #e3eef8 0%, #f5f8fb 75%); background: linear-gradient(100deg, color-mix(in srgb, var(--brand-color, #1779ba) 14%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 4%, #ffffff) 75%); border-top: 1px solid #e8edf3;">
-    <div style="flex: 999 1 16rem; min-width: 0; display: flex; align-items: center; gap: 14px;">
-      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: var(--brand-color, #1779ba); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-map-marked-alt" style="font-size: 20px;"></i></span>
+  <div style="margin: 12px 0 0; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; border-radius: 10px; padding: 20px 18px; padding: clamp(18px, 3vw, 26px) clamp(16px, 3.5vw, 28px); display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px;">
+    <div style="flex: 999 1 18rem; min-width: 0; display: flex; align-items: flex-start; gap: 16px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-map-marked-alt" style="font-size: 22px;"></i></span>
       <div style="flex: 1 1 auto; min-width: 0;">
-        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Wo sehen Sie Handlungsbedarf?</span>
-        <span style="display: block; font-size: 1rem; line-height: 1.6;">Tragen Sie Ihren Standort auf der Karte ein – Beteiligung möglich bis 15. August 2026.</span>
+        <h3 style="margin: 0 0 6px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Wo sehen Sie Handlungsbedarf?</h3>
+        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 12px;">Tragen Sie Ihren Standort auf der Karte ein. Beteiligung möglich bis 15.&nbsp;August&nbsp;2026.</p>
+        <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-thumbtack" aria-hidden="true" style="font-size: 12px;"></i> Standorte sammeln</p>
       </div>
     </div>
-    <div style="flex: 1 1 16rem; max-width: 18rem; min-width: 0;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px -6px rgba(16,24,40,0.45);"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Vorschlag einreichen</a></div>
+    <div style="flex: 1 1 14rem; min-width: 0; display: flex; flex-wrap: wrap; gap: 12px;"><div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; background: #ffffff; color: #1b1f24;"><i class="fas fa-map-marker-alt" aria-hidden="true" style="font-size: 14px;"></i> Vorschlag einreichen</a></div>
+</div>
   </div>
 </div>

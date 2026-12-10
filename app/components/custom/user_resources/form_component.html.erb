@@ -189,9 +189,16 @@
 
             <% if show_cover_video_input? %>
               <div class="banner-editor-cover-video-attachment">
+                <span class="dt-label" id="sheet_cover_video_label">
+                  <%= t("cover_videos.form.title") %>
+                  <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+                </span>
+
                 <% f.object.build_cover_video if f.object.cover_video.nil? %>
                 <%= f.fields_for :cover_video, include_id: false do |cover_video_builder| %>
-                  <%= render CoverVideos::DirectUploadComponent.new(cover_video_builder, cover_videoable: f.object) %>
+                  <%= render CoverVideos::DirectUploadComponent.new(cover_video_builder,
+                                                                    cover_videoable: f.object,
+                                                                    label_id: "sheet_cover_video_label") %>
                 <% end %>
               </div>
             <% end %>

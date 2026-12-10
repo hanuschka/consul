@@ -25,6 +25,7 @@ class Adm::BaseController < ActionController::Base
   # These bypass the default `self.class.module_parent_name` lookup.
   SECTION_NAMESPACE_OVERRIDES = {
     "Adm::SiteCustomization::PagesController" => "Adm",
+    "Adm::SiteCustomization::ContentCardsController" => "Adm",
     "Adm::ModeratorsController" => "Adm::Moderation",
     "Adm::ValuatorsController" => "Adm::Valuation",
     "Adm::OfficingManagersController" => "Adm::Officing",

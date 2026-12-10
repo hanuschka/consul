@@ -158,7 +158,7 @@
       <% end %>
     <% end %>
 
-    <% if @custom_page.projekt.present? && (@custom_page.projekt.projekt_phases.active.any? || show_admin_controls_for_projekt?(@custom_page.projekt)) %>
+    <% if @custom_page.projekt.present? && (@custom_page.projekt.active_and_visible_projekt_phases.any? || show_admin_controls_for_projekt?(@custom_page.projekt)) %>
       <div class="js-anchor-navigation-content" id="projekt-particapation">
         <div class="projekt-footer flex-layout" id="projekt-footer">
           <div class="full-width-column">

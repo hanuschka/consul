@@ -40,7 +40,8 @@ describe DemoInstance::Seeder do
   def record_counts
     [Projekt, ProjektPhase, User, Comment, Proposal, Vote, Poll::Answer, Budget::Investment,
      ProjektEvent, DeficiencyReport, Offer, MunicipalPlan, NavbarItem, Image, MapLocation, ProjektLabel,
-     ProjektLabeling, Idea, Idea::Category]
+     ProjektLabeling, Idea, Idea::Category, Poll::Question, Poll::Question::Answer, Poll::Answer::MapPoint,
+     Document]
       .index_with { |model| model.unscoped.count }
   end
 
@@ -76,6 +77,22 @@ describe DemoInstance::Seeder do
     expect(all_phases.projekt_phases.order(:given_order).first.type).to eq "ProjektPhase::CommentPhase"
     expect(result[:page].content_blocks.map(&:body).join).to include(all_phases.url)
     expect(ProjektPhase::VotingPhase.where.not(id: nil).map(&:description)).to all(include("drei Namen"))
+  end
+
+  it "builds the ballot of content.yml, one question per step, with pictures and a document" do
+    result = DemoInstance::Seeder.call
+
+    ballot = content["projekts"].find { |data| data["key"] == "voting" }["poll"]
+    polls = Poll.where(projekt_phase: ProjektPhase::VotingPhase.where(projekt: result[:projekts]))
+    expect(polls.size).to eq 2
+    polls.each do |poll|
+      expect(poll).to be_in_wizard_mode
+      expect(poll.questions.root_questions.where(contexted_clone_of_poll_question_id: nil).count)
+        .to eq ballot.size
+      options = Poll::Question::Answer.where(question: poll.questions)
+      expect(Image.where(imageable: options).count).to eq 4
+      expect(Document.where(documentable: options).count).to eq 1
+    end
   end
 
   it "puts the topic page of content.yml right after Projekte once it is published, and only once" do

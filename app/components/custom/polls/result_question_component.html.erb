@@ -1,7 +1,5 @@
 <% if bundle? %>
-  <%= content_tag level == :card ? :section : :div, class: "#{wrapper_class} -bundle" do %>
-    <%= title_tag %>
-    <%= description_tag %>
+  <% nested_results = capture do %>
     <% nested.each do |nested_question| %>
       <%= render Polls::ResultQuestionComponent.new(
             question: nested_question,
@@ -12,6 +10,17 @@
             level: :nested,
             heading: heading + 1
           ) %>
+    <% end %>
+  <% end %>
+  <%= content_tag level == :card ? :section : :div, class: "#{wrapper_class} -bundle#{" -matrix" if matrix_table?}" do %>
+    <%= title_tag %>
+    <%= description_tag %>
+    <% if matrix_table? %>
+      <%# The table from 768 px, the bars of the rows below (CON-3628). %>
+      <%= render matrix_component %>
+      <div class="dt-result-matrix-bars"><%= nested_results %></div>
+    <% else %>
+      <%= nested_results %>
     <% end %>
   <% end %>
 <% elsif map? %>

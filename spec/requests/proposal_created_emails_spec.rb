@@ -120,7 +120,13 @@ describe "Email to the author of a new proposal", type: :request do
     end
 
     it "mails the author the confirmation" do
-      expect { patch generate_proposal_publish_path(draft) }
+      translation = draft.translations.first
+      params = { proposal: { resource_terms: "1",
+                             translations_attributes: { "0" => { id: translation.id, locale: translation.locale,
+                                                                 title: translation.title,
+                                                                 description: translation.description } } } }
+
+      expect { patch generate_proposal_update_draft_path(draft), params: params }
         .to have_enqueued_mail(Mailer, :proposal_created).with(draft)
 
       expect(response).to redirect_to(generate_proposal_success_path(draft))

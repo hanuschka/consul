@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_08_174217) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_10_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -2470,6 +2470,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_08_174217) do
     t.boolean "randomize_position", default: false, null: false
     t.boolean "answers_in_columns", default: false, null: false
     t.text "search_text"
+    t.boolean "matrix", default: false, null: false
     t.index ["author_id"], name: "index_poll_questions_on_author_id"
     t.index ["context_id"], name: "index_poll_questions_on_context_id"
     t.index ["contexted_clone_of_poll_question_id"], name: "index_poll_questions_on_contexted_clone_of_poll_question_id"

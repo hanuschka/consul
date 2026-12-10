@@ -1,81 +1,42 @@
-<!-- Block 3/4: Ein Name für die neue Brücke - die drei Namensvorschläge als Karten mit gleichen Merkmalszeilen -->
-<!-- Editor: jeder Vorschlag ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte; die Merkmalszeilen in jeder Karte sind ebenfalls eine Liste. Die Zeilen in allen Karten gleich halten. Icon nur im Code-Modus tauschbar. -->
-<!-- Umbruch: Karten stehen am Handy untereinander, ab etwa 760 px Blockbreite drei nebeneinander; in jeder Zeile steht die Bezeichnung über dem Wert. Weiße Karte mit Kopfband. -->
+<!-- Block 3/4: Ein Name für die neue Brücke - die drei Namensvorschläge als gleichwertige Karten mit gleichen Merkmalszeilen -->
+<!-- ANPASSEN: Alle Karten bleiben gleich gestaltet, kein Vorschlag wird vor der Abstimmung hervorgehoben. Merkmalszeilen in allen Karten gleich halten (gleiche Reihenfolge, gleiche Bezeichnungen). -->
+<!-- Editor: jeder Vorschlag ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte; die Merkmalszeilen in jeder Karte sind ebenfalls eine Liste. Die Nummernkachel ist gesperrt, Nummer nur im Code-Modus mit der Zeile „Vorschlag n“ abgleichen. -->
+<!-- Umbruch: Karten stehen am Handy untereinander, ab etwa 760 px Blockbreite drei nebeneinander; in jeder Zeile steht die Bezeichnung über dem Wert. Getönte Fläche mit weißen Karten. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
-
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-signature" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; flex: 1 1 auto; min-width: 0; hyphens: auto; overflow-wrap: break-word;">Die drei Namensvorschläge</h3>
-  </div>
-
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
-    <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px; max-width: 44rem;">Der Stadtteilbeirat hat aus den Einsendungen der Bürgerschaft drei Namen in die engere Wahl genommen. Hier sehen Sie, wie sie entstanden sind.</p>
-
-    <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <div style="flex: 1 1 auto; padding: 18px;">
-        <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 10px;">Vorschlag 1</span>
-        <h4 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Uferbrücke</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">Ein schlichter Name, der sagt, wo die Brücke liegt.</p>
-        <ul style="list-style: none; margin: 0; padding: 0;">
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Herleitung</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Ufer und Uferweg als Namensgeber</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Bezug zum Ort</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Beide Brückenköpfe liegen direkt am Wasser</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Vorgeschlagen von</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Anwohnenden beider Ufer</span>
-          </li>
-        </ul>
-      </div>
-    </li>
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <div style="flex: 1 1 auto; padding: 18px;">
-        <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 10px;">Vorschlag 2</span>
-        <h4 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Brücke der Begegnung</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">Ein Name, der an das Verbindende erinnert.</p>
-        <ul style="list-style: none; margin: 0; padding: 0;">
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Herleitung</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Zwei Stadtteile, die über die Brücke zusammenrücken</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Bezug zum Ort</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Hier treffen sich Spazier- und Radweg</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Vorgeschlagen von</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">einer Schulklasse aus dem östlichen Stadtteil</span>
-          </li>
-        </ul>
-      </div>
-    </li>
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <div style="flex: 1 1 auto; padding: 18px;">
-        <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 10px;">Vorschlag 3</span>
-        <h4 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Lindensteg</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">Ein alter Name für einen neuen Weg.</p>
-        <ul style="list-style: none; margin: 0; padding: 0;">
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Herleitung</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Drei alte Linden am nördlichen Brückenkopf</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Bezug zum Ort</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Die Bäume bleiben und beschatten den Zugang</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Vorgeschlagen von</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">dem Heimatverein</span>
-          </li>
-        </ul>
-      </div>
-    </li>
-    </ul>
-  </div>
+<div style="background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+  <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-signature" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Die drei Namensvorschläge</h3>
+</div>
+  <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px; max-width: 44rem;">Der Stadtteilbeirat hat aus den Einsendungen der Bürgerschaft drei Namen in die engere Wahl genommen. Hier sehen Sie, wie sie entstanden sind.</p>
+  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px;">
+<div style="display: flex; align-items: center; gap: 12px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">1</span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0;">Vorschlag 1</p>
+</div>
+<h4 style="margin: 0 0 8px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Uferbrücke</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 14px;">Ein schlichter Name, der sagt, wo die Brücke liegt.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;"><li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Herleitung</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Ufer und Uferweg als Namensgeber</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Bezug zum Ort</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Beide Brückenköpfe liegen direkt am Wasser</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Vorgeschlagen von</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Anwohnenden beider Ufer</span></li>
+</ul>
+</li>
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px;">
+<div style="display: flex; align-items: center; gap: 12px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">2</span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0;">Vorschlag 2</p>
+</div>
+<h4 style="margin: 0 0 8px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Brücke der Begegnung</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 14px;">Ein Name, der an das Verbindende erinnert.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;"><li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Herleitung</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Zwei Stadtteile, die über die Brücke zusammenrücken</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Bezug zum Ort</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Hier treffen sich Spazier- und Radweg</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Vorgeschlagen von</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">einer Schulklasse aus dem östlichen Stadtteil</span></li>
+</ul>
+</li>
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px;">
+<div style="display: flex; align-items: center; gap: 12px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0;">Vorschlag 3</p>
+</div>
+<h4 style="margin: 0 0 8px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Lindensteg</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 14px;">Ein alter Name für einen neuen Weg.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;"><li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Herleitung</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Drei alte Linden am nördlichen Brückenkopf</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Bezug zum Ort</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Die Bäume bleiben und beschatten den Zugang</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Vorgeschlagen von</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">dem Heimatverein</span></li>
+</ul>
+</li>
+  </ul>
 </div>

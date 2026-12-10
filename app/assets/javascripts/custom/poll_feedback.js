@@ -4,10 +4,16 @@
   // What the poll page says back while a citizen answers (decided in round 7, see
   // galerie/abstimmungen/ENTSCHEIDUNGEN.md): at the question, briefly "Gespeichert",
   // then "Beantwortet" for as long as it holds an answer; an answer that did not
-  // save says so and stays until it is tried again. A second click while one is on
-  // its way is dropped. A mandatory question left open is shown, not just blocked:
-  // "Weiter" and "Abschließen" lead to it. After a single choice in the list the page
-  // moves on to the next question.
+  // save says so and stays until it is tried again. A mandatory question left open is
+  // shown, not just blocked: "Weiter" and "Abschließen" lead to it. After a single
+  // choice in the list the page moves on to the next question.
+  //
+  // An answer looks chosen the moment it is clicked, before the server has stored it:
+  // the button takes the look and the pressed state the answer will have, and what the
+  // server draws afterwards replaces it. A click on another answer of the same question
+  // while one is on its way waits for its turn and is shown at once as well; if storing
+  // fails, everything shown ahead of the server is taken back. Points and map points
+  // still go one at a time: a second click while one is on its way is dropped.
   //
   // In the table of a matrix question (round 17) the row never changes its height: no
   // "Gespeichert" beside the row, the box that was ticked answers itself with a short
@@ -18,11 +24,17 @@
   // which replaces the inside of "#<question>_answers"; that block itself stays.
   var SAVED_MS = 1600;
   var ADVANCE_MS = 650;
+  var DOUBLE_CLICK_MS = 500;
+  var PLAIN = "form.js-question-answer button.button, form.js-question-answer button.rating-scale-button";
 
   App.PollFeedback = {
     texts: {},
     lastClick: null,
     retryButtons: {},
+    // Per answers block: the clicks waiting for their turn, and how to take back what
+    // is shown ahead of the server.
+    pending: {},
+    replaying: null,
 
     initialize: function() {
       App.PollFeedback.destroy();
@@ -31,6 +43,9 @@
       if (!root) {
         return;
       }
+
+      App.PollFeedback.pending = {};
+      App.PollFeedback.replaying = null;
 
       try {
         App.PollFeedback.texts = JSON.parse(root.dataset.feedback || "{}");
@@ -85,8 +100,9 @@
       return element && element.closest("[id$='_answers']");
     },
 
-    // Runs before jquery-ujs sees the click: remembers which answer was clicked, and
-    // drops the click while the question's last answer is still on its way.
+    // Runs before jquery-ujs sees the click: remembers which answer was clicked. While
+    // the question's last answer is still on its way the click is not sent: an answer
+    // button waits for its turn, anything else is dropped.
     onClickCapture: function(event) {
       var button = event.target.closest && event.target.closest("button, input[type=submit]");
       if (!button || !button.form) {
@@ -102,10 +118,223 @@
       if (box && box.classList.contains("-saving")) {
         event.preventDefault();
         event.stopImmediatePropagation();
+        App.PollFeedback.enqueue(box, button, event.detail > 0);
         return;
       }
 
-      App.PollFeedback.lastClick = { button: button, pointer: event.detail > 0 };
+      var replaying = App.PollFeedback.replaying;
+      App.PollFeedback.lastClick = { button: button, pointer: replaying ? replaying.pointer : event.detail > 0 };
+    },
+
+    // An answer button as opposed to the points of a weighted answer or a map point.
+    isPlain: function(button) {
+      return !!(button && button.matches && button.matches(PLAIN));
+    },
+
+    isPressed: function(button) {
+      return button.getAttribute("aria-pressed") === "true";
+    },
+
+    plainButtons: function(box) {
+      return Array.prototype.slice.call(box.querySelectorAll(PLAIN));
+    },
+
+    buttonFor: function(box, answerId) {
+      return App.PollFeedback.plainButtons(box).filter(function(button) {
+        return button.form.dataset.answerId === String(answerId);
+      })[0];
+    },
+
+    pendingFor: function(box) {
+      var all = App.PollFeedback.pending;
+      if (!all[box.id]) {
+        all[box.id] = { queue: [], undo: [], focusIndex: null, lastAnswerId: null, lastAt: 0 };
+      }
+      return all[box.id];
+    },
+
+    // How many answers the question allows, where it allows several.
+    maxOf: function(box) {
+      var count = box.querySelector(".dt-answers-count");
+      var max = count ? Number(count.dataset.max) : 0;
+
+      return box.querySelector(".poll-question-answers.-multi") && max > 0 ? max : null;
+    },
+
+    // The answers that look chosen, and what the server counts besides them (a free
+    // text counts against the maximum like any other answer).
+    chosenCount: function(box) {
+      var count = box.querySelector(".dt-answers-count");
+      var stored = box.querySelectorAll("form.js-question-answer.js-question-answered").length;
+      var besides = count ? Math.max(0, Number(count.dataset.count) - stored) : 0;
+
+      return App.PollFeedback.plainButtons(box).filter(App.PollFeedback.isPressed).length + besides;
+    },
+
+    // The same answer clicked twice in one go is one click, not a choice taken back.
+    isDoubleClick: function(state, answerId) {
+      return state.lastAnswerId === answerId && Date.now() - state.lastAt < DOUBLE_CLICK_MS;
+    },
+
+    remember: function(state, answerId) {
+      state.lastAnswerId = answerId;
+      state.lastAt = Date.now();
+    },
+
+    // A click on an answer while the one before is on its way: shown at once, sent
+    // when the answers have come back.
+    enqueue: function(box, button, pointer) {
+      if (!App.PollFeedback.isPlain(button) || button.disabled) {
+        return;
+      }
+
+      var state = App.PollFeedback.pendingFor(box);
+      var answerId = button.form.dataset.answerId;
+      var want = !App.PollFeedback.isPressed(button);
+
+      if (App.PollFeedback.isDoubleClick(state, answerId)) {
+        return;
+      }
+      if (!App.PollFeedback.show(box, button, want)) {
+        return;
+      }
+
+      App.PollFeedback.remember(state, answerId);
+      state.focusIndex = Array.prototype.indexOf.call(box.querySelectorAll("button"), button);
+      state.queue.push({ answerId: answerId, want: want, pointer: pointer });
+    },
+
+    // Keeps what an element looked like, so that it can be put back.
+    keep: function(state, element, withText) {
+      state.undo.push({
+        element: element,
+        className: element.className,
+        pressed: element.getAttribute("aria-pressed"),
+        disabled: element.disabled,
+        text: withText ? element.textContent : null
+      });
+    },
+
+    paint: function(state, button, chosen) {
+      App.PollFeedback.keep(state, button);
+
+      if (button.classList.contains("rating-scale-button")) {
+        button.classList.toggle("rating-scale-button--answered", chosen);
+      } else {
+        button.classList.toggle("answered", chosen);
+        button.classList.toggle("secondary", !chosen);
+        button.classList.toggle("hollow", !chosen);
+      }
+      button.setAttribute("aria-pressed", chosen ? "true" : "false");
+    },
+
+    // Draws an answer the way the server will: chosen or not, the answer chosen before
+    // taken back where only one is allowed, and the answers left over switched off where
+    // the maximum is reached. Returns false where the choice is not to be had.
+    show: function(box, button, chosen) {
+      var feedback = App.PollFeedback;
+      var state = feedback.pendingFor(box);
+      var max = feedback.maxOf(box);
+      var others = feedback.plainButtons(box).filter(function(other) {
+        return other !== button;
+      });
+
+      if (chosen && max && feedback.chosenCount(box) >= max) {
+        return false;
+      }
+
+      feedback.paint(state, button, chosen);
+
+      if (!max) {
+        if (chosen) {
+          others.filter(feedback.isPressed).forEach(function(other) {
+            feedback.paint(state, other, false);
+          });
+        }
+        return true;
+      }
+
+      var full = feedback.chosenCount(box) >= max;
+      others.forEach(function(other) {
+        if (!feedback.isPressed(other) && other.disabled !== full) {
+          feedback.keep(state, other);
+          other.disabled = full;
+        }
+      });
+
+      return true;
+    },
+
+    // The points of a weighted answer the way the server will draw them.
+    showPoints: function(box, button) {
+      var points = button.closest(".dt-points");
+      var weight = Number(button.value);
+      if (!points || button.value === "" || isNaN(weight)) {
+        return;
+      }
+
+      var state = App.PollFeedback.pendingFor(box);
+      App.PollFeedback.keep(state, points);
+      points.classList.toggle("-on", weight > 0);
+
+      Array.prototype.forEach.call(points.querySelectorAll(".dt-points--dot"), function(dot, index) {
+        App.PollFeedback.keep(state, dot);
+        dot.classList.toggle("-on", index < weight);
+        dot.setAttribute("aria-pressed", index < weight ? "true" : "false");
+      });
+
+      var value = points.querySelector(".dt-points--value");
+      if (value) {
+        App.PollFeedback.keep(state, value, true);
+        value.textContent = weight;
+      }
+    },
+
+    // Storing failed: back to what the server drew last, and nothing waits any more.
+    takeBack: function(box) {
+      var state = App.PollFeedback.pendingFor(box);
+
+      state.undo.reverse().forEach(function(entry) {
+        entry.element.className = entry.className;
+        entry.element.disabled = entry.disabled;
+        if (entry.pressed === null) {
+          entry.element.removeAttribute("aria-pressed");
+        } else {
+          entry.element.setAttribute("aria-pressed", entry.pressed);
+        }
+        if (entry.text !== null) {
+          entry.element.textContent = entry.text;
+        }
+      });
+
+      state.undo = [];
+      state.queue = [];
+      state.focusIndex = null;
+    },
+
+    // The answers have come back from the server: sends the next click that waited and
+    // shows the ones behind it on the answers just drawn.
+    sendNext: function(box) {
+      var feedback = App.PollFeedback;
+      var state = feedback.pendingFor(box);
+      state.undo = [];
+
+      while (state.queue.length > 0 && !box.classList.contains("-saving")) {
+        var item = state.queue.shift();
+        var button = feedback.buttonFor(box, item.answerId);
+
+        if (button && !button.disabled && feedback.isPressed(button) !== item.want) {
+          feedback.replaying = item;
+          button.click();
+          feedback.replaying = null;
+        }
+      }
+
+      state.queue = state.queue.filter(function(item) {
+        var button = feedback.buttonFor(box, item.answerId);
+
+        return !!button && !button.disabled && feedback.show(box, button, item.want);
+      });
     },
 
     onSend: function(event, xhr) {
@@ -136,11 +365,20 @@
       var index = click ? buttons.indexOf(click.button) : -1;
       var hadFocus = click && document.activeElement === click.button;
       var hadAnswer = !!box.querySelector(".js-question-answered");
+      var state = App.PollFeedback.pendingFor(box);
 
       box.classList.add("-saving");
       box.setAttribute("aria-busy", "true");
       if (click) {
         click.button.classList.add("-busy");
+      }
+
+      // What the answer will look like, at once.
+      if (click && App.PollFeedback.isPlain(click.button)) {
+        App.PollFeedback.remember(state, form.dataset.answerId);
+        App.PollFeedback.show(box, click.button, !App.PollFeedback.isPressed(click.button));
+      } else if (click) {
+        App.PollFeedback.showPoints(box, click.button);
       }
 
       var settle = function() {
@@ -152,18 +390,24 @@
       };
 
       xhr.done(function() {
+        // The keyboard follows the answer clicked last, also one that still waits.
+        var focusIndex = state.focusIndex === null ? (hadFocus ? index : -1) : state.focusIndex;
+        state.focusIndex = null;
+
         settle();
         App.PollFeedback.flash(box.id, index);
-        if (hadFocus) {
-          App.PollFeedback.restoreFocus(box, index);
+        if (focusIndex >= 0) {
+          App.PollFeedback.restoreFocus(box, focusIndex);
         }
         if (click && click.pointer && !hadAnswer) {
           App.PollFeedback.advanceFrom(box);
         }
+        App.PollFeedback.sendNext(box);
       });
 
       xhr.fail(function() {
         settle();
+        App.PollFeedback.takeBack(box);
         App.PollFeedback.showError(box.id, click && click.button);
       });
     },

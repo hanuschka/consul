@@ -2,6 +2,8 @@ de:
   components:
     adm:
       header_component:
+        breadcrumb_label: "Brotkrumennavigation"
+        more_levels: "Weitere Ebenen anzeigen"
         frontend_link: "Zurück zur Webseite"
         frontend_labels:
           projekt: "Zur Projektseite"

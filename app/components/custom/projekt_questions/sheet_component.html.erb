@@ -1,0 +1,94 @@
+<section class="dt-quiz projekt-question-section js-projekt-question-section" data-question-id="<%= projekt_question.id %>" aria-labelledby="<%= title_id %>">
+  <div class="dt-quiz--sheet">
+    <% if step? || list? %>
+      <div class="dt-quiz--step">
+        <% if step? %>
+          <span class="dt-quiz--step-label"><%= t("custom.projekts.projekt_questions.step", number: number, total: total) %></span>
+          <span class="dt-quiz--step-bar" aria-hidden="true"><span style="width: <%= progress %>%"></span></span>
+        <% end %>
+        <% if list? %>
+          <%= link_to t("custom.projekts.projekt_questions.all_questions"), list_path, remote: true,
+                      class: "dt-quiz--all js-projekt-question-next" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <h3 class="dt-quiz--title js-projekt-question-title" id="<%= title_id %>" tabindex="-1"><%= projekt_question.title %></h3>
+
+    <% if options.any? %>
+      <p class="dt-quiz--hint">
+        <span><%= hint %></span>
+        <span class="dt-quiz--state js-projekt-answer-state" role="status"
+              data-saved-text="<%= t("custom.projekts.projekt_questions.saved") %>"><% if answered? %><i class="fas fa-check" aria-hidden="true"></i> <%= t("custom.projekts.projekt_questions.answered") %><% end %></span>
+      </p>
+
+      <div class="js-project-question-list" data-question-url="<%= question_path(projekt_question.id) %>">
+        <%= form_for projekt_question_answer, url: form_path, remote: true,
+                     html: { class: "dt-quiz--form js-projekt-answer-form",
+                             data: { error_message: t("custom.projekts.projekt_questions.answer_error"),
+                                     closed_message: t("custom.projekts.projekt_questions.answer_closed") } } do |f| %>
+          <%# Named by the title above: a hidden legend stretched the page sideways on phones. %>
+          <fieldset class="dt-quiz--rows<%= " -results" if results? %>" aria-labelledby="<%= title_id %>">
+
+            <% options.each do |option| %>
+              <label class="dt-quiz--row js-projekt-answer-option<%= " -active" if chosen?(option) %><%= " -locked" if problem.present? %>">
+                <% if results? %>
+                  <span class="dt-quiz--fill" style="width: <%= share(option) %>%" aria-hidden="true"></span>
+                <% end %>
+                <%= f.radio_button :projekt_question_option_id, option.id, disabled: problem.present?, label: false %>
+                <span class="dt-quiz--circle" aria-hidden="true"></span>
+                <span class="dt-quiz--label"><%= option.value %></span>
+                <% if results? %>
+                  <span class="dt-quiz--number">
+                    <strong><%= number_to_percentage(share(option), precision: 0) %></strong>
+                    <span aria-hidden="true"><%= option.answers_count %></span>
+                    <span class="show-for-sr"><%= t("custom.projekts.projekt_questions.votes", count: option.answers_count) %></span>
+                  </span>
+                <% end %>
+              </label>
+            <% end %>
+          </fieldset>
+
+          <p class="form-error dt-quiz--error js-projekt-answer-error" role="alert"></p>
+        <% end %>
+      </div>
+
+      <% if results? %>
+        <p class="dt-quiz--total"><%= t("custom.projekts.projekt_questions.votes_total", count: votes) %></p>
+      <% end %>
+    <% end %>
+
+    <% if problem.present? %>
+      <p class="dt-quiz--gate">
+        <i class="fas fa-lock" aria-hidden="true"></i>
+        <span><%= gate_text %></span>
+      </p>
+    <% end %>
+
+    <% if projekt_question.previous_question_id || projekt_question.next_question_id %>
+      <div class="dt-quiz--nav">
+        <% if projekt_question.previous_question_id %>
+          <%= link_to question_path(projekt_question.previous_question_id), remote: true,
+                      class: "button hollow dt-quiz--prev js-projekt-question-next" do %>
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            <%= t("custom.projekts.projekt_questions.previous_question") %>
+          <% end %>
+        <% end %>
+        <% if projekt_question.next_question_id %>
+          <%= link_to question_path(projekt_question.next_question_id), remote: true,
+                      class: "button dt-quiz--next js-projekt-question-next" do %>
+            <%= t("custom.projekts.projekt_questions.next_question") %>
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if comments? %>
+    <div class="dt-quiz--comments projekt-question--comments-wrapper js-comments-liveupdate-wrapper" data-last-comment-id="<%= projekt_question.comments&.last&.id %>">
+      <%= render Shared::NewCommentsComponent.new(projekt_question, comment_tree, force_remote: true,
+                                                  title: t("custom.projekts.projekt_questions.comments_title")) %>
+    </div>
+  <% end %>
+</section>

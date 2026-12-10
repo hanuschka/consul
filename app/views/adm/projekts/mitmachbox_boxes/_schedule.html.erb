@@ -1,0 +1,100 @@
+<% scope = "adm.projekts.mitmachbox.boxes" %>
+<% normal_seconds = @assignment.dig("device", "normal_sync_seconds") %>
+<% now = Time.current %>
+<% phase_survey_id = @projekt_phase.mitmachbox_survey_id.to_s %>
+
+<section class="mb-5" aria-labelledby="mitmachbox-box-schedule-title">
+  <h2 class="kern-title kern-title--small mb-2" id="mitmachbox-box-schedule-title"><%= t("#{scope}.schedule.title") %></h2>
+  <p class="kern-body kern-body--small mb-3"><%= t("#{scope}.schedule.hint") %></p>
+
+  <% unless box_capable?("schedule") %>
+    <p class="kern-body mb-3"><%= t("#{scope}.schedule.needs_firmware") %></p>
+  <% end %>
+
+  <% if @deployments.empty? %>
+    <p class="kern-body"><%= t("#{scope}.schedule.no_deployment") %></p>
+  <% end %>
+
+  <% if schedule_editable? %>
+    <div class="mb-3">
+      <%= kern_link_button(new_adm_projekts_phase_mitmachbox_box_window_path(@projekt_phase, box_param),
+                           text: t("#{scope}.schedule.add_window"), icon: "add") %>
+    </div>
+  <% end %>
+
+  <% @deployments.each do |deployment| %>
+    <% own_deployment = deployment["survey_id"].to_s == phase_survey_id %>
+    <div class="mb-4">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h3 class="kern-title kern-title--small mb-0">
+          <%= t("#{scope}.schedule.deployment_line",
+                survey: deployment["survey_title"],
+                location: deployment["location"].presence || t("#{scope}.facts.no_location"),
+                period: mitmachbox_period_text(deployment)) %>
+        </h3>
+        <% if deployment["status"] == "scheduled" %>
+          <span class="kern-badge kern-badge--info"><%= t("#{scope}.schedule.planned") %></span>
+        <% end %>
+        <% unless own_deployment %>
+          <span class="kern-badge kern-badge--info"><%= t("#{scope}.schedule.other_survey") %></span>
+        <% end %>
+      </div>
+
+      <% if own_deployment && schedule_editable? %>
+        <% add_text = t("#{scope}.schedule.add_window_for_deployment") %>
+        <% deployment_label = "#{deployment["survey_title"]} · #{deployment["location"].presence || t("#{scope}.facts.no_location")}" %>
+        <div class="mb-2">
+          <%= kern_link_button(new_adm_projekts_phase_mitmachbox_box_window_path(@projekt_phase, box_param, deployment_id: deployment["id"]),
+                               text: add_text, icon: "add", style: :tertiary, class: "kern-btn--compact",
+                               aria: { label: "#{add_text}: #{deployment_label}" }) %>
+        </div>
+      <% end %>
+
+      <% windows = deployment["windows"] || [] %>
+      <% if windows.empty? %>
+        <p class="kern-body kern-body--small mb-0"><%= t("#{scope}.schedule.all_day") %></p>
+      <% else %>
+        <ul class="list-unstyled mb-0">
+          <% windows.each do |window| %>
+            <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <span class="kern-body kern-body--small">
+                <%= t("#{scope}.schedule.window_line",
+                      label: window["label"],
+                      interval: mitmachbox_interval_label(window["interval"], normal_seconds, short: true)) %>
+              </span>
+              <% mitmachbox_window_badges(window, deployment, now, normal_seconds: normal_seconds).each do |badge| %>
+                <% variant = badge == t("#{scope}.window.running") ? "success" : "info" %>
+                <span class="kern-badge kern-badge--small kern-badge--<%= variant %>"><%= badge %></span>
+              <% end %>
+              <% if own_deployment && schedule_editable? %>
+                <% change_text = t("#{scope}.schedule.change_window") %>
+                <%= kern_link_button(edit_adm_projekts_phase_mitmachbox_box_window_path(@projekt_phase, box_param, window["id"], deployment_id: deployment["id"]),
+                                     text: change_text, style: :tertiary, class: "kern-btn--compact",
+                                     aria: { label: "#{change_text}: #{window["label"]}" }) %>
+                <% delete_text = t("#{scope}.schedule.delete_window") %>
+                <% confirm = t("#{scope}.window.delete_confirm", label: window["label"]) %>
+                <% confirm += t("#{scope}.window.delete_confirm_last") if windows.one? %>
+                <%= kern_link_button(adm_projekts_phase_mitmachbox_box_window_path(@projekt_phase, box_param, window["id"], deployment_id: deployment["id"]),
+                                     text: delete_text, style: :tertiary, class: "kern-btn--compact",
+                                     aria: { label: "#{delete_text}: #{window["label"]}" },
+                                     data: { turbo_method: :delete, turbo_confirm: confirm }) %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @deployments.any? %>
+    <% plan = Mitmachbox::ScheduleEstimate.plan(deployments: @deployments, normal_seconds: normal_seconds, now: now) %>
+    <%# As on the platform: the estimate only while a window still counts; the budget warning regardless. %>
+    <% if mitmachbox_counted_windows?(@deployments, now, normal_seconds: normal_seconds) %>
+      <p class="kern-body kern-body--small mb-1"><%= t("#{scope}.plan.footer", mb: mitmachbox_mb(plan[:total_mb])) %></p>
+      <p class="kern-body kern-body--small mb-3"><%= t("#{scope}.plan.baseline", mb: mitmachbox_mb(plan[:baseline_mb])) %></p>
+    <% end %>
+    <% if plan[:over_budget] %>
+      <%= kern_alert(title: t("#{scope}.plan.over_budget", mb: mitmachbox_mb(plan[:total_mb])), style: :warning) %>
+    <% end %>
+  <% end %>
+</section>

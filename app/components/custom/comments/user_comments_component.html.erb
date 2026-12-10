@@ -1,13 +1,33 @@
-<div class="user-comments">
+<ul class="user-comments">
   <% @comments.each do |comment| %>
-    <div class="user-comment">
-      <div class="comment-title">
-        <%= helpers.comment_commentable_title(comment) %>
+    <% commentable = comment.commentable %>
+    <li class="user-comment">
+      <div class="user-comment--main">
+        <p class="user-comment--meta">
+          <i class="far fa-comment" aria-hidden="true"></i>
+          <span>
+            <%= Comment.model_name.human %> ·
+            <%= tag.time l(comment.created_at, format: :date_only), datetime: comment.created_at.iso8601 %>
+          </span>
+        </p>
+        <p class="user-comment--text"><%= comment.body %></p>
       </div>
-      <div class="comment-body">
-        <%= comment.body %>
+      <div class="user-comment--foot">
+        <% if commentable.nil? %>
+          <span class="user-comment--gone"><%= helpers.deleted_commentable_text(comment) %></span>
+        <% elsif commentable.hidden? %>
+          <span class="user-comment--gone">
+            <del><%= commentable.title %></del>
+            (<%= helpers.deleted_commentable_text(comment) %>)
+          </span>
+        <% else %>
+          <span class="user-comment--context"><%= context(commentable) %></span>
+          <%= link_to target(comment), class: "user-comment--link" do %>
+            <span><%= commentable.title %></span>
+            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+          <% end %>
+        <% end %>
       </div>
-    </div>
+    </li>
   <% end %>
-  <%# = paginate @comments if paginate? %>
-</div>
+</ul>

@@ -49,6 +49,7 @@ include MachineTranslatable
     preload(
       :translations,
       :image,
+      { map_location: { card_image_attachment: :blob }},
       { cover_video: { attachment_attachment: :blob } },
       :sentiment,
       :tags,

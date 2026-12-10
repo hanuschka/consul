@@ -80,4 +80,40 @@ describe User do
       end
     end
   end
+
+  describe "newsletter subscription made without an account" do
+    before { UnregisteredNewsletterSubscriber.create!(email: "lena@example.org", confirmed: true) }
+
+    it "moves to an account created with a confirmed address, whatever its capitals" do
+      user = create(:user, email: "Lena@Example.org")
+
+      expect(user.reload.newsletter).to be true
+      expect(UnregisteredNewsletterSubscriber.count).to eq 0
+    end
+
+    it "moves only once the address of the account is confirmed" do
+      user = create(:user, :unconfirmed, email: "lena@example.org")
+
+      expect(user.reload.newsletter).to be false
+      expect(UnregisteredNewsletterSubscriber.count).to eq 1
+
+      user.confirm
+
+      expect(user.reload.newsletter).to be true
+      expect(UnregisteredNewsletterSubscriber.count).to eq 0
+    end
+
+    it "moves to an account that changes to the address and confirms it" do
+      user = create(:user, email: "old@example.org")
+
+      user.update!(email: "lena@example.org")
+
+      expect(UnregisteredNewsletterSubscriber.count).to eq 1
+
+      user.confirm
+
+      expect(user.reload.newsletter).to be true
+      expect(UnregisteredNewsletterSubscriber.count).to eq 0
+    end
+  end
 end

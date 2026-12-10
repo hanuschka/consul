@@ -17,6 +17,10 @@ describe "Focus of the address search on a map", type: :system do
     visit new_projekt_point_of_interest_pin_path(origin: "projekt", projekt_id: projekt.id,
                                                  projekt_phase_id: phase.id)
 
+    # On a map narrower than 700 pixels the search is folded into the knob "Adresse suchen"
+    # of the tool column (maps/leaflet.js toggleControlVisibility); open it like a visitor.
+    find(".js-map-search-toggle").click if page.has_css?(".js-map-search-toggle", wait: 2)
+
     find(".leaflet-control-geosearch input[type='text']", visible: true).click
 
     styles = page.evaluate_script(<<~JS)

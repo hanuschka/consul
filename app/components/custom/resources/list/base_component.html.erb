@@ -1,4 +1,4 @@
-<div class="resources-list js-resources-list <%= class_names %>"<% if page_specific_view_cookie? %> data-view-cookie="<%= @view_cookie %>"<% end %>>
+<%= tag.div class: ["resources-list", "js-resources-list", class_names], data: data do %>
   <% if @title.present? %>
     <h2 class="resources-list--title">
       <%= @title %>
@@ -9,17 +9,27 @@
 
   <%= content %>
 
-  <% if items? %>
+  <% if table_view? %>
+    <div class="resources-list--body js-resources-list--body">
+      <%= table %>
+    </div>
+  <% elsif own_view_shown? %>
+    <div class="resources-list--body js-resources-list--body">
+      <%= own_view %>
+    </div>
+  <% elsif items? %>
     <div class="no-ul-style resources-list--body js-resources-list--body">
       <ul class="no-ul-style resources-list--inner">
         <%= items %>
       </ul>
     </div>
-  <% elsif @empty_text.present? %>
+  <% elsif empty_component %>
     <div class="no-ul-style resources-list--body js-resources-list--body">
-      <%= render Resources::List::EmptyComponent.new(text: @empty_text) %>
+      <%= render empty_component do |empty| %>
+        <% empty.with_action { empty_action.to_s } if empty_action? %>
+      <% end %>
     </div>
   <% end %>
 
   <%= footer %>
-</div>
+<% end %>

@@ -147,6 +147,22 @@ projekt_id: @projekt)
       end
     end
 
+    # In the new design the AI flow is the second way in: an outline below the button.
+    def ai_flow_button_classes
+      classes = %w[button expanded new-resource-button ai-flow-button]
+      classes << "hollow" if Setting.new_design_enabled?
+
+      classes.join(" ")
+    end
+
+    def ai_flow_button_label
+      text = t("ai_proposal_flow.entry_button")
+
+      return text if !Setting.new_design_enabled?
+
+      safe_join([tag.i(class: "icon-sparkles", aria: { hidden: true }), text], " ")
+    end
+
     def new_button_html
       link_to button_text, link_path, class: new_button_classes, data: { turbolinks: false }
     end

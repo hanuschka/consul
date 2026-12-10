@@ -3,6 +3,7 @@ class MunicipalPlan < ApplicationRecord
   include Searchable
   include SectionTrackable
   include Memoable
+  include Imageable
 
   STATUSES = %w[draft published archived].freeze
 
@@ -299,6 +300,14 @@ class MunicipalPlan < ApplicationRecord
 
   def register_content_change!
     update_columns(content_updated_at: Date.current, version: next_version)
+  end
+
+  # What tells one picture from another: the stored file and what is said about it. A working
+  # copy shares the file of the released Vorhaben, so an untouched picture reads the same on both.
+  def image_signature
+    return unless image&.attachment&.attached?
+
+    [image.attachment.blob.checksum, image.credits.to_s, image.ai_generated?]
   end
 
   # Editorial order is neither content nor a release: it is written past validations, callbacks

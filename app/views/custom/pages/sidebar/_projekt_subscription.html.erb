@@ -1,4 +1,8 @@
 <div class="sidebar-projekt-subscription">
+  <p class="sidebar-projekt-subscription--hint">
+    <%= t("custom.projekts.page.sidebar.projekt_subscription.hint") %>
+  </p>
+
   <% if projekt_subscription.present? %>
     <div class="sidebar-projekt-subscription--row">
       <label
@@ -12,14 +16,8 @@
         projekt_subscription: projekt_subscription,
         path: projekt_subscription_path(projekt) %>
     </div>
-  <% end %>
-
-  <p class="sidebar-projekt-subscription--hint">
-    <%= t("custom.projekts.page.sidebar.projekt_subscription.hint") %>
-  </p>
-
-  <% if projekt_subscription.blank? %>
-    <p class="sidebar-projekt-subscription--hint">
+  <% else %>
+    <p class="sidebar-projekt-subscription--hint sidebar-projekt-subscription--sign-in">
       <%= t(
         "custom.projekts.page.sidebar.projekt_subscription.sign_in_html",
         link: link_to(

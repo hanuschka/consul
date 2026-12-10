@@ -8,19 +8,12 @@ de:
         hybrid: Vor Ort und online
       index:
         title: Angebote
-        intro_text: Hier finden Sie Angebote von Vereinen, Einrichtungen und Initiativen vor Ort. Die Karte zeigt, wo die Angebote stattfinden. Mit den Filtern und der Suche grenzen Sie die Auswahl ein, zum Beispiel nach Angebotsart, Zielgruppe oder Sozialraum. Wählen Sie ein Angebot aus, um Zeiten, Kosten und Kontakt zu sehen.
-        empty_list_title: Noch keine Angebote
-        empty_list_text: Sobald Angebote veröffentlicht sind, erscheinen sie hier.
-        no_matches_title: Keine passenden Angebote gefunden
-        no_matches_text: Ändern Sie die Filter oder die Suche, um mehr Angebote zu sehen.
+        intro_text: Hier finden Sie Angebote von Vereinen, Einrichtungen und Initiativen vor Ort. Die Karte zeigt, wo die Angebote stattfinden. Mit den Filtern und der Suche grenzen Sie die Auswahl ein, zum Beispiel nach Angebotsart, Zielgruppe oder Sozialraum. Wählen Sie ein Angebot aus, um Zeiten, Kosten und Kontakt zu sehen. In der Leiste über den Angeboten wechseln Sie zwischen Kacheln, Liste und Tabelle und blenden die Karte ein oder aus.
         to_offer: Zum Angebot
         updated_on: Aktualisiert am %{date}
         suspended_label: Ausgeblendet
         deactivated_label: Deaktiviert
         expired_label: Abgelaufen
-        count: Anzahl Angebote
-        reset_filters: Alle Filter zurücksetzen
-        sidebar_information: Hier finden Sie Angebote von Anbietern vor Ort. Über die Filter grenzen Sie die Liste und die Karte ein.
         search_form:
           placeholder: z. B. Schwimmen
           button_title: Angebote durchsuchen
@@ -39,10 +32,7 @@ de:
           region_label: Karte der Angebote
           close_popup: Popup schließen
           note: Die Karte zeigt die Angebote mit Ortsangabe. Alle Angebote sind auch in der Liste unter der Karte aufgeführt.
-          show: Karte einblenden
-          hide: Karte ausblenden
       show:
-        back: Zurück zur Übersicht
         edit: Bearbeiten
         opens_in_new_tab: (öffnet in einem neuen Tab)
         suspended_notice: Dieses Angebot wurde von der Verwaltung ausgeblendet und ist öffentlich nicht sichtbar. Sie können es weiterhin bearbeiten.
@@ -54,11 +44,10 @@ de:
         activate_hint: Das Angebot wird wieder öffentlich angezeigt, sofern es nicht abgelaufen ist oder von der Verwaltung ausgeblendet wurde.
         intro:
           title: Über das Angebot
+        own_title: Ihr Angebot
         details:
-          title: Auf einen Blick
+          title: Einzelheiten
           location: Ort
-        location:
-          title: Ort
         contact:
           title: Kontakt
           name: Ansprechperson

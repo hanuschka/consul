@@ -13,7 +13,9 @@ export default class extends Controller {
     aiUrl: String,
     regularLabel: String,
     aiLabel: String,
-    aiRegenBlocked: Boolean
+    aiRegenBlocked: Boolean,
+    // The plain Mitmachbox view has no phase header above the key figures, so the tabs open the report.
+    barFirst: Boolean
   }
 
   connect() {
@@ -29,7 +31,7 @@ export default class extends Controller {
   initialTab() {
     const aiTab = this.element.querySelector('custom-tab[for="ai"]')
 
-    if (aiTab && aiTab.hasAttribute("disabled")) return "stats"
+    if (!aiTab || aiTab.hasAttribute("disabled")) return "stats"
 
     const tab = new URLSearchParams(window.location.search).get("tab")
 
@@ -68,6 +70,12 @@ export default class extends Controller {
 
   moveTabsBelowPhaseHeader() {
     if (!this.hasBarTarget) return
+
+    if (this.barFirstValue) {
+      // Inside the report, so the bar lines up with its padding.
+      this.element.querySelector(".adm-projekt-evaluation-report")?.prepend(this.barTarget)
+      return
+    }
 
     const kpis = this.element.querySelector('[data-section="kpis"]')
 

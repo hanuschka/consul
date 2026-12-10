@@ -5,48 +5,40 @@ de:
         show: 'Bereich anzeigen'
         hide: 'Bereich ausblenden'
       content_start_section:
-        title: "Starten Sie Ihr Projekt mit einer der folgenden Optionen"
+        title: "Womit möchten Sie beginnen?"
         file_import_button:
-          title: Dokument hochladen
-          button_title: Datei importieren
-          description: Erstellen Sie eine visuell ansprechende Projektseite, indem Inhalte aus einer PDF- oder Word-Datei automatisch strukturiert werden.
-          action: Jetzt starten →
+          button_title: Mit einem Dokument
+          description: PDF oder Word-Datei hochladen. Die KI gliedert den Inhalt in Blöcke.
         prompt_button:
-          title: Prompt eingeben
-          button_title: Prompt eingeben
-          description: Erstellen Sie eine visuell ansprechende Projektseite, indem Sie das Projekt beschreiben und Inhalte mithilfe von KI generieren lassen.
-          action: Jetzt starten →
+          button_title: Mit einer Beschreibung
+          description: In wenigen Sätzen schildern, worum es geht. Die KI schreibt den ersten Entwurf.
         template_button:
-          title: Vorlage wählen
-          button_title: Vorlage wählen
-          description: Erstellen Sie einen einzelnen Inhaltsblock, indem Sie eine Vorlage auswählen und diese gezielt an Ihr Projekt anpassen.
-          action: Jetzt starten →
+          button_title: Mit einer Vorlage
+          description: Einen fertig gestalteten Block auswählen und an Ihr Projekt anpassen.
         empty_block_button:
-          title: Leerer Block
-          button_title: Leerer Block
-          description: Erstellen Sie einen einzelnen Inhaltsblock und gestalten Sie Inhalte und Struktur vollständig nach Ihren eigenen Vorgaben.
-          action: Jetzt starten →
+          button_title: Mit einem leeren Block
+          description: "Ohne Vorgabe beginnen: Text, Bilder und Aufbau selbst bestimmen."
         file_import_preview:
           select_other_file: Datei wählen
           cancel: Abbrechen
-          additional_instructions: "Zusätzliche Anweisungen für die KI (optional):"
-          submit: Jetzt starten
+          additional_instructions: "Zusätzliche Hinweise für die KI (optional)"
+          submit: Seite erstellen
         prompt_form:
-          header: Prompt eingeben
-          label: "Beschreiben Sie das Projekt und welche Inhalte erstellt werden sollen:"
+          header: Projekt beschreiben
+          label: "Worum geht es, und was soll auf der Seite stehen?"
           placeholder: "Z.B. Erstelle eine Projektbeschreibung für einen neuen Spielplatz mit Informationen zu Standort, Ausstattung und Zeitplan..."
           cancel: Abbrechen
-          submit: Inhalte generieren
+          submit: Seite erstellen
         loader:
           message: Dokument wird verarbeitet...
     projekt:
       back_to_projekt_overview: zurück zur Projektübersicht
       content_block_templates_selector:
-        loading: "Inhaltsblockvorlagen werden geladen..."
-        load_error: "Inhaltsblockvorlagen konnten nicht geladen werden."
+        loading: "Vorlagen werden geladen …"
+        load_error: "Die Vorlagen konnten nicht geladen werden."
         retry: "Erneut versuchen"
         blank_create_button:
-          label: Leeren Block hinzufügen
+          label: Leerer Block
           title: Einen leeren Inhaltsblock hinzufügen, den Sie selbst gestalten
         ai_create_button:
           label: Mit KI erstellen
@@ -56,18 +48,16 @@ de:
           hidden: Versteckt
           hidden_until: "Versteckt bis %{date}"
         tabs:
-          internal_content_blocks: Interne Inhaltsblöcke
-          own_content_blocks: Eigene Inhaltsblöcke
+          internal_content_blocks: Gemeinsame Blöcke
+          own_content_blocks: Meine Blöcke
         saved_content_blocks:
-          global_explanation: "Interne Inhaltsblöcke sind wiederverwendbare HTML-Vorlagen, die von allen Benutzern verwendet werden können. Sie können von Administratoren und Projektmanagern bearbeitet werden und stehen projektübergreifend zur Verfügung."
-          global_create_title: Neue interne Inhaltsblockvorlage erstellen
-          global_add_button: Neuen internen Inhaltsblock hinzufügen
-          global_form_heading: Neue interne Inhaltsblockvorlage erstellen
-          user_explanation: "Eigene Inhaltsblöcke sind persönliche HTML-Vorlagen, die nur für Sie sichtbar und verwendbar sind. Sie können diese nach Ihren individuellen Bedürfnissen erstellen und verwalten."
-          user_create_title: Neue eigene Inhaltsblockvorlage erstellen
-          user_add_button: Neuen eigenen Inhaltsblock hinzufügen
-          user_form_heading: Neue eigene Inhaltsblockvorlage erstellen
-          html_code_hint: HTML Code hier hinzufügen
+          global_explanation: "Gemeinsame Blöcke können alle Administratoren und Projektmanager in jedem Projekt einfügen und ändern."
+          global_add_button: Gemeinsamen Block anlegen
+          global_form_heading: Neuer gemeinsamer Block
+          user_explanation: "Meine Blöcke sehen und nutzen nur Sie, in jedem Projekt."
+          user_add_button: Eigenen Block anlegen
+          user_form_heading: Neuer eigener Block
+          html_code_hint: HTML-Code hier einfügen
           save: Speichern
           cancel: Abbrechen
       page:

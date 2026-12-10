@@ -7,6 +7,8 @@ class AiAnalytics::ProjektPhaseStatQuestion < ApplicationService
   end
 
   def call
+    return Mitmachbox::EvaluationAiQuestion.new(stat_question).call if projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
+
     resources = get_resources(projekt_phase)
 
     if resources.empty?

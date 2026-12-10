@@ -3,8 +3,11 @@ en:
     users:
       settings: Account settings
       activity: Activity
+      activity_of: "Activity of %{name}"
       my_activity: My activity
       contact: Contact
+      show:
+        title: "Profile of %{name}"
       direct_messages:
         own_reception_required: "To write private messages to other users, you need to allow private messages yourself. You can switch this on in your %{settings_link}."
       banner:

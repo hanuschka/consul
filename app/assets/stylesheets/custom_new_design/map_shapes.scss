@@ -1,0 +1,86 @@
+// Areas and lines on the maps of the redesigned frontend: drawn and stored ones alike.
+// Width, round ends and the light fill come from the path options (maps/leaflet.js
+// shapeStyle); here the light edge that lifts them off the map, the hover state and the
+// drag handles while drawing and editing.
+
+body.custom-new-design .leaflet-container {
+  // One soft light edge for every shape: the svg holds all of them, so the edge needs no
+  // second layer that would have to follow every drag.
+  .leaflet-overlay-pane svg {
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.95)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
+  }
+
+  path.dt-shape.leaflet-interactive {
+    transition: stroke-width 0.15s ease, fill-opacity 0.15s ease;
+  }
+
+  path.dt-shape-area.leaflet-interactive:hover {
+    stroke-width: 4.5px;
+    fill-opacity: 0.22;
+  }
+
+  path.dt-shape-line.leaflet-interactive:hover {
+    stroke-width: 6px;
+  }
+
+  // Drag handles (Geoman): a white dot with a ring in the colour of the map. The dot stays
+  // small, the area that takes a finger or the pointer is 32 pixels.
+  .marker-icon {
+    box-sizing: border-box;
+    width: 16px !important;
+    height: 16px !important;
+    margin: -8px 0 0 -8px !important;
+    background-color: #fff;
+    border: 3px solid var(--map-feature-color, var(--dt-brand, #004a83));
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: box-shadow 0.15s ease, opacity 0.15s ease;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+    }
+
+    &:hover,
+    &:active,
+    &.leaflet-pm-draggable:active {
+      box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--map-feature-color, var(--dt-brand, #004a83)) 25%, transparent), 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  // Between two corners: smaller and pale until the pointer comes near.
+  .marker-icon.marker-icon-middle {
+    width: 12px !important;
+    height: 12px !important;
+    margin: -6px 0 0 -6px !important;
+    border-width: 2px;
+    opacity: 0.55;
+    box-shadow: none;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .leaflet-overlay-pane svg {
+      filter: none;
+    }
+
+    .marker-icon {
+      border-color: CanvasText;
+      forced-color-adjust: none;
+      background-color: Canvas;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    path.dt-shape.leaflet-interactive,
+    .marker-icon {
+      transition: none;
+    }
+  }
+}

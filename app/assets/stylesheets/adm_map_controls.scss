@@ -1,0 +1,46 @@
+// The knobs of the maps of the redesigned pages, for the backend (/adm): the same look and
+// the same places as on the pages of the citizens. The rules are those of
+// custom_new_design/components/map_controls.scss, read with the backend as their root.
+// The scripts behind the knobs: adm_map_controls.js.
+
+$dt-map-root: "body.kern-light";
+
+// custom/_1_variables.scss, which also sets up the pages of the citizens
+$small-tablet-viewport-start: 750px;
+
+// The hint cards speak in the font of the backend. Not inherit: inside a map that is the
+// Helvetica of the map library.
+$new-body-font-family: var(--kern-typography-font-family-default, "Fira Sans"), sans-serif;
+
+@import "mixins/signs";
+@import "custom_new_design/components/map_controls";
+
+body.kern-light {
+  // The stylesheet of the map library is loaded after this file, so its icons of the
+  // drawing tools would win over ours without the root in front.
+  @import "custom/leaflet_tool_icons";
+
+  :is(.leaflet-container, .dt-map-knobbed) {
+    // The colour of the instance, in the name the knobs know it by.
+    --dt-brand: var(--brand-color, #004a83);
+
+    // What only screen readers get (the running tool of a map to draw on).
+    .dt-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    // "Kartenmitte per Klick setzen" is switched on: the knob says so.
+    .control-container .control-button[aria-pressed="true"] {
+      background: var(--dt-brand, #004a83);
+      color: #fff;
+    }
+  }
+}

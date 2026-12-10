@@ -1,0 +1,1311 @@
+// Main navigation in the new design (approved on the Startseite gallery page, Dec 2026):
+// bar of 72px with flat entries, a quiet hover surface, the current page marked, a dropdown card,
+// a white veil over the homepage header image, the language as globe and short code,
+// and the phone menu as a full sheet: an icon tile per entry, a lightly tinted panel on top
+// (welcome and sign-in for guests, greeting for members), submenus along a thin brand line.
+//
+// The older rules in _header.scss and custom/menu.scss still carry !important on most properties,
+// so the rules here have to as well; they win by specificity. Values come from the dt tokens
+// (sheet_layout.scss), each with its fallback.
+//
+// Desktop bar from 640px (Foundation's medium breakpoint): the hamburger toggle hides itself there,
+// so the bar has to be visible from the same width on.
+
+$nav-desktop: 640px;
+$nav-phone-max: 639px;
+
+// ---------------------------------------------------------------------------
+// Bar
+// ---------------------------------------------------------------------------
+
+// How far the fixed bars at the top of the page reach: the menu, and above it the bar of the
+// editors where they have one. Everything that stays in view below them counts from these.
+body.custom-new-design {
+  --dt-menu-height: #{$topbar-height-mobile};
+  --dt-admin-bar-height: 0px;
+
+  @media (min-width: $nav-desktop) {
+    --dt-menu-height: 72px;
+  }
+
+  &:has(.studio-admin-topbar) {
+    --dt-admin-bar-height: var(--admin-topbar-height);
+  }
+}
+
+@media (min-width: $nav-desktop) {
+  body.custom-new-design {
+    padding-top: calc(var(--dt-menu-height) + var(--dt-admin-bar-height)) !important;
+  }
+
+  body.custom-new-design header.topbar-header {
+    height: auto !important;
+  }
+
+  body.custom-new-design .top-bar-wrapper {
+    height: var(--dt-menu-height) !important;
+  }
+
+  // Full width from the start of the bar on, not only from 1200px (_layout.scss): otherwise the bar
+  // shrinks to its content and the language switch and the account buttons follow the menu
+  body.custom-new-design .top-bar {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    height: 52px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  // Between 640 and 750px the older header rules hide the bar although the toggle is gone already
+  body.custom-new-design .top-bar .header--navigation {
+    display: flex !important;
+  }
+
+  // show-on-desktop hides the sign-in button up to 650px, the bar starts at 640px
+  body.custom-new-design .top-bar .header--navigation .header--account-buttons {
+    display: flex !important;
+  }
+}
+
+body.custom-new-design .top-bar--title {
+  display: flex !important;
+  align-items: center;
+}
+
+body.custom-new-design .top-bar--title img {
+  max-height: 44px !important;
+}
+
+body.custom-new-design .header--navigation {
+  height: 52px !important;
+  align-items: center !important;
+  margin-left: 36px !important;
+}
+
+body.custom-new-design .header--navigation .main-menu,
+body.custom-new-design .header--navigation .content-items-list,
+body.custom-new-design .header--navigation .account-admin-items,
+body.custom-new-design .header--navigation .account-admin-items-list,
+body.custom-new-design .header--navigation .locale-menu-list {
+  align-items: center !important;
+}
+
+// ---------------------------------------------------------------------------
+// Entries: the entry carries the surface, not the link
+// ---------------------------------------------------------------------------
+
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item {
+  display: flex !important;
+  align-items: center !important;
+  height: 40px !important;
+  margin: 0 2px 0 0 !important;
+  padding: 0 !important;
+  border-radius: var(--dt-radius-s, 8px) !important;
+  font-size: 16px !important;
+  transition: background-color 160ms ease;
+}
+
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--dt-ink, #1b1f24) !important;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+// No underline on hover, a quiet surface instead
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item > a::before {
+  display: none !important;
+}
+
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item:hover,
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item:focus-within {
+  background: color-mix(in srgb, var(--dt-ink, #1b1f24) 7%, transparent) !important;
+}
+
+// The overflow entry stays away while everything fits into the row (jQuery hides it inline)
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item.navbar-more-item[style*="display: none"] {
+  display: none !important;
+}
+
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item > a:focus-visible {
+  @include dt-focus-ring($important: true);
+  border-radius: var(--dt-radius-s, 8px) !important;
+}
+
+// Current page: the server marks the link (or one of its children) with aria-current
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item:has(a[aria-current="page"]) {
+  background: color-mix(in srgb, var(--dt-brand, #004a83) 10%, #fff) !important;
+}
+
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item:has(a[aria-current="page"]) > a {
+  color: var(--dt-brand, #004a83) !important;
+  font-weight: 600 !important;
+}
+
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > a[aria-current="page"] {
+  font-weight: 600 !important;
+}
+
+// ---------------------------------------------------------------------------
+// Dropdown card (entries, account, language)
+// ---------------------------------------------------------------------------
+
+body.custom-new-design .header--navigation .nav-element.top-level-item > ul.nav-flyout-block {
+  top: 100% !important;
+  margin-top: 8px !important;
+  padding: 6px !important;
+  min-width: 248px !important;
+  border: 1px solid var(--dt-line, #dde1e6) !important;
+  border-radius: var(--dt-radius, 14px) !important;
+  background: #fff !important;
+  box-shadow: 0 18px 40px -18px rgba(27, 31, 36, 0.35), 0 2px 6px rgba(27, 31, 36, 0.06) !important;
+}
+
+// The overflow entry sits at the right end of the row: its card opens towards the left
+body.custom-new-design .header--navigation .navbar-more-item.top-level-item > ul.nav-flyout-block {
+  left: auto !important;
+  right: 0 !important;
+}
+
+// The same for an entry close to the right edge of the window (the script marks it)
+body.custom-new-design .header--navigation .navbar-more-item ul.nav-flyout-block ul.nav-flyout-block,
+body.custom-new-design .header--navigation .top-level-item.nav-flyout--nested-left ul.nav-flyout-block ul.nav-flyout-block {
+  left: auto !important;
+  right: 100% !important;
+}
+
+// Invisible bridge so the card stays open on the way down from the entry
+body.custom-new-design .header--navigation .nav-element.top-level-item > ul.nav-flyout-block::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}
+
+// The card of the account cuts off what stands out of it (its rounded surface), the bridge
+// above with it: here the entry itself carries the bridge, as wide as the card and only
+// while the card is open.
+body.custom-new-design .header--navigation .main-navigation-item-account--wrapper.top-level-item:hover::after,
+body.custom-new-design .header--navigation .main-navigation-item-account--wrapper.top-level-item:focus-within::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: 248px;
+  height: 10px;
+}
+
+// Deeper levels open beside the card as a card of their own
+body.custom-new-design .header--navigation ul.nav-flyout-block ul.nav-flyout-block {
+  top: -7px !important;
+  z-index: 10;
+  padding: 6px !important;
+  min-width: 248px !important;
+  border: 1px solid var(--dt-line, #dde1e6) !important;
+  border-radius: var(--dt-radius, 14px) !important;
+  background: #fff !important;
+  box-shadow: 0 18px 40px -18px rgba(27, 31, 36, 0.35), 0 2px 6px rgba(27, 31, 36, 0.06) !important;
+}
+
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font-size: 15px !important;
+  background: transparent !important;
+}
+
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > a {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px !important;
+  border: 0 !important;
+  border-radius: var(--dt-radius-s, 8px) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 22px !important;
+  color: var(--dt-ink, #1b1f24) !important;
+  background: transparent !important;
+}
+
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > a:hover,
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > a:focus-visible {
+  background: var(--dt-soft, #f5f6f8) !important;
+  color: var(--dt-ink, #1b1f24) !important;
+}
+
+body.custom-new-design .header--navigation ul.nav-flyout-block .flyout-item--icon {
+  color: var(--dt-muted, #5b6470) !important;
+  font-size: 14px !important;
+  margin: 0 !important;
+}
+
+// ---------------------------------------------------------------------------
+// Entries of a menu without navbar items (projects, events, entries of a content block):
+// the link sits inside a name wrapper, or the wrapper carries the text alone
+// ---------------------------------------------------------------------------
+
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item > .flyout-item-name {
+  display: flex !important;
+  align-items: center !important;
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--dt-ink, #1b1f24) !important;
+  white-space: nowrap;
+
+  // No underline on hover here either
+  &::before {
+    display: none !important;
+  }
+
+  &:not(:has(> a)) {
+    padding: 0 12px !important;
+  }
+}
+
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item > .flyout-item-name > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: auto !important;
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--dt-ink, #1b1f24) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+
+  &:focus-visible {
+    @include dt-focus-ring($important: true);
+    border-radius: var(--dt-radius-s, 8px) !important;
+  }
+}
+
+// A name without a link that carries a card shows the arrow itself
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item:has(> ul.nav-flyout-block) > .flyout-item-name:not(:has(> a))::after {
+  content: "\f078";
+  font-family: "Font Awesome 5 Free";
+  font-weight: bold;
+  font-size: 0.55em;
+  margin-left: 0.4em;
+}
+
+// These entries take the keyboard focus themselves
+body.custom-new-design .header--navigation .content-items .nav-element.top-level-item:focus-visible {
+  @include dt-focus-ring($important: true);
+}
+
+// Inside a card: one row per entry, the name wrapper fills it
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .flyout-item-name,
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .projekt-name-group,
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .projekt-name-group > .flyout-item-name {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 22px !important;
+  color: var(--dt-ink, #1b1f24) !important;
+  white-space: normal;
+}
+
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .flyout-item-name:not(:has(> a)),
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .projekt-name-group > .flyout-item-name:not(:has(> a)) {
+  padding: 9px 12px !important;
+  color: var(--dt-muted, #5b6470) !important;
+}
+
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .flyout-item-name > a,
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element > .projekt-name-group > .flyout-item-name > a {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 9px 12px !important;
+  border: 0 !important;
+  border-radius: var(--dt-radius-s, 8px) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 22px !important;
+  color: var(--dt-ink, #1b1f24) !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  white-space: normal;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--dt-soft, #f5f6f8) !important;
+    color: var(--dt-ink, #1b1f24) !important;
+  }
+
+  // The arrow of an entry with a card of its own stands at the end of the row
+  &::after {
+    float: none !important;
+    margin: 0 !important;
+  }
+}
+
+// An entry with a card of its own that moved into the overflow card keeps the sign for it
+body.custom-new-design .header--navigation ul.nav-flyout-block li.nav-element:has(> ul.nav-flyout-block) > .flyout-item-name > a::after {
+  content: "\f054";
+  font-family: "Font Awesome 5 Free";
+  font-weight: bold;
+  font-size: 0.55em;
+}
+
+// ---------------------------------------------------------------------------
+// Language: globe and short code, full names in the card
+// ---------------------------------------------------------------------------
+
+body.custom-new-design .header--navigation .locale-menu-list {
+  display: flex !important;
+  margin: 0 8px 0 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+body.custom-new-design .header--navigation .locale-menu.nav-element.top-level-item {
+  display: flex !important;
+  align-items: center !important;
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+body.custom-new-design .header--navigation .locale-menu--toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px 0 11px;
+  border: 0;
+  border-radius: var(--dt-radius-s, 8px);
+  background: transparent;
+  color: var(--dt-ink, #1b1f24);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+
+  &::after {
+    content: "\f078";
+    font-family: "Font Awesome 5 Free";
+    font-weight: bold;
+    font-size: 9px;
+    margin-left: 1px;
+    transition: transform 0.25s;
+  }
+
+  &:focus-visible {
+    @include dt-focus-ring;
+  }
+}
+
+body.custom-new-design .header--navigation .locale-menu:hover > .locale-menu--toggle,
+body.custom-new-design .header--navigation .locale-menu:focus-within > .locale-menu--toggle {
+  background: color-mix(in srgb, var(--dt-ink, #1b1f24) 7%, transparent);
+}
+
+body.custom-new-design .header--navigation .locale-menu[aria-expanded="true"] > .locale-menu--toggle::after {
+  transform: rotate(180deg);
+}
+
+body.custom-new-design .header--navigation .locale-menu--globe {
+  flex: none;
+  display: block;
+}
+
+body.custom-new-design .header--navigation .locale-menu > ul.nav-flyout-block {
+  left: auto !important;
+  right: 0 !important;
+  min-width: 200px !important;
+}
+
+body.custom-new-design .header--navigation .locale-menu > ul.nav-flyout-block li.nav-element {
+  width: auto !important;
+}
+
+body.custom-new-design .header--navigation .locale-menu > ul.nav-flyout-block li.nav-element > a[aria-current="true"] {
+  justify-content: space-between;
+  font-weight: 600 !important;
+
+  &::after {
+    content: "\f00c";
+    font-family: "Font Awesome 5 Free";
+    font-weight: bold;
+    font-size: 12px;
+    color: var(--dt-brand, #004a83);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sign in and account
+// ---------------------------------------------------------------------------
+
+body.custom-new-design header .header--account-buttons {
+  margin: 0 !important;
+  justify-content: center;
+}
+
+body.custom-new-design header .header--account-buttons .button.sign-in-button {
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 18px !important;
+  border-radius: 10px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+body.custom-new-design .header--navigation .main-navigation-item--account--image-wrapper {
+  font-size: 17px !important;
+  font-weight: 600 !important;
+}
+
+// ---------------------------------------------------------------------------
+// Bar when scrolled and on every page but the homepage: white with a fine line
+// ---------------------------------------------------------------------------
+
+body.custom-new-design .top-bar-wrapper.sticky-header,
+body.custom-new-design:not(.home-page) .top-bar-wrapper {
+  background: #fff !important;
+  box-shadow: 0 1px 0 var(--dt-line, #dde1e6), 0 8px 24px -18px rgba(27, 31, 36, 0.35) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Homepage and landing pages, bar over the header image: transparent with a white veil.
+// The text is always dark on the veil, so the old navigation link colour no longer applies.
+// ---------------------------------------------------------------------------
+
+body.custom-new-design.home-page .top-bar-wrapper:not(.sticky-header) {
+  position: relative;
+  background: transparent !important;
+  box-shadow: none !important;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 132px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.82) 45%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+  }
+
+  .top-bar {
+    position: relative;
+  }
+}
+
+body.custom-new-design.home-page .top-bar .top-logo--regular {
+  display: block !important;
+}
+
+body.custom-new-design.home-page .top-bar .top-logo--for-trasparent {
+  display: none !important;
+}
+
+body.custom-new-design.home-page .top-bar .header--mobile-hamburger-menu .menu-icon::after {
+  background: var(--dt-ink, #1b1f24) !important;
+  box-shadow: 0 7px 0 var(--dt-ink, #1b1f24), 0 14px 0 var(--dt-ink, #1b1f24) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Phone: bar with a large tap target, menu as a full sheet
+// ---------------------------------------------------------------------------
+
+@media (max-width: $nav-phone-max) {
+  body.custom-new-design.home-page .top-bar-wrapper:not(.sticky-header)::before {
+    height: 104px;
+  }
+
+  body.custom-new-design .top-bar-wrapper {
+    padding: 0 8px 0 16px !important;
+  }
+
+  body.custom-new-design .top-bar {
+    height: 44px !important;
+    padding: 0 !important;
+    align-items: center !important;
+  }
+
+  body.custom-new-design .header--mobile-hamburger-menu {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px !important;
+    height: 44px !important;
+    margin: 0 0 0 auto !important;
+    border-radius: 10px;
+  }
+
+  // Open: the bar turns flat white and the three lines become a cross
+  html body.custom-new-design:has(.js-toggle-mobile-menu[aria-expanded="true"]) .top-bar-wrapper.top-bar-wrapper {
+    height: var(--dt-menu-height) !important;
+    padding: 0 8px 0 16px !important;
+    background: #fff !important;
+    box-shadow: 0 1px 0 var(--dt-line, #dde1e6) !important;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  body.custom-new-design:has(.js-toggle-mobile-menu[aria-expanded="true"]) .header--mobile-hamburger-menu {
+    background: var(--dt-soft, #f5f6f8);
+
+    .menu-icon {
+      visibility: hidden;
+    }
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: 21px;
+      width: 20px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--dt-ink, #1b1f24);
+      transform: rotate(45deg);
+    }
+
+    &::after {
+      transform: rotate(-45deg);
+    }
+  }
+
+  // Sheet
+  html body.custom-new-design #responsive-menu .subnavigation {
+    position: fixed !important;
+    top: calc(var(--dt-menu-height) + var(--dt-admin-bar-height)) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 16px 16px 24px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    overflow-y: auto !important;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: dt-sheet-in 0.2s ease-out;
+    }
+  }
+
+  // Panel on top: a light tint of the brand colour, dark text; only the sign-in button is strong
+  html body.custom-new-design #responsive-menu .header--responsive-menu-welcome,
+  html body.custom-new-design #responsive-menu .header--responsive-menu--user {
+    order: 0;
+    margin: 0 0 14px !important;
+    padding: 16px !important;
+    border: 1px solid color-mix(in srgb, var(--dt-brand, #004a83) 18%, #fff) !important;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff) !important;
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu-title {
+    display: block !important;
+    margin: 0 !important;
+    padding: 2px 2px 0 !important;
+    border: 0 !important;
+    font-size: 15px !important;
+    line-height: 1.35;
+    color: var(--dt-muted, #5b6470) !important;
+    text-decoration: none !important;
+
+    b {
+      display: block;
+      margin-top: 2px;
+      font-size: 19px;
+      color: var(--dt-ink, #1b1f24);
+    }
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu-welcome .show-on-mobile {
+    display: block !important;
+    margin: 16px 0 0 !important;
+    padding: 0 !important;
+  }
+
+  html body.custom-new-design #responsive-menu .main-menu {
+    order: 1;
+    display: block !important;
+    margin: 0 !important;
+  }
+
+  html body.custom-new-design #responsive-menu .subnavigation > .column {
+    display: none !important;
+  }
+
+  // Home page only: on phones its search and buttons live here, not on the header image.
+  // The search sits right below the panel.
+  html body.custom-new-design #responsive-menu .header--responsive-menu--search {
+    order: 0;
+    margin: 0 0 12px;
+
+    .text-search-form {
+      font-size: 18px;
+    }
+
+    input[type="text"] {
+      display: block;
+      width: 100%;
+      height: 48px !important;
+      margin: 0 !important;
+      padding: 0 44px 0 48px !important;
+      border: 1px solid var(--dt-line-strong, #8a94a0) !important;
+      border-radius: 12px !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      color: var(--dt-ink, #1b1f24) !important;
+      font-size: 16px !important;
+
+      &::placeholder {
+        color: var(--dt-muted, #5b6470);
+      }
+
+      &:focus {
+        outline: 2px solid var(--dt-brand, #004a83);
+        outline-offset: 1px;
+        border-color: var(--dt-brand, #004a83);
+      }
+    }
+
+    .text-search-form--search-button,
+    .text-search-form.-active .text-search-form--search-button {
+      left: 5px;
+      right: auto;
+    }
+
+    .text-search-form--search-button {
+      width: 38px;
+      height: 38px;
+      color: var(--dt-muted, #5b6470);
+    }
+
+    .text-search-form--reset-button {
+      right: 8px;
+    }
+  }
+
+  // The buttons follow the entries, before the account card
+  html body.custom-new-design #responsive-menu .main-menu--cta {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu--cta-button.button {
+    flex: 1 1 140px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    margin: 0 !important;
+    padding: 6px 12px !important;
+    border: 1.5px solid var(--dt-brand, #004a83) !important;
+    border-radius: 10px !important;
+    background: var(--dt-brand, #004a83) !important;
+    color: #fff !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1.25;
+
+    &.-secondary {
+      background: #fff !important;
+      color: var(--dt-brand, #004a83) !important;
+    }
+  }
+
+  // Entries
+  html body.custom-new-design #responsive-menu .content-items {
+    padding: 0 !important;
+  }
+
+  html body.custom-new-design #responsive-menu .content-items-list {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  html body.custom-new-design #responsive-menu .content-items .top-level-item {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 0 2px !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > a {
+    flex: 1 1 0;
+    display: flex !important;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    padding: 0 8px !important;
+    border-radius: 12px;
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    color: var(--dt-ink, #1b1f24) !important;
+  }
+
+  html body.custom-new-design #responsive-menu .navbar-item-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 10%, #fff);
+    color: var(--dt-brand, #004a83);
+  }
+
+  html body.custom-new-design #responsive-menu .content-items .top-level-item:has(a[aria-current="page"]) > a {
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 8%, #fff);
+    color: var(--dt-brand, #004a83) !important;
+    font-weight: 600 !important;
+
+    .navbar-item-icon {
+      background: var(--dt-brand, #004a83);
+      color: #fff;
+    }
+  }
+
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > button[data-navbar-toggle] {
+    position: static !important;
+    flex: none;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px !important;
+    height: 40px !important;
+    margin: 0 4px 0 0 !important;
+    border-radius: 50% !important;
+    background: var(--dt-soft, #f5f6f8) !important;
+    color: var(--dt-ink, #1b1f24) !important;
+
+    &::before {
+      display: none !important;
+    }
+
+    &::after {
+      position: static !important;
+      font-size: 12px !important;
+    }
+  }
+
+  // Submenu along a thin brand line that starts below the centre of the icon tile
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > ul.nav-flyout-block {
+    flex: 0 0 calc(100% - 28px);
+    margin: 0 0 10px 27px !important;
+    padding: 2px 0 2px 21px !important;
+    border: 0 !important;
+    border-left: 2px solid color-mix(in srgb, var(--dt-brand, #004a83) 35%, #fff) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block li.nav-element {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block li.nav-element > a {
+    display: flex !important;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px !important;
+    border-radius: var(--dt-radius-s, 8px);
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    line-height: 1.3 !important;
+    color: var(--dt-ink, #1b1f24) !important;
+
+    &:hover {
+      background: var(--dt-soft, #f5f6f8);
+    }
+  }
+
+  // Entries of a menu without navbar items: the name wrapper takes the place of the link.
+  // Entries the platform writes bring their icon tile, those of a content block get a plain one.
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > .flyout-item-name {
+    flex: 1 1 0;
+    display: flex !important;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 56px;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    border-radius: 12px;
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    color: var(--dt-ink, #1b1f24) !important;
+
+    &:has(> a) {
+      padding: 0 !important;
+    }
+
+    &:not(:has(.navbar-item-icon))::before {
+      content: "";
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background:
+        radial-gradient(circle, var(--dt-brand, #004a83) 0 3.5px, transparent 4px),
+        color-mix(in srgb, var(--dt-brand, #004a83) 10%, #fff);
+    }
+
+    &:has(> a):not(:has(.navbar-item-icon))::before {
+      margin-left: 8px;
+    }
+  }
+
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > .flyout-item-name > a {
+    flex: 1 1 0;
+    display: flex !important;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 56px;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    border-radius: 12px;
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    color: var(--dt-ink, #1b1f24) !important;
+    text-decoration: none !important;
+  }
+
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > .flyout-item-name:not(:has(.navbar-item-icon)) > a {
+    padding-left: 0 !important;
+  }
+
+  // Their arrow is the same round button
+  html body.custom-new-design #responsive-menu .content-items .top-level-item > .js-toggle-mobile-flyout-item,
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block .projekt-name-group > .js-toggle-mobile-flyout-item {
+    position: static !important;
+    flex: none;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px !important;
+    height: 40px !important;
+    margin: 0 4px 0 0 !important;
+    border-radius: 50% !important;
+    background: var(--dt-soft, #f5f6f8) !important;
+    color: var(--dt-ink, #1b1f24) !important;
+
+    &::before {
+      display: none !important;
+    }
+
+    &::after {
+      position: static !important;
+      font-size: 12px !important;
+    }
+  }
+
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block .projekt-name-group > .js-toggle-mobile-flyout-item {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+  }
+
+  // Inside a submenu
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block li.nav-element > .projekt-name-group {
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+  }
+
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block li.nav-element > .flyout-item-name,
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block li.nav-element > .projekt-name-group > .flyout-item-name {
+    flex: 1 1 0;
+    display: flex !important;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    line-height: 1.3 !important;
+    color: var(--dt-ink, #1b1f24) !important;
+
+    &:not(:has(> a)) {
+      padding: 0 8px !important;
+      color: var(--dt-muted, #5b6470) !important;
+    }
+
+    > a {
+      flex: 1 1 0;
+      display: flex !important;
+      align-items: center;
+      min-height: 44px;
+      margin: 0 !important;
+      padding: 0 8px !important;
+      border-radius: var(--dt-radius-s, 8px);
+      font-size: 16px !important;
+      font-weight: 400 !important;
+      line-height: 1.3 !important;
+      color: var(--dt-ink, #1b1f24) !important;
+      text-decoration: none !important;
+
+      &:hover {
+        background: var(--dt-soft, #f5f6f8);
+      }
+    }
+  }
+
+  // A submenu inside a submenu keeps the thin line
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block ul.nav-flyout-block {
+    margin: 0 0 6px 8px !important;
+    padding: 0 0 0 12px !important;
+    border: 0 !important;
+    border-left: 2px solid color-mix(in srgb, var(--dt-brand, #004a83) 20%, #fff) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  // A tap leaves the hover on the entry: no grey area behind an opened submenu
+  html body.custom-new-design #responsive-menu ul.nav-flyout-block li.nav-element:hover {
+    background: transparent !important;
+  }
+
+  // Account and language as a grey card
+  html body.custom-new-design #responsive-menu .account-admin-items {
+    display: flex !important;
+    flex-direction: column;
+    margin: 16px 0 0 !important;
+    padding: 6px !important;
+    border: 0 !important;
+    border-radius: 16px;
+    background: var(--dt-soft, #f5f6f8);
+  }
+
+  html body.custom-new-design #responsive-menu .account-admin-items-list {
+    order: 1;
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html body.custom-new-design #responsive-menu .account-admin-items-list li.nav-element {
+    display: block !important;
+    width: 100% !important;
+    text-align: left !important;
+  }
+
+  html body.custom-new-design #responsive-menu .account-admin-items-list li.nav-element > a {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    padding: 0 8px !important;
+    border-radius: var(--dt-radius-s, 8px);
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    color: var(--dt-ink, #1b1f24) !important;
+  }
+
+  html body.custom-new-design #responsive-menu .account-admin-items-list .flyout-item--icon {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0 !important;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--dt-ink, #1b1f24) !important;
+    font-size: 15px;
+  }
+
+  html body.custom-new-design #responsive-menu .locale.locale-custom {
+    order: 2;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    text-align: left !important;
+  }
+
+  html body.custom-new-design #responsive-menu .locale .locale-form {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-height: 56px;
+    margin: 0 !important;
+    padding: 0 6px 0 8px !important;
+  }
+
+  html body.custom-new-design #responsive-menu .locale .locale-form label {
+    margin: 0 !important;
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    color: var(--dt-ink, #1b1f24) !important;
+  }
+
+  html body.custom-new-design #responsive-menu .locale .locale-form select {
+    width: auto !important;
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 0 34px 0 14px !important;
+    border: 1px solid var(--dt-line-strong, #8a94a0) !important;
+    border-radius: var(--dt-radius-s, 8px) !important;
+    background-color: #fff !important;
+    color: var(--dt-ink, #1b1f24) !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+  }
+
+  html body.custom-new-design #responsive-menu .locale .locale-form::after {
+    top: 50% !important;
+    right: 14px !important;
+    transform: translateY(-50%);
+    color: var(--dt-ink, #1b1f24) !important;
+  }
+
+  // Sign in and create an account
+  html body.custom-new-design #responsive-menu .header--responsive-menu-sign-in-section {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu-sign-auth-button {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 46px !important;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    border: 1.5px solid var(--dt-brand, #004a83) !important;
+    border-radius: 10px !important;
+    background: var(--dt-brand, #004a83) !important;
+    color: #fff !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+
+    &.-secondary {
+      background: #fff !important;
+      color: var(--dt-brand, #004a83) !important;
+    }
+  }
+
+  // Signed in: avatar, greeting and name (the name links to the public profile), admins get a button below
+  html body.custom-new-design #responsive-menu .header--responsive-menu--user {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 14px;
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu--user-avatar {
+    flex: none;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 52px !important;
+    height: 52px !important;
+    margin: 0 !important;
+    overflow: hidden;
+    border-radius: 50% !important;
+    background: var(--dt-brand, #004a83) !important;
+    color: #fff !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu--user-text {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu--user-greeting {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--dt-muted, #5b6470);
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu--user-name {
+    margin: 0 !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    line-height: 1.3;
+    color: var(--dt-ink, #1b1f24) !important;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  // Administration: a button that unfolds the admin areas the user may open
+  html body.custom-new-design #responsive-menu .header--responsive-menu--adm {
+    flex: 0 0 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none;
+
+    > li {
+      display: block !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu--user-admin-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 44px;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    border: 1.5px solid color-mix(in srgb, var(--dt-brand, #004a83) 40%, #fff) !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    color: var(--dt-brand, #004a83) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+
+    &::after {
+      content: "\f078";
+      font-family: "Font Awesome 5 Free";
+      font-weight: bold;
+      font-size: 11px;
+      transition: transform 0.2s;
+    }
+
+    &[aria-expanded="true"]::after {
+      transform: rotate(180deg);
+    }
+
+    &:focus-visible {
+      @include dt-focus-ring;
+    }
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu--adm-items {
+    display: none !important;
+    margin: 8px 0 0 !important;
+    padding: 4px !important;
+    border: 1px solid color-mix(in srgb, var(--dt-brand, #004a83) 18%, #fff);
+    border-radius: 12px;
+    background: #fff;
+    list-style: none;
+
+    li.flyout-item {
+      display: block !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+
+    .flyout-item--link {
+      display: flex !important;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      padding: 0 10px !important;
+      border-radius: var(--dt-radius-s, 8px);
+      font-size: 16px !important;
+      font-weight: 500 !important;
+      line-height: 1.3;
+      color: var(--dt-ink, #1b1f24) !important;
+      text-decoration: none !important;
+
+      &:hover {
+        background: var(--dt-soft, #f5f6f8);
+      }
+    }
+
+    .flyout-item--icon {
+      flex: none;
+      width: 20px;
+      margin: 0 !important;
+      color: var(--dt-muted, #5b6470) !important;
+      text-align: center;
+    }
+  }
+
+  html body.custom-new-design #responsive-menu .header--responsive-menu--adm > li[aria-expanded="true"] > .header--responsive-menu--adm-items {
+    display: block !important;
+  }
+}
+
+@keyframes dt-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}

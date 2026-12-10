@@ -1,7 +1,11 @@
-<% if render_custom_projekt_content_block?("projekt_footer_tab_outro_#{projekt_phase.id}", projekt_phase.projekt) %>
+<%# only_with_text: the new design keeps one block for the editors per phase, the introduction at
+    the top (Tobias, 05.12.2026: "einer oben reicht"); a closing text written before stays. %>
+<% outro_key = "projekt_footer_tab_outro_#{projekt_phase.id}" %>
+<% if render_custom_projekt_content_block?(outro_key, projekt_phase.projekt) &&
+      (!local_assigns[:only_with_text] || custom_block_text?(outro_key)) %>
   <div class="margin-top main-column">
     <%= render_custom_block(
-      "projekt_footer_tab_outro_#{projekt_phase.id}",
+      outro_key,
       projekt: @projekt,
       return_path: url_to_footer_tab,
       toolbar_position: :left

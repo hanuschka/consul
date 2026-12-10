@@ -1,0 +1,66 @@
+<%# The figures of one question: rating score, a row per option, footer. Percentages are drawn against 100 % of the answers. The optional local dom_prefix keeps the id unique where several results share a page (the project evaluation). %>
+<% result = Mitmachbox::QuestionResult.new(question, responses_total: responses_total) %>
+<% options = (question["options"] || []).sort_by { |option| option["position"].to_i } %>
+<% leading = options.map { |option| option["count"].to_i }.max.to_i %>
+<% average = result.average %>
+<div id="<%= local_assigns[:dom_prefix] %>mitmachbox-question-<%= question['id'] %>-figures">
+  <% if average %>
+    <p class="mb-3">
+      <span class="kern-title kern-title--medium"><%= mitmachbox_decimal(average) %></span>
+      <span class="kern-body kern-body--small"><%= t(".average_of") %></span>
+    </p>
+  <% end %>
+
+  <% if options.any? %>
+    <div class="kern-table-responsive" tabindex="0">
+      <table class="kern-table">
+        <thead class="kern-table__head">
+          <tr class="kern-table__row">
+            <th scope="col" class="kern-table__header"><%= t("adm.projekts.phases.mitmachbox_results.option_label") %></th>
+            <th scope="col" class="kern-table__header"><%= t("adm.projekts.phases.mitmachbox_results.count_label") %></th>
+            <th scope="col" class="kern-table__header"><%= t("adm.projekts.phases.mitmachbox_results.source_device_label") %></th>
+            <th scope="col" class="kern-table__header"><%= t("adm.projekts.phases.mitmachbox_results.source_web_label") %></th>
+            <th scope="col" class="kern-table__header"></th>
+          </tr>
+        </thead>
+
+        <tbody class="kern-table__body">
+          <% options.each do |option| %>
+            <% percent = result.percent(option) %>
+            <tr class="kern-table__row">
+              <th scope="row" class="kern-table__header"><%= option["label"] %></th>
+              <td class="kern-table__cell">
+                <% if leading.positive? && option["count"].to_i == leading %>
+                  <strong><%= t(".percent", n: percent) %></strong>
+                <% else %>
+                  <%= t(".percent", n: percent) %>
+                <% end %>
+                · <%= mitmachbox_number(option["count"]) %>
+              </td>
+              <td class="kern-table__cell"><%= mitmachbox_number(option.dig("count_by_source", "device")) %></td>
+              <td class="kern-table__cell"><%= mitmachbox_number(option.dig("count_by_source", "web")) %></td>
+              <td class="kern-table__cell" style="min-width: 160px;">
+                <div class="kern-progress">
+                  <progress value="<%= percent %>" max="100" aria-hidden="true"></progress>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0">
+    <% answered = mitmachbox_number(question["answered"]) %>
+    <% base = mitmachbox_number(result.base) %>
+    <% if result.type_key == :multiple %>
+      <%= t(".footer_multiple", answered: answered, base: base) %>
+    <% else %>
+      <%= t(".footer", answered: answered, base: base) %>
+    <% end %>
+    <% if result.skipped.positive? %>
+      <%= t(".skipped", count: result.skipped, n: mitmachbox_number(result.skipped)) %>
+    <% end %>
+  </p>
+</div>

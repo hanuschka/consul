@@ -1,0 +1,54 @@
+// The page "Benachrichtigungen" (subscriptions/edit) that "Abbestellen" in every e-mail opens:
+// a heading and the two cards of "Mein Konto" side by side, on a phone under each other, with
+// the same edges as "Mein Konto". The switches come from pages/account.scss, the cards from
+// shared/sidebar_card.scss.
+.custom-new-design {
+  .subscriptions-page {
+    padding: 44px 0 70px;
+
+    @media screen and (max-width: $big-tablet-viewport-start) {
+      padding-right: 20px;
+      padding-left: 20px;
+    }
+
+    @media screen and (max-width: $small-tablet-viewport-start) {
+      padding-top: 24px;
+      padding-bottom: 50px;
+    }
+  }
+
+  .subscriptions-page--title {
+    margin: 0 0 24px;
+    color: $dt-ink;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+
+    @media screen and (max-width: $small-tablet-viewport-start) {
+      font-size: 26px;
+    }
+  }
+
+  .subscriptions-page--cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+
+    .sidebar-card {
+      margin: 0;
+    }
+
+    @media screen and (max-width: $small-tablet-viewport-start) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .subscriptions-page--cancel {
+    margin: 14px 0 0;
+
+    .button {
+      margin: 0;
+    }
+  }
+}

@@ -1,0 +1,24 @@
+<%= tag.div class: classes do %>
+  <% if head? %>
+    <%# Where the page knows more than the map shows: the address above it. %>
+    <div class="dt-detail-place-head">
+      <%= content_tag heading_tag, heading_text, class: "dt-detail-place-head--title" %>
+      <% if address.present? %>
+        <p class="dt-detail-place-head--address"><%= address %></p>
+      <% end %>
+    </div>
+  <% elsif heading? %>
+    <%# The map speaks for itself; the heading is there for who does not see it. %>
+    <%= content_tag heading_tag, t("custom.shared.detail.place"), class: "dt-sr" %>
+  <% end %>
+  <%# The strip keeps its height while the map is in the larger view: the page does not jump. %>
+  <div class="dt-detail-place-map not-print">
+    <%= render Shared::MapComponent.new(mappable: resource, keyboard_controls: true, **map_options) %>
+  </div>
+  <% if title.present? %>
+    <%# In the larger view of the map: which entry it belongs to. The title is on the page already. %>
+    <p class="dt-detail-place-label not-print" aria-hidden="true">
+      <i class="fas fa-map-marker-alt"></i><span><%= title %></span>
+    </p>
+  <% end %>
+<% end %>

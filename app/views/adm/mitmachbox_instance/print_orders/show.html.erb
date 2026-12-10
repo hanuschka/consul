@@ -1,0 +1,115 @@
+<% scope = "adm.mitmachbox_instance.print_orders" %>
+<%= render "adm/mitmachbox_instance/header", page: :print_orders, hint: t("#{scope}.hint") %>
+
+<%# Three figures like on Home, then one table, newest first: number and day, project (into the Tafel tab of its phase), pieces and kind, net sum, status with the operator's note, who ordered and what was entered for the delivery, folded. %>
+<div class="kern-container my-3 mmb-instance">
+  <%
+    missing = Adm::MitmachboxInstanceHelper::MITMACHBOX_MISSING
+    money = ->(cents) { cents.is_a?(Integer) ? mitmachbox_instance_money(cents) : missing }
+    summary = @summary
+    year = summary && summary["year"].is_a?(Integer) ? summary["year"] : Date.current.year
+    figure = ->(key) { summary && summary[key].is_a?(Integer) ? summary[key] : missing }
+    stats = [
+      { icon: "pending_actions", label: t("#{scope}.stats.open"), value: figure.call("open_count"),
+        path: adm_mitmachbox_print_orders_path(status: "bestellt") },
+      { icon: "receipt_long", label: t("#{scope}.stats.year_count", year: year), value: figure.call("year_count") },
+      { icon: "euro", label: t("#{scope}.stats.year_total", year: year),
+        value: summary ? money.call(summary["year_total_cents"]) : missing }
+    ]
+    phase_of = lambda do |order|
+      Array.wrap(order["survey_ids"]).lazy.map { |id| @survey_phases[id.to_s] }.find(&:itself)
+    end
+    total_pages = @meta["total_pages"].is_a?(Integer) ? @meta["total_pages"] : 1
+    status_badges = { "bestellt" => "warning", "versendet" => "success", "storniert" => "info" }
+  %>
+
+  <% if @orders.nil? %>
+    <%= render "adm/mitmachbox_instance/unavailable" %>
+  <% else %>
+    <div class="mb-4 mmb-instance-stats">
+      <%= render Adm::Dashboard::StatPillsComponent.new(stats: stats) %>
+    </div>
+
+    <% if @status %>
+      <div class="mmb-instance-source-note d-flex flex-wrap align-items-center gap-3 mb-4">
+        <p class="kern-body mb-0"><%= t("#{scope}.filtered.#{@status}") %></p>
+        <%= link_to t("#{scope}.filtered.all"), adm_mitmachbox_print_orders_path, class: "kern-link" %>
+      </div>
+    <% end %>
+
+    <% if @orders.empty? %>
+      <% if @status %>
+        <p class="kern-body mb-0"><%= t("#{scope}.none_filtered.#{@status}") %></p>
+      <% else %>
+        <div class="mmb-instance-empty">
+          <p class="kern-body mb-2"><%= t("#{scope}.none") %></p>
+          <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.none_hint") %></p>
+          <%= kern_link_button adm_mitmachbox_path(anchor: "mmb-instance-phases"), text: t("#{scope}.to_phases"),
+                icon: "arrow_forward", style: :secondary %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="kern-table-responsive" tabindex="0">
+        <table id="mmb-instance-print-orders" class="kern-table">
+          <thead class="kern-table__head">
+            <tr class="kern-table__row">
+              <% %w[number project kind total status ordered_by].each do |column| %>
+                <th scope="col" class="kern-table__header"><%= t("#{scope}.columns.#{column}") %></th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody class="kern-table__body">
+            <% @orders.each do |order| %>
+              <% phase = phase_of.call(order) %>
+              <% title = mitmachbox_instance_text(order["project_title"]) %>
+              <% status = order["status"] %>
+              <% note = order["operator_note"] %>
+              <tr class="kern-table__row">
+                <th scope="row" class="kern-table__header">
+                  <%= mitmachbox_instance_text(order["number"]) %>
+                  <span class="kern-body kern-body--small kern-body--muted d-block"><%= mitmachbox_instance_day(order["created_at"]) %></span>
+                </th>
+                <td class="kern-table__cell">
+                  <%= phase && title != missing ? link_to(title, mitmachbox_tafel_adm_projekts_phase_path(phase), class: "kern-link") : title %>
+                </td>
+                <td class="kern-table__cell">
+                  <%= t("#{scope}.pieces", quantity: mitmachbox_instance_number(order["quantity"]), kind: mitmachbox_instance_text(order["kind_label"])) %>
+                </td>
+                <td class="kern-table__cell"><%= money.call(order["total_cents"]) %></td>
+                <td class="kern-table__cell">
+                  <% badge = status_badges[status] %>
+                  <% if badge %>
+                    <span class="kern-badge kern-badge--small kern-badge--<%= badge %>"><span class="kern-label"><%= mitmachbox_instance_print_order_status(status) %></span></span>
+                  <% else %>
+                    <%= mitmachbox_instance_print_order_status(status) %>
+                  <% end %>
+                  <% if note.is_a?(String) && note.present? %>
+                    <span class="kern-body kern-body--small kern-body--muted d-block mt-1 mmb-instance-order-note"><%= note %></span>
+                  <% end %>
+                </td>
+                <td class="kern-table__cell">
+                  <%= mitmachbox_instance_text(order["ordered_by"]) %>
+                  <%= render "adm/mitmachbox_instance/print_orders/details", order: order, scope: scope %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if total_pages > 1 %>
+        <nav class="d-flex flex-wrap align-items-center gap-3 mt-4" aria-label="<%= t("#{scope}.pages") %>">
+          <% if @page > 1 %>
+            <%= kern_link_button adm_mitmachbox_print_orders_path(page: @page - 1, status: @status), text: t("#{scope}.previous"),
+                  icon: "arrow_back", style: :secondary %>
+          <% end %>
+          <span class="kern-body"><%= t("#{scope}.page_of", page: @page, pages: total_pages) %></span>
+          <% if @page < total_pages %>
+            <%= kern_link_button adm_mitmachbox_print_orders_path(page: @page + 1, status: @status), text: t("#{scope}.next"),
+                  icon: "arrow_forward", style: :secondary %>
+          <% end %>
+        </nav>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

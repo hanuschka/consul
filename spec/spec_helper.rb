@@ -111,6 +111,14 @@ RSpec.configure do |config|
     end
   end
 
+  # Saving the place of a proposal queues the map crop of its card, and jobs
+  # run inline here: without this, every such example would ask a tile server.
+  config.before do |example|
+    if !example.metadata[:map_card_image]
+      allow(MapLocations::CardImageService).to receive(:call)
+    end
+  end
+
   config.before(:each, :delay_jobs) do
     Delayed::Worker.delay_jobs = true
   end

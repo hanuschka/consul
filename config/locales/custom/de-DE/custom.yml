@@ -101,6 +101,14 @@ de:
       sheet_done: Fertig
       chosen_filters: Gewählte Filter
       remove_filter: "Filter entfernen: %{name}"
+      more_filters:
+        one: "+1 weiterer"
+        other: "+%{count} weitere"
+      more_filters_hint:
+        one: "1 weiteren gewählten Filter im Filterfeld zeigen"
+        other: "%{count} weitere gewählte Filter im Filterfeld zeigen"
+      all_filters: "%{count} Filter"
+      all_filters_hint: "%{count} gewählte Filter im Filterfeld zeigen"
       reset_filters: Filter zurücksetzen
       count:
         entries:

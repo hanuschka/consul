@@ -184,6 +184,14 @@ en:
       sheet_done: Done
       chosen_filters: Chosen filters
       remove_filter: "Remove filter: %{name}"
+      more_filters:
+        one: "+1 more"
+        other: "+%{count} more"
+      more_filters_hint:
+        one: "Show 1 more chosen filter in the filter box"
+        other: "Show %{count} more chosen filters in the filter box"
+      all_filters: "%{count} filters"
+      all_filters_hint: "Show %{count} chosen filters in the filter box"
       reset_filters: Reset filters
       count:
         entries:

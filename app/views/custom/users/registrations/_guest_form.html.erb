@@ -1,0 +1,49 @@
+<%# Guest form of the page (remote: false) and of the sign-in window on the same page (remote: true). %>
+<% message = local_assigns[:message] %>
+<% window_options = remote ? { local: false, namespace: "auth-window" } : {} %>
+
+<%= content_tag(remote ? :h2 : :h1, t("custom.devise_views.users.registrations.sign_in_guest.title"),
+                id: ("auth-window-title" if remote)) %>
+
+<% if remote %>
+  <%= content_tag(:div, message, id: ("auth-window-message" if message.present?),
+                  class: "callout alert js-auth-window-errors", role: "alert", tabindex: "-1",
+                  hidden: message.blank?) %>
+<% end %>
+
+<%= form_with(model: @guest_user, url: users_registrations_create_guest_path, **window_options) do |f| %>
+  <%= render "shared/errors", resource: @guest_user unless remote %>
+
+  <div class="row">
+    <div class="small-12">
+
+      <%= f.text_field :username, autofocus: !remote, maxlength: User.username_max_length,
+        label: t("custom.devise_views.users.registrations.sign_in_guest.username_placeholder"),
+        label_options: { class: "auth-page-template--field-label" },
+        hint: t("custom.devise_views.users.registrations.sign_in_guest.username_hint") %>
+
+      <%= f.invisible_captcha :address %>
+
+      <%#= f.check_box :terms_data_storage,
+        title: t("custom.terms.data_storage.title"),
+        label: t("custom.terms.data_storage.label"),
+        class: "checkbox-label--aligned" %>
+
+      <%= f.check_box :terms_data_protection,
+        title: t("custom.terms.data_protection.title"),
+        label: t("custom.terms.data_protection.label",
+                 privacy_link: link_to(t("custom.terms.privacy_link.text"), "/privacy",
+                                       title: t("shared.target_blank"), target: "_blank")),
+        class: "checkbox-label--aligned" %>
+
+      <%= f.check_box :terms_general,
+        title: t("custom.terms.general.title"),
+        label: t("custom.terms.general.label",
+                 terms_link: link_to(t("custom.terms.terms_link.text"), "/conditions",
+                                     title: t("shared.target_blank"), target: "_blank")),
+        class: "checkbox-label--aligned" %>
+
+      <%= f.submit t("custom.devise_views.users.registrations.sign_in_guest.submit"), class: "button expanded" %>
+    </div>
+  </div>
+<% end %>

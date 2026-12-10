@@ -1,4 +1,6 @@
 class Users::SessionsController < Devise::SessionsController
+  include AuthWindowLocation
+
   respond_to :js
 
   # Before Devise's own filters: those redirect a signed-in session to the start page, which a
@@ -6,12 +8,7 @@ class Users::SessionsController < Devise::SessionsController
   prepend_before_action :reload_signed_in_window, only: [:new, :create]
 
   def new
-    session.delete(:auth_window_intended_path) if request.format.js?
-
-    if params[:intended_path].present?
-      store_location_for(:user, CGI::unescape(params[:intended_path]))
-      session[:auth_window_intended_path] = session[stored_location_key_for(:user)] if request.format.js?
-    end
+    store_intended_path
 
     # The phase the visitor wants to take part in: the window offers its other ways (guest, SMS code).
     @auth_window_phase = ProjektPhase.find_by(id: params[:projekt_phase_id]) if request.format.js?
@@ -23,10 +20,7 @@ class Users::SessionsController < Devise::SessionsController
   # answers a request from a script with 401 and its message as the body.
   def create
     super do
-      if request.format.js?
-        @redirect_path = session.delete(:auth_window_intended_path)
-        session.delete(stored_location_key_for(:user))
-      end
+      @redirect_path = take_window_intended_path if request.format.js?
     end
   end
 
@@ -39,9 +33,7 @@ class Users::SessionsController < Devise::SessionsController
   private
 
     def reload_signed_in_window
-      return unless request.format.js? && warden.authenticated?(:user)
-
-      render js: "window.location.reload();"
+      reload_window_page if request.format.js? && warden.authenticated?(:user)
     end
 
     def after_sign_out_path_for(resource)

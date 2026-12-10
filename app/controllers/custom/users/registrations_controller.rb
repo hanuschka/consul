@@ -2,6 +2,7 @@ load Rails.root.join("app", "controllers", "users", "registrations_controller.rb
 
 class Users::RegistrationsController < Devise::RegistrationsController
   include HasRegisteredAddress
+  include AuthWindowLocation
 
   before_action only: [:edit, :update] do
     redirect_to account_path if current_user.phone_account?
@@ -40,26 +41,27 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
   end
 
+  # As a page, and as the form of the sign-in window on the same page (js, CON-3642).
   def sign_in_guest
+    return reload_window_page if request.format.js? && taking_part?
+
     redirect_to root_path if current_user.present?
 
-    store_location_for(:user, CGI::unescape(params[:intended_path])) if params[:intended_path].present?
+    store_intended_path
     @guest_user = User.new(guest: true)
   end
 
   def create_guest
-    if current_user.present?
-      redirect_to after_sign_in_path_for(current_user), notice: t("custom.devise_views.users.registrations.sign_in_guest.success")
-    else
-      guest_key = "guest_#{SecureRandom.uuid}"
-      @guest_user = initialize_guest_user(guest_key)
+    return create_guest_in_window if request.format.js?
 
-      if @guest_user.save
-        session[:guest_user_id] = guest_key
-        redirect_to after_sign_in_path_for(@guest_user), notice: t("custom.devise_views.users.registrations.sign_in_guest.success")
-      else
-        render :sign_in_guest
-      end
+    success = t("custom.devise_views.users.registrations.sign_in_guest.success")
+
+    if current_user.present?
+      redirect_to after_sign_in_path_for(current_user), notice: success
+    elsif save_guest
+      redirect_to after_sign_in_path_for(@guest_user), notice: success
+    else
+      render :sign_in_guest
     end
   end
 
@@ -87,6 +89,47 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
 
   private
+
+    def save_guest
+      guest_key = "guest_#{SecureRandom.uuid}"
+      @guest_user = initialize_guest_user(guest_key)
+      return false unless @guest_user.save
+
+      session[:guest_user_id] = guest_key
+      true
+    end
+
+    # The window goes on with the page the visitor is on; a refusal is shown inside the window.
+    # This controller does not include GuestUsers: current_user knows accounts only, a guest
+    # is known by the key in the session.
+    def taking_part?
+      current_user.present? || session[:guest_user_id].present?
+    end
+
+    def create_guest_in_window
+      if taking_part?
+        reload_window_page
+      elsif save_guest
+        @redirect_path = take_window_intended_path
+        render template: "users/auth_window/signed_in"
+      else
+        @window_message = t("custom.auth_window.failed")
+        render :sign_in_guest
+      end
+    end
+
+    # invisible_captcha answers a form that was sent too fast with a redirect back. The window
+    # offers the form again instead, which also gives it the new timestamp the next try needs.
+    def on_timestamp_spam(options = {})
+      return super unless request.format.js? && action_name == "create_guest"
+
+      # A filter runs before Rails takes the formats from the request; without them the page
+      # would be rendered instead of the answer for the window.
+      self.formats = request.formats.filter_map(&:ref)
+      @guest_user = User.new(guest: true)
+      @window_message = InvisibleCaptcha.timestamp_error_message
+      render :sign_in_guest
+    end
 
     def unconfirmed_user_with_same_email
       email = resource.email.to_s.strip.downcase

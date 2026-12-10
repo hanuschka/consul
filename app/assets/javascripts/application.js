@@ -214,6 +214,7 @@ var initialize_modules = function() {
   App.MapRefresh.initialize();
   App.PollsCustom.initialize();
   App.PollFeedback.initialize();
+  App.PollMatrix.initialize();
   App.PollAnswerView.initialize();
   App.PollGate.initialize();
   App.PollResults.initialize();

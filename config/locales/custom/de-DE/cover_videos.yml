@@ -10,8 +10,14 @@ de:
   cover_videos:
     form:
       title: Titelvideo
-      hint: "max. %{size} MB (ca. 1 Minute)"
-      remove: Video entfernen
+      empty_title: Noch kein Video ausgewählt
+      limits: "%{formats}, höchstens %{size} MB (etwa 1 Minute)."
+      button: Video auswählen
+      replace: Ersetzen
+      remove: Entfernen
+      uploading: "Wird hochgeladen … %{percent} %"
+      uploaded: "%{name} hochgeladen."
+      removed: Video entfernt.
       upload_failed: Das Video konnte nicht hochgeladen werden.
     show:
       aria_label: "Titelvideo: %{title}"

@@ -1,61 +1,39 @@
-<!-- Block 4/4: Jugendbudget 2027 - die beteiligten Stellen als Rollenkarten mit Symbol statt Foto -->
-<!-- Editor: jede Stelle ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte. Icon nur im Code-Modus tauschbar. Es stehen bewusst nur Funktionen da, keine Namen. -->
-<!-- Umbruch: eine Karte je Zeile am Handy, zwei bis vier nebeneinander auf breiten Bildschirmen; die Aufgabenzeile steht in jeder Karte bündig unten. Weiße Karte mit Kopfband. -->
+<!-- Block 4/4: Jugendbudget 2027 - die beteiligten Stellen als Rollenkarten mit Symbol, links ein Foto der Jugendlichen mit Titel -->
+<!-- Editor: Foto über das Bild-Werkzeug tauschen (Maus auf eine freie Bildstelle, Alternativtext setzen); Verlauf und Text lassen die Maus dafür durch. Jede Stelle ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte. Icon nur im Code-Modus tauschbar. Es stehen bewusst nur Funktionen da, keine Namen. -->
+<!-- Umbruch: Foto mit Titel links, rechts zwei mal zwei Karten; am Handy steht das Foto oben und die Karten untereinander. Die Aufgabenzeile steht in jeder Karte bündig unten. Weiße Karte mit randlosem Foto und angehobenen Rollenkarten. -->
 
-<div style="position: relative; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-users" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; flex: 1 1 auto; min-width: 0; hyphens: auto; overflow-wrap: break-word;">Wer das Jugendbudget begleitet</h3>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden; display: flex; flex-wrap: wrap;">
+  <div style="flex: 1 1 17rem; min-width: 0; display: grid; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%);">
+    <img src="{{demo_image:budget.jpg}}" alt="Drei Jugendliche sitzen im Skatepark und schreiben lachend Ideen auf ein Klemmbrett mit Notizzetteln" style="grid-row: 1; grid-column: 1; display: block; width: 100%; object-fit: cover; margin: 0; height: 350px; height: clamp(350px, 60vw, 360px); min-height: 100%; object-position: 40% 30%;">
+    <div aria-hidden="true" class="js-content-block-element-not-editable" style="grid-row: 1; grid-column: 1; background: linear-gradient(180deg, rgba(10,20,35,0) 25%, rgba(10,20,35,0.45) 55%, rgba(10,20,35,0.9) 100%); background: linear-gradient(180deg, rgba(10,20,35,0) 25%, rgba(10,20,35,0.45) 55%, color-mix(in srgb, var(--brand-color, #1779ba) 38%, rgba(8,14,24,0.92)) 100%); pointer-events: none;"></div>
+    <div style="grid-row: 1; grid-column: 1; align-self: end; position: relative; z-index: 1; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); pointer-events: none;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="pointer-events: auto; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-users" style="font-size: 22px;"></i></span>
+      <h3 style="pointer-events: auto; margin: 16px 0 8px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word; text-shadow: 0 1px 2px rgba(0,0,0,0.35);">Wer das Jugendbudget begleitet</h3>
+      <p style="pointer-events: auto; font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0; text-shadow: 0 1px 2px rgba(0,0,0,0.35);">Vier Stellen beraten, prüfen und setzen um. Die Entscheidung treffen die Jugendlichen selbst.</p>
+    </div>
   </div>
-
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
-    <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px; max-width: 44rem;">Vier Stellen beraten, prüfen und setzen um. Die Entscheidung treffen die Jugendlichen selbst.</p>
-
-    <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
-      <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-        <div style="padding: 20px 16px 12px;">
-          <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; margin: 0 0 12px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-comments" style="font-size: 22px;"></i></span>
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Jugendbeirat</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0; hyphens: auto; overflow-wrap: break-word;">Vertritt die Jugendlichen der Stadt.</p>
-        </div>
-        <div style="margin: auto 0 0; padding: 12px 16px 14px; background: #f5f6f8; border-top: 1px solid #e3e6ea;">
-          <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Aufgabe</span>
-          <span style="display: block; font-size: 1rem; line-height: 1.6;">Sammelt Ideen und wirbt für die Abstimmung</span>
-        </div>
-      </li>
-      <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-        <div style="padding: 20px 16px 12px;">
-          <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; margin: 0 0 12px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-hands-helping" style="font-size: 22px;"></i></span>
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Jugendreferat</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0; hyphens: auto; overflow-wrap: break-word;">Ansprechstelle für alle Fragen.</p>
-        </div>
-        <div style="margin: auto 0 0; padding: 12px 16px 14px; background: #f5f6f8; border-top: 1px solid #e3e6ea;">
-          <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Aufgabe</span>
-          <span style="display: block; font-size: 1rem; line-height: 1.6;">Berät bei Ihrer Idee und begleitet die Abstimmung</span>
-        </div>
-      </li>
-      <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-        <div style="padding: 20px 16px 12px;">
-          <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; margin: 0 0 12px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-calculator" style="font-size: 22px;"></i></span>
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Kämmerei</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0; hyphens: auto; overflow-wrap: break-word;">Verwaltet das Budget von 20.000 Euro.</p>
-        </div>
-        <div style="margin: auto 0 0; padding: 12px 16px 14px; background: #f5f6f8; border-top: 1px solid #e3e6ea;">
-          <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Aufgabe</span>
-          <span style="display: block; font-size: 1rem; line-height: 1.6;">Prüft, ob die Kosten einer Idee stimmen</span>
-        </div>
-      </li>
-      <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-        <div style="padding: 20px 16px 12px;">
-          <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; margin: 0 0 12px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-hard-hat" style="font-size: 22px;"></i></span>
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Fachämter</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0; hyphens: auto; overflow-wrap: break-word;">Bauen und betreuen, was beschlossen wird.</p>
-        </div>
-        <div style="margin: auto 0 0; padding: 12px 16px 14px; background: #f5f6f8; border-top: 1px solid #e3e6ea;">
-          <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Aufgabe</span>
-          <span style="display: block; font-size: 1rem; line-height: 1.6;">Setzen die gewählten Ideen um</span>
-        </div>
-      </li>
+  <div style="flex: 1.6 1 20rem; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff);">
+    <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px;">
+      <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 16px; display: flex; flex-direction: column;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-comments" style="font-size: 20px;"></i></span>
+<h4 style="margin: 12px 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Jugendbeirat</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Vertritt die Jugendlichen der Stadt.</p>
+<div style="margin: auto 0 0; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); border-radius: 10px; padding: 10px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">Aufgabe</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Sammelt Ideen und wirbt für die Abstimmung</span></div>
+</li>
+      <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 16px; display: flex; flex-direction: column;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-hands-helping" style="font-size: 20px;"></i></span>
+<h4 style="margin: 12px 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Jugendreferat</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Ansprechstelle für alle Fragen.</p>
+<div style="margin: auto 0 0; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); border-radius: 10px; padding: 10px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">Aufgabe</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Berät bei Ihrer Idee und begleitet die Abstimmung</span></div>
+</li>
+      <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 16px; display: flex; flex-direction: column;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-calculator" style="font-size: 20px;"></i></span>
+<h4 style="margin: 12px 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Kämmerei</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Verwaltet das Budget von 20.000 Euro.</p>
+<div style="margin: auto 0 0; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); border-radius: 10px; padding: 10px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">Aufgabe</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Prüft, ob die Kosten einer Idee stimmen</span></div>
+</li>
+      <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 16px; display: flex; flex-direction: column;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-hard-hat" style="font-size: 20px;"></i></span>
+<h4 style="margin: 12px 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Fachämter</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Bauen und betreuen, was beschlossen wird.</p>
+<div style="margin: auto 0 0; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); border-radius: 10px; padding: 10px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">Aufgabe</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Setzen die gewählten Ideen um</span></div>
+</li>
     </ul>
   </div>
 </div>

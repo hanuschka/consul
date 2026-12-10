@@ -78,6 +78,24 @@ describe DemoInstance::Seeder do
     expect(ProjektPhase::VotingPhase.where.not(id: nil).map(&:description)).to all(include("drei Namen"))
   end
 
+  it "puts the topic page of content.yml right after Projekte once it is published, and only once" do
+    page = I18n.with_locale(:de) do
+      SiteCustomization::Page.create!(title: "Jugend", slug: "jugendbeteiligung", status: "draft",
+                                      landing: true)
+    end
+    top_level = -> { I18n.with_locale(:de) { NavbarItem.global.top_level.map(&:title) } }
+
+    DemoInstance::Seeder.call
+
+    expect(top_level.call).not_to include "Jugendbeteiligung"
+
+    page.update!(status: "published")
+    2.times { DemoInstance::Seeder.call }
+
+    expect(top_level.call.first(3)).to eq ["Projekte", "Jugendbeteiligung", "Mängelmelder"]
+    expect(NavbarItem.global.landing_pages.pluck(:linked_page_id)).to eq [page.id]
+  end
+
   it "gives every projekt and the Mitmachboxen page an image, also the adopted projekt" do
     I18n.with_locale(:de) { create(:projekt, name: "Neugestaltung Marktplatz") }
 

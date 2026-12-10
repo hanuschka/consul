@@ -6,10 +6,74 @@ de:
           title: Neue Frage erstellen
           bundle_title: Neues Fragenbündel erstellen
           nested_title: Neue Unterfrage erstellen
+          matrix_title: Neue Matrixfrage erstellen
         edit:
           title: Frage bearbeiten
           bundle_title: Fragenbündel bearbeiten
           nested_title: Unterfrage bearbeiten
+          matrix_title: Matrixfrage bearbeiten
+        matrix:
+          title: Tabelle
+          switch_hint: >
+            Zeigt die Unterfragen dieses Fragenbündels als eine Tabelle an: Jede Unterfrage ist eine
+            Zeile, die gemeinsamen Antworten stehen als Spalten darüber. Auf dem Handy klappen die
+            Zeilen nacheinander auf, und auch die Ergebnisse erscheinen als eine Tabelle. Aktivieren
+            Sie die Option, wenn mehrere Aussagen mit denselben Antworten bewertet werden sollen,
+            etwa von „sehr wichtig“ bis „unwichtig“.
+          blocked: "Die Tabelle ist nicht möglich: %{reason}"
+          drifted_title: Wird nicht als Tabelle angezeigt
+          drifted: >
+            Dieses Fragenbündel ist als Tabelle eingestellt, wird aber untereinander angezeigt,
+            weil die Unterfragen nicht mehr zusammenpassen: %{reason} Gleichen Sie die Unterfragen
+            an oder schalten Sie die Tabelle aus.
+          shown_as_table: >
+            Diese Frage erscheint als Tabelle: Die Unterfragen sind die Zeilen, ihre gemeinsamen
+            Antworten die Spalten. Zeilen und Antworten bearbeiten Sie gemeinsam über
+            „Matrixfrage bearbeiten“, damit alle Zeilen dieselben Antworten behalten.
+          edit: Matrixfrage bearbeiten
+          locked_title: Die Abstimmung hat schon Teilnehmende
+          locked: >
+            Neue Zeilen und Antworten können Sie weiterhin ergänzen. Vorhandene Zeilen und Antworten
+            umbenennen oder entfernen und die Antwortart ändern geht hier nicht mehr, weil die
+            abgegebenen Stimmen an ihnen hängen. Einen Tippfehler in einer Zeile korrigieren Sie
+            auf der Seite dieser Unterfrage.
+          rows_label: Zeilen
+          rows_hint: >
+            Eine Aussage oder Frage je Zeile, z. B. „Lebensmittel“. Jede Zeile wird eine Unterfrage
+            mit den Antworten darunter; die Reihenfolge hier ist die Reihenfolge in der Tabelle.
+          answers_label: Antworten (Spalten)
+          answers_hint: >
+            Eine Antwort je Zeile, z. B. „sehr wichtig“. Alle Zeilen erhalten dieselben Antworten in
+            dieser Reihenfolge. Bei 8 oder mehr Antworten stehen die Zeilen auch am Rechner
+            untereinander, weil die Tabelle zu breit würde.
+          vote_type_label: Antwortart
+          vote_type_hint: >
+            Bei Einzelauswahl wählen Teilnehmende je Zeile genau eine Antwort, bei Mehrfachauswahl
+            bis zur unten eingestellten Höchstzahl.
+          max_votes_label: Höchstzahl je Zeile
+          max_votes_hint: >
+            Nur bei Mehrfachauswahl: wie viele Antworten je Zeile höchstens gewählt werden können,
+            mindestens 2 und höchstens so viele, wie es Antworten gibt.
+          mandatory_label: Pflichtfrage
+          mandatory_hint: >
+            Teilnehmende müssen in jeder Zeile eine Antwort wählen, bevor sie die Abstimmung
+            abschließen können.
+          errors:
+            rows_blank: Bitte tragen Sie mindestens eine Zeile ein.
+            rows_duplicate: Jede Zeile darf nur einmal vorkommen.
+            rows_too_short: "Jede Zeile braucht mindestens %{minimum} Zeichen."
+            answers_too_few: Bitte tragen Sie mindestens zwei Antworten ein.
+            answers_duplicate: Jede Antwort darf nur einmal vorkommen.
+            vote_type: Bitte wählen Sie Einzel- oder Mehrfachauswahl.
+            max_votes: Die Höchstzahl muss zwischen 2 und der Zahl der Antworten liegen.
+            locked: >
+              Die Abstimmung hat schon Teilnehmende. Zeilen und Antworten lassen sich deshalb nicht
+              mehr umbenennen oder entfernen, und die Antwortart bleibt. Ergänzen Sie nur neue
+              Zeilen oder Antworten.
+            rows_in_use: >
+              Eine Zeile, die Sie entfernen möchten, dient einer anderen Frage als Kontextualisierung.
+              Heben Sie dort zuerst die Kontextualisierung auf.
+            invalid: Die Matrixfrage konnte nicht gespeichert werden. Bitte prüfen Sie Zeilen und Antworten.
         show:
           edit_question: Frage bearbeiten
           edit_bundle: Fragenbündel bearbeiten

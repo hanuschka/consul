@@ -32,11 +32,13 @@
   flex-wrap: wrap;
   column-gap: 1rem;
   row-gap: 1rem;
-  margin: 2.25rem 0 2.5rem;
+  // The margins are 8px smaller on each side than the visible gap around the
+  // title: the title column below reserves the height of a button.
+  margin: 1.75rem 0 2rem;
 
   &.-compact {
-    margin: 18px 0;
-    margin-top: 1.5rem;
+    margin: 10px 0;
+    margin-top: 1rem;
 
     // h1 {
     //   font-size: 1.385rem;
@@ -44,7 +46,7 @@
   }
 
   &.-ultracompact {
-    margin: 1rem 0;
+    margin: 0.25rem 0;
 
     h1 {
       font-size: 1.28rem;
@@ -52,9 +54,14 @@
   }
 }
 
+// As tall as a button, so that the row keeps its height whether or not a page
+// puts a button next to the title, and tabs and content do not jump between
+// pages.
 .adm-page-title-col {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  min-height: var(--kern-metric-dimension-x-large, 48px);
 }
 
 .adm-page-title-after {

@@ -1,82 +1,38 @@
 <!-- Block 4/4: Neubau der Feuerwache - drei Ansprechstellen nach Amt und Funktion, ohne Namen und Fotos -->
-<!-- Editor: jede Karte ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte. Rolle, Amt, Telefonnummer (auch im tel-Link, ohne Leerzeichen) und Mailadresse (auch im mailto-Link, über den Stift) ersetzen. -->
-<!-- Umbruch: die Karten stehen am Handy untereinander und auf breiten Bildschirmen bis zu drei nebeneinander. Lange Mailadressen brechen bei Bedarf um. Weiße Karte mit Kopfband. -->
+<!-- Editor: jede Karte ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte. Rolle, Amt, Telefonnummer (auch im tel-Link, ohne Leerzeichen) und Mailadresse (auch im mailto-Link, über den Stift) ersetzen. Symbol über die Klasse fa-… tauschen, nur im Code-Modus. -->
+<!-- Umbruch: die Karten stehen am Handy untereinander und auf breiten Bildschirmen bis zu drei nebeneinander. Lange Mailadressen brechen bei Bedarf um. Getönte Fläche mit Symbolkachel am Titel und gehobenen weißen Karten. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
-
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-headset" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Wer Ihnen weiterhilft</h3>
-  </div>
-
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">Zur Baustelle, zum Verkehr und zur Feuerwehr selbst gibt es jeweils eine feste Ansprechstelle in der Verwaltung.</p>
-
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+  <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-headset" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Wer Ihnen weiterhilft</h3>
+</div>
+  <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px;">Zur Baustelle, zum Verkehr und zur Feuerwehr selbst gibt es jeweils eine feste Ansprechstelle in der Verwaltung.</p>
   <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
-
-    <li style="margin: 0; padding: 20px; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px;">
-      <span style="display: inline-block; border-radius: 999px; padding: 2px 12px; margin: 0 0 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e3eef8; background: color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff);">Fragen zur Baustelle</span>
-
-      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-hard-hat" style="font-size: 22px;"></i></span>
-        <div style="flex: 1 1 auto; min-width: 0;">
-          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Projektleitung Neubau</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Hochbauamt</p>
-        </div>
-      </div>
-
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 8px; min-height: 44px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-phone-alt" style="font-size: 15px;"></i></span>
-        <div style="flex: 1 1 auto; min-width: 0;"><a href="tel:+49123456710" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600;">0123 456-710</a></div>
-      </div>
-      <div style="display: flex; align-items: center; gap: 12px; min-height: 44px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-envelope" style="font-size: 15px;"></i></span>
-        <div style="flex: 1 1 auto; min-width: 0;"><a href="mailto:hochbau@stadt.example" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; overflow-wrap: anywhere; word-break: break-word;">hochbau@stadt.example</a></div>
-      </div>
-    </li>
-
-    <li style="margin: 0; padding: 20px; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px;">
-      <span style="display: inline-block; border-radius: 999px; padding: 2px 12px; margin: 0 0 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e3eef8; background: color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff);">Fragen zu Umleitung und Sperrung</span>
-
-      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-road" style="font-size: 22px;"></i></span>
-        <div style="flex: 1 1 auto; min-width: 0;">
-          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Verkehrslenkung</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Straßenverkehrsamt</p>
-        </div>
-      </div>
-
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 8px; min-height: 44px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-phone-alt" style="font-size: 15px;"></i></span>
-        <div style="flex: 1 1 auto; min-width: 0;"><a href="tel:+49123456720" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600;">0123 456-720</a></div>
-      </div>
-      <div style="display: flex; align-items: center; gap: 12px; min-height: 44px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-envelope" style="font-size: 15px;"></i></span>
-        <div style="flex: 1 1 auto; min-width: 0;"><a href="mailto:verkehr@stadt.example" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; overflow-wrap: anywhere; word-break: break-word;">verkehr@stadt.example</a></div>
-      </div>
-    </li>
-
-    <li style="margin: 0; padding: 20px; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px;">
-      <span style="display: inline-block; border-radius: 999px; padding: 2px 12px; margin: 0 0 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e3eef8; background: color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff);">Fragen zur Feuerwehr</span>
-
-      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-fire-extinguisher" style="font-size: 22px;"></i></span>
-        <div style="flex: 1 1 auto; min-width: 0;">
-          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Öffentlichkeitsarbeit</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Freiwillige Feuerwehr</p>
-        </div>
-      </div>
-
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 8px; min-height: 44px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-phone-alt" style="font-size: 15px;"></i></span>
-        <div style="flex: 1 1 auto; min-width: 0;"><a href="tel:+49123456730" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600;">0123 456-730</a></div>
-      </div>
-      <div style="display: flex; align-items: center; gap: 12px; min-height: 44px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-envelope" style="font-size: 15px;"></i></span>
-        <div style="flex: 1 1 auto; min-width: 0;"><a href="mailto:feuerwehr@stadt.example" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; overflow-wrap: anywhere; word-break: break-word;">feuerwehr@stadt.example</a></div>
-      </div>
-    </li>
-
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px 16px; display: flex; flex-direction: column;"><div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-hard-hat" style="font-size: 22px;"></i></span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Fragen zur Baustelle</p>
+</div>
+<h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Projektleitung Neubau</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px;">Hochbauamt</p>
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 4px; min-height: 44px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-phone-alt" style="font-size: 13px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><a href="tel:+49123456710" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">0123 456-710</a></div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-envelope" style="font-size: 13px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><a href="mailto:hochbau@stadt.example" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); overflow-wrap: anywhere; word-break: break-word;">hochbau@stadt.example</a></div>
+</div>
+</li>
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px 16px; display: flex; flex-direction: column;"><div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-road" style="font-size: 22px;"></i></span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Fragen zu Umleitung und Sperrung</p>
+</div>
+<h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Verkehrslenkung</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px;">Straßenverkehrsamt</p>
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 4px; min-height: 44px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-phone-alt" style="font-size: 13px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><a href="tel:+49123456720" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">0123 456-720</a></div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-envelope" style="font-size: 13px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><a href="mailto:verkehr@stadt.example" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); overflow-wrap: anywhere; word-break: break-word;">verkehr@stadt.example</a></div>
+</div>
+</li>
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px 16px; display: flex; flex-direction: column;"><div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-fire-extinguisher" style="font-size: 22px;"></i></span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Fragen zur Feuerwehr</p>
+</div>
+<h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Öffentlichkeitsarbeit</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 12px;">Freiwillige Feuerwehr</p>
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 4px; min-height: 44px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-phone-alt" style="font-size: 13px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><a href="tel:+49123456730" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">0123 456-730</a></div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-envelope" style="font-size: 13px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><a href="mailto:feuerwehr@stadt.example" style="width: 100%; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); overflow-wrap: anywhere; word-break: break-word;">feuerwehr@stadt.example</a></div>
+</div>
+</li>
   </ul>
-  </div>
 </div>

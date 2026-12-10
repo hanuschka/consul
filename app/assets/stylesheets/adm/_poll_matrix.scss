@@ -1,0 +1,9 @@
+// Rows and answers of a matrix question, one per line (CON-3628). kern gives every
+// textarea a fixed height of a few lines; here the rows attribute decides, so the
+// whole list stays in view while it is edited.
+.kern-form-input__input.adm-matrix-lines {
+  height: auto;
+  min-height: 0;
+  line-height: 1.5;
+  resize: vertical;
+}

@@ -112,6 +112,153 @@ describe Poll::Question do
     end
   end
 
+  describe "matrix" do
+    def matrix_bundle(rows: 2, answers: %w[Yes Partly No], vote_type: :unique, max_votes: nil, **attributes)
+      bundle = create(:poll_question, :bundle, poll: poll, **attributes)
+
+      rows.times do |index|
+        votation_type = VotationType.new(vote_type: vote_type, max_votes: max_votes)
+        row = create(:poll_question, poll: poll, parent_question: bundle, given_order: index + 1,
+                                     votation_type: votation_type)
+        answers.each_with_index do |title, position|
+          create(:poll_question_answer, question: row, title: title, given_order: position + 1)
+        end
+      end
+
+      bundle.reload
+    end
+
+    def second_row(bundle)
+      bundle.nested_questions.second
+    end
+
+    it "is possible for rows with the same single choice answers" do
+      bundle = matrix_bundle
+
+      expect(bundle.matrix_block_reason).to be_nil
+      expect(bundle).to be_matrix_possible
+      expect(bundle).not_to be_matrix_multiple
+    end
+
+    it "is possible for multiple choice rows with the same maximum" do
+      bundle = matrix_bundle(vote_type: :multiple, max_votes: 2)
+
+      expect(bundle).to be_matrix_possible
+      expect(bundle).to be_matrix_multiple
+      expect(bundle.matrix_max_votes).to eq 2
+    end
+
+    it "names the answers of the first row as its columns" do
+      expect(matrix_bundle.matrix_columns).to eq %w[Yes Partly No]
+    end
+
+    it "is not possible for a question that is no bundle" do
+      expect(question.matrix_block_reason).to eq :not_bundle
+    end
+
+    it "is not possible without rows or for a row without answers" do
+      expect(matrix_bundle(rows: 0).matrix_block_reason).to eq :no_rows
+      expect(matrix_bundle(answers: []).matrix_block_reason).to eq :no_rows
+    end
+
+    it "is not possible for rows of other vote types or of mixed types" do
+      expect(matrix_bundle(vote_type: :rating_scale).matrix_block_reason).to eq :vote_types
+
+      bundle = matrix_bundle
+      second_row(bundle).votation_type.update!(vote_type: :multiple, max_votes: 2)
+
+      expect(bundle.reload.matrix_block_reason).to eq :vote_types
+    end
+
+    it "is not possible for multiple choice rows with different maximums" do
+      bundle = matrix_bundle(vote_type: :multiple, max_votes: 2)
+      second_row(bundle).votation_type.update!(max_votes: 3)
+
+      expect(bundle.reload.matrix_block_reason).to eq :max_votes
+    end
+
+    it "is not possible when the answers or their order differ between rows" do
+      bundle = matrix_bundle
+      second_row(bundle).question_answers.find_by(given_order: 1).update!(given_order: 9)
+
+      expect(bundle.reload.matrix_block_reason).to eq :answers
+
+      other = matrix_bundle
+      create(:poll_question_answer, question: second_row(other), title: "Unsure", given_order: 4)
+
+      expect(other.reload.matrix_block_reason).to eq :answers
+    end
+
+    it "is not possible with free text answers" do
+      bundle = matrix_bundle(rows: 1)
+      create(:poll_question_answer, :open_answer, question: bundle.nested_questions.first, title: "Other",
+                                                  given_order: 4)
+
+      expect(bundle.reload.matrix_block_reason).to eq :open_answers
+    end
+
+    it "is not possible with images or descriptions at the answers" do
+      bundle = matrix_bundle
+      second_row(bundle).update!(show_images: true)
+
+      expect(bundle.reload.matrix_block_reason).to eq :answer_details
+
+      other = matrix_bundle
+      second_row(other).question_answers.first.update!(description: "More about it")
+
+      expect(other.reload.matrix_block_reason).to eq :answer_details
+    end
+
+    it "is not possible with shuffled answers" do
+      bundle = matrix_bundle
+      second_row(bundle).update!(randomize_answers: true)
+
+      expect(bundle.reload.matrix_block_reason).to eq :shuffled
+    end
+
+    it "is shown as a table only while the switch is on and the rows fit" do
+      bundle = matrix_bundle
+
+      expect(bundle).not_to be_show_as_matrix
+
+      bundle.update!(matrix: true)
+
+      expect(bundle).to be_show_as_matrix
+    end
+
+    it "falls back when a row drifts" do
+      bundle = matrix_bundle
+      bundle.update!(matrix: true)
+      create(:poll_question_answer, question: second_row(bundle), title: "Unsure", given_order: 4)
+      bundle.reload
+
+      expect(bundle).not_to be_show_as_matrix
+      expect(bundle).to be_valid
+      expect(bundle.update(title: "Still a bundle")).to be true
+    end
+
+    it "refuses to switch the table on when the rows differ" do
+      bundle = matrix_bundle
+      create(:poll_question_answer, question: second_row(bundle), title: "Unsure", given_order: 4)
+
+      expect(bundle.reload.update(matrix: true)).to be false
+      expect(bundle.errors.details[:matrix]).to include(error: :answers)
+    end
+
+    it "lets a new bundle be saved with the switch on before its rows exist" do
+      bundle = build(:poll_question, :bundle, poll: poll, matrix: true)
+
+      expect(bundle.save).to be true
+      expect(bundle.reload.matrix).to be true
+    end
+
+    it "never keeps the switch on a question that is no bundle" do
+      question.update!(matrix: true)
+
+      expect(question.reload.matrix).to be false
+    end
+  end
+
   describe "#answers_in_participant_order" do
     let(:question) { Poll::Question.new(id: 42, randomize_answers: true) }
     let(:regular) { (1..5).map { |id| build_answer(id, open_answer: false) } }

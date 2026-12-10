@@ -3,10 +3,11 @@ require "rails_helper"
 # Guards the standard CON-3001 established for adm > Applikation > Funktionen: every setting the
 # page shows explains itself in three sentences rather than restating its own label. Deliberately
 # structural — pinning the wording would turn every copy tweak into a spec change.
+# CON-3618 raised the German texts to at least 300 visible characters (what the setting does, how
+# it shows on the public site, when to switch it on); the English ones keep the CON-3001 range.
 describe "Setting descriptions on adm > Applikation > Funktionen" do
   minimum_sentences = 3
-  minimum_length = 150
-  maximum_length = 250
+  length_range = { de: 300..520, en: 150..250 }
 
   def sentence_count(text)
     text.split(/(?<=[.!?])\s+/).count { |part| part.strip.length > 1 }
@@ -26,12 +27,12 @@ describe "Setting descriptions on adm > Applikation > Funktionen" do
 
           visible = ActionController::Base.helpers.strip_tags(description)
 
-          expect(visible.length).to be >= minimum_length,
+          expect(visible.length).to be >= length_range[locale].min,
             "#{locale} description for #{key} is #{visible.length} visible chars, " \
-            "expected at least #{minimum_length}: #{visible}"
-          expect(visible.length).to be <= maximum_length,
+            "expected at least #{length_range[locale].min}: #{visible}"
+          expect(visible.length).to be <= length_range[locale].max,
             "#{locale} description for #{key} is #{visible.length} visible chars, " \
-            "expected at most #{maximum_length} so it stays about four lines: #{visible}"
+            "expected at most #{length_range[locale].max} so it stays readable in the row: #{visible}"
           expect(sentence_count(description)).to be >= minimum_sentences,
             "#{locale} description for #{key} has #{sentence_count(description)} sentences, " \
             "expected at least #{minimum_sentences}: #{description}"

@@ -1,57 +1,53 @@
-<!-- Block 1/4: Spielplatzsatzung - öffentliche Bekanntmachung mit Auslegungsfrist, Ort und Wegen zur Stellungnahme -->
-<!-- Editor: Fristfelder und Stellungnahmewege sind Listenelemente, „Weiteres Element hinzufügen“ kopiert jeweils das letzte. Die Daten der Frist setzt der Demo-Seed bei jedem Lauf neu. -->
-<!-- Umbruch: Fristfeld und Ort stehen am Handy untereinander, ab etwa 600 px nebeneinander; die Mailadresse darf an jeder Stelle umbrechen. Weiße Karte mit Kennzeichen oben, ohne Kopfband. -->
+<!-- Block 1/4: Spielplatzsatzung - öffentliche Bekanntmachung mit farbigem Kopf und Auslegungsfrist, darunter Ort der Auslegung und Wege zur Stellungnahme -->
+<!-- Editor: Stellungnahmewege und Etiketten sind Listenelemente, „Weiteres Element hinzufügen“ kopiert jeweils das letzte. Die Daten der Frist setzt der Demo-Seed bei jedem Lauf neu. Icons nur im Code-Modus tauschbar. -->
+<!-- Umbruch: der Kopf zeigt Titel und Frist nebeneinander, am Handy steht die Frist unter dem Titel; Stellungnahmewege und Ort stehen am Handy untereinander, ab etwa 600 px nebeneinander; die Mailadresse darf an jeder Stelle umbrechen. Weiße Karte mit farbigem Kopf. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; padding: 24px; padding: clamp(16px, 4vw, 32px); box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
 
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px;">
-    <span style="display: inline-flex; align-items: center; gap: 8px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700;"><i class="fas fa-landmark" aria-hidden="true" style="font-size: 13px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> Öffentliche Bekanntmachung</span>
-    <span style="display: inline-flex; align-items: center; gap: 8px; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px; color: #1e7b34;"></i> Auslegung läuft</span>
+  <div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-wrap: wrap; align-items: center; gap: 22px 28px;">
+    <div style="flex: 999 1 20rem; min-width: 0;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-landmark" style="font-size: 22px;"></i></span>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
+          <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;">Öffentliche Bekanntmachung</li>
+          <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 10px; color: #1e7b34;"></i> Auslegung läuft</li>
+        </ul>
+      </div>
+      <h3 style="margin: 0 0 8px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Der Satzungsentwurf liegt öffentlich aus</h3>
+      <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0; max-width: 34rem;">Der Entwurf der Satzung über die Benutzung öffentlicher Spielplätze wird für alle Interessierten ausgelegt. Während der Auslegungsfrist können Sie ihn einsehen und dazu Stellung nehmen.</p>
+    </div>
+    <div style="flex: 1 0 auto; max-width: 100%; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 16px 22px;">
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 1rem; line-height: 1.6; font-weight: 700;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 14px;"></i> Auslegungsfrist</span>
+      <span style="display: block; font-size: 1rem; line-height: 1.6;">von <strong>{{demo_phase_start}}</strong></span>
+      <span style="display: block; font-size: 1rem; line-height: 1.6; margin: 6px 0 0;">bis einschließlich</span>
+      <span style="display: block; font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; margin: 2px 0 0;">{{demo_phase_end}}</span>
+    </div>
   </div>
 
-  <h3 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Der Satzungsentwurf liegt öffentlich aus</h3>
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">Der Entwurf der Satzung über die Benutzung öffentlicher Spielplätze wird für alle Interessierten ausgelegt. Während der Auslegungsfrist können Sie ihn einsehen und dazu Stellung nehmen.</p>
+  <div style="padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px 24px; margin: 0 0 22px;">
 
-  <ul style="list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px;">
-    <li style="margin: 0; padding: 18px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 8%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); border-radius: 10px;">
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 8px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-calendar-alt" style="font-size: 18px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700;">Auslegungsfrist</span>
+      <div style="flex: 2 1 20rem; min-width: 0;">
+        <h4 style="margin: 0 0 12px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">So nehmen Sie Stellung</h4>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+          <li style="margin: 0; display: flex; align-items: center; gap: 14px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-laptop" style="font-size: 16px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24;"><strong>Online:</strong> direkt am Entwurf, Absatz für Absatz, mit einem kostenlosen Konto</span></li>
+          <li style="margin: 0; display: flex; align-items: center; gap: 14px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-pen-fancy" style="font-size: 16px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24;"><strong>Vor Ort:</strong> zur Niederschrift im Bürgerbüro im Rathaus</span></li>
+          <li style="margin: 0; display: flex; align-items: center; gap: 14px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="far fa-envelope" style="font-size: 16px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; overflow-wrap: anywhere;"><strong>Per E-Mail:</strong> <a href="mailto:jugendamt@stadt.example" style="font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); text-decoration: underline; overflow-wrap: anywhere;">jugendamt@stadt.example</a></span></li>
+        </ul>
       </div>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">von <strong>{{demo_phase_start}}</strong></span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">bis einschließlich <strong>{{demo_phase_end}}</strong></span>
-    </li>
-    <li style="margin: 0; padding: 18px; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px;">
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 8px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-building" style="font-size: 18px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700;">Ort der Auslegung</span>
+
+      <div style="flex: 1 1 14rem; min-width: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px; display: flex; flex-direction: column;">
+        <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-building" style="font-size: 18px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Ort der Auslegung</span></div>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Bürgerbüro im Rathaus</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #1b1f24; margin: 8px 0 0;">Mo bis Fr 8 bis 12 Uhr</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #1b1f24;">Do zusätzlich 14 bis 18 Uhr</span>
       </div>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">Bürgerbüro im Rathaus</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Mo bis Fr 8 bis 12 Uhr</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Do zusätzlich 14 bis 18 Uhr</span>
-    </li>
-  </ul>
 
-  <h4 style="margin: 0 0 12px; hyphens: auto; overflow-wrap: break-word;">So nehmen Sie Stellung</h4>
+    </div>
 
-  <ul style="list-style: none; margin: 0 0 16px; padding: 0;">
-    <li style="margin: 0; display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-top: 1px solid #e3e6ea;">
-      <i class="fas fa-laptop" aria-hidden="true" style="flex: 0 0 auto; width: 20px; font-size: 16px; margin-top: 4px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i>
-      <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;"><strong>Online:</strong> direkt am Entwurf, Absatz für Absatz, mit einem kostenlosen Konto</span>
-    </li>
-    <li style="margin: 0; display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-top: 1px solid #e3e6ea;">
-      <i class="fas fa-pen-fancy" aria-hidden="true" style="flex: 0 0 auto; width: 20px; font-size: 16px; margin-top: 4px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i>
-      <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;"><strong>Vor Ort:</strong> zur Niederschrift im Bürgerbüro im Rathaus</span>
-    </li>
-    <li style="margin: 0; display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-top: 1px solid #e3e6ea;">
-      <i class="far fa-envelope" aria-hidden="true" style="flex: 0 0 auto; width: 20px; font-size: 16px; margin-top: 4px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i>
-      <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere;"><strong>Per E-Mail:</strong> <a href="mailto:jugendamt@stadt.example" style="font-weight: 600; overflow-wrap: anywhere;">jugendamt@stadt.example</a></span>
-    </li>
-  </ul>
-
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 16px; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px;">
-    <p style="flex: 999 1 16rem; min-width: 0; font-size: 1rem; line-height: 1.6; margin: 0;">Stellungnahmen, die nach Ablauf der Frist eingehen, können bei der Beratung der Satzung unberücksichtigt bleiben.</p>
-    <div style="flex: 1 1 14rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;">Entwurf kommentieren <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+    <div style="background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 12px; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px;">
+      <div style="flex: 999 1 16rem; min-width: 0; display: flex; align-items: flex-start; gap: 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-exclamation" style="font-size: 13px;"></i></span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Stellungnahmen, die nach Ablauf der Frist eingehen, können bei der Beratung der Satzung unberücksichtigt bleiben.</p></div>
+      <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0; flex: 1 0 14rem;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;">Entwurf kommentieren <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+    </div>
   </div>
 
 </div>

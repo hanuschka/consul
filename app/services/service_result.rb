@@ -1,12 +1,15 @@
 class ServiceResult
-  attr_reader :data, :error, :fallback_text, :error_details
+  # note: an optional symbol a successful result carries when it succeeded
+  # only in part (e.g. Mitmachbox::SyncRemoteSurveyService's :foreign_project).
+  attr_reader :data, :error, :fallback_text, :error_details, :note
 
-  def initialize(success:, data: {}, error: nil, fallback_text: nil, error_details: {})
+  def initialize(success:, data: {}, error: nil, fallback_text: nil, error_details: {}, note: nil)
     @success = success
     @data = data
     @error = error
     @fallback_text = fallback_text
     @error_details = error_details
+    @note = note
   end
 
   def success?

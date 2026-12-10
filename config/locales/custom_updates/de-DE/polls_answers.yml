@@ -1,0 +1,81 @@
+de:
+  custom:
+    polls:
+      questions:
+        hint:
+          mandatory: Pflichtfrage
+          unique: Eine Antwort
+          multiple:
+            one: Eine Antwort
+            other: Bis zu %{count} Antworten
+          weight:
+            one: Höchstens 1 Punkt je Antwort
+            other: Höchstens %{count} Punkte je Antwort
+          scale: "Skala von %{from} bis %{to}"
+          map:
+            one: "Ein Pin, tippen Sie dazu in die Karte"
+            other: "Bis zu %{count} Pins, tippen Sie dazu in die Karte"
+          bundle:
+            one: 1 Teilfrage
+            other: "%{count} Teilfragen"
+        chosen: "%{count} von %{max} gewählt"
+        chosen_short: "%{count} gewählt"
+        points:
+          budget_html: "Noch <strong>%{free}</strong> von %{max} Punkten frei"
+          budget_full: "Alle %{max} Punkte vergeben"
+          dot:
+            one: "1 Punkt für %{answer}"
+            other: "%{count} Punkte für %{answer}"
+          less: "Einen Punkt weniger für %{answer}"
+          more: "Einen Punkt mehr für %{answer}"
+        # Round 7: what the page says back, the map, the open answer.
+        feedback:
+          saved: Gespeichert
+          answered: Beantwortet
+          error: Nicht gespeichert.
+          retry: Erneut versuchen
+          missing: Bitte beantworten Sie diese Frage.
+          open_one: Noch 1 Pflichtfrage offen
+          open_other: "Noch %{count} Pflichtfragen offen"
+        open:
+          idle: Wird beim Tippen gespeichert
+          saved_at: "Gespeichert um %{time} Uhr"
+          count:
+            one: 1 Zeichen
+            other: "%{count} Zeichen"
+        image:
+          enlarge: "%{answer} größer ansehen"
+        yours: Ihre Antwort
+        yours_points:
+          one: "Ihre Antwort: 1 Punkt"
+          other: "Ihre Antwort: %{count} Punkte"
+        view:
+          more_about: "Mehr Infos zu %{answer}"
+          position: "%{n} von %{total}"
+          close: "Schließen"
+          choose: "Diese Antwort wählen"
+          chosen: "Gewählt"
+          previous: "Vorherige Antwort"
+          next: "Nächste Antwort"
+        map:
+          budget_html: "Noch <strong>%{free}</strong> von %{max} Pins frei"
+          budget_full: "Alle %{max} Pins gesetzt"
+          budget_full_hint: "Zuerst einen Pin mit × entfernen"
+          pin: "Pin %{n}"
+          show: auf der Karte zeigen
+          remove: Entfernen
+          list_label: Ihre Pins
+      detail:
+        nav:
+          skip: Überspringen
+          restart: Von vorn
+          done: Fertig
+          review: Antworten ansehen
+        progress:
+          open:
+            one: 1 Pflichtfrage noch offen
+            other: "%{count} Pflichtfragen noch offen"
+          open_none: Alle Pflichtfragen beantwortet
+          state_open: " (noch offen)"
+          state_done: " (beantwortet)"
+          open_more: "und %{count} weitere"

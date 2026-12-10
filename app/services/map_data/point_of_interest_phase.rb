@@ -59,12 +59,14 @@ class MapData::PointOfInterestPhase < ApplicationService
     end
 
     def category_style(category)
-      {
+      style = {
         "feature_color" => category.color,
         "feature_icon_name" => category.icon,
         "feature_icon_unicode" => icon_unicodes[category.icon],
         "feature_category_name" => category.name
       }.compact
+
+      style.merge("feature_icon_url" => category.icon_image_path)
     end
 
     def stored_icon_selected?(properties)
@@ -74,7 +76,7 @@ class MapData::PointOfInterestPhase < ApplicationService
 
     def categories_by_pin_id
       @categories_by_pin_id ||= @projekt_phase.projekt_point_of_interest_pins
-                                              .includes(:projekt_point_of_interest_category)
+                                              .includes(projekt_point_of_interest_category: { icon_image_attachment: :blob })
                                               .to_h { |pin| [pin.id, pin.projekt_point_of_interest_category] }
                                               .compact
     end

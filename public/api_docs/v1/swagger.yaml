@@ -2663,6 +2663,8 @@ paths:
                     properties:
                       messages:
                         type: array
+                        items:
+                          type: string
         '403':
           description: forbidden - admin access required
           content:
@@ -13410,7 +13412,9 @@ paths:
       - name: search
         in: query
         required: false
-        description: Full-text search in title, description and tags
+        description: Every word must match the id, title, description, official answer,
+          tags, author name or "on behalf of" name — as a whole word, a word start,
+          a word part of 3+ characters or, from 4 characters, with a small typo
         schema:
           type: string
       - name: order
@@ -21148,10 +21152,10 @@ paths:
       - Polls
       security:
       - bearer_auth: []
-      description: "Create the poll of a voting phase that has none. A voting phase creates its
-        own poll, so for such a phase this returns 422; get its poll with GET /api/projekt_phases/{id}/polls
-        and change it with PATCH /api/polls/{id}, and add questions with POST /api/polls/{id}/questions.
-        Polls enable structured
+      description: "Create the poll of a voting phase that has none. A voting phase
+        creates its own poll, so for such a phase this returns 422; get its poll with
+        GET /api/projekt_phases/{id}/polls and change it with PATCH /api/polls/{id},
+        and add questions with POST /api/polls/{id}/questions. Polls enable structured
         voting on community decisions. Each poll must have a name and can optionally
         include summary, description, and scheduling information (starts_at and ends_at).
         \n\n*Authorization: Requires `admin` access level. Requests with `public_data`
@@ -28337,6 +28341,11 @@ components:
           description: URL for event registration, livestream, or further information.
             Null if no link is provided.
           example: https://example.com/register
+        url:
+          type: string
+          description: 'The event''s own page on the participation platform: time,
+            place, registration and the weblink. Use it to link to the event.'
+          example: https://beteiligung.example.de/events/1
         open_ended:
           type: boolean
           nullable: true
@@ -28469,6 +28478,7 @@ components:
       required:
       - id
       - title
+      - url
       - created_at
       - updated_at
       - translations
@@ -30194,10 +30204,12 @@ components:
           - email
           - date
           - dropdown
+          - checkbox
           - image
           - document
           - description
-          description: Input type of the field. description is a text block without
+          description: Input type of the field. checkbox is a multiple choice (the
+            answer is a list of the ticked choices), description is a text block without
             an input.
           example: dropdown
         required:
@@ -30249,7 +30261,7 @@ components:
         options:
           type: object
           description: 'Input options of the field: drop_down_options (comma-separated
-            choices of a dropdown) and validates (length or format rules). Admin clients
+            choices of a dropdown or checkbox field) and validates (length or format rules). Admin clients
             also receive the confirmation email settings (email_for_confirmation,
             email_for_confirmation_subject, email_for_confirmation_text).'
           example:
@@ -31344,8 +31356,8 @@ components:
           type: string
           nullable: true
           description: URL of the uploaded icon image that replaces the Font Awesome
-            icon on the map (set by the Masterportal sync). Read-only.
-          example: https://example.com/rails/active_storage/blobs/icon.svg
+            icon on the map (uploaded in /adm or set by the Masterportal sync). Read-only.
+          example: https://example.com/blobs/6dqcjvb6ix0kq1n9oknlr9xwd2ff
         position:
           type: integer
           description: Display order among the categories of the phase (lower first)
@@ -31469,8 +31481,8 @@ components:
         rating_down:
           type: integer
           nullable: true
-          description: Number of thumbs down; null while the phase offers thumbs
-            up only. Read-only.
+          description: Number of thumbs down; null while the phase offers thumbs up
+            only. Read-only.
           example: 1
         image:
           "$ref": "#/components/schemas/ImageResponse"
@@ -32561,9 +32573,9 @@ components:
         features:
           description: 'GeoJSON FeatureCollection with points, lines and polygons,
             as an object or as a JSON string. For deficiency reports, proposals, ideas,
-            budget investments and point of interest pins it is optional: without it,
-            a point at latitude and longitude is stored, which is the pin the public
-            map shows. When sent, it is used as is.'
+            budget investments and point of interest pins it is optional: without
+            it, a point at latitude and longitude is stored, which is the pin the
+            public map shows. When sent, it is used as is.'
           oneOf:
           - type: object
           - type: string
@@ -33818,6 +33830,9 @@ components:
           maxLength: 255
           nullable: true
           description: string (projekt_phase)
+        feature.general.sms_login:
+          type: boolean
+          description: boolean (projekt_phase)
         feature.general.show_questions_list:
           type: boolean
           description: boolean (projekt_phase)
@@ -34008,12 +34023,21 @@ components:
         feature.general.users_can_add_pin_short_text:
           type: boolean
           description: boolean (projekt_phase)
+        feature.general.pin_ratings:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.general.pin_ratings_up_only:
+          type: boolean
+          description: boolean (projekt_phase)
         option.general.max_number_of_pins_per_user:
           type: integer
           nullable: true
           minimum: 0
           description: integer (projekt_phase)
         feature.general.require_admin_acceptance:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.form.allow_cover_video:
           type: boolean
           description: boolean (projekt_phase)
         feature.form.anonimize_authors:

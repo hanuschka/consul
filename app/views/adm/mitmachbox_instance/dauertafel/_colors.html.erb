@@ -1,0 +1,37 @@
+<%# Main and second brand colour as on the Tafel tab of a phase; the platform derives the colour scheme
+    from style and colours, it is shown, not edited. The fields join the form `design_form`. %>
+<% scope = "adm.mitmachbox_instance.dauertafel" %>
+<% tafel_scope = "adm.projekts.phases.mitmachbox_tafel" %>
+<% form_values = @form %>
+<% palette = @dauertafel.is_a?(Hash) && @dauertafel["palette"].is_a?(Hash) ? @dauertafel["palette"] : {} %>
+<% swatches = palette.values.select { |value| value.is_a?(String) && value.match?(/\A#\h{6}\z/) }.uniq %>
+
+<fieldset class="kern-fieldset mb-5">
+  <legend class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.fields.brand_colors")) %></legend>
+  <p class="kern-body kern-body--muted mb-3"><%= t("#{scope}.fields.brand_colors_hint") %></p>
+  <% %w[primary secondary].each do |key| %>
+    <div class="mb-3" data-controller="adm--mitmachbox-color">
+      <%= label_tag "dauertafel_#{key}", t("#{tafel_scope}.colors.#{key}"), class: "kern-label" %>
+      <div class="d-flex align-items-center gap-2">
+        <input type="color" value="<%= form_values[key].to_s.match?(/\A#\h{6}\z/) ? form_values[key] : "#000000" %>"
+               aria-hidden="true" tabindex="-1"
+               data-adm--mitmachbox-color-target="picker" data-action="input->adm--mitmachbox-color#pick">
+        <%= text_field_tag "dauertafel[#{key}]", form_values[key], id: "dauertafel_#{key}", placeholder: "#rrggbb",
+              maxlength: 7, form: design_form, class: "kern-form-input__input", style: "max-width: 10rem;",
+              data: { "adm--mitmachbox-color-target": "text", action: "input->adm--mitmachbox-color#type" } %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if swatches.any? %>
+    <div class="mt-4">
+      <p class="kern-label mb-1"><%= t("#{scope}.fields.palette") %></p>
+      <ul class="mmb-instance-palette" aria-label="<%= t("#{scope}.fields.palette") %>">
+        <% swatches.each do |hex| %>
+          <li><span class="mmb-instance-palette__swatch" style="background-color: <%= hex %>;" title="<%= hex %>"></span><span class="kern-body--small"><%= hex %></span></li>
+        <% end %>
+      </ul>
+      <p class="kern-body kern-body--small kern-body--muted mb-0"><%= t("#{scope}.fields.palette_hint") %></p>
+    </div>
+  <% end %>
+</fieldset>

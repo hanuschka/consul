@@ -1,1 +1,36 @@
-../projekt_footer/_event_phase.html.erb
+<div class="projekt-footer--inner">
+
+<%# As the overview of events (/events): the bar with search, time filter and count, the
+    events as on the overview, without the link to the project the visitor is in. %>
+<%= render Resources::List::ToolbarComponent.new(
+  i18n_namespace: "custom.projekt_events",
+  filters: @valid_filters,
+  current_filter: @current_filter,
+  hide_view_mode_button: true,
+  text_search_enabled: true,
+  search_placeholder: :events,
+  remote_url: projekt_footer_phase_filter_url(@projekt_phase),
+  in_projekt_footer_tab: true,
+  count: @projekt_events.total_count,
+  kind: :events
+) %>
+
+<%= render "pages/projekt_footer/partials/phase_intro_below_bar" %>
+
+<div class="flex-layout">
+  <div class="main-column">
+    <%= render Projekts::ProjektEvents::List.new(projekt_events: @projekt_events,
+          filtered: params[:search].present? || params[:filter].present?) %>
+    <%= paginate @projekt_events, remote: true, params: { controller: "pages", action: "projekt_phase_footer_tab" } %>
+  </div>
+
+  <div class="sidebar">
+    <% content_block_sidebar_name = "projekt_phase_footer_sidebar_#{@projekt_phase.id}" %>
+    <% if render_custom_projekt_content_block?(content_block_sidebar_name, @projekt_phase.projekt) %>
+      <%= render Shared::SidebarCardComponent.new(title: t("custom.debates.index.participation_information"), icon_name: "info-circle") do %>
+        <%= render_custom_block content_block_sidebar_name %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+</div>

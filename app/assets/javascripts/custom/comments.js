@@ -2,9 +2,47 @@
   "use strict";
   App.Comments = {
     add_comment: function(parent_selector, response_html) {
-      $(parent_selector + " .comment-list:first").prepend($(response_html)).show("slow");
+      var list = $(parent_selector + " .comment-list:first");
+      var was_hidden = !list.is(":visible");
+      var added = $(response_html);
+
+      list.prepend(added).show("slow");
       $(parent_selector + " .responses-count:first").removeClass("collapsed");
       this.update_comments_count();
+      this.point_out(added, was_hidden ? 650 : 0);
+    },
+
+    // On the comment sheet of the redesign the comment somebody just wrote is pointed
+    // out: a tint that fades, into view where it is not, and a sentence for screen
+    // readers.
+    point_out: function(added, delay) {
+      var comment = added.find(".dt-comment").addBack(".dt-comment").first();
+      var status = $(".js-comment-sheet-status").first();
+
+      if (!comment.length) {
+        return;
+      }
+
+      comment.addClass("-fresh");
+      window.setTimeout(function() {
+        comment.removeClass("-fresh");
+      }, 4200);
+
+      window.setTimeout(function() {
+        var box = comment[0].getBoundingClientRect();
+        var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (box.top < 96 || box.bottom > window.innerHeight - 96) {
+          comment[0].scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+        }
+      }, delay);
+
+      if (status.length) {
+        status.text("");
+        window.setTimeout(function() {
+          status.text(status.data("published"));
+        }, 150);
+      }
     },
 
     update_comments_count: function() {

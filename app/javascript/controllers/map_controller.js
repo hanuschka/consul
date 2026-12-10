@@ -55,6 +55,8 @@ export default class extends Controller {
       this.adapter.addSetCenterControl()
     }
 
+    this.adapter.arrangeControls()
+
     if (this.featuresValue && Object.keys(this.featuresValue).length > 0) {
       this.adapter.addFeatures(this.featuresValue, { editable: this.editableValue })
     }
@@ -306,6 +308,8 @@ export default class extends Controller {
     if (this.enableSetCenterValue) {
       this.adapter.addSetCenterControl()
     }
+
+    this.adapter.arrangeControls()
 
     // Restore features
     const features = JSON.parse(savedState.features || "{}")

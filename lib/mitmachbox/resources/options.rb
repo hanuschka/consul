@@ -1,9 +1,9 @@
 class Mitmachbox::Resources::Options < Mitmachbox::Resources::Base
   def create(survey_id, version_id, question_id, label:, value: nil, position: nil,
-             next_question_id: nil, ends_survey: nil)
+             next_question_id: nil, ends_survey: nil, open_answer: nil)
     client.post(
       base_path(survey_id, version_id, question_id),
-      body: { label:, value:, position:, next_question_id:, ends_survey: }.compact
+      body: { label:, value:, position:, next_question_id:, ends_survey:, open_answer: }.compact
     )
   end
 

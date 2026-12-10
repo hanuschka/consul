@@ -1,0 +1,44 @@
+<%# The side column of a poll, its statistics, its standing so far and its AI evaluation:
+    the shared side column of the detail pages (ResourcePage::AsideComponent), the same
+    on all four. Its first card takes what the poll brings (module_area): the project
+    the poll belongs to (it stands first: the poll hangs below it), the pages of the poll
+    with the one shown marked, what only the administration sees, the course of the
+    project; sharing comes from the shared card. What belongs to the poll page alone
+    (own: where the citizen stands, or how a visitor gets in) is a card of its own above
+    it (lead), in view without scrolling. A poll names no author. On a phone the side
+    column is left out (see detail.scss).
+    detail: the frame (ResourcePage::DetailComponent) this column belongs to. %>
+<% phase = @poll.projekt_phase %>
+<% detail.with_aside(
+     resource: @poll,
+     author: false,
+     conditions: false,
+     share: { share_title: t("shared.share"), title: @poll.name, url: poll_url(@poll),
+              description: @poll.name, mobile: @poll.name }
+   ) do |aside| %>
+  <% if local_assigns[:own].to_s.strip.present? %>
+    <% aside.with_lead { own } %>
+  <% end %>
+
+  <% aside.with_module_area do %>
+    <% if phase&.projekt %>
+      <%= render Polls::ProjektPathComponent.new(phase.projekt, current_phase: phase, part: :projekt) %>
+    <% end %>
+
+    <%= render Polls::InsightsComponent.new(poll: @poll, current: local_assigns[:current]) %>
+
+    <%# Only for the administration: the switch for the public and the downloads. %>
+    <%= render Polls::ManageComponent.new(poll: @poll, current: local_assigns[:current]) %>
+
+    <% if phase&.projekt %>
+      <%= render Polls::ProjektPathComponent.new(phase.projekt, current_phase: phase, part: :path) %>
+    <% end %>
+
+    <%# With a project the course says until when the vote runs. %>
+    <% if phase&.end_date.present? && phase.projekt.nil? %>
+      <p class="dt-detail-note dt-poll-side--date">
+        <%= t("custom.polls.detail.runs_until", date: l(phase.end_date.to_date, format: :long)) %>
+      </p>
+    <% end %>
+  <% end %>
+<% end %>

@@ -47,6 +47,17 @@ describe MapData::PointOfInterestPhase do
     expect(properties).to include("feature_color" => "#004a83", "feature_icon_name" => "baby")
   end
 
+  it "takes the uploaded icon of the current category over an icon URL stored with the pin" do
+    still.update!(icon_image: fixture_file_upload("poi_category_icon.svg", "image/svg+xml"))
+    still_pin = create_pin(category: still)
+    wickel_pin = create_pin(category: wickel, properties: { "feature_icon_url" => "/blobs/replaced-icon" })
+
+    properties = properties_by_pin(MapData::PointOfInterestPhase.call(projekt_phase: phase))
+
+    expect(properties[still_pin.id]["feature_icon_url"]).to eq still.icon_image_path
+    expect(properties[wickel_pin.id]["feature_icon_url"]).to be_nil
+  end
+
   it "filters by the category of the pin, not by its stored icon" do
     still_pin = create_pin(category: still)
     wickel_pin = create_pin(category: wickel, properties: { "feature_icon_name" => "heart" })

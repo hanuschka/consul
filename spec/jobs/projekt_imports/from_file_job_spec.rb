@@ -80,7 +80,8 @@ describe ProjektImports::FromFileJob do
       response_language: "German",
       source_images: source_images,
       source_label: "beschluss.txt, anlage.txt",
-      recent_opening_template_ids: []
+      recent_opening_template_ids: [],
+      platform_guidelines: an_instance_of(ProjektImports::PlatformGuidelines)
     )
   end
 

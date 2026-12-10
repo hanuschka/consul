@@ -30,7 +30,7 @@
                   </td>
                   <% @formular_fields.each do |field| %>
                     <% next if field.kind.in?(["image", "document"]) %>
-                    <td class="kern-table__cell"><%= answer.answers[field.key] %></td>
+                    <td class="kern-table__cell"><%= answer.answer_text(field) %></td>
                   <% end %>
                   <td class="kern-table__cell"><%= answer.original_submitter_email %></td>
                 </tr>

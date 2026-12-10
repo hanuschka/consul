@@ -56,6 +56,22 @@ describe "Finishing an OAuth sign-up", type: :request do
       expect(user.registering_with_oauth).to be true
     end
 
+    it "asks for the missing username in the frame, under one main heading" do
+      user.update_columns(username: nil)
+
+      get finish_signup_path
+
+      page = Capybara.string(response.body)
+      title = I18n.t("omniauth.finish_signup.title")
+      expect(page).to have_title(/\A#{title} \|/)
+      expect(page).to have_css(".auth-page-template--body > h1:first-child", text: title)
+      expect(page).to have_css("label.auth-page-template--field-label[for='user_username']")
+      expect(page).to have_css("#user_username[autocomplete='username']:not([placeholder])")
+      expect(page.find("input[type='submit']")[:class].split).to match_array %w[button expanded]
+      expect(page).to have_css(".sign-in--links a[data-turbo-method='delete']",
+                               text: I18n.t("devise_views.users.registrations.new.cancel"))
+    end
+
     it "ignores a password" do
       patch do_finish_signup_path, params: { user: { username: "finished",
                                                      password: "Bb98765432!",

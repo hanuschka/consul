@@ -4,6 +4,8 @@ en:
       sincerely: Kind regards
       signature: "Your participation team"
       greeting_without_name: "Hello,"
+    config:
+      unsubscribe_notifications_link_short: Unsubscribe from the newsletter
     budget_investment_unfeasible:
       subject: "Unfortunately, your proposal does not meet the criteria."
       title: "Unfortunately, your proposal does not meet the criteria."

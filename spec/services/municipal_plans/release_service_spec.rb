@@ -101,6 +101,76 @@ describe MunicipalPlans::ReleaseService do
       expect(plan.map_location.latitude).to eq(50.9)
     end
 
+    describe "the picture" do
+      def picture(owner, file: "clippy.jpg", credits: nil)
+        image = owner.build_image(user: officer.user, credits: credits)
+        image.attachment.attach(io: file_fixture(file).open, filename: file)
+        image.save!(validate: false)
+        image
+      end
+
+      it "moves a new picture onto the released Vorhaben and advances the version" do
+        picture(copy, credits: "Foto: Stadt Jena").update!(ai_generated: true)
+        copy.reload.update!(submitted_at: Time.current)
+
+        MunicipalPlans::ReleaseService.call(copy)
+
+        expect(plan.reload.image.credits).to eq("Foto: Stadt Jena")
+        expect(plan.image).to be_ai_generated
+        expect(plan.image.attachment).to be_attached
+        expect(plan.version).to eq("1.1")
+        expect(plan.content_updated_at).to eq(Date.current)
+      end
+
+      it "swaps the picture of the released Vorhaben for the one of the copy" do
+        old = picture(plan)
+        plan.reload
+        picture(copy, file: "clippy.png")
+        copy.reload.update!(submitted_at: Time.current)
+
+        MunicipalPlans::ReleaseService.call(copy)
+
+        expect(plan.reload.image.attachment.filename.to_s).to eq("clippy.png")
+        expect(Image.where(id: old.id)).to be_empty
+        expect(plan.version).to eq("1.1")
+      end
+
+      it "takes the picture away when the copy dropped it" do
+        picture(plan)
+        plan.reload
+        copy.image.destroy!
+        copy.reload.update!(submitted_at: Time.current)
+
+        MunicipalPlans::ReleaseService.call(copy)
+
+        expect(plan.reload.image).to be_nil
+        expect(plan.version).to eq("1.1")
+      end
+
+      it "keeps an untouched picture, and its stored file when the copy goes" do
+        image = picture(plan)
+        plan.reload
+        blob_id = image.attachment.blob.id
+        copy.update!(short_description: "Neue Fassung", submitted_at: Time.current)
+
+        MunicipalPlans::ReleaseService.call(copy)
+
+        expect(plan.reload.image.id).to eq(image.id)
+        expect(ActiveStorage::Blob.where(id: blob_id)).to exist
+        expect(Image.where(imageable_type: "MunicipalPlan").count).to eq(1)
+      end
+
+      it "leaves the version alone when the picture is all the copy carries and it is the same" do
+        picture(plan)
+        plan.reload
+        copy.update!(submitted_at: Time.current)
+
+        MunicipalPlans::ReleaseService.call(copy)
+
+        expect(plan.reload.version).to eq("1.0")
+      end
+    end
+
     it "keeps an archived Vorhaben archived" do
       plan.update!(status: "archived")
       copy.update!(short_description: "Neue Fassung", submitted_at: Time.current)

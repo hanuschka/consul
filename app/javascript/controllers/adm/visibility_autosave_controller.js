@@ -8,7 +8,8 @@ import { Controller } from "@hotwired/stimulus"
 // while saving and a checkmark (or error mark) when the request settles.
 //
 // Wired in:
-//   app/views/adm/projekts/projekts/evaluation_visibility.html.erb
+//   app/views/adm/projekts/projekts/_evaluation_visibility_form.html.erb
+//   (rendered by evaluation_visibility.html.erb and press/_publish.html.erb)
 export default class extends Controller {
   static values = {
     delay: { type: Number, default: 350 },

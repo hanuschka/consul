@@ -2,6 +2,15 @@
 
 Notable changes to the Consul Projekt API, most recent first.
 
+## 2026-12-04
+
+### Content block `polls_help` removed
+
+The lists no longer show a help block below them, so the configuration API
+no longer offers `polls_help`: `GET /api/configuration/content_blocks`
+leaves it out and reading or writing it answers `404` like any unknown key.
+The stored texts of the help blocks are deleted by a migration.
+
 ## 2026-11-19
 
 ### Every content field readable and writable

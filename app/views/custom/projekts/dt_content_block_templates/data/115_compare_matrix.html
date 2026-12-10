@@ -4,61 +4,64 @@
 <!-- Umbruch: Tabelle nutzt die volle Breite; lange Spaltenköpfe trennen am Handy, bei mehr Spalten lässt sich die Tabelle seitlich wischen. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Tabellenzellen und Legende = 1rem, Symbole sind nur Schmuck -->
 
-<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 36px -16px rgba(16,24,40,0.18);">
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
 
-  <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 16px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--brand-color, #1779ba); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-balance-scale" aria-hidden="true" style="font-size: 18px;"></i></span>
+  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
+    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-balance-scale" aria-hidden="true" style="font-size: 16px;"></i></span>
     <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Beteiligungsformate im Vergleich</h3>
   </div>
 
-  <div class="table-wrapper" style="border: 1px solid #e8edf3; border-radius: 12px; overflow-x: auto; margin: 0 0 16px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
+
+  <div class="table-wrapper" style="border: 1px solid #dde1e6; border-radius: 10px; overflow-x: auto; margin: 0 0 16px;">
     <table style="width: 100%; border-collapse: collapse; margin: 0; background: #ffffff;">
       <thead>
-        <tr style="background: #1a2e44;">
-          <th style="text-align: left; padding: 12px 14px; color: #ffffff; background: #1a2e44; background: linear-gradient(135deg, #1a2e44 0%, var(--brand-color, #1779ba) 180%); font-size: 1rem; line-height: 1.6; font-weight: 700;">Merkmal</th>
-          <th style="text-align: center; padding: 12px 8px; color: #ffffff; background: #1a2e44; background: linear-gradient(135deg, #1a2e44 0%, var(--brand-color, #1779ba) 180%); font-size: 1rem; line-height: 1.6; font-weight: 700; hyphens: auto; overflow-wrap: break-word;">Online-Betei&shy;ligung</th>
-          <th style="text-align: center; padding: 12px 8px; color: #ffffff; background: #1a2e44; background: linear-gradient(135deg, #1a2e44 0%, var(--brand-color, #1779ba) 180%); font-size: 1rem; line-height: 1.6; font-weight: 700; hyphens: auto; overflow-wrap: break-word;">Präsenz-Veran&shy;staltung</th>
+        <tr style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: oklch(from var(--brand-color, #1779ba) min(l, 0.4) min(c, 0.14) h);">
+          <th style="text-align: left; padding: 12px 14px; color: #ffffff; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(135deg, oklch(from var(--brand-color, #1779ba) min(l, 0.34) min(c, 0.12) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.44) min(c, 0.15) h) 100%); font-size: 1rem; line-height: 1.6; font-weight: 700;">Merkmal</th>
+          <th style="text-align: center; padding: 12px 8px; color: #ffffff; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(135deg, oklch(from var(--brand-color, #1779ba) min(l, 0.34) min(c, 0.12) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.44) min(c, 0.15) h) 100%); font-size: 1rem; line-height: 1.6; font-weight: 700; hyphens: auto; overflow-wrap: break-word;">Online-Betei&shy;ligung</th>
+          <th style="text-align: center; padding: 12px 8px; color: #ffffff; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(135deg, oklch(from var(--brand-color, #1779ba) min(l, 0.34) min(c, 0.12) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.44) min(c, 0.15) h) 100%); font-size: 1rem; line-height: 1.6; font-weight: 700; hyphens: auto; overflow-wrap: break-word;">Präsenz-Veran&shy;staltung</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Rund um die Uhr verfügbar</th>
-          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #047857;"></i><span class="show-for-sr">verfügbar</span></td>
-          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-times-circle" aria-hidden="true" style="font-size: 20px; color: #b91c1c;"></i><span class="show-for-sr">nicht verfügbar</span></td>
+          <th style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Rund um die Uhr verfügbar</th>
+          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #1e7b34;"></i><span class="show-for-sr">verfügbar</span></td>
+          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-times-circle" aria-hidden="true" style="font-size: 20px; color: #b3261e;"></i><span class="show-for-sr">nicht verfügbar</span></td>
         </tr>
         <tr>
-          <th style="background: #f5f7fa; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Persönlicher Austausch</th>
-          <td style="background: #f5f7fa; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-times-circle" aria-hidden="true" style="font-size: 20px; color: #b91c1c;"></i><span class="show-for-sr">nicht verfügbar</span></td>
-          <td style="background: #f5f7fa; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #047857;"></i><span class="show-for-sr">verfügbar</span></td>
+          <th style="background: #f5f6f8; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Persönlicher Austausch</th>
+          <td style="background: #f5f6f8; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-times-circle" aria-hidden="true" style="font-size: 20px; color: #b3261e;"></i><span class="show-for-sr">nicht verfügbar</span></td>
+          <td style="background: #f5f6f8; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #1e7b34;"></i><span class="show-for-sr">verfügbar</span></td>
         </tr>
         <tr>
-          <th style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Barrierefreier Zugang</th>
-          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #047857;"></i><span class="show-for-sr">verfügbar</span></td>
-          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-minus-circle" aria-hidden="true" style="font-size: 20px; color: #1a2e44;"></i><span class="show-for-sr">eingeschränkt möglich</span></td>
+          <th style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Barrierefreier Zugang</th>
+          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #1e7b34;"></i><span class="show-for-sr">verfügbar</span></td>
+          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-minus-circle" aria-hidden="true" style="font-size: 20px; color: #1b1f24;"></i><span class="show-for-sr">eingeschränkt möglich</span></td>
         </tr>
         <tr>
-          <th style="background: #f5f7fa; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Große Reichweite</th>
-          <td style="background: #f5f7fa; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #047857;"></i><span class="show-for-sr">verfügbar</span></td>
-          <td style="background: #f5f7fa; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-times-circle" aria-hidden="true" style="font-size: 20px; color: #b91c1c;"></i><span class="show-for-sr">nicht verfügbar</span></td>
+          <th style="background: #f5f6f8; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Große Reichweite</th>
+          <td style="background: #f5f6f8; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #1e7b34;"></i><span class="show-for-sr">verfügbar</span></td>
+          <td style="background: #f5f6f8; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-times-circle" aria-hidden="true" style="font-size: 20px; color: #b3261e;"></i><span class="show-for-sr">nicht verfügbar</span></td>
         </tr>
         <tr>
-          <th style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Moderation möglich</th>
-          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-minus-circle" aria-hidden="true" style="font-size: 20px; color: #1a2e44;"></i><span class="show-for-sr">eingeschränkt möglich</span></td>
-          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #047857;"></i><span class="show-for-sr">verfügbar</span></td>
+          <th style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Moderation möglich</th>
+          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-minus-circle" aria-hidden="true" style="font-size: 20px; color: #1b1f24;"></i><span class="show-for-sr">eingeschränkt möglich</span></td>
+          <td style="background: #ffffff; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #1e7b34;"></i><span class="show-for-sr">verfügbar</span></td>
         </tr>
         <tr>
-          <th style="background: #f5f7fa; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Anonyme Teilnahme</th>
-          <td style="background: #f5f7fa; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #047857;"></i><span class="show-for-sr">verfügbar</span></td>
-          <td style="background: #f5f7fa; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e8edf3; font-size: 1rem; line-height: 1.6;"><i class="fas fa-times-circle" aria-hidden="true" style="font-size: 20px; color: #b91c1c;"></i><span class="show-for-sr">nicht verfügbar</span></td>
+          <th style="background: #f5f6f8; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Anonyme Teilnahme</th>
+          <td style="background: #f5f6f8; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #1e7b34;"></i><span class="show-for-sr">verfügbar</span></td>
+          <td style="background: #f5f6f8; text-align: center; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-times-circle" aria-hidden="true" style="font-size: 20px; color: #b3261e;"></i><span class="show-for-sr">nicht verfügbar</span></td>
         </tr>
       </tbody>
     </table>
   </div>
 
   <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px;">
-    <li style="display: flex; align-items: center; gap: 8px; margin: 0;"><i class="fas fa-check-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #047857;"></i><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">verfügbar</span></li>
-    <li style="display: flex; align-items: center; gap: 8px; margin: 0;"><i class="fas fa-times-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #b91c1c;"></i><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">nicht verfügbar</span></li>
-    <li style="display: flex; align-items: center; gap: 8px; margin: 0;"><i class="fas fa-minus-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1a2e44;"></i><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">eingeschränkt möglich</span></li>
+    <li style="display: flex; align-items: center; gap: 8px; margin: 0;"><i class="fas fa-check-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1e7b34;"></i><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">verfügbar</span></li>
+    <li style="display: flex; align-items: center; gap: 8px; margin: 0;"><i class="fas fa-times-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #b3261e;"></i><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">nicht verfügbar</span></li>
+    <li style="display: flex; align-items: center; gap: 8px; margin: 0;"><i class="fas fa-minus-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1b1f24;"></i><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">eingeschränkt möglich</span></li>
   </ul>
 
+  </div>
 </div>

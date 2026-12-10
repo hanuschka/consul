@@ -1,0 +1,27 @@
+<%= render Shared::GateWindowComponent.new(id: DIALOG_ID, kind: kind, icon: icon, title: title, text: text) do %>
+  <% case kind %>
+  <% when :sign_in %>
+    <div class="dt-poll-gate--actions">
+      <%= link_to t("custom.polls.detail.access.sign_in"), new_user_session_path, class: "button", autofocus: true %>
+      <%= link_to t("custom.polls.detail.access.sign_up"), new_user_registration_path, class: "button hollow" %>
+    </div>
+    <% if other_ways.any? %>
+      <p class="dt-poll-gate--other"><%= safe_join(other_ways, " · ") %></p>
+    <% end %>
+
+  <% when :data %>
+    <%= render Users::MissingDataFormComponent.new(fields: fields, return_to: return_path, id_prefix: DIALOG_ID) %>
+
+  <% when :verify %>
+    <div class="dt-poll-gate--actions">
+      <%= link_to verify_label, verification_path, class: "button", autofocus: true %>
+      <button type="button" class="button hollow js-poll-gate-close"><%= t("#{KEYS}.close") %></button>
+    </div>
+    <p class="dt-poll-gate--note"><%= t("#{KEYS}.back_note") %></p>
+
+  <% else %>
+    <div class="dt-poll-gate--actions">
+      <button type="button" class="button hollow js-poll-gate-close" autofocus><%= t("#{KEYS}.close") %></button>
+    </div>
+  <% end %>
+<% end %>

@@ -9,7 +9,8 @@
     cancel: ".js-account-username-cancel",
     save: ".js-account-username-save",
     name: ".js-account-username-name",
-    error: ".js-account-username-error"
+    error: ".js-account-username-error",
+    saved: ".js-account-username-saved"
   };
 
   const EDITING_CLASS = "-editing";
@@ -56,7 +57,7 @@
       const url = form.getAttribute("data-update-url");
 
       if (username.length === 0) {
-        this.showError(root, "Bitte gib einen Benutzernamen ein.");
+        this.showError(root, form.dataset.blankText);
 
         return;
       }
@@ -77,11 +78,16 @@
 
       this.clearError(root);
       root.classList.remove(EDITING_CLASS);
+      root.querySelector(SELECTORS.editButton).focus();
+
+      // The name is saved: say so (and to a screen reader, through the toast).
+      const saved = root.querySelector(SELECTORS.saved);
+      if (saved) App.FlashMessages.showFromTemplate(saved);
     },
 
     handleError(root, xhr) {
       const response = xhr.responseJSON;
-      let message = "Der Benutzername konnte nicht gespeichert werden.";
+      let message = root.querySelector(SELECTORS.form).dataset.failedText;
 
       if (response && response.errors && response.errors.length > 0) {
         message = response.errors.join(" ");
@@ -94,6 +100,7 @@
       this.syncInputWithName(root);
       this.clearError(root);
       root.classList.remove(EDITING_CLASS);
+      root.querySelector(SELECTORS.editButton).focus();
     },
 
     syncInputWithName(root) {

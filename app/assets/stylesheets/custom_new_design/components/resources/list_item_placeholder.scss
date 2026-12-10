@@ -1,0 +1,73 @@
+// The placeholder of a card without a picture wears a pattern of its module, so
+// a list of mixed entries tells them apart at a glance: dots for proposals (the
+// default, mixins/placeholder.scss), plus signs for ideas, checks for polls,
+// hatching for deficiency reports, rings for budget investments, triangles for
+// offers, chevrons for municipal plans, diamonds for projects, waves for events.
+// One style throughout: the brand colour as a fine
+// line pattern that fades to the lower left. Only the tile, its size and its
+// weight change here, colour, fade and surface come from the default.
+// The band in the head of a detail sheet without any picture wears the same tile
+// (.dt-detail-sheet.-<module>, resource_page/detail.scss), and so does the low band of a
+// map popup without a picture (.map-popup-card--content.-<module>, custom/map_popup_card.scss).
+
+@mixin dt-placeholder-pattern($sign, $opacity) {
+  $cell: map-get($dt-placeholder-signs, $sign);
+
+  .resource-image:has(.resource-image--missing-image-placeholder)::before,
+  .dt-detail-hero.-band::before,
+  .map-popup-card--media.-placeholder::before {
+    @include dt-placeholder-mask(dt-placeholder-tile($sign), nth($cell, 1) * 1px, nth($cell, 2) * 1px, $opacity);
+  }
+}
+
+// Ideas: plus signs
+body.custom-new-design li.resource-item.idea-list-item,
+body.custom-new-design main .dt-detail-sheet.-idea,
+.map-popup-card--content.-idea {
+  @include dt-placeholder-pattern(plus, 0.3);
+}
+
+// Polls: checks
+body.custom-new-design li.resource-item.poll-list-item,
+body.custom-new-design main .dt-detail-sheet.-poll {
+  @include dt-placeholder-pattern(check, 0.3);
+}
+
+// Deficiency reports: hatching
+body.custom-new-design li.resource-item.deficiency_report-list-item,
+body.custom-new-design main .dt-detail-sheet.-deficiency_report,
+.map-popup-card--content.-deficiency-report {
+  @include dt-placeholder-pattern(hatch, 0.24);
+}
+
+// Budget investments: rings
+body.custom-new-design li.resource-item[class*="investment-list-item"],
+body.custom-new-design main .dt-detail-sheet.-budget_investment,
+.map-popup-card--content.-investment {
+  @include dt-placeholder-pattern(ring, 0.3);
+}
+
+// Offers: triangles
+body.custom-new-design li.resource-item.offer-list-item,
+body.custom-new-design main .dt-detail-sheet.-offer,
+.map-popup-card--content.-offer {
+  @include dt-placeholder-pattern(triangle, 0.3);
+}
+
+// Municipal plans: chevrons
+body.custom-new-design li.resource-item.municipal_plan-list-item,
+body.custom-new-design main .dt-detail-sheet.-municipal_plan,
+.map-popup-card--content.-municipal-plan {
+  @include dt-placeholder-pattern(chevron, 0.3);
+}
+
+// Projects: diamonds
+body.custom-new-design li.resource-item.projekt-list-item,
+.map-popup-card--content.-projekt {
+  @include dt-placeholder-pattern(diamond, 0.3);
+}
+
+// Events: waves
+body.custom-new-design li.resource-item.projekt_event-list-item {
+  @include dt-placeholder-pattern(wave, 0.28);
+}

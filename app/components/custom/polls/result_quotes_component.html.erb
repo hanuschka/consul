@@ -1,0 +1,18 @@
+<div class="dt-result-quotes js-result-quotes">
+  <ul class="dt-result-quotes--list">
+    <% entries.each_with_index do |entry, index| %>
+      <li class="dt-result-quote" <%= "hidden" if index >= SHOWN %>>
+        <% if meta(entry).present? %>
+          <small><%= meta(entry) %></small>
+        <% end %>
+        <span><%= entry["text"].to_s.strip %></span>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if entries.size > SHOWN %>
+    <button type="button" class="dt-result-quotes--more js-result-quotes-more" aria-expanded="false"
+            data-more="<%= more_label %>"
+            data-less="<%= t("custom.polls.detail.figures.less") %>"><%= more_label %></button>
+  <% end %>
+</div>

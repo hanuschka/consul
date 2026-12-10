@@ -1,0 +1,14 @@
+<li class="dt-topic-row <%= "-hidden" if topic.hidden? %>">
+  <%= link_to url, class: "dt-topic-row--link" do %>
+    <span class="dt-topic-row--text">
+      <span class="dt-topic-row--title"><%= topic.title %></span>
+      <span class="dt-topic-row--meta"><%= meta %></span>
+    </span>
+    <span class="dt-topic-row--count">
+      <i class="far fa-comment" aria-hidden="true"></i>
+      <span aria-hidden="true"><%= number_with_delimiter(comments_count) %></span>
+      <span class="dt-sr"><%= comments_text %></span>
+    </span>
+    <i class="fas fa-chevron-right dt-topic-row--go" aria-hidden="true"></i>
+  <% end %>
+</li>

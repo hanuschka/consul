@@ -3,8 +3,41 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     "ProjektPhase::ProposalPhase" => :collect_proposal_stats,
     "ProjektPhase::BudgetPhase" => :collect_budget_stats,
     "ProjektPhase::VotingPhase" => :collect_voting_stats,
-    "ProjektPhase::CommentPhase" => :collect_comment_stats
+    "ProjektPhase::CommentPhase" => :collect_comment_stats,
+    "ProjektPhase::MitmachboxPhase" => :collect_mitmachbox_stats
   }.freeze
+
+  # The one figure each phase type shows as its headline number: the key in the
+  # stored phase stats and the label's locale key. Read by the evaluation view
+  # (Adm::Projekts::EvaluationHelper#evaluation_phase_kpi_config) and by the
+  # press content (Press::Content).
+  PHASE_KPI_CONFIG = {
+    "ProjektPhase::ProposalPhase" => {
+      kpi_key: "proposals_count",
+      kpi_label_key: "adm.projekts.projekts.evaluation.proposals",
+      subtitle_key: "adm.projekts.projekts.evaluation.proposal_phase"
+    },
+    "ProjektPhase::VotingPhase" => {
+      kpi_key: "participants_count",
+      kpi_label_key: "adm.projekts.projekts.evaluation.participants",
+      subtitle_key: "adm.projekts.projekts.evaluation.voting_phase"
+    },
+    "ProjektPhase::BudgetPhase" => {
+      kpi_key: "investments_count",
+      kpi_label_key: "adm.projekts.projekts.evaluation.investments",
+      subtitle_key: "adm.projekts.projekts.evaluation.budget_phase"
+    },
+    "ProjektPhase::CommentPhase" => {
+      kpi_key: "comments_count",
+      kpi_label_key: "adm.projekts.projekts.evaluation.comments",
+      subtitle_key: "adm.projekts.projekts.evaluation.comment_phase"
+    },
+    "ProjektPhase::MitmachboxPhase" => {
+      kpi_key: "responses_total",
+      kpi_label_key: "adm.projekts.projekts.evaluation.mitmachbox_responses",
+      subtitle_key: "adm.projekts.projekts.evaluation.mitmachbox_phase"
+    }
+  }.each_value(&:freeze).freeze
 
   BUDGET_SEGMENTS = [
     { key: "accepting",
@@ -31,6 +64,23 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     @projekt = projekt
   end
 
+  # The totals of already collected phase entries, e.g. of a filtered list.
+  # The plural forms of the PHASE_KPI_CONFIG labels, by the label key's last part.
+  KPI_COUNT_SCOPE = "adm.projekts.projekts.evaluation.kpi_counts".freeze
+
+  # The label of a phase type's headline figure for a count, in the singular for a 1.
+  def self.kpi_label(phase_type, count)
+    key = PHASE_KPI_CONFIG.fetch(phase_type)[:kpi_label_key]
+    I18n.t("#{KPI_COUNT_SCOPE}.#{key.split('.').last}", count: count.to_i, default: I18n.t(key))
+  end
+
+  def self.totals_for(phases_data)
+    new(nil).aggregate_totals(phases_data)
+  end
+
+  # The project level reads Mitmachbox phases from their stored row (written
+  # by the phase generation just before), so a platform outage cannot fail the
+  # whole project evaluation. call_for_phase reads the platform live.
   def call
     phases_data = collect_all_phases
     totals = aggregate_totals(phases_data)
@@ -45,6 +95,29 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     collect_phase_data(phase)
   end
 
+  def aggregate_totals(phases_data)
+    total_participants = 0
+    total_contributions = 0
+    total_supports = 0
+
+    phases_data.each do |phase|
+      stats = phase[:stats] || {}
+      total_participants += stats[:unique_participants].to_i + stats[:responses_total].to_i
+      total_contributions += stats[:proposals_count].to_i +
+                             stats[:investments_count].to_i +
+                             stats[:comments_count].to_i +
+                             stats[:open_text_count].to_i
+      total_supports += stats[:supports_count].to_i
+    end
+
+    {
+      total_participants: total_participants,
+      total_contributions: total_contributions,
+      total_supports: total_supports,
+      phases_count: phases_data.size
+    }
+  end
+
   private
 
   def collect_all_phases
@@ -52,11 +125,11 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
       .projekt_phases
       .active
       .includes(:projekt)
-      .map { |phase| collect_phase_data(phase) }
+      .map { |phase| collect_phase_data(phase, stored_mitmachbox: true) }
       .compact
   end
 
-  def collect_phase_data(phase)
+  def collect_phase_data(phase, stored_mitmachbox: false)
     collector_method = PHASE_COLLECTORS[phase.type]
     return nil if collector_method.blank?
 
@@ -69,7 +142,13 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
       user_status: phase.user_status
     }
 
-    stats = send(collector_method, phase)
+    stats =
+      if stored_mitmachbox && phase.is_a?(ProjektPhase::MitmachboxPhase)
+        stored_mitmachbox_stats(phase)
+      else
+        send(collector_method, phase)
+      end
+
     base_data.merge(stats: stats)
   end
 
@@ -392,27 +471,14 @@ class ProjektEvaluations::AggregateStatistics < ApplicationService
     }
   end
 
-  def aggregate_totals(phases_data)
-    total_participants = 0
-    total_contributions = 0
-    total_supports = 0
+  def collect_mitmachbox_stats(phase)
+    Mitmachbox::EvaluationStats.call(phase)
+  end
 
-    phases_data.each do |phase|
-      stats = phase[:stats] || {}
-      total_participants += stats[:unique_participants].to_i
-      total_contributions += stats[:proposals_count].to_i +
-                             stats[:investments_count].to_i +
-                             stats[:comments_count].to_i +
-                             stats[:open_text_count].to_i
-      total_supports += stats[:supports_count].to_i
-    end
+  def stored_mitmachbox_stats(phase)
+    stored = phase.projekt_phase_evaluation&.data&.dig("stats")
 
-    {
-      total_participants: total_participants,
-      total_contributions: total_contributions,
-      total_supports: total_supports,
-      phases_count: phases_data.size
-    }
+    stored.is_a?(Hash) ? stored.deep_symbolize_keys : { linked: false, responses_total: 0 }
   end
 
   def assign_ranks(items)

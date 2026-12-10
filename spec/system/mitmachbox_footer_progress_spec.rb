@@ -40,7 +40,8 @@ describe "Progress of a Mitmachbox survey in the projekt footer", type: :system 
     allow(Mitmachbox::PublicSurveyService).to receive(:call)
       .and_return("state" => "open", "survey_id" => 7, "version_id" => 42, "questions" => questions)
     login_as(create(:user))
-    visit page_path(projekt.page.slug, projekt_phase_id: projekt_phase.id)
+    # The progress label of the form view; on a wide screen the survey would start on the drawn box.
+    visit page_path(projekt.page.slug, projekt_phase_id: projekt_phase.id, mitmachbox_view: "formular")
   end
 
   context "when every path has the same length" do

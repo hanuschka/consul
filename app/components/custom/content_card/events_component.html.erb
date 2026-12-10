@@ -1,11 +1,9 @@
-<div class="resources-list">
-  <h2 class="resources-list--title">
-    <%= @content_card.title || t("custom.content_cards.events.title") %>
-  </h2>
-
-  <div class="resources-list--actions">
-    <div class="items-list-line-divider"></div>
-  </div>
-
-  <%= render Projekts::ProjektEvents::List.new(projekt_events: events, show_projekt_link: true) %>
-</div>
+<%= render ContentCard::SectionComponent.new(
+  title: @content_card.title.presence || t("custom.content_cards.events.title"),
+  more_url: more_url,
+  kind: :events,
+  row: false
+) do %>
+  <%# The short form of an event, the same as below a day of the calendar. %>
+  <%= render Projekts::ProjektEvents::ShortListComponent.new(projekt_events: events) %>
+<% end %>

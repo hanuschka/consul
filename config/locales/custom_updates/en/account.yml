@@ -1,6 +1,23 @@
 en:
   custom:
     account:
+      missing_data:
+        saved: Your details have been saved.
+        window:
+          title: Add your details
+          text: These details are still missing in your account. You can also fill in only some of them.
+          address: "You choose your address in the form:"
+          address_link: Add address
+        fields:
+          first_name: First name
+          last_name: Last name
+          street_name: Street
+          street_number: House number
+          city_name: Town
+        errors:
+          blank: Please fill in the fields.
+          plz: Please enter a postcode of five digits.
+          date: Please enter a valid date of birth, for example 27.03.1985.
       show:
         username_label: Username
         data_complete: User data complete
@@ -12,11 +29,73 @@ en:
         verification_title_html: Personal data |<br>Account verification
         verification_description_html: Some participation projects require user verification. By clicking on the button you can start the user verification.
         verification_with_bund_id_description: Some participation projects require user verification. You can start the user verification by clicking on the button. You must verify yourself with the BundID using a high level of verification, such as an ID card or Elster. Other login methods such as a user name and password are not sufficient.
-        personal_settings: Personal settings
-        notifications: Notifications
+        personal_settings: Visibility
+        notifications: E-mail notifications
         projekt_subscriptions: Subscribed projects
-        save_settings: Update
+        save_settings: Save
+        verification_title: Account verification
+        verification_note: Some projects ask for further details or a verified account.
+        verification_state:
+          verified: Verified
+          not_verified: Not verified yet
+          since: since %{date}
+        state:
+          missing: "Missing: %{fields}"
+          missing_count: "%{count} details are missing"
+          add: Add
+          address: Address
+          verify: Verify
         not_verified_account: Account is not verified
+        views:
+          label: Sections of the account
+          overview: Overview
+          settings: Settings
+        head:
+          change_background: Change cover picture
+          change_avatar: Change profile picture
+          remove_avatar: Remove profile picture
+          change_username: Change name
+          uploading: The picture is being uploaded.
+        feedback:
+          saved: Saved
+          failed: Not saved. Please try again.
+          background_saved: The cover picture has been updated.
+          avatar_saved: The profile picture has been updated.
+          avatar_removed: The profile picture has been removed.
+          image_failed: The picture could not be saved.
+          username_saved: The name has been changed.
+          username_blank: Please enter a username.
+          username_failed: The username could not be saved.
+      notifications:
+        mark_read: Mark as read
+        mark_read_label: "Mark as read: %{title}"
+        mark_unread: Mark as unread
+        mark_unread_label: "Mark as unread: %{title}"
+        marked_read: Marked as read.
+        marked_unread: Marked as unread.
+        failed: That did not work. Please try again.
+        all_read: All notifications are marked as read.
+        empty_read: You have no read notifications yet.
+        unread_sr: unread
+        unread_sr_long: unread notifications
+        kind:
+          new_report: "New %{model}"
+          comment_reply: Reply to a comment
+          proposal_notification: News on a proposal
+        time:
+          now: just now
+          minutes:
+            one: one minute ago
+            other: "%{count} minutes ago"
+          hours:
+            one: one hour ago
+            other: "%{count} hours ago"
+          yesterday: yesterday, %{time}
+          day: "%-d %B"
+          day_with_year: "%-d %B %Y"
+      menu:
+        notifications: Notifications
+        settings: Settings
       subscriptions:
         projekts:
           title: Subscribed projects
@@ -24,6 +103,8 @@ en:
           newsletter_note: The general newsletter setting does not cover subscribed projects.
           switch_label: "Receive messages about “%{title}”"
           empty: You have not subscribed to any project yet. Subscribe with the switch on a project page.
+          empty_short: You have not subscribed to any project yet.
+          discover: Discover projects
           cancel_projekts_subscriptions_button: Unsubscribe from all projects
       edit_details:
         title: Update personal information

@@ -12,23 +12,32 @@
 <% end %>
 
 <main class="projekts-page projekts-overview-page">
-  <div class="main-column projekts-overview-page--heading">
-    <div class="padding-on-mobile">
-      <h1>
-        <% if @landing_page.present? %>
-          <%= t("custom.projekts.index.title") %> <%= @landing_page.title %>
-        <% else %>
-          <%= t("custom.projekts.index.title") %>
-        <% end %>
-      </h1>
-      <%= render_custom_block "projekts_overview_page", default_content: t("custom.projekts.index.welcome_default_text_html") %>
-    </div>
-  </div>
-
-  <%= render Shared::MapComponent.new(
-    features: @map_coordinates,
-    process: 'projekts'
+  <%= render Resources::List::PageHeadComponent.new(
+    title: [t("custom.projekts.index.title"), @landing_page&.title].compact_blank.join(" "),
+    intro_block: "projekts_overview_page",
+    intro_default: t("custom.projekts.index.welcome_default_text_html")
   ) %>
+
+  <% map_switch = Resources::List::MapPanelComponent.switch_for(:projekts) %>
+
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.projekts",
+    filters: @active_projekts_filters,
+    current_filter: @current_projekts_filter,
+    text_search_enabled: true,
+    search_placeholder: :projekts,
+    map: map_switch,
+    count: @projekts.total_count,
+    kind: :projekts,
+    views: Resources::List::Views::ALL
+  ) %>
+
+  <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
+    <%= render Shared::MapComponent.new(
+      features: @map_coordinates,
+      process: 'projekts'
+    ) %>
+  <% end %>
 
   <div class="flex-layout padding-on-mobile flex-layout-reverse-on-mobile">
     <div class="main-column">
@@ -37,21 +46,22 @@
         role="region"
         aria-label="<%= t('custom.accessibility.regions.projekts_list') %>"
       >
+        <%# The tabs of the toolbar are a selection too: every tab but "all" counts as filtered. %>
+        <% projekts_filtered = @current_projekts_filter != "index_order_all" ||
+             request.query_parameters.except("filter", *Resources::List::EmptyComponent::NEUTRAL_PARAMS).values.any?(&:present?) %>
         <%= render Resources::List::BaseComponent.new(
-          empty_text: t("custom.projekts.empty_list_text")
+          empty: { kind: :projekts, filtered: projekts_filtered },
+          views: Resources::List::Views::ALL
         ) do |c| %>
-          <% c.with_toolbar(
-            i18n_namespace: "custom.projekts",
-            filters: @active_projekts_filters,
-            current_filter: @current_projekts_filter,
-            text_search_enabled: true
-          ) %>
-
-          <div class="margin-bottom">
+          <div class="projekts-overview-page--filter-block">
             <%= render_custom_block("projekts_index_filter_#{@current_projekts_filter}") %>
           </div>
 
           <% if @projekts.present? %>
+            <% c.with_table do %>
+              <%= render Projekts::TableComponent.new(resources: @projekts) %>
+            <% end %>
+
             <% c.with_items do %>
               <% @projekts.each do |projekt| %>
                 <%= render Projekts::ListItemComponent.new(projekt: projekt, title_heading_level: 2) %>
@@ -73,25 +83,25 @@
     </div>
 
     <aside class="sidebar" aria-label="<%= t('custom.accessibility.complementary.projekts') %>">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
-        <%= render_custom_block "projekt_overview_page_sidebar", default_content: t("custom.projekts.index.information_default_text") %>
+      <%= render Sidebar::InformationCardComponent.new(block: "projekt_overview_page_sidebar") %>
 
-        <div class="resources--info-count margin-bottom-half">
-          <span>
-            <%= t("custom.projekts.index.count") %>
-          </span>
-          <span>
-            <%= @all_projekts.count %>
-          </span>
-        </div>
+      <%= render Sidebar::FilterBoxComponent.new do |box| %>
+        <%= render "shared/sidebar_filter/box/geozone_affiliation", box: box %>
+        <% if @categories.present? && extended_feature?("modulewide.enable_categories") %>
+          <%= render "shared/sidebar_filter/box/chips", box: box,
+                identifier: "tags", join: ",", id_prefix: "projekt_category",
+                title: t("shared.tags_cloud.categories"),
+                options: @categories.map { |category| [category.name, category.name] } %>
+        <% end %>
+        <% if @phases.any? %>
+          <%= render "shared/sidebar_filter/box/radio", box: box,
+                identifier: "phase_type", all_value: "all_phases",
+                title: t("custom.projekts.sidebar_filter.phases.title"),
+                options: @phases.map { |phase| [phase.model_name.human, phase.type] } %>
+        <% end %>
       <% end %>
 
-      <%# <%= render Mobile::FiltersComponent.new do %>
-        <%= render Sidebar::Filters::GeozoneAffiliationsCardComponent.new(districts: @districts, resource_name: @resource_name, selected_affiliated_districts: @affiliated_districts) %>
-        <%= render Sidebar::CategoriesCardComponent.new(categories: @categories) %>
-        <%= render Sidebar::SdgsCardComponent.new(sdgs: @sdgs, sdg_targets: @sdg_targets) %>
-        <%= render Sidebar::Filters::PhasesCardComponent.new(phases: @phases, selected_phase_type: @selected_phase_type) if @phases.any? %>
-      <%# <% end %>
+      <%= render Sidebar::SdgsCardComponent.new(sdgs: @sdgs, sdg_targets: @sdg_targets) %>
     </aside>
   </div>
 

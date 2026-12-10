@@ -1,0 +1,11 @@
+<%# Groups a municipality asks for at sign-up (several answers possible). The name of the group is the legend of its boxes. %>
+<% IndividualGroup.soft.visible.each do |individual_group| %>
+  <fieldset class="options-group auth-page-template--options">
+    <legend><%= individual_group.name %></legend>
+    <%= f.collection_check_boxes :individual_group_value_ids, individual_group.individual_group_values, :id, :name do |b| %>
+      <div>
+        <%= b.label(class: "checkbox-label checkbox-label--inline") { b.check_box + b.text } %>
+      </div>
+    <% end %>
+  </fieldset>
+<% end %>

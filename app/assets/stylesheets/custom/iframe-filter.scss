@@ -4,6 +4,63 @@
   width: 100%;
 }
 
+// The field before consent (App.IframeFilter.buildExplainer; Tobias, 06.12.2026,
+// galerie/iframe): a calm surface like the one of a video, as high as its words and not as
+// the frame. The empty frame waits hidden beneath it, neither read out nor reached by the
+// keyboard, and takes its place once the content is loaded.
+.iframe-wrapper:has(> .iframe-consent:not([style*="none"])) > iframe {
+  display: none;
+}
+
+.iframe-explainer.iframe-consent {
+  position: relative;
+  inset: auto;
+  justify-content: center;
+  gap: 10px;
+  min-height: 240px;
+  padding: 28px 24px;
+  overflow: visible;
+  color: #1b1f24;
+  background: #f5f6f8;
+  border: 1px solid #dde1e6;
+  border-radius: 12px;
+
+  .iframe-consent-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .iframe-explainer-text {
+    max-width: 52ch;
+    margin: 0;
+    font-size: 15px;
+    color: #3a424c;
+    overflow-wrap: anywhere;
+
+    a {
+      font-weight: 600;
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .iframe-consent-button {
+    width: auto;
+    min-height: 44px;
+    margin: 4px 0 0;
+  }
+
+  @media (forced-colors: active) {
+    .iframe-consent-button {
+      border: 1px solid ButtonText;
+    }
+  }
+}
+
 // The auto margins on the text and the button centre them vertically, and
 // fall back to 0 when the embed is shorter than the overlay content, so
 // it scrolls from the top instead of clipping the text.

@@ -1,0 +1,834 @@
+// Textbeteiligung on a project page (galerie/textbeteiligung, Tobias 06.12.2026): one bar
+// above the text, the text in a white card like the legal pages, at its right a column that
+// runs along (contents and hint, after a click on a passage its comments). Below 1024 pixels
+// the column stands above the card and the comments of a passage open in a window from below
+// (App.DtLegislationText).
+
+$dt-text-two-columns: 1024px;
+$dt-text-column-top: 104px; // below the sticky head of the page
+$dt-text-mark: #fff1a8;
+$dt-text-mark-strong: #ffd84d;
+$dt-text-mark-edge: #e0b400;
+
+@mixin dt-text-card {
+  background: #fff;
+  border: 1px solid $dt-card-line;
+  border-radius: $dt-card-radius;
+  box-shadow: $dt-card-shadow;
+}
+
+@mixin dt-text-focus {
+  &:focus-visible {
+    outline: 3px solid var(--focus-outline-color);
+    outline-offset: 2px;
+  }
+}
+
+body.custom-new-design .dt-text {
+  position: relative; // for the button below a selection on a desktop
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 8px 0 40px;
+  color: $dt-ink;
+
+  [hidden] { display: none !important; }
+
+  .list-empty { margin-top: 0; }
+
+  // The bar: version, date, „Was ist neu?“ at the left; the actions at the right.
+  .dt-text--bar {
+    @include dt-text-card;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 10px 14px 10px 18px;
+  }
+
+  .dt-text--version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    min-width: 0;
+  }
+
+  .dt-text--version-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .dt-text--version-label {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    color: $dt-muted;
+  }
+
+  .dt-text--version-select {
+    width: auto;
+    max-width: 320px;
+    height: 44px;
+    margin: 0;
+    padding: 0 36px 0 12px;
+    border: 1px solid $dt-card-line;
+    border-radius: 10px;
+    background-color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    color: $dt-ink;
+    @include dt-text-focus;
+  }
+
+  .dt-text--version-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+
+    .dt-text--version-label { margin-right: 6px; }
+  }
+
+  .dt-text--version-date {
+    font-size: 15px;
+    color: $dt-muted;
+  }
+
+  .dt-text--whats-new {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dt-brand-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    @include dt-text-focus;
+  }
+
+  .dt-text--actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dt-text--action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 16px;
+    background: #fff;
+    border: 1.5px solid $dt-card-line;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: $dt-ink;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease;
+
+    i { color: var(--dt-brand-text); }
+
+    &:hover,
+    &.-active {
+      border-color: var(--dt-brand-text);
+      color: var(--dt-brand-text);
+    }
+
+    @include dt-text-focus;
+  }
+
+  // „So kommentieren Sie“: a card below the bar with the short text and the video.
+  .dt-text--help {
+    @include dt-text-card;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+    gap: 16px 24px;
+    align-items: start;
+    padding: 20px 64px 20px 24px;
+
+    p {
+      margin: 0 0 10px;
+      font-size: 16px;
+      line-height: 1.55;
+
+      &:last-child { margin-bottom: 0; }
+    }
+  }
+
+  .dt-text--help-video {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid $dt-card-line;
+  }
+
+  .dt-text--help-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: $dt-muted;
+    cursor: pointer;
+
+    &:hover { background: #f1f3f5; color: $dt-ink; }
+    @include dt-text-focus;
+  }
+
+  // Text and column.
+  .dt-text--layout {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    @media (min-width: $dt-text-two-columns) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      align-items: start;
+      gap: 24px;
+    }
+  }
+
+  .dt-text--card {
+    @include dt-text-card;
+    padding: 32px 40px 36px;
+    min-width: 0;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      padding: 22px 18px 26px;
+    }
+  }
+
+  // The text of the administration. Its headings keep their tags (the stored passages point
+  // at them), the main heading is shown as the heading of the text.
+  .dt-text--content {
+    font-size: 17px;
+    line-height: 1.7;
+
+    > :first-child { margin-top: 0; }
+    > :last-child { margin-bottom: 0; }
+
+    p, li { font-size: inherit; line-height: inherit; color: inherit; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px 1.4em; }
+    li { margin-bottom: 6px; }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 700;
+      color: $dt-ink;
+      line-height: 1.3;
+      scroll-margin-top: $dt-text-column-top + 16px;
+    }
+
+    h1 { font-size: 28px; margin: 0 0 20px; }
+    h2 { font-size: 23px; margin: 34px 0 12px; }
+    h3 { font-size: 19px; margin: 26px 0 8px; }
+    h4, h5, h6 { font-size: 17px; margin: 20px 0 6px; }
+
+    @media (max-width: $small-tablet-viewport-start) {
+      font-size: 16px;
+
+      h1 { font-size: 23px; }
+      h2 { font-size: 20px; margin-top: 28px; }
+      h3 { font-size: 18px; }
+    }
+  }
+
+  // Passages with comments: yellow; the opened one stronger. Reached with the keyboard.
+  .dt-text--content .annotator-hl,
+  .dt-text--content .annotator-hl[class*="weight-"] {
+    background: $dt-text-mark;
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+
+    .annotator-hl { background: darken($dt-text-mark, 6%); }
+
+    &:hover { background: darken($dt-text-mark, 8%); }
+
+    &:focus-visible {
+      outline: 3px solid var(--focus-outline-color);
+      outline-offset: 2px;
+    }
+
+    &.current-annotation {
+      background: $dt-text-mark-strong;
+      box-shadow: 0 2px 0 $dt-text-mark-edge;
+    }
+  }
+
+  // The column beside the text.
+  .dt-text--aside {
+    min-width: 0;
+
+    // As tall as the text, so the column inside runs along while one reads.
+    @media (min-width: $dt-text-two-columns) {
+      align-self: stretch;
+    }
+
+    @media (max-width: $dt-text-two-columns - 1px) {
+      order: -1;
+    }
+  }
+
+  .dt-text--column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    @media (min-width: $dt-text-two-columns) {
+      position: sticky;
+      top: $dt-text-column-top;
+      max-height: calc(100vh - #{$dt-text-column-top + 24px});
+      overflow-y: auto;
+    }
+  }
+
+  .dt-text--overview {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .dt-text--toc {
+    @include dt-text-card;
+
+    @media (min-width: $dt-text-two-columns) {
+      padding: 18px 18px 14px;
+    }
+  }
+
+  .dt-text--toc-title {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: $dt-ink;
+  }
+
+  .dt-text--toc-toggle {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: $dt-card-radius;
+    font-size: 16px;
+    font-weight: 700;
+    color: $dt-ink;
+    text-align: left;
+    cursor: pointer;
+
+    i {
+      margin-left: auto;
+      font-size: 14px;
+      transition: transform 150ms ease;
+    }
+
+    @include dt-text-focus;
+  }
+
+  .dt-text--toc-list {
+    ul {
+      list-style: none;
+      margin: 0;
+    }
+
+    ul ul { margin-left: 12px; }
+
+    li { margin: 0; }
+
+    a {
+      display: block;
+      padding: 7px 0 7px 12px;
+      border-left: 2px solid $dt-card-separator;
+      font-size: 15px;
+      line-height: 1.35;
+      color: $dt-ink;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--dt-brand-text);
+        text-decoration: underline;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--focus-outline-color);
+        outline-offset: 0;
+      }
+    }
+  }
+
+  @media (max-width: $dt-text-two-columns - 1px) {
+    .dt-text--toc-title { display: none; }
+    .dt-text--toc-toggle { display: flex; }
+    .dt-text--toc:not(.-open) .dt-text--toc-list { display: none; }
+
+    .dt-text--toc.-open {
+      .dt-text--toc-toggle i { transform: rotate(180deg); }
+      .dt-text--toc-list { padding: 0 16px 10px; }
+
+      .dt-text--toc-list a {
+        min-height: 44px;
+        padding: 11px 0 11px 12px;
+      }
+    }
+  }
+
+  .dt-text--hint {
+    @include dt-text-card;
+    padding: 16px 18px;
+    font-size: 15px;
+    line-height: 1.5;
+
+    p {
+      margin: 0;
+      font-size: inherit;
+      line-height: inherit;
+    }
+  }
+
+  .dt-text--hint-count {
+    font-weight: 700;
+  }
+
+  // The comments of a passage: in the column (desktop) or the window from below.
+  .dt-text--thread {
+    @include dt-text-card;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .dt-text--thread-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-bottom: 1px solid $dt-card-separator;
+  }
+
+  .dt-text--grip { display: none; }
+
+  .dt-text--back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dt-brand-text);
+    cursor: pointer;
+
+    &:hover { text-decoration: underline; text-underline-offset: 3px; }
+    @include dt-text-focus;
+
+    .-narrow { display: none; }
+  }
+
+  .dt-text--thread-body {
+    padding: 16px 18px 6px;
+    outline: 0;
+  }
+
+  .dt-text--loading {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: $dt-muted;
+  }
+
+  .dt-text--eyebrow {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: $dt-muted;
+  }
+
+  .dt-text--thread-title {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: $dt-ink;
+  }
+
+  // The comment block of the platform inside the column: no second card around it.
+  .dt-text-thread .dt-comments {
+    width: 100%;
+    padding-bottom: 8px;
+
+    .dt-comments--sheet {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: none;
+    }
+
+    .dt-comments--head,
+    .dt-comments--write,
+    .dt-comments--empty {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .dt-comments--sheet > .comment-list > li {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    // The column is as narrow as a phone: the comments take the phone's arrangement, the
+    // answers use the whole width and the rating keeps a row of its own.
+    .dt-comments--sort {
+      flex: 1 1 100%;
+      margin-left: 0;
+
+      .dropdown-select-container { width: max-content; }
+
+      .dropdown-select-menu--list {
+        right: auto;
+        left: 0;
+      }
+    }
+
+    .comment.dt-comment {
+      column-gap: 10px;
+
+      > .comment-list { grid-column: 1 / -1; }
+
+      &.-bare {
+        grid-template-columns: 36px minmax(0, 1fr);
+
+        > .dt-comment--who,
+        > .dt-comment--text,
+        > .dt-comment--row {
+          grid-column: 2;
+          grid-row: auto;
+        }
+
+        > .dt-comment--row {
+          align-self: auto;
+          margin-top: 6px;
+        }
+      }
+    }
+
+    .comment-list .dt-comment.-bare {
+      grid-template-columns: 30px minmax(0, 1fr);
+    }
+  }
+
+  // A passage just selected: the field to comment on it.
+  .dt-text--new-form {
+    margin: 0 0 12px;
+
+    label.error { color: #a3271f; }
+
+    small.error {
+      display: block;
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: #a3271f;
+    }
+  }
+
+  .dt-text--new-label {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: $dt-ink;
+  }
+
+  .dt-text--new-field {
+    min-height: 110px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid $dt-card-line;
+    border-radius: 10px;
+    box-shadow: none;
+    font-size: 16px;
+    line-height: 1.5;
+    resize: vertical;
+
+    &:focus {
+      border-color: var(--dt-brand-text);
+      box-shadow: none;
+    }
+
+    @include dt-text-focus;
+  }
+
+  .dt-text--new-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 16px;
+    margin-top: 12px;
+  }
+
+  .dt-text--cancel {
+    min-height: 44px;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    color: $dt-muted;
+    cursor: pointer;
+
+    &:hover { color: $dt-ink; text-decoration: underline; text-underline-offset: 3px; }
+    @include dt-text-focus;
+  }
+
+  .dt-text--submit {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 20px;
+    background: var(--dt-brand, #004a83);
+    border: 0;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+
+    &:hover { filter: brightness(0.92); }
+    @include dt-text-focus;
+  }
+
+  .dt-text-thread .dt-comment-gate,
+  .dt-text-thread .dt-comment-note {
+    margin-bottom: 14px;
+  }
+
+  // A passage quoted: its sentence, the passage itself marked yellow, at the left a yellow edge.
+  .dt-text-quote {
+    margin: 0 0 14px;
+    padding: 2px 0 2px 14px;
+    border-left: 4px solid $dt-text-mark-edge;
+    font-size: 16px;
+    line-height: 1.6;
+    color: $dt-ink;
+
+    .annotator-hl {
+      background: $dt-text-mark;
+      border-radius: 2px;
+      cursor: auto;
+    }
+  }
+
+  // All commented passages, each a card.
+  .dt-text--section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 12px;
+    font-size: 20px;
+    font-weight: 700;
+    color: $dt-ink;
+  }
+
+  .dt-text--section-count {
+    min-width: 28px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #eef0f3;
+    font-size: 14px;
+    text-align: center;
+    color: $dt-muted;
+  }
+
+  .dt-text--passage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    list-style: none;
+  }
+
+  .dt-text--passage {
+    @include dt-text-card;
+    margin: 0;
+    padding: 18px 22px 10px;
+  }
+
+  .dt-text--passage-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 20px;
+  }
+
+  .dt-text--passage-comments,
+  .dt-text--passage-show {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dt-brand-text);
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; text-underline-offset: 3px; }
+    @include dt-text-focus;
+  }
+
+  .dt-text--single {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    // As wide as the passage above (an old rule gives comments three quarters).
+    .dt-comments { width: 100%; }
+  }
+
+  .dt-text--single-passage {
+    padding-bottom: 14px;
+
+    .dt-text-quote { font-size: 17px; }
+  }
+
+  .dt-text--changes .dt-text--section-title { margin-top: 0; }
+
+  // The button once a passage is selected: at the bottom of a phone and a tablet, on a desktop
+  // below the end of the selection (-floating, placed by App.DtLegislationText).
+  .dt-text--comment-this {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 1005;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    transform: translateX(-50%);
+    background: var(--dt-brand, #004a83);
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(17, 24, 39, 0.28);
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    cursor: pointer;
+    @include dt-text-focus;
+
+    // Above the bar „Jetzt mitmachen“ at the bottom of a phone.
+    @media (max-width: $small-tablet-viewport-start) {
+      @at-root body.custom-new-design:has(.mobile-fixed-on-bottom-action:not(.-hidden)) .dt-text .dt-text--comment-this {
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    @media (min-width: $dt-text-two-columns) {
+      display: none;
+    }
+
+    &.-floating {
+      @media (min-width: $dt-text-two-columns) {
+        position: absolute;
+        bottom: auto;
+        z-index: 20;
+        display: inline-flex;
+        min-height: 44px;
+        padding: 0 18px;
+        font-size: 15px;
+        box-shadow: 0 4px 14px rgba(17, 24, 39, 0.24);
+      }
+    }
+  }
+
+  .dt-text--backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1009;
+    background: rgba(17, 24, 39, 0.45);
+  }
+
+  // The window from below.
+  .dt-text--thread.-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1010;
+    max-height: 85vh;
+    max-height: 85dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: dt-text-sheet-in 220ms ease-out;
+
+    .dt-text--thread-bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      justify-content: flex-end;
+      padding: 14px 8px 4px;
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+    }
+
+    .dt-text--grip {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      display: block;
+      width: 40px;
+      height: 4px;
+      margin-left: -20px;
+      border-radius: 2px;
+      background: #c9ced5;
+    }
+
+    .dt-text--back {
+      color: $dt-ink;
+
+      .-wide { display: none; }
+      .-narrow { display: inline; }
+    }
+
+    .dt-text--thread-body { padding: 4px 18px 8px; }
+  }
+}
+
+@keyframes dt-text-sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.custom-new-design .dt-text {
+    .dt-text--thread.-sheet { animation: none; }
+    .dt-text--action,
+    .dt-text--content .annotator-hl { transition: none; }
+  }
+}
+
+// While the window from below is open the page behind it stays where it is.
+html.dt-text-sheet-open,
+html.dt-text-sheet-open body {
+  overflow: hidden;
+}
+
+// The selection gets the button above instead of the annotator's small one.
+body.custom-new-design:has(.dt-text .legislation-annotatable) .annotator-adder {
+  display: none !important;
+}

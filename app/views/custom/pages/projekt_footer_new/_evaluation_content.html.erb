@@ -123,25 +123,34 @@
           </div>
         <% end %>
 
-        <% visibility_token = projekt_phase.projekt_phase_evaluation_visibility&.cache_key_with_version || "none" %>
-        <% live_stats_bucket = @live_phase_stats.present? ? footer_live_stats_cache_bucket : "none" %>
-        <% cache_key = [evaluation_row, only_tab, visibility_token, live_stats_bucket, @frontend_answer_poll&.id] %>
-        <% cache_if(!is_admin_or_pm, cache_key) do %>
-          <%= render partial: "adm/projekts/projekts/evaluation/#{partial_name}",
-            locals: {
-              projekt: projekt_phase.projekt,
-              phase: phase_data,
-              accent_color: palette[:accent],
-              accent_light_color: palette[:accent_light],
-              accent_shades: palette[:shades],
-              selection: can_manage_visibility ? nil : selection,
-              only_tab: only_tab,
-              tabbed: false,
-              hidden_sections: ProjektPhase::FOOTER_HIDDEN_EVALUATION_SECTIONS,
-              visibility_toggle: can_manage_visibility,
-              visibility: section_visibility,
-              visibility_toggle_url: visibility_toggle_url
-            } %>
+        <% if is_admin_or_pm && !footer_evaluation_tab_sections_with_data?(projekt_phase, phase_data, only_tab) %>
+          <div class="adm-empty-state js-studio-hide-on-preview">
+            <i class="fas <%= empty_icon_class %> projekt-footer-evaluation__generate-icon" aria-hidden="true"></i>
+            <h3><%= t("custom.projekt_phases.footer_evaluation.tab_no_data_title") %></h3>
+            <p><%= t("custom.projekt_phases.footer_evaluation.tab_no_data_description") %></p>
+          </div>
+        <% else %>
+          <% visibility_token = projekt_phase.projekt_phase_evaluation_visibility&.cache_key_with_version || "none" %>
+          <% live_stats_bucket = @live_phase_stats.present? ? footer_live_stats_cache_bucket : "none" %>
+          <% cache_key = [evaluation_row, only_tab, visibility_token, live_stats_bucket, @frontend_answer_poll&.id] %>
+          <% cache_if(!is_admin_or_pm, cache_key) do %>
+            <%= render partial: "adm/projekts/projekts/evaluation/#{partial_name}",
+              locals: {
+                projekt: projekt_phase.projekt,
+                phase: phase_data,
+                accent_color: palette[:accent],
+                accent_light_color: palette[:accent_light],
+                accent_shades: palette[:shades],
+                selection: can_manage_visibility ? nil : selection,
+                only_tab: only_tab,
+                tabbed: false,
+                hidden_sections: projekt_phase.footer_hidden_evaluation_sections,
+                visibility_toggle: can_manage_visibility,
+                visibility: section_visibility,
+                visibility_toggle_url: visibility_toggle_url,
+                clustering_downloads: is_admin_or_pm && can?(:refresh_stats, projekt_phase)
+              } %>
+          <% end %>
         <% end %>
 
       <% elsif is_admin_or_pm %>

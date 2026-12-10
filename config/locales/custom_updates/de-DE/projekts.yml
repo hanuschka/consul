@@ -6,6 +6,11 @@ de:
         processing: "Bild wird verarbeitet…"
         generating: "Titelbild wird mit KI generiert…"
         min_image_size_hint: "Empfohlene Mindestbildgröße: %{width}×%{height} px"
+        empty_title: "Noch kein Bild"
+        empty_note: "Besucher sehen den Kopf ohne Bild."
+        empty_upload: "Bild hochladen"
+        empty_generate: "Mit KI erzeugen"
+        empty_size_hint: "Empfohlen: mindestens %{width} × %{height} px"
         upload_failed: "Das Bild konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut."
         generate_failed: "Das Bild konnte nicht generiert werden. Bitte versuchen Sie es erneut."
         generate_tooltip_title: "Titelbild mit KI generieren"
@@ -32,6 +37,38 @@ de:
         empty_content_warning: "Die Projektseite hat noch keine Inhalte. Beschreiben Sie das gewünschte Bild möglichst genau im Prompt oder pflegen Sie zuerst Projektinhalte ein."
         submit: "Generieren"
       empty_list_text: Keine Projekte für aktuellen Filter
+      content_start_section:
+        visitors_note: "Besucher sehen diesen Bereich nicht."
+        ai_way:
+          badge: "KI"
+          title: "Seite von der KI aufbauen lassen"
+          disabled_note: "KI ist für diese Plattform nicht aktiviert."
+        own_way:
+          title: "Selbst aufbauen, Block für Block"
+        back: "Zurück zur Auswahl"
+        file_import_preview:
+          header: "Seite aus einem Dokument"
+          drop: "Datei hierher ziehen oder"
+          drop_choose: "auswählen"
+          select_other_file: "Datei auswählen"
+          formats_with_size: "PDF, Word (DOCX) oder OpenDocument (ODT), bis %{size} MB"
+          select_another_file: "Andere Datei wählen"
+          missing_file: "Bitte wählen Sie zuerst eine Datei."
+          user_prompt_placeholder: "Zum Beispiel: Formuliere die Einleitung verständlicher."
+          suggestions_label: "Vorschläge:"
+          suggestions:
+            - label: "Leichte Sprache ergänzen"
+              text: "Erstelle zusätzlich einen eigenen Inhaltsblock in leichter Sprache."
+            - label: "Einleitung kürzen"
+              text: "Kürze die Einleitung und mache den Einstieg verständlicher."
+            - label: "Stichpunkte statt langer Absätze"
+              text: "Fasse lange Abschnitte in Stichpunkten zusammen."
+            - label: "Reihenfolge ordnen"
+              text: "Ordne die Inhalte logisch neu, falls die Reihenfolge im Dokument unklar ist."
+        prompt_form:
+          help: "Hilfreich: Ort, Anlass, Zeitplan und wie man mitmachen kann."
+          placeholder: "Zum Beispiel: Neuer Spielplatz am Stadtpark, Bau ab Frühjahr 2027, Ideen bis Ende März sammeln."
+          missing: "Bitte beschreiben Sie zuerst, worum es geht."
       overview_page:
         projekt_name: Projektübersichtsseite
         projekt_name_for_proposal: Neuer Projektvorschlag
@@ -41,7 +78,14 @@ de:
       errors:
         presence: Bitte wählen Sie ein Projekt
       list_item:
+        in_projekt: "im Projekt %{title}"
         ongoing: Fortlaufendes Projekt
+        phases_count:
+          one: 1 Phase
+          other: "%{count} Phasen"
+        more_phases:
+          one: 1 weitere Phase
+          other: "%{count} weitere Phasen"
       index:
         current_projekts: Projekte mit aktiver Beteiligungsphase
         expired_projekts: Abgeschlossene Projekte
@@ -51,9 +95,8 @@ de:
         social_share:
           title: Projektübersicht
           description:  Die Übersicht aller Projekte
-        information_default_text: Werden Sie aktiv und beteiligen sich in den vorliegenden Projekten. Ihr Beitrag ist wichtig und zählt!
         count: Projekte
-        welcome_default_text_html: In der Projektübersicht listen wir alle Projekte auf, die derzeit diskutiert werden. Nutzen Sie den Filter, um sich alle Projekte anzuschauen oder sie nach Aktualität, nach Aktivität, nach Termin oder individuell nach Ihren Vorlieben anzeigen zu lassen. Zusätzlich hilft Ihnen die Karte dabei, die Projekte in der Stadt zu verorten.
+        welcome_default_text_html: In der Projektübersicht listen wir alle Projekte auf, die derzeit diskutiert werden. Nutzen Sie den Filter, um sich alle Projekte anzuschauen oder sie nach Aktualität, nach Aktivität, nach Termin oder individuell nach Ihren Vorlieben anzeigen zu lassen. Zusätzlich hilft Ihnen die Karte dabei, die Projekte in der Stadt zu verorten. Mit einem Klick auf ein Projekt sehen Sie, worum es geht, wie weit es ist und wie Sie sich beteiligen können.
       filters:
         index_order_all: 'Alle Projekte'
         index_order_all_title: 'Alle Projekte'
@@ -158,7 +201,7 @@ de:
             projekt_labels:
               title: Labels
             sentiments:
-              title: Sentiment
+              title: Art des Beitrags
           budget:
             investments_subtab: Vorschläge
         projekt_events_tab:
@@ -186,13 +229,17 @@ de:
             notify_reviewers: Prüfer benachrichtigen
           projekt_information:
             title: Projektinformation
-            admin_empty_hint: "Hier können zusätzliche Projektinfos eingegeben werden wie z.B. Kontakte. Dieser Block wird nur angezeigt, wenn er Inhalt enthält."
+            admin_empty_hint: "Platz für Projektinfos wie Kontakte. Sichtbar, sobald der Block Inhalt hat."
           map:
             title: Karte
           navigator:
             title: Projektverzeichnis
           phases:
             title: Phasen
+            steps_now: "Jetzt: %{name}"
+            steps_count:
+              one: 1 Schritt
+              other: "%{count} Schritte"
             participate: Offen für Beteiligung!
             running: Läuft
             running_until: Läuft bis %{date}
@@ -203,6 +250,14 @@ de:
           banner:
             end_date_chip: "bis %{date}"
             start_date_chip: "ab %{date}"
+            date_range_chip: "%{start} bis %{end}"
+            more_phases_chip:
+              one: "+ 1 weitere"
+              other: "+ %{count} weitere"
+            more_phases_hidden:
+              one: "laufende Phase"
+              other: "laufende Phasen"
+            parent_prefix: "Übergeordnetes Projekt:"
             projekt_completed_chip: Projekt abgeschlossen
             projekt_starts_soon_chip: Startet bald
             go_to_phase: "Zur Phase: %{title}"
@@ -211,13 +266,13 @@ de:
           tags:
             title: Tags
           navigator:
-            title: Aufbau
+            title: Zugehörige Projekte
           projekt_start: Projektstart
           projekt_end: Geplante Fertigstellung
           projekt_subscription:
             title: Projekt abonnieren
-            switch_label: Nachrichten zu diesem Projekt erhalten
-            hint: Sie erhalten Nachrichten der Stadt zu diesem Projekt, etwa Newsletter und Ankündigungen. Über einzelne neue Beiträge werden Sie nicht benachrichtigt.
+            switch_label: Nachrichten erhalten
+            hint: Newsletter und Ankündigungen zu diesem Projekt, keine Nachricht zu einzelnen Beiträgen.
             sign_in_html: "%{link}, um dieses Projekt zu abonnieren."
             sign_in_link: Melden Sie sich an
           share:
@@ -271,6 +326,8 @@ de:
         comments_count: "%{count} offene Antworten"
         comment_votes_count: "%{count} Up- & Downvotes"
         comments_title: Offene Antworten
+        comments_placeholder: Schreiben Sie Ihre Antwort
+        comments_empty: Noch keine Antworten.
         previous_question: Vorherige Frage
         next_question: Nächste Frage
         first_question: Erste Frage
@@ -280,6 +337,21 @@ de:
         go_to_question: Zur Frage wechseln
         answer_error: Ihre Stimme wurde nicht gespeichert. Bitte laden Sie die Seite neu und versuchen Sie es erneut.
         answer_closed: Die Abstimmung ist beendet. Ihre Stimme wurde nicht gespeichert.
+        step: "Frage %{number} von %{total}"
+        one_answer: Eine Antwort möglich
+        one_answer_until: "Eine Antwort möglich, bis zum %{date} änderbar"
+        answered: Beantwortet
+        saved: Gespeichert
+        state_open: Offen
+        votes:
+          one: 1 Stimme
+          other: "%{count} Stimmen"
+        votes_total:
+          one: 1 Stimme insgesamt
+          other: "%{count} Stimmen insgesamt"
+        open_answers:
+          one: 1 offene Antwort
+          other: "%{count} offene Antworten"
         participation_not_allowed:
           login_to_answer: Sie müssen sich %{signin} oder %{signup}, um an der Kurzumfrage teilzunehmen.
           organizations: Organisationen dürfen sich nicht an der Diskussion beteiligen
@@ -290,6 +362,14 @@ de:
       projekt_arguments:
         pro: Pro
         cons: Contra
+        voices:
+          one: 1 Stimme
+          other: "%{count} Stimmen"
+        empty: Hier gibt es noch keine Stimmen
+        switch_label: Seite wählen
+        read_more: Weiterlesen
+        read_less: Weniger zeigen
+        quote: "„%{text}“"
         fields:
           name: Name
           party: Partei
@@ -298,7 +378,26 @@ de:
       projekt_livestreams:
         links_title: Livestreams
         no_livestreams: Keine Livestreams
+        empty: Hier gibt es noch keinen Livestream
+        all_streams: Alle Streams
+        now_showing: Wird gezeigt
+        untitled: Livestream
+        date_format: "%A, %-d. %B %Y, %H:%M Uhr"
+        read_more: Weiterlesen
+        read_less: Weniger zeigen
         video_platform_not_supported: "Videoplattform wird nicht unterstützt. Unterstützte Plattformen: YouTube, Vimeo"
+      newsfeed:
+        empty: Hier gibt es noch keine Neuigkeiten
+        label: Neuigkeiten
+      projekt_notifications:
+        empty: Hier gibt es noch keine Benachrichtigungen
+        label: Benachrichtigungen
+        older_label: Ältere Benachrichtigungen
+        date_format: "%-d. %B %Y"
+        read_more: Weiterlesen
+        read_less: Weniger zeigen
+        show_older: "Ältere Benachrichtigungen zeigen (%{count})"
+        hide_older: Ältere Benachrichtigungen ausblenden
       selector:
         connected_resources:
           debate_description: Bitte ordnen Sie Ihre Diskussion einem der nachfolgenden Projekte oder Unterprojekte zu. Dies dient dazu, dass die Diskussionen in der Diskussionsübersicht besser auffindbar sind.

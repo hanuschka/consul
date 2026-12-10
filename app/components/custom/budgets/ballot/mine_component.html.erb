@@ -1,0 +1,41 @@
+<div class="ballot-mine">
+  <% if lines.any? %>
+    <p class="ballot-mine--count"><%= words("chosen", count: lines.size) %></p>
+
+    <ul class="ballot-mine--list">
+      <% lines.each do |line| %>
+        <li class="ballot-mine--row">
+          <%= link_to line.investment.title, budget_investment_path(budget, line.investment),
+                      class: "ballot-mine--title" %>
+          <span class="ballot-mine--worth"><%= worth(line) %></span>
+
+          <% if removable?(line) %>
+            <%= button_to remove_path(line),
+                          method: :delete,
+                          remote: true,
+                          class: "ballot-mine--remove",
+                          form_class: "ballot-mine--form",
+                          title: words("remove", title: line.investment.title),
+                          "aria-label": words("remove", title: line.investment.title),
+                          data: { disable: true } do %>
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+                <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <p class="ballot-mine--sum">
+      <span class="ballot-mine--sum-label"><%= words("sum") %></span>
+      <span class="ballot-mine--sum-value"><%= sum %></span>
+    </p>
+  <% else %>
+    <p class="ballot-mine--empty"><%= words("empty") %></p>
+  <% end %>
+
+  <% if last_day.present? %>
+    <p class="ballot-mine--hint"><i class="far fa-calendar" aria-hidden="true"></i><span><%= words("hint", date: last_day) %></span></p>
+  <% end %>
+</div>

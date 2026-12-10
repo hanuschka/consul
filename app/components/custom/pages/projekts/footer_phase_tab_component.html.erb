@@ -1,147 +1,40 @@
 <li
   id="filter-subnav-<%= phase.id %>"
-  class="page-subnav-tab js-projekt-phase-tab projekt-footer-phase-tab  <%= additional_classes %>"
+  class="phase-tab js-projekt-phase-tab projekt-footer-phase-tab <%= additional_classes %>"
   data-projekt-phase-id="<%= phase.id %>"
-  role="presentation"
 >
+  <%# A link in the navigation of the phases, not a tab: every phase has an address of its own,
+      and the admin menu button beside it would not be allowed inside a tab list. %>
   <%= link_to tab_url,
-    role: "tab",
-    aria: { selected: phase.id == params[:projekt_phase_id] },
+    id: "phase-link-#{phase.id}",
+    aria: { current: (selected? ? "page" : nil) },
     onclick: "var footer = $('#footer-content'); footer.css('min-height', footer.outerHeight()); footer.addClass('show-loader');",
-    class: "projekt-footer-phase-link js-remote-link-push-state",
+    class: "projekt-footer-phase-link js-phase-tab-link js-remote-link-push-state",
     data: {
       remote: true,
       "footer-tab-back-url": page_path(@projekt.page.slug, projekt_phase_id: phase.id, anchor: "projekt-footer"),
     } do %>
-    <h2 class='js-projekt-phase-title'>
-      <%= tab_title %>
-      <%= "(#{phase.resource_count})" if phase.resource_count.present? %>
-    </h2>
-
-    <div class='tab-info-summary'>
-      <% event_tab_date = phase.tab_date if phase.is_a?(ProjektPhase::EventPhase) %>
-      <% if phase.is_a?(ProjektPhase::MilestonePhase) && phase.milestones.any?  %>
-        <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.milestones.last.publication_date.to_date) %></span>
-      <% elsif phase.is_a?(ProjektPhase::ProjektNotificationPhase) && phase.projekt_notifications.any? %>
-        <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_notifications.last.updated_at.to_date) %></span>
-      <% elsif phase.is_a?(ProjektPhase::EventPhase) && event_tab_date.present? %>
-        <% if event_tab_date < Date.current %>
-          <span class="time-icon"><%= t("custom.shared.dates.ends_on", date: l(event_tab_date, format: :long)) %></span>
-        <% else %>
-          <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(event_tab_date) %></span>
-        <% end %>
-      <% elsif phase.is_a?(ProjektPhase::LivestreamPhase) && phase.projekt_livestreams.any? %>
-        <span><i class="far fa-calendar" style="margin-right: 7px;"></i><%= format_date(phase.projekt_livestreams.order(starts_at: :desc).first.starts_at&.to_date) %></span>
-      <% elsif phase.is_a?(ProjektPhase::BudgetPhase) && phase.budget.present? %>
-        <span class="time-icon"><%= format_budget_phase_duration(phase.budget.current_phase) %></span>
-      <% elsif phase.start_date.present? && (phase.regular? || phase.is_a?(ProjektPhase::MitmachboxPhase)) %>
-        <span class="time-icon"><%= format_date_range(phase.start_date, phase.end_date) %></span>
-      <% else phase.regular? %>
-        <span class="time-icon"><%= t("custom.shared.dates.no_dates") %></span>
-      <% end %>
-
-      <%= phase_user_status_restriction_name(phase) if phase.regular? %>
-
-      <% if phase.regular? && phase.user_status != "guest" %>
-        <%= phase_geo_restriction_name(phase) %>
-        <%= phase_extended_geozone_restriction_name(phase) %>
-        <%= phase_age_restriction_name(phase) %>
-        <%= phase_individual_group_value_restriction_name(phase) %>
-      <% end %>
-    </div>
+    <i class="phase-tab--icon <%= icon_class %>" aria-hidden="true"></i>
+    <span class="phase-tab--name js-projekt-phase-title"><%= tab_title %></span>
+    <% if resource_count.present? %>
+      <span class="phase-tab--count"><%= resource_count %></span>
+    <% end %>
+    <% if state_text.present? %>
+      <span class="show-for-sr"><%= state_text %></span>
+    <% end %>
   <% end %>
 
-  <% if helpers.show_admin_controls_for_projekt?(phase.projekt) %>
-    <div class="projekt-phase--actions">
-      <div class="projekt-phase--actions-first-block d-flex">
-        <%
-          hide_phase_title = t("custom.studio.toggle_phase_visibility.hide_title")
-          show_phase_title = t("custom.studio.toggle_phase_visibility.show_title")
-        %>
-        <%= studio_rich_tooltip(
-          title: phase.active? ? hide_phase_title : show_phase_title,
-          text: t("custom.studio.toggle_phase_visibility.text"),
-          note: t("custom.studio.toggle_phase_visibility.note"),
-          delay: 1200
-        ) do %>
-          <button
-            type="button"
-            tabindex="-1"
-            class="js-toggle-projekt-phase-visibility-button studio-icon-button"
-            data-hide-title="<%= hide_phase_title %>"
-            data-show-title="<%= show_phase_title %>"
-          >
-            <i class="fas <%= phase.active? ? 'fa-eye-slash' : 'fa-eye' %>"></i>
-          </button>
-        <% end %>
-        <%
-          make_default = t("custom.studio.toggle_default_phase.make_default_title")
-          unset_default_title = t("custom.studio.toggle_default_phase.unset_default_title")
-        %>
-        <%= studio_rich_tooltip(
-          title: phase == @default_projekt_phase ? unset_default_title : make_default,
-          text: t("custom.studio.toggle_default_phase.text"),
-          note: t("custom.studio.toggle_default_phase.note"),
-          delay: 1200
-        ) do %>
-          <button
-            type="button"
-            tabindex="-1"
-            class="js-toggle-projekt-phase-default studio-icon-button"
-            data-unset-default-title="<%= unset_default_title %>"
-            data-make-default-title="<%= make_default %>"
-          >
-            <i class="fas <%= phase == @default_projekt_phase ? 'fa-gem' : 'fa-thumbtack' %>"></i>
-          </button>
-        <% end %>
-        <% if show_send_notification_button? %>
-          <%= studio_rich_tooltip(
-            title: t("custom.studio.send_notification.title"),
-            text: t("custom.studio.send_notification.text"),
-            delay: 1200
-          ) do %>
-            <button
-              type="button"
-              tabindex="-1"
-              class="js-send-notifications-for-projekt-phase studio-icon-button"
-              data-resource-type="<%= resource_type %>"
-              data-resource-id="<%= resource_id %>"
-            >
-              <i class="fas fa-envelope"></i>
-            </button>
-          <% end %>
-        <% end %>
-        <%= studio_rich_tooltip(
-          title: t("custom.studio.edit_phase.title"),
-          text: t("custom.studio.edit_phase.text"),
-          note: t("custom.studio.edit_phase.note"),
-          delay: 1200
-        ) do %>
-          <%= link_to adm_phase_action_path(phase), class: "studio-icon-button", target: "_blank", tabindex: "-1" do %>
-            <i class="fas fa-edit"></i>
-          <% end %>
-        <% end %>
-
-        <%= studio_rich_tooltip(
-          title: t("custom.studio.delete_phase.title"),
-          text: phase.safe_to_destroy? ? t("custom.studio.delete_phase.text") : t('custom.admin.projekt_phases.notice.not_destroyed'),
-          note: phase.safe_to_destroy? ? t("custom.studio.delete_phase.note") : nil,
-          delay: 1200
-        ) do %>
-          <button
-            type="button"
-            tabindex="-1"
-            class="js-delete-projekt-phase studio-icon-button"
-            <%= !phase.safe_to_destroy? ? "disabled" : "" %>
-          >
-            <i class="fas fa-trash-alt"></i>
-          </button>
-        <% end %>
-      </div>
-      <div class="projekt-phase-move js-projekt-phase-move js-sortable-handle studio-icon-button">
-        <i class="fas fa-up-down-left-right">
-        </i>
-      </div>
-    </div>
+  <% if @admin_controls %>
+    <%# Opens the menu of the phase (Pages::Projekts::PhaseMenuComponent), which stands in the bar. %>
+    <button type="button"
+            id="<%= Pages::Projekts::PhaseMenuComponent.button_id(phase) %>"
+            class="phase-tab--menu-button js-phase-menu-button js-studio-hide-on-preview"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="<%= Pages::Projekts::PhaseMenuComponent.menu_id(phase) %>"
+            aria-label="<%= t("custom.studio.phase_menu.label", name: tab_title) %>"
+            title="<%= t("custom.studio.phase_menu.label", name: tab_title) %>">
+      <i class="fas fa-ellipsis-v" aria-hidden="true"></i>
+    </button>
   <% end %>
 </li>

@@ -2,12 +2,27 @@
   <%= render "custom/shared/filter_links", i18n_namespace: "custom.projekts.projekt_events" %>
 <% end %>
 
-<% if projekt_events.blank? %>
+<% if projekt_events.blank? && Setting.new_design_enabled? %>
+  <%= render Resources::List::EmptyComponent.new(kind: :events, filtered: @filtered) %>
+<% elsif projekt_events.blank? %>
   <h4 class="text-center">
     <%= t("custom.projekts.page.projekt_events_tab.no_events") %>
   </h4>
+<% elsif group_by_month? %>
+  <%# The list of all events: a heading above the cards of each month. %>
+  <% months.each do |month, events| %>
+    <section class="dt-event-month" aria-labelledby="<%= month_id(month) %>">
+      <h2 id="<%= month_id(month) %>" class="dt-event-month--title"><%= month_name(month) %></h2>
+      <ul class="no-ul-style dt-event-cards">
+        <% events.each do |event| %>
+          <%= render event_component_class.new(projekt_event: event, show_projekt_link: @show_projekt_link,
+                                                heading_level: 3) %>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 <% else %>
-  <ul class="no-ul-style">
+  <ul class="no-ul-style<%= " dt-event-cards" if Setting.new_design_enabled? %>">
     <% projekt_events.each do |event| %>
       <%= render event_component_class.new(projekt_event: event, show_projekt_link: @show_projekt_link) %>
     <% end %>

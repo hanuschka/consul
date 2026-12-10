@@ -47,6 +47,11 @@
       <%= form.text_area :further_information, label: false, rows: 4, class: "mb-2",
             placeholder: t(".placeholders.further_information") %>
     <% end %>
+
+    <%= render Kern::FormFieldComponent.new(divider: false, label: t(".labels.image"), hint: t(".hints.image"),
+                                            stacked: true) do %>
+      <%= render Kern::Form::ImageableImageComponent.new(form: form) %>
+    <% end %>
   </section>
 <% end %>
 

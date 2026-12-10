@@ -3,6 +3,12 @@
 class MunicipalPlans::OverviewMapComponent < ApplicationComponent
   NOTE_ID = "municipal-plans-map-note"
 
+  # The switch "Karte" in the head of the list shows and hides the map
+  # (Resources::List::MapPanelComponent).
+  def self.map_switch
+    Resources::List::MapPanelComponent.switch_for(:municipal_plans)
+  end
+
   attr_reader :overview_map
 
   def initialize(overview_map:)
@@ -25,7 +31,7 @@ class MunicipalPlans::OverviewMapComponent < ApplicationComponent
       longitude: overview_map.center&.dig(:longitude) || map_location.longitude || Setting["map.longitude"],
       zoom: map_location.zoom || Setting["map.zoom"],
       areas: overview_map.areas,
-      markers: overview_map.markers,
+      markers: markers,
       close_popup_label: t("custom.municipal_plans.index.overview_map.close_popup"),
       to_plan_label: t("custom.municipal_plans.index.overview_map.to_plan")
     }
@@ -42,6 +48,29 @@ class MunicipalPlans::OverviewMapComponent < ApplicationComponent
   end
 
   private
+
+    # Every marker carries the card its popup shows (MapPopupCardsHelper#map_popup_card).
+    def markers
+      collection = overview_map.markers
+      plans = popup_plans(collection)
+
+      features = collection[:features].map do |feature|
+        card = helpers.map_popup_card(plans[feature[:properties][:id]])
+
+        card ? feature.merge(properties: feature[:properties].merge(card: card)) : feature
+      end
+
+      collection.merge(features: features)
+    end
+
+    def popup_plans(collection)
+      ids = collection[:features].map { |feature| feature[:properties][:id] }
+
+      MunicipalPlan.where(id: ids)
+                   .includes(:translations, :districts, topics: :translations,
+                                                        image: { attachment_attachment: :blob })
+                   .index_by(&:id)
+    end
 
     def map_location
       @map_location ||= MapLocation.default

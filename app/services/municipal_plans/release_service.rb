@@ -77,6 +77,7 @@ module MunicipalPlans
         apply_assignments
         apply_links
         apply_map_location
+        apply_image
       end
 
       def apply_translations
@@ -115,13 +116,22 @@ module MunicipalPlans
         end
       end
 
-      # Ortsteile, Themen and Links are content too, but they change through associations, so a
-      # save of the Vorhaben itself does not see them.
+      # The picture of the released Vorhaben gives way only where the copy carries another one,
+      # or none any more.
+      def apply_image
+        return if released.image_signature == submission.image_signature
+
+        released.copy_image_from(submission.image)
+      end
+
+      # Ortsteile, Themen, Links and the picture are content too, but they change through
+      # associations, so a save of the Vorhaben itself does not see them.
       def association_fingerprint(reload: false)
         plan = reload ? released.reload : released
 
         [plan.district_ids.sort, plan.topic_ids.sort,
-         plan.links.map { |link| [link.title, link.url, link.given_order] }.sort]
+         plan.links.map { |link| [link.title, link.url, link.given_order] }.sort,
+         plan.image_signature]
       end
   end
 end

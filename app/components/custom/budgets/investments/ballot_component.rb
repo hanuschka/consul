@@ -196,7 +196,8 @@ class Budgets::Investments::BallotComponent < ApplicationComponent
       elsif reason.present?
         t(path_to_key,
           verify: link_to_verify_account,
-          enter_missing_user_data: link_to_enter_missing_user_data,
+          enter_missing_user_data:
+            link_to_enter_missing_user_data(projekt_phase: @investment.budget.projekt_phase),
           city: Setting["org_name"],
           geozones: @investment.budget.projekt_phase.geozone_restrictions_formatted,
           registered_address_groupings: @investment.budget.projekt_phase.registered_address_grouping_restriction_formatted,

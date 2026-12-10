@@ -67,10 +67,10 @@ class FormularAnswers::GateComponent < ApplicationComponent
 
       helpers.sanitize(
         t("custom.projekt_phases.permission_problem.new_button_component.#{namespace}.#{problem}",
-          sign_in: link_to_signin(intended_path: return_path),
+          sign_in: link_to_signin(intended_path: return_path, projekt_phase: projekt_phase),
           sign_up: link_to_signup(intended_path: return_path),
           guest_sign_in: link_to_guest_signin(intended_path: return_path),
-          enter_missing_user_data: link_to_enter_missing_user_data,
+          enter_missing_user_data: link_to_enter_missing_user_data(projekt_phase: projekt_phase),
           verify: link_to_verify_account,
           city: Setting["org_name"],
           geozones: projekt_phase.geozone_restrictions_formatted,

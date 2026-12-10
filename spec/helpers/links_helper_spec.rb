@@ -54,6 +54,59 @@ describe LinksHelper do
     end
   end
 
+  describe "#link_to_enter_missing_user_data" do
+    let(:phase) { create(:proposal_phase, geozone_restricted: "only_citizens") }
+    let(:user) { create(:user) }
+    let(:window_link) { %(href="#{missing_data_account_path(projekt_phase_id: phase.id)}") }
+    let(:page_link) { %(href="#{verification_path}") }
+
+    before { allow(helper).to receive(:current_user).and_return(user) }
+
+    it "opens the form in the window where the account may fill in what the phase asks for" do
+      link = helper.link_to_enter_missing_user_data(projekt_phase: phase)
+
+      expect(link).to include('class="js-auth-window"')
+      expect(link).to include(window_link)
+      expect(link).to include(I18n.t("custom.shared.enter_missing_user_data"))
+    end
+
+    it "leads to the verification without a phase" do
+      link = helper.link_to_enter_missing_user_data
+
+      expect(link).to include(page_link)
+      expect(link).not_to include("js-auth-window")
+    end
+
+    it "leads to the verification where the account has nothing to fill in itself" do
+      user.update_columns(verified_at: Time.current)
+
+      link = helper.link_to_enter_missing_user_data(projekt_phase: phase)
+
+      expect(link).to include(page_link)
+      expect(link).not_to include("js-auth-window")
+    end
+
+    it "leads to the verification for a guest and for a visitor without a session" do
+      [build(:user, guest: true), nil].each do |visitor|
+        allow(helper).to receive(:current_user).and_return(visitor)
+
+        link = helper.link_to_enter_missing_user_data(projekt_phase: phase)
+
+        expect(link).to include(page_link)
+        expect(link).not_to include("js-auth-window")
+      end
+    end
+
+    it "leads to the verification in the old design" do
+      allow(Setting).to receive(:new_design_enabled?).and_return(false)
+
+      link = helper.link_to_enter_missing_user_data(projekt_phase: phase)
+
+      expect(link).to include(page_link)
+      expect(link).not_to include("js-auth-window")
+    end
+  end
+
   describe "#link_to_sms_signin" do
     let(:phase) { create(:proposal_phase, user_status: "registered") }
 

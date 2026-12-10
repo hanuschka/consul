@@ -61,8 +61,17 @@ module LinksHelper
       link: link_to(t("sms_sign_in.hint.link"), new_sms_sign_in_path(query_params), options))
   end
 
-  def link_to_enter_missing_user_data
-    link_to t("custom.shared.enter_missing_user_data"), verification_path
+  # In the new design an account that may fill in what the phase asks for (the postcode, the
+  # date of birth) does so in the window on the page of the note; everything else goes to the
+  # verification.
+  def link_to_enter_missing_user_data(projekt_phase: nil)
+    text = t("custom.shared.enter_missing_user_data")
+
+    if missing_data_window?(projekt_phase)
+      link_to text, missing_data_account_path(projekt_phase_id: projekt_phase.id), class: "js-auth-window"
+    else
+      link_to text, verification_path
+    end
   end
 
   def query_params_keys
@@ -75,5 +84,13 @@ module LinksHelper
       return options unless Setting.new_design_enabled?
 
       options.merge(class: [options[:class], "js-auth-window"].compact.join(" "))
+    end
+
+    def missing_data_window?(projekt_phase)
+      user = current_user
+      return false unless Setting.new_design_enabled? && projekt_phase && user.present? && !user.guest?
+
+      projekt_phase.missing_user_data_fields(user)
+                   .any? { |field| Users::MissingDataForm.fillable?(user, field) }
     end
 end

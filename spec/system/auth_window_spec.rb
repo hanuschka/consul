@@ -153,4 +153,39 @@ describe "Signing in inside the window on the same page", type: :system do
       expect(User.where(guest: true).count).to eq 0
     end
   end
+
+  describe "with an account that lacks the postcode the phase asks for" do
+    before do
+      create(:geozone, postal_codes: "80331")
+      phase.update!(geozone_restricted: "only_citizens")
+      user.update_columns(plz: nil, geozone_id: nil)
+      login_as(user)
+    end
+
+    it "fills in the postcode in the window and can take part afterwards" do
+      visit proposal_path(proposal)
+      find("div.supports [type='submit']", match: :first).click
+      within("div.participation-not-allowed", match: :first) do
+        click_link I18n.t("custom.shared.enter_missing_user_data")
+      end
+
+      expect(page).to have_css("dialog#auth-window[open]")
+      expect(page).to have_current_path(proposal_path(proposal))
+      expect(page.evaluate_script("document.activeElement.id")).to eq "auth-window-plz"
+
+      within("#auth-window") do
+        fill_in I18n.t("custom.polls.detail.gate.data.plz"), with: "80331"
+        click_button I18n.t("custom.polls.detail.gate.data.save")
+      end
+
+      expect(page).to have_no_css("dialog#auth-window", visible: :all)
+      expect(page).to have_current_path(proposal_path(proposal))
+      expect(user.reload.plz.to_s).to eq "80331"
+
+      find("div.supports [type='submit']", match: :first).click
+
+      expect(page).to have_css("div.supports.-voted")
+      expect(page).to have_no_css("div.participation-not-allowed", visible: :all)
+    end
+  end
 end

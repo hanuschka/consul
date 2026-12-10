@@ -940,7 +940,8 @@ mails:
           sent while the form is invalid, while the check for similar contributions is running, while the
           AI flow shows the evaluation, or when the WhatsApp bot refuses the draft (a hard criterion failed,
           the evaluation was unreachable, a required category or sentiment is missing). The web AI flow
-          publishes and mails even when a hard criterion failed. The form's publish step after the
+          refuses the draft too when a hard criterion failed or the evaluation did not run through. The
+          form's publish step after the
           similarity check mails again if it is sent for an already published proposal. Not delivered to
           guests (placeholder address).
         timing: immediate

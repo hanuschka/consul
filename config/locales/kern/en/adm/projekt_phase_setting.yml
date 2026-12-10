@@ -283,6 +283,19 @@ en:
           ai_open_answers_description: "Groups this phase's free texts into themes and determines their tone. Consul first removes names, contact details, addresses and bank details; the cleaned texts go to this instance's AI provider. Only switch this on if this instance's data processing agreement covers AI analysis of free texts."
           confirmation_level: Who counts as confirmed
           confirmation_level_description: "At the Confirmation level, answers from registered or only from verified accounts count. Empty means registered."
+      selectable_setting:
+        general:
+          start_view: Default view of the online survey
+          start_view_description: "Sets what the survey opens with on the projekt page: the Mitmachbox on its board or the form. Visitors change it with the switch at any time. On a phone the form always opens, as it is easier to use there. Only takes effect when the survey can be answered online."
+          start_view_options:
+            tafel: Mitmachbox on its board
+            formular: Form
+          scene_backdrop: Backdrop behind the board
+          scene_backdrop_description: "The blurred street scene the board stands in front of on the projekt page. Choose one of the supplied pictures or upload a photo of your own below; your own photo replaces the picture."
+          scene_backdrop_options:
+            marktplatz: Market square
+            fussgaengerzone: Pedestrian zone
+            park: Park
     comment_phase:
       feature:
         general:

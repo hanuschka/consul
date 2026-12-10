@@ -1,76 +1,48 @@
-// The drawn box of the Tafel view, shared with the admin test run.
+// The Mitmachbox phase for citizens (Tobias, 10.12.2026, galerie/mitmachbox round 2): the
+// street scene with the project's board hangs on the head of the phase, whose right end
+// carries the switch between board and form; "Jetzt mitmachen" opens the box large in a
+// window as on app.mitmachboxen.de; the form is one question card in the look of the poll,
+// the board as a picture beside it.
+
+// The drawn box, shared with the admin test run.
 @import "mitmachbox/box";
 
-$mitmachbox-answered-color: #207868;
+$mitmachbox-option-line: #dfe3e8;
+$mitmachbox-mark-line: #9aa3ad;
+// From here the form has the board as a picture beside its card.
+$mitmachbox-aside-from: 900px;
 
 .custom-new-design {
-  .mitmachbox-survey-form [hidden],
-  .mitmachbox-survey-toolbar [hidden] {
-    display: none;
+  .mitmachbox-phase [hidden],
+  .mitmachbox-head-tools [hidden],
+  .mitmachbox-window [hidden] {
+    display: none !important;
   }
 
-  .mitmachbox-survey-toolbar {
+  // --- The head of the phase: language and switch --------------------------------------
+
+  .mitmachbox-head-tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1.5rem;
-    margin-bottom: 1.5rem;
-  }
-
-  // Two joined buttons; the pressed one is filled like a chosen answer.
-  .mitmachbox-survey-views {
-    display: inline-flex;
-  }
-
-  .mitmachbox-survey-view {
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.5rem 1.25rem;
-    border: 1px solid $mitmachbox-answered-color;
-    background-color: #fff;
-    color: $mitmachbox-answered-color;
-    font-size: 1rem;
-    font-weight: 500;
-    line-height: 1.2;
-    cursor: pointer;
-
-    &:first-child {
-      border-radius: $global-radius 0 0 $global-radius;
-    }
-
-    &:last-child {
-      margin-left: -1px;
-      border-radius: 0 $global-radius $global-radius 0;
-    }
-
-    &:hover {
-      background-color: lighten($mitmachbox-answered-color, 60%);
-    }
-
-    &[aria-pressed="true"] {
-      background-color: $mitmachbox-answered-color;
-      color: #fff;
-    }
-
-    &:focus-visible {
-      position: relative;
-      outline: $outline-focus;
-      outline-offset: 2px;
-    }
+    gap: 8px 12px;
   }
 
   .mitmachbox-survey-languages {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
     margin: 0;
 
     .mitmachbox-survey-language-select {
       width: auto;
-      min-height: 2.75rem;
+      height: 38px;
       margin: 0;
+      padding: 0 32px 0 12px;
+      border: 1px solid $dt-band-line;
+      border-radius: 999px;
+      background-color: #fff;
+      font-size: 14px;
     }
 
     .button {
@@ -80,47 +52,43 @@ $mitmachbox-answered-color: #207868;
 
   .mitmachbox-survey-languages-label {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 500;
+    color: $dt-ink;
+    font-size: 14px;
+    font-weight: 600;
   }
 
-  .js-mitmachbox-machine-note {
-    margin: -0.75rem 0 1.5rem;
+  // Two options in one pill; the chosen one in the colour of the client.
+  .mitmachbox-switch {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid $dt-band-line;
+    border-radius: 999px;
+    background: #fff;
   }
 
-  // The script sets the box's width (App.MitmachboxSurvey.fitTafel): as wide
-  // as the column, a little narrower where that draws the screen sharp.
-  .mitmachbox-survey-tafel {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.5rem;
-    width: var(--mitmachbox-box-width, 100%);
-    max-width: 100%;
-    margin: 0 auto 1.5rem;
-
-    .adm-mitmachbox-box {
-      width: 100%;
-      max-width: none;
-      margin: 0;
-    }
-  }
-
-  .mitmachbox-survey-fullscreen {
-    min-height: 2.75rem;
+  .mitmachbox-switch--option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
     margin: 0;
-    padding: 0.5rem 1rem;
-    border: 1px solid $mitmachbox-answered-color;
-    border-radius: $global-radius;
-    background-color: #fff;
-    color: $mitmachbox-answered-color;
-    font-size: 1rem;
-    font-weight: 500;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: $dt-ink;
+    font-size: 14px;
+    font-weight: 600;
     line-height: 1.2;
     cursor: pointer;
 
     &:hover {
-      background-color: lighten($mitmachbox-answered-color, 60%);
+      background: color-mix(in srgb, var(--brand-color) 8%, #fff);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--brand-color);
+      color: #fff;
     }
 
     &:focus-visible {
@@ -129,105 +97,477 @@ $mitmachbox-answered-color: #207868;
     }
   }
 
-  // Full screen (App.MitmachboxSurvey.setupFullscreen): the form alone, on
-  // white instead of the browser's black, lined up under the box.
-  .mitmachbox-survey-form.is-fullscreen {
-    overflow-y: auto;
-    padding: 1.5rem;
-    background-color: #fff;
+  // --- The stage: the scene, or the card with the scene beside it ----------------------
 
-    > * {
-      max-width: var(--mitmachbox-box-width, 100%);
-      margin-right: auto;
-      margin-left: auto;
+  .mitmachbox-stage {
+    margin-bottom: 20px;
+  }
+
+  // The scene hangs on the head of the phase where nothing stands between them.
+  .phase-head:has(+ .mitmachbox-phase > .mitmachbox-stage.is-tafel:first-child),
+  .phase-head:has(+ .mitmachbox-phase > .mitmachbox-stage.-picture:first-child) {
+    margin-bottom: 0;
+    border-bottom-color: transparent;
+    border-radius: $dt-card-radius $dt-card-radius 0 0;
+  }
+
+  .mitmachbox-phase > .mitmachbox-stage.is-tafel:first-child .mitmachbox-scene,
+  .mitmachbox-phase > .mitmachbox-stage.-picture:first-child .mitmachbox-scene {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .mitmachbox-stage.is-tafel .mitmachbox-card,
+  .mitmachbox-stage.is-tafel .mitmachbox-stage--still,
+  .mitmachbox-stage.is-formular .mitmachbox-stage--phone,
+  .mitmachbox-stage.is-formular .mitmachbox-scene--cta,
+  .mitmachbox-stage.is-formular .mitmachbox-scene--open {
+    display: none;
+  }
+
+  // The form: the card alone, the board beside it where there is room.
+  .mitmachbox-stage.is-formular .mitmachbox-stage--scene {
+    display: none;
+  }
+
+  @media (min-width: $mitmachbox-aside-from) {
+    .mitmachbox-stage.is-formular {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      align-items: start;
+      gap: 24px;
+
+      .mitmachbox-card {
+        grid-row: 1;
+        grid-column: 1;
+        max-width: none;
+        margin: 0;
+      }
+
+      .mitmachbox-stage--scene {
+        display: block;
+        grid-row: 1;
+        grid-column: 2;
+      }
+
+      .mitmachbox-scene {
+        height: 400px;
+      }
     }
   }
 
-  // In the Tafel view the box shows the question, its answers and the step;
-  // the form keeps them for keyboards and screen readers. The text field of
-  // an open answer, the code field, the error and the buttons stay visible.
-  .mitmachbox-survey-form.is-tafel {
-    .js-mitmachbox-progress,
-    .mitmachbox-survey-question-legend,
-    .mitmachbox-survey-question > .help-text,
-    .mitmachbox-survey-option {
+  .mitmachbox-stage--still {
+    margin-top: 12px;
+    color: $dt-muted;
+    font-size: 14px;
+    line-height: 1.45;
+
+    p {
+      margin: 0 0 4px;
+      color: inherit;
+      font-size: inherit;
+    }
+  }
+
+  .mitmachbox-stage--link {
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--brand-color);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: $outline-focus;
+      outline-offset: 2px;
+    }
+  }
+
+  // On a phone the board is a picture; the button under it leads to the form.
+  .mitmachbox-stage--phone {
+    display: none;
+  }
+
+  @media (max-width: 639px) {
+    .mitmachbox-stage.is-tafel .mitmachbox-stage--phone {
+      display: block;
+      padding-top: 14px;
+
+      .button {
+        min-height: 48px;
+        margin: 0 0 8px;
+      }
+
+      p {
+        margin: 0;
+        color: $dt-muted;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+    }
+  }
+
+  // --- The scene ---------------------------------------------------------------------
+
+  // The project's board on a lamp post in front of a blurred street, the drawn box at its
+  // place on the board.
+  .mitmachbox-scene {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: clamp(380px, 68vh, 600px);
+    overflow: hidden;
+    border-radius: $dt-card-radius;
+    background: #cfd4d9 var(--mitmachbox-backdrop) center / cover no-repeat;
+  }
+
+  // The board in its trim format (A2 upright).
+  .mitmachbox-tafel {
+    position: relative;
+    flex: none;
+    height: calc(100% - 56px);
+    aspect-ratio: 420 / 594;
+    border-radius: 3.8% / 2.7%;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3), 0 2px 5px rgba(0, 0, 0, 0.22);
+    isolation: isolate;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      z-index: -1;
+      width: 15%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    // The post, far beyond the scene on both sides.
+    &::before {
+      top: -3000px;
+      bottom: -3000px;
+      background: linear-gradient(90deg, #1d2023 0%, #2f3337 14%, #43484c 32%, #4e5357 42%, #454a4e 54%, #33373a 74%, #1f2225 92%, #191b1d 100%);
+    }
+
+    // The shadow the board throws on the post, above and below it.
+    &::after {
+      top: -28px;
+      bottom: -56px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35)) top / 100% 28px no-repeat,
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)) bottom / 100% 56px no-repeat;
+    }
+  }
+
+  // On a narrow screen the board as wide as the screen allows.
+  @media (max-width: 639px) {
+    .mitmachbox-scene {
+      height: auto;
+      padding: 28px 16px;
+
+      .mitmachbox-tafel {
+        width: 100%;
+        max-width: 300px;
+        height: auto;
+      }
+    }
+  }
+
+  // The plain board: the platform, the projekt and the phase. Sizes follow the board's
+  // width.
+  .mitmachbox-tafel--face {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: #fff;
+    color: #14181c;
+    line-height: 1.2;
+    container-type: inline-size;
+
+    p {
+      margin: 0;
+    }
+
+    // Under the platform's picture of the board the text stays for screen readers only.
+    &.-pictured p {
       @include element-invisible;
     }
-
-    .mitmachbox-survey-question {
-      margin-bottom: 0;
-    }
-
-    .mitmachbox-survey-open-answer {
-      margin-bottom: 1rem;
-    }
   }
 
-  .mitmachbox-survey-progress {
-    margin-bottom: 1.5rem;
-  }
-
-  .mitmachbox-survey-progress-label {
-    margin-bottom: 0.5rem;
-    font-size: 1rem;
-    font-weight: 500;
-  }
-
-  .mitmachbox-survey-error {
-    margin-bottom: 1rem;
-    font-weight: 500;
-    color: $alert-color;
-  }
-
-  .mitmachbox-survey-actions {
+  .mitmachbox-tafel--band {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    height: 13%;
+    padding: 0 6cqw;
+    background: var(--brand-color);
+    color: #fff;
+    font-size: 3.4cqw;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
 
-    .button {
-      margin: 0;
+  // The title ends above the box.
+  .mitmachbox-tafel--title {
+    display: -webkit-box;
+    max-height: 39cqw;
+    overflow: hidden;
+    padding: 7cqw 6cqw 0;
+    font-size: 9cqw;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .mitmachbox-tafel--sub {
+    padding: 4cqw 6cqw 0;
+    color: #3a424c;
+    font-size: 3.8cqw;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .mitmachbox-tafel--picture {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+  }
+
+  // The box at its place on the board (88 / 364 mm from the top left, 244 x 189 mm).
+  .mitmachbox-tafel--box {
+    position: absolute;
+    top: 61.279%;
+    left: 20.952%;
+    width: 58.095%;
+    height: 31.818%;
+
+    .adm-mitmachbox-box {
+      max-width: none;
+    }
+  }
+
+  // The box on the board opens the window too; the pill carries the words.
+  .mitmachbox-scene--open {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 5%;
+    background: none;
+    cursor: pointer;
+  }
+
+  // The call to take part, bottom right in the scene.
+  .mitmachbox-scene--cta {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100% - 32px);
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 24px rgba(15, 19, 24, 0.25);
+  }
+
+  // The button is a pill of its own (.button.-round): the white ring around it is even on all sides,
+  // the count of questions, where there is one, gets its room from its own padding.
+  .mitmachbox-scene--cta-text {
+    padding-left: 12px;
+    color: $dt-ink;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .mitmachbox-scene--cta .mitmachbox-scene--cta-button {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1023px) {
+    .mitmachbox-scene--cta-text {
+      display: none;
+    }
+  }
+
+  // On a phone the button under the picture leads to the form.
+  @media (max-width: 639px) {
+    .mitmachbox-scene--cta,
+    .mitmachbox-scene--open {
+      display: none;
+    }
+  }
+
+  // Why nobody answers here (any more), bottom right in the scene of a picture.
+  .mitmachbox-scene--note {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2;
+    max-width: 420px;
+    margin: 0;
+    padding: 10px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 24px rgba(15, 19, 24, 0.25);
+    color: $dt-ink;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    &.-done::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: #207868;
+      vertical-align: 1px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .mitmachbox-scene--note {
+      position: static;
+      max-width: none;
+      margin-top: 14px;
+      box-shadow: none;
+    }
+
+    .mitmachbox-stage.-picture .mitmachbox-scene {
+      flex-direction: column;
+    }
+  }
+
+  // --- The question card -------------------------------------------------------------
+
+  .mitmachbox-card {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px;
+    border: 1px solid $dt-card-line;
+    border-radius: $dt-card-radius;
+    background: #fff;
+    box-shadow: $dt-card-shadow;
+
+    @media (max-width: 639px) {
+      padding: 18px 16px;
+    }
+  }
+
+  .mitmachbox-step {
+    margin-bottom: 18px;
+  }
+
+  .mitmachbox-step--label {
+    margin: 0 0 6px;
+    color: $dt-muted;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .progress.mitmachbox-step--bar {
+    height: 6px;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e5e8ec;
+
+    .meter {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--brand-color);
+      transition: width 200ms ease;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
     }
   }
 
   .mitmachbox-survey-question {
     min-width: 0;
-    margin: 0 0 2rem;
+    margin: 0;
     padding: 0;
     border: 0;
+  }
 
-    &:last-of-type {
-      margin-bottom: 1.5rem;
-    }
-
-    .help-text {
-      margin-top: 0;
-      margin-bottom: 0.75rem;
-    }
+  // Without JavaScript all questions stand one below the other.
+  .mitmachbox-stage:not(.is-wizard) .mitmachbox-survey-question + .mitmachbox-survey-question {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid $dt-card-separator;
   }
 
   .mitmachbox-survey-question-legend {
     display: block;
     width: 100%;
+    margin: 0;
     padding: 0;
-    margin-bottom: 0.75rem;
   }
 
   .mitmachbox-survey-question-prompt {
-    margin-bottom: 0;
+    margin: 0 0 6px;
+    color: $dt-ink;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .mitmachbox-survey-question-hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 0 0 14px;
+    color: $dt-muted;
+    font-size: 0.875rem;
+    line-height: 1.4;
   }
 
   .mitmachbox-survey-question-required {
-    display: inline-block;
-    margin-top: 0.25rem;
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--brand-color);
+    padding: 1px 8px;
+    border: 1px solid $mitmachbox-option-line;
+    border-radius: 999px;
+    color: $dt-ink;
+    font-size: 0.75rem;
+    font-weight: 700;
   }
 
   .mitmachbox-survey-option {
     position: relative;
-    margin-bottom: 10px;
+    margin: 0 0 8px;
 
     input[type="radio"],
     input[type="checkbox"] {
@@ -237,31 +577,295 @@ $mitmachbox-answered-color: #207868;
     .mitmachbox-survey-option-label {
       display: flex;
       align-items: center;
+      gap: 12px;
       width: 100%;
-      min-height: 2.75rem;
+      min-height: 50px;
       margin: 0;
+      padding: 10px 14px;
+      border: 1.5px solid $mitmachbox-option-line;
+      border-radius: 12px;
+      background: #fff;
+      color: $dt-ink;
+      font-size: 16px;
       font-weight: 400;
-      line-height: 1.3;
+      line-height: 1.35;
       text-align: left;
       overflow-wrap: anywhere;
       cursor: pointer;
+
+      &::before {
+        content: "";
+        flex: none;
+        box-sizing: border-box;
+        width: 20px;
+        height: 20px;
+        border: 2px solid $mitmachbox-mark-line;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      &:hover {
+        border-color: color-mix(in srgb, var(--brand-color) 55%, #{$mitmachbox-option-line});
+        background: color-mix(in srgb, var(--brand-color) 4%, #fff);
+      }
+    }
+
+    &.-multiple .mitmachbox-survey-option-label::before {
+      border-radius: 5px;
     }
 
     input:checked + .mitmachbox-survey-option-label {
-      border-color: $mitmachbox-answered-color;
-      background-color: $mitmachbox-answered-color;
-      color: #fff;
+      border-color: var(--brand-color);
+      background: color-mix(in srgb, var(--brand-color) 8%, #fff);
+      font-weight: 600;
+
+      &::before {
+        border-color: var(--brand-color);
+        background: radial-gradient(circle, #fff 0 3px, var(--brand-color) 4px);
+      }
     }
 
-    input:checked + .mitmachbox-survey-option-label:hover {
-      border-color: darken($mitmachbox-answered-color, 5%);
-      background-color: darken($mitmachbox-answered-color, 5%);
-      color: #fff;
+    &.-multiple input:checked + .mitmachbox-survey-option-label::before {
+      background: var(--brand-color) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
     }
 
     input:focus-visible + .mitmachbox-survey-option-label {
       outline: $outline-focus;
       outline-offset: 2px;
+    }
+  }
+
+  .mitmachbox-survey-open-answer {
+    margin: 4px 0 12px;
+
+    label {
+      margin-bottom: 4px;
+      color: $dt-ink;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    textarea {
+      margin-bottom: 4px;
+      border-radius: 10px;
+    }
+
+    .help-text {
+      margin: 0;
+    }
+  }
+
+  .mitmachbox-survey-access-code {
+    margin-top: 16px;
+
+    label {
+      color: $dt-ink;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    input {
+      max-width: 240px;
+      margin: 4px 0 0;
+      border-radius: 10px;
+    }
+  }
+
+  .mitmachbox-survey-error {
+    margin: 12px 0 0;
+    color: $alert-color;
+    font-weight: 600;
+  }
+
+  .mitmachbox-survey-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid $dt-card-separator;
+
+    .button {
+      min-height: 44px;
+      margin: 0;
+    }
+
+    .js-mitmachbox-next,
+    .js-mitmachbox-submit {
+      margin-left: auto;
+    }
+  }
+
+  .mitmachbox-phase--text {
+    margin-top: 4px;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // --- The window with the box (as on app.mitmachboxen.de) -----------------------------
+
+  .mitmachbox-window {
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 32px);
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(15, 19, 24, 0.28);
+    color: $dt-ink;
+
+    &::backdrop {
+      background: rgba(15, 19, 24, 0.6);
+    }
+  }
+
+  .mitmachbox-window--frame {
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--mitmachbox-box-width, 640px) + 48px);
+    min-width: 320px;
+    max-width: 100%;
+    background: #fff;
+  }
+
+  .mitmachbox-window--head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 68px;
+    padding: 12px 68px 12px 24px;
+    border-bottom: 1px solid $dt-card-separator;
+
+    .dt-poll-gate--close {
+      top: 12px;
+      right: 12px;
+    }
+  }
+
+  .mitmachbox-window--title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: $dt-ink;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .mitmachbox-window--full {
+    flex: none;
+    min-height: 40px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid $dt-card-line;
+    border-radius: 999px;
+    background: #fff;
+    color: $dt-ink;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: #f1f3f5;
+    }
+
+    &:focus-visible {
+      outline: $outline-focus;
+      outline-offset: 2px;
+    }
+  }
+
+  .mitmachbox-window--body {
+    padding: 20px 24px;
+    background: #f4f5f7;
+  }
+
+  .mitmachbox-window--box,
+  .mitmachbox-window--fields {
+    width: var(--mitmachbox-box-width, 100%);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .mitmachbox-window--box .adm-mitmachbox-box {
+    max-width: none;
+  }
+
+  // Under the box only what the box cannot show: the text of an open answer, the code, the
+  // error. Question, hint and answers stay for keyboards and screen readers.
+  .mitmachbox-window--fields {
+    .mitmachbox-survey-question-legend,
+    .mitmachbox-survey-question-hint,
+    .mitmachbox-survey-option {
+      @include element-invisible;
+    }
+
+    .mitmachbox-survey-open-answer,
+    .mitmachbox-survey-access-code {
+      margin: 14px 0 0;
+    }
+  }
+
+  .mitmachbox-stage.is-welcome .mitmachbox-window--fields {
+    display: none;
+  }
+
+  .mitmachbox-window--foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 12px 24px;
+    border-top: 1px solid $dt-card-separator;
+  }
+
+  .mitmachbox-window--restart {
+    min-height: 44px;
+    margin: 0;
+  }
+
+  .mitmachbox-window--hint {
+    flex: 1 1 260px;
+    margin: 0;
+    color: $dt-muted;
+    font-size: 14px;
+    line-height: 1.45;
+
+    kbd {
+      display: inline-block;
+      min-width: 1.6em;
+      padding: 0 5px;
+      border: 1px solid $dt-card-line;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: #fff;
+      color: $dt-ink;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      text-align: center;
+    }
+  }
+
+  // Full screen: the frame fills the screen, the box stands in the middle.
+  .mitmachbox-window--frame.is-fullscreen {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+
+    .mitmachbox-window--body {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      justify-content: center;
+      overflow: auto;
     }
   }
 }

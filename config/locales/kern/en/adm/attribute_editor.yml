@@ -3,6 +3,8 @@ en:
     attribute_editor:
       default_description: No description
       projekt_phase:
+        scene_backdrop_image_label: Your own photo for the backdrop
+        scene_backdrop_image_description: "A photo of the location, at least 800 pixels wide. Before the upload it is scaled down and blurred heavily in your browser; the sharp original never leaves your computer, and faces and number plates can no longer be recognised. Without a photo of your own the picture chosen above is used."
         lock_on_label: Lock date
         lock_on_description: "From this date, no more offline votes can be recorded via voting helpers. Votes already submitted are preserved. The lock date limits offline voting in time, e.g. after an event or at the end of a participation phase. Leave the field empty if no time limit is desired."
         phase_tab_name_label: Tab label

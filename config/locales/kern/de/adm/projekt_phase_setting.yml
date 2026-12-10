@@ -283,6 +283,19 @@ de:
           ai_open_answers_description: "Bündelt die eigenen Antworten dieser Phase zu Themen und bestimmt ihre Tonalität. Vorher entfernt Consul Namen, Kontaktdaten, Adressen und Bankverbindungen; die bereinigten Texte gehen an den KI-Anbieter dieser Instanz. Schalten Sie das nur ein, wenn der Auftragsverarbeitungsvertrag (AVV) dieser Instanz die KI-Auswertung von Freitexten abdeckt."
           confirmation_level: Wer gilt als bestätigt
           confirmation_level_description: "Bei der Stufe Bestätigung zählen Antworten von registrierten oder nur von verifizierten Konten. Leer bedeutet registriert."
+      selectable_setting:
+        general:
+          start_view: Standardansicht der Online-Umfrage
+          start_view_description: "Legt fest, womit die Umfrage auf der Projektseite öffnet: mit der Mitmachbox an ihrer Tafel oder mit dem Formular. Auf der Seite lässt sich jederzeit über den Umschalter wechseln. Auf dem Telefon öffnet immer das Formular, weil es dort leichter zu bedienen ist. Wirkt nur, wenn die Umfrage online beantwortbar ist."
+          start_view_options:
+            tafel: Mitmachbox an der Tafel
+            formular: Formular
+          scene_backdrop: Hintergrund hinter der Tafel
+          scene_backdrop_description: "Die unscharfe Straßenszene, vor der die Tafel auf der Projektseite steht. Wählen Sie eines der mitgelieferten Motive oder laden Sie darunter ein eigenes Foto hoch; ein eigenes Foto ersetzt das Motiv."
+          scene_backdrop_options:
+            marktplatz: Marktplatz
+            fussgaengerzone: Fußgängerzone
+            park: Park
     comment_phase:
       feature:
         general:

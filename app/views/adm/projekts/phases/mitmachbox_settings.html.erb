@@ -21,6 +21,7 @@
   <% else %>
     <section>
       <%= render Adm::AttributeEditorComponent.new(@projekt_phase.settings.find_by!(key: "feature.general.answer_survey_online"), :value, :boolean) %>
+      <%= render "adm/projekts/phases/mitmachbox_overview/scene" %>
       <%= render "adm/projekts/phases/mitmachbox_overview/box_participation" %>
       <% ai_setting = @projekt_phase.settings.find_by(key: ProjektPhase::MitmachboxPhase::AI_OPEN_ANSWERS_KEY) %>
       <% if ai_setting && ::Ai::Settings.ai_available? %>

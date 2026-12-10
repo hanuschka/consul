@@ -1,6 +1,19 @@
 class ProjektPhase::MitmachboxPhase < ProjektPhase
+  START_VIEW_KEY = "selectable_setting.general.start_view".freeze
+  START_VIEWS = %w[tafel formular].freeze
+  SCENE_BACKDROP_KEY = "selectable_setting.general.scene_backdrop".freeze
+  SCENE_BACKDROPS = %w[marktplatz fussgaengerzone park].freeze
+  SCENE_BACKDROP_CONTENT_TYPES = %w[image/jpeg image/png image/webp].freeze
+  SCENE_BACKDROP_MAX_SIZE = 3.megabytes
+
   has_many :mitmachbox_participations, foreign_key: :projekt_phase_id,
     dependent: :destroy, inverse_of: :projekt_phase
+
+  # An own photo for the street behind the board, in place of a supplied one.
+  # The admin page blurs it in the browser before it is sent.
+  has_one_attached :scene_backdrop_image
+
+  validate :scene_backdrop_image_acceptable
 
   def name
     "mitmachbox_phase"
@@ -75,4 +88,32 @@ class ProjektPhase::MitmachboxPhase < ProjektPhase
 
     mitmachbox_participations.exists?(user_id: user.id, survey_version_id: survey_version_id)
   end
+
+  # What the online survey opens with on a wide screen: the box on its board
+  # ("tafel") or the form. A phase that predates the setting opens with the
+  # board.
+  def start_view
+    settings_by_key[START_VIEW_KEY].presence_in(START_VIEWS) || START_VIEWS.first
+  end
+
+  # The supplied street behind the board, shown while there is no own photo.
+  def scene_backdrop
+    settings_by_key[SCENE_BACKDROP_KEY].presence_in(SCENE_BACKDROPS) || SCENE_BACKDROPS.first
+  end
+
+  private
+
+    def scene_backdrop_image_acceptable
+      return unless scene_backdrop_image.attached?
+
+      blob = scene_backdrop_image.blob
+      scope = "adm.projekts.phases.mitmachbox_scene"
+
+      if SCENE_BACKDROP_CONTENT_TYPES.exclude?(blob.content_type)
+        errors.add(:scene_backdrop_image, I18n.t("#{scope}.image_type"))
+      elsif blob.byte_size > SCENE_BACKDROP_MAX_SIZE
+        errors.add(:scene_backdrop_image,
+                   I18n.t("#{scope}.image_size", megabytes: SCENE_BACKDROP_MAX_SIZE / 1.megabyte))
+      end
+    end
 end

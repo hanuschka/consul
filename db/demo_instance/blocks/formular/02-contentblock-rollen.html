@@ -1,96 +1,66 @@
-<!-- Block 2/4: Ehrenamtsbörse - sechs Rollen als Karten mit Symbol statt Foto, Aufgabe und Zeitaufwand -->
+<!-- Block 2/4: Ehrenamtsbörse - sechs Rollen als angehobene Karten auf getönter Fläche, je mit großer Symbolkachel, Aufgabe, Bereich und Zeitaufwand -->
 <!-- Editor: jede Karte ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte; die Etiketten unten in der Karte sind ebenfalls Listenelemente. Symbol über die Klasse fa-… tauschen, nur im Code-Modus. -->
-<!-- Umbruch: eine Karte je Zeile am Handy, zwei auf mittleren, drei auf breiten Bildschirmen. Weiße Karte ohne Kopfband, die Rollenkarten haben oben eine getönte Fläche mit großem Symbol. -->
+<!-- Umbruch: eine Karte je Zeile am Handy, zwei auf mittleren, drei auf breiten Bildschirmen; die Etiketten stehen in jeder Karte unten bündig. Getönte Fläche mit weißen, angehobenen Karten. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; padding: 24px; padding: clamp(16px, 4vw, 32px); box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+<div style="background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
 
-  <h3 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Diese Aufgaben warten auf Sie</h3>
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">Eine Auswahl aus den Rollen, die Vereine und Initiativen derzeit besetzen möchten. Alle Einsätze sind kostenlos und unverbindlich zum Ausprobieren.</p>
+  <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-tasks" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Diese Aufgaben warten auf Sie</h3></div>
+  <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px;">Eine Auswahl aus den Rollen, die Vereine und Initiativen derzeit besetzen möchten. Alle Einsätze sind kostenlos und unverbindlich zum Ausprobieren.</p>
 
-  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
+  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 14px;">
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <div style="display: flex; align-items: center; justify-content: center; padding: 20px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-book-reader" style="font-size: 28px;"></i></span>
-      </div>
-      <div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 18px;">
-        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Lesepatenschaft</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 14px; flex-grow: 1;">Sie lesen Kindern in Kita oder Grundschule vor und sprechen mit ihnen über die Geschichte.</p>
-        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Kinder und Jugend</li>
-          <li style="margin: 0; display: inline-block; background: #ffffff; border: 1px solid #dde1e6; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">30 Minuten pro Woche</li>
-        </ul>
-      </div>
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px;">
+      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-book-reader" style="font-size: 22px;"></i></span><h4 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Lesepatenschaft</h4></div>
+      <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 16px; flex-grow: 1;">Sie lesen Kindern in Kita oder Grundschule vor und sprechen mit ihnen über die Geschichte.</p>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24;">Kinder und Jugend</li>
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;"><i class="far fa-clock" aria-hidden="true" style="font-size: 12px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> 30 Minuten pro Woche</li>
+      </ul>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <div style="display: flex; align-items: center; justify-content: center; padding: 20px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-shopping-basket" style="font-size: 28px;"></i></span>
-      </div>
-      <div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 18px;">
-        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Einkaufshilfe</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 14px; flex-grow: 1;">Sie erledigen die Einkäufe für Menschen, die nicht mehr gut zu Fuß sind, und bleiben auf einen Kaffee.</p>
-        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Senioren</li>
-          <li style="margin: 0; display: inline-block; background: #ffffff; border: 1px solid #dde1e6; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">1 Stunde pro Woche</li>
-        </ul>
-      </div>
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px;">
+      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-shopping-basket" style="font-size: 22px;"></i></span><h4 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Einkaufshilfe</h4></div>
+      <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 16px; flex-grow: 1;">Sie erledigen die Einkäufe für Menschen, die nicht mehr gut zu Fuß sind, und bleiben auf einen Kaffee.</p>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24;">Senioren</li>
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;"><i class="far fa-clock" aria-hidden="true" style="font-size: 12px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> 1 Stunde pro Woche</li>
+      </ul>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <div style="display: flex; align-items: center; justify-content: center; padding: 20px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-seedling" style="font-size: 28px;"></i></span>
-      </div>
-      <div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 18px;">
-        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Gartenpatenschaft</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 14px; flex-grow: 1;">Sie pflegen ein Beet oder eine Baumscheibe in Ihrer Straße, Pflanzen und Werkzeug stellt die Stadt.</p>
-        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Umwelt</li>
-          <li style="margin: 0; display: inline-block; background: #ffffff; border: 1px solid #dde1e6; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">2 Stunden im Monat</li>
-        </ul>
-      </div>
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px;">
+      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-seedling" style="font-size: 22px;"></i></span><h4 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Gartenpatenschaft</h4></div>
+      <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 16px; flex-grow: 1;">Sie pflegen ein Beet oder eine Baumscheibe in Ihrer Straße, Pflanzen und Werkzeug stellt die Stadt.</p>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24;">Umwelt</li>
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;"><i class="far fa-clock" aria-hidden="true" style="font-size: 12px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> 2 Stunden im Monat</li>
+      </ul>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <div style="display: flex; align-items: center; justify-content: center; padding: 20px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-theater-masks" style="font-size: 28px;"></i></span>
-      </div>
-      <div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 18px;">
-        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Festhelfer</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 14px; flex-grow: 1;">Sie helfen bei Aufbau, Einlass und Abbau von Stadtteilfesten und Konzerten.</p>
-        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Kultur</li>
-          <li style="margin: 0; display: inline-block; background: #ffffff; border: 1px solid #dde1e6; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">einzelne Wochenenden</li>
-        </ul>
-      </div>
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px;">
+      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-theater-masks" style="font-size: 22px;"></i></span><h4 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Festhelfer</h4></div>
+      <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 16px; flex-grow: 1;">Sie helfen bei Aufbau, Einlass und Abbau von Stadtteilfesten und Konzerten.</p>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24;">Kultur</li>
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;"><i class="far fa-clock" aria-hidden="true" style="font-size: 12px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> einzelne Wochenenden</li>
+      </ul>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <div style="display: flex; align-items: center; justify-content: center; padding: 20px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-running" style="font-size: 28px;"></i></span>
-      </div>
-      <div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 18px;">
-        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Trainingshilfe</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 14px; flex-grow: 1;">Sie unterstützen die Übungsleitung im Sportverein beim Kindertraining.</p>
-        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Sport</li>
-          <li style="margin: 0; display: inline-block; background: #ffffff; border: 1px solid #dde1e6; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">2 Stunden pro Woche</li>
-        </ul>
-      </div>
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px;">
+      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-running" style="font-size: 22px;"></i></span><h4 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Trainingshilfe</h4></div>
+      <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 16px; flex-grow: 1;">Sie unterstützen die Übungsleitung im Sportverein beim Kindertraining.</p>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24;">Sport</li>
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;"><i class="far fa-clock" aria-hidden="true" style="font-size: 12px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> 2 Stunden pro Woche</li>
+      </ul>
     </li>
 
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <div style="display: flex; align-items: center; justify-content: center; padding: 20px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-car-side" style="font-size: 28px;"></i></span>
-      </div>
-      <div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 18px;">
-        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Fahrdienst</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 14px; flex-grow: 1;">Sie fahren ältere Menschen zu Arztterminen und holen sie danach wieder ab.</p>
-        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Senioren</li>
-          <li style="margin: 0; display: inline-block; background: #ffffff; border: 1px solid #dde1e6; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">nach Absprache</li>
-        </ul>
-      </div>
+    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px;">
+      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-car-side" style="font-size: 22px;"></i></span><h4 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Fahrdienst</h4></div>
+      <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 16px; flex-grow: 1;">Sie fahren ältere Menschen zu Arztterminen und holen sie danach wieder ab.</p>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24;">Senioren</li>
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;"><i class="far fa-clock" aria-hidden="true" style="font-size: 12px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> nach Absprache</li>
+      </ul>
     </li>
 
   </ul>

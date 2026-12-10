@@ -1,43 +1,26 @@
 <!-- Block 5/5: Autofreie Altstadt - häufige Fragen zum Verfahren -->
-<!-- Editor: jede Frage ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Frage samt Antwort. -->
-<!-- Umbruch: Fragen untereinander in voller Breite. Weiße Karte, Titel mit Symbol ohne Kopfband. -->
+<!-- Editor: jede Frage ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Frage samt Antwort. Das Symbol ist gesperrt. -->
+<!-- Umbruch: Titel mit Symbol links, die Fragen rechts als weiße Karten; am Handy steht der Titel über den Fragen. Farbfläche aus der Kundenfarbe mit weißen, angehobenen Fragekarten. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; padding: 24px; padding: clamp(16px, 4vw, 32px); box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 12px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-comments" style="font-size: 18px;"></i></span>
-    <h3 style="flex: 1 1 auto; min-width: 0; margin: 0; hyphens: auto; overflow-wrap: break-word;">Fragen und Antworten</h3>
+<div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: radial-gradient(90% 130% at 100% 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.52) min(c, 0.2) h) 0%, transparent 62%), linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.22) min(c, 0.09) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) min(c, 0.15) h) 100%); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); color: #ffffff; overflow: hidden; display: flex; flex-wrap: wrap;">
+  <div style="flex: 1 1 15rem; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-direction: column; align-items: flex-start;">
+    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="far fa-comments" style="font-size: 24px;"></i></span>
+    <h3 style="margin: 18px 0 8px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Fragen und Antworten</h3>
+    <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Ihre Frage ist nicht dabei? Schreiben Sie dem Amt für Mobilität und Verkehr.</p>
   </div>
-
-  <ul class="accordion" data-accordion data-allow-all-closed="true" style="list-style: none; margin: 0; padding: 0; background: transparent; border: 0;">
-
-    <li class="accordion-item" data-accordion-item style="margin: 0; border-top: 1px solid #e3e6ea;">
-      <a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 14px 48px 14px 0; min-height: 44px; border: 0; background: transparent;">Kann ich selbst eine Stellungnahme abgeben?</a>
-      <div class="accordion-content" data-tab-content style="border: 0; padding: 0 0 16px; background: transparent;">
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Die Positionen auf dieser Seite stammen von Verbänden und Beiräten. Ihre eigene Meinung bringen Sie im Bürgerforum ein oder schreiben dem Amt für Mobilität und Verkehr.</p>
-      </div>
-    </li>
-
-    <li class="accordion-item" data-accordion-item style="margin: 0; border-top: 1px solid #e3e6ea;">
-      <a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 14px 48px 14px 0; min-height: 44px; border: 0; background: transparent;">Wo parken Anwohnende ohne eigenen Stellplatz?</a>
-      <div class="accordion-content" data-tab-content style="border: 0; padding: 0 0 16px; background: transparent;">
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Im Parkhaus am Stadttor sind 150 Plätze für Bewohnerinnen und Bewohner der Altstadt vorgesehen, zum Preis des heutigen Bewohnerausweises.</p>
-      </div>
-    </li>
-
-    <li class="accordion-item" data-accordion-item style="margin: 0; border-top: 1px solid #e3e6ea;">
-      <a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 14px 48px 14px 0; min-height: 44px; border: 0; background: transparent;">Gibt es eine Testphase?</a>
-      <div class="accordion-content" data-tab-content style="border: 0; padding: 0 0 16px; background: transparent;">
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Ja. Stimmt der Stadtrat zu, wird die autofreie Altstadt zunächst einen Sommer lang erprobt und danach ausgewertet.</p>
-      </div>
-    </li>
-
-    <li class="accordion-item" data-accordion-item style="margin: 0; border-top: 1px solid #e3e6ea;">
-      <a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 14px 48px 14px 0; min-height: 44px; border: 0; background: transparent;">Wie erfahre ich vom Ergebnis?</a>
-      <div class="accordion-content" data-tab-content style="border: 0; padding: 0 0 16px; background: transparent;">
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Abonnieren Sie das Projekt in der Seitenleiste. Sie bekommen dann eine Nachricht, sobald es Neuigkeiten gibt.</p>
-      </div>
-    </li>
-
+  <div style="flex: 2.2 1 20rem; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);"><ul class="accordion" data-accordion data-allow-all-closed="true" style="list-style: none; margin: 0; padding: 0; background: transparent; border: 0; display: flex; flex-direction: column; gap: 10px;">
+    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); border-radius: 10px; overflow: hidden;"><a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; padding: 16px 48px 16px 18px; min-height: 48px; border: 0; background: transparent;">Kann ich selbst eine Stellungnahme abgeben?</a><div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px; background: transparent;"><p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Die Positionen auf dieser Seite stammen von Verbänden und Beiräten. Ihre eigene Meinung bringen Sie im Bürgerforum ein oder schreiben dem Amt für Mobilität und Verkehr.</p>
+</div>
+</li>
+    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); border-radius: 10px; overflow: hidden;"><a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; padding: 16px 48px 16px 18px; min-height: 48px; border: 0; background: transparent;">Wo parken Anwohnende ohne eigenen Stellplatz?</a><div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px; background: transparent;"><p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Im Parkhaus am Stadttor sind 150 Plätze für Bewohnerinnen und Bewohner der Altstadt vorgesehen, zum Preis des heutigen Bewohnerausweises.</p>
+</div>
+</li>
+    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); border-radius: 10px; overflow: hidden;"><a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; padding: 16px 48px 16px 18px; min-height: 48px; border: 0; background: transparent;">Gibt es eine Testphase?</a><div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px; background: transparent;"><p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Ja. Stimmt der Stadtrat zu, wird die autofreie Altstadt zunächst einen Sommer lang erprobt und danach ausgewertet.</p>
+</div>
+</li>
+    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); border-radius: 10px; overflow: hidden;"><a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; padding: 16px 48px 16px 18px; min-height: 48px; border: 0; background: transparent;">Wie erfahre ich vom Ergebnis?</a><div class="accordion-content" data-tab-content style="border: 0; padding: 0 18px 16px; background: transparent;"><p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Abonnieren Sie das Projekt in der Seitenleiste. Sie bekommen dann eine Nachricht, sobald es Neuigkeiten gibt.</p>
+</div>
+</li>
   </ul>
+</div>
 </div>

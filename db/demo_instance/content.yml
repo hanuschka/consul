@@ -420,3 +420,9 @@ navigation_titles:
   projekts: "Projekte"
   events: "Veranstaltungen"
   mitmachboxen: "Mitmachboxen"
+
+# Topic page (Themenseite) shown in the top navigation right after "Projekte". It is built by hand
+# in /adm, not by the demo build: without a published landing page of this slug there is no entry.
+navigation_landing_page:
+  slug: jugendbeteiligung
+  title: "Jugendbeteiligung"

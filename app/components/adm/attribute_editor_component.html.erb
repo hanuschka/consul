@@ -46,21 +46,32 @@
         </div>
       <% else %>
         <div class="kern-row">
-          <div class="kern-col-12 kern-col-md-5">
-            <p id="<%= "#{dom_id(@record)}_#{@attribute}_description" %>" class="kern-body mb-3 mb-md-0"><%= sanitized_description %></p>
+          <div class="kern-col-12 kern-col-md-7">
+            <p id="<%= "#{dom_id(@record)}_#{@attribute}_description" %>" class="kern-body <%= beside? ? "mb-3 mb-md-0" : "mb-0" %>"><%= sanitized_description %></p>
           </div>
-          <div class="kern-col-12 kern-col-md-5">
-            <div class="attribute-form <%= @kind %>">
-              <%= render component_for_type.new(@record, @attribute, **@options.merge(aria_options).merge(disabled: input_disabled?)) %>
+          <% if beside? %>
+            <div class="kern-col-12 kern-col-md-5">
+              <div class="attribute-form attribute-form--beside <%= @kind %>">
+                <%= render component_for_type.new(@record, @attribute, **@options.merge(aria_options).merge(disabled: input_disabled?)) %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        <% unless beside? %>
+          <div class="kern-row">
+            <div class="kern-col-12 kern-col-md-7">
+              <div class="attribute-form attribute-form--below <%= @kind %>">
+                <%= render component_for_type.new(@record, @attribute, **@options.merge(aria_options).merge(disabled: input_disabled?)) %>
+              </div>
             </div>
           </div>
-        </div>
+        <% end %>
       <% end %>
     <% end %>
 
     <% if note.present? %>
       <div class="kern-row">
-        <div class="kern-col-12 kern-col-md-10">
+        <div class="kern-col-12 kern-col-md-7">
           <p class="attribute-editor-component--note kern-body mt-2"><%= sanitize(note) %></p>
         </div>
       </div>
@@ -69,7 +80,7 @@
 
   <% if divider? %>
     <div class="kern-row">
-      <div class="kern-col-12 kern-col-md-10">
+      <div class="kern-col-12">
         <hr class="kern-divider mb-4" aria-hidden="true" />
       </div>
     </div>

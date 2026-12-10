@@ -46,9 +46,25 @@ describe "Breadcrumb in /adm", type: :system do
 
   it "keeps every visible entry readable with six entries at 1100 pixels" do
     visit_at(1100, answer_page)
+    sleep 0.5
 
-    expect(page).to have_css(".breadcrumb-item--overflow:not([hidden])")
-    expect(unreadable(visible_entries)).to be_empty
+    # Measured without relying on the markup of the fix, so that the example
+    # fails on the old breadcrumb too.
+    labels = page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll(".breadcrumb-list .breadcrumb-label"))
+        .filter(function(label) {
+          return label.getClientRects().length > 0 && !label.closest(".is-sr-only");
+        })
+        .map(function(label) {
+          return { text: label.textContent.trim(), width: label.clientWidth,
+                   shortened: label.scrollWidth > label.clientWidth + 1 };
+        })
+    JS
+    squeezed = labels.reject { |label| label["text"].empty? }
+                     .select { |label| label["width"] < 80 && (label["shortened"] || label["width"] < 30) }
+
+    expect(labels.size).to be >= 2
+    expect(squeezed).to be_empty
   end
 
   it "keeps the first entry and the parent at 1100 pixels and names the current page in the title" do

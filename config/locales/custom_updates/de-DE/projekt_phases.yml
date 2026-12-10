@@ -106,6 +106,7 @@ de:
         select_answer: Bitte wählen Sie eine Antwort.
         required: Pflichtfrage
         multiple_hint: Mehrfachauswahl möglich
+        single_hint: Eine Antwort
         thank_you: Vielen Dank für Ihre Teilnahme!
         thank_you_not_counted: Vielen Dank, Ihre Antwort ist eingegangen. Sie wird derzeit nicht mitgezählt, weil die Umfrage inzwischen in einem anderen Projekt der Kommune liegt.
         already_answered: Sie haben an dieser Umfrage bereits teilgenommen. Vielen Dank!
@@ -137,6 +138,16 @@ de:
         view_form: Formular
         fullscreen: Vollbild
         fullscreen_exit: Vollbild beenden
+        scene_open: Jetzt mitmachen
+        scene_questions:
+          one: 1 Frage
+          other: "%{count} Fragen"
+        still_note: So steht die Mitmachbox vor Ort. Dieselben Fragen, dieselbe Auswertung.
+        still_link: An der Box antworten
+        phone_note: Auf dem Smartphone antworten Sie im Formular. Die Mitmachbox selbst steht vor Ort.
+        window_start: Start
+        window_restart: Von vorn
+        window_key_hint_html: "Gelbe Tasten anklicken oder %{answer_keys} für Antworten, %{next_key} oder %{enter} für Weiter."
       iframe_gate:
         login_text: "Diesen Inhalt sehen Sie, sobald Sie angemeldet sind."
         other_title: Inhalt gerade nicht sichtbar

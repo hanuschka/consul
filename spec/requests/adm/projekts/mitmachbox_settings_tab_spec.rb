@@ -665,6 +665,99 @@ describe "Adm Mitmachbox settings tab", type: :request do
     end
   end
 
+  describe "street scene" do
+    let(:start_view) { projekt_phase.settings.find_by!(key: ProjektPhase::MitmachboxPhase::START_VIEW_KEY) }
+    let(:backdrop) { projekt_phase.settings.find_by!(key: ProjektPhase::MitmachboxPhase::SCENE_BACKDROP_KEY) }
+
+    def editor(record, attribute)
+      tab.find("turbo-frame##{ActionView::RecordIdentifier.dom_id(record, attribute)}")
+    end
+
+    it "asks what the survey opens with, the Tafel chosen" do
+      row = editor(start_view, :value)
+
+      expect(row).to have_text("Standardansicht der Online-Umfrage")
+      expect(row).to have_text("Auf dem Telefon öffnet immer das Formular")
+      expect(row).to have_select(with_options: ["Mitmachbox an der Tafel", "Formular"])
+      expect(row).to have_css("option[selected][value='tafel']")
+    end
+
+    it "offers the three streets behind the board, the market place chosen" do
+      row = editor(backdrop, :value)
+
+      expect(row).to have_text("Hintergrund hinter der Tafel")
+      expect(row).to have_select(with_options: %w[Marktplatz Fußgängerzone Park])
+      expect(row).to have_css("option[selected][value='marktplatz']")
+    end
+
+    it "shows the saved choices" do
+      start_view.update!(value: "formular")
+      backdrop.update!(value: "park")
+
+      expect(editor(start_view, :value)).to have_css("option[selected][value='formular']")
+      expect(editor(backdrop, :value)).to have_css("option[selected][value='park']")
+    end
+
+    it "takes a photo of the place, blurred in the browser before it is sent" do
+      page = tab
+      wrapper = page.find("[data-controller='adm--mitmachbox-backdrop']")
+
+      expect(wrapper).to have_text("Eigenes Foto für den Hintergrund")
+      expect(wrapper).to have_text("das scharfe Original verlässt Ihren Rechner nicht")
+      expect(wrapper).to have_css("input[type='file']", visible: :all)
+      expect(wrapper["data-action"]).to eq "change->adm--mitmachbox-backdrop#blur:capture"
+      expect(wrapper["data-adm--mitmachbox-backdrop-too-small-value"])
+        .to eq "Das Foto ist zu klein. Es muss mindestens 800 Pixel breit sein."
+      expect(wrapper["data-adm--mitmachbox-backdrop-unreadable-value"]).to be_present
+    end
+
+    it "stands between the online switch and the box participation" do
+      html = tab.native.to_html
+      online = html.index("Umfrage zusätzlich online beantwortbar")
+      scene = html.index("Standardansicht der Online-Umfrage")
+      photo = html.index("Eigenes Foto für den Hintergrund")
+      box = html.index("Teilnahmezahlen auf der Box zeigen")
+
+      expect([online, scene, photo, box]).to all(be_present)
+      expect([online, scene, photo, box]).to eq [online, scene, photo, box].sort
+    end
+
+    it "leaves the rows out for a phase that predates the settings" do
+      projekt_phase.settings.where(key: [ProjektPhase::MitmachboxPhase::START_VIEW_KEY,
+                                         ProjektPhase::MitmachboxPhase::SCENE_BACKDROP_KEY]).destroy_all
+
+      page = tab
+
+      expect(response).to have_http_status(:ok)
+      expect(page).not_to have_text("Standardansicht der Online-Umfrage")
+      expect(page).not_to have_text("Hintergrund hinter der Tafel")
+      expect(page).not_to have_css("[data-controller='adm--mitmachbox-backdrop']")
+    end
+
+    it "is part of the settings new phases and existing phases receive" do
+      defaults = ProjektPhaseSetting.defaults["ProjektPhase::MitmachboxPhase"]
+
+      expect(defaults[ProjektPhase::MitmachboxPhase::START_VIEW_KEY.to_sym]).to eq "tafel"
+      expect(defaults[ProjektPhase::MitmachboxPhase::SCENE_BACKDROP_KEY.to_sym]).to eq "marktplatz"
+    end
+
+    it "has every text in German and English" do
+      setting = "projekt_phase_setting.mitmachbox_phase.selectable_setting.general"
+      editor = "adm.attribute_editor.projekt_phase.scene_backdrop_image"
+      scene = "adm.projekts.phases.mitmachbox_scene"
+      keys = %w[start_view start_view_description start_view_options.tafel start_view_options.formular
+                scene_backdrop scene_backdrop_description scene_backdrop_options.marktplatz
+                scene_backdrop_options.fussgaengerzone
+                scene_backdrop_options.park].map { |key| "#{setting}.#{key}" } +
+             %w[label description].map { |key| "#{editor}_#{key}" } +
+             %w[unreadable too_small image_type image_size].map { |key| "#{scene}.#{key}" }
+
+      %i[de en].each do |locale|
+        keys.each { |key| expect(I18n.t(key, locale: locale, megabytes: 3, raise: true)).to be_present }
+      end
+    end
+  end
+
   describe "ending the survey" do
     it "is not offered here, it lives on the overview" do
       page = tab

@@ -106,6 +106,7 @@ en:
         select_answer: Please choose an answer.
         required: Required
         multiple_hint: Multiple answers possible
+        single_hint: One answer
         thank_you: Thank you for taking part!
         thank_you_not_counted: Thank you, your answer has arrived. It is currently not counted because the survey now sits in another project of the municipality.
         already_answered: You have already taken part in this survey. Thank you!
@@ -137,6 +138,16 @@ en:
         view_form: Form
         fullscreen: Full screen
         fullscreen_exit: Exit full screen
+        scene_open: Take part now
+        scene_questions:
+          one: 1 question
+          other: "%{count} questions"
+        still_note: This is how the Mitmachbox stands on site. The same questions, the same evaluation.
+        still_link: Answer at the box
+        phone_note: On a smartphone you answer in the form. The Mitmachbox itself stands on site.
+        window_start: Start
+        window_restart: Start over
+        window_key_hint_html: "Click the yellow keys or press %{answer_keys} for answers, %{next_key} or %{enter} to go on."
       iframe_gate:
         login_text: You can see this content as soon as you are signed in.
         other_title: Content not available right now

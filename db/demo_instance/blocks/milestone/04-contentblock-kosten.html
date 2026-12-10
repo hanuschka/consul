@@ -1,77 +1,63 @@
 <!-- Block 4/4: Sanierung des Hallenbads - Kostenübersicht als Tabelle mit Summe und Finanzierung -->
-<!-- Editor: Tabellenzeilen im Code-Modus kopieren, die Summe am Ende von Hand nachrechnen. Die beiden Finanzierungszeilen darunter sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte. -->
-<!-- Umbruch: Tabelle nutzt die volle Breite; lange Bezeichnungen brechen um, bei schmalen Bildschirmen lässt sich die Tabelle seitlich wischen. Weiße Karte mit Kopfband. -->
+<!-- Editor: Tabellenzeilen im Code-Modus kopieren, die Zeilen wechseln zwischen weiß und getönt, das steht in jeder Zeile selbst; die Summe am Ende von Hand nachrechnen. Die beiden Finanzierungskarten darunter sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte. -->
+<!-- Umbruch: Tabelle nutzt die volle Breite; lange Bezeichnungen brechen um, bei schmalen Bildschirmen lässt sich die Tabelle seitlich wischen. Finanzierungskarten am Handy untereinander, breit nebeneinander. Getönte Fläche mit weißer Tabellenkarte, Kopfzeile in der Markenfarbe und dunkler Summenzeile. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
+<div style="background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+  <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-euro-sign" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Was die Sanierung kostet</h3>
+  </div>
+  <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px;">Die Kosten verteilen sich auf sechs Bauabschnitte. Alle Beträge sind Planwerte einschließlich Mehrwertsteuer.</p>
 
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-euro-sign" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Was die Sanierung kostet</h3>
+  <div class="table-wrapper" style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); overflow-x: auto; margin: 0 0 16px;">
+    <table style="width: 100%; border-collapse: collapse; margin: 0; background: #ffffff; border: 0;">
+      <thead>
+        <tr style="background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;">
+          <th style="background: transparent; color: #ffffff; text-align: left; padding: 14px 12px; padding: 14px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; border: 0;">Bauabschnitt</th>
+          <th style="background: transparent; color: #ffffff; text-align: right; padding: 14px 12px; padding: 14px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; border: 0;">Kosten</th>
+          <th style="background: transparent; color: #ffffff; text-align: left; padding: 14px 12px; padding: 14px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; border: 0;">Stand</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background: #ffffff;">
+          <td style="background: #ffffff; text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word; border: 0;">Planung und Gutachten</td>
+          <td style="background: #ffffff; text-align: right; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;">620.000 €</td>
+          <td style="background: #ffffff; text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #1e7b34; color: #ffffff; width: 24px; height: 24px; border-radius: 7px; margin: 0 8px 0 0; vertical-align: top;"><i class="fas fa-check" style="font-size: 11px;"></i></span>abgeschlossen</td>
+        </tr>
+        <tr style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff);">
+          <td style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word; border: 0;">Rückbau und Entkernung</td>
+          <td style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); text-align: right; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;">540.000 €</td>
+          <td style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #1e7b34; color: #ffffff; width: 24px; height: 24px; border-radius: 7px; margin: 0 8px 0 0; vertical-align: top;"><i class="fas fa-check" style="font-size: 11px;"></i></span>abgeschlossen</td>
+        </tr>
+        <tr style="background: #ffffff;">
+          <td style="background: #ffffff; text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word; border: 0;">Dach und Fassade</td>
+          <td style="background: #ffffff; text-align: right; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;">1.850.000 €</td>
+          <td style="background: #ffffff; text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #1e7b34; color: #ffffff; width: 24px; height: 24px; border-radius: 7px; margin: 0 8px 0 0; vertical-align: top;"><i class="fas fa-check" style="font-size: 11px;"></i></span>abgeschlossen</td>
+        </tr>
+        <tr style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff);">
+          <td style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word; border: 0;">Becken und Wasseraufbereitung</td>
+          <td style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); text-align: right; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;">2.280.000 €</td>
+          <td style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); white-space: nowrap; border: 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; width: 24px; height: 24px; border-radius: 7px; margin: 0 8px 0 0; vertical-align: top;"><i class="fas fa-hammer" style="font-size: 11px;"></i></span>in Arbeit</td>
+        </tr>
+        <tr style="background: #ffffff;">
+          <td style="background: #ffffff; text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word; border: 0;">Heizung, Lüftung und Photovoltaik</td>
+          <td style="background: #ffffff; text-align: right; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;">1.960.000 €</td>
+          <td style="background: #ffffff; text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); width: 24px; height: 24px; border-radius: 7px; margin: 0 8px 0 0; vertical-align: top;"><i class="far fa-clock" style="font-size: 11px;"></i></span>geplant</td>
+        </tr>
+        <tr style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff);">
+          <td style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word; border: 0;">Innenausbau und Außenanlagen</td>
+          <td style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); text-align: right; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;">1.150.000 €</td>
+          <td style="background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); text-align: left; padding: 13px 12px; padding: 13px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; color: #1b1f24; white-space: nowrap; border: 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); width: 24px; height: 24px; border-radius: 7px; margin: 0 8px 0 0; vertical-align: top;"><i class="far fa-clock" style="font-size: 11px;"></i></span>geplant</td>
+        </tr>
+        <tr style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%);">
+          <td style="background: transparent; text-align: left; padding: 15px 12px; padding: 15px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; border: 0;">Gesamtkosten</td>
+          <td style="background: transparent; text-align: right; padding: 15px 12px; padding: 15px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; white-space: nowrap; border: 0;">8.400.000 €</td>
+          <td style="background: transparent; text-align: left; padding: 15px 12px; padding: 15px clamp(10px, 2.5vw, 18px); font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; border: 0;">Planwert</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
-
-    <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px;">Die Kosten verteilen sich auf sechs Bauabschnitte. Alle Beträge sind Planwerte einschließlich Mehrwertsteuer.</p>
-
-    <div class="table-wrapper" style="border: 1px solid #dde1e6; border-radius: 10px; overflow-x: auto; margin: 0 0 20px;">
-      <table style="width: 100%; border-collapse: collapse; margin: 0; background: #ffffff;">
-        <thead>
-          <tr>
-            <th style="text-align: left; padding: 12px 14px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border-bottom: 1px solid #dde1e6; font-size: 1rem; line-height: 1.6; font-weight: 700;">Bauabschnitt</th>
-            <th style="text-align: right; padding: 12px 14px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border-bottom: 1px solid #dde1e6; font-size: 1rem; line-height: 1.6; font-weight: 700;">Kosten</th>
-            <th style="text-align: left; padding: 12px 14px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border-bottom: 1px solid #dde1e6; font-size: 1rem; line-height: 1.6; font-weight: 700;">Stand</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Planung und Gutachten</td>
-            <td style="background: #ffffff; text-align: right; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; white-space: nowrap;">620.000 €</td>
-            <td style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; margin-right: 6px; color: #1e7b34;"></i>abgeschlossen</td>
-          </tr>
-          <tr>
-            <td style="background: #f5f6f8; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Rückbau und Entkernung</td>
-            <td style="background: #f5f6f8; text-align: right; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; white-space: nowrap;">540.000 €</td>
-            <td style="background: #f5f6f8; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; margin-right: 6px; color: #1e7b34;"></i>abgeschlossen</td>
-          </tr>
-          <tr>
-            <td style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Dach und Fassade</td>
-            <td style="background: #ffffff; text-align: right; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; white-space: nowrap;">1.850.000 €</td>
-            <td style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; margin-right: 6px; color: #1e7b34;"></i>abgeschlossen</td>
-          </tr>
-          <tr>
-            <td style="background: #f5f6f8; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Becken und Wasseraufbereitung</td>
-            <td style="background: #f5f6f8; text-align: right; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; white-space: nowrap;">2.280.000 €</td>
-            <td style="background: #f5f6f8; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="fas fa-hammer" aria-hidden="true" style="font-size: 12px; margin-right: 6px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i>in Arbeit</td>
-          </tr>
-          <tr>
-            <td style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Heizung, Lüftung und Photovoltaik</td>
-            <td style="background: #ffffff; text-align: right; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; white-space: nowrap;">1.960.000 €</td>
-            <td style="background: #ffffff; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="far fa-clock" aria-hidden="true" style="font-size: 12px; margin-right: 6px;"></i>geplant</td>
-          </tr>
-          <tr>
-            <td style="background: #f5f6f8; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; font-weight: 600; hyphens: auto; overflow-wrap: break-word;">Innenausbau und Außenanlagen</td>
-            <td style="background: #f5f6f8; text-align: right; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6; white-space: nowrap;">1.150.000 €</td>
-            <td style="background: #f5f6f8; text-align: left; padding: 12px 14px; border-bottom: 1px solid #e3e6ea; font-size: 1rem; line-height: 1.6;"><i class="far fa-clock" aria-hidden="true" style="font-size: 12px; margin-right: 6px;"></i>geplant</td>
-          </tr>
-          <tr>
-            <td style="background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); text-align: left; padding: 12px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700;">Gesamtkosten</td>
-            <td style="background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); text-align: right; padding: 12px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; white-space: nowrap;">8.400.000 €</td>
-            <td style="background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); text-align: left; padding: 12px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700;">Planwert</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px;">
-      <li style="margin: 0; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-hand-holding-usd" style="font-size: 16px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;"><strong>2.900.000 €</strong> Fördermittel von Bund und Land</span>
-      </li>
-      <li style="margin: 0; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-landmark" style="font-size: 16px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;"><strong>5.500.000 €</strong> Eigenanteil der Stadt</span>
-      </li>
-    </ul>
-
-  </div>
+  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px;">
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 16px; display: flex; align-items: center; gap: 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-hand-holding-usd" style="font-size: 20px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24;"><strong style="color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">2.900.000 €</strong> Fördermittel von Bund und Land</span></li>
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 16px; display: flex; align-items: center; gap: 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-landmark" style="font-size: 20px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24;"><strong style="color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">5.500.000 €</strong> Eigenanteil der Stadt</span></li>
+  </ul>
 </div>

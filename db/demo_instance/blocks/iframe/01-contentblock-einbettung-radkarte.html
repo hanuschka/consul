@@ -1,46 +1,44 @@
-<!-- Block 1/4: Radverkehrsnetz - Erklärung zur eingebetteten Radkarte mit Knopf zur Phase -->
-<!-- Editor: Titel und Sätze direkt im Text ändern, die Tipps sind Listenelemente, „Weiteres Element hinzufügen“ kopiert den letzten. Die Karte selbst steht nicht in diesem Block, sondern in der Beteiligungsphase darunter. Der Knopf führt zur Phase. -->
-<!-- Umbruch: Tipps und Hinweis stehen am Handy untereinander, auf breiten Bildschirmen nebeneinander; der Knopf nimmt am Handy die volle Breite bis 18rem. Weiße Karte ohne Kopfband. -->
+<!-- Block 1/4: Radverkehrsnetz - gerahmtes Foto neben der Erklärung zur eingebetteten Radkarte, Hinweis zur Freigabe und Knopf zur Phase, darunter drei Tipps als Kacheln -->
+<!-- Editor: Titel und Sätze direkt im Text ändern, die Tipps sind Listenelemente, „Weiteres Element hinzufügen“ kopiert den letzten. Bild über das Bild-Werkzeug austauschen (Maus auf eine freie Bildstelle, Alternativtext setzen). Die Karte selbst steht nicht in diesem Block, sondern in der Beteiligungsphase darunter. Der Knopf führt zur Phase. -->
+<!-- Umbruch: Foto links und Text rechts auf breiten Bildschirmen, am Handy steht das Foto über dem Text; die Tipps stehen breit nebeneinander und am Handy untereinander, der Knopf nimmt am Handy die volle Breite bis 18rem. Weiße Karte mit gerahmtem Foto. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; padding: 24px; padding: clamp(16px, 4vw, 32px); box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden;">
 
-  <div style="display: flex; align-items: flex-start; gap: 14px; margin: 0 0 20px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-map-marked-alt" style="font-size: 20px;"></i></span>
-    <div style="flex: 1 1 auto; min-width: 0;">
-      <h3 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Die Radkarte in der Phase</h3>
-      <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Im Reiter „Karte ansehen“ ist eine Fahrradkarte der Plattform OpenStreetMap eingebunden. Sie zeigt Radwege, Radrouten und Abstellanlagen im Stadtgebiet.</p>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));">
+    <div style="display: grid; padding: 12px; min-width: 0;">
+      <img src="{{demo_image:iframe.jpg}}" alt="Radfahrer im Regen auf einem roten Radweg neben einer Straßenbahn, dahinter zwei weitere Radfahrende" style="grid-row: 1; grid-column: 1; display: block; width: 100%; object-fit: cover; margin: 0; height: 240px; height: clamp(220px, 45vw, 340px); min-height: 100%; border-radius: 10px;">
+      <div style="grid-row: 1; grid-column: 1; align-self: end; justify-self: start; position: relative; z-index: 1; margin: 12px; pointer-events: none;">
+        <p style="pointer-events: auto; margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);"><i class="fas fa-bicycle" aria-hidden="true" style="font-size: 12px;"></i> Radverkehr im Stadtgebiet</p>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+      <span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; margin: 0 0 14px;"><i class="fas fa-map-marked-alt" aria-hidden="true" style="font-size: 12px;"></i> Karte von OpenStreetMap</span>
+      <h3 style="margin: 0 0 10px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Die Radkarte in der Phase</h3>
+      <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 16px;">Im Reiter „Karte ansehen“ ist eine Fahrradkarte der Plattform OpenStreetMap eingebunden. Sie zeigt Radwege, Radrouten und Abstellanlagen im Stadtgebiet.</p>
+      <div style="align-self: stretch; display: flex; align-items: flex-start; gap: 12px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 12px 14px; margin: 0 0 20px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-shield-alt" style="font-size: 13px;"></i></span>
+        <p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;"><strong>Erst auf Ihren Klick.</strong> Die Karte kommt von einem anderen Anbieter. Daten dorthin gehen erst, wenn Sie die Karte in der Phase freigeben.</p>
+      </div>
+      <div style="align-self: stretch; display: flex; flex-wrap: wrap; gap: 12px;"><div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;">Zur Karte <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div></div>
     </div>
   </div>
 
-  <div style="display: flex; flex-wrap: wrap; gap: 12px; gap: clamp(12px, 2vw, 16px);">
-
-    <div style="flex: 1 1 16rem; min-width: 0; padding: 4px 16px 8px; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px;">
-      <h4 style="margin: 12px 0 6px; hyphens: auto; overflow-wrap: break-word;">So nutzen Sie die Karte</h4>
-      <ul style="list-style: none; margin: 0; padding: 0;">
-        <li style="margin: 0; display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e3e6ea;">
-          <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-search-plus" style="font-size: 15px;"></i></span>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Mit Plus und Minus oder zwei Fingern zoomen</span>
-        </li>
-        <li style="margin: 0; display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e3e6ea;">
-          <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-hand-paper" style="font-size: 15px;"></i></span>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Die Karte mit Maus oder Finger verschieben</span>
-        </li>
-        <li style="margin: 0; display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e3e6ea;">
-          <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-external-link-alt" style="font-size: 15px;"></i></span>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Über den Link unter der Karte eine größere Ansicht öffnen</span>
-        </li>
-      </ul>
-    </div>
-
-    <div style="flex: 1 1 16rem; min-width: 0; display: flex; flex-direction: column; padding: 18px 16px; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 8%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); border-radius: 10px;">
-      <div style="display: flex; align-items: flex-start; gap: 12px; margin: 0 0 16px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-shield-alt" style="font-size: 16px;"></i></span>
-        <p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; margin: 0;"><strong>Erst auf Ihren Klick.</strong> Die Karte kommt von einem anderen Anbieter. Daten dorthin gehen erst, wenn Sie die Karte in der Phase freigeben.</p>
-      </div>
-      <div style="margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 12px;">
-        <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;">Zur Karte <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
-      </div>
-    </div>
-
+  <div style="padding: 0 20px 24px; padding: 0 clamp(18px, 4vw, 34px) clamp(22px, 4vw, 34px);">
+    <h4 style="margin: 8px 0 12px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">So nutzen Sie die Karte</h4>
+    <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 12px;">
+      <li style="margin: 0; display: flex; align-items: center; gap: 14px; background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 12px; padding: 14px 16px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-search-plus" style="font-size: 18px;"></i></span>
+        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #1b1f24;">Mit Plus und Minus oder zwei Fingern zoomen</span>
+      </li>
+      <li style="margin: 0; display: flex; align-items: center; gap: 14px; background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 12px; padding: 14px 16px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-hand-paper" style="font-size: 18px;"></i></span>
+        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #1b1f24;">Die Karte mit Maus oder Finger verschieben</span>
+      </li>
+      <li style="margin: 0; display: flex; align-items: center; gap: 14px; background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 12px; padding: 14px 16px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-external-link-alt" style="font-size: 18px;"></i></span>
+        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #1b1f24;">Über den Link unter der Karte eine größere Ansicht öffnen</span>
+      </li>
+    </ul>
   </div>
+
 </div>

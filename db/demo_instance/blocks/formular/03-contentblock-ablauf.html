@@ -1,58 +1,40 @@
-<!-- Block 3/4: Ehrenamtsbörse - vier nummerierte Schritte vom Formular bis zum ersten Einsatz, dazu Hinweis zum Umgang mit Ihren Angaben -->
-<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten Schritt; Nummer und Texte danach anpassen. -->
-<!-- Umbruch: Schritte stehen am Handy untereinander, auf breiten Bildschirmen in zwei Spalten; die Nummer bleibt links neben dem Text. Weiße Karte mit Kopfband, Hinweis auf getönter Fläche. -->
+<!-- Block 3/4: Ehrenamtsbörse - vier nummerierte Schritte vom Formular bis zum ersten Einsatz, daneben das farbige Feld zum Umgang mit Ihren Angaben -->
+<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten Schritt; Nummer und Texte danach anpassen. Die Etiketten im farbigen Feld sind ebenfalls Listenelemente. -->
+<!-- Umbruch: auf breiten Bildschirmen Schritte links und farbiges Feld rechts, am Handy steht das Feld unter den Schritten; die Nummer bleibt links neben dem Text. Weiße Karte mit Symbolkachel am Titel und farbigem Feld. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
 
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-list-ol" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">So kommen Sie zu Ihrem Ehrenamt</h3>
-  </div>
+  <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 22px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-list-ol" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">So kommen Sie zu Ihrem Ehrenamt</h3></div>
 
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
+  <div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px;">
 
-    <ol style="list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 12px;">
-
-      <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-        <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">1</span>
-        <div style="flex: 1 1 auto; min-width: 0;">
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Formular ausfüllen</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0;">In etwa drei Minuten sagen Sie uns, wofür Sie sich interessieren und wie viel Zeit Sie haben.</p>
-        </div>
+    <ol style="flex: 2 1 20rem; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 16px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">1</span>
+        <div style="flex: 1 1 auto; min-width: 0;"><h4 style="margin: 0 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Formular ausfüllen</h4>
+          <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">In etwa drei Minuten sagen Sie uns, wofür Sie sich interessieren und wie viel Zeit Sie haben.</p></div>
       </li>
-
-      <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-        <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">2</span>
-        <div style="flex: 1 1 auto; min-width: 0;">
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Wir suchen die passende Gruppe</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Die Ehrenamtsbörse findet einen Verein oder eine Initiative in Ihrer Nähe und meldet sich innerhalb einer Woche.</p>
-        </div>
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 16px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">2</span>
+        <div style="flex: 1 1 auto; min-width: 0;"><h4 style="margin: 0 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Wir suchen die passende Gruppe</h4>
+          <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Die Ehrenamtsbörse findet einen Verein oder eine Initiative in Ihrer Nähe und meldet sich innerhalb einer Woche.</p></div>
       </li>
-
-      <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-        <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span>
-        <div style="flex: 1 1 auto; min-width: 0;">
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Kennenlernen</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Sie treffen die Ansprechperson der Gruppe, schauen sich alles an und entscheiden in Ruhe.</p>
-        </div>
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 16px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span>
+        <div style="flex: 1 1 auto; min-width: 0;"><h4 style="margin: 0 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Kennenlernen</h4>
+          <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Sie treffen die Ansprechperson der Gruppe, schauen sich alles an und entscheiden in Ruhe.</p></div>
       </li>
-
-      <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-        <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">4</span>
-        <div style="flex: 1 1 auto; min-width: 0;">
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Probe-Einsatz</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Sie starten mit einem ersten Einsatz. Passt es nicht, hören Sie jederzeit ohne Begründung auf.</p>
-        </div>
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 16px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">4</span>
+        <div style="flex: 1 1 auto; min-width: 0;"><h4 style="margin: 0 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Probe-Einsatz</h4>
+          <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Sie starten mit einem ersten Einsatz. Passt es nicht, hören Sie jederzeit ohne Begründung auf.</p></div>
       </li>
-
     </ol>
 
-    <div style="display: flex; align-items: flex-start; gap: 14px; padding: 16px; padding: clamp(14px, 3vw, 20px); background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 8%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); border-radius: 10px;">
-      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-shield-alt" style="font-size: 16px;"></i></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Was mit Ihren Angaben geschieht</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Name und E-Mail-Adresse erhalten nur die Gruppen, für die Sie sich interessieren. Ihre Angaben werden nicht veröffentlicht und nach der Vermittlung gelöscht, wenn Sie das möchten.</p>
-      </div>
+    <div style="flex: 1 1 15rem; min-width: 0; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 24px 20px; padding: clamp(20px, 3vw, 28px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-shield-alt" style="font-size: 22px;"></i></span>
+      <h4 style="margin: 16px 0 8px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Was mit Ihren Angaben geschieht</h4>
+      <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 22px;">Name und E-Mail-Adresse erhalten nur die Gruppen, für die Sie sich interessieren. Ihre Angaben werden nicht veröffentlicht und nach der Vermittlung gelöscht, wenn Sie das möchten.</p>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-eye-slash" aria-hidden="true" style="font-size: 12px;"></i> Nicht öffentlich</li>
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-trash-alt" aria-hidden="true" style="font-size: 12px;"></i> Löschung auf Wunsch</li>
+      </ul>
     </div>
 
   </div>

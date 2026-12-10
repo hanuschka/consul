@@ -162,7 +162,7 @@
       <div>
         <h2 class="dt-detail-card--title"><%= t("custom.polls.detail.join.title") %></h2>
         <p class="dt-detail-note"><%= t("custom.polls.detail.join.text") %></p>
-        <%= link_to t("custom.polls.detail.access.sign_in"), new_user_session_path, class: "button expanded dt-poll-side--sign-in" %>
+        <%= link_to t("custom.polls.detail.access.sign_in"), new_user_session_path, class: "button expanded dt-poll-side--sign-in js-auth-window" %>
       </div>
     <% end %>
   <% end %>

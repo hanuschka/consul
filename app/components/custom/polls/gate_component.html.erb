@@ -2,7 +2,7 @@
   <% case kind %>
   <% when :sign_in %>
     <div class="dt-poll-gate--actions">
-      <%= link_to t("custom.polls.detail.access.sign_in"), new_user_session_path, class: "button", autofocus: true %>
+      <%= link_to t("custom.polls.detail.access.sign_in"), new_user_session_path, class: "button js-auth-window", autofocus: true %>
       <%= link_to t("custom.polls.detail.access.sign_up"), new_user_registration_path, class: "button hollow" %>
     </div>
     <% if other_ways.any? %>

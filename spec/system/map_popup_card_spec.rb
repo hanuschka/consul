@@ -176,6 +176,15 @@ describe "Popup of a marker on a map of the public site", type: :system do
       expect(Vote.count).to eq 0
     end
 
+    it "opens the sign-in window from the card of a pin on the map" do
+      open_popup
+      find(support).click
+      within("#{popup} .map-popup-card--layer") { find("a[href*='#{new_user_session_path}']").click }
+
+      expect(page).to have_css("dialog#auth-window[open]")
+      expect(page).to have_current_path(proposals_path)
+    end
+
     it "closes when its marker is clicked a second time" do
       open_popup
       expect(page).to have_css(popup)

@@ -4,7 +4,7 @@
       <% card.with_action do %>
         <div class="formular-gate--buttons">
           <%= link_to t("custom.formular_answer.gate.login.sign_in"),
-                      helpers.new_user_session_path(intended_path: return_path), class: "button" %>
+                      helpers.new_user_session_path(intended_path: return_path), class: "button js-auth-window" %>
           <%= link_to t("custom.formular_answer.gate.login.sign_up"),
                       helpers.new_user_registration_path(intended_path: return_path), class: "button hollow" %>
           <% if guests? %>

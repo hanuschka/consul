@@ -11,7 +11,8 @@ describe FormularAnswers::GateComponent, type: :component do
                              exact_text: I18n.t("custom.formular_answer.gate.login.title"))
     expect(page).to have_css(".list-empty--text", exact_text: I18n.t("custom.formular_answer.gate.login.text"))
     expect(page).to have_css(".list-empty--icon .fas.fa-user")
-    expect(page).to have_link(I18n.t("custom.formular_answer.gate.login.sign_in"), class: "button",
+    expect(page).to have_link(I18n.t("custom.formular_answer.gate.login.sign_in"),
+                              class: %w[button js-auth-window],
                               href: "/users/sign_in?intended_path=#{CGI.escape(back)}")
     expect(page).to have_link(I18n.t("custom.formular_answer.gate.login.sign_up"),
                               href: "/users/sign_up?intended_path=#{CGI.escape(back)}")

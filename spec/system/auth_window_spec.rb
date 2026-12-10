@@ -154,6 +154,62 @@ describe "Signing in inside the window on the same page", type: :system do
     end
   end
 
+  it "signs in from the comment form and shows the same page signed in" do
+    visit proposal_path(proposal)
+    find(".dt-comment-gate--button", match: :first).click
+
+    expect(page).to have_css("dialog#auth-window[open]")
+    expect(page).to have_current_path(proposal_path(proposal))
+
+    fill_in_sign_in(password)
+
+    expect(page).to have_no_css("dialog#auth-window", visible: :all)
+    expect(page).to have_current_path(proposal_path(proposal))
+    expect(page).to have_no_css(".dt-comment-gate--button")
+    expect(page).to have_css("form textarea[name='comment[body]']", visible: :all)
+  end
+
+  it "keeps the header button a link to the sign-in page" do
+    visit proposal_path(proposal)
+
+    login = I18n.t("devise_views.menu.login_items.login")
+    within("header", match: :first) { click_link login, match: :first }
+
+    expect(page).to have_current_path(new_user_session_path)
+    expect(page).to have_css("h1")
+    expect(page).to have_no_css("#auth-window", visible: :all)
+  end
+
+  describe "on a poll" do
+    let(:voting_phase) { create(:voting_phase, active: true) }
+    let(:poll) { voting_phase.poll.tap { |poll| poll.update!(live: true) } }
+    let(:question) { create(:poll_question, poll: poll) }
+
+    before do
+      create(:poll_question_answer, question: question, title: "Yes")
+      voting_phase.projekt.update!(activated: true)
+    end
+
+    it "opens from a poll" do
+      visit poll_path(poll.id)
+      find(".dt-poll-gate-line .js-poll-gate-open").click
+      within("dialog.js-poll-gate[open]") { click_link I18n.t("custom.polls.detail.access.sign_in") }
+
+      expect(page).to have_css("dialog#auth-window[open]")
+      expect(page).to have_no_css("dialog.js-poll-gate[open]")
+      expect(page).to have_current_path(poll_path(poll.id))
+
+      fill_in_sign_in(password)
+
+      expect(page).to have_no_css("dialog#auth-window", visible: :all)
+      expect(page).to have_current_path(poll_path(poll.id))
+
+      within("#poll_question_#{question.id}") { click_button "Yes" }
+
+      expect(page).to have_css("#poll_question_#{question.id}_answers .js-question-answered")
+    end
+  end
+
   describe "with an account that lacks the postcode the phase asks for" do
     before do
       create(:geozone, postal_codes: "80331")

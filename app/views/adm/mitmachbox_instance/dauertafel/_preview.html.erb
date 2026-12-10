@@ -1,0 +1,44 @@
+<%# The preview the platform renders on request (it never counts as a print), loaded once per page
+    view; the saved state is the cache buster. The downloads are in the print section. `plate` is
+    the payload or nil. %>
+<% scope = "adm.mitmachbox_instance.dauertafel" %>
+<% tafel_scope = "adm.projekts.phases.mitmachbox_tafel" %>
+<%# Drawn like the preview on the Tafel tab of a phase: cut at the trim with the plate's round corners. %>
+<% frame, image = dauertafel_frame_styles(uploaded: plate.is_a?(Hash) && plate["source"] == "upload") %>
+
+<section aria-labelledby="mmb-instance-dauertafel-preview">
+  <h2 id="mmb-instance-dauertafel-preview" class="kern-title kern-title--small fs-4 mb-3"><%= t("#{scope}.preview") %></h2>
+
+  <% if plate %>
+    <% problems = [plate["design_errors"], plate["print_warnings"]].flat_map { |list| Array.wrap(list) }
+                                                                   .select { |line| line.is_a?(String) && line.present? } %>
+    <div class="mb-4">
+      <div style="<%= frame %>">
+        <img class="mmb-instance-preview" src="<%= adm_mitmachbox_dauertafel_preview_path(v: dauertafel_preview_version(plate)) %>"
+             alt="<%= t("#{scope}.preview") %>" style="<%= image %>" data-adm--mitmachbox-tafel-target="preview"
+             onerror="this.parentElement.hidden = true; this.parentElement.nextElementSibling.hidden = false;">
+      </div>
+      <p class="kern-body" hidden><%= t("#{tafel_scope}.preview.unavailable") %></p>
+      <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0" data-adm--mitmachbox-tafel-target="previewNote" hidden>
+        <%= t("#{scope}.unsaved_style") %>
+      </p>
+    </div>
+
+    <% if plate["plate_changed_since_print"] == true %>
+      <div class="mb-4">
+        <%= kern_alert(title: t("#{scope}.changed_since_print"), style: :warning) %>
+      </div>
+    <% end %>
+
+    <% if problems.any? %>
+      <div class="mb-4">
+        <p class="kern-label mb-2"><%= t("#{tafel_scope}.problems.title") %></p>
+        <ul class="kern-list">
+          <% problems.each do |problem| %>
+            <li class="kern-body"><%= problem %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  <% end %>
+</section>

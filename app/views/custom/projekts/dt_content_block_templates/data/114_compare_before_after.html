@@ -4,7 +4,7 @@
 <!-- Umbruch: auf breiten Bildschirmen Vorher links und Nachher rechts, unter etwa 600 px stehen die Karten untereinander. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Etiketten und Listenpunkte = 1rem, Symbole sind nur Schmuck -->
 
-<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 36px -16px rgba(16,24,40,0.18);">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
 
   <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 20px;">
     <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-exchange-alt" aria-hidden="true" style="font-size: 18px;"></i></span>
@@ -13,7 +13,7 @@
 
   <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 12px;">
 
-    <li style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid #b91c1c; border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+    <li style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid #b91c1c; border-radius: 12px; padding: 20px; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
       <span style="display: inline-flex; align-items: center; gap: 8px; background: #b91c1c; color: #ffffff; border-radius: 999px; padding: 2px 14px; margin: 0 0 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="far fa-clock" aria-hidden="true" style="font-size: 14px;"></i> Vorher</span>
       <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
         <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
@@ -35,7 +35,7 @@
       </ul>
     </li>
 
-    <li style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid #047857; border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
+    <li style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid #047857; border-radius: 12px; padding: 20px; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
       <span style="display: inline-flex; align-items: center; gap: 8px; background: #047857; color: #ffffff; border-radius: 999px; padding: 2px 14px; margin: 0 0 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-seedling" aria-hidden="true" style="font-size: 14px;"></i> Nachher</span>
       <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
         <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">

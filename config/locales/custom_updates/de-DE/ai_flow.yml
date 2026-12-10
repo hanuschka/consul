@@ -1,0 +1,65 @@
+de:
+  custom:
+    ai_flow:
+      steps:
+        label: Schritte
+        idea: Idee
+        draft: Entwurf
+        evaluation: Bewertung
+        submitted: Eingereicht
+        done: erledigt
+        short: "Schritt %{number} von %{total} · %{name}"
+      idea:
+        title: Ihre Idee
+        intro: Beschreiben Sie Ihre Idee in wenigen Sätzen. Die KI schreibt daraus einen Entwurf, den Sie danach prüfen und ändern.
+        label: Was möchten Sie verbessern?
+        help: "Nennen Sie kurz Problem, Ort und Lösung. Zum Beispiel: „Ich wünsche mir einen Trinkbrunnen im Park nahe dem Spielplatz.“"
+        count_html: "%{typed} / %{max} Zeichen"
+        transfer: Ihr Text wird zur Verarbeitung an einen KI-Dienst übertragen.
+        submit: Entwurf erstellen
+      criteria:
+        title: Darauf wird geachtet
+        show:
+          one: Kriterium ansehen (1)
+          other: "Kriterien ansehen (%{count})"
+        hard_title: Pflicht
+        hard_hint: Muss erfüllt sein, damit Sie einreichen können.
+        soft_title: Bewertung
+        soft_hint: Fließt in die Punktzahl ein.
+      draft:
+        title: Entwurf prüfen
+        intro: Das ist Ihr Entwurf. Sie können alles ändern und ergänzen, bevor es weitergeht.
+        lead_title: Von der KI aus Ihrer Idee geschrieben
+        lead_text: Prüfen Sie Titel und Text und ändern Sie, was nicht passt.
+        idea_summary: Ihre Idee ansehen
+        back: Zurück zur Idee
+        next: Weiter zur Bewertung
+        submit: Beitrag einreichen
+      evaluation:
+        title: Bewertung
+        intro: So schneidet Ihr Entwurf bei den Kriterien ab.
+        total_of: "von %{max} Punkten"
+        score: "%{score} von %{max} Punkten"
+        passed_title: Ihr Entwurf erfüllt die Kriterien
+        hard_failed_title: Ein Pflichtkriterium ist nicht erfüllt
+        hard_failed_text: Bitte überarbeiten Sie den Entwurf. Danach wird er neu bewertet.
+        hard_badge: Pflicht
+        feedback_label: Hinweis der KI
+        error_title: Die Bewertung ist nicht durchgelaufen
+        error_text: Ihr Entwurf ist gespeichert. Bitte lassen Sie ihn erneut bewerten.
+        revise: Entwurf überarbeiten
+        submit: Beitrag einreichen
+        retry: Erneut bewerten
+      submitted:
+        title: Vielen Dank für Ihren Beitrag
+        intro: Ihr Beitrag ist eingereicht.
+        review: Er wird geprüft, bevor er erscheint.
+        again: Weitere Idee einreichen
+        back: Zurück zum Projekt
+      loader:
+        generating_title: Die KI schreibt Ihren Entwurf …
+        generating_text: Titel und Text entstehen. Das dauert einen Moment.
+        evaluating_title: Die KI bewertet Ihren Entwurf …
+        evaluating_text: Der Entwurf wird mit den Kriterien abgeglichen.
+        submitting_title: Ihr Beitrag wird eingereicht …
+        submitting_text: Einen Moment bitte.

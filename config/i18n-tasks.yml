@@ -137,6 +137,7 @@ ignore_unused:
   - "budgets.ballots.show.amount_spent.*"
   - "budgets.investments.index.sidebar.voted_info.*"
   - "activerecord.*"
+  - "adm.projekts.projekts.press.*"
   - "activemodel.*"
   - "attributes.*"
   - "date.order"

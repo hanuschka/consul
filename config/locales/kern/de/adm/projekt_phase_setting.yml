@@ -277,7 +277,12 @@ de:
       feature:
         general:
           answer_survey_online: Umfrage zusätzlich online beantwortbar
-          answer_survey_online_description: "Ermöglicht, die Umfrage zusätzlich online auf der Projektseite zu beantworten. Dort erscheint sie als Fragen-Assistent ohne Anmeldung; die Antworten fließen mit denen der Geräte in eine gemeinsame Auswertung."
+          answer_survey_online_description: "Ermöglicht, die Umfrage zusätzlich online auf der Projektseite zu beantworten; wer teilnehmen darf, regelt der Schutz vor Mehrfachstimmen."
+        mitmachbox:
+          ai_open_answers: "Freitexte mit KI auswerten"
+          ai_open_answers_description: "Bündelt die eigenen Antworten dieser Phase zu Themen und bestimmt ihre Tonalität. Vorher entfernt Consul Namen, Kontaktdaten, Adressen und Bankverbindungen; die bereinigten Texte gehen an den KI-Anbieter dieser Instanz. Schalten Sie das nur ein, wenn der Auftragsverarbeitungsvertrag (AVV) dieser Instanz die KI-Auswertung von Freitexten abdeckt."
+          confirmation_level: Wer gilt als bestätigt
+          confirmation_level_description: "Bei der Stufe Bestätigung zählen Antworten von registrierten oder nur von verifizierten Konten. Leer bedeutet registriert."
     comment_phase:
       feature:
         general:

@@ -53,7 +53,9 @@ class DeficiencyReportsController < ApplicationController
       return
     end
 
-    @deficiency_reports = @deficiency_reports.send("sort_by_#{@current_order}").page(params[:page])
+    @deficiency_reports = @deficiency_reports.send("sort_by_#{@current_order}")
+                                             .preload(map_location: { card_image_attachment: :blob })
+                                             .page(params[:page])
 
     @deficiency_reports_map_pin_count = deficiency_report_map_locations_count(@deficiency_reports)
 
@@ -183,7 +185,8 @@ class DeficiencyReportsController < ApplicationController
       image_url: image_url,
       image_ai_label_html: helpers.ai_image_label_html(@deficiency_report.image),
       image_credit_html: helpers.image_credit_html(@deficiency_report.image),
-      title: @deficiency_report.title
+      title: @deficiency_report.title,
+      card: helpers.map_popup_card(@deficiency_report)
     }.to_json
 
     respond_to do |format|

@@ -1,0 +1,367 @@
+// The stream of a livestream phase (decided 09.12.2026, galerie/livestream-newsfeed;
+// ProjektLivestreams::StageComponent). The video fills two thirds of the width, title, start
+// and description stand below it. The question to the stream stands beside the video, the
+// other streams then as a row of cards below both. Without a question the list of streams
+// stands beside the video. One stream alone, without a question, stands in the middle.
+//
+// Whether there is a question is read twice: from the class the page comes with, and from
+// the blocks themselves, because a question can come in while the stream runs.
+@mixin dt-livestream-with-question {
+  .dt-livestream.-question {
+    @content;
+  }
+
+  .dt-livestream:has(.dt-livestream--side > div > *) {
+    @content;
+  }
+}
+
+body.custom-new-design {
+  .dt-livestream {
+    --stream-brand: var(--dt-brand, var(--brand-color, #004a83));
+    --stream-brand-text: var(--dt-brand-text, var(--stream-brand));
+    --stream-ink: var(--dt-ink, #1b1f24);
+    --stream-muted: var(--dt-muted, #5b6470);
+    --stream-line: var(--dt-line, #e3e6ea);
+    --stream-tint: color-mix(in srgb, var(--stream-brand) 10%, #fff);
+    display: grid;
+    grid-template-columns: minmax(0, 960px);
+    grid-template-areas:
+      "main"
+      "side";
+    gap: 24px 28px;
+    align-items: start;
+    justify-content: center;
+    color: var(--stream-ink);
+    text-align: left;
+  }
+
+  // Several streams: their list stands beside the video.
+  .dt-livestream.-list {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "main list"
+      "side side";
+  }
+
+  // A question: it stands beside the video, the streams below both.
+  @include dt-livestream-with-question {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "main side"
+      "list list";
+  }
+
+  // ---------- Video, title, start, description ----------
+
+  .dt-livestream--main {
+    display: grid;
+    grid-area: main;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .dt-livestream--meta {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .dt-livestream--title {
+    margin: 0;
+    color: var(--stream-ink);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    scroll-margin-top: calc(var(--dt-menu-height, 0px) + 24px);
+
+    &:focus {
+      outline: 0;
+    }
+
+    &:focus-visible {
+      border-radius: 4px;
+      outline: 3px solid var(--stream-brand);
+      outline-offset: 4px;
+    }
+  }
+
+  .dt-livestream--when {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+    color: var(--stream-muted);
+    font-size: 15px;
+    line-height: 1.4;
+
+    i {
+      font-size: 14px;
+    }
+  }
+
+  // The provider hands over plain lines, the editors a formatted text: both keep their breaks.
+  .dt-livestream--text {
+    max-width: 100%;
+    margin: 0;
+    color: #374151;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+
+    p {
+      margin: 0 0 0.75em;
+      color: inherit;
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    // Set by the script on a text longer than three lines, taken off by "Weiterlesen".
+    &.-clamp {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+  }
+
+  .dt-livestream--more {
+    min-height: 24px;
+    margin: -2px 0 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--stream-brand-text);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--stream-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  // ---------- The question to the stream ----------
+
+  .dt-livestream--side {
+    grid-area: side;
+    min-width: 0;
+
+    // Nothing asked yet: the block takes no room.
+    &:not(:has(> div > *)) {
+      display: none;
+    }
+
+    .projekt-questions-container {
+      margin: 0;
+    }
+  }
+
+  // The hint that a question came in (custom/projekt_livestreams/_new_question_new).
+  .dt-livestream--news {
+    margin-bottom: 14px;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .dt-livestream--news-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      font-weight: 600;
+    }
+  }
+
+  // ---------- The streams of the phase ----------
+
+  .dt-livestream--list {
+    grid-area: list;
+    min-width: 0;
+  }
+
+  .dt-livestream--list-title {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    margin: 0 0 12px;
+    color: var(--stream-ink);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+
+    small {
+      color: var(--stream-muted);
+      font-size: 15px;
+      font-weight: 400;
+    }
+  }
+
+  .dt-livestream--rows {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  @include dt-livestream-with-question {
+    .dt-livestream--rows {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 16px;
+    }
+  }
+
+  // The whole row is the link.
+  .dt-livestream--row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--stream-line);
+    border-radius: 12px;
+    color: var(--stream-ink);
+    text-decoration: none;
+    transition: border-color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &:hover,
+    &:focus {
+      border-color: var(--stream-brand-text);
+      color: var(--stream-ink);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--stream-brand);
+      outline-offset: 2px;
+    }
+
+    // The stream that is on the page; the words say it as well.
+    &[aria-current="true"] {
+      background: var(--stream-tint);
+      border-color: var(--stream-brand-text);
+
+      .dt-livestream--tile {
+        background: var(--stream-brand-text);
+        color: #fff;
+      }
+    }
+  }
+
+  .dt-livestream--tile {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: var(--stream-tint);
+    border-radius: 10px;
+    color: var(--stream-brand-text);
+    font-size: 14px;
+  }
+
+  .dt-livestream--row-text {
+    display: grid;
+    gap: 2px;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .dt-livestream--row-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-livestream--row-date {
+    color: var(--stream-muted);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .dt-livestream--row-now {
+    margin-top: 4px;
+    padding: 1px 9px;
+    background: #fff;
+    border-radius: 999px;
+    color: var(--stream-brand-text);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  @media (forced-colors: active) {
+    .dt-livestream--row[aria-current="true"] {
+      border-width: 3px;
+    }
+  }
+
+  // ---------- Narrow: video, title, question, streams ----------
+
+  @media (max-width: 900px) {
+    .dt-livestream,
+    .dt-livestream.-list {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "main"
+        "side"
+        "list";
+      gap: 20px;
+    }
+
+    @include dt-livestream-with-question {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "main"
+        "side"
+        "list";
+
+      .dt-livestream--rows {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+    }
+
+    .dt-livestream--title {
+      font-size: 21px;
+    }
+
+    .dt-livestream--more {
+      min-height: 32px;
+    }
+  }
+}

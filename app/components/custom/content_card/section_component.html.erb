@@ -1,0 +1,31 @@
+<section class="<%= css_classes %>" aria-labelledby="<%= heading_id %>">
+  <div class="home-tile--head">
+    <h2 class="home-tile--title" id="<%= heading_id %>"><%= @title %></h2>
+
+    <div class="home-tile--side">
+      <%= filter %>
+
+      <% if @more_url.present? %>
+        <%= link_to t("custom.content_cards.show_all"), @more_url,
+              class: "home-tile--more",
+              aria: { label: t("custom.content_cards.show_all_of", title: @title) } %>
+      <% end %>
+
+      <% if @row %>
+        <%# Shown by App.HomeTiles only while the row holds more cards than fit. %>
+        <div class="home-tile--arrows js-home-tile-arrows" hidden>
+          <button type="button" class="home-tile--arrow js-home-tile-prev"
+                  aria-label="<%= t("custom.content_cards.page_back", title: @title) %>">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="home-tile--arrow js-home-tile-next"
+                  aria-label="<%= t("custom.content_cards.page_forward", title: @title) %>">
+            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <%= content %>
+</section>

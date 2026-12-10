@@ -54,8 +54,8 @@
       }
 
       &--answered {
-        background: #207868;
-        border-color: #207868;
+        background: var(--dt-brand, #207868);
+        border-color: var(--dt-brand, #207868);
         color: #fff;
       }
 

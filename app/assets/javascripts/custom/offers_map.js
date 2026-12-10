@@ -8,79 +8,11 @@
     maps: [],
 
     initialize: function() {
-      document.querySelectorAll(".js-offers-map").forEach(function(wrapper) {
-        App.OffersMap.bindToggle(wrapper);
-      });
-
-      // A collapsed map is only drawn once it is opened: a map drawn in a
-      // hidden area has no size and would show neither tiles nor markers.
+      // A hidden map is only drawn once the visitor shows it (App.ListToolbar): a map
+      // drawn in a hidden area has no size and would show neither tiles nor markers.
       document.querySelectorAll(".js-offers-map .js-offers-map-container").forEach(function(container) {
-        if (!container.closest(".js-offers-map-panel[hidden]")) {
+        if (!container.closest(".js-list-map-panel[hidden]")) {
           App.OffersMap.setup(container);
-        }
-      });
-    },
-
-    bindToggle: function(wrapper) {
-      var button = wrapper.querySelector(".js-offers-map-toggle");
-
-      if (!button || button.dataset.bound === "true") {
-        return;
-      }
-
-      button.dataset.bound = "true";
-
-      button.addEventListener("click", function() {
-        App.OffersMap.toggle(wrapper, button);
-      });
-    },
-
-    toggle: function(wrapper, button) {
-      var panel = wrapper.querySelector(".js-offers-map-panel");
-      var collapse = !wrapper.classList.contains("-collapsed");
-
-      // The label says what the button does ("Karte einblenden" or "Karte
-      // ausblenden") and so carries the state; aria-expanded on top of a
-      // changing label would make screen readers announce it twice.
-      panel.hidden = collapse;
-      wrapper.classList.toggle("-collapsed", collapse);
-      button.querySelector(".js-offers-map-toggle-label").textContent =
-        collapse ? button.dataset.showLabel : button.dataset.hideLabel;
-
-      App.OffersMap.rememberCollapsed(wrapper.dataset.cookie, collapse);
-
-      if (!collapse) {
-        App.OffersMap.reveal(panel.querySelector(".js-offers-map-container"));
-      }
-    },
-
-    rememberCollapsed: function(cookie, collapsed) {
-      if (cookie) {
-        document.cookie = cookie + "=" + collapsed + "; path=/; max-age=31536000; SameSite=Lax";
-      }
-    },
-
-    // The first opening draws the map with all markers in view. A map that was
-    // drawn before gets its size again, which it lost while it was hidden.
-    reveal: function(container) {
-      if (!container) {
-        return;
-      }
-
-      if (container.dataset.initialized !== "true") {
-        App.OffersMap.setup(container);
-        return;
-      }
-
-      App.OffersMap.maps.forEach(function(entry) {
-        if (entry.container !== container || !entry.map) {
-          return;
-        }
-
-        if (typeof entry.map.invalidateSize === "function") {
-          entry.map.invalidateSize();
-        } else if (typeof entry.map.resize === "function") {
-          entry.map.resize();
         }
       });
     },
@@ -97,11 +29,6 @@
       });
 
       App.OffersMap.maps = [];
-
-      // Turbolinks keeps a copy of the page without the click handlers.
-      document.querySelectorAll(".js-offers-map-toggle").forEach(function(button) {
-        delete button.dataset.bound;
-      });
     },
 
     setup: function(container) {
@@ -137,7 +64,6 @@
         mapboxStyle: data.mapboxStyle,
         closePopupLabel: data.closePopupLabel,
         toOfferLabel: data.toOfferLabel,
-        providerLabel: data.providerLabel,
         tileLayer: App.OffersMap.parseJson(data.tileLayer)
       };
     },
@@ -157,34 +83,9 @@
       return collection && Array.isArray(collection.features) ? collection : empty;
     },
 
-    // The card of an offer (see App.MapPopupCard): image (if any), kinds of
-    // offer, title and provider.
-    popupCard: function(properties, settings) {
-      var card = {
-        title: properties.title,
-        url: properties.url,
-        eyebrow: properties.offer_types,
-        moreLabel: settings.toOfferLabel
-      };
-
-      if (properties.image_url) {
-        card.image = {
-          url: properties.image_url,
-          aiLabelHtml: properties.image_ai_label_html,
-          creditHtml: properties.image_credit_html
-        };
-      }
-
-      if (properties.provider) {
-        card.meta = { icon: "building", label: settings.providerLabel, text: properties.provider };
-      }
-
-      return card;
-    },
-
     leaflet: {
       create: function(entry, settings, markers) {
-        var map = L.map(entry.container, { gestureHandling: true, zoomControl: true });
+        var map = L.map(entry.container, { gestureHandling: true, zoomControl: false });
         var bounds = settings.bounds;
 
         entry.map = map;
@@ -206,17 +107,14 @@
 
         App.OffersMap.leaflet.baseLayer(settings.tileLayer).addTo(map);
         App.OffersMap.leaflet.addMarkers(map, markers, settings);
+        App.MapDress.apply(entry.container, map);
       },
 
       baseLayer: function(item) {
         var zoomLimits = App.MapZoom;
 
         if (!item) {
-          return L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; <a href=\"http://osm.org/copyright\">OpenStreetMap</a> contributors",
-            maxZoom: zoomLimits.MAX,
-            maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-          });
+          return App.MapTiles.standardLayer();
         }
 
         if (item.protocol === "wms") {
@@ -230,11 +128,11 @@
           });
         }
 
-        return L.tileLayer(item.provider, {
+        return App.MapTiles.guard(L.tileLayer(item.provider, {
           attribution: item.attribution,
           maxZoom: zoomLimits.MAX,
-          maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-        });
+          maxNativeZoom: zoomLimits.nativeTileLimit(item.provider)
+        }));
       },
 
       addMarkers: function(map, markers, settings) {
@@ -248,13 +146,14 @@
 
           var properties = feature.properties || {};
           var title = App.MapPopupCard.escapeHtml(properties.title);
-          var card = App.OffersMap.popupCard(properties, settings);
+          var card = App.MapPopupCard.fromProperties(properties, settings.toOfferLabel);
 
-          L.marker([coordinates[1], coordinates[0]], {
+          var marker = L.marker([coordinates[1], coordinates[0]], {
             icon: App.Utils.getLeafletMarkerHTML(null, null, title)
-          })
-            .bindPopup(App.MapPopupCard.html(card), App.MapPopupCard.leafletOptions(card))
-            .addTo(clusters);
+          });
+
+          App.MapPopupCard.attach(map, marker, card);
+          marker.addTo(clusters);
         });
       }
     },
@@ -266,10 +165,10 @@
             return;
           }
 
-          // Closed again before Mapbox finished loading: a map built in the
-          // hidden area would fit its markers into no space. The next opening
+          // Hidden again before Mapbox finished loading: a map built in the
+          // hidden area would fit its markers into no space. The next showing
           // builds it anew.
-          if (entry.container.closest(".js-offers-map-panel[hidden]")) {
+          if (entry.container.closest(".js-list-map-panel[hidden]")) {
             delete entry.container.dataset.initialized;
             App.OffersMap.maps = App.OffersMap.maps.filter(function(other) {
               return other !== entry;
@@ -282,11 +181,7 @@
             container: entry.container,
             style: settings.mapboxStyle,
             cooperativeGestures: true,
-            locale: {
-              "ScrollZoomBlocker.CtrlMessage": "Zum Zoomen der Karte Strg + Scrollen verwenden",
-              "ScrollZoomBlocker.CmdMessage": "⌘ gedrückt halten und scrollen, um die Karte zu zoomen",
-              "TouchPanBlocker.Message": "Zum Verschieben der Karte zwei Finger verwenden"
-            }
+            locale: App.MapGestures.mapboxLocale()
           };
 
           if (bounds) {
@@ -303,8 +198,7 @@
 
           entry.map = map;
 
-          // Top left like the Leaflet zoom buttons: the top right corner holds
-          // the button that hides the map.
+          // Top left like the Leaflet zoom buttons.
           map.addControl(new window.mapboxgl.NavigationControl({ showCompass: false }), "top-left");
 
           map.once("load", function() {
@@ -322,7 +216,7 @@
       marker: function(feature, settings) {
         var coordinates = feature.geometry.coordinates;
         var properties = feature.properties || {};
-        var card = App.OffersMap.popupCard(properties, settings);
+        var card = App.MapPopupCard.fromProperties(properties, settings.toOfferLabel);
 
         var popup = new window.mapboxgl.Popup(App.MapPopupCard.mapboxOptions(card))
           .setHTML(App.MapPopupCard.html(card));

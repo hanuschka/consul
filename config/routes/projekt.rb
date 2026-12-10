@@ -14,6 +14,7 @@ resources :projekts, only: [:index, :show] do
 end
 
 get :events, to: "projekt_events#index", as: :projekt_events
+get "events/:id", to: "projekt_events#show", as: :projekt_event
 
 resources :projekt_events, only: [] do
   resources :projekt_event_registrations, only: [:create, :destroy]
@@ -39,5 +40,6 @@ resources :projekt_phases, only: [] do
     get :download_stat_answer
     delete :delete_stat_question
     get :download_all_stat_answers
+    get :download_clustering
   end
 end

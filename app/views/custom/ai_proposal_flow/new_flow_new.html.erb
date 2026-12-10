@@ -1,0 +1,63 @@
+<%# Step "Idee" of the AI flow: the citizen says in a few sentences what the entry is about.
+    The field comes first; what the phase looks at stands beside it, on a phone folded
+    above the field. %>
+<% provide :title, t("custom.ai_flow.idea.title") %>
+<% criteria = @projekt_phase.user_resource_criteria.to_a %>
+
+<main class="dt-detail dt-ai-flow">
+  <%= render AiProposalFlow::HeadComponent.new(projekt_phase: @projekt_phase, step: :idea) do %>
+    <p><%= t("custom.ai_flow.idea.intro") %></p>
+  <% end %>
+
+  <div class="flex-layout">
+    <div class="main-column">
+      <% if criteria.any? %>
+        <details class="dt-ai-fold">
+          <summary><%= t("custom.ai_flow.criteria.show", count: criteria.size) %></summary>
+          <%= render AiProposalFlow::CriteriaComponent.new(criteria: criteria, heading: :h2) %>
+        </details>
+      <% end %>
+
+      <div class="dt-ai-card js-ai-flow-body">
+        <%= form_with url: @generate_draft_url, method: :post, class: "dt-ai-idea js-ai-flow-step1-form" do %>
+          <%= label_tag :idea_text, t("custom.ai_flow.idea.label"), class: "dt-label" %>
+          <p class="dt-help" id="ai_idea_help"><%= t("custom.ai_flow.idea.help") %></p>
+
+          <%= text_area_tag :idea_text, params[:idea_text],
+                maxlength: 600,
+                required: true,
+                rows: 7,
+                class: "dt-input dt-ai-idea--field js-ai-flow-idea-textarea",
+                aria: { describedby: "ai_idea_help ai_idea_count" } %>
+
+          <p class="dt-ai-idea--count" id="ai_idea_count">
+            <%= t("custom.ai_flow.idea.count_html",
+                  typed: tag.span(params[:idea_text].to_s.length, class: "js-ai-flow-char-count"), max: 600) %>
+          </p>
+
+          <div class="dt-ai-actions -end">
+            <p class="dt-ai-actions--note"><%= t("custom.ai_flow.idea.transfer") %></p>
+            <button type="submit" class="button">
+              <i class="icon-sparkles" aria-hidden="true"></i>
+              <%= t("custom.ai_flow.idea.submit") %>
+            </button>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if criteria.any? %>
+      <aside class="sidebar">
+        <%= render ResourcePage::CardComponent.new(title: t("custom.ai_flow.criteria.title"),
+                                                   html_class: "dt-ai-criteria-card") do %>
+          <%= render AiProposalFlow::CriteriaComponent.new(criteria: criteria) %>
+        <% end %>
+      </aside>
+    <% end %>
+  </div>
+
+  <%= render AiProposalFlow::AiLoaderComponent.new(
+        message_key: "custom.ai_flow.loader.generating_title",
+        submessage_key: "custom.ai_flow.loader.generating_text"
+      ) %>
+</main>

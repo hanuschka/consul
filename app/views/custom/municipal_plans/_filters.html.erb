@@ -1,44 +1,36 @@
-<%= render Sidebar::CheckboxFilterComponent.new(
-  identifier: :districts,
-  options: [[MunicipalPlan.human_attribute_name(:city_wide), MunicipalPlansQuery::CITY_WIDE]] +
-           @districts.map { |d| [d.name_for_display, d.id] },
-  title: t("custom.municipal_plans.index.sidebar.districts.title"),
-  icon: "map-marker-alt",
-  id_prefix: "filter_district",
-  empty_text: t("custom.municipal_plans.index.sidebar.districts.empty")
-) %>
+<%= render Sidebar::FilterBoxComponent.new do |box| %>
+  <%# The way to the archive and back heads the filters (Tobias, 05.12.2026). %>
+  <% box.with_lead do %>
+    <% if archive_view %>
+      <%= link_to t("custom.municipal_plans.index.overview_link"), municipal_plans_path %>
+    <% else %>
+      <%= link_to t("custom.municipal_plans.index.archive_link"), archive_municipal_plans_path %>
+    <% end %>
+  <% end %>
 
-<%= render Sidebar::CheckboxFilterComponent.new(
-  identifier: :topics,
-  options: @topics.map { |t| [t.name, t.id] },
-  title: t("custom.municipal_plans.index.sidebar.topics.title"),
-  icon: "tags",
-  id_prefix: "filter_topic",
-  empty_text: t("custom.municipal_plans.index.sidebar.topics.empty")
-) %>
+  <%= render "shared/sidebar_filter/box/checkboxes", box: box,
+        identifier: "districts", id_prefix: "filter_district",
+        title: t("custom.municipal_plans.index.sidebar.districts.title"),
+        options: [[MunicipalPlan.human_attribute_name(:city_wide), MunicipalPlansQuery::CITY_WIDE]] +
+                 @districts.map { |district| [district.name_for_display, district.id] } %>
 
-<%= render Sidebar::CheckboxFilterComponent.new(
-  identifier: :participation,
-  options: MunicipalPlansQuery::PARTICIPATION_KINDS.map do |k|
-    [t("custom.municipal_plans.index.sidebar.participation.options.#{k}"), k,
-     MunicipalPlans::ParticipationInfoComponent.new(kind: k)]
-  end,
-  title: t("custom.municipal_plans.index.sidebar.participation.title"),
-  icon: "hands-helping",
-  id_prefix: "filter_participation"
-) %>
+  <%= render "shared/sidebar_filter/box/chips", box: box,
+        identifier: "topics", id_prefix: "filter_topic",
+        title: t("custom.municipal_plans.index.sidebar.topics.title"),
+        options: @topics.map { |topic| [topic.name, topic.id] } %>
 
-<%= render Sidebar::CheckboxFilterComponent.new(
-  identifier: :recency,
-  options: MunicipalPlansQuery::RECENCY_VALUES.map { |v| [t("custom.municipal_plans.badges.#{v}"), v] },
-  title: t("custom.municipal_plans.index.sidebar.recency.title"),
-  icon: "star",
-  id_prefix: "filter_recency"
-) %>
+  <%= render "shared/sidebar_filter/box/checkboxes", box: box,
+        identifier: "participation", id_prefix: "filter_participation",
+        title: t("custom.municipal_plans.index.sidebar.participation.title"),
+        options: MunicipalPlansQuery::PARTICIPATION_KINDS.map { |kind|
+          [t("custom.municipal_plans.index.sidebar.participation.options.#{kind}"), kind,
+           MunicipalPlans::ParticipationInfoComponent.new(kind: kind)]
+        } %>
 
-<%= render Shared::SidebarCardComponent.new(
-  title: t("custom.municipal_plans.index.sidebar.updated_range.title"),
-  icon_name: "calendar-alt"
-) do %>
-  <%= render "municipal_plans/sidebar/updated_range", form_url: form_url %>
+  <%= render "shared/sidebar_filter/box/checkboxes", box: box,
+        identifier: "recency", id_prefix: "filter_recency",
+        title: t("custom.municipal_plans.index.sidebar.recency.title"),
+        options: MunicipalPlansQuery::RECENCY_VALUES.map { |value| [t("custom.municipal_plans.badges.#{value}"), value] } %>
+
+  <%= render "municipal_plans/sidebar/updated", box: box, form_url: form_url %>
 <% end %>

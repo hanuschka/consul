@@ -1,0 +1,32 @@
+<% if sides.empty? %>
+  <%= render Resources::List::EmptyComponent.new(text: t("custom.projekts.projekt_arguments.empty"), icon: "comments") %>
+<% else %>
+  <div class="dt-voices js-dt-voices">
+    <% if both? %>
+      <%# Shown by the script on a phone: without it both sides stand below each other. %>
+      <div class="dt-voices--switch js-dt-voices-switch" role="group"
+           aria-label="<%= t("custom.projekts.projekt_arguments.switch_label") %>" hidden>
+        <% sides.each do |side| %>
+          <button type="button" class="dt-voices--side -<%= side.key %> js-dt-voices-side"
+                  data-side="<%= side.key %>" aria-pressed="false">
+            <i class="fas fa-<%= side.icon %>" aria-hidden="true"></i>
+            <span><%= side.title %> · <%= side.voices.size %></span>
+          </button>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="dt-voices--cols <%= "-single" unless both? %> js-dt-voices-cols">
+      <% sides.each do |side| %>
+        <section class="dt-voices--col -<%= side.key %>" aria-labelledby="dt-voices-<%= side.key %>">
+          <h3 class="dt-voices--head" id="dt-voices-<%= side.key %>">
+            <span class="dt-voices--sign" aria-hidden="true"><i class="fas fa-<%= side.icon %>"></i></span>
+            <%= side.title %>
+            <small><%= count_text(side) %></small>
+          </h3>
+          <%= render Projekts::ProjektArguments::VoiceComponent.with_collection(side.voices) %>
+        </section>
+      <% end %>
+    </div>
+  </div>
+<% end %>

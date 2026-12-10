@@ -14,11 +14,15 @@ de:
           debate_phase: Diskussionen
           voting_phase: Abstimmungen
       footer_evaluation:
+        section_visibility_toggle_label: Öffentlich
+        section_visibility_toggle_aria_label: "Öffentlich: %{section}"
         section_visibility_toggle_title: "Abschnitt „%{section}“ für Besucher*innen anzeigen oder ausblenden"
         tab_visibility_toggle_label: Öffentlich sichtbar
         tab_visibility_toggle_title: "Tab „%{tab}“ für Besucher*innen anzeigen oder ausblenden"
         tab_visibility_toggle_bulk_hint: Beim Umschalten werden alle Abschnitte dieses Tabs entsprechend ein- oder ausgeblendet.
         tab_hidden_from_public_tooltip: Dieser Tab ist aktuell für Besucher*innen ausgeblendet
+        tab_no_data_title: Noch keine Daten für diesen Tab
+        tab_no_data_description: Sobald Beiträge vorliegen, erscheinen die Abschnitte nach der nächsten Aktualisierung hier.
       stats:
         title: Statistiken
         banner_title: "Auswertung der %{phase_title}"
@@ -67,8 +71,22 @@ de:
         next: "Weiter"
         back: "Zurück"
         first: "Erster Vorschlag"
+      tabs:
+        all: "Alle %{count}"
+        all_label: "Alle %{count} Phasen anzeigen"
+        groups:
+          running: Läuft gerade
+          upcoming: Startet bald
+          finished: Abgeschlossen
+        state:
+          upcoming: startet bald
+          finished: abgeschlossen
+      head:
+        range: "vom %{start} bis %{end}"
+        finished: Abgeschlossen
       cta:
         title: Beteiligung
+        deadline_html: "Noch bis <strong>%{date}</strong> können Sie mitmachen."
         voting_phase: An Abstimmung teilnehmen
         question_phase: An Kurzumfrage teilnehmen
         budget_phase: Jetzt mitmachen
@@ -89,6 +107,7 @@ de:
         required: Pflichtfrage
         multiple_hint: Mehrfachauswahl möglich
         thank_you: Vielen Dank für Ihre Teilnahme!
+        thank_you_not_counted: Vielen Dank, Ihre Antwort ist eingegangen. Sie wird derzeit nicht mitgezählt, weil die Umfrage inzwischen in einem anderen Projekt der Kommune liegt.
         already_answered: Sie haben an dieser Umfrage bereits teilgenommen. Vielen Dank!
         closed: Diese Umfrage ist derzeit nicht für die Teilnahme geöffnet.
         manager_preview:
@@ -97,7 +116,30 @@ de:
         unavailable: Die Umfrage ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.
         no_answers: Bitte wählen Sie mindestens eine Antwort aus.
         missing_required: Bitte beantworten Sie alle Pflichtfragen.
-        submit_failed: Ihre Antwort konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.
+        submit_failed: Ihre Antwort konnte gerade nicht gespeichert werden. Ihre Eingaben sind noch da, bitte senden Sie sie noch einmal.
+        survey_changed: Die Umfrage wurde gerade geändert. Bitte prüfen Sie Ihre Antworten und senden Sie sie noch einmal.
+        access_code_label: Ihr Teilnahmecode (8 Ziffern von 1 bis 5)
+        access_code_required: Bitte geben Sie Ihren Teilnahmecode ein.
+        access_code_invalid: Dieser Teilnahmecode ist ungültig oder wurde schon verwendet.
+        access_code_throttled: Zu viele falsche Teilnahmecodes. Bitte versuchen Sie es in einigen Minuten erneut.
+        open_answer_label: Ihre eigene Antwort (freiwillig)
+        open_answer_hint: Bitte keine Namen, Adressen oder Telefonnummern.
+        confirmation_hint:
+          verify: Ihre Antwort zählt erst, wenn Ihr Konto verifiziert ist.
+          sign_in: Melden Sie sich an, damit Ihre Antwort gezählt wird.
+        verify_link: Mein Konto verifizieren
+        sign_in_link: Anmelden
+        language_label: Sprache
+        machine_note: Maschinell übersetzt
+        language_change: Sprache wechseln
+        view_label: Ansicht
+        view_tafel: Tafel
+        view_form: Formular
+        fullscreen: Vollbild
+        fullscreen_exit: Vollbild beenden
+      iframe_gate:
+        login_text: "Diesen Inhalt sehen Sie, sobald Sie angemeldet sind."
+        other_title: Inhalt gerade nicht sichtbar
       permission_problem:
         new_button_component:
           shared:

@@ -1,9 +1,3 @@
-<% if can? :hide, investment %>
-  <%= link_to t("admin.actions.hide").capitalize, hide_moderation_budget_investment_path(investment),
-              method: :put, remote: true, data: { confirm: t("admin.actions.confirm") }, class: "button hollow expanded" %>
-<% end %>
-
-<% if can? :hide, investment.author %>
-  <%= link_to t("admin.actions.hide_author").capitalize, hide_moderation_user_path(investment.author_id),
-              method: :put, data: { confirm: t("admin.actions.confirm") }, class: "button hollow expanded" %>
-<% end %>
+<%= render "shared/hide_actions", resource: investment,
+                                   hide_path: hide_moderation_budget_investment_path(investment),
+                                   button_class: local_assigns.fetch(:button_class, "button hollow expanded") %>

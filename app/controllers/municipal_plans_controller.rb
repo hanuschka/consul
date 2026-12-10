@@ -35,7 +35,7 @@ class MunicipalPlansController < ApplicationController
       @topics = MunicipalPlan::Topic.all
 
       @municipal_plans = MunicipalPlansQuery.new(
-        scope.includes(:topics, :districts), filter_params
+        scope.includes(:topics, :districts, :image), filter_params
       ).call
       @municipal_plans = @municipal_plans.pg_search(@search_terms) if @search_terms.present?
 

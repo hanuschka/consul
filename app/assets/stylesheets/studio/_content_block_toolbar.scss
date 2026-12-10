@@ -61,7 +61,7 @@
 
   .custom-content-block--toolbar {
     position: sticky;
-    top: calc(#{$topbar-height} + var(--admin-topbar-height) + 10px);
+    top: calc(var(--dt-menu-height, #{$topbar-height}) + var(--admin-topbar-height) + 10px);
     margin-left: auto;
     width: fit-content;
     display: flex;
@@ -212,7 +212,7 @@
   // stealing hover from the block above across the full width.
   .custom-content-block--toolbar-row {
     position: sticky;
-    top: calc(#{$topbar-height} + var(--admin-topbar-height) + 10px);
+    top: calc(var(--dt-menu-height, #{$topbar-height}) + var(--admin-topbar-height) + 10px);
     display: none;
     justify-content: flex-end;
     align-items: flex-start;
@@ -421,7 +421,7 @@
 // =============================================================================
 .custom-content-block--status {
   position: sticky;
-  top: calc(#{$topbar-height} + var(--admin-topbar-height) + 10px);
+  top: calc(var(--dt-menu-height, #{$topbar-height}) + var(--admin-topbar-height) + 10px);
   z-index: 201;
   display: flex;
   justify-content: flex-end;

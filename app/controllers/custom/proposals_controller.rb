@@ -74,12 +74,11 @@ class ProposalsController
 
     @all_resources = @resources
 
-    unless params[:search].present?
-      take_by_my_posts
-      take_by_geozone_affiliations
-      take_by_geozone_restrictions
-      take_by_projekts(@scoped_projekt_ids)
-    end
+    # Search term and filters narrow together.
+    take_by_my_posts
+    take_by_geozone_affiliations
+    take_by_geozone_restrictions
+    take_by_projekts(@scoped_projekt_ids)
 
     if request.format.json?
       render json: JSON.generate(
@@ -143,21 +142,15 @@ class ProposalsController
   end
 
   def edit
-    @selected_projekt = @proposal&.projekt_phase&.projekt
-
-    params[:projekt_phase_id] = @proposal&.projekt_phase&.id
-    params[:projekt_id] = @selected_projekt&.id
-
-    if @selected_projekt.present?
-      resolve_landing_page_for_projekt(@selected_projekt)
-    end
+    prepare_edit_form
   end
 
   def update
     if resource.update(proposal_params)
       NotificationServices::NewProposalNotifier.new(resource.id).call if resource.published?
-      redirect_to resource, notice: t("flash.actions.update.#{resource_name.underscore}")
+      redirect_to resource, notice: t("custom.user_resources.sheet.edit.saved")
     else
+      prepare_edit_form
       render :edit
     end
   end
@@ -245,7 +238,7 @@ class ProposalsController
 
     elsif !@projekt.visible_for?(current_user)
       @individual_group_value_names = @projekt.individual_group_values.map(&:name)
-      render "custom/pages/forbidden", layout: false
+      render "custom/pages/forbidden"
 
     elsif Setting.new_design_enabled?
       @proposal.description = process_oembeds(@proposal.description)
@@ -288,15 +281,24 @@ class ProposalsController
     Flags::NotifyModerationJob.perform_later(flag.id) if flag
     @proposal.update!(ignored_flag_at: nil)
 
-    redirect_to @proposal
+    refresh_flag_actions
   end
 
   def unflag
     Flag.unflag(current_user, @proposal)
-    redirect_to @proposal
+    refresh_flag_actions
   end
 
   private
+
+    # A link sends the visitor back to the page. A button of the redesign asks by script
+    # and gets its block swapped, so the page stays where it is.
+    def refresh_flag_actions
+      respond_to do |format|
+        format.html { redirect_to @proposal }
+        format.js { render "shared/_refresh_flag_actions", locals: { flaggable: @proposal } }
+      end
+    end
 
     # A proposal awaiting moderation is hidden from the portal, but not from the
     # person who wrote it: they are the one party who already knows it exists and
@@ -336,6 +338,8 @@ class ProposalsController
       # The card sends this back so the re-render keeps the share popup it had. Only list cards
       # carry one; the show page renders the same component without it.
       @show_share_popup = params[:show_share_popup] == "true"
+      # The detail page sends this back so its support area keeps the wide button.
+      @counter = params[:counter] == "true"
 
       return if params[:proposals_ids].blank?
       return unless projekt_phase&.supports_limit_applies?
@@ -421,6 +425,19 @@ class ProposalsController
 
           render json: { status: "published", redirect_url: proposal_path(@proposal) }
         end
+      end
+    end
+
+    # What the edit page needs around its form, also when it comes back with errors:
+    # the project of the entry and the colours of its landing page.
+    def prepare_edit_form
+      @selected_projekt = @proposal&.projekt_phase&.projekt
+
+      params[:projekt_phase_id] = @proposal&.projekt_phase&.id
+      params[:projekt_id] = @selected_projekt&.id
+
+      if @selected_projekt.present?
+        resolve_landing_page_for_projekt(@selected_projekt)
       end
     end
 

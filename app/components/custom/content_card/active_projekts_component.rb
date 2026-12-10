@@ -1,4 +1,6 @@
 class ContentCard::ActiveProjektsComponent < ApplicationComponent
+  include ContentCard::MoreLink
+
   delegate :current_user, to: :helpers
 
   def initialize(content_card, custom_page: nil)
@@ -13,12 +15,8 @@ class ContentCard::ActiveProjektsComponent < ApplicationComponent
 
   private
 
-    def projekts_path(**kwargs)
-      if @custom_page.present? && @custom_page.landing?
-        landing_page_projekts_path(@custom_page.slug, **kwargs)
-      else
-        helpers.projekts_path(**kwargs)
-      end
+    def more_url
+      overview_url("projekts", order: "index_order_all")
     end
 
     def active_projekts

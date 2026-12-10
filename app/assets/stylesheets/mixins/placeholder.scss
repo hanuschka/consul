@@ -1,0 +1,79 @@
+// The placeholder where a picture is missing: a tint of the colour of the instance and on it
+// a fine pattern in that colour that fades to the lower left. One surface for the card of a
+// list, the band in the head of a detail sheet and the head of the home page. The tile of the
+// pattern tells the modules apart.
+
+// The signs, each in a cell of its own: width, height, weight of the line, the drawing.
+$dt-placeholder-signs: (
+  dot: (11, 11, 0, "%3Ccircle cx='5.5' cy='5.5' r='1.5' fill='%23000' stroke='none'/%3E"),
+  plus: (15, 15, 1.3, "%3Cpath d='M7.5 4.6v5.8M4.6 7.5h5.8'/%3E"),
+  check: (17, 17, 1.4, "%3Cpath d='M5 8.8l2.4 2.4 4.6-5'/%3E"),
+  hatch: (10, 10, 1.1, "%3Cpath d='M-1 1L1 -1M0 10L10 0M9 11L11 9'/%3E"),
+  ring: (16, 16, 1.2, "%3Ccircle cx='8' cy='8' r='3.1'/%3E"),
+  triangle: (17, 17, 1.2, "%3Cpath d='M8.5 5.2l3.6 6.2H4.9z'/%3E"),
+  chevron: (15, 16, 1.3, "%3Cpath d='M5.6 4.6L9.4 8l-3.8 3.4'/%3E"),
+  diamond: (17, 17, 1.2, "%3Cpath d='M8.5 4.6l3.9 3.9-3.9 3.9-3.9-3.9z'/%3E"),
+  wave: (24, 12, 1.2, "%3Cpath d='M0 6c3-4 9-4 12 0s9 4 12 0'/%3E")
+);
+
+@function dt-placeholder-sign($name) {
+  $sign: map-get($dt-placeholder-signs, $name);
+
+  @return "%3Cg fill='none' stroke='%23000' stroke-width='#{nth($sign, 3)}' stroke-linecap='round' stroke-linejoin='round'%3E#{nth($sign, 4)}%3C/g%3E";
+}
+
+@function dt-placeholder-svg($width, $height, $content) {
+  @return unquote("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='#{$width}' height='#{$height}'%3E#{$content}%3C/svg%3E\")");
+}
+
+// The tile of one sign.
+@function dt-placeholder-tile($name) {
+  $sign: map-get($dt-placeholder-signs, $name);
+
+  @return dt-placeholder-svg(nth($sign, 1), nth($sign, 2), dt-placeholder-sign($name));
+}
+
+// One tile with several signs, each in the middle of a square cell. Every row is shifted by
+// three cells, so no sign stands next to itself. The tile is as many cells wide and tall as
+// there are signs.
+@function dt-placeholder-mixed-tile($names, $cell) {
+  $count: length($names);
+  $content: "";
+
+  @for $row from 0 to $count {
+    @for $column from 0 to $count {
+      $name: nth($names, (($column + 3 * $row) % $count) + 1);
+      $sign: map-get($dt-placeholder-signs, $name);
+      $x: $column * $cell + ($cell - nth($sign, 1)) / 2;
+      $y: $row * $cell + ($cell - nth($sign, 2)) / 2;
+      $content: $content + "%3Cg transform='translate(#{$x} #{$y})'%3E#{dt-placeholder-sign($name)}%3C/g%3E";
+    }
+  }
+
+  @return dt-placeholder-svg($count * $cell, $count * $cell, $content);
+}
+
+// The pattern of a surface: its tile, the size of the tile and how strong it shows.
+@mixin dt-placeholder-mask($tile, $width, $height, $opacity) {
+  opacity: $opacity;
+  -webkit-mask-image: $tile, linear-gradient(210deg, #000 10%, transparent 80%);
+  mask-image: $tile, linear-gradient(210deg, #000 10%, transparent 80%);
+  -webkit-mask-size: $width $height, 100% 100%;
+  mask-size: $width $height, 100% 100%;
+}
+
+// The surface itself, with the field of dots every module starts from. The element that
+// includes it is positioned by its own rules.
+@mixin dt-placeholder-surface {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--dt-brand, #004a83) 11%, #fff) 0%, color-mix(in srgb, var(--dt-brand, #004a83) 4%, #fff) 100%);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--dt-brand, #004a83);
+    @include dt-placeholder-mask(radial-gradient(circle, #000 1.3px, transparent 1.9px), 11px, 11px, 0.3);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}

@@ -1,0 +1,11 @@
+<%= tag.section class: classes, id: id, aria: { labelledby: heading_id } do %>
+  <div class="dt-detail-section--head">
+    <%= content_tag heading_tag, title, id: heading_id, class: "dt-detail-section--title" %>
+    <% if note? %>
+      <div class="dt-detail-section--note"><%= note %></div>
+    <% end %>
+  </div>
+  <div class="dt-detail-section--body">
+    <%= content %>
+  </div>
+<% end %>

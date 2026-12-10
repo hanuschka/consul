@@ -1,7 +1,11 @@
-<div id="newsletter-subscribtion-form">
+<div id="newsletter-subscribtion-form" class="newsletter-subscription">
   <p><%= t("custom.welcome.sidebar.newsletter.cta") %></p>
   <%= form_for unregistered_email_subscriber, format: :js, remote: true do |f| %>
-    <%= f.text_field :email, label: false, placeholder: User.human_attribute_name(:email) %>
+    <%= f.text_field :email,
+          label: User.human_attribute_name(:email),
+          id: "newsletter_subscription_email",
+          autocomplete: "email",
+          inputmode: "email" %>
     <%= f.invisible_captcha :subtitle %>
     <%= f.submit t("custom.welcome.sidebar.newsletter.submit"), class: "button" %>
   <% end %>

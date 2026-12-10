@@ -1,0 +1,51 @@
+<% if bundle? %>
+  <%= content_tag level == :card ? :section : :div, class: "#{wrapper_class} -bundle" do %>
+    <%= title_tag %>
+    <%= description_tag %>
+    <% nested.each do |nested_question| %>
+      <%= render Polls::ResultQuestionComponent.new(
+            question: nested_question,
+            respondents: respondents,
+            poll_id: poll_id,
+            details: details,
+            descriptions: descriptions,
+            level: :nested,
+            heading: heading + 1
+          ) %>
+    <% end %>
+  <% end %>
+<% elsif map? %>
+  <%= content_tag level == :card ? :section : :div, class: "#{wrapper_class} -map" do %>
+    <%= title_tag %>
+    <%= description_tag %>
+    <p class="dt-result-card--sub"><%= map_record.present? ? map_sub_line : t("custom.polls.detail.figures.map_none") %></p>
+    <% if map_record.present? %>
+      <div class="poll-map-results js-poll-map-results dt-result-map"
+           data-heat-points="<%= map_collection.coordinates.to_json %>">
+        <%= render Shared::MapComponent.new(mappable: map_record,
+                                            features: map_features,
+                                            rendering_library: map_record.map_rendering_library) %>
+      </div>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= content_tag level == :card ? :section : :div, class: wrapper_class do %>
+    <%= title_tag %>
+    <%= description_tag %>
+    <p class="dt-result-card--sub"><%= sub_line %></p>
+
+    <% unless figures.open_only? %>
+      <%= render Polls::ResultRowsComponent.new(rows: result_rows) %>
+    <% end %>
+
+    <%# What people wrote: under an answer that takes free text beside others its name
+        stands above the quotes; where the question takes nothing else, the quotes alone. %>
+    <% figures.rows.each do |row| %>
+      <% next if row.open_texts.blank? %>
+      <% unless figures.open_only? %>
+        <p class="dt-result-open--title"><%= t("custom.polls.detail.figures.open_for", answer: row.title) %></p>
+      <% end %>
+      <%= render Polls::ResultQuotesComponent.new(entries: row.open_texts) %>
+    <% end %>
+  <% end %>
+<% end %>

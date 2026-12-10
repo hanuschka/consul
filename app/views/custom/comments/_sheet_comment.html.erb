@@ -1,0 +1,130 @@
+<%# A comment on the comment sheet (comment_sheet?): no frame of its own, its replies hang
+    on a rule below it. The parts are siblings in a grid, so the cached part and the part
+    that depends on the visitor stay apart. The ids and the classes comment, comment-list,
+    comment-form and responses-count are the ones App.Comments works on. %>
+<% gone = comment.hidden? || comment.user.hidden? %>
+<% if gone && comment.children.size == 0 %>
+  <div id="<%= dom_id(comment) %>" class="comment dt-comment -gone"></div>
+<% else %>
+  <%# Nobody writes without signing in, also where the entry itself asks for nothing more. %>
+  <% reply_gate = comment_sheet_reply_gate?(comment.commentable) %>
+  <% can_reply = !reply_gate && @commentable&.comments_allowed?(current_user) %>
+  <%# Where nobody can answer and nobody did, the rating stands beside the text. %>
+  <% bare = !gone && !can_reply && !reply_gate && comment.children.size == 0 %>
+  <div id="<%= dom_id(comment) %>" class="comment dt-comment<%= " -bare" if bare %>" role="comment">
+    <% if gone %>
+      <span class="dt-comment--avatar -quiet" aria-hidden="true"><i class="fas fa-user-slash"></i></span>
+      <p class="dt-comment--deleted"><%= t("comments.comment.deleted") %></p>
+    <% else %>
+      <% cache [locale_and_user_status(comment),
+                comment,
+                (comment.commentable.try(:projekt) || comment.commentable),
+                commentable_cache_key(comment.commentable),
+                comment.author,
+                "sheet"] do %>
+        <span class="dt-comment--avatar" aria-hidden="true">
+          <% if comment.as_administrator? || comment.as_moderator? %>
+            <i class="fas fa-user-shield"></i>
+          <% elsif comment.user.erased? %>
+            <i class="fas fa-user-slash"></i>
+          <% elsif comment.user.organization? %>
+            <i class="fas fa-users"></i>
+          <% elsif comment.user.guest? %>
+            <i class="fas fa-user"></i>
+          <% else %>
+            <%= comment.user.first_letter_of_name %>
+          <% end %>
+        </span>
+
+        <div class="dt-comment--who">
+          <% if comment.as_administrator? %>
+            <span class="dt-comment--name">
+              <% if comment.administrator_id.to_i > 0 %>
+                <%= t("comments.comment.admin") %>
+                <% if valuation %>
+                  <%= Administrator.find(comment.administrator_id).description_or_name %>
+                <% else %>
+                  #<%= comment.administrator_id %>
+                <% end %>
+              <% elsif comment.administrator_id.to_i == 0 %>
+                <%= t("comments.comment.projekt_manager") %>
+              <% end %>
+            </span>
+          <% elsif comment.as_moderator? %>
+            <span class="dt-comment--name"><%= t("comments.comment.moderator") %> #<%= comment.moderator_id %></span>
+          <% else %>
+            <% if comment.user.erased? %>
+              <span class="dt-comment--name"><%= t("comments.comment.user_deleted") %></span>
+            <% elsif comment.user.guest? %>
+              <span class="dt-comment--name"><%= User.human_attribute_name(:guest) %></span>
+            <% else %>
+              <span class="dt-comment--name"><span class="show-for-sr"><%= t("comments.comment.author_prefix") %> </span><%= link_to comment.user.name, user_path(comment.user), title: t("comments.comment.author_link_title") %></span>
+              <% if comment.user.display_official_position_badge? %>
+                <%= render Shared::OfficialPositionBadgeComponent.new(user: comment.user) %>
+              <% end %>
+            <% end %>
+            <% if comment.user.verified_organization? %>
+              <span class="dt-comment--badge"><%= t("shared.collective") %></span>
+            <% end %>
+            <% if comment.user_id == comment.commentable.author_id %>
+              <span class="dt-comment--badge -author"><%= t("comments.comment.author") %></span>
+            <% end %>
+          <% end %>
+
+          <%# No link: a comment has no page of its own (Tobias 06.12.2026). %>
+          <time class="dt-comment--date" datetime="<%= comment.created_at.iso8601 %>"><%= comment_sheet_date(comment) %></time>
+        </div>
+
+        <div class="dt-comment--text">
+          <%= simple_format sanitize_and_auto_link(comment.body), {}, sanitize: false %>
+        </div>
+      <% end %>
+
+      <div id="<%= dom_id(comment) %>_reply" class="dt-comment--row" aria-live="off">
+        <div class="dt-comment--links">
+          <% if can_reply || reply_gate %>
+            <%= button_tag type: "button", class: "js-add-comment-link dt-comment--link",
+                           data: { id: dom_id(comment) } do %>
+              <i class="fas fa-reply" aria-hidden="true"></i>
+              <%= t("custom.shared.comment_sheet.reply") %>
+            <% end %>
+          <% end %>
+
+          <span class="responses-count">
+            <%= render "comments/responses_count", count: comment.children.size, comment: comment %>
+          </span>
+        </div>
+
+        <div class="dt-comment--tools">
+          <% unless valuation %>
+            <div id="<%= dom_id(comment) %>_votes" class="dt-comment--votes">
+              <%= render "comments/votes", comment: comment %>
+            </div>
+
+            <%# Reporting, removing one's own and moderation stay where nobody can reply any more. %>
+            <%= render Comments::SheetActionsComponent.new(comment) %>
+          <% end %>
+        </div>
+
+        <% if can?(:create, comment) %>
+          <%= render "comments/sheet_form", { commentable: comment.commentable,
+                                              parent_id: comment.id,
+                                              valuation: valuation } %>
+        <% elsif reply_gate %>
+          <%# Not signed in: "Reply" opens the way to sign in, and back to this comment. %>
+          <div id="js-comment-form-<%= dom_id(comment) %>" class="comment-form dt-comment-form -reply dt-comment-reply-gate">
+            <p class="dt-comment-reply-gate--text" tabindex="-1">
+              <%= t("custom.shared.comment_sheet.reply_gate_html",
+                    sign_in: link_to(t("custom.shared.comment_sheet.reply_gate_sign_in"),
+                                     new_user_session_path(intended_path: comment_sheet_return_path(comment))),
+                    sign_up: link_to(t("custom.shared.comment_sheet.reply_gate_sign_up"),
+                                     new_user_registration_path(intended_path: comment_sheet_return_path(comment)))) %>
+            </p>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= render "comments/comment_list", comments: child_comments_of(comment), valuation: valuation %>
+  </div>
+<% end %>

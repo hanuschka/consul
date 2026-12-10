@@ -53,19 +53,9 @@ class MapData::BudgetPhase < ApplicationService
 
     def resolved_filter(budget)
       valid_filters = budget.investments_filters
-      default = filter_default_for(budget.current_phase.kind)
-      requested = @filter.presence || default
+      requested = @filter.presence || budget.default_investments_filter
 
       valid_filters.include?(requested) ? requested : "all"
-    end
-
-    def filter_default_for(phase_kind)
-      case phase_kind
-      when "selecting" then "feasible"
-      when "valuating" then "preselected"
-      when "publishing_prices", "balloting", "reviewing_ballots" then "selected"
-      when "finished" then "winners"
-      end
     end
 
     def empty_collection

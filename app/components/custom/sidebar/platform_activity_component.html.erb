@@ -1,0 +1,26 @@
+<div class="home-activity">
+  <% if linked_rows.any? %>
+    <ul class="no-ul-style home-activity--links">
+      <% linked_rows.each do |row| %>
+        <li>
+          <%= link_to row.url, class: "home-activity--row -no-default-style" do %>
+            <span class="home-activity--label"><%= row.label %></span>
+            <span class="home-activity--count"><%= number(row.count) %></span>
+            <i class="fas fa-chevron-right home-activity--arrow" aria-hidden="true"></i>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if plain_rows.any? %>
+    <dl class="home-activity--plain">
+      <% plain_rows.each do |row| %>
+        <div class="home-activity--row">
+          <dt class="home-activity--label"><%= row.label %></dt>
+          <dd class="home-activity--count"><%= number(row.count) %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+</div>

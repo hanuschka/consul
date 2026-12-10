@@ -1,0 +1,42 @@
+<div class="formular-sheet formular-done js-formular-done">
+  <span class="formular-done--icon" aria-hidden="true"><i class="fas fa-check"></i></span>
+  <h3 class="formular-done--title js-formular-done-title" tabindex="-1"><%= title %></h3>
+
+  <% if formular_fields.any? %>
+    <details class="formular-done--answers">
+      <summary><%= t("custom.formular_answer.done.answers") %></summary>
+      <dl>
+        <% formular_fields.each do |field| %>
+          <dt><%= field.name %></dt>
+          <dd>
+            <% case field.kind %>
+            <% when "image" %>
+              <% picture = image(field) %>
+              <% if picture&.attachment&.attached? %>
+                <figure class="formular-done--image">
+                  <%= image_tag picture.variant(:large), alt: picture.title.to_s.unicode_normalize %>
+                  <figcaption><%= picture.title.to_s.unicode_normalize %></figcaption>
+                </figure>
+              <% else %>
+                –
+              <% end %>
+            <% when "document" %>
+              <% files = documents(field) %>
+              <% if files.present? %>
+                <ul class="formular-done--documents">
+                  <% files.each do |document| %>
+                    <li><%= link_to document.title, document.attachment, target: "_blank", rel: "nofollow noopener" %></li>
+                  <% end %>
+                </ul>
+              <% else %>
+                –
+              <% end %>
+            <% else %>
+              <span class="formular-done--text"><%= answer(field) || "–" %></span>
+            <% end %>
+          </dd>
+        <% end %>
+      </dl>
+    </details>
+  <% end %>
+</div>

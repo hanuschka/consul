@@ -54,8 +54,14 @@ en:
         show_in_sidebar_filter_label: Project in the sidebar filter
         show_in_sidebar_filter_description: Includes the project in the sidebar's project filter, which users use to narrow proposals, debates and polls by project. Disable it if the project should not appear in those filter lists.
       image:
-        attachment_label: Image
-        attachment_description: "The image is shown at the top of the newsletter as a visual lead, directly below the logo and above the title. Use a landscape image with a clear subject that fits thematically with the newsletter content. Recommended format: at least 600 pixels wide, JPG or PNG. The image is required and must be uploaded before sending."
+        newsletter:
+          attachment_label: Image
+          attachment_description: "The image is shown at the top of the newsletter as a visual lead, directly below the logo and above the title. Use a landscape image with a clear subject that fits thematically with the newsletter content. Recommended format: at least 600 pixels wide, JPG or PNG. The image is required and must be uploaded before sending."
+        poll:
+          attachment_label: Poll image
+          attachment_description: "Shown as a thumbnail next to the title in the polls overview to aid quick visual recognition. Use a landscape image with a clear subject that fits the topic of the poll. Recommended format: at least 600 pixels wide, JPG or PNG."
+        ai_generated_label: AI-generated image
+        ai_generated_description: 'Shows the public notice "AI-generated image" on the image. Enable it for images created or edited with AI – this labelling is required by law. Replacing the image removes the label.'
         credits_label: Image credit
         credits_description: 'Shown small at the bottom of the image, in the page banner and on the tile in overviews, e.g. "©Name_stock.adobe.com". Leave empty if no credit is needed. Replacing the image removes the credit.'
       newsletter:

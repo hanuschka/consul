@@ -23,6 +23,7 @@ App.Studio.Projekt.Banner = {
     $document.on("paste", ".js-projekt-banner--edit-field-content [contenteditable]", this.handlePaste.bind(this));
     $document.on("input", ".js-projekt-banner--edit-field-content [contenteditable]", this.handleInput.bind(this));
     $document.on("change", ".js-projekt-banner--image-upload-input", this.updateTitleImage.bind(this));
+    $document.on("click", ".js-projekt-banner--image-upload-trigger", this.openImagePicker.bind(this));
     $document.on("click", ".js-projekt-banner--image-delete-button", this.deleteTitleImage.bind(this));
     $document.on("click", ".js-projekt-banner--image-generate-button", this.openGenerateImageModal.bind(this));
     $document.on("click", ".js-projekt-banner-generate-submit", this.submitGenerateImage.bind(this));
@@ -224,6 +225,16 @@ App.Studio.Projekt.Banner = {
 
     container.classList.toggle("-over-limit", overLength || overLines)
     container.classList.toggle("-counter-visible", visibleLength > this.COUNTER_VISIBILITY_THRESHOLD)
+  },
+
+  // The button in the place of a missing picture opens the same file dialog as the pencil.
+  openImagePicker(e) {
+    e.preventDefault();
+
+    const container = e.currentTarget.closest(".js-projekt-image-uploader");
+    const fileInput = container && container.querySelector(".js-projekt-banner--image-upload-input");
+
+    if (fileInput) fileInput.click();
   },
 
   async updateTitleImage(e) {
@@ -450,7 +461,7 @@ App.Studio.Projekt.Banner = {
 
     resourceImage.innerHTML =
       `<img class="resource-image--main" alt="">` +
-      `<img class="resource-image--blur" aria-hidden="true">`;
+      `<img class="resource-image--blur" alt="" aria-hidden="true">`;
 
     return {
       mainImage: resourceImage.querySelector(".resource-image--main"),
@@ -662,8 +673,7 @@ App.Studio.Projekt.Banner = {
   },
 
   startImageGeneration(container, payload) {
-    const generateButton = container.querySelector(".js-projekt-banner--image-generate-button");
-    if (generateButton) generateButton.disabled = true;
+    this.setGenerateButtonsDisabled(container, true);
 
     this.clearUploadError(container);
     this.showGenerationProgress(container);
@@ -756,9 +766,15 @@ App.Studio.Projekt.Banner = {
   },
 
   resetGenerateButton(container) {
-    const generateButton = container.querySelector(".js-projekt-banner--image-generate-button");
+    this.setGenerateButtonsDisabled(container, false);
+  },
 
-    if (generateButton) generateButton.disabled = false;
+  // Two buttons start the generation: the round one on the picture and the one in the place
+  // of a missing picture.
+  setGenerateButtonsDisabled(container, disabled) {
+    container.querySelectorAll(".js-projekt-banner--image-generate-button").forEach(function(button) {
+      button.disabled = disabled;
+    });
   },
 
   generationErrorMessage(container) {

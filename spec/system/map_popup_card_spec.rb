@@ -266,5 +266,148 @@ describe "Popup of a marker on a map of the public site", type: :system do
       expect(page).not_to have_css(popup)
       expect(page).to have_css(".js-municipal-plans-map-container .leaflet-marker-icon:focus")
     end
+
+    it "lies inside the map once it is open, with its button in reach" do
+      visit municipal_plans_path
+
+      find(".js-municipal-plans-map-container .leaflet-marker-icon").click
+      expect(page).to have_css("#{popup} .map-popup-card--more")
+
+      # The map moves for a moment to make room.
+      page.document.synchronize do
+        inside = page.evaluate_script(<<~JS)
+          (function() {
+            var map = document.querySelector(".js-municipal-plans-map-container").getBoundingClientRect();
+            var card = document.querySelector(".leaflet-popup.map-popup-card").getBoundingClientRect();
+
+            return card.top >= map.top && card.bottom <= map.bottom && card.left >= map.left && card.right <= map.right;
+          })()
+        JS
+
+        raise Capybara::ElementNotFound, "the popup runs out of the map" unless inside
+      end
+    end
+  end
+
+  # Mapbox is not loaded in the tests. A stand-in takes its place: a map of a
+  # given size, a popup at a given place in it, and a record of how far the
+  # popup asks the map to move when it opens.
+  describe "on a Mapbox map" do
+    let(:plans_marker) { "App.MunicipalPlansMap.mapbox.marker" }
+    let(:offers_marker) { "App.OffersMap.mapbox.marker" }
+
+    def open_mapbox_popup(marker_builder, map:, popup:, scrolled_by: 0)
+      visit root_path
+
+      page.evaluate_script(<<~JS)
+        (function() {
+          var original = window.mapboxgl;
+          var handlers = {};
+          var moves = [];
+
+          var container = document.createElement("div");
+          container.style.cssText = "position:fixed;top:0;left:0;overflow:hidden;" +
+            "width:#{map[:width]}px;height:#{map[:height]}px;";
+
+          var element = document.createElement("div");
+          element.className = "mapboxgl-popup map-popup-card";
+          element.style.cssText = "position:absolute;left:#{popup[:left]}px;top:#{popup[:top]}px;width:300px;";
+
+          var content = document.createElement("div");
+          content.className = "mapboxgl-popup-content";
+          // Without the line around the card the heights below are the whole popup.
+          content.style.border = "0";
+
+          var card = document.createElement("div");
+          card.style.height = "#{popup[:height]}px";
+
+          content.appendChild(card);
+          element.appendChild(content);
+          container.appendChild(element);
+          document.body.appendChild(container);
+
+          window.mapboxgl = {
+            Popup: function() {
+              this.setHTML = function() { return this; };
+              this.on = function(name, handler) { handlers[name] = handler; return this; };
+              this.getElement = function() { return element; };
+            },
+            Marker: function() {
+              this.setLngLat = function() { return this; };
+              this.setPopup = function() { return this; };
+            }
+          };
+
+          var map = {
+            getContainer: function() { return container; },
+            panBy: function(offset) { moves.push(offset); }
+          };
+          var feature = { geometry: { coordinates: [11.59, 50.93] }, properties: { title: "Square", url: "/square" } };
+          var settings = { closePopupLabel: "Close", toPlanLabel: "Details", toOfferLabel: "Details" };
+
+          try {
+            #{marker_builder}(feature, settings, map);
+            container.scrollTop = #{scrolled_by};
+            handlers.open();
+          } finally {
+            window.mapboxgl = original;
+          }
+
+          var result = { moves: moves, height: Math.round(element.getBoundingClientRect().height),
+                         scrolled_by: container.scrollTop };
+          document.body.removeChild(container);
+
+          return result;
+        })()
+      JS
+    end
+
+    # Regression: Mapbox puts a card below a marker in the middle of the map when
+    # there is no room above it, and the card ran out of the lower edge of the map.
+    it "moves the map of the Vorhabenliste until a card below its marker lies inside it" do
+      opened = open_mapbox_popup(plans_marker, map: { width: 1245, height: 550 },
+                                               popup: { left: 474, top: 292, height: 360 })
+
+      expect(opened["moves"]).to eq [[0, 114]]
+    end
+
+    it "moves the map of the offers in the same way" do
+      opened = open_mapbox_popup(offers_marker, map: { width: 1245, height: 550 },
+                                                popup: { left: 474, top: 292, height: 360 })
+
+      expect(opened["moves"]).to eq [[0, 114]]
+    end
+
+    it "moves the map sideways and down for a card in the upper right corner" do
+      opened = open_mapbox_popup(plans_marker, map: { width: 1245, height: 550 },
+                                               popup: { left: 960, top: 4, height: 360 })
+
+      expect(opened["moves"]).to eq [[27, -8]]
+    end
+
+    it "leaves the map alone when the card lies inside it" do
+      opened = open_mapbox_popup(plans_marker, map: { width: 1245, height: 550 },
+                                               popup: { left: 474, top: 93, height: 360 })
+
+      expect(opened["moves"]).to eq []
+    end
+
+    it "keeps a card taller than a narrow map inside it, so the card scrolls" do
+      opened = open_mapbox_popup(plans_marker, map: { width: 358, height: 380 },
+                                               popup: { left: 29, top: 12, height: 600 })
+
+      expect(opened["height"]).to eq 346
+      expect(opened["moves"]).to eq []
+    end
+
+    # A card that opens beyond the lower edge takes the focus there, and the
+    # browser scrolls the map to show it until Mapbox scrolls back a moment later.
+    it "measures the card where it lies on the map, not where the browser scrolled it to" do
+      opened = open_mapbox_popup(plans_marker, map: { width: 358, height: 380 },
+                                               popup: { left: 23, top: 359, height: 346 }, scrolled_by: 291)
+
+      expect(opened["moves"]).to eq [[0, 337]]
+      expect(opened["scrolled_by"]).to eq 0
+    end
   end
 end

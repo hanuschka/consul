@@ -1,6 +1,6 @@
 # Builds the sample content of the demo instance from db/demo_instance/content.yml:
 # one projekt per phase type, the projekt with every phase type, Mängelmelder, Angebote,
-# Vorhabenliste, the Mitmachboxen page and the top navigation.
+# Vorhabenliste, Ideenplattform, the Mitmachboxen page and the top navigation.
 #
 # Idempotent: records are found by name or title and updated, never created twice. Every
 # run moves the dates along (phases running, events upcoming), so the nightly reset calls it
@@ -18,6 +18,7 @@ class DemoInstance::Seeder
 
   MODULE_SETTINGS = %w[
     process.deficiency_reports
+    process.ideas
     process.offers
     process.municipal_plans
     extended_feature.general.enable_projekt_events_page
@@ -51,6 +52,7 @@ class DemoInstance::Seeder
       seed_deficiency_reports
       seed_offers
       seed_municipal_plans
+      seed_ideas
       draw_card_images
       links = projekt_links(single_projekts, all_phases)
       seed_page_blocks(seeded, all_phases, links)
@@ -636,6 +638,37 @@ class DemoInstance::Seeder
       end
     end
 
+    # The acceptance date moves with the day, so the running ideas keep running and the
+    # archived one stays archived. Written without callbacks: it is audited on every change.
+    def seed_ideas
+      data = content["ideas"]
+      categories = data["categories"].each_with_index.map do |item, index|
+        category = find_translated(Idea::Category.unscoped, :name, item["name"]) ||
+                   Idea::Category.new(name: item["name"])
+        category.update!(color: item["color"], icon: item["icon"],
+                         given_order: category.given_order || (100 + index))
+        category
+      end
+
+      data["items"].each_with_index do |item, index|
+        idea = find_translated(Idea.all, :title, item["title"]) ||
+               Idea.new(title: item["title"], resource_terms: "1")
+        idea.assign_attributes(description: "<p>#{item["description"]}</p>", author: citizen(index),
+                               category: categories[item["category"]], official_answer: item["answer"],
+                               timeframe: item["timeframe"], votes_needed_for_success: item["needed"])
+        idea.admin_accepted_at ||= date(item["accepted"])
+        idea.save!
+        idea.update_columns(admin_accepted_at: date(item["accepted"]).beginning_of_day)
+        place_pin(idea, item["offset"])
+        attach_resource_image(idea, item["image"])
+        support(idea, item["votes"])
+      end
+    end
+
+    def support(idea, count)
+      citizens.first(count).each { |voter| idea.vote_by(voter: voter, vote: "yes") }
+    end
+
     # ---- Mitmachboxen page and navigation ---------------------------------------------
 
     # A projekt page without phases: unlike a landing page it keeps the top navigation.
@@ -652,7 +685,7 @@ class DemoInstance::Seeder
 
     # The global top navigation belongs to the demo build: entries it does not know are removed.
     def seed_navigation(all_phases, single_projekts, page)
-      presets = %w[projekts deficiency_reports events offers municipal_plans]
+      presets = %w[projekts deficiency_reports events offers municipal_plans ideas]
       top_level = presets.map { |preset| { kind: "presets", preset: preset } } +
                   [{ kind: "projekts", projekt_id: page.id }]
       titles = content.fetch("navigation_titles", {})

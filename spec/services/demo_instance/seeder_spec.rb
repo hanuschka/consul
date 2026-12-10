@@ -40,7 +40,7 @@ describe DemoInstance::Seeder do
   def record_counts
     [Projekt, ProjektPhase, User, Comment, Proposal, Vote, Poll::Answer, Budget::Investment,
      ProjektEvent, DeficiencyReport, Offer, MunicipalPlan, NavbarItem, Image, MapLocation, ProjektLabel,
-     ProjektLabeling]
+     ProjektLabeling, Idea, Idea::Category]
       .index_with { |model| model.unscoped.count }
   end
 
@@ -66,7 +66,7 @@ describe DemoInstance::Seeder do
 
     top_level = I18n.with_locale(:de) { NavbarItem.global.top_level.map(&:title) }
     expect(top_level).to eq ["Projekte", "Mängelmelder", "Veranstaltungen", "Angebotslandkarte",
-                             "Vorhabenliste", "Mitmachboxen"]
+                             "Vorhabenliste", "Ideenplattform", "Mitmachboxen"]
     submenu = NavbarItem.global.top_level.first.children.order(:position).map(&:custom_title)
     expect(submenu.size).to eq content["projekts"].count { |data| data["in_menu"] != false } + 1
     expect(submenu.first(3)).to eq ["Neugestaltung Marktplatz (alle Module)",
@@ -118,6 +118,14 @@ describe DemoInstance::Seeder do
     expect(ProjektEventRegistration.count).to eq 0
 
     expect(DeficiencyReport.all.count { |report| report.image.present? }).to eq 2
+
+    ideas = I18n.with_locale(:de) { Idea.all.index_by(&:title) }
+    expect(ideas.size).to eq content.dig("ideas", "items").size
+    expect(Idea.active.count).to eq ideas.size - 1
+    expect(ideas["Offener Bücherschrank am Marktplatz"]).to have_attributes(cached_votes_up: 11,
+                                                                            image: be_present)
+    expect(Idea.filter_by_quorum_reached).to eq [ideas["Offener Bücherschrank am Marktplatz"]]
+    expect(ideas["Mehr Bäume in der Schulstraße"]).to have_attributes(image: nil, map_location: be_present)
     service = MapLocations::CardImageService
     MapLocation.where(mappable_type: "DeficiencyReport").find_each do |location|
       expect(service).to have_received(:call).with(map_location: location).at_least(:once)
@@ -163,6 +171,7 @@ describe DemoInstance::Seeder do
       projekts = DemoInstance::Seeder.call[:projekts]
 
       expect(ProjektPhase.where(projekt: projekts).map(&:current?)).to all(be true)
+      expect(Idea.active.count).to eq content.dig("ideas", "items").size - 1
     end
   end
 end

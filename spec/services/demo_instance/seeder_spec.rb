@@ -10,6 +10,11 @@ describe DemoInstance::Seeder do
 
   before do
     allow(Geocoder).to receive(:search).and_return([])
+    allow(MapLocations::CardImageService).to receive(:call).and_return(true)
+    allow(Images::MarkAiGeneratedService).to receive(:call) do |image:, data:, **|
+      image.ai_generated_in_app = true
+      ServiceResult.success(image_data: data, marked: true)
+    end
     use_url("https://demo.demokratie.today")
   end
 
@@ -34,7 +39,8 @@ describe DemoInstance::Seeder do
 
   def record_counts
     [Projekt, ProjektPhase, User, Comment, Proposal, Vote, Poll::Answer, Budget::Investment,
-     ProjektEvent, DeficiencyReport, Offer, MunicipalPlan, NavbarItem]
+     ProjektEvent, DeficiencyReport, Offer, MunicipalPlan, NavbarItem, Image, MapLocation, ProjektLabel,
+     ProjektLabeling]
       .index_with { |model| model.unscoped.count }
   end
 
@@ -61,9 +67,15 @@ describe DemoInstance::Seeder do
     top_level = I18n.with_locale(:de) { NavbarItem.global.top_level.map(&:title) }
     expect(top_level).to eq ["Projekte", "Mängelmelder", "Veranstaltungen", "Angebotslandkarte",
                              "Vorhabenliste", "Mitmachboxen"]
-    expect(NavbarItem.global.top_level.first.children.count).to eq content["projekts"].size + 1
-    page_block = result[:page].content_blocks.first
-    expect(page_block.body).to include(all_phases.url)
+    submenu = NavbarItem.global.top_level.first.children.order(:position).map(&:custom_title)
+    expect(submenu.size).to eq content["projekts"].count { |data| data["in_menu"] != false } + 1
+    expect(submenu.first(3)).to eq ["Neugestaltung Marktplatz (alle Module)",
+                                    "Leitbild Innenstadt 2035 (Kommentare)",
+                                    "Ideen für den Stadtpark (Vorschläge)"]
+    expect(submenu.join).not_to include "Mitmachbox am Wochenmarkt"
+    expect(all_phases.projekt_phases.order(:given_order).first.type).to eq "ProjektPhase::CommentPhase"
+    expect(result[:page].content_blocks.map(&:body).join).to include(all_phases.url)
+    expect(ProjektPhase::VotingPhase.where.not(id: nil).map(&:description)).to all(include("drei Namen"))
   end
 
   it "gives every projekt and the Mitmachboxen page an image, also the adopted projekt" do
@@ -73,6 +85,66 @@ describe DemoInstance::Seeder do
 
     pages = (result[:projekts] + [result[:page]]).map { |projekt| projekt.reload.page }
     expect(pages.map { |page| page.image.present? }).to all(be true)
+
+    generated = pages.map(&:image).select(&:ai_generated?).map { |image| image.attachment.filename.to_s }
+    projekt_images = (content["projekts"] + [content["all_phases_projekt"], content["mitmachboxen_page"]])
+                     .pluck("image")
+    expect(generated).to match_array(projekt_images & content["ai_generated_images"])
+  end
+
+  it "shows the range of each phase: photos, places, categories and registration, on one map" do
+    DemoInstance::Seeder.call
+
+    map = %w[latitude longitude zoom].map { |key| Setting["map.#{key}"] }
+    expect(map).to eq %w[48.1372 11.5754 15]
+    expect(MapLocation.default).to have_attributes(latitude: 48.1372, longitude: 11.5754, zoom: 15)
+    proposals, events = I18n.with_locale(:de) do
+      [Proposal.all.index_by(&:title), ProjektEvent.all.index_by(&:title)]
+    end
+
+    expect(proposals["Trinkbrunnen am Spielplatz"].image).to be_ai_generated
+    expect(proposals["Trinkbrunnen am Spielplatz"].map_location).to be_present
+    expect(proposals["Blühwiese statt Rasen"]).to have_attributes(image: be_present, map_location: nil)
+    expect(proposals["Überdachte Sitzecke"]).to have_attributes(image: nil, map_location: be_present)
+    expect(proposals["Calisthenics-Anlage"]).to have_attributes(image: nil, map_location: nil)
+    expect(proposals["Bouleplatz unter den Linden"].projekt_labels.size).to eq 2
+    expect(proposals.values.first.projekt_phase.feature?("form.labels")).to be true
+
+    expect(events["Workshop Klimaanpassung"]).to have_attributes(
+      registration_enabled: true, max_attendees: 30, wheelchair_accessible: true
+    )
+    expect(events["Jugendforum"]).to have_attributes(registration_enabled: true, max_attendees: nil)
+    expect(events["Stadtteilgespräch Süd"]).to have_attributes(registration_enabled: false, image: nil)
+    expect(ProjektEventRegistration.count).to eq 0
+
+    expect(DeficiencyReport.all.count { |report| report.image.present? }).to eq 2
+    service = MapLocations::CardImageService
+    MapLocation.where(mappable_type: "DeficiencyReport").find_each do |location|
+      expect(service).to have_received(:call).with(map_location: location).at_least(:once)
+    end
+  end
+
+  it "marks a generated projekt image that an earlier run attached unmarked" do
+    DemoInstance::Seeder.call
+    image = Projekt.find_by!(name: content["projekts"].first["name"]).page.image
+    image.update_columns(ai_generated: false)
+
+    DemoInstance::Seeder.call
+
+    expect(image.reload.ai_generated?).to be true
+  end
+
+  it "fills the page from its block folder: blocks in order, sidebar and phase introduction" do
+    result = DemoInstance::Seeder.call
+
+    projekt = result[:projekts].find { |item| item.name == content["projekts"].first["name"] }
+    folder = DemoInstance::CONTENT_DIR.join("blocks", content["projekts"].first["key"])
+    expect(projekt.content_blocks.count).to eq folder.glob("[0-9][0-9]-*.html").size
+    phase = projekt.projekt_phases.sole
+    explainer = SiteCustomization::ContentBlock.find_by!(key: "projekt_footer_tab_explainer_#{phase.id}")
+    sidebar = SiteCustomization::ContentBlock.find_by!(key: "projekt_sidebar_#{projekt.id}")
+    expect([explainer.body, sidebar.body]).to all(include(DemoInstance::PageBlocks::MARKER))
+    expect(projekt.content_blocks.map(&:body).join).not_to include("{{")
   end
 
   it "creates nothing twice when it runs again" do

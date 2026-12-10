@@ -2,7 +2,15 @@
 # Everything here is invented: no real people, no real municipality. Texts are German,
 # the language of the demo. Dates are offsets in days from the day of the run, so every
 # run (and the nightly reset) keeps the phases running and the events upcoming.
-# Map positions are offsets in degrees from the instance's map centre (Setting map.*).
+# Map positions are offsets in degrees from the map centre below. Resources show the range a
+# phase offers: some with a photo, some with a place on the map, some with both, some with neither
+# (image: file in images/, offset: place, labels: categories by index).
+
+# The map of the demo: Munich, close enough that every pin stands on its own.
+map:
+  latitude: 48.1372
+  longitude: 11.5754
+  zoom: 15
 
 citizens:
   - { username: "Anna Krüger", gender: female, age: 34 }
@@ -21,6 +29,37 @@ citizens:
 staff:
   username: "Stadtverwaltung (Demo)"
 
+# Projekt pictures made with gpt-image-2: attached marked as AI output. The others are photos.
+ai_generated_images:
+  - comment.jpg
+  - proposal.jpg
+  - point_of_interest.jpg
+  - question.jpg
+  - voting.jpg
+  - iframe.jpg
+  - budget.jpg
+  - legislation.jpg
+  - formular.jpg
+  - event.jpg
+  - milestone.jpg
+  - projekt_notification.jpg
+  - livestream.jpg
+  - argument.jpg
+  - newsfeed.jpg
+  - uferweg.jpg
+  - trinkbrunnen.jpg
+  - bluehwiese.jpg
+  - graffiti.jpg
+  - pumptrack.jpg
+  - schlagloch.jpg
+  - muell.jpg
+  - event_gespraech.jpg
+  - event_spaziergang.jpg
+  - event_workshop.jpg
+  - event_jugend.jpg
+  - poi_brunnen.jpg
+  - poi_cafe.jpg
+
 # Older projekts of the demo: stay reachable by link, hidden from overview and navigation.
 hidden_projekts:
   - "Smart-City-Strategie"
@@ -32,10 +71,16 @@ hidden_projekts:
 # The projekt with every phase type. Adopted by name when it exists (the demo has it),
 # created otherwise. Missing phase types are added with the content of the single projekts.
 all_phases_projekt:
+  key: marktplatz
   name: "Neugestaltung Marktplatz"
-  nav_title: "Alle Phasen: Neugestaltung Marktplatz"
+  nav_title: "alle Module"
   subtitle: "Ein Beteiligungsverfahren mit allen Phasen, vom Kommentar bis zur Mitmachbox"
   image: marktplatz.jpg
+  # Survey of the Mitmachbox phase, created on the Mitmachbox platform when the phase has none.
+  survey_questions:
+    - { title: "Was soll der neue Marktplatz vor allem bieten?", options: ["Mehr Grün", "Mehr Schatten", "Mehr Sitzplätze", "Platz für Feste"] }
+    - { title: "Wie kommen Sie meistens zum Marktplatz?", options: ["Zu Fuß", "Mit dem Rad", "Mit Bus oder Bahn", "Mit dem Auto"] }
+    - { title: "Soll der Durchgangsverkehr am Marktplatz wegfallen?", options: ["Ja", "Nur zu bestimmten Zeiten", "Nein"] }
   body: >-
     <p>Der Marktplatz soll ein Ort zum Verweilen werden: mehr Grün, mehr Schatten, weniger Durchgangsverkehr.
     In diesem Projekt sehen Sie alle Beteiligungsformen der Plattform in einem Verfahren.</p>
@@ -64,13 +109,18 @@ projekts:
     subtitle: "Ihre Ideen für einen lebendigen Stadtpark"
     image: proposal.jpg
     body: "<p>Der Stadtpark wird im kommenden Jahr aufgewertet. Reichen Sie Ihre Vorschläge ein und unterstützen Sie die Ideen anderer.</p>"
+    labels:
+      - { name: "Spielen und Sport", color: "#e07a1f", icon: "futbol" }
+      - { name: "Treffpunkt", color: "#1779ba", icon: "users" }
+      - { name: "Sicherheit", color: "#6c4fb3", icon: "lightbulb" }
+      - { name: "Natur", color: "#2e8540", icon: "leaf" }
     proposals:
-      - { title: "Trinkbrunnen am Spielplatz", description: "An heißen Tagen fehlt am Spielplatz frisches Wasser. Ein Trinkbrunnen würde Familien sehr helfen.", votes: 34 }
-      - { title: "Bouleplatz unter den Linden", description: "Eine ebene Fläche für Boule würde Jung und Alt zusammenbringen.", votes: 21 }
-      - { title: "Beleuchtung am Uferweg", description: "Der Uferweg ist abends sehr dunkel. Sparsame Leuchten mit Bewegungsmelder würden mehr Sicherheit geben.", votes: 27 }
-      - { title: "Blühwiese statt Rasen", description: "Ein Teil der Rasenflächen könnte als Blühwiese angelegt werden. Gut für Insekten und weniger Pflegeaufwand.", votes: 18 }
-      - { title: "Überdachte Sitzecke", description: "Eine überdachte Sitzecke bietet Schutz bei Regen und Sonne.", votes: 12 }
-      - { title: "Calisthenics-Anlage", description: "Einfache Geräte für Sport an der frischen Luft, kostenlos für alle.", votes: 9 }
+      - { title: "Trinkbrunnen am Spielplatz", description: "An heißen Tagen fehlt am Spielplatz frisches Wasser. Ein Trinkbrunnen würde Familien sehr helfen.", votes: 34, image: trinkbrunnen.jpg, offset: [0.002, -0.003], labels: [0] }
+      - { title: "Bouleplatz unter den Linden", description: "Eine ebene Fläche für Boule würde Jung und Alt zusammenbringen.", votes: 21, offset: [-0.003, 0.004], labels: [0, 1] }
+      - { title: "Beleuchtung am Uferweg", description: "Der Uferweg ist abends sehr dunkel. Sparsame Leuchten mit Bewegungsmelder würden mehr Sicherheit geben.", votes: 27, image: uferweg.jpg, offset: [0.004, 0.005], labels: [2] }
+      - { title: "Blühwiese statt Rasen", description: "Ein Teil der Rasenflächen könnte als Blühwiese angelegt werden. Gut für Insekten und weniger Pflegeaufwand.", votes: 18, image: bluehwiese.jpg, labels: [3] }
+      - { title: "Überdachte Sitzecke", description: "Eine überdachte Sitzecke bietet Schutz bei Regen und Sonne.", votes: 12, offset: [-0.002, -0.005], labels: [1] }
+      - { title: "Calisthenics-Anlage", description: "Einfache Geräte für Sport an der frischen Luft, kostenlos für alle.", votes: 9, labels: [0] }
     comments:
       - "Unbedingt, gerade für Kinder im Sommer wichtig."
       - "Das würde ich sofort nutzen."
@@ -88,11 +138,11 @@ projekts:
       - { name: "Lieblingsort", color: "#2e8540", icon: "heart" }
       - { name: "Hier fühle ich mich unwohl", color: "#d83933", icon: "frown" }
     pins:
-      - { title: "Bank am Brunnen", description: "Schattig, ruhig, perfekt für die Mittagspause.", category: 0, offset: [0.004, -0.006] }
-      - { title: "Kleiner Park hinter der Schule", description: "Hier treffen sich viele Familien am Nachmittag.", category: 0, offset: [-0.006, 0.004] }
+      - { title: "Bank am Brunnen", description: "Schattig, ruhig, perfekt für die Mittagspause.", category: 0, offset: [0.004, -0.006], image: poi_brunnen.jpg }
+      - { title: "Kleiner Park hinter der Schule", description: "Hier treffen sich viele Familien am Nachmittag.", category: 0, offset: [-0.0045, 0.004] }
       - { title: "Unterführung am Bahnhof", description: "Abends dunkel und verwinkelt.", category: 1, offset: [0.002, 0.009] }
-      - { title: "Café an der Ecke", description: "Netter Treffpunkt mit Plätzen draußen.", category: 0, offset: [-0.003, -0.008] }
-      - { title: "Parkplatz hinter dem Markt", description: "Keine Beleuchtung, viel Müll.", category: 1, offset: [0.007, 0.002] }
+      - { title: "Café an der Ecke", description: "Netter Treffpunkt mit Plätzen draußen.", category: 0, offset: [-0.003, -0.008], image: poi_cafe.jpg }
+      - { title: "Parkplatz hinter dem Markt", description: "Keine Beleuchtung, viel Müll.", category: 1, offset: [0.0045, 0.002] }
 
   - key: question
     type: QuestionPhase
@@ -113,6 +163,8 @@ projekts:
     nav_title: "Abstimmung"
     tab: "Abstimmen"
     subtitle: "Stimmen Sie über den Namen der Fuß- und Radbrücke ab"
+    # Shown on the card of the poll and above its questions.
+    phase_description: "Aus den Vorschlägen der Bürgerschaft stehen drei Namen zur Wahl. Stimmen Sie ab und entscheiden Sie mit, wie die neue Fuß- und Radbrücke heißen soll."
     image: voting.jpg
     body: "<p>Die neue Fuß- und Radbrücke verbindet ab dem Frühjahr zwei Stadtteile. Aus den Vorschlägen der Bürgerschaft stehen drei Namen zur Wahl.</p>"
     poll:
@@ -137,12 +189,17 @@ projekts:
     subtitle: "20.000 Euro für Ideen von Jugendlichen"
     image: budget.jpg
     body: "<p>Jugendliche zwischen 12 und 21 Jahren entscheiden, wofür 20.000 Euro ausgegeben werden. Reichen Sie Ihre Idee ein, die Abstimmung folgt im Frühjahr.</p>"
+    labels:
+      - { name: "Kultur", color: "#b3261e", icon: "music" }
+      - { name: "Sport", color: "#e07a1f", icon: "bicycle" }
+      - { name: "Treffpunkt", color: "#1779ba", icon: "users" }
+      - { name: "Digitales", color: "#4a5a6a", icon: "wifi" }
     investments:
-      - { title: "Graffiti-Wand am Jugendzentrum", description: "Eine legale Fläche für Graffiti-Kunst.", price: 3500 }
-      - { title: "Pumptrack im Freizeitpark", description: "Eine kleine Strecke für BMX, Skateboard und Roller.", price: 12000 }
-      - { title: "WLAN im Jugendtreff", description: "Schnelles Internet für Hausaufgaben und Projekte.", price: 1800 }
-      - { title: "Bandproberaum", description: "Ein schallgedämmter Raum mit Grundausstattung für junge Bands.", price: 8000 }
-      - { title: "Sitzinseln am See", description: "Wetterfeste Sitzinseln als Treffpunkt am Wasser.", price: 4200 }
+      - { title: "Graffiti-Wand am Jugendzentrum", description: "Eine legale Fläche für Graffiti-Kunst.", price: 3500, image: graffiti.jpg, labels: [0] }
+      - { title: "Pumptrack im Freizeitpark", description: "Eine kleine Strecke für BMX, Skateboard und Roller.", price: 12000, image: pumptrack.jpg, offset: [0.003, 0.006], labels: [1] }
+      - { title: "WLAN im Jugendtreff", description: "Schnelles Internet für Hausaufgaben und Projekte.", price: 1800, labels: [3] }
+      - { title: "Bandproberaum", description: "Ein schallgedämmter Raum mit Grundausstattung für junge Bands.", price: 8000, offset: [-0.004, -0.002], labels: [0] }
+      - { title: "Sitzinseln am See", description: "Wetterfeste Sitzinseln als Treffpunkt am Wasser.", price: 4200, offset: [0.005, -0.006], labels: [2] }
 
   - key: legislation
     type: LegislationPhase
@@ -192,21 +249,19 @@ projekts:
       - { name: "Wie viel Zeit haben Sie?", kind: string, required: false }
       - { name: "Ihre Nachricht", kind: textarea, required: false }
 
-  - key: event
-    type: EventPhase
-    name: "Stadtteilgespräche 2027"
-    nav_title: "Veranstaltungen"
-    tab: "Termine"
-    subtitle: "Kommen Sie vorbei und reden Sie mit"
-    image: event.jpg
-    body: "<p>In jedem Stadtteil laden wir zu einem offenen Gespräch ein. Die Verwaltung stellt aktuelle Vorhaben vor und beantwortet Ihre Fragen.</p>"
-    events:
-      - { title: "Stadtteilgespräch Nord", description: "Offenes Gespräch zu Verkehr und Grünflächen im Norden.", location: "Bürgerhaus Nord", days: 7, hour: 18 }
-      - { title: "Stadtteilgespräch Süd", description: "Themen: Nahversorgung und Spielplätze.", location: "Grundschule Süd, Aula", days: 14, hour: 18 }
-      - { title: "Spaziergang durch die Altstadt", description: "Gemeinsamer Rundgang mit dem Stadtplanungsamt.", location: "Treffpunkt Rathaus", days: 21, hour: 15 }
-      - { title: "Workshop Klimaanpassung", description: "Was tun gegen Hitze in der Stadt? Ideen sammeln in Kleingruppen.", location: "Stadtbibliothek", days: 28, hour: 17 }
-      - { title: "Jugendforum", description: "Jugendliche diskutieren mit dem Jugendbeirat.", location: "Jugendzentrum", days: 35, hour: 16 }
-      - { title: "Ergebnisabend", description: "Vorstellung der Ergebnisse aller Stadtteilgespräche.", location: "Rathaus, Großer Saal", days: 49, hour: 19 }
+  - key: livestream
+    type: LivestreamPhase
+    name: "Bürgerversammlung"
+    nav_title: "Livestream"
+    tab: "Live dabei"
+    subtitle: "Verfolgen Sie die Versammlung live und stellen Sie Fragen"
+    image: livestream.jpg
+    body: "<p>Die jährliche Bürgerversammlung wird live übertragen. Stellen Sie Ihre Fragen schon vorab oder während der Übertragung.</p>"
+    livestream:
+      title: "Bürgerversammlung live"
+      url: "https://www.youtube.com/watch?v=MHNlqVjRihI"
+      description: "Übertragung aus dem Großen Saal des Rathauses."
+      days: 10
 
   - key: milestone
     type: MilestonePhase
@@ -235,19 +290,21 @@ projekts:
       - { title: "Umleitung ab Montag", body: "Wegen der Kranarbeiten wird die Zufahrt zur Hauptstraße für zwei Wochen umgeleitet." }
       - { title: "Richtfest im Frühjahr", body: "Der Rohbau liegt im Zeitplan. Das Richtfest ist für das Frühjahr geplant." }
 
-  - key: livestream
-    type: LivestreamPhase
-    name: "Bürgerversammlung"
-    nav_title: "Livestream"
-    tab: "Live dabei"
-    subtitle: "Verfolgen Sie die Versammlung live und stellen Sie Fragen"
-    image: livestream.jpg
-    body: "<p>Die jährliche Bürgerversammlung wird live übertragen. Stellen Sie Ihre Fragen schon vorab oder während der Übertragung.</p>"
-    livestream:
-      title: "Bürgerversammlung live"
-      url: "https://www.youtube.com/watch?v=MHNlqVjRihI"
-      description: "Übertragung aus dem Großen Saal des Rathauses."
-      days: 10
+  - key: event
+    type: EventPhase
+    name: "Stadtteilgespräche 2027"
+    nav_title: "Veranstaltungen"
+    tab: "Termine"
+    subtitle: "Kommen Sie vorbei und reden Sie mit"
+    image: event.jpg
+    body: "<p>In jedem Stadtteil laden wir zu einem offenen Gespräch ein. Die Verwaltung stellt aktuelle Vorhaben vor und beantwortet Ihre Fragen.</p>"
+    events:
+      - { title: "Stadtteilgespräch Nord", description: "Offenes Gespräch zu Verkehr und Grünflächen im Norden.", location: "Bürgerhaus Nord", days: 7, hour: 18, image: event_gespraech.jpg, accessibility: [wheelchair_accessible, accessible_toilet] }
+      - { title: "Stadtteilgespräch Süd", description: "Themen: Nahversorgung und Spielplätze.", location: "Grundschule Süd, Aula", days: 14, hour: 18 }
+      - { title: "Spaziergang durch die Altstadt", description: "Gemeinsamer Rundgang mit dem Stadtplanungsamt. Die Plätze sind begrenzt, bitte melden Sie sich an.", location: "Treffpunkt Rathaus", days: 21, hour: 15, image: event_spaziergang.jpg, max_attendees: 25, accessibility: [assistance_dogs_welcome] }
+      - { title: "Workshop Klimaanpassung", description: "Was tun gegen Hitze in der Stadt? Ideen sammeln in Kleingruppen. Bitte melden Sie sich an, damit wir genug Material vorbereiten.", location: "Stadtbibliothek", days: 28, hour: 17, image: event_workshop.jpg, max_attendees: 30, accessibility: [wheelchair_accessible, induction_loop_available] }
+      - { title: "Jugendforum", description: "Jugendliche diskutieren mit dem Jugendbeirat.", location: "Jugendzentrum", days: 35, hour: 16, image: event_jugend.jpg, registration: true }
+      - { title: "Ergebnisabend", description: "Vorstellung der Ergebnisse aller Stadtteilgespräche.", location: "Rathaus, Großer Saal", days: 49, hour: 19, accessibility: [wheelchair_accessible, accessible_toilet, induction_loop_available, sign_language_interpreter] }
 
   - key: argument
     type: ArgumentPhase
@@ -276,12 +333,19 @@ projekts:
     type: MitmachboxPhase
     name: "Mitmachbox am Wochenmarkt"
     nav_title: "Mitmachbox"
+    # Reached through Mitmachboxen in the top navigation, so not listed under Projekte.
+    in_menu: false
     tab: "Mitmachbox"
     subtitle: "Beteiligung vor Ort, direkt an der Box"
     image: mitmachbox.jpg
     body: "<p>Die Mitmachbox steht jeden Samstag auf dem Wochenmarkt. Beantworten Sie die Fragen direkt an der Box oder hier online.</p>"
-    # The survey is copied on the Mitmachbox platform from this projekt's Mitmachbox phase.
+    # The survey is copied on the Mitmachbox platform from this projekt's Mitmachbox phase;
+    # when that survey is gone, one is created with these questions (at most 5 answers each).
     survey_source_projekt: "Mitmachbox"
+    survey_questions:
+      - { title: "Wie oft kommen Sie auf den Wochenmarkt?", options: ["Jede Woche", "Ab und zu", "Selten", "Heute zum ersten Mal"] }
+      - { title: "Was fehlt Ihnen auf dem Markt am meisten?", options: ["Sitzplätze", "Schatten", "Fahrradständer", "Toiletten"] }
+      - { title: "Würden Sie auch an einem Abendmarkt teilnehmen?", options: ["Ja", "Vielleicht", "Nein"] }
 
 deficiency_reports:
   categories:
@@ -289,10 +353,10 @@ deficiency_reports:
     - { name: "Beleuchtung", color: "#e0a800", icon: "lightbulb" }
     - { name: "Sauberkeit", color: "#2e8540", icon: "trash" }
   reports:
-    - { title: "Schlagloch in der Bahnhofstraße", description: "Tiefes Schlagloch auf Höhe der Bushaltestelle, für Radfahrende gefährlich.", category: 0, status: 1, offset: [0.003, 0.005], answer: "Danke für den Hinweis. Die Reparatur ist für nächste Woche beauftragt." }
+    - { title: "Schlagloch in der Bahnhofstraße", description: "Tiefes Schlagloch auf Höhe der Bushaltestelle, für Radfahrende gefährlich.", category: 0, status: 1, offset: [0.003, 0.005], image: schlagloch.jpg, answer: "Danke für den Hinweis. Die Reparatur ist für nächste Woche beauftragt." }
     - { title: "Straßenlaterne defekt", description: "Die Laterne vor Hausnummer 12 bleibt seit Tagen dunkel.", category: 1, status: 0, offset: [-0.004, 0.002] }
-    - { title: "Wilder Müll am Waldrand", description: "Am Parkplatz am Waldrand wurden Säcke und Sperrmüll abgeladen.", category: 2, status: 1, offset: [0.008, -0.007] }
-    - { title: "Gehweg abgesackt", description: "Der Gehweg ist auf etwa zwei Metern abgesackt, Stolpergefahr.", category: 0, status: 0, offset: [-0.006, -0.003] }
+    - { title: "Wilder Müll am Waldrand", description: "Am Parkplatz am Waldrand wurden Säcke und Sperrmüll abgeladen.", category: 2, status: 1, offset: [0.005, -0.007], image: muell.jpg }
+    - { title: "Gehweg abgesackt", description: "Der Gehweg ist auf etwa zwei Metern abgesackt, Stolpergefahr.", category: 0, status: 0, offset: [-0.005, -0.003] }
     - { title: "Glascontainer überfüllt", description: "Der Glascontainer am Spielplatz ist voll, Flaschen stehen daneben.", category: 2, status: 2, offset: [0.001, -0.009], answer: "Der Container wurde geleert und wird künftig häufiger abgeholt." }
     - { title: "Ampel zu kurz grün für Fußgänger", description: "An der Kreuzung Schulstraße reicht die Grünphase kaum über die Straße.", category: 0, status: 0, offset: [-0.002, 0.008] }
 
@@ -321,6 +385,7 @@ municipal_plans:
 
 # Content page of the Mitmachboxen tab: a projekt page without phases.
 mitmachboxen_page:
+  key: mitmachboxen
   name: "Mitmachboxen"
   subtitle: "Beteiligung dort, wo die Menschen sind"
   image: mitmachboxen.jpg

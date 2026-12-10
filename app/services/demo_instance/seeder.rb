@@ -695,12 +695,14 @@ class DemoInstance::Seeder
 
     # The global top navigation belongs to the demo build: entries it does not know are removed.
     def seed_navigation(all_phases, single_projekts, page)
-      presets = %w[projekts deficiency_reports events offers municipal_plans ideas]
-      top_level = presets.map { |preset| { kind: "presets", preset: preset } } +
-                  [{ kind: "projekts", projekt_id: page.id }]
       titles = content.fetch("navigation_titles", {})
-      items = top_level.each_with_index.map do |attributes, index|
-        navbar_item(attributes, index + 1, titles[attributes[:preset] || "mitmachboxen"])
+      presets = %w[projekts deficiency_reports events offers municipal_plans ideas]
+      top_level = presets.map { |preset| [{ kind: "presets", preset: preset }, titles[preset]] } +
+                  [[{ kind: "projekts", projekt_id: page.id }, titles["mitmachboxen"]]]
+      landing_page_entry = navigation_landing_page_entry
+      top_level.insert(1, landing_page_entry) if landing_page_entry
+      items = top_level.each_with_index.map do |(attributes, title), index|
+        navbar_item(attributes, index + 1, title)
       end
 
       # Each entry reads "Projekt name (module)": the projekt with every phase type first, then the
@@ -713,6 +715,15 @@ class DemoInstance::Seeder
       end
 
       NavbarItem.global.where.not(id: items.map(&:id)).order(parent_id: :desc).each(&:destroy!)
+    end
+
+    # The topic page named in content.yml, right after "Projekte", as long as it is published.
+    def navigation_landing_page_entry
+      data = content.fetch("navigation_landing_page", {})
+      return if data["slug"].blank?
+
+      landing_page = SiteCustomization::Page.landing.published.find_by(slug: data["slug"])
+      [{ kind: "landing_pages", linked_page_id: landing_page.id }, data["title"]] if landing_page
     end
 
     def nav_title(data)

@@ -47,7 +47,7 @@ describe "Settings without effect" do
   end
 
   it "removes the rows on the next deploy" do
-    Setting.create!(key: "ideas.admin_acceptance_required", value: "")
+    Setting.find_or_create_by!(key: "ideas.admin_acceptance_required") { |setting| setting.value = "" }
 
     Setting.destroy_obsolete
 

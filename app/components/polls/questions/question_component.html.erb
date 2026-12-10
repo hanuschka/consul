@@ -6,9 +6,8 @@
     </div>
   <% end %>
 
-  <h3 class="poll-question--title">
+  <h3 class="poll-question--title" id="<%= dom_id(question) %>_title">
     <%= question.title %>
-    <%= "*" if question.answer_mandatory? %>
   </h3>
 
   <% if question.context.present? %>
@@ -17,33 +16,36 @@
     </div>
   <% end %>
 
-  <div class="poll-question--description">
-    <%= auto_link_already_sanitized_html AdminWYSIWYGSanitizer.new.sanitize(question.description) %>
-  </div>
-
-  <% if question.votation_type&.show_hint_callout? && !question.bundle_question? %>
-    <div class="callout primary">
-      <%= t("poll_questions.description.#{question.vote_type}", maximum: question.max_votes, cap: (question.votation_type.max_votes_per_answer || question.max_votes)) %>
+  <% if question.description.present? %>
+    <div class="poll-question--description">
+      <%= auto_link_already_sanitized_html AdminWYSIWYGSanitizer.new.sanitize(question.description) %>
     </div>
   <% end %>
 
+  <%# Round 9: what the system says (mandatory, what is allowed, how much is chosen,
+      whether it is saved) is one line right above the answers. %>
+  <%= hint_line(question, state_for: ("#{dom_id(question)}_answers" unless question.bundle_question?)) %>
+
   <div class="poll-question-list">
-    <div id="<%= dom_id(question) %>_answers" class="">
+    <div id="<%= dom_id(question) %>_answers" role="group" aria-labelledby="<%= dom_id(question) %>_title">
       <%= render Polls::Questions::AnswersComponent.new(question) %>
     </div>
 
     <% question.nested_questions.each do |nested_question| %>
       <div class="poll-question--nested-question <%= nested_question.votation_type.rating_scale? ? "-rating-scale" : "" %>" data-answer-mandatory="<%= nested_question.answer_mandatory? ? 'true' : 'false' %>">
-        <div class="poll-question--nested-question-title">
+        <div class="poll-question--nested-question-title" id="<%= dom_id(nested_question) %>_title">
           <%= nested_question.title %>
-          <%= "*" if nested_question.answer_mandatory? %>
         </div>
 
-        <div class="poll-question--description">
-          <%= auto_link_already_sanitized_html wysiwyg(nested_question.description) %>
-        </div>
+        <% if nested_question.description.present? %>
+          <div class="poll-question--description">
+            <%= auto_link_already_sanitized_html wysiwyg(nested_question.description) %>
+          </div>
+        <% end %>
 
-        <div id="<%= dom_id(nested_question) %>_answers" class="">
+        <%= hint_line(nested_question, state_for: "#{dom_id(nested_question)}_answers") %>
+
+        <div id="<%= dom_id(nested_question) %>_answers" role="group" aria-labelledby="<%= dom_id(nested_question) %>_title">
           <%= render Polls::Questions::AnswersComponent.new(nested_question) %>
         </div>
       </div>

@@ -1,0 +1,24 @@
+<%# What the municipality entered when it ordered, folded: delivery address, contact, a different billing address (the invoice goes there), its own order number and the message to the operator. Lines that were left blank stay out. %>
+<% text = ->(value) { value.is_a?(String) && value.strip.present? ? value.strip : nil } %>
+<% contact = [text.call(order["contact_name"]), text.call(order["contact_phone"])].compact.join(", ").presence %>
+<% lines = [
+     [:delivery_address, text.call(order["delivery_address"])],
+     [:contact, contact],
+     [:billing_address, text.call(order["billing_address"])],
+     [:order_reference, text.call(order["order_reference"])],
+     [:message, text.call(order["message"])]
+   ].select { |_key, value| value } %>
+
+<% if lines.any? %>
+  <details class="mmb-instance-order-details mt-1">
+    <summary class="kern-link kern-body--small"><%= t("#{scope}.details.toggle") %></summary>
+    <dl class="mmb-instance-order-details__list kern-body kern-body--small mt-2 mb-0">
+      <% lines.each do |key, value| %>
+        <div class="<%= "mmb-instance-order-details__mark" if key == :billing_address %>">
+          <dt><%= t("#{scope}.details.#{key}") %></dt>
+          <dd><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </details>
+<% end %>

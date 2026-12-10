@@ -1,5 +1,6 @@
 class UnregisteredNewsletterSubscribersController < ApplicationController
   skip_authorization_check
+  skip_forgery_protection only: :unsubscribe_one_click
   rate_limit to: 5, within: 1.hour, only: :create, with: -> { answer_without_subscribing }
   invisible_captcha only: [:create], honeypot: :subtitle, scope: :unregistered_newsletter_subscriber,
                     on_spam: :answer_without_subscribing, on_timestamp_spam: :answer_without_subscribing
@@ -63,7 +64,7 @@ class UnregisteredNewsletterSubscribersController < ApplicationController
   end
 
   def unsubscribe
-    subscriber = UnregisteredNewsletterSubscriber.find_by(unsubscribe_token: params[:unsubscribe_token])
+    subscriber = subscriber_for_unsubscribe_token
 
     if subscriber
       subscriber.destroy!
@@ -73,7 +74,17 @@ class UnregisteredNewsletterSubscribersController < ApplicationController
     end
   end
 
+  def unsubscribe_one_click
+    subscriber_for_unsubscribe_token&.destroy!
+
+    head :ok
+  end
+
   private
+
+    def subscriber_for_unsubscribe_token
+      UnregisteredNewsletterSubscriber.find_by(unsubscribe_token: params[:unsubscribe_token])
+    end
 
     def answer_without_subscribing
       @subscriber_email = params.dig(:unregistered_newsletter_subscriber, :email).to_s

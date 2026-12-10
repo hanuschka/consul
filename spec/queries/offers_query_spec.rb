@@ -43,10 +43,16 @@ describe OffersQuery do
     create(:offer, title: "Malkurs", short_description: "<p>Aquarell und Öl</p>")
 
     expect(results(search: "hallenbad")).to eq ["Training"]
-    expect(results(search: "sportverein")).to eq ["Training"]
+    expect(results(search: "hallenbat")).to eq ["Training"]
+    expect(results(search: "verein")).to eq ["Training"]
     expect(results(search: "marktplatz")).to eq ["Treffpunkt"]
     expect(results(search: "aquarell öl")).to eq ["Malkurs"]
     expect(results(search: "aquarell hallenbad")).to be_empty
+
+    provider.update!(name: "Schwimmclub Süd")
+
+    expect(results(search: "schwimmclub")).to eq ["Training"]
+    expect(results(search: "sportverein")).to be_empty
   end
 
   it "finds words with umlauts in a description the editor stored with HTML entities" do

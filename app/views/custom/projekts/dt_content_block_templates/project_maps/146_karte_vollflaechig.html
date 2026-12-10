@@ -1,19 +1,30 @@
-<!-- BlockID: Projekt Karten - Karte vollflächig mit Titelleiste -->
+<!-- BlockID: Projekt Karten - Karte vollflächig auf dunkler Bühne mit Titelzeile und Etiketten -->
 <!-- Geeignet für: Planungsgebiete, Übersichtskarten, Standorte eines Projekts -->
 <!-- Der Kartenbereich wird auf der Projektseite zur echten interaktiven Karte; Platzhalter, Klassen und Kartenhöhe im Kartenbereich nicht ändern (die Höhe stellt der Editor ein). -->
-<!-- Umbruch: der Titel bricht neben dem Ortssymbol um, die Karte nutzt immer die volle Breite. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Titelleiste 1rem fett, keine weiteren Größen -->
+<!-- Editor: die Etiketten rechts neben dem Titel sind Listenelemente, „Weiteres Element hinzufügen“ kopiert das letzte; Symbol über die Klasse fa-… tauschen, nur im Code-Modus. -->
+<!-- Umbruch: der Titel bricht neben dem Ortssymbol um, die Etiketten rutschen am Handy unter den Titel, die Karte nutzt immer die volle Breite im weißen Rahmen. Eigene dunkle Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Titel = Theme-H3, Etiketten 1rem fett, keine weiteren Größen -->
 
-<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 36px -16px rgba(16,24,40,0.18);">
-  <div style="padding: 14px 20px; padding: clamp(12px, 2.5vw, 16px) clamp(16px, 4vw, 24px); display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #e8edf3; background: #ffffff;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--brand-color, #1779ba); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-map-marker-alt" style="font-size: 17px;"></i></span>
-    <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; hyphens: auto; overflow-wrap: break-word;">Planungsgebiet Innenstadt</span>
+<div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: radial-gradient(90% 130% at 100% 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.52) min(c, 0.2) h) 0%, transparent 62%), linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.22) min(c, 0.09) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) min(c, 0.15) h) 100%); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); color: #ffffff; padding: 16px; padding: clamp(12px, 2.5vw, 20px);">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 8px 6px 18px; padding: clamp(6px, 1.5vw, 12px) clamp(4px, 1.5vw, 12px) clamp(14px, 2.5vw, 22px);">
+    <div style="flex: 1 1 18rem; min-width: 0; display: flex; align-items: center; gap: 16px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-map-marker-alt" style="font-size: 22px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <h3 style="margin: 0; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Planungsgebiet Innenstadt</h3>
+        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 2px 0 0;">Zoomen und klicken Sie in die Karte, um Details zu sehen.</p>
+      </div>
+    </div>
+    <ul style="flex: 0 1 auto; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-map" aria-hidden="true" style="font-size: 12px;"></i> Interaktive Karte</li>
+<li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-draw-polygon" aria-hidden="true" style="font-size: 12px;"></i> 8,4 km²</li>
+</ul>
   </div>
-  <div class="projekt-map-embed js-projekt-map-embed js-content-block-element-not-editable" data-controller="projekt-map-embed" style="height: 500px; border-radius: 0 0 12px 12px;">
-    <span class="projekt-map-embed--placeholder" aria-hidden="true">
-      <i class="fas fa-map-marker-alt projekt-map-embed--pin"></i>
-      <span class="projekt-map-embed--label">Kartenansicht</span>
-    </span>
-    {{projekt_map}}
+  <div style="background: #ffffff; border-radius: 12px; padding: 12px; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55);">
+    <div class="projekt-map-embed js-projekt-map-embed js-content-block-element-not-editable" data-controller="projekt-map-embed" style="height: 500px; border-radius: 10px;">
+      <span class="projekt-map-embed--placeholder" aria-hidden="true">
+        <i class="fas fa-map-marker-alt projekt-map-embed--pin"></i>
+        <span class="projekt-map-embed--label">Kartenansicht</span>
+      </span>
+      {{projekt_map}}
+    </div>
   </div>
 </div>

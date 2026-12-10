@@ -55,15 +55,53 @@ namespace :adm do
         get :formular_follow_up_emails
 
         # Mitmachbox
+        get :mitmachbox_overview
+        get :mitmachbox_settings
+        get :mitmachbox_questions
         get :mitmachbox_survey
         post :mitmachbox_create_survey
         patch :mitmachbox_survey_state
-        post :mitmachbox_create_draft
+        patch :mitmachbox_box_participation
+        get :mitmachbox_preview
+        patch :mitmachbox_protection
+        post :mitmachbox_access_codes
+        delete :mitmachbox_access_code_batch
+        get :mitmachbox_access_code_pdf
         post :mitmachbox_publish_draft
+        post :mitmachbox_start_round
+        delete :mitmachbox_discard_round
+        delete :mitmachbox_discard_last_round
         get :mitmachbox_test_run
         get :mitmachbox_deployments
+        get :mitmachbox_tafel
+        patch :mitmachbox_tafel_design
+        post :mitmachbox_tafel_draft
+        get :mitmachbox_tafel_preview
+        get :mitmachbox_tafel_style_preview
+        get :mitmachbox_tafel_pdf
+        get :mitmachbox_tafel_template
+        patch :mitmachbox_tafel_source
+        post :mitmachbox_tafel_asset
+        delete :mitmachbox_tafel_asset
+        post :mitmachbox_tafel_upload
+        delete :mitmachbox_tafel_upload
+        post :mitmachbox_tafel_order
+        get :mitmachbox_result_tafel_section
+        patch :mitmachbox_result_tafel
+        patch :mitmachbox_result_sources
+        get :mitmachbox_result_tafel_preview
+        get :mitmachbox_result_tafel_pdf
+        get :mitmachbox_result_box_image
+        get :mitmachbox_result_press_photo
         get :mitmachbox_results
         get :mitmachbox_results_export
+        get :mitmachbox_crosstab
+        patch :mitmachbox_insights
+        get :mitmachbox_insights_section
+        patch :mitmachbox_crosstab_pins
+
+        # Evaluation of the phase (all evaluable phase types)
+        get :evaluation
         get :milestones
         get :progress_bars
         get :legislation_process_draft_versions
@@ -155,6 +193,7 @@ namespace :adm do
       resources :mitmachbox_questions, only: %i[new create edit update destroy] do
         collection do
           patch :reorder
+          post :insert_block
         end
         member do
           patch :move_up
@@ -162,7 +201,32 @@ namespace :adm do
         end
         resources :mitmachbox_options, only: %i[new create edit update destroy]
       end
+      resources :mitmachbox_translations, only: %i[show update], param: :lang do
+        collection do
+          get :edit_languages
+          patch :languages
+        end
+        member do
+          post :machine
+          patch :confirm
+          post :easy_language_review
+          delete :easy_language_review
+        end
+      end
       resources :mitmachbox_deployments, only: %i[new create edit update destroy]
+      resources :mitmachbox_open_answers, only: %i[index update destroy] do
+        get :export, on: :collection
+      end
+      resource :mitmachbox_suspicious_responses, only: :destroy
+      resources :mitmachbox_boxes, only: :show do
+        resources :windows, controller: "mitmachbox_box_windows", only: %i[new create edit update destroy]
+        resources :wifi_networks, controller: "mitmachbox_box_wifi_networks", only: %i[new create edit update destroy] do
+          member do
+            patch :move_up
+            patch :move_down
+          end
+        end
+      end
       resources :projekt_events, except: %i[index] do
         member do
           post :send_notifications
@@ -299,6 +363,8 @@ namespace :adm do
       resource :review, only: [:show, :update], controller: "imports/reviews" do
         post :execute
       end
+
+      resource :warnings, only: [:show], controller: "imports/warnings"
     end
 
     resources :projekts, only: [:new, :create, :update, :destroy], path: "" do
@@ -310,6 +376,16 @@ namespace :adm do
       get :images, on: :member
       get :documents, on: :member
       get :evaluation, on: :member
+      get :press, on: :member
+      patch :update_press_content, on: :member
+      patch :update_press_phases, on: :member
+      get :press_graphic, on: :member
+      get :press_social_zip, on: :member
+      get :press_package, on: :member
+      post :press_text_draft, on: :member
+      get :press_text_status, on: :member
+      patch :update_press_text, on: :member
+      get :press_text_docx, on: :member
       get :report_summary, on: :member
       get "evaluation/:phase_id", on: :member, action: :evaluation_phase,
           as: :evaluation_phase, constraints: { phase_id: /\d+/ }

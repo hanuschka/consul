@@ -1,0 +1,6 @@
+<p class="<%= class_names("dt-points-budget", html_class) %>">
+  <span><%= text %></span>
+  <% if pips? %>
+    <span class="dt-points-budget--pips" aria-hidden="true"><% max.times do |i| %><i class="<%= "-free" if free_pip?(i) %>"></i><% end %></span>
+  <% end %>
+</p>

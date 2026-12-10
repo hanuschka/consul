@@ -1,6 +1,23 @@
 de:
   custom:
     account:
+      missing_data:
+        saved: Ihre Angaben sind gespeichert.
+        window:
+          title: Angaben ergänzen
+          text: Diese Angaben fehlen noch in Ihrem Konto. Sie können auch nur einen Teil ausfüllen.
+          address: "Ihre Adresse wählen Sie im Formular aus:"
+          address_link: Adresse ergänzen
+        fields:
+          first_name: Vorname
+          last_name: Nachname
+          street_name: Straße
+          street_number: Hausnummer
+          city_name: Ort
+        errors:
+          blank: Bitte füllen Sie die Felder aus.
+          plz: Bitte geben Sie eine Postleitzahl mit fünf Ziffern ein.
+          date: Bitte geben Sie ein gültiges Geburtsdatum ein, zum Beispiel 27.03.1985.
       show:
         username_label: Nutzername
         data_complete: Nutzerdaten sind vollständig
@@ -11,11 +28,73 @@ de:
         settings: Kontoeinstellungen
         verification_title_html: Persönliche Daten |<br>Konto-Verifizierung
         verification_description_html: <p>Einige Beteiligungsprojekte setzen eine zusätzliche Datenabfrage oder eine Nutzer*innen-Verifizierung voraus. Mit Klick auf den Button können Sie die benötigten Daten abgeben und/oder die Nutzer*innen-Verifizierung starten.</p>
-        personal_settings: Persönliche Einstellungen
-        notifications: Benachrichtigungen
+        personal_settings: Sichtbarkeit
+        notifications: E-Mail-Benachrichtigungen
         projekt_subscriptions: Abonnierte Projekte
-        save_settings: Aktualisieren
+        save_settings: Speichern
+        verification_title: Konto-Verifizierung
+        verification_note: Manche Projekte setzen zusätzliche Angaben oder eine Verifizierung voraus.
+        verification_state:
+          verified: Verifiziert
+          not_verified: Noch nicht verifiziert
+          since: seit %{date}
+        state:
+          missing: "Es fehlen: %{fields}"
+          missing_count: Es fehlen %{count} Angaben
+          add: Ergänzen
+          address: Adresse
+          verify: Verifizieren
         not_verified_account: Konto ist nicht verifiziert
+        views:
+          label: Bereiche des Kontos
+          overview: Übersicht
+          settings: Einstellungen
+        head:
+          change_background: Titelbild ändern
+          change_avatar: Profilbild ändern
+          remove_avatar: Profilbild entfernen
+          change_username: Namen ändern
+          uploading: Das Bild wird hochgeladen.
+        feedback:
+          saved: Gespeichert
+          failed: Nicht gespeichert. Bitte versuchen Sie es erneut.
+          background_saved: Das Titelbild ist aktualisiert.
+          avatar_saved: Das Profilbild ist aktualisiert.
+          avatar_removed: Das Profilbild ist entfernt.
+          image_failed: Das Bild konnte nicht gespeichert werden.
+          username_saved: Der Name ist geändert.
+          username_blank: Bitte geben Sie einen Nutzernamen ein.
+          username_failed: Der Nutzername konnte nicht gespeichert werden.
+      notifications:
+        mark_read: Als gelesen markieren
+        mark_read_label: "Als gelesen markieren: %{title}"
+        mark_unread: Als ungelesen markieren
+        mark_unread_label: "Als ungelesen markieren: %{title}"
+        marked_read: Als gelesen markiert.
+        marked_unread: Als ungelesen markiert.
+        failed: Das hat nicht geklappt. Bitte versuchen Sie es erneut.
+        all_read: Alle Benachrichtigungen sind als gelesen markiert.
+        empty_read: Sie haben noch keine gelesenen Benachrichtigungen.
+        unread_sr: ungelesen
+        unread_sr_long: ungelesene Benachrichtigungen
+        kind:
+          new_report: "Neue %{model}"
+          comment_reply: Kommentarantwort
+          proposal_notification: Neuigkeit zu einem Vorschlag
+        time:
+          now: gerade eben
+          minutes:
+            one: vor einer Minute
+            other: vor %{count} Minuten
+          hours:
+            one: vor einer Stunde
+            other: vor %{count} Stunden
+          yesterday: gestern, %{time} Uhr
+          day: "%-d. %B"
+          day_with_year: "%-d. %B %Y"
+      menu:
+        notifications: Benachrichtigungen
+        settings: Einstellungen
       subscriptions:
         projekts:
           title: Abonnierte Projekte
@@ -23,6 +102,8 @@ de:
           newsletter_note: Die Einstellung für den allgemeinen Newsletter gilt nicht für abonnierte Projekte.
           switch_label: "Nachrichten zu „%{title}“ erhalten"
           empty: Sie haben noch kein Projekt abonniert. Abonnieren Sie ein Projekt über den Schalter auf der Projektseite.
+          empty_short: Sie haben noch kein Projekt abonniert.
+          discover: Projekte entdecken
           cancel_projekts_subscriptions_button: Alle Projekte abbestellen
       edit_details:
         title: Daten aktualisieren

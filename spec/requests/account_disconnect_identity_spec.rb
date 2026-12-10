@@ -6,10 +6,10 @@ describe "Disconnecting a connected account", type: :request do
 
   before { login_as(user) }
 
-  it "removes the identity and returns to the account page" do
+  it "removes the identity and returns to the settings of the account" do
     delete disconnect_identity_account_path(provider: "kobil")
 
-    expect(response).to redirect_to(account_path)
+    expect(response).to redirect_to(account_path(view: "settings"))
     expect(flash[:notice]).to eq I18n.t("custom.account.connected_accounts.disconnected")
     expect(Identity.exists?(identity.id)).to be false
   end

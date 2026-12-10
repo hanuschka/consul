@@ -80,6 +80,9 @@
 
 .sidebar-card--count-line {
   display: flex;
+  align-items: center;
+  // Each line is a link: no target below 24 px.
+  min-height: 24px;
   font-weight: 500;
   justify-content: space-between;
   color: inherit;

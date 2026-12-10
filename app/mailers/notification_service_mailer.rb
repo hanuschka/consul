@@ -248,13 +248,17 @@ class NotificationServiceMailer < ApplicationMailer
     @user = User.find(user_id)
     @projekt_event = ProjektEvent.find(projekt_event_id)
     @projekt_phase = @projekt_event.projekt_phase
-    @url = page_url(@projekt_phase.projekt.page.slug, projekt_phase_id: @projekt_phase.id, anchor: "filter-subnav")
+    # The mail links to the event's own page. phase_url stays a variable so that
+    # templates customised before the event page existed keep their link.
+    @url = projekt_event_url(@projekt_event)
+    phase_url = page_url(@projekt_phase.projekt.page.slug, projekt_phase_id: @projekt_phase.id, anchor: "filter-subnav")
 
     with_user(@user) do
       mail_with_custom_template(@projekt_phase, {
         "username" => @user.username,
         "recipient_greeting" => @user.recipient_greeting,
-        "phase_url" => @url
+        "event_url" => @url,
+        "phase_url" => phase_url
       }, to: @user.email, default_subject: t("custom.notification_service_mailers.new_projekt_event.subject"))
     end
   end

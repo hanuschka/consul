@@ -1,11 +1,21 @@
-<section class="sidebar-card sidebar-contact-person" aria-labelledby="<%= heading_id %>">
-  <h2 id="<%= heading_id %>" class="show-for-sr"><%= t(".title") %></h2>
+<%= render ResourcePage::CardComponent.new(title: t(".title"), html_class: "sidebar-contact-person") do |card| %>
+  <% if email.present? %>
+    <% card.with_row(url: "mailto:#{email}", icon: "fas fa-envelope", text: email,
+                     label: t(".write_email"), suffix: email_suffix) %>
+  <% end %>
+  <% if phone.present? %>
+    <% card.with_row(url: (phone_href if phone_linkable?), icon: "fas fa-phone", text: phone,
+                     label: t(".phone")) %>
+  <% end %>
+  <% if website.present? %>
+    <% card.with_row(url: website, icon: "fas fa-globe", text: website_label, label: t(".website"),
+                     go: :external, suffix: " #{t("shared.target_blank").strip}",
+                     target: "_blank", rel: "noopener") %>
+  <% end %>
 
-  <div class="sidebar-contact-person--band" aria-hidden="true"></div>
-
-  <div class="sidebar-contact-person--info">
-    <div class="sidebar-contact-person--avatar" aria-hidden="true">
-      <div class="sidebar-contact-person--initials">
+  <% if who? %>
+    <div class="sidebar-contact-person--who">
+      <span class="sidebar-contact-person--initials" aria-hidden="true">
         <% if icon.present? %>
           <i class="fas fa-<%= icon %>"></i>
         <% elsif initials.present? %>
@@ -13,60 +23,15 @@
         <% else %>
           <i class="fas fa-user"></i>
         <% end %>
-      </div>
+      </span>
+      <span class="sidebar-contact-person--person">
+        <% if name.present? %>
+          <span class="sidebar-contact-person--name"><%= name %></span>
+        <% end %>
+        <% if role.present? %>
+          <span class="sidebar-contact-person--role"><%= role %></span>
+        <% end %>
+      </span>
     </div>
-
-    <% if name.present? %>
-      <p class="sidebar-contact-person--name"><%= name %></p>
-    <% end %>
-
-    <% if role.present? %>
-      <p class="sidebar-contact-person--role"><%= role %></p>
-    <% end %>
-
-    <% if phone.present? || email.present? || website.present? %>
-      <ul class="sidebar-contact-person--actions">
-        <% if email.present? %>
-          <li>
-            <%= mail_to email, class: action_class(:email) do %>
-              <i class="fas fa-envelope" aria-hidden="true"></i>
-              <%= t(".write_email") %>
-              <% if name.present? %>
-                <span class="show-for-sr"><%= t(".to_name", name: name) %></span>
-              <% end %>
-            <% end %>
-          </li>
-        <% end %>
-
-        <% if phone.present? %>
-          <li>
-            <% if phone_linkable? %>
-              <%= link_to phone_href, class: action_class(:phone) do %>
-                <i class="fas fa-phone" aria-hidden="true"></i>
-                <span class="show-for-sr"><%= t(".phone") %>:</span>
-                <%= phone %>
-              <% end %>
-            <% else %>
-              <p class="sidebar-contact-person--note">
-                <i class="fas fa-phone" aria-hidden="true"></i>
-                <span class="show-for-sr"><%= t(".phone") %>:</span>
-                <%= phone %>
-              </p>
-            <% end %>
-          </li>
-        <% end %>
-
-        <% if website.present? %>
-          <li>
-            <%= link_to website, class: action_class(:website), target: "_blank", rel: "noopener" do %>
-              <i class="fas fa-globe" aria-hidden="true"></i>
-              <span class="show-for-sr"><%= t(".website") %>:</span>
-              <%= website_label %>
-              <span class="show-for-sr"><%= t("shared.target_blank") %></span>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    <% end %>
-  </div>
-</section>
+  <% end %>
+<% end %>

@@ -26,7 +26,7 @@ describe "Email the author sends to himself from the proposal dashboard", type: 
     it "mails the proposal" do
       expect { press_send }.to forward_mail
 
-      expect(response).to redirect_to(new_proposal_dashboard_mailing_path(proposal))
+      expect(response).to redirect_to(proposal_dashbord_campaign_path(proposal))
     end
 
     it "delivers it to the author's own address only" do

@@ -1,0 +1,42 @@
+<%# The AI evaluation of a poll. As long as there is none, those who may create it see a
+    card in the look of the page (round 15) instead of the empty state of the admin
+    area. The card keeps the hooks custom/components/projekts/projekt_footer_phase_regenerate.js
+    works on: the button starts the job, the page asks for the status and loads itself
+    again. Everything else (the evaluation itself, a failed run, what citizens see) comes
+    from the evaluation blocks, unchanged. %>
+<% evaluation = @projekt_phase.projekt_phase_evaluation %>
+<% generated = (evaluation&.data || {})["ai_generated_at"].present? %>
+
+<% if footer_admin_or_projekt_manager? && !generated && !evaluation&.failed? %>
+  <% working = evaluation&.processing? || false %>
+  <div
+    class="dt-poll-ai-start js-projekt-footer-phase-regenerate js-studio-hide-on-preview"
+    data-status-url="<%= phase_evaluation_status_adm_projekts_projekt_path(@projekt_phase.projekt, phase_id: @projekt_phase.id) %>"
+    data-phase-id="<%= @projekt_phase.id %>"
+  >
+    <div class="dt-poll-ai-start--card js-projekt-footer-phase-regenerate-loading" role="status" <%= "hidden" if !working %>>
+      <span class="dt-poll-ai-start--icon" aria-hidden="true"><i class="fas fa-circle-notch fa-spin"></i></span>
+      <div class="dt-poll-ai-start--body">
+        <h2 class="dt-poll-ai-start--title"><%= t("custom.polls.detail.ai_start.working_title") %></h2>
+        <p class="dt-poll-ai-start--text"><%= t("custom.polls.detail.ai_start.working_text") %></p>
+      </div>
+    </div>
+
+    <div class="dt-poll-ai-start--card js-projekt-footer-phase-regenerate-content" <%= "hidden" if working %>>
+      <span class="dt-poll-ai-start--icon" aria-hidden="true"><i class="fas fa-magic"></i></span>
+      <div class="dt-poll-ai-start--body">
+        <h2 class="dt-poll-ai-start--title"><%= t("custom.polls.detail.ai_start.title") %></h2>
+        <p class="dt-poll-ai-start--text"><%= t("custom.polls.detail.ai_start.text") %></p>
+        <button
+          type="button"
+          class="button dt-poll-ai-start--button js-projekt-footer-phase-regenerate-trigger"
+          data-url="<%= regenerate_phase_ai_stats_adm_projekts_projekt_path(@projekt_phase.projekt, phase_id: @projekt_phase.id) %>"
+        >
+          <%= t("custom.polls.detail.ai_start.button") %>
+        </button>
+      </div>
+    </div>
+  </div>
+<% else %>
+  <%= render "custom/pages/projekt_footer_new/evaluation_content", only_tab: "ai" %>
+<% end %>

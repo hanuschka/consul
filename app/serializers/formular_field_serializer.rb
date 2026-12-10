@@ -31,10 +31,10 @@ class FormularFieldSerializer < BaseSerializer
     attr_reader :formular_field
 
     def options
-      if admin_client?
-        formular_field.options
-      else
-        formular_field.options.slice(*PUBLIC_OPTION_KEYS)
-      end
+      visible = admin_client? ? formular_field.options : formular_field.options.slice(*PUBLIC_OPTION_KEYS)
+      return visible unless formular_field.kind.in?(FormularField::CHOICE_KINDS)
+
+      # The list is the reliable form: a choice may contain commas, drop_down_options cannot tell.
+      visible.merge("choices" => formular_field.choices)
     end
 end

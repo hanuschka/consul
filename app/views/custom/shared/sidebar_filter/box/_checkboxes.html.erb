@@ -1,0 +1,10 @@
+<%# A tick list as group of Sidebar::FilterBoxComponent.
+    Locals: box, identifier, title, options ([[label, value, info (optional)], ...]),
+    id_prefix. %>
+<% selected = Array(params[identifier]).compact_blank %>
+<% box.with_group(title: title, selected_count: selected.size, param_keys: [identifier]) do %>
+  <%= render Sidebar::CheckboxFilterComponent.new(
+        identifier: identifier, title: title, options: options, selected: selected,
+        id_prefix: id_prefix
+      ) %>
+<% end %>

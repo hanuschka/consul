@@ -1,0 +1,87 @@
+// Settings tab of a Mitmachbox phase: which accounts count as confirmed,
+// indented under the "Bestätigung" radio it belongs to (in line with its label).
+.mmb-protection-stage {
+  margin: 0 0 1rem 2.75rem;
+}
+
+// Translation page: each question with its options indented below it,
+// numbered as in the Fragen table. The cell's own padding is KERN's
+// (!important in responsive tables), so the label inside is indented.
+.mmb-translation-table {
+  .mmb-translation-label {
+    display: flex;
+  }
+
+  .mmb-translation-number {
+    flex: none;
+    display: inline-block;
+    min-width: 1.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mmb-translation-question th {
+    font-weight: 700;
+  }
+
+  .mmb-translation-option th {
+    font-weight: 400;
+  }
+
+  .mmb-translation-option .mmb-translation-label {
+    padding-left: 1.75rem;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 3.5rem;
+  }
+}
+
+// Languages of a survey: the key each language sits on, as on the box
+// (German grey on key 1), and the page to change them with the chosen
+// languages beside the others.
+.mmb-language-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: #e8b630;
+  color: #1a1a1a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  &--german {
+    background: #d5d9df;
+  }
+}
+
+.mmb-languages-table [hidden] {
+  display: none !important;
+}
+
+.mmb-languages-edit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 2rem;
+  align-items: start;
+}
+
+// Time window form: the date belongs to a one-off window, the weekdays to a
+// recurring one; the other field stays out of sight (and out of tab order).
+.mmb-window-form:has(input[name='window[kind]'][value='weekly']:checked) .mmb-window-once,
+.mmb-window-form:has(input[name='window[kind]'][value='once']:checked) .mmb-window-weekly {
+  display: none;
+}
+
+// The line on assigning a box that names what assigning ends there.
+.mmb-replace-note .material-symbols-outlined {
+  color: var(--kern-color-feedback-warning, #a35a00);
+}
+
+// Wi-Fi networks of a box: a row without a move keeps the space of its icon.
+.mmb-icon-gap {
+  display: inline-block;
+  width: 2.5rem;
+}

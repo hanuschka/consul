@@ -1,4 +1,36 @@
-<% if show_filter? %>
+<% if show_filter? && @boxed %>
+  <%# Inside the filter box: no form, no button, no trash icon. Every tick reloads the
+      list (sidebar_filter_component.js reads data-identifier). %>
+  <fieldset class="filter-check-tree" aria-describedby="filter-box-hint">
+    <legend class="show-for-sr"><%= t("custom.projekts.sidebar_filter.title") %></legend>
+
+    <div id='filter-projekts-all' data-identifier="filter_projekt_ids" data-resources-name=<%= resource_name_js %> data-projekts-to-toggle=<%= projekts_to_toggle_js %>>
+      <% [["active", @top_level_active_projekts, "title_active"], ["archived", @top_level_archived_projekts, "title_archived"]].each do |group, projekts, title_key| %>
+        <% if projekts.any? %>
+          <% if @top_level_active_projekts.any? && @top_level_archived_projekts.any? %>
+            <div class='sidebar-projekt-group-name'>
+              <%= t("custom.projekts.sidebar_filter.#{title_key}") %>
+            </div>
+          <% end %>
+
+          <div id='filter-projekts-<%= group %>'>
+            <% projekts.each do |projekt| %>
+              <%= render Sidebar::ProjektsFilterCheckboxComponent.new(
+                f: nil,
+                projekt: projekt,
+                scoped_projekt_ids: @scoped_projekt_ids,
+                group: group,
+                all_resources: @all_resources,
+                current_projekt: @current_projekt,
+                boxed: true
+              ) %>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </fieldset>
+<% elsif show_filter? %>
   <% filter = capture do %>
     <div class="sidebar-divider"></div>
 

@@ -2,7 +2,7 @@ de:
   setting:
     accessibility_report:
       recipient_email: Empfänger-E-Mail-Adresse für Barrieremeldungen
-      recipient_email_description: "An diese Adresse werden alle Meldungen aus dem Formular „Barriere melden“ gesendet. Solange sie leer ist, gehen die Meldungen an alle Administratorinnen und Administratoren."
+      recipient_email_description: "An diese Adresse werden alle Meldungen aus dem Formular „Barriere melden“ gesendet, in dem Besucherinnen und Besucher Hindernisse auf der Plattform melden können. Tragen Sie am besten ein Postfach ein, das Ihr Team regelmäßig liest. Ist das Feld leer, erhalten alle Administratorinnen und Administratoren der Plattform die Meldung."
     handbook:
       url: Adresse des Nutzerhandbuchs
       url_description: "Legt die Adresse des Nutzerhandbuchs fest, das in allen Dashboards unter „Handbuch“ und in der Administration unter „Community“ angezeigt wird. Im Verwaltungsbereich erscheint in jedem Menü ganz unten der passende Eintrag, auf der Startseite der Administration zusätzlich eine Kachel. Die Adresse ist voreingestellt; lassen Sie das Feld leer, um Eintrag und Kachel auszublenden."
@@ -19,21 +19,21 @@ de:
         formal: "Förmlich (Sehr geehrte Frau Mustermann)"
     feature:
       bund_id_login: "BundID-Anmeldung aktivieren"
-      bund_id_login_description: "Ergänzt Anmelde- und Registrierungsseite um eine BundID-Schaltfläche zur Anmeldung mit BundID-Konto. Die Wohnsitz-Verifizierung ist davon unabhängig. Aktivieren Sie es für Verwaltungskonten. Erfordert Zugangsdaten in der Serverkonfiguration."
+      bund_id_login_description: "Ergänzt die Anmelde- und die Registrierungsseite um eine BundID-Schaltfläche, über die sich Besucherinnen und Besucher mit ihrem BundID-Konto anmelden oder registrieren können. Die Wohnsitz-Verifizierung über BundID ist davon unabhängig und wird getrennt eingeschaltet. Die Anmeldung funktioniert nur, wenn die Zugangsdaten in der Serverkonfiguration hinterlegt sind."
       twitter_login: "Twitter-Anmeldung aktivieren"
-      twitter_login_description: "Ergänzt Anmelde- und Registrierungsseite um eine Twitter-Schaltfläche, über die sich Nutzer anmelden und registrieren. Aktivieren Sie es, wenn Ihre Zielgruppe dort ein Konto hat. Erfordert Zugangsdaten in der Serverkonfiguration."
+      twitter_login_description: "Ergänzt die Anmelde- und die Registrierungsseite um eine Twitter-Schaltfläche, über die sich Besucherinnen und Besucher mit ihrem Twitter-Konto anmelden oder registrieren können. Die Anmeldung funktioniert nur, wenn die Zugangsdaten in der Serverkonfiguration hinterlegt sind. Ist die Option ausgeschaltet, erscheint die Schaltfläche nicht, und Anmeldeversuche über Twitter werden abgewiesen."
       facebook_login: "Facebook-Anmeldung aktivieren"
-      facebook_login_description: "Ergänzt Anmelde- und Registrierungsseite um eine Facebook-Schaltfläche, über die sich Nutzer anmelden und registrieren. Aktivieren Sie es, wenn Sie Menschen über Facebook erreichen. Erfordert Zugangsdaten in der Serverkonfiguration."
+      facebook_login_description: "Ergänzt die Anmelde- und die Registrierungsseite um eine Facebook-Schaltfläche, über die sich Besucherinnen und Besucher mit ihrem Facebook-Konto anmelden oder registrieren können. Die Anmeldung funktioniert nur, wenn die Zugangsdaten in der Serverkonfiguration hinterlegt sind. Ist die Option ausgeschaltet, erscheint die Schaltfläche nicht, und Anmeldeversuche über Facebook werden abgewiesen."
       google_login: "Google-Anmeldung aktivieren"
-      google_login_description: "Ergänzt Anmelde- und Registrierungsseite um eine Google-Schaltfläche, über die sich Nutzer anmelden und registrieren. Aktivieren Sie es, um die Registrierung kurz zu halten. Erfordert Zugangsdaten in der Serverkonfiguration."
+      google_login_description: "Ergänzt die Anmelde- und die Registrierungsseite um eine Google-Schaltfläche, über die sich Besucherinnen und Besucher mit ihrem Google-Konto anmelden oder registrieren können. Die Anmeldung funktioniert nur, wenn die Zugangsdaten in der Serverkonfiguration hinterlegt sind. Ist die Option ausgeschaltet, erscheint die Schaltfläche nicht, und Anmeldeversuche über Google werden abgewiesen."
       wordpress_login: "Wordpress-Anmeldung aktivieren"
-      wordpress_login_description: "Ergänzt Anmelde- und Registrierungsseite um eine Wordpress-Schaltfläche, über die sich Nutzer anmelden und registrieren. Aktivieren Sie es, wenn Ihre Nutzer dort ein Konto haben. Erfordert Zugangsdaten in der Serverkonfiguration."
+      wordpress_login_description: "Ergänzt die Anmelde- und die Registrierungsseite um eine WordPress-Schaltfläche, über die sich Besucherinnen und Besucher mit ihrem WordPress-Konto anmelden oder registrieren können. Die Anmeldung funktioniert nur, wenn die Zugangsdaten in der Serverkonfiguration hinterlegt sind. Ist die Option ausgeschaltet, erscheint die Schaltfläche nicht, und Anmeldeversuche über WordPress werden abgewiesen."
       kobil_login: "KOBIL-Anmeldung aktivieren"
-      kobil_login_description: "Ergänzt Anmelde- und Registrierungsseite um eine Schaltfläche mit KOBIL-Logo (OpenID Connect). Aktivieren Sie es, wenn KOBIL Ihr zentrales Identitätssystem ist. Erfordert Zugangsdaten in der Serverkonfiguration."
+      kobil_login_description: "Ergänzt die Anmelde- und die Registrierungsseite um eine KOBIL-Schaltfläche mit Logo, über die sich Besucherinnen und Besucher per OpenID Connect mit ihrem KOBIL-Konto anmelden. Das lohnt sich, wenn KOBIL bei Ihnen das zentrale Identitätssystem ist. Die Anmeldung funktioniert nur, wenn die Zugangsdaten in der Serverkonfiguration hinterlegt sind."
       kobil_address_verification: "KOBIL Adressverifizierung"
-      kobil_address_verification_description: "Übernimmt die Adresse aus dem KOBIL-Konto (Straße, PLZ, Ort) in das Nutzerprofil, ohne sie mit dem Adressregister zu verknüpfen. Gebietsbeschränkte Phasen schaltet sie nicht frei. Aktivieren Sie es, um Tipparbeit zu ersparen."
+      kobil_address_verification_description: "Wenn Personen sich mit KOBIL anmelden, wird die im KOBIL-Konto hinterlegte Adresse (Straße, Postleitzahl, Ort) bei jeder Anmeldung mit dem Adressregister der Plattform abgeglichen. Wird sie dort gefunden, verknüpft die Plattform das Nutzerprofil mit dieser Adresse, sodass auch Phasen nutzbar sind, die auf Straße oder Bezirk beschränkt sind. Wird sie nicht gefunden, wird eine bestehende Verknüpfung aufgehoben."
       whatsapp_bot: "WhatsApp-Bot aktivieren"
-      whatsapp_bot_description: "Schaltet den WhatsApp-Bot für Bürger:innen frei. Wirkt erst, wenn euer technisches Team das WhatsApp-Geschäftskonto auf dem Server eingerichtet hat."
+      whatsapp_bot_description: "Schaltet den WhatsApp-Bot frei, über den Bürgerinnen und Bürger Nachrichten zu Projekten erhalten und an Abstimmungen teilnehmen können. Beim Einschalten wird die Verbindung zum Anbieter hergestellt, in den Projekten erscheint ein Reiter für WhatsApp und in den Kontoeinstellungen eine zusätzliche Karte. Wirksam ist der Bot erst, wenn das WhatsApp-Geschäftskonto in der Serverkonfiguration eingerichtet ist."
     ai:
       whatsapp_model_tier: "Sprachmodell des WhatsApp-Bots (vorübergehend)"
       whatsapp_model_tier_description: "Bestimmt, welches der drei OpenAI-Modelle die Antworten des Bots formuliert. Ein höheres Modell antwortet sorgfältiger, kostet je Nachricht mehr und braucht länger, bis die Antwort im Chat steht. Die Auswahl dient dem Vergleich auf dem Testsystem und wird danach wieder entfernt. Sie erscheint nur, solange OpenAI ohne eigenen API-Endpunkt genutzt wird; bei jedem anderen Anbieter gilt weiterhin das dort konfigurierte Modell. Voreinstellung ist das schnelle Modell."
@@ -43,15 +43,15 @@ de:
         ultrafast: "Sehr schnelles Modell (%{model})"
     whatsapp:
       default_locale: "Standardsprache des Bots"
-      default_locale_description: "Bestimmt, in welcher Sprache der Bot mit Nummern spricht, die noch kein Konto verknüpft haben. Sobald eine Nummer mit einem Konto verbunden ist, folgt der Bot stattdessen der Spracheinstellung dieser Person. Tragen Sie ein Sprachkürzel ein, das die Plattform anbietet, etwa de oder en. Leer oder ein unbekanntes Kürzel bedeutet die Standardsprache der Plattform."
+      default_locale_description: "Bestimmt, in welcher Sprache der Bot die festen Textbausteine verschickt, bevor der Assistent in einer Unterhaltung eine Sprache gewählt hat, und wenn die Plattform die Sprache der Unterhaltung nicht anbietet. Sobald der Assistent in einer Sprache geantwortet hat, folgt der Bot dieser Sprache. Tragen Sie ein Sprachkürzel ein, das die Plattform anbietet, etwa de oder en. Leer bedeutet die Standardsprache der Plattform."
       address_form: "Anrede des Bots"
       address_form_description: "Legt fest, ob der Bot duzt oder siezt. Erlaubt sind genau zwei Werte: sie oder du. Die Einstellung wirkt auf alle Texte, die die KI selbst formuliert — im Chat und ebenso in der zweistufigen Bewertung von Vorschlägen — und ebenso auf die festen Textbausteine des Bots, die für beide Anreden vorliegen. Setzen Sie du für Jugendbeteiligung, sie für eine Stadtverwaltung. Leer oder ein anderer Wert bedeutet sie."
       broadcast_template: "Aktive Vorlage für Projekt-Rundnachrichten"
       broadcast_template_description: "Zeigt, welche von Meta freigegebene Vorlage eine Rundnachricht versendet. Ist das Feld leer, kann keine Rundnachricht hinausgehen und die Schaltfläche dazu erscheint auf der Projektseite nicht. Wählen Sie die Vorlage auf der Seite Bot-Nachrichtenvorlagen aus, statt hier einen Namen einzutippen: Ein Name, den Meta nicht freigegeben hat, lässt jeden Versand scheitern."
       broadcast_card_template: "Aktive Kartenvorlage für Projekt-Rundnachrichten"
-      broadcast_card_template_description: "Die Variante mit Projektbild und Link auf einer Schaltfläche. Sie ist optional: Ist das Feld leer, geht jede Rundnachricht als reiner Text hinaus, und Projekte ohne Bild nutzen die Textvariante ohnehin. Die Auswahl läuft ebenfalls über die Seite Bot-Nachrichtenvorlagen."
+      broadcast_card_template_description: "Die Variante der Rundnachricht mit Projektbild und Link auf einer Schaltfläche. Sie wird nur verwendet, wenn die Projektseite ein Bild und einen Untertitel hat. Sonst, und bei leerem Feld, geht die Rundnachricht als reiner Text über die Textvorlage hinaus. Die Auswahl erfolgt auf der Seite Bot-Nachrichtenvorlagen, hier lässt sich kein Name eintippen."
       broadcast_template_language: "Sprache der Vorlagen"
-      broadcast_template_language_description: "Muss zu der Sprache passen, in der Meta die Vorlage freigegeben hat. Eine Abweichung fällt erst beim Senden auf und wird dort abgewiesen. Beim Aktivieren einer Vorlage wird dieser Wert automatisch mitgeschrieben, damit Name und Sprache nicht auseinanderlaufen. Leer bedeutet de."
+      broadcast_template_language_description: "Die Sprache, in der Meta die aktive Vorlage freigegeben hat, zum Beispiel „de“. Sie wird beim Aktivieren einer Vorlage auf der Seite Bot-Nachrichtenvorlagen automatisch mitgeschrieben, damit Name und Sprache zusammenpassen. Weicht sie von der freigegebenen Sprache ab, fällt das erst beim Senden auf und der Versand wird abgewiesen. Bleibt das Feld leer, gilt „de“. Erlaubt sind Kürzel wie „de“ oder „de_DE“."
       transcription_model: "Modell für Sprachnachrichten"
       transcription_model_description: "Wandelt eingehende Sprachnachrichten in Text um, bevor der Bot sie verarbeitet. Bürgerinnen und Bürger senden sie häufig, und jede kostet einen Aufruf. Leer bedeutet gpt-4o-mini-transcribe, das günstigste Modell, das Deutsch zuverlässig verarbeitet. Ändern Sie den Wert nur, wenn ein anderes Modell nachweislich besser transkribiert."
       message_retention_days: "Aufbewahrung der Nachrichten in Tagen"
@@ -59,37 +59,37 @@ de:
       max_voice_megabytes: "Größengrenze für Sprachnachrichten in MB"
       max_voice_megabytes_description: "Wird geprüft, bevor eine Sprachnachricht von WhatsApp heruntergeladen wird. Ein höherer Wert erlaubt längere Nachrichten; ein zu niedriger lässt sie scheitern, ohne dass der Grund sichtbar wird — die Person erhält lediglich die Bitte, ihre Idee als Text zu schreiben. Leer, Null oder keine Zahl bedeutet 16."
       administration_contact_phone: "Telefonnummer der Verwaltung"
-      administration_contact_phone_description: "Die Nummer, unter der die Verwaltung für allgemeine Anfragen erreichbar ist, etwa die Behördennummer 115 oder das Bürgertelefon. Freitext: Sie können Sprechzeiten dazuschreiben, der Bot gibt die Angabe so weiter, wie sie hier steht. Leer bedeutet, dass der Bot keine Telefonnummer nennt."
+      administration_contact_phone_description: "Hier tragen Sie die Nummer ein, unter der die Verwaltung für allgemeine Anfragen erreichbar ist, etwa die Behördennummer 115 oder das Bürgertelefon. Es ist ein Freitext, Sie können auch Sprechzeiten dazuschreiben. Der Bot gibt die Angabe im Hilfetext und bei Fragen außerhalb der Beteiligung so weiter, wie sie hier steht. Bleibt das Feld leer, nennt der Bot keine Telefonnummer."
       administration_contact_email: "E-Mail-Adresse der Verwaltung"
-      administration_contact_email_description: "Die Adresse für allgemeine Anfragen an die Verwaltung, etwa das Postfach des Bürgerservice. Eine Eingabe, die keine gültige E-Mail-Adresse ist, wird abgewiesen. Leer bedeutet, dass der Bot keine E-Mail-Adresse nennt."
+      administration_contact_email_description: "Hier tragen Sie die E-Mail-Adresse ein, die der WhatsApp-Bot für allgemeine Anfragen an die Verwaltung nennt, zum Beispiel das Postfach des Bürgerservice. Der Bot gibt sie im Hilfetext und in seinen Antworten weiter, wenn jemand etwas fragt, das nicht die Beteiligung betrifft. Eine ungültige Adresse wird beim Speichern abgewiesen. Bleibt das Feld leer, nennt der Bot keine E-Mail-Adresse."
       administration_contact_url: "Link zum Bürgerservice"
-      administration_contact_url_description: "Die Seite der Verwaltung mit Anliegen, Öffnungszeiten und Ansprechpersonen. Tragen Sie den vollständigen Link mit https:// ein. Sind alle drei Felder leer, verweist der Bot auf die Kontaktseite dieses Portals oder, falls es keine gibt, auf seine Startseite."
+      administration_contact_url_description: "Hier tragen Sie den Link zur Seite der Verwaltung ein, auf der Anliegen, Öffnungszeiten und Ansprechpersonen stehen. Verwenden Sie den vollständigen Link mit https://, sonst wird die Eingabe beim Speichern abgewiesen. Der Bot nennt den Link im Hilfetext und bei allgemeinen Anfragen. Sind alle drei Kontaktfelder leer, verweist er auf die Kontaktseite dieses Portals, ersatzweise auf dessen Startseite."
       auto_broadcast_new_projekts: "Rundnachricht bei jeder Projektveröffentlichung"
-      auto_broadcast_new_projekts_description: "Schickt bei jeder Veröffentlichung eines Projekts automatisch eine Nachricht an alle angemeldeten Nummern. Standardmäßig aus, und die einzige Einstellung dieser Seite, die durch einen einzigen Klick an anderer Stelle Tausende Menschen erreicht. Aktivieren Sie sie nur, wenn Ihre Veröffentlichungen bewusst gesetzt sind und eine Vorlage aktiv ist."
+      auto_broadcast_new_projekts_description: "Schickt nach jeder Veröffentlichung eines Projekts automatisch eine Nachricht an alle Nummern, die Neuigkeiten zu Projekten abonniert haben. Der Versand beginnt etwa 20 Minuten nach der Veröffentlichung und läuft nur, wenn eine Vorlage aktiv ist. Projekte, die auf bestimmte Gebiete beschränkt sind, werden nicht verschickt. Standardmäßig aus. Aktivieren Sie die Einstellung nur, wenn Ihre Veröffentlichungen bewusst gesetzt sind."
     projekt_option:
       general:
         external_participation_link: Alternativen Link in den Projektressourcen verwenden
         external_participation_link_description: "Hinterlegen Sie eine vollständige (externe) URL, wenn die Projektkacheln und -listen nicht auf die Projektseite, sondern auf eine andere Seite verweisen sollen. Leer lassen, um die normale Verlinkung zum Projekt beizubehalten."
     org_name: "Name der Anwendung"
-    org_name_description: "Dieser Name wird an vielen Stellen der Plattform angezeigt, z. B. im Browser-Tab, in E-Mails und in der Fußzeile. Er dient als offizieller Anzeigename Ihrer Beteiligungsplattform und sollte eindeutig und wiedererkennbar sein. Ein guter Name erleichtert es Bürgern, die Plattform auf Anhieb zuzuordnen."
+    org_name_description: "Der Name Ihrer Beteiligungsplattform. Er erscheint unter anderem als Beschreibung des Logos im Seitenkopf, auf der Anmeldeseite, in den Titeln einiger Seiten und in E-Mails, zum Beispiel im Betreff und im Begrüßungstext. In der Fußzeile dient er nur als Beschriftung für Screenreader. Voreingestellt ist „CONSUL“, ersetzen Sie das durch einen eindeutigen, wiedererkennbaren Namen."
     url: "Haupt-URL der Applikation"
-    url_description: "Hauptadresse Ihrer Beteiligungsplattform, z. B. https://beteiligung.meine-stadt.de. Sie wird verwendet, wenn relative Links automatisch zu vollständigen URLs ergänzt werden, etwa in E-Mail-Benachrichtigungen. Bitte ohne abschließenden Schrägstrich angeben. Bei Domain-Änderungen wenden Sie sich an den Support."
+    url_description: "Hauptadresse Ihrer Beteiligungsplattform, zum Beispiel https://beteiligung.meine-stadt.de, ohne abschließenden Schrägstrich. Sie wird überall dort gebraucht, wo vollständige Links nötig sind, etwa in Newslettern und E-Mails, in der Sitemap und beim Einrichten des WhatsApp-Bots. Auch verwandte Inhalte dürfen nur auf Adressen verweisen, die mit dieser Adresse beginnen. Bei einem Domainwechsel wenden Sie sich an den Support."
     mailer_from_address: "Absender-E-Mail-Adresse"
-    mailer_from_address_description: "Diese E-Mail-Adresse erscheint als Absender bei allen automatisch versendeten E-Mails der Plattform (z. B. Benachrichtigungen, Bestätigungen). Die Adresse muss mit der im Mailserver hinterlegten identisch sein. Änderungen sind nicht selbstständig möglich – bitte wenden Sie sich an den Support von demokratie.today."
+    mailer_from_address_description: "Diese E-Mail-Adresse erscheint als Absender bei den automatisch versendeten E-Mails der Plattform, etwa bei Benachrichtigungen und Bestätigungen, und ist beim Anlegen eines Newsletters als Absender vorbelegt. Verwenden Sie eine Adresse Ihrer Domain, die Ihr Mailserver zum Versand zulässt. Der angezeigte Absendername wird getrennt eingestellt, die Mängelmelder-Mails nutzen eine eigene Adresse."
     mailer_from_name: "Anzeigename des E-Mail-Absenders"
     mailer_from_name_description: "Dieser Name wird Empfängern als Absender in E-Mails angezeigt. Wählen Sie einen aussagekräftigen Namen, der Ihre Kommune eindeutig identifiziert, z. B. 'Beteiligungsplattform Stadt Musterstadt'. Der Anzeigename kann unabhängig von der technischen Absenderadresse frei angepasst werden und hilft beim Wiedererkennen."
     mailer_from_deficiency_report_address: "Absenderadresse für Mängelmelder-E-Mails"
-    mailer_from_deficiency_report_address_description: "Diese E-Mail-Adresse wird als Absender für alle automatisch versendeten Mängelmelder-E-Mails verwendet und Bürgerinnen und Bürgern als Kontaktadresse in diesen E-Mails angezeigt. Verwenden Sie eine gültige, für den Versand freigegebene Adresse Ihrer Kommune."
+    mailer_from_deficiency_report_address_description: "Diese Adresse ist der Absender aller automatisch versendeten E-Mails des Mängelmelders, zum Beispiel der Bestätigung an die meldende Person und der Benachrichtigung an die Sachbearbeitung. Sie wird in diesen E-Mails außerdem als Kontaktadresse genannt, an die sich Bürgerinnen und Bürger bei Fragen wenden können. Tragen Sie eine gültige Adresse Ihrer Kommune ein, die zum Versand freigegeben ist."
     meta_title: "Seitentitel (Suchmaschinenoptimierung)"
     meta_title_description: "Dieser Titel wird von Suchmaschinen als Hauptüberschrift in den Suchergebnissen verwendet und erscheint auch im Browser-Tab. Ein klar formulierter Titel verbessert die Sichtbarkeit Ihrer Plattform bei Google. Idealerweise enthält er den Namen der Kommune und einen Hinweis auf Bürgerbeteiligung. Empfohlene Länge: 50-60 Zeichen."
     meta_description: "Seitenbeschreibung (Suchmaschinenoptimierung)"
-    meta_description_description: "Diese Beschreibung erscheint in Suchmaschinen unterhalb des Seitentitels und gibt Nutzern einen ersten Eindruck Ihrer Plattform. Sie sollte kurz, präzise und ansprechend formuliert sein, um Bürger zum Klicken zu motivieren. Eine gute Meta-Description erhöht die Klickrate in den Suchergebnissen. Empfohlene Länge: 120-160 Zeichen."
+    meta_description_description: "Diese Beschreibung erscheint in Suchmaschinen unter dem Seitentitel und in der Vorschau, wenn Seiten in sozialen Netzwerken geteilt werden, dort auf 140 Zeichen gekürzt. Sie gilt für alle Seiten ohne eigene Beschreibung, Seiten wie Vorschläge, Ideen oder eigene Seiten bringen ihre eigene mit. Formulieren Sie sie kurz und einladend, empfohlen sind 120 bis 160 Zeichen."
     brand_color: "Markenfarbe"
     brand_color_description: "Die Markenfarbe wird als Akzentfarbe auf der gesamten Plattform verwendet – unter anderem für Buttons, Links und Hervorhebungen. Auf einzelnen Landingpages kann diese Farbe individuell überschrieben werden. Wenn kein Wert gesetzt ist, wird die Standard-Markenfarbe aus dem Stylesheet der Plattform verwendet."
     newsletter_brand_color: "Newsletter-Markenfarbe"
-    newsletter_brand_color_description: "Diese Farbe wird als Akzentfarbe im Kopf- und Fußbereich der Newsletter-E-Mails verwendet, z. B. für Buttons, Links und dekorative Elemente. Sie kann unabhängig von der Plattform-Markenfarbe gewählt werden, um ein eigenständiges Newsletter-Design zu ermöglichen. Wenn kein Wert gesetzt ist, wird die Standard-Markenfarbe der Plattform verwendet."
+    newsletter_brand_color_description: "Diese Farbe prägt den Kopf- und Fußbereich der Newsletter im erweiterten Layout und Bausteine wie Schaltflächen und Überschriften. Sie ist unabhängig von der Markenfarbe der Plattform. Ist kein Wert eingetragen, verwendet die Plattform das voreingestellte Blau (#004a83) und nicht die Markenfarbe der Plattform. Wählen Sie eine Farbe, die zu Ihrem Absender passt."
     direct_message_max_per_day: "Maximale Anzahl direkter Nachrichten pro Tag"
-    direct_message_max_per_day_description: "Begrenzt, wie viele direkte Nachrichten eine Person pro Tag an andere Nutzer*innen senden kann. Die Begrenzung schützt vor Spam und Belästigung. Lassen Sie das Feld leer oder tragen Sie 0 ein, wenn die Anzahl nicht begrenzt werden soll."
+    direct_message_max_per_day_description: "Legt fest, wie viele direkte Nachrichten eine Person pro Tag an andere Nutzerinnen und Nutzer senden darf. Ist die Grenze erreicht, erhält die Person beim Senden eine Fehlermeldung und kann erst am nächsten Tag wieder schreiben. Voreingestellt sind 3 Nachrichten pro Tag. Bei leerem Feld oder dem Wert 0 gibt es keine Begrenzung."
     meta_keywords: "Stichwörter (Suchmaschinenoptimierung)"
     meta_keywords_description: "Optionale Stichwörter, die den Inhalt der Seite thematisch beschreiben. Sie werden im HTML-Quelltext als Meta-Keywords eingebunden. Obwohl Suchmaschinen diesen Tag kaum noch auswerten, kann er für interne Zwecke nützlich sein. Trennen Sie Begriffe durch Kommas, z. B. Bürgerbeteiligung, Stadtentwicklung, Projekte."
     facebook_handle: "Facebook-Nutzername"
@@ -97,38 +97,38 @@ de:
     instagram_handle: "Instagram-Nutzername"
     instagram_handle_description: "Instagram-Nutzername Ihrer Kommune oder Plattform. Wenn ausgefüllt, erscheint in der Fußzeile automatisch ein Instagram-Logo mit Verlinkung zum Profil. Bitte nur den Nutzernamen ohne @-Zeichen und ohne vollständige URL eintragen. Lassen Sie das Feld leer, wenn kein Instagram-Profil verlinkt werden soll."
     twitter_handle: "X-Nutzername (ehemals Twitter)"
-    twitter_handle_description: "Nutzername Ihres X-Profils (ehemals Twitter). Wenn dieses Feld ausgefüllt ist, erscheint in der Fußzeile automatisch ein X-Logo mit Verlinkung zum Profil. Bitte nur den Nutzernamen ohne @-Zeichen und ohne vollständige URL eintragen. Lassen Sie das Feld leer, wenn kein X-Profil verlinkt werden soll."
+    twitter_handle_description: "Nutzername Ihres Profils bei X, früher Twitter. Ist das Feld ausgefüllt, erscheint in der Fußzeile ein Link zu diesem Profil mit dem Twitter-Symbol, und der Name wird außerdem in den Angaben für Vorschauen geteilter Seiten verwendet. Tragen Sie nur den Nutzernamen ohne @-Zeichen und ohne vollständige Adresse ein. Ohne Eintrag entfällt der Link."
     twitter_hashtag: "X-Hashtag"
-    twitter_hashtag_description: "Hashtag, der mit der Plattform X verknüpft wird. Er erscheint in der Fußzeile und verlinkt auf die entsprechende Hashtag-Seite bei X. Dies eignet sich besonders für Kampagnen oder zentrale Beteiligungsthemen. Bitte ohne vorangestelltes #-Zeichen eintragen. Lassen Sie das Feld leer, wenn nicht gewünscht."
+    twitter_hashtag_description: "Hashtag Ihrer Plattform oder Kampagne. Er erscheint nicht in der Fußzeile, sondern wird in den vorbereiteten Text eingefügt, wenn Besucherinnen und Besucher Inhalte teilen, zusammen mit dem Titel und dem Namen Ihres Profils. Die Plattform setzt kein #-Zeichen davor, tragen Sie den Hashtag deshalb so ein, wie er im geteilten Beitrag stehen soll. Lassen Sie das Feld leer, wenn kein Hashtag mitgesendet werden soll."
     telegram_handle: "Telegram-Nutzername"
     telegram_handle_description: "Telegram-Nutzername Ihrer Kommune oder Plattform. Wenn ausgefüllt, erscheint in der Fußzeile automatisch ein Telegram-Logo mit Verlinkung zum Kanal oder Profil. Bitte nur den Nutzernamen ohne @-Zeichen und ohne vollständige URL eintragen. Lassen Sie das Feld leer, wenn kein Telegram-Kanal verlinkt werden soll."
     youtube_handle: "YouTube-Nutzername oder Kanal-ID"
-    youtube_handle_description: "YouTube-Nutzername oder Kanal-ID Ihrer Kommune. Wenn ausgefüllt, erscheint in der Fußzeile automatisch ein YouTube-Logo mit Verlinkung zum Kanal. Sie können den benutzerdefinierten Kanalnamen oder die technische Kanal-ID verwenden. Lassen Sie das Feld leer, wenn kein YouTube-Kanal verlinkt werden soll."
+    youtube_handle_description: "Eintrag für Ihren YouTube-Kanal. Ist das Feld ausgefüllt, erscheint in der Fußzeile ein YouTube-Symbol, das auf die Adresse von YouTube mit Ihrem Eintrag am Ende verlinkt. Tragen Sie deshalb den Teil der Kanaladresse ein, der hinter youtube.com steht, zum Beispiel @IhrKanal oder channel/ gefolgt von der Kanal-ID. Ohne Eintrag entfällt das Symbol."
     advanced_newsletter: "Erweiterter Newsletter"
-    advanced_newsletter_description: "Aktiviert erweiterte Newsletter-Funktionen. Standardmäßig deaktiviert – aktivieren Sie diese Option nur, wenn Sie die erweiterten Funktionen benötigen."
+    advanced_newsletter_description: "Schaltet das erweiterte Newsletter-Layout ein. Im Newsletter-Editor erscheinen dann zusätzliche Felder für Titel, Untertitel, deren Farben, ein Kopfbild und eine Begrüßung, und die versendeten Newsletter erhalten einen farbigen Kopf- und Fußbereich. Ist die Option ausgeschaltet, was die Voreinstellung ist, wird ein schlichtes Layout verwendet."
     uploads:
       images:
         max_size: "Maximale Bildgröße"
-        max_size_description: "Legt die maximal zulässige Dateigröße (in Megabyte, MB) für hochgeladene Bilder fest. Größere Dateien werden beim Hochladen abgelehnt. Ein moderater Wert hält die Ladezeiten kurz und schont den Speicherplatz."
+        max_size_description: "Legt die maximal zulässige Dateigröße in Megabyte (MB) für hochgeladene Bilder fest. Größere Bilder werden beim Hochladen abgelehnt, und es erscheint ein Hinweis mit der erlaubten Größe. Tragen Sie eine ganze Zahl zwischen 1 und 100 ein; auf neuen Plattformen sind es 4 MB. Ein moderater Wert hält die Ladezeiten kurz und schont den Speicherplatz."
         content_types: "Erlaubte Bildformate"
-        content_types_description: "Bestimmt, welche Dateiformate beim Hochladen von Bildern zulässig sind. Aktivieren Sie nur die Formate, die Sie tatsächlich zulassen möchten. JPEG eignet sich für Fotos, PNG für Grafiken mit transparentem Hintergrund."
+        content_types_description: "Bestimmt, welche Dateiformate beim Hochladen von Bildern zulässig sind. Zur Auswahl stehen JPG, PNG, GIF und WebP; andere Formate werden abgelehnt. JPG eignet sich für Fotos, PNG für Grafiken mit transparentem Hintergrund. Aktivieren Sie nur die Formate, die Sie tatsächlich zulassen möchten; auf neuen Plattformen sind alle vier freigegeben."
         title:
           min_length: "Mindestlänge des Bildtitels"
-          min_length_description: "Legt fest, wie viele Zeichen der Titel eines hochgeladenen Bildes mindestens enthalten muss. Der Titel wird als Alternativtext (alt-Attribut) für die Barrierefreiheit verwendet. Ein sinnvoller Mindestwert sorgt für aussagekräftige Bildbeschreibungen."
+          min_length_description: "Legt fest, wie viele Zeichen ein eingetragener Titel eines hochgeladenen Bildes mindestens enthalten muss. Der Titel wird als Alternativtext für die Barrierefreiheit verwendet. Ein sinnvoller Mindestwert sorgt für aussagekräftige Bildbeschreibungen. Die Prüfung greift nur, wenn ein Titel eingegeben wird; ein leeres Feld wird nicht beanstandet. Tragen Sie eine ganze Zahl ein; auf neuen Plattformen sind es 4 Zeichen."
           max_length: "Maximallänge des Bildtitels"
-          max_length_description: "Legt fest, wie viele Zeichen der Titel eines hochgeladenen Bildes höchstens enthalten darf. Der Titel wird als Alternativtext (alt-Attribut) für die Barrierefreiheit verwendet. Eine sinnvolle Obergrenze hält Bildtitel kurz und lesbar."
+          max_length_description: "Legt fest, wie viele Zeichen der Titel eines hochgeladenen Bildes höchstens enthalten darf. Der Titel wird als Alternativtext für die Barrierefreiheit verwendet, damit Menschen mit Vorlesegerät das Bild verstehen. Ist ein Titel länger, wird das Bild nicht gespeichert und eine Fehlermeldung erscheint. Tragen Sie eine ganze Zahl ein; auf neuen Plattformen sind es 80 Zeichen."
       documents:
         max_amount: "Maximale Anzahl von Dokumenten"
-        max_amount_description: "Legt fest, wie viele Dokumente einem einzelnen Beitrag (z. B. Vorschlag oder Investition) maximal angehängt werden dürfen. So behalten Sie die Menge hochgeladener Anhänge unter Kontrolle."
+        max_amount_description: "Legt fest, wie viele Dokumente einem einzelnen Beitrag, etwa einem Vorschlag, einer Diskussion oder einem Investitionsvorschlag, höchstens angehängt werden dürfen. Im Formular verschwindet die Schaltfläche zum Hinzufügen, sobald die Zahl erreicht ist, und ein Hinweis erscheint. Tragen Sie eine ganze Zahl ein; auf neuen Plattformen sind es drei. So behalten Sie die Menge hochgeladener Anhänge unter Kontrolle."
         max_size: "Maximale Dokumentgröße"
-        max_size_description: "Legt die maximal zulässige Dateigröße (in Megabyte, MB) für hochgeladene Dokumente fest. Größere Dateien werden beim Hochladen abgelehnt. Ein moderater Wert schont den Speicherplatz und hält die Ladezeiten kurz."
+        max_size_description: "Legt die maximal zulässige Dateigröße in Megabyte (MB) für hochgeladene Dokumente fest. Größere Dateien werden beim Hochladen abgelehnt, und es erscheint ein Hinweis mit der erlaubten Größe. Tragen Sie eine ganze Zahl zwischen 1 und 100 ein; auf neuen Plattformen sind es 3 MB. Ein moderater Wert schont den Speicherplatz und hält die Ladezeiten kurz."
         content_types: "Erlaubte Dokumentformate"
-        content_types_description: "Bestimmt, welche Dateiformate beim Hochladen von Dokumenten zulässig sind. Aktivieren Sie nur die Formate, die Sie tatsächlich zulassen möchten, z. B. PDF für unveränderliche Dokumente."
+        content_types_description: "Bestimmt, welche Dateiformate beim Hochladen von Dokumenten zulässig sind. Zur Auswahl stehen PDF, Word (DOC, DOCX), Excel (XLS, XLSX), CSV, ZIP sowie die Bildformate JPG, PNG, WebP und AVIF. Die Auswahl gilt für Anhänge, die Bürgerinnen und Bürger an ihre Beiträge hängen; andere Dateien werden abgelehnt. Aktivieren Sie nur Formate, die Sie tatsächlich zulassen möchten, z. B. PDF für unveränderliche Dokumente."
     welcomepage:
       usage_stats: Nutzerübersicht
-      usage_stats_description: "Wenn aktiviert, zeigt die Startseite eine Karte mit den zuletzt registrierten Nutzerinnen und Nutzern. Die Gesamtzahl und der Link zur Nutzerübersicht erscheinen nur, wenn zusätzlich die Nutzerübersichtsseite aktiviert ist. Nicht angemeldete Besucher sehen außerdem einen Anmelde-Button. Aktivieren Sie diese Funktion, um die Reichweite der Plattform sichtbar zu machen."
+      usage_stats_description: "Zeigt in der Seitenleiste der Startseite eine Karte mit den zuletzt registrierten Nutzerinnen und Nutzern und der Gesamtzahl der Konten. Die Gesamtzahl ist ein Link zur Nutzerübersicht, wenn zusätzlich die Nutzerübersichtsseite aktiviert ist; sonst steht sie ohne Link da. Wer nicht angemeldet ist, sieht außerdem eine Schaltfläche zur Anmeldung. Aktivieren Sie diese Funktion, um die Reichweite der Plattform sichtbar zu machen."
       newsletter_subscription: Newsletter-Anmeldung
-      newsletter_subscription_description: "Wenn aktiviert, wird auf der Startseite ein gut sichtbares Element zur Newsletter-Anmeldung eingeblendet. Eingeloggte Nutzer können sich direkt anmelden, nicht angemeldete Personen über ein separates Registrierungsformular. Für den tatsächlichen Versand wird ein separat konfigurierter Newsletter-Dienst benötigt."
+      newsletter_subscription_description: "Zeigt in der Seitenleiste der Startseite eine Karte zur Newsletter-Anmeldung an. Wer angemeldet ist, schaltet den Empfang dort direkt ein oder aus. Personen ohne Konto tragen ihre E-Mail-Adresse ein und bestätigen die Anmeldung über einen Link in einer E-Mail, der 14 Tage gültig ist. Schalten Sie die Option ein, wenn Sie Newsletter über die Plattform versenden möchten."
       platform_activity: Plattformstatistik
       platform_activity_description: "Wenn aktiviert, zeigt die Startseite zentrale Kennzahlen: Projekte, Vorschläge, Debatten, Abstimmungen und Kommentare. Kennzahlen mit dem Wert 0 werden ausgeblendet, die übrigen werden bei jedem Aufruf neu berechnet. Aktivieren Sie diese Funktion, um Besuchern einen schnellen Überblick über die Aktivität der Plattform zu geben."
       projekt_search: Projektsuche
@@ -136,77 +136,35 @@ de:
     extended_feature:
       projekts_overview_page_navigation:
         show_index_order_all: Alle Projekte
-        show_index_order_all_description: >
-          Blendet den Tab „Alle Projekte" in der Navigationsleiste der Projektübersichtsseite ein. Dieser Tab zeigt alle öffentlichen
-          Projekte unabhängig von ihrem Status an und bietet Nutzern einen vollständigen Überblick über das gesamte Beteiligungsangebot
-          der Plattform. Deaktivieren Sie diese Option, wenn nur gefilterte Ansichten gewünscht sind.
+        show_index_order_all_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Alle Projekte“ ein oder aus. In der aktuellen Darstellung wählen Besucherinnen und Besucher die Ansicht über „Filtern nach“; „Alle Projekte“ wird angeboten, sobald es Projekte gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
         show_index_order_underway: Aktive Beteiligung
-        show_index_order_underway_description: >
-          Blendet den Tab „Aktive Beteiligung" ein, der ausschließlich Projekte mit aktuell laufenden Beteiligungsphasen anzeigt. Nutzer
-          sehen so auf einen Blick, wo sie sich gerade aktiv einbringen können. Besonders geeignet als Standard-Tab, um die Aufmerksamkeit
-          auf aktuelle Mitwirkungsmöglichkeiten zu lenken.
+        show_index_order_underway_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Aktive Beteiligung“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald es Projekte mit laufender Beteiligungsphase gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung; geöffnet wird immer „Alle Projekte“."
         show_index_order_ongoing: Laufende Projekte
-        show_index_order_ongoing_description: >
-          Blendet den Tab „Laufende Projekte" ein, der alle Projekte zeigt, deren Laufzeit noch nicht abgelaufen ist – unabhängig davon,
-          ob gerade eine aktive Beteiligungsphase stattfindet. Dies umfasst auch Projekte in Vorbereitung oder Zwischenphasen ohne direkte
-          Beteiligungsmöglichkeit.
+        show_index_order_ongoing_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Laufende Projekte“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald es laufende Projekte ohne aktive Beteiligungsphase gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
         show_index_order_upcoming: Zukünftige Projektvorhaben
-        show_index_order_upcoming_description: >
-          Blendet den Tab „Zukünftige Projektvorhaben" ein, der Projekte anzeigt, deren Startdatum in der Zukunft liegt. So können Nutzer
-          frühzeitig sehen, welche Beteiligungsmöglichkeiten geplant sind. Dies fördert die Transparenz über kommende Vorhaben und
-          ermöglicht frühzeitiges Interesse.
+        show_index_order_upcoming_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Zukünftige Projektvorhaben“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald es Projekte mit Startdatum in der Zukunft gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
         show_index_order_expired: Archivierte Projektvorhaben
-        show_index_order_expired_description: >
-          Blendet den Tab „Archivierte Projektvorhaben" ein, der abgeschlossene Projekte zeigt, deren Laufzeit beendet ist. Nutzer können
-          so vergangene Beteiligungen nachvollziehen und Ergebnisse einsehen. Deaktivieren Sie diese Option, wenn abgeschlossene Projekte
-          nicht mehr öffentlich sichtbar sein sollen.
+        show_index_order_expired_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Archivierte Projektvorhaben“ ein oder aus. In der aktuellen Darstellung wählen Besucherinnen und Besucher die Ansicht über „Filtern nach“; sie wird angeboten, sobald es abgeschlossene Projekte gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
         show_index_order_individual_list: Individuelle Liste
-        show_index_order_individual_list_description: >
-          Blendet den Tab „Individuelle Liste" ein, der speziell hervorgehobene Projekte anzeigt, die manuell für diese Liste konfiguriert
-          wurden. Im Gegensatz zu den automatisch befüllten Tabs wird der Inhalt dieser Liste über die Sichtbarkeitseinstellungen einzelner
-          Projekte gesteuert.
+        show_index_order_individual_list_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Individuelle Liste“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald mindestens ein Projekt der individuellen Liste zugeordnet ist, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
         show_index_order_drafts: Entwürfe
-        show_index_order_drafts_description: >
-          Blendet den Tab „Entwürfe" ein, der nur für Administratoren sichtbar ist und Projekte im Entwurfsstatus anzeigt. Diese Projekte
-          sind im Frontend für normale Nutzer nicht sichtbar. Nutzen Sie diesen Tab, um Projekte vor der Veröffentlichung vorzubereiten
-          und zu prüfen.
+        show_index_order_drafts_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Entwürfe“ ein oder aus. In der aktuellen Darstellung sehen nur Personen mit Administrations- oder Projektmanagementrolle die Ansicht „Entwürfe“ in „Filtern nach“; alle anderen sehen sie nie. Das gilt unabhängig von diesem Schalter, eine Änderung hat daher derzeit keine sichtbare Wirkung."
       projekts_overview_page_footer:
         show_in_index_order_all: Beteiligung für „Alle Projekte"
-        show_in_index_order_all_description: >
-          Zeigt die Beteiligungsmodule (z. B. aktive Phasen, Abstimmungen) im Footer-Bereich des Tabs „Alle Projekte" an. Wenn aktiviert,
-          werden unterhalb der Projektliste die Beteiligungsmöglichkeiten der einzelnen Projekte eingeblendet. Deaktivieren Sie diese
-          Option, wenn nur die Projektliste ohne Beteiligungsdetails angezeigt werden soll.
+        show_in_index_order_all_description: "Zeigt unter der Projektliste in der Ansicht „Alle Projekte“ den Kommentarbereich der Projektübersicht an. Besucherinnen und Besucher können dort Kommentare lesen und sortieren und, soweit das Schreiben erlaubt ist, eigene Kommentare verfassen. Auf Landing Pages bleibt der Bereich ausgeblendet. Deaktivieren Sie diese Option, wenn in dieser Ansicht keine Kommentare erscheinen sollen."
         show_in_index_order_underway: Beteiligung für „Aktive Beteiligung"
-        show_in_index_order_underway_description: >
-          Zeigt die Beteiligungsmodule im Footer-Bereich des Tabs „Aktive Beteiligung" an. Nutzer sehen so direkt unter der Projektliste
-          die aktuellen Beteiligungsmöglichkeiten. Besonders sinnvoll in Kombination mit dem Navigations-Tab, um aktive Phasen
-          hervorzuheben.
+        show_in_index_order_underway_description: "Zeigt unter der Projektliste in der Ansicht „Aktive Beteiligung“ den Kommentarbereich der Projektübersicht an. Besucherinnen und Besucher können dort Kommentare lesen und sortieren und, soweit das Schreiben erlaubt ist, eigene Kommentare verfassen. Auf Landing Pages bleibt der Bereich ausgeblendet. Deaktivieren Sie die Option, wenn in dieser Ansicht keine Kommentare erscheinen sollen."
         show_in_index_order_ongoing: Beteiligung für „Laufende Projekte"
-        show_in_index_order_ongoing_description: >
-          Zeigt die Beteiligungsmodule im Footer-Bereich des Tabs „Laufende Projekte" an. So werden unterhalb der Projektliste die
-          Beteiligungsphasen der laufenden Projekte angezeigt und Nutzer können direkt auf die Beteiligung zugreifen, ohne erst die
-          Projektseite öffnen zu müssen.
+        show_in_index_order_ongoing_description: "Zeigt unter der Projektliste in der Ansicht „Laufende Projekte“ den Kommentarbereich der Projektübersicht an. Besucherinnen und Besucher können dort Kommentare lesen und sortieren und, soweit das Schreiben erlaubt ist, eigene Kommentare verfassen. Auf Landing Pages bleibt der Bereich ausgeblendet. Deaktivieren Sie die Option, wenn in dieser Ansicht keine Kommentare erscheinen sollen."
         show_in_index_order_upcoming: Beteiligung für „Zukünftige Projektvorhaben"
-        show_in_index_order_upcoming_description: >
-          Zeigt die Beteiligungsmodule im Footer-Bereich des Tabs „Zukünftige Projektvorhaben" an. Da zukünftige Projekte in der Regel
-          noch keine aktiven Phasen haben, ist diese Option in den meisten Fällen weniger relevant und kann deaktiviert bleiben.
+        show_in_index_order_upcoming_description: "Zeigt unter der Projektliste in der Ansicht „Zukünftige Projektvorhaben“ den Kommentarbereich der Projektübersicht an. Besucherinnen und Besucher können dort Kommentare lesen und sortieren und, soweit das Schreiben erlaubt ist, eigene Kommentare verfassen. Auf Landing Pages bleibt der Bereich ausgeblendet. Deaktivieren Sie die Option, wenn in dieser Ansicht keine Kommentare erscheinen sollen."
         show_in_index_order_expired: Beteiligung für „Archivierte Projektvorhaben"
-        show_in_index_order_expired_description: >
-          Zeigt die Beteiligungsmodule im Footer-Bereich des Tabs „Archivierte Projektvorhaben" an. So können Nutzer auch bei
-          abgeschlossenen Projekten sehen, welche Beteiligungsphasen stattgefunden haben und welche Ergebnisse erzielt wurden. Nützlich
-          für Transparenz und Nachvollziehbarkeit.
+        show_in_index_order_expired_description: "Zeigt unter der Projektliste in der Ansicht „Archivierte Projektvorhaben“ den Kommentarbereich der Projektübersicht an. Besucherinnen und Besucher können dort Kommentare zu abgeschlossenen Vorhaben lesen und sortieren und, soweit das Schreiben erlaubt ist, selbst kommentieren. Auf Landing Pages bleibt der Bereich ausgeblendet. Deaktivieren Sie die Option, wenn in dieser Ansicht keine Kommentare erscheinen sollen."
         show_in_index_order_individual_list: Individuelle Liste
-        show_in_index_order_individual_list_description: >
-          Zeigt die Beteiligungsmodule im Footer-Bereich des Tabs „Individuelle Liste" an. So werden unterhalb der individuell
-          zusammengestellten Projektliste die zugehörigen Beteiligungsphasen eingeblendet.
+        show_in_index_order_individual_list_description: "Zeigt unter der Projektliste in der Ansicht „Individuelle Liste“ den Kommentarbereich der Projektübersicht an. Besucherinnen und Besucher können dort Kommentare lesen und sortieren und, soweit das Schreiben erlaubt ist, eigene Kommentare verfassen. Auf Landing Pages bleibt der Bereich ausgeblendet. Deaktivieren Sie die Option, wenn in dieser Ansicht keine Kommentare erscheinen sollen."
       gdpr:
         gdpr_conformity: "DSGVO-konforme Voreinstellungen"
-        gdpr_conformity_description: >
-          Aktivieren Sie diese Option, um den E-Mail-Versand der Plattform auf ein Opt-in-Verfahren
-          umzustellen. Nutzer erhalten Newsletter und Systembenachrichtigungen dann nur, wenn sie dem
-          Empfang aktiv zugestimmt haben. Damit wird das Prinzip „Privacy by Design" umgesetzt: Ohne
-          ausdrückliche Einwilligung werden keine E-Mails an Nutzer versendet. Diese Einstellung betrifft
-          sowohl Newsletter als auch projektbezogene Benachrichtigungen.
+        gdpr_conformity_description: "Aktivieren Sie diese Option, damit neue Benutzerkonten mit datensparsamen Voreinstellungen angelegt werden. Bei der Registrierung sind dann die öffentliche Anzeige der eigenen Aktivität, alle Benachrichtigungen per E-Mail, die Zusammenfassung und der Newsletter ausgeschaltet. Die Nutzerinnen und Nutzer entscheiden selbst in ihrem Konto, was sie erhalten und was öffentlich sichtbar ist. Die Einstellung gilt nur für Konten, die danach neu angelegt werden."
         link_out_warning: "Warnung bei externen Links"
         link_out_warning_description: >
           Wenn diese Option aktiviert ist, erscheint beim Klick auf einen externen Link ein Hinweis-Popup.
@@ -214,64 +172,52 @@ de:
           weitergeleitet werden. So wird sichergestellt, dass Nutzer bewusst entscheiden, ob sie die geschützte
           Umgebung der Beteiligungsplattform verlassen möchten, bevor Daten an Dritte übermittelt werden.
         two_click_iframe_solution: "Zwei-Klick-Lösung für iFrames"
-        two_click_iframe_solution_description: "Aktivieren Sie diese Option, um einen datenschutzkonformen Blur-Effekt für eingebettete Inhalte (z. B. Karten oder Videos) zu verwenden. Der Inhalt wird erst nach einem aktiven Klick durch die Nutzer geladen („Zwei-Klick-Lösung“). So stellen Sie sicher, dass keine Daten an Drittanbieter übertragen werden, bevor eine Zustimmung erfolgt ist."
+        two_click_iframe_solution_description: "Aktivieren Sie diese Option, um eingebettete Inhalte (z. B. Karten oder Videos) datenschutzkonform erst nach einem aktiven Klick zu laden („Zwei-Klick-Lösung“). Anstelle des Inhalts erscheint zunächst ein Hinweisfeld mit dem Namen des Anbieters, einem Link zur Datenschutzerklärung und einer Schaltfläche zum Laden. So stellen Sie sicher, dass keine Daten an Drittanbieter übertragen werden, bevor eine Zustimmung erfolgt ist."
       general:
         language_switcher_in_menu: Sprachumschalter in der Navigation
-        language_switcher_in_menu_description: "Zeigt in der Navigationsleiste eine Auswahl aller verfügbaren Sprachen an. Ein Wechsel lädt die aktuelle Seite in der gewählten Sprache neu. Bei aktivem Google Translate wird der Sprachumschalter ausgeblendet."
+        language_switcher_in_menu_description: "Zeigt im Hauptmenü eine Sprachauswahl mit allen auf der Plattform verfügbaren Sprachen an. Wer eine Sprache wählt, sieht die Seite sofort in dieser Sprache; bei angemeldeten Personen wird die Wahl im Konto gespeichert. Ohne Auswahl richtet sich die Plattform nach der Sprache des Browsers. Bei aktivem Google Translate wird die Auswahl ausgeblendet. Schalten Sie die Option ein, wenn Sie mehrere Sprachen anbieten."
         enable_google_translate: Google Translate aktivieren
-        enable_google_translate_description: 'Bindet das Übersetzungs-Widget von Google Translate ein. Im Hauptmenü erscheint ein Sprach-Symbol, die eigene Sprachauswahl entfällt. Aktivieren Sie es für viele Sprachen und stimmen Sie zuvor den <a href="https://docs.google.com/forms/d/e/1FAIpQLSfAyBtxLmBe3s1m-6nkSBcs7W_8EAUmwmPTEXlSqctg1QCRBw/viewform" target="_blank" rel="noopener">Nutzungsbedingungen</a> zu.'
+        enable_google_translate_description: "Bindet die Übersetzungsfunktion von Google Translate in die Plattform ein. Im Hauptmenü erscheint ein Sprach-Symbol; erst wenn Besucherinnen und Besucher im Cookie-Hinweis zustimmen, wird die Übersetzung von Google geladen und es werden Daten an Google übertragen. Die eigene Sprachauswahl der Plattform wird dann ausgeblendet. Stimmen Sie vor dem Einschalten den <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSfAyBtxLmBe3s1m-6nkSBcs7W_8EAUmwmPTEXlSqctg1QCRBw/viewform\" target=\"_blank\" rel=\"noopener\">Nutzungsbedingungen</a> zu."
         show_guest_login_links: Zeige Gast-Login an
-        show_guest_login_links_description: "Erlaubt die Anmeldung als Gast, nur mit Anzeigenamen, ohne E-Mail und Passwort. In der Fußzeile erscheint dazu ein Link. Gäste können an Phasen mit Mindeststatus „Gastnutzer“ teilnehmen. Aktivieren Sie es für eine niedrige Hürde."
+        show_guest_login_links_description: "Zeigt in der Fußzeile den Link „Melden Sie sich als Gast an“. Darüber können Besucherinnen und Besucher nur mit einem Anzeigenamen teilnehmen, ohne E-Mail-Adresse und Passwort. Gäste können an Phasen teilnehmen, deren Mindeststatus „Gastnutzer“ ist; solche Phasen legen den Gast-Zugang auch ohne diesen Link automatisch an. Aktivieren Sie die Option, wenn Sie eine niedrige Einstiegshürde möchten."
         users_overview_page: Übersicht aller Nutzer*innen
-        users_overview_page_description: "Aktiviert eine öffentliche Übersichtsseite mit allen aktiven Nutzer*innen, die ihrer Anzeige zugestimmt haben. Besucher können Profile durchsuchen und die Beteiligungsaktivität anderer Nutzer*innen einsehen, etwa eingereichte Vorschläge, Kommentare und Abstimmungsteilnahmen."
+        users_overview_page_description: "Aktiviert eine öffentliche Übersichtsseite mit allen aktiven Nutzerinnen und Nutzern, die neuesten zuerst. Aufgeführt werden Personen, bei denen in Mein Konto die Anzeige in der Nutzerübersicht eingeschaltet ist; bei neuen Konten ist sie zunächst an und kann dort abgewählt werden. Von der Liste aus gelangen Besucherinnen und Besucher zu den Profilen. Schalten Sie die Option ein, wenn die Gemeinschaft der Plattform sichtbar werden soll."
         enable_projekt_events_page: Veranstaltungskalender
-        enable_projekt_events_page_description: >
-          Aktiviert eine zentrale Übersichtsseite für alle öffentlichen Veranstaltungen aus den Beteiligungsprojekten. Bürger können dort kommende Workshops, Bürgerversammlungen und Informationsveranstaltungen einsehen. Die Seite kann über die Navigation erreichbar gemacht werden.
+        enable_projekt_events_page_description: "Aktiviert eine zentrale Seite „Veranstaltungskalender“, die die Veranstaltungen aller aktiven Beteiligungsprojekte als Liste und als Kalender zeigt. Besucherinnen und Besucher können kommende, vergangene oder alle Veranstaltungen anzeigen und nach Stichworten suchen. Schalten Sie die Option ein, wenn die Seite über die Navigation erreichbar sein soll; ohne die Option ist sie nicht aufrufbar."
         enable_investments_overview: Budgetübersicht
-        enable_investments_overview_description: >
-          Aktiviert eine zentrale Übersichtsseite, die alle Bürgervorschläge aus laufenden und abgeschlossenen Bürgerhaushalten zusammenfasst. Bürger können dort den Stand der Vorschläge, Machbarkeitsbewertungen und Abstimmungsergebnisse projektübergreifend einsehen.
+        enable_investments_overview_description: "Aktiviert eine zentrale Übersichtsseite, die die Vorschläge aller Bürgerhaushalte der Plattform in einer Liste zusammenfasst. Besucherinnen und Besucher können dort suchen, sortieren, nach Haushalt und Status filtern und die Vorschläge auf einer Karte ansehen. Schalten Sie die Option ein, wenn Sie die Seite über die Navigation erreichbar machen möchten; ohne die Option ist sie nicht aufrufbar."
     extended_option:
       general:
         city_name: Name der Stadt/Gemeinde
-        city_name_description: "Der hier hinterlegte Name erscheint auf der Seite zur Wohnsitz-Verifizierung, etwa in „Verifizierung für Bürger:innen der Stadt …“. Er wird dort in die Hinweistexte für Nutzer eingesetzt. Tragen Sie den Namen so ein, wie er Bürgerinnen und Bürgern angezeigt werden soll."
+        city_name_description: "Der hier hinterlegte Name der Stadt oder Gemeinde erscheint auf der Seite zur Wohnsitz-Verifizierung, etwa in der Überschrift des Formulars für Bürgerinnen und Bürger der Stadt und in den Hinweisen zur Auswahl zwischen BundID und Formular. Die Texte erscheinen nur, wenn die Verifizierung per BundID eingeschaltet ist. Tragen Sie den Namen so ein, wie er auf der Plattform angezeigt werden soll; bleibt das Feld leer, fehlt er in diesen Texten."
         title: Titel der Anwendung
-        title_description: "Dieser Titel wird großformatig innerhalb des Hintergrundbildes im oberen Bereich der Startseite angezeigt. Er dient als erster inhaltlicher Ankerpunkt für Besucher. Der Text sollte kurz und prägnant sein – ideal sind ein bis fünf Wörter. Wenn das Feld leer bleibt, wird kein Titel angezeigt."
+        title_description: "Dieser Titel wird großformatig im oberen Bildbereich der Startseite angezeigt und ist der erste inhaltliche Anker für Besucherinnen und Besucher. Der Text sollte kurz und prägnant sein, ideal sind ein bis fünf Wörter. Bleibt das Feld leer, erscheinen im Bildbereich weder Titel noch Untertitel. Auf Landing Pages gilt der Titel der jeweiligen Seite."
         subtitle: Untertitel der Anwendung
-        subtitle_description: "Der Untertitel erscheint direkt unterhalb des Haupttitels im Hintergrundbild der Startseite. Er wird nur angezeigt, wenn auch ein Titel eingetragen ist. Formulieren Sie ihn als prägnanten Satz, der den Kontext der Plattform auf den Punkt bringt."
+        subtitle_description: "Der Untertitel erscheint direkt unter dem Titel im oberen Bildbereich der Startseite. Er wird dort nur angezeigt, wenn auch ein Titel eingetragen ist. Formulieren Sie ihn als kurzen Satz, der den Rahmen der Plattform beschreibt, zum Beispiel „in der Stadt Musterstadt“. Bleibt das Feld leer, erscheint kein Untertitel. Auf Landing Pages gilt der Untertitel der jeweiligen Seite."
         homepage_button_text: Homepage-Button-Text
-        homepage_button_text_description: "Text, der auf dem Button im Hero-Bereich der Startseite angezeigt wird. Der Button dient als zentraler Call-to-Action für Besucher. Wählen Sie eine kurze, handlungsorientierte Beschriftung (z. B. 'Jetzt mitmachen' oder 'Projekte entdecken'). Wenn das Feld leer bleibt, wird kein Button angezeigt."
+        homepage_button_text_description: "Text, der auf der Schaltfläche im oberen Bildbereich der Startseite angezeigt wird. Das Ziel der Schaltfläche legen Sie im Feld „Homepage-Button-Link“ fest. Wählen Sie eine kurze, handlungsorientierte Beschriftung, zum Beispiel „Jetzt mitmachen“ oder „Projekte entdecken“. Bleibt das Feld leer, wird keine Schaltfläche angezeigt; auf Landing Pages erscheint sie nicht."
         homepage_button_link: Homepage-Button-Link
         homepage_button_link_description: "Ziel-URL, die beim Klick auf den Homepage-Button aufgerufen wird. Erlaubt sind interne Pfade, die mit / beginnen (z. B. /projekts), und vollständige Adressen mit http:// oder https://, die in einem neuen Tab öffnen. Bei anderen Angaben wird der Button nicht angezeigt, bleibt das Feld leer, führt er nirgendwohin. Der Link wirkt nur, wenn auch ein Button-Text eingetragen ist."
         homepage_navigation_link_color: Farbe der Links in der Top-Navigation
-        homepage_navigation_link_color_description: "Legt die Schriftfarbe der Links in der oberen Navigationsleiste der Startseite fest, solange sie über dem Headerbild liegt. Nach dem Scrollen werden die Links schwarz. Auf Smartphones wird nur das Menüsymbol eingefärbt, und Landingpages haben eine eigene Einstellung. Wählen Sie eine Farbe, die sich gut vom Headerbild abhebt."
+        homepage_navigation_link_color_description: "Diese Einstellung war für die Schriftfarbe der Links in der oberen Navigationsleiste der Startseite gedacht. Der Wert wird gespeichert, aber seit der Überarbeitung der Navigation auf der Startseite nicht mehr angewendet. Eine Änderung hat daher derzeit keine sichtbare Wirkung. Landing Pages haben eine eigene Farbeinstellung, die weiterhin wirkt."
       gdpr:
         devise_timeout_min: "Dauer von Nutzer-Sitzungen in Minuten"
-        devise_timeout_min_description: >
-          Legen Sie fest, wie lange ein Nutzer nach dem Einloggen aktiv bleibt, bevor er automatisch
-          abgemeldet wird. Die Dauer wird in Minuten angegeben und betrifft sowohl reguläre Nutzerkonten
-          als auch administrative Zugänge. Ein kürzerer Wert erhöht die Sicherheit, insbesondere bei
-          öffentlich zugänglichen Endgeräten. Ein längerer Wert verbessert den Komfort bei ausgedehnten
-          Beteiligungsprozessen.
+        devise_timeout_min_description: "Legen Sie fest, nach wie vielen Minuten ohne Aktivität eine angemeldete Person automatisch abgemeldet wird. Kurz vorher erscheint ein Hinweisfenster, mit dem die Sitzung verlängert werden kann. Tragen Sie eine ganze Zahl zwischen 1 und 1440 ein; ein leeres Feld oder ein Wert unter 1 ergibt 30 Minuten. Ein kürzerer Wert erhöht die Sicherheit, etwa bei öffentlich zugänglichen Geräten, ein längerer Wert ist komfortabler."
         devise_verification_token_validity_days: "Gültigkeit des Verifikationslinks in Tagen"
-        devise_verification_token_validity_days_description: >
-          Legen Sie fest, wie viele Tage der Verifikationslink gültig bleibt, den Nutzer per E-Mail
-          zur Bestätigung ihres Kontos erhalten. Nach Ablauf dieser Frist muss ein neuer Link angefordert
-          werden. Ein kürzerer Zeitraum erhöht die Sicherheit, da abgelaufene Links nicht mehr missbraucht
-          werden können. Ein längerer Zeitraum gibt Nutzern mehr Spielraum, falls sie den Link nicht
-          sofort bestätigen können.
+        devise_verification_token_validity_days_description: "Diese Einstellung war dafür gedacht festzulegen, wie viele Tage der Link gültig bleibt, den Nutzerinnen und Nutzer per E-Mail zur Bestätigung ihres Kontos erhalten. Der eingetragene Wert wird derzeit aber nicht ausgewertet: Der Link ist immer drei Tage gültig, danach muss ein neuer Link angefordert werden. Eine Änderung hat daher keine Wirkung auf die Plattform."
     extra_fields:
       registration:
         extended: Erweiterte Registrierung
-        extended_description: "Aktiviert zusätzliche Eingabefelder in der Registrierungsmaske: Vorname, Nachname, Geschlecht, Straße, Hausnummer, PLZ, Stadt und Geburtsdatum. Diese Daten können für projektbezogene Einschränkungen genutzt werden und ermöglichen eine gezieltere Steuerung der Beteiligungsmöglichkeiten je nach Nutzergruppe oder Wohnort."
+        extended_description: "Aktiviert zusätzliche Pflichtfelder in der Registrierungsmaske: Vorname, Nachname, Geschlecht, Geburtsdatum und die Wohnadresse mit Straße, Hausnummer, Postleitzahl und Stadt. Diese Daten können für projektbezogene Einschränkungen nach Altersgruppe und Wohnort genutzt werden und ermöglichen eine gezieltere Steuerung der Beteiligungsmöglichkeiten. Die Angaben lassen sich später im eigenen Konto ändern."
         check_documents: Dokumentenabfrage in der Registrierung
-        check_documents_description: "Aktiviert ein zusätzliches Feld in der Registrierungsmaske zur Eingabe der letzten vier Ziffern eines gültigen Dokuments (Personalausweis oder Reisepass). Diese Information kann für eine spätere manuelle oder automatisierte Verifizierung verwendet werden. Die Abfrage ist optional und unabhängig von der eigentlichen Verifizierungsprüfung."
+        check_documents_description: "Aktiviert in der Registrierungsmaske zusätzliche Pflichtfelder für die Art des Dokuments (Personalausweis oder Reisepass) und dessen letzte vier Ziffern. Ohne diese Angaben lässt sich kein Konto anlegen. Die Angaben werden im Nutzerkonto gespeichert und sind für die Administration einsehbar; ein Abgleich mit einer Referenzliste findet dadurch nicht statt. Die Einstellung ist unabhängig von der Dokumentenprüfung in der Verifizierung."
       verification:
         check_documents: Dokumentenprüfung in der Verifizierung
-        check_documents_description: "Aktiviert eine Verifizierungsmethode, bei der die bei der Registrierung hinterlegte Dokumentennummer (letzte vier Ziffern von Personalausweis oder Reisepass) mit einer Referenzliste abgeglichen wird. Diese Prüfung ist unabhängig von der reinen Erfassung in der Registrierungsmaske und setzt eine API-Verbindung zum Melderegister voraus."
+        check_documents_description: "Zeigt im Formular der Wohnsitz-Verifizierung zusätzliche Pflichtfelder für die Art des Dokuments (Personalausweis oder Reisepass) und dessen letzte vier Ziffern an. Die Angaben werden im Nutzerkonto gespeichert und sind für die Administration einsehbar. Ein automatischer Abgleich mit einer Referenzliste oder dem Melderegister findet über diese Einstellung nicht statt. Die Einstellung ist unabhängig von der Dokumentenabfrage bei der Registrierung."
         show_data_completeness_status: Datenvollständigkeit im Nutzerkonto
-        show_data_completeness_status_description: "Zeigt im Nutzerkonto an, ob alle für bestimmte Beteiligungsphasen erforderlichen Profildaten hinterlegt wurden. Nutzer erkennen so auf einen Blick, ob sie noch Angaben ergänzen müssen, um an einer Phase teilnehmen zu können. Die Anzeige erscheint im Profilbereich und aktualisiert sich automatisch bei Datenänderungen."
+        show_data_completeness_status_description: "Zeigt in Mein Konto im Kopfbereich neben dem Namen an, ob die Profildaten vollständig sind. Geprüft werden Vorname, Nachname, Geburtsdatum und Adresse. Fehlen Angaben, sieht die Person, welche das sind, und kann sie über einen Link oder ein Fenster direkt ergänzen. Andere sehen diese Anzeige auf Profilen nicht. Schalten Sie die Option ein, wenn Ihre Beteiligungsphasen vollständige Angaben voraussetzen."
         show_verification_status: Verifizierungsstatus im Nutzerkonto
-        show_verification_status_description: "Zeigt den aktuellen Verifizierungsstatus des Nutzers direkt im Profilbereich unterhalb des Nutzerbildes an. Dies schafft Transparenz und erleichtert die Einschätzung, ob eine Teilnahme an verifizierungsbeschränkten Beteiligungsphasen möglich ist. Der Status wird automatisch aktualisiert, sobald sich der Verifizierungsstand ändert."
+        show_verification_status_description: "Zeigt im Kopfbereich von Mein Konto neben dem Namen den Verifizierungsstatus an: entweder die Kennzeichnung als verifiziert oder den Hinweis, dass das Konto noch nicht verifiziert ist, mit Link zur Verifizierung. Auf öffentlichen Profilen sehen andere nur die Kennzeichnung bei verifizierten Konten. So lässt sich leicht erkennen, ob die Teilnahme an Phasen möglich ist, die eine Verifizierung verlangen."
     projekt_feature:
       general:
         show_in_overview_page: Projekt auf Projektübersichtsseite
@@ -288,23 +234,19 @@ de:
         show_related_projekt_link_description: Zeigt im Kopfbereich der Beiträge dieses Projekts (Vorschläge, Abstimmungen, Debatten usw.) einen Link zurück zum Projekt an. So können Nutzer von einem einzelnen Beitrag zum zugehörigen Projekt navigieren.
     ideas:
       admins_must_assign_officer: Pflicht-Zuweisung an Sachbearbeiter
-      admins_must_assign_officer_description: >
-        Wenn aktiviert, müssen Administratoren jede neue Idee manuell einem zuständigen Sachbearbeiter zuweisen. Ohne Zuweisung kann die Idee nicht bearbeitet werden. Dies stellt sicher, dass jede Idee eine verantwortliche Person erhält und keine Einreichung ohne klare Zuständigkeit bleibt.
+      admins_must_assign_officer_description: "Wenn aktiviert, sehen und bearbeiten Sachbearbeitende nur noch die Ideen, die ihnen zugewiesen sind. Administratorinnen und Administratoren sowie Sachbearbeitende mit Zugriff auf alle Ideen sehen weiterhin alles. Eine Zuweisung wird nicht erzwungen, sie erfolgt von Hand im Verwaltungsbereich. Schalten Sie die Einstellung ein, wenn jede Idee nur von der zuständigen Person bearbeitet werden soll."
       enable_comments: Kommentarfunktion
       enable_comments_description: >
         Wenn aktiviert, können Nutzer unterhalb einer Idee Kommentare verfassen. Dies ermöglicht einen öffentlichen Austausch zwischen Bürgern und Verwaltung, z.B. für Rückfragen, weiterführende Anregungen oder ergänzende Hinweise zur eingereichten Idee. Kommentare können von Administratoren moderiert werden.
       intro_text: Einleitungstext für Ideen
-      intro_text_description: >
-        Zeigt einen individuellen Einleitungstext oberhalb der Ideenübersichtsseite an. Nutzen Sie diesen Text, um Bürgern den Zweck des Ideenbereichs zu erklären, Hinweise zur Nutzung zu geben oder auf wichtige Rahmenbedingungen hinzuweisen — z.B. welche Arten von Ideen eingereicht werden können und wie der Bearbeitungsprozess abläuft.
+      intro_text_description: "Schaltet den Einleitungstext oberhalb der Ideenübersicht ein oder aus. Ist die Einstellung an, sehen Besucherinnen und Besucher dort den Text, den Sie als Inhaltsblock der Übersichtsseite hinterlegt haben, oder, solange keiner eingetragen ist, einen Standardtext der Plattform. Nutzen Sie den Text, um den Zweck der Ideenplattform zu erklären und Hinweise zur Nutzung zu geben."
       enable_geoman_controls_in_maps: Kartenzeichnung durch Nutzer
       enable_geoman_controls_in_maps_description: >
         Ermöglicht es Nutzern, geometrische Formen wie Rechtecke, Kreise oder Polygone auf der Karte einzuzeichnen. Dies ist nützlich, wenn eine Idee nicht nur einen einzelnen Punkt, sondern einen Bereich betrifft — z.B. eine Grünfläche, einen Platz oder einen ganzen Straßenzug. Die Zeichnung wird zusammen mit der Idee gespeichert.
       admin_acceptance_required: Administrator-Freigabe
-      admin_acceptance_required_description: >
-        Wenn aktiviert, müssen Administratoren neue Ideen zunächst prüfen und freigeben, bevor sie öffentlich sichtbar werden. Nicht bestätigte Ideen sind nur für Administratoren einsehbar. Dies verhindert, dass unangemessene, unvollständige oder doppelte Einreichungen ungeprüft auf der Plattform veröffentlicht werden.
+      admin_acceptance_required_description: "Diese Einstellung ist derzeit ohne Wirkung. Neue Ideen werden unabhängig von ihr erst öffentlich sichtbar, wenn sie im Verwaltungsbereich der Ideenplattform freigegeben wurden. Bis dahin sieht nur die einreichende Person ihre Idee. Die Freigabe können Sie dort in der Ideenliste setzen und auch wieder zurücknehmen. Ein Ausschalten der Prüfung ist über diese Einstellung nicht möglich."
       document_upload: Zusätzliche Dokumente
-      document_upload_description: >
-        Erlaubt es Nutzern, Dokumente wie PDFs, Textdateien oder andere Anhänge zu ihren Ideen hochzuladen. Dies ist hilfreich, wenn ergänzende Unterlagen benötigt werden — z.B. Konzepte, Skizzen, Studien oder detaillierte Beschreibungen, die über die Möglichkeiten eines einfachen Textfeldes hinausgehen.
+      document_upload_description: "Zeigt im Ideenformular ein Feld zum Hochladen von Dokumenten wie PDF- oder Textdateien. Die Dokumente erscheinen auf der Seite der Idee. Schalten Sie die Funktion ein, wenn Bürgerinnen und Bürger ergänzende Unterlagen beifügen sollen, zum Beispiel Konzepte, Skizzen oder Studien. Ist die Einstellung ausgeschaltet, fehlt das Feld im Formular."
       external_video: Externes Video einbinden
       external_video_description: >
         Ermöglicht es Nutzern, externe Videos von YouTube oder Vimeo in ihre Ideen einzubetten. So können z.B. Erklärvideos, Visualisierungen oder Anschauungsmaterial direkt in der Idee angezeigt werden, ohne dass große Dateien auf die Plattform hochgeladen werden müssen — und ohne zusätzlichen Speicherbedarf.
@@ -320,10 +262,11 @@ de:
         Bietet im Formular eines Vorhabens die im Verwaltungsbereich gepflegten Verfahrensschritte zur Auswahl an, in der dort festgelegten Reihenfolge. Die öffentliche Detailseite zeigt dann den Verfahrensschritt statt der Versionsnummer; im Verwaltungsbereich bleibt die Versionsnummer sichtbar. Aktivieren Sie diese Funktion, wenn Ihre Vorhaben ein förmliches Verfahren mit festen Schritten durchlaufen, etwa Bauleitplanverfahren nach dem BauGB.
       default_view: Startansicht der Vorhabenliste
       default_view_description: >
-        Legt fest, ob die Vorhabenliste und ihr Archiv beim ersten Aufruf als Liste oder als Kacheln erscheinen. Wer die Ansicht über den Umschalter neben „Sortieren nach“ wechselt, behält diese Wahl beim nächsten Besuch. Wählen Sie die Kacheln, wenn Ihre Vorhaben vor allem über Bilder und Kurzbeschreibungen wirken sollen.
+        Legt fest, ob die Vorhabenliste und ihr Archiv beim ersten Aufruf als Kacheln, als Liste oder als Tabelle erscheinen. Wer die Ansicht über den Umschalter neben „Sortieren nach“ wechselt, behält diese Wahl beim nächsten Besuch. Wählen Sie die Kacheln, wenn Ihre Vorhaben vor allem über Bilder und Kurzbeschreibungen wirken sollen, die Tabelle, wenn sie vor allem über Titel und Eckdaten gefunden werden.
       default_view_options:
-        list: Liste
         tiles: Kacheln
+        rows: Liste
+        table: Tabelle
     offers:
       feature_name: Name des Moduls
       feature_name_description: >
@@ -332,17 +275,16 @@ de:
       images_description: >
         Legt fest, ob Anbieter ihren Angeboten ein Bild hinzufügen können. Ist die Einstellung aktiv, erscheint im Eingabeformular das Bildfeld, und Übersicht und Detailseite zeigen das Bild oder eine Platzhalterfläche. Deaktivieren Sie die Einstellung, wenn die Angebote ohne Bilder dargestellt werden sollen.
       map_collapsed: Karte der Angebotsübersicht standardmäßig eingeklappt
-      map_collapsed_description: >
-        Legt fest, ob die Karte über der Übersicht der Angebote beim ersten Besuch eingeklappt ist. Besucher können die Karte jederzeit über den Knopf „Karte ausblenden“ oben rechts auf der Karte ein- und ausblenden, ihr Browser merkt sich diese Wahl für weitere Besuche. Ist die Einstellung deaktiviert, ist die Karte beim ersten Besuch sichtbar.
+      map_collapsed_description: "Legt fest, ob die Karte über der Übersicht der Angebote beim ersten Besuch eingeklappt ist. Besucherinnen und Besucher können die Karte jederzeit über den Schalter „Karte“ in der Leiste über der Liste ein- und ausblenden, ihr Browser merkt sich diese Wahl für weitere Besuche. Ist die Einstellung deaktiviert, ist die Karte beim ersten Besuch sichtbar."
       default_view: Startansicht der Angebotsübersicht
       default_view_description: >
-        Legt fest, ob die Angebotsübersicht beim ersten Aufruf als Liste oder als Kacheln erscheint. Wer die Ansicht über den Umschalter neben „Sortieren nach“ wechselt, behält diese Wahl beim nächsten Besuch. Wählen Sie die Liste, wenn Ihre Angebote vor allem über Titel und Eckdaten gefunden werden.
+        Legt fest, ob die Angebotsübersicht beim ersten Aufruf als Kacheln, als Liste oder als Tabelle erscheint. Wer die Ansicht über den Umschalter neben „Sortieren nach“ wechselt, behält diese Wahl beim nächsten Besuch. Wählen Sie die Tabelle, wenn Ihre Angebote vor allem über Titel und Eckdaten gefunden werden.
       default_view_options:
-        list: Liste
         tiles: Kacheln
+        rows: Liste
+        table: Tabelle
       reminder_interval: Erinnerung an Anbieter
-      reminder_interval_description: >
-        Legt fest, in welchem Abstand Anbieter per E-Mail gebeten werden, ihre Angebote auf Aktualität zu prüfen. Die E-Mail listet alle Angebote des Anbieters mit einem Direktlink zum Bearbeiten auf. Wählen Sie einen Abstand, der zur Änderungshäufigkeit der Angebote passt, zum Beispiel vierteljährlich.
+      reminder_interval_description: "Legt fest, in welchem Abstand Anbieter per E-Mail gebeten werden, ihre Angebote auf Aktualität zu prüfen. Die Mail geht an die dem Anbieter zugeordneten Konten, listet alle Angebote des Anbieters mit einem Direktlink zum Bearbeiten auf und wird einmal zu Beginn des gewählten Zeitraums verschickt. Voreingestellt ist „Keine Erinnerung“. Wählen Sie einen Abstand, der zur Änderungshäufigkeit der Angebote passt."
       reminder_interval_options:
         "off": Keine Erinnerung
         monthly: Monatlich
@@ -351,47 +293,35 @@ de:
         yearly: Jährlich
     deficiency_reports:
       feature_name: Bezeichnung des Bereichs
-      feature_name_description: >
-        Eigene Bezeichnung für den Mängelmelder, z.B. "Mängelmelder", "Hinweisportal" oder "Bürgermelder". Diese Bezeichnung erscheint auf der Übersichtsseite, im Hauptmenü und im Browser-Tab. Leer lassen, um die Standardbezeichnung ("Mängelmelder") zu verwenden.
+      feature_name_description: "Hier tragen Sie einen eigenen Namen für den Mängelmelder ein, zum Beispiel „Hinweisportal“ oder „Bürgermelder“. Der Name erscheint als Überschrift der Übersichtsseite, im Hauptmenü, im Browser-Tab und in den Titeln des Verwaltungsbereichs. Wählen Sie ihn so, dass Bürgerinnen und Bürger sofort verstehen, worum es geht. Bleibt das Feld leer, heißt der Bereich „Mängelmelder“."
       create_cta: Beschriftung der Melde-Schaltfläche
-      create_cta_description: >
-        Beschriftung der zentralen Schaltfläche, mit der Bürgerinnen und Bürger auf der Übersichtsseite eine neue Meldung starten (z.B. "Mangel melden", "Hinweis abgeben"). Leer lassen, um die Standardbeschriftung ("Mangel melden") zu verwenden.
+      create_cta_description: "Hier tragen Sie die Beschriftung der Schaltfläche ein, mit der Bürgerinnen und Bürger eine neue Meldung starten, zum Beispiel „Mangel melden“ oder „Hinweis abgeben“. Der Text steht auf der Übersichtsseite des Mängelmelders und, wenn eingeschaltet, auch auf der Schaltfläche im Kopfbereich der Startseite. Bleibt das Feld leer, lautet die Beschriftung „Mangel melden“."
       new_form_title: Überschrift des Meldeformulars
-      new_form_title_description: >
-        Überschrift am Anfang des Formulars für neue Meldungen (z.B. "Neue Meldung", "Mangel melden"). Leer lassen, um die Plattform-Standardüberschrift zu verwenden.
+      new_form_title_description: "Hier tragen Sie die Überschrift ein, die oben im Formular für eine neue Meldung steht, zum Beispiel „Mangel melden“ oder „Hinweis abgeben“. Sie gilt nur für das Anlegen einer neuen Meldung, beim Bearbeiten bleibt die Standardüberschrift. Bleibt das Feld leer, steht dort die Standardüberschrift der Plattform „Neue Meldung“."
       new_form_title_placeholder: Platzhalter für den Titel
-      new_form_title_placeholder_description: >
-        Platzhaltertext im Titel-Feld des Meldeformulars. Geben Sie Bürgerinnen und Bürgern hier ein gutes Beispiel an die Hand (z.B. "Schlagloch in XY-Straße vor Hausnummer 123"). Leer lassen, um den Plattform-Standard zu verwenden.
+      new_form_title_placeholder_description: "Hier tragen Sie den grauen Beispieltext ein, der im Titelfeld des Meldeformulars steht, solange noch nichts eingegeben ist, zum Beispiel „Schlagloch in der Hauptstraße vor Hausnummer 12“. Er zeigt Bürgerinnen und Bürgern, wie ein aussagekräftiger Titel aussieht. Bleibt das Feld leer, zeigt das Titelfeld keinen Beispieltext."
       admins_must_assign_officer: Pflicht-Zuweisung an Sachbearbeiter
-      admins_must_assign_officer_description: >
-        Wenn aktiviert, müssen Administratoren jede neue Mangelmeldung manuell einer zuständigen Sachbearbeiterin oder einem Sachbearbeiter zuweisen. Ohne Zuweisung kann die Meldung nicht bearbeitet werden. Dies stellt sicher, dass jede Meldung eine verantwortliche Person erhält und keine Meldung ohne Zuständigkeit bleibt.
+      admins_must_assign_officer_description: "Wenn aktiviert, sehen und bearbeiten Sachbearbeitende nur noch die Meldungen, die ihnen oder ihrer Gruppe zugewiesen sind. Administratorinnen und Administratoren sowie Sachbearbeitende mit Zugriff auf alle Meldungen sehen weiterhin alles. Eine Zuweisung wird nicht erzwungen: Sie ergibt sich aus den hinterlegten Standardzuständigkeiten oder erfolgt von Hand. Schalten Sie die Einstellung ein, wenn jede Meldung nur von der zuständigen Person bearbeitet werden soll."
       officers_see_all_reports: Sichtbarkeit für Sachbearbeitende/-gruppen
-      officers_see_all_reports_description: >
-        Ermöglicht es, Sachbearbeitenden oder Sachbearbeitergruppen Leserechte auf alle Anliegen zu geben, nicht nur auf die eigenen zugewiesenen. Ist die Einstellung aktiviert, erscheint in der Meldungsübersicht ein Filter mit den Werten „Mir zugewiesen“, „Unter Beobachtung“ und „Alle Anliegen“. Aktivieren Sie diese Funktion, wenn Sachbearbeitende einen Überblick über alle eingehenden Anliegen benötigen, auch außerhalb ihrer eigenen Zuständigkeit.
+      officers_see_all_reports_description: "Ermöglicht es, Sachbearbeitenden oder Sachbearbeitergruppen Leserechte auf alle Anliegen zu geben, nicht nur auf die eigenen zugewiesenen. Die Einstellung wirkt nur, wenn „Pflicht-Zuweisung an Sachbearbeiter“ eingeschaltet ist, sonst sehen Sachbearbeitende ohnehin alle Meldungen. Bearbeiten dürfen sie weiterhin nur zugewiesene Meldungen. In der Meldungsübersicht erscheint ein Filter mit „Mir zugewiesen“, „Unter Beobachtung“ und „Alle Anliegen“."
       ai_categorization: KI-Kategorisierung im Meldeformular
       ai_categorization_description: >
         Bestimmt automatisch Haupt- und Unterkategorie einer Meldung anhand von Titel, Beschreibung und – sofern vorhanden – einer KI-Bildanalyse des hochgeladenen Fotos. Ist die Einstellung aktiviert, werden die Kategoriefelder der meldenden Person im öffentlichen Formular nicht angezeigt; ist sie deaktiviert, wählt die meldende Person Haupt- und Unterkategorie selbst über eine kaskadierende Auswahl. Im Verwaltungsbereich bleiben die Kategoriefelder sichtbar: Lassen Sachbearbeitende sie beim Erstellen einer Meldung leer, übernimmt die KI die Zuordnung; wählen sie selbst eine Kategorie, bleibt diese Auswahl unverändert. Aktivieren Sie diese Funktion, um die Kategorisierung eingehender Meldungen zu automatisieren und Sachbearbeitende zu entlasten.
       officer_groups_only_for_assignment: Nur Sachbearbeitergruppen bei Zuweisung
-      officer_groups_only_for_assignment_description: >
-        Schränkt die Auswahl bei der Zuweisung einer Zuständigkeit (Meldung, Kategorie, Unterkategorie) auf Sachbearbeitergruppen ein; einzelne Personen stehen dann nicht mehr zur Auswahl. Im Verwaltungsbereich zeigt das Zuweisungsfeld nur noch Gruppen an. Aktivieren Sie diese Einstellung, wenn Anliegen konsequent über die vorgesehenen Gruppenprozesse bearbeitet werden sollen statt über einzelne Personen.
+      officer_groups_only_for_assignment_description: "Schränkt die Auswahl bei der Zuweisung (Meldung, Kategorie, Unterkategorie) auf Sachbearbeitergruppen ein, einzelne Personen stehen dann nicht mehr zur Wahl. Hat eine Gruppe eine eigene E-Mail-Adresse, gehen Benachrichtigungen zu neuen Meldungen und Kommentaren an diese Adresse statt an die einzelnen Mitglieder. Aktivieren Sie die Einstellung, wenn Meldungen konsequent über Gruppen bearbeitet werden sollen."
       intake_channel_required_for_on_behalf_of: Pflichtfeld Eingangskanal bei Fremdmeldung
-      intake_channel_required_for_on_behalf_of_description: >
-        Macht die Angabe des Eingangskanals (z. B. Telefon, E-Mail, persönlich) verpflichtend, wenn eine Meldung im Namen einer dritten Person erfasst wird. Im Formular – sowohl öffentlich als auch im Verwaltungsbereich – erscheint das Auswahlfeld dann als Pflichtfeld mit den konfigurierten Kanal-Optionen und einem Standardwert. Aktivieren Sie diese Einstellung, wenn nachvollziehbar sein soll, auf welchem Weg Fremdmeldungen eingegangen sind.
+      intake_channel_required_for_on_behalf_of_description: "Macht die Angabe des Eingangskanals (zum Beispiel Telefon, E-Mail oder persönlich) zur Pflicht, wenn Mitarbeitende im Verwaltungsbereich eine Meldung im Namen einer anderen Person erfassen. Das Auswahlfeld erscheint nur im Formular des Verwaltungsbereichs. Die Pflicht gilt erst, wenn mindestens ein Eingangskanal angelegt ist. Schalten Sie die Einstellung ein, wenn nachvollziehbar sein soll, auf welchem Weg Meldungen eingegangen sind."
       allow_voting: Nutzer-Bewertung pro Mangel
-      allow_voting_description: >
-        Aktiviert eine Bewertungsfunktion, mit der Nutzer einzelne Mangelmeldungen unterstützen oder priorisieren können. Die Anzahl der Bewertungen wird öffentlich angezeigt und hilft der Verwaltung, häufig gemeldete oder besonders dringende Mängel schneller zu erkennen und zu priorisieren.
+      allow_voting_description: "Zeigt bei jeder Meldung zwei Schaltflächen zum Zustimmen und Ablehnen mit der Zahl der Stimmen, in der Übersicht ebenso wie auf der Seite der Meldung. Abstimmen können angemeldete Bürgerinnen und Bürger. Zusätzlich lässt sich die Übersicht dann nach „Aktivste“ sortieren. Schalten Sie die Funktion ein, wenn die Verwaltung erkennen will, welche Meldungen viele Menschen betreffen."
       enable_comments: Kommentarfunktion
-      enable_comments_description: >
-        Wenn aktiviert, können Nutzer unterhalb einer Mangelmeldung Kommentare verfassen. Dies ermöglicht einen öffentlichen Austausch zwischen Bürgern und Verwaltung, z.B. für Rückfragen, Statusupdates oder ergänzende Hinweise zum gemeldeten Mangel. Kommentare können von Administratoren moderiert werden.
+      enable_comments_description: "Zeigt unter jeder Meldung einen Kommentarbereich, in dem Bürgerinnen und Bürger zum Beispiel Rückfragen stellen, Ergänzungen schreiben oder den Stand besprechen können. Ist die Einstellung ausgeschaltet, wird der Kommentarbereich auf der Seite der Meldung nicht mehr angezeigt. Kommentare können wie auf der übrigen Plattform von der Moderation geprüft werden."
       intro_text: Einleitungstext für den Mängelmelder
-      intro_text_description: >
-        Zeigt einen individuellen Einleitungstext oberhalb der Mängelübersichtsseite an. Nutzen Sie diesen Text, um Bürgern den Zweck des Mängelmelders zu erklären, Hinweise zur Nutzung zu geben oder auf wichtige Rahmenbedingungen hinzuweisen — z.B. welche Arten von Mängeln gemeldet werden können und wie der Bearbeitungsprozess abläuft.
+      intro_text_description: "Schaltet den Einleitungstext oberhalb der Übersicht des Mängelmelders ein oder aus. Ist die Einstellung an, sehen Besucherinnen und Besucher dort den Text, den Sie als Inhaltsblock der Übersichtsseite hinterlegt haben, oder, solange keiner eingetragen ist, einen Standardtext der Plattform. Nutzen Sie den Text, um den Zweck des Mängelmelders zu erklären und Hinweise zur Nutzung zu geben."
       enable_my_posts_filter: Meine Beiträge
       enable_my_posts_filter_description: >
         Zeigt einen Filter auf der Mängelübersichtsseite, mit dem eingeloggte Nutzer gezielt nur ihre eigenen eingereichten Mangelmeldungen anzeigen lassen können. Dies erleichtert die Übersicht über den Status der eigenen Meldungen, ohne alle Einträge durchsuchen zu müssen.
       show_map: Karte anzeigen
-      show_map_description: >
-        Zeigt die Karte im Meldeformular an, auf der Nutzer den Standort ihrer Meldung auswählen können. Deaktivieren Sie diese Option, wenn im Formular keine Karte angeboten werden soll.
+      show_map_description: "Zeigt im Meldeformular eine Karte, auf der Bürgerinnen und Bürger den Ort des Mangels markieren. Ist die Einstellung ausgeschaltet, fehlt die Karte im Formular und die Meldung bekommt keinen Standort. Prüfen Sie in diesem Fall, ob „Standort auf Karte erforderlich“ dazu passt. Die Karte im Verwaltungsformular folgt derselben Einstellung."
       enable_geoman_controls_in_maps: Zeichenwerkzeuge in Karten aktivieren
       enable_geoman_controls_in_maps_description: >
         Ermöglicht es Nutzern, geometrische Formen wie Rechtecke, Kreise oder Polygone auf der Karte einzuzeichnen. Dies ist nützlich, wenn ein Mangel nicht nur einen einzelnen Punkt, sondern einen Bereich betrifft — z.B. eine beschädigte Straße oder ein verschmutztes Areal. Die Zeichnung wird zusammen mit der Meldung gespeichert.
@@ -399,17 +329,13 @@ de:
       map_location_required_description: >
         Wenn aktiviert, muss vor dem Absenden einer Meldung ein Standort auf der Karte ausgewählt werden. So ist jede Meldung geografisch verortet, was für die Zuordnung zum richtigen Gebiet und Sachbearbeiter entscheidend ist. Deaktivieren Sie die Option, wenn Meldungen auch ohne genauen Standort erstellt werden dürfen.
       admin_acceptance_required: Administrator-Freigabe
-      admin_acceptance_required_description: >
-        Wenn aktiviert, müssen Administratoren neue Mangelmeldungen zunächst prüfen und freigeben, bevor sie öffentlich sichtbar werden. Nicht bestätigte Meldungen sind nur für Administratoren einsehbar. Dies verhindert, dass unangemessene oder doppelte Meldungen direkt veröffentlicht werden.
+      admin_acceptance_required_description: "Wenn aktiviert, erscheint jede neue Meldung erst auf der öffentlichen Seite, nachdem sie im Verwaltungsbereich freigegeben wurde. Bis dahin sieht nur die meldende Person ihre Meldung, mit dem Hinweis, dass sie noch geprüft wird, und der Bestätigungs-Mail entnimmt sie dasselbe. Schalten Sie die Einstellung ein, wenn unangemessene oder doppelte Meldungen nicht ungeprüft veröffentlicht werden sollen."
       image_upload: Titelbild-Upload
-      image_upload_description: >
-        Erlaubt es Nutzern, ihrem Anliegen ein Titelbild hinzuzufügen. Deaktivieren Sie diese Option, wenn im Meldeformular kein Titelbild-Upload angeboten werden soll.
+      image_upload_description: "Zeigt im Meldeformular ein Feld, über das Bürgerinnen und Bürger ein Foto zur Meldung hochladen können. Das Bild erscheint als Titelbild der Meldung und wird bei eingeschalteter KI-Kategorisierung mit ausgewertet. Schalten Sie die Funktion aus, wenn im Meldeformular kein Bild abgefragt werden soll. Dann fehlt das Feld auch im Formular des Verwaltungsbereichs."
       document_upload: Zusätzliche Dokumente
-      document_upload_description: >
-        Erlaubt es Nutzern, Dokumente wie PDFs, Textdateien oder andere Anhänge zu ihren Mangelmeldungen hochzuladen. Dies ist hilfreich, wenn ergänzende Unterlagen benötigt werden — z.B. Gutachten, Korrespondenz mit Behörden oder detaillierte Beschreibungen, die über ein einfaches Textfeld hinausgehen.
+      document_upload_description: "Zeigt im Meldeformular ein Feld zum Hochladen von Dokumenten wie PDF- oder Textdateien. Die hochgeladenen Dokumente erscheinen auf der Seite der Meldung. Schalten Sie die Funktion ein, wenn Bürgerinnen und Bürger ergänzende Unterlagen beifügen sollen, zum Beispiel ein Gutachten oder einen Schriftwechsel mit einer Behörde. Ist sie ausgeschaltet, fehlt das Feld im Formular."
       external_video: Externes Video einbinden
-      external_video_description: >
-        Ermöglicht es Nutzern, externe Videos von YouTube oder Vimeo in ihre Mangelmeldungen einzubetten. So können z.B. Videoaufnahmen eines Mangels, Erklärvideos oder Dokumentationen direkt in der Meldung angezeigt werden, ohne dass große Dateien hochgeladen werden müssen.
+      external_video_description: "Zeigt im Meldeformular ein Feld für den Link zu einem Video von YouTube oder Vimeo. Das Video wird auf der Seite der Meldung eingebettet, ohne dass eine große Datei hochgeladen werden muss. Schalten Sie die Funktion ein, wenn Bürgerinnen und Bürger Videoaufnahmen eines Mangels zeigen sollen. Ist die Einstellung ausgeschaltet, fehlt das Feld im Formular."
       voice_assistant: Sprachassistent für Mängelmeldungen
       voice_assistant_description: >
         Aktiviert einen KI-unterstützten Sprachassistenten, der Nutzer beim Erstellen von Mangelmeldungen unterstützt. Nutzer können den Mangel per Spracheingabe beschreiben, und der Assistent erstellt daraus automatisch eine strukturierte Meldung mit Titel und Beschreibung. Besonders geeignet für mobile Nutzung und barrierefreien Zugang.
@@ -423,22 +349,17 @@ de:
       show_create_report_button_description: >
         Steuert, ob Nutzende neue Mängelmeldungen einreichen können. Ist die Option deaktiviert, werden alle Schaltflächen zum Einreichen ausgeblendet und das Meldeformular ist auch über einen direkten Link nicht mehr erreichbar; bereits eingegangene Meldungen bleiben weiterhin öffentlich sichtbar. Deaktivieren Sie diese Option, wenn vorübergehend keine neuen Meldungen entgegengenommen werden sollen, etwa während einer Betriebspause.
       show_homepage_cta: Melde-Schaltfläche auf der Startseite
-      show_homepage_cta_description: >
-        Zeigt im Kopfbereich der Startseite eine zusätzliche Schaltfläche unterhalb der Haupt-Schaltfläche an, die Nutzer direkt zum Formular für ein neues Anliegen führt. Die Beschriftung wird aus der Einstellung "Beschriftung der Melde-Schaltfläche" übernommen. Setzt voraus, dass das Anliegenmanagement aktiviert ist.
+      show_homepage_cta_description: "Zeigt im Kopfbereich der Startseite eine zusätzliche Schaltfläche unterhalb der Haupt-Schaltfläche an, die Besucherinnen und Besucher direkt zum Formular für eine neue Meldung führt. Die Beschriftung wird aus der Einstellung „Beschriftung der Melde-Schaltfläche“ übernommen. Die Schaltfläche erscheint nur, wenn der Mängelmelder aktiviert ist und die Einreichung neuer Meldungen eingeschaltet ist."
 
     process:
       proposals: Vorschlagsübersicht
-      proposals_description: >
-        Aktiviert eine zentrale Übersichtsseite für alle eingereichten Vorschläge aus den Beteiligungsprojekten. Bürger können dort Vorschläge durchsuchen, kommentieren, bewerten und unterstützen. Die Seite kann über die Navigation erreichbar gemacht werden.
+      proposals_description: "Aktiviert die zentrale Übersichtsseite für Vorschläge aus den Beteiligungsprojekten. Aufgelistet werden Vorschläge aus sichtbaren Projekten, die im Seitenleistenfilter angeboten werden. Bürgerinnen und Bürger können Vorschläge durchsuchen und öffnen, um sie zu kommentieren und zu unterstützen. Einzelne Vorschläge bleiben auch ohne die Übersicht über ihren Link erreichbar."
       polls: Abstimmungsübersicht
-      polls_description: >
-        Aktiviert eine zentrale Übersichtsseite für alle aktiven und abgeschlossenen Abstimmungen aus den Beteiligungsprojekten. Bürger können dort laufende Abstimmungen aufrufen, ihre Stimme abgeben und Ergebnisse abgeschlossener Abstimmungen einsehen. Die Seite kann über die Navigation erreichbar gemacht werden.
+      polls_description: "Aktiviert die zentrale Übersichtsseite für Abstimmungen. Aufgeführt werden laufende und abgeschlossene Abstimmungen, allerdings nur solche, deren Phase die Sichtbarkeit auf der Übersichtsseite eingeschaltet hat. Einzelne Abstimmungen bleiben auch ohne die Übersicht über ihre Projektseite erreichbar. Die Übersichtsseite wird über die Navigation verlinkt, sobald Sie einen entsprechenden Menüeintrag anlegen."
       budgets: Bürgerhaushalt
-      budgets_description: >
-        Aktiviert den Bürgerhaushalt, bei dem Bürger Investitionsvorschläge einreichen und über die Verteilung eines festgelegten Budgets abstimmen können. Der Prozess umfasst mehrere Phasen: Einreichung, Machbarkeitsprüfung durch die Verwaltung und finale Bürgerabstimmung.
+      budgets_description: "Schaltet den Bürgerhaushalt frei. Bürgerinnen und Bürger reichen Investitionsvorschläge ein, die Verwaltung prüft diese auf Machbarkeit, und anschließend wird über die Verteilung des Budgets abgestimmt. Ist die Einstellung ausgeschaltet, sind die Seiten des Bürgerhaushalts nicht erreichbar, und die zugehörigen Menüeinträge entfallen. Voreingestellt ist die Funktion eingeschaltet."
       legislation: Kollaborative Textbearbeitung
-      legislation_description: >
-        Ermöglicht kollaborative Textarbeit, bei der Bürger Entwürfe lesen, einzelne Absätze kommentieren und Änderungsvorschläge einbringen können. Geeignet für die gemeinsame Erarbeitung von Satzungen, Leitlinien oder Verordnungen im Rahmen von Beteiligungsverfahren.
+      legislation_description: "Schaltet die kollaborative Textarbeit frei, bei der Bürgerinnen und Bürger Entwürfe lesen, einzelne Absätze kommentieren und Änderungsvorschläge einbringen. Das eignet sich für Satzungen, Leitlinien oder Verordnungen im Rahmen von Beteiligungsverfahren. Ist die Einstellung ausgeschaltet, sind die zugehörigen Seiten nicht erreichbar, auch nicht im Verwaltungsbereich dieser Verfahren."
       projekts: Projektübersicht
       projekts_description: >
         Aktiviert die Projektübersichtsseite, auf der alle laufenden und abgeschlossenen Beteiligungsprojekte für Bürger zugänglich sind. Die Übersicht bietet Filtermöglichkeiten und zeigt den aktuellen Stand jedes Projekts. Einzelne Projekte bleiben auch bei deaktivierter Übersicht über direkte Links erreichbar.
@@ -449,8 +370,7 @@ de:
       offers_description: >
         Macht das Modul „Angebote“ öffentlich zugänglich: die Übersicht der Angebote und die Detailseiten. Ist die Einstellung deaktiviert, sind diese Seiten nicht erreichbar, und der Menüeintrag entfällt. Das Eingabeformular für berechtigte Anbieter und der Verwaltungsbereich bleiben unabhängig davon nutzbar, sodass Anbieter ihre Angebote schon vor dem Start erfassen können.
       deficiency_reports: Mängelmelder
-      deficiency_reports_description: >
-        Aktiviert den Mängelmelder, über den Bürger Schäden, Verschmutzungen oder andere Mängel im öffentlichen Raum melden können. Meldungen werden mit Standort, Kategorie und Beschreibung erfasst und können von Sachbearbeitern bearbeitet und beantwortet werden.
+      deficiency_reports_description: "Schaltet den Mängelmelder für die Öffentlichkeit frei. Bürgerinnen und Bürger melden Schäden, Verschmutzungen oder andere Mängel im öffentlichen Raum mit Standort, Kategorie und Beschreibung, die Verwaltung bearbeitet und beantwortet die Meldungen. Ist die Einstellung ausgeschaltet, sind die Seiten des Mängelmelders nicht erreichbar, und auf der Startseite entfällt der Verweis dorthin."
       ideas: Ideenplattform
       ideas_description: >
         Aktiviert die öffentliche Ideenplattform, auf der Bürgerinnen und Bürger Ideen einreichen und unterstützen. Im Frontend erscheinen die Übersicht mit Karte, die Detailseiten und das Formular „Neue Idee starten“. Aktivieren Sie diese Funktion, sobald Team, Kategorien und Zuständigkeiten im Ideenmanagement eingerichtet sind.
@@ -458,67 +378,67 @@ de:
     adm:
       offers:
         intro_text: "Einleitungstext"
-        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        intro_text_description: "Dieser Text erscheint als kurzer Einleitungsabsatz auf der Startseite des Bereichs „Angebote“ und gibt Ihrem Team eine Orientierung. Beschreiben Sie in wenigen Sätzen, wofür der Bereich bei Ihnen zuständig ist und was Ihr Team hier erledigt. Er wird ohne Formatierung als einfacher Text angezeigt. Bleibt das Feld leer, zeigt die Startseite einen vorgegebenen Standardtext."
         notice_message: "Hinweismeldung"
-        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_message_description: "Die Hinweismeldung erscheint als gelbe Infobox ganz oben auf der Startseite des Bereichs „Angebote“. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Sie wird nur gezeigt, wenn der Text ausgefüllt und die zugehörige Option eingeschaltet ist. Wer die Meldung schließt, sieht sie in diesem Browser erst wieder, wenn Sie den Text ändern."
         notice_active: "Hinweis aktiv"
-        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
+        notice_active_description: "Diese Option steuert, ob die Hinweismeldung als gelbe Infobox auf der Startseite des Bereichs „Angebote“ erscheint. Ist sie ausgeschaltet, bleibt der eingetragene Text gespeichert, wird aber nicht angezeigt, sodass Sie ihn später wieder einblenden können. Ohne eingetragenen Text erscheint auch bei eingeschalteter Option keine Infobox."
       ideas:
         intro_text: "Einleitungstext"
-        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        intro_text_description: "Dieser Text erscheint als kurzer Einleitungsabsatz auf der Startseite des Bereichs „Ideenmanagement“ und gibt Ihrem Team eine Orientierung. Beschreiben Sie in wenigen Sätzen, wofür der Bereich bei Ihnen zuständig ist und was Ihr Team hier erledigt. Er wird ohne Formatierung als einfacher Text angezeigt. Bleibt das Feld leer, zeigt die Startseite einen vorgegebenen Standardtext."
         notice_message: "Hinweismeldung"
-        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_message_description: "Die Hinweismeldung erscheint als gelbe Infobox ganz oben auf der Startseite des Bereichs „Ideenmanagement“. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Sie wird nur gezeigt, wenn der Text ausgefüllt und die zugehörige Option eingeschaltet ist. Wer die Meldung schließt, sieht sie in diesem Browser erst wieder, wenn Sie den Text ändern."
         notice_active: "Hinweis aktiv"
-        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
+        notice_active_description: "Diese Option steuert, ob die Hinweismeldung als gelbe Infobox auf der Startseite des Bereichs „Ideenmanagement“ erscheint. Ist sie ausgeschaltet, bleibt der eingetragene Text gespeichert, wird aber nicht angezeigt, sodass Sie ihn später wieder einblenden können. Ohne eingetragenen Text erscheint auch bei eingeschalteter Option keine Infobox."
       deficiency_reports:
         intro_text: "Einleitungstext"
-        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        intro_text_description: "Dieser Text erscheint als kurzer Einleitungsabsatz auf der Startseite des Bereichs „Mängelmelder“ und gibt Ihrem Team eine Orientierung. Beschreiben Sie in wenigen Sätzen, wofür der Bereich bei Ihnen zuständig ist und was Ihr Team hier erledigt. Er wird ohne Formatierung als einfacher Text angezeigt. Bleibt das Feld leer, zeigt die Startseite einen vorgegebenen Standardtext."
         notice_message: "Hinweismeldung"
-        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_message_description: "Die Hinweismeldung erscheint als gelbe Infobox ganz oben auf der Startseite des Bereichs „Mängelmelder“. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Sie wird nur gezeigt, wenn der Text ausgefüllt und die zugehörige Option eingeschaltet ist. Wer die Meldung schließt, sieht sie in diesem Browser erst wieder, wenn Sie den Text ändern."
         notice_active: "Hinweis aktiv"
-        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
+        notice_active_description: "Diese Option steuert, ob die Hinweismeldung als gelbe Infobox auf der Startseite des Bereichs „Mängelmelder“ erscheint. Ist sie ausgeschaltet, bleibt der eingetragene Text gespeichert, wird aber nicht angezeigt, sodass Sie ihn später wieder einblenden können. Ohne eingetragenen Text erscheint auch bei eingeschalteter Option keine Infobox."
       municipal_plans:
         intro_text: "Einleitungstext"
-        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        intro_text_description: "Dieser Text erscheint als kurzer Einleitungsabsatz auf der Startseite des Bereichs „Vorhabenliste“ und gibt Ihrem Team eine Orientierung. Beschreiben Sie in wenigen Sätzen, wofür der Bereich bei Ihnen zuständig ist und was Ihr Team hier erledigt. Er wird ohne Formatierung als einfacher Text angezeigt. Bleibt das Feld leer, zeigt die Startseite einen vorgegebenen Standardtext."
         notice_message: "Hinweismeldung"
-        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_message_description: "Die Hinweismeldung erscheint als gelbe Infobox ganz oben auf der Startseite des Bereichs „Vorhabenliste“. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Sie wird nur gezeigt, wenn der Text ausgefüllt und die zugehörige Option eingeschaltet ist. Wer die Meldung schließt, sieht sie in diesem Browser erst wieder, wenn Sie den Text ändern."
         notice_active: "Hinweis aktiv"
-        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
+        notice_active_description: "Diese Option steuert, ob die Hinweismeldung als gelbe Infobox auf der Startseite des Bereichs „Vorhabenliste“ erscheint. Ist sie ausgeschaltet, bleibt der eingetragene Text gespeichert, wird aber nicht angezeigt, sodass Sie ihn später wieder einblenden können. Ohne eingetragenen Text erscheint auch bei eingeschalteter Option keine Infobox."
       projekts:
         intro_text: "Einleitungstext"
-        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        intro_text_description: "Dieser Text erscheint als kurzer Einleitungsabsatz auf der Startseite des Bereichs „Projekte“ und gibt Ihrem Team eine Orientierung. Beschreiben Sie in wenigen Sätzen, wofür der Bereich bei Ihnen zuständig ist und was Ihr Team hier erledigt. Er wird ohne Formatierung als einfacher Text angezeigt. Bleibt das Feld leer, zeigt die Startseite einen vorgegebenen Standardtext."
         notice_message: "Hinweismeldung"
-        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_message_description: "Die Hinweismeldung erscheint als gelbe Infobox ganz oben auf der Startseite des Bereichs „Projekte“. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Sie wird nur gezeigt, wenn der Text ausgefüllt und die zugehörige Option eingeschaltet ist. Wer die Meldung schließt, sieht sie in diesem Browser erst wieder, wenn Sie den Text ändern."
         notice_active: "Hinweis aktiv"
-        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
+        notice_active_description: "Diese Option steuert, ob die Hinweismeldung als gelbe Infobox auf der Startseite des Bereichs „Projekte“ erscheint. Ist sie ausgeschaltet, bleibt der eingetragene Text gespeichert, wird aber nicht angezeigt, sodass Sie ihn später wieder einblenden können. Ohne eingetragenen Text erscheint auch bei eingeschalteter Option keine Infobox."
       moderation:
         intro_text: "Einleitungstext"
-        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        intro_text_description: "Dieser Text erscheint als kurzer Einleitungsabsatz auf der Startseite des Bereichs „Moderation“ und gibt Ihrem Team eine Orientierung. Beschreiben Sie in wenigen Sätzen, wofür der Bereich bei Ihnen zuständig ist und was Ihr Team hier erledigt. Er wird ohne Formatierung als einfacher Text angezeigt. Bleibt das Feld leer, zeigt die Startseite einen vorgegebenen Standardtext."
         notice_message: "Hinweismeldung"
-        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_message_description: "Die Hinweismeldung erscheint als gelbe Infobox ganz oben auf der Startseite des Bereichs „Moderation“. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Sie wird nur gezeigt, wenn der Text ausgefüllt und die zugehörige Option eingeschaltet ist. Wer die Meldung schließt, sieht sie in diesem Browser erst wieder, wenn Sie den Text ändern."
         notice_active: "Hinweis aktiv"
-        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
+        notice_active_description: "Diese Option steuert, ob die Hinweismeldung als gelbe Infobox auf der Startseite des Bereichs „Moderation“ erscheint. Ist sie ausgeschaltet, bleibt der eingetragene Text gespeichert, wird aber nicht angezeigt, sodass Sie ihn später wieder einblenden können. Ohne eingetragenen Text erscheint auch bei eingeschalteter Option keine Infobox."
       valuation:
         intro_text: "Einleitungstext"
-        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        intro_text_description: "Dieser Text erscheint als kurzer Einleitungsabsatz auf der Startseite des Bereichs „Budget-Begutachtung“ und gibt Ihrem Team eine Orientierung. Beschreiben Sie in wenigen Sätzen, wofür der Bereich bei Ihnen zuständig ist und was Ihr Team hier erledigt. Er wird ohne Formatierung als einfacher Text angezeigt. Bleibt das Feld leer, zeigt die Startseite einen vorgegebenen Standardtext."
         notice_message: "Hinweismeldung"
-        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_message_description: "Die Hinweismeldung erscheint als gelbe Infobox ganz oben auf der Startseite des Bereichs „Budget-Begutachtung“. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Sie wird nur gezeigt, wenn der Text ausgefüllt und die zugehörige Option eingeschaltet ist. Wer die Meldung schließt, sieht sie in diesem Browser erst wieder, wenn Sie den Text ändern."
         notice_active: "Hinweis aktiv"
-        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
+        notice_active_description: "Diese Option steuert, ob die Hinweismeldung als gelbe Infobox auf der Startseite des Bereichs „Budget-Begutachtung“ erscheint. Ist sie ausgeschaltet, bleibt der eingetragene Text gespeichert, wird aber nicht angezeigt, sodass Sie ihn später wieder einblenden können. Ohne eingetragenen Text erscheint auch bei eingeschalteter Option keine Infobox."
       landing_pages:
         intro_text: "Einleitungstext"
-        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        intro_text_description: "Dieser Text erscheint als kurzer Einleitungsabsatz auf der Startseite des Bereichs „Themenseiten“ und gibt Ihrem Team eine Orientierung. Beschreiben Sie in wenigen Sätzen, wofür der Bereich bei Ihnen zuständig ist und was Ihr Team hier erledigt. Er wird ohne Formatierung als einfacher Text angezeigt. Bleibt das Feld leer, zeigt die Startseite einen vorgegebenen Standardtext."
         notice_message: "Hinweismeldung"
-        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_message_description: "Die Hinweismeldung erscheint als gelbe Infobox ganz oben auf der Startseite des Bereichs „Themenseiten“. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Sie wird nur gezeigt, wenn der Text ausgefüllt und die zugehörige Option eingeschaltet ist. Wer die Meldung schließt, sieht sie in diesem Browser erst wieder, wenn Sie den Text ändern."
         notice_active: "Hinweis aktiv"
-        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
+        notice_active_description: "Diese Option steuert, ob die Hinweismeldung als gelbe Infobox auf der Startseite des Bereichs „Themenseiten“ erscheint. Ist sie ausgeschaltet, bleibt der eingetragene Text gespeichert, wird aber nicht angezeigt, sodass Sie ihn später wieder einblenden können. Ohne eingetragenen Text erscheint auch bei eingeschalteter Option keine Infobox."
       officing:
         intro_text: "Einleitungstext"
-        intro_text_description: "Dieser Text wird auf der Startseite dieses Verwaltungsbereichs als kurze Orientierung für Ihr Team angezeigt. Beschreiben Sie in wenigen Sätzen, wofür der Bereich zuständig ist (max. 350 Zeichen)."
+        intro_text_description: "Dieser Text erscheint als kurzer Einleitungsabsatz auf der Startseite des Bereichs „Abstimmungshelfer“ und gibt Ihrem Team eine Orientierung. Beschreiben Sie in wenigen Sätzen, wofür der Bereich bei Ihnen zuständig ist und was Ihr Team hier erledigt. Er wird ohne Formatierung als einfacher Text angezeigt. Bleibt das Feld leer, zeigt die Startseite einen vorgegebenen Standardtext."
         notice_message: "Hinweismeldung"
-        notice_message_description: "Die Hinweismeldung wird als gelbe Infobox ganz oben auf der Startseite des Bereichs angezeigt. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Die Meldung kann pro Sitzung ausgeblendet werden."
+        notice_message_description: "Die Hinweismeldung erscheint als gelbe Infobox ganz oben auf der Startseite des Bereichs „Abstimmungshelfer“. Nutzen Sie sie für aktuelle Informationen, Fristen oder Bearbeitungshinweise. Sie wird nur gezeigt, wenn der Text ausgefüllt und die zugehörige Option eingeschaltet ist. Wer die Meldung schließt, sieht sie in diesem Browser erst wieder, wenn Sie den Text ändern."
         notice_active: "Hinweis aktiv"
-        notice_active_description: "Steuert, ob die oben eingetragene Hinweismeldung auf der Startseite als gelbe Infobox angezeigt wird. Deaktivieren Sie diese Option, um die Meldung vorübergehend auszublenden, ohne den Text zu löschen."
+        notice_active_description: "Diese Option steuert, ob die Hinweismeldung als gelbe Infobox auf der Startseite des Bereichs „Abstimmungshelfer“ erscheint. Ist sie ausgeschaltet, bleibt der eingetragene Text gespeichert, wird aber nicht angezeigt, sodass Sie ihn später wieder einblenden können. Ohne eingetragenen Text erscheint auch bei eingeschalteter Option keine Infobox."
 
   site_customization/image:
     header_image: "Hintergrundbild für Desktop"

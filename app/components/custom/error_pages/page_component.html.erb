@@ -1,0 +1,20 @@
+<main class="error-page">
+  <div class="error-page--drawing"><%= drawing %></div>
+
+  <h1 class="error-page--title"><%= title %></h1>
+  <p class="error-page--text"><%= text %></p>
+
+  <% if note.present? %>
+    <p class="error-page--note"><%= note %></p>
+  <% end %>
+
+  <div class="error-page--actions">
+    <% actions.each_with_index do |(label, path), index| %>
+      <%= link_to label, path, class: class_names("button", hollow: index.positive?) %>
+    <% end %>
+  </div>
+
+  <% if status %>
+    <p class="error-page--code"><%= t("custom.error_pages.code", status: status) %></p>
+  <% end %>
+</main>

@@ -49,11 +49,13 @@ body.home-page.custom-new-design .homepage-image-header {
     padding-bottom: 0;
   }
 
-  @media(min-width: 751px) {
+  // 750.02px instead of 751px: viewports can be fractional (zoom, display
+  // scaling), a width like 750.4px must not fall between the two rules.
+  @media(min-width: 750.02px) {
     height: 424px;
   }
 
-  @media(min-width: 751px) and (max-width: 1245px) {
+  @media(min-width: 750.02px) and (max-width: 1245px) {
     height: 320px;
   }
 }

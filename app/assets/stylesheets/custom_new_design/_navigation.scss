@@ -46,7 +46,10 @@ body.custom-new-design {
     height: var(--dt-menu-height) !important;
   }
 
+  // Full width from the start of the bar on, not only from 1200px (_layout.scss): otherwise the bar
+  // shrinks to its content and the language switch and the account buttons follow the menu
   body.custom-new-design .top-bar {
+    width: 100% !important;
     justify-content: flex-start !important;
     align-items: center !important;
     height: 52px !important;

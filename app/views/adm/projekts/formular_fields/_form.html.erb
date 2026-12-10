@@ -21,8 +21,8 @@
 
     <div data-formular-fields--kind-target="dropdownFields"
          style="<%= "display: none;" unless @formular_field.kind.in?(FormularField::CHOICE_KINDS) %>">
-      <%= render Kern::FormFieldComponent.new(label: t(".drop_down_options_label"), hint: t(".drop_down_options_hint")) do %>
-        <%= f.text_field :drop_down_options, label: false %>
+      <%= render Kern::FormFieldComponent.new(label: t(".drop_down_options_label"), hint: t(".drop_down_options_hint"), stacked: true) do %>
+        <%= f.text_area :choices_text, label: false, rows: 6, placeholder: t(".drop_down_options_placeholder") %>
       <% end %>
     </div>
 

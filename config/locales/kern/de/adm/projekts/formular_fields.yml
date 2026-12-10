@@ -31,11 +31,12 @@ de:
             Bestimmt die Art des Eingabefelds im Frontend — z.B. Textfeld, Auswahlmenü, Checkbox oder Datei-Upload. Der Feldtyp legt fest, wie Nutzer ihre Eingabe machen und welche Daten erfasst werden. Der Typ „Beschreibung" erzeugt kein Eingabefeld, sondern dient als visueller Trenner, um das Formular in thematische Abschnitte zu gliedern. Achtung: Der Feldtyp kann nach dem Erstellen nicht mehr geändert werden.
           drop_down_options_label: Auswahloptionen
           drop_down_options_hint: >
-            Geben Sie die Auswahlmöglichkeiten als kommagetrennte Liste ein – z. B. „Option A, Option B,
-            Option C". Jeder Eintrag wird im Frontend als auswählbare Option im Dropdown-Menü angezeigt,
-            bei der Mehrfachauswahl als eigene Checkbox, von denen Nutzer mehrere anhaken können.
-            Achten Sie auf eindeutige, kurze Bezeichnungen. Die Reihenfolge der Eingabe entspricht der
-            Anzeigereihenfolge im Frontend.
+            Geben Sie jede Auswahlmöglichkeit in eine eigene Zeile ein. Eine Option darf Kommas
+            enthalten – z. B. „Aufbau, Abbau und Transport". Jede Zeile wird im Frontend als auswählbare
+            Option im Dropdown-Menü angezeigt, bei der Mehrfachauswahl als eigene Checkbox, von denen
+            Nutzer mehrere anhaken können. Achten Sie auf eindeutige, kurze Bezeichnungen. Die Reihenfolge
+            der Zeilen entspricht der Anzeigereihenfolge im Frontend.
+          drop_down_options_placeholder: "Option A\nOption B\nOption C"
           email_for_confirmation_label: Bestätigungsmail senden
           email_for_confirmation_hint: >
             Aktiviert den Versand einer automatischen Bestätigungsmail an die im Formular eingegebene

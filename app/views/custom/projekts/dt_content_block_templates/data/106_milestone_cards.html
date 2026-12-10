@@ -1,65 +1,43 @@
-<!-- BlockID: E03 Timeline - Mini-Karten als Meilensteine mit Datum und Status-Etikett -->
+<!-- BlockID: E03 Meilensteine - weiße Karte mit Seitenfläche in der Kundenfarbe, rechts Meilensteine mit Datumskachel und Status-Etikett -->
 <!-- Geeignet für: Meilenstein-Übersicht, Projektfortschritt mit Datumsanzeige -->
-<!-- Editor: jeder Meilenstein ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten (geplanten) Meilenstein; Datum, Texte und Etikett danach anpassen. Status über Datumskachel und Etikett: erreicht grün, demnächst Markenfarbe, geplant gestrichelt. -->
-<!-- Umbruch: Karten stehen immer untereinander und nutzen die volle Breite; Datumskachel bleibt links, Titel und Etikett brechen daneben um. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Blocktitel = Theme-H3, Meilensteintitel = Theme-H4, Datum, Etikett und Text 1rem -->
+<!-- Editor: jeder Meilenstein ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten (geplanten) Meilenstein; Datum, Texte und Etikett danach anpassen. Status über Datumskachel, Fläche und Etikett: erreicht grüne Kachel auf getöntem Feld, demnächst Zeile in der Kundenfarbe mit weißem Etikett, geplant weiße Zeile mit getönter Kachel. Der hervorgehobene Meilenstein ist nie der letzte. Die Etiketten der Seitenfläche sind ebenfalls eine Liste. -->
+<!-- Umbruch: am Handy steht die Seitenfläche über den Meilensteinen; die Datumskachel bleibt links, Titel und Etikett brechen daneben um. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Blocktitel = Theme-H3 in Weiß, Meilensteintitel = Theme-H4, Datum, Etikett und Text 1rem -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
-
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-flag-checkered" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Meilensteine des Projekts</h3>
-  </div>
-
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">Was bereits erreicht ist und was als Nächstes ansteht.</p>
-
-  <ol style="display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none;">
-
-    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-      <span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 10px; background: #1e7b34; color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700; text-align: center; padding: 6px 4px;"><span style="display: block; font-size: 1rem; line-height: 1.6;">Jan</span><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 400;">2026</span></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 4px;">
-          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Stadtratsbeschluss</h4>
-          <span style="display: inline-block; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Erreicht</span>
-        </div>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Freigabe des Beteiligungsbudgets und Beauftragung des Verfahrens durch den Stadtrat.</p>
-      </div>
-    </li>
-
-    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-      <span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 10px; background: #1e7b34; color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700; text-align: center; padding: 6px 4px;"><span style="display: block; font-size: 1rem; line-height: 1.6;">Mär</span><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 400;">2026</span></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 4px;">
-          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Plattform-Start</h4>
-          <span style="display: inline-block; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Erreicht</span>
-        </div>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Online-Plattform für alle Bürgerinnen und Bürger geöffnet. Erste Einreichungen eingegangen.</p>
-      </div>
-    </li>
-
-    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-      <span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700; text-align: center; padding: 6px 4px;"><span style="display: block; font-size: 1rem; line-height: 1.6;">Aug</span><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 400;">2026</span></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 4px;">
-          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Abstimmungsphase startet</h4>
-          <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); border: 1px solid var(--brand-color, #1779ba); border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #ffffff;">Demnächst</span>
-        </div>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Alle Bürgerinnen und Bürger können über die eingereichten Vorschläge abstimmen und Prioritäten setzen.</p>
-      </div>
-    </li>
-
-    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px dashed #c5cfdb; border-radius: 10px; padding: 16px;">
-      <span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 10px; background: #ffffff; border: 2px dashed #8a94a0; font-size: 1rem; line-height: 1.6; font-weight: 700; text-align: center; padding: 6px 4px;"><span style="display: block; font-size: 1rem; line-height: 1.6;">Okt</span><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 400;">2026</span></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 4px;">
-          <h4 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Ergebnisbericht</h4>
-          <span style="display: inline-block; background: #ffffff; border: 1px dashed #c5cfdb; border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Geplant</span>
-        </div>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Öffentlicher Bericht mit allen Ergebnissen und Empfehlungen für den Stadtrat.</p>
-      </div>
-    </li>
-
-  </ol>
-  </div>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden; display: flex; flex-wrap: wrap;">
+<div style="flex: 1 1 16rem; min-width: 0; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-direction: column; align-items: flex-start;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-flag-checkered" style="font-size: 24px;"></i></span>
+<h3 style="margin: 18px 0 8px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Meilensteine des Projekts</h3>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 22px;">Was bereits erreicht ist und was als Nächstes ansteht.</p>
+<ul style="list-style: none; margin: auto 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px;"></i> 2 von 4 erreicht</li>
+<li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 12px;"></i> Nächster: August 2026</li>
+</ul>
+</div>
+<div style="flex: 2.2 1 20rem; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+<li style="margin: 0; display: flex; align-items: flex-start; gap: 14px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border: 1px solid transparent; border-radius: 12px; padding: 14px;"><span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 10px; background: #1e7b34; color: #ffffff; text-align: center; padding: 6px 4px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Jan</span><span style="display: block; font-size: 1rem; line-height: 1.6;">2026</span></span>
+<div style="flex: 1 1 auto; min-width: 0;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 4px;"><h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Stadtratsbeschluss</h4>
+<span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #eef7f0; border: 1px solid #b9dcc2; color: #1b1f24;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; color: #1e7b34;"></i> Erreicht</span></div>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Freigabe des Beteiligungsbudgets und Beauftragung des Verfahrens durch den Stadtrat.</p>
+</div>
+</li>
+<li style="margin: 0; display: flex; align-items: flex-start; gap: 14px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border: 1px solid transparent; border-radius: 12px; padding: 14px;"><span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 10px; background: #1e7b34; color: #ffffff; text-align: center; padding: 6px 4px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Mär</span><span style="display: block; font-size: 1rem; line-height: 1.6;">2026</span></span>
+<div style="flex: 1 1 auto; min-width: 0;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 4px;"><h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Plattform-Start</h4>
+<span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #eef7f0; border: 1px solid #b9dcc2; color: #1b1f24;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; color: #1e7b34;"></i> Erreicht</span></div>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Online-Plattform für alle Bürgerinnen und Bürger geöffnet. Erste Einreichungen eingegangen.</p>
+</div>
+</li>
+<li style="margin: 0; display: flex; align-items: flex-start; gap: 14px; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); border: 1px solid transparent; border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32);"><span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 10px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff; text-align: center; padding: 6px 4px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Aug</span><span style="display: block; font-size: 1rem; line-height: 1.6;">2026</span></span>
+<div style="flex: 1 1 auto; min-width: 0;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 4px;"><h4 style="margin: 0; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Abstimmungsphase startet</h4>
+<span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 12px;"></i> Demnächst</span></div>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Alle Bürgerinnen und Bürger können über die eingereichten Vorschläge abstimmen und Prioritäten setzen.</p>
+</div>
+</li>
+<li style="margin: 0; display: flex; align-items: flex-start; gap: 14px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 12px; padding: 14px;"><span style="flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 64px; border-radius: 10px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); text-align: center; padding: 6px 4px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Okt</span><span style="display: block; font-size: 1rem; line-height: 1.6;">2026</span></span>
+<div style="flex: 1 1 auto; min-width: 0;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 4px;"><h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Ergebnisbericht</h4>
+<span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;">Geplant</span></div>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Öffentlicher Bericht mit allen Ergebnissen und Empfehlungen für den Stadtrat.</p>
+</div>
+</li>
+</ol>
+</div>
 </div>

@@ -126,8 +126,8 @@ module Schemas
         translations: Schemas::Miscellaneous.translations_schema(%w[name description]),
         options: {
           type: :object,
-          description: 'Input options of the field: drop_down_options (comma-separated choices of a dropdown or checkbox field) and validates (length or format rules). Admin clients also receive the confirmation email settings (email_for_confirmation, email_for_confirmation_subject, email_for_confirmation_text).',
-          example: { drop_down_options: 'Nord, Süd, Mitte' }
+          description: 'Input options of the field: choices (list of the choices of a dropdown or checkbox field, in display order), drop_down_options (the same choices as comma-separated text, kept for older clients; a choice may contain commas itself, so read choices) and validates (length or format rules). Admin clients also receive the confirmation email settings (email_for_confirmation, email_for_confirmation_subject, email_for_confirmation_text).',
+          example: { choices: %w[Nord Süd Mitte], drop_down_options: 'Nord, Süd, Mitte' }
         },
         created_at: { type: :string, format: :date_time, description: 'Timestamp when the field was created', example: '2024-01-10T10:00:00Z' },
         updated_at: { type: :string, format: :date_time, description: 'Timestamp when the field was last modified', example: '2024-01-15T14:30:00Z' }

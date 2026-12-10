@@ -23,28 +23,43 @@ describe "Adm formular with a multiple choice", type: :request do
 
     expect(page).to have_select("formular_field[kind]",
                                 with_options: [I18n.t("adm.projekts.phases.formular.kinds.checkbox")])
-    expect(page).to have_field("formular_field[drop_down_options]", visible: :all)
+    expect(page).to have_css("textarea[name='formular_field[choices_text]']", visible: :all)
+    expect(page).to have_no_field("formular_field[drop_down_options]", visible: :all)
   end
 
-  it "creates a multiple choice with its choices" do
+  it "creates a multiple choice with one choice per line, commas included" do
     post adm_projekts_phase_formular_fields_path(projekt_phase),
          params: { formular_field: { name: "Angebot", kind: "checkbox",
-                                     drop_down_options: "Obst, Gemüse, Käse" }}
+                                     choices_text: "Obst, Gemüse und Salat\r\nKäse\r\n" }}
 
     field = formular.formular_fields.last
     expect(field.kind).to eq "checkbox"
-    expect(field.choices).to eq %w[Obst Gemüse Käse]
+    expect(field.choices).to eq ["Obst, Gemüse und Salat", "Käse"]
   end
 
-  it "shows the input for the choices when a multiple choice is edited" do
+  it "shows the choices one per line when a multiple choice is edited" do
     field = formular.formular_fields.create!(name: "Angebot", kind: "checkbox",
-                                             drop_down_options: "Obst, Käse")
+                                             choices_text: "Obst, Gemüse und Salat\nKäse")
 
     get edit_adm_projekts_phase_formular_field_path(projekt_phase, field)
 
     choices = "[data-formular-fields--kind-target='dropdownFields']"
     expect(page).to have_css("#{choices}:not([style*='display: none'])")
-    expect(page).to have_field("formular_field[drop_down_options]", with: "Obst, Käse")
+    expect(page.find("textarea[name='formular_field[choices_text]']").value.strip)
+      .to eq "Obst, Gemüse und Salat\nKäse"
+  end
+
+  it "shows an older comma-separated list one per line and keeps its choices on saving" do
+    field = formular.formular_fields.create!(name: "Angebot", kind: "dropdown",
+                                             drop_down_options: "Obst, Käse")
+
+    get edit_adm_projekts_phase_formular_field_path(projekt_phase, field)
+    expect(page.find("textarea[name='formular_field[choices_text]']").value.strip).to eq "Obst\nKäse"
+
+    patch adm_projekts_phase_formular_field_path(projekt_phase, field),
+          params: { formular_field: { name: "Angebot", choices_text: "Obst\r\nKäse" }}
+
+    expect(field.reload.choices).to eq %w[Obst Käse]
   end
 
   it "lists the ticked choices comma-separated among the submissions" do

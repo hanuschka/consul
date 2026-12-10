@@ -3,6 +3,8 @@ de:
     attribute_editor:
       default_description: Ohne Beschreibung
       projekt_phase:
+        scene_backdrop_image_label: Eigenes Foto für den Hintergrund
+        scene_backdrop_image_description: "Ein Foto des Standorts, mindestens 800 Pixel breit. Es wird vor dem Hochladen in Ihrem Browser verkleinert und stark weichgezeichnet; das scharfe Original verlässt Ihren Rechner nicht, Gesichter und Kennzeichen sind danach nicht mehr erkennbar. Ohne eigenes Foto gilt das oben gewählte Motiv."
         lock_on_label: Sperrdatum
         lock_on_description: "Ab diesem Datum können keine Offline-Stimmen mehr über Abstimmungshelfer erfasst werden. Bereits abgegebene Stimmen bleiben erhalten. Das Sperrdatum begrenzt die Offline-Stimmabgabe zeitlich, z. B. nach einer Veranstaltung oder am Ende einer Beteiligungsphase. Lassen Sie das Feld leer, wenn keine zeitliche Begrenzung gewünscht ist."
         phase_tab_name_label: Tab-Bezeichnung

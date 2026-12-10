@@ -1,6 +1,6 @@
 # Builds the sample content of the demo instance from db/demo_instance/content.yml:
 # one projekt per phase type, the projekt with every phase type, Mängelmelder, Angebote,
-# Vorhabenliste, the Mitmachboxen page and the top navigation.
+# Vorhabenliste, Ideenplattform, the Mitmachboxen page and the top navigation.
 #
 # Idempotent: records are found by name or title and updated, never created twice. Every
 # run moves the dates along (phases running, events upcoming), so the nightly reset calls it
@@ -13,9 +13,12 @@ class DemoInstance::Seeder
   EXTEND_IF_ENDING_WITHIN = 30
   CITIZEN_EMAIL = "demo-buerger-%<index>d@example.com".freeze
   STAFF_EMAIL = "demo-verwaltung@example.com".freeze
+  AI_SYSTEM = "OpenAI".freeze
+  AI_MODEL = "gpt-image-2".freeze
 
   MODULE_SETTINGS = %w[
     process.deficiency_reports
+    process.ideas
     process.offers
     process.municipal_plans
     extended_feature.general.enable_projekt_events_page
@@ -40,13 +43,20 @@ class DemoInstance::Seeder
 
     I18n.with_locale(:de) do
       enable_modules
-      single_projekts = content["projekts"].map { |data| seed_single_projekt(data) }
+      centre_map
+      seeded = content["projekts"].map { |data| seed_single_projekt(data) }
+      single_projekts = seeded.map(&:first)
       all_phases = seed_all_phases_projekt
+      centre_projekt_maps(single_projekts + [all_phases])
       hide_older_projekts
       seed_deficiency_reports
       seed_offers
       seed_municipal_plans
-      page = seed_mitmachboxen_page([single_projekts.last, all_phases])
+      seed_ideas
+      draw_card_images
+      links = projekt_links(single_projekts, all_phases)
+      seed_page_blocks(seeded, all_phases, links)
+      page = seed_mitmachboxen_page([single_projekts.last, all_phases], links)
       seed_navigation(all_phases, single_projekts, page)
 
       { projekts: single_projekts + [all_phases], page: page }
@@ -79,6 +89,25 @@ class DemoInstance::Seeder
     def enable_modules
       MODULE_SETTINGS.each { |key| Setting[key] = "active" unless Setting[key].present? }
       Current.settings = nil
+    end
+
+    # Every map of the demo shows the same city, close enough that each pin stands on its own.
+    # The overview maps (Mängelmelder and the like) read the default map location instead.
+    def centre_map
+      content["map"].each { |key, value| Setting["map.#{key}"] = value.to_s }
+      Current.settings = nil
+      MapLocation.default.update_columns(content["map"].symbolize_keys)
+    end
+
+    # Projekts and phases keep a map of their own, copied from the settings when they were
+    # created. Written without callbacks, because saving a map location looks up its address.
+    def centre_projekt_maps(projekts)
+      lat, lng = map_centre
+      projekts.each do |projekt|
+        [projekt.map_location, *projekt.projekt_phases.map(&:map_location)].compact.each do |location|
+          location.update_columns(latitude: lat, longitude: lng, zoom: content.dig("map", "zoom"))
+        end
+      end
     end
 
     # ---- users ----------------------------------------------------------------------
@@ -115,7 +144,22 @@ class DemoInstance::Seeder
                     start_date: date(PHASE_START), end_date: date(PHASE_END))
       seed_phase_content(phase, data)
       log.call("Projekt #{projekt.id} #{projekt.name}: #{data["type"]} #{phase.id}")
-      projekt
+      [projekt, phase]
+    end
+
+    # Pages of the demo projekts by key, for blocks that link from one page to another.
+    def projekt_links(single_projekts, all_phases)
+      links = content["projekts"].pluck("key").zip(single_projekts.map(&:url)).to_h
+      links.merge(content.dig("all_phases_projekt", "key") => all_phases.url)
+    end
+
+    # Written after every projekt exists, so a block can link to any of them.
+    def seed_page_blocks(seeded, all_phases, links)
+      content["projekts"].zip(seeded).each do |data, (projekt, phase)|
+        DemoInstance::PageBlocks.call(projekt: projekt, key: data["key"], phase: phase,
+                                      fallback_body: data["body"], user: staff, links: links)
+      end
+      seed_all_phases_blocks(all_phases, links)
     end
 
     def seed_all_phases_projekt
@@ -126,7 +170,10 @@ class DemoInstance::Seeder
       projekt.update!(activated: true, show_in_overview_page: true)
       attach_image(projekt, data["image"])
       add_missing_phases(projekt)
+      order_phases(projekt)
       keep_running(projekt)
+      seed_mitmachbox_content(projekt.projekt_phases.find_by(type: "ProjektPhase::MitmachboxPhase"), data)
+      @all_phases_existed = existed
       log.call("All-phases projekt #{projekt.id} #{projekt.name} (#{existed ? "adopted" : "created"}): " \
                "#{projekt.projekt_phases.count} phases")
       projekt
@@ -146,6 +193,15 @@ class DemoInstance::Seeder
                               start_date: date(PHASE_START), end_date: date(PHASE_END)).reload
         seed_phase_content(phase, data)
       end
+    end
+
+    # The phase tabs follow the module order of content.yml; phases of other types come last.
+    def order_phases(projekt)
+      types = content["projekts"].map { |data| phase_class(data["type"]).name }
+      phases = projekt.projekt_phases.sort_by do |phase|
+        [types.index(phase.type) || types.size, phase.given_order.to_i]
+      end
+      phases.each_with_index { |phase, index| phase.update_column(:given_order, index + 1) }
     end
 
     # The all-phases projekt keeps its own dates; only what is about to end is extended,
@@ -188,26 +244,43 @@ class DemoInstance::Seeder
       projekt.update!(activated: true, show_in_overview_page: true,
                       total_duration_start: date(PHASE_START - 9), total_duration_end: date(PHASE_END + 30))
       projekt.page.update!(subtitle: data["subtitle"], status: "published")
-      seed_projekt_body(projekt, data["body"])
       attach_image(projekt, data["image"])
       projekt
     end
 
-    def seed_projekt_body(projekt, body)
-      block = projekt.content_blocks.find_or_initialize_by(key: "demo_instance_#{projekt.id}_intro")
-      block.assign_attributes(name: "custom", locale: "de", position: 0)
-      block.body = body
-      block.save!
+    # The adopted projekt keeps its own page blocks; only empty sidebar and phase
+    # introductions are filled, each phase with the text written for its type.
+    def seed_all_phases_blocks(projekt, links)
+      data = content["all_phases_projekt"]
+      blocks = DemoInstance::PageBlocks.new(projekt: projekt, key: data["key"], user: staff, links: links,
+                                            fallback_body: @all_phases_existed ? nil : data["body"])
+      blocks.call
+
+      content["projekts"].each do |phase_data|
+        phase = projekt.projekt_phases.find_by(type: phase_class(phase_data["type"]).name)
+        next unless phase
+
+        file = DemoInstance::CONTENT_DIR.join("blocks", data["key"], "phases", "#{phase_data["key"]}.html")
+        blocks.write_guarded("projekt_footer_tab_explainer_#{phase.id}", file)
+      end
     end
 
+    # Generated pictures are attached marked as AI output (label on the banner, marker in the
+    # file). A generated picture attached unmarked by an earlier run is attached again, marked.
     def attach_image(projekt, filename)
-      return if filename.blank? || projekt.page.image.present?
+      return if filename.blank?
+
+      generated = content.fetch("ai_generated_images", []).include?(filename)
+      image = projekt.page.image
+      return if image.present? && (!generated || image.ai_generated?)
 
       path = DemoInstance::CONTENT_DIR.join("images", filename)
       return unless path.exist?
 
-      result = Projekts::AttachPageImageService.call(projekt: projekt, user: staff, data: path.binread,
-                                                     filename: filename, content_type: "image/jpeg")
+      result = Projekts::AttachPageImageService.call(
+        projekt: projekt, user: staff, data: path.binread, filename: filename, content_type: "image/jpeg",
+        ai_generated: generated, ai_system: AI_SYSTEM, ai_system_version: AI_MODEL
+      )
       log.call("Image #{filename} not attached: #{result.error}") unless result.success?
     end
 
@@ -238,6 +311,8 @@ class DemoInstance::Seeder
     end
 
     def seed_proposal_content(phase, data)
+      labels = seed_labels(phase, data["labels"])
+
       data["proposals"].each_with_index do |item, index|
         proposal = find_translated(phase.resources, :title, item["title"]) ||
                    phase.resources.new(title: item["title"])
@@ -247,6 +322,7 @@ class DemoInstance::Seeder
                                    draft: false, published_at: proposal.published_at || Time.current,
                                    admin_accepted: true)
         proposal.save!(validate: false)
+        dress_resource(proposal, item, labels)
 
         citizens.first(item["votes"]).each do |voter|
           proposal.vote_by(voter: voter, vote: "yes") unless proposal.votes_for.exists?(voter: voter)
@@ -271,6 +347,7 @@ class DemoInstance::Seeder
                               projekt_point_of_interest_category: categories[item["category"]])
         pin.save!
         place_pin(pin, item["offset"])
+        attach_resource_image(pin, item["image"])
       end
     end
 
@@ -287,6 +364,7 @@ class DemoInstance::Seeder
     end
 
     def seed_voting_content(phase, data)
+      phase.update!(description: "<p>#{data["phase_description"]}</p>") if data["phase_description"]
       poll = phase.polls.order(:id).first
       poll.update!(starts_at: date(PHASE_START).beginning_of_day, ends_at: date(PHASE_END).end_of_day,
                    published: true, live: true, results_enabled: true, stats_enabled: true)
@@ -321,6 +399,7 @@ class DemoInstance::Seeder
     end
 
     def seed_budget_content(phase, data)
+      labels = seed_labels(phase, data["labels"])
       budget = phase.budget
       keep_budget_running(budget)
       heading = budget.heading
@@ -334,6 +413,7 @@ class DemoInstance::Seeder
                                      description: item["description"], price: item["price"],
                                      resource_terms: "1", feasibility: "undecided")
         investment.save!(validate: false)
+        dress_resource(investment, item, labels)
       end
     end
 
@@ -383,9 +463,21 @@ class DemoInstance::Seeder
                 phase.projekt_events.new(title: item["title"])
         starts = date(item["days"]).in_time_zone.change(hour: item["hour"])
         event.assign_attributes(description: item["description"], location: item["location"],
-                                datetime: starts, end_datetime: starts + 2.hours)
+                                datetime: starts, end_datetime: starts + 2.hours,
+                                registration_enabled: item["registration"] || item["max_attendees"].present?,
+                                max_attendees: item["max_attendees"], admin_emails: nil,
+                                **accessibility(item))
         event.save!
+        attach_resource_image(event, item["image"])
       end
+    end
+
+    # Registration without a limit, with a limit and none at all, and the accessibility offers
+    # an event names: each flag the content does not list is switched off.
+    def accessibility(item)
+      offered = item.fetch("accessibility", [])
+      flags = Projekts::ProjektEvents::AccessibilityComponent::FLAGS.keys
+      flags.index_with { |flag| offered.include?(flag.to_s) }
     end
 
     def seed_milestone_content(phase, data)
@@ -421,18 +513,43 @@ class DemoInstance::Seeder
     # A feed needs an account at rss.app; without one the phase shows its empty card.
     def seed_newsfeed_content(_phase, _data); end
 
-    # The survey lives on the Mitmachbox platform: copied once from the survey of the
-    # older Mitmachbox projekt, questions included.
+    # The survey lives on the Mitmachbox platform: copied once from the survey of the older
+    # Mitmachbox projekt, or, when that one is gone, created with the questions of content.yml.
     def seed_mitmachbox_content(phase, data)
-      return if phase.mitmachbox_survey_id.present? || !Mitmachbox.configured?
+      return if phase.blank? || phase.mitmachbox_survey_id.present? || !Mitmachbox.configured?
 
+      copy_mitmachbox_survey(phase, data) || create_mitmachbox_survey(phase, data["survey_questions"])
+    rescue Mitmachbox::Error => e
+      log.call("Mitmachbox survey not set up for phase #{phase.id}: #{e.message}")
+    end
+
+    def copy_mitmachbox_survey(phase, data)
       source = Projekt.find_by(name: data["survey_source_projekt"])&.projekt_phases
                       &.find_by(type: "ProjektPhase::MitmachboxPhase")
-      return if source&.mitmachbox_survey_id.blank?
+      return false if source&.mitmachbox_survey_id.blank?
 
       Mitmachbox::CopyRemoteSurveyService.call(source_phase: source, copy_phase: phase, acting_user: staff)
     rescue Mitmachbox::Error => e
       log.call("Mitmachbox survey not copied for phase #{phase.id}: #{e.message}")
+      false
+    end
+
+    def create_mitmachbox_survey(phase, questions)
+      return if questions.blank?
+
+      survey_id = Mitmachbox::CreateRemoteSurveyService.call(projekt_phase: phase, acting_user: staff)["id"]
+      client = Mitmachbox::Client.new(acting_user: staff)
+      version_id = client.surveys.find(survey_id)["draft_version"]["id"]
+
+      questions.each do |item|
+        question = client.questions.create(survey_id, version_id, prompt: item["title"],
+                                           question_type: "single_choice", required: true)
+        item["options"].each do |label|
+          client.options.create(survey_id, version_id, question["id"], label: label)
+        end
+      end
+      client.versions.publish(survey_id, version_id)
+      log.call("Mitmachbox survey #{survey_id} created for phase #{phase.id}")
     end
 
     # ---- modules --------------------------------------------------------------------
@@ -460,6 +577,8 @@ class DemoInstance::Seeder
         report.status = status
         report.map_location ||= MapLocation.new(map_location_attributes(item["offset"]))
         report.save!
+        place_pin(report, item["offset"])
+        attach_resource_image(report, item["image"])
       end
     end
 
@@ -487,6 +606,7 @@ class DemoInstance::Seeder
         end
         offer.map_location ||= MapLocation.new(map_location_attributes(item["offset"]))
         offer.save!
+        place_pin(offer, item["offset"])
       end
     end
 
@@ -514,24 +634,58 @@ class DemoInstance::Seeder
           plan.map_location ||= MapLocation.new(map_location_attributes(item["offset"]))
         end
         plan.save!
+        place_pin(plan, item["offset"]) unless plan.city_wide?
       end
+    end
+
+    # The acceptance date moves with the day, so the running ideas keep running and the
+    # archived one stays archived. Written without callbacks: it is audited on every change.
+    def seed_ideas
+      data = content["ideas"]
+      categories = data["categories"].each_with_index.map do |item, index|
+        category = find_translated(Idea::Category.unscoped, :name, item["name"]) ||
+                   Idea::Category.new(name: item["name"])
+        category.update!(color: item["color"], icon: item["icon"],
+                         given_order: category.given_order || (100 + index))
+        category
+      end
+
+      data["items"].each_with_index do |item, index|
+        idea = find_translated(Idea.all, :title, item["title"]) ||
+               Idea.new(title: item["title"], resource_terms: "1")
+        idea.assign_attributes(description: "<p>#{item["description"]}</p>", author: citizen(index),
+                               category: categories[item["category"]], official_answer: item["answer"],
+                               timeframe: item["timeframe"], votes_needed_for_success: item["needed"])
+        idea.admin_accepted_at ||= date(item["accepted"])
+        idea.save!
+        idea.update_columns(admin_accepted_at: date(item["accepted"]).beginning_of_day)
+        place_pin(idea, item["offset"])
+        attach_resource_image(idea, item["image"])
+        support(idea, item["votes"])
+      end
+    end
+
+    def support(idea, count)
+      citizens.first(count).each { |voter| idea.vote_by(voter: voter, vote: "yes") }
     end
 
     # ---- Mitmachboxen page and navigation ---------------------------------------------
 
     # A projekt page without phases: unlike a landing page it keeps the top navigation.
     # Hidden from the projekt overview, reached through its own navigation entry.
-    def seed_mitmachboxen_page(projekts)
+    def seed_mitmachboxen_page(projekts, links)
       data = content["mitmachboxen_page"]
       body = DemoInstance::MitmachboxenPage.html(projekts.compact)
-      page = find_or_create_projekt(data.merge("body" => body))
+      page = find_or_create_projekt(data)
       page.update!(show_in_overview_page: false)
+      DemoInstance::PageBlocks.call(projekt: page, key: data["key"], fallback_body: body, user: staff,
+                                    links: links)
       page
     end
 
     # The global top navigation belongs to the demo build: entries it does not know are removed.
     def seed_navigation(all_phases, single_projekts, page)
-      presets = %w[projekts deficiency_reports events offers municipal_plans]
+      presets = %w[projekts deficiency_reports events offers municipal_plans ideas]
       top_level = presets.map { |preset| { kind: "presets", preset: preset } } +
                   [{ kind: "projekts", projekt_id: page.id }]
       titles = content.fetch("navigation_titles", {})
@@ -539,13 +693,20 @@ class DemoInstance::Seeder
         navbar_item(attributes, index + 1, titles[attributes[:preset] || "mitmachboxen"])
       end
 
-      children = [[all_phases, content.dig("all_phases_projekt", "nav_title")]] +
-                 single_projekts.zip(content["projekts"].pluck("nav_title")).sort_by(&:last)
+      # Each entry reads "Projekt name (module)": the projekt with every phase type first, then the
+      # modules in the order of content.yml, the order of app.demokratie.today.
+      listed = content["projekts"].zip(single_projekts).reject { |data, _| data["in_menu"] == false }
+      children = [[all_phases, nav_title(content["all_phases_projekt"])]] +
+                 listed.map { |data, projekt| [projekt, nav_title(data)] }
       items += children.each_with_index.map do |(projekt, title), index|
         navbar_item({ kind: "projekts", projekt_id: projekt.id, parent_id: items.first.id }, index + 1, title)
       end
 
       NavbarItem.global.where.not(id: items.map(&:id)).order(parent_id: :desc).each(&:destroy!)
+    end
+
+    def nav_title(data)
+      "#{data["name"]} (#{data["nav_title"]})"
     end
 
     def navbar_item(attributes, position, custom_title = nil)
@@ -579,13 +740,83 @@ class DemoInstance::Seeder
 
     # Saving a map location looks up its address, so an unchanged pin is left as it is.
     def place_pin(record, offset)
-      lat, lng = map_centre
-      lat += offset[0]
-      lng += offset[1]
-      pin = record.map_location
-      wanted = [lat.round(6), lng.round(6)]
-      return if pin && [pin.latitude, pin.longitude].map { |value| value.to_f.round(6) } == wanted
+      return if offset.blank?
 
-      MapLocation.create_pin!(mappable: record, latitude: lat, longitude: lng)
+      attributes = map_location_attributes(offset)
+      pin = record.map_location || MapLocation.new(mappable: record)
+      wanted = attributes.values_at(:latitude, :longitude).map { |value| value.round(6) }
+      placed = pin.persisted? && [pin.latitude, pin.longitude].map { |value| value.to_f.round(6) } == wanted
+      pin.update!(attributes) unless placed
+      pins[pin] = !placed
+      pin
+    end
+
+    # Every pin of this run, and whether it moved.
+    def pins
+      @pins ||= {}
+    end
+
+    # The crop of the map a card shows where an entry has no photo. Drawn here rather than in
+    # the background job, so the cards are complete when the run ends; only for pins that moved
+    # or still have no crop, because each one loads map tiles.
+    def draw_card_images
+      pins.each do |pin, moved|
+        next unless pin.mappable_type.in?(MapLocation::CARD_IMAGE_MAPPABLES)
+        next unless moved || !pin.card_image.attached?
+
+        MapLocations::CardImageService.call(map_location: pin)
+      end
+    end
+
+    # Categories (projekt labels) of a phase, switched on in its form.
+    def seed_labels(phase, items)
+      return [] if items.blank?
+
+      phase_setting(phase, "feature.form.labels", "active")
+      items.map do |item|
+        label = find_translated(phase.projekt_labels, :name, item["name"]) ||
+                phase.projekt_labels.new(name: item["name"])
+        label.update!(color: item["color"], icon: item["icon"])
+        label
+      end
+    end
+
+    # What a proposal or investment shows besides its text: categories, photo, place.
+    def dress_resource(resource, item, labels)
+      wanted = item.fetch("labels", []).map { |index| labels[index] }
+      resource.projekt_labels = wanted unless resource.projekt_labels.to_a == wanted
+      place_pin(resource, item["offset"])
+      attach_resource_image(resource, item["image"])
+    end
+
+    # The photo of a proposal, investment, report, event or place, marked as AI output when it
+    # was generated. Attached once; a picture already there is left as it is.
+    def attach_resource_image(record, filename)
+      return if filename.blank? || record.image.present?
+
+      path = DemoInstance::CONTENT_DIR.join("images", filename)
+      return unless path.exist?
+
+      image = ::Image.new(imageable: record, user: staff)
+      generated = content.fetch("ai_generated_images", []).include?(filename)
+      data = generated ? mark_ai_generated(image, path, filename) : path.binread
+
+      file = Tempfile.new(["demo_image", File.extname(filename)], binmode: true)
+      file.write(data)
+      file.rewind
+      image.attachment = ActionDispatch::Http::UploadedFile.new(tempfile: file, filename: filename,
+                                                                type: "image/jpeg")
+      image.ai_generated = generated
+      image.save!
+      record.association(:image).reset
+    ensure
+      file&.close!
+    end
+
+    def mark_ai_generated(image, path, filename)
+      ::Images::MarkAiGeneratedService.call(
+        image: image, data: path.binread, filename: filename, content_type: "image/jpeg",
+        ai_system: AI_SYSTEM, ai_system_version: AI_MODEL
+      ).data[:image_data]
     end
 end

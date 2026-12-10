@@ -1,43 +1,34 @@
-<!-- BlockID: E08 Kennzahl zentral - eine Hauptkennzahl und drei unterstützende Kacheln auf einer Farbfläche in der Kundenfarbe -->
+<!-- BlockID: E08 Kennzahl zentral - eine Hauptkennzahl auf einer Seitenfläche in der Kundenfarbe, daneben drei unterstützende Kennzahlen in einer weißen Karte -->
 <!-- Geeignet für: eine dominante Zahl hervorheben und Kontext geben (Budget, Teilnahme, Ergebnis) -->
-<!-- Editor: die drei Kacheln sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte Kachel. Icon über die Klasse fa-… tauschen (fontawesome.com, Version 5), nur im Code-Modus. -->
-<!-- Umbruch: Hauptkennzahl immer volle Breite; die Kacheln stehen am Handy untereinander und auf breiten Bildschirmen nebeneinander. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Editor: die drei Kennzahlen rechts sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte Zeile. Die Etiketten unter der Hauptkennzahl sind ebenfalls eine Liste. Icon über die Klasse fa-… tauschen (fontawesome.com, Version 5), nur im Code-Modus. -->
+<!-- Umbruch: auf breiten Bildschirmen Hauptkennzahl links, Kennzahlen rechts untereinander; am Handy steht die Hauptkennzahl über den Zeilen, das Symbol bleibt links neben jeder Zahl. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Kennzahlen = Zahl-Ausnahme, aller Text 1rem; die Hauptkennzahl hebt sich über die Markenfläche ab, nicht über die Größe -->
 
-<div style="position: relative; overflow: hidden; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(135deg, oklch(from var(--brand-color, #1779ba) min(l, 0.34) min(c, 0.12) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.44) min(c, 0.15) h) 100%); border-radius: 14px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; color: #ffffff; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <div style="position: relative; z-index: 1; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 10px; padding: 24px 16px; padding: clamp(20px, 4vw, 36px) clamp(16px, 4vw, 32px); margin: 0 0 12px; text-align: center;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.18); color: #ffffff; margin: 0 0 12px;"><i class="fas fa-coins" aria-hidden="true" style="font-size: 20px;"></i></span>
-    <div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0 0 4px;">Gesamtbudget Bürgerbeteiligung 2025</div>
-    <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: #ffffff; margin: 0 0 8px; overflow-wrap: break-word;">&euro; 1.200.000</div>
-    <div style="font-size: 1rem; line-height: 1.6; color: #ffffff;">Vom Stadtrat beschlossen &middot; Haushaltsjahr 2025</div>
-  </div>
-
-  <ul style="position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 12px;">
-
-    <li style="display: flex; align-items: center; gap: 14px; margin: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 16px;">
-      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.18); color: #ffffff;"><i class="fas fa-check" aria-hidden="true" style="font-size: 18px;"></i></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: #ffffff; white-space: nowrap;">34</div>
-        <div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 4px 0 0;">Abgeschlossene Projekte</div>
-      </div>
-    </li>
-
-    <li style="display: flex; align-items: center; gap: 14px; margin: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 16px;">
-      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.18); color: #ffffff;"><i class="fas fa-comments" aria-hidden="true" style="font-size: 18px;"></i></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: #ffffff; white-space: nowrap;">8</div>
-        <div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 4px 0 0;">Aktive Beteiligungen</div>
-      </div>
-    </li>
-
-    <li style="display: flex; align-items: center; gap: 14px; margin: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 16px;">
-      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.18); color: #ffffff;"><i class="fas fa-users" aria-hidden="true" style="font-size: 18px;"></i></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: #ffffff; white-space: nowrap;">2.847</div>
-        <div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 4px 0 0;">Registrierte Bürgerinnen und Bürger</div>
-      </div>
-    </li>
-
-  </ul>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden; display: flex; flex-wrap: wrap;">
+<div style="flex: 1.2 1 18rem; min-width: 0; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 28px 20px; padding: clamp(28px, 5vw, 52px) clamp(20px, 5vw, 44px); display: flex; flex-direction: column; align-items: flex-start; justify-content: center;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-coins" style="font-size: 24px;"></i></span>
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 20px 0 6px;">Gesamtbudget Bürgerbeteiligung 2025</p>
+<p style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: #ffffff; margin: 0 0 20px;">&euro; 1.200.000</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px;"></i> Vom Stadtrat beschlossen</li>
+<li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 12px;"></i> Haushaltsjahr 2025</li>
+</ul>
+</div>
+<div style="flex: 1 1 16rem; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+<li style="margin: 0; display: flex; align-items: center; gap: 16px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 14px 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-check" style="font-size: 20px;"></i></span>
+<div style="flex: 1 1 auto; min-width: 0;"><div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">34</div>
+<div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 4px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Abgeschlossene Projekte</div>
+</div>
+</li>
+<li style="margin: 0; display: flex; align-items: center; gap: 16px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 14px 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-comments" style="font-size: 20px;"></i></span>
+<div style="flex: 1 1 auto; min-width: 0;"><div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">8</div>
+<div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 4px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Aktive Beteiligungen</div>
+</div>
+</li>
+<li style="margin: 0; display: flex; align-items: center; gap: 16px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 14px 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-users" style="font-size: 20px;"></i></span>
+<div style="flex: 1 1 auto; min-width: 0;"><div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">2.847</div>
+<div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 4px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Registrierte Bürgerinnen und Bürger</div>
+</div>
+</li>
+</ul>
+</div>
 </div>

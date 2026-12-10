@@ -1,40 +1,45 @@
-<!-- BlockID: Projekt Karten - Kennzahlen mit Mini-Karte -->
+<!-- BlockID: Projekt Karten - Kennzahlen auf farbigem Feld mit Mini-Karte -->
 <!-- Geeignet für: Überblicks- oder Steckbrief-Block mit Eckdaten eines Planungsgebiets -->
 <!-- Der Kartenbereich wird auf der Projektseite zur echten interaktiven Karte; Platzhalter, Klassen und Kartenhöhe im Kartenbereich nicht ändern (die Höhe stellt der Editor ein). -->
-<!-- Editor: jede Kennzahl ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Kachel. -->
-<!-- Umbruch: Kennzahlen links und Karte rechts auf breiten Bildschirmen, unter etwa 600 px steht die Karte unter den Kennzahlen; die Kennzahlen stehen immer zu zweit nebeneinander. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Titel = Theme-H3, Kennzahl = Zahl-Ausnahme im abgesetzten Feld, Etikett und Beschriftungen 1rem -->
+<!-- Editor: jede Kennzahl ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Kachel; Symbol über die Klasse fa-… tauschen, nur im Code-Modus. -->
+<!-- Umbruch: farbiges Kennzahlenfeld links und Karte rechts auf breiten Bildschirmen, unter etwa 600 px steht die Karte unter den Kennzahlen; die Kennzahlen stehen immer zu zweit nebeneinander. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Titel = Theme-H3, Kennzahl = Zahl-Ausnahme auf weißer Karte, Etikett und Beschriftungen 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; padding: 16px; padding: clamp(12px, 2.5vw, 20px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-  <div style="position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 16px; align-items: center;">
-    <div style="padding: 8px 4px; padding: clamp(4px, 1.5vw, 16px);">
-      <span style="display: inline-flex; align-items: center; gap: 8px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 14px; margin: 0 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 700;"><i class="fas fa-chart-bar" aria-hidden="true" style="font-size: 13px;"></i> Planungsgebiet auf einen Blick</span>
-      <h3 style="margin: 0 0 16px; hyphens: auto; overflow-wrap: break-word;">Klimaanpassungsplan 2040 – Eckdaten</h3>
-      <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
-        <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 14px;">
-          <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); hyphens: auto; overflow-wrap: break-word;">8,4 km²</div>
-          <div style="font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 4px 0 0; hyphens: auto; overflow-wrap: break-word;">Planungsgebiet</div>
-        </li>
-        <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 14px;">
-          <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); hyphens: auto; overflow-wrap: break-word;">12.400</div>
-          <div style="font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 4px 0 0; hyphens: auto; overflow-wrap: break-word;">Betroffene Adressen</div>
-        </li>
-        <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 14px;">
-          <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); hyphens: auto; overflow-wrap: break-word;">23 %</div>
-          <div style="font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 4px 0 0; hyphens: auto; overflow-wrap: break-word;">Aktueller Grünanteil</div>
-        </li>
-        <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 14px;">
-          <div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); hyphens: auto; overflow-wrap: break-word;">45 Tage</div>
-          <div style="font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 4px 0 0; hyphens: auto; overflow-wrap: break-word;">Beteiligungs&shy;zeitraum</div>
-        </li>
-      </ul>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden; display: flex; flex-wrap: wrap;">
+  <div style="flex: 1.25 1 20rem; min-width: 0; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+    <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 20px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-chart-bar" style="font-size: 22px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff; margin: 0 0 6px;">Planungsgebiet auf einen Blick</p>
+        <h3 style="margin: 0; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Klimaanpassungsplan 2040: Eckdaten</h3>
+      </div>
     </div>
-    <div class="projekt-map-embed js-projekt-map-embed js-content-block-element-not-editable" data-controller="projekt-map-embed" style="height: 340px; border-radius: 8px;">
-      <span class="projekt-map-embed--placeholder" aria-hidden="true">
-        <i class="fas fa-map-marker-alt projekt-map-embed--pin"></i>
-        <span class="projekt-map-embed--label">Kartenansicht</span>
-      </span>
-      {{projekt_map}}
+    <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+      <li style="margin: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); padding: 14px 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-draw-polygon" style="font-size: 16px;"></i></span><div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 12px 0 0;">8,4 km²</div>
+<div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 4px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Planungsgebiet</div>
+</li>
+      <li style="margin: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); padding: 14px 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-home" style="font-size: 16px;"></i></span><div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 12px 0 0;">12.400</div>
+<div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 4px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Betroffene Adressen</div>
+</li>
+      <li style="margin: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); padding: 14px 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-tree" style="font-size: 16px;"></i></span><div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 12px 0 0;">23 %</div>
+<div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 4px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Aktueller Grünanteil</div>
+</li>
+      <li style="margin: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); padding: 14px 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-calendar-alt" style="font-size: 16px;"></i></span><div style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 12px 0 0;">45 Tage</div>
+<div style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 4px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Beteiligungs&shy;zeitraum</div>
+</li>
+    </ul>
+  </div>
+  <div style="flex: 1 1 18rem; min-width: 0; background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); padding: 16px; padding: clamp(12px, 2.5vw, 24px); display: flex; flex-direction: column; justify-content: center; gap: 14px;">
+    <div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 12px;">
+      <div class="projekt-map-embed js-projekt-map-embed js-content-block-element-not-editable" data-controller="projekt-map-embed" style="height: 340px; border-radius: 10px;">
+        <span class="projekt-map-embed--placeholder" aria-hidden="true">
+          <i class="fas fa-map-marker-alt projekt-map-embed--pin"></i>
+          <span class="projekt-map-embed--label">Kartenansicht</span>
+        </span>
+        {{projekt_map}}
+      </div>
     </div>
+    <div style="display: flex; align-items: center; gap: 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-map-marker-alt" style="font-size: 13px;"></i></span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #1b1f24; margin: 0;">Grenzen des Planungsgebiets Innenstadt</p>
+</div>
   </div>
 </div>

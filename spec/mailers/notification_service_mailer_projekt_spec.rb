@@ -94,7 +94,45 @@ describe NotificationServiceMailer, "projekt mails" do
     let(:projekt_event) { create(:projekt_event, projekt_phase: phase) }
     let(:mail) { described_class.new_projekt_event(user.id, projekt_event.id) }
 
-    it_behaves_like "a projekt phase mail"
+    def event_link
+      helpers.projekt_event_path(projekt_event)
+    end
+
+    it "goes to the user" do
+      expect(mail.to).to eq ["buerger@example.org"]
+    end
+
+    it "uses the default subject" do
+      expect(mail.subject).to eq default_subject(action)
+    end
+
+    it "greets the user and links to the page of the event" do
+      body = mail.body.decoded
+
+      expect(body).to include "#{user.recipient_greeting},"
+      expect(body).to include event_link
+      expect(body).not_to include "#filter-subnav"
+    end
+
+    it "keeps the phase link for a template customized with phase_url" do
+      customize(action, phase)
+
+      expect(mail.subject).to eq "Custom subject"
+      expect(mail.body.decoded).to include "Custom body"
+      expect(mail.body.decoded).to include phase_link(phase)
+    end
+
+    it "links to the page of the event in a template customized with event_url" do
+      customize(action, phase).update!(body: "<p>Custom body {{ event_url }}</p>")
+
+      expect(mail.body.decoded).to include event_link
+    end
+
+    it "ignores a customized template of another phase" do
+      customize(action, create(:projekt_phase))
+
+      expect(mail.subject).to eq default_subject(action)
+    end
   end
 
   describe "#new_projekt_livestream" do

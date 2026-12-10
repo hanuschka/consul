@@ -1,0 +1,39 @@
+<%# A passage just selected in the text, in the column beside it or in the window from below.
+    Ids and fields are those of legislation/annotations/_form: App.LegislationAnnotatable fills in
+    the passage and sends the form. Who may not comment sees why, as below every comment field. %>
+<% problem = @draft_version.permission_problem(current_user) %>
+<div class="dt-text-thread -new">
+  <h3 class="dt-text--thread-title"><%= t("custom.legislation_text.comment_this") %></h3>
+  <blockquote class="dt-text-quote js-dt-text-new-quote"></blockquote>
+
+  <% if problem == :not_logged_in %>
+    <div class="dt-comment-gate">
+      <p class="dt-comment-gate--text">
+        <%= t("custom.legislation_text.new_sign_in_hint") %>
+        <small>
+          <%= t("custom.shared.comment_sheet.sign_up_hint") %>
+          <%= link_to t("custom.shared.comment_sheet.sign_up"), new_user_registration_path %>
+        </small>
+      </p>
+      <%= link_to t("custom.shared.comment_sheet.sign_in"), new_user_session_path, class: "dt-comment-gate--button js-dt-text-sign-in" %>
+    </div>
+  <% elsif problem.present? %>
+    <p class="dt-comment-note"><%= cannot_annotate_callout_text(problem, @draft_version.legislation_phase) %></p>
+  <% elsif user_signed_in? %>
+    <%= form_for Legislation::Annotation.new, url: legislation_process_draft_version_annotations_path(@process, @draft_version),
+                 remote: true, html: { class: "dt-text--new-form" } do |f| %>
+      <label for="legislation_annotation_text" class="dt-text--new-label"><%= t("custom.legislation_text.new_label") %></label>
+      <%= f.text_area :text, label: false, rows: 4, maxlength: Comment.body_max_length, class: "dt-text--new-field" %>
+
+      <div class="dt-text--new-actions">
+        <button type="button" class="dt-text--cancel" data-cancel-annotation>
+          <%= t("custom.legislation_text.cancel") %>
+        </button>
+        <%= f.submit t("custom.legislation_text.submit"), class: "dt-text--submit" %>
+      </div>
+
+      <%= f.hidden_field :quote %>
+      <%= f.hidden_field :ranges %>
+    <% end %>
+  <% end %>
+</div>

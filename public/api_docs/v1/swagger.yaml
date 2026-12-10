@@ -13412,7 +13412,9 @@ paths:
       - name: search
         in: query
         required: false
-        description: Full-text search in title, description and tags
+        description: Every word must match the id, title, description, official answer,
+          tags, author name or "on behalf of" name — as a whole word, a word start,
+          a word part of 3+ characters or, from 4 characters, with a small typo
         schema:
           type: string
       - name: order
@@ -28339,6 +28341,11 @@ components:
           description: URL for event registration, livestream, or further information.
             Null if no link is provided.
           example: https://example.com/register
+        url:
+          type: string
+          description: 'The event''s own page on the participation platform: time,
+            place, registration and the weblink. Use it to link to the event.'
+          example: https://beteiligung.example.de/events/1
         open_ended:
           type: boolean
           nullable: true
@@ -28471,6 +28478,7 @@ components:
       required:
       - id
       - title
+      - url
       - created_at
       - updated_at
       - translations
@@ -30196,10 +30204,12 @@ components:
           - email
           - date
           - dropdown
+          - checkbox
           - image
           - document
           - description
-          description: Input type of the field. description is a text block without
+          description: Input type of the field. checkbox is a multiple choice (the
+            answer is a list of the ticked choices), description is a text block without
             an input.
           example: dropdown
         required:
@@ -30251,7 +30261,7 @@ components:
         options:
           type: object
           description: 'Input options of the field: drop_down_options (comma-separated
-            choices of a dropdown) and validates (length or format rules). Admin clients
+            choices of a dropdown or checkbox field) and validates (length or format rules). Admin clients
             also receive the confirmation email settings (email_for_confirmation,
             email_for_confirmation_subject, email_for_confirmation_text).'
           example:

@@ -1,11 +1,13 @@
 <%
+  # Every kind leaves by itself (dismiss_after, in milliseconds). Warnings and errors
+  # stay longer and are still announced at once (live: assertive).
   toast_types = {
-    "success" => { group: "success", icon: "fa-check-circle", autodismiss: true, live: "polite" },
-    "notice" => { group: "success", icon: "fa-check-circle", autodismiss: true, live: "polite" },
-    "info" => { group: "info", icon: "fa-info-circle", autodismiss: true, live: "polite" },
-    "warning" => { group: "warning", icon: "fa-exclamation-triangle", autodismiss: false, live: "assertive" },
-    "alert" => { group: "alert", icon: "fa-exclamation-circle", autodismiss: false, live: "assertive" },
-    "error" => { group: "alert", icon: "fa-exclamation-circle", autodismiss: false, live: "assertive" }
+    "success" => { group: "success", icon: "fa-check", dismiss_after: 5000, live: "polite" },
+    "notice" => { group: "success", icon: "fa-check", dismiss_after: 5000, live: "polite" },
+    "info" => { group: "info", icon: "fa-info", dismiss_after: 5000, live: "polite" },
+    "warning" => { group: "warning", icon: "fa-exclamation-triangle", dismiss_after: 8000, live: "assertive" },
+    "alert" => { group: "alert", icon: "fa-exclamation", dismiss_after: 8000, live: "assertive" },
+    "error" => { group: "alert", icon: "fa-exclamation", dismiss_after: 8000, live: "assertive" }
   }
   active_messages = messages.select { |key, _| toast_types.key?(key.to_s) }
 %>
@@ -20,7 +22,8 @@
         id="<%= flash_key %>"
         class="toast toast--<%= type[:group] %> js-flash-message"
         data-flash-type="<%= flash_key %>"
-        data-autodismiss="<%= type[:autodismiss] %>"
+        data-autodismiss="true"
+        data-dismiss-after="<%= type[:dismiss_after] %>"
         data-live="<%= type[:live] %>"
       >
         <span class="toast__icon" aria-hidden="true">
@@ -32,7 +35,7 @@
           type="button"
           aria-label="<%= t("application.close") %>"
         >
-          <i class="fa fa-times" aria-hidden="true"></i>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
     <% end %>

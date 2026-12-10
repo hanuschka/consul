@@ -1,0 +1,15 @@
+<%# One commented passage in the column beside the text (desktop) or in the window from below
+    (phone, tablet): the passage, then its comments in the comment look of the platform, with
+    answering, rating and flagging. Sorting and further pages load back into this place. %>
+<div class="dt-text-thread" data-passage-id="<%= annotation.id %>">
+  <p class="dt-text--eyebrow"><%= t("custom.legislation_text.passage") %></p>
+  <blockquote class="dt-text-quote"><%= dt_legislation_quote(annotation) %></blockquote>
+
+  <%= render Shared::NewCommentsComponent.new(
+        annotation, @comment_tree,
+        heading_level: 3,
+        force_remote: true,
+        remote_url: legislation_process_draft_version_annotation_comments_path(annotation.draft_version.process,
+                                                                               annotation.draft_version, annotation)
+      ) %>
+</div>

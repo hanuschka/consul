@@ -12,6 +12,8 @@
 
       const $document = $(document);
       $document.on("click", ".js-studio-preview-mode-button", this.handleViewModeToggle.bind(this));
+
+      this.observer = new MutationObserver(this.applyToLoadedContent.bind(this));
     },
 
     handleViewModeToggle(event) {
@@ -46,7 +48,8 @@
       const categoriesList = document.querySelector(".js-sidebar-card .categories--simple-selector");
       const anyCheckedCategory = categoriesList ? categoriesList.querySelector(".js-add-tag-link.selected") : false;
       const categoriesSidebarCard = categoriesList ? categoriesList.closest(".js-sidebar-card") : null;
-      const deactivatedPhases = document.querySelectorAll(".js-projekt-phase-tab.-deactivated");
+      // Only the tabs of the bar: the name of the phase in its head carries the class too.
+      const deactivatedPhases = document.querySelectorAll(".js-phase-tabs .js-projekt-phase-tab.-deactivated");
 
       $(".js-sidebar-card-edit-link").toggle(!previewModeEnabled);
       $(".projekt-banner-edit-field--controlls").toggle(!previewModeEnabled);
@@ -74,6 +77,63 @@
       }
 
       this.toggleEmptyContentBlocks(previewModeEnabled);
+      this.markEmptyHeadFields(previewModeEnabled);
+      this.markPollPagesLeft(previewModeEnabled);
+      this.watchLoadedContent(previewModeEnabled);
+
+      // Tabs that left or came back change whether the phase bar needs its arrows.
+      if (App.PhaseTabs) App.PhaseTabs.update();
+    },
+
+    // A field of the project head without text (mostly the subtitle) is not there for citizens.
+    // Asked on every switch: the field may have been filled in meanwhile.
+    markEmptyHeadFields(previewModeEnabled) {
+      document.querySelectorAll(".custom-page--banner .projekt-banner-edit-field-container").forEach((field) => {
+        const content = field.querySelector(".projekt-banner-edit-field-content");
+        const empty = !content || content.textContent.trim().length === 0;
+
+        field.classList.toggle("-preview-empty", previewModeEnabled && empty);
+      });
+    },
+
+    // The pages of a poll a citizen may open: where only the page shown is left, the list goes,
+    // and the box with it once it holds no number either.
+    markPollPagesLeft(previewModeEnabled) {
+      document.querySelectorAll(".dt-poll-insights").forEach((box) => {
+        const items = box.querySelectorAll(".dt-poll-insights--links > li");
+        const open = Array.prototype.filter.call(items, (item) =>
+          !item.querySelector(".-current, .dt-poll-insights--flag.-hidden-from-public")
+        );
+        const onlyCurrent = previewModeEnabled && open.length === 0;
+
+        box.classList.toggle("-preview-only-current", onlyCurrent);
+        box.classList.toggle("-preview-empty", onlyCurrent && !box.querySelector(".dt-poll-insights--count"));
+      });
+    },
+
+    // What comes later into the page (another phase, a filtered list, the next entries) comes
+    // as the administrator sees it, so the user view hides it again.
+    watchLoadedContent(on) {
+      if (on) {
+        this.observer.observe(document.body, { childList: true, subtree: true });
+      } else {
+        this.observer.disconnect();
+      }
+    },
+
+    applyToLoadedContent(mutations) {
+      const added = mutations.some((mutation) =>
+        Array.prototype.some.call(mutation.addedNodes, (node) => node.nodeType === Node.ELEMENT_NODE)
+      );
+
+      if (!added || this.applyQueued) return;
+
+      this.applyQueued = true;
+      window.requestAnimationFrame(() => {
+        this.applyQueued = false;
+
+        if (document.body.classList.contains("-preview-mode")) this.togglePreviewMode(true);
+      });
     },
 
     toggleEmptyContentBlocks(previewModeEnabled) {

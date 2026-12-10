@@ -48,6 +48,7 @@ module ProjektPhaseSettingsHelper
 
   def footer_evaluation_tab_available?(projekt_phase, tab)
     return false if !can?(:read_stats, projekt_phase)
+    return false if tab == "ai" && projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
     return false if !footer_evaluation_tab_has_content?(projekt_phase, tab)
 
     footer_evaluation_tab_public_visible?(projekt_phase, tab) ||
@@ -79,6 +80,15 @@ module ProjektPhaseSettingsHelper
     else
       footer_live_stats_phase?(projekt_phase)
     end
+  end
+
+  # The AI questions section holds only tools for viewers who may ask, so
+  # everyone else would get its bare heading.
+  def footer_hidden_evaluation_sections(projekt_phase)
+    hidden_sections = projekt_phase.footer_hidden_evaluation_sections
+    return hidden_sections if can?(:refresh_stats, projekt_phase)
+
+    hidden_sections + ["ai_questions"]
   end
 
   def footer_live_stats_phase?(projekt_phase)

@@ -108,10 +108,10 @@ describe "Markers on the maps", type: :system do
       set_setting("process.deficiency_reports", "active")
 
       visit new_deficiency_report_path
-      find("#deficiency_report_deficiency_report_category_id").select("Streetlight")
+      find("#deficiency_report_category_selector label", text: "Streetlight").click
       find("[data-map]").click
 
-      marker = ".deficiency-report-form .leaflet-marker-pane .map-marker .map-icon.icon-lightbulb"
+      marker = ".js-sheet-form .leaflet-marker-pane .map-marker .map-icon.icon-lightbulb"
       expect(page).to have_css(marker)
       icon_style = "getComputedStyle(document.querySelector('#{marker}')"
       expect(page.evaluate_script("#{icon_style}).backgroundColor")).to eq "rgb(227, 6, 19)"

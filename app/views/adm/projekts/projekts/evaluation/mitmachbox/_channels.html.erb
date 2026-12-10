@@ -1,0 +1,50 @@
+<%# The answers per place: online and each place of a box. %>
+<%# Locals: results, accent, shades, web_color (online, as in the hours; cyan unless given), %>
+<%# plain (the bars alone, without the card and without the pie, which shows the same numbers). %>
+<%# A single place gets no pie either: it would only be full. %>
+<% channels = mitmachbox_evaluation_channels(results) %>
+<% labels = channels.map { |channel| channel[:label] } %>
+<% values = channels.map { |channel| channel[:count] } %>
+<% web_color = local_assigns[:web_color] || "#67E8F9" %>
+<% bar_colors = channels.map { |channel| channel[:source] == "web" ? web_color : accent } %>
+<% title = t("adm.projekts.projekts.evaluation.mitmachbox.titles.channels") %>
+<% bars = capture do %>
+  <div
+    class="phase-segments-card__chart"
+    data-bar-chart
+    data-chart-orientation="horizontal"
+    data-chart-labels="<%= labels.to_json %>"
+    data-chart-values="<%= values.to_json %>"
+    data-chart-colors="<%= bar_colors.to_json %>"
+  >
+    <canvas role="img" aria-label="<%= title %>"></canvas>
+  </div>
+<% end %>
+<% if local_assigns.fetch(:plain, false) %>
+  <div data-controller="adm-charts"><%= bars %></div>
+<% else %>
+  <div class="phase-segments-card evaluation-stat-card" data-controller="adm-charts">
+    <div class="phase-segments-card__header">
+      <span class="material-symbols-outlined projekt-evaluation-icon-material" aria-hidden="true">location_on</span>
+      <i class="fas fa-map-marker-alt projekt-evaluation-icon-fa" aria-hidden="true"></i>
+      <span class="phase-segments-card__title"><%= title %></span>
+    </div>
+    <div class="phase-segments-card__grid">
+      <% if channels.size > 1 %>
+      <div class="phase-segments-card__panel">
+        <div
+          class="phase-segments-card__chart"
+          data-pie-chart
+          data-chart-labels="<%= labels.to_json %>"
+          data-chart-values="<%= values.to_json %>"
+          data-chart-colors="<%= evaluation_chart_colors(values, shades).to_json %>"
+        >
+          <canvas role="img" aria-label="<%= title %>"></canvas>
+        </div>
+      </div>
+      <% end %>
+
+      <div class="phase-segments-card__panel<%= " -full-width" if channels.size <= 1 %>"><%= bars %></div>
+    </div>
+  </div>
+<% end %>

@@ -36,7 +36,11 @@ var klaroConfig = {
     // You can group services by their purpose in the modal. This is advisable
     // if you have a large number of services. Users can then enable or disable
     // entire groups of services instead of having to enable or disable every service.
-    groupByPurpose: true,
+    groupByPurpose: false,
+
+    // No extra row that switches all services at once: the footer of the window
+    // carries "Alle ablehnen" and "Alle akzeptieren".
+    hideToggleAll: true,
 
     // How Klaro should store the user's preferences. It can be either 'cookie'
     // (the default) or 'localStorage'.
@@ -114,7 +118,28 @@ var klaroConfig = {
         // bundled translations.
         de: {
             consentModal: {
-                description: 'Hier können Sie einsehen und anpassen, welche Informationen wir über Sie sammeln.'
+                title: 'Cookie-Einstellungen',
+                description: 'Hier legen Sie fest, welche Dienste diese Plattform laden darf. Notwendige Cookies lassen sich nicht abschalten.'
+            },
+            system: {
+                title: 'Notwendige Cookies',
+                description: 'Sitzung, Anmeldung und Ihre Cookie-Entscheidung.',
+            },
+            service: {
+                required: {
+                    title: 'immer aktiv',
+                    description: 'Ohne diese Cookies funktioniert die Plattform nicht.',
+                },
+            },
+            acceptSelected: 'Auswahl speichern',
+            // Texts of the parts that custom/klaro_banner.js adds to the notice.
+            banner: {
+                title: 'Cookies und externe Dienste',
+                settings: 'Einstellungen',
+                save: 'Auswahl speichern',
+                required: 'Notwendig',
+                requiredBadge: 'immer aktiv',
+                links: 'Mehr zu Cookies und Datenschutz',
             },
             inlineTracker: {
                 description: 'Beispiel für ein Inline-Tracking Skript',
@@ -158,18 +183,40 @@ var klaroConfig = {
             ok: 'Alle akzeptieren',
             decline: 'Alle ablehnen',
             privacyPolicy: {
-              name: 'Datenschutzerklärung'
+              name: 'Datenschutzerklärung',
+              text: 'Mehr dazu in der {privacyPolicy}.'
             },
             consentNotice: {
-              learnMore: 'Individuelle Datenschutzeinstellungen',
-              description: 'Wir speichern und verarbeiten Ihre personenbezogenen Informationen für folgende Zwecke: {purposes}. Mehr dazu in unserer {privacyPolicy}.'
+              learnMore: 'Einstellungen',
+              changeDescription: 'Seit Ihrem letzten Besuch hat sich etwas geändert. Bitte entscheiden Sie neu.',
+              description: 'Diese Plattform setzt notwendige Cookies. Weitere Dienste laden wir nur mit Ihrer Einwilligung. Die Einwilligung ist freiwillig, Sie können sie jederzeit unter „Cookie Einstellungen“ am Seitenende ändern.'
             }
         },
         en: {
             consentModal: {
-                title: 'Privacy settings',
+                title: 'Cookie settings',
                 description:
-                    'Here you can see and customize the information that we collect about you.',
+                    'Here you decide which services this platform may load. Necessary cookies cannot be switched off.',
+            },
+            system: {
+                title: 'Necessary cookies',
+                description: 'Session, sign-in and your cookie decision.',
+            },
+            service: {
+                required: {
+                    title: 'always on',
+                    description: 'The platform does not work without these cookies.',
+                },
+            },
+            acceptSelected: 'Save selection',
+            // Texts of the parts that custom/klaro_banner.js adds to the notice.
+            banner: {
+                title: 'Cookies and external services',
+                settings: 'Settings',
+                save: 'Save selection',
+                required: 'Necessary',
+                requiredBadge: 'always on',
+                links: 'More on cookies and privacy',
             },
             inlineTracker: {
                 description: 'Example of an inline tracking script',
@@ -213,10 +260,13 @@ var klaroConfig = {
             ok: 'Accept all',
             decline: 'Reject all',
             privacyPolicy: {
-              name: 'privacy policy'
+              name: 'privacy policy',
+              text: 'Learn more in our {privacyPolicy}.'
             },
             consentNotice: {
-              description: 'We store and process your personal information for the following purposes: {purposes}. Learn more in our {privacyPolicy}.'
+              learnMore: 'Settings',
+              changeDescription: 'Something has changed since your last visit. Please decide again.',
+              description: 'This platform sets necessary cookies. We only load further services with your consent. Consent is voluntary, you can change it at any time under “Cookie Settings” at the bottom of the page.'
             }
         },
     },
@@ -313,11 +363,11 @@ var klaroConfig = {
         // Google Translate consent service is injected server-side in
         // app/views/custom/layouts/_common_head.html.erb when the
         // `enable_google_translate` feature is enabled.
+        // Title and description: translations.<lang>.system above.
         {
             name: 'system',
-            title: 'Session cookie',
             default: true,
-            purposes: ['system'],
+            purposes: [],
             optOut: false,
             required: true
         },

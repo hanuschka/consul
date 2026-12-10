@@ -1,0 +1,15 @@
+<li class="dt-message" id="<%= dom_id(notification) %>">
+  <p class="dt-message--date">
+    <i class="far fa-calendar" aria-hidden="true"></i>
+    <time datetime="<%= date.iso8601 %>"><%= date_text %></time>
+  </p>
+
+  <div class="dt-message--body">
+    <h3 class="dt-message--title"><%= notification.title %></h3>
+    <div class="dt-message--text <%= "-lines" if lines? %>" id="<%= text_id %>"><%= text %></div>
+
+    <% unless full? %>
+      <button type="button" class="dt-message--more js-dt-read-more" hidden aria-expanded="false" aria-controls="<%= text_id %>" data-more-text="<%= t("custom.projekts.projekt_notifications.read_more") %>" data-less-text="<%= t("custom.projekts.projekt_notifications.read_less") %>"><%= t("custom.projekts.projekt_notifications.read_more") %></button>
+    <% end %>
+  </div>
+</li>

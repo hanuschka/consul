@@ -1,4 +1,6 @@
 class ContentCard::ExpiredProjektsComponent < ApplicationComponent
+  include ContentCard::MoreLink
+
   delegate :current_user, to: :helpers
 
   def initialize(content_card, custom_page: nil)
@@ -12,6 +14,10 @@ class ContentCard::ExpiredProjektsComponent < ApplicationComponent
   end
 
   private
+
+    def more_url
+      overview_url("projekts", order: "index_order_expired")
+    end
 
     def expired_projekts
       @expired_projekts ||=

@@ -21,9 +21,11 @@ class Polls::Questions::AnswersComponent < ApplicationComponent
     elsif show_additional_info_images?
       classes.push("regular")
       classes.push("regular-with-images")
-
+      classes.push("-multi") if multiple_choice?
+      classes.push("-pair") if image_answers_in_pairs?
     else
       classes.push("regular")
+      classes.push("-multi") if multiple_choice?
       classes.push("answers-in-columns") if question&.show_answers_in_columns?
     end
 
@@ -62,10 +64,20 @@ class Polls::Questions::AnswersComponent < ApplicationComponent
     question.show_images?
   end
 
+  # Pictures stand three in a row. Two or four of them stand as pairs, so that no row
+  # is left with a single picture.
+  def image_answers_in_pairs?
+    [1, 2, 4].include?(question.question_answers.reject(&:open_answer).size)
+  end
+
   def show_additional_info_description?(question_answer)
     return if question&.votation_type&.rating_scale?
 
     answer_with_description?(question_answer)
+  end
+
+  def multiple_choice?
+    question.votation_type&.multiple? && question.max_votes.present?
   end
 
   def should_show_answer_weight?

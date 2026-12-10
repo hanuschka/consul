@@ -22,6 +22,25 @@ module Imageable
       }
   end
 
+  # Gives this record the picture of another one, or takes its own away where the other has
+  # none. The stored file is shared, not uploaded again, and it was checked when it was first
+  # uploaded, so it is not validated a second time.
+  def copy_image_from(source)
+    self.image = nil
+    return unless source&.attachment&.attached?
+
+    build_image(user: source.user, title: source.title, credits: source.credits,
+                ai_generated: source.ai_generated).tap do |copy|
+      copy.attachment.attach(source.attachment.blob)
+      copy.save!(validate: false)
+    end
+
+    # The owner lets go of the record it just saved and reads it again when asked. Until the
+    # transaction commits that record still counts as changed, so a later save of the owner
+    # would save it once more, take the file for a replaced one and clear credit and AI marker.
+    association(:image).reset
+  end
+
   def save(**options)
     super.tap { |result| image&.cache_attachment_for_rerender unless result }
   end

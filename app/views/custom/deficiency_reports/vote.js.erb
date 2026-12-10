@@ -1,1 +1,6 @@
-$("#<%= dom_id(@deficiency_report) %>_votes").html("<%= j render("deficiency_reports/votes", deficiency_report: @deficiency_report) %>");
+$("#<%= dom_id(@deficiency_report) %>_votes").html("<%= j render(DeficiencyReports::VotesComponent.new(@deficiency_report, card: params[:card].present?)) %>");
+
+<%# The rating in the table follows the vote; only a list has the table. %>
+<% if params[:card].present? %>
+$("#<%= DeficiencyReports::TableComponent.cell_id(@deficiency_report, :rating) %>").html('<%= j render(DeficiencyReports::TableComponent.new(resources: [@deficiency_report], only: :rating)) %>');
+<% end %>

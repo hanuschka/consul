@@ -66,101 +66,167 @@ $oauth-button-columns-tablet: 2;
   }
 }
 
-.button.button-bund-id,
-.button.button-bochum_id {
-  background: $bund-id-surface;
-
-  &:hover {
-    background: mix($bund-id-brand, $bund-id-surface, $oauth-button-hover-tint);
-  }
-
-  &:active {
-    background: mix($bund-id-brand, $bund-id-surface, $oauth-button-active-tint);
-  }
+.button.button-facebook::before {
+  color: $facebook-brand;
 }
 
-.button.button-bochum_id {
-  font-weight: bold;
+.button.button-google::before {
+  color: $google-brand;
 }
 
-.button.button-kobil {
-  background: $kobil-blue;
-  color: #fff;
+.button.button-wordpress::before {
+  color: $wordpress-brand;
+}
 
-  &:hover {
+// The old design: every service on a surface in its own colour.
+body:not(.custom-new-design) {
+  .button.button-bund-id,
+  .button.button-bochum_id {
+    background: $bund-id-surface;
+
+    &:hover {
+      background: mix($bund-id-brand, $bund-id-surface, $oauth-button-hover-tint);
+    }
+
+    &:active {
+      background: mix($bund-id-brand, $bund-id-surface, $oauth-button-active-tint);
+    }
+  }
+
+  .button.button-bochum_id {
+    font-weight: bold;
+  }
+
+  .button.button-kobil {
+    background: $kobil-blue;
     color: #fff;
-    background: $kobil-blue-hover;
+
+    &:hover {
+      color: #fff;
+      background: $kobil-blue-hover;
+    }
+
+    &:active {
+      color: #fff;
+      background: $kobil-blue-active;
+    }
   }
 
-  &:active {
+  .button.button-twitter {
+    background-color: $twitter-surface !important;
     color: #fff;
-    background: $kobil-blue-active;
+
+    &:hover {
+      color: #fff !important;
+      background-color: $twitter-brand !important;
+    }
+
+    &:active {
+      color: #fff !important;
+      background-color: $twitter-brand !important;
+    }
+
+    &::before {
+      color: #fff;
+    }
+  }
+
+  .button.button-facebook {
+    background: $facebook-surface;
+
+    &:hover {
+      background: mix($facebook-brand, $facebook-surface, $oauth-button-hover-tint);
+    }
+
+    &:active {
+      background: mix($facebook-brand, $facebook-surface, $oauth-button-active-tint);
+    }
+  }
+
+  .button.button-google {
+    background: $google-surface;
+
+    &:hover {
+      background: mix($google-brand, $google-surface, $oauth-button-hover-tint);
+    }
+
+    &:active {
+      background: mix($google-brand, $google-surface, $oauth-button-active-tint);
+    }
+  }
+
+  .button.button-wordpress {
+    background: $wordpress-surface;
+
+    &:hover {
+      background: mix($wordpress-brand, $wordpress-surface, $oauth-button-hover-tint);
+    }
+
+    &:active {
+      background: mix($wordpress-brand, $wordpress-surface, $oauth-button-active-tint);
+    }
   }
 }
 
-.button.button-twitter {
-  background-color: $twitter-surface !important;
-  color: #fff;
+// The new design: all services alike, white with a line, only the sign of the service in
+// its colour. On a phone one below the other.
+.custom-new-design {
+  .oauth-logins--divider {
+    margin: 20px 0 16px;
+    padding: 0;
+    font-size: 14px;
 
-  &:hover {
-    color: #fff !important;
-    background-color: $twitter-brand !important;
+    span {
+      color: #5b6470;
+    }
   }
 
-  &:active {
-    color: #fff !important;
-    background-color: $twitter-brand !important;
+  .oauth-logins--grid {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+
+    @media (max-width: $mobile-viewport-start) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
   }
 
-  &::before {
-    color: #fff;
-  }
-}
+  .oauth-logins--grid .button.button-bund-id,
+  .oauth-logins--grid .button.button-bochum_id,
+  .oauth-logins--grid .button.button-kobil,
+  .oauth-logins--grid .button.button-twitter,
+  .oauth-logins--grid .button.button-facebook,
+  .oauth-logins--grid .button.button-google,
+  .oauth-logins--grid .button.button-wordpress {
+    gap: 8px;
+    max-width: none;
+    height: 46px;
+    padding: 0 8px;
+    border: 1px solid #b9c1cb;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: none;
+    color: #1b1f24;
+    font-size: 16px;
+    font-weight: 600;
 
-.button.button-facebook {
-  background: $facebook-surface;
+    &:hover,
+    &:focus,
+    &:active {
+      border-color: #8a94a0;
+      background: #f3f5f7;
+      color: #1b1f24;
+    }
 
-  &:hover {
-    background: mix($facebook-brand, $facebook-surface, $oauth-button-hover-tint);
-  }
-
-  &:active {
-    background: mix($facebook-brand, $facebook-surface, $oauth-button-active-tint);
-  }
-
-  &::before {
-    color: $facebook-brand;
-  }
-}
-
-.button.button-google {
-  background: $google-surface;
-
-  &:hover {
-    background: mix($google-brand, $google-surface, $oauth-button-hover-tint);
-  }
-
-  &:active {
-    background: mix($google-brand, $google-surface, $oauth-button-active-tint);
-  }
-
-  &::before {
-    color: $google-brand;
-  }
-}
-
-.button.button-wordpress {
-  background: $wordpress-surface;
-
-  &:hover {
-    background: mix($wordpress-brand, $wordpress-surface, $oauth-button-hover-tint);
+    &::before {
+      // The sign is drawn as a mask over its box, so the box gives its size.
+      width: 20px;
+      min-width: 20px;
+      height: 20px;
+      margin: 0;
+    }
   }
 
-  &:active {
-    background: mix($wordpress-brand, $wordpress-surface, $oauth-button-active-tint);
-  }
-
-  &::before {
-    color: $wordpress-brand;
+  .oauth-logins--grid .button.button-twitter::before {
+    color: #111;
   }
 }

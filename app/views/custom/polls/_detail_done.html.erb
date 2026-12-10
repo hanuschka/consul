@@ -1,0 +1,64 @@
+<%# After "Abschließen" (round 13, 1A, galerie/abstimmungen/ENTSCHEIDUNGEN.md): a check
+    and a line from us, how many questions are answered (question_wizard.js copies it from
+    "Ihr Stand"), the text of the closing page as the municipality keeps it in the backend
+    (poll.closing_note; without one the key closing_note_default_text_html, which "Texte
+    anpassen" changes), until when answers can be changed, and where to go. Every text is
+    a key under custom.*. Shown and hidden by App.QuestionWizard as #closing-note. %>
+<% phase = poll.projekt_phase %>
+<% share = capture do %>
+  <li>
+    <button type="button" class="dt-poll-insights--link js-poll-share"
+            data-url="<%= poll_url(poll) %>" data-title="<%= poll.name %>"
+            data-copied="<%= t("custom.polls.detail.done.share_copied") %>">
+      <span class="dt-poll-insights--icon" aria-hidden="true"><i class="fas fa-share-alt"></i></span>
+      <span class="dt-poll-insights--text">
+        <span class="dt-poll-insights--title"><%= t("custom.polls.detail.done.share") %></span>
+        <span class="dt-poll-insights--sub js-poll-share-status" role="status"><%= t("custom.polls.detail.done.share_text") %></span>
+      </span>
+      <i class="fas fa-chevron-right dt-poll-insights--chevron" aria-hidden="true"></i>
+    </button>
+  </li>
+<% end %>
+
+<section id="closing-note" class="dt-poll-done-card" style="display:none" aria-labelledby="poll-done-title">
+  <div class="dt-poll-done-card--top">
+    <span class="dt-poll-done-card--badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <div>
+      <h2 class="dt-poll-done-card--title" id="poll-done-title" tabindex="-1"><%= t("custom.polls.detail.done.title") %></h2>
+      <p class="dt-poll-done-card--count js-poll-done-count" hidden></p>
+    </div>
+  </div>
+
+  <div class="dt-poll-done-card--text">
+    <% if poll.closing_note.present? %>
+      <%= AdminWYSIWYGSanitizer.new.sanitize(poll.closing_note) %>
+    <% else %>
+      <%= t("custom.polls.show.closing_note_default_text_html") %>
+    <% end %>
+  </div>
+
+  <% if can?(:answer, poll) %>
+    <p class="dt-poll-done-card--deadline">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>
+        <% if phase&.end_date.present? %>
+          <%= t("custom.polls.detail.done.until", date: l(phase.end_date.to_date, format: :long)) %>
+        <% else %>
+          <%= t("custom.polls.detail.done.until_end") %>
+        <% end %>
+      </span>
+    </p>
+  <% end %>
+
+  <div class="dt-poll-done-card--actions">
+    <button type="button" class="button hollow js-poll-review">
+      <i class="fas fa-chevron-left" aria-hidden="true"></i>
+      <span><%= t("custom.polls.detail.nav.review") %></span>
+    </button>
+    <% if phase&.projekt&.page.present? %>
+      <%= link_to t("custom.polls.detail.projekt.link"), page_path(phase.projekt.page.slug), class: "button hollow" %>
+    <% end %>
+  </div>
+
+  <%= render Polls::InsightsComponent.new(poll: poll, links_only: true, extra: share) %>
+</section>

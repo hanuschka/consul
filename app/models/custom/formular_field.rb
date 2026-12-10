@@ -1,5 +1,7 @@
 class FormularField < ApplicationRecord
-  KINDS = %w[string textarea email date dropdown image document description].freeze
+  KINDS = %w[string textarea email date dropdown checkbox image document description].freeze
+  # Kinds whose choices the form builder lists in drop_down_options.
+  CHOICE_KINDS = %w[dropdown checkbox].freeze
 
   CUSTOM_ATTRIBUTES = %i[
     email_for_confirmation
@@ -37,6 +39,17 @@ class FormularField < ApplicationRecord
     CUSTOM_ATTRIBUTES.each do |attr|
       send("#{attr}=", options[attr.to_s])
     end
+  end
+
+  # A checkbox field lets citizens tick several of its choices; its answer is a list.
+  def multiple_choice?
+    kind == "checkbox"
+  end
+
+  # The choices of a dropdown or checkbox field, in the order the form builder entered them.
+  def choices
+    list = drop_down_options.presence || options.to_h["drop_down_options"]
+    list.to_s.split(",").map(&:strip).compact_blank
   end
 
   private

@@ -51,9 +51,14 @@ class FoundationRailsHelper::FormBuilder < ActionView::Helpers::FormBuilder
     "#{radio}#{label(attribute, label_text, label_options)}".html_safe
   end
 
+  # A view may name a password field as the current or as a new password, so that browsers
+  # and password managers fill it; every other password field stays closed to them.
+  PASSWORD_AUTOCOMPLETE = %w[current-password new-password].freeze
+
   def password_field(attribute, options = {})
     field attribute, options do |opts|
-      super(attribute, opts.merge(autocomplete: :off))
+      autocomplete = opts[:autocomplete].to_s.presence_in(PASSWORD_AUTOCOMPLETE) || :off
+      super(attribute, opts.merge(autocomplete: autocomplete))
     end
   end
 

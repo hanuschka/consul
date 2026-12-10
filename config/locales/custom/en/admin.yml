@@ -166,10 +166,81 @@ en:
           create: Create text
           title: Texts
   custom:
+    list_refresh:
+      updated: "The list was updated. Entries on this page: %{shown}"
+    list_toolbar:
+      search_form:
+        placeholder: Search…
+      search_placeholder:
+        contributions: Search contributions
+        proposals: Search proposals
+        debates: Search discussions
+        polls: Search polls
+        ideas: Search ideas
+        projekts: Search projects
+        plans: Search plans
+      map: Map
+      sheet_close: Close filters
+      sheet_done: Done
+      chosen_filters: Chosen filters
+      remove_filter: "Remove filter: %{name}"
+      more_filters:
+        one: "+1 more"
+        other: "+%{count} more"
+      more_filters_hint:
+        one: "Show 1 more chosen filter in the filter box"
+        other: "Show %{count} more chosen filters in the filter box"
+      all_filters: "%{count} filters"
+      all_filters_hint: "Show %{count} chosen filters in the filter box"
+      reset_filters: Reset filters
+      count:
+        entries:
+          one: "%{count} entry"
+          other: "%{count} entries"
+        contributions:
+          one: "%{count} contribution"
+          other: "%{count} contributions"
+        polls:
+          one: "%{count} poll"
+          other: "%{count} polls"
+        projekts:
+          one: "%{count} project"
+          other: "%{count} projects"
+        reports:
+          one: "%{count} report"
+          other: "%{count} reports"
+        plans:
+          one: "%{count} plan"
+          other: "%{count} plans"
+        offers:
+          one: "%{count} offer"
+          other: "%{count} offers"
+        events:
+          one: "%{count} event"
+          other: "%{count} events"
+      count_of:
+        entries: "%{count} of %{total} entries"
+        contributions: "%{count} of %{total} contributions"
+        polls: "%{count} of %{total} polls"
+        projekts: "%{count} of %{total} projects"
+        reports: "%{count} of %{total} reports"
+        plans: "%{count} of %{total} plans"
+        offers: "%{count} of %{total} offers"
+        events: "%{count} of %{total} events"
     sidebar_filter:
+      box:
+        title: Filter
+        reset: Reset
+        reset_label: Reset all filters
+        all: All
+        none: none
+        selected:
+          one: 1 selected
+          other: "%{count} selected"
       checkbox:
-        updates_on_change: The list reloads with every selection.
+        updates_on_change: The list updates with every selection.
       my_posts:
         title: 'My posts'
         all: 'All'
         my_posts: 'My posts'
+        only_mine: Only mine

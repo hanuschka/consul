@@ -44,9 +44,9 @@
     color: $main-text-color;
   }
 
+  // No symbol in any placeholder: the surface and its pattern say enough (Tobias, 08.12.2026).
   .resource-image--missing-image-placeholder-icon {
-    font-size: 80px;
-    margin-top: 10px;
+    display: none;
   }
 
   .resource-image--missing-image-placeholder-hint {

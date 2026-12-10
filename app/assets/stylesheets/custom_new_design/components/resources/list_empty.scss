@@ -1,0 +1,83 @@
+// A list without entries (Resources::List::EmptyComponent): one card with a symbol, a
+// title, a sentence and at most one button, for every list. The look comes from the
+// offers overview, where it stood first.
+.list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 20px;
+  padding: 40px 24px;
+  border: 1px solid $border-color;
+  border-radius: 12px;
+  background: white;
+  box-shadow: $dt-card-shadow;
+  color: $main-text-color;
+  text-align: center;
+
+  // In place of the first card of a list it starts where that card would start, level
+  // with the filter card beside it.
+  &:first-child {
+    margin-top: 0;
+  }
+
+  .list-empty--icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--brand-color) 10%, white);
+    color: var(--brand-color);
+    font-size: 26px;
+  }
+
+  .list-empty--title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .list-empty--text {
+    max-width: 520px;
+    margin: 0;
+    color: #595959;
+  }
+
+  .list-empty--action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    margin-top: 20px;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    max-width: 100%;
+    margin: 20px 0 0;
+    text-decoration: none;
+  }
+
+  .list-empty--action .button {
+    margin: 0;
+  }
+
+  // The reason why somebody may not create an entry yet, shown after a click on the button.
+  .list-empty--action .callout {
+    margin: 0;
+    text-align: left;
+  }
+
+  @media (max-width: $mobile-viewport-start) {
+    padding: 28px 16px;
+  }
+}

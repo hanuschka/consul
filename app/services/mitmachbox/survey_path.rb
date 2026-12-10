@@ -52,6 +52,26 @@ class Mitmachbox::SurveyPath
     shown - 1 + range.last if range && range.first == range.last
   end
 
+  # Whether the question an answer jumps to can never be shown on that way:
+  # its display condition hangs on a question the jump skips, or on the
+  # answer's own question but not on this answer. The run then skips the
+  # target as well (reached_question_ids), which the editor warns about.
+  def unreachable_target?(question_id, option)
+    target_index = @index_by_id[option["next_question_id"]]
+    return false if option["ends_survey"] || target_index.nil?
+
+    target = @questions[target_index]
+    option_ids = Array(target.dig("condition", "option_ids"))
+    return false if option_ids.empty?
+
+    source_id = target.dig("condition", "question_id") || @question_id_by_option_id[option_ids.first]
+    return !option_ids.include?(option["id"]) if source_id == question_id
+
+    source_index = @index_by_id[source_id]
+    own_index = @index_by_id[question_id]
+    source_index.present? && own_index.present? && source_index > own_index && source_index < target_index
+  end
+
   def on_path(answers)
     chosen = answers.group_by { |answer| answer[:question_id] }
                     .transform_values { |group| group.map { |answer| answer[:option_id] } }

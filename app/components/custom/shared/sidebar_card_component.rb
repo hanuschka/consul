@@ -3,6 +3,8 @@
 class Shared::SidebarCardComponent < ApplicationComponent
   renders_many :additional_sections
   renders_one :edit_link
+  # A quiet link on the right of the title, e.g. "Zurücksetzen" of the filter box.
+  renders_one :title_action
 
   def initialize(
     title: nil,
@@ -10,9 +12,11 @@ class Shared::SidebarCardComponent < ApplicationComponent
     icon_name: "info",
     class_name: nil,
     opened_on_mobile: false,
-    heading_level: 2
+    heading_level: 2,
+    title_suffix: nil
   )
     @title = title
+    @title_suffix = title_suffix
     @icon_name = icon_name
     @class_name = class_name
     @description = description

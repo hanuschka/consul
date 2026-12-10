@@ -117,7 +117,7 @@ module Schemas
         id: { type: :integer, description: 'Unique identifier for the field', example: 31 },
         formular_id: { type: :integer, description: 'ID of the formular the field belongs to', example: 1 },
         key: { type: :string, description: 'Key the answers of this field are stored under', example: 'your_district_31' },
-        kind: { type: :string, enum: %w[string textarea email date dropdown image document description], description: 'Input type of the field. description is a text block without an input.', example: 'dropdown' },
+        kind: { type: :string, enum: %w[string textarea email date dropdown checkbox image document description], description: 'Input type of the field. checkbox is a multiple choice (the answer is a list of the ticked choices), description is a text block without an input.', example: 'dropdown' },
         required: { type: :boolean, description: 'Whether the field must be filled in', example: true },
         given_order: { type: :integer, nullable: true, description: 'Position of the field in the form', example: 2 },
         follow_up: { type: :boolean, nullable: true, description: 'Whether the field belongs to the follow-up form sent after a submission', example: false },
@@ -126,7 +126,7 @@ module Schemas
         translations: Schemas::Miscellaneous.translations_schema(%w[name description]),
         options: {
           type: :object,
-          description: 'Input options of the field: drop_down_options (comma-separated choices of a dropdown) and validates (length or format rules). Admin clients also receive the confirmation email settings (email_for_confirmation, email_for_confirmation_subject, email_for_confirmation_text).',
+          description: 'Input options of the field: drop_down_options (comma-separated choices of a dropdown or checkbox field) and validates (length or format rules). Admin clients also receive the confirmation email settings (email_for_confirmation, email_for_confirmation_subject, email_for_confirmation_text).',
           example: { drop_down_options: 'Nord, Süd, Mitte' }
         },
         created_at: { type: :string, format: :date_time, description: 'Timestamp when the field was created', example: '2024-01-10T10:00:00Z' },

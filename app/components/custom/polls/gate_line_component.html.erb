@@ -1,0 +1,9 @@
+<p class="dt-poll-gate-line -<%= kind.to_s.dasherize %>">
+  <i class="fas fa-lock" aria-hidden="true"></i>
+  <span>
+    <%= line %>
+    <% if action %>
+      <%= link_to action.text, action.url, **action_options %>
+    <% end %>
+  </span>
+</p>

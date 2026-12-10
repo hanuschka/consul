@@ -45,3 +45,40 @@ describe "The homepage newsletter card", type: :request do
     expect(response.body).not_to include("newsletter-subscribtion-form")
   end
 end
+
+describe "The homepage users card", type: :request do
+  before do
+    allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)
+    set_setting("welcomepage.usage_stats", true)
+    create_list(:user, 4)
+  end
+
+  it "shows three circles and a sentence with the number of people" do
+    get root_path
+
+    page = Capybara.string(response.body)
+    count = User.actual.size
+
+    expect(page).to have_css(".homepage-users-list .sidebar-users-list--image", count: 3)
+    expect(page).to have_css(".homepage-users-list--summary strong", text: count.to_s)
+    expect(page).not_to have_css(".sidebar-users-list--count")
+  end
+
+  it "links the sentence to the overview of users when that page is on" do
+    set_setting("extended_feature.general.users_overview_page", true)
+
+    get root_path
+
+    expect(Capybara.string(response.body)).to have_css("a.homepage-users-list--summary[href='#{users_path}']")
+  end
+
+  it "keeps the sentence as plain text when the overview of users is off" do
+    set_setting("extended_feature.general.users_overview_page", nil)
+
+    get root_path
+
+    page = Capybara.string(response.body)
+    expect(page).to have_css("span.homepage-users-list--summary")
+    expect(page).not_to have_css("a.homepage-users-list--summary")
+  end
+end

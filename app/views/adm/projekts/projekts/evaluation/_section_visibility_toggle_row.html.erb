@@ -1,0 +1,11 @@
+<div class="footer-evaluation-section-toggle-row js-studio-hide-on-preview">
+  <span class="footer-evaluation-section-toggle-row--label"><%= evaluation_section_label(section_key) %></span>
+
+  <%= render(
+    "adm/projekts/projekts/evaluation/section_visibility_toggle",
+    section_key: section_key,
+    phase_id: phase_id,
+    checked: checked,
+    toggle_url: toggle_url
+  ) %>
+</div>

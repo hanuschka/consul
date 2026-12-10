@@ -1,0 +1,10 @@
+<div class="resource-item--pills">
+  <% pills.each do |pill| %>
+    <%= tag.div class: classes(pill), style: style(pill) do %>
+      <% if pill.icon.present? %>
+        <i class="<%= pill.icon %>" aria-hidden="true"></i>
+      <% end %>
+      <%= text(pill) %>
+    <% end %>
+  <% end %>
+</div>

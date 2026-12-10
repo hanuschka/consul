@@ -5,8 +5,11 @@
     <%= render AiProposalFlow::EvaluationResultComponent.new(evaluation_result: @draft_resource.ai_evaluation_result) %>
 
     <div class="ai-proposal-flow--navigation">
-      <%= button_to @publish_url, method: :patch, class: "button -gold" do %>
-        <i class="fas fa-check"></i> <%= t("ai_proposal_flow.nav.submit") %>
+      <%# Only a draft whose evaluation went through can be handed in. %>
+      <% if @evaluation.completed? %>
+        <%= button_to @publish_url, method: :patch, class: "button -gold" do %>
+          <i class="fas fa-check"></i> <%= t("ai_proposal_flow.nav.submit") %>
+        <% end %>
       <% end %>
       <%= link_to @back_to_edit_url, class: "button -outline" do %>
         <i class="fas fa-arrow-left"></i> <%= t("ai_proposal_flow.nav.back_edit") %>

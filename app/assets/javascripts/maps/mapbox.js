@@ -90,12 +90,9 @@
           pitch: instance.initialPitch,
           preserveDrawingBuffer: true,
           style: instance.element.dataset.mapboxStyleId,
+          // The wheel and the fingers as on every map (custom/map_gestures.js).
           cooperativeGestures: true,
-          locale: {
-            "ScrollZoomBlocker.CtrlMessage": "Zum Zoomen der Karte Strg + Scrollen verwenden",
-            "ScrollZoomBlocker.CmdMessage": "⌘ gedrückt halten und scrollen, um die Karte zu zoomen",
-            'TouchPanBlocker.Message': 'Zum Verschieben der Karte zwei Finger verwenden'
-          },
+          locale: App.MapGestures.mapboxLocale(),
         });
 
         if (callback) callback(map);
@@ -116,6 +113,7 @@
           instance.renderFeatures();
           instance.toggleControlVisibility();
           instance.setupEditingControls();
+          instance.arrangeControls();
 
           if (!instance.editable) {
             instance.map.keyboard.disable();
@@ -156,6 +154,77 @@
 
     setupExpandControl() {
       this.map.addControl(new ExpandControl(this), 'top-right');
+
+      App.Map.bindEscToCollapseExpanded();
+    }
+
+    toggleExpand() {
+      if (this.element.classList.contains('expanded')) {
+        this.collapseMap();
+      } else {
+        this.expandMap();
+      }
+    }
+
+    expandMap() {
+      const grows = this.growsFromItsPlace();
+
+      if (grows) {
+        App.MapLargerView.hold(this.element);
+      }
+
+      this.element.classList.add('expanded');
+      this.updateExpandButton(true);
+      this.map.resize();
+      this.toggleControlVisibility();
+
+      if (grows) {
+        App.MapLargerView.grow(this.element);
+      }
+    }
+
+    collapseMap() {
+      if (!this.element.classList.contains('expanded')) return;
+
+      const collapse = () => {
+        this.element.classList.remove('expanded');
+        this.updateExpandButton(false);
+        this.map.resize();
+        this.toggleControlVisibility();
+      };
+
+      if (this.growsFromItsPlace()) {
+        App.MapLargerView.shrink(this.element, collapse);
+      } else {
+        collapse();
+      }
+    }
+
+    // In the redesigned frontend the map does not cover the whole screen: it grows out of
+    // its place into a sheet and shrinks back into it (custom/map_larger_view.js).
+    growsFromItsPlace() {
+      return !!(App.MapLargerView && App.MapLargerView.handles(this.element));
+    }
+
+    updateExpandButton(expanded) {
+      const button = this.element.querySelector('.mapbox-expand-control-button');
+
+      if (button) {
+        button.innerHTML = '<i class="fas ' + (expanded ? 'fa-compress' : 'fa-expand') + '"></i>';
+      }
+    }
+
+    // The knobs of the redesigned pages in place of the controls of Mapbox, which stay in
+    // the page and do the work (custom/map_knobs.js).
+    arrangeControls() {
+      if (!App.MapKnobs || !App.MapKnobs.applies(this.element)) return;
+
+      this.knobs = App.MapKnobs.mapbox({
+        element: this.element,
+        draw: this.draw,
+        geocoder: this.geocoder,
+        editable: Boolean(this.editable && this.draw)
+      });
     }
 
     addResetViewControl() {
@@ -463,13 +532,14 @@
 
     setupPlugins() {
       this.map.addControl(new mapboxgl.NavigationControl(), 'top-left');
-      this.map.addControl(new MapboxGeocoder({
+      this.geocoder = new MapboxGeocoder({
           accessToken: mapboxgl.accessToken,
           mapboxgl: mapboxgl,
           countries: 'DE',
           marker: false,
           placeholder: 'Nach Adresse suchen'
-      }), 'top-left');
+      });
+      this.map.addControl(this.geocoder, 'top-left');
 
       const searchInput = this.element.querySelector('.mapboxgl-ctrl-geocoder--input');
       if (searchInput) {
@@ -1009,6 +1079,7 @@
         return;
       }
 
+      const map = this;
       const properties = e.features[0].properties;
       const resourceType = properties["resource_type"]
       const hasMasterportalPins = this.hasMasterportalPins;
@@ -1034,10 +1105,10 @@
         .then(function(data) {
           popup.setHTML(App.MapPopup.generatePopupContent(data, resourceType, properties, hasMasterportalPins));
 
-          App.MapPopupCard.decorateMapboxPopup(popup, App.MapPopup.cardPopupClass(data, resourceType));
-          App.MapPopupCard.labelCloseButton(
-            popup.getElement(), ".mapboxgl-popup-close-button", App.MapPopup.mapLabel("popupCloseLabel")
-          );
+          App.MapPopupCard.finishMapboxPopup(map, popup, {
+            popupClass: App.MapPopup.cardPopupClass(data, resourceType),
+            closeLabel: App.MapPopup.mapLabel("popupCloseLabel")
+          });
         })
         .fail(function() {
           popup.setHTML('<div class="map-popup-status-message error">Failed to load data</div>');
@@ -1643,19 +1714,7 @@
 
       this._container.appendChild(button);
 
-      button.addEventListener('click', () => {
-        if (this.mapContainer.classList.contains('expanded')) {
-          this.mapContainer.classList.remove('expanded');
-          button.innerHTML = '<i class="fas fa-expand"></i>';
-          map.resize();
-          this.mapboxMapInstance.toggleControlVisibility();
-        } else {
-          this.mapContainer.classList.add('expanded');
-          button.innerHTML = '<i class="fas fa-compress"></i>';
-          map.resize();
-          this.mapboxMapInstance.toggleControlVisibility();
-        }
-      });
+      button.addEventListener('click', () => this.mapboxMapInstance.toggleExpand());
 
       return this._container;
     }
@@ -1678,6 +1737,7 @@
 
       let button = document.createElement('button');
       button.type = 'button';
+      button.className = 'mapbox-reset-view-control-button';
       button.innerHTML = '<i class="fas fa-home"></i>';
       button.title = 'Ansicht zurücksetzen';
 
@@ -1722,6 +1782,7 @@
       button.innerHTML = '<i class="fas fa-crosshairs"></i>';
       button.title = 'Zentrum markieren';
 
+      this._button = button;
       this._container.appendChild(button);
 
       this._container.addEventListener('click', () => {
@@ -1745,6 +1806,7 @@
 
     activateCenterMarkerMode() {
       this.active = true;
+      this._button.classList.add('active');
       this._container.style.backgroundColor = '#f2f2f2';
       this.mapboxMapInstance.draw.changeMode('simple_select')
 
@@ -1759,6 +1821,7 @@
 
     deactivateCenterMarkerMode() {
       this.active = false;
+      if (this._button) this._button.classList.remove('active');
       this._container.style.backgroundColor = '';
 
       if (this.clickHandler) {

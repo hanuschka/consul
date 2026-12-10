@@ -88,13 +88,15 @@ describe Newsletter do
       expect(newsletter.list_of_recipient_emails).to eq ["guest@example.org"]
     end
 
-    it "keeps reaching a subscriber without an account who later registered and did not agree there" do
+    it "stops reaching a subscriber without an account who later registered and switched it off there" do
       UnregisteredNewsletterSubscriber.create!(email: "silent@example.org", confirmed: true)
-      silent
-
       newsletter = create(:newsletter, recipient_group: group_of_all_subscribers)
 
-      expect(newsletter.list_of_recipient_emails).to eq ["silent@example.org"]
+      expect(silent.newsletter).to be true
+
+      silent.update!(newsletter: false)
+
+      expect(newsletter.list_of_recipient_emails).to eq []
     end
 
     context "with the old group of all newsletter subscribers" do

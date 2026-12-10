@@ -53,7 +53,9 @@ class DeficiencyReportsController < ApplicationController
       return
     end
 
-    @deficiency_reports = @deficiency_reports.send("sort_by_#{@current_order}").page(params[:page])
+    @deficiency_reports = @deficiency_reports.send("sort_by_#{@current_order}")
+                                             .preload(map_location: { card_image_attachment: :blob })
+                                             .page(params[:page])
 
     @deficiency_reports_map_pin_count = deficiency_report_map_locations_count(@deficiency_reports)
 
@@ -183,7 +185,8 @@ class DeficiencyReportsController < ApplicationController
       image_url: image_url,
       image_ai_label_html: helpers.ai_image_label_html(@deficiency_report.image),
       image_credit_html: helpers.image_credit_html(@deficiency_report.image),
-      title: @deficiency_report.title
+      title: @deficiency_report.title,
+      card: helpers.map_popup_card(@deficiency_report)
     }.to_json
 
     respond_to do |format|
@@ -243,11 +246,16 @@ class DeficiencyReportsController < ApplicationController
   end
 
   def filter_by_selected_officer
-    if @selected_officer == 'current_user'
-      @deficiency_reports = @deficiency_reports.assigned_to_officer(current_user.deficiency_report_officer)
-    else
-      @deficiency_reports
-    end
+    return if @selected_officer != "current_user"
+    return if !officer_filter_available?
+
+    @deficiency_reports = @deficiency_reports.assigned_to_officer(current_user.deficiency_report_officer)
+  end
+
+  def officer_filter_available?
+    return false if current_user.blank?
+
+    current_user.deficiency_report_officer? || current_user.administrator?
   end
 
   def set_view

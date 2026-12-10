@@ -1,0 +1,17 @@
+<% provide :title, @direct_message.title %>
+
+<%= render Auth::AuthPageTemplateComponent.new do |c| %>
+  <% c.with_form do %>
+    <%= back_link_to user_path(@direct_message.receiver) %>
+
+    <h1><%= @direct_message.title %></h1>
+
+    <p class="auth-page-template--byline">
+      <%= t("users.direct_messages.show.receiver", receiver: @direct_message.receiver.name) %>
+    </p>
+
+    <div class="auth-page-template--message">
+      <%= simple_format sanitize_and_auto_link(@direct_message.body), {}, sanitize: false %>
+    </div>
+  <% end %>
+<% end %>

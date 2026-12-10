@@ -1,9 +1,23 @@
 en:
   custom:
+    list_toolbar:
+      search_placeholder:
+        events: Search events
     projekt_events:
+      date_format: "%a, %B %-d, %Y"
+      ical:
+        link: Add to calendar
+        mail_link: Add the date to your own calendar
+      more:
+        title: More events of the project
+      views:
+        calendar: Calendar
+      card:
+        accessibility: Accessibility
+        accessibility_long: With information on accessibility
       index:
         welcome_default_text_html:
-          "<p>There are events for many projects that serve to inform and exchange ideas. You can use the filter to sort the list by past, upcoming or all events. </p> <p>We warmly invite you to visit the events - either online or on site - and get involved. Because a lively city thrives on the commitment of its citizens.</p>"
+          "<p>There are events for many projects that serve to inform and exchange ideas. You can use the filter to sort the list by past, upcoming or all events. We warmly invite you to visit the events - either online or on site - and get involved. Because a lively city thrives on the commitment of its citizens.</p>"
       filters:
         all: All
         incoming: Upcoming
@@ -30,3 +44,57 @@ en:
         confirmation_email_sent: "A confirmation email has been sent. Please check your inbox and click the link to complete your registration."
         already_confirmed: "This registration has already been confirmed."
         invalid_token: "Invalid or expired confirmation link."
+        title: Registration
+        closed: The event has begun. Registration is no longer possible.
+        fully_booked_waitlist: Fully booked. You can join the waitlist.
+        own_title: Your registrations
+        add_another: Register another person
+        cancel_for: "Cancel the registration of %{name}"
+        cancel_confirmation: "Really cancel the registration of %{name}?"
+        required_legend: Required field
+        submit: Register for the event
+        privacy_html: "We use your details only for the registration for this event. More in the %{link}."
+        privacy_link: privacy policy
+      show:
+        support_title: Taking part
+        text_title: What it is about
+        kicker: Event
+        register_link: Go to registration
+        own_registration_link: Your registration
+        facts:
+          title: When and where
+          when: When
+          where: Where
+          spots: Places
+          weblink: Online
+        access:
+          title_both: Accessibility and language
+          title_access: Accessibility
+          title_language: Language
+      status:
+        past: Over
+        own_confirmed: You are registered
+        own_waitlisted: You are on the waitlist
+        own_pending_confirmation: Confirm your registration
+        full: "Fully booked · waitlist"
+        spots:
+          one: 1 place left
+          other: "%{count} places left"
+        registration: Registration required
+      short:
+        same_day: "%{weekday}, %{from}–%{to}"
+        at: "%{weekday}, %{time}"
+        range: "%{from_weekday} %{from} – %{to_weekday} %{to}"
+      calendar:
+        today: Today
+        previous: "Previous month: %{month}"
+        next: "Next month: %{month}"
+        day_format: "%A, %B %-d, %Y"
+        day_label:
+          one: "%{date}: 1 event"
+          other: "%{date}: %{count} events"
+        more:
+          one: "+1 more"
+          other: "+%{count} more"
+        empty: "There are no events in %{month}."
+        next_with_events: "To the events in %{month}"

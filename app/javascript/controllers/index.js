@@ -123,6 +123,9 @@ application.register("adm-charts", AdmChartsController)
 import AdmChartRangeController from "./adm/chart_range_controller"
 application.register("adm-chart-range", AdmChartRangeController)
 
+import AdmAutoRefreshController from "./adm/auto_refresh_controller"
+application.register("adm-auto-refresh", AdmAutoRefreshController)
+
 
 import CheckAllController from "./check_all_controller"
 application.register("check-all", CheckAllController)
@@ -298,11 +301,53 @@ application.register("shared--dropdown-select-menu", SharedDropdownSelectMenuCon
 import AdmMitmachboxConditionController from "./adm/mitmachbox_condition_controller"
 application.register("adm--mitmachbox-condition", AdmMitmachboxConditionController)
 
+import AdmMitmachboxProtectionController from "./adm/mitmachbox_protection_controller"
+application.register("adm--mitmachbox-protection", AdmMitmachboxProtectionController)
+
 import AdmMitmachboxBoxController from "./adm/mitmachbox_box_controller"
 application.register("adm--mitmachbox-box", AdmMitmachboxBoxController)
 
 import AdmMitmachboxCheckController from "./adm/mitmachbox_check_controller"
 application.register("adm--mitmachbox-check", AdmMitmachboxCheckController)
+
+import AdmMitmachboxBackdropController from "./adm/mitmachbox_backdrop_controller"
+application.register("adm--mitmachbox-backdrop", AdmMitmachboxBackdropController)
+
+import AdmMitmachboxQuestionTypeController from "./adm/mitmachbox_question_type_controller"
+application.register("adm--mitmachbox-question-type", AdmMitmachboxQuestionTypeController)
+
+import AdmMitmachboxCounterController from "./adm/mitmachbox_counter_controller"
+application.register("adm--mitmachbox-counter", AdmMitmachboxCounterController)
+
+import AdmMitmachboxTafelController from "./adm/mitmachbox_tafel_controller"
+application.register("adm--mitmachbox-tafel", AdmMitmachboxTafelController)
+import AdmUnsavedChangesController from "./adm/unsaved_changes_controller"
+application.register("adm--unsaved-changes", AdmUnsavedChangesController)
+import AdmMitmachboxInsightsController from "./adm/mitmachbox_insights_controller"
+application.register("adm--mitmachbox-insights", AdmMitmachboxInsightsController)
+import AdmMitmachboxResultTafelController from "./adm/mitmachbox_result_tafel_controller"
+application.register("adm--mitmachbox-result-tafel", AdmMitmachboxResultTafelController)
+
+import AdmMitmachboxColorController from "./adm/mitmachbox_color_controller"
+application.register("adm--mitmachbox-color", AdmMitmachboxColorController)
+
+import AdmMitmachboxOrderController from "./adm/mitmachbox_order_controller"
+application.register("adm--mitmachbox-order", AdmMitmachboxOrderController)
+
+import AdmMitmachboxLanguagesController from "./adm/mitmachbox_languages_controller"
+application.register("adm--mitmachbox-languages", AdmMitmachboxLanguagesController)
+
+import AdmMitmachboxCrosstabPickerController from "./adm/mitmachbox_crosstab_picker_controller"
+application.register("adm--mitmachbox-crosstab-picker", AdmMitmachboxCrosstabPickerController)
+
+import AdmMitmachboxSubmitGuardController from "./adm/mitmachbox_submit_guard_controller"
+application.register("adm--mitmachbox-submit-guard", AdmMitmachboxSubmitGuardController)
+
+import MitmachboxDialogController from "./adm/mitmachbox_dialog_controller"
+application.register("mitmachbox-dialog", MitmachboxDialogController)
+
+import MitmachboxBlockDialogController from "./adm/mitmachbox_block_dialog_controller"
+application.register("mitmachbox-block-dialog", MitmachboxBlockDialogController)
 
 import AdmHandbookEmbedController from "./adm/handbook_embed_controller"
 application.register("adm--handbook-embed", AdmHandbookEmbedController)

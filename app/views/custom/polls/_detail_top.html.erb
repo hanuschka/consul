@@ -1,0 +1,18 @@
+<%# Back, and a text of the client's own above everything; without one it takes no room.
+    The intro of the shared frame (ResourcePage::DetailComponent) on the poll page, its
+    statistics, its standing so far and its AI evaluation. %>
+<% phase = @poll.projekt_phase %>
+<% fallback_path = if @poll.related.present?
+                      proposal_path(@poll.related)
+                    elsif phase&.projekt&.page.present? && phase.projekt.visible_for?(current_user)
+                      page_path(phase.projekt.page.slug)
+                    else
+                      polls_path
+                    end %>
+<%# The link names its target: the project, or the list of polls. %>
+<%= resources_back_link(fallback_path: fallback_path, projekt: phase&.projekt,
+                        list_name: t("polls.index.title")) %>
+
+<div class="common-page-description">
+  <%= render_custom_block("polls_show_welcome_text") %>
+</div>

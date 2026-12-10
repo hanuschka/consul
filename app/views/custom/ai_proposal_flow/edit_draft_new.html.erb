@@ -1,0 +1,62 @@
+<%# Step "Entwurf" of the AI flow: the form of "create an entry" with what the AI wrote,
+    under the head of the flow. The form brings its own <main>. %>
+<% provide :title, t("custom.ai_flow.draft.title") %>
+<% phase = @draft_resource.projekt_phase %>
+<% has_criteria = phase.user_resource_criteria.exists? %>
+<% loader = has_criteria ? "evaluating" : "submitting" %>
+
+<div
+  class="dt-ai-step js-ai-flow-body js-ai-flow-step2-body"
+  data-generate-image-url="<%= @generate_image_url %>"
+  data-remove-image-url="<%= ai_remove_image_from_resource_path %>"
+  data-aspect-ratio="16:9"
+  data-image-prompt="<%= @draft_resource.ai_image_prompt %>"
+  data-has-image="<%= @draft_resource.image.present? || @draft_resource.generated_image? %>"
+  data-codename="<%= Ai::Settings.ai_available? ? phase.try(:voice_assistant_codename) : nil %>"
+  data-projekt-phase-id="<%= phase&.id %>"
+  data-resource-type="<%= @draft_resource.class.name %>"
+  data-resource-id="<%= @draft_resource.id %>"
+>
+  <%= render UserResources::FormComponent.new(
+        @draft_resource,
+        url: @update_draft_url,
+        title: t("custom.ai_flow.draft.title"),
+        embbeded_in_ai_flow: true
+      ) do |form| %>
+    <% form.with_lead do %>
+      <div class="dt-notice dt-ai-lead">
+        <p class="dt-notice--title"><%= t("custom.ai_flow.draft.lead_title") %></p>
+        <p><%= t("custom.ai_flow.draft.lead_text") %></p>
+
+        <% if @draft_resource.ai_idea_text.present? %>
+          <details class="dt-ai-lead--idea">
+            <summary><%= t("custom.ai_flow.draft.idea_summary") %></summary>
+            <p><%= @draft_resource.ai_idea_text %></p>
+          </details>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% form.with_actions do %>
+      <div class="dt-ai-actions">
+        <%= link_to t("custom.ai_flow.draft.back"), @back_to_new_url, class: "button hollow" %>
+        <button type="submit" class="button js-ai-flow-step2-submit js-user-resource-submit">
+          <%= t("custom.ai_flow.draft.#{has_criteria ? "next" : "submit"}") %>
+        </button>
+      </div>
+    <% end %>
+
+    <%= render AiProposalFlow::HeadComponent.new(projekt_phase: phase, step: :draft) do %>
+      <p><%= t("custom.ai_flow.draft.intro") %></p>
+    <% end %>
+  <% end %>
+
+  <%= render AiProposalFlow::AiLoaderComponent.new(
+        message_key: "custom.ai_flow.loader.#{loader}_title",
+        submessage_key: "custom.ai_flow.loader.#{loader}_text"
+      ) %>
+</div>
+
+<%# Outside the step, so the loader of the flow never lies between the citizen and the
+    window of the check. %>
+<%= render SimilarContributions::CheckSectionComponent.new(@draft_resource, embbeded_in_ai_flow: true) %>

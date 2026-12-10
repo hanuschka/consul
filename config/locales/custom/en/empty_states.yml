@@ -1,0 +1,50 @@
+en:
+  custom:
+    empty_states:
+      no_matches_text: Change the search or the filters to see more.
+      reset: Reset search and filters
+      kinds:
+        contributions:
+          title: No contributions yet
+          text: Contributions appear here as soon as they are published.
+          no_matches_title: No matching contributions found
+        budget_informing:
+          title: No proposals yet
+        polls:
+          title: No polls yet
+          text: A poll appears here as soon as it is published.
+          no_matches_title: No matching polls found
+        projekts:
+          title: No projects yet
+          text: Projects appear here as soon as they are published.
+          no_matches_title: No matching projects found
+        reports:
+          title: No reports yet
+          text: Reports appear here as soon as they are published.
+          no_matches_title: No matching reports found
+        plans:
+          title: No plans yet
+          text: No plans are published at the moment.
+          no_matches_title: No matching plans found
+        plans_archive:
+          title: The archive is empty
+          text: No plans are filed in the archive at the moment.
+          no_matches_title: No matching plans found
+        offers:
+          title: No offers yet
+          text: Offers appear here as soon as they are published.
+          no_matches_title: No matching offers found
+        events:
+          title: No events yet
+          text: Events appear here as soon as they are published.
+          no_matches_title: No matching events found
+        activity:
+          title: No activity yet
+          text: Your contributions and comments appear here.
+          no_matches_title: Nothing in this selection
+        public_activity:
+          title: No public activity yet
+          no_matches_title: Nothing in this selection
+        private_activity:
+          title: Activity not public
+          no_matches_title: Nothing in this selection

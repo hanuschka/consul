@@ -1,0 +1,32 @@
+<div class="dt-dashboard-head -plain dt-ai-head">
+  <%= back_link_to(back_url, back_text) %>
+
+  <nav class="dt-ai-steps" aria-label="<%= t("custom.ai_flow.steps.label") %>">
+    <%# What a phone shows instead of the names. The list below says the same to a screen reader. %>
+    <p class="dt-ai-steps--short" aria-hidden="true"><%= short_text %></p>
+
+    <ol class="dt-ai-steps--list">
+      <% steps.each do |step| %>
+        <%= tag.li class: "dt-ai-step -#{step[:state]}", aria: { current: ("step" if step[:state] == :current) } do %>
+          <span class="dt-ai-step--mark" aria-hidden="true">
+            <% if step[:state] == :done %>
+              <i class="fas fa-check"></i>
+            <% else %>
+              <%= step[:number] %>
+            <% end %>
+          </span>
+          <span class="dt-ai-step--name"><%= step[:name] %></span>
+          <% if step[:state] == :done %>
+            <span class="show-for-sr"><%= t("custom.ai_flow.steps.done") %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </ol>
+  </nav>
+
+  <h1 class="dt-dashboard-head--title"><%= title %></h1>
+
+  <% if content.present? %>
+    <div class="dt-dashboard-head--intro"><%= content %></div>
+  <% end %>
+</div>

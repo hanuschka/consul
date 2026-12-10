@@ -10,24 +10,36 @@
       $label.closest('li').addClass('label-selected')
     },
 
-    updateGeozoneAffiliationParam: function($label) {
-      var url = new URL(window.location.href);
-      var selection = $('input[name="geozone_affiliation"]:checked').val();
-      url.searchParams.set('geozone_affiliation', selection)
-      url.searchParams.delete('affiliated_districts')
-      url.searchParams.delete('search')
+    // Reloads the list with the new choice: back to the first page, the search term
+    // stays, and the keyboard continues on the control that was used.
+    visit: function(url, control) {
+      url.searchParams.delete('page')
+
+      // On a list page the list is exchanged without a page load.
+      if (App.ListRefresh.list()) {
+        App.ListRefresh.visit(url.toString(), { control: control })
+        return
+      }
+
+      App.SidebarFilterComponent.rememberFocus(control)
       window.history.pushState('', '', url)
       window.location.href = url;
     },
 
+    updateGeozoneAffiliationParam: function($label) {
+      var url = new URL(window.location.href);
+      var $selected = $('input[name="geozone_affiliation"]:checked');
+      url.searchParams.set('geozone_affiliation', $selected.val())
+      url.searchParams.delete('affiliated_districts')
+      App.Geozones.visit(url, $selected[0]);
+    },
+
     updateGeozoneRestrictionParam: function($label) {
       var url = new URL(window.location.href);
-      var selection = $('input[name="geozone_restriction"]:checked').val();
-      url.searchParams.set('geozone_restriction', selection)
+      var $selected = $('input[name="geozone_restriction"]:checked');
+      url.searchParams.set('geozone_restriction', $selected.val())
       url.searchParams.delete('restricted_geozones')
-      url.searchParams.delete('search')
-      window.history.pushState('', '', url)
-      window.location.href = url;
+      App.Geozones.visit(url, $selected[0]);
     },
 
     updateGeozonesParams: function($radiobutton) {
@@ -36,9 +48,7 @@
       var url = new URL(window.location.href);
       url.searchParams.set(geozone_filter, $radiobutton.val());
       url.searchParams.set(geozone_filter_type, 'only_geozones')
-      url.searchParams.delete('search')
-      window.history.pushState('', '', url);
-      window.location.href = url;
+      App.Geozones.visit(url, $radiobutton[0]);
     },
 
     initialize: function() {

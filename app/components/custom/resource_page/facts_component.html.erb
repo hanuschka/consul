@@ -1,0 +1,11 @@
+<%= tag.section class: classes, aria: { labelledby: title_id } do %>
+  <%= content_tag heading_tag, title, id: title_id, class: "dt-detail-facts--title" %>
+  <ul class="dt-detail-facts--list">
+    <% items.each do |item| %>
+      <%= render ResourcePage::FactComponent.new(**item) %>
+    <% end %>
+    <% facts.each do |fact| %>
+      <%= fact %>
+    <% end %>
+  </ul>
+<% end %>

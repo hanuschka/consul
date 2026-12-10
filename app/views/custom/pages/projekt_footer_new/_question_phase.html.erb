@@ -1,1 +1,28 @@
-../projekt_footer/_question_phase.html.erb
+<%# The Kurzumfrage in the new design: one question as a sheet, or all questions as rows in one card. %>
+<div class="projekt-footer--inner">
+<%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase unless local_assigns[:intro_by_wrapper] %>
+
+<% if @projekt_phase.active? %>
+  <div class="projekt-questions-container js-projekt-questions-container">
+    <% if @projekt_phase.question_list_enabled? %>
+      <% if @projekt_questions.any? %>
+        <%= render "custom/projekts/partials/projekt_question_list_new", projekt: @projekt, projekt_questions: @projekt_questions %>
+      <% else %>
+        <%= render Resources::List::EmptyComponent.new(text: t("custom.projekts.projekt_questions.no_question_available"),
+                                                       icon: "question-circle") %>
+      <% end %>
+    <% else %>
+      <% if @projekt_question.present? %>
+        <%= render "custom/projekts/partials/projekt_question_new", projekt: @projekt, projekt_question: @projekt_question, projekt_question_answer: @projekt_question_answer %>
+      <% else %>
+        <%= render Resources::List::EmptyComponent.new(text: t("custom.projekts.projekt_questions.no_question_available"),
+                                                       icon: "question-circle") %>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="dt-notice -info">
+    <p><%= t("custom.projekts.projekt_questions.participation_not_allowed.phase_not_active") %></p>
+  </div>
+<% end %>
+</div>

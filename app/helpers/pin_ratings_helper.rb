@@ -49,7 +49,8 @@ module PinRatingsHelper
         registered_address_groupings: phase.registered_address_grouping_restriction_formatted,
         age_restriction: phase.age_restriction_formatted,
         restricted_streets: phase.street_restrictions_formatted,
-        individual_group_values: phase.individual_group_value_restriction_formatted
+        individual_group_values: phase.individual_group_value_restriction_formatted,
+        max_supports: phase.try(:max_supports_per_user)
       }
     end
 

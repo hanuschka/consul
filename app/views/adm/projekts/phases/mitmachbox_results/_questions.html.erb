@@ -1,0 +1,17 @@
+<%# The question cards of a result, in one wrapper that names the version they belong to: the refresh replaces the whole wrapper when the survey has published another version, otherwise only the figures inside it. %>
+<div id="mitmachbox-results-questions" data-version-id="<%= results.dig('version', 'id').to_i %>">
+  <hr class="kern-divider mb-5" aria-hidden="true" />
+  <h2 class="kern-title kern-title--small fs-4 mb-2"><%= t(".title") %></h2>
+  <p class="kern-body kern-body--muted mb-2"><%= t(".hint") %></p>
+  <%# The cross tabs live in the project evaluation, where they are pinned for the report. %>
+  <% crosstabs_url = evaluation_phase_adm_projekts_projekt_path(
+       @projekt_phase.projekt, @projekt_phase.id, anchor: "mitmachbox-crosstabs-#{@projekt_phase.id}"
+     ) %>
+  <p class="kern-body kern-body--muted mb-5">
+    <%= t(".crosstabs_html", link: link_to(t(".crosstabs_link"), crosstabs_url, class: "kern-link")) %>
+  </p>
+  <% (results["questions"] || []).sort_by { |question| question["position"].to_i }.each_with_index do |question, index| %>
+    <%= render "adm/projekts/phases/mitmachbox_results/question",
+               question: question, index: index, responses_total: results["responses_total"], filter: filter %>
+  <% end %>
+</div>

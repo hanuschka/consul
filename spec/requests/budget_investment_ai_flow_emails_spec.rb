@@ -20,7 +20,8 @@ describe "Email to the author of a budget proposal written in the AI flow", type
   def confirm_draft
     patch generate_budget_investment_update_draft_path(investment),
           params: { budget_investment: { title: "A bench by the river",
-                                         description: "There is nowhere to sit along the path." }}
+                                         description: "There is nowhere to sit along the path.",
+                                         resource_terms: "1" }}
   end
 
   def publish
@@ -44,13 +45,18 @@ describe "Email to the author of a budget proposal written in the AI flow", type
     expect(unscoped_investment).not_to be_draft
   end
 
-  context "when the phase has criteria" do
-    before do
-      add_hard_criterion
-      allow(ProposalAiDraft::EvaluateTwoTierService).to receive(:call).and_return({ "stage" => "completed" })
+  def evaluation_finds(result)
+    allow(ProposalAiDraft::EvaluateTwoTierService).to receive(:call) do |resource:|
+      resource.update_columns(ai_evaluation_result: result)
     end
+  end
+
+  context "when the phase has criteria" do
+    before { add_hard_criterion }
 
     it "sends nothing while the citizen looks at the evaluation" do
+      evaluation_finds({ "stage" => "completed" })
+
       expect { confirm_draft }.not_to have_enqueued_mail(Mailer, :budget_investment_created)
 
       expect(response).to redirect_to(generate_budget_investment_evaluation_path(investment))
@@ -58,6 +64,7 @@ describe "Email to the author of a budget proposal written in the AI flow", type
     end
 
     it "mails the author when the citizen submits after the evaluation" do
+      evaluation_finds({ "stage" => "completed" })
       confirm_draft
 
       expect { publish }.to have_enqueued_mail(Mailer, :budget_investment_created).with(investment)
@@ -65,14 +72,14 @@ describe "Email to the author of a budget proposal written in the AI flow", type
       expect(unscoped_investment).not_to be_draft
     end
 
-    # pins today's behaviour: the web flow offers the submit button whatever the evaluation said,
-    # while the WhatsApp bot refuses a draft that failed a hard criterion
-    it "mails the author even when the draft failed a hard criterion" do
-      investment.update_columns(ai_evaluation_result: { "stage" => "hard_failed" })
+    it "sends nothing when the draft failed a hard criterion" do
+      evaluation_finds({ "stage" => "hard_failed" })
+      confirm_draft
 
-      expect { publish }.to have_enqueued_mail(Mailer, :budget_investment_created).with(investment)
+      expect { publish }.not_to have_enqueued_mail(Mailer, :budget_investment_created)
 
-      expect(unscoped_investment).not_to be_draft
+      expect(response).to redirect_to(generate_budget_investment_evaluation_path(investment))
+      expect(unscoped_investment).to be_draft
     end
   end
 

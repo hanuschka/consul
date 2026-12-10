@@ -1,4 +1,10 @@
 class Projekts::BannerComponent < ApplicationComponent
+  # The picture fills the right part of the head, 600 x 360 px at its widest.
+  IMAGE_SIZE = [600, 360].freeze
+  IMAGE_SIZE_2X = [1200, 720].freeze
+  # More running phases than these stand behind one chip that leads to the bar of the phases.
+  MAX_PHASE_CHIPS = 3
+
   def initialize(custom_page:, compact: false)
     @custom_page = custom_page
     @projekt = custom_page.projekt
@@ -32,7 +38,21 @@ class Projekts::BannerComponent < ApplicationComponent
   end
 
   def banner_image_size_hint
-    I18n.t("custom.projekts.banner_upload.min_image_size_hint", width: 590, height: 355)
+    I18n.t("custom.projekts.banner_upload.min_image_size_hint",
+      width: IMAGE_SIZE_2X.first, height: IMAGE_SIZE_2X.last)
+  end
+
+  def banner_image_empty_size_hint
+    I18n.t("custom.projekts.banner_upload.empty_size_hint",
+      width: IMAGE_SIZE_2X.first, height: IMAGE_SIZE_2X.last)
+  end
+
+  def banner_image_variant(size)
+    @custom_page.image&.attachment_variant(
+      resize_to_fill: size,
+      saver: { quality: 85 },
+      format: "jpeg"
+    )
   end
 
   def banner_ai_generated?
@@ -72,21 +92,29 @@ class Projekts::BannerComponent < ApplicationComponent
     return false if @compact
     return false unless @projekt.present?
 
-    start_date_chip_text.present? || end_date_chip_text.present? || status_chips.any?
+    date_chip_text.present? || status_chips.any?
   end
 
-  def start_date_chip_text
-    return nil unless @projekt&.show_start_date_in_frontend? && @projekt&.total_duration_start.present?
+  # Start and end of the projekt stand in one chip; where only one of them is shown, that one.
+  def date_chip_text
+    start_date = shown_date(@projekt&.show_start_date_in_frontend?, @projekt&.total_duration_start)
+    end_date = shown_date(@projekt&.show_end_date_in_frontend?, @projekt&.total_duration_end)
 
-    I18n.t("custom.projekts.page.sidebar.banner.start_date_chip",
-      date: I18n.l(@projekt.total_duration_start, format: :long))
+    if start_date && end_date
+      I18n.t("custom.projekts.page.sidebar.banner.date_range_chip", start: start_date, end: end_date)
+    elsif start_date
+      I18n.t("custom.projekts.page.sidebar.banner.start_date_chip", date: start_date)
+    elsif end_date
+      I18n.t("custom.projekts.page.sidebar.banner.end_date_chip", date: end_date)
+    end
   end
 
-  def end_date_chip_text
-    return nil unless @projekt&.show_end_date_in_frontend? && @projekt&.total_duration_end.present?
+  # The projekt above this one, where the visitor may see it: the line above the title leads back.
+  def parent_projekt
+    return @parent_projekt if defined?(@parent_projekt)
 
-    I18n.t("custom.projekts.page.sidebar.banner.end_date_chip",
-      date: I18n.l(@projekt.total_duration_end, format: :long))
+    parent = (@projekt&.parent unless @compact)
+    @parent_projekt = (parent if parent&.page.present? && parent.visible_for?(helpers.current_user))
   end
 
   def phase_chips_deactivated?
@@ -97,7 +125,19 @@ class Projekts::BannerComponent < ApplicationComponent
     @status_chips ||= build_status_chips
   end
 
+  def shown_status_chips
+    status_chips.first(MAX_PHASE_CHIPS)
+  end
+
+  def more_phase_chips_count
+    [status_chips.size - MAX_PHASE_CHIPS, 0].max
+  end
+
   private
+
+    def shown_date(shown, date)
+      I18n.l(date, format: :long) if shown && date.present?
+    end
 
     def build_status_chips
       return [] unless @projekt.present?
@@ -148,18 +188,14 @@ class Projekts::BannerComponent < ApplicationComponent
       end
     end
 
-    # Mirrors the iteration used by Pages::Projekts::SidebarPhasesComponent
-    # (`projekt.projekt_phases.active.sorted` with the same skip rules) so the
-    # data-index attribute on the banner chips lines up with the sidebar links
-    # and is consumed identically by FooterPhasesComponentCustom JS.
+    # Position of the phase among the footer tabs the viewer gets, like the
+    # sidebar links of Pages::Projekts::SidebarPhasesComponent, so the
+    # data-index attribute is consumed identically by
+    # FooterPhasesComponentCustom JS.
     def footer_tab_index_for(target_phase)
-      sidebar_phases = @projekt.projekt_phases.active.sorted.to_a
-      raw_index = sidebar_phases.each_with_index.find do |phase, _idx|
-        next false if phase.name == "budget_phase" && phase.budget.blank?
+      tab_position =
+        helpers.footer_projekt_phase_ids(@projekt).index(target_phase.id)
 
-        phase.id == target_phase.id
-      end&.last
-
-      raw_index ? raw_index - 1 : 0
+      tab_position ? tab_position - 1 : 0
     end
 end

@@ -18,8 +18,15 @@ class Polls::Questions::RegularAnswersComponent < Polls::Questions::AnswersCompo
     answers.includes(:translations, :images, :documents, :videos)
   end
 
+  # The points of a points question the citizen has not given yet.
+  def free_points
+    question.max_votes - user_answers.sum { |answer| answer.answer_weight.to_i }
+  end
+
   def answer_form_class(question_answer)
-    if question_answer.more_info_link.present? || show_additional_info_description?(question_answer)
+    if should_show_answer_weight?
+      "poll-answer-form poll-answer-form--points"
+    elsif question_answer.more_info_link.present? || show_additional_info_description?(question_answer)
       "poll-answer-form--wide"
     else
       "poll-answer-form"

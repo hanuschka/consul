@@ -102,6 +102,14 @@
           <div class="adm-detail-table__value"><%= row[:value] %></div>
         </div>
       <% end %>
+      <% if @municipal_plan.image_signature.present? %>
+        <div class="adm-detail-table__row">
+          <div class="adm-detail-table__label"><%= t(".image") %></div>
+          <div class="adm-detail-table__value">
+            <%= render "change_value", kind: :image, value: @municipal_plan.image %>
+          </div>
+        </div>
+      <% end %>
       <div class="adm-detail-table__row">
         <div class="adm-detail-table__label"><%= t(".districts") %></div>
         <div class="adm-detail-table__value">
@@ -196,7 +204,6 @@
           <% pin = @municipal_plan.displayed_map_location.pin_coordinates %>
           <%= render Kern::MapComponent.new(
             map_location: @municipal_plan.displayed_map_location,
-            gesture_handling: false,
             height: 400,
             latitude: pin&.dig(:latitude),
             longitude: pin&.dig(:longitude),

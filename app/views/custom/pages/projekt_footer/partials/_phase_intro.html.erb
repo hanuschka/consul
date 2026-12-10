@@ -1,7 +1,13 @@
-<% if render_custom_projekt_content_block?("projekt_footer_tab_explainer_#{projekt_phase.id}", projekt_phase.projekt) %>
+<%# Visitors get the introduction only with a text of its own: a block that holds an empty
+    paragraph left an empty line between the bar of the list and the map. Its editors always
+    see it, empty with the hint where the text will stand. %>
+<% intro_key = "projekt_footer_tab_explainer_#{projekt_phase.id}" %>
+<% if render_custom_projekt_content_block?(intro_key, projekt_phase.projekt) &&
+      (custom_block_text?(intro_key) || current_user&.administrator? ||
+       current_user&.projekt_manager?(projekt_phase.projekt)) %>
   <div class="main-column">
     <%= render_custom_block(
-      "projekt_footer_tab_explainer_#{projekt_phase.id}",
+      intro_key,
       projekt: @projekt,
       return_path: url_to_footer_tab,
       toolbar_position: :left

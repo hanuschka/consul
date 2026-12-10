@@ -109,11 +109,10 @@ module ApplicationHelper
   end
 
   def footer_projekt_phases(projekt)
-    if show_admin_controls_for_projekt?(projekt)
-      projekt.projekt_phases
-    else
-      projekt.projekt_phases.active.frontend_visible
-    end
+    Pages::Projekts::FooterPhasesComponent.bar_phases_scope(
+      projekt,
+      admin_controls: show_admin_controls_for_projekt?(projekt)
+    )
   end
 
   def footer_projekt_phase_ids(projekt)

@@ -49,7 +49,7 @@
           "aria-invalid": (true if invalid_field_class),
           class: ("is-invalid-input" if invalid_field_class) %>
       <% elsif ff.kind == "dropdown" %>
-        <%= select_tag "formular_answer[answers][#{ff.key}]", options_for_select((ff.drop_down_options&.split(",") || []).map(&:strip), formular_answer.answers[ff.key]),
+        <%= select_tag "formular_answer[answers][#{ff.key}]", options_for_select(ff.choices, formular_answer.answers[ff.key]),
           required: ff.required?, "aria-describedby": describedby,
           "aria-invalid": (true if invalid_field_class),
           prompt: t("custom.formular_answer.form.select_prompt"), class: "show-arrow #{"is-invalid-input" if invalid_field_class}" %>

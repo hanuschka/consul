@@ -30,10 +30,12 @@ en:
             Defines the type of input field on the frontend — e.g. text field, dropdown, checkbox, or file upload. The field type determines how users provide their input and what data is captured. The "Description" type does not produce an input field but serves as a visual separator to structure the form into thematic sections. Caution: the field type cannot be changed after creation.
           drop_down_options_label: Selection options
           drop_down_options_hint: >
-            Enter the selection options as a comma-separated list — e.g. "Option A, Option B,
-            Option C". Each entry is shown on the frontend as a selectable option in the dropdown menu,
-            or for a multiple choice as a checkbox of its own, several of which users can tick.
-            Use unambiguous, short labels. The order of input matches the display order on the frontend.
+            Enter each selection option on a line of its own. An option may contain commas — e.g.
+            "Set-up, dismantling and transport". Each line is shown on the frontend as a selectable
+            option in the dropdown menu, or for a multiple choice as a checkbox of its own, several of
+            which users can tick. Use unambiguous, short labels. The order of the lines matches the
+            display order on the frontend.
+          drop_down_options_placeholder: "Option A\nOption B\nOption C"
           email_for_confirmation_label: Send confirmation email
           email_for_confirmation_hint: >
             Enables sending an automatic confirmation email to the email address entered in the form.

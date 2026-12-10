@@ -18,7 +18,7 @@ class FormularAnswers::DoneComponent < ApplicationComponent
     end
 
     def answer(field)
-      formular_answer.answers[field.key].presence
+      formular_answer.answer_text(field).presence
     end
 
     def image(field)

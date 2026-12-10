@@ -476,6 +476,7 @@ en:
             email: Email
             date: Date
             dropdown: Dropdown
+            checkbox: Multiple choice (checkboxes)
             image: Image
             document: Document
             description: Description

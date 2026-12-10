@@ -209,11 +209,11 @@
 
       addMarkers: function(map, markers, settings) {
         App.MapMarkerClusters.mapbox(map, CLUSTER_SOURCE_ID, markers, function(feature) {
-          return App.OffersMap.mapbox.marker(feature, settings);
+          return App.OffersMap.mapbox.marker(feature, settings, map);
         });
       },
 
-      marker: function(feature, settings) {
+      marker: function(feature, settings, map) {
         var coordinates = feature.geometry.coordinates;
         var properties = feature.properties || {};
         var card = App.MapPopupCard.fromProperties(properties, settings.toOfferLabel);
@@ -225,6 +225,7 @@
           App.MapPopupCard.labelCloseButton(
             popup.getElement(), ".mapboxgl-popup-close-button", settings.closePopupLabel
           );
+          App.MapPopupCard.keepMapboxPopupInView(map, popup);
         });
 
         return new window.mapboxgl.Marker({

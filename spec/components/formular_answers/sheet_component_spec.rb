@@ -93,6 +93,54 @@ describe FormularAnswers::SheetComponent, type: :component do
     expect(page).to have_css(".formular-section--text", text: "Kurz und knapp.")
   end
 
+  describe "a multiple choice" do
+    let!(:choice_field) do
+      formular.formular_fields.create!(name: "Angebot", kind: "checkbox", required: true,
+                                       description: "Mehrere möglich.",
+                                       drop_down_options: "Obst, Gemüse, Käse")
+    end
+
+    it "groups one labelled box per choice under the title of the field" do
+      render_sheet
+
+      group = "#formular_field_#{choice_field.id} fieldset.formular-choices"
+      expect(page).to have_css("#{group} > legend.dt-label", text: "Angebot")
+      expect(page).to have_css("#{group}[aria-describedby='#{choice_field.key}_hint']")
+      expect(page).to have_css("#{group} .dt-help##{choice_field.key}_hint", text: "Mehrere möglich.")
+      expect(page).to have_css("#{group} input[type='checkbox']", count: 3)
+
+      %w[Obst Gemüse Käse].each_with_index do |choice, index|
+        id = "formular_answer_answers_#{choice_field.key}_#{index}"
+        name = "formular_answer[answers][#{choice_field.key}][]"
+        expect(page).to have_css("input##{id}[name='#{name}'][value='#{choice}']")
+        expect(page).to have_css("label[for='#{id}']", exact_text: choice)
+      end
+      expect(page).to have_no_css("label[for='formular_answer_answers_#{choice_field.key}']")
+      expect(page).to have_no_css("#{group} [aria-required]")
+    end
+
+    it "ticks what was ticked before and counts the field as filled in" do
+      answer.answers = { name_field.key => "Lena Vogt", choice_field.key => %w[Gemüse] }
+
+      render_sheet
+
+      expect(page).to have_checked_field("Gemüse")
+      expect(page).to have_unchecked_field("Obst")
+      expect(page).to have_css("li.dt-done[data-formular-item='#{choice_field.key}']")
+    end
+
+    it "marks the boxes of a field the server sent back" do
+      answer.answer_errors = { choice_field.key => "Darf nicht leer sein" }
+
+      render_sheet
+
+      block = "#formular_field_#{choice_field.id}.-invalid"
+      expect(page).to have_css("#{block} input[type='checkbox'][aria-invalid='true']", count: 3)
+      described = "#{choice_field.key}_hint #{choice_field.key}_error"
+      expect(page).to have_css("#{block} fieldset[aria-describedby='#{described}']")
+    end
+  end
+
   it "passes the token of a follow-up letter on" do
     render_sheet(token: "abc123")
 

@@ -5,37 +5,39 @@
 <!-- Umbruch: Karten stehen untereinander in voller Breite, Fragen brechen innerhalb der Karte um; rechts bleibt Platz für das Plus-Zeichen des Themes. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Fragen 1rem fett, Antworten 1rem -->
 
-<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
 
-  <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 18px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="far fa-comments" style="font-size: 18px;"></i></span>
+  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
+    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-comments" style="font-size: 16px;"></i></span>
     <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Fragen &amp; Antworten</h3>
   </div>
 
+  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
+
   <ul class="accordion" data-accordion data-allow-all-closed="true" style="list-style: none; margin: 0; padding: 0; background: transparent; border: 0; display: flex; flex-direction: column; gap: 14px;">
 
-    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid var(--brand-color, #1779ba); border-radius: 12px; overflow: hidden; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
       <a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 16px 48px 16px 20px; min-height: 44px; border: 0; background: transparent;">Wie kann ich mich beteiligen?</a>
       <div class="accordion-content" data-tab-content style="border: 0; padding: 0 20px 18px; background: transparent;">
         <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Registrieren Sie sich kostenlos auf der Plattform. Anschließend können Sie Vorschläge einreichen, kommentieren und an Abstimmungen teilnehmen. Die Teilnahme ist freiwillig und jederzeit möglich.</p>
       </div>
     </li>
 
-    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid var(--brand-color, #1779ba); border-radius: 12px; overflow: hidden; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
       <a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 16px 48px 16px 20px; min-height: 44px; border: 0; background: transparent;">Werden meine Daten geschützt?</a>
       <div class="accordion-content" data-tab-content style="border: 0; padding: 0 20px 18px; background: transparent;">
         <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Ja. Die Plattform wird DSGVO-konform betrieben. Ihre personenbezogenen Daten werden verschlüsselt auf deutschen Servern gespeichert und nicht an Dritte weitergegeben. Beiträge erscheinen nur unter Ihrem Nutzernamen.</p>
       </div>
     </li>
 
-    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid var(--brand-color, #1779ba); border-radius: 12px; overflow: hidden; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
       <a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 16px 48px 16px 20px; min-height: 44px; border: 0; background: transparent;">Was passiert nach der Beteiligungsphase?</a>
       <div class="accordion-content" data-tab-content style="border: 0; padding: 0 20px 18px; background: transparent;">
         <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Alle eingereichten Beiträge und Abstimmungsergebnisse werden in einem Ergebnisbericht zusammengefasst. Dieser wird dem Stadtrat als Entscheidungsgrundlage vorgelegt und auf der Plattform veröffentlicht.</p>
       </div>
     </li>
 
-    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-top: 4px solid var(--brand-color, #1779ba); border-radius: 12px; overflow: hidden; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
+    <li class="accordion-item" data-accordion-item style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
       <a href="#" class="accordion-title" style="font-size: 1rem; line-height: 1.6; font-weight: 700; padding: 16px 48px 16px 20px; min-height: 44px; border: 0; background: transparent;">Kann ich auch ohne Registrierung mitmachen?</a>
       <div class="accordion-content" data-tab-content style="border: 0; padding: 0 20px 18px; background: transparent;">
         <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Ohne Registrierung können Sie alle Inhalte lesen und sich informieren. Um Vorschläge einzureichen, zu kommentieren oder abzustimmen, ist eine kostenlose Registrierung erforderlich.</p>
@@ -44,4 +46,5 @@
 
   </ul>
 
+  </div>
 </div>

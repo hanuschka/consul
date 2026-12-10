@@ -6,6 +6,10 @@
   // A map narrower than this has no room for a card next to its marker: the
   // card docks at the bottom of the map instead.
   var DOCK_BELOW = 520;
+  // The air between an open card and the edge of a Mapbox map, and the height
+  // of the tip Mapbox draws between a card and its marker.
+  var MAPBOX_EDGE = 12;
+  var MAPBOX_TIP = 10;
   var LINK_PATTERN = /^(https?:\/\/|mailto:|tel:)/i;
 
   // The popup of a map marker, the same on every map and for every module: a
@@ -334,6 +338,78 @@
       });
 
       popup.setMaxWidth(WIDTH + "px");
+    },
+
+    // Mapbox puts a popup where it finds room around its marker and leaves the
+    // map where it is: a card with too little room above and below its marker
+    // ran out of the map. Leaflet moves the map on its own, for Mapbox this
+    // does it, once the popup is open and again when its card grows (an image
+    // that arrives, a notice in the card). A card taller than the map scrolls
+    // inside its popup.
+    keepMapboxPopupInView: function(map, popup) {
+      var element = popup.getElement();
+
+      if (!element) {
+        return;
+      }
+
+      var fit = function() {
+        App.MapPopupCard.fitMapboxPopup(map, element);
+      };
+
+      fit();
+      element.addEventListener("map-popup-card:resized", fit);
+      // The load of an image does not bubble.
+      element.addEventListener("load", fit, true);
+    },
+
+    fitMapboxPopup: function(map, element) {
+      var container = map.getContainer();
+
+      // A card that opens beyond the edge of the map takes the focus there and
+      // the browser scrolls the map to show it. Mapbox scrolls back a moment
+      // later; the card is measured where it will lie then.
+      container.scrollTop = 0;
+      container.scrollLeft = 0;
+
+      var outer = container.getBoundingClientRect();
+      var content = element.querySelector(".mapboxgl-popup-content");
+
+      if (content) {
+        content.style.maxHeight = Math.max(200, Math.round(outer.height) - 2 * MAPBOX_EDGE - MAPBOX_TIP) + "px";
+      }
+
+      var move = App.MapPopupCard.moveIntoView(outer, element.getBoundingClientRect(), MAPBOX_EDGE);
+
+      if (move[0] || move[1]) {
+        map.panBy(move, { duration: 300 });
+      }
+    },
+
+    // How far a map has to move, in pixels to the right and down, until a card
+    // lies inside it with some air to its edge. Where a card is larger than
+    // the map, its upper left corner wins.
+    moveIntoView: function(outer, inner, edge) {
+      var x = 0;
+      var y = 0;
+
+      if (inner.right > outer.right - edge) {
+        x = inner.right - (outer.right - edge);
+      }
+
+      if (inner.left - x < outer.left + edge) {
+        x = inner.left - (outer.left + edge);
+      }
+
+      if (inner.bottom > outer.bottom - edge) {
+        y = inner.bottom - (outer.bottom - edge);
+      }
+
+      if (inner.top - y < outer.top + edge) {
+        y = inner.top - (outer.top + edge);
+      }
+
+      return [Math.round(x), Math.round(y)];
     },
 
     // Both map libraries label the close button of a popup in English only.

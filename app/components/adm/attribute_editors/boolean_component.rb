@@ -26,6 +26,10 @@ class Adm::AttributeEditors::BooleanComponent < Adm::AttributeEditorComponent
     end
   end
 
+  def state_text
+    I18n.t("adm.components.attribute_editors.boolean_component.#{toggled_on? ? "on" : "off"}")
+  end
+
   def alternate_value
     @alternate_value ||= toggled_on? ? value_options.last : value_options.first
   end

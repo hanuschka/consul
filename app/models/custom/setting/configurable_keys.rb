@@ -67,11 +67,7 @@ module Setting::ConfigurableKeys
       def branding_keys
         [
           entry("brand_color", group: "branding", type: :color, allow_blank: true),
-          entry("newsletter_brand_color", group: "branding", type: :color, allow_blank: true),
-          entry(
-            "extended_option.general.homepage_navigation_link_color",
-            group: "branding", type: :color, allow_blank: true
-          )
+          entry("newsletter_brand_color", group: "branding", type: :color, allow_blank: true)
         ]
       end
 
@@ -171,13 +167,6 @@ module Setting::ConfigurableKeys
             extended_feature.polls.intro_text_for_polls
             extended_feature.polls.enable_projekt_filter
             extended_feature.deficiency_reports.enable_my_posts_filter
-            extended_feature.projekts_overview_page_navigation.show_index_order_all
-            extended_feature.projekts_overview_page_navigation.show_index_order_underway
-            extended_feature.projekts_overview_page_navigation.show_index_order_ongoing
-            extended_feature.projekts_overview_page_navigation.show_index_order_upcoming
-            extended_feature.projekts_overview_page_navigation.show_index_order_expired
-            extended_feature.projekts_overview_page_navigation.show_index_order_individual_list
-            extended_feature.projekts_overview_page_navigation.show_index_order_drafts
             extended_feature.projekts_overview_page_navigation.show_in_navigation
             extended_feature.projekts_overview_page_footer.show_in_index_order_all
             extended_feature.projekts_overview_page_footer.show_in_index_order_underway
@@ -209,7 +198,6 @@ module Setting::ConfigurableKeys
             ideas.enable_comments
             ideas.intro_text
             ideas.enable_geoman_controls_in_maps
-            ideas.admin_acceptance_required
             ideas.document_upload
             ideas.external_video
             municipal_plans.officers_see_all
@@ -263,11 +251,7 @@ module Setting::ConfigurableKeys
             extended_feature.gdpr.link_out_warning
             extended_feature.gdpr.two_click_iframe_solution
           ]),
-          entry("extended_option.gdpr.devise_timeout_min", group: "gdpr", type: :integer, min: 1, max: 1440),
-          entry(
-            "extended_option.gdpr.devise_verification_token_validity_days",
-            group: "gdpr", type: :integer, min: 1, max: 365
-          )
+          entry("extended_option.gdpr.devise_timeout_min", group: "gdpr", type: :integer, min: 1, max: 1440)
         ]
       end
 

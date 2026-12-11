@@ -140,6 +140,10 @@ en:
             other: "Show all %{count} comments"
           details: Details
           details_for: "Details on “%{answer}”"
+          matrix:
+            caption: "Results of “%{title}” as a table: per row the share of every answer"
+            people: Participants
+            details_for: "Details on “%{row}”: %{answer}, %{share}"
           view:
             loading: Loading …
             failed: The details could not be loaded. Please try again.

@@ -34,7 +34,9 @@
     <% end %>
   <% end %>
 
-  <% if helpers.show_proposal_votes? && (proposal.successful? || proposal.archived? ||  helpers.projekt_phase_feature?(proposal.projekt_phase, "resource.allow_voting")) %>
+  <%# Only where something stands in it: the note of an archived proposal or the support of the phase.
+      A successful proposal alone shows nothing (CON-1947) and would leave an empty foot behind. %>
+  <% if helpers.show_proposal_votes? && (proposal.archived? || helpers.projekt_phase_feature?(proposal.projekt_phase, "resource.allow_voting")) %>
     <% c.with_footer_section do %>
       <div id="<%= dom_id(proposal) %>_votes" class="supports-container">
         <% if proposal.successful? && false # CON-1947 %>

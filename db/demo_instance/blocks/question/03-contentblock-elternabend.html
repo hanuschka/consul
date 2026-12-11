@@ -1,37 +1,27 @@
 <!-- Block 3/4: Sicherer Schulweg - Elternabend jeden ersten Dienstag im Monat, mit Ort und Knöpfen -->
-<!-- Editor: Datumsfeld, Uhrzeit, Ort und Text ersetzen. Der zweite Knopf schreibt eine Mail an das Amt, Link über den Stift am Knopf. Die Frist der Umfrage setzt der Demo-Seed bei jedem Lauf neu. -->
-<!-- Umbruch: das Datumsfeld steht ab etwa 460 px Blockbreite links neben dem Text, darunter steht es über dem Text. Beide Knöpfe stehen nebeneinander und rutschen am Handy untereinander. Weiße Karte. -->
+<!-- Editor: Datumsblatt, Uhrzeit, Ort und Text ersetzen. Uhrzeit und Ort sind Listenelemente, „Weiteres Element hinzufügen“ kopiert das letzte. Der zweite Knopf schreibt eine Mail an das Amt, Link über den Stift am Knopf. Die Frist der Umfrage setzt der Demo-Seed bei jedem Lauf neu. -->
+<!-- Umbruch: die getönte Datumsfläche steht breit links neben dem Text, am Handy darüber in voller Breite. Beide Knöpfe stehen nebeneinander und rutschen am Handy untereinander. Weiße Karte mit getönter Datumsfläche und weißem Datumsblatt. -->
 
-<div style="position: relative; overflow: hidden; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px;">
-
-    <div style="flex: 0 0 auto; min-width: 96px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 10px; padding: 12px 18px; text-align: center;">
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff;">Jeden</span>
-      <span style="display: block; font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; color: #ffffff; white-space: nowrap;">1.</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff;">Dienstag</span>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden; display: flex; flex-wrap: wrap;">
+  <div style="flex: 1 1 13rem; min-width: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center;">
+    <div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px 26px 16px; min-width: 9rem; text-align: center;">
+      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">Jeden</span>
+      <span style="display: block; font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 4px 0;">1.</span>
+      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Dienstag</span>
     </div>
-
-    <div style="flex: 1 1 16rem; min-width: 0;">
-      <span style="display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 12px; margin: 0 0 8px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e3eef8; background: color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff);"><i class="fas fa-users" aria-hidden="true" style="font-size: 13px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> Offen für alle Eltern</span>
-      <h3 style="margin: 0 0 12px; hyphens: auto; overflow-wrap: break-word;">Elternabend zum Schulweg</h3>
-
-      <div style="display: flex; align-items: flex-start; gap: 10px; margin: 0 0 6px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="far fa-clock" style="font-size: 14px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; padding: 3px 0 0;"><strong>19:00 bis 20:30 Uhr</strong>, jeden ersten Dienstag im Monat</span>
-      </div>
-      <div style="display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-map-marker-alt" style="font-size: 14px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; padding: 3px 0 0; hyphens: auto; overflow-wrap: break-word;"><strong>Aula der Grundschule am Park</strong>, barrierefrei zugänglich</span>
-      </div>
-
-      <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 18px;">Das Amt für Schule und Sport stellt Zwischenergebnisse der Umfrage vor, die Verkehrswacht zeigt Beispiele für sichere Wege, und Sie tragen Gefahrenstellen auf einem Stadtplan ein. Eine Anmeldung ist nicht nötig. Die Umfrage läuft noch bis {{demo_phase_end}}.</p>
-
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-        <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700;">Zur Umfrage</a></div>
-        <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="mailto:schulwege@stadt.example" class="button hollow" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;"><i class="far fa-envelope" aria-hidden="true"></i> Frage ans Amt</a></div>
-      </div>
+    <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 13px;"></i> im Monat</p>
+  </div>
+  <div style="flex: 2.4 1 20rem; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+    <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; margin: 0 0 12px;"><i class="fas fa-users" aria-hidden="true" style="font-size: 13px;"></i> Offen für alle Eltern</p>
+    <h3 style="margin: 0 0 16px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Elternabend zum Schulweg</h3>
+    <ul style="list-style: none; margin: 0; padding: 0; margin: 0 0 18px; display: flex; flex-direction: column; gap: 8px;">
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="far fa-clock" style="font-size: 16px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 6px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;"><strong>19:00 bis 20:30 Uhr</strong>, jeden ersten Dienstag im Monat</span></li>
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-map-marker-alt" style="font-size: 16px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 6px 0 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;"><strong>Aula der Grundschule am Park</strong>, barrierefrei zugänglich</span></li>
+    </ul>
+    <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px;">Das Amt für Schule und Sport stellt Zwischenergebnisse der Umfrage vor, die Verkehrswacht zeigt Beispiele für sichere Wege, und Sie tragen Gefahrenstellen auf einem Stadtplan ein. Eine Anmeldung ist nicht nötig. Die Umfrage läuft noch bis {{demo_phase_end}}.</p>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+      <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;">Zur Umfrage <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+      <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="mailto:schulwege@stadt.example" class="button hollow" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;"><i class="far fa-envelope" aria-hidden="true"></i> Frage ans Amt</a></div>
     </div>
-
   </div>
 </div>

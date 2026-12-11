@@ -1,13 +1,25 @@
-<!-- Block 1/4: Mitmachbox am Wochenmarkt - Foto der Mitmachbox mit Bildunterschrift -->
-<!-- Editor: 1 Bild in voller Breite, Klick öffnet die Lightbox. Bild über das Bild-Werkzeug austauschen (Maus auf das Bild, Alternativtext setzen), die Lightbox-Adresse im Link zieht der Editor nach. Die Bildunterschrift ist ein Absatz. Echtes Foto, kein KI-Etikett. -->
-<!-- Umbruch: das Bild nimmt immer die volle Breite der Karte ein, die Höhe folgt dem Seitenverhältnis; die Unterschrift steht darunter. Weiße Karte mit Innenabstand. -->
+<!-- Block 1/4: Mitmachbox am Wochenmarkt - gerahmtes Foto der Mitmachbox, daneben die Bildunterschrift auf farbigem Seitenfeld -->
+<!-- Editor: 1 Bild, Klick öffnet die Lightbox. Bild über das Bild-Werkzeug austauschen (Maus auf eine freie Bildstelle, Alternativtext setzen), die Lightbox-Adresse im Link zieht der Editor nach. Die Bildunterschrift ist ein Absatz, die Etiketten darunter sind Listenelemente. Echtes Foto, kein KI-Etikett. -->
+<!-- Umbruch: Foto links und farbiges Seitenfeld rechts ab etwa 640 px Blockbreite, am Handy das Foto oben und das Seitenfeld darunter; die Höhe des Fotos folgt dem Seitenverhältnis 3:2. Weiße Karte mit gerahmtem Foto, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; padding: 16px; padding: clamp(14px, 3vw, 24px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-  <div class="image-gallery-with-ligthbox -single-image" style="position: relative; margin: 0;">
-    <a class="glightbox" href="{{demo_image:mitmachbox-tafel.jpg}}" data-glightbox="type: image" target="_blank" title="Bild vergrößern" style="display: block; position: relative; border-radius: 10px; overflow: hidden; text-decoration: none; background: #e3e6ea;">
-      <img data-studio-resize="true" src="{{demo_image:mitmachbox-tafel.jpg}}" alt="Die Mitmachbox an der Wand: ein Plakat mit der Aufschrift „Ihre Meinung zählt“, darunter ein Bildschirm mit einer Frage und fünf gelbe Antwortknöpfe" style="display: block; width: 100%; height: auto; border-radius: 10px; margin: 0;">
-      <span aria-hidden="true" style="position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: rgba(10,20,35,0.6); border: 1px solid rgba(255,255,255,0.35); color: #ffffff;"><i class="fas fa-search-plus" style="font-size: 16px;"></i></span>
-    </a>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden; display: flex; flex-wrap: wrap;">
+  <div style="flex: 1.8 1 20rem; min-width: 0; padding: 12px; padding: clamp(12px, 2vw, 16px);">
+    <div class="image-gallery-with-ligthbox -single-image" style="margin: 0;">
+      <div style="display: grid;">
+        <div style="grid-row: 1; grid-column: 1; min-width: 0;"><a class="glightbox" href="{{demo_image:mitmachbox-tafel.jpg}}" data-glightbox="type: image" target="_blank" title="Bild vergrößern" style="display: block; position: relative; border-radius: 10px; overflow: hidden; text-decoration: none; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff);">
+          <img data-studio-resize="true" src="{{demo_image:mitmachbox-tafel.jpg}}" alt="Die Mitmachbox an der Wand: ein Plakat mit der Aufschrift „Ihre Meinung zählt“, darunter ein Bildschirm mit einer Frage und fünf gelbe Antwortknöpfe" style="display: block; width: 100%; object-fit: cover; margin: 0; height: auto; aspect-ratio: 3 / 2; border-radius: 10px;">
+          <span aria-hidden="true" class="js-content-block-element-not-editable" style="position: absolute; top: 12px; right: 12px; z-index: 2; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; pointer-events: none;"><i class="fas fa-search-plus" style="font-size: 18px;"></i></span>
+        </a></div>
+        <div style="grid-row: 1; grid-column: 1; align-self: end; justify-self: start; position: relative; z-index: 1; margin: 12px; pointer-events: none;"><p style="pointer-events: auto; margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);"><i class="fas fa-camera" aria-hidden="true" style="font-size: 12px;"></i> Die Mitmachbox</p>
+        </div>
+      </div>
+    </div>
   </div>
-  <p style="font-size: 1rem; line-height: 1.6; margin: 12px 0 0;"><strong>So sieht die Mitmachbox aus.</strong> Frage auf dem Bildschirm lesen, den passenden Knopf drücken, fertig. Eine Anmeldung ist nicht nötig.</p>
+  <div style="flex: 1 1 15rem; min-width: 0; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-direction: column; align-items: flex-start; justify-content: center;">
+    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff; margin: 0 0 18px;"><i class="far fa-eye" style="font-size: 24px;"></i></span>
+    <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 20px;"><strong>So sieht die Mitmachbox aus.</strong> Frage auf dem Bildschirm lesen, den passenden Knopf drücken, fertig. Eine Anmeldung ist nicht nötig.</p>
+    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-user-check" aria-hidden="true" style="font-size: 12px;"></i> Ohne Anmeldung</li>
+<li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="far fa-clock" aria-hidden="true" style="font-size: 12px;"></i> Eine Minute</li>
+</ul>
+  </div>
 </div>

@@ -167,12 +167,182 @@ projekts:
     tab: "Abstimmen"
     subtitle: "Stimmen Sie über den Namen der Fuß- und Radbrücke ab"
     # Shown on the card of the poll and above its questions.
-    phase_description: "Aus den Vorschlägen der Bürgerschaft stehen drei Namen zur Wahl. Stimmen Sie ab und entscheiden Sie mit, wie die neue Fuß- und Radbrücke heißen soll."
+    phase_description: "Aus den Vorschlägen der Bürgerschaft stehen drei Namen zur Wahl. Stimmen Sie ab, wie die neue Fuß- und Radbrücke heißen soll, und sagen Sie uns, was rund um die Brücke entstehen soll."
     image: voting.jpg
     body: "<p>Die neue Fuß- und Radbrücke verbindet ab dem Frühjahr zwei Stadtteile. Aus den Vorschlägen der Bürgerschaft stehen drei Namen zur Wahl.</p>"
+    # The ballot shows every question type and every switch of a question and of an answer.
+    # Question: type (unique, multiple, multiple_with_weight, rating_scale, map_points),
+    # max_votes, max_per_answer, scale (rating: options 1 to n), min_label, max_label,
+    # mandatory, images, columns, shuffle_answers, shuffle_position, hint, intro, description,
+    # key (to point at it), context_of (asked once per chosen option of that question),
+    # questions (sub-questions, which makes it a bundle).
+    # Option: plain title or title with description, link, iframe, image, document, video,
+    # open (free text), next (key of the question that follows), ends (ends the ballot).
+    # votes: how the demo citizens answer, one weight per option; points: pins as offsets from
+    # the map centre; texts: what they write into a free-text option.
     poll:
-      - { title: "Welcher Name soll die neue Brücke tragen?", options: ["Uferbrücke", "Brücke der Begegnung", "Lindensteg"], votes: [14, 22, 9] }
-      - { title: "Soll die Brücke abends beleuchtet werden?", options: ["Ja", "Nein"], votes: [31, 6] }
+      - title: "Welcher Name soll die neue Brücke tragen?"
+        mandatory: true
+        hint: true
+        intro: "<p>Im Sommer hat die Bürgerschaft 148 Namen vorgeschlagen. Eine Jury aus Stadtrat, Heimatverein und Jugendparlament hat daraus drei ausgewählt.</p>"
+        description: "<p>Zu jedem Namen finden Sie unter „Mehr Infos“ die Begründung der Jury.</p>"
+        options:
+          - { title: "Uferbrücke", description: "<p>Der Name beschreibt, was die Brücke tut: Sie verbindet die beiden Ufer. Er wurde am häufigsten vorgeschlagen, 31-mal.</p>" }
+          - { title: "Brücke der Begegnung", description: "<p>Die Brücke führt zwei Stadtteile zusammen, die bisher nur über die Hauptstraße verbunden waren. Der Name stammt aus dem Jugendparlament.</p>" }
+          - { title: "Lindensteg", description: "<p>Am östlichen Ufer steht die 200 Jahre alte Gerichtslinde. Der Heimatverein schlägt vor, die Brücke nach ihr zu benennen.</p>" }
+        votes: [14, 22, 9]
+
+      - title: "Was soll rund um die Brücke entstehen?"
+        type: multiple
+        max_votes: 2
+        images: true
+        description: "<p>Für das Umfeld der Brücke sind 60.000 Euro eingeplant. Wählen Sie bis zu zwei Vorschläge.</p>"
+        options:
+          - title: "Beleuchteter Uferweg"
+            image: uferweg.jpg
+            description: "<p>Der Weg am Westufer bekommt niedrige Leuchten bis zur Brücke. So bleibt er auch im Winter am Abend nutzbar.</p>"
+            document: { title: "Die vier Vorschläge im Überblick (PDF)", file: bruecke-vorschlaege.pdf }
+          - title: "Trinkbrunnen"
+            image: trinkbrunnen.jpg
+            description: "<p>Ein Trinkbrunnen am Brückenkopf, von April bis Oktober in Betrieb. Das Wasser kommt aus dem städtischen Netz.</p>"
+          - title: "Blühwiese am Ufer"
+            image: bluehwiese.jpg
+            description: "<p>Die Rasenfläche am Ostufer wird zur Blühwiese mit heimischen Arten. Gemäht wird zweimal im Jahr.</p>"
+          - title: "Offener Bücherschrank"
+            image: idee_buecherschrank.jpg
+            description: "<p>Ein wetterfester Bücherschrank am Brückenkopf. Die Stadtbibliothek übernimmt die Patenschaft.</p>"
+        votes: [8, 6, 7, 3]
+
+      - key: beleuchtung
+        title: "Soll die Brücke abends beleuchtet werden?"
+        mandatory: true
+        options:
+          - "Ja"
+          - { title: "Nein", next: ausstattung }
+        votes: [31, 6]
+
+      - title: "Wie soll die Brücke beleuchtet werden?"
+        description: "<p>Diese Frage sehen nur Personen, die sich für eine Beleuchtung ausgesprochen haben.</p>"
+        options:
+          - { title: "Warmweißes Licht im Handlauf", description: "<p>Schmale Lichtbänder im Geländer leuchten nur den Weg aus. Der Fluss bleibt dunkel.</p>" }
+          - { title: "Leuchten am Boden", description: "<p>Flache Leuchten am Wegrand markieren die Brücke, ohne zu blenden.</p>" }
+          - { title: "Licht nur bei Bewegung", link: "https://de.wikipedia.org/wiki/Lichtverschmutzung" }
+        votes: [9, 4, 7]
+
+      - key: ausstattung
+        title: "Welche Ausstattung wünschen Sie sich an der Brücke?"
+        type: multiple
+        max_votes: 3
+        columns: true
+        shuffle_answers: true
+        hint: true
+        options:
+          - "Sitzbänke"
+          - "Fahrradständer"
+          - "Abfalleimer"
+          - "Infotafel zur Stadtgeschichte"
+          - "Aussichtsbalkon"
+          - "Handyladestation"
+          - { title: "Etwas anderes, und zwar", open: true, texts: ["Ein Fernrohr auf dem Aussichtsbalkon.", "Eine Rampe zum Wasser für Kanus.", "Bitte an Hundekotbeutel denken."] }
+        votes: [10, 8, 6, 4, 7, 2]
+
+      - title: "Verteilen Sie zehn Punkte: Wofür soll das Geld für die Gestaltung eingesetzt werden?"
+        type: multiple_with_weight
+        max_votes: 10
+        max_per_answer: 5
+        shuffle_position: true
+        hint: true
+        description: "<p>Je mehr Punkte ein Bereich bekommt, desto wichtiger ist er Ihnen. Höchstens fünf Punkte je Bereich.</p>"
+        options:
+          - "Beleuchtung"
+          - "Begrünung der Ufer"
+          - "Kunst an der Brücke"
+          - "Sitzgelegenheiten"
+          - "Spielgeräte am Ufer"
+        votes: [5, 7, 2, 4, 3]
+
+      - title: "Wie wichtig ist Ihnen die neue Verbindung zwischen den beiden Stadtteilen?"
+        type: rating_scale
+        scale: 5
+        min_label: "unwichtig"
+        max_label: "sehr wichtig"
+        shuffle_position: true
+        votes: [1, 1, 3, 9, 12]
+
+      - title: "Wie zufrieden sind Sie heute mit den Wegen über den Fluss?"
+        description: "<p>Bewerten Sie jeden Weg einzeln, von 1 (sehr unzufrieden) bis 5 (sehr zufrieden).</p>"
+        questions:
+          - { title: "Zu Fuß", type: rating_scale, scale: 5, min_label: "sehr unzufrieden", max_label: "sehr zufrieden", votes: [2, 5, 8, 6, 2] }
+          - { title: "Mit dem Fahrrad", type: rating_scale, scale: 5, min_label: "sehr unzufrieden", max_label: "sehr zufrieden", votes: [6, 8, 5, 2, 1] }
+          - { title: "Mit Kinderwagen oder Rollstuhl", type: rating_scale, scale: 5, min_label: "sehr unzufrieden", max_label: "sehr zufrieden", votes: [9, 7, 3, 2, 1] }
+
+      - title: "Wie beurteilen Sie die Pläne für die Brücke?"
+        matrix:
+          answers: ["Sehr gut", "Gut", "Weniger gut", "Schlecht"]
+          rows:
+            - { title: "Breite für Fuß- und Radverkehr", votes: [9, 8, 4, 2] }
+            - { title: "Geländer und Sicherheit", votes: [7, 10, 4, 2] }
+            - { title: "Zugänge ohne Stufen", votes: [12, 7, 3, 1] }
+            - { title: "Gestaltung und Material", votes: [5, 9, 6, 3] }
+
+      - title: "Wo fehlen rund um die Brücke Sitzbänke?"
+        type: map_points
+        max_votes: 3
+        description: "<p>Setzen Sie bis zu drei Punkte auf die Karte.</p>"
+        points: [[0.0012, -0.0021], [0.0008, 0.0016], [-0.0015, 0.0009], [-0.0006, -0.0027], [0.0021, 0.0004],
+                 [0.0003, -0.0009], [-0.0022, -0.0012], [0.0016, 0.0025], [-0.0009, 0.0031], [0.0027, -0.0014]]
+
+      - key: nutzung
+        title: "Wofür würden Sie die Brücke nutzen?"
+        type: multiple
+        max_votes: 3
+        options:
+          - "Weg zur Arbeit oder zur Schule"
+          - "Einkaufen"
+          - "Freizeit und Sport"
+        votes: [7, 5, 10]
+
+      - title: "Wie oft wären Sie dafür auf der Brücke unterwegs?"
+        context_of: nutzung
+        description: "<p>Diese Frage erscheint einmal für jede Nutzung, die Sie gerade gewählt haben.</p>"
+        options: ["Täglich", "Mehrmals pro Woche", "Seltener"]
+        votes: [5, 8, 4]
+
+      - title: "Wie möchten Sie über den Bau informiert werden?"
+        type: multiple
+        max_votes: 2
+        options:
+          - "Newsletter der Stadt"
+          - { title: "Führung über die Baustelle", description: "<p>Jeden ersten Samstag im Monat um 11 Uhr, Treffpunkt am Bauzaun auf der Westseite. Die Karte zeigt den Treffpunkt.</p>", iframe: "https://www.openstreetmap.org/export/embed.html?bbox=%{west}%%2C%{south}%%2C%{east}%%2C%{north}&layer=mapnik" }
+          - { title: "Mitmachbox am Wochenmarkt", description: "<p>An der Mitmachbox beantworten Sie Fragen der Stadt mit einem Tastendruck, ohne Anmeldung. Das Video zeigt, wie sie funktioniert.</p>", video: { title: "Die Mitmachbox im Überblick", url: "https://www.youtube.com/watch?v=CSTb0RNJGgA" } }
+          - "Aushang an der Baustelle"
+        votes: [9, 5, 6, 3]
+
+      - title: "Möchten Sie noch zwei Fragen zum Eröffnungsfest beantworten?"
+        description: "<p>Mit „Nein“ endet die Abstimmung an dieser Stelle. Ihre bisherigen Antworten sind gespeichert.</p>"
+        options:
+          - "Ja, gern"
+          - { title: "Nein, ich bin fertig", ends: true }
+        votes: [8, 4]
+
+      - title: "Wann soll das Eröffnungsfest stattfinden?"
+        columns: true
+        options: ["Freitagabend", "Samstagvormittag", "Samstagnachmittag", "Sonntagnachmittag"]
+        votes: [2, 3, 9, 5]
+
+      - title: "Was wünschen Sie sich für das Eröffnungsfest?"
+        options:
+          - title: "Ihr Wunsch"
+            open: true
+            texts:
+              - "Musik von den Vereinen aus beiden Stadtteilen."
+              - "Ein gemeinsames Frühstück auf der Brücke."
+              - "Bitte auch ein Programm für Kinder."
+              - "Ein Lauf über die Brücke, vom einen Stadtteil in den anderen."
+              - "Stände der Vereine an beiden Ufern."
+              - "Bitte nicht zu laut, direkt nebenan wohnen Leute."
+              - "Eine Führung mit der Ingenieurin, die die Brücke geplant hat."
+              - "Lichter auf dem Fluss, wenn es dunkel wird."
 
   - key: iframe
     type: IframePhase
@@ -420,3 +590,9 @@ navigation_titles:
   projekts: "Projekte"
   events: "Veranstaltungen"
   mitmachboxen: "Mitmachboxen"
+
+# Topic page (Themenseite) shown in the top navigation right after "Projekte". It is built by hand
+# in /adm, not by the demo build: without a published landing page of this slug there is no entry.
+navigation_landing_page:
+  slug: jugendbeteiligung
+  title: "Jugendbeteiligung"

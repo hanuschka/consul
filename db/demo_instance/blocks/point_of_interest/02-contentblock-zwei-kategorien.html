@@ -1,46 +1,23 @@
 <!-- Block 2/3: Lieblingsorte im Quartier - die zwei Kategorien erklärt, dazu ein Tipp zum Markieren -->
 <!-- Editor: jede Karte ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte; Etikett, Titel und Text danach anpassen. Symbol über die Klasse fa-… tauschen, nur im Code-Modus. -->
-<!-- Umbruch: Raster bricht selbständig um, eine Spalte am Handy, drei auf breiten Bildschirmen. Weiße Karte mit Kopfband. -->
+<!-- Umbruch: Raster bricht selbständig um, eine Spalte am Handy, drei auf breiten Bildschirmen. Getönte Fläche mit gehobenen weißen Karten, die Symbolkacheln tragen die Farbe der Kategorie auf der Karte. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
-
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-map-pin" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Zwei Arten von Orten</h3>
-  </div>
-
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
-    <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px;">Bei jeder Markierung wählen Sie, um was für einen Ort es sich handelt.</p>
-
-    <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
-
-      <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px;">
-          <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: #eef7f0; border: 1px solid #b9dcc2; color: #1e7b34;"><i class="fas fa-heart" style="font-size: 20px;"></i></span>
-          <span style="display: inline-block; background: #1e7b34; color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Grün auf der Karte</span>
-        </div>
-        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Lieblingsort</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Ein Platz, den Sie mögen: ruhig, schön, gut erreichbar oder einfach ein guter Treffpunkt. Zum Beispiel eine Bank im Schatten oder ein Café mit Plätzen draußen.</p>
-      </li>
-
-      <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px;">
-          <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: #fbeeed; border: 1px solid #ecc2bf; color: #b3261e;"><i class="far fa-frown" style="font-size: 20px;"></i></span>
-          <span style="display: inline-block; background: #b3261e; color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Rot auf der Karte</span>
-        </div>
-        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Hier fühle ich mich unwohl</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Eine Stelle, die Sie meiden oder an der Sie ein ungutes Gefühl haben: zu dunkel, unübersichtlich, ungepflegt oder schlecht einsehbar.</p>
-      </li>
-
-      <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px;">
-          <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-lightbulb" style="font-size: 20px;"></i></span>
-          <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Tipp</span>
-        </div>
-        <h4 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">So markieren Sie</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Klicken Sie auf die Karte, wählen Sie die Kategorie und beschreiben Sie den Ort in ein bis zwei Sätzen. Bitte nennen Sie keine Namen von Personen.</p>
-      </li>
-
-    </ul>
-  </div>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+  <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-map-pin" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Zwei Arten von Orten</h3>
+</div>
+  <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px;">Bei jeder Markierung wählen Sie, um was für einen Ort es sich handelt.</p>
+  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px; display: flex; flex-direction: column;"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: #1e7b34; color: #ffffff;"><i class="fas fa-heart" style="font-size: 22px;"></i></span><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #1e7b34; color: #ffffff;">Grün auf der Karte</span></div>
+<h4 style="margin: 0 0 6px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Lieblingsort</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Ein Platz, den Sie mögen: ruhig, schön, gut erreichbar oder einfach ein guter Treffpunkt. Zum Beispiel eine Bank im Schatten oder ein Café mit Plätzen draußen.</p>
+</li>
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px; display: flex; flex-direction: column;"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: #b3261e; color: #ffffff;"><i class="far fa-frown" style="font-size: 22px;"></i></span><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #b3261e; color: #ffffff;">Rot auf der Karte</span></div>
+<h4 style="margin: 0 0 6px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Hier fühle ich mich unwohl</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Eine Stelle, die Sie meiden oder an der Sie ein ungutes Gefühl haben: zu dunkel, unübersichtlich, ungepflegt oder schlecht einsehbar.</p>
+</li>
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px; display: flex; flex-direction: column;"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-lightbulb" style="font-size: 22px;"></i></span><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;">Tipp</span></div>
+<h4 style="margin: 0 0 6px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">So markieren Sie</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Klicken Sie auf die Karte, wählen Sie die Kategorie und beschreiben Sie den Ort in ein bis zwei Sätzen. Bitte nennen Sie keine Namen von Personen.</p>
+</li>
+  </ul>
 </div>

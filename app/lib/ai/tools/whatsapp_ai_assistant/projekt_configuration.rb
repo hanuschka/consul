@@ -23,8 +23,6 @@ class Ai::Tools::WhatsappAiAssistant::ProjektConfiguration <
     feature.resource.create_proposal_with_ai
     feature.resource.create_investment_with_ai
     feature.resource.evaluation_enabled
-    feature.resource.stats_enabled
-    feature.resource.results_enabled
     feature.resource.intermediate_poll_results_for_admins
     feature.resource.show_related_content
     feature.resource.show_social_share_buttons

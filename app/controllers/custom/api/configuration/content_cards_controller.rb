@@ -8,7 +8,7 @@ class Api::Configuration::ContentCardsController < Api::Configuration::BaseContr
 
   SETTING_DEFINITION = TypedValueParser::Definition.new(type: :integer, min: 0)
 
-  WRITABLE_ATTRIBUTES = (ATTRIBUTE_DEFINITIONS.keys + %w[settings translations]).freeze
+  WRITABLE_ATTRIBUTES = (ATTRIBUTE_DEFINITIONS.keys + %w[settings item_order translations]).freeze
 
   before_action :find_content_card, only: [:show, :update]
 
@@ -35,7 +35,11 @@ class Api::Configuration::ContentCardsController < Api::Configuration::BaseContr
       return render_invalid_values(errors)
     end
 
+    # The order lives inside the settings, and a hash among the attributes is assigned last:
+    # sent together, the settings would overwrite it.
+    item_order = attribute_values.delete("item_order")
     @content_card.assign_attributes(attribute_values)
+    @content_card.item_order = item_order if item_order
     assign_translations(@content_card, translations)
 
     if save_with_translations(@content_card, translations)
@@ -92,7 +96,28 @@ class Api::Configuration::ContentCardsController < Api::Configuration::BaseContr
         errors.merge!(setting_errors)
       end
 
+      if raw_attributes.key?("item_order")
+        item_order, item_order_error = parsed_item_order(raw_attributes["item_order"])
+        attribute_values["item_order"] = item_order if item_order_error.nil?
+        errors["item_order"] = [item_order_error] if item_order_error
+      end
+
       [attribute_values, errors]
+    end
+
+    # The manual order of the entries inside a card: the ids of its records (projects, polls
+    # or events, depending on the kind), first to last. Entries it does not name come before
+    # them. An empty list hands the order back to the card.
+    def parsed_item_order(raw_item_order)
+      if !@content_card.item_order_supported?
+        return [nil, "cannot be set for #{@content_card.kind} cards"]
+      end
+
+      if !raw_item_order.is_a?(Array) || !raw_item_order.all? { |id| id.is_a?(Integer) && id.positive? }
+        return [nil, "must be a list of record ids"]
+      end
+
+      [raw_item_order.uniq, nil]
     end
 
     # Each kind has its own limits (see ContentCard::DEFAULT_SETTINGS); only
@@ -135,6 +160,7 @@ class Api::Configuration::ContentCardsController < Api::Configuration::BaseContr
         active: content_card.active,
         position: content_card.given_order,
         settings: (content_card.settings || {}).to_h.stringify_keys.slice(*allowed_keys),
+        item_order: content_card.item_order,
         translations: serialize_translations(content_card, TRANSLATED_ATTRIBUTES),
         updated_at: content_card.updated_at
       }

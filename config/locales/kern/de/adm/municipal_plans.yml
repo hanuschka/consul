@@ -173,6 +173,11 @@ de:
             contact: "Kontakt & Zuständigkeit"
           errors_title: Das Vorhaben konnte nicht gespeichert werden
           add_link: Link hinzufügen
+          link_actions: Link verschieben oder entfernen
+          move_link_up: Link nach oben verschieben
+          move_link_down: Link nach unten verschieben
+          remove_link: Link entfernen
+          link_moved: "Link an Position %{position} von %{total} verschoben"
           officer_groups: Sachbearbeitergruppen
           officers: Sachbearbeitung
           no_responsible: "-- Keine Zuständigkeit --"
@@ -225,7 +230,7 @@ de:
             formal_participation_reason: Erläutern Sie kurz, welche formelle Beteiligung vorgesehen ist – oder warum keine stattfindet.
             informal_participation: Eine informelle Bürgerbeteiligung erfolgt freiwillig, zum Beispiel über Workshops, Befragungen oder Beteiligungsverfahren auf dieser Plattform.
             informal_participation_reason: Erläutern Sie kurz, welche informelle Beteiligung vorgesehen ist – oder warum keine stattfindet.
-            links: Verweisen Sie auf weiterführende Seiten und Dokumente, zum Beispiel Beschlussvorlagen, Pläne oder das Ratsinformationssystem. Jeder Eintrag benötigt eine Bezeichnung und eine vollständige Adresse.
+            links: Verweisen Sie auf weiterführende Seiten und Dokumente, zum Beispiel Beschlussvorlagen, Pläne oder das Ratsinformationssystem. Jeder Eintrag benötigt eine Bezeichnung und eine vollständige Adresse. Neue Einträge stehen oben, mit den Pfeilen legen Sie die Reihenfolge auf der Vorhabenseite fest.
             contact_name: Name der Ansprechperson, die Bürgerinnen und Bürger bei Rückfragen zu diesem Vorhaben erreichen.
             contact_role: Funktion oder Amtsbezeichnung der Ansprechperson, zum Beispiel „Projektleitung Stadtentwicklung".
             contact_phone: Telefonnummer der Ansprechperson. Verwenden Sie möglichst eine Durchwahl, die auch bei Abwesenheit erreichbar ist.

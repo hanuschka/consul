@@ -273,7 +273,8 @@ body.custom-new-design {
         white-space: nowrap;
       }
 
-      // Why a visitor may not take part opens below the bar.
+      // Why a visitor may not take part opens below the bar. There it lies over the list or
+      // the map, so it carries the shadow of a card.
       .new-resource-not-allowed-message {
         position: absolute;
         top: calc(100% + 8px);
@@ -281,12 +282,14 @@ body.custom-new-design {
         width: 420px;
         max-width: 100%;
         margin: 0;
+        box-shadow: $dt-card-shadow;
       }
     }
   }
 
-  // In the line of the search, right of the field. Many chosen filters scroll sideways
-  // instead of making the bar taller; the search keeps at least its 180px.
+  // In the line of the search, right of the field. Of many chosen filters the bar shows
+  // those that fit as a whole and one chip that counts the others (App.ListToolbar),
+  // instead of growing taller; the search keeps at least its 180px.
   .list-toolbar--meta {
     display: flex;
     flex: 0 1 auto;
@@ -335,7 +338,18 @@ body.custom-new-design {
       flex: none;
       margin: 0;
       padding: 0;
+
+      &[hidden] {
+        display: none;
+      }
     }
+  }
+
+  // "+2 weitere": no filter to take back, the way to the filter box.
+  .list-toolbar--chip.list-toolbar--more {
+    padding-right: 13px;
+    background: $white;
+    white-space: nowrap;
   }
 
   .list-toolbar--chip {

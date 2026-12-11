@@ -1,0 +1,49 @@
+require "rails_helper"
+
+describe Shared::NewButtonComponent, type: :component do
+  let(:proposal_phase) { create(:proposal_phase) }
+
+  before do
+    allow(vc_test_controller).to receive(:current_user).and_return(nil)
+    allow_any_instance_of(ProjektPhase).to receive(:permission_problem).and_return(:not_logged_in)
+  end
+
+  def render_button
+    render_inline(Shared::NewButtonComponent.new(projekt_phase: proposal_phase))
+  end
+
+  it "keeps the hint for signed-out visitors hidden behind the button, with the ways to sign in" do
+    render_button
+
+    expect(page).to have_css("a.new-resource-button")
+    hint = page.find("a.new-resource-button + .new-resource-not-allowed-message", visible: :all)
+    expect(hint[:style]).to include("display:none")
+    expect(hint).to have_css("a[href^='/users/sign_in?intended_path=']", visible: :all)
+    expect(hint).to have_css("a[href^='/users/sign_up?intended_path=']", visible: :all)
+  end
+
+  it "shows the hint as the soft note in the new design, not as a red box" do
+    render_button
+
+    expect(page).to have_css(".new-resource-not-allowed-message[tabindex='-1']", visible: :all)
+    expect(page).not_to have_css(".new-resource-not-allowed-message.callout", visible: :all)
+    expect(page).not_to have_css(".callout.alert", visible: :all)
+  end
+
+  it "keeps the red box in the old design" do
+    allow(Setting).to receive(:new_design_enabled?).and_return(false)
+
+    render_button
+
+    expect(page).to have_css(".callout.alert.new-resource-not-allowed-message[tabindex='-1']", visible: :all)
+  end
+
+  it "renders no hint for a visitor who may create an entry" do
+    allow_any_instance_of(ProjektPhase).to receive(:permission_problem).and_return(nil)
+
+    render_button
+
+    expect(page).to have_css("a.new-resource-button")
+    expect(page).not_to have_css(".new-resource-not-allowed-message", visible: :all)
+  end
+end

@@ -72,9 +72,9 @@
   }
 
   // The reason why somebody may not create an entry yet, shown after a click on the button.
-  .list-empty--action .callout {
+  .list-empty--action .new-resource-not-allowed-message {
+    max-width: 420px;
     margin: 0;
-    text-align: left;
   }
 
   @media (max-width: $mobile-viewport-start) {

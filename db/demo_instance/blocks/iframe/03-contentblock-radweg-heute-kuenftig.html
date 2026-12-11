@@ -1,55 +1,31 @@
-<!-- Block 3/4: Radverkehrsnetz - Radweg heute und künftig als Text-Vergleich in zwei Karten -->
+<!-- Block 3/4: Radverkehrsnetz - Radweg heute und künftig als Vergleich in zwei angehobenen Karten auf getönter Fläche -->
 <!-- Editor: die beiden Karten sind Listenelemente, die Punkte darin ebenfalls; „Weiteres Element hinzufügen“ kopiert jeweils den letzten Punkt. Icon nur im Code-Modus tauschbar. -->
-<!-- Umbruch: auf breiten Bildschirmen Heute links und Künftig rechts, unter etwa 600 px untereinander. Getönte Fläche in der Markenfarbe mit weißen Karten. -->
+<!-- Umbruch: auf breiten Bildschirmen Heute links und Künftig rechts, unter etwa 600 px untereinander. Getönte Fläche in der Markenfarbe mit weißen, angehobenen Karten und Punkten in Rot- und Grüntönen. -->
 
-<div style="margin: 0; padding: 24px; padding: clamp(16px, 4vw, 32px); background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 8%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); border-radius: 14px;">
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
 
-  <h3 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Radweg heute und künftig</h3>
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">So wird aus Stückwerk ein Netz. Der Vergleich zeigt, was sich auf einer typischen Route ändert.</p>
+  <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-exchange-alt" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Radweg heute und künftig</h3></div>
+  <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px;">So wird aus Stückwerk ein Netz. Der Vergleich zeigt, was sich auf einer typischen Route ändert.</p>
 
-  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px;">
+  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 14px;">
 
-    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
-      <span style="display: inline-flex; align-items: center; gap: 8px; background: #b3261e; color: #ffffff; border-radius: 999px; padding: 2px 14px; margin: 0 0 14px; font-size: 1rem; line-height: 1.6; font-weight: 700;"><i class="far fa-clock" aria-hidden="true" style="font-size: 14px;"></i> Heute</span>
-      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-times-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #b3261e; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Der Radweg endet an der Kreuzung und geht in den Gehweg über</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-times-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #b3261e; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Rad und Fußverkehr teilen sich schmale Wege</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-times-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #b3261e; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Viele Strecken sind abends schlecht beleuchtet</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-times-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #b3261e; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">An Bahnhof und Schulen fehlen Abstellplätze</span>
-        </li>
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px 18px;">
+      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: #b3261e; color: #ffffff;"><i class="far fa-clock" style="font-size: 20px;"></i></span><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #b3261e; color: #ffffff;">Heute</span></div>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+        <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #fdf0ef; border: 1px solid #efc4c0; border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #b3261e; color: #ffffff;"><i class="fas fa-times" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Der Radweg endet an der Kreuzung und geht in den Gehweg über</span></li>
+        <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #fdf0ef; border: 1px solid #efc4c0; border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #b3261e; color: #ffffff;"><i class="fas fa-times" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Rad und Fußverkehr teilen sich schmale Wege</span></li>
+        <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #fdf0ef; border: 1px solid #efc4c0; border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #b3261e; color: #ffffff;"><i class="fas fa-times" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Viele Strecken sind abends schlecht beleuchtet</span></li>
+        <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #fdf0ef; border: 1px solid #efc4c0; border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #b3261e; color: #ffffff;"><i class="fas fa-times" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">An Bahnhof und Schulen fehlen Abstellplätze</span></li>
       </ul>
     </li>
 
-    <li style="margin: 0; background: #ffffff; border: 1px solid #b9dcc2; border-radius: 10px; padding: 20px;">
-      <span style="display: inline-flex; align-items: center; gap: 8px; background: #1e7b34; color: #ffffff; border-radius: 999px; padding: 2px 14px; margin: 0 0 14px; font-size: 1rem; line-height: 1.6; font-weight: 700;"><i class="fas fa-seedling" aria-hidden="true" style="font-size: 14px;"></i> Künftig</span>
-      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-check-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1e7b34; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Durchgehende Routen mit eigener, farbig markierter Spur</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-check-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1e7b34; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Breite, getrennte Wege für Rad und Fußverkehr</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-check-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1e7b34; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Beleuchtete Hauptrouten bis spät am Abend</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-check-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1e7b34; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Überdachte Abstellanlagen an Bahnhof und Schulen</span>
-        </li>
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 20px 18px;">
+      <div style="display: flex; align-items: center; gap: 14px; margin: 0 0 16px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: #1e7b34; color: #ffffff;"><i class="fas fa-seedling" style="font-size: 20px;"></i></span><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #1e7b34; color: #ffffff;">Künftig</span></div>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+        <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #1e7b34; color: #ffffff;"><i class="fas fa-check" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Durchgehende Routen mit eigener, farbig markierter Spur</span></li>
+        <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #1e7b34; color: #ffffff;"><i class="fas fa-check" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Breite, getrennte Wege für Rad und Fußverkehr</span></li>
+        <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #1e7b34; color: #ffffff;"><i class="fas fa-check" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Beleuchtete Hauptrouten bis spät am Abend</span></li>
+        <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 10px; padding: 10px 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #1e7b34; color: #ffffff;"><i class="fas fa-check" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Überdachte Abstellanlagen an Bahnhof und Schulen</span></li>
       </ul>
     </li>
 

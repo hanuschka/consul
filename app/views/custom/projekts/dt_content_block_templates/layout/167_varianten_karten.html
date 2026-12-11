@@ -1,104 +1,52 @@
-<!-- BlockID: N16 Varianten-Karten - Varianten A, B, C als Karten mit gleichen Merkmalszeilen -->
-<!-- Geeignet für: Variantenvergleich vor einer Abstimmung oder Ratsentscheidung (Neubau oder Sanierung, Standorte, Entwürfe) -->
-<!-- ANPASSEN: Merkmalszeilen in allen Karten gleich halten (gleiche Reihenfolge, gleiche Bezeichnungen). Fehlende Werte als Chip „Angabe folgt“ stehen lassen, bis die Zahl freigegeben ist. Das Bild je Karte ist optional: den Bildbereich löschen, in allen Karten oder in keiner. -->
-<!-- Editor: jede Variante ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte; die Merkmalszeilen in jeder Karte sind ebenfalls eine Liste. Bild über das Bild-Werkzeug tauschen. Icon nur im Code-Modus tauschbar. -->
+<!-- BlockID: N16 Varianten-Karten - Varianten A, B, C als gleichwertige Karten mit Foto, Buchstabenkachel und gleichen Merkmalszeilen -->
+<!-- Geeignet für: neutraler Variantenvergleich vor einer Abstimmung oder Ratsentscheidung (Neubau oder Sanierung, Standorte, Entwürfe) -->
+<!-- ANPASSEN: Alle Karten bleiben gleich gestaltet, keine Variante wird hervorgehoben. Merkmalszeilen in allen Karten gleich halten (gleiche Reihenfolge, gleiche Bezeichnungen). Fehlende Werte als Chip „Angabe folgt“ stehen lassen, bis die Zahl freigegeben ist. Das Bild je Karte ist optional: den Bildbereich löschen, in allen Karten oder in keiner. Den Buchstaben in der Kachel im Code-Modus mit der Zeile „Variante X“ abgleichen. -->
+<!-- Editor: jede Variante ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte; die Merkmalszeilen in jeder Karte sind ebenfalls eine Liste. Bild über das Bild-Werkzeug tauschen (Maus auf eine freie Bildstelle). Die Buchstabenkachel ist gesperrt, Buchstabe und Icon nur im Code-Modus tauschbar. -->
 <!-- Umbruch: Karten stehen am Handy untereinander, ab etwa 760 px Blockbreite drei nebeneinander; in jeder Zeile steht die Bezeichnung über dem Wert, damit auch schmale Karten lesbar bleiben. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Blocktitel = Theme-H3, Variantentitel = Theme-H4, aller Text 1rem; Bezeichnungen über Gewicht 600 abgesetzt -->
+<!-- Typo v3: Blocktitel = Theme-H3, Variantentitel = Theme-H4, aller Text 1rem; Bezeichnungen über Gewicht 700 abgesetzt -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
-
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-balance-scale" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; flex: 1 1 auto; min-width: 0; hyphens: auto; overflow-wrap: break-word;">Drei Varianten für die Stadthalle</h3>
-  </div>
-
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px; max-width: 44rem;">Der Stadtrat entscheidet im Frühjahr, wie es mit der Stadthalle weitergeht. Hier sehen Sie die drei Varianten mit den bisher bekannten Zahlen. Fehlende Angaben ergänzen wir, sobald die Gutachten vorliegen.</p>
-
-  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
-
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <img src="https://placehold.co/600x338/5b6470/ffffff?text=Variante+A" alt="Visualisierung des Neubaus von der Parkseite" style="display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0;">
-      <div style="flex: 1 1 auto; padding: 18px;">
-        <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 10px;">Variante A</span>
-        <h4 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Neubau</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">Die bestehende Halle wird abgerissen. An gleicher Stelle entsteht ein Neubau mit großem und kleinem Saal.</p>
-        <ul style="list-style: none; margin: 0; padding: 0;">
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Kosten</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">rund 38 Mio. Euro</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Bauzeit</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">etwa 3 Jahre, Halle in dieser Zeit geschlossen</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Finanzierung</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;"><span style="display: inline-block; background: #ffffff; border: 1px dashed #c5cfdb; border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Angabe folgt</span></span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Besonderheiten</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Barrierefrei, Saal für bis zu 900 Personen</span>
-          </li>
-        </ul>
-      </div>
-    </li>
-
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <img src="https://placehold.co/600x338/5b6470/ffffff?text=Variante+B" alt="Ansicht der sanierten Stadthalle mit neuem Foyer" style="display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0;">
-      <div style="flex: 1 1 auto; padding: 18px;">
-        <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 10px;">Variante B</span>
-        <h4 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Sanierung</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">Das Gebäude bleibt stehen und wird grundlegend saniert. Das Foyer wird neu gebaut und zum Park hin geöffnet.</p>
-        <ul style="list-style: none; margin: 0; padding: 0;">
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Kosten</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">rund 24 Mio. Euro</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Bauzeit</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;"><span style="display: inline-block; background: #ffffff; border: 1px dashed #c5cfdb; border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Angabe folgt</span></span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Finanzierung</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Eigenmittel und Fördermittel aus dem Landesprogramm</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Besonderheiten</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Denkmalgeschützte Fassade bleibt erhalten</span>
-          </li>
-        </ul>
-      </div>
-    </li>
-
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; overflow: hidden;">
-      <img src="https://placehold.co/600x338/5b6470/ffffff?text=Variante+C" alt="Lageplan der Stadthalle mit Instandhaltungsbereichen" style="display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0;">
-      <div style="flex: 1 1 auto; padding: 18px;">
-        <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; margin: 0 0 10px;">Variante C</span>
-        <h4 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Instandhaltung</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 12px;">Es wird nur repariert, was für den sicheren Betrieb nötig ist. Größere Arbeiten werden auf später verschoben.</p>
-        <ul style="list-style: none; margin: 0; padding: 0;">
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Kosten</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;"><span style="display: inline-block; background: #ffffff; border: 1px dashed #c5cfdb; border-radius: 999px; padding: 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Angabe folgt</span></span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Bauzeit</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">in Abschnitten, Betrieb läuft weiter</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Finanzierung</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">aus dem laufenden Haushalt</span>
-          </li>
-          <li style="margin: 0; border-top: 1px solid #e3e6ea; padding: 8px 0;">
-            <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Besonderheiten</span>
-            <span style="display: block; font-size: 1rem; line-height: 1.6;">Grundlegende Sanierung in etwa 10 Jahren nötig</span>
-          </li>
-        </ul>
-      </div>
-    </li>
-
-  </ul>
-
-  </div>
+<div style="background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+  <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-balance-scale" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Drei Varianten für die Stadthalle</h3>
+</div>
+  <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px; max-width: 44rem;">Der Stadtrat entscheidet im Frühjahr, wie es mit der Stadthalle weitergeht. Hier sehen Sie die drei Varianten mit den bisher bekannten Zahlen. Fehlende Angaben ergänzen wir, sobald die Gutachten vorliegen.</p>
+  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);"><li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 10px;">
+<div style="display: grid;"><img src="/content_block_samples/construction_site.jpg" alt="Bauleiter und Planerin auf einer Baustelle in einem Hallenbau" style="grid-row: 1; grid-column: 1; display: block; width: 100%; object-fit: cover; margin: 0; height: auto; aspect-ratio: 16 / 9; border-radius: 10px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="grid-row: 1; grid-column: 1; align-self: end; justify-self: start; position: relative; z-index: 1; margin: 0 0 -22px 14px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); pointer-events: none; font-size: 1rem; line-height: 1.6; font-weight: 800;">A</span></div>
+<div style="flex: 1 1 auto; padding: 34px 8px 8px;">
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0 0 2px;">Variante A</p>
+<h4 style="margin: 0 0 8px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Neubau</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 14px;">Die bestehende Halle wird abgerissen. An gleicher Stelle entsteht ein Neubau mit großem und kleinem Saal.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;"><li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Kosten</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">rund 38 Mio. Euro</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Bauzeit</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">etwa 3 Jahre, Halle in dieser Zeit geschlossen</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Finanzierung</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;"><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24; font-weight: 600;"><i class="fas fa-hourglass-half" aria-hidden="true" style="font-size: 12px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> Angabe folgt</span></span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Besonderheiten</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Barrierefrei, Saal für bis zu 900 Personen</span></li>
+</ul>
+</div>
+</li>
+<li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 10px;">
+<div style="display: grid;"><img src="/content_block_samples/town_meeting.jpg" alt="Bürgerversammlung in einem Saal mit Publikum und Kamera" style="grid-row: 1; grid-column: 1; display: block; width: 100%; object-fit: cover; margin: 0; height: auto; aspect-ratio: 16 / 9; border-radius: 10px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="grid-row: 1; grid-column: 1; align-self: end; justify-self: start; position: relative; z-index: 1; margin: 0 0 -22px 14px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); pointer-events: none; font-size: 1rem; line-height: 1.6; font-weight: 800;">B</span></div>
+<div style="flex: 1 1 auto; padding: 34px 8px 8px;">
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0 0 2px;">Variante B</p>
+<h4 style="margin: 0 0 8px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Sanierung</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 14px;">Das Gebäude bleibt stehen und wird grundlegend saniert. Das Foyer wird neu gebaut und zum Park hin geöffnet.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;"><li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Kosten</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">rund 24 Mio. Euro</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Bauzeit</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;"><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24; font-weight: 600;"><i class="fas fa-hourglass-half" aria-hidden="true" style="font-size: 12px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> Angabe folgt</span></span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Finanzierung</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Eigenmittel und Fördermittel aus dem Landesprogramm</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Besonderheiten</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Denkmalgeschützte Fassade bleibt erhalten</span></li>
+</ul>
+</div>
+</li>
+<li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 10px;">
+<div style="display: grid;"><img src="/content_block_samples/planning_table.jpg" alt="Drei Menschen beugen sich über ein Stadtmodell mit Luftbild" style="grid-row: 1; grid-column: 1; display: block; width: 100%; object-fit: cover; margin: 0; height: auto; aspect-ratio: 16 / 9; border-radius: 10px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="grid-row: 1; grid-column: 1; align-self: end; justify-self: start; position: relative; z-index: 1; margin: 0 0 -22px 14px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); pointer-events: none; font-size: 1rem; line-height: 1.6; font-weight: 800;">C</span></div>
+<div style="flex: 1 1 auto; padding: 34px 8px 8px;">
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0 0 2px;">Variante C</p>
+<h4 style="margin: 0 0 8px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Instandhaltung</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 14px;">Es wird nur repariert, was für den sicheren Betrieb nötig ist. Größere Arbeiten werden auf später verschoben.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;"><li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Kosten</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;"><span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24; font-weight: 600;"><i class="fas fa-hourglass-half" aria-hidden="true" style="font-size: 12px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> Angabe folgt</span></span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Bauzeit</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">in Abschnitten, Betrieb läuft weiter</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Finanzierung</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">aus dem laufenden Haushalt</span></li>
+<li style="margin: 0; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 8px 12px;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Besonderheiten</span><span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Grundlegende Sanierung in etwa 10 Jahren nötig</span></li>
+</ul>
+</div>
+</li>
+</ul>
 </div>

@@ -1,6 +1,8 @@
 # Builds the ballot of the demo's voting phase from the "poll" list of
 # db/demo_instance/content.yml, which shows every question type and every switch of a
-# question and of an answer option, and lets the demo citizens answer it.
+# question and of an answer option, and lets the demo citizens answer it. A "matrix" item
+# lists its rows and the answers they share; each row becomes a sub-question of a bundle that
+# the page draws as one table.
 #
 # Idempotent like DemoInstance::Seeder: questions and options are found by their title and
 # updated, a citizen who has answered a question is not asked again. The citizens walk the
@@ -28,7 +30,10 @@ class DemoInstance::PollSeeder
 
   def call
     @questions = {}
-    steps = items.each_with_index.map { |item, index| [seed_question(item, index + 1), item] }
+    steps = items.each_with_index.map do |item, index|
+      item = with_matrix_rows(item)
+      [seed_question(item, index + 1), item]
+    end
     link_options(steps)
     clone_per_context(steps)
     answer(steps)
@@ -53,7 +58,31 @@ class DemoInstance::PollSeeder
       Array(item["questions"]).each_with_index do |nested, index|
         seed_question(nested, index + 1, parent: question)
       end
+      draw_as_matrix(question, item) unless parent
       question
+    end
+
+    # A matrix is written as its rows and the answers they share. Each row becomes a
+    # sub-question with exactly these answers, which is what lets the page draw the bundle
+    # as one table.
+    def with_matrix_rows(item)
+      matrix = item["matrix"]
+      return item if matrix.blank?
+
+      rows = matrix["rows"].map do |row|
+        { "title" => row["title"], "type" => matrix["type"], "max_votes" => matrix["max_votes"],
+          "mandatory" => item["mandatory"], "options" => matrix["answers"], "votes" => row["votes"] }
+      end
+      item.merge("questions" => rows)
+    end
+
+    # Set once the rows are there: a bundle without rows cannot be a matrix.
+    def draw_as_matrix(question, item)
+      wanted = item["matrix"].present?
+      return if question.matrix? == wanted
+
+      question.nested_questions.reset
+      question.update!(matrix: wanted)
     end
 
     # The copies made for a question asked once per chosen option carry its title too.

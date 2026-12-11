@@ -64,6 +64,32 @@ describe DemoInstance::PollSeeder do
     expect(bundle.nested_questions.map(&:title)).to eq ["Zu Fuß", "Mit dem Fahrrad",
                                                         "Mit Kinderwagen oder Rollstuhl"]
     expect(bundle.nested_questions.map { |nested| nested.question_answers.size }).to all(eq 5)
+    expect(bundle).not_to be_matrix
+  end
+
+  it "shows a matrix question, one table of rows that share their answers" do
+    questions = seed
+    matrix = question_for(questions) { |item| item["matrix"].present? }
+
+    expect(matrix).to be_show_as_matrix
+    expect(matrix.matrix_columns).to eq ["Sehr gut", "Gut", "Weniger gut", "Schlecht"]
+    expect(matrix.nested_questions.map(&:title)).to eq ["Breite für Fuß- und Radverkehr",
+                                                        "Geländer und Sicherheit", "Zugänge ohne Stufen",
+                                                        "Gestaltung und Material"]
+
+    matrix.nested_questions.each do |row|
+      expect(row.votation_type.vote_type).to eq "unique"
+      expect(answers_to(row).group(:author_id).count).to eq citizens.to_h { |citizen| [citizen.id, 1] }
+      expect(answers_to(row).distinct.pluck(:answer).size).to be > 1
+    end
+  end
+
+  it "stops at a matrix whose rows cannot share one table" do
+    matrix = { "type" => "multiple_with_weight", "max_votes" => 3, "answers" => ["Ja", "Nein"],
+               "rows" => [{ "title" => "Erste Zeile" }, { "title" => "Zweite Zeile" }] }
+    broken = { "title" => "Matrix mit Punkten", "matrix" => matrix }
+
+    expect { seed([broken]) }.to raise_error(ActiveRecord::RecordInvalid)
   end
 
   it "shows every switch of an answer option" do

@@ -276,6 +276,15 @@ projekts:
           - { title: "Mit dem Fahrrad", type: rating_scale, scale: 5, min_label: "sehr unzufrieden", max_label: "sehr zufrieden", votes: [6, 8, 5, 2, 1] }
           - { title: "Mit Kinderwagen oder Rollstuhl", type: rating_scale, scale: 5, min_label: "sehr unzufrieden", max_label: "sehr zufrieden", votes: [9, 7, 3, 2, 1] }
 
+      - title: "Wie beurteilen Sie die Pläne für die Brücke?"
+        matrix:
+          answers: ["Sehr gut", "Gut", "Weniger gut", "Schlecht"]
+          rows:
+            - { title: "Breite für Fuß- und Radverkehr", votes: [9, 8, 4, 2] }
+            - { title: "Geländer und Sicherheit", votes: [7, 10, 4, 2] }
+            - { title: "Zugänge ohne Stufen", votes: [12, 7, 3, 1] }
+            - { title: "Gestaltung und Material", votes: [5, 9, 6, 3] }
+
       - title: "Wo fehlen rund um die Brücke Sitzbänke?"
         type: map_points
         max_votes: 3

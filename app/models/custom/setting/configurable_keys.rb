@@ -67,11 +67,7 @@ module Setting::ConfigurableKeys
       def branding_keys
         [
           entry("brand_color", group: "branding", type: :color, allow_blank: true),
-          entry("newsletter_brand_color", group: "branding", type: :color, allow_blank: true),
-          entry(
-            "extended_option.general.homepage_navigation_link_color",
-            group: "branding", type: :color, allow_blank: true
-          )
+          entry("newsletter_brand_color", group: "branding", type: :color, allow_blank: true)
         ]
       end
 
@@ -91,6 +87,10 @@ module Setting::ConfigurableKeys
             "extended_option.general.homepage_navigation_over_header",
             group: "homepage", type: :select,
             options: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES
+          ),
+          entry(
+            "extended_option.general.homepage_navigation_link_color",
+            group: "homepage", type: :color, allow_blank: true
           ),
           entry(
             "extended_option.general.launch_date",

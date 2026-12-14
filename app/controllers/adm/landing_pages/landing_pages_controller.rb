@@ -2,7 +2,7 @@ module Adm
   module LandingPages
     class LandingPagesController < Adm::LandingPages::BaseController
       HEX_COLOR_REGEX = /\A#[0-9a-fA-F]{6}\z/
-      DEFAULT_NAVIGATION_LINK_COLOR = "#000000".freeze
+      DEFAULT_NAVIGATION_LINK_COLOR = ::SiteCustomization::Page::DEFAULT_NAVIGATION_LINK_COLOR
 
       def new
         @landing_page = ::SiteCustomization::Page.new(landing: true, status: "draft")

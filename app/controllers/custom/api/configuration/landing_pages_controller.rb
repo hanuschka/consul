@@ -1,6 +1,6 @@
 class Api::Configuration::LandingPagesController < Api::Configuration::BaseController
   TRANSLATED_ATTRIBUTES = %i[title subtitle header_title content].freeze
-  DEFAULT_NAVIGATION_LINK_COLOR = "#000000".freeze
+  DEFAULT_NAVIGATION_LINK_COLOR = ::SiteCustomization::Page::DEFAULT_NAVIGATION_LINK_COLOR
 
   BOOLEAN_DEFINITION = TypedValueParser::Definition.new(type: :boolean)
   COLOR_DEFINITION = TypedValueParser::Definition.new(type: :color, allow_blank: true)
@@ -126,7 +126,7 @@ class Api::Configuration::LandingPagesController < Api::Configuration::BaseContr
       params.dig(:landing_page, :translations)
     end
 
-    # An emptied navigation link colour goes back to the default black.
+    # An emptied navigation link colour goes back to the default dark ink.
     def parsed_attributes(raw_attributes, errors)
       attribute_values, attribute_errors = parse_typed_attributes(raw_attributes.to_h, ATTRIBUTE_DEFINITIONS)
       errors.merge!(attribute_errors)

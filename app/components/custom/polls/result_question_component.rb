@@ -6,11 +6,13 @@
 # question is the hash ProjektEvaluations::AggregateStatistics builds; level says where
 # it stands: :card on the page, :plain in the window, :nested inside a bundle.
 class Polls::ResultQuestionComponent < ApplicationComponent
-  attr_reader :question, :respondents, :poll_id, :details, :level, :heading, :descriptions
+  attr_reader :question, :respondents, :poll_id, :details, :level, :heading, :descriptions, :matrix
 
   # descriptions: the texts under the questions by question id (the results page hands
-  # them in, the window "Details" does not).
-  def initialize(question:, respondents:, poll_id:, details: false, level: :card, heading: 2, descriptions: {})
+  # them in, the window "Details" does not). matrix: the bundle is shown as one table
+  # (CON-3628); its rows keep their bars for narrow screens.
+  def initialize(question:, respondents:, poll_id:, details: false, level: :card, heading: 2,
+                 descriptions: {}, matrix: false)
     @question = question
     @respondents = respondents
     @poll_id = poll_id
@@ -18,6 +20,18 @@ class Polls::ResultQuestionComponent < ApplicationComponent
     @level = level
     @heading = heading
     @descriptions = descriptions
+    @matrix = matrix
+  end
+
+  def matrix_component
+    return unless matrix && bundle?
+
+    @matrix_component ||= Polls::ResultMatrixComponent.new(question: question, respondents: respondents,
+                                                           poll_id: poll_id, details: details)
+  end
+
+  def matrix_table?
+    matrix_component&.render? || false
   end
 
   def description_tag

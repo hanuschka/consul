@@ -21,6 +21,6 @@ class ContentCard::CurrentProjektsComponent < ApplicationComponent
 
     def current_projekts
       @current_projekts ||=
-        ContentCard::ProjektBuckets.for(@custom_page, current_user).current.first(@limit)
+        ContentCard::Items.new(@content_card, custom_page: @custom_page, user: current_user).first(@limit)
     end
 end

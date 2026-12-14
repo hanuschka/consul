@@ -20,7 +20,7 @@ $brand-tint-24: color-mix(in srgb, var(--brand-color) 24%, transparent);
   border-radius: $dt-card-radius;
   border: 1px solid $sidebar-card-line;
   box-shadow: $dt-card-shadow;
-  margin-bottom: 14px;
+  margin-bottom: 20px; // the gap below a content block (SiteCustomization::ContentBlock::DEFAULT_MARGIN_BOTTOM)
   color: $main-text-color;
   font-size: 15px;
   width: 100%;

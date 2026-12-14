@@ -1,7 +1,7 @@
 <%# How far the citizen is with this question: chosen of allowed, or the points still free. %>
 <% if current_user.present? && can?(:answer, question) %>
   <% if multiple_choice? %>
-    <p class="dt-answers-count" data-count="<%= user_answers.size %>"
+    <p class="dt-answers-count" data-count="<%= user_answers.size %>" data-max="<%= question.max_votes %>"
        data-short="<%= t("custom.polls.questions.chosen_short", count: user_answers.size) %>"><span><%= t("custom.polls.questions.chosen", count: user_answers.size, max: question.max_votes) %></span></p>
   <% elsif should_show_answer_weight? %>
     <%= render Polls::PointsBudgetComponent.new(max: question.max_votes, free: free_points,

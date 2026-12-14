@@ -98,9 +98,10 @@ module MunicipalPlans
       def apply_links
         released.links.destroy_all
 
-        submission.links.each do |link|
+        # Recreated links get fresh ids, so the position is written out to keep the order.
+        submission.links.each_with_index do |link, index|
           released.links.create!(link.attributes.except("id", "municipal_plan_id", "created_at",
-                                                        "updated_at"))
+                                                        "updated_at").merge("given_order" => index + 1))
         end
       end
 

@@ -23,8 +23,6 @@ de:
         access:
           sign_in: Anmelden
           sign_up: Registrieren
-          title: Melden Sie sich an, um abzustimmen
-          text: Ihre Antworten werden Ihrem Konto zugeordnet, damit jede Person nur einmal abstimmt.
         gate:
           close: Schließen
           cancel: Abbrechen
@@ -140,6 +138,10 @@ de:
             other: "Alle %{count} Kommentare zeigen"
           details: Details
           details_for: "Details zu „%{answer}“"
+          matrix:
+            caption: "Ergebnis von „%{title}“ als Tabelle: je Zeile der Anteil jeder Antwort"
+            people: Teilnehmende
+            details_for: "Details zu „%{row}“: %{answer}, %{share}"
           view:
             loading: Wird geladen …
             failed: Die Details ließen sich nicht laden. Bitte versuchen Sie es noch einmal.

@@ -6,7 +6,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     redirect_to root_path unless current_user.registering_with_oauth
   end
 
-  invisible_captcha only: [:create, :create_guest], honeypot: :address, scope: :user
+  invisible_captcha only: [:create], honeypot: :address, scope: :user
 
   def new
     store_location_for(:user, CGI::unescape(params[:intended_path])) if params[:intended_path].present?

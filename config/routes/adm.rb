@@ -4,9 +4,7 @@ namespace :adm do
   patch "attribute/:record_type/:id", to: "attribute#update", as: :attribute
 
   # application
-  resource :homepage, controller: "homepage", only: [:show] do
-    patch :update_navigation_link_color, on: :collection
-  end
+  resource :homepage, controller: "homepage", only: [:show]
   resource :navbar, controller: "navbar", only: [:show]
   resources :navbar_items, only: [:new, :create, :edit, :update, :destroy] do
     patch :reorder, on: :collection
@@ -211,6 +209,10 @@ namespace :adm do
     resources :content_cards, only: [:edit, :update] do
       patch :toggle_active, on: :member
       patch :reorder, on: :collection
+      patch :reorder_items, on: :member
+      patch :move_item_up, on: :member
+      patch :move_item_down, on: :member
+      patch :reset_item_order, on: :member
     end
   end
 

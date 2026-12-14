@@ -380,7 +380,6 @@
       var box = source.closest("[id$='_answers']");
 
       choose.classList.toggle("-on", chosen);
-      choose.classList.toggle("-busy", !!box && box.classList.contains("-saving"));
       choose.setAttribute("aria-pressed", chosen ? "true" : "false");
       choose.disabled = source.disabled;
       choose.querySelector("span").textContent =

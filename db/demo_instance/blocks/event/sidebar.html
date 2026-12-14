@@ -1,32 +1,42 @@
 <!-- Seitenleiste: Stadtteilgespräche 2027 - Inhalt der Karte Projektinformation: Etiketten, nächstes Gespräch, Auskunft (Rahmen und Titel setzt die Plattform) -->
-<!-- Editor: Etiketten, Eckdaten und Links sind Listenelemente. Die Zeitangaben sind relativ, weil die Termine in der Demo mitwandern. -->
+<!-- Editor: Etiketten, Eckdaten und Links sind Listenelemente. Die Symbolkacheln sind gesperrt. Die Zeitangaben sind relativ, weil die Termine in der Demo mitwandern. -->
+<!-- Umbruch: Etiketten brechen um; Symbolkachel bleibt links, Bezeichnung und Wert brechen rechts daneben um. Flach, ohne eigene Karte. -->
 
 <div style="margin: 0;">
 
-  <ul style="list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-    <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; color: #1e7b34;"></i> Kostenlos</li>
-    <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; color: #1e7b34;"></i> Anmeldung je Termin</li>
-    <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: #eef7f0; border: 1px solid #b9dcc2; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; color: #1e7b34;"></i> Barrierefrei</li>
+  <ul style="list-style: none; margin: 0; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 8px;">
+    <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #eef7f0; border: 1px solid #b9dcc2; color: #1b1f24;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; color: #1e7b34;"></i> Kostenlos</li>
+    <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #eef7f0; border: 1px solid #b9dcc2; color: #1b1f24;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; color: #1e7b34;"></i> Anmeldung je Termin</li>
+    <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #eef7f0; border: 1px solid #b9dcc2; color: #1b1f24;"><i class="fas fa-check" aria-hidden="true" style="font-size: 12px; color: #1e7b34;"></i> Barrierefrei</li>
   </ul>
 
-  <ul style="list-style: none; margin: 0 0 16px; padding: 0;">
-    <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 8px 0;">
-      <i class="far fa-calendar-check" aria-hidden="true" style="flex: 0 0 auto; width: 20px; font-size: 16px; margin-top: 4px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i>
-      <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;"><strong>Nächstes Gespräch:</strong> in einer Woche, 18 Uhr, Bürgerhaus Nord</span>
+  <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px;">
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="far fa-calendar-check" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Nächstes Gespräch</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">in einer Woche, 18 Uhr, Bürgerhaus Nord</span>
+      </div>
     </li>
-    <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 8px 0;">
-      <i class="far fa-clock" aria-hidden="true" style="flex: 0 0 auto; width: 20px; font-size: 16px; margin-top: 4px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i>
-      <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;"><strong>Dauer:</strong> etwa zwei Stunden</span>
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="far fa-clock" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Dauer</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">etwa zwei Stunden</span>
+      </div>
     </li>
-    <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 8px 0;">
-      <i class="fas fa-phone-alt" aria-hidden="true" style="flex: 0 0 auto; width: 20px; font-size: 16px; margin-top: 4px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i>
-      <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;"><strong>Auskunft:</strong> Büro Bürgerbeteiligung, dienstags und donnerstags 9 bis 12 Uhr, <a href="tel:0123456789" style="font-weight: 600;">0123 456-789</a></span>
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-phone-alt" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Auskunft</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Büro Bürgerbeteiligung, dienstags und donnerstags 9 bis 12 Uhr, <a href="tel:0123456789" style="font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">0123 456-789</a></span>
+      </div>
     </li>
   </ul>
 
-  <ul style="list-style: none; margin: 0; padding: 0;">
-    <li style="margin: 0;"><a href="{{demo_phase_link}}" style="display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-arrow-right" aria-hidden="true" style="flex: 0 0 auto; font-size: 14px; margin-top: 6px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i><span style="flex: 1 1 auto; min-width: 0;">Alle Termine ansehen</span></a></li>
-    <li style="margin: 0;"><a href="mailto:stadtteilgespraeche@stadt.example" style="display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-arrow-right" aria-hidden="true" style="flex: 0 0 auto; font-size: 14px; margin-top: 6px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i><span style="flex: 1 1 auto; min-width: 0;">Frage vorab schicken</span></a></li>
+  <ul style="list-style: none; margin: 0; padding: 0; margin: 18px 0 0; display: flex; flex-direction: column; gap: 4px;">
+    <li style="margin: 0;"><a href="{{demo_phase_link}}" style="display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); text-decoration: none;"><i class="fas fa-arrow-right" aria-hidden="true" style="flex: 0 0 auto; font-size: 14px;"></i><span style="flex: 1 1 auto; min-width: 0;">Alle Termine ansehen</span></a></li>
+    <li style="margin: 0;"><a href="mailto:stadtteilgespraeche@stadt.example" style="display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); text-decoration: none;"><i class="far fa-envelope" aria-hidden="true" style="flex: 0 0 auto; font-size: 14px;"></i><span style="flex: 1 1 auto; min-width: 0;">Frage vorab schicken</span></a></li>
   </ul>
 
 </div>

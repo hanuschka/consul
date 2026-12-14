@@ -1,19 +1,49 @@
-<!-- Seitenleiste: Sicherer Schulweg - Inhalt der Karte Projektinformation: Kurzprofil der Umfrage in zwei Spalten, Ansprechstelle, Knopf -->
-<!-- Editor: die Kurzangaben sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte. Die Frist setzt der Demo-Seed bei jedem Lauf neu. -->
+<!-- Seitenleiste: Sicherer Schulweg - Inhalt der Karte Projektinformation: Kurzprofil der Umfrage und Ansprechstelle als Zeilen mit Symbolkachel, Knopf (Rahmen und Titel setzt die Plattform) -->
+<!-- Editor: die Kurzangaben sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte. Die Symbolkacheln sind gesperrt, Symbole nur im Code-Modus tauschbar. Die Frist setzt der Demo-Seed bei jedem Lauf neu. -->
+<!-- Umbruch: Symbolkachel bleibt links, Bezeichnung und Wert brechen rechts daneben um; Knöpfe nehmen die volle Breite. Flach, ohne eigene Karte. -->
 
 <div style="margin: 0;">
 
-  <ul style="list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0 16px;">
-    <li style="margin: 0; padding: 10px 0; border-top: 1px solid #e3e6ea;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">3 Fragen</span><span style="display: block; font-size: 1rem; line-height: 1.6;">zum Ankreuzen</span></li>
-    <li style="margin: 0; padding: 10px 0; border-top: 1px solid #e3e6ea;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Etwa 3 Minuten</span><span style="display: block; font-size: 1rem; line-height: 1.6;">Dauer</span></li>
-    <li style="margin: 0; padding: 10px 0; border-top: 1px solid #e3e6ea;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">{{demo_phase_end}}</span><span style="display: block; font-size: 1rem; line-height: 1.6;">Letzter Tag</span></li>
-    <li style="margin: 0; padding: 10px 0; border-top: 1px solid #e3e6ea;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">Anonym</span><span style="display: block; font-size: 1rem; line-height: 1.6;">ausgewertet</span></li>
+  <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px;">
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-list-ul" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">3 Fragen</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">zum Ankreuzen</span>
+      </div>
+    </li>
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="far fa-clock" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Dauer</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Etwa 3 Minuten</span>
+      </div>
+    </li>
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="far fa-calendar-check" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Letzter Tag</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">{{demo_phase_end}}</span>
+      </div>
+    </li>
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-user-secret" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Anonym</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">ausgewertet</span>
+      </div>
+    </li>
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-school" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Ansprechstelle</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Amt für Schule und Sport, Fachstelle Schulwege</span>
+      </div>
+    </li>
   </ul>
 
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px; padding: 10px 0 0; border-top: 1px solid #e3e6ea;"><strong>Ansprechstelle:</strong> Amt für Schule und Sport, Fachstelle Schulwege</p>
-
-  <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-    <div style="flex: 1 1 12rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700;">Umfrage starten</a></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0;">
+    <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0; max-width: none;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;">Umfrage starten</a></div>
   </div>
 
 </div>

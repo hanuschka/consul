@@ -1,34 +1,35 @@
 <!-- Block 1/3: Lieblingsorte im Quartier - Karte und Text mit Eckdaten und Knopf zur Beteiligung -->
 <!-- Der Kartenbereich wird auf der Projektseite zur echten interaktiven Karte; Platzhalter, Klassen und Kartenhöhe im Kartenbereich nicht ändern (die Höhe stellt der Editor ein). -->
 <!-- Editor: die Eckdaten sind Listenelemente, „Weiteres Element hinzufügen“ kopiert das letzte; Symbol über die Klasse fa-… tauschen, nur im Code-Modus. -->
-<!-- Umbruch: Karte links und Text rechts auf breiten Bildschirmen, unter etwa 600 px steht die Karte über dem Text. Die Karte sitzt mit Innenabstand im Rahmen, damit ihre Ecken in beiden Anordnungen passen. Weiße Karte. -->
+<!-- Umbruch: Karte links und Text rechts auf breiten Bildschirmen, unter etwa 600 px steht die Karte über dem Text. Die Karte sitzt in einem weißen Rahmen, damit ihre Ecken in beiden Anordnungen passen. Farbfläche in der Kundenfarbe mit hellen Eckdaten-Karten und weißem Knopf. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; padding: 16px; padding: clamp(12px, 2.5vw, 20px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 16px; align-items: center;">
-    <div class="projekt-map-embed js-projekt-map-embed js-content-block-element-not-editable" data-controller="projekt-map-embed" style="height: 380px; border-radius: 8px;">
-      <span class="projekt-map-embed--placeholder" aria-hidden="true">
-        <i class="fas fa-map-marker-alt projekt-map-embed--pin"></i>
-        <span class="projekt-map-embed--label">Kartenansicht</span>
-      </span>
-      {{projekt_map}}
-    </div>
-    <div style="padding: 8px 4px; padding: clamp(4px, 1.5vw, 16px);">
-      <span style="display: inline-flex; align-items: center; gap: 8px; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); border-radius: 999px; padding: 2px 14px; margin: 0 0 10px; font-size: 1rem; line-height: 1.6; font-weight: 700;"><i class="fas fa-map-marker-alt" aria-hidden="true" style="font-size: 13px;"></i> Interaktive Karte</span>
-      <h3 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Zeigen Sie uns Ihr Quartier</h3>
-      <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px;">Auf der Karte sehen Sie schon die ersten Markierungen anderer. Setzen Sie eine Stecknadel dort, wo Sie sich wohlfühlen, und dort, wo es Ihnen unangenehm ist.</p>
-      <ul style="list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 10px;">
-        <li style="display: flex; align-items: center; gap: 12px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 12px 14px;">
-          <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-draw-polygon" style="font-size: 16px;"></i></span>
-          <div style="flex: 1 1 auto; min-width: 0;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">1,8 km²</span><span style="display: block; font-size: 1rem; line-height: 1.6;">Quartiersgebiet</span></div>
-        </li>
-        <li style="display: flex; align-items: center; gap: 12px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 12px 14px;">
-          <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #eef3f8; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-users" style="font-size: 16px;"></i></span>
-          <div style="flex: 1 1 auto; min-width: 0;"><span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700;">6.200</span><span style="display: block; font-size: 1rem; line-height: 1.6;">Menschen im Quartier</span></div>
-        </li>
-      </ul>
-      <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-        <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700;">Orte markieren</a></div>
+<div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: radial-gradient(90% 130% at 100% 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.52) min(c, 0.2) h) 0%, transparent 62%), linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.22) min(c, 0.09) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) min(c, 0.15) h) 100%); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); color: #ffffff; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 24px; gap: clamp(18px, 3.5vw, 34px); align-items: center;">
+    <div style="min-width: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); padding: 12px;">
+      <div class="projekt-map-embed js-projekt-map-embed js-content-block-element-not-editable" data-controller="projekt-map-embed" style="height: 380px; border-radius: 8px;">
+        <span class="projekt-map-embed--placeholder" aria-hidden="true">
+          <i class="fas fa-map-marker-alt projekt-map-embed--pin"></i>
+          <span class="projekt-map-embed--label">Kartenansicht</span>
+        </span>
+        {{projekt_map}}
       </div>
+    </div>
+    <div style="min-width: 0;">
+      <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0 0 14px;"><i class="fas fa-map-marker-alt" aria-hidden="true" style="font-size: 12px;"></i> Interaktive Karte</p>
+      <h3 style="margin: 0 0 10px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Zeigen Sie uns Ihr Quartier</h3>
+      <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 20px;">Auf der Karte sehen Sie schon die ersten Markierungen anderer. Setzen Sie eine Stecknadel dort, wo Sie sich wohlfühlen, und dort, wo es Ihnen unangenehm ist.</p>
+      <ul style="list-style: none; margin: 0; padding: 0; margin: 0 0 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 12px;">
+        <li style="margin: 0; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-draw-polygon" style="font-size: 18px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0;">1,8 km²</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Quartiersgebiet</p>
+</div>
+</li>
+        <li style="margin: 0; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-users" style="font-size: 18px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0;">6.200</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Menschen im Quartier</p>
+</div>
+</li>
+      </ul>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px;"><div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; background: #ffffff; color: #1b1f24;"><i class="fas fa-map-pin" aria-hidden="true" style="font-size: 14px;"></i> Orte markieren</a></div>
+</div>
     </div>
   </div>
 </div>

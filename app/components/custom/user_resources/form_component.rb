@@ -161,9 +161,7 @@ class UserResources::FormComponent < ApplicationComponent
   end
 
   def banner_class_name
-    class_name = "-#{resource.model_name.singular.dasherize}"
-    class_name += " -with-image-and-cover-video" if show_image_input? && show_cover_video_input?
-    class_name
+    "-#{resource.model_name.singular.dasherize}"
   end
 
   def base_class_name

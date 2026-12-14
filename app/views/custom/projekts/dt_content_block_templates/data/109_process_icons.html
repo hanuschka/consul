@@ -1,49 +1,38 @@
-<!-- BlockID: E06 Ablauf mit Symbolen - Nummernkacheln mit kurzem Text auf einer Farbfläche in der Kundenfarbe, verbunden durch gestrichelte Linie -->
+<!-- BlockID: E06 Ablauf mit Symbolen - große Symbolkacheln in der Kundenfarbe auf einer durchlaufenden Linie, zentriert in einer weißen Karte mit getöntem unterem Feld -->
 <!-- Geeignet für: Schnellübersicht, Kurzanleitung, visuelle Prozessdarstellung -->
-<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten Schritt; Nummer und Texte danach anpassen. -->
-<!-- Umbruch: untereinander am Handy, 2 bis 4 nebeneinander auf breiteren Bildschirmen; die gestrichelte Verbindungslinie läuft hinter den Nummernkacheln der ersten Reihe durch die halbtransparenten Karten (nur dort sichtbar). Eigene dunkle Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Blocktitel = Theme-H3 in Weiß, Schritttitel = Theme-H4 in Weiß, Nummer, Schritt-Etikett und Text 1rem -->
+<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten Schritt; Schritt-Etikett und Texte danach anpassen. Symbol über die Klasse fa-… tauschen (fontawesome.com, Version 5), nur im Code-Modus. Jeder Schritt trägt sein eigenes Stück Linie links und rechts der Kachel. -->
+<!-- Umbruch: untereinander am Handy, 2 bis 4 nebeneinander auf breiteren Bildschirmen; die Linie verbindet die Kacheln einer Reihe. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Blocktitel = Theme-H3, Schritttitel = Theme-H4, Schritt-Etikett und Text 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(135deg, oklch(from var(--brand-color, #1779ba) min(l, 0.34) min(c, 0.12) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.44) min(c, 0.15) h) 100%); border-radius: 14px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; color: #ffffff; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <h3 style="position: relative; z-index: 1; text-align: center; color: #ffffff; margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">So funktioniert die Beteiligung</h3>
-  <div aria-hidden="true" class="js-content-block-element-not-editable" style="position: relative; z-index: 1; width: 48px; height: 4px; margin: 0 auto 8px; border-radius: 2px; background: #ffffff; opacity: 0.9;"></div>
-  <p style="position: relative; z-index: 1; font-size: 1rem; line-height: 1.6; color: #ffffff; text-align: center; margin: 0 auto 24px; max-width: 36rem;">Vier Schritte vom ersten Lesen bis zum Ergebnis – ganz ohne Vorkenntnisse.</p>
-
-  <div style="position: relative; z-index: 1;">
-
-    <div aria-hidden="true" class="js-content-block-element-not-editable" style="position: absolute; top: 46px; left: 12%; right: 12%; height: 0; border-top: 2px dashed rgba(255,255,255,0.35); pointer-events: none;"></div>
-
-    <ol style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px); margin: 0; padding: 0; list-style: none;">
-
-      <li style="margin: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 20px 16px; text-align: center;">
-        <span style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 10px; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); font-size: 1rem; line-height: 1.6; font-weight: 700;">1</span>
-        <p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0 0 2px; opacity: 0.85;">Schritt 1</p>
-        <h4 style="color: #ffffff; margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Informieren</h4>
-        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0; hyphens: auto; overflow-wrap: break-word;">Projektinformationen lesen und den Hintergrund verstehen.</p>
-      </li>
-
-      <li style="margin: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 20px 16px; text-align: center;">
-        <span style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 10px; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); font-size: 1rem; line-height: 1.6; font-weight: 700;">2</span>
-        <p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0 0 2px; opacity: 0.85;">Schritt 2</p>
-        <h4 style="color: #ffffff; margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Erkunden</h4>
-        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0; hyphens: auto; overflow-wrap: break-word;">Vorhandene Ideen und Beiträge anderer durchstöbern.</p>
-      </li>
-
-      <li style="margin: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 20px 16px; text-align: center;">
-        <span style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 10px; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span>
-        <p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0 0 2px; opacity: 0.85;">Schritt 3</p>
-        <h4 style="color: #ffffff; margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Abstimmen</h4>
-        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0; hyphens: auto; overflow-wrap: break-word;">Eigene Stimme abgeben und Favoriten unterstützen.</p>
-      </li>
-
-      <li style="margin: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 20px 16px; text-align: center;">
-        <span style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 10px; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); font-size: 1rem; line-height: 1.6; font-weight: 700;">4</span>
-        <p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0 0 2px; opacity: 0.85;">Schritt 4</p>
-        <h4 style="color: #ffffff; margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Ergebnisse</h4>
-        <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0; hyphens: auto; overflow-wrap: break-word;">Transparente Auswertung und Ergebnisbericht einsehen.</p>
-      </li>
-
-    </ol>
-  </div>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden; text-align: center;">
+<div style="padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); padding-bottom: 8px;">
+<ul style="list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-route" aria-hidden="true" style="font-size: 12px;"></i> In vier Schritten</li>
+</ul>
+<h3 style="margin: 0 0 8px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">So funktioniert die Beteiligung</h3>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 auto 18px; max-width: 36rem;">Vier Schritte vom ersten Lesen bis zum Ergebnis, ganz ohne Vorkenntnisse.</p>
+</div>
+<div style="background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border-top: 1px solid #dde1e6; border-top: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 28px 0;">
+<li style="margin: 0; display: flex; flex-direction: column; align-items: center; text-align: center;"><div aria-hidden="true" class="js-content-block-element-not-editable" style="display: flex; align-items: center; width: 100%; margin: 0 0 16px;"><span style="flex: 1 1 auto; height: 2px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32);"><i class="fas fa-book-open" style="font-size: 24px;"></i></span><span style="flex: 1 1 auto; height: 2px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span></div>
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0 0 2px;">Schritt 1</p>
+<h4 style="margin: 0 0 6px; padding: 0 10px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Informieren</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0; padding: 0 10px;">Projektinformationen lesen und den Hintergrund verstehen.</p>
+</li>
+<li style="margin: 0; display: flex; flex-direction: column; align-items: center; text-align: center;"><div aria-hidden="true" class="js-content-block-element-not-editable" style="display: flex; align-items: center; width: 100%; margin: 0 0 16px;"><span style="flex: 1 1 auto; height: 2px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32);"><i class="fas fa-search" style="font-size: 24px;"></i></span><span style="flex: 1 1 auto; height: 2px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span></div>
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0 0 2px;">Schritt 2</p>
+<h4 style="margin: 0 0 6px; padding: 0 10px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Erkunden</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0; padding: 0 10px;">Vorhandene Ideen und Beiträge anderer durchstöbern.</p>
+</li>
+<li style="margin: 0; display: flex; flex-direction: column; align-items: center; text-align: center;"><div aria-hidden="true" class="js-content-block-element-not-editable" style="display: flex; align-items: center; width: 100%; margin: 0 0 16px;"><span style="flex: 1 1 auto; height: 2px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32);"><i class="fas fa-vote-yea" style="font-size: 24px;"></i></span><span style="flex: 1 1 auto; height: 2px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span></div>
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0 0 2px;">Schritt 3</p>
+<h4 style="margin: 0 0 6px; padding: 0 10px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Abstimmen</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0; padding: 0 10px;">Eigene Stimme abgeben und Favoriten unterstützen.</p>
+</li>
+<li style="margin: 0; display: flex; flex-direction: column; align-items: center; text-align: center;"><div aria-hidden="true" class="js-content-block-element-not-editable" style="display: flex; align-items: center; width: 100%; margin: 0 0 16px;"><span style="flex: 1 1 auto; height: 2px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32);"><i class="fas fa-chart-bar" style="font-size: 24px;"></i></span><span style="flex: 1 1 auto; height: 2px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span></div>
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); margin: 0 0 2px;">Schritt 4</p>
+<h4 style="margin: 0 0 6px; padding: 0 10px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Ergebnisse</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0; padding: 0 10px;">Transparente Auswertung und Ergebnisbericht einsehen.</p>
+</li>
+</ol>
+</div>
 </div>

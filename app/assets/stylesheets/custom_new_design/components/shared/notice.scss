@@ -12,8 +12,9 @@
 //
 // The boxes of the old design (.callout) get the same look by the same rule, so no page
 // keeps the old colours. Left out are the boxes that are something else: toasts, the
-// browser warning, the hint why somebody may not take part, the line below the comment
-// field, and the boxes inside the old cards.
+// browser warning, the line below the comment field, and the boxes inside the old cards.
+// The hint why somebody may not create an entry is no box in the new design: it is the
+// soft note of the support button (mixins/note.scss).
 
 $dt-notice-icon-info: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279.5%27/%3E%3Cpath d=%27M12 11v6%27/%3E%3Ccircle cx=%2712%27 cy=%277.4%27 r=%27.6%27 fill=%27%23000%27/%3E%3C/svg%3E")';
 $dt-notice-icon-success: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279.5%27/%3E%3Cpath d=%27M7.6 12.4l3 3 5.8-6.2%27/%3E%3C/svg%3E")';
@@ -29,7 +30,7 @@ $dt-notice-icon-error: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.or
 
 body.custom-new-design {
   .dt-notice,
-  .callout:where(:not(.notice, .ie-callout, .new-resource-not-allowed-message, .dt-comment-form .callout, .resource-item .callout, .callot-section .callout)) {
+  .callout:where(:not(.notice, .ie-callout, .dt-comment-form .callout, .resource-item .callout, .callot-section .callout)) {
     @include dt-notice-tone(#3b5b7a, #f1f5f9, #c9d6e2, $dt-notice-icon-info);
 
     position: relative;

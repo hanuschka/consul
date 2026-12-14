@@ -1,72 +1,42 @@
-<!-- BlockID: B05 Hero mit Fortschritt - Einstieg mit Fortschrittsbalken und Phasenkarten -->
+<!-- BlockID: B05 Hero mit Fortschritt - Einstieg auf der Farbfläche mit Fortschrittsbalken und Phasenkacheln, die aktive Phase als weiße Karte -->
 <!-- Geeignet für: Projektseiten mit laufenden Phasen, Beteiligungsseiten, Kampagnen-Einstieg -->
-<!-- ANPASSEN: Im einfachen Bearbeitungsmodus liegt auf dem Balken ein Schieberegler; er ändert Breite und Prozentzahl gemeinsam, eine getippte Prozentzahl verschiebt den Balken. Die Farbtaste unter dem Balken ersetzt den Verlauf durch eine Farbe. -->
-<!-- Editor: Etiketten und Phasenkarten sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte (geplante) Phase. Die aktive Phase steht nie an letzter Stelle. Icon über die Klasse fa-… tauschen, nur im Code-Modus. -->
-<!-- Umbruch: Phasenkarten stehen am Handy untereinander und bis zu 4 nebeneinander auf breiten Bildschirmen; der Textlink rutscht am Handy unter den Button. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Titel = Theme-H2, Einleitung, Etiketten, Phasen und Prozentwert 1rem, Stufen nur über Gewicht, Farbe und Fläche -->
+<!-- ANPASSEN: Im einfachen Bearbeitungsmodus liegt auf dem Balken ein Schieberegler; er ändert Breite und Prozentzahl gemeinsam, eine getippte Prozentzahl verschiebt den Balken. Die Farbtaste unter dem Balken ersetzt das Weiß durch eine Farbe. -->
+<!-- Editor: Etiketten und Phasenkacheln sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte (geplante) Phase. Die aktive Phase steht nie an letzter Stelle. Icon über die Klasse fa-… tauschen, nur im Code-Modus. -->
+<!-- Umbruch: Phasenkacheln stehen am Handy untereinander und bis zu 4 nebeneinander auf breiten Bildschirmen; der Textlink rutscht am Handy unter den Button. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Titel = Theme-H2, Prozentwert = Zahl-Ausnahme, Einleitung, Etiketten und Phasen 1rem, Stufen nur über Gewicht, Farbe und Fläche -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; padding: 24px; padding: clamp(20px, 5vw, 44px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <ul style="list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-    <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-city" aria-hidden="true" style="font-size: 13px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> Stadtentwicklung 2025</li>
-    <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); border: 1px solid var(--brand-color, #1779ba); border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #ffffff;"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px;"></i> Beteiligung läuft</li>
-  </ul>
-
-  <h2 style="margin: 0 0 12px; max-width: 40rem; hyphens: auto; overflow-wrap: break-word;">Gemeinsam gestalten wir die Innenstadt von morgen</h2>
-
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 24px; max-width: 36rem;">Ihre Ideen machen den Unterschied. Beteiligen Sie sich jetzt an der Planung der Grünflächen, Verkehrswege und Aufenthaltsbereiche in Ihrer Stadt.</p>
-
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 0 0 24px;">
-    <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700;">Jetzt beteiligen</a></div>
-    <a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1rem; line-height: 1.6; font-weight: 700;">Zeitplan ansehen <i class="fas fa-arrow-down" aria-hidden="true" style="font-size: 14px;"></i></a>
-  </div>
-
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; border-top: 1px solid #e3e6ea; padding: 20px 0 0; margin: 0 0 16px;">
-    <span style="font-size: 1rem; line-height: 1.6; font-weight: 600;">Projektfortschritt</span>
-    <div aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 1 1 4rem; height: 10px; background: #e3e6ea; border-radius: 999px; overflow: hidden;">
-      <div style="height: 100%; width: 37%; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(135deg, oklch(from var(--brand-color, #1779ba) min(l, 0.34) min(c, 0.12) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.44) min(c, 0.15) h) 100%); border-radius: 999px;"></div>
+<div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: radial-gradient(90% 130% at 100% 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.52) min(c, 0.2) h) 0%, transparent 62%), linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.22) min(c, 0.09) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) min(c, 0.15) h) 100%); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); color: #ffffff; padding: 28px 20px; padding: clamp(28px, 5vw, 52px) clamp(20px, 5vw, 44px);">
+  <ul style="list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 12px;"></i> Beteiligung läuft</li>
+<li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-city" aria-hidden="true" style="font-size: 13px;"></i> Stadtentwicklung 2025</li>
+</ul>
+  <h2 style="margin: 0 0 14px; max-width: 40rem; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Gemeinsam gestalten wir die Innenstadt von morgen</h2>
+  <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 26px; max-width: 36rem;">Ihre Ideen machen den Unterschied. Beteiligen Sie sich jetzt an der Planung der Grünflächen, Verkehrswege und Aufenthaltsbereiche in Ihrer Stadt.</p>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin: 0 0 30px;"><div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; background: #ffffff; color: #1b1f24;">Jetzt beteiligen <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+<div style="flex: 0 1 auto; min-width: 0;"><a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff;">Zeitplan ansehen <i class="fas fa-arrow-down" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+</div>
+  <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 14px; padding: 18px; padding: clamp(16px, 3vw, 24px);">
+    <div style="margin: 0 0 20px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0 0 12px;"><p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0;"><i class="fas fa-chart-line" aria-hidden="true" style="font-size: 15px; margin: 0 10px 0 0;"></i>Projektfortschritt</p>
+<p style="font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: #ffffff; margin: 0;">37 %</p>
+</div>
+      <div aria-hidden="true" class="js-content-block-element-not-editable" style="height: 12px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden;"><div style="height: 100%; width: 37%; background: #ffffff; border-radius: 999px;"></div></div>
     </div>
-    <span style="font-size: 1rem; line-height: 1.6; font-weight: 700;">37 %</span>
+    <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 12px;"><li style="margin: 0; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 16px; color: #ffffff;"><div style="display: flex; align-items: center; gap: 10px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: #1e7b34; color: #ffffff;"><i class="fas fa-check" style="font-size: 15px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff;">Abgeschlossen</span></div>
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Bestandsaufnahme</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Jan bis Feb 2025</p>
+</li>
+<li style="margin: 0; background: #ffffff; border-radius: 12px; color: #1b1f24; box-shadow: 0 12px 24px -16px rgba(0,0,0,0.55); padding: 16px;"><div style="display: flex; align-items: center; gap: 10px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">2</span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">Jetzt aktiv</span></div>
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Online-Beteiligung</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Mär bis Sep 2025</p>
+</li>
+<li style="margin: 0; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-style: dashed; border-color: rgba(255,255,255,0.45); border-radius: 12px; padding: 16px; color: #ffffff;"><div style="display: flex; align-items: center; gap: 10px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #ffffff;">Geplant</span></div>
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Auswertung</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Okt bis Nov 2025</p>
+</li>
+<li style="margin: 0; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-style: dashed; border-color: rgba(255,255,255,0.45); border-radius: 12px; padding: 16px; color: #ffffff;"><div style="display: flex; align-items: center; gap: 10px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">4</span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #ffffff;">Geplant</span></div>
+<p style="font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Umsetzung</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Ab Frühjahr 2026</p>
+</li>
+</ol>
   </div>
-
-  <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 12px;">
-
-    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-      <div style="display: flex; align-items: center; gap: 10px; margin: 0 0 10px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: #1e7b34; color: #ffffff;"><i class="fas fa-check" style="font-size: 14px;"></i></span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600;">Abgeschlossen</span>
-      </div>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; hyphens: auto; overflow-wrap: break-word;">Bestandsaufnahme</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">Jan bis Feb 2025</span>
-    </li>
-
-    <li style="margin: 0; background: #ffffff; border: 2px solid var(--brand-color, #1779ba); border-radius: 10px; padding: 15px;">
-      <div style="display: flex; align-items: center; gap: 10px; margin: 0 0 10px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1; font-weight: 700;">2</span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">Jetzt aktiv</span>
-      </div>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; hyphens: auto; overflow-wrap: break-word;">Online-Beteiligung</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">Mär bis Sep 2025</span>
-    </li>
-
-    <li style="margin: 0; background: #ffffff; border: 1px dashed #c5cfdb; border-radius: 10px; padding: 16px; box-shadow: none;">
-      <div style="display: flex; align-items: center; gap: 10px; margin: 0 0 10px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: #e3e6ea; color: #1b1f24; font-size: 1rem; line-height: 1; font-weight: 700;">3</span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 400;">Geplant</span>
-      </div>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; hyphens: auto; overflow-wrap: break-word;">Auswertung</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">Okt bis Nov 2025</span>
-    </li>
-
-    <li style="margin: 0; background: #ffffff; border: 1px dashed #c5cfdb; border-radius: 10px; padding: 16px; box-shadow: none;">
-      <div style="display: flex; align-items: center; gap: 10px; margin: 0 0 10px;">
-        <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: #e3e6ea; color: #1b1f24; font-size: 1rem; line-height: 1; font-weight: 700;">4</span>
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 400;">Geplant</span>
-      </div>
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; hyphens: auto; overflow-wrap: break-word;">Umsetzung</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">Ab Frühjahr 2026</span>
-    </li>
-
-  </ol>
-
 </div>

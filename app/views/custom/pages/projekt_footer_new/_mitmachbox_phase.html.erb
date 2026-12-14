@@ -107,7 +107,7 @@
         <% if @mitmachbox_confirmation_hint == "verify" %>
           <%= link_to t("custom.projekt_phases.mitmachbox_phase.verify_link"), verification_path %>
         <% elsif current_user.nil? %>
-          <%= link_to t("custom.projekt_phases.mitmachbox_phase.sign_in_link"), new_user_session_path %>
+          <%= link_to t("custom.projekt_phases.mitmachbox_phase.sign_in_link"), new_user_session_path, class: "js-auth-window" %>
         <% end %>
       </div>
     <% end %>

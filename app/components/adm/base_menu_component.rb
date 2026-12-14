@@ -24,6 +24,10 @@ class Adm::BaseMenuComponent < ApplicationComponent
       concat(link_to(item[:path] || "#", link_attributes(item)) do
         concat material_icon(item[:icon]) if item[:icon]
         concat item[:label]
+
+        if item[:badge]
+          concat kern_badge(item[:badge], style: :warning, size: :small)
+        end
       end)
       concat(render_list(item[:subitems])) if item[:subitems]
     end

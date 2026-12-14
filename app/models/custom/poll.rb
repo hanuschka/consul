@@ -91,6 +91,14 @@ include MachineTranslatable
     end
   end
 
+  def test_mode?
+    !live?
+  end
+
+  def booth_voters_count
+    voters.booth.count
+  end
+
   def stats_age_groups
     return [] if projekt_phase.blank?
 

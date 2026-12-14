@@ -49,6 +49,8 @@ describe "adm/projekts/projekts/evaluation/_mitmachbox_phase_section", type: :vi
 
   around { |example| I18n.with_locale(:de, &example) }
 
+  before { allow(Ai::Settings).to receive(:ai_available?).and_return(false) }
+
   def render_section(data = phase, **locals)
     render partial: partial, locals: { phase: data, accent_color: accent, accent_light_color: "#CFFAFE",
                                        accent_shades: shades }.merge(extra).merge(locals)

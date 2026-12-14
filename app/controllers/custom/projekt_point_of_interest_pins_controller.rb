@@ -2,6 +2,7 @@ class ProjektPointOfInterestPinsController < ApplicationController
   include MapLocationAttributes
   include GuestUsers
   include LandingPageResolvable
+  include ProjektPreviewable
 
   before_action :set_projekt_phase, except: [:json_data, :rate, :unrate]
   before_action :set_rateable_pin, only: [:rate, :unrate]
@@ -93,12 +94,13 @@ class ProjektPointOfInterestPinsController < ApplicationController
       )
     end
 
-    # The same rule as the footer tab that shows the map of the phase.
+    # The same rule as the footer tab that shows the map of the phase,
+    # including the preview link of a hidden projekt.
     def pin_visible?
       projekt = @pin.projekt_phase.projekt
       return true if helpers.show_admin_controls_for_projekt?(projekt)
 
-      projekt.visible_for?(current_user) &&
+      (projekt.visible_for?(current_user) || projekt_previewable?(projekt)) &&
         projekt.projekt_phases.active.frontend_visible.exists?(@pin.projekt_phase_id)
     end
 

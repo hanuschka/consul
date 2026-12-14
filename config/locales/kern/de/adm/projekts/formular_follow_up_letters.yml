@@ -27,6 +27,7 @@ de:
           no_confirmation_field: Das Formular hat kein E-Mail-Feld mit „Bestätigungsmail senden“. Ohne dieses Feld erhält niemand die E-Mail.
           no_recipients: Es sind keine Empfänger ausgewählt.
           no_addresses: Keine der ausgewählten Einsendungen enthält eine E-Mail-Adresse.
+          already_sent: Diese Follow-up E-Mail wurde bereits versendet.
         no_confirmation_field_alert:
           title: Follow-up E-Mails erreichen niemanden
           text: >

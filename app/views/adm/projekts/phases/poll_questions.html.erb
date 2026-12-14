@@ -46,9 +46,15 @@
       <% end %>
     <% end %>
 
-    <% if @poll.present? && !@poll.live? %>
+    <% if @poll&.test_mode? %>
+      <% go_live_confirm =
+           if @booth_voters_count.positive?
+             t("adm.projekts.phases.poll_questions.test_mode.go_live_confirm_with_booth_votes", count: @booth_voters_count)
+           else
+             t("adm.projekts.phases.poll_questions.test_mode.go_live_confirm")
+           end %>
       <%= form_with url: go_live_adm_projekts_phase_path(@projekt_phase), method: :patch,
-            data: { turbo_confirm: t(".test_mode.go_live_confirm") } do %>
+            data: { turbo_confirm: go_live_confirm } do %>
         <%= kern_button type: :submit, text: t(".test_mode.go_live"), icon: "rocket_launch", style: :primary %>
       <% end %>
     <% end %>

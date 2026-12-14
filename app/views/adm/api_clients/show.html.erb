@@ -20,9 +20,10 @@
   <div class="kern-card p-4 mb-5">
     <p class="mb-3">
       <strong><%= ApiClient.human_attribute_name(:access_level) %></strong><br>
-      <span class="kern-badge kern-badge--<%= @api_client.access_level == 'admin' ? 'danger' : 'success' %>">
-        <%= t("adm.api_clients.access_level.#{@api_client.access_level}") %>
-      </span>
+      <%= kern_badge(
+        t("adm.api_clients.access_level.#{@api_client.access_level}"),
+        style: (@api_client.access_level == "admin" ? :danger : :success)
+      ) %>
     </p>
 
     <div class="kern-hint mb-4">
@@ -34,9 +35,9 @@
     <p class="mb-4">
       <strong><%= ApiClient.human_attribute_name(:instance_configuration_access) %></strong><br>
       <% if @api_client.can_configure_instance? %>
-        <span class="kern-badge kern-badge--warning"><%= t("adm.api_clients.show.instance_configuration_granted") %></span>
+        <%= kern_badge(t("adm.api_clients.show.instance_configuration_granted"), style: :warning) %>
       <% else %>
-        <span class="kern-badge kern-badge--info"><%= t("adm.api_clients.show.instance_configuration_not_granted") %></span>
+        <%= kern_badge(t("adm.api_clients.show.instance_configuration_not_granted"), style: :info) %>
       <% end %>
     </p>
 

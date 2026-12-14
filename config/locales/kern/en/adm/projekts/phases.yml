@@ -220,6 +220,9 @@ en:
             banner_text: This poll is in test mode. You can freely edit answers and questions and cast test votes. All test votes will be permanently deleted when you go live.
             go_live: Publish poll
             go_live_confirm: Publish this poll? All test votes will be permanently deleted and the poll becomes publicly available. This cannot be undone.
+            go_live_confirm_with_booth_votes:
+              one: Polling officers have already recorded %{count} ballot. Publishing the poll permanently deletes it together with all test votes. Publish the poll anyway?
+              other: Polling officers have already recorded %{count} ballots. Publishing the poll permanently deletes them together with all test votes. Publish the poll anyway?
           intro_text_p1: >
             Here you manage the questions of this voting phase. There are three question types:
           intro_question_types:

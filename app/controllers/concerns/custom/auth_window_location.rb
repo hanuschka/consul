@@ -1,5 +1,5 @@
 # Sign-in window on the same page (CON-3642): the page a visitor wants to reach after signing in
-# or taking part as a guest in the window. It is kept beside Devise's stored location, because the
+# in the window. It is kept beside Devise's stored location, because the
 # window must tell a path asked for by this window from one left over by an earlier page visit.
 module AuthWindowLocation
   extend ActiveSupport::Concern

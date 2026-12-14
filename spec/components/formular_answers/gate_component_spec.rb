@@ -19,11 +19,12 @@ describe FormularAnswers::GateComponent, type: :component do
     expect(page).to have_no_link(I18n.t("custom.formular_answer.gate.login.guest"))
   end
 
-  it "offers the way in as a guest where guests may take part" do
+  it "offers the way in as a guest with one click, without the window, where guests may take part" do
     render_inline(described_class.new(phase, :guest_not_logged_in))
 
-    expect(page).to have_link(I18n.t("custom.formular_answer.gate.login.guest"),
-                              class: %w[button hollow js-auth-window])
+    link = page.find_link(I18n.t("custom.formular_answer.gate.login.guest"))
+    expect(link[:class].split).to match_array %w[button hollow]
+    expect(link[:rel]).to eq "nofollow"
   end
 
   it "says that somebody has already taken part, with the sentence of the phase below" do

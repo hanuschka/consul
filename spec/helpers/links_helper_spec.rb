@@ -37,10 +37,11 @@ describe LinksHelper do
   end
 
   describe "#link_to_guest_signin" do
-    it "marks the link for the sign-in window in the new design" do
+    it "makes the visitor a guest with one click, without the window, in the new design" do
       link = helper.link_to_guest_signin(intended_path: "/proposals/new")
 
-      expect(link).to include('class="js-auth-window"')
+      expect(link).not_to include("js-auth-window")
+      expect(link).to include('rel="nofollow"')
       expect(link).to include(%(href="#{new_guest_user_registration_path(intended_path: "/proposals/new")}"))
     end
 

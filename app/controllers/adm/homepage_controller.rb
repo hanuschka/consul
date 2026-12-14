@@ -2,7 +2,7 @@ module Adm
   class HomepageController < Adm::BaseController
     HEX_COLOR_REGEX = /\A#[0-9a-fA-F]{6}\z/
     NAVIGATION_LINK_COLOR_KEY = "extended_option.general.homepage_navigation_link_color".freeze
-    DEFAULT_NAVIGATION_LINK_COLOR = SiteCustomization::Page::DEFAULT_NAVIGATION_LINK_COLOR
+    DEFAULT_NAVIGATION_LINK_COLOR = ::SiteCustomization::Page::DEFAULT_NAVIGATION_LINK_COLOR
 
     def show
       authorize [:adm, :homepage]

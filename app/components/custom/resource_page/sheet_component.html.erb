@@ -48,6 +48,12 @@
     </div>
   <% end %>
 
+  <% if band? %>
+    <%= band %>
+  <% else %>
+    <%= render ResourcePage::OfficialAnswerComponent.new(resource: resource) %>
+  <% end %>
+
   <div class="dt-detail-body">
     <%# Without a head (a module without images) the pills stand above the title. %>
     <% if pills.any? && !hero? %>

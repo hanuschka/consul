@@ -16,9 +16,13 @@ include MachineTranslatable
     landing_navigation_over_header
   ].freeze
 
-  # How the top navigation sits on the header image of the homepage or a landing page:
-  # white veil with dark text, no veil with dark text, no veil with light text.
-  NAVIGATION_OVER_HEADER_STYLES = %w[veil clear_dark clear_light].freeze
+  # Whether a white veil sits behind the top navigation on the header image of the homepage or
+  # a landing page. The colour of the navigation is a setting of its own (link colour below).
+  NAVIGATION_OVER_HEADER_STYLES = %w[veil clear].freeze
+
+  # Link colour of the top navigation over the header image, homepage and landing pages alike:
+  # the dark ink of the new design.
+  DEFAULT_NAVIGATION_LINK_COLOR = "#1b1f24".freeze
 
   # Footer and landing pages are instance configuration; projekt pages are
   # content saved by the studio editor far too often to keep every revision.

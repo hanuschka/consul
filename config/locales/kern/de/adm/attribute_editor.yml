@@ -178,13 +178,12 @@ Dieses Logo sollte gut auf hellem und dunklem Hintergrund lesbar sein, da es üb
           landing_site_logo_follow_to_landing_page_label: Klick auf Logo führt zu dieser Zielseite
           landing_site_logo_follow_to_landing_page_description: "Wenn aktiviert, führt ein Klick auf das Logo in der Top-Navigation nicht zur allgemeinen Startseite, sondern zur aktuell konfigurierten Themen- oder Gebietsseite."
           landing_navigation_link_color_label: Farbe der Links in der Top-Navigation
-          landing_navigation_link_color_description: "Legen Sie die Schriftfarbe der Links in der oberen Navigationsleiste fest. Das ist wichtig, da das Hintergrundbild auf dieser Themenseite von dem auf der Startseite abweichen kann und die Lesbarkeit sichergestellt sein muss."
+          landing_navigation_link_color_description: "Schriftfarbe der oberen Navigation dieser Landing Page, solange sie über dem Headerbild liegt: Links, Sprachauswahl, Menüsymbol und Konto, mit und ohne Verlauf. Die aufklappenden Menüs bleiben dunkel auf Weiß, nach dem Scrollen ist die Schrift immer dunkel. Wählen Sie eine Farbe, die sich gut vom Headerbild dieser Seite abhebt, etwa Weiß bei einem dunklen Bild ohne Verlauf."
           landing_navigation_over_header_label: Navigation über dem Headerbild
-          landing_navigation_over_header_description: "Legt fest, wie die obere Navigation über dem Headerbild erscheint: mit hellem Verlauf und dunkler Schrift, ohne Verlauf mit dunkler Schrift oder ohne Verlauf mit heller Schrift und dem Logo für transparente Hintergründe. Nach dem Scrollen ist die Leiste immer weiß mit dunkler Schrift. Wählen Sie „ohne Verlauf“, wenn Ihr Headerbild eine Illustration oder Grafik ist, die der Verlauf verdecken würde, und „helle Schrift“ bei dunklen Bildern."
+          landing_navigation_over_header_description: "Legt fest, ob hinter der oberen Navigation über dem Headerbild dieser Landing Page ein heller Verlauf liegt. Ohne Verlauf ist das Headerbild bis zum oberen Rand zu sehen, und statt des normalen Logos erscheint das Logo für transparente Hintergründe, sofern eines hochgeladen ist. Wählen Sie „Ohne Verlauf“, wenn Ihr Headerbild eine Illustration oder Grafik ist, die der Verlauf verdecken würde. Die Schriftfarbe der Navigation legen Sie unter „Farbe der Links in der Top-Navigation“ fest. Nach dem Scrollen ist die Leiste immer weiß mit dunkler Schrift."
           landing_navigation_over_header_label_options:
-            veil: Heller Verlauf, dunkle Schrift
-            clear_dark: Ohne Verlauf, dunkle Schrift
-            clear_light: Ohne Verlauf, helle Schrift
+            veil: Mit Verlauf
+            clear: Ohne Verlauf
           landing_ai_context_label: KI-Kontext dieser Landing Page
           landing_ai_context_description: "Hier hinterlegen Sie Hintergrundinformationen, die nur für diese Landing Page gelten, zum Beispiel Name und Anrede der jeweiligen Kommune. Der Text wird nirgends öffentlich angezeigt, sondern ersetzt für alle Auswertungen dieser Landing Page den plattformweiten KI-Kontext. Füllen Sie das Feld aus, wenn auf dieser Plattform mehrere Kommunen mit eigener Ansprache vertreten sind."
       budget/phase:

@@ -162,13 +162,12 @@ This logo should be readable on both light and dark backgrounds, since it appear
           landing_site_logo_follow_to_landing_page_label: Click on logo leads to this landing page
           landing_site_logo_follow_to_landing_page_description: "When enabled, clicking the logo in the top navigation leads not to the general homepage but to the currently configured topic or area page."
           landing_navigation_link_color_label: Color of links in the top navigation
-          landing_navigation_link_color_description: "Set the font color of the links in the top navigation bar. This matters because the background image on this topic page can differ from the one on the homepage, and readability must be ensured."
+          landing_navigation_link_color_description: "Text colour of the top navigation of this landing page while it sits over the header image: links, language, menu icon and account, with and without the veil. The dropdown menus stay dark on white, and once scrolled the text is always dark. Choose a colour that stands out well against the header image of this page, for example white on a dark image without the veil."
           landing_navigation_over_header_label: Navigation over the header image
-          landing_navigation_over_header_description: "Sets how the top navigation appears over the header image: with a light veil and dark text, without the veil and with dark text, or without the veil and with light text and the logo for transparent backgrounds. Once scrolled, the bar is always white with dark text. Choose “no veil” if your header image is an illustration or graphic the veil would cover, and “light text” for dark images."
+          landing_navigation_over_header_description: "Sets whether a light veil sits behind the top navigation over the header image of this landing page. Without the veil the header image shows up to the top edge, and the logo for transparent backgrounds replaces the regular logo if one is uploaded. Choose “No veil” if your header image is an illustration or graphic the veil would cover. The text colour of the navigation is a setting of its own, the link colour. Once scrolled, the bar is always white with dark text."
           landing_navigation_over_header_label_options:
-            veil: Light veil, dark text
-            clear_dark: No veil, dark text
-            clear_light: No veil, light text
+            veil: With veil
+            clear: No veil
           landing_ai_context_label: AI context for this landing page
           landing_ai_context_description: "Store background information that applies only to this landing page, for example the name and form of address of the municipality it represents. The text is never shown publicly; it replaces the platform-wide AI context for all evaluations of this landing page. Fill it in when several municipalities with their own form of address are represented on this platform."
       budget/phase:

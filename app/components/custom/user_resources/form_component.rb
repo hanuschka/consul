@@ -74,11 +74,21 @@ class UserResources::FormComponent < ApplicationComponent
   # A contribution filed for somebody else carries that name on its card, so
   # the tile does too. The script follows the name field from here on.
   def preview_author_name
-    on_behalf_of_name || preview_author.name
+    on_behalf_of_name || preview_own_name
   end
 
   def preview_author_initial
-    on_behalf_of_name&.first&.upcase || preview_author.first_letter_of_name
+    on_behalf_of_name&.first&.upcase || preview_own_initial
+  end
+
+  # What the card says when nobody else is named. A guest is "Guest" there, as on the
+  # published card: the username of a guest is the key of its session.
+  def preview_own_name
+    preview_author.guest? ? User.human_attribute_name(:guest) : preview_author.name
+  end
+
+  def preview_own_initial
+    preview_author.guest? ? preview_own_name.first.upcase : preview_author.first_letter_of_name
   end
 
   # The AI flow's step-2 loader hangs off the form it wraps, so the hook only

@@ -55,6 +55,48 @@ describe ProjektImports::ExecuteImportJob, "for a projekt from another instance"
                                        total_duration_end: Date.new(2027, 7, 31))
     expect(projekt.page.title).to eq "Radweg Süd"
     expect(I18n.with_locale(:de) { projekt.projekt_phases.sole.phase_tab_name }).to eq "Vorschläge"
+    expect(projekt_import.warnings).to be_empty
+  end
+
+  it "completes with a warning naming a renamed phase that could not be saved, applying the rest" do
+    projekt_import = import_of(exported_bundle)
+    phase_names = projekt_import.overlay["phase_names"].map { |entry| entry.merge("name" => "Vorschläge") }
+    projekt_import.apply_overlay!("name" => "Radweg Süd", "phase_names" => phase_names)
+    allow_any_instance_of(ProjektPhase).to receive(:update!).and_wrap_original do |original, *arguments|
+      if arguments.first == { phase_tab_name: "Vorschläge" }
+        raise ActiveRecord::RecordNotSaved, "phase locked"
+      end
+
+      original.call(*arguments)
+    end
+
+    run(projekt_import)
+
+    expect(projekt_import.status).to eq "completed"
+    expect(projekt_import.projekt.name).to eq "Radweg Süd"
+    expect(I18n.with_locale(:de) { projekt_import.projekt.projekt_phases.sole.phase_tab_name }).to eq "Ideen"
+    expect(projekt_import.warnings.map { |warning| warning["message"] }).to eq [
+      I18n.t(
+        "adm.projekts.imports.warnings.review_change_not_applied.phase_name",
+        requested: "Vorschläge",
+        current: "Ideen"
+      )
+    ]
+  end
+
+  it "completes with a warning about an end date it cannot read, keeping the source's" do
+    projekt_import = import_of(exported_bundle)
+    projekt_import.apply_overlay!("starts_at" => "2027-02-01", "ends_at" => "2027-02-30")
+
+    projekt = run(projekt_import).projekt
+
+    expect(projekt_import.status).to eq "completed"
+    expect(projekt).to have_attributes(
+      total_duration_start: Date.new(2027, 2, 1),
+      total_duration_end: source.total_duration_end
+    )
+    expect(projekt_import.warnings.map { |warning| warning["message"] })
+      .to eq [I18n.t("adm.projekts.imports.warnings.review_change_not_applied.ends_at")]
   end
 
   it "arrives with placeholders where the source showed its own pictures" do

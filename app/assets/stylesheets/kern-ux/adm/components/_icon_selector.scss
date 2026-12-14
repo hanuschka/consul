@@ -44,6 +44,11 @@
       box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
     }
 
+    &:has(input[type="radio"]:focus-visible) {
+      outline: 2px solid var(--kern-color-action-default, #2c3e6b);
+      outline-offset: 2px;
+    }
+
     i, .fas {
       font-size: 1.25rem;
       color: var(--kern-text-muted, #6c757d);

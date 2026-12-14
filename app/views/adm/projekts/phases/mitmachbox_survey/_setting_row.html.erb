@@ -1,9 +1,19 @@
-<div class="kern-row d-flex flex-wrap align-items-center mb-4">
-  <div class="kern-col-12 kern-col-md-5">
-    <div class="kern-title kern-title--small mb-0"><%= title %></div>
-    <p class="kern-body kern-body--small mt-2 mb-3 mb-md-0"><%= text %></p>
-  </div>
-  <div class="kern-col-12 kern-col-md-5">
-    <%= yield %>
+<%# Same markup as the default branch of Adm::AttributeEditorComponent, so the Mitmachbox rows and the plain switches line up. %>
+<div class="mb-2">
+  <div class="kern-title kern-title--small mb-3"><%= title %></div>
+  <div class="kern-row">
+    <div class="kern-col-12 kern-col-md-5">
+      <p class="kern-body mb-3 mb-md-0"><%= text %></p>
+    </div>
+    <div class="kern-col-12 kern-col-md-5">
+      <%= yield %>
+    </div>
   </div>
 </div>
+<% if local_assigns.fetch(:divider, true) %>
+  <div class="kern-row">
+    <div class="kern-col-12 kern-col-md-10">
+      <hr class="kern-divider mb-4" aria-hidden="true" />
+    </div>
+  </div>
+<% end %>

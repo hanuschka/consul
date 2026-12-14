@@ -1,5 +1,6 @@
 import BaseAdapter from "./base_adapter"
-import { dotMarkerImage, getBrandColor, hexToRgba, MapPopup } from "./map_utils"
+import { loadLeafletStyles } from "../map_vendor_assets"
+import { dotMarkerImage, getBrandColor, hexToRgba, iconMarkerImage, MapPopup } from "./map_utils"
 
 /**
  * Virtual City Map Adapter
@@ -30,6 +31,11 @@ export default class VirtualCityAdapter extends BaseAdapter {
     this.editableLayers = []
     this.featureInfoSession = null
     this.mapActivatedHandlers = []
+    this.knobs = null
+    this.releaseGestures = null
+    this.drawSession = null
+    this.drawingFeature = null
+    this.drawButtons = new Map()
 
     // Initialize current map state
     this.currentCenter = { lat: options.latitude, lng: options.longitude }
@@ -42,6 +48,18 @@ export default class VirtualCityAdapter extends BaseAdapter {
   }
 
   destroy() {
+    if (this.knobs) {
+      this.knobs.release()
+      this.knobs = null
+    }
+    this.drawSession?.stop()
+    this.drawSession = null
+    this.drawButtons.clear()
+    if (this.releaseGestures) {
+      this.releaseGestures()
+      this.releaseGestures = null
+    }
+    this.container.querySelectorAll(":scope > .controls").forEach(control => control.remove())
     this.stopObservingContainerResize()
     this.featureInfoSession?.stop()
     this.featureInfoSession = null
@@ -153,6 +171,7 @@ export default class VirtualCityAdapter extends BaseAdapter {
         widget?.resize?.()
         this.setDefaultView(map)
         this.setupControls()
+        this.guardGestures(map)
         this.setupFeatureInfoSession()
         this.mapActivatedHandlers.forEach(handler => handler(map))
       })
@@ -204,6 +223,15 @@ export default class VirtualCityAdapter extends BaseAdapter {
 
     container.appendChild(button)
     this.container.appendChild(container)
+  }
+
+  // The wheel and the fingers as on every map (custom/map_gestures.js): the wheel zooms
+  // only with Ctrl held, one finger scrolls the page.
+  guardGestures(map) {
+    const gestures = window.App?.MapGestures
+    if (!gestures || this.releaseGestures || this.options.gestureHandling === false) return
+
+    this.releaseGestures = gestures.guard(this.container, map.getScene?.())
   }
 
   createControlContainer(className) {
@@ -360,6 +388,22 @@ export default class VirtualCityAdapter extends BaseAdapter {
       feature.resource_id = properties.id
       layer.addFeatures([feature])
     }
+
+    if (geometry.type === "Point" && properties.feature_icon_url && !options.isAdmin) {
+      this.showIconMarker(feature, properties.feature_icon_url)
+    }
+  }
+
+  // A category with an uploaded icon shows that icon instead of the dot, once
+  // it has loaded; the dot stays when it does not load.
+  showIconMarker(feature, iconUrl) {
+    iconMarkerImage(iconUrl)
+      .then((src) => {
+        const style = new window.vcs.VectorStyleItem({})
+        style.image = new window.ol.style.Icon({ src })
+        feature.setStyle(style.style)
+      })
+      .catch(() => {})
   }
 
   createPointFeature(coords, color, iconUnicode = null) {
@@ -420,6 +464,8 @@ export default class VirtualCityAdapter extends BaseAdapter {
     drawPoint.type = "button"
     drawPoint.innerHTML = '<span class="material-symbols-outlined">location_on</span>'
     drawPoint.title = "Pin setzen"
+    drawPoint.className = "vc-draw-point"
+    this.drawButtons.set(window.vcs.GeometryType.Point, drawPoint)
     drawPoint.addEventListener("click", e => {
       e.preventDefault()
       this.startDrawing(window.vcs.GeometryType.Point)
@@ -431,6 +477,8 @@ export default class VirtualCityAdapter extends BaseAdapter {
       drawPolygon.type = "button"
       drawPolygon.innerHTML = '<span class="material-symbols-outlined">pentagon</span>'
       drawPolygon.title = "Fläche zeichnen"
+      drawPolygon.className = "vc-draw-polygon"
+      this.drawButtons.set(window.vcs.GeometryType.Polygon, drawPolygon)
       drawPolygon.addEventListener("click", e => {
         e.preventDefault()
         this.startDrawing(window.vcs.GeometryType.Polygon)
@@ -453,6 +501,7 @@ export default class VirtualCityAdapter extends BaseAdapter {
     clear.type = "button"
     clear.innerHTML = '<span class="material-symbols-outlined">delete</span>'
     clear.title = "Karte zurücksetzen"
+    clear.className = "vc-clear"
     clear.addEventListener("click", e => {
       e.preventDefault()
       this.clearEditableFeatures()
@@ -475,20 +524,84 @@ export default class VirtualCityAdapter extends BaseAdapter {
     layer.activate()
 
     const session = window.vcs.startCreateFeatureSession(this.vcsApp, layer, geometryType)
+    const button = this.drawButtons.get(geometryType)
+
+    // The button of the tool in use carries "active", for the knobs of the redesigned
+    // pages. A new session stops the one before.
+    this.drawSession = session
+    this.drawingFeature = null
+    button?.classList.add("active")
+
+    session.stopped.addEventListener(() => {
+      button?.classList.remove("active")
+
+      if (this.drawSession === session) {
+        this.drawSession = null
+        this.drawingFeature = null
+      }
+    })
 
     session.featureCreated.addEventListener(feature => {
-      // Enforce feature limit
-      if (!this.adminEditor && layer.getFeatures().length > this.featuresLimit) {
-        const features = layer.getFeatures()
-        layer.removeFeaturesById([features[0].getId()])
-      }
+      this.drawingFeature = feature
       this.styleEditorFeature(feature)
     })
 
     session.creationFinished.addEventListener(feature => {
+      this.drawingFeature = null
       if (!feature) return
+
+      // Enforce feature limit, once the shape is done: a shape given up takes nothing away
+      if (!this.adminEditor) {
+        const others = layer.getFeatures().filter(other => other !== feature)
+        const surplus = others.length + 1 - this.featuresLimit
+        if (surplus > 0) layer.removeFeaturesById(others.slice(0, surplus).map(other => other.getId()))
+      }
       this.setFeatureData(feature)
       if (this.callbacks.onCreate) this.callbacks.onCreate({ feature })
+    })
+  }
+
+  // "Fertig" in the bar of the knobs: the shape is done, and a click sets a pin again.
+  finishDrawing() {
+    const session = this.drawSession
+    if (!session) return
+
+    session.finish()
+    session.stop()
+    this.startDrawing(window.vcs.GeometryType.Point)
+  }
+
+  // "Abbrechen": the shape in the making goes, what was drawn before stays.
+  cancelDrawing() {
+    const session = this.drawSession
+    if (!session) return
+
+    const feature = this.drawingFeature
+    const layer = this.vcsApp?.layers.getByKey("_editorLayer")
+
+    session.stop()
+    if (feature && layer) layer.removeFeaturesById([feature.getId()])
+    if (this.callbacks.onEdit) this.callbacks.onEdit()
+    this.startDrawing(window.vcs.GeometryType.Point)
+  }
+
+  // The knobs of the redesigned pages in place of the rows of buttons of VirtualCity,
+  // which stay in the page and do the work (app/assets/javascripts/custom/map_knobs.js).
+  // The buttons come with the 3D map, so the knobs wait for it.
+  arrangeControls() {
+    const look = window.App || {}
+    if (!look.MapKnobs || !look.MapKnobs.applies(this.container)) return
+
+    loadLeafletStyles()
+    this.onCesiumMapReady(() => {
+      if (this.knobs) this.knobs.release()
+
+      this.knobs = look.MapKnobs.virtualcity({
+        element: this.container,
+        editable: Boolean(this.container.querySelector(":scope > .controls.editing-controls")),
+        finish: () => this.finishDrawing(),
+        cancel: () => this.cancelDrawing()
+      })
     })
   }
 

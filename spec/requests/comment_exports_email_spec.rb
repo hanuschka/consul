@@ -1,7 +1,5 @@
 require "rails_helper"
 
-# The comment exports of the old backends are prepared in the background and mailed as an
-# attachment (file_ready). /adm has no such export, its comment lists of a phase download directly.
 describe "Email with a comment export", type: :request do
   include ActiveJob::TestHelper
 
@@ -25,6 +23,7 @@ describe "Email with a comment export", type: :request do
   def mailed_csv(to:)
     mails = ActionMailer::Base.deliveries.select { |mail| mail.to == [to.email] }
     expect(mails.size).to eq 1
+    expect(mails.first.subject).to eq I18n.t("mailers.file_ready.subject")
     expect(mails.first.attachments.first.filename).to eq file_name
     mails.first.attachments.first.body.decoded.force_encoding("UTF-8")
   end
@@ -45,9 +44,10 @@ describe "Email with a comment export", type: :request do
       login_as(create(:user))
 
       expect do
-        expect { get admin_comments_path(format: :csv) }.to raise_error(ActionController::UnknownFormat)
+        get admin_comments_path(format: :csv)
       end.not_to have_enqueued_job(CsvJobs::CommentsJob)
 
+      expect(response).to have_http_status(:forbidden)
       expect(enqueued_jobs).to be_empty
     end
   end
@@ -68,10 +68,10 @@ describe "Email with a comment export", type: :request do
       login_as(create(:projekt_manager, :manage_all).user)
 
       expect do
-        expect { get comments_admin_proposals_path(format: :csv) }
-          .to raise_error(ActionController::UnknownFormat)
+        get comments_admin_proposals_path(format: :csv)
       end.not_to have_enqueued_job(CsvJobs::CommentsJob)
 
+      expect(response).to have_http_status(:forbidden)
       expect(enqueued_jobs).to be_empty
     end
   end

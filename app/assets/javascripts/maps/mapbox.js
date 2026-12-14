@@ -90,12 +90,9 @@
           pitch: instance.initialPitch,
           preserveDrawingBuffer: true,
           style: instance.element.dataset.mapboxStyleId,
+          // The wheel and the fingers as on every map (custom/map_gestures.js).
           cooperativeGestures: true,
-          locale: {
-            "ScrollZoomBlocker.CtrlMessage": "Zum Zoomen der Karte Strg + Scrollen verwenden",
-            "ScrollZoomBlocker.CmdMessage": "⌘ gedrückt halten und scrollen, um die Karte zu zoomen",
-            'TouchPanBlocker.Message': 'Zum Verschieben der Karte zwei Finger verwenden'
-          },
+          locale: App.MapGestures.mapboxLocale(),
         });
 
         if (callback) callback(map);
@@ -116,6 +113,7 @@
           instance.renderFeatures();
           instance.toggleControlVisibility();
           instance.setupEditingControls();
+          instance.arrangeControls();
 
           if (!instance.editable) {
             instance.map.keyboard.disable();
@@ -156,6 +154,77 @@
 
     setupExpandControl() {
       this.map.addControl(new ExpandControl(this), 'top-right');
+
+      App.Map.bindEscToCollapseExpanded();
+    }
+
+    toggleExpand() {
+      if (this.element.classList.contains('expanded')) {
+        this.collapseMap();
+      } else {
+        this.expandMap();
+      }
+    }
+
+    expandMap() {
+      const grows = this.growsFromItsPlace();
+
+      if (grows) {
+        App.MapLargerView.hold(this.element);
+      }
+
+      this.element.classList.add('expanded');
+      this.updateExpandButton(true);
+      this.map.resize();
+      this.toggleControlVisibility();
+
+      if (grows) {
+        App.MapLargerView.grow(this.element);
+      }
+    }
+
+    collapseMap() {
+      if (!this.element.classList.contains('expanded')) return;
+
+      const collapse = () => {
+        this.element.classList.remove('expanded');
+        this.updateExpandButton(false);
+        this.map.resize();
+        this.toggleControlVisibility();
+      };
+
+      if (this.growsFromItsPlace()) {
+        App.MapLargerView.shrink(this.element, collapse);
+      } else {
+        collapse();
+      }
+    }
+
+    // In the redesigned frontend the map does not cover the whole screen: it grows out of
+    // its place into a sheet and shrinks back into it (custom/map_larger_view.js).
+    growsFromItsPlace() {
+      return !!(App.MapLargerView && App.MapLargerView.handles(this.element));
+    }
+
+    updateExpandButton(expanded) {
+      const button = this.element.querySelector('.mapbox-expand-control-button');
+
+      if (button) {
+        button.innerHTML = '<i class="fas ' + (expanded ? 'fa-compress' : 'fa-expand') + '"></i>';
+      }
+    }
+
+    // The knobs of the redesigned pages in place of the controls of Mapbox, which stay in
+    // the page and do the work (custom/map_knobs.js).
+    arrangeControls() {
+      if (!App.MapKnobs || !App.MapKnobs.applies(this.element)) return;
+
+      this.knobs = App.MapKnobs.mapbox({
+        element: this.element,
+        draw: this.draw,
+        geocoder: this.geocoder,
+        editable: Boolean(this.editable && this.draw)
+      });
     }
 
     addResetViewControl() {
@@ -463,13 +532,14 @@
 
     setupPlugins() {
       this.map.addControl(new mapboxgl.NavigationControl(), 'top-left');
-      this.map.addControl(new MapboxGeocoder({
+      this.geocoder = new MapboxGeocoder({
           accessToken: mapboxgl.accessToken,
           mapboxgl: mapboxgl,
           countries: 'DE',
           marker: false,
           placeholder: 'Nach Adresse suchen'
-      }), 'top-left');
+      });
+      this.map.addControl(this.geocoder, 'top-left');
 
       const searchInput = this.element.querySelector('.mapboxgl-ctrl-geocoder--input');
       if (searchInput) {
@@ -559,7 +629,7 @@
             id: 'user-features-circles-shadow',
             type: 'circle',
             source: 'user-features-points',
-            filter: ['!', ['has', 'point_count']],
+            filter: ['all', ['!', ['has', 'point_count']], ['!', ['has', 'feature_icon_id']]],
             paint: {
               'circle-radius': 16,
               'circle-color': '#000000',
@@ -574,7 +644,7 @@
           id: 'user-features-circles',
           type: 'circle',
           source: 'user-features-points',
-          filter: ['!', ['has', 'point_count']],
+          filter: ['all', ['!', ['has', 'point_count']], ['!', ['has', 'feature_icon_id']]],
           paint: {
             'circle-radius': this.hasMasterportalPins ? 16 : 10,
             'circle-color':  [ 'coalesce', ['get', 'feature_color'], ['get', 'color'], this.defaultFeatureColor],
@@ -588,7 +658,12 @@
           id: 'user-features-circles-icons',
           type: 'symbol',
           source: 'user-features-points',
-          filter: ['all', ['!', ['has', 'point_count']], ['has', 'feature_icon_unicode_processed']],
+          filter: [
+            'all',
+            ['!', ['has', 'point_count']],
+            ['!', ['has', 'feature_icon_id']],
+            ['has', 'feature_icon_unicode_processed']
+          ],
           layout: {
             'text-field': ['get', 'feature_icon_unicode_processed'],
             'text-font': ['Font Awesome 5 Free Regular', 'Font Awesome 5 Free Solid', 'Font Awesome 5 Brands Regular'],
@@ -598,7 +673,21 @@
           paint: { 'text-color': '#ffffff' }
         });
 
+        // A category with an uploaded icon shows that icon instead of the dot.
+        this.map.addLayer({
+          id: 'user-features-image-icons',
+          type: 'symbol',
+          source: 'user-features-points',
+          filter: ['all', ['!', ['has', 'point_count']], ['has', 'feature_icon_id']],
+          layout: {
+            'icon-image': ['get', 'feature_icon_id'],
+            'icon-size': this.hasMasterportalPins ? 1 : 0.75,
+            'icon-allow-overlap': true
+          }
+        });
+
         this.addRatingBadgeLayers(pointFeatures);
+        this.addUserFeatureImageIcons(pointFeatures);
 
         this.map.on('click', 'user-features-circles-clusters', (e) => {
           const features = this.map.queryRenderedFeatures(e.point, {
@@ -643,7 +732,12 @@
         }
 
         if (this.process && App.MapPopup.excludedProcesses.indexOf(this.process) === -1) {
-          const userFeaturesLayers = ['user-features-circles', 'user-features-lines', 'user-features-polygons'];
+          const userFeaturesLayers = [
+            'user-features-circles',
+            'user-features-image-icons',
+            'user-features-lines',
+            'user-features-polygons'
+          ];
           const instance = this;
           userFeaturesLayers.forEach(function(layerId) {
             instance.map.on('mouseenter', layerId, () => {
@@ -806,72 +900,87 @@
     }
 
     addMasterportalPinIcons(featureCollection) {
-      const iconIdsByUrl = this.collectMasterportalIconIds(featureCollection);
+      this.loadPinIcons(featureCollection, 'masterportal-pin-icon-', (loadedIconsByUrl) => {
+        this.applyPinIcons('masterportal-pins-points', featureCollection, loadedIconsByUrl);
+        this.addMasterportalPinsIconsLayer();
+      });
+    }
 
+    addUserFeatureImageIcons(featureCollection) {
+      this.loadPinIcons(featureCollection, 'user-feature-icon-', (loadedIconsByUrl) => {
+        this.applyPinIcons('user-features-points', featureCollection, loadedIconsByUrl);
+      });
+    }
+
+    // Mapbox cannot load an SVG as a map image, so every icon goes through an
+    // image element and a canvas. Calls back once all icons have settled,
+    // with the ids of those that loaded.
+    loadPinIcons(featureCollection, iconIdPrefix, onLoaded) {
+      const iconIdsByUrl = this.collectPinIconIds(featureCollection, iconIdPrefix);
       const iconUrls = Object.keys(iconIdsByUrl);
 
       if (iconUrls.length === 0) return;
 
       const loadState = {
-        featureCollection: featureCollection,
         iconIdsByUrl: iconIdsByUrl,
         loadedIconsByUrl: {},
-        pendingLoads: iconUrls.length
+        pendingLoads: iconUrls.length,
+        onLoaded: onLoaded
       };
 
       iconUrls.forEach((iconUrl) => {
-        this.loadMasterportalIconImage(iconUrl, (error, image) => {
-          this.handleMasterportalPinIconLoad(loadState, iconUrl, error, image);
+        this.loadPinIconImage(iconUrl, (error, image) => {
+          this.handlePinIconLoad(loadState, iconUrl, error, image);
         });
       });
     }
 
-    loadMasterportalIconImage(iconUrl, callback) {
+    loadPinIconImage(iconUrl, callback) {
       const image = new Image();
 
       image.crossOrigin = 'anonymous';
       image.onload = function() { callback(null, image); };
-      image.onerror = function() { callback(new Error('Masterportal icon load failed: ' + iconUrl)); };
+      image.onerror = function() { callback(new Error('Pin icon load failed: ' + iconUrl)); };
       image.src = encodeURI(iconUrl);
     }
 
-    collectMasterportalIconIds(featureCollection) {
+    collectPinIconIds(featureCollection, iconIdPrefix) {
       const iconIdsByUrl = {};
 
       featureCollection.features.forEach(function(feature) {
         const iconUrl = feature.properties && feature.properties.feature_icon_url;
 
         if (iconUrl && !iconIdsByUrl[iconUrl]) {
-          iconIdsByUrl[iconUrl] = 'masterportal-pin-icon-' + Object.keys(iconIdsByUrl).length;
+          iconIdsByUrl[iconUrl] = iconIdPrefix + Object.keys(iconIdsByUrl).length;
         }
       });
 
       return iconIdsByUrl;
     }
 
-    handleMasterportalPinIconLoad(loadState, iconUrl, error, image) {
+    handlePinIconLoad(loadState, iconUrl, error, image) {
       if (!error && image) {
         const iconId = loadState.iconIdsByUrl[iconUrl];
 
         try {
           if (!this.map.hasImage(iconId)) {
-            this.map.addImage(iconId, this.rasterizeMasterportalIcon(image), { pixelRatio: 2 });
+            this.map.addImage(iconId, this.rasterizePinIcon(image), { pixelRatio: 2 });
           }
 
           loadState.loadedIconsByUrl[iconUrl] = iconId;
         } catch (rasterizationError) {
-          console.warn('Masterportal icon rasterization failed', iconUrl, rasterizationError);
+          console.warn('Pin icon rasterization failed', iconUrl, rasterizationError);
         }
       }
 
       loadState.pendingLoads -= 1;
 
-      if (loadState.pendingLoads === 0) {
-        this.applyMasterportalPinIcons(loadState.featureCollection, loadState.loadedIconsByUrl);
+      if (loadState.pendingLoads === 0 && Object.keys(loadState.loadedIconsByUrl).length > 0) {
+        loadState.onLoaded(loadState.loadedIconsByUrl);
       }
     }
 
-    rasterizeMasterportalIcon(image) {
+    rasterizePinIcon(image) {
       const size = 72;
       const canvas = document.createElement('canvas');
       canvas.width = size;
@@ -889,10 +998,8 @@
       return context.getImageData(0, 0, size, size);
     }
 
-    applyMasterportalPinIcons(featureCollection, loadedIconsByUrl) {
-      if (Object.keys(loadedIconsByUrl).length === 0) return;
-
-      const source = this.map.getSource('masterportal-pins-points');
+    applyPinIcons(sourceId, featureCollection, loadedIconsByUrl) {
+      const source = this.map.getSource(sourceId);
 
       if (!source) return;
 
@@ -907,7 +1014,6 @@
       });
 
       source.setData(featureCollection);
-      this.addMasterportalPinsIconsLayer();
     }
 
     addMasterportalPinsIconsLayer() {
@@ -973,6 +1079,7 @@
         return;
       }
 
+      const map = this;
       const properties = e.features[0].properties;
       const resourceType = properties["resource_type"]
       const hasMasterportalPins = this.hasMasterportalPins;
@@ -998,10 +1105,10 @@
         .then(function(data) {
           popup.setHTML(App.MapPopup.generatePopupContent(data, resourceType, properties, hasMasterportalPins));
 
-          App.MapPopupCard.decorateMapboxPopup(popup, App.MapPopup.cardPopupClass(data, resourceType));
-          App.MapPopupCard.labelCloseButton(
-            popup.getElement(), ".mapboxgl-popup-close-button", App.MapPopup.mapLabel("popupCloseLabel")
-          );
+          App.MapPopupCard.finishMapboxPopup(map, popup, {
+            popupClass: App.MapPopup.cardPopupClass(data, resourceType),
+            closeLabel: App.MapPopup.mapLabel("popupCloseLabel")
+          });
         })
         .fail(function() {
           popup.setHTML('<div class="map-popup-status-message error">Failed to load data</div>');
@@ -1607,19 +1714,7 @@
 
       this._container.appendChild(button);
 
-      button.addEventListener('click', () => {
-        if (this.mapContainer.classList.contains('expanded')) {
-          this.mapContainer.classList.remove('expanded');
-          button.innerHTML = '<i class="fas fa-expand"></i>';
-          map.resize();
-          this.mapboxMapInstance.toggleControlVisibility();
-        } else {
-          this.mapContainer.classList.add('expanded');
-          button.innerHTML = '<i class="fas fa-compress"></i>';
-          map.resize();
-          this.mapboxMapInstance.toggleControlVisibility();
-        }
-      });
+      button.addEventListener('click', () => this.mapboxMapInstance.toggleExpand());
 
       return this._container;
     }
@@ -1642,6 +1737,7 @@
 
       let button = document.createElement('button');
       button.type = 'button';
+      button.className = 'mapbox-reset-view-control-button';
       button.innerHTML = '<i class="fas fa-home"></i>';
       button.title = 'Ansicht zurücksetzen';
 
@@ -1686,6 +1782,7 @@
       button.innerHTML = '<i class="fas fa-crosshairs"></i>';
       button.title = 'Zentrum markieren';
 
+      this._button = button;
       this._container.appendChild(button);
 
       this._container.addEventListener('click', () => {
@@ -1709,6 +1806,7 @@
 
     activateCenterMarkerMode() {
       this.active = true;
+      this._button.classList.add('active');
       this._container.style.backgroundColor = '#f2f2f2';
       this.mapboxMapInstance.draw.changeMode('simple_select')
 
@@ -1723,6 +1821,7 @@
 
     deactivateCenterMarkerMode() {
       this.active = false;
+      if (this._button) this._button.classList.remove('active');
       this._container.style.backgroundColor = '';
 
       if (this.clickHandler) {

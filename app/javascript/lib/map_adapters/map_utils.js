@@ -57,6 +57,42 @@ export function dotMarkerImage(color, iconUnicode) {
   return canvas.toDataURL("image/png")
 }
 
+const iconMarkerImages = {}
+
+// An uploaded category icon as an image for 3D maps, loaded once per URL.
+// Script twin: App.Utils.getVirtualcityIconMarker in app/assets/javascripts/custom/utils.js.
+export function iconMarkerImage(iconUrl) {
+  if (!iconMarkerImages[iconUrl]) {
+    iconMarkerImages[iconUrl] = new Promise((resolve, reject) => {
+      const image = new Image()
+      image.onload = () => resolve(rasterizeIconMarker(image))
+      image.onerror = reject
+      image.src = iconUrl
+    })
+  }
+
+  return iconMarkerImages[iconUrl]
+}
+
+function rasterizeIconMarker(image) {
+  const size = 36
+  const canvas = document.createElement("canvas")
+  canvas.width = size
+  canvas.height = size
+
+  const naturalWidth = image.naturalWidth || size
+  const naturalHeight = image.naturalHeight || size
+  const scale = Math.min(size / naturalWidth, size / naturalHeight)
+  const drawWidth = naturalWidth * scale
+  const drawHeight = naturalHeight * scale
+
+  canvas
+    .getContext("2d")
+    .drawImage(image, (size - drawWidth) / 2, (size - drawHeight) / 2, drawWidth, drawHeight)
+
+  return canvas.toDataURL("image/png")
+}
+
 // The round dot as an element for Mapbox markers, centred on its location.
 export function dotMarkerElement(color, iconName = "circle", title = "Kartenmarkierung") {
   const element = document.createElement("div")

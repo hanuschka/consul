@@ -1,0 +1,51 @@
+<div class="phase-head">
+  <% if title? %>
+    <%= title %>
+  <% else %>
+    <%# The opened tab of the phase bar already shows the name; here it is the heading for
+        screen readers only. %>
+    <h2 class="phase-head--title show-for-sr"><%= phase.title %></h2>
+  <% end %>
+
+  <% if subnav? %>
+    <div class="phase-head--subnav">
+      <%= subnav %>
+    </div>
+  <% end %>
+
+  <div class="phase-head--row">
+    <% if meta? || details? %>
+      <div class="phase-head--text">
+        <% if meta? %>
+          <div class="phase-head--meta">
+            <%= render Pages::Projekts::PhaseSummaryComponent.new(phase, time: !timeline?) %>
+          </div>
+        <% end %>
+        <% if details? %>
+          <p class="phase-head--details"><%= details %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if timeline? %>
+      <%# The line shows where the phase stands; the text beside it says it in words. %>
+      <div class="phase-head--when">
+        <div class="phase-head--timeline" aria-hidden="true">
+          <span class="phase-head--date"><%= start_label %></span>
+          <span class="phase-head--line" style="--phase-progress: <%= progress %>%;"></span>
+          <span class="phase-head--date"><%= end_label %></span>
+        </div>
+        <p class="phase-head--left">
+          <span class="phase-head--status"><%= status %></span>
+          <span class="show-for-sr"><%= t("custom.projekt_phases.head.range", start: start_label, end: end_label) %></span>
+        </p>
+      </div>
+    <% end %>
+
+    <% if action? %>
+      <div class="<%= action_classes %>">
+        <%= action %>
+      </div>
+    <% end %>
+  </div>
+</div>

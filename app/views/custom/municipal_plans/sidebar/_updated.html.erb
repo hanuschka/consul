@@ -1,0 +1,27 @@
+<%# Group "Aktualisiert" of the filter box: a quick choice that sets the start of the range,
+    and "Eigener Zeitraum" with the two date fields. Locals: box, form_url. %>
+<% scope = "custom.municipal_plans.index.sidebar.updated_range" %>
+<% quick = { "days_7" => 7.days, "days_30" => 30.days, "months_12" => 12.months }
+     .map { |key, span| [t("#{scope}.quick.#{key}"), (Date.current - span).iso8601] } %>
+<% own_range = params[:updated_to].present? ||
+     (params[:updated_from].present? && quick.none? { |_, date| date == params[:updated_from] }) %>
+<% filter = Sidebar::RadioFilterComponent.new(
+     identifier: "updated_from",
+     title: t("#{scope}.title"),
+     options: quick,
+     selected: params[:updated_from],
+     all_label: t("#{scope}.any"),
+     clear: %w[updated_to],
+     extra_label: t("#{scope}.own"),
+     extra_open: own_range
+   ) %>
+<% box.with_group(
+     title: t("#{scope}.title"),
+     summary: filter.selected_label,
+     selected_count: filter.active? ? 1 : 0,
+     param_keys: %w[updated_from updated_to]
+   ) do %>
+  <%= render filter do %>
+    <%= render "municipal_plans/sidebar/updated_range", form_url: form_url, own_range: own_range %>
+  <% end %>
+<% end %>

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class BlobsController < ActionController::Base
+  SVG_CONTENT_SECURITY_POLICY = "default-src 'none'; style-src 'unsafe-inline'; sandbox".freeze
+
   rescue_from ActionController::MissingFile, ActiveStorage::FileNotFoundError, with: :render_file_missing
 
   def show
@@ -11,6 +13,8 @@ class BlobsController < ActionController::Base
     end
 
     expires_in 1.year, public: true
+    sandbox_svg(blob)
+
     send_file(
       blob.service.send(:path_for, blob.key),
       type: blob.content_type,
@@ -70,6 +74,12 @@ class BlobsController < ActionController::Base
     end
 
     def allowed_record_types
-      %w[AdminAsset AdminImage Document Image]
+      %w[AdminAsset AdminImage Document Image ProjektPointOfInterestCategory]
+    end
+
+    def sandbox_svg(blob)
+      return if blob.content_type != "image/svg+xml"
+
+      response.headers["Content-Security-Policy"] = SVG_CONTENT_SECURITY_POLICY
     end
 end

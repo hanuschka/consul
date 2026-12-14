@@ -42,7 +42,6 @@ class Masterportal::RemoteIconDownloader < ApplicationService
     def valid?(data, content_type)
       return false if ALLOWED_CONTENT_TYPES.exclude?(content_type)
       return false if data.bytesize > MAX_BYTE_SIZE
-      return false if content_type == "image/svg+xml" && !Masterportal::SvgSanitizer.safe?(data)
 
       true
     end

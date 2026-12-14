@@ -48,7 +48,7 @@ class Files::AssetCardComponent < Files::ResourceAssetComponent
     end
 
     def image?
-      asset.data_content_type&.start_with?("image/")
+      asset.data_content_type&.start_with?("image/") && has_preview?
     end
 
     def picture?

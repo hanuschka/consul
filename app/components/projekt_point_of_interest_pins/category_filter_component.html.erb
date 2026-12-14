@@ -1,14 +1,34 @@
-<div class="projekt-point-of-interest-filter">
+<%# Links that act as buttons: each reloads the tab with its category taken in or out
+    (custom/dt_places.js presses them with the space bar as well and gives the focus back). %>
+<div class="projekt-point-of-interest-filter js-dt-places-filter" role="group" aria-label="<%= text("label") %>">
+  <%= link_to all_path,
+        remote: true,
+        role: "button",
+        class: "js-remote-link-push-state projekt-point-of-interest-filter--link js-dt-places-chip",
+        aria: { pressed: !any_selected? },
+        data: { footer_tab_back_url: all_back_url, chip: "all" } do %>
+    <span class="projekt-point-of-interest-filter--all <%= "-pressed" unless any_selected? %>">
+      <span class="projekt-point-of-interest-filter--name"><%= text("all") %></span>
+      <span class="projekt-point-of-interest-filter--total"><%= total_count %></span>
+      <span class="show-for-sr"><%= text("unit", count: total_count) %></span>
+      <span class="projekt-point-of-interest-filter--check" aria-hidden="true"><i class="fas fa-check"></i></span>
+    </span>
+  <% end %>
+
   <% @categories.each do |category| %>
+    <% selected = category_selected?(category) %>
     <%= link_to link_path(category),
-      remote: true,
-      class: "js-remote-link-push-state projekt-point-of-interest-filter--link",
-      "data-footer-tab-back-url": footer_tab_back_button_url(category),
-      onclick: "$(this).closest('.projekt-point-of-interest-filter').addClass('-loading')" do %>
-      <span class="projekt-point-of-interest-filter--chip <%= chip_state(category) %>" style="--category-color: <%= category.color %>;">
+          remote: true,
+          role: "button",
+          class: "js-remote-link-push-state projekt-point-of-interest-filter--link js-dt-places-chip",
+          aria: { pressed: selected },
+          data: { footer_tab_back_url: footer_tab_back_button_url(category), chip: category.id } do %>
+      <span class="projekt-point-of-interest-filter--chip <%= chip_state(category) %> <%= "-pressed" if selected %>" style="--category-color: <%= category.color %>;">
         <span class="projekt-point-of-interest-filter--icon"><i class="fas fa-<%= category.icon %>" aria-hidden="true"></i></span>
-        <%= category.name %>
+        <span class="projekt-point-of-interest-filter--name"><%= category.name %></span>
         <span class="projekt-point-of-interest-filter--count"><%= pin_count(category) %></span>
+        <span class="show-for-sr"><%= text("unit", count: pin_count(category)) %></span>
+        <span class="projekt-point-of-interest-filter--check" aria-hidden="true"><i class="fas fa-check"></i></span>
       </span>
     <% end %>
   <% end %>

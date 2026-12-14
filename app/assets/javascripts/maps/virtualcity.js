@@ -81,11 +81,13 @@
           instance.element.appendChild(zoomControlContainer);
 
           const zoomInButton = document.createElement('button');
+          zoomInButton.type = 'button';
           zoomInButton.addEventListener('click', function(event) { zoom(true); });
           zoomInButton.innerHTML = '+';
           zoomControlContainer.appendChild(zoomInButton);
 
           const zoomOutButton = document.createElement('button');
+          zoomOutButton.type = 'button';
           zoomOutButton.addEventListener('click', function(event) { zoom(false); });
           zoomOutButton.innerHTML = '−';
           zoomControlContainer.appendChild(zoomOutButton);
@@ -192,6 +194,12 @@
             instance.renderFeatures();
             instance.addAdminFeaturesAsLayer();
             instance.createFeatureInfoSession();
+            instance.arrangeControls();
+
+            // The wheel and the fingers as on every map (custom/map_gestures.js).
+            if (App.MapGestures && !instance.releaseGestures) {
+              instance.releaseGestures = App.MapGestures.guard(instance.element, map.getScene ? map.getScene() : null);
+            }
           }
         });
       }
@@ -213,22 +221,96 @@
 
       const expandButton = document.createElement('button');
       expandButton.type = 'button';
+      expandButton.className = 'vc-expand-button';
       expandButton.innerHTML = '<i class="fas fa-expand"></i>';
       expandButton.title = 'Vollbild-Modus';
       expandControlContainer.appendChild(expandButton);
 
       expandButton.addEventListener('click', function(e) {
         e.preventDefault();
+        instance.toggleExpand();
+      });
 
-        if (instance.element.classList.contains('expanded')) {
-          instance.element.classList.remove('expanded');
-          expandButton.innerHTML = '<i class="fas fa-expand"></i>';
-          instance.toggleControlVisibility();
-        } else {
-          instance.element.classList.add('expanded');
-          expandButton.innerHTML = '<i class="fas fa-compress"></i>';
-          instance.toggleControlVisibility();
-        }
+      App.Map.bindEscToCollapseExpanded();
+    }
+
+    toggleExpand() {
+      if (this.element.classList.contains('expanded')) {
+        this.collapseMap();
+      } else {
+        this.expandMap();
+      }
+    }
+
+    expandMap() {
+      const grows = this.growsFromItsPlace();
+
+      if (grows) {
+        App.MapLargerView.hold(this.element);
+      }
+
+      this.element.classList.add('expanded');
+      this.updateExpandButton(true);
+      this.resizeMap();
+      this.toggleControlVisibility();
+
+      if (grows) {
+        App.MapLargerView.grow(this.element);
+      }
+    }
+
+    collapseMap() {
+      if (!this.element.classList.contains('expanded')) return;
+
+      const instance = this;
+      const collapse = function() {
+        instance.element.classList.remove('expanded');
+        instance.updateExpandButton(false);
+        instance.resizeMap();
+        instance.toggleControlVisibility();
+      };
+
+      if (this.growsFromItsPlace()) {
+        App.MapLargerView.shrink(this.element, collapse);
+      } else {
+        collapse();
+      }
+    }
+
+    // In the redesigned frontend the map grows out of its place into a sheet and shrinks
+    // back into it (custom/map_larger_view.js).
+    growsFromItsPlace() {
+      return !!(App.MapLargerView && App.MapLargerView.handles(this.element));
+    }
+
+    updateExpandButton(expanded) {
+      const button = this.element.querySelector('.vc-expand-button');
+
+      if (button) {
+        button.innerHTML = '<i class="fas ' + (expanded ? 'fa-compress' : 'fa-expand') + '"></i>';
+      }
+    }
+
+    resizeMap() {
+      const widget = this.map && (this.map.getCesiumWidget ? this.map.getCesiumWidget() : this.map.cesiumWidget);
+
+      if (widget && widget.resize) widget.resize();
+    }
+
+    // The knobs of the redesigned pages in place of the rows of buttons of VirtualCity,
+    // which stay in the page and do the work (custom/map_knobs.js).
+    arrangeControls() {
+      if (!App.MapKnobs || !App.MapKnobs.applies(this.element)) return;
+
+      const instance = this;
+
+      if (this.knobs) this.knobs.release();
+
+      this.knobs = App.MapKnobs.virtualcity({
+        element: this.element,
+        editable: Boolean(this.editable),
+        finish: function() { instance.finishDrawing(); },
+        cancel: function() { instance.cancelDrawing(); }
       });
     }
 
@@ -297,6 +379,19 @@
       }
     }
 
+    // A category with an uploaded icon shows that icon instead of the dot, once
+    // it has loaded; the dot stays when it does not load.
+    showIconMarker(vcfeature, iconUrl) {
+      App.Utils
+        .getVirtualcityIconMarker(iconUrl)
+        .then((src) => {
+          const iconStyle = new vcs.VectorStyleItem({});
+          iconStyle.image = new ol.style.Icon({ src: src });
+          vcfeature.setStyle(iconStyle.style);
+        })
+        .catch(() => {});
+    }
+
     drawPredefinedFeature(feature, layerName, color) {
       const layer = this.app.layers.getByKey(layerName) || this.createMapLayer(layerName);
       let vcfeature;
@@ -315,6 +410,10 @@
 
         vcfeature.setStyle(pinStyle.style);
         vcfeature.set('olcs_altitudeMode', 'absolute');
+
+        if (feature.properties && feature.properties.feature_icon_url) {
+          this.showIconMarker(vcfeature, feature.properties.feature_icon_url);
+        }
 
         vcfeature.data = {
           resource_type: feature.properties.resource_type,
@@ -470,41 +569,32 @@
 
       const instance = this;
 
+      instance.drawButtons = {};
+
       function drawFeature(geometryType) {
         const layer = instance.app.layers.getByKey('_editorLayer') || instance.createMapLayer('_editorLayer');
         layer.activate();
 
         const session = vcs.startCreateFeatureSession(instance.app, layer, geometryType);
+        const button = instance.drawButtons[geometryType];
 
-        function convertToGeoJSONFeature(feature) {
-          const geometry = feature.getGeometry();
-          let geoJSONFeature = {
-            type: "Feature",
-            geometry: {},
-            properties: {}
-          };
+        // The button of the tool in use carries "active", for the knobs of the redesigned
+        // pages. A new session stops the one before.
+        instance.drawSession = session;
+        instance.drawingFeature = null;
+        if (button) button.classList.add('active');
 
-          if (geometry instanceof ol.geom.Point) {
-            const wgs84coordinates = vcs.Projection.mercatorToWgs84(geometry.getCoordinates());
+        session.stopped.addEventListener(function() {
+          if (button) button.classList.remove('active');
 
-            geoJSONFeature.geometry.type = 'Point';
-            geoJSONFeature.geometry.coordinates = [wgs84coordinates[0], wgs84coordinates[1], wgs84coordinates[2]];
-
-          } else if (geometry instanceof ol.geom.Polygon) {
-            const wgs84coordinates = geometry.getLinearRing(0).getCoordinates().map(function(c) {
-              return vcs.Projection.mercatorToWgs84(c);
-            });
-
-            geoJSONFeature.geometry.type = 'Polygon';
-            geoJSONFeature.geometry.coordinates = [wgs84coordinates];
+          if (instance.drawSession === session) {
+            instance.drawSession = null;
+            instance.drawingFeature = null;
           }
-          return geoJSONFeature;
-        }
+        });
 
         session.featureCreated.addEventListener(function(feature) {
-          if (!instance.adminEditor && layer.getFeatures().length > instance.editableLayersLimit) {
-            layer.removeFeaturesById([layer.getFeatures()[0].getId()]);
-          }
+          instance.drawingFeature = feature;
 
           if ( feature.getGeometry() instanceof ol.geom.Polygon ) {
             feature.set('olcs_altitudeMode', 'relativeToGround');
@@ -512,7 +602,7 @@
             polygonStyle.fillColor = App.Utils.hexToRgba(instance.defaultFeatureColor, 0.3);
             polygonStyle.stroke = new ol.style.Stroke({
               color: "#fff",
-              width: 2 
+              width: 2
             });
             feature.setStyle(polygonStyle.style);
           } else if ( feature.getGeometry() instanceof ol.geom.Point ) {
@@ -526,16 +616,21 @@
         });
 
         session.creationFinished.addEventListener(function(feature) {
+          instance.drawingFeature = null;
+
           if ( !feature ) { return; }
 
-          const geoJSON = {
-            type: "FeatureCollection",
-            features: layer.getFeatures().map(function(f) {
-              return convertToGeoJSONFeature(f);
-            })
+          // The limit counts finished shapes: a shape given up takes nothing away.
+          if (!instance.adminEditor) {
+            const others = layer.getFeatures().filter(function(other) { return other !== feature; });
+            const surplus = others.length + 1 - instance.editableLayersLimit;
+
+            if (surplus > 0) {
+              layer.removeFeaturesById(others.slice(0, surplus).map(function(other) { return other.getId(); }));
+            }
           }
 
-          instance.featuresInput.value = JSON.stringify(geoJSON);
+          instance.writeFeatures(layer);
         });
       }
 
@@ -545,9 +640,11 @@
 
       const drawPointControl = document.createElement('button');
       drawPointControl.type = 'button';
+      drawPointControl.className = 'vc-draw-point';
       drawPointControl.innerHTML = '<i class="fas fa-map-marker-alt"></i>';
       drawPointControl.title = 'Pin setzen';
       editingControlContainer.appendChild(drawPointControl);
+      instance.drawButtons[vcs.GeometryType.Point] = drawPointControl;
 
       drawPointControl.addEventListener('click', function(e) {
         e.preventDefault();
@@ -556,9 +653,11 @@
 
       const drawPolygonControl = document.createElement('button');
       drawPolygonControl.type = 'button';
+      drawPolygonControl.className = 'vc-draw-polygon';
       drawPolygonControl.innerHTML = '<i class="fas fa-draw-polygon"></i>';
       drawPolygonControl.title = 'Fläche zeichnen';
       editingControlContainer.appendChild(drawPolygonControl);
+      instance.drawButtons[vcs.GeometryType.Polygon] = drawPolygonControl;
 
       drawPolygonControl.addEventListener('click', function(e) {
         e.preventDefault();
@@ -567,6 +666,7 @@
 
       const clearControl = document.createElement('button');
       clearControl.type = 'button';
+      clearControl.className = 'vc-clear';
       clearControl.innerHTML = '<i class="fas fa-trash-alt"></i>';
       clearControl.title = 'Alle Objekte entfernen';
       editingControlContainer.appendChild(clearControl);
@@ -577,6 +677,71 @@
         instance.app.layers.remove(layer)
         instance.featuresInput.value = JSON.stringify({ type: "FeatureCollection", features: [] });
       });
+    }
+
+    // "Fertig" in the bar of the knobs: the shape is done.
+    finishDrawing() {
+      const session = this.drawSession;
+
+      if (!session) return;
+
+      session.finish();
+      session.stop();
+    }
+
+    // "Abbrechen": the shape in the making goes, what was drawn before stays.
+    cancelDrawing() {
+      const session = this.drawSession;
+
+      if (!session) return;
+
+      const feature = this.drawingFeature;
+      const layer = this.app && this.app.layers.getByKey('_editorLayer');
+
+      session.stop();
+
+      if (feature && layer) {
+        layer.removeFeaturesById([feature.getId()]);
+        this.writeFeatures(layer);
+      }
+    }
+
+    writeFeatures(layer) {
+      if (!this.featuresInput) return;
+
+      const instance = this;
+
+      this.featuresInput.value = JSON.stringify({
+        type: "FeatureCollection",
+        features: layer.getFeatures().map(function(feature) {
+          return instance.toGeoJSONFeature(feature);
+        })
+      });
+    }
+
+    toGeoJSONFeature(feature) {
+      const geometry = feature.getGeometry();
+      let geoJSONFeature = {
+        type: "Feature",
+        geometry: {},
+        properties: {}
+      };
+
+      if (geometry instanceof ol.geom.Point) {
+        const wgs84coordinates = vcs.Projection.mercatorToWgs84(geometry.getCoordinates());
+
+        geoJSONFeature.geometry.type = 'Point';
+        geoJSONFeature.geometry.coordinates = [wgs84coordinates[0], wgs84coordinates[1], wgs84coordinates[2]];
+
+      } else if (geometry instanceof ol.geom.Polygon) {
+        const wgs84coordinates = geometry.getLinearRing(0).getCoordinates().map(function(c) {
+          return vcs.Projection.mercatorToWgs84(c);
+        });
+
+        geoJSONFeature.geometry.type = 'Polygon';
+        geoJSONFeature.geometry.coordinates = [wgs84coordinates];
+      }
+      return geoJSONFeature;
     }
 
     placeCenterMarker(centerLatLng, instance) {

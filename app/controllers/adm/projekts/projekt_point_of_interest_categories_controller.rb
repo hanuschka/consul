@@ -17,8 +17,10 @@ class Adm::Projekts::ProjektPointOfInterestCategoriesController < Adm::Projekts:
       purge_icon_image_if_requested
       redirect_to projekt_point_of_interest_categories_adm_projekts_phase_path(@projekt_phase), notice: t(".success")
     else
+      @category.discard_pending_icon_image
       @breadcrumbs = breadcrumbs_for_action(t("adm.projekts.projekt_point_of_interest_categories.new.title"))
-      render :new
+
+      render :new, status: :unprocessable_entity
     end
   end
 
@@ -35,8 +37,10 @@ class Adm::Projekts::ProjektPointOfInterestCategoriesController < Adm::Projekts:
       purge_icon_image_if_requested
       redirect_to projekt_point_of_interest_categories_adm_projekts_phase_path(@projekt_phase), notice: t(".success")
     else
+      @category.discard_pending_icon_image
       @breadcrumbs = breadcrumbs_for_action(t("adm.projekts.projekt_point_of_interest_categories.edit.title"))
-      render :edit
+
+      render :edit, status: :unprocessable_entity
     end
   end
 

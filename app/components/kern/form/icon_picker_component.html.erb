@@ -1,0 +1,31 @@
+<div class="kern-form-field mb-3">
+  <div class="kern-row">
+    <div class="kern-col-12 kern-col-md-10">
+      <%= tag.fieldset class: fieldset_class, aria: { describedby: described_by } do %>
+        <legend class="kern-title kern-title--small mb-3"><%= label %></legend>
+
+        <% if hint.present? %>
+          <p class="kern-body mb-3" id="<%= form.hint_id(attribute) %>"><%= hint %></p>
+        <% end %>
+
+        <div class="icon-selector">
+          <% icons.each do |icon| %>
+            <label class="icon-option">
+              <%= form.radio_button attribute, icon %>
+              <i class="fas fa-<%= icon %>" aria-hidden="true"></i>
+              <span class="kern-sr-only"><%= icon_name(icon) %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <%= form.field_error(attribute) %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<div class="kern-row">
+  <div class="kern-col-12 kern-col-md-10">
+    <hr class="kern-divider mb-4" aria-hidden="true" />
+  </div>
+</div>

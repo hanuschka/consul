@@ -4,9 +4,7 @@ namespace :adm do
   patch "attribute/:record_type/:id", to: "attribute#update", as: :attribute
 
   # application
-  resource :homepage, controller: "homepage", only: [:show] do
-    patch :update_navigation_link_color, on: :collection
-  end
+  resource :homepage, controller: "homepage", only: [:show]
   resource :navbar, controller: "navbar", only: [:show]
   resources :navbar_items, only: [:new, :create, :edit, :update, :destroy] do
     patch :reorder, on: :collection
@@ -151,6 +149,40 @@ namespace :adm do
   get "help(/:adm_section)", to: "help#show", as: :help,
       constraints: { adm_section: /#{Adm::Section::NAMES.join("|")}/ }
   resource :apps, controller: "apps", only: [:show]
+
+  # The Mitmachbox instance page (administrators only): one controller per tab
+  # in Adm::MitmachboxInstance, each loading only its own platform data.
+  get "mitmachbox", to: "mitmachbox_instance/overview#show", as: :mitmachbox
+  scope "mitmachbox", module: "mitmachbox_instance", as: :mitmachbox do
+    get "alerts", to: "alerts#show", as: :alerts
+    patch "notifications", to: "notifications#update", as: :notifications
+    get "boxes", to: "boxes#show", as: :boxes
+    get "boxes/order", to: "boxes#new_order", as: :box_order
+    post "boxes/requests", to: "boxes#create_request", as: :box_requests
+    scope "boxes/:assignment_id", constraints: { assignment_id: /\d+/ }, format: false do
+      get "extension", to: "boxes#new_extension", as: :box_extension
+      scope "return-label" do
+        get "/", to: "boxes#new_return_label", as: :new_return_label
+        post "/", to: "boxes#create_return_label", as: :return_label
+        get "label.pdf", to: "boxes#return_label_pdf", as: :return_label_pdf
+        get "qr.png", to: "boxes#return_label_qr", as: :return_label_qr
+      end
+    end
+    get "print-orders", to: "print_orders#show", as: :print_orders
+    get "dauertafel", to: "dauertafel#show", as: :dauertafel
+    patch "dauertafel", to: "dauertafel#update"
+    scope "dauertafel", as: :dauertafel, format: false do
+      post "upload", to: "dauertafel#upload", as: :upload
+      delete "upload", to: "dauertafel#delete_upload"
+      post "assets", to: "dauertafel#upload_asset", as: :assets
+      delete "assets/:id", to: "dauertafel#delete_asset", as: :asset, constraints: { id: /\d+/ }
+      get "platte.pdf", to: "dauertafel#plate_pdf", as: :plate_pdf
+      get "vorlage.pdf", to: "dauertafel#template_pdf", as: :template_pdf
+      get "platte.png", to: "dauertafel#preview", as: :preview
+      get "style-previews/:style", to: "dauertafel#style_preview", as: :style_preview,
+                                   constraints: { style: /[a-z_]+/ }
+    end
+  end
   resource :connection, controller: "connection", only: [:show]
   get "connect", to: "connection#show"
 
@@ -177,6 +209,10 @@ namespace :adm do
     resources :content_cards, only: [:edit, :update] do
       patch :toggle_active, on: :member
       patch :reorder, on: :collection
+      patch :reorder_items, on: :member
+      patch :move_item_up, on: :member
+      patch :move_item_down, on: :member
+      patch :reset_item_order, on: :member
     end
   end
 

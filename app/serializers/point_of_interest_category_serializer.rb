@@ -60,6 +60,6 @@ class PointOfInterestCategorySerializer < BaseSerializer
     def icon_image_url
       return if !category.icon_image.attached?
 
-      rails_blob_url(category.icon_image, **UrlOptions.default)
+      blob_asset_url(category.icon_image.key, **UrlOptions.default)
     end
 end

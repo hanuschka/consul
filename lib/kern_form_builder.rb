@@ -11,16 +11,24 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
 
   INPUT_METHODS.each do |method|
     define_method(method) do |field, options = {}|
-      field_errors = field_errors(field)
-      hint_text = options.delete(:hint)
-
-      options[:class] = input_classes(options[:class], field_errors)
-      options[:aria]  = input_aria(field, field_errors, hint_text)
-
-      form_group(field, field_errors, options, hint_text) do
-        super(field, options)
-      end
+      input_group(field, options) { |input_options| super(field, input_options) }
     end
+  end
+
+  def kern_file_field(field, options = {})
+    input_group(field, options) { |input_options| file_field(field, input_options) }
+  end
+
+  def field_error(field)
+    error_html(field, field_errors(field))
+  end
+
+  def hint_id(field)
+    "#{sanitized_object_name}_#{field}_hint"
+  end
+
+  def error_id(field)
+    "#{sanitized_object_name}_#{field}_error"
   end
 
   def rich_text_area(field, options = {})
@@ -153,6 +161,18 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
       end
     end
 
+    def input_group(field, options)
+      field_errors = field_errors(field)
+      hint_text = options.delete(:hint)
+
+      options[:class] = input_classes(options[:class], field_errors)
+      options[:aria] = input_aria(field, field_errors, hint_text)
+
+      form_group(field, field_errors, options, hint_text) do
+        yield options
+      end
+    end
+
     def form_group(field, field_errors, options, hint_text)
       wrapper_class = merge_css_classes(
         "kern-form-input",
@@ -264,16 +284,6 @@ class KernFormBuilder < ActionView::Helpers::FormBuilder
         existing,
         ("kern-form-check__radio--error" if field_errors.any?)
       )
-    end
-
-    ##  IDs
-
-    def hint_id(field)
-      "#{sanitized_object_name}_#{field}_hint"
-    end
-
-    def error_id(field)
-      "#{sanitized_object_name}_#{field}_error"
     end
 
     def sanitized_object_name

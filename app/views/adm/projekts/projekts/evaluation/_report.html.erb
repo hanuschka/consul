@@ -35,20 +35,14 @@
         </p>
       </div>
       <div class="er-header-meta">
-        <div class="meta-item">
-          <div class="meta-value"><%= totals["total_participants"].to_i %></div>
-          <div class="meta-label"><%= t("adm.projekts.projekts.evaluation.participants") %></div>
-        </div>
-        <div class="meta-divider"></div>
-        <div class="meta-item">
-          <div class="meta-value"><%= totals["total_contributions"].to_i %></div>
-          <div class="meta-label"><%= t("adm.projekts.projekts.evaluation.contributions") %></div>
-        </div>
-        <div class="meta-divider"></div>
-        <div class="meta-item">
-          <div class="meta-value"><%= totals["total_supports"].to_i %></div>
-          <div class="meta-label"><%= t("adm.projekts.projekts.evaluation.supports") %></div>
-        </div>
+        <% header_metrics = evaluation_report_header_metrics(totals, phases.map { |p| p["phase_type"] }) %>
+        <% header_metrics.each_with_index do |metric, index| %>
+          <% if index.positive? %><div class="meta-divider"></div><% end %>
+          <div class="meta-item">
+            <div class="meta-value"><%= metric[:value] %></div>
+            <div class="meta-label"><%= metric[:label] %></div>
+          </div>
+        <% end %>
       </div>
     </div>
   <% end %>

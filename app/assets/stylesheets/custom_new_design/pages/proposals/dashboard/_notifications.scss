@@ -1,31 +1,233 @@
-.custom-new-design {
-  .proposal-dashboard-notifications {
-    padding-left: 35px;
-    padding-right: 35px;
-  }
+// What an author sent and made, as the lists of the dashboard: one card each, the title and
+// the date in one line, below the text, at the foot what the author may do with it.
+body.custom-new-design main.proposal-dashboard {
+  .dt-dashboard-notifications {
+    .proposal-notification {
+      margin-bottom: 14px;
+      padding: 20px 24px 14px;
 
-  .proposal-dashboard-notification {
-    border-bottom: 1px solid $border-color;
-    padding-bottom: 20px;
-    padding-top: 20px;
-    color: black;
-    font-size: 18px;
-  }
+      @media (max-width: $mobile-viewport-start) {
+        padding: 16px 16px 10px;
+      }
+    }
 
-  .proposal-dashboard-notification {
-    &:last-child {
-      border-bottom: none;
+    .proposal-notification--heading {
+      gap: 4px 12px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .proposal-notification--title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+      font-weight: 600;
+      color: $dt-ink;
+      overflow-wrap: anywhere;
+    }
+
+    .proposal-notification-date {
+      flex: none;
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      color: $dt-muted;
+    }
+
+    .reply:empty {
+      display: none;
+    }
+
+    .common-notification-actions {
+      gap: 4px;
+      margin: 10px -10px 0;
+      padding-top: 6px;
+      border-top: 1px solid $dt-card-separator;
+      font-size: 15px;
+
+      form {
+        margin: 0;
+      }
     }
   }
 
-  .proposal-dashboard-notification--label {
-    width: 25%;
-    font-weight: bold;
+  // A poll of the author: the same card, at the foot also the box that makes its results
+  // public.
+  .dt-dashboard-polls {
+    margin: 0;
   }
 
-  .proposal-dashboard-notification--value {
-    p {
-      margin-bottom: 0;
+  .dt-dashboard-poll {
+    margin-bottom: 14px;
+    padding: 20px 24px 14px;
+
+    @media (max-width: $mobile-viewport-start) {
+      padding: 16px 16px 10px;
+    }
+  }
+
+  .dt-dashboard-poll--heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .dt-dashboard-poll--title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+
+    a {
+      color: $dt-ink;
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, $dt-ink 35%, transparent);
+      text-underline-offset: 3px;
+
+      &:hover,
+      &:focus {
+        color: var(--dt-brand-text, #004a83);
+        text-decoration-color: currentcolor;
+      }
+    }
+  }
+
+  .dt-dashboard-poll--period {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    color: $dt-muted;
+
+    i {
+      margin: 0;
+      font-size: 12px;
+    }
+  }
+
+  .dt-dashboard-poll--answers {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #3d444c;
+  }
+
+  .dt-dashboard-poll--foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 12px -10px 0;
+    padding-top: 6px;
+    border-top: 1px solid $dt-card-separator;
+  }
+
+  .dt-dashboard-poll--results {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 10px;
+
+    input[type="checkbox"] {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--dt-brand, #004a83);
+
+      &:focus-visible {
+        outline: 3px solid var(--dt-brand, #004a83);
+        outline-offset: 2px;
+      }
+    }
+
+    label {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.3;
+      font-weight: 400;
+      color: $dt-ink;
+      cursor: pointer;
+    }
+  }
+
+  .dt-dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    margin-left: auto;
+
+    form {
+      margin: 0;
+    }
+  }
+
+  // One thing the author may do with a row: the sign and the word.
+  .common-notification-action,
+  .dt-dashboard-action {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 600;
+    text-decoration: none;
+    color: $dt-ink;
+    cursor: pointer;
+
+    i {
+      margin: 0;
+      font-size: 14px;
+      color: var(--dt-brand-text, #004a83);
+    }
+
+    &:hover,
+    &:focus {
+      background: #f1f3f5;
+      color: $dt-ink;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--dt-brand, #004a83);
+      outline-offset: -3px;
+    }
+
+    &.-danger {
+      color: #b3261e;
+
+      i {
+        color: #b3261e;
+      }
+
+      &:hover,
+      &:focus {
+        background: color-mix(in srgb, #b3261e 6%, #fff);
+        color: #b3261e;
+      }
+
+      &:focus-visible {
+        outline-color: #b3261e;
+      }
     }
   }
 }

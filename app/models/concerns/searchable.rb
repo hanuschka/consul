@@ -7,14 +7,15 @@ module Searchable
 
     # The two questions the same index answers. `pg_search` is the search box:
     # every word the person typed must appear, and a half-typed last word still
-    # matches. `pg_search_any_word` matches one whole text against another —
+    # matches — or, through SearchableQuery, a word part or a typo of it.
+    # `pg_search_any_word` matches one whole text against another —
     # a citizen's idea against existing contributions — where requiring all of
     # a paragraph's words matches nothing and prefix-matching every one of them
     # sweeps most of the table.
     #
-    # Built from one options hash rather than two declarations: the tsvector
-    # column and the dictionary selector are what this concern knows on behalf
-    # of eleven models, and a fork of them drifts silently — the search that
+    # Built from one options hash rather than inline: the tsvector column and
+    # the dictionary selector are what this concern knows on behalf of every
+    # searchable model, and a fork of them drifts silently — the search that
     # kept the stale config would simply stop finding anything.
     def self.tsearch_options(query, tsearch: {})
       cached_votes_up_present = column_names.include?("cached_votes_up")
@@ -34,9 +35,7 @@ module Searchable
       }
     end
 
-    pg_search_scope :pg_search, ->(query) do
-      tsearch_options(query, tsearch: { prefix: true })
-    end
+    scope :pg_search, ->(terms) { SearchableQuery.call(all, terms) }
 
     pg_search_scope :pg_search_any_word, ->(query) do
       tsearch_options(query, tsearch: { any_word: true })

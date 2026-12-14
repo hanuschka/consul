@@ -5,11 +5,12 @@ class Api::Masterportal::CategoryIconsController < ActionController::API
   def create
     return render_error("invalid_content_type") if !allowed_content_type?
     return render_error("too_large") if !allowed_size?
-    return render_error("unsafe_svg") if !safe_svg?
 
-    @category.icon_image.attach(params[:icon])
-
-    head :no_content
+    if @category.icon_image.attach(params[:icon])
+      head :no_content
+    else
+      render_error(icon_image_error_code)
+    end
   end
 
   private
@@ -43,10 +44,8 @@ class Api::Masterportal::CategoryIconsController < ActionController::API
       params[:icon].present? && params[:icon].size <= ProjektPointOfInterestCategory::MAX_ICON_BYTE_SIZE
     end
 
-    def safe_svg?
-      return true if params[:icon]&.content_type != "image/svg+xml"
-
-      Masterportal::SvgSanitizer.safe?(params[:icon].tempfile)
+    def icon_image_error_code
+      @category.errors.details[:icon_image].first&.dig(:error) || "invalid"
     end
 
     def render_error(code)

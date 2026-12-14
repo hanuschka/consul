@@ -8,34 +8,60 @@
 // when the `.content-block-empty-hint-wrap` carries the `is-content-empty`
 // marker. The marker is set initially by ERB (`content_block_body_blank?`) and
 // kept in sync live by `App.ContentBlockEditor.EmptyHintToggle`.
+// A slim line (galerie/inhaltsblock-hinweis): sign, title and one short sentence, which
+// wrap below each other only where the room is too small. The row itself has no outer
+// margin; the wrap around it keeps the gap between the blocks (below). The hint in the
+// sidebar card (sidebar_card.scss) has the same look.
 .content-block-empty-hint {
   display: none;
   align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding: 10px 14px;
-  background: rgba(0, 0, 0, 0.025);
-  border: 1px dashed rgba(0, 0, 0, 0.18);
-  border-radius: 6px;
-  color: rgba(0, 0, 0, 0.6);
-  font-size: 14px;
-  line-height: 1.4;
-
-  @media (max-width: $mobile-viewport-start) {
-    gap: 8px;
-    padding: 10px 12px;
-  }
+  gap: 8px;
+  margin: 0;
+  padding: 7px 12px;
+  background: rgba(0, 0, 0, 0.02);
+  border: 1px dashed rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  color: rgba(0, 0, 0, 0.62);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .content-block-empty-hint-wrap.is-content-empty .content-block-empty-hint {
   display: flex;
 }
 
-// Once moved inside the studio block frame by `wrapContentBlocks`, the hint
-// drops its outer spacing (the wrapper owns block-to-block margin) and sits
-// directly under the toolbar in place of the empty content body.
+// A hint keeps the usual gap between content blocks to the block above and below, also
+// where the block above has no stored gap; a larger gap of that block still wins, as the
+// vertical margins collapse. Hints in a row sit close together. The gap the empty block
+// stores does not count while it is empty: visitors do not see the block at all.
+.content-block-empty-hint-wrap.is-content-empty {
+  margin: 30px 0;
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:has(+ .content-block-empty-hint-wrap.is-content-empty) {
+    margin-bottom: 0;
+  }
+
+  + .content-block-empty-hint-wrap.is-content-empty {
+    margin-top: 8px;
+  }
+
+  > .custom-content-block-wrapper {
+    margin-bottom: 0 !important; // the stored gap is an inline style
+  }
+}
+
+// Inside the studio block frame (`wrapContentBlocks`) the hint keeps no outer
+// spacing either: the wrapper owns the block-to-block margin.
 .custom-content-block-wrapper .content-block-empty-hint {
-  margin-bottom: 20px;
+  margin: 0;
 }
 
 .content-block-empty-hint-wrap.is-content-empty .custom-content-block-wrapper:not(.-in-edit-mode) .custom-content-block {
@@ -91,21 +117,27 @@
 
 .content-block-empty-hint--icon {
   flex-shrink: 0;
-  margin-top: 1px;
-  color: rgba(0, 0, 0, 0.45);
-  font-size: 15px;
+  width: 16px;
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 12px;
+  line-height: 19px; // one line of the text (13px * 1.45)
+  text-align: center;
+}
+
+.content-block-empty-hint--text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-width: 0;
 }
 
 .content-block-empty-hint--title {
-  display: block;
-  margin-bottom: 1px;
-  color: rgba(0, 0, 0, 0.72);
+  color: rgba(0, 0, 0, 0.75);
   font-weight: 600;
 }
 
 .content-block-empty-hint--description {
-  display: block;
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(0, 0, 0, 0.62);
 }
 
 // Projekt page content blocks are studio-wrapped client-side

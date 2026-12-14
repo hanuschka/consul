@@ -28,6 +28,22 @@
   box-shadow: none;
 }
 
+.ai-clustering--header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.ai-clustering--header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-left: auto;
+}
+
 .ai-clustering .ai-stats-card--title {
   display: flex;
   align-items: center;

@@ -12,6 +12,10 @@
         <dt class="kern-description-list-item__key"><%= t(".intro_question_types.bundle.title") %></dt>
         <dd class="kern-description-list-item__value"><%= t(".intro_question_types.bundle.description") %></dd>
       </div>
+      <div class="kern-description-list-item">
+        <dt class="kern-description-list-item__key"><%= t(".intro_question_types.matrix.title") %></dt>
+        <dd class="kern-description-list-item__value"><%= t(".intro_question_types.matrix.description") %></dd>
+      </div>
     </dl>
   <% end %>
 <% end %>
@@ -26,6 +30,8 @@
           text: t(".create_question"), icon: "add", style: :secondary %>
     <%= kern_link_button new_adm_projekts_phase_poll_question_path(@projekt_phase, bundle_question: true),
           text: t(".create_bundle_question"), icon: "add", style: :secondary %>
+    <%= kern_link_button new_adm_projekts_phase_poll_question_path(@projekt_phase, bundle_question: true, matrix: true),
+          text: t(".create_matrix_question"), icon: "table", style: :secondary %>
 
     <% if @poll.present? && Ai::Settings.ai_available? %>
       <%= render Shared::AiFeatureTooltipComponent.new(
@@ -80,7 +86,9 @@
                 <% end %>
               </th>
               <td class="kern-table__cell">
-                <% if question.bundle_question? %>
+                <% if question.bundle_question? && question.show_as_matrix? %>
+                  <%= t(".table.matrix_question") %>
+                <% elsif question.bundle_question? %>
                   <%= t(".table.bundle_question") %>
                 <% else %>
                   <%= I18n.t("activerecord.attributes.votation_type/vote_type.#{question.votation_type.vote_type}") %>

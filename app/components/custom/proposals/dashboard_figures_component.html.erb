@@ -1,0 +1,38 @@
+<section class="dt-dashboard-figures" aria-labelledby="<%= heading_id %>">
+  <h2 id="<%= heading_id %>" class="dt-sr"><%= t("custom.proposals.dashboard.figures.title") %></h2>
+
+  <%# The list names the word first; on the page the number stands above its word. %>
+  <dl class="dt-dashboard-figures--list">
+    <div class="dt-dashboard-figure -supports">
+      <dt><%= supports_label %></dt>
+      <dd class="dt-dashboard-figure--number">
+        <strong><%= number_with_delimiter(supports) %></strong>
+        <% if goal? %>
+          <span><%= t("custom.proposals.dashboard.figures.of", needed: number_with_delimiter(needed)) %></span>
+        <% end %>
+      </dd>
+      <% if goal? %>
+        <dd class="dt-dashboard-figure--goal">
+          <span class="dt-dashboard-figure--bar" role="progressbar" aria-valuemin="0"
+                aria-valuemax="<%= needed %>" aria-valuenow="<%= [supports, needed].min %>"
+                aria-label="<%= t("custom.proposals.dashboard.figures.goal_label") %>">
+            <span class="dt-dashboard-figure--fill<%= " -started" if supports.positive? %>"
+                  style="width: <%= progress %>%"></span>
+          </span>
+        </dd>
+      <% end %>
+    </div>
+
+    <% if comments? %>
+      <div class="dt-dashboard-figure">
+        <dt><%= t("custom.proposals.dashboard.figures.comments", count: proposal.comments_count) %></dt>
+        <dd class="dt-dashboard-figure--number"><strong><%= number_with_delimiter(proposal.comments_count) %></strong></dd>
+      </div>
+    <% end %>
+
+    <div class="dt-dashboard-figure">
+      <dt><%= t("custom.proposals.dashboard.figures.days_online", count: days_online) %></dt>
+      <dd class="dt-dashboard-figure--number"><strong><%= number_with_delimiter(days_online) %></strong></dd>
+    </div>
+  </dl>
+</section>

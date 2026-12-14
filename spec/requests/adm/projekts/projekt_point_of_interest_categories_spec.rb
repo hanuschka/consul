@@ -37,6 +37,10 @@ describe "Adm point of interest categories", type: :request do
     ProjektPointOfInterestCategory.create!(valid_attributes.merge(projekt_phase: phase).merge(attributes))
   end
 
+  def rendered_error(attribute, type)
+    ERB::Util.html_escape(ProjektPointOfInterestCategory.new.errors.generate_message(attribute, type))
+  end
+
   describe "creating a category" do
     it "adds the category to the phase" do
       expect { create_category }.to change { phase.projekt_point_of_interest_categories.count }.by(1)
@@ -47,11 +51,12 @@ describe "Adm point of interest categories", type: :request do
         .to have_attributes(name: "Playgrounds", color: "#3366CC", icon: "tree")
     end
 
-    it "shows the form again with status 200 without a name" do
-      expect { create_category(name: "") }.not_to change(ProjektPointOfInterestCategory, :count)
+    it "shows the name and icon errors again when an icon image comes with them" do
+      expect { create_category(name: "", icon: "", icon_image: image_upload("clippy.png", "image/png")) }
+        .not_to change(ProjektPointOfInterestCategory, :count)
 
-      # pins today's behaviour: the form is re-rendered with 200, not 422
-      expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include(rendered_error(:name, :blank), rendered_error(:icon, :blank))
     end
 
     it "accepts a PNG icon image" do
@@ -68,14 +73,35 @@ describe "Adm point of interest categories", type: :request do
       expect(phase.projekt_point_of_interest_categories.last.icon_image).to be_attached
     end
 
-    it "does not save an icon image of another type" do
-      begin
-        create_category(icon_image: image_upload("clippy.pdf", "application/pdf"))
-      rescue StandardError
-        # the re-rendered form is not part of this example, only that nothing is saved
-        nil
-      end
+    it "accepts a safe SVG icon image" do
+      create_category(icon_image: image_upload("poi_category_icon.svg", "image/svg+xml"))
 
+      expect(response).to redirect_to categories_path
+      expect(phase.projekt_point_of_interest_categories.last.icon_image.content_type).to eq "image/svg+xml"
+    end
+
+    it "stores an SVG icon image without its script" do
+      create_category(icon_image: image_upload("poi_category_icon_unsafe.svg", "image/svg+xml"))
+
+      expect(response).to redirect_to categories_path
+      expect(phase.projekt_point_of_interest_categories.last.icon_image.download).not_to include("script")
+    end
+
+    it "refuses an icon image of another type" do
+      create_category(icon_image: image_upload("clippy.pdf", "application/pdf"))
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include rendered_error(:icon_image, :invalid_content_type)
+      expect(ProjektPointOfInterestCategory.count).to eq 0
+    end
+
+    it "refuses an icon image over the size limit" do
+      stub_const("ProjektPointOfInterestCategory::MAX_ICON_BYTE_SIZE", 10)
+
+      create_category(icon_image: image_upload("clippy.png", "image/png"))
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include rendered_error(:icon_image, :too_large)
       expect(ProjektPointOfInterestCategory.count).to eq 0
     end
   end
@@ -91,12 +117,23 @@ describe "Adm point of interest categories", type: :request do
       expect(category.reload).to have_attributes(name: "Sports grounds", color: "#CC3366")
     end
 
-    it "shows the form again with status 200 without a name" do
+    it "shows the form again without a name" do
       update_category(category, name: "")
 
-      # pins today's behaviour: the form is re-rendered with 200, not 422
-      expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:unprocessable_entity)
       expect(category.reload.name).to eq "Playgrounds"
+    end
+
+    it "keeps and shows the stored icon image when a new one is refused" do
+      category.update!(icon_image: image_upload("clippy.png", "image/png"))
+      stored_icon_path = category.icon_image_path
+
+      update_category(category, icon_image: image_upload("clippy.pdf", "application/pdf"))
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include rendered_error(:icon_image, :invalid_content_type)
+      expect(response.body).to include stored_icon_path
+      expect(category.reload.icon_image_path).to eq stored_icon_path
     end
 
     context "when the category is backed by a Masterportal collection" do

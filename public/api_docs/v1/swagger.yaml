@@ -223,6 +223,29 @@ info:
 
     Notable changes to the Consul Projekt API, most recent first.
 
+    ## 2026-12-10
+
+    ### Manual order of the entries inside a content card
+
+    The cards of projects, polls and events (`active_projekts`,
+    `current_projekts`, `expired_projekts`, `current_polls`, `events`) can show
+    their entries in an order set by hand. The configuration API returns it as
+    `item_order`, a list of record ids from first to last, and
+    `PATCH /api/configuration/content_cards/{id}` accepts the same list. Entries
+    the list does not name, such as projects added later, come before the listed
+    ones in the card's own order, so the newest stay in front. Ids the card cannot
+    show are skipped, and an empty list hands the order back to the card. For any
+    other kind of card `item_order` answers `422`.
+
+    ## 2026-12-04
+
+    ### Content block `polls_help` removed
+
+    The lists no longer show a help block below them, so the configuration API
+    no longer offers `polls_help`: `GET /api/configuration/content_blocks`
+    leaves it out and reading or writing it answers `404` like any unknown key.
+    The stored texts of the help blocks are deleted by a migration.
+
     ## 2026-11-19
 
     ### Every content field readable and writable
@@ -2663,6 +2686,8 @@ paths:
                     properties:
                       messages:
                         type: array
+                        items:
+                          type: string
         '403':
           description: forbidden - admin access required
           content:
@@ -7238,6 +7263,7 @@ paths:
                               - projekts
                               - investments
                               - municipal_plans
+                              - offers
                               - polls
                               - proposals
                               -
@@ -7367,6 +7393,7 @@ paths:
                             - projekts
                             - investments
                             - municipal_plans
+                            - offers
                             - polls
                             - proposals
                             -
@@ -7472,6 +7499,7 @@ paths:
                       - projekts
                       - investments
                       - municipal_plans
+                      - offers
                       - polls
                       - proposals
                       description: 'Required for `presets` items. Landing page menus
@@ -7557,6 +7585,7 @@ paths:
                             - projekts
                             - investments
                             - municipal_plans
+                            - offers
                             - polls
                             - proposals
                             -
@@ -7677,6 +7706,7 @@ paths:
                             - projekts
                             - investments
                             - municipal_plans
+                            - offers
                             - polls
                             - proposals
                             -
@@ -7782,6 +7812,7 @@ paths:
                       - projekts
                       - investments
                       - municipal_plans
+                      - offers
                       - polls
                       - proposals
                       description: 'Required for `presets` items. Landing page menus
@@ -7874,7 +7905,6 @@ paths:
                               - home_page_7
                               - home_page_sidebar
                               - polls_welcome
-                              - polls_help
                               - footer_block_1
                               - footer_block_2
                               - footer
@@ -7964,7 +7994,6 @@ paths:
         - home_page_7
         - home_page_sidebar
         - polls_welcome
-        - polls_help
         - footer_block_1
         - footer_block_2
         - footer
@@ -8004,7 +8033,6 @@ paths:
                             - home_page_7
                             - home_page_sidebar
                             - polls_welcome
-                            - polls_help
                             - footer_block_1
                             - footer_block_2
                             - footer
@@ -8116,7 +8144,6 @@ paths:
                             - home_page_7
                             - home_page_sidebar
                             - polls_welcome
-                            - polls_help
                             - footer_block_1
                             - footer_block_2
                             - footer
@@ -8283,6 +8310,13 @@ paths:
                               type: object
                               additionalProperties:
                                 type: integer
+                            item_order:
+                              type: array
+                              items:
+                                type: integer
+                              description: 'Manual order of the entries inside the
+                                card: ids of its projects, polls or events, first
+                                to last. Empty while the card sorts on its own.'
                             translations:
                               type: object
                               description: Texts per language, keyed by locale (`de`,
@@ -8334,6 +8368,7 @@ paths:
                           - id
                           - kind
                           - settings
+                          - item_order
                           - translations
         '401':
           description: unauthorized - missing or invalid token
@@ -8424,6 +8459,13 @@ paths:
                             type: object
                             additionalProperties:
                               type: integer
+                          item_order:
+                            type: array
+                            items:
+                              type: integer
+                            description: 'Manual order of the entries inside the card:
+                              ids of its projects, polls or events, first to last.
+                              Empty while the card sorts on its own.'
                           translations:
                             type: object
                             description: Texts per language, keyed by locale (`de`,
@@ -8475,6 +8517,7 @@ paths:
                         - id
                         - kind
                         - settings
+                        - item_order
                         - translations
         '401':
           description: unauthorized - missing or invalid token
@@ -8516,7 +8559,7 @@ paths:
       security:
       - bearer_auth: []
       description: |-
-        Switches a card on or off, moves it, renames it per language or changes its limits. Only the limits of the card's kind can be set.
+        Switches a card on or off, moves it, renames it per language, changes its limits or puts its entries in a manual order. Only the limits of the card's kind can be set.
 
         *Authorization: Requires an `admin` client with the instance configuration access right ("Zugriff auf Instanz-Konfiguration" in /adm). Other clients, including internal ones, receive `403 Forbidden`. Every change is recorded in the audit trail with the client, the time, and the old and new value.*
       parameters: []
@@ -8559,6 +8602,13 @@ paths:
                             type: object
                             additionalProperties:
                               type: integer
+                          item_order:
+                            type: array
+                            items:
+                              type: integer
+                            description: 'Manual order of the entries inside the card:
+                              ids of its projects, polls or events, first to last.
+                              Empty while the card sorts on its own.'
                           translations:
                             type: object
                             description: Texts per language, keyed by locale (`de`,
@@ -8610,6 +8660,7 @@ paths:
                         - id
                         - kind
                         - settings
+                        - item_order
                         - translations
         '422':
           description: setting of another kind
@@ -8673,6 +8724,17 @@ paths:
                       additionalProperties:
                         type: integer
                         minimum: 0
+                    item_order:
+                      type: array
+                      items:
+                        type: integer
+                        minimum: 1
+                      description: 'Ids of the card''s entries (projects, polls or
+                        events, depending on the kind), first to last. Entries the
+                        list leaves out, such as new projects, come before them in
+                        the card''s own order; an empty list hands the order back
+                        to the card. Kinds with an order: active_projekts, current_projekts,
+                        current_polls, expired_projekts, events.'
                     translations:
                       type: object
                       description: Texts per language, keyed by locale (`de`, `en`).
@@ -13410,7 +13472,9 @@ paths:
       - name: search
         in: query
         required: false
-        description: Full-text search in title, description and tags
+        description: Every word must match the id, title, description, official answer,
+          tags, author name or "on behalf of" name — as a whole word, a word start,
+          a word part of 3+ characters or, from 4 characters, with a small typo
         schema:
           type: string
       - name: order
@@ -14444,7 +14508,7 @@ paths:
           type: integer
       responses:
         '200':
-          description: formular fields found with public_data access
+          description: formular fields found with choices that contain commas
           content:
             application/json:
               schema:
@@ -20633,6 +20697,10 @@ paths:
                       nullable: true
                       description: Show the answers in equal-width columns (single
                         and multiple choice without images only)
+                    matrix:
+                      type: boolean
+                      nullable: true
+                      description: "Show the nested questions of this bundle as one table (rows: nested questions, columns: their answers). Takes effect only while all nested questions share the same answers, order and answer type (unique or multiple); otherwise the bundle is shown stacked."
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -20916,6 +20984,10 @@ paths:
                       nullable: true
                       description: Show the answers in equal-width columns (single
                         and multiple choice without images only)
+                    matrix:
+                      type: boolean
+                      nullable: true
+                      description: "Show the nested questions of this bundle as one table (rows: nested questions, columns: their answers). Takes effect only while all nested questions share the same answers, order and answer type (unique or multiple); otherwise the bundle is shown stacked."
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -21148,10 +21220,10 @@ paths:
       - Polls
       security:
       - bearer_auth: []
-      description: "Create the poll of a voting phase that has none. A voting phase creates its
-        own poll, so for such a phase this returns 422; get its poll with GET /api/projekt_phases/{id}/polls
-        and change it with PATCH /api/polls/{id}, and add questions with POST /api/polls/{id}/questions.
-        Polls enable structured
+      description: "Create the poll of a voting phase that has none. A voting phase
+        creates its own poll, so for such a phase this returns 422; get its poll with
+        GET /api/projekt_phases/{id}/polls and change it with PATCH /api/polls/{id},
+        and add questions with POST /api/polls/{id}/questions. Polls enable structured
         voting on community decisions. Each poll must have a name and can optionally
         include summary, description, and scheduling information (starts_at and ends_at).
         \n\n*Authorization: Requires `admin` access level. Requests with `public_data`
@@ -28337,6 +28409,11 @@ components:
           description: URL for event registration, livestream, or further information.
             Null if no link is provided.
           example: https://example.com/register
+        url:
+          type: string
+          description: 'The event''s own page on the participation platform: time,
+            place, registration and the weblink. Use it to link to the event.'
+          example: https://beteiligung.example.de/events/1
         open_ended:
           type: boolean
           nullable: true
@@ -28469,6 +28546,7 @@ components:
       required:
       - id
       - title
+      - url
       - created_at
       - updated_at
       - translations
@@ -30194,10 +30272,12 @@ components:
           - email
           - date
           - dropdown
+          - checkbox
           - image
           - document
           - description
-          description: Input type of the field. description is a text block without
+          description: Input type of the field. checkbox is a multiple choice (the
+            answer is a list of the ticked choices), description is a text block without
             an input.
           example: dropdown
         required:
@@ -30248,11 +30328,17 @@ components:
               description: Text (en)
         options:
           type: object
-          description: 'Input options of the field: drop_down_options (comma-separated
-            choices of a dropdown) and validates (length or format rules). Admin clients
-            also receive the confirmation email settings (email_for_confirmation,
+          description: 'Input options of the field: choices (list of the choices of
+            a dropdown or checkbox field, in display order), drop_down_options (the
+            same choices as comma-separated text, kept for older clients; a choice
+            may contain commas itself, so read choices) and validates (length or format
+            rules). Admin clients also receive the confirmation email settings (email_for_confirmation,
             email_for_confirmation_subject, email_for_confirmation_text).'
           example:
+            choices:
+            - Nord
+            - Süd
+            - Mitte
             drop_down_options: Nord, Süd, Mitte
         created_at:
           type: string
@@ -31344,8 +31430,8 @@ components:
           type: string
           nullable: true
           description: URL of the uploaded icon image that replaces the Font Awesome
-            icon on the map (set by the Masterportal sync). Read-only.
-          example: https://example.com/rails/active_storage/blobs/icon.svg
+            icon on the map (uploaded in /adm or set by the Masterportal sync). Read-only.
+          example: https://example.com/blobs/6dqcjvb6ix0kq1n9oknlr9xwd2ff
         position:
           type: integer
           description: Display order among the categories of the phase (lower first)
@@ -31469,8 +31555,8 @@ components:
         rating_down:
           type: integer
           nullable: true
-          description: Number of thumbs down; null while the phase offers thumbs
-            up only. Read-only.
+          description: Number of thumbs down; null while the phase offers thumbs up
+            only. Read-only.
           example: 1
         image:
           "$ref": "#/components/schemas/ImageResponse"
@@ -32561,9 +32647,9 @@ components:
         features:
           description: 'GeoJSON FeatureCollection with points, lines and polygons,
             as an object or as a JSON string. For deficiency reports, proposals, ideas,
-            budget investments and point of interest pins it is optional: without it,
-            a point at latitude and longitude is stored, which is the pin the public
-            map shows. When sent, it is used as is.'
+            budget investments and point of interest pins it is optional: without
+            it, a point at latitude and longitude is stored, which is the pin the
+            public map shows. When sent, it is used as is.'
           oneOf:
           - type: object
           - type: string
@@ -32763,6 +32849,10 @@ components:
           nullable: true
           description: Show the answers in equal-width columns (single and multiple
             choice without images only)
+        matrix:
+          type: boolean
+          nullable: true
+          description: "Show the nested questions of this bundle as one table (rows: nested questions, columns: their answers). Takes effect only while all nested questions share the same answers, order and answer type (unique or multiple); otherwise the bundle is shown stacked."
         randomize_position:
           type: boolean
           nullable: true
@@ -33150,12 +33240,6 @@ components:
           example: "#004a83"
           nullable: true
           description: color (branding)
-        extended_option.general.homepage_navigation_link_color:
-          type: string
-          pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"
-          example: "#004a83"
-          nullable: true
-          description: color (branding)
         extended_option.general.title:
           type: string
           maxLength: 255
@@ -33382,27 +33466,6 @@ components:
         extended_feature.deficiency_reports.enable_my_posts_filter:
           type: boolean
           description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_all:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_underway:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_ongoing:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_upcoming:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_expired:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_individual_list:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_drafts:
-          type: boolean
-          description: boolean (module_options)
         extended_feature.projekts_overview_page_navigation.show_in_navigation:
           type: boolean
           description: boolean (module_options)
@@ -33494,9 +33557,6 @@ components:
           type: boolean
           description: boolean (module_options)
         ideas.enable_geoman_controls_in_maps:
-          type: boolean
-          description: boolean (module_options)
-        ideas.admin_acceptance_required:
           type: boolean
           description: boolean (module_options)
         ideas.document_upload:
@@ -33621,11 +33681,6 @@ components:
           type: integer
           minimum: 1
           maximum: 1440
-          description: integer (gdpr)
-        extended_option.gdpr.devise_verification_token_validity_days:
-          type: integer
-          minimum: 1
-          maximum: 365
           description: integer (gdpr)
         uploads.images.max_size:
           type: integer
@@ -33808,6 +33863,12 @@ components:
         feature.general.answer_survey_online:
           type: boolean
           description: boolean (projekt_phase)
+        feature.mitmachbox.confirmation_level:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.mitmachbox.ai_open_answers:
+          type: boolean
+          description: boolean (projekt_phase)
         option.general.newsfeed_id:
           type: string
           maxLength: 255
@@ -33818,6 +33879,9 @@ components:
           maxLength: 255
           nullable: true
           description: string (projekt_phase)
+        feature.general.sms_login:
+          type: boolean
+          description: boolean (projekt_phase)
         feature.general.show_questions_list:
           type: boolean
           description: boolean (projekt_phase)
@@ -33984,13 +34048,7 @@ components:
         feature.resource.show_on_index_page:
           type: boolean
           description: boolean (projekt_phase)
-        feature.resource.results_enabled:
-          type: boolean
-          description: boolean (projekt_phase)
         feature.resource.intermediate_poll_results_for_admins:
-          type: boolean
-          description: boolean (projekt_phase)
-        feature.resource.stats_enabled:
           type: boolean
           description: boolean (projekt_phase)
         feature.resource.report_visible_for_citizens:
@@ -34008,12 +34066,21 @@ components:
         feature.general.users_can_add_pin_short_text:
           type: boolean
           description: boolean (projekt_phase)
+        feature.general.pin_ratings:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.general.pin_ratings_up_only:
+          type: boolean
+          description: boolean (projekt_phase)
         option.general.max_number_of_pins_per_user:
           type: integer
           nullable: true
           minimum: 0
           description: integer (projekt_phase)
         feature.general.require_admin_acceptance:
+          type: boolean
+          description: boolean (projekt_phase)
+        feature.form.allow_cover_video:
           type: boolean
           description: boolean (projekt_phase)
         feature.form.anonimize_authors:

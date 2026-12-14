@@ -1,5 +1,12 @@
 class Adm::AttributeEditorComponent < ApplicationComponent
   SETTING_TYPES = [Setting, ProjektSetting, ProjektPhaseSetting].freeze
+  # Controls operated with one click sit right of the explanation; anything
+  # typed or uploaded gets the room below it.
+  BESIDE_KINDS = %i[boolean select color].freeze
+  # Uploads keep the width of the explanation; typed fields run across the
+  # whole row so their save button lines up with the controls on the right.
+  NARROW_BELOW_KINDS = %i[image video].freeze
+  SUCCESS_MESSAGE_DELAY = 5000
 
   def initialize(record, attribute, kind, **options)
     @record = record
@@ -29,7 +36,19 @@ class Adm::AttributeEditorComponent < ApplicationComponent
     (Rails::Html::SafeListSanitizer.allowed_attributes.to_a + %w[target rel]).freeze
 
   def sanitized_description
-    helpers.sanitize(description, attributes: DESCRIPTION_ALLOWED_ATTRIBUTES)
+    html = helpers.sanitize(description, attributes: DESCRIPTION_ALLOWED_ATTRIBUTES)
+    addendum = description_addendum
+    return html if addendum.blank?
+
+    helpers.safe_join([html, helpers.content_tag(:span, addendum, class: "d-block mt-2")])
+  end
+
+  # A record may carry a line that belongs under its description (opt-in, like
+  # ai_gated?); nothing else changes for the other callers.
+  def description_addendum
+    return nil if description.blank? || !@record.respond_to?(:description_addendum)
+
+    @record.description_addendum
   end
 
   def note
@@ -110,6 +129,35 @@ class Adm::AttributeEditorComponent < ApplicationComponent
     @options[:hide_label] == true
   end
 
+  def beside?
+    BESIDE_KINDS.include?(@kind)
+  end
+
+  def below_column_class
+    NARROW_BELOW_KINDS.include?(@kind) ? "kern-col-12 kern-col-md-7" : "kern-col-12"
+  end
+
+  def max_length
+    @options[:max_length].presence ||
+      (@record.respond_to?(:max_length) && @attribute.to_s == "value" ? @record.max_length : nil)
+  end
+
+  def max_length_hint_id
+    "#{dom_id(@record)}_#{@attribute}_max_length"
+  end
+
+  def success_message
+    message = helpers.flash[:success]
+    return if message.blank?
+
+    tag.div(class: "input-success-message mt-2",
+            role: "status",
+            data: { controller: "auto-remove", auto_remove_delay_value: SUCCESS_MESSAGE_DELAY }) do
+      safe_join([tag.span("check_circle", class: "material-symbols-outlined", aria: { hidden: true }),
+                 message], " ")
+    end
+  end
+
   def field_token(kind)
     Adm::AttributeEditorToken.generate(@record, @attribute, kind)
   end
@@ -141,14 +189,16 @@ class Adm::AttributeEditorComponent < ApplicationComponent
 
     def i18n_key(type)
       if @record.is_a?(::ProjektPhaseSetting)
-        "projekt_phase_setting.#{@record.projekt_phase.name}.#{@record.key}#{'_description' if type == :description}"
+        "projekt_phase_setting.#{@record.projekt_phase.name}.#{@record.key}#{"_description" if type == :description}"
       elsif setting_type?
-        "setting.#{@record.key}#{'_description' if type == :description}"
+        "setting.#{@record.key}#{"_description" if type == :description}"
       elsif @record.is_a?(::SiteCustomization::Image) || @record.is_a?(::SiteCustomization::Video)
         name_key = @attribute.to_s.in?(%w[image video]) ? @record.name : "#{@record.name}_#{@attribute}"
         "adm.attribute_editor.#{record_type_key}.#{name_key}_#{type}"
       elsif @record.is_a?(::SiteCustomization::ContentBlock) && @record.key.present?
         ["adm.attribute_editor", record_type_key, @record.key, "#{@attribute}_#{type}"].join(".")
+      elsif image_attachment?
+        ["adm.attribute_editor", record_type_key, imageable_key, "#{@attribute}_#{type}"].join(".")
       else
         ["adm.attribute_editor", record_type_key, suffix, "#{@attribute}_#{type}"].compact.join(".")
       end
@@ -162,7 +212,16 @@ class Adm::AttributeEditorComponent < ApplicationComponent
       return unless @record.is_a?(::SiteCustomization::Page)
 
       return "projekt" if @record.projekt.present?
-      return "landing" if @record.landing?
+
+      "landing" if @record.landing?
+    end
+
+    def image_attachment?
+      @record.is_a?(::Image) && @attribute.to_s == "attachment"
+    end
+
+    def imageable_key
+      @record.imageable_type.to_s.underscore.tr("/", "_")
     end
 
     def setting_type?

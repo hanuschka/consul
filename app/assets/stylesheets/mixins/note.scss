@@ -1,0 +1,25 @@
+// The soft note that says why a visitor cannot take part yet and what to do about it:
+// below the support button of an entry (components/resources/list_item_support.scss) and
+// in the place of the button that creates an entry (custom_new_design/_buttons.scss).
+// One look for both. Where it stands, how wide it is and its margins say the callers.
+@mixin dt-participation-note {
+  padding: 10px 12px;
+  background: #fff6e5;
+  border: 0;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--dt-ink, #1b1f24);
+  text-align: left;
+
+  a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  &:focus {
+    outline: 2px solid var(--dt-brand, #004a83);
+    outline-offset: 2px;
+  }
+}

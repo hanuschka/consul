@@ -33,6 +33,12 @@ class Polls::Questions::MapPointsAnswersComponent < Polls::Questions::AnswersCom
     I18n.t("custom.polls.questions.map_points.#{key}", **options)
   end
 
+  # The texts of round 7 (custom.polls.questions.map). Read raw, with their
+  # %{...} still in, where poll_map_points.js fills them in.
+  def map_t(key, **options)
+    I18n.t("custom.polls.questions.map.#{key}", **options)
+  end
+
   private
 
     def user_map_points_answer

@@ -1,0 +1,38 @@
+en:
+  custom:
+    legislation_text:
+      version_label: Version
+      version_date: "As of %{date}"
+      whats_new: What is new?
+      all_comments: "All comments (%{count})"
+      back_to_text: Back to the text
+      how_to: How to comment
+      how_to_text: "Select a passage of the text with the mouse or your finger. Then write your comment on it. Passages with a yellow background already have comments: click one to see them."
+      how_to_close: Close help
+      toc: Contents
+      text_label: "Text: %{title}"
+      column_label: Contents and comments
+      passages_count:
+        zero: No commented passage yet
+        one: 1 commented passage
+        other: "%{count} commented passages"
+      hint: Select a passage of the text to comment on it.
+      hint_final: This is the final version. It can no longer be commented on.
+      passage_description: Commented passage. Press Enter to open its comments.
+      back_to_toc: Back to the contents
+      close: Close
+      loading: Loading comments …
+      thread_label: Comments on this passage
+      passage: Commented passage
+      comment_this: Comment on this passage
+      new_label: Your comment
+      new_sign_in_hint: Sign in to comment on this passage.
+      cancel: Cancel
+      submit: Comment
+      all_title: All commented passages
+      all_empty: There are no comments on this version yet.
+      show_in_text: Show in the text
+      read_comments:
+        one: Read 1 comment
+        other: "Read %{count} comments"
+      changes_title: What is new in this version?

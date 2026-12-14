@@ -1,3 +1,3 @@
 $(".js-projekt-question-section").removeClass("show-loader");
-$(".js-projekt-questions-container").html("<%= j render "custom/projekts/partials/projekt_question_list", projekt_questions: @projekt_questions, projekt: @projekt %>");
+$(".js-projekt-questions-container").html("<%= j render projekt_question_partial("projekt_question_list"), projekt_questions: @projekt_questions, projekt: @projekt %>");
 $(".js-livestream-livequestion").attr('data-url', null)

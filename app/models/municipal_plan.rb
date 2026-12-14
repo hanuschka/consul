@@ -3,6 +3,7 @@ class MunicipalPlan < ApplicationRecord
   include Searchable
   include SectionTrackable
   include Memoable
+  include Imageable
 
   STATUSES = %w[draft published archived].freeze
 
@@ -79,7 +80,11 @@ class MunicipalPlan < ApplicationRecord
   has_many :topic_assignments, class_name: "MunicipalPlan::TopicAssignment", dependent: :destroy,
     inverse_of: :municipal_plan
   has_many :topics, through: :topic_assignments, source: :topic
-  has_many :links, -> { order(:given_order) }, class_name: "MunicipalPlan::Link", dependent: :destroy,
+  # Links show in the order set in /adm. Before that order existed every link was saved with
+  # position 0; the newest of those comes first, so their order no longer changes from one load
+  # to the next.
+  has_many :links, -> { order(:given_order, id: :desc) }, class_name: "MunicipalPlan::Link",
+    dependent: :destroy,
     inverse_of: :municipal_plan
 
   has_many :notices, -> { order(created_at: :desc) }, class_name: "MunicipalPlan::Notice",
@@ -242,6 +247,13 @@ class MunicipalPlan < ApplicationRecord
     self.class.sort_names(topics.map(&:name))
   end
 
+  # The links as the form shows them, also after a failed save: the association keeps the
+  # loaded order and appends links built in that request, so they are sorted by position here,
+  # unsaved ones first among equals like the newest.
+  def links_in_order
+    links.sort_by { |link| [link.given_order.to_i, link.id ? -link.id : -Float::INFINITY] }
+  end
+
   def sorted_district_names
     return [self.class.human_attribute_name(:city_wide)] if city_wide?
 
@@ -299,6 +311,14 @@ class MunicipalPlan < ApplicationRecord
 
   def register_content_change!
     update_columns(content_updated_at: Date.current, version: next_version)
+  end
+
+  # What tells one picture from another: the stored file and what is said about it. A working
+  # copy shares the file of the released Vorhaben, so an untouched picture reads the same on both.
+  def image_signature
+    return unless image&.attachment&.attached?
+
+    [image.attachment.blob.checksum, image.credits.to_s, image.ai_generated?]
   end
 
   # Editorial order is neither content nor a release: it is written past validations, callbacks

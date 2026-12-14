@@ -177,6 +177,7 @@ de:
         procedure_step_id: "Verfahrensschritt"
         topics: "Schwerpunktmäßig betroffene Kategorien"
         links: "Links und Dokumente"
+        image: "Bild"
         internal_notes: "Interne Notizen"
         contact_name: "Name der Ansprechperson"
         contact_role: "Funktion der Ansprechperson"

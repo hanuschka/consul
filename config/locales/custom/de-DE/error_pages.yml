@@ -1,0 +1,27 @@
+de:
+  custom:
+    error_pages:
+      code: "Fehler %{status}"
+      actions:
+        reload: Seite neu laden
+        home: Zur Startseite
+        back: Eine Seite zurück
+        sign_in: Anmelden
+        sign_up: Registrieren
+      internal:
+        title: Da ist bei uns etwas schiefgelaufen
+        text: Das liegt nicht an Ihnen. Bitte versuchen Sie es in ein paar Minuten noch einmal.
+      not_found:
+        title: Diese Seite haben wir nicht gefunden
+        text: Vielleicht wurde sie verschoben, oder in der Adresse steckt ein Tippfehler.
+      forbidden:
+        title: Hier geht es für Sie nicht weiter
+        text: Diese Seite ist nicht freigeschaltet oder für Ihr Konto nicht vorgesehen.
+        text_guest: Falls Sie noch nicht angemeldet sind, melden Sie sich bitte an.
+      restricted:
+        title: Dieser Bereich ist nicht öffentlich
+        text: Er ist nur für einen bestimmten Personenkreis sichtbar.
+        text_guest: Falls Sie dazugehören, melden Sie sich bitte an.
+      unprocessable:
+        title: Das hat leider nicht geklappt
+        text: Ihre Eingabe konnte nicht verarbeitet werden. Gehen Sie eine Seite zurück, laden Sie sie neu und versuchen Sie es noch einmal.

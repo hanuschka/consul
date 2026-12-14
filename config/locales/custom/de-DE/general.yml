@@ -721,7 +721,7 @@ de:
   shared:
     two_click_iframes:
       explainer_text: "Mit dem Aufruf des Inhaltes erklären Sie sich einverstanden, dass Ihre Daten an Drittanbieter übermittelt werden und dass Sie die Datenschutzerklärung gelesen haben."
-      consent_button: "Akzeptieren"
+      consent_button: "Inhalt laden"
     edit: "Bearbeiten"
     filter: "Filtern"
     save: "Speichern"
@@ -887,8 +887,8 @@ de:
           one: 1 folge ich
           other: "%{count} folge ich"
       no_activity: Benutzer hat keine öffentliche Aktivität
-      no_private_messages: "Der Benutzer akzeptiert keine privaten Nachrichten."
-      private_activity: Dieser Benutzer hat beschlossen die Aktivitätsliste geheim zu halten.
+      no_private_messages: "Diese Person nimmt keine privaten Nachrichten an."
+      private_activity: Diese Person zeigt ihre Beiträge und Kommentare nicht öffentlich.
       send_private_message: "Private Nachricht senden"
       delete_alert: "Sind Sie sicher, dass Sie Ihr Investitionsprojekt löschen wollen? Diese Aktion kann nicht widerrufen werden!"
     proposals:

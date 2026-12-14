@@ -1,0 +1,36 @@
+<%# The platform renders the picture on request; it is loaded once per page view and never polled. The saved state is the cache buster. The files for the print sit in the section "Druck". %>
+<%# Drawn like the platform's preview (tafel_frame_styles). %>
+<% file_params = foil ? { kind: "foil" } : {} %>
+<% uploaded = foil ? @tafel_project["foil_source"].to_s == "upload" : @tafel_project["tafel_source"].to_s == "upload" %>
+<%# An uploaded board prints as it is: the open points of the designed one do not apply %>
+<%# (a foil's are the Dauertafel's). %>
+<% problems = Array(@tafel_project["design_errors"]) + Array(@tafel_project["print_warnings"]) %>
+<% problems = [] if uploaded && !foil %>
+<% frame_style, image_style = tafel_frame_styles(foil: foil, uploaded: uploaded) %>
+
+<section aria-labelledby="tafel-preview-title">
+  <h2 id="tafel-preview-title" class="kern-title kern-title--small fs-4 mb-3"><%= t("#{scope}.preview.title") %></h2>
+
+  <div class="mb-4">
+    <div style="<%= frame_style %>">
+      <img src="<%= mitmachbox_tafel_preview_adm_projekts_phase_path(@projekt_phase, **file_params, v: @tafel_project["updated_at"]) %>"
+           alt="<%= t("#{scope}.preview.title") %>" style="<%= image_style %>" data-adm--mitmachbox-tafel-target="preview"
+           onerror="this.parentElement.hidden = true; this.parentElement.nextElementSibling.hidden = false;">
+    </div>
+    <p class="kern-body" hidden><%= t("#{scope}.preview.unavailable") %></p>
+    <p class="kern-body kern-body--small kern-body--muted mt-2 mb-0" data-adm--mitmachbox-tafel-target="previewNote" hidden>
+      <%= t("#{scope}.preview.unsaved_style") %>
+    </p>
+  </div>
+
+  <% if problems.any? %>
+    <div>
+      <p class="kern-label mb-2"><%= t("#{scope}.problems.title") %></p>
+      <ul class="kern-list">
+        <% problems.each do |problem| %>
+          <li class="kern-body"><%= tafel_problem_text(problem) %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</section>

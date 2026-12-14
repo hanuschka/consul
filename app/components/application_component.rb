@@ -1,6 +1,6 @@
 class ApplicationComponent < ViewComponent::Base
   include Turbo::FramesHelper
-  delegate :kern_button, :form_submit_button, to: :helpers
+  delegate :kern_button, :form_submit_button, :kern_badge, to: :helpers
 
   include SettingsHelper
   include StudioTooltipHelper

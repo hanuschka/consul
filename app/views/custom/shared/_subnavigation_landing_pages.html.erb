@@ -1,7 +1,7 @@
 <% landing_pages_for_top_nav.each do |page| %>
   <li class="nav-element top-level-item" >
       <div class="flyout-item-name">
-        <%= link_to page.title, page.url, data: { turbolinks: false } %>
+        <%= link_to safe_join([navbar_entry_icon(:page, placement), page.title]), page.url, data: { turbolinks: false } %>
       </div>
   </li>
 <% end %>

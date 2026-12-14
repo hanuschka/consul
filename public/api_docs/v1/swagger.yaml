@@ -10966,6 +10966,13 @@ paths:
                             landing_navigation_link_color:
                               type: string
                               example: "#000000"
+                            landing_navigation_over_header:
+                              type: string
+                              enum:
+                              - veil
+                              - clear_dark
+                              - clear_light
+                              example: veil
                             brand_color:
                               type: string
                               nullable: true
@@ -11187,6 +11194,13 @@ paths:
                           landing_navigation_link_color:
                             type: string
                             example: "#000000"
+                          landing_navigation_over_header:
+                            type: string
+                            enum:
+                            - veil
+                            - clear_dark
+                            - clear_light
+                            example: veil
                           brand_color:
                             type: string
                             nullable: true
@@ -11375,6 +11389,15 @@ paths:
                       nullable: true
                       pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"
                       description: 'Hex colour; empty resets it to #000000'
+                    landing_navigation_over_header:
+                      type: string
+                      enum:
+                      - veil
+                      - clear_dark
+                      - clear_light
+                      description: 'How the navigation sits on the header image: veil (white
+                        veil, dark text), clear_dark (no veil, dark text) or clear_light (no veil,
+                        light text)'
                     brand_color:
                       type: string
                       nullable: true
@@ -11594,6 +11617,13 @@ paths:
                           landing_navigation_link_color:
                             type: string
                             example: "#000000"
+                          landing_navigation_over_header:
+                            type: string
+                            enum:
+                            - veil
+                            - clear_dark
+                            - clear_light
+                            example: veil
                           brand_color:
                             type: string
                             nullable: true
@@ -11804,6 +11834,13 @@ paths:
                           landing_navigation_link_color:
                             type: string
                             example: "#000000"
+                          landing_navigation_over_header:
+                            type: string
+                            enum:
+                            - veil
+                            - clear_dark
+                            - clear_light
+                            example: veil
                           brand_color:
                             type: string
                             nullable: true
@@ -11995,6 +12032,15 @@ paths:
                       nullable: true
                       pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"
                       description: 'Hex colour; empty resets it to #000000'
+                    landing_navigation_over_header:
+                      type: string
+                      enum:
+                      - veil
+                      - clear_dark
+                      - clear_light
+                      description: 'How the navigation sits on the header image: veil (white
+                        veil, dark text), clear_dark (no veil, dark text) or clear_light (no veil,
+                        light text)'
                     brand_color:
                       type: string
                       nullable: true
@@ -33276,6 +33322,13 @@ components:
           description: link (homepage). Absolute http(s) URL or a path starting with
             /
           nullable: true
+        extended_option.general.homepage_navigation_over_header:
+          type: string
+          enum:
+          - veil
+          - clear_dark
+          - clear_light
+          description: select (homepage)
         extended_option.general.launch_date:
           type: string
           format: date

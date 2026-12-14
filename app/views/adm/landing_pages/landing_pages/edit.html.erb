@@ -29,6 +29,8 @@
   <%= render Adm::AttributeEditorComponent.new(@landing_page, :landing_site_logo_follow_to_landing_page, :boolean, **editor_options) %>
 
   <%= render Adm::AttributeEditorComponent.new(@landing_page, :landing_navigation_link_color, :color, **editor_options) %>
+  <%= render Adm::AttributeEditorComponent.new(@landing_page, :landing_navigation_over_header, :select,
+                                               select_options: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES, **editor_options) %>
 
   <%= render Adm::AttributeEditorComponent.new(@landing_page, :landing_ai_context, :text, **editor_options) %>
 

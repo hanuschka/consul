@@ -538,6 +538,43 @@ body.custom-new-design.home-page .top-bar .header--mobile-hamburger-menu .menu-i
 }
 
 // ---------------------------------------------------------------------------
+// Setting "Navigation über dem Headerbild" (homepage and each landing page):
+// without the veil, for illustrations and dark images. Scrolled, the bar is white as always.
+// ---------------------------------------------------------------------------
+
+body.custom-new-design.home-page .top-bar-wrapper--nav-clear-dark:not(.sticky-header)::before,
+body.custom-new-design.home-page .top-bar-wrapper--nav-clear-light:not(.sticky-header)::before {
+  display: none;
+}
+
+// Light text: everything in the bar turns white, the dropdown cards stay dark on white
+body.custom-new-design.home-page .top-bar-wrapper--nav-clear-light:not(.sticky-header) {
+  .top-bar {
+    --dt-ink: #fff;
+  }
+
+  .top-bar .nav-flyout-block {
+    --dt-ink: #1b1f24;
+  }
+
+  .top-bar .top-logo--regular {
+    display: none !important;
+  }
+
+  .top-bar .top-logo--for-trasparent {
+    display: block !important;
+  }
+
+  .top-bar :focus-visible {
+    outline-color: #fff !important;
+  }
+
+  .top-bar .nav-flyout-block :focus-visible {
+    outline-color: var(--dt-brand-text, #004a83) !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Phone: bar with a large tap target, menu as a full sheet
 // ---------------------------------------------------------------------------
 

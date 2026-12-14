@@ -65,9 +65,6 @@
           resource: @investment,
           title: t("custom.budgets.investments.investment.#{@investment.feasibility}_html"),
           tone: @investment.feasible? ? :success : :error,
-          fact: (if @investment.should_show_price?
-                   safe_join(["#{t("custom.budgets.investments.show.price")}: ", tag.strong(@investment.formatted_price)])
-                 end),
           text: @investment.valuator_explanation.to_s,
           label: (t("custom.budgets.investments.show.changes_explanation") if @investment.feasible_with_changes?),
           toggle: t("custom.budgets.investments.show.read_feasibility_explanation")

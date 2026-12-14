@@ -1,10 +1,5 @@
 <%= tag.section class: classes, aria: { labelledby: heading_id } do %>
-  <div class="dt-detail-answer--head">
-    <p class="dt-detail-answer--title" id="<%= heading_id %>"><%= title %></p>
-    <% if fact.present? %>
-      <p class="dt-detail-answer--fact"><%= fact %></p>
-    <% end %>
-  </div>
+  <p class="dt-detail-answer--title" id="<%= heading_id %>"><%= title %></p>
 
   <% if more? %>
     <details class="dt-detail-answer--more">

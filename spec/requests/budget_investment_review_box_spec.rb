@@ -49,12 +49,13 @@ describe "The band of the review on the page of an investment", type: :request d
     expect(page).to have_no_css(".dt-notice")
   end
 
-  it "shows the band where it names the price, with nothing to open" do
+  it "shows the band where the price is out, without the price in it, with nothing to open" do
     open_step("publishing_prices")
 
     page = html
 
-    expect(page).to have_css(".dt-detail-answer--fact strong", text: investment.formatted_price)
+    expect(page).to have_css(".dt-detail-answer .dt-detail-answer--title")
+    expect(page).to have_no_css(".dt-detail-answer", text: investment.formatted_price)
     expect(page).to have_no_css(".dt-detail-answer details")
   end
 

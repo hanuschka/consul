@@ -1,65 +1,34 @@
 <!-- BlockID: E14 Do und Don't nebeneinander - hilfreiche und unpassende Beiträge in zwei Karten -->
 <!-- Geeignet für: Einreichungsregeln, hilfreiche und unpassende Beiträge -->
 <!-- Editor: die beiden Karten sind Listenelemente, die Punkte darin ebenfalls; „Weiteres Element hinzufügen“ kopiert jeweils den letzten Punkt. Icon über die Klasse fa-… tauschen, nur im Code-Modus. -->
-<!-- Umbruch: zwei Karten nebeneinander auf breiten Bildschirmen, unter etwa 600 px untereinander; der Text bricht neben dem Symbol um. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Umbruch: oben eine farbige Titelfläche in der Kundenfarbe, darunter zwei Karten nebeneinander auf breiten Bildschirmen, unter etwa 600 px untereinander; der Text bricht neben dem Symbol um. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Kartentitel = Theme-H4, Einleitung und Listenpunkte = 1rem, Symbole sind nur Schmuck -->
-
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <h3 style="margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word;">Was macht einen guten Beitrag aus?</h3>
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">Orientieren Sie sich an diesen Hinweisen, damit Ihr Vorschlag bestmöglich berücksichtigt werden kann.</p>
-
-  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 12px;">
-
-    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 14px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #1e7b34; color: #ffffff;"><i class="fas fa-check" aria-hidden="true" style="font-size: 18px;"></i></span>
-        <h4 style="flex: 1 1 auto; min-width: 0; margin: 0; hyphens: auto; overflow-wrap: break-word;">Hilfreiche Beiträge</h4>
-      </div>
-      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-check-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1e7b34; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Konkrete, umsetzbare Ideen mit Bezug zum Planungsgebiet</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-check-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1e7b34; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Begründungen, warum eine Maßnahme sinnvoll ist</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-check-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1e7b34; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Angabe betroffener Orte oder Straßen</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-check-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #1e7b34; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Sachlicher, respektvoller Ton</span>
-        </li>
-      </ul>
-    </li>
-
-    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 20px;">
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 14px;">
-        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #b3261e; color: #ffffff;"><i class="fas fa-times" aria-hidden="true" style="font-size: 18px;"></i></span>
-        <h4 style="flex: 1 1 auto; min-width: 0; margin: 0; hyphens: auto; overflow-wrap: break-word;">Nicht im Rahmen dieses Verfahrens</h4>
-      </div>
-      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-times-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #b3261e; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Politische Statements oder Parteiwerbung</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-times-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #b3261e; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Themen außerhalb des Planungsgebiets</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-times-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #b3261e; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Beleidigungen oder diskriminierende Aussagen</span>
-        </li>
-        <li style="display: flex; align-items: flex-start; gap: 10px; margin: 0;">
-          <i class="fas fa-times-circle" aria-hidden="true" style="flex: 0 0 auto; font-size: 18px; color: #b3261e; margin: 4px 0 0;"></i>
-          <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6;">Werbung oder kommerzielle Interessen</span>
-        </li>
-      </ul>
-    </li>
-
-  </ul>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden;">
+  <div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 18px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-lightbulb" style="font-size: 24px;"></i></span><div style="flex: 1 1 16rem; min-width: 0;"><h3 style="margin: 0 0 6px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Was macht einen guten Beitrag aus?</h3>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Orientieren Sie sich an diesen Hinweisen, damit Ihr Vorschlag bestmöglich berücksichtigt werden kann.</p></div>
+  </div>
+  <div style="padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px); background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff);">
+    <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 14px;">
+      <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); overflow: hidden;">
+        <div style="background: #1e7b34; color: #ffffff; display: flex; align-items: center; gap: 14px; padding: 16px 18px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-check" style="font-size: 19px;"></i></span><h4 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Hilfreiche Beiträge</h4>
+        </div>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; padding: 14px 18px 18px;">
+          <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #eef7f0; border: 1px solid #b9dcc2; color: #1e7b34;"><i class="fas fa-check" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Konkrete, umsetzbare Ideen mit Bezug zum Planungsgebiet</span></li>
+          <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #eef7f0; border: 1px solid #b9dcc2; color: #1e7b34;"><i class="fas fa-check" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Begründungen, warum eine Maßnahme sinnvoll ist</span></li>
+          <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #eef7f0; border: 1px solid #b9dcc2; color: #1e7b34;"><i class="fas fa-check" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Angabe betroffener Orte oder Straßen</span></li>
+          <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #eef7f0; border: 1px solid #b9dcc2; color: #1e7b34;"><i class="fas fa-check" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Sachlicher, respektvoller Ton</span></li>
+        </ul>
+      </li>
+      <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); overflow: hidden;">
+        <div style="background: #b3261e; color: #ffffff; display: flex; align-items: center; gap: 14px; padding: 16px 18px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-times" style="font-size: 19px;"></i></span><h4 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Nicht im Rahmen dieses Verfahrens</h4>
+        </div>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; padding: 14px 18px 18px;">
+          <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #fdf0ef; border: 1px solid #efc4c0; color: #b3261e;"><i class="fas fa-times" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Politische Statements oder Parteiwerbung</span></li>
+          <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #fdf0ef; border: 1px solid #efc4c0; color: #b3261e;"><i class="fas fa-times" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Themen außerhalb des Planungsgebiets</span></li>
+          <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #fdf0ef; border: 1px solid #efc4c0; color: #b3261e;"><i class="fas fa-times" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Beleidigungen oder diskriminierende Aussagen</span></li>
+          <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #fdf0ef; border: 1px solid #efc4c0; color: #b3261e;"><i class="fas fa-times" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; color: #1b1f24; padding: 2px 0 0;">Werbung oder kommerzielle Interessen</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
 </div>

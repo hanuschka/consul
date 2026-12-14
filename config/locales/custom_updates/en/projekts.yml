@@ -155,10 +155,10 @@ en:
           native_label: Choose any color
           hex_label: Color as hex code
           apply: Apply
-          hex_error: "Please enter a color value such as #1a2e44."
+          hex_error: "Please enter a color value such as #1b1f24."
           colors:
             brand: Brand color
-            navy: Navy
+            ink: Charcoal
             blue: Blue
             teal: Teal
             green: Green

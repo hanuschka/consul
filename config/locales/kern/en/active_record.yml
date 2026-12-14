@@ -12,6 +12,17 @@ en:
               too_large: is too large (maximum %{max} MB allowed)
           choropleth_colors_count: The number of colors must be exactly one more than the number of breaks.
           choropleth_breaks_order: The breaks must be given in ascending order.
+        poll/question:
+          attributes:
+            matrix:
+              not_bundle: is only possible for question bundles.
+              no_rows: is only possible once the bundle has sub-questions and every sub-question has answers.
+              vote_types: is only possible when all sub-questions use "Single vote" or all use "Multiple votes".
+              max_votes: is only possible when all sub-questions have the same maximum number of votes.
+              answers: is only possible when all sub-questions have the same answers in the same order.
+              open_answers: is not possible while a sub-question has a free text answer.
+              answer_details: is not possible while answers have images, descriptions, documents or videos.
+              shuffled: is not possible while a sub-question shuffles its answers.
     models:
       projekt: Project
     attributes:
@@ -58,6 +69,7 @@ en:
         show_images: Show images on answer options
         randomize_answers: Randomize answer order
         answers_in_columns: Show answers in columns
+        matrix: Show as table
         randomize_position: Randomize question position
         contextualize_by_poll_question_id: Contextualization
       votation_type:

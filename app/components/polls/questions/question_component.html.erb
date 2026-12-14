@@ -31,24 +31,42 @@
       <%= render Polls::Questions::AnswersComponent.new(question) %>
     </div>
 
-    <% question.nested_questions.each do |nested_question| %>
-      <div class="poll-question--nested-question <%= nested_question.votation_type.rating_scale? ? "-rating-scale" : "" %>" data-answer-mandatory="<%= nested_question.answer_mandatory? ? 'true' : 'false' %>">
-        <div class="poll-question--nested-question-title" id="<%= dom_id(nested_question) %>_title">
-          <%= nested_question.title %>
-        </div>
+    <%# A matrix question (CON-3628) wraps its rows in one table: a head row with the
+        answers as columns, then one row per sub-question. On phones the rows stand one
+        below the other and poll_matrix.js lets them open one after the other. %>
+    <%= matrix_wrapper do %>
+      <% question.nested_questions.each do |nested_question| %>
+        <% nested_id = dom_id(nested_question) %>
+        <div class="poll-question--nested-question <%= nested_question.votation_type.rating_scale? ? "-rating-scale" : "" %><%= " dt-matrix--row" if matrix? %>" data-answer-mandatory="<%= nested_question.answer_mandatory? ? 'true' : 'false' %>">
+          <% if matrix? %>
+            <div class="dt-matrix--label">
+              <div class="poll-question--nested-question-title" id="<%= nested_id %>_title">
+                <%= nested_question.title %>
+              </div>
+              <span class="dt-matrix--chosen js-matrix-chosen" id="<%= nested_id %>_chosen"></span>
+              <button type="button" class="dt-matrix--toggle js-matrix-toggle" aria-expanded="true"
+                      aria-controls="<%= nested_id %>_answers" aria-labelledby="<%= nested_id %>_title"
+                      aria-describedby="<%= nested_id %>_chosen"></button>
+            </div>
+          <% else %>
+            <div class="poll-question--nested-question-title" id="<%= nested_id %>_title">
+              <%= nested_question.title %>
+            </div>
+          <% end %>
 
-        <% if nested_question.description.present? %>
-          <div class="poll-question--description">
-            <%= auto_link_already_sanitized_html wysiwyg(nested_question.description) %>
+          <% if nested_question.description.present? %>
+            <div class="poll-question--description">
+              <%= auto_link_already_sanitized_html wysiwyg(nested_question.description) %>
+            </div>
+          <% end %>
+
+          <%= hint_line(nested_question, state_for: "#{nested_id}_answers") %>
+
+          <div id="<%= nested_id %>_answers" role="group" aria-labelledby="<%= nested_id %>_title">
+            <%= render Polls::Questions::AnswersComponent.new(nested_question) %>
           </div>
-        <% end %>
-
-        <%= hint_line(nested_question, state_for: "#{dom_id(nested_question)}_answers") %>
-
-        <div id="<%= dom_id(nested_question) %>_answers" role="group" aria-labelledby="<%= dom_id(nested_question) %>_title">
-          <%= render Polls::Questions::AnswersComponent.new(nested_question) %>
         </div>
-      </div>
+      <% end %>
     <% end %>
   </div>
 </div>

@@ -214,6 +214,7 @@ class ProposalsController
   def show
     super
     @projekt = @proposal.projekt_phase&.projekt
+    auto_sign_in_guest_for(@proposal.projekt_phase)
 
     if @projekt.nil?
       redirect_to proposals_path

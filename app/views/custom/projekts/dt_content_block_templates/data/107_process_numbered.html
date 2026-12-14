@@ -1,58 +1,36 @@
-<!-- BlockID: E04 Ablauf nummeriert - Nummern links, kurze Erklärungen rechts, Ergebnisfläche und Button -->
+<!-- BlockID: E04 Ablauf nummeriert - große Nummernkacheln links, daneben die Ergebnisfläche in der Kundenfarbe mit Button -->
 <!-- Geeignet für: Weg vom Vorschlag zur Entscheidung, Erwartungen klären vor dem Aufruf zum Mitmachen, einfache Anleitungen -->
-<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten Schritt; Nummer und Texte danach anpassen. Schritte nach den Beteiligten benennen (wer macht was), Gremium und Prüfkriterien der Kommune eintragen; die dunkle Fläche am Ende sagt ehrlich, was mit den Ergebnissen passiert. -->
-<!-- Umbruch: Nummer sitzt in der Karte links neben dem Text, der Text bricht innerhalb der Karte um; der Button nimmt am Handy die volle Breite bis 18rem. Die dunkle Ergebnisfläche steht immer volle Breite unter den Schritten. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten Schritt; Nummer und Texte danach anpassen. Schritte nach den Beteiligten benennen (wer macht was), Gremium und Prüfkriterien der Kommune eintragen; die farbige Fläche sagt ehrlich, was mit den Ergebnissen passiert. -->
+<!-- Umbruch: auf breiten Bildschirmen Schritte links und Ergebnisfläche rechts, am Handy steht die Ergebnisfläche unter den Schritten; die Nummer bleibt links neben dem Text, der Button nimmt in der Fläche die volle Breite bis 18rem. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Schritttitel und Titel der Ergebnisfläche = Theme-H4, Einleitung, Nummer, Text und Button 1rem -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
-
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-route" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Vom Vorschlag zur Entscheidung</h3>
-  </div>
-
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">So geht es mit Ihrer Idee weiter, von der Einreichung bis zum Beschluss:</p>
-
-  <ol style="display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none;">
-
-    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-      <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">1</span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Sie reichen Ihre Idee ein</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Bis zum 30. November können Sie hier Vorschläge einreichen und die Ideen anderer lesen und kommentieren. Dafür brauchen Sie ein kostenloses Konto.</p>
-      </div>
-    </li>
-
-    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-      <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">2</span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Die Verwaltung prüft</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Das zuständige Fachamt prüft jeden Vorschlag: Ist er rechtlich zulässig, technisch machbar und im Rahmen des Budgets finanzierbar? Das Ergebnis steht bei jedem Vorschlag.</p>
-      </div>
-    </li>
-
-    <li style="display: flex; align-items: flex-start; gap: 14px; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px;">
-      <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Der Stadtrat entscheidet</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Die geprüften Vorschläge gehen mit einer Empfehlung der Verwaltung in den Stadtrat. Er beschließt im Frühjahr, welche Ideen umgesetzt werden.</p>
-      </div>
-    </li>
-
-  </ol>
-
-  <div style="display: flex; align-items: flex-start; gap: 14px; margin: 16px 0 0; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(135deg, oklch(from var(--brand-color, #1779ba) min(l, 0.34) min(c, 0.12) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.44) min(c, 0.15) h) 100%); color: #ffffff; border-radius: 10px; padding: 20px; padding: clamp(16px, 3vw, 24px);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.18); color: #ffffff;"><i class="fas fa-bullhorn" style="font-size: 18px;"></i></span>
-    <div style="flex: 1 1 auto; min-width: 0;">
-      <h4 style="color: #ffffff; margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Das passiert mit den Ergebnissen</h4>
-      <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Nicht jede Idee wird umsetzbar sein. Alle Vorschläge und die Prüfergebnisse werden aber auf dieser Seite veröffentlicht, und wir berichten hier, wann die beschlossenen Ideen umgesetzt werden.</p>
-    </div>
-  </div>
-
-  <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 0 0;">
-    <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700;">Idee einreichen</a></div>
-  </div>
-
-  </div>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+<div style="display: flex; align-items: center; gap: 16px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-route" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Vom Vorschlag zur Entscheidung</h3>
+</div>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px;">So geht es mit Ihrer Idee weiter, von der Einreichung bis zum Beschluss:</p>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px;">
+<ol style="flex: 2 1 20rem; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+<li style="margin: 0; display: flex; align-items: flex-start; gap: 16px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 16px;"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">1</span>
+<div style="flex: 1 1 auto; min-width: 0;"><h4 style="margin: 0 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Sie reichen Ihre Idee ein</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Bis zum 30. November können Sie hier Vorschläge einreichen und die Ideen anderer lesen und kommentieren. Dafür brauchen Sie ein kostenloses Konto.</p>
+</div>
+</li>
+<li style="margin: 0; display: flex; align-items: flex-start; gap: 16px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 16px;"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">2</span>
+<div style="flex: 1 1 auto; min-width: 0;"><h4 style="margin: 0 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Die Verwaltung prüft</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Das zuständige Fachamt prüft jeden Vorschlag: Ist er rechtlich zulässig, technisch machbar und im Rahmen des Budgets finanzierbar? Das Ergebnis steht bei jedem Vorschlag.</p>
+</div>
+</li>
+<li style="margin: 0; display: flex; align-items: flex-start; gap: 16px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 16px;"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span>
+<div style="flex: 1 1 auto; min-width: 0;"><h4 style="margin: 0 0 4px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Der Stadtrat entscheidet</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Die geprüften Vorschläge gehen mit einer Empfehlung der Verwaltung in den Stadtrat. Er beschließt im Frühjahr, welche Ideen umgesetzt werden.</p>
+</div>
+</li>
+</ol>
+<div style="flex: 1 1 16rem; min-width: 0; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 24px 20px; padding: clamp(20px, 3vw, 28px); display: flex; flex-direction: column; align-items: flex-start;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-bullhorn" style="font-size: 22px;"></i></span>
+<h4 style="margin: 16px 0 8px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Das passiert mit den Ergebnissen</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 22px;">Nicht jede Idee wird umsetzbar sein. Alle Vorschläge und die Prüfergebnisse werden aber auf dieser Seite veröffentlicht, und wir berichten hier, wann die beschlossenen Ideen umgesetzt werden.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: auto 0 0; width: 100%;"><div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; background: #ffffff; color: #1b1f24;">Idee einreichen <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+</div>
+</div>
+</div>
 </div>

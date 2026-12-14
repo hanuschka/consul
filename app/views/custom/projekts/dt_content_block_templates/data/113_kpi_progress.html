@@ -1,61 +1,25 @@
-<!-- BlockID: E10 Kennzahlen mit Fortschrittsbalken - Prozentwerte je Zeile mit Balken -->
+<!-- BlockID: E10 Kennzahlen mit Fortschrittsbalken - Karten mit Symbolkachel, Prozentwert als Kennzahl und Balken in der Kundenfarbe -->
 <!-- Geeignet für: Fortschrittsanzeige, Zielerreichung, Projektmetriken -->
-<!-- Editor: jede Zeile ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Zeile. Im einfachen Bearbeitungsmodus liegt auf jedem Balken ein Schieberegler; er ändert Balkenbreite und Prozentmarke gemeinsam, eine getippte Prozentzahl verschiebt den Balken. Die Farbtaste unter dem Balken färbt Balken und Prozentmarke. -->
-<!-- Umbruch: Balken nutzen immer die volle Breite; lange Bezeichnungen brechen um, der Prozentwert bleibt rechts. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Blocktitel = Theme-H3, Einleitung, Bezeichnungen und Prozentwerte = 1rem -->
+<!-- Editor: jede Karte ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte. Im einfachen Bearbeitungsmodus liegt auf jedem Balken ein Schieberegler; er ändert Balkenbreite und Prozentwert gemeinsam, ein getippter Prozentwert verschiebt den Balken. Die Farbtaste unter dem Balken färbt den Balken. Icon über die Klasse fa-… tauschen (fontawesome.com, Version 5), nur im Code-Modus. -->
+<!-- Umbruch: am Handy eine Karte pro Zeile, ab mittlerer Breite zwei nebeneinander; Balken nutzen immer die volle Kartenbreite, lange Bezeichnungen brechen um, der Prozentwert bleibt rechts. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Blocktitel = Theme-H3, Prozentwert = Zahl-Ausnahme in der Kundenfarbe, Einleitung und Bezeichnungen = 1rem -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
-
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-tasks" aria-hidden="true" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Aktueller Projektfortschritt</h3>
-  </div>
-
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">Stand der Bürgerbeteiligung im Überblick.</p>
-
-  <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
-
-    <li style="margin: 0; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px; padding: 14px 16px;">
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 10px;">
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700;">Beiträge gesammelt</span>
-        <span style="flex: 0 0 auto; display: inline-block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); border-radius: 999px; padding: 0 12px;">78 %</span>
-      </div>
-      <div aria-hidden="true" class="js-content-block-element-not-editable" style="background: #e3e6ea; border-radius: 999px; height: 12px; overflow: hidden;">
-        <div aria-hidden="true" class="js-content-block-element-not-editable" style="width: 78%; height: 100%; border-radius: 999px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h);"></div>
-      </div>
-    </li>
-
-    <li style="margin: 0; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px; padding: 14px 16px;">
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 10px;">
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700;">Online-Beteiligung</span>
-        <span style="flex: 0 0 auto; display: inline-block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); border-radius: 999px; padding: 0 12px;">92 %</span>
-      </div>
-      <div aria-hidden="true" class="js-content-block-element-not-editable" style="background: #e3e6ea; border-radius: 999px; height: 12px; overflow: hidden;">
-        <div aria-hidden="true" class="js-content-block-element-not-editable" style="width: 92%; height: 100%; border-radius: 999px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h);"></div>
-      </div>
-    </li>
-
-    <li style="margin: 0; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px; padding: 14px 16px;">
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 10px;">
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700;">Auswertung</span>
-        <span style="flex: 0 0 auto; display: inline-block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); border-radius: 999px; padding: 0 12px;">45 %</span>
-      </div>
-      <div aria-hidden="true" class="js-content-block-element-not-editable" style="background: #e3e6ea; border-radius: 999px; height: 12px; overflow: hidden;">
-        <div aria-hidden="true" class="js-content-block-element-not-editable" style="width: 45%; height: 100%; border-radius: 999px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h);"></div>
-      </div>
-    </li>
-
-    <li style="margin: 0; background: #f5f6f8; border: 1px solid #dde1e6; border-radius: 10px; padding: 14px 16px;">
-      <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 10px;">
-        <span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700;">Umsetzung</span>
-        <span style="flex: 0 0 auto; display: inline-block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); border-radius: 999px; padding: 0 12px;">15 %</span>
-      </div>
-      <div aria-hidden="true" class="js-content-block-element-not-editable" style="background: #e3e6ea; border-radius: 999px; height: 12px; overflow: hidden;">
-        <div aria-hidden="true" class="js-content-block-element-not-editable" style="width: 15%; height: 100%; border-radius: 999px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h);"></div>
-      </div>
-    </li>
-
-  </ul>
-  </div>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+<div style="display: flex; align-items: center; gap: 16px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-tasks" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Aktueller Projektfortschritt</h3>
+</div>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px;">Stand der Bürgerbeteiligung im Überblick.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 12px;">
+<li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px;"><div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-comment-dots" style="font-size: 18px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Beiträge gesammelt</span><span style="flex: 0 0 auto; font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">78 %</span></div>
+<div aria-hidden="true" class="js-content-block-element-not-editable" style="height: 12px; border-radius: 999px; overflow: hidden; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff);"><div aria-hidden="true" class="js-content-block-element-not-editable" style="width: 78%; height: 100%; border-radius: 999px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"></div></div>
+</li>
+<li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px;"><div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-laptop" style="font-size: 18px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Online-Beteiligung</span><span style="flex: 0 0 auto; font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">92 %</span></div>
+<div aria-hidden="true" class="js-content-block-element-not-editable" style="height: 12px; border-radius: 999px; overflow: hidden; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff);"><div aria-hidden="true" class="js-content-block-element-not-editable" style="width: 92%; height: 100%; border-radius: 999px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"></div></div>
+</li>
+<li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px;"><div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-chart-pie" style="font-size: 18px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Auswertung</span><span style="flex: 0 0 auto; font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">45 %</span></div>
+<div aria-hidden="true" class="js-content-block-element-not-editable" style="height: 12px; border-radius: 999px; overflow: hidden; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff);"><div aria-hidden="true" class="js-content-block-element-not-editable" style="width: 45%; height: 100%; border-radius: 999px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"></div></div>
+</li>
+<li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 18px;"><div style="display: flex; align-items: center; gap: 14px; margin: 0 0 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-hard-hat" style="font-size: 18px;"></i></span><span style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Umsetzung</span><span style="flex: 0 0 auto; font-size: 2rem; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);">15 %</span></div>
+<div aria-hidden="true" class="js-content-block-element-not-editable" style="height: 12px; border-radius: 999px; overflow: hidden; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff);"><div aria-hidden="true" class="js-content-block-element-not-editable" style="width: 15%; height: 100%; border-radius: 999px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"></div></div>
+</li>
+</ul>
 </div>

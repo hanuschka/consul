@@ -1,50 +1,34 @@
 <!-- Block 4/5: Autofreie Altstadt - der Weg zur Entscheidung als senkrechter Zeitstrahl -->
-<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten (offenen) Schritt. Status über Kreis und Etikett: aktiv Markenfarbe, offen gestrichelt. -->
-<!-- Umbruch: eine Spalte, Kreis links, Text daneben; am Handy bricht der Text neben dem Kreis um. Weiße Karte mit Kopfband. -->
+<!-- Editor: jeder Schritt ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert den letzten (offenen) Schritt; Nummer im Kreis danach anpassen. Status über Kreis, Karte und Etikett: der laufende Schritt steht in der farbigen Karte und ist nie der letzte, offene Schritte in weißen Karten mit Nummer. -->
+<!-- Umbruch: eine Spalte, Kreis und Linie links, Karte daneben; am Handy bricht das Etikett unter den Titel. Getönte Fläche mit angehobenen Karten. -->
 
-<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 0; overflow: hidden;">
-
-  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; padding: 14px clamp(16px, 4vw, 32px); background: #f3f6f9; background: linear-gradient(to right, color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff), color-mix(in srgb, var(--brand-color, #1779ba) 3%, #ffffff)); border-bottom: 1px solid #dde1e6; border-bottom: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff);">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-gavel" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">So fällt die Entscheidung</h3>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+  <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 22px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-gavel" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">So fällt die Entscheidung</h3>
   </div>
-
-  <div style="padding: 20px 16px; padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 32px);">
-    <ol style="list-style: none; margin: 0; padding: 0;">
-
-      <li style="margin: 0; display: flex; gap: 16px; padding: 0 0 20px;">
-        <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; font-size: 1rem; line-height: 1.6; font-weight: 700;">1</span>
-        <div style="flex: 1 1 auto; min-width: 0; padding: 8px 0 0;">
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Positionen sammeln</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 8px;">Verbände, Beiräte und Initiativen legen ihre Sicht dar. Sie finden alle Stellungnahmen im Reiter „Pro und Contra“.</p>
-          <span style="display: inline-block; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Läuft gerade</span>
-        </div>
-      </li>
-
-      <li style="margin: 0; display: flex; gap: 16px; padding: 0 0 20px;">
-        <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #ffffff; border: 2px dashed #8a94a0; font-size: 1rem; line-height: 1.6; font-weight: 700;">2</span>
-        <div style="flex: 1 1 auto; min-width: 0; padding: 8px 0 0;">
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Bürgerforum im Rathaus</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Ein offener Abend für alle, die mitreden wollen. Die Ergebnisse veröffentlichen wir hier.</p>
-        </div>
-      </li>
-
-      <li style="margin: 0; display: flex; gap: 16px; padding: 0 0 20px;">
-        <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #ffffff; border: 2px dashed #8a94a0; font-size: 1rem; line-height: 1.6; font-weight: 700;">3</span>
-        <div style="flex: 1 1 auto; min-width: 0; padding: 8px 0 0;">
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Verkehrsgutachten</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Ein Fachbüro prüft, wie sich der Verkehr auf den Ring verlagert und ob die Parkhäuser reichen.</p>
-        </div>
-      </li>
-
-      <li style="margin: 0; display: flex; gap: 16px; padding: 0 0 20px;">
-        <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #ffffff; border: 2px dashed #8a94a0; font-size: 1rem; line-height: 1.6; font-weight: 700;">4</span>
-        <div style="flex: 1 1 auto; min-width: 0; padding: 8px 0 0;">
-          <h4 style="margin: 0 0 4px; hyphens: auto; overflow-wrap: break-word;">Beschluss im Stadtrat</h4>
-          <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Der Stadtrat entscheidet auf Grundlage der Positionen, des Bürgerforums und des Gutachtens.</p>
-        </div>
-      </li>
-
-    </ol>
-  </div>
+  <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;">
+    <li style="display: flex; align-items: stretch; gap: 14px; margin: 0;"><div aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; padding: 12px 0 0;"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff; box-shadow: 0 0 0 4px #dfe7ee; box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff); font-size: 1rem; line-height: 1.6;">1</span><span style="flex: 1 1 auto; width: 2px; margin: 6px 0 -6px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span></div>
+<div style="flex: 1 1 auto; min-width: 0; margin: 0 0 12px; border-radius: 12px; padding: 16px 18px; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); border: 1px solid transparent; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); color: #ffffff;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 6px;"><h4 style="margin: 0; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Positionen sammeln</h4>
+<span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 12px;"></i> Läuft gerade</span></div>
+<p style="font-size: 1rem; line-height: 1.6; margin: 0; color: #ffffff;">Verbände, Beiräte und Initiativen legen ihre Sicht dar. Sie finden alle Stellungnahmen im Reiter „Pro und Contra“.</p>
+</div>
+</li>
+    <li style="display: flex; align-items: stretch; gap: 14px; margin: 0;"><div aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; padding: 12px 0 0;"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 700; background: #ffffff; border: 2px solid #8a94a0; border: 2px solid color-mix(in srgb, var(--brand-color, #1779ba) 45%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); font-size: 1rem; line-height: 1.6;">2</span><span style="flex: 1 1 auto; width: 2px; margin: 6px 0 -6px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span></div>
+<div style="flex: 1 1 auto; min-width: 0; margin: 0 0 12px; border-radius: 12px; padding: 16px 18px; background: #ffffff; border: 1px solid #dde1e6; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); color: #1b1f24;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 6px;"><h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Bürgerforum im Rathaus</h4>
+<span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;">Geplant</span></div>
+<p style="font-size: 1rem; line-height: 1.6; margin: 0; color: #1b1f24;">Ein offener Abend für alle, die mitreden wollen. Die Ergebnisse veröffentlichen wir hier.</p>
+</div>
+</li>
+    <li style="display: flex; align-items: stretch; gap: 14px; margin: 0;"><div aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; padding: 12px 0 0;"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 700; background: #ffffff; border: 2px solid #8a94a0; border: 2px solid color-mix(in srgb, var(--brand-color, #1779ba) 45%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); font-size: 1rem; line-height: 1.6;">3</span><span style="flex: 1 1 auto; width: 2px; margin: 6px 0 -6px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span></div>
+<div style="flex: 1 1 auto; min-width: 0; margin: 0 0 12px; border-radius: 12px; padding: 16px 18px; background: #ffffff; border: 1px solid #dde1e6; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); color: #1b1f24;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 6px;"><h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Verkehrsgutachten</h4>
+<span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;">Geplant</span></div>
+<p style="font-size: 1rem; line-height: 1.6; margin: 0; color: #1b1f24;">Ein Fachbüro prüft, wie sich der Verkehr auf den Ring verlagert und ob die Parkhäuser reichen.</p>
+</div>
+</li>
+    <li style="display: flex; align-items: stretch; gap: 14px; margin: 0;"><div aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; padding: 12px 0 0;"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 700; background: #ffffff; border: 2px solid #8a94a0; border: 2px solid color-mix(in srgb, var(--brand-color, #1779ba) 45%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); font-size: 1rem; line-height: 1.6;">4</span><span style="flex: 1 1 auto; width: 2px; margin: 6px 0 -6px; background: #dde1e6; background: color-mix(in srgb, var(--brand-color, #1779ba) 28%, #ffffff);"></span></div>
+<div style="flex: 1 1 auto; min-width: 0; margin: 0 0 12px; border-radius: 12px; padding: 16px 18px; background: #ffffff; border: 1px solid #dde1e6; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); color: #1b1f24;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 6px;"><h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Beschluss im Stadtrat</h4>
+<span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); color: #1b1f24;">Geplant</span></div>
+<p style="font-size: 1rem; line-height: 1.6; margin: 0; color: #1b1f24;">Der Stadtrat entscheidet auf Grundlage der Positionen, des Bürgerforums und des Gutachtens.</p>
+</div>
+</li>
+  </ol>
 </div>

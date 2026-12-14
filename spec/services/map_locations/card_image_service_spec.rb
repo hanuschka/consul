@@ -197,10 +197,75 @@ describe MapLocations::CardImageService, :map_card_image do
     expect(requested).to be_empty
   end
 
-  it "builds no image for maps that are not drawn with tiles of a Leaflet layer" do
-    map_location.update!(rendering_library: :mapbox)
+  it "builds no image for a map in three dimensions" do
+    map_location.update!(rendering_library: :virtualcity)
 
     expect(MapLocations::CardImageService.call(map_location: map_location)).to be false
     expect(requested).to be_empty
+  end
+
+  context "when the place lies on a Mapbox map" do
+    let(:style) { "mapbox://styles/townhall/streets123" }
+    let(:mapbox_credit) { "© Mapbox © OpenStreetMap" }
+
+    before do
+      map_location.update!(rendering_library: :mapbox)
+      allow(ExternalApiKey).to receive(:mapbox_public_token).and_return("pk.public")
+      allow(Rails.application.secrets).to receive(:dig).and_call_original
+      allow(Rails.application.secrets).to receive(:dig).with(:mapbox, :style_id).and_return(style)
+    end
+
+    # Regression: a card with a place and no photo showed only its pattern on an
+    # instance with Mapbox maps, the crop was built for Leaflet maps alone.
+    it "asks Mapbox for one picture of the whole crop in the style of the instance" do
+      expect(MapLocations::CardImageService.call(map_location: map_location)).to be true
+
+      expect(requested).to eq [
+        "https://api.mapbox.com/styles/v1/townhall/streets123/static/11.5755,48.1372,15,0,0/590x355" \
+        "?access_token=pk.public&attribution=false"
+      ]
+      expect(map_location.reload.card_image).to be_attached
+      expect(image_size).to eq [590, 355]
+      expect(map_location.card_image.metadata["attribution"]).to eq mapbox_credit
+      expect(map_location.card_image.metadata["attribution_html"])
+        .to include '<a href="https://www.mapbox.com/about/maps/"'
+    end
+
+    it "takes the style the map of the phase is set to" do
+      create(:map_location, mappable: proposal.projekt_phase, rendering_library: :mapbox,
+                            mapbox_style_id: "mapbox://styles/townhall/phase456")
+
+      MapLocations::CardImageService.call(map_location: map_location)
+
+      expect(requested.first).to include "/styles/v1/townhall/phase456/static/"
+    end
+
+    context "when Mapbox does not deliver" do
+      let(:down) { ["api.mapbox.com"] }
+
+      it "draws the crop from the standard map picture" do
+        expect(MapLocations::CardImageService.call(map_location: map_location)).to be true
+
+        expect(requested.count { |url| url.include?("api.mapbox.com") }).to eq 1
+        expect(requested).to include("https://a.tile.openstreetmap.fr/hot/16/34875/22743.png")
+        expect(map_location.reload.card_image.metadata["attribution"]).to eq standard_credit
+      end
+    end
+
+    it "draws the crop from the standard map picture where no style is set" do
+      allow(Rails.application.secrets).to receive(:dig).with(:mapbox, :style_id).and_return(nil)
+
+      expect(MapLocations::CardImageService.call(map_location: map_location)).to be true
+
+      expect(requested).to all(include("tile.openstreetmap.fr"))
+    end
+
+    it "does the same where the instance has no key for Mapbox" do
+      allow(ExternalApiKey).to receive(:mapbox_public_token).and_return(nil)
+
+      expect(MapLocations::CardImageService.call(map_location: map_location)).to be true
+
+      expect(requested).to all(include("tile.openstreetmap.fr"))
+    end
   end
 end

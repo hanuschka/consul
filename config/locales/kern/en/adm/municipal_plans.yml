@@ -173,6 +173,11 @@ en:
             contact: "Contact & responsibility"
           errors_title: The plan could not be saved
           add_link: Add link
+          link_actions: Move or remove link
+          move_link_up: Move link up
+          move_link_down: Move link down
+          remove_link: Remove link
+          link_moved: "Link moved to position %{position} of %{total}"
           officer_groups: Officer groups
           officers: Officers
           no_responsible: "-- No responsible officer --"
@@ -225,7 +230,7 @@ en:
             formal_participation_reason: Briefly explain which formal participation is planned — or why none takes place.
             informal_participation: Informal citizen participation is voluntary, for example workshops, surveys or participation processes on this platform.
             informal_participation_reason: Briefly explain which informal participation is planned — or why none takes place.
-            links: Link to further pages and documents, for example resolutions, plans or the council information system. Each entry needs a label and a full address.
+            links: Link to further pages and documents, for example resolutions, plans or the council information system. Each entry needs a label and a full address. New entries appear at the top, the arrows set the order on the public page.
             contact_name: Name of the contact person citizens can reach with questions about this plan.
             contact_role: Role or job title of the contact person, for example "Project lead urban development".
             contact_phone: Phone number of the contact person. Prefer a direct line that is reachable during absences.

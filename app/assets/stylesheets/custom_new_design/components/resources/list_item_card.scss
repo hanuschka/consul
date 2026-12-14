@@ -161,6 +161,15 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill i 
   color: var(--dt-pill-symbol, var(--dt-muted, #5b6470));
 }
 
+// The words of a pill in their own box: a bare text in a flex row is cut without "...".
+// The whole text stays in the page, so a screen reader reads all of it.
+body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 // A holder a module leaves empty in its header takes no room.
 body.custom-new-design li.resource-item > .resource-item--header > div:empty {
   display: none;

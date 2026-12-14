@@ -154,19 +154,18 @@ describe Projekts::ListItemComponent, type: :component do
     end
   end
 
-  it "tells a row how long the project runs, a past end as a short date" do
+  it "tells a row and a tile how long the project runs, a past end as a short date" do
     day = 3.days.ago.to_date
     projekt.update_columns(total_duration_start: 20.days.ago.to_date, total_duration_end: day)
+    ends_on = I18n.t("custom.shared.dates.ends_on", date: I18n.l(day, format: :date_only))
 
     render_card
 
     expect(page).to have_css("li.resource-item.-no-row-header .resource-item--footer > " \
                              ".resource-item--row-status:first-child p.dt-row-status span",
-                             exact_text: I18n.t("custom.shared.dates.ends_on",
-                                                date: I18n.l(day, format: :date_only)))
-    expect(page).to have_css(".resource-item--header .resource-item--pill", text: I18n.t(
-      "custom.shared.dates.ends_on", date: I18n.l(day, format: :long)
-    ))
+                             exact_text: ends_on)
+    expect(page).to have_css(".resource-item--header .resource-item--pill .resource-item--pill-text",
+                             exact_text: ends_on)
   end
 
   it "names no phases and opens a new tab where the project takes part elsewhere" do

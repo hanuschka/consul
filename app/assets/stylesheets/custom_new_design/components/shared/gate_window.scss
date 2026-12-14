@@ -109,9 +109,21 @@ body.custom-new-design {
     gap: 10px;
     margin-top: 18px;
 
+    // A link and a button side by side: the text sits in the middle of both. A link put
+    // it at the top of its padding, a button in the middle, 3.5 px apart.
     .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       min-height: 44px;
       margin: 0;
+    }
+
+    // Two steps share the row in equal parts; a single one keeps its own width.
+    @media (min-width: 640px) {
+      .button:not(:only-child) {
+        flex: 1 1 0;
+      }
     }
 
     @media (max-width: 639px) {

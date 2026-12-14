@@ -190,13 +190,14 @@ describe "Signing in inside the window on the same page", type: :system do
       voting_phase.projekt.update!(activated: true)
     end
 
-    it "opens from a poll" do
+    it "opens straight from the line of a poll" do
       visit poll_path(poll.id)
-      find(".dt-poll-gate-line .js-poll-gate-open").click
-      within("dialog.js-poll-gate[open]") { click_link I18n.t("custom.polls.detail.access.sign_in") }
+
+      expect(page).to have_no_css("dialog.js-poll-gate", visible: :all)
+
+      within(".dt-poll-gate-line") { click_link I18n.t("custom.polls.detail.access.sign_in") }
 
       expect(page).to have_css("dialog#auth-window[open]")
-      expect(page).to have_no_css("dialog.js-poll-gate[open]")
       expect(page).to have_current_path(poll_path(poll.id))
 
       fill_in_sign_in(password)
@@ -207,6 +208,15 @@ describe "Signing in inside the window on the same page", type: :system do
       within("#poll_question_#{question.id}") { click_button "Yes" }
 
       expect(page).to have_css("#poll_question_#{question.id}_answers .js-question-answered")
+    end
+
+    it "opens straight when a visitor taps an answer" do
+      visit poll_path(poll.id)
+      find("#poll_question_#{question.id} .poll-question-list").click
+
+      expect(page).to have_css("dialog#auth-window[open]")
+      expect(page).to have_current_path(poll_path(poll.id))
+      expect(page).to have_no_css("#poll_question_#{question.id}_answers .js-question-answered")
     end
   end
 

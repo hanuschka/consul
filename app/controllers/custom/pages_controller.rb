@@ -10,6 +10,7 @@ class PagesController < ApplicationController
   include HasEmbeddableShortcodes
   include GuestUsers
   include LandingPageResolvable
+  include ProjektPreviewable
 
   helper DeficiencyReportsHelper
 
@@ -41,8 +42,10 @@ class PagesController < ApplicationController
     set_resource_instance
     custom_page_name = Setting.new_design_enabled? ? :custom_page_new : :custom_page
 
+    remember_projekt_preview(@custom_page&.projekt)
+
     @custom_page_page_visible =
-      @custom_page&.projekt&.preview_code_valid?(params[:preview_code]) ||
+      projekt_previewable?(@custom_page&.projekt) ||
       @custom_page&.projekt&.visible_for?(current_user)
 
     if @custom_page&.landing?
@@ -594,7 +597,7 @@ class PagesController < ApplicationController
     def footer_tab_visible?
       return true if helpers.show_admin_controls_for_projekt?(@projekt)
 
-      @projekt.visible_for?(current_user) &&
+      (@projekt.visible_for?(current_user) || projekt_previewable?(@projekt)) &&
         @projekt.projekt_phases.active.frontend_visible.exists?(@projekt_phase.id)
     end
 

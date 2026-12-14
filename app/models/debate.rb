@@ -8,7 +8,6 @@ class Debate < ApplicationRecord
   include Conflictable
   include Measurable
   include Sanitizable
-  include Searchable
   include Filterable
   include HasPublicAuthor
   include Graphqlable
@@ -54,23 +53,6 @@ class Debate < ApplicationRecord
 
   def self.recommendations(user)
     tagged_with(user.interests, any: true).where.not(author_id: user.id)
-  end
-
-  def searchable_translations_definitions
-    { title       => "A",
-      description => "D" }
-  end
-
-  def searchable_values
-    {
-      author.username    => "B",
-      tag_list.join(" ") => "B",
-      geozone&.name      => "B"
-    }.merge!(searchable_globalized_values)
-  end
-
-  def self.search(terms)
-    pg_search(terms)
   end
 
   def to_param

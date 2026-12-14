@@ -1,0 +1,12 @@
+<%# Group "Meine Beiträge" of Sidebar::FilterBoxComponent: always the last group of the
+    box and closed until it is in use (trailing). Local: box. %>
+<% only_mine = params[:my_posts_filter] == "true" %>
+<% box.with_group(
+     title: t("custom.sidebar_filter.my_posts.title"),
+     summary: t("custom.sidebar_filter.my_posts.#{only_mine ? "only_mine" : "all"}"),
+     selected_count: only_mine ? 1 : 0,
+     param_keys: %w[my_posts_filter],
+     trailing: true
+   ) do %>
+  <%= render "shared/sidebar_filter/my_posts_toggle" %>
+<% end %>

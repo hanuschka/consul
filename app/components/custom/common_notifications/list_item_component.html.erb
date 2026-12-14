@@ -14,15 +14,19 @@
   </div>
 
   <% if @show_admin_actions %>
+    <%# What the author may do with it: the sign and the word, for a screen reader also which one. %>
     <div class="common-notification-actions">
-      <%= link_to edit_path do %>
-        <i class="fa fa-edit edit-icon-button">
-        </i>
+      <%= link_to edit_path, class: "common-notification-action" do %>
+        <i class="fa fa-edit edit-icon-button" aria-hidden="true"></i>
+        <span><%= t("custom.shared.detail.edit") %></span>
+        <span class="show-for-sr">: <%= @notification.title %></span>
       <% end %>
 
-      <%= button_to delete_path, method: :delete, data: { confirm: t("components.common_notifications.list_item_component.destroy_confirmation") } do %>
-        <i class="fa fa-trash delete-icon-button">
-        </i>
+      <%= button_to delete_path, method: :delete, class: "common-notification-action -danger",
+            data: { confirm: t("components.common_notifications.list_item_component.destroy_confirmation") } do %>
+        <i class="fa fa-trash delete-icon-button" aria-hidden="true"></i>
+        <span><%= t("custom.proposals.dashboard.notifications.delete") %></span>
+        <span class="show-for-sr">: <%= @notification.title %></span>
       <% end %>
     </div>
   <% end %>

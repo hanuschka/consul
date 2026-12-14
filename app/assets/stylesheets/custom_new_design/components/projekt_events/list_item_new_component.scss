@@ -1,69 +1,5 @@
-.projekt-event-item-new {
-  display: flex;
-
-  @media(max-width: $mobile-viewport-start) {
-    flex-direction: column;
-  }
-}
-
-.projekt-event-item-new--inner {
-  display: flex;
-  flex-wrap: wrap;
-  // padding-top: 25px !important;
-  padding-top: 5px !important;
-  // border-bottom: 1px solid #dcdcdc;
-  // padding-bottom: 25px !important;
-  font-size: 16px;
-  flex-wrap: nowrap;
-  flex-direction: column;
-  align-items: flex-start;
-  flex-direction: row;
-
-  @media(max-width: $big-tablet-viewport-start) {
-    flex-direction: column;
-  }
-}
-
-.projekt-event-item-new--column {
-  width: 100%;
-
-  @media(max-width: $small-tablet-viewport-start) {
-    flex-direction: column;
-  }
-}
-
-.projekt-event-item-new-body {
-  flex-grow: 1;
-}
-
-.projekt-event-item-new-image {
-  min-width: 300px;
-  max-width: 300px;
-  // margin-top: 20px;
-  border-radius: 7px;
-  overflow: hidden;
-}
-
-h2.projekt-event-item-new-body--title {
-  font-size: 20px;
-  padding-bottom: 0;
-  font-weight: 500;
-  margin-top: 0;
-  margin-bottom: 0.5rem;
-
-  a {
-    color: inherit;
-    text-decoration: underline;
-
-    &:hover {
-      // text-decoration: underline;
-    }
-  }
-}
-
-.projekt-event-item-new-titles {
-  padding-right: 58px;
-}
+// The calendar sheet of the tile of an event (Projekts::ProjektEvents::ListItemComponent).
+// The card of the lists (ListItemNewComponent) is in event.scss.
 
 .projekt-event-item-new-calendar {
   color: black;
@@ -85,14 +21,6 @@ h2.projekt-event-item-new-body--title {
   }
 }
 
-.projekt-event-item-new-calendar-column {
-  margin-bottom: 20px;
-
-  @media(max-width: $mobile-viewport-start) {
-    display: flex;
-  }
-}
-
 .projekt-event-item-new-calendar--separator {
   line-height: 0.5;
 
@@ -109,35 +37,6 @@ h2.projekt-event-item-new-body--title {
     display: flex;
     width: auto;
     align-items: center;
-  }
-}
-
-.projekt-event-item-new--description-text-wrapper {
-  margin-bottom: 10px;
-}
-
-.projekt-event-item-new-body--details {
-
-  @media screen and (max-width: 750px) {
-    flex-direction: column;
-  }
-}
-
-.projekt-event-item-new-body--details-row {
-  padding-right: 12px;
-  margin-bottom: 5px;
-  // font-size: 14px;
-
-  a {
-    color: inherit;
-    word-break: break-all;
-    text-decoration: underline;
-  }
-
-  i {
-    width: 30px;
-    // padding-right: 12px;
-    font-size: 16px;
   }
 }
 

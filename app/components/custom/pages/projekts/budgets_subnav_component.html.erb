@@ -1,5 +1,5 @@
 <custom-tabs
-  class="projekt-phase-subnav js-projekt-footer-tabs"
+  class="projekt-phase-subnav js-projekt-footer-tabs <%= "js-studio-hide-on-preview" if hide_on_preview? %>"
   default="<%= params[:section].presence || "overview" %>"
 >
   <div class="projekt-phase-subnav--items">

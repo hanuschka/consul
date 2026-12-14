@@ -4,8 +4,8 @@
   <td class="kern-table__cell" data-field="author"><%= budget_investment.author&.username %></td>
   <td class="kern-table__cell" data-field="flags_count"><%= budget_investment.flags_count %></td>
   <td class="kern-table__cell" data-field="status">
-    <% status_key, badge_variant = moderation_status_badge(budget_investment) %>
-    <span class="kern-badge <%= badge_variant %> kern-badge--small"><%= t("adm.moderation.budget_investments.index.statuses.#{status_key}") %></span>
+    <% status_key, badge_style = moderation_status_badge(budget_investment) %>
+    <%= kern_badge(t("adm.moderation.budget_investments.index.statuses.#{status_key}"), style: badge_style, size: :small) %>
   </td>
   <td class="kern-table__cell" data-field="actions">
     <% if budget_investment.hidden? %>

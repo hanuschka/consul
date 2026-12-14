@@ -5,6 +5,14 @@
   font-size: 0.875rem;
   line-height: 1;
   cursor: help;
+  position: relative;
+
+  // The sign stays 14 px, the area that reacts to pointer and finger is 24 px.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
 
   &:focus-visible {
     outline: $outline-focus;

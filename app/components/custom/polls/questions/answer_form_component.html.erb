@@ -7,14 +7,10 @@
                     answer_id: question_answer.id
                   } do |f| %>
       <% if should_show_answer_weight? %>
-        <%= select_tag dom_id(user_answer, :answer_weight),
-                       options_for_select((0..available_vote_weight).to_a,
-                                          selected: user_answer.answer_weight),
-                       { label: false,
-                         onchange: "$(this).closest('form').submit()",
-                         class: "answer-weight-selector answer-weight-selector--voted"
-                       } %>
-        <span class="answer-weight-text answer-weight-text--voted"><%= question_answer.title %></span>
+        <%# A weight is changed through the same request that takes it away: the
+            controller reads this field and removes the answer at 0. %>
+        <%= render_points(field: dom_id(user_answer, :answer_weight), current: user_answer.answer_weight.to_i,
+                          allowed: available_vote_weight) %>
       <% else %>
         <%= f.button question_answer.title,
                      title: t("poll_questions.show.voted", answer: question_answer.title),
@@ -32,9 +28,7 @@
                   } do |f| %>
 
       <% if should_show_answer_weight? %>
-        <%= f.select :answer_weight, (0..available_vote_weight).to_a, { selected: 0, label: false }, { onchange: "$(this).closest('form').submit()", class: "answer-weight-selector" } %>
-        <span class="answer-weight-text"><%= question_answer.title %></span>
-
+        <%= render_points(field: "answer_weight", current: 0, allowed: available_vote_weight) %>
       <% else %>
         <%= f.button question_answer.title,
                      title: t("poll_questions.show.vote_answer", answer: question_answer.title),
@@ -43,6 +37,26 @@
                      "aria-pressed": false %>
       <% end %>
     <% end %>
+  <% end %>
+
+<% elsif question.poll.expired? %>
+  <%# After the end (round 13, 3A): readable, nothing to press, the citizen's own answer
+      marked and named. %>
+  <% if question&.votation_type&.vote_type == "rating_scale" %>
+    <span class="rating-scale-button -readonly <%= "rating-scale-button--answered" if already_answered? %>"><%= question_answer.title %><% if already_answered? %><span class="show-for-sr"> (<%= t("custom.polls.questions.yours") %>)</span><% end %></span>
+  <% else %>
+    <span class="button expanded -readonly <%= already_answered? ? "answered" : "secondary hollow" %>">
+      <span class="dt-answer-label"><%= question_answer.title %></span>
+      <% if already_answered? %>
+        <span class="dt-answer-yours">
+          <% if should_show_answer_weight? %>
+            <%= t("custom.polls.questions.yours_points", count: user_answer.answer_weight.to_i) %>
+          <% else %>
+            <%= t("custom.polls.questions.yours") %>
+          <% end %>
+        </span>
+      <% end %>
+    </span>
   <% end %>
 
 <% elsif current_user.nil? %>

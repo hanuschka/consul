@@ -3,6 +3,8 @@ en:
     attribute_editor:
       default_description: No description
       projekt_phase:
+        scene_backdrop_image_label: Your own photo for the backdrop
+        scene_backdrop_image_description: "A photo of the location, at least 800 pixels wide. Before the upload it is scaled down and blurred heavily in your browser; the sharp original never leaves your computer, and faces and number plates can no longer be recognised. Without a photo of your own the picture chosen above is used."
         lock_on_label: Lock date
         lock_on_description: "From this date, no more offline votes can be recorded via voting helpers. Votes already submitted are preserved. The lock date limits offline voting in time, e.g. after an event or at the end of a participation phase. Leave the field empty if no time limit is desired."
         phase_tab_name_label: Tab label
@@ -54,8 +56,14 @@ en:
         show_in_sidebar_filter_label: Project in the sidebar filter
         show_in_sidebar_filter_description: Includes the project in the sidebar's project filter, which users use to narrow proposals, debates and polls by project. Disable it if the project should not appear in those filter lists.
       image:
-        attachment_label: Image
-        attachment_description: "The image is shown at the top of the newsletter as a visual lead, directly below the logo and above the title. Use a landscape image with a clear subject that fits thematically with the newsletter content. Recommended format: at least 600 pixels wide, JPG or PNG. The image is required and must be uploaded before sending."
+        newsletter:
+          attachment_label: Image
+          attachment_description: "The image is shown at the top of the newsletter as a visual lead, directly below the logo and above the title. Use a landscape image with a clear subject that fits thematically with the newsletter content. Recommended format: at least 600 pixels wide, JPG or PNG. The image is required and must be uploaded before sending."
+        poll:
+          attachment_label: Poll image
+          attachment_description: "Shown as a thumbnail next to the title in the polls overview to aid quick visual recognition. Use a landscape image with a clear subject that fits the topic of the poll. Recommended format: at least 600 pixels wide, JPG or PNG."
+        ai_generated_label: AI-generated image
+        ai_generated_description: 'Shows the public notice "AI-generated image" on the image. Enable it for images created or edited with AI – this labelling is required by law. Replacing the image removes the label.'
         credits_label: Image credit
         credits_description: 'Shown small at the bottom of the image, in the page banner and on the tile in overviews, e.g. "©Name_stock.adobe.com". Leave empty if no credit is needed. Replacing the image removes the credit.'
       newsletter:

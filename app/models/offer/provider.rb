@@ -9,6 +9,7 @@ class Offer::Provider < ApplicationRecord
 
   before_destroy :ensure_without_offers, prepend: true
   after_save :sync_email_list, unless: -> { @email_list.nil? }
+  after_update :reindex_offers_search, if: :saved_change_to_name?
 
   REMINDER_INTERVALS = %w[off monthly quarterly half_yearly yearly].freeze
 
@@ -99,6 +100,10 @@ class Offer::Provider < ApplicationRecord
   end
 
   private
+
+    def reindex_offers_search
+      offers.includes(:translations, :provider).find_each(&:calculate_tsvector)
+    end
 
     def email_list_valid
       invalid = @email_list.reject { |email| email.match?(URI::MailTo::EMAIL_REGEXP) }

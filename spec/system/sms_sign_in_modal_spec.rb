@@ -23,7 +23,7 @@ describe "Signing in with an SMS code in the modal", type: :system do
   it "signs the visitor in and stays on the page" do
     visit proposal_path(proposal)
 
-    within(".callout.alert") { click_link I18n.t("sms_sign_in.hint.link") }
+    within(".dt-comment-gate") { click_link I18n.t("sms_sign_in.hint.link") }
 
     within("#sms-sign-in-modal") do
       fill_in I18n.t("sms_sign_in.new.phone_label"), with: "0171 1234567"

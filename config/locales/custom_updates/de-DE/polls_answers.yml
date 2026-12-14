@@ -18,6 +18,10 @@ de:
           bundle:
             one: 1 Teilfrage
             other: "%{count} Teilfragen"
+          matrix_unique: Je Zeile eine Antwort
+          matrix_multiple:
+            one: Je Zeile eine Antwort
+            other: "Je Zeile bis zu %{count} Antworten"
         chosen: "%{count} von %{max} gewählt"
         chosen_short: "%{count} gewählt"
         points:

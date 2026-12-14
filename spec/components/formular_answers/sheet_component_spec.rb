@@ -141,6 +141,18 @@ describe FormularAnswers::SheetComponent, type: :component do
     end
   end
 
+  it "offers the choices of a dropdown one per option, commas included" do
+    dropdown = formular.formular_fields.create!(name: "Ort", kind: "dropdown",
+                                                choices_text: "Nord, Mitte\nSüd")
+
+    render_sheet
+
+    select = "#formular_field_#{dropdown.id} select"
+    expect(page).to have_css("#{select} option[value='Nord, Mitte']", exact_text: "Nord, Mitte")
+    expect(page).to have_css("#{select} option[value='Süd']", exact_text: "Süd")
+    expect(page).to have_no_css("#{select} option[value='Nord']")
+  end
+
   it "passes the token of a follow-up letter on" do
     render_sheet(token: "abc123")
 

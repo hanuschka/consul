@@ -95,4 +95,34 @@ describe "A project page with one phase only", type: :system do
       expect(page).to have_css("#phase-menu-#{phase.id}", visible: :hidden)
     end
   end
+
+  # Buttons in content blocks, the button of the sidebar and the links in mails and newsletters
+  # all aim at #filter-subnav, which the bar of tabs carries when there is one.
+  describe "the links that jump to the phase" do
+    let(:phase) do
+      create(:formular_phase, active: true, phase_tab_name: "Form",
+                              start_date: 1.week.ago, end_date: 1.week.from_now)
+    end
+
+    it "find their target right before the phase" do
+      page.current_window.resize_to(1440, 900)
+
+      visit page_path(phase.projekt.page.slug)
+
+      expect(page).to have_no_css(".phase-tabs", visible: :all)
+      expect(page).to have_css("#filter-subnav", count: 1, visible: :all)
+      expect(page).to have_css("#filter-subnav + #footer-content", visible: :all)
+      expect(page).to have_css("#sidebar-cta a[href='#filter-subnav']", visible: :all)
+    end
+
+    it "take the visitor from the button of the sidebar to the phase" do
+      page.current_window.resize_to(390, 900)
+
+      visit page_path(phase.projekt.page.slug)
+      find("#sidebar-cta a[href='#filter-subnav']").click
+
+      head = "document.querySelector('#footer-content .phase-head')"
+      expect(page.evaluate_script("#{head}.getBoundingClientRect().top")).to be_between(0, 400)
+    end
+  end
 end

@@ -772,8 +772,8 @@ describe "Adm Mitmachbox settings tab", type: :request do
     it "no longer promises answering without sign-in" do
       text = I18n.t("projekt_phase_setting.mitmachbox_phase.feature.general.answer_survey_online_description", locale: :de)
 
-      expect(text).to eq "Ermöglicht, die Umfrage zusätzlich online auf der Projektseite zu beantworten; " \
-                         "wer teilnehmen darf, regelt der Schutz vor Mehrfachstimmen."
+      expect(text).to include "Schutz vor Mehrfachstimmen"
+      expect(text).not_to match(/ohne Anmeldung|ohne Konto|anonym/i)
     end
   end
 

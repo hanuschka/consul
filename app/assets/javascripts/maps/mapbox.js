@@ -1079,6 +1079,7 @@
         return;
       }
 
+      const map = this;
       const properties = e.features[0].properties;
       const resourceType = properties["resource_type"]
       const hasMasterportalPins = this.hasMasterportalPins;
@@ -1104,10 +1105,10 @@
         .then(function(data) {
           popup.setHTML(App.MapPopup.generatePopupContent(data, resourceType, properties, hasMasterportalPins));
 
-          App.MapPopupCard.decorateMapboxPopup(popup, App.MapPopup.cardPopupClass(data, resourceType));
-          App.MapPopupCard.labelCloseButton(
-            popup.getElement(), ".mapboxgl-popup-close-button", App.MapPopup.mapLabel("popupCloseLabel")
-          );
+          App.MapPopupCard.finishMapboxPopup(map, popup, {
+            popupClass: App.MapPopup.cardPopupClass(data, resourceType),
+            closeLabel: App.MapPopup.mapLabel("popupCloseLabel")
+          });
         })
         .fail(function() {
           popup.setHTML('<div class="map-popup-status-message error">Failed to load data</div>');

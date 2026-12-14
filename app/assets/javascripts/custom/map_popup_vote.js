@@ -192,7 +192,7 @@
         "<i class=\"fas fa-" + (signIn ? "lock" : "info-circle") + "\"></i></span>" +
         "<div class=\"map-popup-card--layer-text\">" + (reasonHtml || escape(labels.failed)) + "</div>" +
         (signIn ?
-          "<a class=\"map-popup-card--layer-action\" href=\"" + escape(vote.sign_in_url) + "\">" +
+          "<a class=\"map-popup-card--layer-action js-auth-window\" href=\"" + escape(vote.sign_in_url) + "\">" +
           escape(labels.sign_in) + "</a>" : "") +
         "<button type=\"button\" class=\"map-popup-card--layer-back\">" + escape(labels.back) + "</button>";
 

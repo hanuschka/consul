@@ -69,9 +69,9 @@ class Shared::CommentsFormComponent < ApplicationComponent
       return nil if permission_problem_key.blank?
 
       message = sanitize(t(path_to_key,
-               sign_in: link_to_signin, sign_up: link_to_signup,
+               sign_in: link_to_signin(projekt_phase: projekt_phase), sign_up: link_to_signup,
                guest_sign_in: link_to_guest_signin,
-               enter_missing_user_data: link_to_enter_missing_user_data,
+               enter_missing_user_data: link_to_enter_missing_user_data(projekt_phase: projekt_phase),
                verify: link_to_verify_account,
                city: Setting["org_name"],
                geozones: projekt_phase.geozone_restrictions_formatted,

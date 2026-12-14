@@ -32,11 +32,13 @@
   flex-wrap: wrap;
   column-gap: 1rem;
   row-gap: 1rem;
-  margin: 2.25rem 0 2.5rem;
+  // The margins are 8px smaller on each side than the visible gap around the
+  // title: the title column below reserves the height of a button.
+  margin: 1.75rem 0 2rem;
 
   &.-compact {
-    margin: 18px 0;
-    margin-top: 1.5rem;
+    margin: 10px 0;
+    margin-top: 1rem;
 
     // h1 {
     //   font-size: 1.385rem;
@@ -44,7 +46,7 @@
   }
 
   &.-ultracompact {
-    margin: 1rem 0;
+    margin: 0.25rem 0;
 
     h1 {
       font-size: 1.28rem;
@@ -52,9 +54,14 @@
   }
 }
 
+// As tall as a button, so that the row keeps its height whether or not a page
+// puts a button next to the title, and tabs and content do not jump between
+// pages.
 .adm-page-title-col {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  min-height: var(--kern-metric-dimension-x-large, 48px);
 }
 
 .adm-page-title-after {
@@ -75,6 +82,9 @@
   margin: 0;
 }
 
+// The breadcrumb controller (adm/breadcrumb_controller.js) moves entries that
+// do not fit into the "…" menu. Only the first entry, the direct parent and
+// the current page may shrink; every other entry is shown in full or moved.
 .breadcrumb-list {
   display: flex;
   align-items: center;
@@ -83,16 +93,28 @@
   flex: 1 1 0;
   flex-wrap: nowrap;
 
+  [hidden] {
+    display: none !important;
+  }
+
   .breadcrumb-item {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     min-width: 0;
 
-    > span, > strong, > a:not(.breadcrumb-back-button) {
+    &[data-breadcrumb-role="first"],
+    &[data-breadcrumb-role="parent"],
+    &[data-breadcrumb-role="current"] {
+      flex-shrink: 1;
+    }
+
+    > span:not(.breadcrumb-divider), > strong, > a:not(.breadcrumb-back-button) {
+      position: relative;
       display: inline-flex;
       align-items: center;
+      min-width: 0;
       max-width: 220px;
-      overflow: hidden;
       white-space: nowrap;
 
       .breadcrumb-icon {
@@ -100,14 +122,115 @@
       }
 
       .breadcrumb-label {
+        min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
       }
     }
 
+    // Full name of a shortened entry, on hover and on keyboard focus.
+    > [data-full-name]:hover::after,
+    > [data-full-name]:focus-visible::after {
+      content: attr(data-full-name);
+      position: absolute;
+      top: calc(100% + 0.25rem);
+      left: 0;
+      z-index: 20;
+      width: max-content;
+      max-width: min(24rem, calc(100vw - 2rem));
+      padding: 0.25rem 0.5rem;
+      white-space: normal;
+      color: var(--kern-custom-white, #fff);
+      background: var(--kern-darkblue-750);
+      border-radius: var(--kern-metric-border-radius-default);
+      pointer-events: none;
+    }
+
     > a.breadcrumb-back-button {
       display: inline-flex;
       align-items: center;
+    }
+
+    &.is-sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  &.is-measuring .breadcrumb-item {
+    flex-shrink: 0;
+  }
+
+  // The parent loses its arrow when the current page is kept for screen
+  // readers only.
+  .breadcrumb-item:has(+ .is-sr-only) .breadcrumb-divider {
+    display: none;
+  }
+
+  .breadcrumb-item--overflow {
+    position: relative;
+  }
+
+  .breadcrumb-overflow-button {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    color: var(--kern-grey-700);
+    border-radius: var(--kern-metric-border-radius-default);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--kern-color-action-default);
+      background-color: var(--kern-grey-100);
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--kern-color-action-on-default), 0 0 0 4px var(--kern-color-action-focus-border-inside), 0 0 0 6px var(--kern-color-action-focus-border-outside);
+    }
+  }
+
+  .breadcrumb-overflow-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    z-index: 20;
+    min-width: 12rem;
+    max-width: min(24rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 0.5rem 0;
+    list-style: none;
+    background: var(--kern-custom-white, #fff);
+    border: 1px solid var(--kern-grey-300);
+    border-radius: var(--kern-metric-border-radius-default);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+
+    &.is-open {
+      display: block;
+    }
+
+    li > a, li > span {
+      display: block;
+      padding: 0.5rem 1rem;
+      white-space: normal;
+    }
+
+    li > a {
+      color: var(--kern-grey-700);
+      text-decoration: none;
+
+      &:hover, &:focus-visible {
+        color: var(--kern-color-action-default);
+        text-decoration: underline;
+      }
     }
   }
 
@@ -132,10 +255,7 @@
 
   .breadcrumb-item--back {
     flex-shrink: 0;
-  }
-
-  .breadcrumb-item--back + .breadcrumb-item {
-    margin-left: 1rem;
+    margin-right: 1rem;
   }
 
   .breadcrumb-back-button {

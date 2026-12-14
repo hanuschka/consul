@@ -1,30 +1,40 @@
-<!-- BlockID: N03 Video-Raster - mehrere Videos mit Titel -->
+<!-- BlockID: N03 Video-Raster - mehrere Videos als weiße Karten auf getönter Fläche -->
 <!-- Geeignet für: Videoreihe, Aufzeichnungen mehrerer Termine, Stimmen aus der Bürgerschaft -->
 <!-- Editor: jedes Video ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert das letzte; Video-ID in der Adresse des Iframes und den Titel des Iframes im Code-Modus anpassen. -->
-<!-- Umbruch: untereinander am Handy, höchstens zwei nebeneinander auf breiten Bildschirmen (schmaler wird der Einwilligungshinweis der 2-Klick-Lösung unlesbar). Eigene dunkle Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Umbruch: untereinander am Handy, höchstens zwei nebeneinander auf breiten Bildschirmen (schmaler wird der Einwilligungshinweis der 2-Klick-Lösung unlesbar). Eigene getönte Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Videotitel = Theme-H4, aller Text 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(135deg, oklch(from var(--brand-color, #1779ba) min(l, 0.34) min(c, 0.12) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.44) min(c, 0.15) h) 100%); color: #ffffff; border-radius: 14px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 0 0 6px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.18); color: #ffffff;"><i class="fas fa-film" style="font-size: 18px;"></i></span>
-    <h3 style="margin: 0; color: #ffffff; hyphens: auto; overflow-wrap: break-word;">Videos zum Projekt</h3>
+<div style="background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 0 0 22px;">
+    <div style="flex: 1 1 20rem; min-width: 0; display: flex; align-items: center; gap: 16px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-film" style="font-size: 22px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <h3 style="margin: 0 0 2px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Videos zum Projekt</h3>
+        <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Aufzeichnungen und Rundgänge zum Nachsehen, jederzeit und in Ruhe.</p>
+      </div>
+    </div>
+    <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-play" aria-hidden="true" style="font-size: 11px;"></i> Videoreihe</p>
   </div>
-  <p style="position: relative; z-index: 1; font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 20px;">Aufzeichnungen und Rundgänge zum Nachsehen, jederzeit und in Ruhe.</p>
-
-  <ul style="position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
-
-    <li style="margin: 0; padding: 12px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;">
-      <iframe src="https://www.youtube-nocookie.com/embed/VIDEO-ID-1" title="Video: Auftaktveranstaltung" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen="allowfullscreen" style="display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 250px; border: 0; border-radius: 8px; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: oklch(from var(--brand-color, #1779ba) min(l, 0.4) min(c, 0.14) h);"></iframe>
-      <h4 style="margin: 12px 4px 2px; color: #ffffff; hyphens: auto; overflow-wrap: break-word;">Auftaktveranstaltung</h4>
-      <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 4px 4px;">Aufzeichnung vom 12. März</p>
+  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 16px;">
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 12px;">
+      <iframe src="https://www.youtube-nocookie.com/embed/VIDEO-ID-1" title="Video: Auftaktveranstaltung" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen="allowfullscreen" style="width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 250px; border: 0; border-radius: 10px; margin: 0; vertical-align: top;"></iframe>
+      <div style="display: flex; align-items: center; gap: 14px; padding: 14px 6px 4px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-microphone" style="font-size: 18px;"></i></span>
+        <div style="flex: 1 1 auto; min-width: 0;">
+          <h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Auftaktveranstaltung</h4>
+          <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Aufzeichnung vom 12. März</p>
+        </div>
+      </div>
     </li>
-
-    <li style="margin: 0; padding: 12px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;">
-      <iframe src="https://www.youtube-nocookie.com/embed/VIDEO-ID-2" title="Video: Rundgang durch das Quartier" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen="allowfullscreen" style="display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 250px; border: 0; border-radius: 8px; background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: oklch(from var(--brand-color, #1779ba) min(l, 0.4) min(c, 0.14) h);"></iframe>
-      <h4 style="margin: 12px 4px 2px; color: #ffffff; hyphens: auto; overflow-wrap: break-word;">Rundgang durch das Quartier</h4>
-      <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 4px 4px;">Die Orte, um die es geht</p>
+    <li style="margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); padding: 12px;">
+      <iframe src="https://www.youtube-nocookie.com/embed/VIDEO-ID-2" title="Video: Rundgang durch das Quartier" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen="allowfullscreen" style="width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 250px; border: 0; border-radius: 10px; margin: 0; vertical-align: top;"></iframe>
+      <div style="display: flex; align-items: center; gap: 14px; padding: 14px 6px 4px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-walking" style="font-size: 18px;"></i></span>
+        <div style="flex: 1 1 auto; min-width: 0;">
+          <h4 style="margin: 0; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Rundgang durch das Quartier</h4>
+          <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Die Orte, um die es geht</p>
+        </div>
+      </div>
     </li>
-
   </ul>
 </div>

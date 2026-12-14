@@ -61,7 +61,8 @@ describe "The questions of a Kurzumfrage", type: :request do
     end
 
     it "tells a visitor what is in the way and locks the answers" do
-      expect(sheet).to have_css(".dt-quiz--gate a[href='/users/sign_in']")
+      sign_in = "/users/sign_in?projekt_phase_id=#{phase.id}"
+      expect(sheet).to have_css(".dt-quiz--gate a.js-auth-window[href='#{sign_in}']")
       expect(sheet).to have_css("label.dt-quiz--row.-locked input[disabled]", count: 2, visible: :all)
       expect(sheet).to have_css(".dt-quiz--hint > span:first-child", exact_text: text(:one_answer))
       expect(sheet).not_to have_css(".callout")

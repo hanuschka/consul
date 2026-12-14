@@ -5,8 +5,10 @@
 # (Polls::GateLineComponent) and this window, which opens from the line and when an answer
 # is tapped (poll_gate.js). The questions stay readable behind it.
 #
-# What the window offers depends on what is in the way (kind):
-#   :sign_in  not signed in: sign in, register and, where the phase allows, guest and SMS
+# What is in the way (kind) decides what opens:
+#   :sign_in  not signed in: no window of its own. The line offers to sign in and to
+#             register; it and a tapped answer open the sign-in window (sign_in_params), which
+#             also offers what the phase allows besides an account (guest, SMS code)
 #   :data     the account lacks the postcode or the date of birth: filled in right here
 #             (Users::MissingDataForm), the page is drawn again and the citizen can answer
 #   :verify   the phase asks for a verified account or an address of the register: the way
@@ -23,7 +25,7 @@ class Polls::GateComponent < ApplicationComponent
 
   attr_reader :poll, :user
 
-  delegate :cannot_answer_callout_text, :link_to_guest_signin, :link_to_sms_signin, :strip_links, to: :helpers
+  delegate :cannot_answer_callout_text, :strip_links, to: :helpers
 
   # answerable: what the page already asked (can?(:answer, poll))
   def initialize(poll:, user:, answerable:)
@@ -33,7 +35,7 @@ class Polls::GateComponent < ApplicationComponent
   end
 
   def render?
-    kind.present?
+    kind.present? && kind != :sign_in
   end
 
   def kind
@@ -66,7 +68,6 @@ class Polls::GateComponent < ApplicationComponent
 
   def title
     case kind
-    when :sign_in then t("custom.polls.detail.access.title")
     when :data then t("#{KEYS}.title.data")
     when :verify then t("#{KEYS}.title.#{verify_key}")
     else t("#{KEYS}.title.closed")
@@ -76,18 +77,18 @@ class Polls::GateComponent < ApplicationComponent
   # The sentence the administration wrote for this reason. Where the window itself is the
   # way on (the form, the button), its link is only text.
   def text
-    return t("custom.polls.detail.access.text") if kind == :sign_in
-
     sentence = cannot_answer_callout_text(reason, phase)
     kind == :closed ? sentence : strip_links(sentence).html_safe
   end
 
   def icon
-    { sign_in: "fas fa-sign-in-alt", data: "fas fa-user-edit", verify: "fas fa-user-check", closed: "fas fa-lock" }[kind]
+    { data: "fas fa-user-edit", verify: "fas fa-user-check", closed: "fas fa-lock" }[kind]
   end
 
-  def other_ways
-    [(link_to_guest_signin if reason == :guest_not_logged_in), link_to_sms_signin(projekt_phase: phase)].compact
+  # The sign-in window with what the phase allows besides an account. Parameters, not the
+  # path: the page asks for them without rendering this window.
+  def sign_in_params
+    { projekt_phase_id: phase&.id }
   end
 
   def verify_label

@@ -171,21 +171,27 @@
 
     <%= render Kern::FormFieldComponent.new(divider: false, label: t(".labels.links"), hint: t(".hints.links"),
                                             stacked: true) do %>
-      <div data-controller="adm-nested-fields">
+      <%# New links go on top and the order can be changed by hand: the position is what the
+          public page shows, so the hidden given_order follows the order on screen. %>
+      <div data-controller="adm-nested-fields"
+           data-adm-nested-fields-prepend-value="true"
+           data-adm-nested-fields-moved-message-value="<%= t(".link_moved", position: "%{position}", total: "%{total}") %>">
+        <%= kern_button(icon: "add", text: t(".add_link"), style: :secondary, class: "mb-3",
+                        data: { action: "adm-nested-fields#add" }) %>
+
         <div data-adm-nested-fields-target="container">
-          <%= form.fields_for :links do |link_form| %>
+          <%= form.fields_for :links, form.object.links_in_order do |link_form| %>
             <%= render "link_fields", f: link_form %>
           <% end %>
         </div>
+
+        <div class="kern-sr-only" aria-live="polite" data-adm-nested-fields-target="status"></div>
 
         <template data-adm-nested-fields-target="template">
           <%= form.fields_for :links, MunicipalPlan::Link.new, child_index: "NEW_RECORD" do |link_form| %>
             <%= render "link_fields", f: link_form %>
           <% end %>
         </template>
-
-        <%= kern_button(icon: "add", text: t(".add_link"), style: :secondary, class: "mt-2",
-                        data: { action: "adm-nested-fields#add" }) %>
       </div>
     <% end %>
   </section>

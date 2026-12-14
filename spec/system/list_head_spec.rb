@@ -106,4 +106,88 @@ describe "Head of a list", type: :system do
     expect(page.evaluate_script("document.activeElement.classList.contains('js-list-filter-button')")).to be true
     expect(page).to have_css(".js-list-filter-chip", text: "Sportkurs")
   end
+
+  # The chosen filters stand in the line of the search. What does not fit there is not cut
+  # off: a chip says how many more are chosen and leads to the filter box.
+  context "with more chosen filters than the bar has room for" do
+    let(:names) do
+      ["Beleuchtung und Laternen", "Ampeln und Verkehrszeichen", "Denkmäler und Brunnen",
+       "Spielplätze und Grünanlagen", "Gehwege und Radwege"]
+    end
+
+    before do
+      create(:offer, title: "Stadtrundgang",
+                     categories: names.map { |name| create(:offer_category, :offer_type, name: name) })
+      page.driver.browser.manage.window.resize_to(1280, 900)
+      visit offers_path
+
+      names.each.with_index(1) do |name, chosen|
+        within("#offers-sidebar") { find("label", text: name).click }
+        expect(page).to have_css(".js-list-filter-chip", count: chosen, visible: :all)
+      end
+    end
+
+    # Chips that reach over the right edge of their line.
+    def cut_chips
+      page.evaluate_script(<<~JS)
+        (function(list) {
+          var edge = list.getBoundingClientRect().right;
+
+          return Array.prototype.filter.call(list.querySelectorAll("button"), function(chip) {
+            return chip.offsetParent !== null && chip.getBoundingClientRect().right > edge + 1;
+          }).length;
+        })(document.querySelector(".js-list-filter-chips"))
+      JS
+    end
+
+    def more_text(count)
+      I18n.t("custom.list_toolbar.more_filters.other", count: count)
+    end
+
+    # Regression: the last chip was cut off in the middle of its name, the rest was only
+    # reached by scrolling sideways, which nothing showed.
+    it "shows whole chips only and says how many more are chosen" do
+      expect(cut_chips).to eq 0
+
+      shown = all(".js-list-filter-chip").size
+
+      expect(shown).to be_between(1, 4)
+      expect(page).to have_css(".js-list-filter-more", text: more_text(5 - shown), exact_text: true)
+      expect(page.evaluate_script("document.querySelector('.list-toolbar').offsetHeight")).to be < 80
+    end
+
+    it "leads from the chip to the filter box" do
+      find(".js-list-filter-more").click
+
+      expect(page.evaluate_script("document.activeElement.closest('.filter-box') !== null")).to be true
+    end
+
+    it "counts down with the chosen filters and leaves once all of them fit" do
+      first(".js-list-filter-chip").click
+
+      expect(page).to have_css(".js-list-filter-chip", count: 4, visible: :all)
+      expect(cut_chips).to eq 0
+
+      hidden = 4 - all(".js-list-filter-chip").size
+      text = hidden == 1 ? I18n.t("custom.list_toolbar.more_filters.one") : more_text(hidden)
+
+      expect(hidden).to be >= 1
+      expect(page).to have_css(".js-list-filter-more", text: text, exact_text: true)
+
+      names[1..3].each.with_index(1) do |name, taken|
+        within("#offers-sidebar") { find("label", text: name).click }
+        expect(page).to have_css(".js-list-filter-chip", count: 4 - taken, visible: :all)
+      end
+
+      expect(page).to have_css(".js-list-filter-chip", count: 1)
+      expect(page).to have_no_css(".js-list-filter-more")
+    end
+
+    it "keeps all chips on a phone, where they wrap" do
+      page.driver.browser.manage.window.resize_to(390, 800)
+
+      expect(page).to have_css(".js-list-filter-chip", count: 5)
+      expect(page).to have_no_css(".js-list-filter-more")
+    end
+  end
 end

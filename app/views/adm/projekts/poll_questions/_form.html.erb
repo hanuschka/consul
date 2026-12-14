@@ -36,6 +36,10 @@
     <%= f.rich_text_area :description, label: false %>
   <% end %>
 
+  <% if is_bundle && question.parent_question_id.blank? %>
+    <%= render "matrix_fields", f: f, question: question, setup: @matrix_setup %>
+  <% end %>
+
   <% unless is_bundle %>
     <%= render Kern::FormFieldComponent.new(
       label: Poll::Question.human_attribute_name(:answer_mandatory),

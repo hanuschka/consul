@@ -21,7 +21,7 @@
   <% c.with_header do %>
     <div class="resource-item--pill">
       <i class="far fa-clock" aria-hidden="true"></i>
-      <%= date_formated %>
+      <span class="resource-item--pill-text"><%= date_formated %></span>
     </div>
   <% end %>
 
@@ -29,7 +29,7 @@
   <% c.with_row_status do %>
     <p class="dt-row-status">
       <i class="far fa-clock" aria-hidden="true"></i>
-      <span><%= row_date %></span>
+      <span><%= date_formated %></span>
     </p>
   <% end %>
 

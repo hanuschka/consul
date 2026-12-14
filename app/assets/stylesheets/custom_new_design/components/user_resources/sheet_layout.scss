@@ -772,6 +772,13 @@ body.custom-new-design main.user-resources-form.-sheet aside.sidebar fieldset.re
   padding-top: 0 !important;
 }
 
+// A fieldset and a flex item are at least as wide as their longest line. The column keeps
+// its width, so a long name on the preview tile ends with "..." instead of widening it.
+body.custom-new-design main.user-resources-form.-sheet aside.sidebar,
+body.custom-new-design main.user-resources-form.-sheet aside.sidebar fieldset.required-fields {
+  min-width: 0;
+}
+
 body.custom-new-design main.user-resources-form.-sheet .dt-preview-title {
   display: block;
   margin: 0 0 2px;

@@ -3,24 +3,23 @@
 # The answer of the administration on the sheet of an entry, the same for every module: a band
 # right below the image (decided 14.12.2026, galerie/pruefung-band in the dt repository). Its
 # head says that the administration has answered, for a budget investment what the review
-# found and what it costs; the text and the files that belong to it open below the head.
+# found; the text and the files that belong to it open below the head. The price of a budget
+# investment is not in it: the box beside the sheet names it already.
 # ResourcePage::SheetComponent places it; a page only hands in what differs from the answer.
 class ResourcePage::OfficialAnswerComponent < ApplicationComponent
   TONES = %i[success error].freeze
 
-  attr_reader :resource, :fact, :label
+  attr_reader :resource, :label
 
   # title:  what the head says instead of the default (the result of a review)
   # tone:   :success or :error, the colour and the symbol of the band
-  # fact:   a short line beside the head (what the administration estimates it costs)
   # text:   the text instead of the official answer of the entry (the explanation of a review)
   # label:  a small line above the text (that it tells what the administration changed)
   # toggle: the words that open the text
-  def initialize(resource:, title: nil, tone: :success, fact: nil, text: nil, label: nil, toggle: nil)
+  def initialize(resource:, title: nil, tone: :success, text: nil, label: nil, toggle: nil)
     @resource = resource
     @title = title
     @tone = TONES.include?(tone) ? tone : :success
-    @fact = fact
     @text = text
     @label = label
     @toggle = toggle

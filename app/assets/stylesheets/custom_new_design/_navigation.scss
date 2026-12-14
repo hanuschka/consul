@@ -500,7 +500,8 @@ body.custom-new-design:not(.home-page) .top-bar-wrapper {
 
 // ---------------------------------------------------------------------------
 // Homepage and landing pages, bar over the header image: transparent with a white veil.
-// The text is always dark on the veil, so the old navigation link colour no longer applies.
+// The text takes the link colour of the homepage or landing page (--dt-nav-link-color, set by
+// the page), see below.
 // ---------------------------------------------------------------------------
 
 body.custom-new-design.home-page .top-bar-wrapper:not(.sticky-header) {
@@ -538,39 +539,55 @@ body.custom-new-design.home-page .top-bar .header--mobile-hamburger-menu .menu-i
 }
 
 // ---------------------------------------------------------------------------
-// Setting "Navigation über dem Headerbild" (homepage and each landing page):
-// without the veil, for illustrations and dark images. Scrolled, the bar is white as always.
+// Setting "Farbe der Links in der Top-Navigation" (homepage and each landing page): links,
+// language, menu icon and account in the bar over the header image, with or without the veil.
+// The dropdown cards stay dark on white. Scrolled, the bar is white with dark text as always.
 // ---------------------------------------------------------------------------
 
-body.custom-new-design.home-page .top-bar-wrapper--nav-clear-dark:not(.sticky-header)::before,
-body.custom-new-design.home-page .top-bar-wrapper--nav-clear-light:not(.sticky-header)::before {
-  display: none;
-}
-
-// Light text: everything in the bar turns white, the dropdown cards stay dark on white
-body.custom-new-design.home-page .top-bar-wrapper--nav-clear-light:not(.sticky-header) {
+body.custom-new-design.home-page .top-bar-wrapper:not(.sticky-header) {
   .top-bar {
-    --dt-ink: #fff;
+    --dt-ink: var(--dt-nav-link-color, #1b1f24);
   }
 
   .top-bar .nav-flyout-block {
     --dt-ink: #1b1f24;
   }
 
+  .top-bar :focus-visible {
+    outline-color: var(--dt-nav-link-color, #1b1f24) !important;
+  }
+
+  .top-bar .nav-flyout-block :focus-visible {
+    outline-color: var(--dt-brand-text, #004a83) !important;
+  }
+}
+
+// The open phone menu is a white sheet: dark text there, whatever the link colour
+html body.custom-new-design:has(.js-toggle-mobile-menu[aria-expanded="true"]) .top-bar-wrapper.top-bar-wrapper .top-bar {
+  --dt-ink: #1b1f24;
+
+  :focus-visible {
+    outline-color: var(--dt-brand-text, #004a83) !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Setting "Navigation über dem Headerbild" (homepage and each landing page): without the veil,
+// for illustrations and dark images, with the logo for transparent backgrounds if one was
+// uploaded. Scrolled, the bar is white with the regular logo as always.
+// ---------------------------------------------------------------------------
+
+body.custom-new-design.home-page .top-bar-wrapper--nav-clear:not(.sticky-header)::before {
+  display: none;
+}
+
+body.custom-new-design.home-page .top-bar-wrapper--nav-clear.top-bar-wrapper--transparent-logo:not(.sticky-header) {
   .top-bar .top-logo--regular {
     display: none !important;
   }
 
   .top-bar .top-logo--for-trasparent {
     display: block !important;
-  }
-
-  .top-bar :focus-visible {
-    outline-color: #fff !important;
-  }
-
-  .top-bar .nav-flyout-block :focus-visible {
-    outline-color: var(--dt-brand-text, #004a83) !important;
   }
 }
 

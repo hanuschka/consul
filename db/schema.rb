@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_14_180000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_14_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -3757,7 +3757,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_180000) do
     t.boolean "landing", default: false
     t.integer "landing_nav_position"
     t.boolean "landing_site_logo_follow_to_landing_page", default: false
-    t.string "landing_navigation_link_color", default: "#000000"
+    t.string "landing_navigation_link_color", default: "#1b1f24"
     t.string "brand_color"
     t.datetime "published_at"
     t.string "footer_key"

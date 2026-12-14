@@ -89,6 +89,10 @@ module Setting::ConfigurableKeys
             options: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES
           ),
           entry(
+            "extended_option.general.homepage_navigation_link_color",
+            group: "homepage", type: :color, allow_blank: true
+          ),
+          entry(
             "extended_option.general.launch_date",
             group: "homepage", type: :date, allow_blank: true, date_format: LAUNCH_DATE_FORMAT
           ),

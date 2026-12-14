@@ -242,6 +242,12 @@ en:
         homepage_button_link_description: "Target URL opened when the homepage button is clicked. Allowed are internal paths starting with / (e.g. /projekts) and full addresses with http:// or https://, which open in a new tab. With any other value the button is not shown; if the field is empty, the button leads nowhere. The link only takes effect when a button text is entered as well."
         homepage_navigation_link_color: Top navigation link color
         homepage_navigation_link_color_description: "Sets the text colour of the links in the top navigation bar of the homepage while it sits over the header image. After scrolling, the links turn black. On smartphones only the menu icon is coloured, and landing pages have their own setting. Choose a colour that stands out well against the header image."
+        homepage_navigation_over_header: Navigation over the header image
+        homepage_navigation_over_header_description: "Sets how the top navigation appears over the header image: with a light veil and dark text, without the veil and with dark text, or without the veil and with light text and the logo for transparent backgrounds. Once scrolled, the bar is always white with dark text. Choose “no veil” if your header image is an illustration or graphic the veil would cover, and “light text” for dark images."
+        homepage_navigation_over_header_options:
+          veil: Light veil, dark text
+          clear_dark: No veil, dark text
+          clear_light: No veil, light text
       gdpr:
         devise_timeout_min: "Duration of user sessions in minutes"
         devise_timeout_min_description: >

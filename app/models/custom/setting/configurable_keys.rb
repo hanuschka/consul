@@ -88,6 +88,11 @@ module Setting::ConfigurableKeys
             group: "homepage", type: :link, allow_blank: true
           ),
           entry(
+            "extended_option.general.homepage_navigation_over_header",
+            group: "homepage", type: :select,
+            options: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES
+          ),
+          entry(
             "extended_option.general.launch_date",
             group: "homepage", type: :date, allow_blank: true, date_format: LAUNCH_DATE_FORMAT
           ),

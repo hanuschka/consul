@@ -18,6 +18,8 @@
   <%= render Adm::AttributeEditorComponent.new(SiteCustomization::Video.find_or_create_by!(name: "mobile_header_video"), :video, :video) %>
   <%= render Adm::AttributeEditorComponent.new(SiteCustomization::Image.find_or_create_by!(name: "logo_header"), :image, :image) %>
   <%= render Adm::AttributeEditorComponent.new(SiteCustomization::Image.find_or_create_by!(name: "logo_header_for_transparent"), :image, :image) %>
+  <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "extended_option.general.homepage_navigation_over_header"), :value, :select,
+                                               select_options: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES) %>
 
   <%= render Adm::AttributeEditorComponent.new(Setting.find_by!(key: "extended_option.general.homepage_navigation_link_color"), :value, :color) %>
 

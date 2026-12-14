@@ -14,6 +14,9 @@ class Api::Configuration::LandingPagesController < Api::Configuration::BaseContr
     "landing_hide_title_and_subtitle" => BOOLEAN_DEFINITION,
     "landing_site_logo_follow_to_landing_page" => BOOLEAN_DEFINITION,
     "landing_navigation_link_color" => COLOR_DEFINITION,
+    "landing_navigation_over_header" => TypedValueParser::Definition.new(
+      type: :select, options: ::SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES
+    ),
     "brand_color" => COLOR_DEFINITION
   }.freeze
 
@@ -226,6 +229,7 @@ class Api::Configuration::LandingPagesController < Api::Configuration::BaseContr
         landing_hide_title_and_subtitle: landing_page.landing_hide_title_and_subtitle,
         landing_site_logo_follow_to_landing_page: landing_page.landing_site_logo_follow_to_landing_page,
         landing_navigation_link_color: landing_page.landing_navigation_link_color,
+        landing_navigation_over_header: landing_page.landing_navigation_over_header,
         brand_color: landing_page.brand_color,
         projekt_id: landing_page.projekt_id,
         translations: serialize_translations(landing_page, TRANSLATED_ATTRIBUTES),

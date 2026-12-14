@@ -6,7 +6,7 @@
     <%= render "layouts/admin_topbar" %>
   <% end %>
 
-  <div class="js-sticky-header top-bar-wrapper">
+  <div class="js-sticky-header top-bar-wrapper <%= navigation_over_header_class %>">
     <div class="top-bar">
         <%= link_to (@ui_site_homepage_path.presence || root_path), class: "top-bar--title" do %>
           <% transparent_background_logo =

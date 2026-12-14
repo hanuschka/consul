@@ -13,7 +13,12 @@ include MachineTranslatable
   AUDITED_ATTRIBUTES = %i[
     slug status footer_position landing_show_in_top_nav landing_hide_title_and_subtitle
     landing_site_logo_follow_to_landing_page landing_navigation_link_color brand_color
+    landing_navigation_over_header
   ].freeze
+
+  # How the top navigation sits on the header image of the homepage or a landing page:
+  # white veil with dark text, no veil with dark text, no veil with light text.
+  NAVIGATION_OVER_HEADER_STYLES = %w[veil clear_dark clear_light].freeze
 
   # Footer and landing pages are instance configuration; projekt pages are
   # content saved by the studio editor far too often to keep every revision.
@@ -58,6 +63,7 @@ include MachineTranslatable
                    netiquette contact_us open_source accessibility_report].freeze
 
   validates :footer_key, uniqueness: true, inclusion: { in: FOOTER_KEYS }, allow_nil: true
+  validates :landing_navigation_over_header, inclusion: { in: NAVIGATION_OVER_HEADER_STYLES }
 
   scope :footer_pages, -> { where(footer_key: FOOTER_KEYS).reorder(:footer_position, :id) }
 

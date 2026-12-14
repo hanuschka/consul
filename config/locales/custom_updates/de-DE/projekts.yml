@@ -155,10 +155,10 @@ de:
           native_label: Farbe frei wählen
           hex_label: Farbwert als Hex-Code
           apply: Übernehmen
-          hex_error: "Bitte einen Farbwert wie #1a2e44 eingeben."
+          hex_error: "Bitte einen Farbwert wie #1b1f24 eingeben."
           colors:
             brand: Hauptfarbe
-            navy: Nachtblau
+            ink: Anthrazit
             blue: Blau
             teal: Petrol
             green: Grün

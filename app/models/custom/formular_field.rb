@@ -29,6 +29,7 @@ class FormularField < ApplicationRecord
 
   scope :primary, -> { where(follow_up: false) }
   scope :follow_up, -> { where(follow_up: true) }
+  scope :confirmation_email, -> { where(kind: "email").where("options ->> 'email_for_confirmation' = ?", "1") }
 
   def self.order_formular_fields(ordered_array)
     ordered_array.each_with_index do |formular_field_id, order|

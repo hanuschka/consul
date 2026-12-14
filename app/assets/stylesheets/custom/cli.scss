@@ -139,3 +139,18 @@ h1.no-narrative-line {
     margin-bottom: 10px;
   }
 }
+
+// The header of the home page is a light illustration: the bar stays clear, without the white veil.
+html body.custom-new-design.home-page .top-bar-wrapper:not(.sticky-header)::before {
+  content: none;
+}
+
+html body.custom-new-design.home-page .top-bar-wrapper:not(.sticky-header) {
+  .top-logo--regular {
+    display: none !important;
+  }
+
+  .top-logo--for-trasparent {
+    display: block !important;
+  }
+}

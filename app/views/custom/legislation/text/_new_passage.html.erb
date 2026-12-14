@@ -15,7 +15,7 @@
           <%= link_to t("custom.shared.comment_sheet.sign_up"), new_user_registration_path %>
         </small>
       </p>
-      <%= link_to t("custom.shared.comment_sheet.sign_in"), new_user_session_path, class: "dt-comment-gate--button js-dt-text-sign-in" %>
+      <%= link_to t("custom.shared.comment_sheet.sign_in"), new_user_session_path, class: "dt-comment-gate--button js-dt-text-sign-in js-auth-window" %>
     </div>
   <% elsif problem.present? %>
     <p class="dt-comment-note"><%= cannot_annotate_callout_text(problem, @draft_version.legislation_phase) %></p>

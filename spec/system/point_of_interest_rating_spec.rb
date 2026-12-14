@@ -2,7 +2,8 @@ require "rails_helper"
 
 describe "Rating a point-of-interest pin in its popup", type: :system do
   let(:popup) { ".leaflet-popup.map-popup-card" }
-  let(:row) { "#{popup} .map-popup-card--rating" }
+  let(:row) { "#{popup} .map-popup-card--vote" }
+  let(:layer) { "#{popup} .map-popup-card--layer" }
   let(:marker) { ".resources-list--map .leaflet-marker-icon" }
   let(:projekt) { create(:projekt, activated: true) }
   let(:phase) do
@@ -102,7 +103,7 @@ describe "Rating a point-of-interest pin in its popup", type: :system do
     end
   end
 
-  it "shows the counts with disabled buttons and the reason after the phase has ended" do
+  it "shows the counts after the phase has ended and gives the reason over the card on a click" do
     create_pin.rate!(create(:user), "up")
     phase.update!(start_date: 2.weeks.ago, end_date: 1.day.ago)
     login_as(user)
@@ -110,35 +111,45 @@ describe "Rating a point-of-interest pin in its popup", type: :system do
 
     reason = I18n.t("custom.projekt_phases.permission_problem.votes_component.shared.phase_expired")
 
-    within(row) do
-      expect(page).to have_css("button[disabled][aria-label='#{up_label}: 1']")
-      expect(page).to have_css("button[disabled][aria-label='#{down_label}: 0']")
-      expect(page).to have_css(".map-popup-card--rating-reason", text: reason)
-    end
+    expect(page).to have_css("#{row} button[aria-label='#{up_label}: 1']")
+    expect(page).to have_css("#{row} button[aria-label='#{down_label}: 0']")
     expect(page).to have_css("#{marker} .map-marker--rating-badge.-up", text: "1")
+    expect(page).not_to have_css(layer)
+
+    rating_button(up_label).click
+
+    expect(page).to have_css("#{layer} .map-popup-card--layer-text", text: reason)
+    expect(page).not_to have_css("#{layer} .map-popup-card--layer-action")
+    expect(Vote.where(voter: user).count).to eq 0
   end
 
-  it "keeps the keyboard focus on the reason when a rating is refused" do
+  it "moves the keyboard focus to the reason when a rating is refused, and back to the thumb" do
     create_pin
     login_as(user)
     open_popup
-    expect(page).to have_css("#{row} button:not([disabled])", count: 2)
+    expect(page).to have_css("#{row} button", count: 2)
     phase.update!(start_date: 2.weeks.ago, end_date: 1.day.ago)
 
     rating_button(up_label).click
 
-    expect(page).to have_css("#{row} .map-popup-card--rating-reason")
-    expect(page.evaluate_script("document.activeElement.className")).to eq "map-popup-card--rating-reason"
+    expect(page).to have_css(layer)
+    expect(page.evaluate_script("document.activeElement.className")).to eq "map-popup-card--layer"
+
+    find("#{layer} .map-popup-card--layer-back").click
+
+    expect(page).not_to have_css(layer)
+    expect(page).to have_css(popup)
+    expect(page.evaluate_script("document.activeElement.getAttribute('data-side')")).to eq "up"
   end
 
   it "asks visitors to sign in" do
     create_pin
     open_popup
 
-    within(row) do
-      expect(page).to have_css("button[disabled]", count: 2)
-      expect(page).to have_css(".map-popup-card--rating-reason a[href='#{new_user_session_path}']")
-    end
+    rating_button(up_label).click
+
+    expect(page).to have_css("#{layer} a[href*='#{new_user_session_path}']")
+    expect(Vote.count).to eq 0
   end
 
   it "shows no rating row and no badges when ratings are switched off" do

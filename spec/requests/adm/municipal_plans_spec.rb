@@ -73,6 +73,91 @@ describe "Vorhaben in /adm", type: :request do
     end
   end
 
+  describe "the picture" do
+    def picture(owner)
+      image = owner.build_image(user: admin)
+      image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")
+      image.save!(validate: false)
+      owner.reload
+      image
+    end
+
+    def page
+      Nokogiri::HTML(response.body)
+    end
+
+    it "is a field of the form, which sends files" do
+      get edit_adm_municipal_plans_municipal_plan_path(plan)
+
+      form = page.at_css("form[enctype='multipart/form-data']")
+      field = form.at_css("input[type=file][name='municipal_plan[image_attributes][attachment]']")
+      expect(field["aria-label"]).to eq(I18n.t("components.adm.form.image_component.add"))
+      expect(page.text).to include(I18n.t("adm.municipal_plans.municipal_plans.form_fields.labels.image"))
+      expect(page.text).to include(I18n.t("adm.municipal_plans.municipal_plans.form_fields.hints.image"))
+    end
+
+    it "is a field of the form for a new Vorhaben too" do
+      get new_adm_municipal_plans_municipal_plan_path
+
+      expect(page.at_css("input[type=file][name='municipal_plan[image_attributes][attachment]']")).to be_present
+    end
+
+    it "is stored with the Vorhaben and advances the version once" do
+      expect do
+        patch_plan(image_attributes: { attachment: fixture_file_upload("clippy.jpg", "image/jpeg"),
+                                       user_id: admin.id })
+      end.to change { plan.reload.version }.from("0.1").to("0.2")
+
+      expect(plan.image.attachment).to be_attached
+      expect(plan.image.user).to eq(admin)
+    end
+
+    it "stays, and the version with it, when the form is saved without a new file" do
+      image = picture(plan)
+
+      expect { patch_plan(contact_phone: plan.contact_phone, image_attributes: { id: image.id, attachment: "" }) }
+        .not_to change { plan.reload.version }
+
+      expect(plan.image).to eq(image)
+    end
+
+    it "can be taken away again" do
+      image = picture(plan)
+
+      expect { patch_plan(image_attributes: { id: image.id, _destroy: "1" }) }
+        .to change { plan.reload.version }.from("0.1").to("0.2")
+
+      expect(plan.image).to be_nil
+    end
+
+    it "shows on the detail page" do
+      picture(plan)
+
+      get adm_municipal_plans_municipal_plan_path(plan)
+
+      row = page.css(".adm-detail-table__row").find do |candidate|
+        candidate.at_css(".adm-detail-table__label").text.strip ==
+          I18n.t("adm.municipal_plans.municipal_plans.show.image")
+      end
+      expect(row.at_css("img[alt='clippy.jpg']")).to be_present
+    end
+
+    it "shows as a change waiting for release, the released side empty" do
+      released = create(:municipal_plan, :published, responsible: officer, version: "1.0")
+      copy = ::MunicipalPlans::WorkingCopyService.call(released)
+      picture(copy)
+
+      get adm_municipal_plans_municipal_plan_path(copy)
+
+      row = page.css(".adm-detail-section.-info .adm-detail-table__row").find do |candidate|
+        candidate.at_css(".adm-detail-table__label").text.strip == MunicipalPlan.human_attribute_name(:image)
+      end
+      before, after = row.css(".adm-detail-table__value")
+      expect(before.text.strip).to eq(I18n.t("adm.municipal_plans.municipal_plans.show.none"))
+      expect(after.at_css("img[alt='clippy.jpg']")).to be_present
+    end
+  end
+
   describe "an Entwurf that is still incomplete" do
     def create_plan(attributes)
       post adm_municipal_plans_municipal_plans_path,

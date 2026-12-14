@@ -1,0 +1,39 @@
+<%# The page that "Abbestellen" at the foot of every e-mail opens, often without signing in
+    (the link carries the key of the account). It looks like the settings of "Mein Konto"
+    (decided by Tobias on 05.12., galerie/nutzerkonto/ENTSCHEIDUNGEN.md): a card of switches
+    that save at once and a card of the subscribed projects. %>
+<main class="subscriptions-page">
+  <h1 class="subscriptions-page--title"><%= t("account.show.notifications") %></h1>
+  <%# What a switch answers is said here to a screen reader (account_page.js). %>
+  <div class="show-for-sr js-account-live" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="subscriptions-page--cards">
+    <%= render Shared::SidebarCardComponent.new(title: t("custom.account.show.notifications"), icon_name: "bell", opened_on_mobile: true) do %>
+      <%= render partial: "account/switches",
+                 locals: { account: user, attributes: email_attributes,
+                           url: subscriptions_path_with_token, resource_name: "user" } %>
+    <% end %>
+
+    <%= render Shared::SidebarCardComponent.new(title: t("custom.account.subscriptions.projekts.title"), icon_name: "folder-open", opened_on_mobile: true) do %>
+      <%# Without a project the list says how to subscribe one; the notes speak of "these projects". %>
+      <% if projekt_subscriptions.any? %>
+        <p class="account-note"><%= t("custom.account.subscriptions.projekts.description") %></p>
+        <p class="account-note"><%= t("custom.account.subscriptions.projekts.newsletter_note") %></p>
+      <% end %>
+
+      <%= render Projekts::SubscriptionListComponent.new(
+        subscriptions: projekt_subscriptions,
+        toggle_path: projekt_toggle_path
+      ) %>
+
+      <%# Found easily, but not the main action of the page: a button with a border. %>
+      <% if projekt_subscriptions.any? %>
+        <%= button_to cancel_projekts_subscriptions_path(token: user.subscriptions_token),
+                      method: :delete, class: "button hollow expanded",
+                      form_class: "subscriptions-page--cancel" do %>
+          <%= t("custom.account.subscriptions.projekts.cancel_projekts_subscriptions_button") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</main>

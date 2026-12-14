@@ -1,22 +1,26 @@
-<% has_sentiment_error = model.errors.where(:sentiment_id).any? %>
+<%# The sheet form passes sheet_error (its own sentence or false) and gets its wording and error line. %>
+<% sheet = local_assigns.key?(:sheet_error) %>
+<% has_sentiment_error = sheet ? sheet_error.present? : model.errors.where(:sentiment_id).any? %>
 <div
   id="sentiment_selector"
-  class="sentiments"
+  class="sentiments<%= " dt-invalid" if sheet && has_sentiment_error %>"
   role="group"
   aria-labelledby="sentiment_heading"
   <%= "aria-describedby=\"sentiment_error\" aria-invalid=\"true\"".html_safe if has_sentiment_error %>
 >
   <h2 class="rich-form-label" id="sentiment_heading">
     <i class="fas fa-heart"></i>
-    <%= projekt_phase.sentiments_name.presence || I18n.t("custom.shared.form.sentiment_label") %>
+    <%= projekt_phase.sentiments_name.presence ||
+          t(sheet ? "custom.user_resources.sheet.sentiments_default_name" : "custom.shared.form.sentiment_label") %>
     <span class="small" style="margin-left:0.25rem;margin-right:0.25rem">|</span>
-    <span class="small"><%= t("custom.shared.form.sentiment_hint") %></span>
+    <span class="small"><%= t(sheet ? "custom.user_resources.sheet.sentiments_hint" : "custom.shared.form.sentiment_hint") %></span>
   </h2>
 
   <div class="projekt-sentiments-selector--checkboxes">
     <%= f.collection_radio_buttons :sentiment_id, projekt_phase.sentiments, :id, :name, { include_hidden: false } do |rb| %>
       <%= rb.radio_button %>
       <% button_styles = "border-color:#{rb.object.color};background-color:#{rb.object.color};color:#{pick_text_color(rb.object.color)}" %>
+      <% button_styles += ";--dt-sentiment:#{rb.object.color};--dt-sentiment-text:#{pick_text_color(rb.object.color)}" if sheet %>
       <%= rb.label(id: dom_id(rb.object),
                    class: "sentiment js-projekt-phase-sentiment js-map-change-feature-style #{'marked' if rb.object.id == model.sentiment_id}",
                    data: {
@@ -25,9 +29,16 @@
                    }, style: button_styles) { rb.text } %>
     <% end %>
   </div>
+
+  <% if sheet && has_sentiment_error %>
+    <p id="sentiment_error" class="dt-error-text">
+      <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+      <span><%= sheet_error %></span>
+    </p>
+  <% end %>
 </div>
 
-<% if has_sentiment_error %>
+<% if has_sentiment_error && !sheet %>
   <small id="sentiment_error" class="form-error is-visible" role="alert">
     <%= model.errors.where(:sentiment_id).map(&:message).join(", ") %>
   </small>

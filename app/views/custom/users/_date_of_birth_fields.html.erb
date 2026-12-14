@@ -1,0 +1,17 @@
+<%# The date of birth as day, month and year; each select has a name for screen readers. %>
+<fieldset class="user-date-of-birth sign-up">
+  <legend><%= User.human_attribute_name(:date_of_birth) %></legend>
+  <% { "3i" => :day, "2i" => :month, "1i" => :year }.each do |part, word| %>
+    <%= label_tag "#{f.object_name}_date_of_birth_#{part}",
+                  t("custom.devise_views.users.registrations.new.birth.#{word}"),
+                  class: "show-for-sr" %>
+  <% end %>
+  <%= f.date_select :date_of_birth,
+    { label: false,
+      order: [:day, :month, :year],
+      prompt: { day: t("custom.devise_views.users.registrations.new.birth.day"),
+                month: t("custom.devise_views.users.registrations.new.birth.month"),
+                year: t("custom.devise_views.users.registrations.new.birth.year") },
+      start_year: 1900, end_year: minimum_required_age.years.ago.year },
+    { autocomplete: "bday" } %>
+</fieldset>

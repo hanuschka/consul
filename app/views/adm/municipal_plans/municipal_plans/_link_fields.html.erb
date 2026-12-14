@@ -1,22 +1,31 @@
-<div data-nested-field class="kern-card p-4 mb-3 position-relative">
-  <%= f.hidden_field :given_order, value: f.object.given_order || 0 %>
+<% scope = "adm.municipal_plans.municipal_plans.form_fields" %>
+<div data-nested-field class="kern-card p-4 mb-3">
+  <%= f.hidden_field :given_order, value: f.object.given_order || 0, data: { nested_field_position: true } %>
   <%= f.hidden_field :_destroy %>
 
-  <div style="position: absolute; top: 0.75rem; right: 0.75rem;">
+  <div class="d-flex justify-content-end mb-2" style="gap: 0.25rem;" role="group"
+       aria-label="<%= t("#{scope}.link_actions") %>">
+    <%= kern_button(icon: "arrow_upward", style: :tertiary,
+                    title: t("#{scope}.move_link_up"), "aria-label": t("#{scope}.move_link_up"),
+                    data: { action: "adm-nested-fields#moveUp", nested_field_move: "up" }) %>
+    <%= kern_button(icon: "arrow_downward", style: :tertiary,
+                    title: t("#{scope}.move_link_down"), "aria-label": t("#{scope}.move_link_down"),
+                    data: { action: "adm-nested-fields#moveDown", nested_field_move: "down" }) %>
     <%= kern_button(icon: "close", style: :tertiary,
+                    title: t("#{scope}.remove_link"), "aria-label": t("#{scope}.remove_link"),
                     data: { action: "adm-nested-fields#remove" }) %>
   </div>
 
-  <div class="kern-row w-100" style="padding-right: 2.5rem;">
-    <div class="kern-col-12 kern-col-md-5">
+  <div class="kern-row w-100">
+    <div class="kern-col-12 kern-col-md-6">
       <%= f.text_field :title,
-            label: t("adm.municipal_plans.municipal_plans.form_fields.labels.link_title"),
-            placeholder: t("adm.municipal_plans.municipal_plans.form_fields.placeholders.link_title") %>
+            label: t("#{scope}.labels.link_title"),
+            placeholder: t("#{scope}.placeholders.link_title") %>
     </div>
-    <div class="kern-col-12 kern-col-md-5">
+    <div class="kern-col-12 kern-col-md-6">
       <%= f.url_field :url,
-            label: t("adm.municipal_plans.municipal_plans.form_fields.labels.link_url"),
-            placeholder: t("adm.municipal_plans.municipal_plans.form_fields.placeholders.link_url") %>
+            label: t("#{scope}.labels.link_url"),
+            placeholder: t("#{scope}.placeholders.link_url") %>
     </div>
   </div>
 </div>

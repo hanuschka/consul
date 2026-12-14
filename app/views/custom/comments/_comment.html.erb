@@ -1,5 +1,8 @@
 <% valuation = local_assigns.fetch(:valuation, false) %>
 <% @current_projekt ||= @projekt %>
+<% if sheet_comment?(comment) %>
+  <%= render "comments/sheet_comment", comment: comment, valuation: valuation %>
+<% else %>
 <div id="<%= dom_id(comment) %>" class="comment small-12" role="comment">
   <div class="comment-body">
     <% if comment.hidden? || comment.user.hidden? %>
@@ -122,3 +125,4 @@
 
   <%= render "comments/comment_list", comments: child_comments_of(comment), valuation: valuation  %>
 </div>
+<% end %>

@@ -1,0 +1,47 @@
+<span class="js-flag-actions">
+  <%= render "shared/flag_actions", flaggable: comment %>
+</span>
+
+<% if removable? %>
+  <span class="js-moderation-actions">
+    <%= button_to hide_comment_path(comment), method: :put, remote: true, class: "delete-comment link_to_button",
+                                              data: { confirm: t("comments.actions.confirm_delete") } do %>
+      <%= t("comments.actions.delete") %>
+    <% end %>
+  </span>
+<% end %>
+
+<% if moderation? %>
+  <span class="dt-comment-moderation js-moderation-actions js-studio-hide-on-preview">
+    <button type="button" class="dt-comment-moderation--button" data-toggle="<%= menu_id %>"
+            aria-label="<%= text(:title) %>" title="<%= text(:title) %>">
+      <i class="fas fa-ellipsis-v" aria-hidden="true"></i>
+    </button>
+
+    <span class="dropdown-pane dt-comment-moderation--menu" id="<%= menu_id %>" data-dropdown
+          data-auto-focus="true" data-close-on-click="true" data-position="bottom" data-alignment="right">
+      <span class="dt-comment-moderation--label">
+        <i class="fas fa-shield-alt" aria-hidden="true"></i>
+        <%= text(:title) %>
+      </span>
+
+      <% if hideable? %>
+        <%= link_to hide_moderation_comment_path(comment), method: :put, remote: true,
+                                                           class: "dt-comment-moderation--item",
+                                                           data: { confirm: text(:confirm_hide_comment) } do %>
+          <i class="fas fa-eye-slash" aria-hidden="true"></i>
+          <%= text(:hide_comment) %>
+        <% end %>
+      <% end %>
+
+      <% if author_hideable? %>
+        <%= link_to hide_moderation_user_path(comment.user_id), method: :put,
+                                                                class: "dt-comment-moderation--item -danger",
+                                                                data: { confirm: text(:confirm_hide_author) } do %>
+          <i class="fas fa-user-slash" aria-hidden="true"></i>
+          <%= text(:hide_author) %>
+        <% end %>
+      <% end %>
+    </span>
+  </span>
+<% end %>

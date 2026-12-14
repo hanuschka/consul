@@ -1,12 +1,12 @@
 require "rails_helper"
 
 describe Sidebar::ContactPersonComponent, type: :component do
-  def sign_in(user)
-    allow(vc_test_controller).to receive(:current_user).and_return(user)
-  end
-
   def key(name, **options)
     I18n.t("components.sidebar.contact_person_component.#{name}", **options)
+  end
+
+  def target_blank
+    I18n.t("shared.target_blank").strip
   end
 
   it "is not rendered when every value is blank" do
@@ -15,16 +15,20 @@ describe Sidebar::ContactPersonComponent, type: :component do
     expect(page).not_to have_css(".sidebar-contact-person")
   end
 
-  it "labels the card with a heading for screen readers" do
+  it "heads the card like every card of the side column" do
     render_inline(Sidebar::ContactPersonComponent.new(role: "Team Stadtplanung"))
 
-    expect(page).to have_css("section.sidebar-contact-person h2.show-for-sr", text: key("title"))
+    card = page.find("section.dt-detail-card.sidebar-contact-person")
+    expect(card).to have_css("h2.dt-detail-card--title", text: key("title"))
+    expect(card["aria-labelledby"]).to eq card.find("h2")[:id]
+    expect(card).to have_css(".sidebar-contact-person--role", text: "Team Stadtplanung")
   end
 
   it "builds the initials from the first and last name, skipping titles" do
     render_inline(Sidebar::ContactPersonComponent.new(name: "Dr. Maria von Muster"))
 
     expect(page.find(".sidebar-contact-person--initials").text.strip).to eq "MM"
+    expect(page).to have_css(".sidebar-contact-person--initials[aria-hidden='true']")
   end
 
   it "uses a single initial for a single name" do
@@ -33,30 +37,11 @@ describe Sidebar::ContactPersonComponent, type: :component do
     expect(page.find(".sidebar-contact-person--initials").text.strip).to eq "M"
   end
 
-  it "shows a user icon without a name" do
+  it "names nobody without a name or a role, but keeps the ways to get in touch" do
     render_inline(Sidebar::ContactPersonComponent.new(email: "stadtplanung@jena.example"))
 
-    expect(page).to have_css(".sidebar-contact-person--initials i.fa-user")
-    expect(page).not_to have_css(".sidebar-contact-person--name")
-  end
-
-  it "links a phone number with digits only" do
-    render_inline(Sidebar::ContactPersonComponent.new(phone: "+49 3641 49-0"))
-
-    expect(page.find("a[href='tel:+493641490']").text.squish).to eq "#{key("phone")}: +49 3641 49-0"
-
-    render_inline(Sidebar::ContactPersonComponent.new(phone: "über die Zentrale"))
-
-    expect(page).not_to have_css("a[href^='tel:']")
-    expect(page).to have_text "über die Zentrale"
-  end
-
-  it "links the website by its host and opens it in a new tab" do
-    render_inline(Sidebar::ContactPersonComponent.new(website: "https://www.vhs.jena.example/kurse?id=7"))
-
-    link = page.find("a[href='https://www.vhs.jena.example/kurse?id=7']")
-    expect(link.text.squish).to eq "#{key("website")}: vhs.jena.example #{I18n.t("shared.target_blank").strip}"
-    expect(link[:target]).to eq "_blank"
+    expect(page).not_to have_css(".sidebar-contact-person--who")
+    expect(page).to have_css("a.dt-detail-row[href='mailto:stadtplanung@jena.example']")
   end
 
   it "shows a symbol instead of the initials when one is given" do
@@ -66,50 +51,45 @@ describe Sidebar::ContactPersonComponent, type: :component do
     expect(page.find(".sidebar-contact-person--initials").text.strip).to eq ""
   end
 
-  it "offers the contact ways as buttons, the first one as the main action" do
+  it "offers each way to get in touch as a row of the card, mail first" do
     render_inline(Sidebar::ContactPersonComponent.new(
       name: "Maria Muster", email: "maria@jena.example", phone: "+49 3641 49-0",
       website: "https://www.vhs.jena.example/kurse"
     ))
 
-    mail = page.find("a.button[href='mailto:maria@jena.example']")
-    expect(mail.text.squish).to eq "#{key("write_email")} #{key("to_name", name: "Maria Muster")}"
-    expect(mail[:class]).not_to include "hollow"
-
-    phone = page.find("a.button[href='tel:+493641490']")
-    expect(phone.text.squish).to eq "#{key("phone")}: +49 3641 49-0"
-    expect(phone[:class]).to include "hollow"
-
-    website = page.find("a.button[href='https://www.vhs.jena.example/kurse']")
-    expect(website.text.squish).to eq "#{key("website")}: vhs.jena.example #{I18n.t("shared.target_blank").strip}"
-    expect(website[:class]).to include "hollow"
-    expect(website[:target]).to eq "_blank"
+    rows = page.all(".dt-detail-rows li .dt-detail-row")
+    expect(rows.map { |row| row[:href] }).to eq [
+      "mailto:maria@jena.example", "tel:+493641490", "https://www.vhs.jena.example/kurse"
+    ]
+    expect(rows.map { |row| row.find(".dt-detail-row--text").text.squish }).to eq [
+      "#{key("write_email")}: maria@jena.example #{key("to_name", name: "Maria Muster")}",
+      "#{key("phone")}: +49 3641 49-0",
+      "#{key("website")}: vhs.jena.example #{target_blank}"
+    ]
+    expect(rows.last[:target]).to eq "_blank"
+    expect(rows.last[:rel]).to eq "noopener"
+    expect(rows.last).to have_css(".dt-detail-row--go.fa-external-link-alt[aria-hidden='true']")
+    expect(rows.first).to have_css(".dt-detail-row--go.fa-chevron-right[aria-hidden='true']")
   end
 
-  it "makes the phone number the main action without an e-mail address" do
-    render_inline(Sidebar::ContactPersonComponent.new(
-      phone: "+49 3641 49-0", website: "https://www.vhs.jena.example"
-    ))
-
-    expect(page.find("a[href='tel:+493641490']")[:class]).not_to include "hollow"
-    expect(page.find("a[href='https://www.vhs.jena.example']")[:class]).to include "hollow"
-  end
-
-  it "shows a phone note without digits as text between the buttons" do
+  it "shows a phone note without digits as a row that leads nowhere" do
     render_inline(Sidebar::ContactPersonComponent.new(phone: "über die Zentrale"))
 
     expect(page).not_to have_css("a[href^='tel:']")
-    expect(page.find(".sidebar-contact-person--note").text.squish).to eq "#{key("phone")}: über die Zentrale"
+    row = page.find("div.dt-detail-row.-static")
+    expect(row.text.squish).to eq "#{key("phone")}: über die Zentrale"
+    expect(row).not_to have_css(".dt-detail-row--go")
   end
 
   it "gives the e-mail link a name that stands on its own" do
     render_inline(Sidebar::ContactPersonComponent.new(name: "Maria Muster", email: "maria@jena.example"))
 
-    expect(page).to have_link "#{key("write_email")} #{key("to_name", name: "Maria Muster")}",
+    expect(page).to have_link "#{key("write_email")}: maria@jena.example #{key("to_name", name: "Maria Muster")}",
                               href: "mailto:maria@jena.example", exact: true
 
     render_inline(Sidebar::ContactPersonComponent.new(email: "stadtplanung@jena.example"))
 
-    expect(page).to have_link key("write_email"), href: "mailto:stadtplanung@jena.example", exact: true
+    expect(page).to have_link "#{key("write_email")}: stadtplanung@jena.example",
+                              href: "mailto:stadtplanung@jena.example", exact: true
   end
 end

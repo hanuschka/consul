@@ -4,8 +4,13 @@
     <% toggle_projekt = projekt.all_children_ids.push(projekt.id).include?(current_projekt.id) ? true : false  %>
     <% activated_child_projekts = projekt.children.with_order_number.activated.includes(:page) %>
 
-    <li class="projekt-navigator <%= current_projekt_class %>" aria-expanded=<%= toggle_projekt %>>
-      <%= prepare_projekt_name(projekt, 'mobile') %>
+    <%# data-projekt-id: the script that opens and closes the row reads it (custom/projekts.js). %>
+    <li class="projekt-navigator <%= current_projekt_class %>" aria-expanded=<%= toggle_projekt %> data-projekt-id="<%= projekt.id %>">
+      <% if current_projekt == projekt && projekt.visible_for?(current_user) %>
+        <%= link_to projekt.page.title, projekt.page.url, aria: { current: "page" } %>
+      <% else %>
+        <%= prepare_projekt_name(projekt, 'mobile') %>
+      <% end %>
 
       <% if activated_child_projekts.any? %>
         <button class='js-icon-toggle-child-projekts toggle-arrow js-prevent-key-scroll'

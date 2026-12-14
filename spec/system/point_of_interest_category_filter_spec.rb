@@ -89,11 +89,12 @@ describe "Category filter above the map of a point-of-interest phase", type: :sy
     visit page_path(projekt.page.slug, projekt_phase_id: phase.id)
 
     expect(page).to have_css(bar)
-    expect(page).not_to have_css("#{bar} .new-resource-button")
+    expect(page).not_to have_css("#footer-content .new-resource-button")
 
     switch_pin_creation("active")
     visit page_path(projekt.page.slug, projekt_phase_id: phase.id)
 
-    expect(page).to have_css("#{bar} .new-resource-button")
+    expect(page).to have_css("#footer-content .phase-head--action .new-resource-button", count: 1)
+    expect(page).not_to have_css("#{bar} .new-resource-button")
   end
 end

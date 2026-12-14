@@ -1,0 +1,27 @@
+<%= tag.section class: classes, aria: { labelledby: heading_id } do %>
+  <div class="dt-detail-answer--head">
+    <p class="dt-detail-answer--title" id="<%= heading_id %>"><%= title %></p>
+    <% if fact.present? %>
+      <p class="dt-detail-answer--fact"><%= fact %></p>
+    <% end %>
+  </div>
+
+  <% if more? %>
+    <details class="dt-detail-answer--more">
+      <summary><%= toggle %></summary>
+      <div class="dt-detail-answer--text">
+        <% if label.present? %>
+          <p class="dt-detail-answer--label"><%= label %></p>
+        <% end %>
+        <%= sanitized_text if text.present? %>
+        <% if documents.any? %>
+          <ul class="dt-detail-answer--documents">
+            <% documents.each do |attachment| %>
+              <li><%= link_to attachment.filename.to_s, rails_blob_path(attachment, disposition: "attachment") %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
+<% end %>

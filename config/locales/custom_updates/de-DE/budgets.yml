@@ -194,6 +194,7 @@ de:
             Sie können den Beitrag an der rechten Seitenleiste unterstützen, indem Sie ihm Ihre Stimme geben. Außerdem können Sie dem Beitrag folgen, um auf dem Laufenden zu bleiben.
             Die Karte hilft Ihnen dabei, den Beitrag in der Stadt zu verorten, des Weiteren haben Sie die Möglichkeit, den Beitrag zu kommentieren."
           feasibility_explanation: Einschätzung der Verwaltung
+          read_feasibility_explanation: Einschätzung der Verwaltung lesen
           changes_explanation: Änderungen der Verwaltung
           implementation_city_text: "Umsetzung: Soll von Stadtverwaltung umgesetzt werden"
           implementation_user_text: "Umsetzung: %{author} unterstützt bei der Durchführung"

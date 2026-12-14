@@ -92,4 +92,77 @@ describe "What the user view of the admin bar leaves out", type: :request do
       expect(hidden_in_user_view?(email)).to be true
     end
   end
+
+  describe "the overview of the projekts" do
+    let!(:open_projekt) { create(:projekt, name: "Stadtpark für alle") }
+    let!(:group_projekt) do
+      create(:projekt, name: "Jugendbeirat intern").tap do |projekt|
+        group = create(:individual_group, kind: "hard")
+        projekt.individual_group_values << create(:individual_group_value, individual_group: group)
+      end
+    end
+
+    before do
+      create(:projekt, :deactivated, name: "Marktplatz im Entwurf")
+      login_as(admin)
+    end
+
+    def listed_titles
+      main = page.at_css("main")
+      main.css("aside").remove
+
+      [open_projekt, group_projekt].map { it.page.title }.select { main.text.include?(it) }
+    end
+
+    it "lists, counts and filters what a citizen gets while the user view stays on" do
+      get projekts_path
+
+      expect(listed_titles).to contain_exactly(open_projekt.page.title, group_projekt.page.title)
+      expect(page.css("main a[href*='index_order_drafts']")).not_to be_empty
+
+      cookies[CustomNewHelper::STUDIO_USER_VIEW_COOKIE] = "1"
+      get projekts_path
+
+      expect(page.at_css("body")["class"].split).to include("-preview-mode")
+      expect(page.at_css(".js-user-view-button")["aria-checked"]).to eq "true"
+      expect(listed_titles).to contain_exactly(open_projekt.page.title)
+      expect(page.at_css(".list-toolbar--count").text).to eq I18n.t("custom.list_toolbar.count.projekts", count: 1)
+      expect(page.css("main a[href*='index_order_drafts']")).to be_empty
+    end
+  end
+
+  describe "the writing line of the comments" do
+    let(:projekt_phase) do
+      create(:proposal_phase, active: true, start_date: 1.day.ago, end_date: 1.day.from_now).tap do |phase|
+        phase.projekt.update!(activated: true)
+        phase.settings.find_or_initialize_by(key: "feature.resource.show_comments").update!(value: "active")
+      end
+    end
+    let(:proposal) { create(:proposal, projekt_phase: projekt_phase) }
+
+    before { login_as(admin) }
+
+    def writing_line
+      get proposal_path(proposal)
+
+      page.at_css("#proposal-comments .dt-comments--write")
+    end
+
+    it "hides commenting as administrator or moderator in the user view" do
+      roles = writing_line.at_css(".comment-form-actions--roles")
+
+      expect(roles.at_css("input[name='comment[as_administrator]']")).to be_present
+      expect(hidden_in_user_view?(roles)).to be true
+    end
+
+    it "shows the user view of an ended phase the note a citizen gets instead of the form" do
+      projekt_phase.update!(start_date: 1.week.ago, end_date: 1.day.ago)
+
+      line = writing_line
+      note = line.at_css(".dt-comment-note.js-studio-show-on-preview")
+
+      expect(hidden_in_user_view?(line.at_css("textarea[name='comment[body]']"))).to be true
+      expect(note.text).to include(I18n.t("custom.projekt_phases.permission_problem.commenting.shared.phase_expired"))
+    end
+  end
 end

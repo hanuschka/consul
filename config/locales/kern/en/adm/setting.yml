@@ -260,6 +260,8 @@ en:
       external_video: Embed external video
       external_video_description: >
         Allows users to embed external videos from YouTube or Vimeo in their ideas. Explainer videos, visualizations, or reference material can be shown directly inside the idea without uploading large files to the platform — and without additional storage requirements.
+      email_on_official_answer: Email notification on official answer
+      email_on_official_answer_description: "Sends an email to the submitting person as soon as their idea gets an official answer for the first time, whether it is saved in the admin area, in idea management or through the API. The email contains the text of the answer and a link to the idea. Later changes to the answer or further language versions send no further email. The answer is shown publicly on the idea page regardless of this setting."
     municipal_plans:
       officers_see_all: Visibility for officers
       officers_see_all_description: >

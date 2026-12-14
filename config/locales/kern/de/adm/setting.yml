@@ -230,6 +230,8 @@ de:
       external_video: Externes Video einbinden
       external_video_description: >
         Ermöglicht es Nutzern, externe Videos von YouTube oder Vimeo in ihre Ideen einzubetten. So können z.B. Erklärvideos, Visualisierungen oder Anschauungsmaterial direkt in der Idee angezeigt werden, ohne dass große Dateien auf die Plattform hochgeladen werden müssen — und ohne zusätzlichen Speicherbedarf.
+      email_on_official_answer: E-Mail-Benachrichtigung bei offizieller Antwort
+      email_on_official_answer_description: "Versendet eine E-Mail an die einreichende Person, sobald ihre Idee zum ersten Mal eine offizielle Antwort erhält, ob im Verwaltungsbereich, im Ideenmanagement oder über die Schnittstelle gespeichert. Die E-Mail enthält den Text der Antwort und einen Link zur Idee. Spätere Änderungen der Antwort oder weitere Sprachfassungen lösen keine weitere E-Mail aus. Die Antwort steht unabhängig von dieser Einstellung öffentlich auf der Seite der Idee."
     municipal_plans:
       officers_see_all: Sichtbarkeit für die Sachbearbeitung
       officers_see_all_description: >

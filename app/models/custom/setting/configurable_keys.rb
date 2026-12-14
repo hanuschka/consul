@@ -200,6 +200,7 @@ module Setting::ConfigurableKeys
             ideas.enable_geoman_controls_in_maps
             ideas.document_upload
             ideas.external_video
+            ideas.email_on_official_answer
             municipal_plans.officers_see_all
             municipal_plans.auto_archive
             municipal_plans.procedure_steps

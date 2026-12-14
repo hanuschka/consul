@@ -432,6 +432,7 @@ class Setting < ApplicationRecord
         "ideas.enable_geoman_controls_in_maps": true,
         "ideas.document_upload": true,
         "ideas.external_video": true,
+        "ideas.email_on_official_answer": true,
 
         # "extended_feature.general.elasticsearch": false,
 

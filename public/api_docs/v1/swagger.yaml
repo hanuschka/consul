@@ -15620,7 +15620,8 @@ paths:
                       type: string
                       nullable: true
                       description: Official answer of the administration in the current
-                        language (HTML). Admin-only; not shown on the public site.
+                        language (HTML), shown on the public idea page. Creating an
+                        idea with an answer emails nobody.
                     timeframe:
                       type: integer
                       description: Days the idea collects supports after acceptance
@@ -15757,7 +15758,7 @@ paths:
         Available to both `admin` and `public_data` access levels.*"
       responses:
         '200':
-          description: idea found with public_data access, without the official answer
+          description: idea found with public_data access, with the official answer
           content:
             application/json:
               schema:
@@ -15902,7 +15903,10 @@ paths:
                       type: string
                       nullable: true
                       description: Official answer of the administration in the current
-                        language (HTML). Admin-only; not shown on the public site.
+                        language (HTML), shown on the public idea page. The first
+                        answer an idea gets, in any language, emails its author while
+                        the setting ideas.email_on_official_answer is on; later changes
+                        email nobody.
                     timeframe:
                       type: integer
                       description: Days the idea collects supports after acceptance
@@ -20700,7 +20704,11 @@ paths:
                     matrix:
                       type: boolean
                       nullable: true
-                      description: "Show the nested questions of this bundle as one table (rows: nested questions, columns: their answers). Takes effect only while all nested questions share the same answers, order and answer type (unique or multiple); otherwise the bundle is shown stacked."
+                      description: 'Show the nested questions of this bundle as one
+                        table (rows: nested questions, columns: their answers). Takes
+                        effect only while all nested questions share the same answers,
+                        order and answer type (unique or multiple); otherwise the
+                        bundle is shown stacked.'
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -20850,7 +20858,7 @@ paths:
       parameters: []
       responses:
         '200':
-          description: question updated
+          description: bundle shown as a table (matrix)
           content:
             application/json:
               schema:
@@ -20865,6 +20873,8 @@ paths:
                     - question
                 required:
                 - data
+        '422':
+          description: matrix refused while the rows of the bundle differ
         '403':
           description: forbidden - admin access required
           content:
@@ -20987,7 +20997,11 @@ paths:
                     matrix:
                       type: boolean
                       nullable: true
-                      description: "Show the nested questions of this bundle as one table (rows: nested questions, columns: their answers). Takes effect only while all nested questions share the same answers, order and answer type (unique or multiple); otherwise the bundle is shown stacked."
+                      description: 'Show the nested questions of this bundle as one
+                        table (rows: nested questions, columns: their answers). Takes
+                        effect only while all nested questions share the same answers,
+                        order and answer type (unique or multiple); otherwise the
+                        bundle is shown stacked.'
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -28613,13 +28627,12 @@ components:
         official_answer:
           type: string
           nullable: true
-          description: Official answer of the administration in the current language.
-            Not shown on the public site; only returned to admin clients.
+          description: Official answer of the administration in the current language,
+            shown on the public idea page.
           example: "<p>Wir prüfen den Vorschlag.</p>"
         translations:
           type: object
-          description: Texts per language, keyed by locale. official_answer is only
-            included for admin clients.
+          description: Texts per language, keyed by locale.
           additionalProperties:
             type: object
             properties:
@@ -32852,7 +32865,10 @@ components:
         matrix:
           type: boolean
           nullable: true
-          description: "Show the nested questions of this bundle as one table (rows: nested questions, columns: their answers). Takes effect only while all nested questions share the same answers, order and answer type (unique or multiple); otherwise the bundle is shown stacked."
+          description: 'Show the nested questions of this bundle as one table (rows:
+            nested questions, columns: their answers). Takes effect only while all
+            nested questions share the same answers, order and answer type (unique
+            or multiple); otherwise the bundle is shown stacked.'
         randomize_position:
           type: boolean
           nullable: true
@@ -33563,6 +33579,9 @@ components:
           type: boolean
           description: boolean (module_options)
         ideas.external_video:
+          type: boolean
+          description: boolean (module_options)
+        ideas.email_on_official_answer:
           type: boolean
           description: boolean (module_options)
         municipal_plans.officers_see_all:

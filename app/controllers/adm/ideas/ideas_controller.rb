@@ -110,7 +110,11 @@ class Adm::Ideas::IdeasController < Adm::Ideas::BaseController
     @idea = Idea.find(params[:id])
     authorize @idea, :update?, policy_class: Adm::Ideas::IdeaPolicy
 
-    if @idea.update(params.require(:idea).permit(:official_answer))
+    saved = Ideas::OfficialAnswerNotifier.call(@idea) do
+      @idea.update(params.require(:idea).permit(:official_answer))
+    end
+
+    if saved
       flash.now[:success] = t(".success")
     end
 

@@ -508,7 +508,11 @@ de:
             draft: Entwurf
             sent_at: "Gesendet am %{date}"
             send_emails: E-Mails versenden
-            send_confirm: Möchten Sie die E-Mails wirklich versenden?
+            send_confirm:
+              one: Die E-Mail an 1 Empfänger versenden?
+              other: Die E-Mails an %{count} Empfänger versenden?
+            of_selected: "von %{count} ausgewählten"
+            not_sendable: Nicht versendbar
             delete_confirm: Möchten Sie diesen Entwurf wirklich löschen?
         budget_phases:
           title: Phasen

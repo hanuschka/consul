@@ -8,15 +8,30 @@ de:
           title: Follow-up E-Mail bearbeiten
           recipients_label: Empfänger auswählen
           recipients_hint: >
-            Wählen Sie die Einsendungen aus, an deren Absender diese Follow-up E-Mail versendet werden soll. Bereits ausgewählte Empfänger sind markiert. Sie können die Auswahl jederzeit anpassen, solange die E-Mail noch nicht versendet wurde.
-          email: E-Mail
+            Wählen Sie die Einsendungen aus, an deren Absender diese Follow-up E-Mail versendet werden soll. Bereits ausgewählte Empfänger sind markiert. Sie können die Auswahl jederzeit anpassen, solange die E-Mail noch nicht versendet wurde. Die E-Mail erreicht nur Einsendungen mit einer Adresse im E-Mail-Feld, bei dem „Bestätigungsmail senden“ aktiviert ist. Beim Blättern werden Ihre Änderungen gespeichert.
+          delivery_address: Versandadresse
+          selection_status: "%{selected} von %{count} Einsendungen ausgewählt"
+          select_all: Alle %{count} Einsendungen auswählen
+          deselect_all: Auswahl aufheben
+          no_address: Keine Adresse
           no_answers: Es liegen noch keine Formulareinsendungen vor.
         update:
           success: Follow-up E-Mail wurde erfolgreich aktualisiert.
         destroy:
           success: Follow-up E-Mail wurde erfolgreich gelöscht.
         send_emails:
-          success: E-Mails werden versendet.
+          success:
+            one: Die E-Mail wird an 1 Empfänger versendet.
+            other: Die E-Mails werden an %{count} Empfänger versendet.
+        undeliverable_reasons:
+          no_confirmation_field: Das Formular hat kein E-Mail-Feld mit „Bestätigungsmail senden“. Ohne dieses Feld erhält niemand die E-Mail.
+          no_recipients: Es sind keine Empfänger ausgewählt.
+          no_addresses: Keine der ausgewählten Einsendungen enthält eine E-Mail-Adresse.
+        no_confirmation_field_alert:
+          title: Follow-up E-Mails erreichen niemanden
+          text: >
+            Follow-up E-Mails gehen nur an Adressen aus einem E-Mail-Feld, bei dem „Bestätigungsmail senden“ aktiviert ist. Dieses Formular hat kein solches Feld.
+          link: Formularfelder bearbeiten
         form:
           subject_label: Betreff
           subject_hint: >

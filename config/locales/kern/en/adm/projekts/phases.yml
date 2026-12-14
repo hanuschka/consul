@@ -508,7 +508,11 @@ en:
             draft: Draft
             sent_at: "Sent on %{date}"
             send_emails: Send emails
-            send_confirm: Are you sure you want to send the emails?
+            send_confirm:
+              one: Send the email to 1 recipient?
+              other: Send the emails to %{count} recipients?
+            of_selected: "of %{count} selected"
+            not_sendable: Cannot be sent
             delete_confirm: Are you sure you want to delete this draft?
         budget_phases:
           title: Phases

@@ -12,7 +12,8 @@ module Adm::SectionsHelper
       "offers" => adm_offers_root_path,
       "ideas" => adm_ideas_root_path,
       "valuation" => adm_valuation_root_path,
-      "officing" => adm_officing_root_path
+      "officing" => adm_officing_root_path,
+      "mitmachbox_instance" => adm_mitmachbox_path
     }
 
     paths.to_h { |key, path| [key, { icon: Adm::Section::ICONS[key][:material], path: path }] }

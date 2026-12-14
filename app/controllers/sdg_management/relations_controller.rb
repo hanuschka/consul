@@ -14,7 +14,9 @@ class SDGManagement::RelationsController < SDGManagement::BaseController
                .order(:id)
                .page(params[:page])
 
-    @records = @records.search(params[:search]) if params[:search].present?
+    if params[:search].present? && relatable_class.include?(Searchable)
+      @records = @records.search(params[:search])
+    end
   end
 
   def edit

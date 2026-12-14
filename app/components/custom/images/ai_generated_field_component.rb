@@ -1,14 +1,15 @@
 # frozen_string_literal: true
 
 class Images::AiGeneratedFieldComponent < ApplicationComponent
-  def initialize(form)
+  def initialize(form, switch_label: nil)
     @form = form
+    @switch_label = switch_label
   end
 
   private
 
     def switch_label
-      t("components.images.ai_generated_field_component.switch_label")
+      @switch_label.presence || t("components.images.ai_generated_field_component.switch_label")
     end
 
     def tooltip_title

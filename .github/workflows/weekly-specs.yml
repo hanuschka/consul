@@ -49,7 +49,7 @@ jobs:
       - id: system
         name: Install system packages
         continue-on-error: true
-        run: sudo apt-get update && sudo apt-get install -y imagemagick libpq-dev libgeos-dev ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y imagemagick libpq-dev libgeos-dev ffmpeg pandoc
 
       - id: ruby
         uses: ruby/setup-ruby@v1

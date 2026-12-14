@@ -119,6 +119,7 @@ class ProjektPhase::ProposalPhase < ProjektPhase
       proposals comments
       projekt_labels sentiments map
       officing_managers email_templates ai_settings ai_user_flow
+      evaluation
     ]
 
     return items if !::Whatsapp.enabled?

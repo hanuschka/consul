@@ -221,7 +221,7 @@ describe "Official answer documents in /adm", type: :request do
 
       get deficiency_report_path(report)
 
-      expect(response.body).to include(I18n.t("custom.deficiency_reports.show.official_answer.title"))
+      expect(response.body).to include(I18n.t("custom.shared.detail.official_answer"))
       expect(response.body).to include("clippy.pdf")
     end
   end

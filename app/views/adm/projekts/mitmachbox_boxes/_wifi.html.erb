@@ -1,0 +1,86 @@
+<% scope = "adm.projekts.mitmachbox.boxes" %>
+
+<section class="mb-5" aria-labelledby="mitmachbox-box-wifi-title">
+  <h2 class="kern-title kern-title--small mb-2" id="mitmachbox-box-wifi-title"><%= t("#{scope}.wifi.title") %></h2>
+  <p class="kern-body kern-body--small mb-3"><%= t("#{scope}.wifi.hint") %></p>
+
+  <%# Why the networks cannot be changed here: the first reason that applies. %>
+  <% unless wifi_editable? %>
+    <p class="kern-body mb-3"><%= t("#{scope}.wifi.#{wifi_gate_reason}") %></p>
+  <% end %>
+
+  <% if wifi_editable? && @wifi_networks.size < Mitmachbox::WifiForm::MAX_NETWORKS %>
+    <div class="mb-3">
+      <%= kern_link_button(new_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param),
+                           text: t("#{scope}.wifi.add"), icon: "add") %>
+    </div>
+  <% end %>
+
+  <% if @wifi_networks.empty? %>
+    <p class="kern-body"><%= t("#{scope}.wifi.empty") %></p>
+  <% else %>
+    <%# Moves and delete are icons named with their network (title for the mouse); a row without a move
+        keeps the gap, so the icons stay in their columns. %>
+    <% icon_link = lambda do |url, icon, label, data|
+         link_to(url, class: "round-icon-button kern-table__inline-action", aria: { label: label }, title: label,
+                      data: data) do
+           tag.span(icon, class: "material-symbols-outlined", aria: { hidden: true })
+         end
+       end %>
+    <% gap = tag.span(class: "mmb-icon-gap", aria: { hidden: true }) %>
+    <table class="kern-table mmb-wifi-table">
+      <thead class="kern-table__head">
+        <tr class="kern-table__row">
+          <th scope="col" class="kern-table__header"><%= t("#{scope}.wifi.col_position") %></th>
+          <th scope="col" class="kern-table__header"><%= t("#{scope}.wifi.col_network") %></th>
+          <th scope="col" class="kern-table__header"><%= t("#{scope}.wifi.col_password") %></th>
+          <% if wifi_editable? %>
+            <th scope="col" class="kern-table__header">
+              <span class="kern-sr-only"><%= t("#{scope}.wifi.col_actions") %></span>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody class="kern-table__body">
+        <% @wifi_networks.each_with_index do |network, index| %>
+          <% ssid = network["ssid"] %>
+          <tr class="kern-table__row" data-network="<%= network["id"] %>">
+            <td class="kern-table__cell"><%= index + 1 %></td>
+            <th scope="row" class="kern-table__header"><%= ssid %></th>
+            <td class="kern-table__cell">
+              <% if network["has_password"] %>
+                <span class="kern-badge kern-badge--small kern-badge--success"><%= t("#{scope}.wifi.has_password") %></span>
+              <% else %>
+                <span class="kern-badge kern-badge--small kern-badge--warning"><%= t("#{scope}.wifi.open_network") %></span>
+              <% end %>
+            </td>
+            <% if wifi_editable? %>
+              <td class="kern-table__cell">
+                <div class="kern-table__inline-actions d-flex align-items-center justify-content-end gap-2">
+                  <% if index.zero? %>
+                    <%= gap %>
+                  <% else %>
+                    <%= icon_link.call(move_up_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                                       "arrow_upward", "#{t("#{scope}.wifi.move_up")}: #{ssid}", { turbo_method: :patch }) %>
+                  <% end %>
+                  <% if index == @wifi_networks.size - 1 %>
+                    <%= gap %>
+                  <% else %>
+                    <%= icon_link.call(move_down_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                                       "arrow_downward", "#{t("#{scope}.wifi.move_down")}: #{ssid}", { turbo_method: :patch }) %>
+                  <% end %>
+                  <% text = t("#{scope}.wifi.#{network["has_password"] ? "replace_password" : "set_password"}") %>
+                  <%= link_to text, edit_adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                              class: "kern-link", aria: { label: "#{text}: #{ssid}" } %>
+                  <%= icon_link.call(adm_projekts_phase_mitmachbox_box_wifi_network_path(@projekt_phase, box_param, network["id"]),
+                                     "delete", "#{t("#{scope}.wifi.delete")}: #{ssid}",
+                                     { turbo_method: :delete, turbo_confirm: t("#{scope}.wifi.delete_confirm", ssid: ssid) }) %>
+                </div>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>

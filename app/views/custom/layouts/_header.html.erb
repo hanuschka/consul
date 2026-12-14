@@ -61,31 +61,50 @@
                 <%= current_user.first_letter_of_name %>
               <% end %>
             </div>
-            <div class="header--responsive-menu--user-name">
-              <%= current_user.name %>
+            <div class="header--responsive-menu--user-text">
+              <span class="header--responsive-menu--user-greeting"><%= t("custom.links.menu.mobile.greeting") %></span>
+              <%= link_to current_user.name, user_path(current_user), class: "header--responsive-menu--user-name" %>
             </div>
-            <%= link_to(t("layouts.header.my_account_link"), user_path(current_user), class: "header--responsive-menu--user-profile-link") %>
-            <%= link_to t("layouts.header.administration"), adm_root_path, class: "button -compact full-width header--responsive-menu--user-admin-button", role: "button" if current_user.administrator? %>
+            <% if adm_menu_access? %>
+              <ul class="header--responsive-menu--adm">
+                <li class="nav-element" aria-expanded="false">
+                  <button type="button"
+                          class="header--responsive-menu--user-admin-button"
+                          aria-expanded="false"
+                          aria-controls="responsive-menu-adm-items"
+                          data-navbar-toggle>
+                    <%= t("layouts.header.administration") %>
+                  </button>
+                  <ul id="responsive-menu-adm-items" class="header--responsive-menu--adm-items">
+                    <%= render "devise/menu/admin_items_new" %>
+                  </ul>
+                </li>
+              </ul>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="header--responsive-menu-welcome">
+            <%= link_to (@ui_site_homepage_path.presence || root_path), class: "header--responsive-menu-title" do %>
+              <div>
+                <%= setting_text("extended_option.general.title") %>
+              </div>
+              <div>
+                <b><%= setting_text("extended_option.general.subtitle") %></b>
+              </div>
+            <% end %>
+
+            <% if !launch_page && !user_signed_in? %>
+              <div class="show-on-mobile">
+                <div class='header--responsive-menu-sign-in-section'>
+                  <%= link_to t('devise_views.menu.login_items.login'), new_user_session_path, class: 'header--responsive-menu-sign-auth-button', role: 'button' %>
+                  <%= link_to(t("devise_views.shared.links.signup_link"), new_user_registration_path, class: 'header--responsive-menu-sign-auth-button -secondary', role: "button") %>
+                </div>
+              </div>
+            <% end %>
           </div>
         <% end %>
 
-        <%= link_to (@ui_site_homepage_path.presence || root_path), class: "header--responsive-menu-title" do %>
-          <div>
-            <%= setting_text("extended_option.general.title") %>
-          </div>
-          <div>
-            <b><%= setting_text("extended_option.general.subtitle") %></b>
-          </div>
-        <% end %>
-
-        <% if !launch_page && !user_signed_in? %>
-          <div class="show-on-mobile">
-            <div class='header--responsive-menu-sign-in-section'>
-              <%= link_to t('devise_views.menu.login_items.login'), new_user_session_path, class: 'header--responsive-menu-sign-auth-button', role: 'button' %>
-              <%= link_to(t("devise_views.shared.links.signup_link"), new_user_registration_path, class: 'header--responsive-menu-sign-auth-button', style: "background:#00AA0B !important;color:#fff !important", role: "button") %>
-            </div>
-          </div>
-        <% end %>
+        <%= content_for(:responsive_menu_search) %>
 
         <%= render partial: "shared/subnavigation_new", locals: { placement: 'mobile', launch_page: launch_page } %>
         <div class="small-12 column">

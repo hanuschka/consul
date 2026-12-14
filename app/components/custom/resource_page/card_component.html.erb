@@ -1,0 +1,22 @@
+<%= tag.section class: classes, aria: { labelledby: heading_id } do %>
+  <h2 id="<%= heading_id %>" class="dt-detail-card--title"><%= title %></h2>
+
+  <% if content.present? %>
+    <div class="dt-detail-card--body"><%= content %></div>
+  <% end %>
+
+  <% if rows? %>
+    <ul class="dt-detail-rows">
+      <% items.each do |item| %>
+        <li><%= item_html(item) %></li>
+      <% end %>
+      <% rows.each do |row| %>
+        <li><%= row %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if note? %>
+    <p class="dt-detail-card--note"><%= note %></p>
+  <% end %>
+<% end %>

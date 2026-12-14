@@ -9,7 +9,7 @@
       <%= "accesskey=#{accesskey}" if accesskey < 9 && placement == "desktop" %> >
 
     <div class='flyout-item-name projekt-name'>
-      <%= prepare_projekt_name(active_projekt, placement) %>
+      <%= prepare_projekt_name(active_projekt, placement, icon: true) %>
     </div>
 
     <% if placement == 'mobile' && projekt_children_to_show_in_menu.any? %>

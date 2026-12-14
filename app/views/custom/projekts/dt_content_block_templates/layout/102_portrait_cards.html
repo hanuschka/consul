@@ -1,80 +1,50 @@
-<!-- BlockID: D09 Hochformat-Karten - Bild oben, Status im Bild, Text darunter, im Raster -->
+<!-- BlockID: D09 Hochformat-Karten - weiße Karten auf getönter Fläche, gerahmtes Foto oben mit Status im Bild, Titel und Text darunter, Etiketten über dem Datumsfeld, im Raster -->
 <!-- Geeignet für: Themen-Raster mit mehreren Karten nebeneinander, Blog-artige Darstellung, Teilprojekte -->
-<!-- Editor: jede Karte ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte. Bild je Karte über das Bild-Werkzeug austauschen (Maus auf das Foto); das Status-Etikett lässt die Maus daneben durch. Etiketten unter dem Bild sind ebenfalls Listenelemente. -->
-<!-- Umbruch: 1 Karte je Zeile am Handy, bis zu 3 nebeneinander auf breiten Bildschirmen. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Editor: jede Karte ist ein Listenelement, „Weiteres Element hinzufügen“ kopiert die letzte Karte. Bild je Karte über das Bild-Werkzeug austauschen (Maus auf eine freie Bildstelle); das Status-Etikett lässt die Maus daneben durch. Etiketten unter dem Bild sind ebenfalls Listenelemente. Icon über die Klasse fa-… tauschen, nur im Code-Modus. -->
+<!-- Umbruch: 1 Karte je Zeile am Handy, bis zu 3 nebeneinander auf breiten Bildschirmen; Datum und Link stehen in jeder Karte bündig unten. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 <!-- Typo v3: Blocktitel = Theme-H3, Kartentitel = Theme-H4, Status, Etiketten, Text, Datum und Link 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #eef4fa; background: linear-gradient(160deg, #e3eef8 0%, #ffffff 70%); background: linear-gradient(160deg, color-mix(in srgb, var(--brand-color, #1779ba) 14%, #ffffff) 0%, #ffffff 70%); border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; padding: clamp(20px, 4vw, 32px); margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 36px -16px rgba(16,24,40,0.18);">
-
-  <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 0 0 8px;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-color, #1779ba); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-th-large" style="font-size: 16px;"></i></span>
-    <h3 style="margin: 0; hyphens: auto; overflow-wrap: break-word;">Themen der Beteiligung</h3>
-  </div>
-  <p style="position: relative; z-index: 1; font-size: 1rem; line-height: 1.6; margin: 0 0 20px;">Drei Vorhaben, bei denen Ihre Meinung gefragt ist – jetzt oder in Kürze.</p>
-
-  <ul style="position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);">
-
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
-      <div style="position: relative; background: #1a2e44;">
-        <img src="https://placehold.co/600x400/4f46e5/ffffff?text=Bildung" alt="Lernende in einem Stadtteilzentrum" style="width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; margin: 0;">
-        <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none;">
-          <span style="pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.6);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px;"></i> Aktiv</span>
-        </div>
-      </div>
-      <div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 20px;">
-        <ul style="list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #d3e2f1; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Bildung</li>
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #d3e2f1; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Stadtentwicklung</li>
-        </ul>
-        <h4 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Lebenslanges Lernen im Stadtquartier</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px; flex-grow: 1;">Neue Bildungsangebote für alle Altersgruppen – von Sprachkursen bis zu digitalen Kompetenzen. Teilen Sie uns mit, was Sie benötigen.</p>
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 8px 0 0; border-top: 1px solid #e8edf3;">
-          <span style="font-size: 1rem; line-height: 1.6; font-weight: 600;">01.04. – 30.06.2026</span>
-          <a href="#" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); text-decoration: none;">Details <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a>
-        </div>
-      </div>
-    </li>
-
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
-      <div style="position: relative; background: #1a2e44;">
-        <img src="https://placehold.co/600x400/4f46e5/ffffff?text=Verkehr" alt="Kinder mit Fahrrädern vor einer Schule" style="width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; margin: 0;">
-        <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none;">
-          <span style="pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.6);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px;"></i> Aktiv</span>
-        </div>
-      </div>
-      <div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 20px;">
-        <ul style="list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #d3e2f1; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Mobilität</li>
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #d3e2f1; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Klima</li>
-        </ul>
-        <h4 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Sichere Radwege zur Schule</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px; flex-grow: 1;">Wo fühlen sich Kinder auf dem Rad unsicher? Markieren Sie Gefahrenstellen auf dem Schulweg.</p>
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 8px 0 0; border-top: 1px solid #e8edf3;">
-          <span style="font-size: 1rem; line-height: 1.6; font-weight: 600;">15.05. – 31.07.2026</span>
-          <a href="#" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); text-decoration: none;">Details <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a>
-        </div>
-      </div>
-    </li>
-
-    <li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #e8edf3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 10px 24px -10px rgba(16,24,40,0.22);">
-      <div style="position: relative; background: #1a2e44;">
-        <img src="https://placehold.co/600x400/4f46e5/ffffff?text=Park" alt="Neu gestaltete Wiese im Westpark" style="width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; margin: 0;">
-        <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none;">
-          <span style="pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; background: #047857; color: #ffffff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.6);"><i class="fas fa-check" aria-hidden="true" style="font-size: 11px;"></i> Abgeschlossen</span>
-        </div>
-      </div>
-      <div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 20px;">
-        <ul style="list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-          <li style="margin: 0; display: inline-block; background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 10%, #ffffff); border: 1px solid #d3e2f1; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 999px; padding: 2px 12px; font-size: 1rem; line-height: 1.6; font-weight: 600;">Grünflächen</li>
-        </ul>
-        <h4 style="margin: 0 0 8px; hyphens: auto; overflow-wrap: break-word;">Neugestaltung Westpark</h4>
-        <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 16px; flex-grow: 1;">Die Ergebnisse der Beteiligung liegen vor. Lesen Sie, welche Ideen umgesetzt werden.</p>
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 8px 0 0; border-top: 1px solid #e8edf3;">
-          <span style="font-size: 1rem; line-height: 1.6; font-weight: 600;">Ergebnisse seit 03/2026</span>
-          <a href="#" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); text-decoration: none;">Details <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a>
-        </div>
-      </div>
-    </li>
-
-  </ul>
+<div style="background: #f1f5f9; background: linear-gradient(165deg, color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 5%, #ffffff) 100%); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 24%, #ffffff); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+  <div style="display: flex; align-items: center; gap: 16px; margin: 0 0 12px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-th-large" style="font-size: 22px;"></i></span><h3 style="flex: 1 1 auto; min-width: 0; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Themen der Beteiligung</h3>
+</div>
+  <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 22px;">Drei Vorhaben, bei denen Ihre Meinung gefragt ist, jetzt oder in Kürze.</p>
+  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; gap: clamp(12px, 2vw, 16px);"><li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); overflow: hidden;">
+<div style="display: grid; padding: 10px 10px 0;"><img src="/content_block_samples/workshop.jpg" alt="Workshop mit Bürgerinnen und Bürgern in einer Bibliothek, an der Stellwand hängen Karten" style="grid-row: 1; grid-column: 1; display: block; width: 100%; object-fit: cover; margin: 0; height: auto; aspect-ratio: 3 / 2; border-radius: 10px;"><div style="grid-row: 1; grid-column: 1; align-self: start; justify-self: start; position: relative; z-index: 1; margin: 10px; pointer-events: none;"><p style="pointer-events: auto; margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px;"></i> Aktiv</p>
+</div>
+</div>
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 16px 18px 18px;">
+<h4 style="margin: 0 0 8px; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Lebenslanges Lernen im Stadtquartier</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 14px; flex-grow: 1;">Neue Bildungsangebote für alle Altersgruppen: von Sprachkursen bis zu digitalen Kompetenzen. Teilen Sie uns mit, was Sie benötigen.</p>
+<ul style="list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24; font-weight: 600;">Bildung</li>
+<li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24; font-weight: 600;">Stadtentwicklung</li>
+</ul>
+<div style="display: flex; flex-direction: column; align-items: flex-start; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 14px 0;"><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #1b1f24;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 14px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> 01.04. – 30.06.2026</span><a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); text-decoration: underline;">Details <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+</div>
+</li>
+<li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); overflow: hidden;">
+<div style="display: grid; padding: 10px 10px 0;"><img src="/content_block_samples/school_route.jpg" alt="Schulkinder am Zebrastreifen mit einer Schülerlotsin" style="grid-row: 1; grid-column: 1; display: block; width: 100%; object-fit: cover; margin: 0; height: auto; aspect-ratio: 3 / 2; border-radius: 10px;"><div style="grid-row: 1; grid-column: 1; align-self: start; justify-self: start; position: relative; z-index: 1; margin: 10px; pointer-events: none;"><p style="pointer-events: auto; margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px;"></i> Aktiv</p>
+</div>
+</div>
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 16px 18px 18px;">
+<h4 style="margin: 0 0 8px; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Sichere Radwege zur Schule</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 14px; flex-grow: 1;">Wo fühlen sich Kinder auf dem Rad unsicher? Markieren Sie Gefahrenstellen auf dem Schulweg.</p>
+<ul style="list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24; font-weight: 600;">Mobilität</li>
+<li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24; font-weight: 600;">Klima</li>
+</ul>
+<div style="display: flex; flex-direction: column; align-items: flex-start; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 14px 0;"><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #1b1f24;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 14px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> 15.05. – 31.07.2026</span><a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); text-decoration: underline;">Details <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+</div>
+</li>
+<li style="display: flex; flex-direction: column; margin: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); overflow: hidden;">
+<div style="display: grid; padding: 10px 10px 0;"><img src="/content_block_samples/wildflower_meadow.jpg" alt="Frau und Jugendlicher an einer Blühwiese im Park" style="grid-row: 1; grid-column: 1; display: block; width: 100%; object-fit: cover; margin: 0; height: auto; aspect-ratio: 3 / 2; border-radius: 10px;"><div style="grid-row: 1; grid-column: 1; align-self: start; justify-self: start; position: relative; z-index: 1; margin: 10px; pointer-events: none;"><p style="pointer-events: auto; margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #1e7b34; color: #ffffff;"><i class="fas fa-check" aria-hidden="true" style="font-size: 11px;"></i> Abgeschlossen</p>
+</div>
+</div>
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 16px 18px 18px;">
+<h4 style="margin: 0 0 8px; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Neugestaltung Westpark</h4>
+<p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 14px; flex-grow: 1;">Die Ergebnisse der Beteiligung liegen vor. Lesen Sie, welche Ideen umgesetzt werden.</p>
+<ul style="list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: #1b1f24; font-weight: 600;">Grünflächen</li>
+</ul>
+<div style="display: flex; flex-direction: column; align-items: flex-start; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 10px 14px 0;"><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #1b1f24;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 14px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> Ergebnisse seit 03/2026</span><a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h); text-decoration: underline;">Details <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+</div>
+</li>
+</ul>
 </div>

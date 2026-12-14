@@ -1,43 +1,46 @@
-<!-- BlockID: S01 Seitenleiste Projektinformation - Zeitraum, Status, Zuständigkeit und kurze Linkliste -->
+<!-- BlockID: S01 Seitenleiste Projektinformation - Farbkopf, Zeitraum, Status, Zuständigkeit und kurze Linkliste -->
 <!-- Geeignet für: Karte „Information“ in der rechten Seitenleiste einer Projektseite; am Handy steht sie in voller Breite über oder unter der Hauptspalte -->
-<!-- ANPASSEN: Werte der Zeilen ersetzen, Status-Chip anpassen (laufend = Markenfarbe, beendet = grüne Fläche wie im Zeitstrahl, geplant = gestrichelter Rand). Der Link zur Beteiligung springt zur Phase: die Zahl 123 in ?projekt_phase_id=123#projekt-footer durch die ID der eigenen Phase ersetzen. -->
+<!-- ANPASSEN: Werte der Zeilen ersetzen, Status-Chip anpassen (laufend = Markenfarbe, beendet = grüne Fläche wie im Zeitstrahl, geplant = weißer Chip mit Rand). Der Link zur Beteiligung springt zur Phase: die Zahl 123 in ?projekt_phase_id=123#projekt-footer durch die ID der eigenen Phase ersetzen. -->
 <!-- Editor: Eckdaten und Links sind Listenelemente, „Weiteres Element hinzufügen“ kopiert jeweils das letzte; Icons nur im Code-Modus tauschbar. Zeilen immer als eigene Elemente schreiben, Zeilenumbrüche entfernt Consul. -->
 <!-- Umbruch: kein Raster, alles untereinander; das Symbol bleibt links, Bezeichnung und Wert brechen daneben um; die Links brechen neben ihrem Pfeil um. Seitenleiste etwa 380 px breit, am Handy volle Breite. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Kartentitel = Theme-H4, Bezeichnungen, Werte, Chip und Links = 1rem; Bezeichnungen über Gewicht 600 abgesetzt -->
+<!-- Typo v3: Kartentitel = Theme-H4, Bezeichnungen, Werte, Chip und Links = 1rem; Bezeichnungen über Gewicht 700 abgesetzt -->
 
-<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; padding: clamp(16px, 4vw, 24px); margin: 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 14px 36px -16px rgba(16,24,40,0.18);">
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden;">
+  <div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: linear-gradient(165deg, oklch(from var(--brand-color, #1779ba) min(l, 0.5) min(c, 0.19) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.27) min(c, 0.11) h) 100%); color: #ffffff; padding: 18px 20px; display: flex; align-items: center; gap: 14px;">
+    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-info" style="font-size: 18px;"></i></span>
+    <h4 style="flex: 1 1 auto; min-width: 0; margin: 0; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Projektinformation</h4>
+  </div>
 
-  <h4 style="margin: 0 0 12px; hyphens: auto; overflow-wrap: break-word;">Projektinformation</h4>
+  <div style="padding: 18px 16px; padding: 18px clamp(16px, 4vw, 20px) 20px;">
+    <ul style="list-style: none; margin: 0; padding: 0; margin: 0 0 20px; display: flex; flex-direction: column; gap: 10px;">
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 12px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="far fa-calendar-alt" style="font-size: 16px;"></i></span>
+        <div style="flex: 1 1 auto; min-width: 0;">
+          <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Zeitraum der Beteiligung</span>
+          <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">15.01. bis 28.02.2027</span>
+        </div>
+      </li>
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 12px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-flag" style="font-size: 16px;"></i></span>
+        <div style="flex: 1 1 auto; min-width: 0;">
+          <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 0 0 4px;">Status</span>
+          <span style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px;"></i> Beteiligung läuft</span>
+        </div>
+      </li>
+      <li style="margin: 0; display: flex; align-items: flex-start; gap: 12px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 10px; padding: 12px;">
+        <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-building" style="font-size: 16px;"></i></span>
+        <div style="flex: 1 1 auto; min-width: 0;">
+          <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24;">Zuständig</span>
+          <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24;">Amt für Stadtplanung und Mobilität</span>
+        </div>
+      </li>
+    </ul>
 
-  <ul style="list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 10px;">
-    <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 12px 14px; background: #f8fafc; border: 1px solid #e8edf3; border-radius: 12px;">
-      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="far fa-calendar-alt" style="font-size: 16px;"></i></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Zeitraum der Beteiligung</span>
-        <span style="display: block; font-size: 1rem; line-height: 1.6;">15.01. bis 28.02.2027</span>
-      </div>
-    </li>
-    <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 12px 14px; background: #f8fafc; border: 1px solid #e8edf3; border-radius: 12px;">
-      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-flag" style="font-size: 16px;"></i></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 0 0 4px;">Status</span>
-        <span style="display: inline-flex; align-items: center; gap: 8px; background: var(--brand-color, #1779ba); color: #ffffff; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 10px -4px rgba(16,24,40,0.4);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px;"></i> Beteiligung läuft</span>
-      </div>
-    </li>
-    <li style="display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 12px 14px; background: #f8fafc; border: 1px solid #e8edf3; border-radius: 12px;">
-      <span aria-hidden="true" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: #dce8f4; background: linear-gradient(180deg, #e6eff8 0%, #d3e2f1 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--brand-color, #1779ba) 12%, #ffffff) 0%, color-mix(in srgb, var(--brand-color, #1779ba) 22%, #ffffff) 100%); color: var(--brand-color, #1779ba); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(16,24,40,0.08);"><i class="fas fa-building" style="font-size: 16px;"></i></span>
-      <div style="flex: 1 1 auto; min-width: 0;">
-        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Zuständig</span>
-        <span style="display: block; font-size: 1rem; line-height: 1.6;">Amt für Stadtplanung und Mobilität</span>
-      </div>
-    </li>
-  </ul>
-
-  <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 0 0 4px;">Weiterführende Links</span>
-  <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px;">
-    <li style="margin: 0;"><a href="?projekt_phase_id=123#projekt-footer" style="display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-arrow-right" aria-hidden="true" style="flex: 0 0 auto; font-size: 14px; margin-top: 6px; color: var(--brand-color, #1779ba);"></i><span style="flex: 1 1 auto; min-width: 0;">Zur Online-Beteiligung</span></a></li>
-    <li style="margin: 0;"><a href="#" style="display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-arrow-right" aria-hidden="true" style="flex: 0 0 auto; font-size: 14px; margin-top: 6px; color: var(--brand-color, #1779ba);"></i><span style="flex: 1 1 auto; min-width: 0;">Planungsunterlagen (PDF)</span></a></li>
-    <li style="margin: 0;"><a href="#" style="display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-arrow-right" aria-hidden="true" style="flex: 0 0 auto; font-size: 14px; margin-top: 6px; color: var(--brand-color, #1779ba);"></i><span style="flex: 1 1 auto; min-width: 0;">Häufige Fragen</span></a></li>
-  </ul>
-
+    <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; margin: 0 0 8px;">Weiterführende Links</span>
+    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+      <li style="margin: 0;"><a href="?projekt_phase_id=123#projekt-footer" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); text-decoration: none; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-arrow-right" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0;">Zur Online-Beteiligung</span></a></li>
+      <li style="margin: 0;"><a href="#" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); text-decoration: none; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-arrow-right" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0;">Planungsunterlagen (PDF)</span></a></li>
+      <li style="margin: 0;"><a href="#" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; box-shadow: 0 1px 2px rgba(27,31,36,0.06), 0 10px 20px -14px rgba(27,31,36,0.32); text-decoration: none; font-size: 1rem; line-height: 1.6; font-weight: 700; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #e9eff5; background: color-mix(in srgb, var(--brand-color, #1779ba) 13%, #ffffff); color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-arrow-right" style="font-size: 13px;"></i></span><span style="flex: 1 1 auto; min-width: 0;">Häufige Fragen</span></a></li>
+    </ul>
+  </div>
 </div>

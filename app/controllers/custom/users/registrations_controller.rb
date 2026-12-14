@@ -2,6 +2,7 @@ load Rails.root.join("app", "controllers", "users", "registrations_controller.rb
 
 class Users::RegistrationsController < Devise::RegistrationsController
   include HasRegisteredAddress
+  include AuthWindowLocation
 
   before_action only: [:edit, :update] do
     redirect_to account_path if current_user.phone_account?
@@ -40,27 +41,17 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
   end
 
+  # One click makes the visitor a guest, without a name or consents, just as every page of a guest
+  # phase does on its own (auto_sign_in_guest_for, CON-3642). Only the session key is set: the guest
+  # is stored with the first contribution, so following the link stores nothing.
+  # This controller does not include GuestUsers: current_user knows accounts only.
   def sign_in_guest
-    redirect_to root_path if current_user.present?
+    taking_part = current_user.present? || session[:guest_user_id].present?
+    session[:guest_user_id] = "guest_#{SecureRandom.uuid}" unless taking_part || bot_request?
+    return reload_window_page if request.format.js?
 
-    store_location_for(:user, CGI::unescape(params[:intended_path])) if params[:intended_path].present?
-    @guest_user = User.new(guest: true)
-  end
-
-  def create_guest
-    if current_user.present?
-      redirect_to after_sign_in_path_for(current_user), notice: t("custom.devise_views.users.registrations.sign_in_guest.success")
-    else
-      guest_key = "guest_#{SecureRandom.uuid}"
-      @guest_user = initialize_guest_user(guest_key)
-
-      if @guest_user.save
-        session[:guest_user_id] = guest_key
-        redirect_to after_sign_in_path_for(@guest_user), notice: t("custom.devise_views.users.registrations.sign_in_guest.success")
-      else
-        render :sign_in_guest
-      end
-    end
+    notice = t("custom.devise_views.users.registrations.sign_in_guest.success") unless taking_part
+    redirect_to guest_return_path, notice: notice
   end
 
   def sign_out_guest
@@ -87,6 +78,18 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
 
   private
+
+    # The intended path of the note, else the page the link was on. Devise keeps only the path of
+    # an intended address, and url_from refuses a page of another site.
+    def guest_return_path
+      if params[:intended_path].present?
+        store_location_for(:user, CGI.unescape(params[:intended_path]))
+        path = stored_location_for(:user)
+        return path if path.present?
+      end
+
+      url_from(request.referer) || root_path
+    end
 
     def unconfirmed_user_with_same_email
       email = resource.email.to_s.strip.downcase

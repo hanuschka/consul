@@ -1,0 +1,26 @@
+<%# How the projekt page shows the survey: what it opens with, and the street behind the board.
+    A phase that predates these settings gets them with the next settings task. %>
+<% start_view = @projekt_phase.settings.find_by(key: ProjektPhase::MitmachboxPhase::START_VIEW_KEY) %>
+<% backdrop = @projekt_phase.settings.find_by(key: ProjektPhase::MitmachboxPhase::SCENE_BACKDROP_KEY) %>
+
+<% if start_view %>
+  <%= render Adm::AttributeEditorComponent.new(start_view, :value, :select,
+                                               select_options: ProjektPhase::MitmachboxPhase::START_VIEWS) %>
+<% end %>
+
+<% if backdrop %>
+  <%= render Adm::AttributeEditorComponent.new(
+        backdrop, :value, :select, select_options: ProjektPhase::MitmachboxPhase::SCENE_BACKDROPS
+      ) %>
+
+  <%# The own photo is blurred in the browser before the form sends it (adm--mitmachbox-backdrop):
+      the sharp original never leaves the computer. %>
+  <% unreadable = t("adm.projekts.phases.mitmachbox_scene.unreadable") %>
+  <% too_small = t("adm.projekts.phases.mitmachbox_scene.too_small") %>
+  <%= tag.div data: { controller: "adm--mitmachbox-backdrop",
+                      action: "change->adm--mitmachbox-backdrop#blur:capture",
+                      "adm--mitmachbox-backdrop-unreadable-value" => unreadable,
+                      "adm--mitmachbox-backdrop-too-small-value" => too_small } do %>
+    <%= render Adm::AttributeEditorComponent.new(@projekt_phase, :scene_backdrop_image, :image) %>
+  <% end %>
+<% end %>

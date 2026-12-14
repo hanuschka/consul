@@ -1,0 +1,23 @@
+<% provide :title do %><%= @poll.name %><% end %>
+
+<%# The AI evaluation in the frame of the poll page, as statistics and standing so far:
+    the same sheet, beside it the same card with this page marked. The evaluation and
+    its switch for the public come from the evaluation blocks, unchanged; as long as
+    there is none, the page shows its own card (polls/_ai_evaluation). %>
+<%= render ResourcePage::DetailComponent.new(resource: @poll, html_class: "dt-poll dt-poll-sub") do |detail| %>
+  <% detail.with_intro do %>
+    <%= render "polls/detail_top" %>
+  <% end %>
+
+  <%= render "polls/detail_sheet" %>
+
+  <%# On a phone the side column is left out; the number and the links stand here. %>
+  <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "ai") %>
+
+  <div class="dt-poll-ai">
+    <%= render "polls/ai_evaluation" %>
+  </div>
+
+  <%# The side column: declared here, drawn by the frame beside the column above. %>
+  <% render "polls/detail_side", detail: detail, current: "ai" %>
+<% end %>

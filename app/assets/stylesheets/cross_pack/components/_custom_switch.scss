@@ -10,6 +10,8 @@
 //   --custom-switch-track-border  resting track border color
 //   --custom-switch-thumb         thumb background
 //   --custom-switch-focus-ring    focus-visible ring color
+//   --custom-switch-label-color   label text color
+//   --custom-switch-label-weight  label font weight
 
 custom-switch {
   display: contents;
@@ -108,9 +110,9 @@ custom-switch {
 
 .custom-switch--label {
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: var(--custom-switch-label-weight, 600);
   line-height: 1.4;
-  color: #1e293b;
+  color: var(--custom-switch-label-color, #1e293b);
 }
 
 .custom-switch--description {

@@ -1,7 +1,13 @@
+<% provide :title, @budget.projekt_phase&.resource_form_title.presence || t("custom.budgets.investments.form.start_new") %>
+
 <% if @landing_page.present? %>
   <%= render "pages/brand_color_styles", page: @landing_page %>
 <% end %>
 
-<%= render Budgets::Investments::NewComponent.new(@budget) %>
+<%= render UserResources::FormComponent.new(
+  @investment,
+  url: budget_investments_path(@budget),
+  title: t("custom.budgets.investments.form.start_new")
+) %>
 
 <%= render SimilarContributions::CheckSectionComponent.new(@investment) %>

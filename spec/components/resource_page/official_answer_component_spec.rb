@@ -29,12 +29,11 @@ describe ResourcePage::OfficialAnswerComponent, type: :component do
     expect(page).not_to have_css(".dt-detail-answer")
   end
 
-  it "stands with a title of its own and a fact even without a text" do
+  it "stands with a title of its own even without a text" do
     render_inline(described_class.new(resource: create(:proposal), title: "Meets the criteria",
-                                      tone: :error, fact: "9.000 Euro", text: ""))
+                                      tone: :error, text: ""))
 
     expect(page).to have_css(".dt-detail-answer.-error .dt-detail-answer--title", text: "Meets the criteria")
-    expect(page).to have_css(".dt-detail-answer--fact", text: "9.000 Euro")
     expect(page).not_to have_css("details")
   end
 end

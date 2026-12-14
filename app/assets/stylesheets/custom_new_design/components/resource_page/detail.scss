@@ -734,33 +734,16 @@ body.custom-new-design main.dt-detail {
     }
   }
 
-  .dt-detail-answer--head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 2px 20px;
-  }
-
-  .dt-detail-answer--title,
-  .dt-detail-answer--fact {
+  .dt-detail-answer--title {
     margin: 0;
     font-size: inherit;
     line-height: inherit;
-  }
-
-  .dt-detail-answer--title {
     font-weight: 600;
     color: var(--dt-answer-tone);
 
     strong {
       font-weight: 800;
     }
-  }
-
-  .dt-detail-answer--fact strong {
-    font-size: 18px;
-    font-weight: 700;
   }
 
   .dt-detail-answer--more {

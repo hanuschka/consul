@@ -17,6 +17,11 @@
       gate.destroy();
       gate.returnToPlace();
 
+      // The form also stands in the sign-in window of any note (account/missing_data), on
+      // pages without a poll.
+      $(document).on("submit.pollGate", ".js-poll-gate-form", gate.onSave);
+      $(document).on("input.pollGate", ".js-poll-gate-date", gate.onDate);
+
       if (!gate.dialog()) {
         return;
       }
@@ -29,8 +34,6 @@
         gate.pressedOn = event.target;
       });
       $(document).on("click.pollGate", ".js-poll-gate", gate.onBackdrop);
-      $(document).on("submit.pollGate", ".js-poll-gate-form", gate.onSave);
-      $(document).on("input.pollGate", ".js-poll-gate-date", gate.onDate);
     },
 
     destroy: function() {

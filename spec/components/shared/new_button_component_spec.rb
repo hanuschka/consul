@@ -22,6 +22,15 @@ describe Shared::NewButtonComponent, type: :component do
     expect(hint).to have_css("a[href^='/users/sign_up?intended_path=']", visible: :all)
   end
 
+  it "marks the sign-in link of the hint for the sign-in window and tells it the phase" do
+    render_button
+
+    link = page.find(".new-resource-not-allowed-message a.js-auth-window[href^='/users/sign_in?']",
+                     visible: :all)
+    expect(link[:href]).to include("intended_path=")
+    expect(link[:href]).to include("projekt_phase_id=#{proposal_phase.id}")
+  end
+
   it "shows the hint as the soft note in the new design, not as a red box" do
     render_button
 

@@ -10,7 +10,7 @@
         <small><%= sms_hint %></small>
       <% end %>
     </p>
-    <%= link_to t("custom.shared.comment_sheet.sign_in"), sign_in_path, class: "dt-comment-gate--button" %>
+    <%= link_to t("custom.shared.comment_sheet.sign_in"), sign_in_path, class: "dt-comment-gate--button js-auth-window" %>
   </div>
 
 <% elsif sheet? && permission_problem_key.present? %>

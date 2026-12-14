@@ -27,12 +27,13 @@ module LinksHelper
     link_to t("users.verify_account"), verification_path
   end
 
+  # One click makes the visitor a guest and leads back, without a form and without the window.
   def link_to_guest_signin(options = {})
     options = options.dup
     query_params = options.slice(*query_params_keys)
     options = options.delete_if { |key, _| query_params_keys.include?(key) }
     link_to t("custom.shared.participate_as_guest"), new_guest_user_registration_path(query_params),
-            auth_window_class(options)
+            options.merge(rel: "nofollow")
   end
 
   # The last line of the sign-in window: what the phase offers besides an account.

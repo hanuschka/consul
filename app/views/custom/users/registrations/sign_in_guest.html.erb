@@ -1,7 +1,0 @@
-<% provide :title do %><%= t("custom.devise_views.users.registrations.sign_in_guest.title") %><% end %>
-
-<%= render Auth::AuthPageTemplateComponent.new do |c| %>
-  <% c.with_form do %>
-    <%= render "users/registrations/guest_form", remote: false %>
-  <% end %>
-<% end %>

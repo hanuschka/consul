@@ -41,28 +41,17 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
   end
 
-  # As a page, and as the form of the sign-in window on the same page (js, CON-3642).
+  # One click makes the visitor a guest, without a name or consents, just as every page of a guest
+  # phase does on its own (auto_sign_in_guest_for, CON-3642). Only the session key is set: the guest
+  # is stored with the first contribution, so following the link stores nothing.
+  # This controller does not include GuestUsers: current_user knows accounts only.
   def sign_in_guest
-    return reload_window_page if request.format.js? && taking_part?
+    taking_part = current_user.present? || session[:guest_user_id].present?
+    session[:guest_user_id] = "guest_#{SecureRandom.uuid}" unless taking_part || bot_request?
+    return reload_window_page if request.format.js?
 
-    redirect_to root_path if current_user.present?
-
-    store_intended_path
-    @guest_user = User.new(guest: true)
-  end
-
-  def create_guest
-    return create_guest_in_window if request.format.js?
-
-    success = t("custom.devise_views.users.registrations.sign_in_guest.success")
-
-    if current_user.present?
-      redirect_to after_sign_in_path_for(current_user), notice: success
-    elsif save_guest
-      redirect_to after_sign_in_path_for(@guest_user), notice: success
-    else
-      render :sign_in_guest
-    end
+    notice = t("custom.devise_views.users.registrations.sign_in_guest.success") unless taking_part
+    redirect_to guest_return_path, notice: notice
   end
 
   def sign_out_guest
@@ -90,45 +79,16 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   private
 
-    def save_guest
-      guest_key = "guest_#{SecureRandom.uuid}"
-      @guest_user = initialize_guest_user(guest_key)
-      return false unless @guest_user.save
-
-      session[:guest_user_id] = guest_key
-      true
-    end
-
-    # The window goes on with the page the visitor is on; a refusal is shown inside the window.
-    # This controller does not include GuestUsers: current_user knows accounts only, a guest
-    # is known by the key in the session.
-    def taking_part?
-      current_user.present? || session[:guest_user_id].present?
-    end
-
-    def create_guest_in_window
-      if taking_part?
-        reload_window_page
-      elsif save_guest
-        @redirect_path = take_window_intended_path
-        render template: "users/auth_window/signed_in"
-      else
-        @window_message = t("custom.auth_window.failed")
-        render :sign_in_guest
+    # The intended path of the note, else the page the link was on. Devise keeps only the path of
+    # an intended address, and url_from refuses a page of another site.
+    def guest_return_path
+      if params[:intended_path].present?
+        store_location_for(:user, CGI.unescape(params[:intended_path]))
+        path = stored_location_for(:user)
+        return path if path.present?
       end
-    end
 
-    # invisible_captcha answers a form that was sent too fast with a redirect back. The window
-    # offers the form again instead, which also gives it the new timestamp the next try needs.
-    def on_timestamp_spam(options = {})
-      return super unless request.format.js? && action_name == "create_guest"
-
-      # A filter runs before Rails takes the formats from the request; without them the page
-      # would be rendered instead of the answer for the window.
-      self.formats = request.formats.filter_map(&:ref)
-      @guest_user = User.new(guest: true)
-      @window_message = InvisibleCaptcha.timestamp_error_message
-      render :sign_in_guest
+      url_from(request.referer) || root_path
     end
 
     def unconfirmed_user_with_same_email

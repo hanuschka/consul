@@ -47,26 +47,10 @@ describe "Registration and guest pages", type: :request do
   end
 
   describe "guest" do
-    before { get new_guest_user_registration_path }
+    it "has no form with a name and consents any more" do
+      get new_guest_user_registration_path
 
-    it "has one main heading and names the field above it" do
-      title = I18n.t("custom.devise_views.users.registrations.sign_in_guest.title")
-
-      expect(page).to have_css("h1", count: 1)
-      expect(page).to have_css(".auth-page-template--body h1", text: title)
-      expect(page).to have_css("label.auth-page-template--field-label[for='user_username']",
-                               text: I18n.t("custom.devise_views.users.registrations.sign_in_guest.username_placeholder"))
-      expect(page).to have_css("#user_username:not([placeholder])")
-      expect(page).to have_content(I18n.t("custom.devise_views.users.registrations.sign_in_guest.username_hint"))
-    end
-
-    it "closes with the wide button and keeps the two consents and the trap for robots" do
-      button = page.find("input[type='submit']")
-
-      expect(button[:value]).to eq I18n.t("custom.devise_views.users.registrations.sign_in_guest.submit")
-      expect(button[:class].split).to match_array %w[button expanded]
-      expect(page).to have_css("label.checkbox-label--aligned input[type='checkbox']", count: 2)
-      expect(page).to have_css("input#user_address[tabindex='-1']")
+      expect(response).to have_http_status(:redirect)
     end
   end
 

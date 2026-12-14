@@ -1,5 +1,0 @@
-App.AuthWindow.show(
-  "<%= j render("users/auth_window/modal") %>",
-  "<%= j render("users/registrations/guest_form", remote: true, message: @window_message) %>",
-  "<%= @window_message.present? ? "auth-window-message" : "auth-window_user_username" %>"
-);

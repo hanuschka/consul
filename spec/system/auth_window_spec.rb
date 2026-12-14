@@ -110,47 +110,20 @@ describe "Signing in inside the window on the same page", type: :system do
   end
 
   describe "on a phase that guests may take part in" do
-    let(:take_part) { I18n.t("custom.devise_views.users.registrations.sign_in_guest.submit") }
-
     before { phase.update!(user_status: "guest") }
 
-    def open_guest_window
+    # As on the page of a poll: the visitor is a guest at once, without a name, consents or window.
+    it "supports straight away as a guest" do
       visit proposal_path(proposal)
       find("div.supports [type='submit']", match: :first).click
-      within("div.participation-not-allowed", match: :first) do
-        click_link I18n.t("custom.shared.participate_as_guest")
+
+      page.document.synchronize do
+        raise Capybara::ExpectationNotMet, "no support yet" unless Vote.where(votable: proposal).exists?
       end
-
-      expect(page).to have_css("dialog#auth-window[open]")
-    end
-
-    it "takes part as a guest from the note and stays on the page" do
-      open_guest_window
-
-      expect(page.evaluate_script("document.activeElement.id")).to eq "auth-window_user_username"
-
-      within("#auth-window") { click_button take_part }
-
       expect(page).to have_no_css("dialog#auth-window", visible: :all)
-      expect(page).to have_current_path(proposal_path(proposal))
       expect(page).to have_no_css("div.participation-not-allowed", visible: :all)
-      expect(User.where(guest: true).count).to eq 1
-    end
-
-    it "keeps the window when the form is refused" do
-      # System specs switch the waiting time of the spam protection off; here it is the subject.
-      allow(InvisibleCaptcha).to receive(:timestamp_threshold).and_call_original
-      open_guest_window
-      within("#auth-window") { click_button take_part }
-
-      within("dialog#auth-window[open]") do
-        expect(page).to have_css(".js-auth-window-errors[role='alert']",
-                                 text: I18n.t("invisible_captcha.timestamp_error_message"))
-        expect(page).to have_button(take_part, disabled: false)
-      end
-      expect(page.evaluate_script("document.activeElement.id")).to eq "auth-window-message"
       expect(page).to have_current_path(proposal_path(proposal))
-      expect(User.where(guest: true).count).to eq 0
+      expect(Vote.find_by(votable: proposal).voter).to be_guest
     end
   end
 

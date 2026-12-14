@@ -1,0 +1,164 @@
+<%= tag.article class: classes do %>
+  <% if hero == :image %>
+    <div class="dt-detail-hero">
+      <%= link_to large_image_url,
+            target: "_blank",
+            class: "glightbox dt-detail-hero--link",
+            role: "button",
+            data: { alt: full_view_alt },
+            aria: { label: t("custom.accessibility.banner-image.glightbox-aria-label") } do %>
+        <%= render Shared::ResourceImageComponent.new(
+          image_url: image_url,
+          image_url_2x: large_image_url,
+          image_placeholder_icon_class: "fa-image",
+          resource: resource,
+          ai_generated: resource.image.ai_generated?,
+          credits: resource.image.credits
+        ) %>
+        <span class="image-maximize-button" aria-hidden="true">
+          <i class="fas fa-expand"></i>
+        </span>
+      <% end %>
+
+      <% if pills.any? %>
+        <div class="dt-detail-pills"><%= render pills %></div>
+      <% end %>
+    </div>
+  <% elsif hero == :projekt %>
+    <%# Without a photo the picture of the project opens the sheet. %>
+    <div class="dt-detail-hero -projekt">
+      <%= render Shared::ResourceImageComponent.new(
+        image_url: nil,
+        image_placeholder_icon_class: "fa-image",
+        resource: resource,
+        fallback_image_url: projekt_image_url,
+        fallback_image_url_2x: projekt_image_url_2x,
+        fallback_credits: projekt_image.credits
+      ) %>
+      <% if pills.any? %>
+        <div class="dt-detail-pills"><%= render pills %></div>
+      <% end %>
+    </div>
+  <% elsif hero == :band %>
+    <%# Nothing to show: a band with the pattern of the module, as on the card. %>
+    <div class="dt-detail-hero -band">
+      <% if pills.any? %>
+        <div class="dt-detail-pills"><%= render pills %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="dt-detail-body">
+    <%# Without a head (a module without images) the pills stand above the title. %>
+    <% if pills.any? && !hero? %>
+      <div class="dt-detail-pills -inline"><%= render pills %></div>
+    <% end %>
+
+    <% head = capture do %>
+      <% if kicker? %>
+        <div class="dt-detail-kicker"><%= kicker %></div>
+      <% elsif show_projekt_link? %>
+        <%= link_to projekt_path(resource.projekt), class: "dt-detail-kicker" do %>
+          <span class="dt-sr"><%= t("custom.resource_page.banner_component.related_projekt") %></span>
+          <%= resource.projekt.name %>
+        <% end %>
+      <% end %>
+
+      <%= content_tag heading_tag, resource.title, class: "dt-detail-title" %>
+    <% end %>
+
+    <% if emblem? %>
+      <%# A sign of the entry stands in front of its title (the day of an event). %>
+      <div class="dt-detail-head">
+        <div class="dt-detail-head--emblem"><%= emblem %></div>
+        <div class="dt-detail-head--text"><%= head %></div>
+      </div>
+    <% else %>
+      <%= head %>
+    <% end %>
+
+    <% if chip_row? %>
+      <div class="dt-detail-chips">
+        <% if status_chip? %>
+          <span class="dt-detail-chip -status"><%= status_chip %></span>
+        <% end %>
+        <% if chips? %>
+          <% if chips_label.present? %>
+            <span class="dt-sr"><%= chips_label %>:</span>
+          <% end %>
+          <ul class="dt-detail-chips--list">
+            <% chips.each do |chip| %>
+              <li><%= chip %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if meta_items? %>
+      <ul class="dt-detail-meta">
+        <% meta_items.each do |item| %>
+          <%= item %>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if show_author? %>
+      <%= tag.div(render(Resources::ListItem::AuthorComponent.new(resource: resource, date: date)),
+                  class: author_classes) %>
+    <% elsif show_date? %>
+      <p class="dt-detail-date">
+        <%= t("custom.shared.author.submitted_on") %>
+        <time datetime="<%= date.to_date.iso8601 %>"><%= l(date, format: :date_only) %></time>
+      </p>
+    <% end %>
+
+    <% if facts? %>
+      <ul class="dt-detail-facts">
+        <% facts.each do |fact| %>
+          <li><%= fact %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if topics? %>
+      <div class="dt-detail-topics<%= " -chip-only" unless labels? %>">
+        <% if labels? %>
+          <%= render Shared::ProjektLabelsComponent.new(resource: resource, compact: true, limit: nil) %>
+        <% end %>
+        <% if comments? %>
+          <%# On a phone the comments are far below the text: the chip leads there. %>
+          <a href="#comments" class="dt-detail-comments-chip">
+            <i class="far fa-comment" aria-hidden="true"></i>
+            <%= comments_chip_text %>
+          </a>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if text? %>
+      <div class="dt-detail-text">
+        <% if text_title.present? %>
+          <%= content_tag text_heading_tag, text_title, class: "dt-sr" %>
+        <% end %>
+        <%= content %>
+
+        <%# The video belongs to the description: it stands below it, in the width of the text. %>
+        <% if video? %>
+          <div class="dt-detail-video">
+            <%= render Shared::ExternalVideoPlayer.new(url: resource.video_url, preview: true) %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <%= sections if sections? %>
+
+  <% if place? %>
+    <%# Where the entry is at home: a strip from edge to edge at the foot of the sheet. %>
+    <%= render ResourcePage::PlaceComponent.new(resource: resource, framed: false,
+                                                heading_level: place_heading_level,
+                                                **place_options, **map_options) %>
+  <% end %>
+<% end %>

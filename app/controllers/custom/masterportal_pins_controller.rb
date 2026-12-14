@@ -11,7 +11,8 @@ class MasterportalPinsController < ApplicationController
       title: pin.title,
       popup_data: pin.popup_data,
       associated_resource_url: pin.associated_resource_url,
-      associated_resource_title: associated.try(:title)
+      associated_resource_title: associated.try(:title),
+      card: helpers.map_popup_card(pin)
     }
   end
 end

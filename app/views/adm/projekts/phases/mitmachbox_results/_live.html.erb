@@ -1,0 +1,16 @@
+<%# The live badge and the trigger of the minute refresh, replaced by every refresh: a survey that is no longer live replaces it with an empty wrapper, which stops the timer. Without a controller the wrapper stays empty. %>
+<% refresh = mitmachbox_live_refresh(results) %>
+<% if refresh.nil? %>
+  <div id="mitmachbox-results-live"></div>
+<% else %>
+  <div id="mitmachbox-results-live"
+       class="mb-4"
+       data-controller="adm-auto-refresh"
+       data-adm-auto-refresh-url-value="<%= mitmachbox_refresh_url(results, filter) %>"
+       data-adm-auto-refresh-active-value="<%= refresh[:active] %>"
+       <% if refresh[:start_at] %>data-adm-auto-refresh-start-at-value="<%= refresh[:start_at] %>"<% end %>>
+    <% if refresh[:active] %>
+      <span class="kern-badge kern-badge--success"><%= t(".badge") %></span>
+    <% end %>
+  </div>
+<% end %>

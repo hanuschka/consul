@@ -10,11 +10,15 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
     @question = Poll::Question.new(poll: @poll)
     @question.votation_type = VotationType.new
     @question.parent_question = Poll::Question.find(params[:parent_question_id]) if params[:parent_question_id].present?
+    @question.matrix = params[:bundle_question] == "true" && params[:matrix] == "true"
+    @matrix_setup = Polls::MatrixSetup.new if @question.matrix?
 
     authorize [:adm, :projekts, @question], :create?, policy_class: Adm::Projekts::PollQuestionPolicy
     set_context_sources
     @title = if params[:parent_question_id].present?
                 t(".nested_title")
+              elsif @question.matrix?
+                t(".matrix_title")
               elsif params[:bundle_question] == "true"
                 t(".bundle_title")
               else
@@ -32,8 +36,9 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
 
     @question.votation_type ||= VotationType.new(vote_type: :unique)
     @question.given_order = @poll.questions.maximum(:given_order).to_i + 1
+    @matrix_setup = matrix_setup
 
-    if @question.save
+    if save_with_matrix { @question.save && (@matrix_setup.nil? || @matrix_setup.apply(@question)) }
       regenerate_contexted_clones_for(@question)
 
       redirect_path = if @question.parent_question.present?
@@ -44,7 +49,8 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
       redirect_to redirect_path
     else
       set_context_sources
-      @breadcrumbs = breadcrumbs_for_action(t("adm.projekts.poll_questions.new.title"))
+      @title = t(@question.matrix? ? "matrix_title" : "title", scope: "adm.projekts.poll_questions.new")
+      @breadcrumbs = breadcrumbs_for_action(@title)
       render :new, status: :unprocessable_entity
     end
   end
@@ -73,15 +79,22 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
   def edit
     authorize [:adm, :projekts, @question], :update?, policy_class: Adm::Projekts::PollQuestionPolicy
     set_context_sources
+    @matrix_setup = Polls::MatrixSetup.from(@question) if @question.show_as_matrix?
     @title = edit_title
     @breadcrumbs = breadcrumbs_for_action(@title)
   end
 
   def update
     authorize [:adm, :projekts, @question], :update?, policy_class: Adm::Projekts::PollQuestionPolicy
+    @matrix_setup = matrix_setup
 
-    if @question.update(question_params)
-      regenerate_contexted_clones_for(@question)
+    # The rows come first: whether the table is possible depends on them.
+    saved = save_with_matrix do
+      (@matrix_setup.nil? || @matrix_setup.apply(@question)) && @question.update(question_params)
+    end
+
+    if saved
+      regenerate_contexted_clones_for(@question, *@matrix_setup&.contextualized_dependents)
 
       redirect_path = if @question.parent_question.present?
                         adm_projekts_phase_poll_question_path(@projekt_phase, @question.parent_question)
@@ -91,6 +104,7 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
       redirect_to redirect_path, notice: t("adm.attribute.update.success")
     else
       set_context_sources
+      @matrix_setup ||= Polls::MatrixSetup.from(@question) if @question.show_as_matrix?
       @title = edit_title
       @breadcrumbs = breadcrumbs_for_action(@title)
       render :edit, status: :unprocessable_entity
@@ -154,6 +168,7 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
         :answer_mandatory,
         :randomize_answers,
         :answers_in_columns,
+        :matrix,
         :randomize_position,
         :contextualize_by_poll_question_id,
         votation_type_attributes: [
@@ -164,9 +179,36 @@ class Adm::Projekts::PollQuestionsController < Adm::Projekts::BaseController
       )
     end
 
+    # Rows and answers of a matrix question, only while the table is asked for.
+    def matrix_setup
+      return if params[:matrix_setup].blank?
+      return unless @question.bundle_question? || param_true?(:bundle_question)
+      return unless param_true?(:matrix)
+
+      Polls::MatrixSetup.new(
+        params.require(:matrix_setup).permit(:rows, :answers, :vote_type, :max_votes, :mandatory)
+      )
+    end
+
+    def param_true?(name)
+      ActiveModel::Type::Boolean.new.cast(params.dig(:poll_question, name)) || false
+    end
+
+    # The question and its rows are saved together or not at all.
+    def save_with_matrix
+      saved = false
+      ActiveRecord::Base.transaction do
+        saved = yield
+        raise ActiveRecord::Rollback unless saved
+      end
+      saved
+    end
+
     def edit_title
       if @question.parent_question.present?
         t("adm.projekts.poll_questions.edit.nested_title")
+      elsif @question.show_as_matrix?
+        t("adm.projekts.poll_questions.edit.matrix_title")
       elsif @question.bundle_question?
         t("adm.projekts.poll_questions.edit.bundle_title")
       else

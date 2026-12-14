@@ -47,6 +47,25 @@ describe Deepl::Client do
     expect(translated).to include("Paragraph eins")
   end
 
+  it "refuses a Mitmachbox-only language for instance-wide translation" do
+    expect { described_class.new.translate(["Bänke"], target_locale: "tr", source_locale: "de") }
+      .to raise_error(Deepl::UnsupportedLanguageError)
+  end
+
+  it "translates into a Mitmachbox-only language when the box asks for it" do
+    target_langs = []
+    allow(described_class).to receive(:post) do |_url, **options|
+      body = JSON.parse(options[:body])
+      target_langs << body["target_lang"]
+      translations = body["text"].map { |text| { "text" => text } }
+      instance_double(HTTParty::Response, success?: true, parsed_response: { "translations" => translations })
+    end
+
+    described_class.new.translate(["Bänke"], target_locale: "tr", source_locale: "de", mitmachbox: true)
+
+    expect(target_langs).to eq ["TR"]
+  end
+
   it "still sends text that merely contains data: as text" do
     translate("<p>Metadata:Absatz</p>")
 

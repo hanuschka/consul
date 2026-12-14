@@ -8,8 +8,15 @@ class Mitmachbox::Resources::Deployments < Mitmachbox::Resources::Base
     )
   end
 
-  def create(assignment_id:, survey_id:, location: nil)
-    client.post(BASE_PATH, body: { assignment_id:, survey_id:, location: })
+  # location is always sent, as before. windows and replace_schedule are left
+  # out of the body when nil, so callers without a schedule send what they sent
+  # before; replace_schedule: false is sent.
+  def create(assignment_id:, survey_id:, location: nil, windows: nil, replace_schedule: nil)
+    body = { assignment_id:, survey_id:, location: }
+    body[:windows] = windows unless windows.nil?
+    body[:replace_schedule] = replace_schedule unless replace_schedule.nil?
+
+    client.post(BASE_PATH, body:)
   end
 
   def find(deployment_id)

@@ -1,12 +1,26 @@
 <%= render(Resources::ListItemComponent.new(**component_attributes)) do |c| %>
   <% c.with_image(image: poll.image, image_placeholder_icon_class: "fa-vote-yea", resource: poll) %>
 
-  <% c.with_header do %>
-    <%= helpers.format_date_range(@poll.projekt_phase.start_date, @poll.projekt_phase.end_date, separator: t("custom.polls.poll.date.to")) %>
+  <% period = helpers.format_date_range(@poll.projekt_phase.start_date, @poll.projekt_phase.end_date, separator: t("custom.polls.poll.date.to")) %>
+  <% if period.present? %>
+    <% c.with_header do %>
+      <div class="resource-item--pill">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        <%= period %>
+      </div>
+    <% end %>
+
+    <%# A row says it above its button, a past end as a short date. %>
+    <% c.with_row_status do %>
+      <p class="dt-row-status">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        <span><%= row_period %></span>
+      </p>
+    <% end %>
   <% end %>
   <% c.with_footer_section do %>
-    <div class="mb-5">
-      <%= link_to_poll(button_text, poll, class_name: "button -purple") %>
+    <div class="dt-card-actions">
+      <%= link_to_poll(action_label, poll, class_name: "dt-card-action -#{action}") %>
     </div>
   <% end %>
 <% end %>

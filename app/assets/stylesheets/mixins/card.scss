@@ -1,0 +1,8 @@
+// The white card of the new design: a fine line, round corners and the small shadow of the
+// list tiles. Head of a list, phase bar and head of a phase take it (galerie/phasenseite).
+@mixin dt-card {
+  background: #fff;
+  border: 1px solid $dt-card-line;
+  border-radius: $dt-card-radius;
+  box-shadow: $dt-card-shadow;
+}

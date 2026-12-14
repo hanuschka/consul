@@ -1,0 +1,18 @@
+<% footer_text = Newsletters::PlainTextBody.call(render_custom_content_block_content("newsletter_email_footer_block_1")) -%>
+<% unsubscribe_url = mailer_unsubscribe_url -%>
+<% if Setting["advanced_newsletter"].present? -%>
+<% [@newsletter.title, @newsletter.subtitle, @newsletter.greeting].compact_blank.each do |header_line| -%>
+<%= header_line %>
+
+<% end -%>
+<% end -%>
+<%= Newsletters::PlainTextBody.call(@newsletter.email_safe_body) %>
+<% if footer_text.present? -%>
+
+--
+<%= footer_text %>
+<% end -%>
+<% if unsubscribe_url.present? -%>
+
+<%= t("mailers.config.unsubscribe_notifications_link_short") %>: <%= unsubscribe_url %>
+<% end -%>

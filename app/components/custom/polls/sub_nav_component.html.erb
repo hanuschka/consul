@@ -10,7 +10,8 @@
   <% end %>
 
   <% if can?(:results, poll) %>
-    <% results_chip = link_to t("custom.polls.show.results_menu"), results_poll_path(id: poll.id),
+    <% results_label = poll.expired? ? t("custom.polls.show.results_menu") : t("custom.polls.detail.insights.interim") %>
+    <% results_chip = link_to results_label, results_poll_path(id: poll.id),
                 class: "chip-nav--chip #{'is-active' if results_menu?} #{'-hidden-from-public js-studio-hide-on-preview' if results_hidden_from_public?}",
                 data: { turbolinks: false, visibility_group: "stats" } %>
     <%= hidden_from_public_tooltip(chip_tooltip_hidden_state(results_hidden_from_public?), results_chip) %>

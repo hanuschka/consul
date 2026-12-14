@@ -1,0 +1,26 @@
+<li id="<%= dom_id(projekt_event, :short) %>" class="dt-event-short<%= " -past" if past? %>">
+  <%= render Projekts::ProjektEvents::DateSheetComponent.new(projekt_event: projekt_event) %>
+
+  <div class="dt-event-short--main">
+    <%= content_tag heading_tag, class: "dt-event-short--title" do %>
+      <%= link_to projekt_event.title, projekt_event_path(projekt_event), class: "dt-event-short--link" %>
+    <% end %>
+    <p class="dt-event-short--when">
+      <span class="show-for-sr"><%= helpers.projekt_event_time_text(projekt_event) %></span>
+      <span aria-hidden="true"><%= helpers.projekt_event_short_time_text(projekt_event) %></span>
+      <% if projekt_event.location.present? %>
+        <span class="dt-event-short--place">
+          <span aria-hidden="true">·</span>
+          <span class="show-for-sr"><%= t("custom.projekt_events.show.facts.where") %>:</span>
+          <%= projekt_event.location %>
+        </span>
+      <% end %>
+    </p>
+  </div>
+
+  <% if helpers.projekt_event_status_kind(projekt_event) %>
+    <div class="dt-event-short--status"><%= render status %></div>
+  <% end %>
+
+  <i class="fas fa-chevron-right dt-event-short--arrow" aria-hidden="true"></i>
+</li>

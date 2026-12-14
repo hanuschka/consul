@@ -11,4 +11,8 @@ class Adm::AttributeEditors::ColorComponent < Adm::AttributeEditorComponent
     attrs[:describedby] = @options[:describedby] if @options[:describedby].present?
     attrs
   end
+
+  def color_value
+    @record.public_send(@attribute).to_s.upcase
+  end
 end

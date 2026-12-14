@@ -1,0 +1,230 @@
+// The notifications of a phase (decided 09.12.2026, galerie/benachrichtigungen;
+// Projekts::ProjektNotifications::LogComponent): rows of one card, the date in a column of
+// its own, subject and text beside it at a width that reads well. On a phone the date
+// stands above the subject. The older ones open below a bar at the foot of the card.
+body.custom-new-design {
+  .dt-messages {
+    --message-brand: var(--dt-brand, var(--brand-color, #004a83));
+    --message-brand-text: var(--dt-brand-text, var(--message-brand));
+    --message-ink: var(--dt-ink, #1b1f24);
+    --message-muted: var(--dt-muted, #5b6470);
+    --message-line: var(--dt-line, #e3e6ea);
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--message-line);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(27, 31, 36, 0.05), 0 8px 24px rgba(27, 31, 36, 0.06);
+    color: var(--message-ink);
+    text-align: left;
+  }
+
+  .dt-messages--list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // ---------- One notification ----------
+
+  .dt-message {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 760px);
+    gap: 6px 28px;
+    margin: 0;
+    padding: 22px 28px;
+    border-top: 1px solid #eceef1;
+    scroll-margin-top: calc(var(--dt-menu-height, 0px) + 24px);
+  }
+
+  .dt-messages > .dt-messages--list:first-child > .dt-message:first-child {
+    border-top: 0;
+  }
+
+  .dt-message--date {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    align-self: start;
+    margin: 0;
+    padding-top: 3px;
+    color: var(--message-muted);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    i {
+      font-size: 14px;
+    }
+  }
+
+  .dt-message--body {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .dt-message--title {
+    margin: 0;
+    color: var(--message-ink);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  // The backend hands over plain lines: they keep their breaks.
+  .dt-message--text {
+    max-width: 100%;
+    margin: 0;
+    color: #374151;
+    font-size: 16px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+
+    &.-lines {
+      white-space: pre-line;
+    }
+
+    p {
+      margin: 0 0 0.75em;
+      color: inherit;
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    a {
+      color: var(--message-brand-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    // Set by the script on a text longer than three lines, taken off by "Weiterlesen". The
+    // paragraphs follow each other without a gap, so three lines of text show.
+    &.-clamp {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+
+      p {
+        margin: 0;
+      }
+    }
+  }
+
+  .dt-message--more {
+    min-height: 24px;
+    margin: -2px 0 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--message-brand-text);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--message-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  // ---------- The older ones ----------
+
+  .dt-messages--toggle {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 12px 16px;
+    background: #fafbfc;
+    border-top: 1px solid #eceef1;
+    color: var(--message-brand-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::marker {
+      content: "";
+    }
+
+    i {
+      font-size: 13px;
+      transition: transform 160ms ease;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &:hover {
+      background: #f3f5f7;
+    }
+
+    // The card cuts what stands outside it: the ring runs inside the bar.
+    &:focus-visible {
+      outline: 3px solid var(--message-brand);
+      outline-offset: -3px;
+    }
+  }
+
+  .dt-messages--hide {
+    display: none;
+  }
+
+  .dt-messages--older[open] {
+    .dt-messages--toggle i {
+      transform: rotate(180deg);
+    }
+
+    .dt-messages--show {
+      display: none;
+    }
+
+    .dt-messages--hide {
+      display: inline;
+    }
+  }
+
+  // ---------- Narrow: the date above the subject ----------
+
+  @media (max-width: 700px) {
+    .dt-message {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 18px 16px;
+    }
+
+    .dt-message--date {
+      padding-top: 0;
+      font-size: 14px;
+    }
+
+    .dt-message--title {
+      font-size: 18px;
+    }
+
+    .dt-message--more {
+      min-height: 32px;
+    }
+  }
+}

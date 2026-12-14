@@ -11,7 +11,7 @@ describe "Commenting on a proposal", type: :system do
     visit proposal_path(proposal)
 
     fill_in "comment-body-proposal_#{proposal.id}", with: "Root comment"
-    click_button I18n.t("comments_helper.comment_button")
+    click_button I18n.t("custom.shared.comment_sheet.submit")
 
     expect(page).to have_css("div.comment", text: "Root comment")
     root = proposal.comments.sole
@@ -20,7 +20,7 @@ describe "Commenting on a proposal", type: :system do
     within("#comment_#{root.id}") do
       find("button.js-add-comment-link").click
       fill_in "comment-body-comment_#{root.id}", with: "A reply"
-      click_button I18n.t("comments_helper.reply_button")
+      within("#js-comment-form-comment_#{root.id}") { click_button I18n.t("custom.shared.comment_sheet.submit_reply") }
     end
 
     expect(page).to have_css("#comment_#{root.id} .comment-list div.comment", text: "A reply")

@@ -1,0 +1,5 @@
+<% if dt_text_thread? %>
+App.DtLegislationText.showNewPassage("<%= j render("legislation/text/new_passage") %>");
+<% else %>
+$("#comments-box").html("<%= j render("form") %>");
+<% end %>

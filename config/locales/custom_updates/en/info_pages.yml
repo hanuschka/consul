@@ -1,0 +1,13 @@
+en:
+  custom:
+    info_pages:
+      empty:
+        text: This page has no content yet.
+        title: Nothing here yet
+      print: Print
+      table: Table
+      toc:
+        count:
+          one: 1 section
+          other: "%{count} sections"
+        title: Contents

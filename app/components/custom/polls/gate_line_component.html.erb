@@ -2,8 +2,8 @@
   <i class="fas fa-lock" aria-hidden="true"></i>
   <span>
     <%= line %>
-    <% if action %>
-      <%= link_to action.text, action.url, **action_options %>
+    <% actions.each do |action| %>
+      <%= link_to action.text, action.url, **action_options(action) %>
     <% end %>
   </span>
 </p>

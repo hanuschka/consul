@@ -62,6 +62,28 @@ class AccountController < ApplicationController
     end
   end
 
+  # The note "enter missing data" of a phase opens this in the window on its page
+  # (LinksHelper#link_to_enter_missing_user_data): what the phase asks for and the account may
+  # fill in itself, saved by update_missing_data. Everything else, and the page without
+  # scripts, is the verification.
+  def missing_data
+    phase = ProjektPhase.find_by(id: params[:projekt_phase_id])
+    @missing_data_fields = Array(phase&.missing_user_data_fields(@account))
+                           .select { |field| Users::MissingDataForm.fillable?(@account, field) }
+
+    respond_to do |format|
+      format.js do
+        if @missing_data_fields.any?
+          @missing_data_return_to = missing_data_return_path
+          render
+        else
+          render js: "window.location.href = #{verification_path.to_json};"
+        end
+      end
+      format.html { redirect_to verification_path }
+    end
+  end
+
   # What the account lacks, sent from the page where the citizen stands: the postcode or the
   # date of birth a restriction asks for under a poll, name and address on "Mein Konto"
   # (Users::MissingDataForm). The window on that page asks for JSON and stays; without

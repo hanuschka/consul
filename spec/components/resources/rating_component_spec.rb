@@ -25,4 +25,11 @@ describe Resources::RatingComponent, type: :component do
     expect(page).not_to have_css("a")
     expect(page).not_to have_css("button")
   end
+
+  it "opens the sign-in window on the page from both buttons of a visitor without an account" do
+    render_inline(described_class.new(**attributes, sign_in_url: "/users/sign_in"))
+
+    expect(page).to have_css(".dt-support-row.-pair a.dt-rate-button.js-auth-window[href='/users/sign_in']",
+                             count: 2)
+  end
 end

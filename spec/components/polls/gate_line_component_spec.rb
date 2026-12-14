@@ -17,12 +17,16 @@ describe Polls::GateLineComponent, type: :component do
     expect(page).not_to have_css(".dt-poll-gate-line")
   end
 
-  it "asks a visitor to sign in and opens the window" do
+  it "offers a visitor to sign in in the sign-in window or to register, without a window of its own" do
     render_for(nil)
 
     expect(page).to have_css("p.dt-poll-gate-line", text: I18n.t("#{keys}.line.sign_in"))
-    expect(page).to have_css("a.js-poll-gate-open[href='/users/sign_in'][aria-haspopup='dialog'][aria-controls='poll-gate']",
+    expect(page).to have_css("a.dt-poll-gate-line--action.js-auth-window" \
+                             "[href='/users/sign_in?projekt_phase_id=#{phase.id}']",
                              text: I18n.t("custom.polls.detail.access.sign_in"))
+    expect(page).to have_css("a.dt-poll-gate-line--action[href='/users/sign_up']:not(.js-auth-window)",
+                             text: I18n.t("custom.polls.detail.access.sign_up"))
+    expect(page).not_to have_css(".js-poll-gate-open")
   end
 
   it "names the missing data and opens the window; without scripts the step is the form of the verification" do

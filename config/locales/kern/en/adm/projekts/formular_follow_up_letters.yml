@@ -27,6 +27,7 @@ en:
           no_confirmation_field: The form has no email field with “Send confirmation email” ticked. Without it, nobody receives the email.
           no_recipients: No recipients are selected.
           no_addresses: None of the selected submissions contains an email address.
+          already_sent: This follow-up email has already been sent.
         no_confirmation_field_alert:
           title: Follow-up emails reach nobody
           text: >

@@ -165,14 +165,16 @@ describe "Adm formular follow-up letters", type: :request do
       expect(letter.email_activities.pluck(:email)).to eq ["anna@consul.dev"]
     end
 
-    it "sends a letter that was already sent once more" do
+    it "refuses to send a letter that was already sent" do
       send_letter(letter)
       letter.update!(sent_at: 3.days.ago.to_date)
 
-      expect { send_letter(letter) }.to change { ActionMailer::Base.deliveries.size }.by(1)
+      expect { send_letter(letter) }.not_to change { ActionMailer::Base.deliveries.size }
 
-      # pins today's behaviour: nothing stops a second send, sent_at is overwritten
-      expect(letter.reload.sent_at).to eq Time.zone.today
+      expect(response).to redirect_to emails_path
+      expect(flash[:alert]).to eq I18n.t("adm.projekts.formular_follow_up_letters.undeliverable_reasons.already_sent")
+      expect(letter.reload.sent_at).to eq 3.days.ago.to_date
+      expect(letter.email_activities.pluck(:email)).to eq ["anna@consul.dev"]
     end
   end
 

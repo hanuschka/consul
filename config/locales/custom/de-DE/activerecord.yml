@@ -505,6 +505,7 @@ de:
         landing_site_logo_for_white_background: "Site logo for white background"
 
         landing_navigation_link_color: "Farbe der Links in der Top-Navigation"
+        landing_navigation_over_header: "Navigation über dem Headerbild"
         landing_site_logo_follow_to_landing_page: "Klick auf Logo führt auf die Zielseite, statt auf die Homepage"
       tag:
         name: "Geben Sie den Namen des Tags ein"

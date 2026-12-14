@@ -450,6 +450,7 @@ class Setting < ApplicationRecord
         "extended_option.general.launch_date": "",
         "extended_option.general.homepage_button_text": "",
         "extended_option.general.homepage_button_link": "",
+        "extended_option.general.homepage_navigation_over_header": "veil",
 
         "extended_feature.modulewide.enable_categories": true,
         "extended_feature.modulewide.show_number_of_entries_in_modules": true,

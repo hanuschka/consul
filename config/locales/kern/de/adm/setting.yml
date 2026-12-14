@@ -184,6 +184,12 @@ de:
         homepage_button_text_description: "Text, der auf der Schaltfläche im oberen Bildbereich der Startseite angezeigt wird. Das Ziel der Schaltfläche legen Sie im Feld „Homepage-Button-Link“ fest. Wählen Sie eine kurze, handlungsorientierte Beschriftung, zum Beispiel „Jetzt mitmachen“ oder „Projekte entdecken“. Bleibt das Feld leer, wird keine Schaltfläche angezeigt; auf Landing Pages erscheint sie nicht."
         homepage_button_link: Homepage-Button-Link
         homepage_button_link_description: "Ziel-URL, die beim Klick auf den Homepage-Button aufgerufen wird. Erlaubt sind interne Pfade, die mit / beginnen (z. B. /projekts), und vollständige Adressen mit http:// oder https://, die in einem neuen Tab öffnen. Bei anderen Angaben wird der Button nicht angezeigt, bleibt das Feld leer, führt er nirgendwohin. Der Link wirkt nur, wenn auch ein Button-Text eingetragen ist."
+        homepage_navigation_over_header: Navigation über dem Headerbild
+        homepage_navigation_over_header_description: "Legt fest, wie die obere Navigation über dem Headerbild erscheint: mit hellem Verlauf und dunkler Schrift, ohne Verlauf mit dunkler Schrift oder ohne Verlauf mit heller Schrift und dem Logo für transparente Hintergründe. Nach dem Scrollen ist die Leiste immer weiß mit dunkler Schrift. Wählen Sie „ohne Verlauf“, wenn Ihr Headerbild eine Illustration oder Grafik ist, die der Verlauf verdecken würde, und „helle Schrift“ bei dunklen Bildern."
+        homepage_navigation_over_header_options:
+          veil: Heller Verlauf, dunkle Schrift
+          clear_dark: Ohne Verlauf, dunkle Schrift
+          clear_light: Ohne Verlauf, helle Schrift
       gdpr:
         devise_timeout_min: "Dauer von Nutzer-Sitzungen in Minuten"
         devise_timeout_min_description: "Legen Sie fest, nach wie vielen Minuten ohne Aktivität eine angemeldete Person automatisch abgemeldet wird. Kurz vorher erscheint ein Hinweisfenster, mit dem die Sitzung verlängert werden kann. Tragen Sie eine ganze Zahl zwischen 1 und 1440 ein; ein leeres Feld oder ein Wert unter 1 ergibt 30 Minuten. Ein kürzerer Wert erhöht die Sicherheit, etwa bei öffentlich zugänglichen Geräten, ein längerer Wert ist komfortabler."

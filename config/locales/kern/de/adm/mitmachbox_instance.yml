@@ -1,0 +1,276 @@
+de:
+  adm:
+    mitmachbox_instance:
+      title: "Mitmachbox"
+      intro: "Die Mitmachbox der ganzen Instanz auf einen Blick: Kennzahlen, laufende Umfragen, Boxen im Einsatz und alle Mitmachbox-Phasen. Hinweise, Leihe, Dauertafel und Druckaufträge stehen links im Menü; was eine einzelne Phase betrifft, steht in den Reitern der Phase."
+      menu:
+        aria_label: "Menü Mitmachbox"
+      not_connected: "Diese Instanz ist nicht mit der Mitmachbox verbunden."
+      unavailable: "Die Mitmachbox ist derzeit nicht erreichbar. Bitte später noch einmal versuchen."
+      pages:
+        overview: "Home"
+        alerts: "Hinweise"
+        boxes: "Boxen & Leihe"
+        dauertafel: "Dauertafel"
+        print_orders: "Druckaufträge"
+      overview:
+        running: "Laufende Umfragen"
+        running_hint: 'Jede Umfrage, die gerade Antworten annimmt. „davon online“ ist der Anteil der Antworten, die online statt an einer Box abgegeben wurden.'
+        none: "Gerade läuft keine Umfrage."
+        survey: "Umfrage"
+        today: "Heute"
+        last_7_days: "Letzte 7 Tage"
+        total: "Gesamt"
+        web: "davon online"
+        trend: "Antworten der letzten 14 Tage"
+        trend_hint: 'Die Antworten aller Umfragen je Tag zusammengezählt.'
+        trend_range:
+          one: '%{from} bis %{to}, zusammen 1 Antwort'
+          other: '%{from} bis %{to}, zusammen %{number} Antworten'
+        trend_day:
+          one: "%{date}: 1 Antwort"
+          other: "%{date}: %{count} Antworten"
+        boxes: "Boxen im Einsatz"
+        boxes_hint: "Jede Box, die gerade für eine laufende Umfrage zählt, mit ihrem letzten Abgleich."
+        no_boxes: "Gerade zählt keine Box, die Umfragen laufen nur online."
+        box_columns: "Umfrage · Box · Standort · Antworten heute · Letzter Abgleich · Akku"
+        stats:
+          answers_today: "Antworten heute"
+          boxes: "Boxen im Einsatz"
+          open_alerts: "offene Hinweise"
+          next_return: "Nächste Rückgabe"
+          next_return_box: "Nächste Rückgabe · Box %{box}"
+          next_return_none: "keine"
+          next_return_none_label: "Rückgabe fällig"
+        phases: "Alle Mitmachbox-Phasen"
+        phases_hint: "Jede Mitmachbox-Phase der Instanz über alle Projekte, die laufenden zuerst. Das Projekt führt in seine Mitmachbox-Phase, ein eigener Phasenname steht darunter."
+        no_phases: "Noch gibt es keine Mitmachbox-Phase. Sie wird in einem Projekt als Phase angelegt."
+        phase_columns: "Projekt · Zeitraum · Stand"
+        phase_states:
+          running: "läuft"
+          planned: "geplant"
+          inactive: "nicht aktiviert"
+          finished: "beendet"
+        phase_period:
+          both: "%{from} bis %{to}"
+          from: "ab %{from}"
+          to: "bis %{to}"
+          none: "ohne Zeitraum"
+        sync_states:
+          ok: "Abgleich in Ordnung"
+          late: "Einzelne Abgleiche verspätet"
+          missed: "Abgleich ausgefallen"
+          silent: "Über 25 h ohne Abgleich"
+          outside_window: "Außerhalb des Zeitfensters"
+          unknown: "Stand unbekannt"
+      alerts:
+        none: "Keine offenen Hinweise"
+        none_hint: "Sobald eine Box Aufmerksamkeit braucht, eine Leihe endet oder eine Umfrage beendet ist, steht es hier."
+        hint: 'Hier erscheint, was Aufmerksamkeit braucht: eine Box meldet sich nicht oder zählt keine Antworten, ein Akku wird schwach, eine Leihe endet oder eine Umfrage ist beendet.'
+        mail_hint_html: "Ob Sie Hinweise per Mail bekommen, stellen Sie in %{link} ein."
+        mail_link: "Ihrem Konto"
+        kinds:
+          silent_box: "Box %{box} meldet sich seit %{since} nicht."
+          quiet_box_none: "Box %{box} hat in den letzten %{days} Tagen keine Antworten gezählt."
+          quiet_box_few:
+            one: "Box %{box} hat in den letzten %{days} Tagen nur 1 Antwort gezählt."
+            other: "Box %{box} hat in den letzten %{days} Tagen nur %{count} Antworten gezählt."
+          low_battery: "Akku von Box %{box} bei %{percent} %."
+          loan_ending: "Die Leihe von Box %{box} endet am %{date}."
+          survey_closed: "Die Umfrage „%{survey}“ ist beendet."
+          other: "Hinweis zur Box %{box}."
+        since_hours:
+          one: "einer Stunde"
+          other: "%{count} Stunden"
+      notifications:
+        title: "Mitmachbox-Benachrichtigungen"
+        hint: 'Die Mails gehen an %{email}.'
+        alert_emails: "Hinweise per Mail"
+        weekly_report: "Wochenbericht montags"
+        save: "Speichern"
+        saved: "Gespeichert."
+      boxes:
+        hint: "Die geliehenen Boxen mit Antworten und Kosten je Jahr und Ihre Anfragen an das Mitmachbox-Team."
+        year: "Jahr"
+        responses: "Antworten"
+        costs: "Kosten"
+        cost_per_response: "Kosten je Antwort"
+        unpriced:
+          one: "Leihe ohne Preis"
+          other: "Leihen ohne Preis"
+        assignments: "Geliehene Boxen"
+        assignments_hint: "Die Boxen, die gerade geliehen oder für Sie eingeplant sind, mit Verlängern und Rücksendeschein je Box."
+        assignment_columns: "Box · Zeitraum · Status"
+        actions: "Aktionen"
+        assignments_none: "Gerade ist keine Box verliehen"
+        assignments_none_hint: "Eine Box bestellen Sie oben rechts über „Box bestellen“."
+        assignment_statuses:
+          active: "Läuft"
+          scheduled: "Geplant"
+          ended: "Beendet"
+        period: "%{from} bis %{to}"
+        period_open: "ab %{from}"
+        return_label:
+          create: "Rücksendeschein erstellen"
+          hint: "Der DHL-Rücksendeschein für diese Box, möglich in den letzten 14 Tagen der Leihe. Der Absender ist vorausgefüllt."
+          created: "Der Rücksendeschein ist erstellt. PDF und QR-Code stehen in der Zeile der Box."
+          creating: "Wird erstellt …"
+          later: "Rücksendeschein ab %{date}"
+          download: "Rücksendeschein (PDF)"
+          qr: "QR-Code für die Filiale"
+          shipper: "Absender"
+          germany_only: "Nur innerhalb Deutschlands."
+          fields:
+            name1: "Ihr Name (Vor- und Nachname)"
+            name2: "Organisation"
+            street: "Straße"
+            house_number: "Hausnummer"
+            postal_code: "PLZ"
+            city: "Ort"
+            email: "E-Mail"
+        request:
+          title_order: "Box bestellen"
+          order_hint: "Die Anfrage geht an das Mitmachbox-Team, die Bestätigung kommt per Mail an Sie. Den Stand sehen Sie danach unter „Anfragen“."
+          title_extension: "Leihe verlängern"
+          extension_hint: "Die Anfrage geht an das Mitmachbox-Team, die Bestätigung kommt per Mail an Sie. Den Stand sehen Sie danach unter „Anfragen“."
+          extend: "Verlängern"
+          cancel: "Abbrechen"
+          fields:
+            assignment: "Box"
+            quantity: "Anzahl"
+            package: "Paket"
+            wanted_from: "Gewünscht ab"
+            wanted_until: "Gewünscht bis"
+            delivery_address: "Lieferadresse"
+            order_reference: "Bestellzeichen"
+            message: "Nachricht"
+          packages:
+            monat: "Monatsmiete"
+            jahr: "Jahresmiete"
+            kauf: "Kauf"
+          submit: "Anfrage senden"
+          sending: "Wird gesendet …"
+          sent: "Ihre Anfrage ist eingegangen. Die Bestätigung kommt an %{email}."
+        requests: "Anfragen"
+        requests_hint: "Ihre Bestellungen und Verlängerungen, die neueste oben, mit der Notiz des Mitmachbox-Teams beim Status."
+        requests_none: "Noch keine Anfragen"
+        requests_none_hint: "Bestellungen und Verlängerungen erscheinen hier, sobald Sie eine senden."
+        request_columns: "Art · Box oder Anzahl · Gewünscht · Status · Eingegangen am"
+        request_kinds:
+          order: "Bestellung"
+          extension: "Verlängerung"
+        request_statuses:
+          offen: "offen"
+          bestaetigt: "bestätigt"
+          abgelehnt: "abgelehnt"
+      print_orders:
+        none: "Noch keine Druckaufträge."
+        none_hint: 'Bestellt wird in einer Mitmachbox-Phase im Tab „Tafel“, Abschnitt „Druck“.'
+        to_phases: "Zu den Mitmachbox-Phasen"
+        none_filtered:
+          bestellt: "Gerade ist kein Auftrag in Arbeit."
+          versendet: "Noch kein Auftrag versendet."
+          storniert: "Kein Auftrag storniert."
+        filtered:
+          bestellt: "Nur Aufträge in Arbeit."
+          versendet: "Nur versendete Aufträge."
+          storniert: "Nur stornierte Aufträge."
+          all: "Alle zeigen"
+        hint: 'Folien und Tafeln, die über die Mitmachbox-Plattform gedruckt werden, mit ihrem Stand; bestellt wird in der Phase im Tab „Tafel“.'
+        stats:
+          open: "in Arbeit"
+          year_count: "bestellt %{year}"
+          year_total: "Summe %{year}, netto"
+        columns:
+          number: "Nummer"
+          project: "Projekt"
+          kind: "Art"
+          total: "Summe"
+          status: "Status"
+          ordered_by: "Bestellt von"
+        pieces: "%{quantity} × %{kind}"
+        details:
+          toggle: "Details"
+          delivery_address: "Lieferadresse"
+          contact: "Ansprechperson"
+          billing_address: "Abweichende Rechnungsadresse"
+          order_reference: "Eigene Bestellnummer"
+          message: "Nachricht"
+        pages: "Seiten"
+        page_of: "Seite %{page} von %{pages}"
+        previous: "Zurück"
+        next: "Weiter"
+        statuses:
+          bestellt: "bestellt"
+          versendet: "versendet"
+          storniert: "storniert"
+      dauertafel:
+        intro: "Die feste Platte für alle Mitmachbox-Beteiligungen, das Wechselfeld gestalten Sie in der Phase im Tab „Tafel“."
+        none: "Es gibt noch keine Dauertafel."
+        source:
+          design: "Gestalten"
+          upload: "Fertige PDF"
+          current: "gilt"
+          in_force_design: "Für die Platte gilt gerade die Gestaltung."
+          in_force_upload: "Für die Platte gilt gerade die hochgeladene PDF."
+          use_design: "Stattdessen gestalten"
+          use_upload: "Hochgeladene PDF verwenden"
+        fields:
+          template: "Stil"
+          template_hint: 'Jede Karte zeigt die Platte in diesem Stil, die Folien der Projekte übernehmen ihn.'
+          foil_style: "Folienstil"
+          foil_style_hint: 'Die Folien zu Ihrer Platte entstehen in diesem Stil.'
+          palette: "Farbschema"
+          palette_hint: "Das Farbschema ergibt sich aus Stil und Farben."
+          kopfzeile: "Kopfzeile"
+          claim: "Claim"
+          texts: 'Texte'
+          texts_hint: 'Kopfzeile und Claim stehen dauerhaft auf der Platte, der Zähler zeigt, wie viele Zeichen der Stil zulässt.'
+          brand_colors: "Farben"
+          brand_colors_hint: 'Haupt- und Zweitfarbe der Kommune als Hex-Wert, etwa aus dem Corporate Design.'
+        assets:
+          title: "Logo und Bilder"
+          hint: 'PNG, JPEG oder SVG bis 10 MB; eine Datei geht sofort in die Platte ein, Änderungen oben deshalb vorher speichern.'
+          logo: "Logo"
+          logo_hint: 'Das Logo der Kommune, es steht auch auf den Folien der Projekte.'
+          logo_hint_upload: 'Für die Folien der Projekte, auf der hochgeladenen Platte steht Ihr eigenes.'
+          upload_logo: "Logo hochladen"
+          replace_logo: "Logo ersetzen"
+          image: "Bild"
+          image_hint: 'Ein Foto oder eine Grafik vom Ort für die Bildfläche der Platte.'
+          upload_image: "Bild hochladen"
+          replace_image: "Bild ersetzen"
+          strip_title: "Logoleiste"
+          strip_hint: 'Bis zu %{count} Logos von Partnern, nebeneinander in einer Leiste.'
+          strip_item: "Logo %{n}"
+          add_strip_logo: "Logo hinzufügen"
+          unused_title: "Nicht verwendet"
+          unused_hint: 'Gespeicherte Bilder ohne Verwendung. Sie belegen Plätze: Je Dauertafel nimmt die Plattform höchstens sechs Dateien an.'
+          unused_item: "Bild %{n}"
+          remove: "Entfernen"
+          uploading: "Wird hochgeladen …"
+          wrong_type: "Bitte eine Bilddatei hochladen (PNG, JPG oder SVG)."
+          save_first: "Logo und Bilder lassen sich hochladen, sobald die Dauertafel gespeichert ist."
+        save: "Speichern"
+        save_hint: 'Speichert Farben, Stil und Texte auf einmal.'
+        save_hint_upload: 'Speichert Folienstil und Farben auf einmal.'
+        saved: "Gespeichert."
+        preview: "Vorschau"
+        unsaved_style: "Vorschau des gewählten Stils mit Ihren gespeicherten Farben, Bildern und Texten. Übernommen wird er mit „Speichern“ unter den Texten."
+        print: "Druck"
+        plate_pdf: "Druckdatei der Platte (PDF)"
+        plate_pdf_title: 'Druckdatei'
+        plate_pdf_text: 'Für die Druckerei. Mit dem Herunterladen gilt die Platte als gedruckt.'
+        template_pdf_title: 'Vorlage für Agenturen'
+        template_pdf_text: 'Für eine Agentur, die die Platte selbst gestaltet und über „Fertige PDF“ zurückgibt.'
+        template_pdf: "Vorlage für Agenturen (PDF)"
+        upload:
+          title: "Platte"
+          submit: "Hochladen"
+          hint: 'Die Plattform prüft die PDF bis zu zwei Minuten, danach gilt sie für die Platte; eine abgelehnte Datei ändert nichts.'
+          foils: "Die Folien der Projekte übernehmen Farben, Stil und Logo von hier."
+          remove: "Upload entfernen"
+          report: "Prüfbericht"
+          checking: "Wird geprüft …"
+          lost: "Die Prüfung hat zu lange gedauert oder die Verbindung ist abgebrochen. Der Stand der Dauertafel wurde neu geladen: Bitte sehen Sie nach, ob die Platte übernommen wurde, und versuchen Sie es sonst noch einmal."
+        changed_since_print: "Die Platte wurde seit dem letzten Druck geändert."

@@ -41,10 +41,18 @@ describe "Marked areas on a phase map", type: :system do
 
   after { InvisibleCaptcha.timestamp_enabled = true }
 
+  # On a map to draw on a marker follows the pointer and lies over the area, so the press
+  # goes to the place itself, as it does for a visitor.
+  def press_marked_area
+    area = find("path.leaflet-interactive[stroke='#008000']")
+
+    page.driver.browser.action.move_to(area.native).click.perform
+  end
+
   it "places a pin when a marked area is clicked, without opening a popup" do
     visit new_proposal_path(projekt_phase_id: projekt_phase.id)
 
-    find("path.leaflet-interactive[stroke='#008000']").click(x: 40, y: 40)
+    press_marked_area
 
     expect(page).not_to have_css(".map-popup-status-message")
     expect(find("[data-features-input-for]", visible: false).value).to include("Point")
@@ -54,12 +62,12 @@ describe "Marked areas on a phase map", type: :system do
     let(:tooltip) { "Vom System vorgegeben – nicht verschiebbar" }
     let(:area_path) { "path.leaflet-interactive[stroke='#008000']" }
 
-    it "gives way to the drawing hint on the form map" do
+    it "gives way to the marker at the pointer on the form map" do
       visit new_proposal_path(projekt_phase_id: projekt_phase.id)
 
       find(area_path).hover
 
-      expect(page).to have_css(".leaflet-tooltip", text: "Marker")
+      expect(page).to have_css(".leaflet-marker-pane .map-icon")
       expect(page).not_to have_css(".leaflet-tooltip", text: tooltip)
     end
 
@@ -118,7 +126,7 @@ describe "Marked areas on a phase map", type: :system do
       click_map_at(50.7957, 7.2140)
       expect(page).to have_content(outside_message)
 
-      find("path.leaflet-interactive[stroke='#008000']").click
+      press_marked_area
 
       expect(page).not_to have_content(outside_message)
       expect(features_input).to include("Point")

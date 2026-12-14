@@ -1,9 +1,8 @@
 <% if helpers.current_user&.administrator? %>
-  <div class="js-studio-hide-on-preview">
-    <%= render Shared::SidebarCardComponent.new(title: "Export", icon_name: "file-download") do |c| %>
-      <%= link_to t("custom.admin.common.download_current_selection"),
-        @path,
-        target: "_blank" %>
-    <% end %>
-  </div>
+  <%= render Shared::SidebarCardComponent.new(title: "Export", icon_name: "file-download",
+                                              class_name: "js-studio-hide-on-preview") do |c| %>
+    <%= link_to t("custom.admin.common.download_current_selection"),
+      @path,
+      target: "_blank" %>
+  <% end %>
 <% end %>

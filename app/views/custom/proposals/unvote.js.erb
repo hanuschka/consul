@@ -1,6 +1,6 @@
 <% if Setting.new_design_enabled? %>
-  $("#<%= dom_id(@proposal) %>_votes").html(
-    '<%= j render Proposals::NewVotesComponent.new(@proposal, voted: @voted, show_share_popup: @show_share_popup, proposal_ids: @proposal_ids) %>'
+  $("<%= j Proposals::NewVotesComponent.holders_selector(@proposal) %>").html(
+    '<%= j render Proposals::NewVotesComponent.new(@proposal, voted: @voted, show_share_popup: @show_share_popup, proposal_ids: @proposal_ids, counter: @counter) %>'
   );
 <% else %>
   $("#<%= dom_id(@proposal) %>_votes").html(
@@ -11,11 +11,9 @@ App.Followable.update("<%= dom_id(@follow.followable) %>",
                       "<%= j render("layouts/flash") %>")
 <% end %>
 
-$("#<%= dom_id(@proposal) %>_votes .js-copy-data-url").on("click", function(event) {
-  event.preventDefault();
-  navigator.clipboard.writeText($(this).data("url"));
-});
-
 $("div[data-voted-badge=<%= @proposal.id %>]").addClass('hide');
+
+<%# The count in the table follows the support. %>
+$("#<%= Proposals::TableComponent.cell_id(@proposal, :support) %>").html('<%= j render(Proposals::TableComponent.new(proposals: [@proposal], only: :support)) %>');
 
 <%= render "custom/proposals/refresh_votes" %>

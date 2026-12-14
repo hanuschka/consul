@@ -21,8 +21,24 @@
       this.setupEditingControls();
       this.setupEventListenersForUpdatingFormInputs();
       this.setupAddressInput();
+
+      // A map to look at has its knobs in the column of a map to draw on, without the tools.
+      if (App.MapToolColumn) {
+        App.MapToolColumn.arrangeView(this);
+      }
+
       this.toggleControlVisibility();
       this.setupEventListenersForUpdatingMapCenter();
+
+      // On the redesigned pages the credits of the map fold into a knob (custom/map_credit.js).
+      if (App.MapCredit && App.MapCredit.applies(this)) {
+        this.credit = App.MapCredit.setup(this);
+      }
+
+      // There the knobs are named by hints in the look of the pages (custom/map_hints.js).
+      if (App.MapHints && App.MapHints.applies(this)) {
+        this.hints = App.MapHints.setup(this);
+      }
 
       this.placeCenterMarker = this.placeCenterMarker.bind(this)
 
@@ -48,6 +64,10 @@
       this.adminFeatures = $element.data("admin-features");
       this.masterportalPinsLayerLabel = $element.data("masterportal-pins-layer-label") || "Masterportal-Pins";
       this.masterportalDefaultIconUrl = $element.data("masterportal-default-icon-url");
+      this.expandLabel = $element.data("expand-label") || "Karte vergrößern";
+      this.collapseLabel = $element.data("collapse-label") || "Karte verkleinern";
+      this.placeByKeyboardLabel = $element.data("place-by-keyboard-label");
+      this.markerPlacedLabel = $element.data("marker-placed-label");
       this.masterportalImageIcons = {};
       this.masterportalPinsClusterGroup = null;
       this.hasMasterportalPins = false;
@@ -104,23 +124,76 @@
 
       this.setupEscKeyHandler();
 
+      // The redesigned frontend draws its areas and lines rounder and with a light edge; the
+      // drag handles take the colour of the map from this property (custom_new_design/map_shapes.scss).
+      this.newDesign = !!this.element.closest('body.custom-new-design');
+      if (this.newDesign) {
+        this.element.style.setProperty('--map-feature-color', this.defaultFeatureColor);
+      }
+
       this.map.pm.setGlobalOptions({
         markerStyle: {
           icon: App.Utils.getLeafletMarkerHTML(this.defaultFeatureColor),
         },
-        pathOptions: {
-          weight: 2,
-          color: this.defaultFeatureColor,
-          opacity: 1,
-          fillColor: this.defaultFeatureColor,
-          fillOpacity: 0.2
-        },
-        templineStyle: { color: this.defaultFeatureColor, dashArray: '5, 10' },
-        hintlineStyle: { color: this.defaultFeatureColor, dashArray: '5, 10' }
+        pathOptions: this.shapeStyle(this.defaultFeatureColor, 'Polygon'),
+        templineStyle: this.drawLineStyle('templine'),
+        hintlineStyle: this.drawLineStyle('hintline')
       });
 
       if (this.editableLayersLimit && this.editableLayersLimit > 1) {
         this.addHintAboutEditableLayersLimit();
+      }
+    }
+
+    // How an area or a line looks on the map. A line is a little thicker than the outline of an
+    // area, so that it reads as a route and not as a border. Corners are drawn as small arcs
+    // (custom/map_shapes.js).
+    shapeStyle(color, type) {
+      if (!this.newDesign) {
+        return { weight: 2, color: color, opacity: 1, fillColor: color, fillOpacity: 0.2 };
+      }
+
+      const line = /^(Line|LineString|MultiLineString)$/.test(type);
+
+      return {
+        weight: line ? 4 : 3,
+        color: color,
+        opacity: 1,
+        fillColor: color,
+        fillOpacity: 0.12,
+        lineCap: 'round',
+        lineJoin: 'round',
+        cornerRadius: 12,
+        className: line ? 'dt-shape dt-shape-line' : 'dt-shape dt-shape-area'
+      };
+    }
+
+    // While drawing: the sections already set are solid, the line to the pointer is dotted.
+    drawLineStyle(kind) {
+      const color = this.defaultFeatureColor;
+
+      if (!this.newDesign) {
+        return { color: color, dashArray: '5, 10' };
+      }
+
+      if (kind === 'hintline') {
+        return { color: color, weight: 3, opacity: 0.9, dashArray: '0.1, 8', lineCap: 'round' };
+      }
+
+      return { color: color, weight: 3, lineCap: 'round', lineJoin: 'round', cornerRadius: 12 };
+    }
+
+    // Geoman draws every shape with the area style; a finished line gets the line style.
+    styleDrawnLine(layer, shape) {
+      if (!this.newDesign || shape !== 'Line' || !layer.setStyle) return;
+
+      const style = this.shapeStyle(layer.options.color || this.defaultFeatureColor, 'Line');
+      layer.setStyle({ weight: style.weight });
+      layer.options.className = style.className;
+
+      if (layer._path) {
+        layer._path.classList.remove('dt-shape-area');
+        layer._path.classList.add('dt-shape-line');
       }
     }
 
@@ -173,6 +246,80 @@
       });
     }
 
+    // Who works the map with the keyboard moves it with the arrow keys and sets the marker
+    // in its middle with Enter or Space. The marker that follows the mouse is no stop of
+    // the Tab key: it has no name and nothing to do for the keyboard. While the map has the
+    // keyboard focus it stands in the middle and shows where the marker will be set.
+    setupKeyboardPlacing() {
+      const map = this.map;
+      const container = map.getContainer();
+      let hint = null;
+      let status = null;
+
+      const quiet = () => {
+        const element = hint && hint.getElement ? hint.getElement() : null;
+
+        if (!element) return;
+
+        element.setAttribute('tabindex', '-1');
+        element.setAttribute('aria-hidden', 'true');
+        element.removeAttribute('role');
+      };
+
+      const centre = () => {
+        if (hint && hint._map && document.activeElement === container) {
+          hint.setLatLng(map.getCenter());
+        }
+      };
+
+      map.on('pm:drawstart', (event) => {
+        if (event.shape !== 'Marker' || !(event.workingLayer instanceof L.Marker)) return;
+
+        hint = event.workingLayer;
+        // A new picture of the marker (another category) is not made a stop of the Tab key.
+        hint.options.keyboard = false;
+        quiet();
+      });
+
+      map.on('pm:globaloptionschanged', quiet);
+      map.on('move', centre);
+      container.addEventListener('focus', centre);
+
+      if (this.placeByKeyboardLabel) {
+        const note = document.createElement('p');
+
+        note.id = container.id + '-keyboard-hint';
+        note.className = 'show-for-sr';
+        note.textContent = this.placeByKeyboardLabel;
+        container.parentNode.insertBefore(note, container.nextSibling);
+        container.setAttribute('aria-describedby', note.id);
+      }
+
+      if (this.markerPlacedLabel) {
+        status = document.createElement('p');
+        status.className = 'show-for-sr';
+        status.setAttribute('role', 'status');
+        container.parentNode.insertBefore(status, container.nextSibling);
+      }
+
+      container.addEventListener('keydown', (event) => {
+        if (event.target !== container || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+
+        const draw = map.pm.Draw.Marker;
+
+        if (!draw || !draw.enabled()) return;
+
+        event.preventDefault();
+        draw._createMarker({ latlng: map.getCenter() });
+
+        if (status) {
+          status.textContent = '';
+          window.setTimeout(() => { status.textContent = this.markerPlacedLabel; }, 50);
+        }
+      });
+    }
+
     setupEventListenersForNewFeatures() {
       const instance = this;
 
@@ -180,6 +327,8 @@
         if (e.shape === 'Circle') {
           e.layer.options.shape = 'Circle';
         }
+
+        instance.styleDrawnLine(e.layer, e.shape);
 
         e.layer.options.feature_color = instance.featureColor;
         e.layer.options.feature_icon_name = instance.featureIconName;
@@ -222,8 +371,9 @@
           let button = document.createElement('button');
           button.type = 'button';
           button.className = 'control-button js-map-expand-toggle';
-          button.innerHTML = '<i class="fas fa-expand"></i>';
-          button.title = 'Vollbild-Modus';
+          button.innerHTML = '<i class="fas fa-expand" aria-hidden="true"></i>';
+          button.title = instance.expandLabel;
+          button.setAttribute('aria-label', instance.expandLabel);
 
           container.appendChild(button);
 
@@ -258,26 +408,54 @@
     }
 
     expandMap() {
+      const grows = this.growsFromItsPlace();
+
+      if (grows) {
+        App.MapLargerView.hold(this.element);
+      }
+
       this.element.classList.add('expanded');
       this.updateExpandButton(true);
       this.map.invalidateSize();
       this.toggleControlVisibility();
+
+      if (grows) {
+        App.MapLargerView.grow(this.element);
+      }
     }
 
     collapseMap() {
       if (!this.element.classList.contains('expanded')) return;
 
-      this.element.classList.remove('expanded');
-      this.updateExpandButton(false);
-      this.map.invalidateSize();
-      this.toggleControlVisibility();
+      const collapse = () => {
+        this.element.classList.remove('expanded');
+        this.updateExpandButton(false);
+        this.map.invalidateSize();
+        this.toggleControlVisibility();
+      };
+
+      if (this.growsFromItsPlace()) {
+        App.MapLargerView.shrink(this.element, collapse);
+      } else {
+        collapse();
+      }
+    }
+
+    // In the redesigned frontend the map does not cover the whole screen: it grows out of
+    // its place into a sheet and shrinks back into it (custom/map_larger_view.js).
+    growsFromItsPlace() {
+      return !!(App.MapLargerView && App.MapLargerView.handles(this.element));
     }
 
     updateExpandButton(expanded) {
       if (!this.expandButton) return;
 
       const iconClass = expanded ? 'fa-compress' : 'fa-expand';
-      this.expandButton.innerHTML = `<i class="fas ${iconClass}"></i>`;
+      const label = expanded ? this.collapseLabel : this.expandLabel;
+
+      this.expandButton.innerHTML = `<i class="fas ${iconClass}" aria-hidden="true"></i>`;
+      this.expandButton.title = label;
+      this.expandButton.setAttribute('aria-label', label);
     }
 
     addResetViewControl() {
@@ -376,11 +554,11 @@
       } else if (item.protocol === 'geojson') {
         layer = this.createGeoJsonOverlay(item);
       } else {
-        layer = L.tileLayer(item.provider, {
+        layer = App.MapTiles.guard(L.tileLayer(item.provider, {
           attribution: item.attribution,
           maxZoom: zoomLimits.MAX,
-          maxNativeZoom: zoomLimits.MAX_NATIVE_TILE
-        });
+          maxNativeZoom: zoomLimits.nativeTileLimit(item.provider)
+        }));
       }
 
       if (item.base) {
@@ -501,12 +679,7 @@
 
     ensureBaseLayerExistence() {
       if (Object.keys(this.baseLayers).length === 0) {
-        const defaultLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
-          maxZoom: App.MapZoom.MAX,
-          maxNativeZoom: App.MapZoom.MAX_NATIVE_TILE
-        });
-        this.baseLayers['defaultLayer'] = defaultLayer;
+        this.baseLayers['defaultLayer'] = App.MapTiles.standardLayer();
       }
     }
 
@@ -533,10 +706,12 @@
             icon: App.Utils.getLeafletMarkerHTML('#008000', null, 'Verwaltungseintrag')
           });
         },
-        style: {
-          color: '#008000',
-          weight: 2,
-          fillOpacity: 0.2
+        style: (feature) => {
+          if (this.newDesign) {
+            return this.shapeStyle('#008000', feature.geometry && feature.geometry.type);
+          }
+
+          return { color: '#008000', weight: 2, fillOpacity: 0.2 };
         }
       }).addTo(this.map);
       this.adminFeaturesLayer = adminFeaturesLayer;
@@ -594,8 +769,11 @@
     }
 
     setupPlugins() {
+      // The plugin's own waiting sign needs its stylesheet, which is not loaded: without
+      // a sign of ours the button would be empty while the position is being looked up.
       var locateControl = L.control.locate({
         icon: 'fa fa-map-marker',
+        iconLoading: 'fa fa-spinner fa-spin',
         strings: {
           title: 'Meine Position anzeigen'
         }
@@ -744,10 +922,13 @@
           return L.marker(latlng, { icon: icon });
         },
         style: function (feature) {
-          return {
-            weight: 2,
-            color: feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor
-          };
+          var color = feature.properties.feature_color || feature.properties.color || self.defaultFeatureColor;
+
+          if (self.newDesign) {
+            return self.shapeStyle(color, feature.geometry && feature.geometry.type);
+          }
+
+          return { weight: 2, color: color };
         },
         onEachFeature: function (feature, layer) {
           if (self.editable) {
@@ -776,7 +957,7 @@
               layer.options.feature_category_name = feature.properties.feature_category_name || null;
               layer.options.has_masterportal_context = self.hasMasterportalPins;
 
-              layer.on("click", self.openMarkerPopup);
+              App.MapPopupCard.onActivate(layer, self.openMarkerPopup);
             }
           }
         }
@@ -810,42 +991,23 @@
       this.ratedPins[id] = { marker: marker, iconFor: iconFor };
     }
 
+    // The card of a marker (App.MapPopupCard): the server says what it shows.
     openMarkerPopup(e) {
-      const resourceType = e.target.options.resource_type;
-      const route = App.MapPopup.getPopupDataUrl(resourceType, e.target.options);
-      const properties = { feature_color: e.target.options.feature_color, feature_icon_name: e.target.options.feature_icon_name, feature_category_name: e.target.options.feature_category_name };
+      const layer = e.target;
+      const map = this.map;
+      const route = App.MapPopup.getPopupDataUrl(layer.options.resource_type, layer.options);
 
-      if (!route) return;
+      if (!route || App.MapPopupCard.closeIfOpen(map, layer)) return;
 
       $.ajax(route, {
         type: "GET",
         dataType: "json",
         success: (data) => {
-          const popupOptions = { autoPanPadding: [0, 80], minWidth: 200, offset: L.point(0, -30) };
+          const card = App.MapPopup.card(data);
 
-          if (resourceType === "masterportal_pin") {
-            popupOptions.className = "masterportal-popup-wrapper";
-            popupOptions.minWidth = 260;
-            popupOptions.maxWidth = 360;
-            popupOptions.offset = L.point(0, -20);
+          if (card && map.hasLayer(layer)) {
+            App.MapPopupCard.open(map, layer, card, { focus: e.type === "keypress" });
           }
-
-          const cardClass = App.MapPopup.cardPopupClass(data, resourceType);
-
-          if (cardClass) {
-            popupOptions.className = cardClass;
-            popupOptions.minWidth = App.MapPopupCard.WIDTH;
-            popupOptions.maxWidth = App.MapPopupCard.WIDTH;
-          }
-
-          e.target.bindPopup(
-            App.MapPopup.generatePopupContent(data, resourceType, properties, e.target.options.has_masterportal_context),
-            popupOptions
-          ).openPopup();
-
-          App.MapPopupCard.labelCloseButton(
-            e.target.getPopup().getElement(), ".leaflet-popup-close-button", App.MapPopup.mapLabel("popupCloseLabel")
-          );
         }
       });
     }
@@ -855,8 +1017,36 @@
 
       const self = this;
 
-      // The stock German hint addresses the user informally ("Platziere …").
-      this.map.pm.setLang('de', { tooltips: { placeMarker: 'Marker per Klick platzieren' } }, 'de');
+      // The stock German texts address the user informally ("Platziere …") and speak
+      // of "Vertex", "Layer" and "Polyline".
+      this.map.pm.setLang('de', {
+        tooltips: {
+          placeMarker: 'Marker per Klick platzieren',
+          placeMarkerTouch: 'Tippen Sie auf die Karte, um den Marker zu setzen',
+          firstVertex: 'Ersten Punkt per Klick setzen',
+          continueLine: 'Nächsten Punkt per Klick setzen',
+          finishLine: 'Zum Abschließen den letzten Punkt noch einmal anklicken',
+          finishPoly: 'Zum Abschließen den ersten Punkt anklicken',
+          finishRect: 'Per Klick abschließen',
+          startCircle: 'Mittelpunkt per Klick setzen',
+          finishCircle: 'Kreis per Klick abschließen'
+        },
+        actions: {
+          finish: 'Fertig',
+          cancel: 'Abbrechen',
+          removeLastVertex: 'Letzten Punkt entfernen'
+        },
+        buttonTitles: {
+          drawMarkerButton: 'Marker setzen',
+          drawLineButton: 'Linie zeichnen',
+          drawRectButton: 'Rechteck zeichnen',
+          drawPolyButton: 'Fläche zeichnen',
+          drawCircleButton: 'Kreis zeichnen',
+          editButton: 'Form bearbeiten',
+          cutButton: 'Fläche ausschneiden',
+          rotateButton: 'Form drehen'
+        }
+      }, 'de');
 
       this.map.pm.Toolbar.setBlockPosition('custom', 'topright');
       this.map.pm.Toolbar.setBlockPosition('draw', 'topright');
@@ -882,6 +1072,7 @@
       // itself and the selection mode still leave the drawing mode.
       this.map.pm.Toolbar.changeActionsOfControl('drawMarker', []);
 
+      this.setupKeyboardPlacing();
       this.map.pm.enableDraw('Marker');
 
       if (this.editingProjektMap) {
@@ -930,6 +1121,13 @@
 
       this.rearrangeEditingControls();
       this.labelEditingControls();
+
+      // On the redesigned pages every control stands in one column at the right edge
+      // and the tools fold into a knob per group (custom/map_tool_column.js).
+      if (App.MapToolColumn && App.MapToolColumn.applies(this)) {
+        this.toolColumn = App.MapToolColumn.setup(this);
+      }
+
       App.Map.setupEventListenersForMarkerStyleChanges(this);
       this.setupEventListenersForNewFeatures();
     }
@@ -1418,15 +1616,17 @@
       const locateControl = this.element.querySelector('.leaflet-control-locate');
       const geoSearchControl = this.element.querySelector('.leaflet-control-container > .leaflet-control-geosearch.leaflet-geosearch-bar');
 
-      if ( this.element.offsetWidth < 700 ) {
-        [layerControl, locateControl, geoSearchControl].forEach(control => {
-          if (control) control.style.display = 'none';
-        });
-      } else {
-        [layerControl, locateControl, geoSearchControl].forEach(control => {
-          if (control) control.style.display = '';
-        });
-      }
+      const narrow = this.element.offsetWidth < 700;
+
+      // The column of a map to draw on keeps "Meine Position" on a narrow map and
+      // folds the address search into a knob there.
+      const controls = this.toolColumn ? [layerControl] : [layerControl, locateControl, geoSearchControl];
+
+      controls.forEach(control => {
+        if (control) control.style.display = narrow ? 'none' : '';
+      });
+
+      if (this.toolColumn) this.toolColumn.fit(narrow);
     }
 
     setupEventListenersForUpdatingMapCenter() {

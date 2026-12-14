@@ -2,9 +2,10 @@
 <% navbar_scope.top_level.includes(:landing_page, :projekt, children: [:landing_page, :projekt, children: [:landing_page, :projekt, :children]]).select { |item| navbar_item_visible?(item) }.each do |item| %>
   <% visible_children = item.children.sort_by { |child| [child.position.to_i, child.id] }.select { |child| navbar_item_visible?(child) } %>
   <% has_children = visible_children.any? %>
-  <% submenu_id = "navbar-submenu-#{item.id}" if has_children %>
+  <% id_prefix = placement == "mobile" ? "navbar-submenu-mobile-" : "navbar-submenu-" %>
+  <% submenu_id = "#{id_prefix}#{item.id}" if has_children %>
   <li class="nav-element top-level-item"<%= ' aria-expanded="false"'.html_safe if has_children %>>
-    <a href="<%= navbar_item_url(item) %>"<%= navbar_item_link_attrs(item).html_safe %>><%= item.title %></a>
+    <a href="<%= navbar_item_url(item) %>"<%= navbar_item_link_attrs(item).html_safe %>><%= navbar_item_icon(item) if placement == "mobile" %><%= item.title %></a>
     <% if has_children %>
       <button type="button"
               class="nav-toggle-arrow"
@@ -13,7 +14,7 @@
               aria-controls="<%= submenu_id %>"
               aria-label="<%= t('shared.toggle_submenu', title: item.title) %>"
               data-navbar-toggle><span aria-hidden="true">&#9660;</span></button>
-      <%= render partial: "shared/navbar_item_children", locals: { children: visible_children, depth: 1, submenu_id: submenu_id } %>
+      <%= render partial: "shared/navbar_item_children", locals: { children: visible_children, depth: 1, submenu_id: submenu_id, id_prefix: id_prefix } %>
     <% end %>
   </li>
 <% end %>

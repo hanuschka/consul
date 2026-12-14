@@ -223,6 +223,9 @@
                     <h3 class="report-summary--phase-section-heading"><%= section["heading"] %></h3>
                   <% end %>
                   <%= simple_format(section["body"], class: "report-summary--phase-paragraph") %>
+                  <% if section["unverified"] %>
+                    <p class="evaluation-ai-unverified"><%= t("adm.projekts.projekts.evaluation.mitmachbox.ai.unverified") %></p>
+                  <% end %>
                 <% end %>
               </div>
             <% else %>

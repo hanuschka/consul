@@ -1,143 +1,457 @@
+// The phase bar of a project page: all phases as tabs in one line that scrolls sideways.
+// Time and who may take part stand in the head of the opened phase (_phase_head.scss).
+// The bar is a white card like the head of the list, the tabs are surfaces, the opened phase
+// is light in the colour of the client (form A, decided 05.12.2026, galerie/phasenseite).
 .custom-new-design {
-  .projekt-footer-phase-tab {
-    margin-top: 0 !important;
-    min-width: 322px;
-    min-height: 80px !important;
-    background: white;
-    border: 1px solid #CFCECE;
-    border-radius: 10px 10px 0px 0px;
-    margin-right: 10px;
-    position: relative;
-    flex: 0 0 auto;
+  $phase-tab-ink: color-mix(in srgb, var(--brand-color) 78%, black);
+  $phase-tab-tint: color-mix(in srgb, var(--brand-color) 12%, white);
+  $phase-tab-height: 44px;
 
-    // Meta info (Fortlaufend, Registrierte Nutzer)
-    .tab-info-summary {
-      font-family: $body-font;
-      font-size: 13px;
-      color: $muted-text;
+  // The card is as long as its tabs and only fills the width once they no longer fit; then the
+  // arrows and "All" come (Tobias, 05.12.2026, galerie/eine-phase). With one phase only there is
+  // no bar: its name stands in the head of the phase (Pages::Projekts::PhaseHeadTitleComponent).
+  .phase-tabs {
+    @include dt-card;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 20px;
+    padding: 6px;
+
+    @media (max-width: $small-tablet-viewport-start) {
+      padding: 4px;
     }
+  }
+
+  .phase-tabs--track {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    position: relative;
+
+    // The edge fades out where more tabs follow.
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 1;
+      width: 64px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity $transition-base;
+    }
+
+    &::before {
+      left: 0;
+      background: linear-gradient(to right, #fff 20%, transparent);
+    }
+
+    &::after {
+      right: 0;
+      background: linear-gradient(to left, #fff 20%, transparent);
+    }
+
+    &.-fade-left::before,
+    &.-fade-right::after {
+      opacity: 1;
+    }
+  }
+
+  .phase-tabs--list {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 2px;
+    min-width: 0;
+    margin: 0;
+    list-style: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .phase-tab {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    position: relative;
+    border-radius: 10px;
+    transition: background-color $transition-base;
 
     &:hover {
-      // Lift above the content-block edit toolbar (z-index: 200) on hover so
-      // the tab can never be visually covered when a content block above is
-      // being edited.
-      z-index: 300;
-      background-color: var(--brand-color-hover);
-    }
-
-    @media screen and (min-width: $small-tablet-viewport-start) {
-      min-height: 128px;
-    }
-
-    @media screen and (max-width: $small-tablet-viewport-start) {
-      border-radius: 0;
-    }
-
-    h2 {
-      font-family: $heading-font !important;
-      color: var(--brand-color) !important;
-      font-size: 20px !important;
-      font-weight: 600 !important;
-      margin-bottom: 0 !important;
-    }
-
-    @media(max-width: $small-tablet-viewport-start) {
-      margin-right: 0;
-      min-width: unset;
-      width: 100%;
-      max-width: 500px;
-
-      h2 {
-        font-size: 20px;
-      }
+      background: $dt-card-hover;
     }
 
     &.is-active {
-      background: color-mix(in srgb, var(--brand-color) 14%, white);
-      border-color: color-mix(in srgb, var(--brand-color) 35%, transparent);
-      // 3px Brand-Color-Akzent oben + zarter Lift-Shadow, ohne Layout-Shift
-      box-shadow: inset 0 3px 0 0 var(--brand-color),
-                  0 4px 12px rgba(0, 0, 0, 0.05);
+      background: $phase-tab-tint;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-color) 30%, white);
 
-      h2 {
-        color: var(--brand-color);
+      .projekt-footer-phase-link,
+      .phase-tab--icon {
+        color: $phase-tab-ink;
+      }
+
+      .phase-tab--count {
+        background: #fff;
+        color: $phase-tab-ink;
       }
     }
+  }
 
-    &.ui-sortable-helper {
-      background: color-mix(in srgb, var(--brand-color) 7%, var(--main-background-color) 63%);
+  .projekt-footer-phase-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: $phase-tab-height;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-family: $heading-font;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: $main-text-color;
+    white-space: nowrap;
+    text-decoration: none;
 
-      .projekt-phase--actions {
-        backdrop-filter: unset;
-      }
+    &:focus-visible {
+      outline: $outline-focus;
+      outline-offset: -3px;
     }
 
-    .projekt-footer-phase-link {
-      /* width: 270px; */
-      width: 100% !important;
-      height: 100%;
-      // padding-top: 17px;
-      padding-top: 15px;
-      padding-left: 22px;
-      padding-bottom: 17px;
+    @media (max-width: $small-tablet-viewport-start) {
+      padding: 0 12px;
+      font-size: 15px;
+    }
+  }
 
-      &:focus-visible {
-        outline: $outline-focus;
-        outline-offset: -3px;
-      }
+  .phase-tab--icon {
+    width: 18px;
+    font-size: 15px;
+    text-align: center;
+    color: var(--brand-color);
+  }
+
+  // What is over or still to come steps back: grey sign, the name stays as readable as the others.
+  .phase-tab.-finished .phase-tab--icon,
+  .phase-tab.-upcoming .phase-tab--icon {
+    color: $muted-text;
+  }
+
+  .phase-tab--count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #EEF2F6;
+    font-family: $body-font;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .phase-tabs--arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    transform: translateY(-50%);
+    border: 1px solid $soft-border;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(27, 31, 36, 0.12);
+    font-size: 14px;
+    color: $phase-tab-ink;
+    cursor: pointer;
+
+    &.-left {
+      left: 2px;
     }
 
-    .projekt-phase--actions {
-      opacity: 0;
-      backdrop-filter: blur(3px);
-      /* background-color: #ffffff8c; */
-      display: flex;
-      align-items: center;
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding-top: 5px;
-      padding-bottom: 5px;
-      padding-left: 19px;
-      padding-right: 12px;
-      transition: 50ms ease opacity;
-      justify-content: space-between;
+    &.-right {
+      right: 2px;
+    }
 
-      .studio-icon-button {
-        &:hover {
-          cursor: pointer;
-          background-color: var(--brand-color-lighter);
-        }
-      }
+    &:hover {
+      background: $phase-tab-tint;
+    }
 
-      @media(max-width: 1000px) {
+    &:focus-visible {
+      outline: $outline-focus;
+      outline-offset: 2px;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    // A phone swipes the line.
+    @media (max-width: $small-tablet-viewport-start) {
+      display: none;
+    }
+  }
+
+  // "All 13" stands apart at the right end of the card.
+  .phase-tabs--all {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+
+    &::before {
+      content: "";
+      width: 1px;
+      height: 28px;
+      background: $dt-card-separator;
+
+      @media (max-width: $small-tablet-viewport-start) {
         display: none;
       }
     }
 
-    &:hover {
-      .projekt-phase--actions {
-        opacity: 1;
-      }
-    }
-
-    .studio-icon-button {
-      color: var(--brand-color);
+    &[hidden] {
+      display: none;
     }
   }
 
-  // Phase navigation arrows
-  .arrow-controls button, .arrow-controls a {
-    color: $accent-blue !important;
-    transition: color $transition-base;
+  .phase-tabs--all-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: $phase-tab-height;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #fff;
+    font-family: $body-font;
+    font-size: 15px;
+    font-weight: 600;
+    color: $main-text-color;
+    white-space: nowrap;
+    cursor: pointer;
+
+    i {
+      font-size: 12px;
+      transition: transform $transition-base;
+    }
+
+    &[aria-expanded="true"] i {
+      transform: rotate(180deg);
+    }
+
+    &:hover,
+    &[aria-expanded="true"] {
+      background: $dt-card-hover;
+    }
+
+    &:focus-visible {
+      outline: $outline-focus;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: $small-tablet-viewport-start) {
+      padding: 0 12px;
+    }
+  }
+
+  .phase-tabs--panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 1100;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    max-height: 70vh;
+    padding: 8px;
+    overflow-y: auto;
+    border: 1px solid $soft-border;
+    border-radius: $radius-large;
+    background: #fff;
+    box-shadow: 0 12px 32px -8px rgba(27, 31, 36, 0.28);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .phase-tabs--group {
+    margin: 10px 12px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $muted-text;
+
+    &:first-child {
+      margin-top: 4px;
+    }
+  }
+
+  .phase-tabs--group-list {
+    margin: 0;
+    list-style: none;
+  }
+
+  // One line of a panel: a phase in the list of all phases, an entry in the menu of a phase.
+  @mixin phase-panel-row {
+    display: flex;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: $radius-base;
+    color: $main-text-color;
+    text-decoration: none;
 
     &:hover {
-      color: #025D8C !important;
+      background: $dt-card-hover;
     }
 
-    &.disabled i {
-      opacity: 0.25;
+    &:focus-visible {
+      outline: $outline-focus;
+      outline-offset: -3px;
     }
+  }
+
+  .phase-tabs--panel-link {
+    @include phase-panel-row;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+
+    &[aria-current="true"] {
+      background: $phase-tab-tint;
+
+      .phase-tabs--panel-name {
+        color: $phase-tab-ink;
+      }
+    }
+  }
+
+  .phase-tabs--panel-name {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .phase-tabs--panel-time {
+    font-size: 13px;
+    color: $muted-text;
+  }
+
+  // Studio: the button on a tab opens the menu of its phase (Pages::Projekts::PhaseMenuComponent,
+  // Tobias, 05.12.2026: the bar stays one line). As before, only from 1001px on.
+  .phase-tab--menu-button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 36px;
+    margin: 0 4px 0 -8px;
+    border-radius: $radius-base;
+    font-size: 14px;
+    color: $muted-text;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-expanded="true"] {
+      background: color-mix(in srgb, var(--brand-color) 14%, white);
+      color: $phase-tab-ink;
+    }
+
+    &:focus-visible {
+      outline: $outline-focus;
+      outline-offset: -2px;
+    }
+
+    @media (max-width: 1000px) {
+      display: none;
+    }
+  }
+
+  // The menu stands in the bar; the script sets its place below the button.
+  .phase-menu {
+    right: auto;
+    left: 0;
+    width: 280px;
+  }
+
+  .phase-menu--item {
+    @include phase-panel-row;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    font-family: $body-font;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+
+    > i:first-child {
+      flex: none;
+      width: 18px;
+      font-size: 14px;
+      text-align: center;
+      color: $muted-text;
+    }
+
+    > span {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    &.-danger,
+    &.-danger > i:first-child {
+      color: #b42318;
+    }
+
+    &[aria-disabled="true"] {
+      cursor: default;
+
+      &,
+      &.-danger,
+      > i:first-child,
+      &.-danger > i:first-child {
+        color: $muted-text;
+      }
+
+      &:hover {
+        background: none;
+      }
+    }
+  }
+
+  .phase-menu--hint {
+    flex: none;
+    font-size: 12px;
+    color: $muted-text;
+  }
+
+  .phase-menu--note {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .phase-menu--separator {
+    height: 1px;
+    margin: 6px 4px;
+    background: $dt-card-separator;
   }
 }

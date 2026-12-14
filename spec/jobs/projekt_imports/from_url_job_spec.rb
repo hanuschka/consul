@@ -63,7 +63,8 @@ describe ProjektImports::FromUrlJob do
       response_language: "German",
       source_images: [],
       source_label: final_url,
-      recent_opening_template_ids: []
+      recent_opening_template_ids: [],
+      platform_guidelines: an_instance_of(ProjektImports::PlatformGuidelines)
     )
   end
 

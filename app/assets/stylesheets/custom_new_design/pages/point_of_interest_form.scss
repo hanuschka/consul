@@ -1,0 +1,309 @@
+// The form for a place (decided 09.12.2026, galerie/ort-von-interesse;
+// projekt_point_of_interest_pins/_sheet): a sheet like the one of the contribution form,
+// with the category as tiles, the map and the short text; beside it the card "Vor dem
+// Einreichen" with the button. On a phone the card follows the sheet.
+// Labels, hints, counter, notice and checklist come from the shared building blocks
+// (dt-label, dt-help, dt-counter, dt-notice, dt-checklist-host).
+body.custom-new-design main.dt-place-form {
+  --place-ink: var(--dt-ink, #1b1f24);
+  --place-muted: var(--dt-muted, #5b6470);
+  --place-line: var(--dt-line, #dde1e6);
+  --place-brand: var(--dt-brand, var(--brand-color, #004a83));
+  --place-brand-text: var(--dt-brand-text, var(--place-brand));
+  --place-error: var(--dt-error, #b3261e);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+  color: var(--place-ink);
+  text-align: left;
+
+  .dt-place-form--title {
+    margin: 14px 0 24px;
+    color: var(--place-ink);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .dt-place-form--form {
+    margin: 0;
+  }
+
+  .dt-place-form--layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .dt-place-form--sheet {
+    min-width: 0;
+    padding: 36px 40px 40px;
+    background: #fff;
+    border: 1px solid var(--place-line);
+    border-radius: var(--dt-radius, 14px);
+    box-shadow: $dt-card-shadow;
+
+    > .dt-notice {
+      margin: 0 0 28px;
+    }
+  }
+
+  .dt-place-form--side {
+    position: sticky;
+    top: calc(var(--dt-menu-height, 0px) + var(--dt-admin-bar-height, 0px) + 24px);
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  // ---------- Fields ----------
+
+  .dt-place-form--field {
+    margin: 0;
+    scroll-margin-top: calc(var(--dt-menu-height, 0px) + var(--dt-admin-bar-height, 0px) + 16px);
+
+    & + .dt-place-form--field {
+      margin-top: 36px;
+    }
+
+    > .dt-label {
+      display: block;
+    }
+  }
+
+  .dt-place-form--error {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 10px 0 0;
+    color: var(--place-error);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+
+    i {
+      flex: 0 0 auto;
+      margin-top: 3px;
+    }
+
+    &:focus {
+      outline: 0;
+    }
+
+    &:focus-visible {
+      border-radius: 4px;
+      outline: 3px solid var(--place-error);
+      outline-offset: 4px;
+    }
+  }
+
+  // ---------- Category: a choice of one ----------
+
+  .dt-place-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .dt-place-tile {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 60px;
+    margin: 0;
+    padding: 10px 14px 10px 12px;
+    background: #fff;
+    border: 1px solid var(--dt-field-border, #8a94a0);
+    border-radius: var(--dt-field-radius, 10px);
+    color: var(--place-ink);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+
+    &:hover {
+      border-color: var(--category-color, var(--place-brand));
+    }
+
+    &:has(.dt-place-tile--input:checked) {
+      background: color-mix(in srgb, var(--category-color, var(--place-brand)) 8%, #fff);
+      border-color: var(--category-color, var(--place-brand));
+      box-shadow: inset 0 0 0 1px var(--category-color, var(--place-brand));
+    }
+
+    &:has(.dt-place-tile--input:focus-visible) {
+      outline: 3px solid var(--place-brand-text);
+      outline-offset: 2px;
+    }
+  }
+
+  // The radio itself stays in the page for keyboard and screen reader; the dot shows it.
+  .dt-place-tile--input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .dt-place-tile--icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background: var(--category-color, var(--place-brand));
+    border-radius: 50%;
+    color: #fff;
+    font-size: 15px;
+
+    img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+  }
+
+  .dt-place-tile--name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-place-tile--dot {
+    position: relative;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    background: #fff;
+    border: 2px solid var(--dt-field-border, #8a94a0);
+    border-radius: 50%;
+  }
+
+  .dt-place-tile--input:checked ~ .dt-place-tile--dot {
+    border-color: var(--place-brand-text);
+
+    &::after {
+      position: absolute;
+      inset: 4px;
+      background: var(--place-brand-text);
+      border-radius: 50%;
+      content: "";
+    }
+  }
+
+  .dt-place-form--field.-invalid .dt-place-tile:not(:has(.dt-place-tile--input:checked)) {
+    border-color: var(--place-error);
+  }
+
+  // ---------- Map ----------
+
+  .dt-place-form--map {
+    margin: 0;
+
+    .map,
+    .map.map_location {
+      height: 420px;
+      margin: 0;
+      border: 1px solid var(--dt-field-border, #8a94a0);
+      border-radius: var(--dt-field-radius, 10px);
+    }
+  }
+
+  .dt-place-form--field.-invalid .dt-place-form--map .map {
+    border-color: var(--place-error);
+    box-shadow: inset 0 0 0 1px var(--place-error);
+  }
+
+  // ---------- Short text ----------
+
+  .dt-place-form--textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 96px;
+    margin: 0;
+    padding: 12px 14px;
+    background: var(--dt-field-background, #fff);
+    border: 1px solid var(--dt-field-border, #8a94a0);
+    border-radius: var(--dt-field-radius, 10px);
+    box-shadow: var(--dt-field-shadow, none);
+    color: var(--place-ink);
+    font-size: 16px;
+    line-height: 1.5;
+    resize: vertical;
+
+    &:hover {
+      border-color: var(--dt-field-border-hover, var(--place-ink));
+    }
+
+    &:focus {
+      border-color: var(--place-brand-text);
+      box-shadow: var(--dt-field-focus, 0 0 0 3px color-mix(in srgb, var(--place-brand) 25%, transparent));
+      outline: 0;
+    }
+  }
+
+  .dt-place-form--field.-invalid .dt-place-form--textarea {
+    border-color: var(--place-error);
+    box-shadow: inset 0 0 0 1px var(--place-error);
+  }
+
+  // ---------- Card beside the sheet ----------
+
+  .dt-place-form--submit {
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+  }
+
+  @media (max-width: 850px) {
+    .dt-place-form--layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .dt-place-form--side {
+      position: static;
+    }
+  }
+
+  @media (max-width: 640px) {
+    padding: 20px 14px 48px;
+
+    .dt-place-form--title {
+      margin: 12px 0 18px;
+      font-size: 26px;
+    }
+
+    .dt-place-form--sheet {
+      padding: 24px 18px 26px;
+    }
+
+    .dt-place-form--field + .dt-place-form--field {
+      margin-top: 30px;
+    }
+
+    .dt-place-tiles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dt-place-form--map .map,
+    .dt-place-form--map .map.map_location {
+      height: 320px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dt-place-tile {
+      transition: none;
+    }
+  }
+}

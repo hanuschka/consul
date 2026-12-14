@@ -112,6 +112,7 @@ class ProposalsController < ApplicationController
       image_credit_html: helpers.image_credit_html(@proposal.image),
       labels: @proposal.projekt_labels.map { |pl| pl.attributes.slice("name", "icon") },
       sentiment: @proposal.sentiment.present? ? { name: @proposal.sentiment.name, backgroundColor: @proposal.sentiment.color, color: helpers.pick_text_color(@proposal.sentiment.color) } : {},
+      card: helpers.map_popup_card(@proposal)
     }.to_json
 
     respond_to do |format|

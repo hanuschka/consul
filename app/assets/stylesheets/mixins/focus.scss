@@ -1,0 +1,12 @@
+// The ring of the keyboard focus in the new design: a full line in the colour of the client,
+// darkened until it can be seen on white (--dt-brand-text). $important wins over the older
+// rules of the menu that carry !important.
+@mixin dt-focus-ring($offset: 1px, $important: false) {
+  @if $important {
+    outline: 3px solid var(--dt-brand-text, #004a83) !important;
+    outline-offset: $offset !important;
+  } @else {
+    outline: 3px solid var(--dt-brand-text, #004a83);
+    outline-offset: $offset;
+  }
+}

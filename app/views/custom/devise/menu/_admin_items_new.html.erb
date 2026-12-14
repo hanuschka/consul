@@ -1,0 +1,91 @@
+<% icon_set = local_assigns.fetch(:icon_set, :font_awesome) %>
+<%# Links into the administration areas the user may open; desktop account menu and the phone menu's admin dropdown %>
+<% if current_user.administrator? %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to adm_root_path, class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["administration"]) %>
+      <%= t("layouts.header.administration") %>
+    <% end %>
+  </li>
+<% end %>
+
+<% if current_user.administrator? || current_user.projekt_manager? %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to adm_projekts_root_path, class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["projekts"]) %>
+      <%= t("custom.layouts.header.projekt_management") %>
+    <% end %>
+  </li>
+<% end %>
+
+<% if current_user.administrator? || current_user.landing_page_manager? %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to adm_landing_pages_root_path, class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["landing_pages"], font_awesome: "fa-newspaper") %>
+      <%= t("adm.landing_pages.title") %>
+    <% end %>
+  </li>
+<% end %>
+
+<% if current_user.administrator? || current_user.moderator? %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to adm_moderation_root_path, class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["moderation"]) %>
+      <%= t("layouts.header.moderation") %>
+    <% end %>
+  </li>
+<% end %>
+
+<% if Adm::DeficiencyReports::DeficiencyReportPolicy.new(current_user, nil).index? %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to adm_deficiency_reports_root_path, class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["deficiency_reports"]) %>
+      <%= setting_text("deficiency_reports.feature_name").presence || t("custom.layouts.header.deficiency_report_management") %>
+    <% end %>
+  </li>
+<% end %>
+
+<% if Adm::MunicipalPlans::MunicipalPlanPolicy.new(current_user, nil).index? %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to adm_municipal_plans_root_path, class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["municipal_plans"]) %>
+      <%= t("adm.municipal_plans.title") %>
+    <% end %>
+  </li>
+<% end %>
+
+<% if Adm::Offers::OfferPolicy.new(current_user, nil).index? %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to adm_offers_root_path, class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["offers"]) %>
+      <%= t("adm.offers.title") %>
+    <% end %>
+  </li>
+<% end %>
+
+<% if Adm::Ideas::IdeaPolicy.new(current_user, nil).index? %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to adm_ideas_root_path, class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["ideas"]) %>
+      <%= Setting["ideas.feature_name"].presence || t("custom.layouts.header.idea_management") %>
+    <% end %>
+  </li>
+<% end %>
+
+<% if feature?(:budgets) && (current_user.administrator? || current_user.valuator?) %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to adm_valuation_root_path, class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["valuation"]) %>
+      <%= t("layouts.header.valuation") %>
+    <% end %>
+  </li>
+<% end %>
+
+<% if current_user.administrator? || current_user.poll_officer? || current_user.officing_manager? %>
+  <li class="nav-element flyout-item js-access-flyout-menu-item focusable">
+    <%= link_to adm_officing_root_path, class: "flyout-item--link" do %>
+      <%= flyout_item_icon(icon_set: icon_set, **Adm::Section::ICONS["officing"]) %>
+      <%= t("layouts.header.officing") %>
+    <% end %>
+  </li>
+<% end %>

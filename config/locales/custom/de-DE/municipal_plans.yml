@@ -3,17 +3,13 @@ de:
     municipal_plans:
       index:
         title: Vorhabenliste
-        intro_text: In der Vorhabenliste stellt die Stadt ihre laufenden und geplanten Vorhaben vor. Zu jedem Vorhaben finden Sie den aktuellen Bearbeitungsstand, die nächsten Schritte, die betroffenen Ortsteile sowie eine Ansprechperson in der Verwaltung.
-        empty_list_text: Zurzeit sind keine Vorhaben veröffentlicht.
+        intro_text: In der Vorhabenliste stellt die Stadt ihre laufenden und geplanten Vorhaben vor. Zu jedem Vorhaben finden Sie den aktuellen Bearbeitungsstand, die nächsten Schritte, die betroffenen Ortsteile sowie eine Ansprechperson in der Verwaltung. Mit der Suche, der Sortierung und den Filtern grenzen Sie die Liste ein, die Karte zeigt, wo die Vorhaben liegen. So sehen Sie früh, was geplant ist und wo eine Beteiligung vorgesehen ist.
         archive_title: Archiv der Vorhabenliste
-        archive_intro_text: Im Archiv finden Sie Vorhaben, die abgeschlossen sind oder nicht weiterverfolgt werden. Die Einträge bleiben mit allen Angaben erhalten, werden aber nicht mehr aktualisiert.
-        archive_empty_list_text: Im Archiv sind zurzeit keine Vorhaben abgelegt.
-        archive_count: Anzahl archivierter Vorhaben
+        archive_intro_text: Im Archiv finden Sie Vorhaben, die abgeschlossen sind oder nicht weiterverfolgt werden. Die Einträge bleiben mit allen Angaben erhalten, werden aber nicht mehr aktualisiert. Über die Suche und die Filter finden Sie ein Vorhaben auch im Archiv wieder. Zu jedem archivierten Vorhaben sehen Sie den letzten Bearbeitungsstand. Die laufenden und geplanten Vorhaben stehen weiterhin in der Vorhabenliste.
         archive_link: Zum Archiv der Vorhabenliste
         overview_link: Zurück zur Vorhabenliste
         to_municipal_plan: Zum Vorhaben
         updated_on: "Aktualisiert am %{date}"
-        count: Anzahl aktueller Vorhaben
         orders:
           relevance: Relevanz
           given_order: Redaktionelle Reihenfolge
@@ -28,15 +24,12 @@ de:
         search_form:
           placeholder: z. B. Marktplatz
           button_title: Vorhaben durchsuchen
-        sidebar_information: Die Vorhabenliste gibt einen Überblick über geplante und laufende Vorhaben der Stadt. Zu jedem Vorhaben können Sie über das Hinweisformular eine Anmerkung an die zuständige Stelle senden.
         sidebar:
-          apply: Filter anwenden
+          apply: Anwenden
           districts:
             title: Ortsteil
-            empty: Es sind keine Ortsteile hinterlegt.
           topics:
             title: Thema
-            empty: Es sind keine Themen hinterlegt.
           participation:
             title: Bürgerbeteiligung
             options:
@@ -45,10 +38,15 @@ de:
           recency:
             title: Kennzeichnung
           updated_range:
-            title: Aktualisierungsdatum
-            from_label: Aktualisiert ab
-            to_label: Aktualisiert bis
-            reset: Zeitraum zurücksetzen
+            title: Aktualisiert
+            any: Beliebig
+            quick:
+              days_7: Letzte 7 Tage
+              days_30: Letzte 30 Tage
+              months_12: Letzte 12 Monate
+            own: Eigener Zeitraum
+            from_label: Von
+            to_label: Bis
         table:
           caption: Vorhabenliste
           archive_caption: Archiv der Vorhabenliste
@@ -116,7 +114,6 @@ de:
           version: Version
           topics: Themen
           districts: Ortsteile
-        back: Zurück zur Vorhabenliste
         at_a_glance:
           title: Auf einen Blick
           area: Gebiet
@@ -134,16 +131,15 @@ de:
         links: Links & Dokumente
         opens_in_new_tab: (öffnet in einem neuen Tab)
         location:
-          title: Lage
           approximate: Ungefähre Lage
         map_address_missing: Zu diesem Vorhaben liegt keine Adresse vor. Die Lage ist ausschließlich in der Karte dargestellt.
         updated_on: "Aktualisiert am %{date}"
         notice_card:
           title: Fragen oder Hinweise?
-          text: Schreiben Sie dem Fachbereich direkt zu diesem Vorhaben.
           button: Hinweis geben
         projekt_card:
           title: Beteiligungsprojekt
+          row: Zum Projekt „%{title}“
           text: Zu diesem Vorhaben läuft ein Beteiligungsverfahren auf dieser Plattform.
       projekt_sidebar:
         title: Zugehöriges Vorhaben

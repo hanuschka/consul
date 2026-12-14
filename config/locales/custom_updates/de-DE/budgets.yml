@@ -29,13 +29,89 @@ de:
             distributed: Sie können jederzeit Ihre Stimme ändern bis zum Ende dieser Phase. Es besteht keine Notwendigkeit, das gesamte verfügbare Budget auszugeben.
   custom:
     budgets:
+      phase_head:
+        step: "Schritt %{number} von %{total}: %{name}"
+        amount: "%{amount} zu vergeben"
+        amount_total: "%{amount} Gesamtbudget"
+        note:
+          reviewing: "Die Verwaltung prüft die eingereichten Vorschläge."
+          valuating: "Die Verwaltung begutachtet die Vorschläge und schätzt ihre Kosten."
+          publishing_prices: "Die Verwaltung veröffentlicht die geschätzten Kosten der Vorschläge."
+          reviewing_ballots: "Die Abstimmung ist beendet. Die Stimmen werden ausgezählt."
+        next: "Als Nächstes: %{name} ab dem %{date}."
+        votes:
+          approval:
+            one: "1 Stimme je Person"
+            other: "%{count} Stimmen je Person"
+          distributed:
+            one: "1 Stimme je Person"
+            other: "%{count} Stimmen je Person, frei verteilbar"
+      ballot_status:
+        free:
+          money: "%{amount} frei"
+          votes:
+            one: "1 Stimme frei"
+            other: "%{count} Stimmen frei"
+        spent:
+          money: "%{spent} von %{limit} vergeben"
+          votes:
+            one: "%{spent} von 1 Stimme vergeben"
+            other: "%{spent} von %{count} Stimmen vergeben"
+        complete:
+          money: Budget vollständig vergeben
+          votes: Alle Stimmen vergeben
+          short: Alles vergeben
+        label: Stand Ihrer Abstimmung
+        start: Sie entscheiden, wofür.
+        saved: Ihre Wahl ist gespeichert.
+        full: Mehr passt nicht. Ihre Wahl ist gespeichert.
+        note:
+          given: "Gewählt: %{title}"
+          given_short: Stimme gegeben
+          taken: "Zurückgezogen: %{title}"
+          taken_short: Stimme zurückgezogen
+        preview:
+          money: "Danach frei: %{amount}"
+          votes:
+            one: "Danach frei: 1 Stimme"
+            other: "Danach frei: %{count} Stimmen"
+          complete: Danach ist alles vergeben
+        live:
+          given: "Stimme gegeben: %{title}."
+          taken: "Stimme zurückgezogen: %{title}."
+          full: Kein weiterer Vorschlag passt in Ihren Rest.
+        reason:
+          money: "Kostet mehr als Ihr Rest von %{amount}."
+          money_complete: Budget vollständig vergeben. Ziehen Sie eine Stimme zurück, um neu zu wählen.
+          votes: Alle Stimmen vergeben. Ziehen Sie eine zurück, um neu zu wählen.
+        reason_short:
+          money: mehr als Ihr Rest
+          money_complete: Budget vergeben
+          votes: Stimmen vergeben
+        mine:
+          title: Meine Stimmen
+          chosen:
+            one: "1 Vorschlag gewählt"
+            other: "%{count} Vorschläge gewählt"
+          weight:
+            one: "1 Stimme"
+            other: "%{count} Stimmen"
+          empty: Noch nichts gewählt. Wählen Sie Vorschläge aus der Liste.
+          hint: "Sie können Ihre Wahl bis zum %{date} ändern."
+          remove: "Stimme für „%{title}“ zurückziehen"
+          sum: Vergeben
+          sum_votes:
+            one: "%{spent} von 1 Stimme"
+            other: "%{spent} von %{count} Stimmen"
+          close: Schließen
       investments:
         index:
           informing:
             title: Noch keine Vorschläge vorhanden
             starts_at: "Vorschläge können erst in der nächsten Phase eingereicht werden. Diese beginnt am %{date}."
+            starts_on: "Vorschläge können ab dem %{date} eingereicht werden."
           title: Übersicht aller Vorschläge
-          welcome_default_text_html: In Beteiligungsprojekten können Bürger*innen Vorschläge erstellen und auf dieser Seite sammeln. Vorschläge können nach dem jeweiligen Budget und der Durchführbarkeit gefiltert werden.
+          welcome_default_text_html: In Beteiligungsprojekten können Bürger*innen Vorschläge erstellen und auf dieser Seite sammeln. Vorschläge können nach dem jeweiligen Budget und der Durchführbarkeit gefiltert werden. Die Karte zeigt, wo die Vorschläge liegen. Mit einem Klick auf einen Vorschlag sehen Sie die Beschreibung, die Kosten und die Einschätzung der Verwaltung. Über die Suche und die Filter finden Sie Vorschläge zu einem Thema oder Ortsteil.
           search_form:
             placeholder: Suchen...
           orders:
@@ -123,6 +199,15 @@ de:
           implementation_user_text: "Umsetzung: %{author} unterstützt bei der Durchführung"
           user_cost_estimate_text: "Preisliche Einschätzung des Nutzers: %{user_cost_estimate}"
         statuses:
+          card:
+            submitted: Eingereicht
+            in_review: Wird geprüft
+            counting: Wird ausgezählt
+            feasible: Entspricht den Kriterien
+            feasible_with_changes: Entspricht den Kriterien, geändert
+            unfeasible: Entspricht nicht den Kriterien
+            not_selected: Nicht zur Wahl gestellt
+            winner: Gewinner
           phases:
             accepting: Der Vorschlag wurde erfolgreich eingereicht.
             reviewing: Der Vorschlag wird geprüft.
@@ -130,3 +215,28 @@ de:
             valuating: Der Vorschlag wird fachlich geprüft.
       results:
         recalculate_winners: Gewinner neu berechnen
+        winners: Gewonnen
+        price: Betrag
+        spent: "%{spent} von %{total} vergeben"
+        won:
+          one: "1 Vorschlag gewonnen"
+          other: "%{count} Vorschläge gewonnen"
+        cast:
+          one: "1 Stimme abgegeben"
+          other: "%{count} Stimmen abgegeben"
+        votes:
+          one: "1 Stimme"
+          other: "%{count} Stimmen"
+        share: "%{share} % der Stimmen"
+        stats: "Auswertung zu „%{title}“"
+        rest:
+          one: "1 weiterer Vorschlag ohne Zuschlag"
+          other: "%{count} weitere Vorschläge ohne Zuschlag"
+        all:
+          one: "1 Vorschlag mit seinen Stimmen"
+          other: "%{count} Vorschläge mit ihren Stimmen"
+        none: Die Gewinner stehen noch nicht fest.
+        reason:
+          money: "Passte nicht mehr ins Budget (Rest %{rest})"
+          votes: Zu wenig Stimmen
+          incompatible: Von der Verwaltung als unvereinbar mit einem Gewinner markiert

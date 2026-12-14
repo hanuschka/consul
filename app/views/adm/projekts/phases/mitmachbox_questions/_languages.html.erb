@@ -1,0 +1,78 @@
+<%# locals: detail (the working version), editable %>
+<% chosen = Array(detail["languages"]) %>
+<% available = Array(detail["available_languages"]) %>
+<% names = detail["language_names"] || {} %>
+<% name_for = lambda do |code|
+     names[code].presence || available.find { |language| language["code"] == code }&.dig("name") || code
+   end %>
+<% scope = "adm.projekts.mitmachbox.languages" %>
+<% german = Mitmachbox::FormLanguage::GERMAN %>
+
+<% if available.any? %>
+  <hr class="kern-divider my-5" aria-hidden="true">
+
+  <section aria-labelledby="mitmachbox-languages-title">
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+      <h2 id="mitmachbox-languages-title" class="kern-title kern-title--medium mb-0">
+        <%= t("#{scope}.title") %>
+      </h2>
+      <% if editable %>
+        <%= kern_link_button edit_languages_adm_projekts_phase_mitmachbox_translations_path(@projekt_phase),
+              text: t("#{scope}.change"), class: "ms-auto" %>
+      <% end %>
+    </div>
+    <p class="kern-body kern-body--small mb-4"><%= t("#{scope}.hint") %></p>
+
+    <table class="kern-table mmb-languages-table">
+      <thead class="kern-table__head">
+        <tr class="kern-table__row">
+          <th scope="col" class="kern-table__header"><%= t("#{scope}.col_key") %></th>
+          <th scope="col" class="kern-table__header"><%= t("#{scope}.col_language") %></th>
+          <th scope="col" class="kern-table__header"><%= t("#{scope}.col_state") %></th>
+          <th scope="col" class="kern-table__header">
+            <span class="kern-sr-only"><%= t("#{scope}.col_actions") %></span>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="kern-table__body">
+        <tr class="kern-table__row" data-language="<%= german %>">
+          <td class="kern-table__cell"><span class="mmb-language-key mmb-language-key--german">1</span></td>
+          <th scope="row" class="kern-table__header"><%= name_for.call(german) %></th>
+          <td class="kern-table__cell"><%= t("#{scope}.original") %></td>
+          <td class="kern-table__cell"></td>
+        </tr>
+        <% chosen.each_with_index do |code, index| %>
+          <% counts = detail.dig("translation_status", code) || {} %>
+          <% missing = counts["missing"].to_i %>
+          <% stale = counts["stale"].to_i %>
+          <% reviewed = code == Mitmachbox::TranslationEngine::EASY_LANGUAGE &&
+                        detail.dig("easy_language_review", "reviewed") %>
+          <tr class="kern-table__row" data-language="<%= code %>">
+            <td class="kern-table__cell"><span class="mmb-language-key"><%= index + 2 %></span></td>
+            <th scope="row" class="kern-table__header"><%= name_for.call(code) %></th>
+            <td class="kern-table__cell">
+              <span class="d-inline-flex flex-wrap gap-2">
+                <% if missing.zero? && stale.zero? %>
+                  <span class="kern-badge kern-badge--success"><%= t("#{scope}.all_current") %></span>
+                <% end %>
+                <% if missing.positive? %>
+                  <span class="kern-badge kern-badge--danger"><%= t("#{scope}.missing", count: missing) %></span>
+                <% end %>
+                <% if stale.positive? %>
+                  <span class="kern-badge kern-badge--warning"><%= t("#{scope}.stale", count: stale) %></span>
+                <% end %>
+                <% if reviewed %>
+                  <span class="kern-badge kern-badge--success"><%= t("#{scope}.reviewed") %></span>
+                <% end %>
+              </span>
+            </td>
+            <td class="kern-table__cell">
+              <%= link_to t("#{scope}.edit"), adm_projekts_phase_mitmachbox_translation_path(@projekt_phase, code),
+                    class: "kern-link" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+<% end %>

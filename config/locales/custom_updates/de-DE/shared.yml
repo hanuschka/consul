@@ -111,6 +111,8 @@ de:
         delete: Löschen
         administer: Administrieren
         official_answer: Offizielle Antwort
+        official_answer_given: Die Verwaltung hat geantwortet
+        read_official_answer: Antwort lesen
         delete_confirmation: Möchten Sie diesen Beitrag wirklich löschen?
         comment_first: Kommentieren
         comments_count:

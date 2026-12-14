@@ -111,6 +111,8 @@ en:
         delete: Delete
         administer: Administer
         official_answer: Official answer
+        official_answer_given: The administration has answered
+        read_official_answer: Read the answer
         delete_confirmation: Do you really want to delete this entry?
         comment_first: Comment
         comments_count:

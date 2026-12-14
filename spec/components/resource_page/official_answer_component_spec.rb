@@ -1,15 +1,16 @@
 require "rails_helper"
 
 describe ResourcePage::OfficialAnswerComponent, type: :component do
-  it "shows the answer of the administration under a heading that names the section" do
+  it "says that the administration has answered and opens the answer below" do
     proposal = create(:proposal)
     proposal.update_column(:official_answer, "<p>We will build it in spring.</p>")
 
     render_inline(described_class.new(resource: proposal))
 
-    expect(page).to have_css("section.dt-detail-answer[aria-labelledby='answer_proposal_#{proposal.id}']")
-    expect(page).to have_css("h2#answer_proposal_#{proposal.id}", text: I18n.t("custom.shared.detail.official_answer"))
-    expect(page).to have_css(".dt-detail-answer p", text: "We will build it in spring.")
+    expect(page).to have_css("section.dt-detail-answer.-success[aria-labelledby='answer_proposal_#{proposal.id}']")
+    expect(page).to have_css("p#answer_proposal_#{proposal.id}", text: I18n.t("custom.shared.detail.official_answer_given"))
+    expect(page).to have_css("details summary", text: I18n.t("custom.shared.detail.read_official_answer"))
+    expect(page).to have_css(".dt-detail-answer--text p", text: "We will build it in spring.", visible: :all)
   end
 
   it "lists the files that belong to the answer of a report" do
@@ -19,12 +20,21 @@ describe ResourcePage::OfficialAnswerComponent, type: :component do
 
     render_inline(described_class.new(resource: report))
 
-    expect(page).to have_css("ul.dt-detail-answer--documents li a", text: "answer.jpg")
+    expect(page).to have_css("ul.dt-detail-answer--documents li a", text: "answer.jpg", visible: :all)
   end
 
   it "renders nothing without an answer" do
     render_inline(described_class.new(resource: create(:proposal)))
 
     expect(page).not_to have_css(".dt-detail-answer")
+  end
+
+  it "stands with a title of its own and a fact even without a text" do
+    render_inline(described_class.new(resource: create(:proposal), title: "Meets the criteria",
+                                      tone: :error, fact: "9.000 Euro", text: ""))
+
+    expect(page).to have_css(".dt-detail-answer.-error .dt-detail-answer--title", text: "Meets the criteria")
+    expect(page).to have_css(".dt-detail-answer--fact", text: "9.000 Euro")
+    expect(page).not_to have_css("details")
   end
 end

@@ -39,6 +39,10 @@ class ResourcePage::SheetComponent < ApplicationComponent
   renders_many :facts
   # Sections of the sheet below the text (ResourcePage::SectionComponent), above the map.
   renders_one :sections
+  # The band right below the image where a page hands in its own (ResourcePage::OfficialAnswerComponent
+  # with the result of a review): it says where the review stands, so the pill that says the
+  # same leaves the image. Without it the sheet shows the official answer of the entry there.
+  renders_one :band
 
   attr_reader :resource, :date, :map_options, :chips_label, :text_title
 
@@ -98,7 +102,7 @@ class ResourcePage::SheetComponent < ApplicationComponent
   end
 
   def pills
-    @pills ||= Resources::PillsComponent.new(resource: resource)
+    @pills ||= Resources::PillsComponent.new(resource: resource, status: !band?)
   end
 
   def image?

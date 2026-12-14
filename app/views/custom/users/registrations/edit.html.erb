@@ -1,60 +1,41 @@
+<% provide :title do %><%= t("devise_views.users.registrations.edit.edit") %><% end %>
+
 <% base_form = capture do %>
   <%= back_link_to %>
 
-  <h2><%= t("devise_views.users.registrations.edit.edit") %></h2>
+  <h1><%= t("devise_views.users.registrations.edit.edit") %></h1>
 
   <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
     <%= render "shared/errors", resource: resource %>
-    <div class="row">
-      <div class="small-12 column">
-        <%= f.email_field :email,
-          label: t("devise_views.users.registrations.edit.email_label"),
-          label_options: { class: "auth-page-template--field-label" },
-          placeholder: t("devise_views.users.registrations.edit.email_label"),
-          autocomplete: "email",
-          autofocus: true %>
-      </div>
 
-      <div class="small-12 column">
-        <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-          <div><%= t("devise_views.users.registrations.edit.waiting_for") %> <%= resource.unconfirmed_email %></div>
-        <% end %>
-      </div>
+    <%= f.email_field :email,
+      label: t("devise_views.users.registrations.edit.email_label"),
+      label_options: { class: "auth-page-template--field-label" },
+      autocomplete: "email",
+      autofocus: true %>
 
-      <div class="small-12 column">
-        <%= f.password_field :current_password,
-          label: t("devise_views.users.registrations.edit.current_password_label"),
-          label_options: { class: "auth-page-template--field-label" },
-          placeholder: t("devise_views.users.registrations.edit.current_password_label"),
-          autocomplete: "current-password",
-          hint: t("devise_views.users.registrations.edit.need_current") %>
-      </div>
+    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+      <p class="auth-page-template--note"><%= t("devise_views.users.registrations.edit.waiting_for") %> <%= resource.unconfirmed_email %></p>
+    <% end %>
 
-      <div class="small-12 column">
-        <%= f.password_field :password,
-          label: t("devise_views.users.registrations.edit.password_label"),
-          label_options: { class: "auth-page-template--field-label" },
-          placeholder: t("devise_views.users.registrations.edit.password_label"),
-          autocomplete: "new-password",
-          hint: t("devise_views.users.registrations.edit.leave_blank") %>
-      </div>
+    <%= f.password_field :current_password,
+      label: t("devise_views.users.registrations.edit.current_password_label"),
+      label_options: { class: "auth-page-template--field-label" },
+      autocomplete: "current-password",
+      hint: t("devise_views.users.registrations.edit.need_current") %>
 
-      <div class="small-12 column">
-        <%= f.password_field :password_confirmation,
-          label: t("devise_views.users.registrations.edit.password_confirmation_label"),
-          label_options: { class: "auth-page-template--field-label" },
-          placeholder: t("devise_views.users.registrations.edit.password_confirmation_label"),
-          autocomplete: "new-password" %>
-      </div>
+    <%= f.password_field :password,
+      label: t("devise_views.users.registrations.edit.password_label"),
+      label_options: { class: "auth-page-template--field-label" },
+      autocomplete: "new-password",
+      hint: "#{t("devise_views.users.registrations.edit.leave_blank")} #{t("devise_views.passwords.edit.password_hint")}" %>
 
-      <div class="small-12 column" style="margin-bottom:20px;">
-        <small><em><%= t("devise_views.passwords.edit.password_hint") %></em></small>
-      </div>
+    <%= f.password_field :password_confirmation,
+      label: t("devise_views.users.registrations.edit.password_confirmation_label"),
+      label_options: { class: "auth-page-template--field-label" },
+      autocomplete: "new-password" %>
 
-      <div class="small-12 column">
-        <%= f.submit t("devise_views.users.registrations.edit.update_submit"), class: "button" %>
-      </div>
-    </div>
+    <%= f.submit t("devise_views.users.registrations.edit.update_submit"), class: "button expanded" %>
   <% end %>
 <% end %>
 

@@ -1,0 +1,27 @@
+en:
+  custom:
+    error_pages:
+      code: "Error %{status}"
+      actions:
+        reload: Reload the page
+        home: Go to the home page
+        back: Go back one page
+        sign_in: Sign in
+        sign_up: Register
+      internal:
+        title: Something went wrong on our side
+        text: This is not your fault. Please try again in a few minutes.
+      not_found:
+        title: We could not find this page
+        text: It may have been moved, or there is a typo in the address.
+      forbidden:
+        title: This is as far as you can go here
+        text: This page is not enabled or not intended for your account.
+        text_guest: If you are not signed in yet, please sign in.
+      restricted:
+        title: This area is not public
+        text: It is only visible to a certain group of people.
+        text_guest: If you belong to it, please sign in.
+      unprocessable:
+        title: Sorry, that did not work
+        text: Your input could not be processed. Go back one page, reload it and try again.

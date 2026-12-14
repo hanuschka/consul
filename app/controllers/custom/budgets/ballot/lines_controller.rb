@@ -51,7 +51,7 @@ module Budgets
 
         def set_filters
           @valid_filters = @budget.investments_filters
-          params[:filter] ||= "all" if @budget.current_phase.kind.in?(["publishing_prices", "balloting", "reviewing_ballots"])
+          params[:filter] ||= @budget.default_investments_filter
           @current_filter = @valid_filters.include?(params[:filter]) ? params[:filter] : nil
         end
     end

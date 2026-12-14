@@ -4,7 +4,7 @@ describe "A group-restricted projekt after one of its groups is deleted", type: 
   let(:group_a) { create(:individual_group, kind: "hard") }
   let(:group_b) { create(:individual_group, kind: "hard") }
   let(:projekt) { create(:projekt, name: "Vorschläge 2026") }
-  let(:forbidden_title) { "Error 403 | Forbidden" }
+  let(:forbidden_title) { "This area is not public" }
 
   before do
     allow_any_instance_of(ActionView::Base).to receive(:stylesheet_link_tag).and_return("".html_safe)

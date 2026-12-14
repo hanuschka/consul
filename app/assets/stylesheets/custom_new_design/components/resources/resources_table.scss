@@ -1,0 +1,504 @@
+// The table view of a list (Resources::List::TableComponent, decided 06.12.2026, look A):
+// one calm card, quiet column heads, the title in the colour of the text, numbers on the
+// right, a state as a dot with its word, a small button in the last column. Below 560px of
+// list every entry becomes two lines: the title with one value on the right, below a short
+// line of facts and the button. The table measures the list it stands in, not the window.
+
+body.custom-new-design .resources-table {
+  container: resources-table / inline-size;
+  margin-bottom: 20px;
+}
+
+body.custom-new-design .resources-table--card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--dt-line, #dde1e6);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06), 0 10px 24px -14px rgba(27, 31, 36, 0.22);
+}
+
+body.custom-new-design .resources-table--scroll {
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 3px solid var(--dt-brand, #004a83);
+    outline-offset: -3px;
+  }
+}
+
+body.custom-new-design .resources-table--table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: transparent;
+  color: var(--dt-ink, #1b1f24);
+  font-size: 15px;
+  line-height: 1.35;
+
+  thead,
+  tbody,
+  tr {
+    background: transparent;
+    border: 0;
+  }
+
+  tbody tr:nth-child(even) {
+    background: transparent;
+  }
+}
+
+body.custom-new-design .resources-table--head {
+  padding: 11px 12px;
+  background: transparent;
+  border-bottom: 1.5px solid var(--dt-line, #dde1e6);
+  color: var(--dt-quiet, #5b6470);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+
+  &.-numeric,
+  &.-action {
+    text-align: right;
+  }
+
+  &.-sorted,
+  &.-sorted .resources-table--sort {
+    color: var(--dt-ink, #1b1f24);
+  }
+}
+
+body.custom-new-design .resources-table--sort {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+
+  i {
+    color: #9aa3ad;
+    font-size: 12px;
+  }
+
+  &:hover {
+    color: var(--dt-ink, #1b1f24);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--dt-brand, #004a83);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+body.custom-new-design .resources-table--head.-sorted .resources-table--sort i {
+  color: var(--dt-ink, #1b1f24);
+}
+
+body.custom-new-design .resources-table--cell {
+  padding: 11px 12px;
+  background: transparent;
+  border-bottom: 1px solid var(--dt-hair, #eceef1);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+
+  &.-title {
+    width: 100%;
+    min-width: 220px;
+    white-space: normal;
+  }
+
+  &.-numeric {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.-action {
+    text-align: right;
+  }
+}
+
+body.custom-new-design .resources-table--head:first-child,
+body.custom-new-design .resources-table--cell:first-child {
+  padding-left: 20px;
+}
+
+body.custom-new-design .resources-table--head:last-child,
+body.custom-new-design .resources-table--cell:last-child {
+  padding-right: 20px;
+}
+
+body.custom-new-design .resources-table--row:last-child > .resources-table--cell {
+  border-bottom: 0;
+}
+
+body.custom-new-design .resources-table--row:hover > .resources-table--cell {
+  background: color-mix(in srgb, var(--dt-brand, #004a83) 4%, #fff);
+}
+
+body.custom-new-design .resources-table--title {
+  color: var(--dt-ink, #1b1f24);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--dt-ink, #1b1f24);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--dt-brand, #004a83);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+}
+
+body.custom-new-design .resources-table--note {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-left: 8px;
+  color: var(--dt-quiet, #5b6470);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+body.custom-new-design .resources-table--quiet {
+  color: var(--dt-quiet, #5b6470);
+  font-size: 14.5px;
+}
+
+body.custom-new-design .resources-table--status {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 14.5px;
+  white-space: nowrap;
+
+  i {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dt-dot, #6b7280);
+  }
+}
+
+body.custom-new-design .resources-table--quorum {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &.-reached > span:first-child {
+    color: #1a7f37;
+    font-weight: 600;
+  }
+}
+
+body.custom-new-design .resources-table--bar {
+  position: relative;
+  overflow: hidden;
+  width: 48px;
+  height: 6px;
+  background: #e6e9ed;
+  border-radius: 3px;
+
+  > span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--dt-brand, #004a83);
+    border-radius: 3px;
+  }
+}
+
+body.custom-new-design .resources-table--quorum.-reached .resources-table--bar > span {
+  background: #1a7f37;
+}
+
+body.custom-new-design .resources-table--rating {
+  display: inline-flex;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  > span {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .-against i {
+    color: #c0261c;
+  }
+}
+
+body.custom-new-design .resources-table--phone-only {
+  display: none;
+}
+
+// The small button: the component the tile renders, made small. What the tile says around
+// the button (the goal, the count, the price, the way to share) stands in the other columns.
+body.custom-new-design .resources-table--cell.-action {
+  .supports-container,
+  .supports.-counter,
+  .dt-support-row {
+    display: flex;
+    justify-content: flex-end;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .supports.-counter {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+  }
+
+  .dt-support-quorum,
+  .dt-support-total,
+  .dt-support-share,
+  .dt-support-price,
+  .dt-support-reason,
+  .dt-support-button--count,
+  .dt-card-facts,
+  .dt-row-status {
+    display: none;
+  }
+
+  // Why the button is out of reach is read out; the tile and the row show it.
+  .dt-support-note,
+  .participation-not-allowed {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .button_to,
+  .dt-support-form {
+    display: inline-flex;
+    width: auto;
+    margin: 0;
+  }
+
+  .dt-support-button,
+  .dt-card-action,
+  .resources-table--button {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 0;
+    height: 34px;
+    min-height: 34px;
+    margin: 0;
+    padding: 0 11px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .dt-support-button--label {
+    gap: 6px;
+    font-size: inherit;
+  }
+
+  // In favour and against: two small buttons with the thumb, the counts stand in their
+  // column.
+  .dt-support-row.-pair {
+    gap: 6px;
+  }
+
+  .dt-rate-button {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .dt-rate-button--count {
+    display: none;
+  }
+}
+
+// A link as a small button where a row only leads somewhere (to take part, to the results).
+body.custom-new-design .resources-table--button {
+  background: #fff;
+  border: 1.5px solid #d5dae0;
+  color: var(--dt-ink, #1b1f24);
+  text-decoration: none;
+
+  &.-main {
+    background: $orange-button-color;
+    border-color: $orange-button-color;
+  }
+
+  &.-done {
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 8%, #fff);
+    border-color: var(--dt-brand, #004a83);
+  }
+
+  &.-quiet {
+    color: var(--dt-brand-text, var(--dt-brand, #004a83));
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--dt-brand, #004a83);
+    outline-offset: 2px;
+  }
+}
+
+// A phone: two lines per entry, each with its own widths: the title and one value, a break,
+// the facts and the button. The heads stay for screen readers.
+@container resources-table (max-width: 559px) {
+  body.custom-new-design .resources-table--table,
+  body.custom-new-design .resources-table--table tbody {
+    display: block;
+  }
+
+  body.custom-new-design .resources-table--heads {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  body.custom-new-design .resources-table--row {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    align-items: center;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--dt-hair, #eceef1);
+
+    // The break between the two lines.
+    &::after {
+      content: "";
+      order: 3;
+      flex-basis: 100%;
+      height: 0;
+    }
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  body.custom-new-design .resources-table--row:hover > .resources-table--cell {
+    background: transparent;
+  }
+
+  body.custom-new-design .resources-table--cell,
+  body.custom-new-design .resources-table--cell:first-child,
+  body.custom-new-design .resources-table--cell:last-child {
+    display: none;
+    padding: 0;
+    border: 0;
+  }
+
+  body.custom-new-design .resources-table--cell.-title {
+    display: block;
+    order: 1;
+    // A basis above zero: alone on its line the title does not share it with the break.
+    flex: 1 1 1px;
+    min-width: 0;
+    line-height: 1.3;
+
+    .resources-table--title {
+      font-size: 15.5px;
+    }
+  }
+
+  body.custom-new-design .resources-table--cell.-phone-value {
+    display: block;
+    order: 2;
+    flex: none;
+    margin-left: 10px;
+    font-size: 14px;
+    text-align: right;
+  }
+
+  body.custom-new-design .resources-table--cell.-phone-meta {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--dt-muted, #5b6470);
+    font-size: 13px;
+    text-overflow: ellipsis;
+
+    .resources-table--quiet,
+    .resources-table--status {
+      font-size: 13px;
+    }
+  }
+
+  body.custom-new-design .resources-table--cell.-phone-meta-1 {
+    order: 4;
+    flex: 0 1 auto;
+  }
+
+  body.custom-new-design .resources-table--cell.-phone-meta-2 {
+    order: 5;
+    flex: 0 1 auto;
+  }
+
+  body.custom-new-design .resources-table--row:has(.-phone-meta-1:not(:empty)) .-phone-meta-2:not(:empty)::before {
+    content: "\00a0·\00a0";
+  }
+
+  body.custom-new-design .resources-table--cell.-phone-action {
+    display: block;
+    order: 6;
+    flex: none;
+    margin-left: auto;
+    padding-left: 10px;
+  }
+
+  body.custom-new-design .resources-table--cell.-action {
+    .dt-support-button,
+    .dt-card-action,
+    .resources-table--button {
+      height: 36px;
+      min-height: 36px;
+    }
+
+    .dt-rate-button {
+      width: 36px;
+      min-width: 36px;
+    }
+  }
+
+  body.custom-new-design .resources-table--phone-only {
+    display: inline;
+  }
+
+  body.custom-new-design .resources-table--wide-only {
+    display: none;
+  }
+}

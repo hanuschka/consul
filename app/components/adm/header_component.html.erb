@@ -2,8 +2,8 @@
   <div class="kern-container main-container">
     <div class="adm-page-header__nav">
       <% if @breadcrumbs.present? %>
-        <nav aria-label="breadcrumb">
-          <ol class="breadcrumb-list">
+        <nav aria-label="<%= t("components.adm.header_component.breadcrumb_label") %>">
+          <ol class="breadcrumb-list" data-controller="adm--breadcrumb">
             <% if @back_button_url %>
               <li class="breadcrumb-item breadcrumb-item--back">
                 <%= link_to @back_button_url, class: "breadcrumb-back-button", data: { turbo_action: "advance" } do %>
@@ -13,8 +13,8 @@
               </li>
             <% end %>
             <% @breadcrumbs.each_with_index do |breadcrumb, index| %>
-              <% is_last = index == @breadcrumbs.size - 1 %>
-              <%= breadcrumb_item(breadcrumb, is_last) %>
+              <%= breadcrumb_item(breadcrumb, index) %>
+              <%= overflow_item if index.zero? && collapsible_indexes.any? %>
             <% end %>
           </ol>
         </nav>

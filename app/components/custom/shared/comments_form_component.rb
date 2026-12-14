@@ -16,6 +16,35 @@ class Shared::CommentsFormComponent < ApplicationComponent
       helpers.projekt_phase_feature?(record.projekt_phase, "resource.show_comments")
     end
 
+    def sheet?
+      helpers.comment_sheet?(record)
+    end
+
+    # Nothing went wrong for a visitor who is not signed in: they get an invitation
+    # instead of a warning.
+    def gate?
+      return permission_problem_key == :not_logged_in if projekt_phase.present?
+
+      # A module without phases (ideas, reports, topics): signing in is all it takes.
+      !user_signed_in? && record.try(:comments_allowed?, nil).present?
+    end
+
+    def return_path
+      CGI.escape(helpers.commentable_page_path(record))
+    end
+
+    def sign_in_path
+      helpers.new_user_session_path(intended_path: return_path)
+    end
+
+    def sign_up_path
+      helpers.new_user_registration_path(intended_path: return_path)
+    end
+
+    def sms_hint
+      link_to_sms_signin(projekt_phase: projekt_phase, intended_path: return_path)
+    end
+
     def projekt_phase
       return nil if record.is_a?(Projekt)
       return record if record.is_a?(ProjektPhase)
@@ -40,9 +69,9 @@ class Shared::CommentsFormComponent < ApplicationComponent
       return nil if permission_problem_key.blank?
 
       message = sanitize(t(path_to_key,
-               sign_in: link_to_signin, sign_up: link_to_signup,
+               sign_in: link_to_signin(projekt_phase: projekt_phase), sign_up: link_to_signup,
                guest_sign_in: link_to_guest_signin,
-               enter_missing_user_data: link_to_enter_missing_user_data,
+               enter_missing_user_data: link_to_enter_missing_user_data(projekt_phase: projekt_phase),
                verify: link_to_verify_account,
                city: Setting["org_name"],
                geozones: projekt_phase.geozone_restrictions_formatted,

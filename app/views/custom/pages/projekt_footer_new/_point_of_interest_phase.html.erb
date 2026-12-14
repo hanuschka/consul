@@ -1,30 +1,43 @@
-<div class="projekt-footer--inner">
-<%= render "custom/pages/projekt_footer/partials/phase_intro", projekt_phase: @projekt_phase %>
-
+<%# A phase with places (decided 09.12.2026, galerie/ort-von-interesse): the category buttons,
+    below them the map. The list of the places is shown on request (the button beside the
+    category buttons, custom/dt_places.js): it floats over the left of the map, on a phone
+    it stands below the map. The list comes before the map in the page, so keyboard and
+    screen reader reach the places and their rating without the map. %>
+<%# The frame is the companion of the map: in the larger view of the map the category
+    buttons and the list stand in the sheet with it (custom/map_larger_view.js). %>
+<div class="projekt-footer--inner" data-map-companion>
 <div class="projekt-point-of-interest-toolbar">
   <%= render ProjektPointOfInterestPins::CategoryFilterComponent.new(projekt_phase_id: @projekt_phase.id) %>
 
+  <button type="button" class="dt-places-toggle js-dt-places-toggle"
+          aria-expanded="false" aria-controls="dt-places-list"
+          data-show="<%= t("custom.projekt_point_of_interest_pins.list.show") %>"
+          data-hide="<%= t("custom.projekt_point_of_interest_pins.list.hide") %>">
+    <i class="fas fa-list" aria-hidden="true"></i>
+    <span class="js-dt-places-toggle-text"><%= t("custom.projekt_point_of_interest_pins.list.show") %></span>
+  </button>
+
   <% if @projekt_phase.feature?("general.users_can_create_pins") %>
-    <div class="new-resource-cta">
-      <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
-    </div>
+    <% content_for :phase_head_action do %>
+      <div class="new-resource-cta">
+        <%= render Shared::NewButtonComponent.new(projekt_phase: @projekt_phase) %>
+      </div>
+    <% end %>
   <% end %>
 </div>
-<div class="resources-list--map">
-  <%= render Shared::MapComponent.new(
-    mappable: @projekt_phase,
-    features: @pin_coordinates,
-    process: 'point_of_interest_pins',
-    map_data_url: map_data_path(
-      source: "point_of_interest_phase",
-      projekt_phase_id: @projekt_phase.id,
-      category_ids: params[:category_ids]
-    )
-  ) %>
-</div>
-<div class="flex-layout">
-  <div class="main-column">
 
+<div class="dt-places js-dt-places">
+  <div class="dt-places--list" id="dt-places-list">
+    <%= render ProjektPointOfInterestPins::ListComponent.new(projekt_phase: @projekt_phase, features: @pin_coordinates) %>
+  </div>
+
+  <div class="dt-places--map resources-list--map">
+    <%= render Shared::MapComponent.new(
+      mappable: @projekt_phase,
+      features: @pin_coordinates,
+      process: 'point_of_interest_pins',
+      map_data_url: map_data_path(source: "point_of_interest_phase", projekt_phase_id: @projekt_phase.id, category_ids: params[:category_ids])
+    ) %>
   </div>
 </div>
 </div>

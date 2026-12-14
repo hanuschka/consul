@@ -1,7 +1,109 @@
-.user-comment {
-  background-color: white;
-  margin-bottom: 15px;
-  padding: 10px 20px;
-  border-radius: 8px;
+// The comments of a person in the activity (Comments::UserCommentsComponent): tiles in the grid
+// of the other entries (.resources-list--inner: 300 px wide, 12 px apart), on a phone one
+// below the other. Above the words, in the foot what they answer.
+.user-comments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
+.user-comment {
+  display: flex;
+  flex: 0 0 300px;
+  flex-direction: column;
+  width: 300px;
+  overflow: hidden;
+  background-color: #fff;
+  border: 1px solid $dt-card-line;
+  border-radius: $dt-card-radius;
+  box-shadow: $dt-card-shadow;
+
+  @media (max-width: $mobile-viewport-start) {
+    flex-basis: 100%;
+    width: 100%;
+  }
+}
+
+.user-comment--main {
+  flex: 1 1 auto;
+  padding: 16px 20px;
+}
+
+.user-comment--meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  color: $dt-muted;
+  font-size: 14px;
+  line-height: 1.3;
+
+  i {
+    font-size: 13px;
+  }
+}
+
+// A long comment ends after six lines; all of it stands on the page of the entry.
+.user-comment--text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: $dt-ink;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+}
+
+.user-comment--foot {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 20px 14px;
+  border-top: 1px solid $dt-card-line;
+}
+
+.user-comment--context {
+  color: $dt-muted;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.user-comment--link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  // The whole line is the target, not only the letters.
+  min-height: 24px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+
+  i {
+    flex: none;
+    font-size: 12px;
+  }
+}
+
+.user-comment--gone {
+  color: $dt-muted;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+// The link of a tile jumps to the comment on the page of the entry. The header of the page
+// stays at the top: the comment lands under it, not behind it.
+.comment[id^="comment_"] {
+  scroll-margin-top: 110px;
+}

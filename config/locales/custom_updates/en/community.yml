@@ -1,14 +1,29 @@
 en:
   custom:
     community:
+      back_to_entry: Back to the contribution
+      back_to_community: Back to the workgroup
+      back_to_topic: Back to the topic
+      card:
+        title: Workgroup
+        text: Details of this contribution are discussed here.
+        topics: Topics
+        first_topic: Bring in the first topic
       show:
-        title: Workgroup on the proposal below
-        intro: "A workgroup has formed around the proposal below to discuss the details across a range of topics. You can comment on individual topics or bring in a new topic for the group to discuss."
-        participate: Participate
+        title: Workgroup
+        intro: "Details of this contribution are discussed here. You can comment on a topic or bring in one of your own."
+        topics_title: "Topics (%{count})"
+        new_topic: Create topic
+        empty_title: No topics yet
+        empty_text: Bring in the first topic for the workgroup to discuss.
+        empty_closed: No topic has been brought into this workgroup yet.
         participants: Participants
+        participants_count:
+          one: 1 person
+          other: "%{count} people"
+        poll: Poll
       sidebar:
         particapate: Participate
-        be_first: Create a workgroup
         topic:
           hide: Hide
           restore: Restore

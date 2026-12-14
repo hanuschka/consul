@@ -2,13 +2,23 @@ de:
   custom:
     topics:
       hide:
-        success: Das Thema wurde ausgeblendet.
+        success: Das Thema wurde verborgen.
       restore:
-        success: Das Thema wurde eingeblendet.
+        success: Das Thema wurde wiederhergestellt.
       show:
-        intro: "Jeder Kommentar ist wertvoll, fördert die Diskussion und damit den Erkenntnisgewinn. Schauen Sie kurz in den bisherigen Kommentaren, ob es Ihr Feedback in ähnlicher Form bereits gibt, um Wiederholungen zu vermeiden."
+        own: Ihr Thema
+        delete_confirm: Möchten Sie dieses Thema wirklich löschen?
+        hide_confirm: Möchten Sie dieses Thema wirklich verbergen?
       new:
-        intro: "Ein Arbeitskreis lebt von der Beteiligung seiner Teilnehmer. Sie möchten der Runde für das nachstehende Projekt ein neues Thema zur Diskussion bereitstellen? Dann beschreiben Sie anhand einer Überschrift und der Erläuterung Ihres Themas, worum es Ihnen geht. Jeder Beitrag ist wertvoll und hilft dabei, Klarheit über den Vorschlag zu gewinnen."
+        title: Thema erstellen
+        intro: "Geben Sie Ihrem Thema eine Überschrift und beschreiben Sie, worüber der Arbeitskreis beraten soll."
+      edit:
+        title: Thema bearbeiten
+      row:
+        comments:
+          one: 1 Kommentar
+          other: "%{count} Kommentare"
+        hidden: Verborgen
       list:
         empty_list_text: Keine Beiträge
         orders:

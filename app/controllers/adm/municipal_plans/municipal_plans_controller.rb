@@ -1,5 +1,6 @@
 class Adm::MunicipalPlans::MunicipalPlansController < Adm::MunicipalPlans::BaseController
   include MapLocationAttributes
+  include ImageAttributes
 
   before_action :find_municipal_plan, only: [:show, :edit, :update, :destroy, :submit, :release,
                                              :archive, :unarchive, :archive_date, :audits,
@@ -241,8 +242,9 @@ class Adm::MunicipalPlans::MunicipalPlansController < Adm::MunicipalPlans::BaseC
       ]
     end
 
-    # Districts, topics and links are content fields too, but they change through associations, so
-    # they never reach the record's own dirty tracking and cannot advance the Versionsnummer there.
+    # Districts, topics, links and the picture are content too, but they change through
+    # associations, so they never reach the record's own dirty tracking and cannot advance the
+    # Versionsnummer there.
     # Comparing a snapshot either side of the save catches them whichever way Rails applies them.
     def association_fingerprint(reload: false)
       plan = reload ? @municipal_plan.reload : @municipal_plan
@@ -250,7 +252,8 @@ class Adm::MunicipalPlans::MunicipalPlansController < Adm::MunicipalPlans::BaseC
       [
         plan.district_ids.sort,
         plan.topic_ids.sort,
-        plan.links.map { |link| [link.id, link.title, link.url, link.given_order] }.sort_by(&:first)
+        plan.links.map { |link| [link.id, link.title, link.url, link.given_order] }.sort_by(&:first),
+        plan.image_signature
       ]
     end
 
@@ -278,7 +281,8 @@ class Adm::MunicipalPlans::MunicipalPlansController < Adm::MunicipalPlans::BaseC
         district_ids: [],
         topic_ids: [],
         links_attributes: [:id, :title, :url, :given_order, :_destroy],
-        map_location_attributes: map_location_attributes
+        map_location_attributes: map_location_attributes,
+        image_attributes: image_attributes
       )
     end
 end

@@ -48,6 +48,7 @@ module ProjektPhaseSettingsHelper
 
   def footer_evaluation_tab_available?(projekt_phase, tab)
     return false if !can?(:read_stats, projekt_phase)
+    return false if tab == "ai" && projekt_phase.is_a?(ProjektPhase::MitmachboxPhase)
     return false if !footer_evaluation_tab_has_content?(projekt_phase, tab)
 
     footer_evaluation_tab_public_visible?(projekt_phase, tab) ||
@@ -60,6 +61,17 @@ module ProjektPhaseSettingsHelper
     projekt_phase.evaluation_tab_publicly_visible?(tab)
   end
 
+  def footer_evaluation_tab_sections_with_data?(projekt_phase, phase_data, tab)
+    footer_sections =
+      ::PdfServices::EvaluationPdfSelection.available_sections(projekt_phase.type) -
+      ProjektPhase::FOOTER_HIDDEN_EVALUATION_SECTIONS
+
+    footer_sections.any? do |section_key|
+      evaluation_section_tabs(section_key) == tab &&
+        evaluation_section_has_data?(phase_data, section_key)
+    end
+  end
+
   def footer_evaluation_tab_has_content?(projekt_phase, tab)
     return true if footer_phase_evaluation_completed?(projekt_phase)
 
@@ -68,6 +80,15 @@ module ProjektPhaseSettingsHelper
     else
       footer_live_stats_phase?(projekt_phase)
     end
+  end
+
+  # The AI questions section holds only tools for viewers who may ask, so
+  # everyone else would get its bare heading.
+  def footer_hidden_evaluation_sections(projekt_phase)
+    hidden_sections = projekt_phase.footer_hidden_evaluation_sections
+    return hidden_sections if can?(:refresh_stats, projekt_phase)
+
+    hidden_sections + ["ai_questions"]
   end
 
   def footer_live_stats_phase?(projekt_phase)

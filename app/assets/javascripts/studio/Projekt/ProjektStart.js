@@ -18,7 +18,10 @@
     openTemplateSelector(e) {
       e.preventDefault();
 
-      App.Studio.ContentBlocks.TemplateSelector.openDialog()
+      const templateSelector = App.Studio.ContentBlocks.TemplateSelector;
+
+      // The start block sits outside any block, so it takes the page's section.
+      templateSelector.openDialog(templateSelector.detectSection(null));
     }
   };
 }).call(this);

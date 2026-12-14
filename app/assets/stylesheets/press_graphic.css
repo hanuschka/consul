@@ -1,0 +1,421 @@
+/* The press graphics (Press::Graphics): four squares of 1080 x 1080 px and
+   the infographic of 1920 x 1080 px, after the platform's SocialGraphic.css.
+   Inlined into each graphic's page by Press::Graphics.stylesheet, not part of
+   the asset build. Colours come in as --pg-* variables from Press::Look,
+   already contrast-checked. Cap: band edge 104-162 with the project's title
+   and the logo tab; foot: wave edge from 846 (infographic from 948); no text
+   stands on a wave edge. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+}
+
+.pg {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-family: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.pg * {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.pg .pg-abs {
+  position: absolute;
+}
+
+/* ---- Waves and the colour band ---- */
+.pg .pg-waves {
+  left: 0;
+  top: 0;
+  display: block;
+}
+
+.pg .pg-fill-primary {
+  fill: var(--pg-primary);
+}
+
+.pg .pg-fill-light {
+  fill: var(--pg-light);
+}
+
+.pg .pg-fill-deep {
+  fill: var(--pg-deep);
+}
+
+.pg .pg-fill-accent {
+  fill: var(--pg-accent);
+}
+
+/* The header image shows through the primary colour, in grey so that it
+   tints evenly whatever its own colours. */
+.pg .pg-band-image {
+  filter: grayscale(1) contrast(1.1);
+}
+
+.pg .pg-band-overlay {
+  opacity: 0.78;
+}
+
+/* ---- The instance's name on the deep wave, bottom right ---- */
+.pg .pg-org {
+  right: 56px;
+  bottom: 38px;
+  width: 560px;
+  height: 34px;
+  overflow: hidden;
+  color: var(--pg-on-deep);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---- The project's title on the band (up to two lines, three when shrunk) ---- */
+.pg .pg-title {
+  left: 64px;
+  top: 24px;
+  width: 952px;
+  height: 80px;
+  overflow: hidden;
+  color: var(--pg-on-primary);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  overflow-wrap: break-word;
+}
+
+.pg.has-logo .pg-title {
+  width: 680px;
+}
+
+.pg .pg-title.is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* ---- The logo on a white tab hanging from the top edge (x 776-1016) ---- */
+.pg .pg-logo-tab {
+  left: 776px;
+  top: 0;
+  width: 240px;
+  height: 118px;
+  border-radius: 0 0 22px 22px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+}
+
+.pg .pg-logo {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  width: 196px;
+  height: 74px;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* ---- Shared: the short dash above a figure, the count or the text ---- */
+.pg .pg-dash {
+  flex: none;
+  width: 64px;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--pg-dash);
+  margin-bottom: 16px;
+}
+
+.pg .pg-kicker {
+  flex: none;
+  color: var(--pg-kicker);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* ---- ergebnis: headline (180-392, bottom-aligned), thanks (428-524),
+   figures (566-836) ---- */
+.pg-ergebnis .pg-headline-area {
+  left: 64px;
+  top: 180px;
+  width: 952px;
+  height: 212px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.pg .pg-headline {
+  max-height: calc(100% + 0.18em);
+  padding-bottom: 0.18em;
+  margin: 0 0 -0.18em -0.03em;
+  overflow: hidden;
+  color: var(--pg-brand-text);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.pg-ergebnis .pg-dank {
+  left: 64px;
+  top: 428px;
+  width: 952px;
+  height: 96px;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.18;
+  overflow-wrap: break-word;
+}
+
+.pg-ergebnis .pg-figures {
+  left: 64px;
+  top: 566px;
+  width: 952px;
+  height: 270px;
+  display: grid;
+  column-gap: 44px;
+}
+
+.pg-ergebnis .pg-figures.no-dank {
+  top: 470px;
+  height: 366px;
+  align-content: center;
+}
+
+.pg .pg-figures.is-1 {
+  grid-template-columns: 1fr;
+}
+
+.pg .pg-figures.is-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.pg .pg-figures.is-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.pg .pg-figures.is-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.pg .pg-figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pg-ergebnis .pg-figure {
+  max-height: 270px;
+}
+
+.pg .pg-value {
+  flex: none;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--pg-brand-text);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+
+.pg .pg-label {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  margin-top: 10px;
+  line-height: 1.22;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+}
+
+/* ---- kennzahl: on the primary colour; dash and title top left, the
+   figure and its label centred in 262-846 ---- */
+.pg-kennzahl {
+  background: var(--pg-primary);
+  color: var(--pg-on-primary);
+}
+
+.pg-kennzahl .pg-k-dash {
+  left: 64px;
+  top: 100px;
+  width: 72px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--pg-accent);
+}
+
+.pg-kennzahl .pg-k-title {
+  top: 134px;
+  height: 88px;
+}
+
+.pg-kennzahl .pg-k-block {
+  left: 64px;
+  top: 262px;
+  width: 952px;
+  height: 584px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pg-kennzahl .pg-k-value {
+  flex: none;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--pg-on-primary);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  margin-left: -0.04em;
+  padding-right: 0.04em;
+}
+
+.pg-kennzahl .pg-k-label {
+  flex: none;
+  max-height: 252px;
+  overflow: hidden;
+  margin-top: 22px;
+  max-width: 900px;
+  color: var(--pg-on-primary);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+}
+
+/* ---- teilnahme and weiter: one block centred in 186-836 ---- */
+.pg .pg-block {
+  left: 64px;
+  top: 186px;
+  width: 952px;
+  height: 650px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pg-teilnahme .pg-p-number {
+  flex: none;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--pg-brand-text);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  margin-left: -0.04em;
+  padding-right: 0.04em;
+}
+
+.pg-teilnahme .pg-p-unit {
+  flex: none;
+  max-height: 168px;
+  overflow: hidden;
+  margin-top: 18px;
+  color: var(--pg-brand-text);
+  font-weight: 700;
+  line-height: 1.28;
+  overflow-wrap: break-word;
+}
+
+.pg-teilnahme .pg-p-period {
+  flex: none;
+  max-height: 100px;
+  overflow: hidden;
+  margin-top: 22px;
+  line-height: 1.25;
+}
+
+.pg-weiter .pg-dash {
+  margin-top: 20px;
+  margin-bottom: 26px;
+}
+
+.pg-weiter .pg-w-text {
+  flex: none;
+  max-height: 540px;
+  overflow: hidden;
+  color: var(--pg-brand-text);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+}
+
+/* ---- infografik (1920 x 1080): cap and logo tab drawn out; headline
+   190-340, thanks 362-426, figures centred in 480-900, foot from 948 ---- */
+.pg-wide .pg-title {
+  left: 96px;
+  width: 1728px;
+}
+
+.pg-wide.has-logo .pg-title {
+  width: 1460px;
+}
+
+.pg-wide .pg-logo-tab {
+  left: 1616px;
+}
+
+.pg-infografik .pg-headline-area {
+  left: 96px;
+  top: 190px;
+  width: 1728px;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.pg-infografik .pg-dank {
+  left: 96px;
+  top: 362px;
+  width: 1728px;
+  height: 64px;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.28;
+  overflow-wrap: break-word;
+}
+
+.pg-infografik .pg-figures {
+  left: 96px;
+  top: 480px;
+  width: 1728px;
+  height: 420px;
+  display: grid;
+  column-gap: 56px;
+  align-content: center;
+}
+
+.pg-infografik .pg-figure {
+  max-height: 260px;
+}
+
+.pg-infografik .pg-label {
+  max-height: 84px;
+}

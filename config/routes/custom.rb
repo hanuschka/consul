@@ -82,6 +82,8 @@ controller :unregistered_newsletter_subscribers do
     get "unsubscribe/:unsubscribe_token",
       action: "unsubscribe",
       as: :unregistered_newsletter_subscribers_unsubscribe
+    post "unsubscribe/:unsubscribe_token",
+      action: "unsubscribe_one_click"
   end
 end
 

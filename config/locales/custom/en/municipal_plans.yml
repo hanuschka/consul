@@ -3,17 +3,13 @@ en:
     municipal_plans:
       index:
         title: Municipal plans
-        intro_text: The plan list presents the city's ongoing and planned projects. For each plan you will find the current processing status, the next steps, the districts affected and a contact person in the administration.
-        empty_list_text: No plans are published at the moment.
+        intro_text: The plan list presents the city's ongoing and planned projects. For each plan you will find the current processing status, the next steps, the districts affected and a contact person in the administration. Use the search, the sorting and the filters to narrow the list; the map shows where the plans are located. This way you see early what is planned and where participation is intended.
         archive_title: Municipal plans archive
-        archive_intro_text: The archive holds plans that have been completed or are no longer being pursued. The entries keep all their information but are no longer updated.
-        archive_empty_list_text: There are no plans in the archive at the moment.
-        archive_count: Number of archived plans
+        archive_intro_text: The archive holds plans that have been completed or are no longer being pursued. The entries keep all their information but are no longer updated. Use the search and the filters to find a plan in the archive as well. Each archived plan shows its last processing status. Ongoing and planned projects remain in the plan list.
         archive_link: Go to the municipal plans archive
         overview_link: Back to the plan list
         to_municipal_plan: View plan
         updated_on: "Updated on %{date}"
-        count: Number of current plans
         orders:
           relevance: Relevance
           given_order: Editorial order
@@ -28,15 +24,12 @@ en:
         search_form:
           placeholder: e.g. market square
           button_title: Search plans
-        sidebar_information: The plan list gives an overview of the city's planned and ongoing plans. For each plan, you can send a note to the responsible office through the notice form.
         sidebar:
-          apply: Apply filters
+          apply: Apply
           districts:
             title: District
-            empty: No districts have been set up.
           topics:
             title: Topic
-            empty: No topics have been set up.
           participation:
             title: Citizen participation
             options:
@@ -45,10 +38,15 @@ en:
           recency:
             title: Label
           updated_range:
-            title: Updated on
-            from_label: Updated from
-            to_label: Updated until
-            reset: Reset date range
+            title: Updated
+            any: Any time
+            quick:
+              days_7: Last 7 days
+              days_30: Last 30 days
+              months_12: Last 12 months
+            own: Custom range
+            from_label: From
+            to_label: Until
         table:
           caption: Municipal plans
           archive_caption: Municipal plans archive
@@ -116,7 +114,6 @@ en:
           version: Version
           topics: Topics
           districts: Districts
-        back: Back to the plan list
         at_a_glance:
           title: At a glance
           area: Area
@@ -134,16 +131,15 @@ en:
         links: Links & documents
         opens_in_new_tab: (opens in a new tab)
         location:
-          title: Location
           approximate: Approximate location
         map_address_missing: No address is available for this plan. Its location is shown on the map only.
         updated_on: "Updated on %{date}"
         notice_card:
           title: Questions or comments?
-          text: Write directly to the responsible department about this plan.
           button: Submit a notice
         projekt_card:
           title: Participation project
+          row: To the project “%{title}”
           text: A participation process for this plan is running on this platform.
       projekt_sidebar:
         title: Related plan

@@ -1,3 +1,6 @@
+<%# The field grows with the text; under it whether it is saved and how long it is
+    (decided in round 7, galerie/abstimmungen/ENTSCHEIDUNGEN.md). Saving runs while
+    typing, see App.PollsCustom. %>
 <% open_asnwer_form = capture do %>
   <%= form_for open_answer,
         url: update_open_answer_path(question),
@@ -8,13 +11,18 @@
           data: {
             next_question_id: question.open_question_answer.next_question_id,
             saving_text: t("custom.polls.questions.answers.open_answer_saving"),
-            saved_text: t("custom.polls.questions.answers.open_answer_saved"),
-            error_text: t("custom.polls.questions.answers.open_answer_save_failed")
+            saved_text: t("custom.polls.questions.open.saved_at"),
+            error_text: t("custom.polls.questions.answers.open_answer_save_failed"),
+            count_one: t("custom.polls.questions.open.count.one"),
+            count_other: t("custom.polls.questions.open.count.other")
           }
         } do |f| %>
-    <%= f.text_area :open_answer_text, disabled: !can_answer?, label: open_answer.answer, placeholder: open_answer.answer %>
+    <%= f.text_area :open_answer_text, disabled: !can_answer?, label: open_answer.answer, placeholder: open_answer.answer, rows: 2 %>
     <%= f.hidden_field :answer %>
-    <div class="poll-open-answer-status js-poll-open-answer-status" aria-live="polite"></div>
+    <div class="poll-open-answer-foot">
+      <div class="poll-open-answer-status js-poll-open-answer-status" aria-live="polite"><%= t("custom.polls.questions.open.idle") if can_answer? %></div>
+      <span class="poll-open-answer-count js-poll-open-answer-count" aria-hidden="true"><%= t("custom.polls.questions.open.count", count: open_answer.open_answer_text.to_s.length) %></span>
+    </div>
   <% end %>
 <% end %>
 

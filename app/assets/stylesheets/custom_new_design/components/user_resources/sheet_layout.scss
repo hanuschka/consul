@@ -1,0 +1,2463 @@
+// Sheet layout of the shared contribution form (UserResources::FormComponent, modifier -sheet).
+// The other forms that carry .user-resources-form keep their own look: every rule is bound to the modifier
+// or to a dt-* class that only this form renders.
+// The layers are kept in the order they were approved in; the doubled modifier keeps their specificity.
+
+body.custom-new-design {
+  --dt-ink: #1b1f24;
+  --dt-muted: #5b6470;
+  --dt-line: #dde1e6;
+  --dt-line-strong: #8a94a0;
+  --dt-soft: #f5f6f8;
+  --dt-brand: var(--brand-color, #004a83);
+  --dt-tint: color-mix(in srgb, var(--dt-brand) 7%, #fff);
+  --dt-tint-line: color-mix(in srgb, var(--dt-brand) 24%, #fff);
+  --dt-radius: 14px;
+  --dt-radius-s: 8px;
+  --dt-field-background: #fff;
+  --dt-field-background-active: #fff;
+  --dt-field-border: #8a94a0;
+  --dt-field-border-hover: #5b6470;
+  --dt-field-radius: 10px;
+  --dt-field-shadow: 0 1px 2px rgba(27, 31, 36, 0.08);
+  --dt-field-focus: 0 0 0 1px var(--dt-brand), 0 0 0 4px color-mix(in srgb, var(--dt-brand) 20%, transparent);
+  // The colour of the client as the colour of a text on white. A light one is darkened
+  // below, until it can be read.
+  --dt-brand-text: var(--dt-brand);
+}
+
+@supports (color: #{unquote("oklch(from red l c h)")}) {
+  body.custom-new-design {
+    --dt-brand-text: #{unquote("oklch(from var(--dt-brand) min(l, 0.52) c h)")};
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-form-head {
+  margin: 0 0 30px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--dt-line);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resources-form--title {
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--dt-ink);
+  margin: 0 0 10px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resources-form--description {
+  max-width: 720px;
+  margin-bottom: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resources-form--description p {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--dt-muted);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resources-form--description > :last-child {
+  margin-bottom: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-form-head.dt-form-head-short {
+  margin-bottom: 26px;
+  padding-bottom: 20px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-form-head.dt-form-head-short .user-resources-form--title {
+  margin-bottom: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet form .main-column:has(> .translatable-fields) {
+  background: #fff;
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  box-shadow: $dt-card-shadow;
+  padding: 36px 40px 40px;
+}
+
+body.custom-new-design .dt-label {
+  display: block;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--dt-ink);
+  margin: 0 0 2px;
+}
+
+body.custom-new-design .dt-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+body.custom-new-design .dt-label .dt-optional {
+  font-weight: 400;
+  color: var(--dt-muted);
+}
+
+body.custom-new-design .dt-help {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--dt-muted);
+  margin: 0 0 10px;
+  max-width: 640px;
+}
+
+body.custom-new-design details.dt-tips {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--dt-muted);
+  margin: -4px 0 12px;
+}
+
+body.custom-new-design details.dt-tips summary {
+  cursor: pointer;
+  color: var(--dt-brand);
+  font-weight: 600;
+  width: fit-content;
+  // WCAG 2.2 target size (2.5.8): at least 24 pixels high.
+  min-height: 24px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resources-form--banner-editor {
+  display: block;
+  height: auto;
+  padding: 0;
+  margin-bottom: 32px;
+  background: transparent;
+  border-radius: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resources-form--title-wrapper {
+  width: 100%;
+  margin-top: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet textarea.user-resources-form--banner-editor-title {
+  display: block;
+  width: 100%;
+  field-sizing: content;
+  height: auto;
+  min-height: 56px;
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--dt-field-background) !important;
+  border: 1px solid var(--dt-field-border);
+  border-radius: var(--dt-field-radius);
+  box-shadow: var(--dt-field-shadow);
+  font-size: 19px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--dt-ink);
+  resize: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet textarea.user-resources-form--banner-editor-title:hover {
+  border-color: var(--dt-field-border-hover);
+}
+
+body.custom-new-design main.user-resources-form.-sheet textarea.user-resources-form--banner-editor-title:focus {
+  background: var(--dt-field-background-active) !important;
+  border: 1px solid var(--dt-brand);
+  box-shadow: var(--dt-field-focus);
+  outline: 0;
+}
+
+body.custom-new-design .dt-counter {
+  flex: 0 0 auto;
+  font-size: 14px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--dt-muted);
+}
+
+body.custom-new-design .dt-counter.dt-over {
+  font-weight: 600;
+  color: var(--dt-error, #b3261e);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .banner-editor-image-attachment {
+  display: block;
+  width: 100%;
+  margin-top: 26px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--placeholder {
+  padding: 0;
+  background: var(--dt-field-background);
+  border: 1px solid var(--dt-field-border);
+  border-radius: var(--dt-field-radius);
+  box-shadow: var(--dt-field-shadow);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--placeholder:hover {
+  background: var(--dt-field-background-active);
+  border-color: var(--dt-brand);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--placeholder-inner {
+  display: none;
+}
+
+body.custom-new-design .dt-upload {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px 12px 12px;
+  text-align: left;
+}
+
+body.custom-new-design .dt-upload-tile {
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background: var(--dt-tint);
+  border-radius: 6px;
+  font-size: 22px;
+  color: var(--dt-brand);
+}
+
+body.custom-new-design .dt-upload-text {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--dt-muted);
+}
+
+body.custom-new-design .dt-upload-text strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dt-ink);
+}
+
+body.custom-new-design .dt-upload-button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  background: #fff;
+  border: 1px solid var(--dt-brand);
+  border-radius: var(--dt-radius-s);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dt-brand);
+}
+
+body.custom-new-design .user-resource-image-upload--placeholder:hover .dt-upload-button {
+  background: var(--dt-tint);
+}
+
+@media (max-width: 640px) {
+  body.custom-new-design .dt-upload {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  body.custom-new-design .dt-upload-button {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload,
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--inner,
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area {
+  height: auto;
+  min-height: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resource-image-upload--placeholder {
+  height: auto;
+  padding: 22px 24px;
+  background: var(--dt-soft);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius-s);
+  color: var(--dt-muted);
+  cursor: pointer;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resource-image-upload--placeholder-inner {
+  height: auto;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--label-title,
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--text {
+  display: none;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resource-image-upload--label-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--dt-ink);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resource-image-upload--label {
+  display: block;
+  margin-top: 0;
+  text-align: center;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resource-image-upload--plus {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 8px;
+  background: #fff;
+  border: 1px solid var(--dt-line);
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 40px;
+  color: var(--dt-brand);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resource-image-upload--hint {
+  display: inline;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .image-upload-meta-row {
+  display: none;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor {
+  background: var(--dt-field-background);
+  border: 1px solid var(--dt-field-border);
+  border-radius: var(--dt-field-radius);
+  box-shadow: var(--dt-field-shadow);
+  overflow: hidden;
+  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor:hover {
+  border-color: var(--dt-field-border-hover);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor:focus-within {
+  background: var(--dt-field-background-active);
+  border-color: var(--dt-brand);
+  box-shadow: var(--dt-field-focus);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor .ck.ck-toolbar {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--dt-line);
+  border-radius: 0;
+  padding: 6px 8px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor .ck.ck-toolbar .ck.ck-button {
+  border-radius: 6px;
+  color: var(--dt-muted);
+  cursor: pointer;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor .ck.ck-toolbar .ck.ck-button:hover,
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor .ck.ck-toolbar .ck.ck-button.ck-on {
+  background: var(--dt-tint);
+  color: var(--dt-brand);
+}
+
+// The short toolbar: bold, italic, the two lists and the link. Only where the
+// field carries .dt-editor-short; the full editor of administrators keeps its tools.
+// The editor marks a tool by nothing but its name, so each is named in both
+// languages the editor speaks here.
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > * {
+  display: none;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text^="Bold"], [data-cke-tooltip-text^="Fett"]),
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text^="Italic"], [data-cke-tooltip-text^="Kursiv"]),
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Bulleted List"], [data-cke-tooltip-text="Aufzählungsliste"]),
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Numbered List"], [data-cke-tooltip-text="Nummerierte Liste"]),
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Link"], [data-cke-tooltip-text^="Link ("]) {
+  display: inline-flex;
+  min-width: 36px;
+  min-height: 36px;
+  justify-content: center;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text^="Bold"], [data-cke-tooltip-text^="Fett"]) {
+  order: 1;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text^="Italic"], [data-cke-tooltip-text^="Kursiv"]) {
+  order: 2;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Bulleted List"], [data-cke-tooltip-text="Aufzählungsliste"]) {
+  order: 3; margin-left: 10px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Numbered List"], [data-cke-tooltip-text="Nummerierte Liste"]) {
+  order: 4;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-editor-short .ck.ck-editor .ck-toolbar__items > button:is([data-cke-tooltip-text="Link"], [data-cke-tooltip-text^="Link ("]) {
+  order: 5; margin-left: 10px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor .ck-editor__main > .ck-editor__editable {
+  min-height: 200px;
+  padding: 10px 16px;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--dt-ink);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor .ck-placeholder::before {
+  color: var(--dt-muted);
+}
+
+body.custom-new-design main.user-resources-form.-sheet #map-container.new-card {
+  margin-top: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.custom-new-design main.user-resources-form.-sheet #map-container h2.rich-form-label {
+  display: block;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--dt-ink);
+  margin: 0 0 10px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet #map-container h2.rich-form-label i,
+body.custom-new-design main.user-resources-form.-sheet #map-container h2.rich-form-label .small:first-of-type {
+  display: none;
+}
+
+body.custom-new-design main.user-resources-form.-sheet #map-container h2.rich-form-label .small:last-of-type {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--dt-muted);
+}
+
+body.custom-new-design main.user-resources-form.-sheet #map-container .map {
+  border: 1px solid var(--dt-field-border);
+  border-radius: var(--dt-field-radius);
+  box-shadow: var(--dt-field-shadow);
+  overflow: hidden;
+}
+
+// The larger view (.expanded) keeps the height of the window.
+@media (min-width: 851px) {
+  body.custom-new-design main.user-resources-form.-sheet #map-container .map:not(.expanded) {
+    height: 440px;
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet #map-container > .margin-bottom {
+  margin-bottom: 0 !important;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resources-form--submit-section {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--dt-line);
+}
+
+body.custom-new-design main.user-resources-form.-sheet label.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--dt-ink);
+}
+
+body.custom-new-design main.user-resources-form.-sheet label.checkbox-label input[type="checkbox"] {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--dt-field-background) center / 16px 16px no-repeat;
+  border: 1px solid var(--dt-field-border);
+  border-radius: 6px;
+  box-shadow: var(--dt-field-shadow);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet label.checkbox-label input[type="checkbox"]:hover {
+  border-color: var(--dt-field-border-hover);
+}
+
+body.custom-new-design main.user-resources-form.-sheet label.checkbox-label input[type="checkbox"]:checked {
+  background-color: var(--dt-brand);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+  border-color: var(--dt-brand);
+}
+
+body.custom-new-design main.user-resources-form.-sheet label.checkbox-label input[type="checkbox"]:focus-visible {
+  box-shadow: var(--dt-field-focus);
+  outline: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet label.checkbox-label .checkbox {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+body.custom-new-design main.user-resources-form.-sheet input.button.js-user-resource-submit {
+  min-height: 52px;
+  margin: 24px 0 0;
+  padding: 0 32px;
+  border-radius: var(--dt-field-radius);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  body.custom-new-design main.user-resources-form.-sheet .user-resources-form--title {
+    font-size: 25px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .user-resources-form--description p {
+    font-size: 16px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .dt-form-head {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet form .main-column:has(> .translatable-fields) {
+    padding: 22px 16px 26px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet textarea.user-resources-form--banner-editor-title {
+    font-size: 18px;
+    min-height: 52px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet input.button.js-user-resource-submit {
+    width: 100%;
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet a.back.dt-back-link {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  line-height: 1.35;
+  text-align: left;
+}
+
+// On a phone the way back is as easy to hit as a button.
+@media (max-width: 640px) {
+  body.custom-new-design main.user-resources-form.-sheet a.back.dt-back-link {
+    min-height: 44px;
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet a.back.dt-back-link .icon-angle-left {
+  flex: 0 0 auto;
+}
+
+body.custom-new-design main.user-resources-form.-sheet #map-container > .margin-bottom:has(.projekt-labels, .sentiments) {
+  margin-bottom: 30px !important;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes,
+body.custom-new-design main.user-resources-form.-sheet .projekt-sentiments-selector--checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes input,
+body.custom-new-design main.user-resources-form.-sheet .projekt-sentiments-selector--checkboxes input {
+  display: block !important;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes input:focus-visible + label,
+body.custom-new-design main.user-resources-form.-sheet .projekt-sentiments-selector--checkboxes input:focus-visible + label {
+  box-shadow: var(--dt-field-focus);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label,
+body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px !important;
+  min-height: 44px !important;
+  margin: 0;
+  padding: 0 16px !important;
+  background: #fff !important;
+  border: 1px solid var(--dt-field-border) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--dt-field-shadow);
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: var(--dt-ink) !important;
+  opacity: 1;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label:hover,
+body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment:hover {
+  border-color: var(--dt-field-border-hover) !important;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label i {
+  width: auto;
+  margin: 0;
+  font-size: 15px;
+  color: var(--dt-brand);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label.marked {
+  background: var(--dt-tint) !important;
+  border-color: var(--dt-brand) !important;
+  box-shadow: inset 0 0 0 1px var(--dt-brand);
+  font-weight: 600;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label.marked::after,
+body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment.marked::before {
+  content: "" !important;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  background: currentColor;
+  border: 0;
+  border-radius: 0;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment::before {
+  content: "" !important;
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  background: var(--dt-sentiment, var(--dt-muted));
+  border: 0;
+  border-radius: 50%;
+  font-size: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment i,
+body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment::after {
+  display: none !important;
+}
+
+body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment.marked {
+  background: var(--dt-sentiment) !important;
+  border-color: var(--dt-sentiment) !important;
+  color: var(--dt-sentiment-text, #fff) !important;
+  font-weight: 600;
+}
+
+body.custom-new-design main.user-resources-form.-sheet aside.sidebar .documents-list {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet aside.sidebar a.button.upload-document {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  background: #fff;
+  border: 1px solid var(--dt-brand);
+  border-radius: var(--dt-radius-s);
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--dt-brand);
+}
+
+body.custom-new-design main.user-resources-form.-sheet aside.sidebar a.button.upload-document:hover {
+  background: var(--dt-tint);
+}
+
+body.custom-new-design main.user-resources-form.-sheet input.dt-input {
+  display: block;
+  width: 100%;
+  height: 48px !important;
+  margin: 0;
+  padding: 0 14px !important;
+  background: var(--dt-field-background) !important;
+  border: 1px solid var(--dt-field-border) !important;
+  border-radius: var(--dt-field-radius) !important;
+  box-shadow: var(--dt-field-shadow);
+  font-size: 16px;
+  color: var(--dt-ink);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet input.dt-input:hover {
+  border-color: var(--dt-field-border-hover);
+}
+
+body.custom-new-design main.user-resources-form.-sheet input.dt-input:focus {
+  border-color: var(--dt-brand);
+  box-shadow: var(--dt-field-focus);
+  outline: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-field {
+  margin-top: 32px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-upload.dt-upload-field {
+  background: var(--dt-field-background);
+  border: 1px solid var(--dt-field-border);
+  border-radius: var(--dt-field-radius);
+  box-shadow: var(--dt-field-shadow);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-field input.dt-input {
+  max-width: 560px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment::before {
+  position: static !important;
+  display: block !important;
+  transform: none !important;
+  inset: auto !important;
+}
+
+body.custom-new-design main.user-resources-form.-sheet aside.sidebar,
+body.custom-new-design main.user-resources-form.-sheet aside.sidebar fieldset.required-fields {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-preview-title {
+  display: block;
+  margin: 0 0 2px;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--dt-ink);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-preview ul.resources-list--inner {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-preview li.resource-item {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  pointer-events: none;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-preview .dt-preview-empty {
+  color: #8a94a0 !important;
+  font-weight: 400;
+}
+
+@media (max-width: 850px) {
+  body.custom-new-design main.user-resources-form.-sheet .dt-preview {
+    margin-top: 32px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .dt-preview li.resource-item {
+    max-width: 360px;
+  }
+}
+
+@media (min-width: 851px) {
+  body.custom-new-design main.user-resources-form.-sheet.-sheet form .flex-layout > .js-remove-on-mobile-section,
+  body.custom-new-design main.user-resources-form.-sheet.-sheet aside.sidebar {
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet.-sheet aside.sidebar {
+    flex: 1 1 auto;
+  }
+
+  // Preview and checklist follow the page together. Where the window is too
+  // low for both, the block moves up just far enough to keep the checklist in
+  // view (the script reports the height of the block).
+  body.custom-new-design main.user-resources-form.-sheet.-sheet aside.sidebar fieldset.required-fields {
+    flex: 0 0 auto;
+    position: sticky;
+    top: #{"min(calc(var(--dt-menu-height) + var(--dt-admin-bar-height) + 24px), calc(100vh - var(--dt-side-height, 0px) - 16px))"};
+    padding-bottom: 0 !important;
+  }
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-preview + .dt-checklist {
+  margin-top: 24px;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist {
+  margin: 0;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  box-shadow: $dt-card-shadow;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-title {
+  display: block;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--dt-ink);
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-count {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--dt-muted);
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-progress {
+  display: block;
+  height: 8px;
+  margin: 12px 0 12px;
+  overflow: hidden;
+  background: var(--dt-soft);
+  border-radius: 999px;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--dt-brand);
+  border-radius: 999px;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) ul.dt-checklist-list,
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) ul.dt-checklist-chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) ul.dt-checklist-list li,
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) ul.dt-checklist-chips li {
+  margin: 0;
+  padding: 0;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) ul.dt-checklist-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--dt-ink);
+  text-decoration: none;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) ul.dt-checklist-list a:hover span:not(.dt-checklist-mark) {
+  text-decoration: underline;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) ul.dt-checklist-list li.dt-done a {
+  font-weight: 400;
+  color: var(--dt-muted);
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--dt-line-strong);
+  border-radius: 50%;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) li.dt-done .dt-checklist-mark {
+  border: 0;
+  border-radius: 0;
+  background: var(--dt-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-note {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--dt-line);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--dt-muted);
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist.dt-complete .dt-checklist-note {
+  font-weight: 600;
+  color: var(--dt-ink);
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-short {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-short {
+    display: block;
+    margin: 20px 0 16px;
+    padding: 14px 16px 16px;
+    background: var(--dt-soft);
+    border-radius: var(--dt-field-radius);
+  }
+
+  body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-short-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+  }
+
+  body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-short .dt-checklist-count {
+    margin-top: 0;
+  }
+
+  body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-short .dt-checklist-progress {
+    margin: 10px 0 0;
+    background: #fff;
+  }
+
+  body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) ul.dt-checklist-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) a.dt-checklist-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    background: #fff;
+    border: 1px solid var(--dt-field-border);
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--dt-ink);
+    text-decoration: none;
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet .banner-editor-image-attachment.dt-has-image .direct-image-upload {
+  display: none;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding: 12px 18px 12px 12px;
+  background: var(--dt-field-background);
+  border: 1px solid var(--dt-field-border);
+  border-radius: var(--dt-field-radius);
+  box-shadow: var(--dt-field-shadow);
+}
+
+body.custom-new-design main.user-resources-form.-sheet img.dt-image-large {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 590 / 355;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--dt-soft);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dt-ink);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: var(--dt-radius-s);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.custom-new-design main.user-resources-form.-sheet button.dt-image-replace {
+  background: #fff;
+  border: 1px solid var(--dt-brand);
+  color: var(--dt-brand);
+}
+
+body.custom-new-design main.user-resources-form.-sheet button.dt-image-replace:hover {
+  background: var(--dt-tint);
+}
+
+body.custom-new-design main.user-resources-form.-sheet button.dt-image-remove {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--dt-ink);
+}
+
+body.custom-new-design main.user-resources-form.-sheet button.dt-image-remove:hover {
+  background: var(--dt-soft);
+}
+
+body.custom-new-design main.user-resources-form.-sheet button.dt-image-remove i {
+  font-size: 14px;
+  color: var(--dt-muted);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card .image-upload-meta-row {
+  display: flex !important;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card .image-upload-meta-row .ai-generated-image-switch {
+  flex: 0 0 auto;
+  padding: 0;
+  background: transparent;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card .dt-label.dt-image-credits-label {
+  order: 0;
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card input.image-upload-credits-input {
+  order: 1;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 42px;
+  margin: 0 0 10px;
+  padding: 0 12px !important;
+  background: var(--dt-field-background);
+  border: 1px solid var(--dt-field-border) !important;
+  border-radius: var(--dt-field-radius) !important;
+  box-shadow: var(--dt-field-shadow) !important;
+  font-size: 16px;
+  color: var(--dt-ink);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card input.image-upload-credits-input::placeholder {
+  color: var(--dt-muted);
+  opacity: 1;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card input.image-upload-credits-input:focus {
+  border-color: var(--dt-brand) !important;
+  box-shadow: var(--dt-field-focus) !important;
+  outline: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card rich-tooltip {
+  order: 2;
+  display: block;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card .custom-switch {
+  min-height: 30px;
+  margin: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card .custom-switch--label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dt-ink);
+}
+
+@media (max-width: 1100px) {
+  body.custom-new-design main.user-resources-form.-sheet .dt-image-card {
+    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  body.custom-new-design main.user-resources-form.-sheet .dt-image-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .dt-image-actions-row {
+    flex-wrap: wrap;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .dt-image-name {
+    flex: 1 0 100%;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .dt-image-actions {
+    flex: 1 0 100%;
+    gap: 8px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .dt-image-actions button {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .dt-image-card input.image-upload-credits-input {
+    height: 46px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .dt-image-card .custom-switch {
+    min-height: 44px;
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-preview img.resource-image--main {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 590 / 355;
+  object-fit: cover;
+}
+
+// The copyright notice lies over the field instead of taking its place: the
+// field keeps its height underneath, so nothing below it moves.
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload.-confirmation-pending .direct-image-upload--file-attach-area {
+  visibility: hidden;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload.-confirmation-pending .direct-image-upload--confirmation-step {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  z-index: 5;
+  width: auto;
+  height: auto;
+}
+
+// Replacing an image: the card stays where it is and the notice lies over it.
+body.custom-new-design main.user-resources-form.-sheet .banner-editor-image-attachment {
+  position: relative;
+}
+
+// No top: the uploader keeps its place under the field label.
+body.custom-new-design main.user-resources-form.-sheet .banner-editor-image-attachment.dt-has-image.dt-replacing .direct-image-upload {
+  display: block;
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 5;
+  height: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .banner-editor-image-attachment.dt-has-image.dt-replacing .direct-image-upload--file-attach-area,
+body.custom-new-design main.user-resources-form.-sheet .banner-editor-image-attachment.dt-has-image.dt-replacing .direct-image-upload--inputs {
+  display: none;
+}
+
+// The old image steps back while its replacement is uploading.
+body.custom-new-design main.user-resources-form.-sheet .dt-image-card .dt-image-large {
+  transition: opacity 0.15s ease-out;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .banner-editor-image-attachment.dt-uploading .dt-image-card .dt-image-large {
+  opacity: 0.4;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .user-resource-image-upload--placeholder {
+  padding: 16px 18px 18px;
+  background: var(--dt-field-background);
+  border: 1px solid var(--dt-field-border);
+  border-radius: var(--dt-field-radius);
+  box-shadow: 0 12px 32px rgba(27, 31, 36, 0.16), var(--dt-field-shadow);
+  color: var(--dt-ink);
+  text-align: left;
+  cursor: default;
+}
+
+// The uploader clips its content; the notice and the focus ring of its buttons
+// need the room.
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload.-confirmation-pending .direct-image-upload--inner {
+  overflow: visible;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .user-resource-image-upload--placeholder-inner {
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .user-resource-image-upload--label-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dt-ink);
+  text-align: left;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .user-resource-image-upload--text {
+  max-width: 640px;
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--dt-muted);
+  text-align: left;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 8px 0 0;
+  padding: 0 18px;
+  border-radius: var(--dt-radius-s);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step a.js-direct-image-upload--cancel-confirmation {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dt-ink);
+  text-decoration: none;
+}
+
+// Wide screens: text on the left, both actions on the right. The notice then
+// is about as high as the field underneath and covers nothing below it.
+@media (min-width: 641px) {
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .user-resource-image-upload--placeholder {
+    padding: 14px 18px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .user-resource-image-upload--placeholder-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 8px;
+    align-items: center;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .user-resource-image-upload--label-title {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0 0 2px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .user-resource-image-upload--text {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    padding-right: 16px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step a.js-direct-image-upload--cancel-confirmation {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .button {
+    width: 100%;
+    justify-content: center;
+    margin: 0 0 4px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step a.js-direct-image-upload--cancel-confirmation {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-help {
+  text-wrap: pretty;
+}
+
+@media (max-width: 640px) {
+  body.custom-new-design main.user-resources-form.-sheet .dt-help {
+    text-wrap: balance;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--placeholder,
+  body.custom-new-design main.user-resources-form.-sheet .dt-upload.dt-upload-field {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .dt-upload,
+  body.custom-new-design main.user-resources-form.-sheet .dt-upload.dt-upload-field {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+    padding: 0;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .dt-upload-tile,
+  body.custom-new-design main.user-resources-form.-sheet .dt-upload-field .dt-upload-tile,
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .dt-upload-text strong,
+  body.custom-new-design main.user-resources-form.-sheet .dt-upload-field .dt-upload-text strong {
+    display: none;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .dt-upload-button,
+  body.custom-new-design main.user-resources-form.-sheet .dt-upload-field .dt-upload-button {
+    order: 0;
+    flex: 0 0 auto;
+    justify-content: center;
+    min-height: 46px;
+    border-radius: var(--dt-field-radius);
+    box-shadow: var(--dt-field-shadow);
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .dt-upload-text,
+  body.custom-new-design main.user-resources-form.-sheet .dt-upload-field .dt-upload-text {
+    order: 1;
+    flex: 0 0 auto;
+    font-size: 14px;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  body.custom-new-design:has(main.user-resources-form.-sheet) .voice-assistant-standard:not(:has(.voice-assistant-widget.-active)) {
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+  }
+
+  body.custom-new-design:has(main.user-resources-form.-sheet) .voice-assistant-widget:not(.-active) .voice-assistant-widget--dock {
+    width: auto;
+    padding: 9px 16px 9px 9px;
+  }
+
+  body.custom-new-design.dt-scrolled:has(main.user-resources-form.-sheet) .voice-assistant-widget:not(.-active) .voice-assistant-widget--dock {
+    gap: 0;
+    padding: 9px;
+  }
+
+  body.custom-new-design.dt-scrolled:has(main.user-resources-form.-sheet) .voice-assistant-widget:not(.-active) .voice-assistant-widget--dock-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-label,
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-label-row {
+  margin-bottom: 8px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-label-row .dt-label {
+  margin-bottom: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-label + .dt-help {
+  margin-top: -6px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-label .dt-optional,
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-optional {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--dt-muted);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-frame {
+  position: relative;
+  min-width: 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-image-frame .dt-image-name {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  flex: none;
+  max-width: calc(100% - 16px);
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.66);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  body.custom-new-design:has(main.user-resources-form.-sheet):has(.voice-assistant-standard) {
+    padding-bottom: 64px;
+  }
+
+  body.custom-new-design:has(main.user-resources-form.-sheet) .voice-assistant-standard:not(:has(.voice-assistant-widget.-active)) {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    border-top: 1px solid var(--dt-line);
+  }
+
+  body.custom-new-design:has(main.user-resources-form.-sheet) .voice-assistant-widget:not(.-active),
+  body.custom-new-design:has(main.user-resources-form.-sheet) .voice-assistant-widget:not(.-active) .voice-assistant-widget--dock-tip {
+    display: block;
+    width: 100%;
+  }
+
+  body.custom-new-design:has(main.user-resources-form.-sheet) .voice-assistant-widget:not(.-active) .voice-assistant-widget--dock {
+    width: 100%;
+    justify-content: center;
+    padding: 4px 16px 4px 4px;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 850px) {
+  body.custom-new-design main.user-resources-form.-sheet .dt-preview {
+    display: none;
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-side {
+  gap: 10px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-card .dt-label.dt-image-credits-label {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-card input.image-upload-credits-input {
+  height: 40px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  box-shadow: none !important;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-card input.image-upload-credits-input:focus {
+  box-shadow: var(--dt-field-focus) !important;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-card .custom-switch--label {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-actions-row {
+  justify-content: flex-start;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-actions {
+  flex: 0 0 auto;
+  gap: 20px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-actions button,
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-actions button:hover {
+  min-height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet button.dt-image-replace {
+  color: var(--dt-brand);
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet button.dt-image-remove {
+  color: var(--dt-muted);
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-actions button:hover {
+  text-decoration: underline;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-actions button:focus-visible {
+  outline: 2px solid var(--dt-brand);
+  outline-offset: 3px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet button.dt-image-remove i {
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-actions {
+    flex: 0 0 auto;
+    gap: 28px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-actions button,
+  body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-actions button:hover {
+    flex: 0 0 auto;
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-card input.image-upload-credits-input {
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
+body.custom-new-design {
+  --dt-field-shadow-inset: inset 0 1px 2px rgba(27, 31, 36, 0.09);
+}
+
+body.custom-new-design main.user-resources-form.-sheet textarea.user-resources-form--banner-editor-title,
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor,
+body.custom-new-design main.user-resources-form.-sheet input.dt-input {
+  box-shadow: var(--dt-field-shadow-inset);
+  transition: border-color 140ms ease, box-shadow 180ms ease, background-color 140ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-image-card input.image-upload-credits-input {
+  box-shadow: var(--dt-field-shadow-inset) !important;
+  transition: border-color 140ms ease, box-shadow 180ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet input.button.js-user-resource-submit {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22), 0 2px 5px rgba(27, 31, 36, 0.18);
+  transition: background-color 120ms ease, box-shadow 120ms ease, filter 120ms ease, transform 80ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet input.button.js-user-resource-submit:not(:disabled):active {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  filter: brightness(0.9);
+}
+
+body.custom-new-design .dt-upload-button,
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .button {
+  box-shadow: var(--dt-field-shadow);
+  transition: background-color 120ms ease, box-shadow 120ms ease, transform 80ms ease;
+}
+
+body.custom-new-design .user-resource-image-upload--placeholder:active .dt-upload-button,
+body.custom-new-design .dt-upload:active .dt-upload-button,
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--confirmation-step .button:active {
+  transform: translateY(1px);
+  background: color-mix(in srgb, var(--dt-brand) 14%, #fff);
+  box-shadow: none;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label,
+body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment {
+  transition: border-color 120ms ease, background-color 160ms ease, box-shadow 120ms ease, transform 80ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label:active,
+body.custom-new-design main.user-resources-form.-sheet #sentiment_selector label.sentiment:active {
+  transform: scale(0.97);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label::after {
+  content: "" !important;
+  flex: 0 0 0;
+  width: 0;
+  height: 16px;
+  margin: 0 0 0 -8px;
+  background: currentColor;
+  border: 0;
+  border-radius: 0;
+  opacity: 0;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  transition: flex-basis 160ms ease, width 160ms ease, margin-left 160ms ease, opacity 160ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .projekt-labels-selector--checkboxes label.projekt-label.marked::after {
+  flex: 0 0 16px;
+  width: 16px;
+  margin: 0;
+  opacity: 1;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .custom-switch--track {
+  box-shadow: inset 0 1px 2px rgba(27, 31, 36, 0.18);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .custom-switch--input:focus-visible + .custom-switch--track {
+  box-shadow: var(--dt-field-focus);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .custom-switch--thumb {
+  transition: transform 150ms ease-out, width 120ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .custom-switch:active .custom-switch--thumb {
+  width: 22px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .custom-switch:active .custom-switch--input:checked + .custom-switch--track .custom-switch--thumb {
+  transform: translateX(14px);
+}
+
+body.custom-new-design main.user-resources-form.-sheet label.checkbox-label input[type="checkbox"] {
+  transition: border-color 120ms ease, background-color 140ms ease, box-shadow 120ms ease, transform 80ms ease;
+}
+
+body.custom-new-design main.user-resources-form.-sheet label.checkbox-label input[type="checkbox"]:active {
+  transform: scale(0.92);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--placeholder.dt-dragover,
+body.custom-new-design main.user-resources-form.-sheet .dt-upload.dt-upload-field.dt-dragover {
+  background: var(--dt-tint);
+  border: 1px dashed var(--dt-brand);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-dragover .dt-upload-button {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.custom-new-design main.user-resources-form.-sheet *,
+  body.custom-new-design main.user-resources-form.-sheet *::after {
+    transition-duration: 1ms !important;
+  }
+}
+
+body.custom-new-design {
+  --dt-error: #b3261e;
+  --dt-error-tint: color-mix(in srgb, var(--dt-error) 5%, #fff);
+  --dt-error-line: color-mix(in srgb, var(--dt-error) 32%, #fff);
+  --dt-error-focus: 0 0 0 1px var(--dt-error), 0 0 0 4px color-mix(in srgb, var(--dt-error) 20%, transparent);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-error-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--dt-error);
+  animation: dt-error-in 180ms ease both;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .dt-error-text i {
+  flex: none;
+  margin-top: 3px;
+  font-size: 15px;
+}
+
+@keyframes dt-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet textarea.user-resources-form--banner-editor-title.dt-invalid,
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor.dt-invalid,
+body.custom-new-design main.user-resources-form.-sheet input.dt-input.dt-invalid {
+  border-color: var(--dt-error);
+  box-shadow: inset 0 0 0 1px var(--dt-error);
+}
+
+body.custom-new-design main.user-resources-form.-sheet textarea.user-resources-form--banner-editor-title.dt-invalid:focus,
+body.custom-new-design main.user-resources-form.-sheet .ck.ck-editor.dt-invalid:focus-within,
+body.custom-new-design main.user-resources-form.-sheet input.dt-input.dt-invalid:focus {
+  border-color: var(--dt-error);
+  box-shadow: var(--dt-error-focus);
+}
+
+body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--placeholder.dt-invalid {
+  border-color: var(--dt-error);
+  box-shadow: inset 0 0 0 1px var(--dt-error);
+}
+
+// A map that still needs its marker (reports with a required place).
+body.custom-new-design main.user-resources-form.-sheet [data-sheet-field="map"] .dt-invalid {
+  outline: 2px solid var(--dt-error);
+  outline-offset: 2px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet #map-container .dt-invalid h2.rich-form-label .small:last-of-type {
+  display: none;
+}
+
+body.custom-new-design main.user-resources-form.-sheet #map-container .dt-invalid .dt-error-text {
+  margin-top: 10px;
+}
+
+body.custom-new-design main.user-resources-form.-sheet label.checkbox-label.dt-invalid input[type="checkbox"] {
+  border-color: var(--dt-error);
+  box-shadow: inset 0 0 0 1px var(--dt-error);
+}
+
+body.custom-new-design main.user-resources-form.-sheet label.checkbox-label.dt-invalid + .dt-error-text {
+  margin-left: 36px;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) ul.dt-checklist-list li.dt-error a {
+  font-weight: 600;
+  color: var(--dt-error);
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) li.dt-error .dt-checklist-mark {
+  border: 0;
+  border-radius: 0;
+  background: var(--dt-error);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill-rule='evenodd' d='M9 1a8 8 0 100 16A8 8 0 009 1zm-1 4h2v5H8V5zm0 6.5h2v2H8v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill-rule='evenodd' d='M9 1a8 8 0 100 16A8 8 0 009 1zm-1 4h2v5H8V5zm0 6.5h2v2H8v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist.dt-has-errors .dt-checklist-note {
+  font-weight: 600;
+  color: var(--dt-error);
+}
+
+@media (max-width: 850px) {
+  body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-chips li.dt-error a.dt-checklist-chip {
+    border-color: var(--dt-error);
+    box-shadow: inset 0 0 0 1px var(--dt-error);
+    color: var(--dt-error);
+  }
+}
+
+@media (max-width: 640px) {
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .user-resource-image-upload--placeholder.dt-invalid {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .direct-image-upload--file-attach-area .dt-invalid .dt-upload-button {
+    border-color: var(--dt-error);
+    box-shadow: inset 0 0 0 1px var(--dt-error);
+  }
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resources-form--submit-section .dt-error-text.dt-error-general {
+  margin: 28px 0 0;
+}
+
+body.custom-new-design main.user-resources-form.-sheet .user-resources-form--submit-section .dt-error-general + input.button.js-user-resource-submit {
+  margin-top: 14px;
+}
+
+@media (max-width: 850px) {
+  body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-short.dt-has-errors .dt-checklist-title {
+    color: var(--dt-error);
+  }
+
+  body.custom-new-design :is(main.user-resources-form.-sheet, .dt-checklist-host) .dt-checklist-short.dt-has-errors:focus {
+    outline: 0;
+  }
+
+  body.custom-new-design main.user-resources-form.-sheet .user-resources-form--submit-section .dt-error-text.dt-error-general {
+    margin-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.custom-new-design main.user-resources-form.-sheet .dt-error-text {
+    animation: none;
+  }
+}
+
+// --- Rules for the rendered form ---
+
+body.custom-new-design main.user-resources-form.-sheet.-sheet {
+  // The image card only shows once an image is chosen.
+  .banner-editor-image-attachment:not(.dt-has-image) .dt-image-card {
+    display: none;
+  }
+
+  // The card and the error line stand in for the uploader's own preview and
+  // error text.
+  .direct-image-upload--preview-area,
+  .js-attachment-errors small.error {
+    display: none !important;
+  }
+
+  .direct-image-upload--inputs {
+    width: 100%;
+  }
+
+  // Documents that were added: one calm row each, name first.
+  .dt-field-documents #nested-documents .document {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding: 14px 16px;
+    background: var(--dt-field-background);
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-radius-s);
+
+    > hr {
+      display: none;
+    }
+
+    .attachment-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    p.file-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--dt-ink);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    p.file-name:empty {
+      display: none;
+    }
+
+    .attachment-actions > .d-flex {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 12px;
+    }
+
+    p.file-name:empty + .d-flex {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+
+    .action-add,
+    .action-remove {
+      flex: 0 0 auto;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    // Once the file is there, only the bin is left on the right.
+    p.file-name:not(:empty) + .d-flex .action-add {
+      display: none;
+    }
+
+    .action-add label.button {
+      min-height: 44px;
+      margin: 0;
+      padding: 0 16px;
+      background: #fff;
+      border: 1px solid var(--dt-brand);
+      border-radius: var(--dt-radius-s);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 42px;
+      color: var(--dt-brand);
+    }
+
+    .action-add small.error {
+      display: block;
+      margin: 6px 0 0;
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--dt-error);
+    }
+
+    .action-remove a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      color: var(--dt-muted);
+      text-decoration: none;
+    }
+
+    .action-remove a:hover,
+    .action-remove a:focus-visible {
+      background: var(--dt-soft);
+      border: 0;
+      color: var(--dt-error);
+    }
+
+    > .column {
+      order: 2;
+      width: 100%;
+      padding: 0;
+    }
+
+    // The bar has done its job once the file is up.
+    > .column:has(.loading-bar.complete),
+    > .column:not(:has(.loading-bar)) {
+      display: none;
+    }
+
+    .progress-bar-placeholder {
+      overflow: hidden;
+      border-radius: 3px;
+    }
+  }
+
+  // The frame of the empty field stays as it is; the documents take the
+  // place of the words. So the field keeps its height and the button its
+  // place, with and without a document.
+  .dt-field-documents .dt-upload-words {
+    display: block;
+  }
+
+  // A row without its file never shows: the file dialog is open at that
+  // moment, and a row that failed or was backed out of is taken away.
+  .dt-field-documents #nested-documents .document:not(:has(p.file-name:not(:empty))) {
+    display: none;
+  }
+
+  // A document with its file: symbol, name, bin.
+  .dt-field-documents #nested-documents .document:has(p.file-name:not(:empty)) {
+    position: relative;
+    flex: 0 1 auto;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+    max-width: 320px;
+    height: 44px;
+    margin: 0;
+    padding: 0 4px 0 12px;
+    overflow: hidden;
+
+    .attachment-actions {
+      gap: 2px;
+      min-width: 0;
+    }
+
+    p.file-name {
+      font-size: 15px;
+    }
+
+    p.file-name::before {
+      margin-right: 8px;
+      font-family: "Font Awesome 5 Free";
+      font-weight: 400;
+      color: var(--dt-muted);
+      content: "\f1c1";
+    }
+
+    .action-remove a {
+      width: 36px;
+      height: 36px;
+      font-size: 14px;
+    }
+
+    // While the file is on its way, a thin line runs along the lower edge.
+    > .column {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: auto;
+    }
+
+    .progress-bar-placeholder {
+      height: 3px;
+      margin: 0;
+      border-radius: 0;
+    }
+
+    .loading-bar {
+      height: 3px;
+    }
+  }
+
+  // With the last document the button for one more goes.
+  .dt-field-documents.dt-documents-full .dt-upload-button {
+    display: none;
+  }
+
+  @media (min-width: 641px) {
+    // The documents share the room of the words. One row of documents is as
+    // high as the words, so the field keeps its height; it only grows when
+    // the names do not fit in one row.
+    .dt-field-documents .dt-upload-text {
+      display: grid;
+      align-items: center;
+    }
+
+    .dt-field-documents .dt-upload-words,
+    .dt-field-documents #nested-documents {
+      grid-row: 1;
+      grid-column: 1;
+      min-width: 0;
+    }
+
+    .dt-field-documents #nested-documents {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      gap: 10px;
+    }
+
+    // The words keep their room; the limits are still read out.
+    .dt-field-documents.dt-has-documents .js-sheet-documents-drop:not(.dt-dragover) {
+      .dt-upload-words {
+        opacity: 0;
+      }
+
+      .dt-upload-words strong {
+        visibility: hidden;
+      }
+    }
+
+    // While a file hovers over the field, the words are back.
+    .dt-field-documents .js-sheet-documents-drop.dt-dragover #nested-documents {
+      visibility: hidden;
+    }
+  }
+
+  // Phones: the documents in full width, then the button, then the limits.
+  @media (max-width: 640px) {
+    .dt-field-documents .dt-upload-text {
+      display: contents;
+    }
+
+    .dt-field-documents .dt-upload-words {
+      order: 1;
+      text-wrap: balance;
+    }
+
+    .dt-field-documents #nested-documents {
+      order: -1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .dt-field-documents:not(.dt-has-documents) #nested-documents,
+    .dt-field-documents.dt-documents-full .dt-upload-words {
+      display: none;
+    }
+
+    .dt-field-documents #nested-documents .document:has(p.file-name:not(:empty)) {
+      flex: 0 0 auto;
+      max-width: none;
+    }
+  }
+
+  .dt-field-documents #max-documents-notice {
+    margin: 8px 0 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  // The side column holds the preview and the checklist next to the sheet.
+  .flex-layout > aside.dt-sheet-side {
+    flex: 0 0 300px;
+  }
+}
+
+@media (max-width: 850px) {
+  // Phones get the short checklist above the button instead.
+  body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-checklist {
+    display: none;
+  }
+
+  // Nothing is left in the column: the card for staff moves into the sheet.
+  body.custom-new-design main.user-resources-form.-sheet.-sheet .dt-sheet-side {
+    display: none;
+  }
+}
+
+// --- Filing for somebody else (staff only) ----------------------------------
+// The last card of the side column: a line until it is opened, so preview and
+// checklist keep their place. In a narrow window the script moves the card
+// into the sheet, before the consent.
+body.custom-new-design main.user-resources-form.-sheet.-sheet {
+  .dt-behalf {
+    margin: 24px 0 0;
+    background: #fff;
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-radius);
+    box-shadow: $dt-card-shadow;
+  }
+
+  .dt-behalf-slot .dt-behalf {
+    margin-top: 32px;
+  }
+
+  .dt-behalf-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    min-height: 56px;
+    padding: 12px 12px 12px 20px;
+    border-radius: var(--dt-radius);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dt-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .dt-behalf-title {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--dt-ink);
+  }
+
+  .dt-behalf-name {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    line-height: 1.45;
+    font-weight: 400;
+    color: var(--dt-muted);
+    overflow-wrap: anywhere;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .dt-behalf-chevron {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    background: var(--dt-ink);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7l6 6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7l6 6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat;
+    transition: transform 150ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .dt-behalf[open] .dt-behalf-chevron {
+    transform: rotate(180deg);
+  }
+
+  .dt-behalf-body {
+    padding: 0 20px 20px;
+  }
+
+  .dt-behalf-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    background: color-mix(in srgb, var(--dt-ink) 8%, #fff);
+    border-radius: 999px;
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--dt-ink);
+
+    i {
+      flex: none;
+      font-size: 12px;
+    }
+  }
+
+  .dt-behalf-intro {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--dt-muted);
+  }
+
+  .dt-behalf-field {
+    margin-top: 14px;
+
+    .dt-label {
+      margin-bottom: 5px;
+      font-size: 15px;
+    }
+
+    .dt-error-text {
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .dt-help {
+      max-width: none;
+      margin: 6px 0 0;
+      font-size: 14px;
+    }
+  }
+}
+
+// --- Video ---------------------------------------------------------------
+// The frame of "Dokumente" with the link entered right inside it. Once added,
+// the link stands there as a chip like a document does, and "Video ansehen"
+// takes the place of the button.
+body.custom-new-design main.user-resources-form.-sheet .dt-field.dt-field-video {
+  .dt-upload-text {
+    display: flex;
+    align-items: center;
+  }
+
+  input.dt-input {
+    max-width: none;
+  }
+
+  &.dt-has-video input.dt-input,
+  &.dt-has-video .dt-upload-button,
+  &:not(.dt-has-video) .dt-video-chip,
+  &:not(.dt-has-video) .dt-video-watch,
+  .dt-video-watch[hidden] {
+    display: none;
+  }
+
+  .dt-upload-button {
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  .dt-upload-button:hover {
+    background: var(--dt-tint);
+  }
+
+  .dt-video-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    max-width: 320px;
+    height: 44px;
+    padding: 0 4px 0 12px;
+    background: var(--dt-field-background);
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-radius-s);
+
+    > i {
+      flex: 0 0 auto;
+      font-size: 16px;
+      color: var(--dt-muted);
+    }
+  }
+
+  .dt-video-chip-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  .dt-video-chip-name,
+  .dt-video-chip-link {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dt-video-chip-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dt-ink);
+  }
+
+  .dt-video-chip-link {
+    font-size: 13px;
+    color: var(--dt-muted);
+  }
+
+  .dt-video-remove {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    font-size: 14px;
+    color: var(--dt-muted);
+    cursor: pointer;
+  }
+
+  .dt-video-remove:hover,
+  .dt-video-remove:focus-visible {
+    background: var(--dt-soft);
+    color: var(--dt-error);
+  }
+
+  .dt-video-watch {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dt-brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  // Phones: like "Dokumente" without frame and tile. The link field comes
+  // first, the button below it; the chip takes the full width.
+  @media (max-width: 640px) {
+    .dt-upload-text {
+      order: 0;
+      font-size: 16px;
+    }
+
+    .dt-upload-button {
+      order: 1;
+      margin-top: 2px;
+    }
+
+    .dt-video-chip {
+      flex: 1 1 auto;
+      max-width: none;
+      height: 46px;
+      padding-right: 0;
+    }
+
+    .dt-video-remove {
+      width: 44px;
+      height: 44px;
+    }
+
+    .dt-video-watch {
+      order: 1;
+      align-self: flex-start;
+    }
+  }
+}
+
+// Links in the consent sentence are underlined, not only coloured: colour alone does not
+// tell them from the text around them (WCAG 1.4.1, axe link-in-text-block).
+body.custom-new-design main.user-resources-form.-sheet .checkbox-label span.checkbox a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

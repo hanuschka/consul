@@ -81,6 +81,7 @@ en:
             name_label: Projekt title
             starts_at_label: Start
             ends_at_label: End
+            errors_title: Please check your entries
             phases_title: Phases
             phases_count:
               one: 1 phase
@@ -103,6 +104,12 @@ en:
           copy_projekt: Projekt copy
         warnings:
           blob_skipped: The file "%{name}" could not be carried over.
+          review_change_not_applied:
+            name: The projekt title from "Review the import" could not be applied. The projekt keeps the source's title.
+            starts_at: The start date from "Review the import" could not be applied. The projekt keeps the source's start date.
+            ends_at: The end date from "Review the import" could not be applied. The projekt keeps the source's end date.
+            phase_name: The phase name "%{requested}" could not be applied. The phase is still called "%{current}".
+            phase_name_without_current: The phase name "%{requested}" could not be applied.
         errors:
           not_retryable: This import cannot be retried.
           file_too_large: The file %{filename} is larger than %{size}.
@@ -127,3 +134,10 @@ en:
             empty: No projekt was found at this address.
             unsupported_format: This projekt is in format %{version}, which this platform cannot read.
             bundle_missing: The fetched projekt data is no longer available. Please start over.
+  activemodel:
+    errors:
+      models:
+        projekt_import/review_form:
+          attributes:
+            ends_at:
+              before_starts_at: The end date is before the start date. Choose an end date on or after the start date.

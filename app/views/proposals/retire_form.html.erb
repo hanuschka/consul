@@ -8,8 +8,8 @@
           <%= link_to @proposal.title, proposal_path(@proposal) %>
         </p>
 
-        <div class="callout warning proposal-retire-page--warning">
-          <%= t("proposals.retire_form.warning") %>
+        <div class="dt-notice -warning proposal-retire-page--warning">
+          <p><%= t("proposals.retire_form.warning") %></p>
         </div>
 
         <%= translatable_form_for(@proposal, url: retire_proposal_path(@proposal)) do |f| %>

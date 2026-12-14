@@ -31,9 +31,10 @@ describe "Vorhabenliste settings in /adm", type: :request do
     get adm_municipal_plans_settings_path
 
     expect(response.body).to include(I18n.t("setting.municipal_plans.default_view"))
-    expect(response.body).to include(I18n.t("setting.municipal_plans.default_view_options.list"))
     expect(response.body).to include(I18n.t("setting.municipal_plans.default_view_options.tiles"))
-    expect(Setting.defaults[:"municipal_plans.default_view"]).to eq "list"
+    expect(response.body).to include(I18n.t("setting.municipal_plans.default_view_options.rows"))
+    expect(response.body).to include(I18n.t("setting.municipal_plans.default_view_options.table"))
+    expect(Setting.defaults[:"municipal_plans.default_view"]).to eq "table"
   end
 
   it "turns an officer away" do

@@ -1,5 +1,7 @@
 class FormularField < ApplicationRecord
-  KINDS = %w[string textarea email date dropdown image document description].freeze
+  KINDS = %w[string textarea email date dropdown checkbox image document description].freeze
+  # Kinds that offer choices, entered by the form builder one per line (choices_text).
+  CHOICE_KINDS = %w[dropdown checkbox].freeze
 
   CUSTOM_ATTRIBUTES = %i[
     email_for_confirmation
@@ -9,6 +11,7 @@ class FormularField < ApplicationRecord
   ].freeze
 
   CUSTOM_ATTRIBUTES.each { |attr| attr_accessor attr }
+  attr_writer :choices_text
 
   translates :name, :description, touch: true
   include MachineTranslatable
@@ -39,12 +42,60 @@ class FormularField < ApplicationRecord
     end
   end
 
+  # A checkbox field lets citizens tick several of its choices; its answer is a list.
+  def multiple_choice?
+    kind == "checkbox"
+  end
+
+  # The choices of a dropdown or checkbox field, in the order the form builder entered them.
+  # The form builder enters one choice per line and they are kept as a list (options["choices"]),
+  # so a choice may contain commas. Fields saved before that, and writers that only know
+  # drop_down_options, have the comma-separated list alone; it is read as it always was.
+  def choices
+    return choices_from_text unless @choices_text.nil?
+
+    stored = options.to_h["choices"]
+    return stored.map(&:to_s) if stored.is_a?(Array) && !comma_list_changed?
+
+    comma_list.to_s.split(",").map(&:strip).compact_blank
+  end
+
+  # The choices as the form builder edits them: one per line.
+  def choices_text
+    @choices_text.nil? ? choices.join("\n") : @choices_text
+  end
+
   private
 
+    def comma_list
+      drop_down_options.presence || options.to_h["drop_down_options"]
+    end
+
+    # A writer that only knows the comma-separated list has set a new one.
+    def comma_list_changed?
+      drop_down_options.present? && drop_down_options != options.to_h["drop_down_options"]
+    end
+
+    def choices_from_text
+      @choices_text.to_s.lines.map(&:strip).compact_blank.uniq
+    end
+
     def merge_custom_attributes_to_options
+      options.delete("choices") if comma_list_changed?
+
       CUSTOM_ATTRIBUTES.each do |attr|
-        options[attr] = send(attr) if send(attr).present?
+        options[attr.to_s] = send(attr) if send(attr).present?
       end
+
+      store_choices if kind.in?(CHOICE_KINDS) && !@choices_text.nil?
+    end
+
+    # Keeps the list and, for clients that still read it, the comma-separated text.
+    def store_choices
+      list = choices_from_text
+      options["choices"] = list
+      options["drop_down_options"] = list.join(", ")
+      self.drop_down_options = options["drop_down_options"]
     end
 
     def set_key

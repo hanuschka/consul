@@ -48,14 +48,15 @@ describe PdfServices::StatQuestionExporter do
       expect(text).to include("Loose closing words")
     end
 
-    it "drops top-level elements other than headings, paragraphs and unordered lists" do
-      stat_question.update!(answer: "<p>Visible paragraph</p><ol><li>Hidden ordered item</li></ol><div>Hidden block</div>")
+    it "renders numbered lists, nested lists and tables of the answer" do
+      stat_question.update!(answer: "<ol><li>First step<ul><li>Nested point</li></ul></li><li>Second step</li></ol>" \
+                                    "<table><thead><tr><th>Topic</th><th>Votes</th></tr></thead>" \
+                                    "<tbody><tr><td>Parks</td><td>12</td></tr></tbody></table>")
 
       text = pdf_text(described_class.new(stat_question).call)
 
-      expect(text).to include("Visible paragraph")
-      expect(text).not_to include("Hidden ordered item")
-      expect(text).not_to include("Hidden block")
+      expect(text).to include("1. First step", "• Nested point", "2. Second step", "Topic | Votes", "Parks | 12")
+      expect(text.scan("Nested point").size).to eq 1
     end
   end
 

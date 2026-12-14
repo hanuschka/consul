@@ -5,8 +5,9 @@
 
       <button
         type="button"
-        class="users-profile-banner--edit-button account-username--edit-button js-account-username-edit-button"
-        aria-label="<%= t("custom.accessibility.account.edit_username.edit_button") %>"
+        class="account-username--edit-button js-account-username-edit-button"
+        aria-label="<%= t("custom.account.show.head.change_username") %>"
+        title="<%= t("custom.account.show.head.change_username") %>"
       >
         <i class="fa fa-pencil-alt" aria-hidden="true"></i>
       </button>
@@ -15,6 +16,8 @@
     <form
       class="account-username--form js-account-username-form"
       data-update-url="<%= update_username_account_path %>"
+      data-blank-text="<%= t("custom.account.show.feedback.username_blank") %>"
+      data-failed-text="<%= t("custom.account.show.feedback.username_failed") %>"
     >
       <label class="account-username--label" for="user_username"><%= t("custom.account.show.username_label") %></label>
       <div class="account-username--row">
@@ -50,6 +53,11 @@
         hidden
       ></div>
     </form>
+
+    <%# Shown by username.js once the new name is saved. %>
+    <template class="js-account-username-saved">
+      <%= render "layouts/toast_stack", messages: { success: t("custom.account.show.feedback.username_saved") } %>
+    </template>
   <% else %>
     <%= @user.name %>
   <% end %>

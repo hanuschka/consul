@@ -1,0 +1,29 @@
+<%# Step "Eingereicht" of the AI flow: the entry as a row that leads to it, and the two ways
+    to go on. That the entry is reviewed first is only said where the phase does so. %>
+<% provide :title, t("custom.ai_flow.submitted.title") %>
+<% phase = @draft_resource.projekt_phase %>
+<% held = @draft_resource.respond_to?(:admin_accepted) && @draft_resource.admin_accepted == false %>
+
+<main class="dt-detail dt-ai-flow">
+  <%= render AiProposalFlow::HeadComponent.new(projekt_phase: phase, step: :submitted) do %>
+    <p>
+      <%= t("custom.ai_flow.submitted.intro") %>
+      <% if held %>
+        <%= t("custom.ai_flow.submitted.review") %>
+      <% end %>
+    </p>
+  <% end %>
+
+  <div class="flex-layout">
+    <div class="main-column">
+      <%= render Proposals::DashboardEntryComponent.new(@draft_resource) %>
+
+      <div class="dt-ai-actions -start">
+        <%= link_to t("custom.ai_flow.submitted.again"), @new_idea_url, class: "button hollow" %>
+        <%= link_to t("custom.ai_flow.submitted.back"),
+              page_path(phase.projekt.page.slug, projekt_phase_id: phase.id, anchor: "projekt-footer"),
+              class: "dt-ai-actions--link" %>
+      </div>
+    </div>
+  </div>
+</main>

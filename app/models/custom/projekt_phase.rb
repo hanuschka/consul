@@ -67,6 +67,12 @@ class ProjektPhase < ApplicationRecord
 
   FOOTER_HIDDEN_EVALUATION_SECTIONS = %w[kpis heatmap].freeze
 
+  # The evaluation sections the footer of the phase never shows, whatever the
+  # visibility switches say. A phase type may show more (see MitmachboxPhase).
+  def footer_hidden_evaluation_sections
+    FOOTER_HIDDEN_EVALUATION_SECTIONS
+  end
+
   # Every place a citizen can start a submission, and so every place the
   # per-user submission cap has to be enforced. The bot belongs here for the
   # same reason the new-proposal button does: naming only one of them lets the
@@ -385,6 +391,14 @@ class ProjektPhase < ApplicationRecord
     end_date.present? && end_date < Time.zone.today
   end
 
+  # Where the phase stands in time: over after its last day, still to come before its first.
+  def time_state
+    return :finished if expired?
+    return :upcoming if start_date.present? && start_date > Time.zone.today
+
+    :running
+  end
+
   def current?(timestamp = Time.zone.today)
     hidden_at.blank? &&
       active? &&
@@ -416,6 +430,17 @@ class ProjektPhase < ApplicationRecord
   # answer is cached while the vote row still does not exist.
   def reset_permission_problem_cache!
     @permission_problem_cache = nil
+  end
+
+  # What stands behind the permission problem :missing_user_data: the fields of the account
+  # a restriction of this phase asks for and the user has left empty.
+  def missing_user_data_fields(user)
+    return [] if user.blank?
+
+    fields = []
+    fields << :date_of_birth if age_restriction.present? && user.date_of_birth.blank?
+    fields << :plz if geozone_restricted.in?(%w[only_citizens only_geozones]) && user.plz.blank?
+    fields
   end
 
   # Whether this phase accepts submissions from someone with no account. Asked
@@ -519,7 +544,7 @@ class ProjektPhase < ApplicationRecord
     return [] if visibility.blank?
 
     evaluation_data = projekt_phase_evaluation&.data || {}
-    available = ::PdfServices::EvaluationPdfSelection.available_sections(type)
+    available = ::PdfServices::EvaluationPdfSelection.available_sections(type, phase: self)
     visible = visibility.visible_sections & available
     footer_visible = visible - FOOTER_HIDDEN_EVALUATION_SECTIONS
     present = footer_visible.select do |key|
@@ -530,7 +555,8 @@ class ProjektPhase < ApplicationRecord
     tabs = []
     tabs << "poll_stats" if visibility.show_poll_stats
     tabs << "stats" if present.any? { |key| !ai_keys.include?(key) }
-    tabs << "ai" if present.any? { |key| ai_keys.include?(key) }
+    # The public side (footer, WhatsApp results) stays without Mitmachbox AI: its findings are an admin and PDF matter.
+    tabs << "ai" if present.any? { |key| ai_keys.include?(key) } && !is_a?(ProjektPhase::MitmachboxPhase)
 
     tabs
   end

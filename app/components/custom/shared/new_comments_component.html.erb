@@ -1,8 +1,65 @@
+<% if sheet? %>
+  <div id="new_comments_component" class="comments dt-comments">
+    <div class="new-comments-component">
+      <div class="dt-comments--sheet">
+        <%# The head is the first row of the sheet: heading, count, and at its end the sorting. %>
+        <% if @show_title || show_filter? %>
+          <div class="dt-comments--head">
+            <% if @show_title %>
+              <%= content_tag heading_tag, class: "dt-comments--title" do %>
+                <%= title_text %>
+                <span class="dt-comments--count js-comments-count"><%= record.comments_count %></span>
+              <% end %>
+            <% end %>
+
+            <% if show_filter? %>
+              <div class="dt-comments--sort">
+                <%= render(
+                  Shared::FilterDropdownComponent.new(
+                    title: t("custom.shared.sort_by"),
+                    anchor: @anchor,
+                    options: helpers.valid_orders,
+                    selected_option: helpers.current_order,
+                    i18n_namespace: "comments.orders",
+                    url_param_name: "order",
+                    remote_url: @remote_url,
+                    in_projekt_footer_tab: record.is_a?(ProjektPhase::CommentPhase)
+                  )
+                ) %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <% if content.present? %>
+          <div class="dt-comments--intro"><%= content %></div>
+        <% end %>
+
+        <% write = render(Shared::CommentsFormComponent.new(record)).to_s %>
+        <% if write.strip.present? %>
+          <div class="dt-comments--write"><%= write %></div>
+        <% end %>
+
+        <% if root_comments.none? %>
+          <p class="dt-comments--empty"><%= helpers.comment_sheet_empty_text(record) %></p>
+        <% end %>
+
+        <%= render "comments/comment_list", comments: root_comments %>
+      </div>
+
+      <%# App.Comments says here that a comment just written is on the page. %>
+      <p class="show-for-sr js-comment-sheet-status" role="status"
+         data-published="<%= t("custom.shared.comment_sheet.published") %>"></p>
+
+      <%= pagination_links %>
+    </div>
+  </div>
+<% else %>
 <div id="new_comments_component" class="comments">
   <div class="new-comments-component">
     <% if @show_title %>
       <h3 class="new-comments-component--title">
-        <%= t("custom.shared.new_comments_component.comments") %>
+        <%= title_text %>
         <span class="js-comments-count">(<%= record.comments_count %>)</span>
       </h3>
     <% end %>
@@ -32,3 +89,4 @@
     <%= pagination_links %>
   </div>
 </div>
+<% end %>

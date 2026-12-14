@@ -1,0 +1,112 @@
+de:
+  activerecord:
+    errors:
+      models:
+        projekt_press_setting:
+          field_too_long: "%{field} ist zu lang (höchstens %{count} Zeichen)."
+          figure_field_too_long: "Kennzahl %{position}: %{field} ist zu lang (höchstens %{count} Zeichen)."
+          too_many_figures: "Es sind höchstens %{count} Kennzahlen möglich."
+  adm:
+    projekts:
+      projekts:
+        press:
+          title: Presse & Veröffentlichung
+          intro: "Was nach der Beteiligung veröffentlicht wird: Zahlen, Grafiken und Texte für Presse, Amtsblatt und Social Media. Es wird nichts versendet."
+          no_evaluation: Sobald die Auswertung des Projekts erstellt ist, entstehen hier Grafiken und Texte.
+          result_tafel_loading: Ergebnis-Tafel wird geladen …
+          insights_loading: Kernaussagen werden geladen …
+          sources:
+            title: Phasen
+            hint: Diese Phasen fließen in Zahlen, Grafiken und Texte ein.
+            save_aria: Phasen speichern
+            empty: Bitte mindestens eine Phase auswählen.
+          publish:
+            title: Auf der Projektseite zeigen
+            hint: Was die Projektseite unten bei der Auswertung zeigt. Änderungen werden sofort gespeichert.
+          prefill:
+            all_phases: "alle Phasen"
+            headline: Das haben Sie gesagt
+            dank:
+              one: "Danke! %{number} Mensch hat mitgemacht."
+              other: "Danke! %{number} Menschen haben mitgemacht."
+            dank_participations:
+              one: "Danke für %{number} Teilnahme!"
+              other: "Danke für %{number} Teilnahmen!"
+          content:
+            hint: 'Überschrift, Dank, bis zu vier Kennzahlen und der nächste Schritt. Daraus entstehen die Bilder für Social Media, die Infografik und die Textentwürfe; sie zeigen immer den zuletzt gespeicherten Stand.'
+            title: Zahlen für Grafiken und Texte
+            naechste_schritte_hint: Was mit den Ergebnissen passiert und wann. Die KI schlägt hier nichts vor.
+            dank_update: "Die Auswertung zählt inzwischen anders. Vorschlag: „%{dank}“"
+            dank_take_over: "Übernehmen"
+            take_over: Aus der Auswertung übernehmen
+            add: Kennzahl hinzufügen
+            save: Speichern
+            saved: Gespeichert.
+            suggested: Vorschlag aus der Auswertung, noch nicht gespeichert.
+            save_aria: Zahlen speichern
+            invalid: Die Eingabe konnte nicht gelesen werden. Bitte noch einmal speichern.
+            fields:
+              headline: Überschrift
+              dank: Dank
+              kennzahlen: Kennzahlen
+              value: Zahl
+              label: Beschriftung
+              naechste_schritte: So geht es weiter
+          graphics:
+            title: Bilder für Social Media
+            hint: Vier quadratische Bilder (1080 × 1080 Pixel) in den Farben der Projektseite, mit Logo. Sie zeigen die gespeicherten Zahlen.
+            variants:
+              ergebnis: Ergebnis
+              kennzahl: Kennzahl
+              teilnahme: Teilnahme
+              weiter: So geht es weiter
+            units:
+              people:
+                one: Mensch hat mitgemacht
+                other: Menschen haben mitgemacht
+              participations:
+                one: Teilnahme
+                other: Teilnahmen
+            preview_loading: "Vorschau wird erzeugt …"
+            preview_alt: "Vorschau: %{name}"
+            download: Herunterladen
+            download_all: Alle herunterladen (ZIP)
+            reasons:
+              no_figures: Es gibt noch keine gespeicherte Kennzahl.
+              no_participants: Es gibt noch keine Teilnahme.
+              no_next_steps: „So geht es weiter“ ist noch leer.
+              overflow: "Ein Text ist für die Grafik zu lang: %{fields}. Bitte kürzen."
+            unavailable: Die Grafik lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.
+          press:
+            title: Grafiken für Presse und Amtsblatt
+            hint: Eine Infografik, auch in Graustufen für schwarz-weiß gedruckte Amtsblätter.
+            variants:
+              infografik: Infografik
+              infografik_grau: Infografik in Graustufen
+            caption: Bildunterschrift
+            credit: Bildnachweis
+            package: Pressepaket herunterladen
+            package_hint: Ein ZIP mit Pressemitteilung und Amtsblatt-Text (DOCX), Infografik, Infografik in Graustufen, Bildunterschrift und, wenn eine Mitmachbox-Phase dabei ist, dem Pressefoto.
+            photo: Pressefoto
+            missing: "Nicht im Paket: %{names}."
+          texts:
+            title: Texte
+            hint: Entwürfe aus den gespeicherten Zahlen und der Auswertung. An die KI gehen nur Organisation, Projekttitel, Adresse der Projektseite, die gespeicherten Kennzahlen, Titel, Zeitraum und Zahlen der Phasen und „So geht es weiter“, keine Beiträge. Bitte vor der Veröffentlichung lesen und Zahlen prüfen.
+            kinds:
+              press_release: Pressemitteilung
+              amtsblatt: Text fürs Amtsblatt
+              social_post: Social-Media-Post
+            draft: Mit KI entwerfen
+            redraft: Neu entwerfen
+            drafting: Entwurf wird erstellt …
+            confirm_replace: Der bearbeitete Text wird durch einen neuen Entwurf ersetzt. Fortfahren?
+            confirm_redraft: Der Text wird durch einen neuen Entwurf ersetzt, nicht gespeicherte Änderungen gehen verloren. Fortfahren?
+            replace_refused: Der bearbeitete Text bleibt erhalten. Ein neuer Entwurf ersetzt ihn nur nach Bestätigung.
+            save: Speichern
+            save_aria: "%{kind} speichern"
+            docx: Als DOCX herunterladen
+            counter: "%{count} Zeichen, vorgesehen %{from}–%{to}"
+            counter_max: "%{count} Zeichen, höchstens %{max}"
+            unverified_number: Zahl nicht belegt, bitte prüfen
+            unverified_length: Länge außerhalb des vorgesehenen Bereichs, bitte prüfen
+            failed: Der Entwurf ist nicht gelungen. Bitte später noch einmal versuchen.

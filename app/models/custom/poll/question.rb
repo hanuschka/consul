@@ -38,7 +38,9 @@ class Poll::Question < ApplicationRecord
 
   validates :votation_type, presence: true
   validate :validate_parent_question_id
+  validate :validate_matrix_possible, if: -> { persisted? && matrix? && will_save_change_to_matrix? }
   before_validation :clear_randomize_position_if_impossible
+  before_validation :clear_matrix_unless_bundle
 
   scope :root_questions, -> {
     where(parent_question_id: nil)
@@ -104,6 +106,55 @@ class Poll::Question < ApplicationRecord
     answers_in_columns? && answers_in_columns_possible? && !show_images?
   end
 
+  # A matrix question is a bundle drawn as one table: its nested questions are the rows,
+  # their answers the columns (CON-3628). Each row stays an ordinary question, so the
+  # table only holds while all rows offer the same answers in the same order and the
+  # same kind of choice; otherwise the bundle is shown stacked as before.
+  MATRIX_VOTE_TYPES = %w[unique multiple].freeze
+  # From this many answers the table no longer fits: the rows stand one below the other.
+  MATRIX_STACKED_FROM = 8
+
+  def matrix_block_reason
+    return :not_bundle unless bundle_question?
+
+    rows = nested_questions.to_a
+    answers_by_row = rows.map { |row| row.question_answers.sort_by(&:given_order) }
+    return :no_rows if rows.empty? || answers_by_row.any?(&:empty?)
+
+    vote_types = rows.map { |row| row.votation_type&.vote_type }.uniq
+    return :vote_types unless vote_types.one? && MATRIX_VOTE_TYPES.include?(vote_types.first)
+    return :max_votes if vote_types.first == "multiple" && rows.map(&:max_votes).uniq.many?
+    return :answers if answers_by_row.map { |answers| answers.map(&:title) }.uniq.many?
+    return :open_answers if answers_by_row.flatten.any?(&:open_answer)
+    return :answer_details if rows.any?(&:show_images?) || answers_by_row.flatten.any?(&:with_read_more?)
+    return :shuffled if rows.any?(&:randomize_answers?)
+
+    nil
+  end
+
+  def matrix_possible?
+    matrix_block_reason.nil?
+  end
+
+  def show_as_matrix?
+    matrix? && matrix_possible?
+  end
+
+  def matrix_columns
+    first_row = nested_questions.first
+    return [] if first_row.nil?
+
+    first_row.question_answers.sort_by(&:given_order).map(&:title)
+  end
+
+  def matrix_multiple?
+    nested_questions.first&.vote_type == "multiple"
+  end
+
+  def matrix_max_votes
+    nested_questions.first&.max_votes if matrix_multiple?
+  end
+
   def randomize_answers_possible?
     !rating_scale? && !map_points?
   end
@@ -140,6 +191,15 @@ class Poll::Question < ApplicationRecord
     return unless randomize_position?
 
     self.randomize_position = false unless randomize_position_possible?
+  end
+
+  def clear_matrix_unless_bundle
+    self.matrix = false if matrix? && !bundle_question?
+  end
+
+  def validate_matrix_possible
+    reason = matrix_block_reason
+    errors.add(:matrix, reason) if reason.present?
   end
 
   def allows_multiple_answers?

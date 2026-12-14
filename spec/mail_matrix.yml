@@ -940,7 +940,8 @@ mails:
           sent while the form is invalid, while the check for similar contributions is running, while the
           AI flow shows the evaluation, or when the WhatsApp bot refuses the draft (a hard criterion failed,
           the evaluation was unreachable, a required category or sentiment is missing). The web AI flow
-          publishes and mails even when a hard criterion failed. The form's publish step after the
+          refuses the draft too when a hard criterion failed or the evaluation did not run through. The
+          form's publish step after the
           similarity check mails again if it is sent for an already published proposal. Not delivered to
           guests (placeholder address).
         timing: immediate
@@ -1702,7 +1703,9 @@ mails:
           "respect newsletter opt-out" is on (the default), only confirmed accounts with the newsletter switched
           on and confirmed sign-ups without an account are kept; it is skipped for a group of only projekt
           subscribers. Group filters take only confirmed accounts that are not erased and not guests; older
-          groups without filters take their user list as it is, unconfirmed accounts included.
+          groups without filters take their user list as it is, unconfirmed accounts included. A confirmed
+          sign-up without an account gets an unsubscribe link and the one-click unsubscribe header; an
+          account gets the link to its notification settings.
         condition: Addresses without a top level domain are skipped.
         timing: delayed
         specs:
@@ -1919,6 +1922,16 @@ mails:
     status: active
     sites:
       - file: app/controllers/dashboard/mailing_controller.rb
+        # its create action is replaced by app/controllers/custom/dashboard/mailing_controller.rb
+        status: unreachable
+        trigger: The author of a proposal presses "send to my address" (old create action, no longer routed to).
+        recipient: The author of the proposal, at the address of their account.
+        condition: Only the author can trigger it (ability manage_mailing).
+        timing: immediate
+        specs:
+          sent:
+          not_sent:
+      - file: app/controllers/custom/dashboard/mailing_controller.rb
         trigger: >-
           The author of a proposal presses "send to my address" on the campaign page of the proposal dashboard.
           Every press sends again, there is no limit.
@@ -2415,6 +2428,9 @@ scheduled_jobs:
       Hourly. For each active (not paused) report profile due this hour, creates a management report and
       queues GenerateManagementReportJob, which generates it and mails it to the profile's recipient users
       and extra addresses (app/services/deficiency_reports/management_reports/deliver.rb).
+  "rake files:remove_expired_exports":
+    sends_email: false
+    note: Hourly; deletes CSV export files older than their download window.
   "rake files:remove_old_cached_attachments":
     sends_email: false
     note: Daily 1:00; purges unattached files older than a day.

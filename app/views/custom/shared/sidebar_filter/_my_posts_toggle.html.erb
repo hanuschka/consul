@@ -1,0 +1,19 @@
+<%# "Meine Beiträge" as a two-part switch (decided 04.12.2026): the only filter with two
+    choices that is not a dot list. Two real radios, so arrow keys and screen readers
+    work as usual; sidebar_filter_component.js reloads the list on change. %>
+<% if current_user.present? %>
+  <% only_mine = params[:my_posts_filter] == "true" %>
+  <fieldset class="filter-toggle" aria-describedby="filter-box-hint"
+            data-identifier="my_posts_filter" data-all-value="false">
+    <legend class="show-for-sr"><%= t("custom.sidebar_filter.my_posts.title") %></legend>
+
+    <% { "false" => "all", "true" => "only_mine" }.each do |value, text_key| %>
+      <label class="filter-toggle--option" for="my_posts_filter_<%= value %>">
+        <%= radio_button_tag(:my_posts_filter, value, only_mine.to_s == value,
+              { class: "filter-toggle--input js-sidebar-radio-filter",
+                id: "my_posts_filter_#{value}" }) %>
+        <span class="filter-toggle--text"><%= t("custom.sidebar_filter.my_posts.#{text_key}") %></span>
+      </label>
+    <% end %>
+  </fieldset>
+<% end %>

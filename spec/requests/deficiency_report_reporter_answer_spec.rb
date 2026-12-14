@@ -5,7 +5,7 @@ describe "Separate reporter answer for Anliegen", type: :request do
 
   let(:officer) { create(:deficiency_report_officer) }
   let(:report) { create(:deficiency_report, admin_accepted: true, responsible: officer) }
-  let(:box_title) { I18n.t("custom.deficiency_reports.show.official_answer.title") }
+  let(:box_title) { I18n.t("custom.shared.detail.official_answer") }
 
   before do
     create(:deficiency_report_status)

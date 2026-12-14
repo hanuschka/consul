@@ -4,10 +4,12 @@
   // Who cannot answer a poll yet (variant B, decided 04.12., see
   // galerie/abstimmungen/ENTSCHEIDUNGEN.md): the line in the head of the poll says what is
   // in the way; its step, and a tap on any answer, opens the window of
-  // Polls::GateComponent. A citizen whose account lacks the postcode or the date of birth
-  // fills them in there: the form is sent in the background, and the page is drawn again
-  // where it stood, now with answers that respond. Without scripts the step of the line is
-  // a plain link and the form a plain form.
+  // Polls::GateComponent, for a visitor who is not signed in the sign-in window
+  // (auth_window.js, the address in data-gate-sign-in of the questions). A citizen whose
+  // account lacks the postcode or the date of birth fills them in there: the form is sent
+  // in the background, and the page is drawn again where it stood, now with answers that
+  // respond. Without scripts the steps of the line are plain links and the form a plain
+  // form.
   App.PollGate = {
     pressedOn: null,
     place: "pollGatePlace",
@@ -21,6 +23,8 @@
       // pages without a poll.
       $(document).on("submit.pollGate", ".js-poll-gate-form", gate.onSave);
       $(document).on("input.pollGate", ".js-poll-gate-date", gate.onDate);
+      $(document).on("click.pollGate", ".dt-poll-questions.-gate", gate.onAnswer);
+      $(document).on("submit.pollGate", ".dt-poll-questions.-gate form", gate.onOpen);
 
       if (!gate.dialog()) {
         return;
@@ -28,8 +32,6 @@
 
       $(document).on("click.pollGate", ".js-poll-gate-open", gate.onOpen);
       $(document).on("click.pollGate", ".js-poll-gate-close", gate.close);
-      $(document).on("click.pollGate", ".dt-poll-questions.-gate", gate.onAnswer);
-      $(document).on("submit.pollGate", ".dt-poll-questions.-gate form", gate.onOpen);
       $(document).on("mousedown.pollGate", ".js-poll-gate", function(event) {
         gate.pressedOn = event.target;
       });
@@ -53,7 +55,13 @@
 
     onOpen: function(event) {
       var dialog = App.PollGate.dialog();
+      var questions = event.target.closest && event.target.closest(".dt-poll-questions[data-gate-sign-in]");
 
+      if (questions && App.AuthWindow) {
+        event.preventDefault();
+        App.AuthWindow.open(questions.getAttribute("data-gate-sign-in"));
+        return;
+      }
       if (!dialog) {
         return;
       }

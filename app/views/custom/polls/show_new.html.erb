@@ -48,7 +48,10 @@
   <%# The questions are h3: this heading, read out only, stands between them and the h1. %>
   <h2 class="show-for-sr"><%= t("custom.polls.detail.questions_heading") %></h2>
 
-  <div class="margin-bottom dt-poll-questions <%= "-locked" unless can_answer %> <%= "-gate" if gate.render? %> <%= "-ended" if @poll.expired? %>"
+  <%# A tapped answer opens the window of the gate or, for a visitor, the sign-in window
+      (poll_gate.js). %>
+  <div class="margin-bottom dt-poll-questions <%= "-locked" unless can_answer %> <%= "-gate" if gate.kind.present? %> <%= "-ended" if @poll.expired? %>"
+       <% if gate.kind == :sign_in %>data-gate-sign-in="<%= new_user_session_path(gate.sign_in_params) %>"<% end %>
        data-feedback="<%= t("custom.polls.questions.feedback").to_json %>">
     <% if @poll.in_wizard_mode? %>
       <% single_question = !@wizard_first_has_next %>

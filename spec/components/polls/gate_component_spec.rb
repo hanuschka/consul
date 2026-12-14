@@ -17,15 +17,14 @@ describe Polls::GateComponent, type: :component do
     expect(page).not_to have_css("dialog")
   end
 
-  it "offers a visitor the ways in" do
-    render_for(nil)
+  it "has no window for a visitor: the line and a tapped answer open the sign-in window" do
+    component = Polls::GateComponent.new(poll: poll.reload, user: nil, answerable: false)
 
-    expect(page).to have_css("dialog.dt-poll-gate.-sign-in[aria-labelledby='poll-gate-title']")
-    expect(page).to have_css("h2#poll-gate-title", text: I18n.t("custom.polls.detail.access.title"))
-    expect(page).to have_link(I18n.t("custom.polls.detail.access.sign_in"), href: "/users/sign_in")
-    expect(page).to have_link(I18n.t("custom.polls.detail.access.sign_up"), href: "/users/sign_up")
-    expect(page).to have_button(I18n.t("#{keys}.close"))
-    expect(page).not_to have_css("form")
+    render_inline(component)
+
+    expect(page).not_to have_css("dialog")
+    expect(component.kind).to eq :sign_in
+    expect(component.sign_in_params).to eq(projekt_phase_id: phase.id)
   end
 
   it "asks a citizen for the postcode and the date of birth the phase needs" do

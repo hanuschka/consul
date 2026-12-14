@@ -375,26 +375,11 @@ class DemoInstance::Seeder
       poll.update!(starts_at: date(PHASE_START).beginning_of_day, ends_at: date(PHASE_END).end_of_day,
                    published: true, live: true, results_enabled: true, stats_enabled: true)
 
-      data["poll"].each do |item|
-        question = find_translated(poll.questions, :title, item["title"])
-        unless question
-          question = Poll::Question.new(poll: poll, author: staff, title: item["title"])
-          question.votation_type = VotationType.new(vote_type: "unique")
-          question.save!
-          item["options"].each_with_index do |title, index|
-            Poll::Question::Answer.create!(question: question, title: title, given_order: index + 1)
-          end
-        end
+      # One question per step: only then an option can lead to another question or end the ballot.
+      phase_setting(phase, "feature.resource.wizard_mode", "active")
 
-        weighted = item["votes"].each_with_index.flat_map { |weight, index| Array.new(weight, index) }
-        citizens.each_with_index do |voter, index|
-          next if Poll::Answer.exists?(question_id: question.id, author_id: voter.id)
-
-          answer = item["options"][weighted[(index * 7) % weighted.size]]
-          Poll::Answer.create!(question_id: question.id, author: voter, answer: answer, answer_weight: 1)
-          Poll::Voter.find_or_create_by!(user: voter, poll: poll, origin: "web")
-        end
-      end
+      DemoInstance::PollSeeder.call(poll: poll, items: data["poll"], staff: staff, citizens: citizens,
+                                    image: method(:create_image), map_centre: map_centre)
     end
 
     def seed_iframe_content(phase, data)
@@ -695,12 +680,14 @@ class DemoInstance::Seeder
 
     # The global top navigation belongs to the demo build: entries it does not know are removed.
     def seed_navigation(all_phases, single_projekts, page)
-      presets = %w[projekts deficiency_reports events offers municipal_plans ideas]
-      top_level = presets.map { |preset| { kind: "presets", preset: preset } } +
-                  [{ kind: "projekts", projekt_id: page.id }]
       titles = content.fetch("navigation_titles", {})
-      items = top_level.each_with_index.map do |attributes, index|
-        navbar_item(attributes, index + 1, titles[attributes[:preset] || "mitmachboxen"])
+      presets = %w[projekts deficiency_reports events offers municipal_plans ideas]
+      top_level = presets.map { |preset| [{ kind: "presets", preset: preset }, titles[preset]] } +
+                  [[{ kind: "projekts", projekt_id: page.id }, titles["mitmachboxen"]]]
+      landing_page_entry = navigation_landing_page_entry
+      top_level.insert(1, landing_page_entry) if landing_page_entry
+      items = top_level.each_with_index.map do |(attributes, title), index|
+        navbar_item(attributes, index + 1, title)
       end
 
       # Each entry reads "Projekt name (module)": the projekt with every phase type first, then the
@@ -713,6 +700,15 @@ class DemoInstance::Seeder
       end
 
       NavbarItem.global.where.not(id: items.map(&:id)).order(parent_id: :desc).each(&:destroy!)
+    end
+
+    # The topic page named in content.yml, right after "Projekte", as long as it is published.
+    def navigation_landing_page_entry
+      data = content.fetch("navigation_landing_page", {})
+      return if data["slug"].blank?
+
+      landing_page = SiteCustomization::Page.landing.published.find_by(slug: data["slug"])
+      [{ kind: "landing_pages", linked_page_id: landing_page.id }, data["title"]] if landing_page
     end
 
     def nav_title(data)
@@ -804,6 +800,12 @@ class DemoInstance::Seeder
     def attach_resource_image(record, filename)
       return if filename.blank? || record.image.present?
 
+      create_image(record, filename)
+      record.association(:image).reset
+    end
+
+    # One more picture for a record, which is all a record with a gallery needs.
+    def create_image(record, filename)
       path = DemoInstance::CONTENT_DIR.join("images", filename)
       return unless path.exist?
 
@@ -818,7 +820,7 @@ class DemoInstance::Seeder
                                                                 type: "image/jpeg")
       image.ai_generated = generated
       image.save!
-      record.association(:image).reset
+      image
     ensure
       file&.close!
     end

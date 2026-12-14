@@ -59,6 +59,12 @@
 
   <% if @custom_page.projekt.present? && @custom_page.projekt.projekt_phases.active.any? %>
     <%= render Pages::Projekts::FooterPhasesComponent.new(@custom_page.projekt, @default_phase_name) %>
+    <%# With one phase there is no bar of tabs: the jump links still need their target. %>
+    <% if Pages::Projekts::FooterPhasesComponent.single_phase?(
+            @custom_page.projekt, admin_controls: show_admin_controls_for_projekt?(@custom_page.projekt)
+          ) %>
+      <span id="filter-subnav"></span>
+    <% end %>
 
     <div id='footer-content'>
       <%= render Shared::LoaderSpinnerWrapperComponent.new do %>

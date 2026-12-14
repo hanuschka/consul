@@ -80,7 +80,11 @@ class MunicipalPlan < ApplicationRecord
   has_many :topic_assignments, class_name: "MunicipalPlan::TopicAssignment", dependent: :destroy,
     inverse_of: :municipal_plan
   has_many :topics, through: :topic_assignments, source: :topic
-  has_many :links, -> { order(:given_order) }, class_name: "MunicipalPlan::Link", dependent: :destroy,
+  # Links show in the order set in /adm. Before that order existed every link was saved with
+  # position 0; the newest of those comes first, so their order no longer changes from one load
+  # to the next.
+  has_many :links, -> { order(:given_order, id: :desc) }, class_name: "MunicipalPlan::Link",
+    dependent: :destroy,
     inverse_of: :municipal_plan
 
   has_many :notices, -> { order(created_at: :desc) }, class_name: "MunicipalPlan::Notice",
@@ -241,6 +245,13 @@ class MunicipalPlan < ApplicationRecord
 
   def sorted_topic_names
     self.class.sort_names(topics.map(&:name))
+  end
+
+  # The links as the form shows them, also after a failed save: the association keeps the
+  # loaded order and appends links built in that request, so they are sorted by position here,
+  # unsaved ones first among equals like the newest.
+  def links_in_order
+    links.sort_by { |link| [link.given_order.to_i, link.id ? -link.id : -Float::INFINITY] }
   end
 
   def sorted_district_names

@@ -41,6 +41,17 @@ describe MunicipalPlans::WorkingCopyService do
     expect(copy.map_location.id).not_to eq(plan.map_location.id)
   end
 
+  it "keeps the order of the links and writes out their positions" do
+    %w[Alt Mitte Neu].each do |title|
+      plan.links.create!(title: title, url: "https://example.org/#{title}", given_order: 0)
+    end
+
+    copy = MunicipalPlans::WorkingCopyService.call(plan.reload)
+
+    expect(copy.reload.links.map(&:title)).to eq(%w[Neu Mitte Alt])
+    expect(copy.links.map(&:given_order)).to eq([1, 2, 3])
+  end
+
   it "carries the picture with its credit, on the same stored file" do
     image = plan.build_image(user: officer.user, credits: "Foto: Stadt Jena")
     image.attachment.attach(io: file_fixture("clippy.jpg").open, filename: "clippy.jpg")

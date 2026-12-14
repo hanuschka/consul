@@ -135,20 +135,6 @@ de:
       projekt_search_description: "Wenn aktiviert, erscheint auf der Startseite eine Suchleiste, über die Nutzer gezielt nach Projekten suchen können. Sie wird zusätzlich zum Startseiten-Button angezeigt, wenn beide eingerichtet sind. Die Projektsuche eignet sich besonders für Plattformen mit vielen laufenden oder geplanten Projekten."
     extended_feature:
       projekts_overview_page_navigation:
-        show_index_order_all: Alle Projekte
-        show_index_order_all_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Alle Projekte“ ein oder aus. In der aktuellen Darstellung wählen Besucherinnen und Besucher die Ansicht über „Filtern nach“; „Alle Projekte“ wird angeboten, sobald es Projekte gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
-        show_index_order_underway: Aktive Beteiligung
-        show_index_order_underway_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Aktive Beteiligung“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald es Projekte mit laufender Beteiligungsphase gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung; geöffnet wird immer „Alle Projekte“."
-        show_index_order_ongoing: Laufende Projekte
-        show_index_order_ongoing_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Laufende Projekte“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald es laufende Projekte ohne aktive Beteiligungsphase gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
-        show_index_order_upcoming: Zukünftige Projektvorhaben
-        show_index_order_upcoming_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Zukünftige Projektvorhaben“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald es Projekte mit Startdatum in der Zukunft gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
-        show_index_order_expired: Archivierte Projektvorhaben
-        show_index_order_expired_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Archivierte Projektvorhaben“ ein oder aus. In der aktuellen Darstellung wählen Besucherinnen und Besucher die Ansicht über „Filtern nach“; sie wird angeboten, sobald es abgeschlossene Projekte gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
-        show_index_order_individual_list: Individuelle Liste
-        show_index_order_individual_list_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Individuelle Liste“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald mindestens ein Projekt der individuellen Liste zugeordnet ist, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
-        show_index_order_drafts: Entwürfe
-        show_index_order_drafts_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Entwürfe“ ein oder aus. In der aktuellen Darstellung sehen nur Personen mit Administrations- oder Projektmanagementrolle die Ansicht „Entwürfe“ in „Filtern nach“; alle anderen sehen sie nie. Das gilt unabhängig von diesem Schalter, eine Änderung hat daher derzeit keine sichtbare Wirkung."
       projekts_overview_page_footer:
         show_in_index_order_all: Beteiligung für „Alle Projekte"
         show_in_index_order_all_description: "Zeigt unter der Projektliste in der Ansicht „Alle Projekte“ den Kommentarbereich der Projektübersicht an. Besucherinnen und Besucher können dort Kommentare lesen und sortieren und, soweit das Schreiben erlaubt ist, eigene Kommentare verfassen. Auf Landing Pages bleibt der Bereich ausgeblendet. Deaktivieren Sie diese Option, wenn in dieser Ansicht keine Kommentare erscheinen sollen."
@@ -198,13 +184,9 @@ de:
         homepage_button_text_description: "Text, der auf der Schaltfläche im oberen Bildbereich der Startseite angezeigt wird. Das Ziel der Schaltfläche legen Sie im Feld „Homepage-Button-Link“ fest. Wählen Sie eine kurze, handlungsorientierte Beschriftung, zum Beispiel „Jetzt mitmachen“ oder „Projekte entdecken“. Bleibt das Feld leer, wird keine Schaltfläche angezeigt; auf Landing Pages erscheint sie nicht."
         homepage_button_link: Homepage-Button-Link
         homepage_button_link_description: "Ziel-URL, die beim Klick auf den Homepage-Button aufgerufen wird. Erlaubt sind interne Pfade, die mit / beginnen (z. B. /projekts), und vollständige Adressen mit http:// oder https://, die in einem neuen Tab öffnen. Bei anderen Angaben wird der Button nicht angezeigt, bleibt das Feld leer, führt er nirgendwohin. Der Link wirkt nur, wenn auch ein Button-Text eingetragen ist."
-        homepage_navigation_link_color: Farbe der Links in der Top-Navigation
-        homepage_navigation_link_color_description: "Diese Einstellung war für die Schriftfarbe der Links in der oberen Navigationsleiste der Startseite gedacht. Der Wert wird gespeichert, aber seit der Überarbeitung der Navigation auf der Startseite nicht mehr angewendet. Eine Änderung hat daher derzeit keine sichtbare Wirkung. Landing Pages haben eine eigene Farbeinstellung, die weiterhin wirkt."
       gdpr:
         devise_timeout_min: "Dauer von Nutzer-Sitzungen in Minuten"
         devise_timeout_min_description: "Legen Sie fest, nach wie vielen Minuten ohne Aktivität eine angemeldete Person automatisch abgemeldet wird. Kurz vorher erscheint ein Hinweisfenster, mit dem die Sitzung verlängert werden kann. Tragen Sie eine ganze Zahl zwischen 1 und 1440 ein; ein leeres Feld oder ein Wert unter 1 ergibt 30 Minuten. Ein kürzerer Wert erhöht die Sicherheit, etwa bei öffentlich zugänglichen Geräten, ein längerer Wert ist komfortabler."
-        devise_verification_token_validity_days: "Gültigkeit des Verifikationslinks in Tagen"
-        devise_verification_token_validity_days_description: "Diese Einstellung war dafür gedacht festzulegen, wie viele Tage der Link gültig bleibt, den Nutzerinnen und Nutzer per E-Mail zur Bestätigung ihres Kontos erhalten. Der eingetragene Wert wird derzeit aber nicht ausgewertet: Der Link ist immer drei Tage gültig, danach muss ein neuer Link angefordert werden. Eine Änderung hat daher keine Wirkung auf die Plattform."
     extra_fields:
       registration:
         extended: Erweiterte Registrierung
@@ -243,8 +225,6 @@ de:
       enable_geoman_controls_in_maps: Kartenzeichnung durch Nutzer
       enable_geoman_controls_in_maps_description: >
         Ermöglicht es Nutzern, geometrische Formen wie Rechtecke, Kreise oder Polygone auf der Karte einzuzeichnen. Dies ist nützlich, wenn eine Idee nicht nur einen einzelnen Punkt, sondern einen Bereich betrifft — z.B. eine Grünfläche, einen Platz oder einen ganzen Straßenzug. Die Zeichnung wird zusammen mit der Idee gespeichert.
-      admin_acceptance_required: Administrator-Freigabe
-      admin_acceptance_required_description: "Diese Einstellung ist derzeit ohne Wirkung. Neue Ideen werden unabhängig von ihr erst öffentlich sichtbar, wenn sie im Verwaltungsbereich der Ideenplattform freigegeben wurden. Bis dahin sieht nur die einreichende Person ihre Idee. Die Freigabe können Sie dort in der Ideenliste setzen und auch wieder zurücknehmen. Ein Ausschalten der Prüfung ist über diese Einstellung nicht möglich."
       document_upload: Zusätzliche Dokumente
       document_upload_description: "Zeigt im Ideenformular ein Feld zum Hochladen von Dokumenten wie PDF- oder Textdateien. Die Dokumente erscheinen auf der Seite der Idee. Schalten Sie die Funktion ein, wenn Bürgerinnen und Bürger ergänzende Unterlagen beifügen sollen, zum Beispiel Konzepte, Skizzen oder Studien. Ist die Einstellung ausgeschaltet, fehlt das Feld im Formular."
       external_video: Externes Video einbinden

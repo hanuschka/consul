@@ -158,6 +158,12 @@ body.custom-new-design main.dt-poll {
     display: inline-block;
     min-height: 24px;
     white-space: nowrap;
+
+    // Sign in and register: two steps, clearly apart; where the second wraps, it begins
+    // at the start of the line.
+    &:not(:last-child) {
+      margin-right: 10px;
+    }
   }
 
   // The window that opens from the line and when an answer is tapped is shared with

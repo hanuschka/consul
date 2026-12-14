@@ -14,8 +14,8 @@
           <%= inner %>
         <% end %>
       <% elsif sign_in_url.present? %>
-        <%# Nobody can rate without an account: the buttons lead to the sign-in. %>
-        <%= link_to sign_in_url, class: button_classes(side), title: title(side) do %>
+        <%# Nobody can rate without an account: the buttons open the sign-in window. %>
+        <%= link_to sign_in_url, class: "#{button_classes(side)} js-auth-window", title: title(side) do %>
           <%= inner %>
         <% end %>
       <% else %>

@@ -1,30 +1,43 @@
-<!-- Seitenleiste: Ein Name für die neue Brücke - Inhalt der Karte Projektinformation: Eckdaten und zwei Knöpfe (Rahmen und Titel setzt die Plattform) -->
-<!-- Editor: Eckdaten sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte Zeile. Die Daten setzt der Demo-Seed bei jedem Lauf neu. -->
+<!-- Seitenleiste: Ein Name für die neue Brücke - Inhalt der Karte Projektinformation: Eckdaten als Zeilen mit Symbolkachel und zwei Knöpfe (Rahmen und Titel setzt die Plattform) -->
+<!-- Editor: Eckdaten sind Listenelemente, „Weiteres Element hinzufügen“ kopiert die letzte Zeile. Die Symbolkacheln sind gesperrt, Symbole nur im Code-Modus tauschbar. Die Daten setzt der Demo-Seed bei jedem Lauf neu. -->
+<!-- Umbruch: Symbolkachel bleibt links, Bezeichnung und Wert brechen rechts daneben um; Knöpfe nehmen die volle Breite. Flach, ohne eigene Karte. -->
 
 <div style="margin: 0;">
 
-  <ul style="list-style: none; margin: 0 0 16px; padding: 0;">
-    <li style="margin: 0; padding: 10px 0; border-top: 1px solid #e3e6ea;">
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Abstimmung</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">{{demo_phase_start}} bis {{demo_phase_end}}</span>
+  <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px;">
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="far fa-calendar-alt" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Abstimmung</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">{{demo_phase_start}} bis {{demo_phase_end}}</span>
+      </div>
     </li>
-    <li style="margin: 0; padding: 10px 0; border-top: 1px solid #e3e6ea;">
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Stimmen</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">Eine Stimme je Frage und Person</span>
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-vote-yea" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Stimmen</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Eine Stimme je Frage und Person</span>
+      </div>
     </li>
-    <li style="margin: 0; padding: 10px 0; border-top: 1px solid #e3e6ea;">
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Zuständig</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">Tiefbauamt, Team Brückenbau</span>
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-building" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Zuständig</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Tiefbauamt, Team Brückenbau</span>
+      </div>
     </li>
-    <li style="margin: 0; padding: 10px 0; border-top: 1px solid #e3e6ea;">
-      <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 600;">Ergebnis</span>
-      <span style="display: block; font-size: 1rem; line-height: 1.6;">Vier Wochen nach Ende der Phase hier auf der Seite</span>
+    <li style="margin: 0; display: flex; align-items: center; gap: 14px;">
+      <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-chart-bar" style="font-size: 18px;"></i></span>
+      <div style="flex: 1 1 auto; min-width: 0;">
+        <span style="display: block; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Ergebnis</span>
+        <span style="display: block; font-size: 1rem; line-height: 1.6; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Vier Wochen nach Ende der Phase hier auf der Seite</span>
+      </div>
     </li>
   </ul>
 
-  <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-    <div style="flex: 1 1 12rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;"><i class="fas fa-vote-yea" aria-hidden="true" style="font-size: 14px;"></i> Jetzt abstimmen</a></div>
-    <div style="flex: 1 1 12rem; min-width: 0;"><a href="mailto:tiefbau@stadt.example" class="button hollow" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;"><i class="far fa-envelope" aria-hidden="true" style="font-size: 14px;"></i> Dem Amt schreiben</a></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0;">
+    <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0; max-width: none;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;"><i class="fas fa-vote-yea" aria-hidden="true" style="font-size: 14px;"></i> Jetzt abstimmen</a></div>
+    <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0; max-width: none;"><a href="mailto:tiefbau@stadt.example" class="button hollow" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;"><i class="far fa-envelope" aria-hidden="true" style="font-size: 14px;"></i> Dem Amt schreiben</a></div>
   </div>
 
 </div>

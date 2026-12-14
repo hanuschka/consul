@@ -19,6 +19,14 @@ describe Proposals::NewVotesComponent, type: :component do
                               href: "/users/sms_sign_in?projekt_phase_id=#{proposal.projekt_phase.id}")
   end
 
+  it "marks the sign-in link of the note for the sign-in window and tells it the phase" do
+    render_inline(Proposals::NewVotesComponent.new(proposal))
+
+    expect(page).to have_css(
+      "a.js-auth-window[href='/users/sign_in?projekt_phase_id=#{proposal.projekt_phase.id}']", visible: :all
+    )
+  end
+
   it "does not offer SMS sign-in while the phase has SMS sign-in off" do
     render_inline(Proposals::NewVotesComponent.new(proposal))
 

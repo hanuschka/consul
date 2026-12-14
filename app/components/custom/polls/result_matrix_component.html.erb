@@ -1,0 +1,37 @@
+<div class="dt-result-matrix-wrap" tabindex="0" role="region" aria-label="<%= caption %>">
+  <table class="dt-result-matrix">
+    <caption class="show-for-sr"><%= caption %></caption>
+    <thead>
+      <tr>
+        <td class="dt-result-matrix--corner"></td>
+        <% columns.each do |title| %>
+          <th scope="col" class="dt-result-matrix--column"><%= title %></th>
+        <% end %>
+        <th scope="col" class="dt-result-matrix--column -people"><%= t("custom.polls.detail.figures.matrix.people") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.each do |row| %>
+        <tr>
+          <th scope="row" class="dt-result-matrix--row"><%= row["title"] %></th>
+          <% columns.each do |title| %>
+            <% entry = cell(row, title) %>
+            <td class="<%= cell_class(entry) %>" style="<%= tint(entry) %>">
+              <% if details_for?(entry) %>
+                <button type="button" class="dt-result-matrix--details js-result-details"
+                        data-url="<%= details_data(row, entry)[:url] %>"
+                        data-title="<%= details_data(row, entry)[:title] %>"
+                        aria-label="<%= details_label(row, entry) %>">
+                  <%= figure(entry) %>
+                </button>
+              <% else %>
+                <%= figure(entry) %>
+              <% end %>
+            </td>
+          <% end %>
+          <td class="dt-result-matrix--people"><%= number_with_delimiter(people(row)) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

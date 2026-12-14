@@ -6,10 +6,69 @@ en:
           title: Create new question
           bundle_title: Create new question bundle
           nested_title: Create new sub-question
+          matrix_title: Create new matrix question
         edit:
           title: Edit question
           bundle_title: Edit question bundle
           nested_title: Edit sub-question
+          matrix_title: Edit matrix question
+        matrix:
+          title: Table
+          switch_hint: >
+            Shows the sub-questions of this bundle as one table: every sub-question is a row, the
+            shared answers are the columns above. On phones the rows open one after another, and the
+            results appear as one table as well. Switch it on when several statements are rated with
+            the same answers, for example from "very important" to "not important".
+          blocked: "A table is not possible: %{reason}"
+          drifted_title: Not shown as a table
+          drifted: >
+            This bundle is set to be shown as a table but appears stacked, because its sub-questions
+            no longer match: %{reason} Align the sub-questions or switch the table off.
+          shown_as_table: >
+            This question appears as a table: the sub-questions are the rows, their shared answers
+            the columns. Edit rows and answers together under "Edit matrix question", so that every
+            row keeps the same answers.
+          edit: Edit matrix question
+          locked_title: The poll already has participants
+          locked: >
+            You can still add rows and answers. Renaming or removing rows and answers and changing
+            the kind of choice is no longer possible here, because the votes given are tied to them.
+            Fix a typo in a row on the page of that sub-question.
+          rows_label: Rows
+          rows_hint: >
+            One statement or question per line, e.g. "Groceries". Every line becomes a sub-question
+            with the answers below; the order here is the order in the table.
+          answers_label: Answers (columns)
+          answers_hint: >
+            One answer per line, e.g. "very important". Every row gets the same answers in this
+            order. With 8 or more answers the rows are stacked on wide screens as well, because the
+            table would get too wide.
+          vote_type_label: Kind of choice
+          vote_type_hint: >
+            With single choice participants pick exactly one answer per row, with multiple choice up
+            to the maximum set below.
+          max_votes_label: Maximum per row
+          max_votes_hint: >
+            Multiple choice only: how many answers per row can be picked at most, at least 2 and at
+            most as many as there are answers.
+          mandatory_label: Mandatory question
+          mandatory_hint: >
+            Participants must pick an answer in every row before they can finish the poll.
+          errors:
+            rows_blank: Please enter at least one row.
+            rows_duplicate: Every row may appear only once.
+            rows_too_short: "Every row needs at least %{minimum} characters."
+            answers_too_few: Please enter at least two answers.
+            answers_duplicate: Every answer may appear only once.
+            vote_type: Please choose single or multiple choice.
+            max_votes: The maximum must be between 2 and the number of answers.
+            locked: >
+              The poll already has participants. Rows and answers can therefore no longer be renamed
+              or removed, and the kind of choice stays. Only add new rows or answers.
+            rows_in_use: >
+              A row you want to remove is used by another question for contextualization. Remove the
+              contextualization there first.
+            invalid: The matrix question could not be saved. Please check rows and answers.
         show:
           edit_question: Edit question
           edit_bundle: Edit question bundle

@@ -101,6 +101,18 @@ describe MunicipalPlans::ReleaseService do
       expect(plan.map_location.latitude).to eq(50.9)
     end
 
+    it "keeps the order of the links set in the working copy" do
+      { "Zweiter" => 2, "Erster" => 1, "Dritter" => 3 }.each do |title, position|
+        copy.links.create!(title: title, url: "https://example.org/#{title}", given_order: position)
+      end
+      copy.update!(submitted_at: Time.current)
+
+      MunicipalPlans::ReleaseService.call(copy)
+
+      expect(plan.reload.links.map(&:title)).to eq(%w[Erster Zweiter Dritter])
+      expect(plan.links.map(&:given_order)).to eq([1, 2, 3])
+    end
+
     describe "the picture" do
       def picture(owner, file: "clippy.jpg", credits: nil)
         image = owner.build_image(user: officer.user, credits: credits)

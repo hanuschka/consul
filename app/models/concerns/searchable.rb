@@ -38,7 +38,7 @@ module Searchable
     scope :pg_search, ->(terms) { SearchableQuery.call(all, terms) }
 
     pg_search_scope :pg_search_any_word, ->(query) do
-      tsearch_options(query, tsearch: { any_word: true })
+      tsearch_options(PgSearchTermSanitizer.call(query), tsearch: { any_word: true })
     end
   end
 end

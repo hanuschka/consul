@@ -1,21 +1,22 @@
-<!-- Block 1/4: Bürgerversammlung - schlichter Einstieg ohne Bild mit Etiketten, Knopf und Textlink -->
-<!-- Editor: Etiketten sind Listenelemente, „Weiteres Element hinzufügen“ kopiert das letzte; Knopf und Textlink über den Stift verlinken. -->
-<!-- Umbruch: Etiketten rutschen bei Bedarf in die nächste Zeile, am Handy steht der Textlink unter dem Knopf. Weiße Karte, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Block 1/4: Bürgerversammlung - Einstieg mit Foto in voller Breite, dunklem Verlauf, Etiketten, Titel, Knopf und Textlink auf dem Foto -->
+<!-- Editor: Etiketten sind Listenelemente, „Weiteres Element hinzufügen“ kopiert das letzte; Knopf und Textlink über den Stift verlinken. Bild über das Bild-Werkzeug austauschen (Maus auf eine freie Bildstelle, Alternativtext setzen); Verlauf und Textbereich lassen die Maus dafür durch. -->
+<!-- Umbruch: Etiketten rutschen bei Bedarf in die nächste Zeile, am Handy steht der Textlink unter dem Knopf und das Foto wächst mit dem Text mit. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
 
-<div style="position: relative; overflow: hidden; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; padding: 24px; padding: clamp(24px, 5vw, 44px); margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22));">
-
-  <ul style="position: relative; z-index: 1; list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
-    <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid #dde1e6; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 600;"><i class="fas fa-landmark" aria-hidden="true" style="font-size: 13px; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"></i> Großer Saal des Rathauses</li>
-    <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); border: 1px solid var(--brand-color, #1779ba); border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #ffffff;"><i class="fas fa-broadcast-tower" aria-hidden="true" style="font-size: 13px;"></i> Live im Internet</li>
-  </ul>
-
-  <h2 style="position: relative; z-index: 1; margin: 0 0 12px; max-width: 40rem; hyphens: auto; overflow-wrap: break-word;">Dabei sein, ohne ins Rathaus zu kommen</h2>
-
-  <p style="position: relative; z-index: 1; font-size: 1rem; line-height: 1.6; margin: 0 0 24px; max-width: 36rem;">Die jährliche Bürgerversammlung überträgt die Stadt live ins Netz. Sie sehen die Berichte der Stadtspitze von zu Hause aus und können Ihre Fragen schon vorab oder während der Übertragung stellen.</p>
-
-  <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;">
-    <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700;"><i class="fas fa-play" aria-hidden="true" style="font-size: 13px;"></i> Zum Livestream</a></div>
-    <a href="mailto:buergerversammlung@stadt.example" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1rem; line-height: 1.6; font-weight: 700;">Frage vorab stellen <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a>
+<div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: radial-gradient(90% 130% at 100% 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.52) min(c, 0.2) h) 0%, transparent 62%), linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.22) min(c, 0.09) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) min(c, 0.15) h) 100%); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); color: #ffffff; overflow: hidden;">
+  <div style="display: grid;">
+    <img src="{{demo_image:livestream.jpg}}" alt="Ein Mann spricht bei einer Bürgerversammlung im Rathaussaal am Saalmikrofon, vorn eine Videokamera, dahinter das Publikum und die Versammlungsleitung" style="grid-row: 1; grid-column: 1; display: block; width: 100%; object-fit: cover; margin: 0; height: 380px; height: clamp(380px, 52vw, 480px); min-height: 100%;">
+    <div aria-hidden="true" class="js-content-block-element-not-editable" style="grid-row: 1; grid-column: 1; background: linear-gradient(90deg, rgba(10,20,35,0.45) 0%, rgba(10,20,35,0) 65%), linear-gradient(180deg, rgba(10,20,35,0) 0%, rgba(10,20,35,0.82) 60%); pointer-events: none;"></div>
+    <div style="grid-row: 1; grid-column: 1; align-self: end; position: relative; z-index: 1; min-width: 0; padding: 150px 20px 30px; padding: 150px clamp(20px, 5vw, 44px) clamp(26px, 4vw, 40px); pointer-events: none;">
+      <ul style="pointer-events: auto; list-style: none; margin: 0; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 8px;">
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);"><i class="fas fa-landmark" aria-hidden="true" style="font-size: 12px;"></i> Großer Saal des Rathauses</li>
+        <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-broadcast-tower" aria-hidden="true" style="font-size: 12px;"></i> Live im Internet</li>
+      </ul>
+      <h2 style="pointer-events: auto; margin: 0 0 12px; max-width: 36rem; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word; text-shadow: 0 1px 2px rgba(0,0,0,0.35);">Dabei sein, ohne ins Rathaus zu kommen</h2>
+      <p style="pointer-events: auto; font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 24px; max-width: 36rem; text-shadow: 0 1px 2px rgba(0,0,0,0.35);">Die jährliche Bürgerversammlung überträgt die Stadt live ins Netz. Sie sehen die Berichte der Stadtspitze von zu Hause aus und können Ihre Fragen schon vorab oder während der Übertragung stellen.</p>
+      <div style="pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;">
+        <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="{{demo_phase_link}}" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; background: #ffffff; color: #1b1f24;"><i class="fas fa-play" aria-hidden="true" style="font-size: 13px;"></i> Zum Livestream</a></div>
+        <div style="flex: 0 1 auto; min-width: 0;"><a href="mailto:buergerversammlung@stadt.example" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; text-decoration: underline; text-underline-offset: 3px;">Frage vorab stellen <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+      </div>
+    </div>
   </div>
-
 </div>

@@ -1,31 +1,34 @@
+<% user_view = studio_user_view_active? %>
+
 <div class="studio-admin-topbar">
   <div class="studio-admin-topbar--inner">
     <div
-      class="studio-admin-topbar-left"
+      class="studio-admin-topbar-left js-studio-view-switch"
       role="radiogroup"
       aria-label="<%= t('custom.projekts.page.topbar.view_switch_label') %>"
+      data-cookie="<%= CustomNewHelper::STUDIO_USER_VIEW_COOKIE %>"
     >
       <button
-        class="button hollow -selected js-admin-view-button js-studio-preview-mode-button"
+        class="button hollow <%= "-selected" if !user_view %> js-admin-view-button js-studio-preview-mode-button"
         data-view-mode="admin"
         type="button"
         tabindex="-1"
         role="radio"
         title="<%= t('custom.projekts.page.topbar.admin_view') %>"
-        aria-checked="true"
+        aria-checked="<%= !user_view %>"
       >
         <i class="fas fa-user-shield" aria-hidden="true"></i>
         <span><%= t('custom.projekts.page.topbar.admin_view') %></span>
       </button>
 
       <button
-        class="button hollow js-user-view-button js-studio-preview-mode-button"
+        class="button hollow <%= "-selected" if user_view %> js-user-view-button js-studio-preview-mode-button"
         data-view-mode="user"
         type="button"
         tabindex="-1"
         role="radio"
         title="<%= t('custom.projekts.page.topbar.user_view') %>"
-        aria-checked="false"
+        aria-checked="<%= user_view %>"
       >
         <i class="fas fa-user" aria-hidden="true"></i>
         <span><%= t('custom.projekts.page.topbar.user_view') %></span>

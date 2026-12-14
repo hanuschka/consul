@@ -53,7 +53,7 @@ class ProjektsController < ApplicationController
         Projekt.all
       end
 
-    @projekts = base_projekts.regular.visible_for(current_user)
+    @projekts = base_projekts.regular.visible_for(overview_viewer)
     @projekts = @projekts.search(@search_terms) if @search_terms.present?
 
     @all_projekts = @projekts.index_order_all
@@ -169,9 +169,19 @@ class ProjektsController < ApplicationController
   private
 
   def available_index_filters
-    return INDEX_FILTERS.merge(DRAFTS_INDEX_FILTER) if current_user&.administrator? || current_user&.projekt_manager?
+    if overview_viewer&.administrator? || overview_viewer&.projekt_manager?
+      INDEX_FILTERS.merge(DRAFTS_INDEX_FILTER)
+    else
+      INDEX_FILTERS
+    end
+  end
 
-    INDEX_FILTERS
+  # In the user view of the admin topbar the overview lists, counts and maps
+  # what a citizen without user groups gets: no drafts, no projekts of groups.
+  def overview_viewer
+    if !helpers.studio_user_view_active?
+      current_user
+    end
   end
 
   def take_only_by_tag_names

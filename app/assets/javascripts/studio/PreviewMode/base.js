@@ -12,8 +12,47 @@
 
       const $document = $(document);
       $document.on("click", ".js-studio-preview-mode-button", this.handleViewModeToggle.bind(this));
+      $document.on("turbolinks:load", this.applyStoredViewMode.bind(this));
 
       this.observer = new MutationObserver(this.applyToLoadedContent.bind(this));
+    },
+
+    // The cookie keeps the user view across pages and reloads: the server
+    // renders the body with -preview-mode, what only scripts hide is hidden
+    // here. A page Turbolinks restores from its cache may show the other view.
+    applyStoredViewMode() {
+      const viewSwitch = this.getViewSwitch();
+
+      if (!viewSwitch) return
+
+      const userView = document.cookie.split("; ").includes(`${viewSwitch.dataset.cookie}=1`);
+      const shownUserView = document.body.classList.contains("-preview-mode");
+
+      if (!userView && !shownUserView) return
+
+      if (userView !== shownUserView && this.reloadsOnViewSwitch()) {
+        this.reloadPage();
+        return;
+      }
+
+      const viewMode = userView ? "user" : "admin";
+
+      this.selectViewModeButton($(`.js-studio-preview-mode-button[data-view-mode="${viewMode}"]`));
+      this.togglePreviewMode(userView);
+    },
+
+    getViewSwitch() {
+      return document.querySelector(".js-studio-view-switch");
+    },
+
+    storeViewMode(userView) {
+      const cookieName = this.getViewSwitch().dataset.cookie;
+
+      if (userView) {
+        document.cookie = `${cookieName}=1; path=/; SameSite=Lax`;
+      } else {
+        document.cookie = `${cookieName}=; path=/; max-age=0; SameSite=Lax`;
+      }
     },
 
     handleViewModeToggle(event) {
@@ -26,16 +65,34 @@
         return;
       }
 
-      const $allViewModeButtons = $(".js-studio-preview-mode-button");
+      this.selectViewModeButton($clickedButton);
+      this.storeViewMode(viewMode === "user");
 
-      $allViewModeButtons.removeClass("-selected").attr("aria-checked", "false");
-      $clickedButton.addClass("-selected").attr("aria-checked", "true");
+      if (this.reloadsOnViewSwitch()) {
+        this.reloadPage();
+        return;
+      }
 
       if (viewMode === "user") {
         this.togglePreviewMode(true);
       } else {
         this.togglePreviewMode(false);
       }
+    },
+
+    // A page whose server lists other records in the user view (the projekt
+    // overview) is loaded again instead of hiding parts of it.
+    reloadsOnViewSwitch() {
+      return document.querySelector(".js-studio-reload-on-view-switch") !== null;
+    },
+
+    reloadPage() {
+      Turbolinks.visit(window.location.href, { action: "replace" });
+    },
+
+    selectViewModeButton($button) {
+      $(".js-studio-preview-mode-button").removeClass("-selected").attr("aria-checked", "false");
+      $button.addClass("-selected").attr("aria-checked", "true");
     },
 
     togglePreviewMode(activated) {

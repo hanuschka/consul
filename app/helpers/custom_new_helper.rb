@@ -1,4 +1,6 @@
 module CustomNewHelper
+  STUDIO_USER_VIEW_COOKIE = "studio_user_view".freeze
+
   # The link says where it leads. A caller that knows the project of the entry passes it:
   # wherever the way back ends on the page of that project, the link names the project.
   # A module without projects passes the name of its list (list_name) instead: wherever the
@@ -75,7 +77,21 @@ module CustomNewHelper
       css_class += ' -ai-enabled'
     end
 
+    if studio_user_view_active?
+      css_class += " -preview-mode"
+    end
+
     css_class
+  end
+
+  # The user view of the admin topbar stays on across pages and reloads until
+  # the admin switches back (App.Studio.PreviewMode keeps the cookie).
+  def studio_user_view_active?
+    if current_user&.administrator? || current_user&.projekt_manager?
+      cookies[STUDIO_USER_VIEW_COOKIE] == "1"
+    else
+      false
+    end
   end
 
   def sentiment_color_style(sentiment)

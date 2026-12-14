@@ -1,17 +1,34 @@
+<% provide :title do %><%= t("custom.budgets.investments.index.title") %><% end %>
+
 <main>
-  <h1 class="padding-on-mobile">
-    <%= t("custom.budgets.investments.index.title") %>
-  </h1>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: t("custom.budgets.investments.index.title"),
+    intro_block: "investments_index_welcome",
+    intro_default: t("custom.budgets.investments.index.welcome_default_text_html")
+  ) %>
 
-  <div class="resource-page--intro-text">
-    <%= render_custom_block("investments_index_welcome", default_content: t("custom.budgets.investments.index.welcome_default_text_html")) %>
-  </div>
+  <% map_switch = Resources::List::MapPanelComponent.switch_for(:investments) %>
 
-  <%= render Shared::MapComponent.new(
-     mappable: @projekt_phase,
-     features: @investment_coordinates,
-     process: 'investments'
-   ) %>
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.budgets.investments.index",
+    filters: @valid_orders,
+    current_filter: @current_order,
+    param: "order",
+    text_search_enabled: true,
+    search_placeholder: :proposals,
+    map: map_switch,
+    count: @investments.total_count,
+    kind: :contributions,
+    views: Resources::List::Views::ALL
+  ) %>
+
+  <%= render Resources::List::MapPanelComponent.new(**map_switch) do %>
+    <%= render Shared::MapComponent.new(
+      mappable: @projekt_phase,
+      features: @investment_coordinates,
+      process: 'investments'
+    ) %>
+  <% end %>
 
   <div class="flex-layout flex-layout-reverse-on-mobile padding-on-mobile">
     <div class="main-column">
@@ -19,17 +36,18 @@
 
       <% investment_ids = @investments.pluck(:id) %>
       <%= render Resources::List::BaseComponent.new(
-        empty_text: t("custom.budgets.investments.index.empty_list_text")
+        empty: { kind: :contributions },
+        views: Resources::List::Views::ALL
       ) do |c| %>
-        <% c.with_toolbar(
-          i18n_namespace: "custom.budgets.investments.index",
-          filters: @valid_orders,
-          current_filter: @current_order,
-          param: "order",
-          text_search_enabled: true
-        ) %>
-
         <% if @investments.present? %>
+          <% c.with_table do %>
+            <%= render Budgets::Investments::TableComponent.new(
+              investments: @investments,
+              investment_ids: investment_ids,
+              orders: @valid_orders,
+              current_order: @current_order
+            ) %>
+          <% end %>
           <% c.with_items do %>
             <% @investments.each do |investment| %>
               <%= render Budgets::Investments::ListItemComponent.new(
@@ -46,18 +64,16 @@
     </div>
 
     <div id="investments-sidebar" class="sidebar">
-      <%= render Sidebar::RadioFilterComponent.new(
-        identifier: :budget_id,
-        options: @budgets.map { |budget| [budget.name, budget.id] },
-        title: t("custom.budgets.investments.index.filters.budget.title"),
-        icon: "euro-sign"
-      ) %>
-
-      <%= render Sidebar::RadioFilterComponent.new(
-        identifier: :status,
-        options: @status_filter_options,
-        title: t("custom.budgets.investments.index.filters.status.title")
-      ) %>
+      <%= render Sidebar::FilterBoxComponent.new do |box| %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "budget_id",
+              title: t("custom.budgets.investments.index.filters.budget.title"),
+              options: @budgets.map { |budget| [budget.name, budget.id] } %>
+        <%= render "shared/sidebar_filter/box/radio", box: box,
+              identifier: "status",
+              title: t("custom.budgets.investments.index.filters.status.title"),
+              options: @status_filter_options %>
+      <% end %>
     </div>
   </div>
 </main>

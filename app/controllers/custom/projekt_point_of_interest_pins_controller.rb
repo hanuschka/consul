@@ -20,6 +20,7 @@ class ProjektPointOfInterestPinsController < ApplicationController
   def create
     @pin = @projekt_phase.projekt_point_of_interest_pins.new(pin_params)
     @pin.author = current_user
+    @pin.entered_in_sheet = Setting.new_design_enabled?
 
     authorize! :create, @pin
 
@@ -51,6 +52,7 @@ class ProjektPointOfInterestPinsController < ApplicationController
     }
     rating = helpers.pin_rating_data(@pin, current_user)
     data[:rating] = rating if rating
+    data[:card] = helpers.map_popup_card(@pin)
 
     render json: data
   end

@@ -522,7 +522,7 @@ GEM
     parallel (1.24.0)
     paranoia (3.0.1)
       activerecord (>= 6, < 8.1)
-    parser (3.3.0.5)
+    parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
     pdf-core (0.10.0)
@@ -577,8 +577,8 @@ GEM
     pry-byebug (3.10.1)
       byebug (~> 11.0)
       pry (>= 0.13, < 0.15)
-    pry-rails (0.3.9)
-      pry (>= 0.10.4)
+    pry-rails (0.3.11)
+      pry (>= 0.13.0)
     psych (5.5.0)
       date
       stringio

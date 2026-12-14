@@ -1,5 +1,11 @@
 class AiProposalFlowBaseController < ApplicationController
   include SimilarContributionsCheck
+  include Translatable
+  include DocumentAttributes
+  include MapLocationAttributes
+
+  # How many drafts a session remembers as checked: one citizen, a few tabs.
+  CHECKED_DRAFTS_KEPT = 10
 
   skip_authorization_check
   before_action :authenticate_user!
@@ -7,11 +13,14 @@ class AiProposalFlowBaseController < ApplicationController
   before_action :load_draft_resource,
                 only: [:edit_draft, :update_draft, :publish_checked, :evaluation, :publish]
   before_action :load_published_resource, only: [:success]
+  before_action :require_checked_draft, only: [:publish_checked, :publish]
+  before_action :assign_evaluation, only: [:evaluation]
 
   def edit_draft
-    assign_edit_draft_urls
+    # Somebody who comes back from the evaluation has given the consent for this draft.
+    @draft_resource.resource_terms = "1" if draft_checked?
 
-    render "ai_proposal_flow/edit_draft"
+    render_edit_draft_form
   end
 
   # The citizen's edits are saved first so the check reads the text they are
@@ -20,7 +29,7 @@ class AiProposalFlowBaseController < ApplicationController
   def update_draft
     @draft_resource.assign_attributes(draft_resource_params_with_image_user)
 
-    return respond_with_invalid_draft if !@draft_resource.save
+    return respond_with_invalid_draft if !save_checked_draft
 
     if similar_contributions_check_requested?(@draft_resource.projekt_phase)
       return respond_with_invalid_draft if !start_similar_contributions_check(@draft_resource)
@@ -43,13 +52,73 @@ class AiProposalFlowBaseController < ApplicationController
     respond_with_draft_error
   end
 
+  # A phase with criteria only takes a draft whose evaluation went through: a mandatory
+  # criterion that is not met, or an evaluation that failed, leads back to its page.
   def publish
+    return redirect_to(evaluation_step_path) if !evaluation_allows_publishing?
+
     publish_ai_draft
 
     redirect_to success_step_path
   end
 
   private
+
+    # The pages of the new design stand next to the ones of the old look.
+    def flow_template(name)
+      "ai_proposal_flow/#{name}#{"_new" if Setting.new_design_enabled?}"
+    end
+
+    # The AI stored the draft unchecked. What the form asks of a new entry (consent, labels,
+    # sentiment) is checked here, where the citizen sends the draft on. The evaluation of
+    # an earlier text does not stand for the new one.
+    def save_checked_draft
+      @draft_resource.ai_evaluation_result = nil
+
+      return false if !@draft_resource.valid?(:create)
+      return false if !@draft_resource.save
+
+      remember_checked_draft
+
+      true
+    end
+
+    def remember_checked_draft
+      session[:ai_flow_checked_drafts] = (checked_drafts - [draft_key] + [draft_key]).last(CHECKED_DRAFTS_KEPT)
+    end
+
+    def draft_checked?
+      checked_drafts.include?(draft_key)
+    end
+
+    def checked_drafts
+      Array(session[:ai_flow_checked_drafts])
+    end
+
+    def draft_key
+      "#{resource_class.name}-#{@draft_resource.id}"
+    end
+
+    # The steps behind the form are only open to a draft that went through its check.
+    def require_checked_draft
+      return if draft_checked?
+
+      respond_to do |format|
+        format.html { redirect_to edit_draft_step_path }
+        format.json { render json: { status: "failed", redirect_url: edit_draft_step_path } }
+      end
+    end
+
+    def evaluation_allows_publishing?
+      return true if !@draft_resource.projekt_phase.user_resource_criteria.exists?
+
+      AiDraftEvaluation.new(@draft_resource.ai_evaluation_result).completed?
+    end
+
+    def assign_evaluation
+      @evaluation = AiDraftEvaluation.new(@draft_resource.ai_evaluation_result)
+      @retry_url = publish_checked_step_path
+    end
 
     def advance_past_draft
       if @draft_resource.projekt_phase.user_resource_criteria.exists?
@@ -126,7 +195,7 @@ class AiProposalFlowBaseController < ApplicationController
     def render_edit_draft_form
       assign_edit_draft_urls
 
-      render "ai_proposal_flow/edit_draft"
+      render flow_template(:edit_draft)
     end
 
     def draft_resource_params_with_image_user
@@ -137,6 +206,10 @@ class AiProposalFlowBaseController < ApplicationController
       end
 
       params_hash
+    end
+
+    def draft_image_attributes
+      [:attachment, :title, :credits, :cached_attachment, :_destroy, :user_id]
     end
 
     def load_projekt_phase

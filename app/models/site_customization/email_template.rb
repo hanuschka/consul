@@ -86,9 +86,9 @@ class SiteCustomization::EmailTemplate < ApplicationRecord
       preview_aliases: { "@url" => "phase_url" }
     },
     "NotificationServiceMailer#new_projekt_event" => {
-      variables: %w[recipient_greeting phase_url],
+      variables: %w[recipient_greeting event_url phase_url],
       hidden_variables: %w[username],
-      preview_aliases: { "@url" => "phase_url" }
+      preview_aliases: { "@url" => "event_url" }
     },
     "NotificationServiceMailer#new_projekt_milestone" => {
       variables: %w[recipient_greeting phase_url],

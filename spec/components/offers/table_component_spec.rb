@@ -4,10 +4,12 @@ describe Offers::TableComponent, type: :component do
   let(:offer_type) { create(:offer_category, :offer_type, name: "Sportkurs") }
   let(:north) { create(:offer_category, :social_area, name: "Nord") }
 
-  def render_table(offers)
+  def render_table(offers, **options)
     categories_by_kind = Offer::Category.includes(:translations).group_by(&:kind)
-    render_inline(Offers::TableComponent.new(offers: offers, categories_by_kind: categories_by_kind,
-                                             caption: "Liste der Angebote"))
+    with_request_url("/offers") do
+      render_inline(Offers::TableComponent.new(offers: offers, categories_by_kind: categories_by_kind,
+                                               caption: "Liste der Angebote", **options))
+    end
   end
 
   def column_headers
@@ -64,8 +66,19 @@ describe Offers::TableComponent, type: :component do
 
     expect(page.all("tbody tr").size).to eq 2
     expect(row_cells("Lesecafé")).to eq ["Lesecafé", "", "Sportkurs", "", "Nord", "On site"]
-    expect(page.find("tbody tr", text: "Lesecafé").all("td").map { |td| td["data-label"] })
-      .to eq ["Provider", "Offer type", "Target group", "Social area", "Location"]
+  end
+
+  it "names the column of every cell in its class, not in a data attribute" do
+    create(:offer_category, :target_group, name: "Kinder")
+    offer = create(:offer, title: "Lesecafé", categories: [offer_type, north])
+
+    render_table([offer])
+
+    cells = page.find("tbody tr", text: "Lesecafé").all("td")
+    expect(cells.map { |td| td[:class].split.grep(/\A-/).first })
+      .to eq %w[-provider -category-offer-type -category-target-group -category-social-area -location-type]
+    expect(cells.map { |td| td[:class].split }).to all(include("resources-table--cell"))
+    expect(page).not_to have_css("[data-label]")
   end
 
   it "notes an unpublished offer in its title cell" do
@@ -74,9 +87,34 @@ describe Offers::TableComponent, type: :component do
     render_table([offer])
 
     expect(page.find("tbody th")).to have_text "Deactivated"
+    expect(page).to have_css("tbody th.resources-table--cell span.resources-table--note.offers-table--state",
+                             text: "Deactivated")
   end
 
-  it "keeps the table semantics for screen readers when the rows stack on small screens" do
+  it "sorts by the title, ascending first, and marks the sorted head" do
+    offer = create(:offer, title: "Schwimmen", categories: [offer_type, north])
+
+    render_table([offer], current_order: "title")
+
+    head = page.find("thead th.resources-table--head.-title")
+    expect(head["aria-sort"]).to eq "ascending"
+    expect(head[:class].split).to include("-sorted")
+    title = I18n.t("custom.list_views.sort_by", column: "Offer")
+    expect(head).to have_css("a.resources-table--sort[title='#{title}'] i.fas.fa-sort-up")
+    expect(page).not_to have_css("th[aria-sort]", text: "Provider")
+    expect(page).not_to have_css("th a.resources-table--sort", text: "Provider")
+  end
+
+  it "shows the title head with an unsorted icon while the table is not sorted by it" do
+    create(:offer, title: "Schwimmen", categories: [offer_type, north])
+
+    render_table(Offer.all)
+
+    expect(page).to have_css("thead th.resources-table--head a.resources-table--sort i.fas.fa-sort", text: "")
+    expect(page).not_to have_css("thead th[aria-sort]")
+  end
+
+  it "keeps the table semantics for screen readers" do
     create(:offer, title: "Schwimmen", categories: [offer_type, north])
     render_table(Offer.all)
 

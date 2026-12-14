@@ -4,6 +4,10 @@ export default class extends Controller {
   static targets = ["input", "inputWrapper", "preview", "previewImage", "actions", "destroy"]
   static values = { autoSubmit: Boolean }
 
+  triggerInput() {
+    this.inputTarget.click()
+  }
+
   change() {
     const file = this.inputTarget.files[0]
     if (!file) return
@@ -22,7 +26,6 @@ export default class extends Controller {
       this.previewImageTarget.src = e.target.result
       this.previewTarget.classList.remove("d-none")
       this.inputWrapperTarget.classList.add("d-none")
-      this.actionsTarget.classList.remove("d-none")
     }
     reader.readAsDataURL(file)
   }
@@ -33,7 +36,6 @@ export default class extends Controller {
     }
     this.inputTarget.value = ""
     this.previewTarget.classList.add("d-none")
-    this.actionsTarget.classList.add("d-none")
     this.inputWrapperTarget.classList.remove("d-none")
 
     if (this.autoSubmitValue) {

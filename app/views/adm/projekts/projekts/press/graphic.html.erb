@@ -1,0 +1,104 @@
+<%# One press graphic (Press::Graphics#html), drawn like the platform's SocialGraphic: the project's title on the colour band at the top, the logo on a white tab, wave bands at the foot. Every text is escaped; sizes in CSS px. %>
+<%
+  wide = layout_name == "infografik"
+  on_primary_ground = layout_name == "kennzahl"
+  logo = look["logo"].presence
+  header_image = look["header_image"].presence
+  variables = {
+    "--pg-primary" => palette["primary"], "--pg-on-primary" => palette["on_primary"],
+    "--pg-light" => palette["light"], "--pg-deep" => palette["deep"], "--pg-brand-text" => palette["brand_text"],
+    "--pg-kicker" => palette["kicker"], "--pg-dash" => palette["dash"], "--pg-accent" => palette["accent_line"],
+    "--pg-on-deep" => palette["on_deep"]
+  }
+  style = variables.map { |name, value| "#{name}: #{value}" }
+  style += ["width: #{width}px", "height: #{height}px"]
+  style << "filter: grayscale(1)" if variant == "infografik_grau"
+  cap = on_primary_ground ? [] : Press::Graphics::Waves.cap(width)
+  foot = on_primary_ground ? Press::Graphics::Waves.foot_on_primary(height) : Press::Graphics::Waves.foot(width, height)
+  cap_band = cap.find { |fill, _path| fill == "primary" }&.last
+  fit = lambda do |name, max, min, **extra|
+    { data: { fit: name, fit_max: max, fit_min: min }.merge(extra), style: "font-size: #{max}px" }
+  end
+%>
+<% content_for :title, title %>
+
+<div class="pg pg-<%= layout_name %><%= " pg-wide" if wide %><%= " has-logo" if logo %>" data-variant="<%= variant %>" style="<%= style.join("; ") %>">
+  <svg class="pg-abs pg-waves" viewBox="0 0 <%= width %> <%= height %>" width="<%= width %>" height="<%= height %>" aria-hidden="true">
+    <% if cap_band && header_image %>
+      <defs>
+        <clipPath id="pg-cap-clip"><path d="<%= cap_band %>" /></clipPath>
+      </defs>
+    <% end %>
+    <% cap.each do |fill, path| %>
+      <% if fill == "primary" && header_image %>
+        <image class="pg-band-image" href="<%= header_image %>" x="0" y="0" width="<%= width %>" height="170"
+               preserveAspectRatio="xMidYMid slice" clip-path="url(#pg-cap-clip)" />
+        <path class="pg-fill-primary pg-band-overlay" d="<%= path %>" />
+      <% else %>
+        <path class="pg-fill-<%= fill %>" d="<%= path %>" />
+      <% end %>
+    <% end %>
+    <% foot.each do |fill, path| %>
+      <path class="pg-fill-<%= fill %>" d="<%= path %>" />
+    <% end %>
+  </svg>
+
+  <% if on_primary_ground %>
+    <div class="pg-abs pg-k-dash" aria-hidden="true"></div>
+    <%= content_tag :p, title, class: "pg-abs pg-title pg-k-title", **fit.call("title", 35, 26, fit_quiet: "true") %>
+  <% else %>
+    <%= content_tag :p, title, class: "pg-abs pg-title", **fit.call("title", 29, 22, fit_quiet: "true") %>
+  <% end %>
+
+  <% case layout_name %>
+  <% when "ergebnis", "infografik" %>
+    <% figures = data["kennzahlen"] %>
+    <% value_max = wide ? (figures.size <= 2 ? 150 : 120) : (figures.size == 1 ? 140 : 104) %>
+    <div class="pg-abs pg-headline-area">
+      <%= content_tag :h1, data["headline"], class: "pg-headline", **fit.call("headline", wide ? 104 : 116, wide ? 64 : 72) %>
+    </div>
+    <% if data["dank"].present? %>
+      <%= content_tag :p, data["dank"], class: "pg-abs pg-dank", **fit.call("dank", 40, 28) %>
+    <% end %>
+    <div class="pg-abs pg-figures is-<%= figures.size %><%= " no-dank" if data["dank"].blank? %>">
+      <% figures.each do |figure| %>
+        <div class="pg-figure">
+          <div class="pg-dash" aria-hidden="true"></div>
+          <%= content_tag :div, figure["value"], class: "pg-value",
+                **fit.call("kennzahlen", value_max, 56, fit_group: "value", fit_axis: "x") %>
+          <%= content_tag :p, figure["label"], class: "pg-label", **fit.call("kennzahlen", 32, 22, fit_group: "label") %>
+        </div>
+      <% end %>
+    </div>
+  <% when "kennzahl" %>
+    <div class="pg-abs pg-k-block">
+      <%= content_tag :div, data["value"], class: "pg-k-value", **fit.call("kennzahlen", 340, 120, fit_axis: "x") %>
+      <%= content_tag :p, data["label"], class: "pg-k-label", **fit.call("kennzahlen", 52, 32) %>
+    </div>
+  <% when "teilnahme" %>
+    <div class="pg-abs pg-block">
+      <div class="pg-dash" aria-hidden="true"></div>
+      <%= content_tag :div, data["count"], class: "pg-p-number", **fit.call("count", 320, 120, fit_axis: "x") %>
+      <%= content_tag :p, data["unit"], class: "pg-p-unit", **fit.call("unit", 64, 36) %>
+      <% if data["period"].present? %>
+        <%= content_tag :p, data["period"], class: "pg-p-period", **fit.call("period", 38, 26) %>
+      <% end %>
+    </div>
+  <% when "weiter" %>
+    <div class="pg-abs pg-block">
+      <p class="pg-kicker"><%= t("adm.projekts.projekts.press.graphics.variants.weiter") %></p>
+      <div class="pg-dash" aria-hidden="true"></div>
+      <%= content_tag :p, data["text"], class: "pg-w-text", **fit.call("naechste_schritte", 68, 30) %>
+    </div>
+  <% end %>
+
+  <% if org_name.present? %>
+    <%= content_tag :p, org_name, class: "pg-abs pg-org", **fit.call("org", 26, 18, fit_quiet: "true") %>
+  <% end %>
+
+  <% if logo %>
+    <div class="pg-abs pg-logo-tab">
+      <img class="pg-logo" src="<%= logo %>" alt="">
+    </div>
+  <% end %>
+</div>

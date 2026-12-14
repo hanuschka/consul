@@ -1,0 +1,28 @@
+<div class="dt-poll-progress js-poll-progress <%= "-compact" if compact? %>" data-compact="<%= compact? %>">
+  <p class="dt-poll-progress--line" aria-live="polite"><%= line %></p>
+  <div class="dt-poll-progress--bar" role="img" aria-label="<%= bar_label %>">
+    <span style="width: <%= share %>%"></span>
+  </div>
+  <% if mandatory.any? %>
+    <%# The list is the shared checklist (dt-checklist-list), as beside the proposal form. %>
+    <div class="dt-poll-progress--open dt-checklist-host <%= "-complete" if open_mandatory.empty? %>">
+      <p class="dt-poll-progress--open-title"><%= mandatory_title %></p>
+      <% if listed_mandatory.any? %>
+        <ul class="dt-checklist-list">
+          <% listed_mandatory.each do |question| %>
+            <li class="<%= open?(question) ? "dt-open" : "dt-done" %>">
+              <a href="<%= anchor_for(question) %>" class="js-poll-open-link">
+                <span class="dt-checklist-mark" aria-hidden="true"></span>
+                <span class="dt-poll-progress--name"><%= question.title %></span>
+                <span class="show-for-sr"><%= t("custom.polls.detail.progress.#{open?(question) ? "state_open" : "state_done"}") %></span>
+              </a>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if unlisted_open.positive? %>
+        <p class="dt-poll-progress--open-more"><%= t("custom.polls.detail.progress.open_more", count: unlisted_open) %></p>
+      <% end %>
+    </div>
+  <% end %>
+</div>

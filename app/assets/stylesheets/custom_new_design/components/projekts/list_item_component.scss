@@ -2,10 +2,142 @@
   .projekt-list-item .resource-item--header {
     padding-right: 10px;
   }
+}
 
-  .resources-list.-wide {
-    .projekt-list-item--phases {
-      column-count: 2;
+// The card of a project is as high as what it says: no room is kept free for a text that is
+// not there. Where a row stretches its cards, the spare room stays below the text: the phases
+// and the foot stand together at the lower edge, whatever lays the cards out.
+body.custom-new-design li.resource-item.projekt-list-item {
+  .resource-item--content,
+  .resource-item--body-wrapper,
+  .resource-item--body-and-author {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .resource-item--content .resource-item--body {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  .resource-item--description {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .resource-item--footer {
+    flex-grow: 0;
+  }
+
+  // The phases that run: rows (ResourcePage::RowComponent) to the poll or the tab on the
+  // project page. The section lies above the link of the card (_resource_item.scss), so a
+  // click on them goes to the phase.
+  .resource-item--additional-body-section {
+    margin-top: auto;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .projekt-list-item--phases > .dt-detail-row,
+  .projekt-list-item--phase-menu > summary {
+    border-top: 1px solid #e6e9ed;
+  }
+
+  .dt-detail-row {
+    padding: 6px 22px;
+  }
+
+  // Several phases: one row that opens to them. The arrow turns when it is open.
+  .projekt-list-item--phase-menu {
+    > summary {
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      .dt-detail-row--go {
+        transition: transform 160ms ease;
+
+        @media (prefers-reduced-motion: reduce) {
+          transition: none;
+        }
+      }
     }
+
+    &[open] > summary .dt-detail-row--go {
+      transform: rotate(180deg);
+    }
+
+    .dt-detail-rows {
+      border-top-color: #eef0f2;
+    }
+
+    // The phases stand under the row that opened them.
+    .dt-detail-rows .dt-detail-row {
+      padding-left: 34px;
+      font-weight: 500;
+    }
+  }
+
+  // The foot: one line over the whole width.
+  .resource-item--footer-section {
+    align-items: stretch;
+    min-height: 0;
+    padding: 0;
+    border-top: 1px solid #e6e9ed;
+  }
+
+  .projekt-list-item--go {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 22px;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+    text-align: left;
+    color: var(--dt-brand-text, #004a83);
+    transition: background-color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    i {
+      flex: none;
+      margin: 0;
+      font-size: 14px;
+      color: var(--dt-brand, #004a83);
+    }
+  }
+
+  // Over a phase only the phase lights up: it leads elsewhere than the foot.
+  &:hover:not(:has(.projekt-list-item--phases:hover)) .projekt-list-item--go,
+  &:has(.resource-item--title:focus-visible) .projekt-list-item--go {
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+  }
+}
+
+// The row view (resources/list_item_row.scss) has the phases in the column of the text: the
+// rows start where the text starts and carry no lines of their own.
+body.custom-new-design .resources-list.-wide .resources-list--inner > li.resource-item.projekt-list-item {
+  .projekt-list-item--phases > .dt-detail-row,
+  .projekt-list-item--phase-menu > summary {
+    border-top: 0;
+  }
+
+  .dt-detail-row {
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .projekt-list-item--phase-menu .dt-detail-rows .dt-detail-row {
+    padding-left: 12px;
   }
 }

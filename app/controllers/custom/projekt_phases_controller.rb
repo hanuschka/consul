@@ -131,6 +131,16 @@ class ProjektPhasesController < ApplicationController
     end
   end
 
+  def download_clustering
+    @projekt_phase = ProjektPhase.find(params[:id])
+    authorize!(:refresh_stats, @projekt_phase)
+
+    export = ProjektPhase::ClusteringExportService.call(@projekt_phase, params[:clustering_type], params[:format])
+    return head(:not_found) if export.nil?
+
+    send_data export.data, filename: export.filename, type: export.content_type, disposition: "attachment"
+  end
+
   private
 
     def stat_question_status_json_payload

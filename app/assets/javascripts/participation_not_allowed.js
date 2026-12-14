@@ -16,7 +16,7 @@
           if (votes.parent().hasClass('comment-votes')) { // custom
             votes.find('.comment-votes-controls').hide() // custom
             not_allowed.css('display', 'inline') // custom
-          } else if (votes_selector === "div.votes") {
+          } else if (votes_selector === "div.votes" || votes.hasClass("-rating")) { // custom: -rating
             $("button", votes).prop("disabled", true);
           } else {
             $(event.target).closest("form").remove();

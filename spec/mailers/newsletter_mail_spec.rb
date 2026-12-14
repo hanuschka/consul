@@ -23,29 +23,40 @@ describe Mailer do
     it "gives a recipient with an account a link to the notification settings that works without sign-in" do
       user = create(:user)
 
-      html = html_of(Mailer.newsletter(newsletter, user.email))
+      email = Mailer.newsletter(newsletter, user.email)
+      html = html_of(email)
 
       expect(user.reload.subscriptions_token).to be_present
       expect(html).to include "/subscriptions/edit?token=#{user.subscriptions_token}"
+      expect(email.text_part.decoded).to include "/subscriptions/edit?token=#{user.subscriptions_token}"
+      expect(email["List-Unsubscribe"]).to be_nil
     end
 
-    it "gives a subscriber without an account no unsubscribe link" do
-      subscriber = UnregisteredNewsletterSubscriber.create!(email: "guest@example.org", confirmed: true)
+    { "simple" => nil, "advanced" => true }.each do |layout, advanced_newsletter|
+      it "gives a subscriber without an account an unsubscribe link in the #{layout} layout" do
+        Setting["advanced_newsletter"] = advanced_newsletter
+        subscriber = UnregisteredNewsletterSubscriber.create!(email: "guest@example.org", confirmed: true)
+        unsubscribe_url = unregistered_newsletter_subscribers_unsubscribe_url(
+          unsubscribe_token: subscriber.unsubscribe_token
+        )
 
-      html = html_of(Mailer.newsletter(newsletter, subscriber.email))
+        email = Mailer.newsletter(newsletter, subscriber.email)
 
-      expect(html).not_to include subscriber.unsubscribe_token
-      expect(html).not_to include "/unregistered_newsletter_subscribers/unsubscribe"
+        expect(html_of(email)).to include unsubscribe_url
+        expect(email.text_part.decoded).to include("Hallo zusammen").and include(unsubscribe_url)
+        expect(email["List-Unsubscribe"].value).to eq "<#{unsubscribe_url}>"
+        expect(email["List-Unsubscribe-Post"].value).to eq "List-Unsubscribe=One-Click"
+      end
     end
 
-    it "sends a subscriber who later registered to the account settings, not to the unsubscribe link" do
+    it "keeps the unsubscribe link while the account with the same address is unconfirmed" do
       subscriber = UnregisteredNewsletterSubscriber.create!(email: "lena@example.org", confirmed: true)
-      user = create(:user, email: "lena@example.org")
+      create(:user, :unconfirmed, email: "lena@example.org")
 
       html = html_of(Mailer.newsletter(newsletter, "lena@example.org"))
 
-      expect(html).to include "/subscriptions/edit?token=#{user.reload.subscriptions_token}"
-      expect(html).not_to include subscriber.unsubscribe_token
+      expect(html).to include subscriber.unsubscribe_token
+      expect(html).not_to include "/subscriptions/edit"
     end
   end
 end

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" aria-hidden="true" focusable="false">
+  <ellipse cx="120" cy="96" rx="112" ry="76" fill="var(--error-tint)"/>
+  <path d="M94 88V68a26 26 0 0 1 52 0v20" fill="none" stroke="var(--error-ink)" stroke-width="9" stroke-linecap="round"/>
+  <rect x="76" y="84" width="88" height="68" rx="16" fill="var(--error-brand)"/>
+  <circle cx="120" cy="110" r="9" fill="#fff"/>
+  <rect x="116" y="112" width="8" height="22" rx="4" fill="#fff"/>
+</svg>

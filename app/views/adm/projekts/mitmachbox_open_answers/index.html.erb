@@ -1,0 +1,4 @@
+<%# The free texts of one question, as the content of the question card's lazy frame. %>
+<%= turbo_frame_tag mitmachbox_open_answers_dom_id(@question_id) do %>
+  <%= render "adm/projekts/mitmachbox_open_answers/frame" %>
+<% end %>

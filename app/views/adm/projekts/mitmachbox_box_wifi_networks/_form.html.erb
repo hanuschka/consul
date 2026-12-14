@@ -1,0 +1,30 @@
+<% scope = "adm.projekts.mitmachbox.boxes.wifi_form" %>
+
+<%# data-turbo=false: Turbo drops a 200 render of a form submission, and the 422 re-render needs a full page. %>
+<%= form_with model: @form, scope: :wifi_network, url: url, method: method, data: { turbo: false } do |f| %>
+  <% if @platform_error.present? %>
+    <div class="mb-4">
+      <%= kern_alert(title: @platform_error, style: :danger) %>
+    </div>
+  <% end %>
+
+  <% if @network %>
+    <div class="mb-4">
+      <div class="kern-label mb-1"><%= t("#{scope}.ssid_label") %></div>
+      <span class="kern-body"><%= @network["ssid"] %></span>
+    </div>
+  <% else %>
+    <%= f.text_field :ssid, label: t("#{scope}.ssid_label"), maxlength: 32, autocomplete: "off" %>
+  <% end %>
+
+  <%# The password is write-only: no value attribute, and password managers stay out. "off" is ignored on
+      password fields; "new-password" keeps the browser from filling in the admin's own Consul login. %>
+  <%= f.password_field :password,
+        label: t("#{scope}.#{@network ? "new_password_label" : "password_label"}"),
+        hint: t("#{scope}.password_hint"),
+        maxlength: 63, autocomplete: "new-password", data: { "1p-ignore": true, lpignore: "true" } %>
+
+  <%= f.check_box :open, label: t("#{scope}.open_label") %>
+
+  <%= form_submit_button(text: t("#{scope}.submit")) %>
+<% end %>

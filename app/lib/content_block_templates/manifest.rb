@@ -68,7 +68,7 @@ module ContentBlockTemplates::Manifest
         {
           id: 8,
           name: "callout-border",
-          description: "Callout box with colored border. For tips, notes, and highlighted information.",
+          description: "Callout box with a head band and a list. For tips, notes, and highlighted information.",
           position: 6,
           hidden: false,
           hidden_until: nil,
@@ -77,7 +77,7 @@ module ContentBlockTemplates::Manifest
         {
           id: 9,
           name: "callout-dark",
-          description: "Callout box with dark background. For important announcements and standout messages.",
+          description: "Callout box on a colour surface in the brand colour. For important announcements and standout messages.",
           position: 7,
           hidden: false,
           hidden_until: nil,
@@ -694,7 +694,7 @@ module ContentBlockTemplates::Manifest
         {
           id: 119,
           name: "cta-centered-dark",
-          description: "Centered call-to-action with dark background. For prominent action prompts and participation links.",
+          description: "Centered call-to-action on a colour surface in the brand colour. For prominent action prompts and participation links.",
           position: 1,
           hidden: false,
           hidden_until: nil,
@@ -784,7 +784,7 @@ module ContentBlockTemplates::Manifest
         {
           id: 129,
           name: "grusswort-dark",
-          description: "Welcome message on dark background. For mayor greetings with a formal, prominent appearance.",
+          description: "Welcome message on a colour surface in the brand colour. For mayor greetings with a formal, prominent appearance.",
           position: 11,
           hidden: false,
           hidden_until: nil,

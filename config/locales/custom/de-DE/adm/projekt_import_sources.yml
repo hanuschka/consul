@@ -82,6 +82,7 @@ de:
             name_label: Projekttitel
             starts_at_label: Beginn
             ends_at_label: Ende
+            errors_title: Bitte prüfen Sie Ihre Angaben
             phases_title: Phasen
             phases_count:
               one: 1 Phase
@@ -104,6 +105,12 @@ de:
           copy_projekt: Projektkopie
         warnings:
           blob_skipped: Die Datei „%{name}“ konnte nicht übernommen werden.
+          review_change_not_applied:
+            name: Der Projekttitel aus „Import prüfen“ konnte nicht übernommen werden. Das Projekt trägt weiterhin den Titel der Quelle.
+            starts_at: Der Beginn aus „Import prüfen“ konnte nicht übernommen werden. Das Projekt behält den Beginn der Quelle.
+            ends_at: Das Ende aus „Import prüfen“ konnte nicht übernommen werden. Das Projekt behält das Ende der Quelle.
+            phase_name: Der Phasenname „%{requested}“ konnte nicht übernommen werden. Die Phase heißt weiterhin „%{current}“.
+            phase_name_without_current: Der Phasenname „%{requested}“ konnte nicht übernommen werden.
         errors:
           not_retryable: Dieser Import kann nicht wiederholt werden.
           file_too_large: Die Datei %{filename} ist größer als %{size}.
@@ -128,3 +135,10 @@ de:
             empty: Unter dieser Adresse wurde kein Projekt gefunden.
             unsupported_format: Dieses Projekt liegt im Format %{version} vor, das diese Plattform nicht lesen kann.
             bundle_missing: Die abgerufenen Projektdaten sind nicht mehr vorhanden. Bitte beginnen Sie neu.
+  activemodel:
+    errors:
+      models:
+        projekt_import/review_form:
+          attributes:
+            ends_at:
+              before_starts_at: Das Ende liegt vor dem Beginn. Wählen Sie ein Ende am oder nach dem Beginn.

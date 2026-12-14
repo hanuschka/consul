@@ -1,0 +1,27 @@
+<%# The redesigned detail page of a proposal holds "report" in a side card of its own
+    (shared/participation/_detail_flag): that block is swapped and the keyboard focus stays
+    on its button. Everywhere else the flag actions are refreshed as before. %>
+<% if flaggable.is_a?(Proposal) && Setting.new_design_enabled? %>
+(function() {
+  var block = $("#<%= dom_id(flaggable) %> .js-detail-flag").first();
+
+  if (block.length) {
+    var held = block.find(document.activeElement).length > 0;
+    var fresh = $("<%= j render("shared/participation/detail_flag", resource: flaggable) %>");
+
+    block.replaceWith(fresh);
+
+    if (held) {
+      fresh.find(".js-detail-flag-button").first().trigger("focus");
+    }
+  } else {
+    App.Flaggable.update("<%= dom_id(flaggable) %>",
+      "<%= j render("shared/flag_actions", flaggable: flaggable, divider: local_assigns[:divider]) %>"
+    );
+  }
+})();
+<% else %>
+App.Flaggable.update("<%= dom_id(flaggable) %>",
+  "<%= j render("shared/flag_actions", flaggable: flaggable, divider: local_assigns[:divider]) %>"
+);
+<% end %>

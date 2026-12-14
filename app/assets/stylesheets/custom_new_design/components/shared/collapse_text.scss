@@ -1,0 +1,61 @@
+// Shared::CollapseTextComponent, size :phone: a text that is shown whole on a wide screen and
+// folds after six lines on a phone, e.g. the introduction the editors wrote for an overview
+// page (Resources::List::PageHeadComponent). The script shows the button only where the text
+// is longer than the fold.
+body.custom-new-design .collapse-text-widget--inner-content.-phone {
+  margin-bottom: 0;
+  overflow: visible;
+
+  &::after {
+    content: none;
+  }
+
+  // The paragraphs keep their room between each other, the last one ends the text.
+  p:not(:last-child) {
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: $mobile-viewport-start) {
+    &:not(.-expanded) {
+      max-height: 9em;
+      overflow: hidden;
+
+      &::after {
+        content: "";
+        height: 2.4em;
+        background: linear-gradient(transparent, var(--dt-page-background, #f4f4f4));
+      }
+    }
+  }
+
+  // The script shows the button where it finds more text than room. On a wide screen nothing
+  // is folded, so nothing is to open there either.
+  @media (min-width: $mobile-viewport-start + 1px) {
+    + .collapse-text-widget--expand-button {
+      display: none !important;
+    }
+  }
+
+  + .collapse-text-widget--expand-button {
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border-radius: 6px;
+    color: $dt-ink;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-transform: none;
+    text-underline-offset: 3px;
+
+    &:hover {
+      background: none;
+      text-decoration-thickness: 2px;
+    }
+
+    &:focus-visible {
+      @include dt-focus-ring;
+    }
+  }
+}

@@ -1,0 +1,47 @@
+<%= tag.div class: item_classes, data: data do %>
+  <div class="js-add-new-content-block custom-content-template--item-inner">
+    <% if badges.any? %>
+      <div class="custom-content-template--visibility-badges">
+        <% badges.each do |badge| %>
+          <span class="custom-content-template--badge <%= badge.modifier %>">
+            <i class="<%= badge.icon %>" aria-hidden="true"></i>
+            <%= badge.text %>
+          </span>
+        <% end %>
+      </div>
+    <% end %>
+    <div class="custom-content-template--frame" inert>
+      <div class="content-block-template custom-content-template--preview">
+        <div class="js-content-block-template-content">
+          <%= content %>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="custom-content-template--pick" aria-label="<%= pick_label %>">
+      <span class="custom-content-template--pick-hint" aria-hidden="true"><%= selector_text("insert") %></span>
+    </button>
+  </div>
+  <div class="custom-content-template--item-foot">
+    <% if name.present? %>
+      <span class="custom-content-template--name"><%= name %></span>
+    <% end %>
+    <div class="custom-content-template--item-actions">
+      <% actions.each do |action| %>
+        <%= action %>
+      <% end %>
+      <%= studio_rich_tooltip(
+        title: t("custom.studio.copy_template.title"),
+        text: t("custom.studio.copy_template.text"),
+        delay: 1200
+      ) do %>
+        <button
+          type="button"
+          class="content-block-template-copy-button js-copy-content-block-template"
+          aria-label="<%= t("custom.studio.copy_template.title") %>"
+        >
+          <i class="fa fas fa-copy" aria-hidden="true"></i>
+        </button>
+      <% end %>
+    </div>
+  </div>
+<% end %>

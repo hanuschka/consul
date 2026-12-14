@@ -7,6 +7,9 @@ en:
           to-tile: "Switch to tile view"
         missing-image:
           aria-label: "Image not available"
+        map-image:
+          alt: "Map section showing the place of the contribution"
+          toggle: "Show the place on the map"
       search:
         search_input:
           aria-label: "Search input field"
@@ -52,6 +55,7 @@ en:
         linkedin: "Share on LinkedIn"
         email: "Share via email"
         copy-link: "Copy link"
+        link-copied: "Link copied"
       sidebar:
         user_avatar_title: "Open profile of %{name}"
       map:
@@ -83,9 +87,32 @@ en:
         extend: "Extend session"
         logout: "Log out now"
     map:
+      expand: Enlarge map
+      collapse: Shrink map
+      marker_placed: "The marker is set."
+      place_by_keyboard: "Move the map with the arrow keys and press Enter to set the marker in the middle of the map."
       popup:
         more: View details
+        more_short: Details
         close: Close popup
+        place: Place
+        reported_on: "Reported on %{date}"
+        running_phases: Open right now
+        more_chips:
+          one: and one more
+          other: "and %{count} more"
+        rows:
+          place: Place
+          date: As of
+          address: Address
+        vote:
+          back: Back
+          sign_in: Sign in
+          reason: Note
+          support: Support
+          support_group: Support
+          of_needed: "of %{needed}"
+          not_possible: You cannot take part here right now.
       not_accessible_note_listing: "This map is not yet fully accessible. It displays all the projects and posts listed on this page."
       not_accessible_note_single: "This map is not yet fully accessible. The location shown here is also described in the content on this page."
     links:
@@ -119,6 +146,7 @@ en:
           arrow_admin: Toggle admin submenu
           arrow_archived_projekts: Toggle archived projects
           menu_label: Mobile menu
+          greeting: "Hello,"
       comments:
         expand_replies: Show replies
         hide_replies: Hide replies

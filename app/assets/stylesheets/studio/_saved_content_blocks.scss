@@ -69,13 +69,9 @@
 }
 
 .saved-content-block-item {
-  margin-bottom: 25px;
   position: relative;
+  min-width: 0;
   scroll-margin: 15px;
-
-  .custom-content-template--item {
-    margin-bottom: 10px;
-  }
 
   .saved-content-block-form {
     display: none;
@@ -100,6 +96,8 @@
   }
 
   &.-edit-mode {
+    grid-column: 1 / -1;
+
     .saved-content-block-form {
       display: block;
     }

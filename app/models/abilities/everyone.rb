@@ -52,11 +52,10 @@ module Abilities
       can [:read, :help], ::SDG::Goal
       can :read, ::SDG::Phase
 
-      can [:json_data], DeficiencyReport
       if Setting["deficiency_reports.admin_acceptance_required"].present?
-        can [:index, :show], DeficiencyReport, admin_accepted: true
+        can [:index, :show, :json_data], DeficiencyReport, admin_accepted: true
       else
-        can [:index, :show], DeficiencyReport
+        can [:index, :show, :json_data], DeficiencyReport
       end
 
       can :show, Community do |community|

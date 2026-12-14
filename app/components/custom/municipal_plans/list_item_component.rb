@@ -28,10 +28,4 @@ class MunicipalPlans::ListItemComponent < ApplicationComponent
   def district_names
     municipal_plan.sorted_district_names
   end
-
-  def header_label
-    date = l(municipal_plan.display_updated_on, format: "%d.%m.%Y")
-
-    t("custom.municipal_plans.index.updated_on", date: date)
-  end
 end

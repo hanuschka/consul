@@ -3,7 +3,8 @@
   justify-content: center;
   gap: 0.5em;
 
-  a {
+  a,
+  button {
     padding: 0.5em;
     border: var(--kern-metric-border-width-light) solid var(--kern-color-layout-border);
     line-height: 1;
@@ -19,6 +20,14 @@
     &:hover {
       background-color: var(--kern-color-feedback-info-background);
     }
+  }
+
+  // Pages of a form are submit buttons, so leaving a page saves it.
+  button {
+    font: inherit;
+    background-color: transparent;
+    cursor: pointer;
+    user-select: none;
   }
 
   // Pagy renders prev/next as disabled anchors on the first/last page and

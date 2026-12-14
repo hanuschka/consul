@@ -1,0 +1,12 @@
+<ul class="dt-result-rows">
+  <% rows.each do |row| %>
+    <li class="dt-result-row<%= " -lead" if row.lead %>">
+      <div class="dt-result-row--top">
+        <span class="dt-result-row--label"><%= row.label %></span>
+        <span class="dt-result-row--figure"><%= figure(row) %></span>
+        <%= row.action %>
+      </div>
+      <div class="dt-result-row--track" aria-hidden="true"><i style="width: <%= row.share %>%"></i></div>
+    </li>
+  <% end %>
+</ul>

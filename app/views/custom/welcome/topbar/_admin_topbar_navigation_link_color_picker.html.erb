@@ -1,9 +1,9 @@
 <%#
   Generic admin-topbar navigation-link color picker.
 
-  Locals (all optional — defaults preserve the original homepage behavior):
-  - current_color:  current hex value (default: homepage Setting)
-  - update_url:     PATCH endpoint (default: homepage route)
+  Locals (current_color and update_url are required, the landing page passes them):
+  - current_color:  current hex value
+  - update_url:     PATCH endpoint
   - css_variable:   CSS custom property the live preview drives
                     (default: "--homepage-nav-link-color")
   - input_id:       id for the <input>/<label for> pair
@@ -12,9 +12,7 @@
 %>
 <%
   fallback_color ||= "#000000"
-  current_color  = (defined?(current_color) && current_color) ||
-                   Setting["extended_option.general.homepage_navigation_link_color"].to_s
-  update_url     ||= update_navigation_link_color_adm_homepage_path
+  current_color  = current_color.to_s
   css_variable   ||= "--homepage-nav-link-color"
   input_id       ||= "admin-topbar-nav-link-color-picker"
   default_color  = current_color.presence || fallback_color

@@ -1,0 +1,13 @@
+<%# Hiding an entry and its author, for moderators: the same for every module. hide_path is the
+    module's way to hide the entry. %>
+<% button_class = local_assigns.fetch(:button_class, "button hollow expanded") %>
+
+<% if can? :hide, resource %>
+  <%= link_to t("admin.actions.hide").capitalize, hide_path,
+              method: :put, remote: true, data: { confirm: t("admin.actions.confirm") }, class: button_class %>
+<% end %>
+
+<% if can? :hide, resource.author %>
+  <%= link_to t("admin.actions.hide_author").capitalize, hide_moderation_user_path(resource.author_id),
+              method: :put, data: { confirm: t("admin.actions.confirm") }, class: button_class %>
+<% end %>

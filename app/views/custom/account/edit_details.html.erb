@@ -1,5 +1,8 @@
 <% provide :title do %><%= t("custom.account.edit_details.title") %><% end %>
 
+<% heading = ->(key) { tag.h2(t("custom.devise_views.users.registrations.new.sections.#{key}")) if Setting.new_design_enabled? } %>
+<% section_class = "auth-page-template--section" %>
+
 <% form_html = capture do %>
   <%= form_for(@account, url: update_details_account_path) do |f| %>
     <%= render "shared/errors", resource: @account %>
@@ -8,80 +11,78 @@
       <% username_hint = t("devise_views.users.registrations.new.username_note") %>
     <% end %>
 
-    <div class="row">
-      <div class="small-12">
+    <div class="<%= section_class %>">
+      <%= heading.call(:access) %>
 
-        <%= f.text_field :username,  autofocus: true, maxlength: User.username_max_length,
-                                     placeholder: t("devise_views.users.registrations.new.username_label"),
-                                     autocomplete: "username",
-                                     hint: username_hint %>
-
-        <% if @account.extended_registration? %>
-          <%= f.select :gender, options_for_gender_select,
-            { prompt: t("custom.helpers.select.gender_prompt") },
-            { class: "show-arrow", autocomplete: "sex"} %>
-          <%= f.text_field :first_name, placeholder: t("custom.devise_views.users.registrations.new.first_name_label"), autocomplete: "given-name" %>
-          <%= f.text_field :last_name, placeholder: t("custom.devise_views.users.registrations.new.last_name_label"), autocomplete: "family-name" %>
-
-          <%= render Users::RegisteredAddressFieldsComponent.new(
-            resource: @account,
-            selected_city_id: params[:form_registered_address_city_id].presence || @account.registered_address&.registered_address_city_id,
-            selected_street_id: params[:form_registered_address_street_id].presence || @account.registered_address&.registered_address_street_id,
-            selected_address_id: params[:form_registered_address_id].presence || @account.registered_address&.id
-          ) %>
-          <%= render Users::RegularAddressFieldsComponent.new(f: f, user: @account) %>
-
-          <fieldset class="user-date-of-birth sign-up">
-            <legend><%= User.human_attribute_name(:date_of_birth) %></legend>
-            <%= f.date_select :date_of_birth,
-                              { label: false,
-                                prompt: { day: t("custom.helpers.select.birth_day"),
-                                          month: t("custom.helpers.select.birth_month"),
-                                          year: t("custom.helpers.select.birth_year") },
-                                start_year: 1900, end_year: minimum_required_age.years.ago.year },
-                              { autocomplete: "bday" } %>
-          </fieldset>
-        <% end %>
-
-        <% if @account.document_required? %>
-          <div style="margin-bottom:1rem;">
-            <div style="margin-bottom:.5rem;">
-              <%= t('custom.account.edit_details.documents_label') %>
-            </div>
-
-            <div class='row margin-bottom'>
-              <div class='column small-12 medium-6'>
-                <%= image_tag 'card.jpg' %>
-              </div>
-
-              <div class='column small-12 medium-6'>
-                <%= image_tag 'pass_new.png' %>
-              </div>
-            </div>
-          </div>
-
-          <div class='row'>
-            <div class='column small-12 medium-4'>
-              <%= f.select :document_type, user_document_types, prompt: t("custom.helpers.select.document_prompt") %>
-            </div>
-            <div class='column small-12 medium-8'>
-              <%= f.text_field :document_last_digits, placeholder: t("custom.devise_views.users.registrations.new.document_last_digits_label") %>
-            </div>
-          </div>
-        <% end %>
-
-        <div class="small-12 medium-6 small-centered margin-top">
-          <%= f.submit t("custom.account.edit_details.submit"), class: "button expanded -green" %>
-        </div>
-      </div>
+      <%= f.text_field :username, autofocus: true, maxlength: User.username_max_length,
+                                  autocomplete: "username",
+                                  label: t("devise_views.users.registrations.new.username_label"),
+                                  label_options: { class: "auth-page-template--field-label" },
+                                  hint: username_hint %>
     </div>
+
+    <% if @account.extended_registration? %>
+      <div class="<%= section_class %>">
+        <%= heading.call(:person) %>
+
+        <%= f.select :gender, options_for_gender_select,
+          { prompt: t("custom.helpers.select.gender_prompt"),
+            label_options: { class: "auth-page-template--field-label" } },
+          { class: "show-arrow", autocomplete: "sex" } %>
+
+        <div class="auth-page-template--pair">
+          <div>
+            <%= f.text_field :first_name, autocomplete: "given-name",
+                             label: t("custom.devise_views.users.registrations.new.first_name_label"),
+                             label_options: { class: "auth-page-template--field-label" } %>
+          </div>
+          <div>
+            <%= f.text_field :last_name, autocomplete: "family-name",
+                             label: t("custom.devise_views.users.registrations.new.last_name_label"),
+                             label_options: { class: "auth-page-template--field-label" } %>
+          </div>
+        </div>
+
+        <%= render "users/date_of_birth_fields", f: f %>
+      </div>
+
+      <div class="<%= section_class %>">
+        <%= heading.call(:address) %>
+
+        <%= render Users::RegisteredAddressFieldsComponent.new(
+          resource: @account,
+          selected_city_id: params[:form_registered_address_city_id].presence || @account.registered_address&.registered_address_city_id,
+          selected_street_id: params[:form_registered_address_street_id].presence || @account.registered_address&.registered_address_street_id,
+          selected_address_id: params[:form_registered_address_id].presence || @account.registered_address&.id
+        ) %>
+        <%= render Users::RegularAddressFieldsComponent.new(f: f, user: @account) %>
+      </div>
+    <% end %>
+
+    <% if @account.document_required? %>
+      <div class="<%= section_class %>">
+        <%= tag.h2(t("custom.account.edit_details.documents_label")) %>
+
+        <%= f.select :document_type, user_document_types,
+          prompt: t("custom.helpers.select.document_prompt"),
+          label_options: { class: "auth-page-template--field-label" } %>
+        <%= f.text_field :document_last_digits, autocomplete: "off",
+                         label: t("custom.devise_views.users.registrations.new.document_last_digits_label"),
+                         label_options: { class: "auth-page-template--field-label" } %>
+
+        <%= render "users/document_help" %>
+      </div>
+    <% end %>
+
+    <%= f.submit t("custom.account.edit_details.submit"), class: "button expanded" %>
   <% end %>
 <% end %>
 
 <% if Setting.new_design_enabled? %>
   <%= render Auth::AuthPageTemplateComponent.new do |c| %>
     <% c.with_form do %>
-      <h2><%= t("custom.account.edit_details.title") %></h2>
+      <%= back_link_to account_path %>
+      <h1><%= t("custom.account.edit_details.title") %></h1>
       <%= form_html %>
     <% end %>
   <% end %>

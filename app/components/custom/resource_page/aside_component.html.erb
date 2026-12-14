@@ -1,0 +1,118 @@
+<aside class="sidebar">
+  <% if lead? %>
+    <section class="dt-detail-card dt-detail-lead">
+      <%= lead %>
+    </section>
+  <% end %>
+
+  <% if action_card? %>
+    <section class="dt-detail-card dt-detail-action">
+      <% if summary? %>
+        <div class="dt-detail-summary">
+          <%= summary %>
+        </div>
+      <% end %>
+
+      <% if show_author? %>
+        <%# On a phone this column follows the text; there the head of the sheet names the author. %>
+        <div class="dt-detail-who">
+          <%= render Resources::ListItem::AuthorComponent.new(resource: resource, date: date) %>
+        </div>
+      <% end %>
+
+      <% if support? %>
+        <div class="dt-detail-support">
+          <% if support_title.present? %>
+            <h2 class="dt-sr"><%= support_title %></h2>
+          <% end %>
+          <%= render(Mobile::FixedBottomActionComponent.new) do %>
+            <div class="proposal-page--votes">
+              <%= support %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= render conditions if conditions? %>
+
+      <% if module_area? %>
+        <div class="dt-detail-module">
+          <%= module_area %>
+        </div>
+      <% end %>
+
+      <% if share? %>
+        <div class="dt-detail-share">
+          <h2 class="dt-detail-share--title"><%= t("proposals.show.share") %></h2>
+          <%= render "shared/social_share", **share %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <%= cards if cards? %>
+
+  <% if community_card? %>
+    <%= render ResourcePage::CardComponent.new(title: t("custom.community.card.title"),
+                                               html_class: "dt-detail-community") do |card| %>
+      <p><%= t("custom.community.card.text") %></p>
+      <% card.with_row(icon: "fas fa-users", **community_row) %>
+    <% end %>
+  <% end %>
+
+  <% if video_link? %>
+    <%= render(Shared::SidebarCardComponent.new(title: t("proposals.show.title_video_url"), icon_name: "video")) do %>
+      <div class="video-link">
+        <%= sanitize_and_auto_link resource.video_url %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if related_content? %>
+    <%= render(Shared::SidebarCardComponent.new(title: t("related_content.title"), icon_name: "link")) do %>
+      <p>
+        <%= t("related_content.description") %>
+      </p>
+      <%= render "relationable/related_content", relationable: resource %>
+    <% end %>
+  <% end %>
+
+  <% if documents? %>
+    <%= render(Shared::SidebarCardComponent.new(title: t("documents.title"), icon_name: "file")) do %>
+      <%= render(Sidebar::DocumentListComponent.new(documents: resource.documents)) %>
+    <% end %>
+  <% end %>
+
+  <%# What the author may do with the entry follows what everybody sees and may open. %>
+  <% if own_links? %>
+    <%= render ResourcePage::CardComponent.new(title: own_heading,
+                                               html_class: "dt-detail-own #{"js-studio-hide-on-preview" if @own_staff_only}",
+                                               items: own_links) do |card| %>
+      <%# capture only keeps strings, so the slot is handed over as its HTML. %>
+      <% card.with_note { own_note.to_s } if own_note? %>
+    <% end %>
+  <% end %>
+
+  <% if follow? %>
+    <%= render(Shared::SidebarCardComponent.new(title: t("shared.follow"), icon_name: "star")) do %>
+      <p><%= t("custom.shared.show.follow_text") %></p>
+      <%= render "follows/follow_button", follow: find_or_build_follow(current_user, resource) %>
+    <% end %>
+  <% end %>
+
+  <% if report? %>
+    <%= render(Shared::SidebarCardComponent.new(title: t("custom.shared.show.report_title"), icon_name: "flag")) do %>
+      <%= render "shared/participation/detail_flag", resource: resource %>
+    <% end %>
+  <% end %>
+
+  <% if admin? %>
+    <div class="js-studio-hide-on-preview">
+      <%= render(Shared::SidebarCardComponent.new(title: t("custom.shared.show.admin"), icon_name: "user-cog")) do %>
+        <div class="dt-detail-admin">
+          <%= admin %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</aside>

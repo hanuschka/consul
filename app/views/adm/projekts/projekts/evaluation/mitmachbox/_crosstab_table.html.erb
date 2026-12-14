@@ -1,0 +1,39 @@
+<%# One cross tab: the title, a row per group with its base n and the share of each option, the mark for a small group and the sentence for the largest difference. Locals: table (the display hash of mitmachbox_evaluation_crosstab). Every label is the platform's text and is escaped. %>
+<% scope = "adm.projekts.projekts.evaluation.mitmachbox.crosstabs" %>
+<div class="evaluation-stat-card mitmachbox-crosstab mb-4">
+  <h4 class="kern-title kern-title--small mb-2"><%= table[:title] %></h4>
+
+  <div class="mitmachbox-crosstab__scroll">
+    <table class="mitmachbox-crosstab__table">
+      <thead>
+        <tr>
+          <th scope="col"><%= t("#{scope}.group") %></th>
+          <th scope="col" class="-number"><%= t("#{scope}.responses") %></th>
+          <% table[:headers].each do |label| %>
+            <th scope="col" class="-number"><%= label %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% table[:rows].each do |row| %>
+          <tr>
+            <th scope="row">
+              <%= row[:label] %>
+              <% if row[:small] %>
+                <span class="mitmachbox-crosstab__small"><%= t("#{scope}.small_group") %></span>
+              <% end %>
+            </th>
+            <td class="-number"><%= mitmachbox_number(row[:n]) %></td>
+            <% row[:cells].each do |percent| %>
+              <td class="-number"><%= mitmachbox_number(percent) %> %</td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if table[:highlight] %>
+    <p class="mitmachbox-crosstab__highlight mb-0"><%= table[:highlight] %></p>
+  <% end %>
+</div>

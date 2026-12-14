@@ -1,0 +1,168 @@
+<div class="formular-sheet-layout dt-checklist-host js-formular-sheet <%= "-with-side" if checklist? %>"
+     data-formular-texts="<%= script_texts %>">
+  <div class="formular-sheet">
+    <%= form_with model: formular_answer, local: false, html: { novalidate: true, class: "formular-sheet--form" } do |f| %>
+      <%= f.hidden_field :formular_id, value: formular_answer.formular_id %>
+
+      <% if token.present? %>
+        <%= hidden_field_tag :token, token %>
+      <% end %>
+
+      <% if invalid_fields.any? %>
+        <div class="formular-errors dt-notice -error js-formular-errors" role="alert" tabindex="-1">
+          <h3 class="formular-errors--title"><%= summary_title %></h3>
+          <ul class="formular-errors--list">
+            <% invalid_fields.each do |field| %>
+              <li data-formular-error="<%= field.key %>">
+                <a href="#<%= block_id(field) %>" class="js-formular-jump"><%= field.name %>: <%= errors[field.key] %></a>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <% formular_fields.each do |field| %>
+        <% if section?(field) %>
+          <div class="formular-section">
+            <h3 class="formular-section--title"><%= field.name %></h3>
+            <% if field.description.present? %>
+              <div class="formular-section--text"><%= AdminWYSIWYGSanitizer.new.sanitize(field.description) %></div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="formular-field <%= "-invalid" if errors[field.key].present? %>" id="<%= block_id(field) %>"
+               data-formular-field="<%= field.key %>" data-kind="<%= field.kind %>">
+            <% if field.multiple_choice? %>
+              <%= tag.fieldset class: "formular-choices", aria: { describedby: describedby(field) } do %>
+                <legend class="dt-label" id="<%= label_id(field) %>">
+                  <%= field.name %>
+                  <% if field.required? %>
+                    <span class="show-for-sr"><%= t("custom.shared.required") %></span>
+                  <% else %>
+                    <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+                  <% end %>
+                </legend>
+
+                <% if field.description.present? %>
+                  <div class="dt-help" id="<%= hint_id(field) %>"><%= AdminWYSIWYGSanitizer.new.sanitize(field.description) %></div>
+                <% end %>
+
+                <% field.choices.each_with_index do |choice, index| %>
+                  <div class="formular-choice">
+                    <%= check_box_tag "#{input_name(field)}[]", choice, ticked?(field, choice),
+                                      id: choice_id(field, index), class: "formular-choice--input",
+                                      aria: { invalid: (true if errors[field.key].present?) },
+                                      data: { formular_input: true } %>
+                    <%= label_tag choice_id(field, index), choice, class: "formular-choice--label" %>
+                  </div>
+                <% end %>
+              <% end %>
+            <% elsif upload?(field) %>
+              <span class="dt-label" id="<%= label_id(field) %>">
+                <%= field.name %>
+                <% unless field.required? %>
+                  <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+                <% end %>
+              </span>
+            <% else %>
+              <%= label_tag input_id(field), class: "dt-label", id: label_id(field) do %>
+                <%= field.name %>
+                <% unless field.required? %>
+                  <span class="dt-optional"><%= t("custom.user_resources.sheet.optional") %></span>
+                <% end %>
+              <% end %>
+            <% end %>
+
+            <% if field.description.present? && !field.multiple_choice? %>
+              <div class="dt-help" id="<%= hint_id(field) %>"><%= AdminWYSIWYGSanitizer.new.sanitize(field.description) %></div>
+            <% end %>
+
+            <% case field.kind %>
+            <% when "string" %>
+              <%= text_field_tag input_name(field), answers[field.key], **input_options(field) %>
+            <% when "email" %>
+              <%= email_field_tag input_name(field), answers[field.key], **input_options(field) %>
+            <% when "textarea" %>
+              <%= text_area_tag input_name(field), answers[field.key], **input_options(field, rows: 6) %>
+            <% when "date" %>
+              <%= date_field_tag input_name(field), answers[field.key], **input_options(field, class: "-short") %>
+            <% when "dropdown" %>
+              <%= select_tag input_name(field), options_for_select(dropdown_options(field), answers[field.key]),
+                             **input_options(field, class: "-short show-arrow",
+                                                    prompt: t("custom.formular_answer.form.select_prompt")) %>
+            <% when "image", "document" %>
+              <%= render FormularAnswers::UploadComponent.new(f: f, formular_field: field,
+                                                              labelled_by: label_id(field),
+                                                              described_by: describedby(field)) %>
+            <% end %>
+
+            <% if errors[field.key].present? %>
+              <p class="formular-error-text js-formular-error-text" id="<%= error_id(field) %>">
+                <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                <span><%= errors[field.key] %></span>
+              </p>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <%= f.invisible_captcha :subtitle %>
+
+      <% if checklist? %>
+        <div class="dt-checklist-short js-formular-checklist-short <%= checklist_classes %>" role="group" tabindex="-1"
+             aria-label="<%= short_title %>">
+          <div class="dt-checklist-short-head">
+            <span class="dt-checklist-title js-formular-short-title"><%= short_title %></span>
+            <span class="dt-checklist-count js-formular-count"><%= count_text %></span>
+          </div>
+          <span class="dt-checklist-progress js-formular-progress" role="progressbar"
+                aria-valuemin="0" aria-valuemax="<%= required_fields.size %>" aria-valuenow="<%= done_count %>"
+                aria-label="<%= progress_text %>"><span style="width: <%= share %>%"></span></span>
+          <ul class="dt-checklist-chips js-formular-chips">
+            <% required_fields.each do |field| %>
+              <% next if state(field) == "done" %>
+              <li class="<%= state(field) == "error" ? "dt-error" : "dt-open" %>" data-formular-item="<%= field.key %>">
+                <a href="#<%= block_id(field) %>" class="dt-checklist-chip js-formular-jump"><%= field.name %></a>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="formular-sheet--actions">
+        <% if required_note? %>
+          <p class="formular-sheet--required-note"><%= own_text("required_note") %></p>
+        <% end %>
+        <%= f.submit t("custom.formular_answer.form.submit"), class: "button formular-sheet--submit" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if checklist? %>
+    <aside class="formular-sheet--side">
+      <section class="dt-checklist js-formular-checklist <%= checklist_classes %>"
+               aria-label="<%= own_text("checklist.title") %>">
+        <span class="dt-checklist-title"><%= own_text("checklist.title") %></span>
+        <span class="dt-checklist-count js-formular-count"><%= count_text %></span>
+        <span class="dt-checklist-progress js-formular-progress" role="progressbar"
+              aria-valuemin="0" aria-valuemax="<%= required_fields.size %>" aria-valuenow="<%= done_count %>"
+              aria-label="<%= progress_text %>"><span style="width: <%= share %>%"></span></span>
+
+        <ul class="dt-checklist-list">
+          <% required_fields.each do |field| %>
+            <li class="dt-<%= state(field) %> js-formular-item" data-formular-item="<%= field.key %>"
+                data-formular-name="<%= field.name %>" data-formular-target="<%= block_id(field) %>">
+              <a href="#<%= block_id(field) %>" class="js-formular-jump">
+                <span class="dt-checklist-mark" aria-hidden="true"></span>
+                <span><%= field.name %></span>
+                <span class="show-for-sr js-formular-item-state"><%= shared_text("#{state(field)}_state") %></span>
+              </a>
+            </li>
+          <% end %>
+        </ul>
+
+        <p class="dt-checklist-note js-formular-note" role="status"><%= note_text %></p>
+      </section>
+    </aside>
+  <% end %>
+</div>

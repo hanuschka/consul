@@ -1,0 +1,36 @@
+<div class="dt-poll-manage <%= "-compact" if compact %> js-studio-hide-on-preview">
+  <% if switch? %>
+    <div class="dt-poll-manage--part">
+      <h2 class="dt-poll-manage--title"><%= t("custom.polls.detail.manage.title") %></h2>
+      <div
+        class="footer-evaluation-tab-toggle dt-poll-manage--switch"
+        data-phase-id="<%= poll.projekt_phase_id %>"
+        data-tab="<%= tab %>"
+        data-toggle-url="<%= toggle_url %>"
+      >
+        <custom-switch
+          <%= "checked" if public? %>
+          label="<%= switch_label %>"
+          input-class="js-footer-evaluation-tab-toggle-input"
+        ></custom-switch>
+      </div>
+      <p class="dt-poll-manage--note"><%= t("custom.polls.detail.manage.public_note") %></p>
+    </div>
+  <% end %>
+
+  <% if downloads.any? %>
+    <div class="dt-poll-manage--part">
+      <h2 class="dt-poll-manage--title"><%= t("custom.polls.detail.manage.downloads.title") %></h2>
+      <ul class="dt-poll-manage--downloads">
+        <% downloads.each do |download| %>
+          <li>
+            <%= link_to download.path, class: "dt-poll-manage--download", **download.options do %>
+              <span class="dt-poll-manage--icon" aria-hidden="true"><i class="fas fa-<%= download.key == "pdf" ? "file-pdf" : "download" %>"></i></span>
+              <span><%= t("custom.polls.detail.manage.downloads.#{download.key}") %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

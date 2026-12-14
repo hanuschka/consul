@@ -7,3 +7,6 @@ de:
         notify_officer:
           subject: Neue Idee %{identifier}
           p1: Ihnen wurde eine Idee vom Admin zugewiesen.
+        notify_author_about_official_answer:
+          subject: Offizielle Antwort zu Ihrer Idee
+          p1: "Ihre Idee hat eine offizielle Antwort erhalten:"

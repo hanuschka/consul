@@ -1,38 +1,41 @@
 <% provide :title do %><%= t('custom.projekts.projekt_events.index.title') %><% end %>
 
 <main>
-  <h1>
-    <%= t('custom.projekts.projekt_events.index.title') %>
-  </h1>
+  <%= render Resources::List::PageHeadComponent.new(
+    title: t("custom.projekts.projekt_events.index.title"),
+    intro_block: "projekt_events_index_welcome",
+    intro_default: t("custom.projekt_events.index.welcome_default_text_html")
+  ) %>
+
+  <%# Tiles or the calendar (ProjektEventsController#event_views). The calendar goes by its
+      months: no choice of the time and no count. %>
+  <% views = event_views_options %>
+  <%= render Resources::List::ToolbarComponent.new(
+    i18n_namespace: "custom.projekt_events",
+    filters: (valid_filters unless @calendar_events),
+    current_filter: @current_filter,
+    views: views[:available],
+    default_view: views[:default],
+    view_cookie: views[:cookie],
+    text_search_enabled: true,
+    search_placeholder: :events,
+    count: (@projekt_events.total_count unless @calendar_events),
+    kind: :events
+  ) %>
 
   <div class="flex-layout">
     <div class="main-column">
-      <div class="margin-bottom">
-        <%= render_custom_block('projekt_events_index_welcome', default_content: t("custom.projekt_events.index.welcome_default_text_html")) %>
-      </div>
-
-      <div class="resources-list--actions">
-        <div class="items-list-line-divider">
-        </div>
-        <% if valid_filters.present? %>
-          <%= render(
-            Shared::FilterDropdownComponent.new(
-              title: "Filtern nach",
-              options: valid_filters,
-              selected_option: @current_filter,
-              i18n_namespace: "custom.projekt_events.filters",
-              url_param_name: "filter"
-            )
-          ) %>
-        <% end %>
-      </div>
-      <%= render Projekts::ProjektEvents::List.new(projekt_events: @projekt_events, show_projekt_link: true) %>
-      <%= paginate @projekt_events %>
+      <% if @calendar_events %>
+        <%= render Projekts::ProjektEvents::CalendarComponent.new(projekt_events: @calendar_events,
+                                                                  month: params[:month], day: params[:day]) %>
+      <% else %>
+        <%= render Projekts::ProjektEvents::List.new(projekt_events: @projekt_events, show_projekt_link: true,
+              filtered: @current_filter != valid_filters.first, group_by_month: true) %>
+        <%= paginate @projekt_events %>
+      <% end %>
     </div>
     <aside id="proposals-sidebar" class="sidebar">
-      <%= render Shared::SidebarCardComponent.new(title: t("custom.common.information"), icon_name: "info-circle") do |c| %>
-        <%= render_custom_block "projekt_events_index_sidebar_new" %>
-      <% end %>
+      <%= render Sidebar::InformationCardComponent.new(block: "projekt_events_index_sidebar_new") %>
       <%= render(Shared::SidebarCardComponent.new(title: t("custom.common.share"), icon_name: "share")) do |c| %>
         <%= render "shared/social_share",
           share_title: t("custom.pages.social_share.share"),

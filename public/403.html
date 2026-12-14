@@ -1,41 +1,51 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <title>Error 403 | Forbidden: Sie sind nicht berechtigt diese Seite aufzurufen.</title>
+  <meta charset="utf-8">
+  <title>Fehler 403 | Hier geht es für Sie nicht weiter</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <!-- The fallback of the error page of the platform (ErrorPages::PageComponent): delivered
+       when the platform cannot answer, so it needs no file but itself. -->
   <style>
-  body {
-    background: #065687 url('/errors_bg.jpg');
-    color: #2E2F30;
-    font-family: arial, sans-serif;
-    margin: 0;
-    text-align: center;
-  }
-
-  h1 {
-    color: white;
-    font-size: 160px;
-    line-height: 160px;
-    margin: 0;
-  }
-
-  h2 {
-    color: white;
-  }
-
-  div.error {
-    margin-top: -144px;
-    position: absolute;
-    top: 50%;
-    width: 100%;
-  }
+    html, body { margin: 0; }
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f3f3f3; color: #1b1f24; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    .error-page { --error-brand: #2f5d7c; --error-tint: #e6ecf0; --error-ink: #1b1f24; box-sizing: border-box; width: 100%; max-width: 760px; padding: 44px 20px 76px; text-align: center; }
+    svg { display: block; width: 280px; max-width: 78%; height: auto; margin: 0 auto 22px; }
+    h1 { margin: 0 0 12px; font-size: 34px; line-height: 1.2; }
+    p { max-width: 540px; margin: 0 auto 10px; color: #4b5563; font-size: 18px; line-height: 1.55; }
+    p[lang="en"] { margin-bottom: 26px; font-size: 16px; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    a.button { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--error-brand); border-radius: 10px; background: var(--error-brand); color: #fff; font-size: 17px; font-weight: 700; text-decoration: none; }
+    a.button.hollow { border-color: #8a94a0; background: #fff; color: #1b1f24; }
+    a.button:focus-visible { outline: 3px solid #1b1f24; outline-offset: 2px; }
+    p.code { margin: 30px auto 0; color: #5b6470; font-size: 14px; letter-spacing: .04em; }
+    @media (max-width: 750px) {
+      .error-page { padding: 26px 20px 48px; }
+      h1 { font-size: 26px; }
+      p { font-size: 17px; }
+      .actions { flex-direction: column; }
+      a.button { width: 100%; }
+    }
   </style>
 </head>
 
 <body>
-  <div class="error">
-    <h1>403</h1>
-    <h2>Sie sind nicht berechtigt diese Seite aufzurufen.</h2>
-  </div>
+  <main class="error-page">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" aria-hidden="true" focusable="false">
+  <ellipse cx="120" cy="96" rx="112" ry="76" fill="var(--error-tint)"/>
+  <path d="M94 88V68a26 26 0 0 1 52 0v20" fill="none" stroke="var(--error-ink)" stroke-width="9" stroke-linecap="round"/>
+  <rect x="76" y="84" width="88" height="68" rx="16" fill="var(--error-brand)"/>
+  <circle cx="120" cy="110" r="9" fill="#fff"/>
+  <rect x="116" y="112" width="8" height="22" rx="4" fill="#fff"/>
+</svg>
+    <h1>Hier geht es für Sie nicht weiter</h1>
+    <p>Diese Seite ist nicht freigeschaltet oder für Ihr Konto nicht vorgesehen.</p>
+    <p lang="en">This page is not enabled or not intended for your account.</p>
+    <div class="actions">
+      <a class="button" href="/">Zur Startseite</a>
+    </div>
+    <p class="code">Fehler 403</p>
+  </main>
 </body>
 </html>

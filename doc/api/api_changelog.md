@@ -2,6 +2,29 @@
 
 Notable changes to the Consul Projekt API, most recent first.
 
+## 2026-12-10
+
+### Manual order of the entries inside a content card
+
+The cards of projects, polls and events (`active_projekts`,
+`current_projekts`, `expired_projekts`, `current_polls`, `events`) can show
+their entries in an order set by hand. The configuration API returns it as
+`item_order`, a list of record ids from first to last, and
+`PATCH /api/configuration/content_cards/{id}` accepts the same list. Entries
+the list does not name, such as projects added later, come before the listed
+ones in the card's own order, so the newest stay in front. Ids the card cannot
+show are skipped, and an empty list hands the order back to the card. For any
+other kind of card `item_order` answers `422`.
+
+## 2026-12-04
+
+### Content block `polls_help` removed
+
+The lists no longer show a help block below them, so the configuration API
+no longer offers `polls_help`: `GET /api/configuration/content_blocks`
+leaves it out and reading or writing it answers `404` like any unknown key.
+The stored texts of the help blocks are deleted by a migration.
+
 ## 2026-11-19
 
 ### Every content field readable and writable

@@ -126,7 +126,8 @@
 
     // "unvote" is the support button of a single-support phase once it is
     // supported; "like voted" is the up-and-down-voting variant of the same
-    // state.
+    // state. The button of the redesign says it with "-voted", its rating with
+    // the side in favour being "-chosen".
     refreshSurfaceSupportedState: function(surface) {
       const supportedLinks = surface.querySelectorAll(".js-similar-contributions-supported-link");
 
@@ -138,7 +139,9 @@
 
       supportedLinks.forEach((supportedLink) => {
         const votesContainer = document.getElementById(supportedLink.dataset.votesContainer);
-        const supported = !!votesContainer && !!votesContainer.querySelector(".unvote, .like.voted");
+        const supported = !!votesContainer && !!votesContainer.querySelector(
+          ".unvote, .like.voted, .dt-support-button.-voted, .dt-rate-button.-agree.-chosen"
+        );
 
         supportedLink.hidden = !supported;
 
@@ -391,9 +394,17 @@
 
     handleCreateError: function(request) {
       const payload = request && request.responseJSON;
+      const sheet = this.getSheetForm();
 
       if (payload && payload.status === "invalid") {
-        this.showFormErrors(payload.errors_html);
+        if (sheet && payload.field_errors) {
+          this.clearWaitingState();
+          this.restoreSubmitButton();
+          sheet.showServerErrors(payload.field_errors);
+        } else {
+          this.showFormErrors(payload.errors_html);
+        }
+
         return;
       }
 
@@ -401,6 +412,17 @@
 
       this.clearWaitingState();
       this.restoreSubmitButton();
+
+      if (sheet) {
+        sheet.showGeneralError();
+      }
+    },
+
+    // The sheet form shows each error at its own field instead of in a summary.
+    getSheetForm: function() {
+      const sheet = App.UserResourcesSheetForm;
+
+      return sheet && sheet.controls(this.getForm()) ? sheet : null;
     },
 
     getErrorsContainer: function() {

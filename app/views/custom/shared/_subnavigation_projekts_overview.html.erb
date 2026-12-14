@@ -19,7 +19,7 @@
   <%= 'aria-haspopup="true" aria-expanded="false"' if has_submenu %>
 >
   <div class="flyout-item-name projekt-name">
-    <%= link_to t('custom.links.menu.projekts_overview'), projekt_link_path, data: { turbolinks: false } %>
+    <%= link_to safe_join([navbar_entry_icon(:folder, placement), t('custom.links.menu.projekts_overview')]), projekt_link_path, data: { turbolinks: false } %>
   </div>
 
   <% if has_submenu %>

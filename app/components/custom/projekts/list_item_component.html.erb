@@ -19,7 +19,18 @@
   <% end %>
 
   <% c.with_header do %>
-    <%= date_formated %>
+    <div class="resource-item--pill">
+      <i class="far fa-clock" aria-hidden="true"></i>
+      <%= date_formated %>
+    </div>
+  <% end %>
+
+  <%# A row says it above the way to the project. %>
+  <% c.with_row_status do %>
+    <p class="dt-row-status">
+      <i class="far fa-clock" aria-hidden="true"></i>
+      <span><%= row_date %></span>
+    </p>
   <% end %>
 
   <% if @projekt.related_sdgs.present? %>
@@ -28,22 +39,63 @@
     <% end %>
   <% end %>
 
-  <% if active_and_visible_projekt_phases.any? && projekt_option(projekt, "general.external_participation_link").blank? %>
+  <% if show_phases? %>
     <% c.with_additional_body_section do %>
+      <%# Each phase leads straight to where it runs. One phase stands as its row; several fold
+          into one row that opens to them, so the card keeps its height. %>
       <div class="projekt-list-item--phases">
-        <% active_and_visible_projekt_phases.each do |phase| %>
-          <a
-           href="<%= projekt_phase_url_for(phase) %>"
-           class="projekt-phase-link <%= phase_icon_class(phase) %>"
-          >
-            <%= phase.title %>
-          </a>
+        <% if active_and_visible_projekt_phases.one? %>
+          <%= render phase_row(active_and_visible_projekt_phases.first) %>
+        <% else %>
+          <details class="projekt-list-item--phase-menu">
+            <summary class="dt-detail-row">
+              <i class="fas fa-layer-group" aria-hidden="true"></i>
+              <span class="dt-detail-row--text">
+                <%= t("custom.projekts.list_item.phases_count", count: active_and_visible_projekt_phases.size) %>
+                <span class="dt-sr"> <%= t("custom.projekts.list_item.in_projekt", title: projekt.page.title) %></span>
+              </span>
+              <i class="fas fa-chevron-down dt-detail-row--go" aria-hidden="true"></i>
+            </summary>
+            <ul class="dt-detail-rows">
+              <% active_and_visible_projekt_phases.each do |phase| %>
+                <li><%= render phase_row(phase) %></li>
+              <% end %>
+            </ul>
+          </details>
         <% end %>
       </div>
+
+      <%# The row view shows these instead: a row that opens would push the whole list down. %>
+      <ul class="projekt-list-item--phase-marks">
+        <% row_phases.each do |phase| %>
+          <li>
+            <%= link_to phase_url(phase), class: "dt-phase-mark" do %>
+              <i class="fas <%= phase_icon_class(phase) %>" aria-hidden="true"></i>
+              <span class="dt-phase-mark--name"><%= phase.title %></span>
+              <span class="dt-sr"> <%= in_projekt_text %></span>
+            <% end %>
+          </li>
+        <% end %>
+        <% if more_phases_count.positive? %>
+          <% more_phases = t("custom.projekts.list_item.more_phases", count: more_phases_count) %>
+          <li>
+            <%= link_to projekt_url, class: "dt-phase-mark -more", title: more_phases,
+                        data: { turbolinks: false } do %>
+              <span aria-hidden="true">+ <%= more_phases_count %></span>
+              <span class="dt-sr"><%= more_phases %> <%= in_projekt_text %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
     <% end %>
   <% end %>
 
   <% c.with_footer_section do %>
-    <%= link_to(t("custom.projekts.index.to_projekt"), projekt_url, class: "button -grey", target: link_target, tabindex: "-1", data: { turbolinks: false }, aria: { hidden: true }) %>
+    <%# The title is the link of the card for keyboard and screen reader; this line says the
+        same to the eye and takes the click. %>
+    <%= link_to(projekt_url, class: "projekt-list-item--go", target: link_target, tabindex: "-1", data: { turbolinks: false }, aria: { hidden: true }) do %>
+      <span><%= t("custom.projekts.index.to_projekt") %></span>
+      <i class="fas <%= external? ? "fa-external-link-alt" : "fa-arrow-right" %>"></i>
+    <% end %>
   <% end %>
 <% end %>

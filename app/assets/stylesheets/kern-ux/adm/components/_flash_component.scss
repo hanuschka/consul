@@ -15,6 +15,18 @@
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
 }
 
+.kern-flash__heading {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+
+.kern-flash__list {
+  margin: 0;
+  padding-left: 1.25rem;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
 .kern-flash--success {
   background-color: #f0fdf4;
   border-color: #bbf7d0;

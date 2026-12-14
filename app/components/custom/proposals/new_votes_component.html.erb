@@ -1,69 +1,87 @@
-<div class="supports text-center">
-  <% if projekt_phase_feature?(proposal.projekt_phase, "resource.quorum_for_proposals") %>
-    <div>
-      <abbr title="<%= t("proposals.proposal.reason_for_supports_necessary") %>">
-        <%= t("proposals.proposal.supports_necessary",
-              number: number_with_delimiter(proposal.custom_votes_needed_for_success)) %>
-              </span>
-    </div>
+<% if counter? %>
+  <%= render Resources::SupportComponent.new(**support_attributes) do %>
+    <% if current_user && proposal.votable_by?(current_user) && proposal.conditional_vote_cast_by?(current_user) %>
+      <p class="dt-support-note"><%= t("custom.shared.conditional_vote_note") %></p>
+    <% end %>
+
+    <%= render Shared::ParticipationNotAllowedComponent.new(proposal, cannot_vote_text: cannot_vote_text) %>
   <% end %>
+<% elsif rating? %>
+  <%= render Resources::RatingComponent.new(**rating_attributes) do %>
+    <% if current_user && proposal.votable_by?(current_user) && proposal.conditional_vote_cast_by?(current_user) %>
+      <p class="dt-support-note"><%= t("custom.shared.conditional_vote_note") %></p>
+    <% end %>
 
-  <% if projekt_phase_feature?(proposal.projekt_phase, "resource.quorum_for_proposals") %>
-    <div class="progress round">
-      <span class="meter" style="width: <%= helpers.progress_bar_percentage(proposal) %>%;"></span>
-      <span class="percentage">
-        <%= helpers.supports_percentage(proposal) %>&nbsp;/&nbsp;<%= t("proposals.proposal.total_percent") %>
-      </span>
-    </div>
+    <%= render Shared::ParticipationNotAllowedComponent.new(proposal, cannot_vote_text: cannot_vote_text) %>
   <% end %>
-
-  <% if projekt_phase_feature?(proposal.projekt_phase, "resource.allow_voting") %>
-    <% if projekt_phase_feature?(proposal.projekt_phase, "resource.enable_up_and_down_voting") %>
-      <div class="votes">
-        <%= render Shared::InFavorAgainstComponent.new(proposal, show_share_popup: @show_share_popup) %>
-      </div>
-
-    <% else %>
-      <% if voted? && @show_share_popup %>
-        <%= render "shared/vote_share_popup",
-          title: proposal.title,
-          url: proposal_url(proposal) %>
-      <% end %>
-
-      <div class="in-favor">
-        <% if voted? %>
-          <%= button_to unvote_proposal_url(proposal, offline_user_id: params[:offline_user_id]),
-              class: "button button-support small expanded unvote",
-              title: t("proposals.proposal.support_title"), method: "post", remote: true,
-              params: refresh_params do %>
-            <%= t("custom.proposals.proposal.unsupport") %>
-          <% end %>
-
-        <% else %>
-          <%= button_to vote_url,
-              class: "button button-support small expanded",
-              title: t("proposals.proposal.support_title"),
-              method: "post",
-              remote: true,
-              params: refresh_params do %>
-            <%= support_button_text %>
-          <% end %>
-        <% end %>
+<% else %>
+  <div class="supports text-center">
+    <% if projekt_phase_feature?(proposal.projekt_phase, "resource.quorum_for_proposals") %>
+      <div>
+        <abbr title="<%= t("proposals.proposal.reason_for_supports_necessary") %>">
+          <%= t("proposals.proposal.supports_necessary",
+                number: number_with_delimiter(proposal.custom_votes_needed_for_success)) %>
+                </span>
       </div>
     <% end %>
-  <% end %>
 
-  <span class="total-supports">
-    <% supports_key = projekt_phase_feature?(proposal.projekt_phase, "resource.enable_up_and_down_voting") ? "custom.proposals.proposal.votes_cast" : "custom.proposals.proposal.supports" %>
-    <%= t(supports_key, count: proposal.total_votes) %>&nbsp;
+    <% if projekt_phase_feature?(proposal.projekt_phase, "resource.quorum_for_proposals") %>
+      <div class="progress round">
+        <span class="meter" style="width: <%= helpers.progress_bar_percentage(proposal) %>%;"></span>
+        <span class="percentage">
+          <%= helpers.supports_percentage(proposal) %>&nbsp;/&nbsp;<%= t("proposals.proposal.total_percent") %>
+        </span>
+      </div>
+    <% end %>
 
-  </span>
+    <% if projekt_phase_feature?(proposal.projekt_phase, "resource.allow_voting") %>
+      <% if projekt_phase_feature?(proposal.projekt_phase, "resource.enable_up_and_down_voting") %>
+        <div class="votes">
+          <%= render Shared::InFavorAgainstComponent.new(proposal, show_share_popup: @show_share_popup) %>
+        </div>
 
-  <% if current_user && proposal.votable_by?(current_user) && proposal.conditional_vote_cast_by?(current_user) %>
-    <div class="callout warning">
-      <%= t("custom.shared.conditional_vote_note") %>
-    </div>
-  <% end %>
+      <% else %>
+        <% if voted? && @show_share_popup %>
+          <%= render "shared/vote_share_popup",
+            title: proposal.title,
+            url: proposal_url(proposal) %>
+        <% end %>
 
-  <%= render Shared::ParticipationNotAllowedComponent.new(proposal, cannot_vote_text: cannot_vote_text) %>
-</div>
+        <div class="in-favor">
+          <% if voted? %>
+            <%= button_to unvote_proposal_url(proposal, offline_user_id: params[:offline_user_id]),
+                class: "button button-support small expanded unvote",
+                title: t("proposals.proposal.support_title"), method: "post", remote: true,
+                params: refresh_params do %>
+              <%= t("custom.proposals.proposal.unsupport") %>
+            <% end %>
+
+          <% else %>
+            <%= button_to vote_url,
+                class: "button button-support small expanded",
+                title: t("proposals.proposal.support_title"),
+                method: "post",
+                remote: true,
+                params: refresh_params do %>
+              <%= support_button_text %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <span class="total-supports">
+      <% supports_key = projekt_phase_feature?(proposal.projekt_phase, "resource.enable_up_and_down_voting") ? "custom.proposals.proposal.votes_cast" : "custom.proposals.proposal.supports" %>
+      <%= t(supports_key, count: proposal.total_votes) %>&nbsp;
+
+    </span>
+
+    <% if current_user && proposal.votable_by?(current_user) && proposal.conditional_vote_cast_by?(current_user) %>
+      <div class="callout warning">
+        <%= t("custom.shared.conditional_vote_note") %>
+      </div>
+    <% end %>
+
+    <%= render Shared::ParticipationNotAllowedComponent.new(proposal, cannot_vote_text: cannot_vote_text) %>
+  </div>
+<% end %>

@@ -15,12 +15,18 @@ describe "Point-of-interest pins", type: :request do
     phase.settings.find_by!(key: "feature.general.users_can_add_pin_short_text").update!(value: value)
   end
 
+  let(:point) do
+    { type: "FeatureCollection",
+      features: [{ type: "Feature", properties: {},
+                   geometry: { type: "Point", coordinates: [11.589, 50.928] } }] }.to_json
+  end
+
   def create_pin(description)
     post projekt_point_of_interest_pins_path, params: {
       projekt_phase_id: phase.id,
       projekt_point_of_interest_pin: {
         description: description,
-        map_location_attributes: { latitude: 50.928, longitude: 11.589, zoom: 15 }
+        map_location_attributes: { latitude: 50.928, longitude: 11.589, zoom: 15, features: point }
       }
     }
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_15_144108) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_15_152610) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -1263,6 +1263,22 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_144108) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["projekt_phase_id"], name: "index_formulars_on_projekt_phase_id"
+  end
+
+  create_table "geocoding_addresses", force: :cascade do |t|
+    t.string "oid", null: false
+    t.string "street", null: false
+    t.string "house_number", null: false
+    t.string "postcode"
+    t.string "place"
+    t.decimal "latitude", precision: 10, scale: 7, null: false
+    t.decimal "longitude", precision: 10, scale: 7, null: false
+    t.string "search_text", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["latitude", "longitude"], name: "index_geocoding_addresses_on_latitude_and_longitude"
+    t.index ["oid"], name: "index_geocoding_addresses_on_oid", unique: true
+    t.index ["search_text"], name: "index_geocoding_addresses_on_search_text", opclass: :gin_trgm_ops, using: :gin
   end
 
   create_table "geozones", id: :serial, force: :cascade do |t|

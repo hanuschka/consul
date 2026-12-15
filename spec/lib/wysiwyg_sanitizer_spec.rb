@@ -64,5 +64,35 @@ describe WYSIWYGSanitizer do
 
       expect(sanitizer.stripped?(original, sanitizer.sanitize(original))).to be true
     end
+
+    it "does not count reformatted styles as stripped content" do
+      original = '<p style="color: var(--brand-color, #004a99); text-transform: uppercase">Text</p>'
+
+      expect(sanitizer.stripped?(original, sanitizer.sanitize(original))).to be false
+    end
+
+    it "does not count a dropped attribute without risk as stripped content" do
+      original = '<p data-unknown="1">Text</p>'
+
+      expect(sanitizer.stripped?(original, sanitizer.sanitize(original))).to be false
+    end
+
+    it "detects a removed script" do
+      original = "<p>Text</p><script>alert(1)</script>"
+
+      expect(sanitizer.stripped?(original, sanitizer.sanitize(original))).to be true
+    end
+
+    it "detects a removed javascript link" do
+      original = '<p><a href="javascript:alert(1)">Text</a></p>'
+
+      expect(sanitizer.stripped?(original, sanitizer.sanitize(original))).to be true
+    end
+
+    it "detects a removed url in a style" do
+      original = '<p style="background: url(https://example.org/a.png)">Text</p>'
+
+      expect(sanitizer.stripped?(original, sanitizer.sanitize(original))).to be true
+    end
   end
 end

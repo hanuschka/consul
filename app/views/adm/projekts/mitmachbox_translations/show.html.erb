@@ -3,7 +3,7 @@
 <% engine = translation_engine %>
 <% easy = @lang == Mitmachbox::TranslationEngine::EASY_LANGUAGE %>
 <% review = @working_detail["easy_language_review"] %>
-<% state_badges = { "current" => "kern-badge--success", "stale" => "kern-badge--warning", "missing" => "kern-badge--danger" } %>
+<% state_badges = { "current" => :success, "stale" => :warning, "missing" => :danger } %>
 <% confirm_rows = translation_rows.select { |row| row[:state] == "stale" } %>
 <%= content_for :title, [@projekt_phase.title, title].join(" | ") %>
 
@@ -47,9 +47,7 @@
       <% if review["reviewed"] %>
         <% reviewed_at = easy_language_reviewed_at(review) %>
         <p class="kern-body mb-3">
-          <span class="kern-badge kern-badge--success">
-            <%= t("adm.projekts.mitmachbox.translations.easy_reviewed") %>
-          </span>
+          <%= kern_badge(t("adm.projekts.mitmachbox.translations.easy_reviewed"), style: :success) %>
           <% if reviewed_at %>
             <%= l(reviewed_at, format: "%d.%m.%Y") %>
           <% end %>
@@ -124,9 +122,10 @@
               </td>
 
               <td class="kern-table__cell">
-                <span class="kern-badge <%= state_badges.fetch(row[:state]) %>">
-                  <%= t("adm.projekts.mitmachbox.translations.states.#{row[:state]}") %>
-                </span>
+                <%= kern_badge(
+                  t("adm.projekts.mitmachbox.translations.states.#{row[:state]}"),
+                  style: state_badges.fetch(row[:state])
+                ) %>
                 <% if row[:state] == "stale" %>
                   <div class="mt-2">
                     <%= kern_button type: :submit,

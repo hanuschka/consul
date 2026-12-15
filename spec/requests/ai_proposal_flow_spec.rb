@@ -270,6 +270,15 @@ describe "The AI flow of an entry", type: :request do
       expect(stored(proposal)).not_to be_draft
     end
 
+    it "sends a draft handed in through the similarity check's publish back to its form" do
+      proposal = draft
+
+      patch publish_draft_proposal_path(proposal), as: :json
+
+      expect(response.parsed_body["redirect_url"]).to eq(generate_proposal_edit_draft_path(proposal))
+      expect(stored(proposal)).to be_draft
+    end
+
     it "refuses a draft that misses a mandatory criterion" do
       with_criteria
       evaluation_finds(hard_failed)

@@ -1,5 +1,8 @@
 <% content_for :body_class, "home-page" %>
 
+<% content_for :styles do %>
+  <%= navigation_link_color_style(Setting["extended_option.general.homepage_navigation_link_color"]) %>
+<% end %>
 
 <% if current_user&.administrator? %>
   <% content_for :admin_topbar_actions do %>

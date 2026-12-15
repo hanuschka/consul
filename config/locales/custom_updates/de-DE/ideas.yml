@@ -53,9 +53,9 @@ de:
         search_form:
           placeholder: Beiträge durchsuchen...
         orders:
-          most_supported: "Meist unterstützt"
-          most_commented: "Meist kommentiert"
-          newest: "Neueste"
+          most_supported: Meiste Unterstützung
+          most_commented: Meiste Kommentare
+          newest: Neueste zuerst
       form:
         title_placeholder: 'Geben Sie Ihrer Idee einen plakativen Titel, zum Beispiel "Sicherer Radweg entlang der Bahnhofstraße" oder "Spielplatz für alle Generationen'
         description_placeholder: "

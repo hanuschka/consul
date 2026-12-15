@@ -3,49 +3,7 @@
 <% if Setting.new_design_enabled? %>
   <%= render Auth::AuthPageTemplateComponent.new do |c| %>
     <% c.with_form do %>
-      <h1><%= t("devise_views.sessions.new.title") %></h1>
-      <p class="auth-page-template--hint">
-        <%= sanitize t("custom.devise_views.users.sessions.new.registration_hint") %>
-      </p>
-
-      <div class="auth-page-template--divider"></div>
-
-      <% if SiteCustomization::ContentBlock.custom_block_for("sign_in_hint")&.body&.present? %>
-        <%= render_custom_block "sign_in_hint" %>
-        <div class="auth-page-template--divider"></div>
-      <% end %>
-
-      <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "sign-in--form" }) do |f| %>
-        <%= f.text_field :login,
-                         autofocus: true,
-                         autocomplete: "email",
-                         label: t("devise_views.sessions.new.login_label"),
-                         label_options: { class: "auth-page-template--field-label" } %>
-
-        <%= f.password_field :password,
-                             autocomplete: "current-password",
-                             label: t("devise_views.sessions.new.password_label"),
-                             label_options: { class: "auth-page-template--field-label" } %>
-
-        <div class="sign-in--options">
-          <% if devise_mapping.rememberable? -%>
-            <div class="sign-in--rember-me">
-              <%= f.check_box :remember_me, label: t("devise_views.sessions.new.remember_me") %>
-            </div>
-          <% end %>
-          <%= link_to t("devise_views.shared.links.new_password"), new_password_path(resource_name), class: "sign-in--forgot" %>
-        </div>
-
-        <%= f.submit(t("devise_views.sessions.new.submit"), class: "button expanded") %>
-      <% end %>
-
-      <%= render "devise/shared/links" %>
-
-      <% if oauth_logins.any? || feature?("bund_id_login") %>
-        <div class="auth-page-template--oauth">
-          <%= render "devise/omniauth_form", action: "sign_in" %>
-        </div>
-      <% end %>
+      <%= render "devise/sessions/form", remote: false %>
     <% end %>
   <% end %>
 <% else %>

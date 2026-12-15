@@ -117,7 +117,6 @@
         <div class="flex-layout">
           <div class="main-column">
             <% investment_ids = @investments.pluck(:id) %>
-            <% show_status = Budgets::Investments::ListItemComponent.statuses_differ?(@investments) %>
             <%= render Resources::List::BaseComponent.new(
               empty: { kind: :contributions, projekt_phase: @projekt_phase },
               views: Resources::List::Views::ALL
@@ -135,7 +134,6 @@
                     investments: @investments,
                     investment_ids: investment_ids,
                     ballot: @ballot,
-                    show_status: show_status,
                     orders: @valid_orders,
                     current_order: @current_order,
                     remote_url: budget_investments_footer_url,
@@ -148,8 +146,7 @@
                     <%= render Budgets::Investments::ListItemComponent.new(
                       budget_investment: investment,
                       budget_investment_ids: investment_ids,
-                      ballot: @ballot,
-                      show_status: show_status
+                      ballot: @ballot
                     ) %>
                   <% end %>
                 <% end %>

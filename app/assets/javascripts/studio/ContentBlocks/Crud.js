@@ -5,15 +5,52 @@ App.Studio.ContentBlocks.Crud = {
   initialize() {
     const $document = $(document);
     $document.on("click", ".js-add-new-content-block", this.handleCreateContentBlock.bind(this));
+    $document.on("click", ".js-add-projekt-content-block", this.handleCreateProjektContentBlock.bind(this));
     $document.on("click", ".js-add-blank-content-block", this.handleAddBlankContentBlock.bind(this));
     $document.on("click", ".js-delete-content-block", this.handleDeleteContentBlock.bind(this));
   },
 
   handleCreateContentBlock(e) {
-    const templateSelector = App.Studio.ContentBlocks.TemplateSelector;
     const contentBlockTemplate = this.normalizedTemplateNode(
       e.currentTarget.querySelector(".js-content-block-template-content")
     );
+
+    this.insertTemplateNode(contentBlockTemplate)
+  },
+
+  // A projekt tile holds no block markup: the server renders the block when
+  // the tile is picked, then it goes through the same insert path.
+  handleCreateProjektContentBlock(e) {
+    const tile = e.currentTarget;
+
+    if (tile.getAttribute("aria-busy") === "true") return
+
+    const errorMessage = tile
+      .closest(".shared-tabs-panel")
+      .querySelector(".js-projekt-content-block-error");
+
+    errorMessage.hidden = true;
+    tile.setAttribute("aria-busy", "true");
+
+    App.Ajax
+      .request({
+        url: tile.dataset.blockUrl,
+        type: "GET",
+        dataType: "html"
+      })
+      .then((html) => {
+        this.insertTemplateNode(this.templateNodeFromHtml(html))
+      })
+      .catch(() => {
+        errorMessage.hidden = false;
+      })
+      .always(() => {
+        tile.removeAttribute("aria-busy");
+      })
+  },
+
+  insertTemplateNode(contentBlockTemplate) {
+    const templateSelector = App.Studio.ContentBlocks.TemplateSelector;
 
     if (templateSelector.selectionMode === "replace") {
       this.replaceContentBlockWithTemplate(templateSelector.replaceTargetWrapper, contentBlockTemplate);
@@ -21,6 +58,13 @@ App.Studio.ContentBlocks.Crud = {
     }
 
     this.addContentBlock(this.addContentBlockAfter, contentBlockTemplate)
+  },
+
+  templateNodeFromHtml(html) {
+    const node = document.createElement("div");
+    node.innerHTML = html.trim();
+
+    return node;
   },
 
   handleAddBlankContentBlock(e) {
@@ -296,6 +340,7 @@ App.Studio.ContentBlocks.Crud = {
     // Consent-processed iframes get their URL back the same way.
     const normalized = App.Studio.utils.persistableContentBlockHtml(newContent);
     const sanitized = App.Studio.utils.sanitizeAdminHtml(normalized);
+    const removedUnsafeContent = App.Studio.utils.containsUnsafeHtml(normalized);
 
     const oldContent = App.Studio.utils.persistableContentBlockHtml(
       contentBlock.dataset.previousContentBlockHtml
@@ -328,7 +373,7 @@ App.Studio.ContentBlocks.Crud = {
       .then((response) => {
         this.syncDomFromServer(contentBlock, response);
 
-        if (response && response.stripped) {
+        if (removedUnsafeContent || (response && response.stripped)) {
           this.showSanitizationNotice();
         }
 

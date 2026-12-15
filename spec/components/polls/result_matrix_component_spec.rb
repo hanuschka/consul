@@ -1,20 +1,20 @@
 require "rails_helper"
 
 describe Polls::ResultMatrixComponent, type: :component do
-  def row(id, title, counts, titles: %w[wichtig neutral egal])
-    { "id" => id, "title" => title, "vote_type" => "unique",
+  def row(row_id, title, counts, titles: %w[wichtig neutral egal], vote_type: "unique")
+    { "id" => "row-#{row_id}", "row_id" => row_id, "title" => title, "vote_type" => vote_type,
       "answers" => titles.each_with_index.map do |answer, index|
-        { "id" => (id * 10) + index, "title" => answer, "count" => counts[index] }
+        { "id" => 20 + index, "row_id" => row_id, "title" => answer, "count" => counts[index] }
       end }
   end
 
-  let(:bundle) do
-    { "id" => 1, "title" => "Wie wichtig ist Ihnen das?",
+  let(:matrix) do
+    { "id" => 1, "title" => "Wie wichtig ist Ihnen das?", "vote_type" => "matrix", "answers" => [],
       "nested_questions" => [row(2, "Lebensmittel", [3, 1, 0]), row(3, "Kleidung", [2, 2, 0])] }
   end
 
-  def render_matrix(question = bundle, details: false)
-    render_inline(Polls::ResultMatrixComponent.new(question: question, respondents: {}, poll_id: 7,
+  def render_matrix(question = matrix, details: false, respondents: {})
+    render_inline(Polls::ResultMatrixComponent.new(question: question, respondents: respondents, poll_id: 7,
                                                    details: details))
   end
 
@@ -32,6 +32,16 @@ describe Polls::ResultMatrixComponent, type: :component do
     expect(first.all("td.dt-result-matrix--people").map(&:text).map(&:strip)).to eq ["4"]
   end
 
+  it "counts the people of a row with several answers from the respondents of that row" do
+    question = matrix.merge("nested_questions" => [row(2, "Lebensmittel", [3, 1, 0], vote_type: "multiple"),
+                                                   row(3, "Kleidung", [2, 2, 0], vote_type: "multiple")])
+
+    render_matrix(question, respondents: { "row-2" => 5, "row-3" => 3 })
+
+    people = page.all("tbody td.dt-result-matrix--people").map(&:text).map(&:strip)
+    expect(people).to eq %w[5 3]
+  end
+
   it "marks the strongest answer of every row and tints the cells by their share" do
     render_matrix
 
@@ -41,12 +51,13 @@ describe Polls::ResultMatrixComponent, type: :component do
     expect(first.first("td.dt-result-matrix--cell")[:style]).to eq "--tint: 30.0%"
   end
 
-  it "offers details only where they are offered and the answer has votes" do
+  it "offers details only where they are offered and the answer has votes, for the row of the cell" do
     render_matrix(details: true)
 
     buttons = page.all("button.js-result-details")
     expect(buttons.size).to eq 4
-    expect(buttons.first["data-url"]).to eq "/polls/7/question_answers/20/details"
+    expect(buttons.first["data-url"]).to eq "/polls/7/question_answers/20/details?row_id=2"
+    expect(buttons.last["data-url"]).to eq "/polls/7/question_answers/21/details?row_id=3"
     expect(buttons.first["aria-label"]).to include("Lebensmittel", "wichtig", "75%")
 
     render_matrix(details: false)
@@ -54,28 +65,36 @@ describe Polls::ResultMatrixComponent, type: :component do
   end
 
   it "draws nothing when the rows have different answers" do
-    bundle["nested_questions"] << row(4, "Elektronik", [1, 1, 1], titles: %w[wichtig egal neutral])
+    matrix["nested_questions"] << row(4, "Elektronik", [1, 1, 1], titles: %w[wichtig egal neutral])
 
     render_matrix
 
     expect(page).not_to have_css("table")
   end
 
-  describe "in the results of a bundle" do
-    def render_bundle(matrix:)
-      render_inline(Polls::ResultQuestionComponent.new(question: bundle, respondents: {}, poll_id: 7,
-                                                       matrix: matrix))
+  describe "in the results of a matrix question" do
+    def render_question(table:, details: false)
+      render_inline(Polls::ResultQuestionComponent.new(question: matrix, respondents: {}, poll_id: 7,
+                                                       details: details, matrix: table))
     end
 
     it "shows the table and keeps the bars of the rows" do
-      render_bundle(matrix: true)
+      render_question(table: true)
 
       expect(page).to have_css("section.dt-result-card.-bundle.-matrix table.dt-result-matrix")
       expect(page).to have_css(".dt-result-matrix-bars .dt-result-sub", count: 2)
     end
 
-    it "shows no table without the switch" do
-      render_bundle(matrix: false)
+    it "links the details of the bars to their row" do
+      render_question(table: true, details: true)
+
+      urls = page.all(".dt-result-matrix-bars button.js-result-details").map { |button| button["data-url"] }
+      expect(urls).to include("/polls/7/question_answers/20/details?row_id=2",
+                              "/polls/7/question_answers/21/details?row_id=3")
+    end
+
+    it "shows no table where the results page does not ask for one" do
+      render_question(table: false)
 
       expect(page).not_to have_css("table")
       expect(page).not_to have_css(".-matrix")
@@ -83,23 +102,48 @@ describe Polls::ResultMatrixComponent, type: :component do
     end
   end
 
-  describe "the bundles the results page draws as a table" do
-    it "are those switched on whose rows fit" do
-      poll = create(:poll)
-      table = create(:poll_question, :bundle, poll: poll, matrix: true)
-      Polls::MatrixBuilder.new(table, rows: "Lebensmittel\nKleidung", answers: "ja\nnein",
-                                      vote_type: "unique").call
-      plain = create(:poll_question, :bundle, poll: poll)
-      Polls::MatrixBuilder.new(plain, rows: "Fahrrad fahren", answers: "ja\nnein", vote_type: "unique").call
-      questions = [table, plain].map do |question|
-        rows = question.nested_questions.map { |nested| { "id" => nested.id } }
-        { "id" => question.id, "nested_questions" => rows }
-      end
+  describe "the results page" do
+    let(:poll) { create(:poll) }
+    let(:question) do
+      create(:poll_question, :matrix, poll: poll,
+                                      votation_type: VotationType.new(vote_type: :matrix, max_votes: 2))
+    end
+    let(:bundle) { create(:poll_question, :bundle, poll: poll) }
+
+    before do
+      Polls::MatrixBuilder.new(question, rows: "Lebensmittel\nKleidung", answers: "ja\nnein",
+                                         vote_type: "multiple", max_votes: 2).call
+    end
+
+    def component
+      rows = question.rows.map { |record| { "id" => "row-#{record.id}", "row_id" => record.id } }
+      questions = [{ "id" => question.id, "vote_type" => "matrix", "nested_questions" => rows },
+                   { "id" => bundle.id, "nested_questions" => [] }]
       stats = { "polls" => [{ "id" => poll.id, "questions" => questions }] }
 
-      component = Polls::ResultsComponent.new(poll: poll, phase: { "stats" => stats })
+      Polls::ResultsComponent.new(poll: poll, phase: { "stats" => stats })
+    end
 
-      expect(component.matrix_ids).to eq Set[table.id]
+    def vote(author, row, title)
+      option = question.question_answers.find { |answer| answer.title == title }
+      question.answers.create!(author: author, row: row, question_answer: option, answer: title)
+    end
+
+    it "draws the matrix questions as a table" do
+      expect(component.matrix_ids).to eq Set[question.id]
+    end
+
+    it "counts the people of the question and of each of its rows" do
+      first_row, second_row = question.rows.to_a
+      someone = create(:user)
+      vote(someone, first_row, "ja")
+      vote(someone, first_row, "nein")
+      vote(someone, second_row, "ja")
+      vote(create(:user), first_row, "nein")
+
+      expect(component.respondents).to eq(question.id => 2,
+                                          "row-#{first_row.id}" => 2,
+                                          "row-#{second_row.id}" => 1)
     end
   end
 end

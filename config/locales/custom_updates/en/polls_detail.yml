@@ -23,8 +23,6 @@ en:
         access:
           sign_in: Sign in
           sign_up: Register
-          title: Sign in to vote
-          text: Your answers are linked to your account so that each person votes only once.
         gate:
           close: Close
           cancel: Cancel

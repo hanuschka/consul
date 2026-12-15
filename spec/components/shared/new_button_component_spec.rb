@@ -22,6 +22,15 @@ describe Shared::NewButtonComponent, type: :component do
     expect(hint).to have_css("a[href^='/users/sign_up?intended_path=']", visible: :all)
   end
 
+  it "marks the sign-in link of the hint for the sign-in window and tells it the phase" do
+    render_button
+
+    link = page.find(".new-resource-not-allowed-message a.js-auth-window[href^='/users/sign_in?']",
+                     visible: :all)
+    expect(link[:href]).to include("intended_path=")
+    expect(link[:href]).to include("projekt_phase_id=#{proposal_phase.id}")
+  end
+
   it "shows the hint as the soft note in the new design, not as a red box" do
     render_button
 
@@ -36,6 +45,27 @@ describe Shared::NewButtonComponent, type: :component do
     render_button
 
     expect(page).to have_css(".callout.alert.new-resource-not-allowed-message[tabindex='-1']", visible: :all)
+  end
+
+  {
+    "an administrator" => ->(_projekt) { create(:administrator).user },
+    "a manager of the projekt" => ->(projekt) {
+      create(:projekt_manager_assignment, :manage, projekt: projekt).projekt_manager.user
+    }
+  }.each do |staff, staff_user|
+    it "keeps the button of #{staff} in an ended phase, the user view gets the note of a citizen" do
+      user = instance_exec(proposal_phase.projekt, &staff_user)
+      allow(vc_test_controller).to receive(:current_user).and_return(user)
+      allow_any_instance_of(ProjektPhase).to receive(:permission_problem).and_return(nil)
+      proposal_phase.update!(active: true, start_date: 1.week.ago, end_date: 1.day.ago)
+
+      render_button
+
+      note = page.find(".new-resource-not-allowed-message.js-studio-show-on-preview", visible: :all)
+      expect(note.text(:all)).to include(
+        I18n.t("custom.projekt_phases.permission_problem.new_button_component.shared.phase_expired")
+      )
+    end
   end
 
   it "renders no hint for a visitor who may create an entry" do

@@ -456,6 +456,10 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
           { name: @projekt_phase.title },
           { name: t(".title") }
         ]
+
+        if @poll.test_mode?
+          @booth_voters_count = @poll.booth_voters_count
+        end
       end
       format.csv do
         send_data CsvServices::PollIndividualAnswersExporter.call(@poll),
@@ -518,7 +522,15 @@ class Adm::Projekts::PhasesController < Adm::Projekts::BaseController
     @formular = @projekt_phase.formular
     @formular_fields = @formular.formular_fields
     @formular_answers = @formular.formular_answers
-    @formular_follow_up_letters = @formular.formular_follow_up_letters
+
+    FormularFollowUpLetters::RefreshDraftRecipientEmailsService.call(@formular)
+
+    @formular_follow_up_letters = @formular.formular_follow_up_letters.to_a
+    @confirmation_email_field = @formular.confirmation_email_field
+    @letter_deliverabilities = FormularFollowUpLetterDeliverabilitiesQuery.call(
+      @formular_follow_up_letters,
+      @confirmation_email_field
+    )
 
     @breadcrumbs = [
       { name: @projekt_phase.projekt.page.title, url: phases_adm_projekts_projekt_path(@projekt_phase.projekt) },

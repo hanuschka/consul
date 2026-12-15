@@ -24,8 +24,6 @@ class ProjektSetting < ApplicationRecord
     if: Proc.new { |setting| setting.key.in?(CONTENT_TIMESTAMP_KEYS) && setting.saved_change_to_value? }
   after_update_commit :trigger_sync_for_global_overview_related_projekt
   after_save :sync_promoted_projekt_column, if: Proc.new { |setting| Projekt::KEY_TO_COLUMN.key?(setting.key) }
-  after_save :reset_visible_projekt_ids_cache
-  after_destroy :reset_visible_projekt_ids_cache
 
   def prefix
     key.split(".").first
@@ -152,9 +150,5 @@ class ProjektSetting < ApplicationRecord
     return if projekt[column] == column_value
 
     projekt.update_columns(column => column_value)
-  end
-
-  def reset_visible_projekt_ids_cache
-    Projekt.reset_visible_projekt_ids
   end
 end

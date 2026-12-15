@@ -18,6 +18,14 @@ module ProjektPhasesHelper
   def link_to_footer_tab(projekt_phase)
   end
 
+  # Where staff may always take part, the answer a citizen gets instead: the
+  # user view of the admin topbar shows it in place of the control.
+  def user_view_permission_problem(projekt_phase, location: nil)
+    if projekt_phase.staff_participation?(current_user)
+      projekt_phase.permission_problem_without_staff_rights(current_user, location: location)
+    end
+  end
+
   def browse_mode_in_projekt_footer_tab?(projekt_phase)
     return false unless projekt_phase_feature?(projekt_phase, "general.browse_mode_in_phase_footer")
 
@@ -137,10 +145,10 @@ class: "resources-link" do
 
     message = sanitize(t(
       "custom.projekt_phases.permission_problem.#{projekt_phase.resources_name}.#{permission_problem_key}",
-      sign_in: link_to_signin,
+      sign_in: link_to_signin(projekt_phase: projekt_phase),
       sign_up: link_to_signup,
       guest_sign_in: link_to_guest_signin,
-      enter_missing_user_data: link_to_enter_missing_user_data,
+      enter_missing_user_data: link_to_enter_missing_user_data(projekt_phase: projekt_phase),
       verify: link_to_verify_account,
       city: Setting["org_name"],
       geozones: projekt_phase.geozone_restrictions_formatted,

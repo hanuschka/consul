@@ -116,7 +116,8 @@
             <p class="dt-comment-reply-gate--text" tabindex="-1">
               <%= t("custom.shared.comment_sheet.reply_gate_html",
                     sign_in: link_to(t("custom.shared.comment_sheet.reply_gate_sign_in"),
-                                     new_user_session_path(intended_path: comment_sheet_return_path(comment))),
+                                     new_user_session_path(intended_path: comment_sheet_return_path(comment)),
+                                     class: "js-auth-window"),
                     sign_up: link_to(t("custom.shared.comment_sheet.reply_gate_sign_up"),
                                      new_user_registration_path(intended_path: comment_sheet_return_path(comment)))) %>
             </p>

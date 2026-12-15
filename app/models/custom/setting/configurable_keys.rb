@@ -84,6 +84,15 @@ module Setting::ConfigurableKeys
             group: "homepage", type: :link, allow_blank: true
           ),
           entry(
+            "extended_option.general.homepage_navigation_over_header",
+            group: "homepage", type: :select,
+            options: SiteCustomization::Page::NAVIGATION_OVER_HEADER_STYLES
+          ),
+          entry(
+            "extended_option.general.homepage_navigation_link_color",
+            group: "homepage", type: :color, allow_blank: true
+          ),
+          entry(
             "extended_option.general.launch_date",
             group: "homepage", type: :date, allow_blank: true, date_format: LAUNCH_DATE_FORMAT
           ),
@@ -200,6 +209,7 @@ module Setting::ConfigurableKeys
             ideas.enable_geoman_controls_in_maps
             ideas.document_upload
             ideas.external_video
+            ideas.email_on_official_answer
             municipal_plans.officers_see_all
             municipal_plans.auto_archive
             municipal_plans.procedure_steps

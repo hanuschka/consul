@@ -10,6 +10,7 @@ class PagesController < ApplicationController
   include HasEmbeddableShortcodes
   include GuestUsers
   include LandingPageResolvable
+  include ProjektPreviewable
 
   helper DeficiencyReportsHelper
 
@@ -41,8 +42,10 @@ class PagesController < ApplicationController
     set_resource_instance
     custom_page_name = Setting.new_design_enabled? ? :custom_page_new : :custom_page
 
+    remember_projekt_preview(@custom_page&.projekt)
+
     @custom_page_page_visible =
-      @custom_page&.projekt&.preview_code_valid?(params[:preview_code]) ||
+      projekt_previewable?(@custom_page&.projekt) ||
       @custom_page&.projekt&.visible_for?(current_user)
 
     if @custom_page&.landing?
@@ -76,6 +79,7 @@ class PagesController < ApplicationController
           params[:projekt_phase_id] = @default_projekt_phase.id
           params[:projekt_id] ||= @projekt.id
           reset_unavailable_footer_section
+          auto_sign_in_guest_for(@projekt_phase)
           send("set_#{@default_projekt_phase.name}_footer_tab_variables")
         end
       end
@@ -127,6 +131,7 @@ class PagesController < ApplicationController
     params[:projekt_phase_id] = @projekt_phase.id
     params[:projekt_id] ||= @projekt.id
     reset_unavailable_footer_section
+    auto_sign_in_guest_for(@projekt_phase)
 
     send("set_#{@projekt_phase.name}_footer_tab_variables")
 
@@ -201,7 +206,6 @@ class PagesController < ApplicationController
     end
 
     def set_proposal_phase_footer_tab_variables
-      auto_sign_in_guest_for(@projekt_phase)
       @valid_orders = Proposal.proposals_orders(current_user)
       @valid_orders.delete("archival_date")
       @valid_orders.delete("relevance")
@@ -363,7 +367,6 @@ class PagesController < ApplicationController
     end
 
     def set_budget_phase_footer_tab_variables
-      auto_sign_in_guest_for(@projekt_phase)
       @budget = @projekt_phase.budget
       return if @budget.blank?
 
@@ -461,8 +464,6 @@ class PagesController < ApplicationController
     end
 
     def set_point_of_interest_phase_footer_tab_variables
-      auto_sign_in_guest_for(@projekt_phase)
-
       @pin_coordinates = MapData::PointOfInterestPhase.call(
         projekt_phase: @projekt_phase,
         category_ids: params[:category_ids]
@@ -496,8 +497,6 @@ class PagesController < ApplicationController
     end
 
     def set_question_phase_footer_tab_variables
-      auto_sign_in_guest_for(@projekt_phase)
-
       projekt_questions = @projekt_phase.questions.root_questions
 
       if @projekt_phase.question_list_enabled?
@@ -579,7 +578,6 @@ class PagesController < ApplicationController
     end
 
     def set_formular_phase_footer_tab_variables
-      auto_sign_in_guest_for(@projekt_phase)
       @formular = @projekt_phase.formular
 
       if params[:token].present?
@@ -599,7 +597,7 @@ class PagesController < ApplicationController
     def footer_tab_visible?
       return true if helpers.show_admin_controls_for_projekt?(@projekt)
 
-      @projekt.visible_for?(current_user) &&
+      (@projekt.visible_for?(current_user) || projekt_previewable?(@projekt)) &&
         @projekt.projekt_phases.active.frontend_visible.exists?(@projekt_phase.id)
     end
 

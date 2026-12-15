@@ -41,7 +41,7 @@ class PollQuestionImport < ApplicationRecord
   # The preview lets the admin correct what the model chose, so it offers every
   # vote type the manual question form does.
   def self.vote_type_options
-    VotationType.vote_types.keys.map do |vote_type|
+    VotationType.vote_types.keys.excluding("matrix").map do |vote_type|
       [I18n.t("activerecord.attributes.votation_type/vote_type.#{vote_type}"), vote_type]
     end
   end

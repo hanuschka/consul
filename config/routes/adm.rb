@@ -137,6 +137,7 @@ namespace :adm do
       end
     end
   end
+  resources :newsletter_projekt_blocks, only: [:show], controller: "newsletters/projekt_blocks"
   # notifications
 
   resources :email_templates, only: [:update] do

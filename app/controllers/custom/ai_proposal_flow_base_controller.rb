@@ -133,20 +133,7 @@ class AiProposalFlowBaseController < ApplicationController
     end
 
     def publish_ai_draft
-      hold_for_moderation
-
       UserResources::PublishService.call(@draft_resource)
-    end
-
-    # proposals.admin_accepted defaults to true, so a draft the LLM wrote is
-    # accepted unless the flow says otherwise -- which would let the AI flow
-    # publish straight past a phase that moderates every submission. Investments
-    # have no such column and the budget flows publish them outright.
-    def hold_for_moderation
-      return if !@draft_resource.is_a?(::Proposal)
-      return if !@draft_resource.projekt_phase.feature?("general.require_admin_acceptance")
-
-      @draft_resource.admin_accepted = false
     end
 
     def respond_with_next_step(url)

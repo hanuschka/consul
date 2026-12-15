@@ -164,18 +164,6 @@ class Setting < ApplicationRecord
   end
 
   class << self
-    def all_settings_hash
-      unless Current.settings.present?
-        Current.settings = Setting.all.pluck(:key, :value).to_h
-      end
-
-      Current.settings
-    end
-
-    def [](key)
-      all_settings_hash[key.to_s]
-    end
-
     def newsletter_brand_color
       self["newsletter_brand_color"].presence || defaults[:newsletter_brand_color]
     end

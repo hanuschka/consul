@@ -3814,6 +3814,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_152610) do
     t.index ["name"], name: "index_site_customization_videos_on_name", unique: true
   end
 
+  create_table "sms_delivery_counts", force: :cascade do |t|
+    t.date "day", null: false
+    t.integer "deliveries", default: 0, null: false
+    t.datetime "limit_reported_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["day"], name: "index_sms_delivery_counts_on_day", unique: true
+  end
+
   create_table "stats_versions", id: :serial, force: :cascade do |t|
     t.string "process_type"
     t.integer "process_id"

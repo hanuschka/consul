@@ -100,6 +100,8 @@ de:
           citizens: "Bürgerinnen und Bürger von %{city}"
           more: "%{list} und %{count} weitere"
           account_guest: auch ohne Konto, als Gast
+          test_mode: Testmodus
+          test_mode_text: Stimmen werden beim Freischalten gelöscht
           account_registered: mit Anmeldung
           account_verified: mit verifiziertem Konto
           period_range: "%{from} bis %{to}"

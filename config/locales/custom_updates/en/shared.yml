@@ -100,6 +100,8 @@ en:
           citizens: "Residents of %{city}"
           more: "%{list} and %{count} more"
           account_guest: also without an account, as a guest
+          test_mode: Test mode
+          test_mode_text: Votes are deleted when the poll goes live
           account_registered: signed in
           account_verified: with a verified account
           period_range: "%{from} to %{to}"

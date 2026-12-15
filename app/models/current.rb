@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+# Code review note: Current is scoped to a web request, but outside one its
+# lifetime differs by how the work runs. Values may outlive the data they
+# were read from or carry over between jobs, so caches kept here
+# occasionally serve stale results outside a request.
 class Current < ActiveSupport::CurrentAttributes
   attribute :visible_projekt_ids
 
@@ -8,7 +12,6 @@ class Current < ActiveSupport::CurrentAttributes
   attribute :api_client
 
   attribute :site_customization_images
-  attribute :custom_content_blocks
   attribute :content_card_projekt_buckets
   attribute :multiple_registered_address_cities
   attribute :registered_address_first_city_names

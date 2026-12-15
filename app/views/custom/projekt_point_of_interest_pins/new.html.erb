@@ -20,7 +20,8 @@
         </div>
 
         <div class="new-card">
-          <%= render ProjektPointOfInterestPins::CategorySetterComponent.new(projekt_phase: @projekt_phase) %>
+          <%= render ProjektPointOfInterestPins::CategorySetterComponent.new(projekt_phase: @projekt_phase,
+                                                                             selected_id: @pin.projekt_point_of_interest_category_id) %>
         </div>
 
         <div class="new-card" id='map-container'>

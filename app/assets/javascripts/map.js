@@ -353,6 +353,13 @@
               }
             });
             clicked.classList.add('marked');
+
+            // Point-of-interest pins: the picked category is sent with the form.
+            const categoryIdInput = clicked.parentElement.querySelector(".js-point-of-interest-category-id");
+
+            if (categoryIdInput && clicked.dataset.categoryId) {
+              categoryIdInput.value = clicked.dataset.categoryId;
+            }
           }
           updateFeatureVariables();
         });

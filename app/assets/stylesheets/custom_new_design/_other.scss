@@ -22,8 +22,9 @@
       min-width: 140px;
     }
 
+    // Follows the link colour of the top navigation like the other items of the bar
     .translate-widget-toggler {
-      color: #222;
+      color: var(--dt-ink, #1b1f24);
     }
 
     .google_translate_element {

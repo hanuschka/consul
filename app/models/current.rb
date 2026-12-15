@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class Current < ActiveSupport::CurrentAttributes
-  attribute :settings
   attribute :visible_projekt_ids
 
   # The API client (ApiClient or InternalApiClient) changing configuration in

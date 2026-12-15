@@ -1194,16 +1194,18 @@ describe "Vorhabenliste", type: :request do
       end
     end
 
-    it "offers a footer button to the plan on the tile" do
+    it "leads to the plan with the line of the card in the foot of the tile, as a project does" do
       plan
 
       get municipal_plans_path
 
-      button = tile_for_plan.at_css(".resource-item--footer a.button.-grey")
-      expect(button.text.strip).to eq I18n.t("custom.municipal_plans.index.to_municipal_plan")
-      expect(button["href"]).to eq municipal_plan_path(plan)
-      expect(button["tabindex"]).to eq "-1"
-      expect(button["aria-hidden"]).to eq "true"
+      line = tile_for_plan.at_css(".resource-item--footer .resource-item--footer-section > a.dt-card-go")
+      expect(line.at_css("span").text.strip).to eq I18n.t("custom.municipal_plans.index.to_municipal_plan")
+      expect(line.at_css("i.fas.fa-arrow-right")).to be_present
+      expect(line["href"]).to eq municipal_plan_path(plan)
+      expect(line["tabindex"]).to eq "-1"
+      expect(line["aria-hidden"]).to eq "true"
+      expect(tile_for_plan.at_css(".resource-item--footer a.button")).to be_nil
     end
 
     it "renders only the tiles, no table" do
@@ -1533,6 +1535,30 @@ describe "Vorhabenliste", type: :request do
       expect(without.at_css(".resource-item--image-container .resource-image--missing-image-placeholder"))
         .to be_present
       expect(without.at_css(".resource-item--image-container img")).to be_nil
+    end
+
+    context "while images are switched off" do
+      before { Setting["municipal_plans.images"] = nil }
+
+      it "gives the cards of the list no picture area at all, not even a placeholder" do
+        cookies["municipal_plans_view"] = "tiles"
+        picture(plan)
+        create(:municipal_plan, :published, responsible: officer, title: "Radweg an der Saale")
+
+        get municipal_plans_path
+
+        cards = Nokogiri::HTML(response.body).css("li.resource-item.municipal_plan-list-item")
+        expect(cards.size).to eq 2
+        expect(cards.map { |card| card.at_css(".resource-item--image-container") }).to all(be_nil)
+        expect(cards.map { |card| card["class"] }).to all(include("-no-image"))
+      end
+
+      it "still opens the sheet with the band of the list" do
+        get municipal_plan_path(plan)
+
+        head = Nokogiri::HTML(response.body).at_css("main .dt-detail-sheet.-municipal_plan .dt-detail-hero")
+        expect(head["class"]).to include("-band")
+      end
     end
 
     it "keeps showing the released picture while another one waits for release" do

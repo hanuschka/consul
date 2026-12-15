@@ -15,6 +15,7 @@ module Abilities
       end
 
       can :read, Proposal
+      can [:share, :json_data], Proposal, author_id: user.id
       can :update, Proposal do |proposal|
         proposal.editable_by?(user)
       end

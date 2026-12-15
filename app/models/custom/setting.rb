@@ -164,18 +164,6 @@ class Setting < ApplicationRecord
   end
 
   class << self
-    def all_settings_hash
-      unless Current.settings.present?
-        Current.settings = Setting.all.pluck(:key, :value).to_h
-      end
-
-      Current.settings
-    end
-
-    def [](key)
-      all_settings_hash[key.to_s]
-    end
-
     def newsletter_brand_color
       self["newsletter_brand_color"].presence || defaults[:newsletter_brand_color]
     end
@@ -285,6 +273,7 @@ class Setting < ApplicationRecord
         "municipal_plans.auto_archive": false,
         "municipal_plans.procedure_steps": false,
         "municipal_plans.default_view": "table",
+        "municipal_plans.images": "active",
         "process.offers": false,
         "offers.reminder_interval": "off",
         "offers.images": "active",

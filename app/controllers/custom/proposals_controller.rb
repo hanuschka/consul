@@ -183,17 +183,28 @@ class ProposalsController
     end
   end
 
+  def suggest
+    super
+
+    @resources = @resources&.admin_accepted
+  end
+
   def similar_contributions_status
     render json: similar_contributions_status_payload(@proposal)
   end
 
   def publish_draft
+    if ai_drafted?(@proposal)
+      return redirect_to_ai_flow(generate_proposal_edit_draft_path(@proposal))
+    end
+
     publish_checked_proposal
 
     respond_with_published_proposal
   end
 
   def publish
+    Proposals::HoldForModerationService.call(@proposal)
     @proposal.publish
 
     if @proposal.projekt_phase.active?

@@ -1,8 +1,14 @@
 <div class="projekt-point-of-interest-categories">
+  <%= hidden_field_tag "projekt_point_of_interest_pin[projekt_point_of_interest_category_id]",
+                       selected_category&.id,
+                       id: nil,
+                       class: "js-point-of-interest-category-id" %>
+
   <% categories.each do |category| %>
     <% category_icon_url = image_icon_url(category) %>
 
-    <span class="projekt-point-of-interest-category js-map-change-feature-style <%= 'marked' if categories.first == category %>"
+    <span class="projekt-point-of-interest-category js-map-change-feature-style <%= 'marked' if selected_category == category %>"
+          data-category-id="<%= category.id %>"
           data-feature-color="<%= category.color %>"
           data-feature-icon-name="<%= category.icon %>"
           data-feature-icon-unicode="<%= icon_unicode_for(category) %>"

@@ -11,7 +11,7 @@ module CopiedContentBlockHelpers
           <div class="accordion-content" data-tab-content="" role="tabpanel" aria-hidden="true"
                style="position: relative; z-index: 1; transform: translateY(-50%);
                       background: linear-gradient(135deg, var(--brand-color) 0%, #fff 100%)">
-            <a class="button" href="https://www.rastatt.de" target="_blank" rel="noopener noreferrer"
+            <a class="button" href="https://example.org" target="_blank" rel="noopener noreferrer"
                style="min-height: 44px; display: inline-flex">Mehr erfahren</a>
           </div>
         </li>

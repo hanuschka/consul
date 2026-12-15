@@ -33,7 +33,7 @@ class Sidebar::PlatformActivityComponent < ApplicationComponent
     end
 
     def projekts_count
-      Projekt.visible_for(current_user).index_order_all.count
+      Projekt.visible_for(helpers.listing_user).index_order_all.count
     end
 
     def proposals_count
@@ -45,7 +45,7 @@ class Sidebar::PlatformActivityComponent < ApplicationComponent
     end
 
     def polls_count
-      scoped_projekt_ids = Projekt.visible_for(current_user).show_in_sidebar_filter.select(:id)
+      scoped_projekt_ids = Projekt.visible_for(helpers.listing_user).show_in_sidebar_filter.select(:id)
 
       Poll.for_public_render.by_projekt_id(scoped_projekt_ids).count
     end

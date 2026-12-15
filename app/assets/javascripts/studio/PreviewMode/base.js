@@ -80,8 +80,9 @@
       }
     },
 
-    // A page whose server lists other records in the user view (the projekt
-    // overview) is loaded again instead of hiding parts of it.
+    // A page whose server lists other records in the user view is loaded again
+    // instead of hiding parts of it. The view switch of the admin topbar carries
+    // the marker: navigation, counts and cards of every page list for the viewer.
     reloadsOnViewSwitch() {
       return document.querySelector(".js-studio-reload-on-view-switch") !== null;
     },

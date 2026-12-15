@@ -66,7 +66,7 @@
               <%= link_to current_user.name, user_path(current_user), class: "header--responsive-menu--user-name" %>
             </div>
             <% if adm_menu_access? %>
-              <ul class="header--responsive-menu--adm">
+              <ul class="header--responsive-menu--adm js-studio-hide-on-preview">
                 <li class="nav-element" aria-expanded="false">
                   <button type="button"
                           class="header--responsive-menu--user-admin-button"

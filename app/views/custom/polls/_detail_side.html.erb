@@ -27,7 +27,7 @@
 
     <%= render Polls::InsightsComponent.new(poll: @poll, current: local_assigns[:current]) %>
 
-    <%# Only for the administration: the switch for the public and the downloads. %>
+    <%# Only for the administration: the way into /adm, the switch for the public and the downloads. %>
     <%= render Polls::ManageComponent.new(poll: @poll, current: local_assigns[:current]) %>
 
     <% if phase&.projekt %>

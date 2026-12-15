@@ -184,6 +184,13 @@ de:
         homepage_button_text_description: "Text, der auf der Schaltfläche im oberen Bildbereich der Startseite angezeigt wird. Das Ziel der Schaltfläche legen Sie im Feld „Homepage-Button-Link“ fest. Wählen Sie eine kurze, handlungsorientierte Beschriftung, zum Beispiel „Jetzt mitmachen“ oder „Projekte entdecken“. Bleibt das Feld leer, wird keine Schaltfläche angezeigt; auf Landing Pages erscheint sie nicht."
         homepage_button_link: Homepage-Button-Link
         homepage_button_link_description: "Ziel-URL, die beim Klick auf den Homepage-Button aufgerufen wird. Erlaubt sind interne Pfade, die mit / beginnen (z. B. /projekts), und vollständige Adressen mit http:// oder https://, die in einem neuen Tab öffnen. Bei anderen Angaben wird der Button nicht angezeigt, bleibt das Feld leer, führt er nirgendwohin. Der Link wirkt nur, wenn auch ein Button-Text eingetragen ist."
+        homepage_navigation_over_header: Navigation über dem Headerbild
+        homepage_navigation_over_header_description: "Legt fest, ob hinter der oberen Navigation über dem Headerbild ein heller Verlauf liegt. Ohne Verlauf ist das Headerbild bis zum oberen Rand zu sehen, und statt des normalen Logos erscheint das Logo für transparente Hintergründe, sofern eines hochgeladen ist. Wählen Sie „Ohne Verlauf“, wenn Ihr Headerbild eine Illustration oder Grafik ist, die der Verlauf verdecken würde. Die Schriftfarbe der Navigation legen Sie unter „Farbe der Links in der Top-Navigation“ fest. Nach dem Scrollen ist die Leiste immer weiß mit dunkler Schrift."
+        homepage_navigation_over_header_options:
+          veil: Mit Verlauf
+          clear: Ohne Verlauf
+        homepage_navigation_link_color: Farbe der Links in der Top-Navigation
+        homepage_navigation_link_color_description: "Schriftfarbe der oberen Navigation der Startseite, solange sie über dem Headerbild liegt: Links, Sprachauswahl, Menüsymbol und Konto, mit und ohne Verlauf. Die aufklappenden Menüs bleiben dunkel auf Weiß, nach dem Scrollen ist die Schrift immer dunkel. Wählen Sie eine Farbe, die sich gut vom Headerbild abhebt, etwa Weiß bei einem dunklen Bild ohne Verlauf. Landing Pages haben eine eigene Farbeinstellung."
       gdpr:
         devise_timeout_min: "Dauer von Nutzer-Sitzungen in Minuten"
         devise_timeout_min_description: "Legen Sie fest, nach wie vielen Minuten ohne Aktivität eine angemeldete Person automatisch abgemeldet wird. Kurz vorher erscheint ein Hinweisfenster, mit dem die Sitzung verlängert werden kann. Tragen Sie eine ganze Zahl zwischen 1 und 1440 ein; ein leeres Feld oder ein Wert unter 1 ergibt 30 Minuten. Ein kürzerer Wert erhöht die Sicherheit, etwa bei öffentlich zugänglichen Geräten, ein längerer Wert ist komfortabler."
@@ -249,6 +256,9 @@ de:
         tiles: Kacheln
         rows: Liste
         table: Tabelle
+      images: Bilder bei Vorhaben
+      images_description: >
+        Zeigt zu jedem Vorhaben ein Bild in der Vorhabenliste und in der Karte an. Ist die Einstellung aus, erscheinen die Karten ohne Bildbereich, und das Formular für Vorhaben bietet kein Bildfeld an. Deaktivieren Sie diese Funktion, wenn Sie für Vorhaben keine Bilder pflegen. Bereits hochgeladene Bilder werden nicht gelöscht und erscheinen in der Liste wieder, sobald Sie die Einstellung erneut aktivieren.
     offers:
       feature_name: Name des Moduls
       feature_name_description: >
@@ -297,7 +307,7 @@ de:
       intake_channel_required_for_on_behalf_of: Pflichtfeld Eingangskanal bei Fremdmeldung
       intake_channel_required_for_on_behalf_of_description: "Macht die Angabe des Eingangskanals (zum Beispiel Telefon, E-Mail oder persönlich) zur Pflicht, wenn Mitarbeitende im Verwaltungsbereich eine Meldung im Namen einer anderen Person erfassen. Das Auswahlfeld erscheint nur im Formular des Verwaltungsbereichs. Die Pflicht gilt erst, wenn mindestens ein Eingangskanal angelegt ist. Schalten Sie die Einstellung ein, wenn nachvollziehbar sein soll, auf welchem Weg Meldungen eingegangen sind."
       allow_voting: Nutzer-Bewertung pro Mangel
-      allow_voting_description: "Zeigt bei jeder Meldung zwei Schaltflächen zum Zustimmen und Ablehnen mit der Zahl der Stimmen, in der Übersicht ebenso wie auf der Seite der Meldung. Abstimmen können angemeldete Bürgerinnen und Bürger. Zusätzlich lässt sich die Übersicht dann nach „Aktivste“ sortieren. Schalten Sie die Funktion ein, wenn die Verwaltung erkennen will, welche Meldungen viele Menschen betreffen."
+      allow_voting_description: "Zeigt bei jeder Meldung zwei Schaltflächen zum Zustimmen und Ablehnen mit der Zahl der Stimmen, in der Übersicht ebenso wie auf der Seite der Meldung. Abstimmen können angemeldete Bürgerinnen und Bürger. Zusätzlich lässt sich die Übersicht dann nach „Im Trend“ sortieren. Schalten Sie die Funktion ein, wenn die Verwaltung erkennen will, welche Meldungen viele Menschen betreffen."
       enable_comments: Kommentarfunktion
       enable_comments_description: "Zeigt unter jeder Meldung einen Kommentarbereich, in dem Bürgerinnen und Bürger zum Beispiel Rückfragen stellen, Ergänzungen schreiben oder den Stand besprechen können. Ist die Einstellung ausgeschaltet, wird der Kommentarbereich auf der Seite der Meldung nicht mehr angezeigt. Kommentare können wie auf der übrigen Plattform von der Moderation geprüft werden."
       intro_text: Einleitungstext für den Mängelmelder

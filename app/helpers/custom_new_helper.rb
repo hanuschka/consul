@@ -103,7 +103,7 @@ module CustomNewHelper
   end
 
   def setting
-    Setting.all_settings_hash
+    @settings_by_key ||= Setting.all.pluck(:key, :value).to_h
   end
 
   def google_translate_accepted?

@@ -143,7 +143,8 @@ module MapPopupCardsHelper
         id: plan.id,
         title: plan.title,
         url: municipal_plan_path(plan),
-        image: map_popup_image(plan.image),
+        image: (map_popup_image(plan.image) if municipal_plans_images?),
+        image_area: ("none" unless municipal_plans_images?),
         eyebrow: map_popup_names_eyebrow(plan.sorted_topic_names),
         rows: [
           map_popup_row("map-marker-alt", "place", plan.sorted_district_names.join(", ")),

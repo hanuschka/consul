@@ -10965,7 +10965,13 @@ paths:
                               type: boolean
                             landing_navigation_link_color:
                               type: string
-                              example: "#000000"
+                              example: "#1b1f24"
+                            landing_navigation_over_header:
+                              type: string
+                              enum:
+                              - veil
+                              - clear
+                              example: veil
                             brand_color:
                               type: string
                               nullable: true
@@ -11186,7 +11192,13 @@ paths:
                             type: boolean
                           landing_navigation_link_color:
                             type: string
-                            example: "#000000"
+                            example: "#1b1f24"
+                          landing_navigation_over_header:
+                            type: string
+                            enum:
+                            - veil
+                            - clear
+                            example: veil
                           brand_color:
                             type: string
                             nullable: true
@@ -11374,7 +11386,14 @@ paths:
                       type: string
                       nullable: true
                       pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"
-                      description: 'Hex colour; empty resets it to #000000'
+                      description: 'Hex colour; empty resets it to #1b1f24'
+                    landing_navigation_over_header:
+                      type: string
+                      enum:
+                      - veil
+                      - clear
+                      description: 'Whether a white veil sits behind the navigation on the header
+                        image: veil or clear. The text colour is landing_navigation_link_color'
                     brand_color:
                       type: string
                       nullable: true
@@ -11593,7 +11612,13 @@ paths:
                             type: boolean
                           landing_navigation_link_color:
                             type: string
-                            example: "#000000"
+                            example: "#1b1f24"
+                          landing_navigation_over_header:
+                            type: string
+                            enum:
+                            - veil
+                            - clear
+                            example: veil
                           brand_color:
                             type: string
                             nullable: true
@@ -11803,7 +11828,13 @@ paths:
                             type: boolean
                           landing_navigation_link_color:
                             type: string
-                            example: "#000000"
+                            example: "#1b1f24"
+                          landing_navigation_over_header:
+                            type: string
+                            enum:
+                            - veil
+                            - clear
+                            example: veil
                           brand_color:
                             type: string
                             nullable: true
@@ -11994,7 +12025,14 @@ paths:
                       type: string
                       nullable: true
                       pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"
-                      description: 'Hex colour; empty resets it to #000000'
+                      description: 'Hex colour; empty resets it to #1b1f24'
+                    landing_navigation_over_header:
+                      type: string
+                      enum:
+                      - veil
+                      - clear
+                      description: 'Whether a white veil sits behind the navigation on the header
+                        image: veil or clear. The text colour is landing_navigation_link_color'
                     brand_color:
                       type: string
                       nullable: true
@@ -33276,6 +33314,18 @@ components:
           description: link (homepage). Absolute http(s) URL or a path starting with
             /
           nullable: true
+        extended_option.general.homepage_navigation_over_header:
+          type: string
+          enum:
+          - veil
+          - clear
+          description: select (homepage)
+        extended_option.general.homepage_navigation_link_color:
+          type: string
+          pattern: "\\A#(\\h{3}|\\h{4}|\\h{6}|\\h{8})\\z"
+          example: "#004a83"
+          nullable: true
+          description: color (homepage)
         extended_option.general.launch_date:
           type: string
           format: date

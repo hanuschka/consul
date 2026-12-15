@@ -4,7 +4,7 @@
       <% if pill.icon.present? %>
         <i class="<%= pill.icon %>" aria-hidden="true"></i>
       <% end %>
-      <%= text(pill) %>
+      <span class="resource-item--pill-text"><%= text(pill) %></span>
     <% end %>
   <% end %>
 </div>

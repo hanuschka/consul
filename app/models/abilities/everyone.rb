@@ -4,7 +4,8 @@ module Abilities
 
     def initialize(user)
       can [:read, :map], Debate
-      can [:read, :map, :summary, :share, :json_data], Proposal
+      can [:read, :map, :summary], Proposal
+      can [:share, :json_data], Proposal, admin_accepted: true
       can :read, Comment
       can :read, Poll
       can :results, Poll do |poll|

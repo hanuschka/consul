@@ -103,6 +103,26 @@ describe "Proposal cover video", type: :request do
     expect(proposal.cover_video.attachment.filename.to_s).to eq "cover_video.mp4"
   end
 
+  describe "the proposal page" do
+    let(:proposal) { create(:proposal, projekt_phase: projekt_phase) }
+
+    it "plays the uploaded video at the top of the page" do
+      perform_enqueued_jobs do
+        CoverVideo.create!(
+          cover_videoable: proposal,
+          user: proposal.author,
+          attachment: Rack::Test::UploadedFile.new(file_fixture("cover_video.mp4"), "video/mp4")
+        )
+      end
+
+      get proposal_path(proposal)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("dt-detail-hero -video")
+      expect(response.body).to match(/<video[^>]*class="cover-video-player"/)
+    end
+  end
+
   describe "map popup data" do
     let(:proposal) { create(:proposal, projekt_phase: projekt_phase) }
 

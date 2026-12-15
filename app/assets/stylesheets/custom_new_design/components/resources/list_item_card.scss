@@ -161,6 +161,15 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill i 
   color: var(--dt-pill-symbol, var(--dt-muted, #5b6470));
 }
 
+// The words of a pill in their own box: a bare text in a flex row is cut without "...".
+// The whole text stays in the page, so a screen reader reads all of it.
+body.custom-new-design :is(li.resource-item, .dt-detail) .resource-item--pill-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 // A holder a module leaves empty in its header takes no room.
 body.custom-new-design li.resource-item > .resource-item--header > div:empty {
   display: none;
@@ -711,4 +720,49 @@ body.custom-new-design :is(li.resource-item, .dt-detail) .resource-topic.-more {
 // bound to single places it showed as plain text in every place that was not named.
 body.custom-new-design .dt-sr {
   @include element-invisible;
+}
+
+// The foot of a card that leads on: one line over the whole width, the words on the left,
+// the arrow on the right (Projekts::ListItemComponent, MunicipalPlans::ListItemComponent).
+// The title stays the link for keyboard and screen reader; the line takes the click. The row
+// view makes it a quiet button (list_item_row.scss).
+body.custom-new-design li.resource-item:has(.dt-card-go) {
+  .resource-item--footer-section {
+    align-items: stretch;
+    min-height: 0;
+    padding: 0;
+    border-top: 1px solid #e6e9ed;
+  }
+
+  .dt-card-go {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 22px;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+    text-align: left;
+    color: var(--dt-brand-text, #004a83);
+    transition: background-color 160ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    i {
+      flex: none;
+      margin: 0;
+      font-size: 14px;
+      color: var(--dt-brand, #004a83);
+    }
+  }
+
+  // Over a phase of a project only the phase lights up: it leads elsewhere than the foot.
+  &:hover:not(:has(.projekt-list-item--phases:hover)) .dt-card-go,
+  &:has(.resource-item--title:focus-visible) .dt-card-go {
+    background: color-mix(in srgb, var(--dt-brand, #004a83) 7%, #fff);
+  }
 }

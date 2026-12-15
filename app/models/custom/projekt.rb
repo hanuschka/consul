@@ -834,23 +834,19 @@ class Projekt < ApplicationRecord
     end
   end
 
-  def projekt_settings_hash
-    @projekt_settings_hash ||= projekt_settings.each_with_object({}) do |setting, values|
-      values[setting.key] = setting.value
-    end
-  end
-
   def activated?
     return self[:activated] if USE_SETTING_COLUMNS
 
-    projekt_settings_hash["projekt_feature.main.activate"].present?
+    value = projekt_settings.find { it.key == "projekt_feature.main.activate" }&.value
+    value.present?
   end
 
   def feature?(feature)
     key = "projekt_feature.#{feature}"
     return self[KEY_TO_COLUMN[key]] == true if Projekt.setting_read_from_column?(key)
 
-    projekt_settings_hash[key].in?(%w[active t])
+    value = projekt_settings.find { it.key == key }&.value
+    value.in?(%w[active t])
   end
 
   def serialize

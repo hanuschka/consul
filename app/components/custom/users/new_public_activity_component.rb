@@ -90,12 +90,20 @@ class Users::NewPublicActivityComponent < ApplicationComponent
     end
 
     def comments
-      @comments ||=
-        Comment.not_valuations
-               .not_as_admin_or_moderator
-               .where(user_id: user.id)
-               .where.not(commentable_type: disabled_commentables)
-               .includes(:commentable)
+      @comments ||= begin
+        user_comments =
+          Comment.not_valuations
+                 .not_as_admin_or_moderator
+                 .where(user_id: user.id)
+                 .where.not(commentable_type: disabled_commentables)
+                 .includes(:commentable)
+
+        if own_profile?
+          user_comments
+        else
+          user_comments.where.not(commentable_type: "Proposal", commentable_id: pending_proposal_ids)
+        end
+      end
     end
 
     def budget_investments
@@ -103,7 +111,24 @@ class Users::NewPublicActivityComponent < ApplicationComponent
     end
 
     def follows
-      @follows ||= user.follows.select { |follow| follow.followable.present? }
+      @follows ||= visible_follows.select { |follow| follow.followable.present? }
+    end
+
+    def visible_follows
+      return user.follows if own_profile?
+
+      user.follows.where.not(followable_type: "Proposal", followable_id: pending_proposal_ids)
+    end
+
+    def own_profile?
+      current_user == user
+    end
+
+    # Proposals still waiting for an admin to accept them. Staff find them in
+    # the admin area, so a profile leaves them out for staff too: the user view
+    # of an admin then lists what a citizen sees.
+    def pending_proposal_ids
+      Proposal.where(admin_accepted: false).select(:id)
     end
 
     def count(filter)

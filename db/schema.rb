@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_14_200000) do
   create_schema "shared_extensions"
 
   # These are extensions that must be enabled in order to support this database
@@ -3754,12 +3754,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_151439) do
     t.boolean "landing", default: false
     t.integer "landing_nav_position"
     t.boolean "landing_site_logo_follow_to_landing_page", default: false
-    t.string "landing_navigation_link_color", default: "#000000"
+    t.string "landing_navigation_link_color", default: "#1b1f24"
     t.string "brand_color"
     t.datetime "published_at", precision: nil
     t.string "footer_key"
     t.integer "footer_position"
     t.text "landing_ai_context"
+    t.string "landing_navigation_over_header", default: "veil", null: false
     t.index ["footer_key"], name: "index_site_customization_pages_on_footer_key", unique: true
     t.index ["landing_show_in_top_nav"], name: "pages_landing_show_in_top_nav"
     t.index ["projekt_id"], name: "index_site_customization_pages_on_projekt_id"

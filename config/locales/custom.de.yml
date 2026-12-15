@@ -8,7 +8,7 @@ de:
       next: "Nächster Beitrag"
       exit_quiz_mode: "Zurück zur Vorschlagsliste"
     notice:
-      pending_acceptance: "Vielen Dank! Ihr Vorschlag wurde eingereicht und wird vor der Veröffentlichung vom Admin geprüft."
+      not_public_yet: "Dieser Vorschlag wird noch geprüft und ist noch nicht öffentlich."
   projekt:
     file_import:
       button_text: "Dokument importieren (PDF, DOCX, ODT)"

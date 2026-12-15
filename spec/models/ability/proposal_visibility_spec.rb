@@ -20,6 +20,14 @@ describe Ability, "proposal visibility" do
     end
   end
 
+  it "lets only the author support a pending proposal among citizens" do
+    [create(:user), create(:user, guest: true)].each do |user|
+      expect(Ability.new(user)).not_to be_able_to(:vote, pending_proposal)
+      expect(Ability.new(user)).not_to be_able_to(:unvote, pending_proposal)
+    end
+    expect(Ability.new(pending_proposal.author)).to be_able_to(:vote, pending_proposal)
+  end
+
   it "opens an accepted proposal to everybody" do
     accepted_proposal = create(:proposal)
 

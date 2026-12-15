@@ -6,11 +6,12 @@
 # Votes counted at a polling station carry no person and are left out, as in the
 # window of the old design.
 class Polls::AnswerCrossFigures
-  attr_reader :question_answer, :poll
+  attr_reader :question_answer, :poll, :row
 
-  def initialize(question_answer)
+  def initialize(question_answer, row: nil)
     @question_answer = question_answer
     @poll = question_answer.question.poll
+    @row = row
   end
 
   def questions
@@ -19,7 +20,10 @@ class Polls::AnswerCrossFigures
 
   # People per question, among those who chose the answer.
   def respondents
-    @respondents ||= answers_scope.group(:question_id).distinct.count(:author_id)
+    @respondents ||= answers_scope.group(:question_id).distinct.count(:author_id).merge(
+      answers_scope.where.not(row_id: nil).group(:row_id).distinct.count(:author_id)
+        .transform_keys { |row_id| "row-#{row_id}" }
+    )
   end
 
   private
@@ -27,6 +31,7 @@ class Polls::AnswerCrossFigures
     def author_ids
       @author_ids ||= begin
         scope = Poll::Answer.where(question_answer_id: question_answer.id)
+        scope = scope.where(row_id: row.id) if row
         scope = scope.where.not(open_answer_text: [nil, ""]) if question_answer.open_answer?
         scope.where.not(author_id: nil).select(:author_id)
       end
@@ -37,6 +42,7 @@ class Polls::AnswerCrossFigures
         .root_questions
         .includes(
           :translations, :votation_type, :question_answers,
+          rows: :translations,
           nested_questions: [:translations, :votation_type, :question_answers]
         )
         .order(:given_order)
@@ -55,6 +61,14 @@ class Polls::AnswerCrossFigures
       @weighted ||= answers_scope
         .where.not(question_answer_id: nil)
         .group(:question_answer_id)
+        .sum(:answer_weight)
+    end
+
+    def row_weighted
+      @row_weighted ||= answers_scope
+        .where.not(question_answer_id: nil)
+        .where.not(row_id: nil)
+        .group(:row_id, :question_answer_id)
         .sum(:answer_weight)
     end
 
@@ -84,6 +98,7 @@ class Polls::AnswerCrossFigures
 
       vote_type = question.votation_type&.vote_type
       return nil if vote_type == "map_points"
+      return matrix_data(question) if vote_type == "matrix"
 
       nested = question.nested_questions.filter_map { |nested_question| question_data(nested_question) }
       answers = question.question_answers.map { |answer| answer_data(answer) }
@@ -98,6 +113,22 @@ class Polls::AnswerCrossFigures
       }
       data["nested_questions"] = nested if nested.any?
       data
+    end
+
+    def matrix_data(question)
+      rows = question.rows.map do |matrix_row|
+        answers = question.question_answers.sort_by(&:given_order).map do |answer|
+          { "id" => answer.id, "row_id" => matrix_row.id, "title" => answer.title,
+            "count" => row_weighted[[matrix_row.id, answer.id]].to_i }
+        end
+
+        { "id" => "row-#{matrix_row.id}", "row_id" => matrix_row.id, "title" => matrix_row.title,
+          "vote_type" => question.max_votes > 1 ? "multiple" : "unique", "answers" => answers, "average" => nil }
+      end
+      return nil if rows.empty?
+
+      { "id" => question.id, "title" => question.title, "vote_type" => "matrix", "answers" => [],
+        "average" => nil, "nested_questions" => rows }
     end
 
     def answer_data(answer)

@@ -64,7 +64,8 @@ module Abilities
 
         projekt_phase.present? &&
           projekt_phase.feature?("resource.show_community_button_in_proposal_sidebar") &&
-          community.topics.any?
+          community.topics.any? &&
+          !community.communitable_hidden_from?(user)
       end
 
       if user&.guest?
@@ -83,7 +84,10 @@ module Abilities
           answer.author == user && answer.question.answerable_by?(user)
         end
 
-        can [:create, :suggest, :vote, :unvote], Proposal
+        can [:create, :suggest], Proposal
+        can [:vote, :unvote], Proposal do |proposal|
+          !proposal.pending_acceptance_hidden_from?(user)
+        end
         can [:edit, :update, :retire, :retire_form], Proposal, author_id: user.id
         can [:create, :suggest, :vote], Debate
         can [:edit, :update], Debate, author_id: user.id

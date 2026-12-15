@@ -37,7 +37,7 @@
         </div>
 
         <div class="dt-image-answer--row<%= " poll-answer-form poll-answer-form--points" if should_show_answer_weight? %>">
-          <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer)) %>
+          <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer), row: row) %>
         </div>
 
         <% if question_answer.more_info_link.present? %>
@@ -52,7 +52,7 @@
     <% else %>
 
       <div class="<%= answer_form_class(question_answer) %>">
-        <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer)) %>
+        <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer), row: row) %>
       </div>
 
       <%# "Mehr Infos" stands inside the row at its right end: a link where the answer

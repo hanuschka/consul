@@ -13,7 +13,7 @@ describe FormularFollowUpLetter do
 
   def add_recipient(email)
     answer = formular.formular_answers.create!(answers: { email_field.key => email })
-    FormularFollowUpLetterRecipient.create!(formular_follow_up_letter: letter, formular_answer: answer)
+    FormularFollowUpLetterRecipient.create!(formular_follow_up_letter: letter, formular_answer: answer, email: email)
   end
 
   it "sends the first thousand recipients at once and each further thousand 20 minutes later" do
@@ -41,11 +41,11 @@ describe FormularFollowUpLetter do
     expect(letter.email_activities.pluck(:email)).to eq ["anna@consul.dev"]
   end
 
-  it "groups the recipients in batches of a thousand" do
-    add_recipient("anna@consul.dev")
+  it "groups the recipients that have an address in batches of a thousand" do
+    anna = add_recipient("anna@consul.dev")
+    add_recipient("")
+    expect_any_instance_of(ActiveRecord::Relation).to receive(:find_in_batches).with(hash_including(batch_size: 1000)).at_least(:once).and_call_original
 
-    expect(letter.recipients_in_batches).to eq [letter.recipients.to_a]
-    expect(letter.recipients).to receive(:in_groups_of).with(1000, false).and_call_original
-    letter.recipients_in_batches
+    expect(letter.recipients_in_batches.to_a).to eq [[anna]]
   end
 end

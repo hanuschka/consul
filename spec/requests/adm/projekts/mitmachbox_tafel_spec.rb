@@ -163,6 +163,8 @@ describe "Adm Mitmachbox Tafel tab", type: :request do
     end
 
     it "numbers the sections of a designed board like the platform" do
+      allow(Ai::Settings).to receive(:ai_available?).and_return(false)
+
       expect(titles(tab)).to eq ["1. Tafel", "2. Farben", "3. Stil", "4. Logo und Bild", "5. Texte", "6. Druck"]
     end
 

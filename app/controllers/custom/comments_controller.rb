@@ -18,7 +18,12 @@ class CommentsController < ApplicationController
 
     raise ActiveRecord::RecordNotFound if @comment.commentable.blank?
 
-    redirect_to comment_page_path(@comment)
+    # The path of a proposal carries its title.
+    if pending_proposal_hidden?(@comment.commentable)
+      redirect_to proposals_path, notice: t("proposals.notice.not_public_yet")
+    else
+      redirect_to comment_page_path(@comment)
+    end
   rescue ActionController::UrlGenerationError, NoMethodError
     consul_show
   end
@@ -42,6 +47,10 @@ class CommentsController < ApplicationController
   end
 
   private
+
+  def pending_proposal_hidden?(commentable)
+    commentable.is_a?(Proposal) && commentable.pending_acceptance_hidden_from?(current_user)
+  end
 
   def comment_page_path(comment)
     path = helpers.commentable_page_path(comment.commentable)

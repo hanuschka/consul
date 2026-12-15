@@ -1,8 +1,7 @@
 # Builds the ballot of the demo's voting phase from the "poll" list of
 # db/demo_instance/content.yml, which shows every question type and every switch of a
 # question and of an answer option, and lets the demo citizens answer it. A "matrix" item
-# lists its rows and the answers they share; each row becomes a sub-question of a bundle that
-# the page draws as one table.
+# lists its rows and the answers they share and becomes one matrix question.
 #
 # Idempotent like DemoInstance::Seeder: questions and options are found by their title and
 # updated, a citizen who has answered a question is not asked again. The citizens walk the
@@ -10,7 +9,7 @@
 # between, an option that ends the ballot ends it, and a question asked once per chosen
 # option is answered once per chosen option.
 class DemoInstance::PollSeeder
-  VOTE_TYPES = %w[unique multiple multiple_with_weight rating_scale map_points].freeze
+  VOTE_TYPES = %w[unique multiple multiple_with_weight rating_scale map_points matrix].freeze
 
   attr_reader :poll, :items, :staff, :citizens, :image, :map_centre
 
@@ -31,7 +30,6 @@ class DemoInstance::PollSeeder
   def call
     @questions = {}
     steps = items.each_with_index.map do |item, index|
-      item = with_matrix_rows(item)
       [seed_question(item, index + 1), item]
     end
     link_options(steps)
@@ -54,35 +52,25 @@ class DemoInstance::PollSeeder
       question.votation_type.save!
       @questions[item["key"]] = question if item["key"]
 
+      return build_matrix(question, item) if item["matrix"].present?
+
       seed_options(question, item)
       Array(item["questions"]).each_with_index do |nested, index|
         seed_question(nested, index + 1, parent: question)
       end
-      draw_as_matrix(question, item) unless parent
       question
     end
 
-    # A matrix is written as its rows and the answers they share. Each row becomes a
-    # sub-question with exactly these answers, which is what lets the page draw the bundle
-    # as one table.
-    def with_matrix_rows(item)
+    def build_matrix(question, item)
       matrix = item["matrix"]
-      return item if matrix.blank?
+      builder = Polls::MatrixBuilder.new(question, rows: matrix["rows"].map { |row| row["title"] },
+                                                   answers: matrix["answers"],
+                                                   vote_type: matrix["type"].presence || "unique",
+                                                   max_votes: matrix["max_votes"],
+                                                   mandatory: item["mandatory"] == true)
+      raise DemoInstance::Error, "Matrix #{item["title"]}: #{builder.errors.join(", ")}" unless builder.call
 
-      rows = matrix["rows"].map do |row|
-        { "title" => row["title"], "type" => matrix["type"], "max_votes" => matrix["max_votes"],
-          "mandatory" => item["mandatory"], "options" => matrix["answers"], "votes" => row["votes"] }
-      end
-      item.merge("questions" => rows)
-    end
-
-    # Set once the rows are there: a bundle without rows cannot be a matrix.
-    def draw_as_matrix(question, item)
-      wanted = item["matrix"].present?
-      return if question.matrix? == wanted
-
-      question.nested_questions.reset
-      question.update!(matrix: wanted)
+      question
     end
 
     # The copies made for a question asked once per chosen option carry its title too.
@@ -110,13 +98,20 @@ class DemoInstance::PollSeeder
 
     def votation_attributes(item)
       {
-        vote_type: vote_type(item), max_votes: item["max_votes"],
+        vote_type: vote_type(item),
+        max_votes: item["matrix"] ? matrix_max_votes(item["matrix"]) : item["max_votes"],
         max_votes_per_answer: item["max_per_answer"], show_hint_callout: item["hint"] == true,
         min_rating_scale_label: item["min_label"], max_rating_scale_label: item["max_label"]
       }
     end
 
+    def matrix_max_votes(matrix)
+      matrix["type"] == "multiple" ? matrix["max_votes"].to_i : 1
+    end
+
     def vote_type(item)
+      return "matrix" if item["matrix"].present?
+
       type = item["type"].presence || "unique"
       raise DemoInstance::Error, "Unknown question type #{type}" unless VOTE_TYPES.include?(type)
 
@@ -248,7 +243,9 @@ class DemoInstance::PollSeeder
     # One question, the sub-questions of a bundle, or the copies of a template that belong
     # to the options this citizen chose.
     def answer_step(question, item, voter, index)
-      if item["context_of"].present?
+      if item["matrix"].present?
+        answer_matrix(question, item, voter, index)
+      elsif item["context_of"].present?
         chosen = chosen_options(@questions.fetch(item["context_of"]), voter).map(&:id)
         question.contexted_clones.reload.select { |clone| chosen.include?(clone.context_id) }
                 .sort_by(&:context_id)
@@ -272,6 +269,18 @@ class DemoInstance::PollSeeder
       else choose_one(question, item, voter, index)
       end
       write_text(question, item, voter, index)
+    end
+
+    def answer_matrix(question, item, voter, index)
+      return if Poll::Answer.exists?(question_id: question.id, author_id: voter.id)
+
+      options = question.question_answers.sort_by(&:given_order)
+      question.rows.zip(item["matrix"]["rows"]).each do |row, row_item|
+        picks = weighted(row_item)
+        next if picks.empty?
+
+        record(question, voter, options[picks[(index * 7) % picks.size]], row: row)
+      end
     end
 
     def closed_options(question)
@@ -351,8 +360,8 @@ class DemoInstance::PollSeeder
       record(question, voter, open, text: texts[written % texts.size])
     end
 
-    def record(question, voter, option, weight: 1, text: nil)
-      Poll::Answer.create!(question_id: question.id, author: voter, question_answer: option,
+    def record(question, voter, option, weight: 1, text: nil, row: nil)
+      Poll::Answer.create!(question_id: question.id, author: voter, question_answer: option, row: row,
                            answer: option.title, answer_weight: weight, open_answer_text: text)
       record_voter(voter)
     end

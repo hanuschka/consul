@@ -74,4 +74,17 @@ module KernHelper
       end
     end
   end
+
+  def kern_badge(label, style: nil, size: nil, leading: nil, **html_options)
+    classes = [
+      "kern-badge",
+      ("kern-badge--#{style}" if style),
+      ("kern-badge--#{size}" if size),
+      html_options.delete(:class)
+    ]
+
+    content_tag(:span, class: classes.compact.join(" "), **html_options) do
+      safe_join([leading, content_tag(:span, label, class: "kern-label")].compact)
+    end
+  end
 end

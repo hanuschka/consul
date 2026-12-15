@@ -11,7 +11,6 @@ describe "Settings without effect" do
     extended_feature.projekts_overview_page_navigation.show_index_order_expired
     extended_feature.projekts_overview_page_navigation.show_index_order_individual_list
     extended_feature.projekts_overview_page_navigation.show_index_order_drafts
-    extended_option.general.homepage_navigation_link_color
     extended_option.gdpr.devise_verification_token_validity_days
     ideas.admin_acceptance_required
   ]

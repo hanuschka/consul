@@ -8,7 +8,7 @@ class InternalApi::ProjektImportReferencesController < InternalApi::BaseControll
       phase_types: ProjektPhase::PROJEKT_PHASES_TYPES,
       projekt_settings: ProjektSetting.defaults,
       projekt_phase_settings: ProjektPhaseSetting.defaults,
-      poll_vote_types: VotationType.vote_types.keys,
+      poll_vote_types: VotationType.vote_types.keys.excluding("matrix"),
       age_ranges: fetch_age_ranges,
       geozones: fetch_geozones,
       user_statuses: ProjektPhase.user_statuses.keys

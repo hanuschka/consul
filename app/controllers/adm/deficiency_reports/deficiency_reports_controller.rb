@@ -395,13 +395,7 @@ class Adm::DeficiencyReports::DeficiencyReportsController < Adm::DeficiencyRepor
     end
 
     def create_params
-      permitted = if params.dig(:deficiency_report, :image_attributes, :cached_attachment).blank?
-                    deficiency_report_params.except(:image_attributes)
-                  else
-                    deficiency_report_params
-                  end
-
-      permitted.merge(params.require(:deficiency_report)
+      deficiency_report_params.merge(params.require(:deficiency_report)
         .permit(:on_behalf_of_company_name, :on_behalf_of_email))
     end
 

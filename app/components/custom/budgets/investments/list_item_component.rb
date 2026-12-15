@@ -14,17 +14,6 @@ class Budgets::Investments::ListItemComponent < ApplicationComponent
     @show_status = show_status
   end
 
-  # Whether the status pill tells the investments of a list apart. Where all stand at the
-  # same step (all submitted, all in review) it says nothing and stays away. Winners keep
-  # their star.
-  def self.statuses_differ?(investments)
-    statuses = investments.map do |investment|
-      Resources::PillsComponent.new(resource: investment).budget_status_key
-    end
-
-    statuses.include?(:winner) || statuses.uniq.size > 1
-  end
-
   def component_attributes
     {
       resource: @budget_investment,

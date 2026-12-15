@@ -46,13 +46,18 @@ describe "The tables of the modules", type: :component do
   describe Budgets::Investments::TableComponent do
     let(:investment) { create(:budget_investment, title: "Wasserspielplatz") }
 
-    it "follows the phase: the review where the steps differ, no empty columns" do
-      render_inline(described_class.new(investments: [investment], show_status: true))
+    it "follows the phase: the review also where all investments share their step" do
+      submitted = create(:budget_investment, budget: create(:budget, :accepting_now))
+      render_inline(described_class.new(investments: [submitted, submitted]))
 
       expect(heads.first(2)).to eq [column(:proposal), column(:review)]
       expect(page).to have_css(".resources-table--cell.-review.-phone-meta-1")
 
-      render_inline(described_class.new(investments: [investment], show_status: false))
+      render_inline(described_class.new(investments: [submitted], show_status: false))
+
+      expect(heads).not_to include column(:review)
+
+      render_inline(described_class.new(investments: [investment]))
 
       expect(heads).not_to include column(:review)
     end

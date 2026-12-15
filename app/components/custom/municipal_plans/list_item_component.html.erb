@@ -4,7 +4,10 @@
     <%= render Resources::PillsComponent.new(resource: municipal_plan) %>
   <% end %>
 
-  <% c.with_image(image: municipal_plan.image, image_placeholder_icon_class: "fa-clipboard-list", resource: municipal_plan) %>
+  <%# Without images the card has no picture area at all, not an empty placeholder. %>
+  <% if helpers.municipal_plans_images? %>
+    <% c.with_image(image: municipal_plan.image, image_placeholder_icon_class: "fa-clipboard-list", resource: municipal_plan) %>
+  <% end %>
 
   <% if topics.any? %>
     <% c.with_subheading do %>

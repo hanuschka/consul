@@ -256,6 +256,9 @@ de:
         tiles: Kacheln
         rows: Liste
         table: Tabelle
+      images: Bilder bei Vorhaben
+      images_description: >
+        Zeigt zu jedem Vorhaben ein Bild in der Vorhabenliste und in der Karte an. Ist die Einstellung aus, erscheinen die Karten ohne Bildbereich, und das Formular für Vorhaben bietet kein Bildfeld an. Deaktivieren Sie diese Funktion, wenn Sie für Vorhaben keine Bilder pflegen. Bereits hochgeladene Bilder werden nicht gelöscht und erscheinen in der Liste wieder, sobald Sie die Einstellung erneut aktivieren.
     offers:
       feature_name: Name des Moduls
       feature_name_description: >

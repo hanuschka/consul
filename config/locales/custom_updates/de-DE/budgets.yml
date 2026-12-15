@@ -20,10 +20,10 @@ de:
       index:
         orders:
           random: Zufällig
-          ballot_line_weight: Aktuelle Stimmenverteilung
-          total_votes: Aktuelles Ranking
+          ballot_line_weight: Meiste Stimmen
+          total_votes: Meiste Unterstützung
           newest: Neueste zuerst
-          comments_count: Meist kommentiert
+          comments_count: Meiste Kommentare
         sidebar:
           voted_info:
             distributed: Sie können jederzeit Ihre Stimme ändern bis zum Ende dieser Phase. Es besteht keine Notwendigkeit, das gesamte verfügbare Budget auszugeben.
@@ -116,10 +116,10 @@ de:
             placeholder: Suchen...
           orders:
             random: Zufällig
-            ballot_line_weight: Aktuelle Stimmenverteilung
-            total_votes: Aktuelles Ranking
+            ballot_line_weight: Meiste Stimmen
+            total_votes: Meiste Unterstützung
             newest: Neueste zuerst
-            comments_count: Meist kommentiert
+            comments_count: Meiste Kommentare
           filters:
             budget:
               title: Budgets

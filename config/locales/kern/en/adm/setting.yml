@@ -288,7 +288,7 @@ en:
         table: Table
       images: Images for plans
       images_description: >
-        Shows an image for every plan in the plan list and on the map. When the setting is off, the cards appear without an image area, and the plan form offers no image field. Switch the setting off if you do not keep images for your plans.
+        Shows an image for every plan in the plan list and on the map. When the setting is off, the cards appear without an image area, and the plan form offers no image field. Switch the setting off if you do not keep images for your plans. Images uploaded before are not deleted and appear in the list again as soon as you switch the setting back on.
     offers:
       feature_name: Name of the module
       feature_name_description: >

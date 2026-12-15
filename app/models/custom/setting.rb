@@ -285,6 +285,7 @@ class Setting < ApplicationRecord
         "municipal_plans.auto_archive": false,
         "municipal_plans.procedure_steps": false,
         "municipal_plans.default_view": "table",
+        "municipal_plans.images": "active",
         "process.offers": false,
         "offers.reminder_interval": "off",
         "offers.images": "active",

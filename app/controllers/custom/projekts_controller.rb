@@ -179,9 +179,7 @@ class ProjektsController < ApplicationController
   # In the user view of the admin topbar the overview lists, counts and maps
   # what a citizen without user groups gets: no drafts, no projekts of groups.
   def overview_viewer
-    if !helpers.studio_user_view_active?
-      current_user
-    end
+    helpers.listing_user
   end
 
   def take_only_by_tag_names

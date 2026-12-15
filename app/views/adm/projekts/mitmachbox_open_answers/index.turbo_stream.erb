@@ -1,0 +1,14 @@
+<%# "Mehr laden": the next page goes to the end of the list, the link is replaced by the one for the page after it (or by an empty marker). A failure only says so in the frame's notice. After more deletes than the page can make up for, the frame starts again from page 1. %>
+<% if @notice %>
+  <%= mitmachbox_open_answers_notice_stream(@question_id, @notice) %>
+<% elsif @reload %>
+  <%= turbo_stream.update mitmachbox_open_answers_dom_id(@question_id), partial: "adm/projekts/mitmachbox_open_answers/frame" %>
+<% else %>
+  <%= turbo_stream.append mitmachbox_open_answers_dom_id(@question_id, :list) do %>
+    <%= render partial: "adm/projekts/mitmachbox_open_answers/open_answer", collection: @items, as: :item,
+               locals: { question_id: @question_id, filter: @filter } %>
+  <% end %>
+  <%= turbo_stream.replace mitmachbox_open_answers_dom_id(@question_id, :more),
+        partial: "adm/projekts/mitmachbox_open_answers/more",
+        locals: { question_id: @question_id, page: @page, total: @total, filter: @filter } %>
+<% end %>

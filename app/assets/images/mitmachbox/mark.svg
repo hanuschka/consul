@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+  <!-- The Mitmachbox mark as on mitmachboxen.de and in app.mitmachboxen.de (MitmachboxMark): the ballot box with the Signal-Yellow ballot. -->
+  <rect x="9.2" y="2.4" width="5.6" height="9.4" rx="0.8" transform="rotate(8 12 7)" fill="#fae311" stroke="#1a1a1a" stroke-width="1.2"/>
+  <path d="M8 10.6 H4.75 A1.75 1.75 0 0 0 3 12.35 V19.25 A1.75 1.75 0 0 0 4.75 21 H19.25 A1.75 1.75 0 0 0 21 19.25 V12.35 A1.75 1.75 0 0 0 19.25 10.6 H16.4" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

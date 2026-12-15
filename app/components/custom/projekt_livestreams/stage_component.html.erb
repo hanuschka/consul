@@ -1,0 +1,63 @@
+<div class="<%= classes %>">
+  <div class="dt-livestream--main">
+    <%= render Shared::ExternalVideoPlayer.new(url: livestream.url, preview: true) %>
+
+    <div class="dt-livestream--meta">
+      <%# Takes the focus after another stream was chosen (App.DtLivestream.shown). %>
+      <h3 class="dt-livestream--title js-dt-livestream-title" tabindex="-1"><%= title %></h3>
+
+      <% if livestream.starts_at.present? %>
+        <p class="dt-livestream--when">
+          <i class="far fa-calendar-alt" aria-hidden="true"></i>
+          <time datetime="<%= livestream.starts_at.iso8601 %>"><%= date %></time>
+        </p>
+      <% end %>
+
+      <% if livestream.description.present? %>
+        <div class="dt-livestream--text" id="<%= text_id %>"><%= description %></div>
+        <%# Shown by the script where the text is longer than three lines (custom/dt_voices.js). %>
+        <button type="button" class="dt-livestream--more js-dt-read-more" aria-expanded="false" aria-controls="<%= text_id %>"
+                data-more-text="<%= t("custom.projekts.projekt_livestreams.read_more") %>"
+                data-less-text="<%= t("custom.projekts.projekt_livestreams.read_less") %>" hidden>
+          <%= t("custom.projekts.projekt_livestreams.read_more") %>
+        </button>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Both blocks stay free of blanks while they are empty: the layout reads from them
+      whether there is a question. %>
+  <div class="dt-livestream--side">
+    <div class="dt-livestream--live js-livestream-livequestion" aria-live="polite" data-enabled="true" data-url="<%= live_url %>"></div>
+    <div class="projekt-questions-container projekt-question-embed js-projekt-questions-container"><% if question %><%= render ProjektQuestions::SheetComponent.new(question, projekt_question_answer: answer) %><% end %></div>
+  </div>
+
+  <% if list? %>
+    <nav class="dt-livestream--list" aria-labelledby="<%= list_title_id %>">
+      <h3 class="dt-livestream--list-title" id="<%= list_title_id %>">
+        <%= t("custom.projekts.projekt_livestreams.all_streams") %>
+        <small><%= streams.size %></small>
+      </h3>
+
+      <ul class="dt-livestream--rows">
+        <% streams.each do |stream| %>
+          <li>
+            <%= link_to projekt_livestream_path(stream.id), remote: true, class: "dt-livestream--row",
+                        "aria-current": ("true" if current?(stream)) do %>
+              <span class="dt-livestream--tile" aria-hidden="true"><i class="fas fa-play"></i></span>
+              <span class="dt-livestream--row-text">
+                <strong class="dt-livestream--row-title"><%= title(stream) %></strong>
+                <% if stream.starts_at.present? %>
+                  <span class="dt-livestream--row-date"><%= date(stream) %></span>
+                <% end %>
+                <% if current?(stream) %>
+                  <span class="dt-livestream--row-now"><%= t("custom.projekts.projekt_livestreams.now_showing") %></span>
+                <% end %>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+  <% end %>
+</div>

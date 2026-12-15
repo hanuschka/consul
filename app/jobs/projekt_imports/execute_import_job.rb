@@ -90,6 +90,10 @@ class ProjektImports::ExecuteImportJob < ApplicationJob
       return
     end
 
+    Array(result.data[:unapplied_changes]).each do |change|
+      projekt_import.add_warning!(review_change_warning(change))
+    end
+
     Array(result.data[:skipped_blobs]).each do |blob|
       projekt_import.add_warning!(
         I18n.t("adm.projekts.imports.warnings.blob_skipped", name: blob.to_s)
@@ -97,6 +101,36 @@ class ProjektImports::ExecuteImportJob < ApplicationJob
     end
 
     projekt_import.update!(status: "completed", image_status: "skipped", error_message: nil)
+  end
+
+  # Names a review-form change the projekt did not take, so the source's value
+  # left in its place is not mistaken for the admin's choice.
+  def review_change_warning(change)
+    case change[:field]
+    when :name
+      I18n.t("adm.projekts.imports.warnings.review_change_not_applied.name")
+    when :starts_at
+      I18n.t("adm.projekts.imports.warnings.review_change_not_applied.starts_at")
+    when :ends_at
+      I18n.t("adm.projekts.imports.warnings.review_change_not_applied.ends_at")
+    when :phase_name
+      phase_name_warning(change)
+    end
+  end
+
+  def phase_name_warning(change)
+    if change[:current_name].blank?
+      return I18n.t(
+        "adm.projekts.imports.warnings.review_change_not_applied.phase_name_without_current",
+        requested: change[:requested_name]
+      )
+    end
+
+    I18n.t(
+      "adm.projekts.imports.warnings.review_change_not_applied.phase_name",
+      current: change[:current_name],
+      requested: change[:requested_name]
+    )
   end
 
   # Edits only reach ai_result through the chat's edit tools. A conversation the

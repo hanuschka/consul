@@ -1,0 +1,5 @@
+en:
+  custom:
+    forms:
+      star_rating:
+        option: "%{number} of %{scale} stars"

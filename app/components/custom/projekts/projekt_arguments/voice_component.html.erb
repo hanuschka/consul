@@ -1,0 +1,26 @@
+<article class="dt-voice -<%= side %>">
+  <blockquote class="dt-voice--quote">
+    <p class="dt-voice--text" id="<%= text_id %>"><%= text %></p>
+  </blockquote>
+  <%# Shown by the script where the text is longer than five lines. %>
+  <button type="button" class="dt-voice--more js-dt-voice-more" aria-expanded="false" aria-controls="<%= text_id %>"
+          data-more-text="<%= t("custom.projekts.projekt_arguments.read_more") %>"
+          data-less-text="<%= t("custom.projekts.projekt_arguments.read_less") %>" hidden>
+    <%= t("custom.projekts.projekt_arguments.read_more") %>
+  </button>
+  <footer class="dt-voice--who">
+    <span class="dt-voice--avatar" aria-hidden="true">
+      <% if picture? %>
+        <%= image_tag voice.image.variant(:popup), alt: "", loading: "lazy" %>
+      <% else %>
+        <%= initials %>
+      <% end %>
+    </span>
+    <span class="dt-voice--person">
+      <strong class="dt-voice--name"><%= voice.name %></strong>
+      <% if role.present? %>
+        <span class="dt-voice--role"><%= role %></span>
+      <% end %>
+    </span>
+  </footer>
+</article>

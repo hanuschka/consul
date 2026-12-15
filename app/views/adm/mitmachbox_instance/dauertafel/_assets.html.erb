@@ -1,0 +1,73 @@
+<%# Logo, picture and the logo strip, one row each like the section "Logo und Bild" of a phase: what
+    it is, one sentence, the file in use with its remove button and the upload. Outside the design
+    form (no nested forms): an upload or a removal goes into the plate at once and reloads the page,
+    which drops unsaved edits above. It needs a saved Dauertafel. `roles` are the rows offered. %>
+<% scope = "adm.mitmachbox_instance.dauertafel" %>
+<% tafel_scope = "adm.projekts.phases.mitmachbox_tafel" %>
+<% row = "adm/projekts/phases/mitmachbox_tafel/action_row" %>
+<% upload_mode = roles == %w[logo] %>
+
+<section class="mb-5 mmb-instance-assets" aria-labelledby="mmb-instance-dauertafel-assets">
+  <h2 id="mmb-instance-dauertafel-assets" class="kern-title kern-title--small fs-4 mb-3"><%= section_title.call(t("#{scope}.assets.#{upload_mode ? "logo" : "title"}")) %></h2>
+
+  <% if plate.nil? || !dauertafel_design_template?(plate) %>
+    <p class="kern-body kern-body--muted mb-0"><%= t("#{scope}.assets.save_first") %></p>
+  <% else %>
+    <p class="kern-body kern-body--muted mb-4"><%= t("#{scope}.assets.hint") %></p>
+    <% groups = dauertafel_asset_groups(plate) %>
+    <% strip_limit = dauertafel_strip_limit(plate) %>
+
+    <% roles.each do |role| %>
+      <% ids = role == "strip_logo" ? groups[:strip_logo] : Array(groups[role.to_sym]) %>
+      <% title = t("#{scope}.assets.#{role == "strip_logo" ? "strip_title" : role}") %>
+      <% hint = role == "strip_logo" ? t("#{scope}.assets.strip_hint", count: strip_limit) : t("#{scope}.assets.#{role}_hint#{"_upload" if upload_mode}") %>
+      <%= render layout: row, locals: { title: title, text: hint } do %>
+        <% if ids.any? %>
+          <ul class="kern-list mb-3">
+            <% ids.each_with_index do |asset_id, index| %>
+              <% label = role == "strip_logo" ? t("#{scope}.assets.strip_item", n: index + 1) : title %>
+              <li class="d-flex align-items-center justify-content-between gap-2">
+                <span class="kern-body kern-body--small"><%= label %></span>
+                <%= form_with url: adm_mitmachbox_dauertafel_asset_path(asset_id), method: :delete, data: { turbo: false } do %>
+                  <%= kern_button type: :submit, text: t("#{scope}.assets.remove"), icon: "delete", style: :tertiary,
+                        aria: { label: "#{t("#{scope}.assets.remove")}: #{label}" } %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+
+        <% unless role == "strip_logo" && ids.size >= strip_limit %>
+          <% button = role == "strip_logo" ? "add_strip_logo" : "#{ids.any? ? "replace" : "upload"}_#{role}" %>
+          <%= form_with url: adm_mitmachbox_dauertafel_assets_path, method: :post, multipart: true,
+                data: { turbo: false, controller: "adm--mitmachbox-submit-guard",
+                        action: "submit->adm--mitmachbox-submit-guard#disable",
+                        "adm--mitmachbox-submit-guard-busy-text-value": t("#{scope}.assets.uploading") } do %>
+            <%= hidden_field_tag :role, role, id: nil %>
+            <%= render "adm/projekts/phases/mitmachbox_tafel/file_button", field_id: "dauertafel_asset_file_#{role}",
+                  label: t("#{tafel_scope}.assets.file_label"), text: t("#{scope}.assets.#{button}"),
+                  accept: ".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml",
+                  data: { "adm--mitmachbox-submit-guard-target": "submit" } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if groups[:unused].any? %>
+      <%= render layout: row, locals: { title: t("#{scope}.assets.unused_title"), text: t("#{scope}.assets.unused_hint") } do %>
+        <ul class="kern-list mb-0">
+          <% groups[:unused].each_with_index do |asset_id, index| %>
+            <% label = t("#{scope}.assets.unused_item", n: index + 1) %>
+            <li class="d-flex align-items-center justify-content-between gap-2">
+              <span class="kern-body kern-body--small"><%= label %></span>
+              <%= form_with url: adm_mitmachbox_dauertafel_asset_path(asset_id), method: :delete, data: { turbo: false } do %>
+                <%= kern_button type: :submit, text: t("#{scope}.assets.remove"), icon: "delete", style: :tertiary,
+                      aria: { label: "#{t("#{scope}.assets.remove")}: #{label}" } %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

@@ -1,0 +1,26 @@
+// The newsfeed of a phase (decided 09.12.2026, galerie/livestream-newsfeed;
+// Projekts::NewsfeedComponent). The window of rss.app brings its own cards and gets no frame
+// of ours. Before consent the field of an iframe stands in its place (custom/iframe-filter.scss).
+body.custom-new-design {
+  .dt-newsfeed {
+    min-width: 0;
+  }
+
+  .dt-newsfeed--feed {
+    scroll-margin-top: calc(var(--dt-menu-height, 0px) + 24px);
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:focus {
+      outline: 0;
+    }
+
+    &:focus-visible {
+      border-radius: 12px;
+      outline: 3px solid var(--dt-brand, var(--brand-color, #004a83));
+      outline-offset: 4px;
+    }
+  }
+}

@@ -60,8 +60,8 @@ module KernHelper
     end
   end
 
-  def kern_alert(title:, style: :info, &block)
-    content_tag(:div, class: "kern-alert kern-alert--#{style}", role: "alert") do
+  def kern_alert(title:, style: :info, **html_options, &block)
+    content_tag(:div, class: "kern-alert kern-alert--#{style}", role: "alert", **html_options) do
       header = content_tag(:div, class: "kern-alert__header") do
         concat(content_tag(:span, nil, class: "kern-icon kern-icon--#{style}", "aria-hidden": "true"))
         concat(content_tag(:span, title, class: "kern-title"))
@@ -72,6 +72,19 @@ module KernHelper
       else
         header
       end
+    end
+  end
+
+  def kern_badge(label, style: nil, size: nil, leading: nil, **html_options)
+    classes = [
+      "kern-badge",
+      ("kern-badge--#{style}" if style),
+      ("kern-badge--#{size}" if size),
+      html_options.delete(:class)
+    ]
+
+    content_tag(:span, class: classes.compact.join(" "), **html_options) do
+      safe_join([leading, content_tag(:span, label, class: "kern-label")].compact)
     end
   end
 end

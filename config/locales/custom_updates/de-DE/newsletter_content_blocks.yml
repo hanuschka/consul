@@ -2,7 +2,7 @@ de:
   custom:
     newsletters:
       content_block_templates_selector:
-        title: Wählen Sie eine E-Mail-Inhaltsblockvorlage aus
+        title: E-Mail-Vorlage auswählen
         tabs:
           email_defaults: Standard
         saved_content_blocks:

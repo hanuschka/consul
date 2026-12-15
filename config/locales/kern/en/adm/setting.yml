@@ -135,40 +135,6 @@ en:
       projekt_search_description: "When enabled, a search bar appears on the homepage that lets users search specifically for projects. It is shown in addition to the homepage button when both are set up. Project search is especially useful for platforms with many ongoing or planned projects."
     extended_feature:
       projekts_overview_page_navigation:
-        show_index_order_all: All projects
-        show_index_order_all_description: >
-          Shows the "All projects" tab in the navigation bar of the projects overview page. This tab lists all public
-          projects regardless of status and gives users a complete view of the platform's entire participation offering.
-          Disable this option if only filtered views are desired.
-        show_index_order_underway: Active participation
-        show_index_order_underway_description: >
-          Shows the "Active participation" tab, which displays only projects with currently ongoing participation phases.
-          Users can see at a glance where they can actively contribute right now. Especially suitable as the default tab
-          to direct attention to current participation opportunities.
-        show_index_order_ongoing: Ongoing projects
-        show_index_order_ongoing_description: >
-          Shows the "Ongoing projects" tab, which displays all projects whose duration has not yet ended — regardless of
-          whether an active participation phase is currently running. This also includes projects in preparation or in
-          intermediate phases without a direct participation opportunity.
-        show_index_order_upcoming: Upcoming projects
-        show_index_order_upcoming_description: >
-          Shows the "Upcoming projects" tab, which displays projects whose start date lies in the future. Users can see
-          early on which participation opportunities are planned. This supports transparency about upcoming projects and
-          enables early interest.
-        show_index_order_expired: Archived projects
-        show_index_order_expired_description: >
-          Shows the "Archived projects" tab, which displays completed projects whose duration has ended. Users can review
-          past participation processes and inspect results. Disable this option if completed projects should no longer be
-          publicly visible.
-        show_index_order_individual_list: Individual list
-        show_index_order_individual_list_description: >
-          Shows the "Individual list" tab, which displays specifically highlighted projects that have been manually
-          configured for this list. Unlike the automatically populated tabs, the content of this list is controlled via
-          the visibility settings of individual projects.
-        show_index_order_drafts: Drafts
-        show_index_order_drafts_description: >
-          Shows the "Drafts" tab, visible only to administrators, which displays projects in draft status. These projects
-          are not visible to regular users on the frontend. Use this tab to prepare and review projects before publishing.
       projekts_overview_page_footer:
         show_in_index_order_all: Participation for "All projects"
         show_in_index_order_all_description: >
@@ -240,8 +206,13 @@ en:
         homepage_button_text_description: "Text shown on the button in the hero area of the homepage. The button serves as the central call-to-action for visitors. Choose a short, action-oriented label (e.g. 'Get involved now' or 'Discover projects'). If the field is empty, no button is shown."
         homepage_button_link: Homepage button link
         homepage_button_link_description: "Target URL opened when the homepage button is clicked. Allowed are internal paths starting with / (e.g. /projekts) and full addresses with http:// or https://, which open in a new tab. With any other value the button is not shown; if the field is empty, the button leads nowhere. The link only takes effect when a button text is entered as well."
+        homepage_navigation_over_header: Navigation over the header image
+        homepage_navigation_over_header_description: "Sets whether a light veil sits behind the top navigation over the header image. Without the veil the header image shows up to the top edge, and the logo for transparent backgrounds replaces the regular logo if one is uploaded. Choose “No veil” if your header image is an illustration or graphic the veil would cover. The text colour of the navigation is a setting of its own, the link colour. Once scrolled, the bar is always white with dark text."
+        homepage_navigation_over_header_options:
+          veil: With veil
+          clear: No veil
         homepage_navigation_link_color: Top navigation link color
-        homepage_navigation_link_color_description: "Sets the text colour of the links in the top navigation bar of the homepage while it sits over the header image. After scrolling, the links turn black. On smartphones only the menu icon is coloured, and landing pages have their own setting. Choose a colour that stands out well against the header image."
+        homepage_navigation_link_color_description: "Text colour of the top navigation of the homepage while it sits over the header image: links, language, menu icon and account, with and without the veil. The dropdown menus stay dark on white, and once scrolled the text is always dark. Choose a colour that stands out well against the header image, for example white on a dark image without the veil. Landing pages have a setting of their own."
       gdpr:
         devise_timeout_min: "Duration of user sessions in minutes"
         devise_timeout_min_description: >
@@ -250,12 +221,6 @@ en:
           administrative access. A shorter value increases security, especially on publicly
           accessible devices. A longer value improves comfort during extended participation
           processes.
-        devise_verification_token_validity_days: "Verification link validity in days"
-        devise_verification_token_validity_days_description: >
-          Set how many days the verification link users receive by email to confirm their account
-          remains valid. After this period, a new link must be requested. A shorter period increases
-          security, since expired links can no longer be misused. A longer period gives users more
-          flexibility if they can't confirm the link immediately.
     extra_fields:
       registration:
         extended: Extended registration
@@ -296,15 +261,14 @@ en:
       enable_geoman_controls_in_maps: User-drawn maps
       enable_geoman_controls_in_maps_description: >
         Lets users draw geometric shapes like rectangles, circles, or polygons on the map. This is useful when an idea affects not just a single point but an area — e.g. a green space, a public square, or an entire street section. The drawing is saved together with the idea.
-      admin_acceptance_required: Administrator approval
-      admin_acceptance_required_description: >
-        When enabled, administrators must review and approve new ideas before they become publicly visible. Unconfirmed ideas are visible only to administrators. This prevents inappropriate, incomplete, or duplicate submissions from being published on the platform without review.
       document_upload: Additional documents
       document_upload_description: >
         Allows users to upload documents like PDFs, text files, or other attachments to their ideas. This is helpful when supplementary materials are needed — e.g. concepts, sketches, studies, or detailed descriptions that go beyond what a simple text field can convey.
       external_video: Embed external video
       external_video_description: >
         Allows users to embed external videos from YouTube or Vimeo in their ideas. Explainer videos, visualizations, or reference material can be shown directly inside the idea without uploading large files to the platform — and without additional storage requirements.
+      email_on_official_answer: Email notification on official answer
+      email_on_official_answer_description: "Sends an email to the submitting person as soon as their idea gets an official answer for the first time, whether it is saved in the admin area, in idea management or through the API. The email contains the text of the answer and a link to the idea. Later changes to the answer or further language versions send no further email. The answer is shown publicly on the idea page regardless of this setting."
     municipal_plans:
       officers_see_all: Visibility for officers
       officers_see_all_description: >
@@ -317,10 +281,11 @@ en:
         Offers the procedure steps maintained in the administration area for selection in the plan form, in the order set there. The public detail page then shows the procedure step instead of the version number; the administration area keeps showing the version number. Enable this when your plans go through a formal procedure with fixed steps, such as land-use planning procedures under the BauGB.
       default_view: Start view of the plan list
       default_view_description: >
-        Sets whether the plan list and its archive open as a list or as cards on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the cards if your plans are best presented through images and short descriptions.
+        Sets whether the plan list and its archive open as cards, as a list or as a table on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the cards if your plans are best presented through images and short descriptions, the table if they are mainly found by title and key facts.
       default_view_options:
-        list: List
         tiles: Cards
+        rows: List
+        table: Table
     offers:
       feature_name: Name of the module
       feature_name_description: >
@@ -333,10 +298,11 @@ en:
         Sets whether the map above the overview of offers is collapsed on a first visit. Visitors can show or hide the map at any time with the “Hide map” button in the top right corner of the map, and their browser remembers that choice for later visits. While the setting is off, the map is visible on a first visit.
       default_view: Start view of the offers overview
       default_view_description: >
-        Sets whether the offers overview opens as a list or as cards on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the list if your offers are mainly found by title and key facts.
+        Sets whether the offers overview opens as cards, as a list or as a table on a first visit. Visitors who change the view with the switch next to “Sort by” keep that choice on their next visit. Choose the table if your offers are mainly found by title and key facts.
       default_view_options:
-        list: List
         tiles: Cards
+        rows: List
+        table: Table
       reminder_interval: Provider reminder
       reminder_interval_description: >
         Sets how often providers are asked by e-mail to check that their offers are up to date. The e-mail lists all of the provider's offers with a direct link to edit each one. Choose an interval that matches how often the offers change, for example quarterly.
@@ -455,63 +421,63 @@ en:
     adm:
       offers:
         intro_text: "Intro text"
-        intro_text_description: "This text is shown on the start page of this administration area as a short orientation for your team. Describe in a few sentences what the area is responsible for (max. 350 characters)."
+        intro_text_description: "This text is shown on the start page of this administration area as a short orientation for your team. Describe in a few sentences what the area is responsible for."
         notice_message: "Notice message"
         notice_message_description: "The notice is shown as a yellow info box at the very top of the start page of the area. Use it for current information, deadlines or processing notes. The message can be hidden per session."
         notice_active: "Notice active"
         notice_active_description: "Controls whether the notice entered above is shown on the start page as a yellow info box. Deactivate this option to hide the message temporarily without deleting the text."
       ideas:
         intro_text: "Intro text"
-        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."
+        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for."
         notice_message: "Notice message"
         notice_message_description: "The notice message is displayed as a yellow info box at the top of this area's home page. Use it for current information, deadlines, or processing notes. The message can be dismissed per session."
         notice_active: "Notice active"
         notice_active_description: "Controls whether the notice message above is shown on the home page as a yellow info box. Disable this option to temporarily hide the message without deleting its text."
       deficiency_reports:
         intro_text: "Intro text"
-        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."
+        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for."
         notice_message: "Notice message"
         notice_message_description: "The notice message is displayed as a yellow info box at the top of this area's home page. Use it for current information, deadlines, or processing notes. The message can be dismissed per session."
         notice_active: "Notice active"
         notice_active_description: "Controls whether the notice message above is shown on the home page as a yellow info box. Disable this option to temporarily hide the message without deleting its text."
       municipal_plans:
         intro_text: "Intro text"
-        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."
+        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for."
         notice_message: "Notice message"
         notice_message_description: "The notice message is displayed as a yellow info box at the top of this area's home page. Use it for current information, deadlines, or processing notes. The message can be dismissed per session."
         notice_active: "Notice active"
         notice_active_description: "Controls whether the notice message above is shown on the home page as a yellow info box. Disable this option to temporarily hide the message without deleting its text."
       projekts:
         intro_text: "Intro text"
-        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."
+        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for."
         notice_message: "Notice message"
         notice_message_description: "The notice message is displayed as a yellow info box at the top of this area's home page. Use it for current information, deadlines, or processing notes. The message can be dismissed per session."
         notice_active: "Notice active"
         notice_active_description: "Controls whether the notice message above is shown on the home page as a yellow info box. Disable this option to temporarily hide the message without deleting its text."
       moderation:
         intro_text: "Intro text"
-        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."
+        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for."
         notice_message: "Notice message"
         notice_message_description: "The notice message is displayed as a yellow info box at the top of this area's home page. Use it for current information, deadlines, or processing notes. The message can be dismissed per session."
         notice_active: "Notice active"
         notice_active_description: "Controls whether the notice message above is shown on the home page as a yellow info box. Disable this option to temporarily hide the message without deleting its text."
       valuation:
         intro_text: "Intro text"
-        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."
+        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for."
         notice_message: "Notice message"
         notice_message_description: "The notice message is displayed as a yellow info box at the top of this area's home page. Use it for current information, deadlines, or processing notes. The message can be dismissed per session."
         notice_active: "Notice active"
         notice_active_description: "Controls whether the notice message above is shown on the home page as a yellow info box. Disable this option to temporarily hide the message without deleting its text."
       landing_pages:
         intro_text: "Intro text"
-        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."
+        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for."
         notice_message: "Notice message"
         notice_message_description: "The notice message is displayed as a yellow info box at the top of this area's home page. Use it for current information, deadlines, or processing notes. The message can be dismissed per session."
         notice_active: "Notice active"
         notice_active_description: "Controls whether the notice message above is shown on the home page as a yellow info box. Disable this option to temporarily hide the message without deleting its text."
       officing:
         intro_text: "Intro text"
-        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for (max. 350 characters)."
+        intro_text_description: "This text is shown on the home page of this admin area as a short orientation for your team. Describe in a few sentences what this area is responsible for."
         notice_message: "Notice message"
         notice_message_description: "The notice message is displayed as a yellow info box at the top of this area's home page. Use it for current information, deadlines, or processing notes. The message can be dismissed per session."
         notice_active: "Notice active"

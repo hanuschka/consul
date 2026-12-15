@@ -7,6 +7,9 @@ de:
           to-tile: "Zur Kachelansicht wechseln"
         missing-image:
           aria-label: "Kein Bild verfügbar"
+        map-image:
+          alt: "Kartenausschnitt mit dem Ort des Beitrags"
+          toggle: "Ort auf der Karte zeigen"
       search:
         search_input:
           aria-label: "Suchfeld. Geben Sie hier Ihren Suchbegriff ein."
@@ -52,6 +55,7 @@ de:
         linkedin: "Auf LinkedIn teilen"
         email: "Per E-Mail teilen"
         copy-link: "Link kopieren"
+        link-copied: "Link kopiert"
       sidebar:
         user_avatar_title: "Profil von %{name} öffnen"
       map:
@@ -83,9 +87,32 @@ de:
         extend: "Sitzung verlängern"
         logout: "Jetzt abmelden"
     map:
+      expand: Karte vergrößern
+      collapse: Karte verkleinern
+      marker_placed: "Der Marker ist gesetzt."
+      place_by_keyboard: "Verschieben Sie die Karte mit den Pfeiltasten und setzen Sie den Marker mit der Eingabetaste in die Kartenmitte."
       popup:
         more: Details ansehen
+        more_short: Details
         close: Popup schließen
+        place: Ort
+        reported_on: "Gemeldet am %{date}"
+        running_phases: Gerade möglich
+        more_chips:
+          one: und ein weiterer
+          other: "und %{count} weitere"
+        rows:
+          place: Ort
+          date: Stand
+          address: Adresse
+        vote:
+          back: Zurück
+          sign_in: Anmelden
+          reason: Hinweis
+          support: Unterstützen
+          support_group: Unterstützung
+          of_needed: "von %{needed}"
+          not_possible: Hier können Sie gerade nicht mitmachen.
       not_accessible_note_listing: "Diese Karte ist aktuell noch nicht barrierefrei. Sie zeigt alle auf dieser Seite aufgeführten Projekte und Beiträge an."
       not_accessible_note_single: "Diese Karte ist aktuell noch nicht barrierefrei. Der hier gezeigte Standort wird auch im Inhalt dieser Seite beschrieben."
     links:
@@ -119,6 +146,7 @@ de:
           arrow_admin: "Adminmenü umschalten. Steuerung mit den Pfeiltasten rauf und runter."
           arrow_archived_projekts: "Archivierte Projekte umschalten. Steuerung mit den Pfeiltasten rauf und runter."
           menu_label: Mobil Menü
+          greeting: "Hallo,"
       comments:
         expand_replies: Antworten anzeigen
         hide_replies: Antworten einklappen

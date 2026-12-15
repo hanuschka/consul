@@ -2,7 +2,7 @@ en:
   custom:
     newsletters:
       content_block_templates_selector:
-        title: Choose an email content block template
+        title: Choose an email template
         tabs:
           email_defaults: Standard
         saved_content_blocks:

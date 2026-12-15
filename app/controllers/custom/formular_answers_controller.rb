@@ -76,6 +76,7 @@ class FormularAnswersController < ApplicationController
       formular_answer.valid?
 
       formular_fields = formular_answer.persisted? ? formular_answer.formular_fields.follow_up : formular_answer.formular_fields.primary
+      keep_known_choices(formular_answer, formular_fields)
 
       formular_fields.each do |formular_field|
         validate_for_presence(formular_answer, formular_field) if formular_field.required?
@@ -89,6 +90,19 @@ class FormularAnswersController < ApplicationController
         validations.keys.each do |validation|
           send("validate_for_#{validation}", formular_answer, formular_field)
         end
+      end
+    end
+
+    # A checkbox field answers with the list of ticked choices. Only choices the field
+    # offers are kept, in the field's order; with nothing ticked the answer stays empty.
+    def keep_known_choices(formular_answer, formular_fields)
+      return if formular_answer.answers.blank?
+
+      formular_fields.select(&:multiple_choice?).each do |formular_field|
+        next unless formular_answer.answers.key?(formular_field.key)
+
+        ticked = Array(formular_answer.answers[formular_field.key]).map(&:to_s)
+        formular_answer.answers[formular_field.key] = formular_field.choices & ticked
       end
     end
 

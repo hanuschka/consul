@@ -1,27 +1,32 @@
-<!-- BlockID: B01 Verlauf zentriert - Hero mit dunklem Farbverlauf, Text zentriert -->
+<!-- BlockID: B01 Verlauf mit Eckdaten - Hero auf einer satten Farbfläche in der Kundenfarbe, Text links, drei Eckdaten-Kacheln rechts -->
 <!-- Geeignet für: Seiten-Intro, Projektstart, Kampagnen-Header -->
-<!-- Kein Bild: rein typografisch auf Farbverlauf von Dunkelblau zur Instanzfarbe -->
-<!-- Editor: Etiketten sind Listenelemente, „Weiteres Element hinzufügen“ kopiert das letzte; Buttons über den Stift verlinken. -->
-<!-- Umbruch: Etiketten und Buttons umbrechen zentriert, am Handy stehen die Buttons untereinander in voller Breite. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
-<!-- Typo v3: Titel = Theme-H2, Einleitung, Etiketten und Buttons 1rem -->
+<!-- Kein Bild: rein typografisch auf einer tiefen Farbfläche im Ton der Kundenfarbe -->
+<!-- Editor: Etiketten und Eckdaten-Kacheln sind Listenelemente, „Weiteres Element hinzufügen“ kopiert das letzte; Icon über die Klasse fa-… tauschen, nur im Code-Modus. Buttons über den Stift verlinken. -->
+<!-- Umbruch: auf breiten Bildschirmen Text links und Kacheln rechts, am Handy stehen die Kacheln unter dem Text und die Buttons untereinander in voller Breite. Eigene Fläche, funktioniert mit ausgeschaltetem Seitenhintergrund. -->
+<!-- Typo v3: Titel = Theme-H2, Einleitung, Etiketten, Kacheln und Buttons 1rem -->
 
-<div style="position: relative; overflow: hidden; background: #1a2e44; background: linear-gradient(135deg, #1a2e44 0%, var(--brand-color, #1779ba) 140%); color: #ffffff; border-radius: 16px; margin: 0; text-align: center; padding: 32px 20px; padding: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 40px); box-shadow: 0 1px 2px rgba(16,24,40,0.12), 0 18px 40px -14px rgba(26,46,68,0.55);">
-
-  <div style="position: relative; z-index: 1; max-width: 44rem; margin: 0 auto;">
-
-    <ul style="list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
-      <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 4px 14px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 8px; color: #6ee7b7;"></i> Beteiligung läuft</li>
-      <li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 4px 14px; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 13px;"></i> bis 30.09.2025</li>
-    </ul>
-
-    <h2 style="color: #ffffff; margin: 0 0 12px; hyphens: auto; overflow-wrap: break-word;">Gemeinsam gestalten wir unsere Stadt</h2>
-
-    <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 auto 24px; max-width: 36rem;">Ihre Ideen, Ihre Stimme. Beteiligen Sie sich an der Planung der Grünflächen in Ihrem Stadtteil und machen Sie Ihren Beitrag zur Stadtgestaltung.</p>
-
-    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;">
-      <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; background: #ffffff; color: #1a2e44; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px -6px rgba(16,24,40,0.45);">Jetzt mitmachen</a></div>
-      <div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button hollow" style="width: 100%; text-decoration: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; color: #ffffff; border: 2px solid #ffffff; background: transparent;">Mehr erfahren</a></div>
-    </div>
-
+<div style="background: #1b2a3a; background: color-mix(in srgb, var(--brand-color, #1779ba) 62%, #0b1118); background: radial-gradient(90% 130% at 100% 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.52) min(c, 0.2) h) 0%, transparent 62%), linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.22) min(c, 0.09) h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) min(c, 0.15) h) 100%); border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); color: #ffffff; padding: 28px 20px; padding: clamp(28px, 5vw, 52px) clamp(20px, 5vw, 44px); display: flex; flex-wrap: wrap; align-items: center; gap: 28px 44px;">
+  <div style="flex: 3 1 22rem; min-width: 0;">
+    <ul style="list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;"><li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: #ffffff; color: var(--brand-color, #1779ba); color: oklch(from var(--brand-color, #1779ba) min(l, 0.49) c h);"><i class="fas fa-circle" aria-hidden="true" style="font-size: 12px;"></i> Beteiligung läuft</li>
+<li style="margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="far fa-calendar-alt" aria-hidden="true" style="font-size: 12px;"></i> bis 30.09.2025</li>
+</ul>
+    <h2 style="margin: 0 0 14px; color: #ffffff; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Gemeinsam gestalten wir unsere Stadt</h2>
+    <p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0 0 26px; max-width: 34rem;">Ihre Ideen, Ihre Stimme. Beteiligen Sie sich an der Planung der Grünflächen in Ihrem Stadtteil und machen Sie Ihren Beitrag zur Stadtgestaltung.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px;"><div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; background: #ffffff; color: #1b1f24;">Jetzt mitmachen <i class="fas fa-arrow-right" aria-hidden="true" style="font-size: 14px;"></i></a></div>
+<div style="flex: 1 1 12rem; max-width: 18rem; min-width: 0;"><a href="#" class="button hollow" style="width: 100%; text-decoration: none; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; color: #ffffff; border: 2px solid rgba(255,255,255,0.85); background: transparent;">Mehr erfahren</a></div>
+</div>
   </div>
+  <ul style="flex: 2 1 16rem; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;"><li style="margin: 0; display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 12px 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-map-marker-alt" style="font-size: 18px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Gebiet</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; font-weight: 700; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Grünflächen im Stadtteil</p>
+</div>
+</li>
+<li style="margin: 0; display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 12px 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-comments" style="font-size: 18px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Mitmachen</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; font-weight: 700; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Online und vor Ort</p>
+</div>
+</li>
+<li style="margin: 0; display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 12px 14px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #ffffff;"><i class="fas fa-landmark" style="font-size: 18px;"></i></span><div style="flex: 1 1 auto; min-width: 0;"><p style="font-size: 1rem; line-height: 1.6; color: #ffffff; margin: 0;">Ergebnis</p>
+<p style="font-size: 1rem; line-height: 1.6; color: #ffffff; font-weight: 700; margin: 0; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Vorlage im Stadtrat</p>
+</div>
+</li>
+</ul>
 </div>

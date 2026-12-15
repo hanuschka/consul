@@ -1,0 +1,19 @@
+<div class="dt-ai-criteria">
+  <% groups.each do |kind, list| %>
+    <div class="dt-ai-criteria--group">
+      <%= content_tag heading, t("custom.ai_flow.criteria.#{kind}_title"), class: "dt-ai-criteria--title" %>
+      <p class="dt-ai-criteria--hint"><%= t("custom.ai_flow.criteria.#{kind}_hint") %></p>
+
+      <ul class="dt-ai-criteria--list">
+        <% list.each do |criterion| %>
+          <li>
+            <span class="dt-ai-criteria--name"><%= criterion.name %></span>
+            <% if criterion.description.present? %>
+              <span class="dt-ai-criteria--text"><%= criterion.description %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

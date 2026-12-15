@@ -1194,16 +1194,18 @@ describe "Vorhabenliste", type: :request do
       end
     end
 
-    it "offers a footer button to the plan on the tile" do
+    it "leads to the plan with the line of the card in the foot of the tile, as a project does" do
       plan
 
       get municipal_plans_path
 
-      button = tile_for_plan.at_css(".resource-item--footer a.button.-grey")
-      expect(button.text.strip).to eq I18n.t("custom.municipal_plans.index.to_municipal_plan")
-      expect(button["href"]).to eq municipal_plan_path(plan)
-      expect(button["tabindex"]).to eq "-1"
-      expect(button["aria-hidden"]).to eq "true"
+      line = tile_for_plan.at_css(".resource-item--footer .resource-item--footer-section > a.dt-card-go")
+      expect(line.at_css("span").text.strip).to eq I18n.t("custom.municipal_plans.index.to_municipal_plan")
+      expect(line.at_css("i.fas.fa-arrow-right")).to be_present
+      expect(line["href"]).to eq municipal_plan_path(plan)
+      expect(line["tabindex"]).to eq "-1"
+      expect(line["aria-hidden"]).to eq "true"
+      expect(tile_for_plan.at_css(".resource-item--footer a.button")).to be_nil
     end
 
     it "renders only the tiles, no table" do

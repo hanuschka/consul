@@ -5,8 +5,6 @@
 # were read from or carry over between jobs, so caches kept here
 # occasionally serve stale results outside a request.
 class Current < ActiveSupport::CurrentAttributes
-  attribute :visible_projekt_ids
-
   # The API client (ApiClient or InternalApiClient) changing configuration in
   # this request, written onto every audit row as its comment.
   attribute :api_client

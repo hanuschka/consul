@@ -126,9 +126,6 @@ class Projekt < ApplicationRecord
   before_create :initialize_content_updated_at
   before_update :bump_content_updated_at
 
-  after_save :reset_visible_projekt_ids_cache
-  after_destroy :reset_visible_projekt_ids_cache
-
   after_commit :broadcast_publication_on_whatsapp
 
   after_update :sync_for_global_overview_if_changed #, on: :update
@@ -383,15 +380,6 @@ class Projekt < ApplicationRecord
 
     regular.where(visible)
   }
-
-  def self.visible_projekt_ids_for(user)
-    Current.visible_projekt_ids ||= {}
-    Current.visible_projekt_ids[user&.id] ||= visible_for(user).pluck(:id).to_set
-  end
-
-  def self.reset_visible_projekt_ids
-    Current.visible_projekt_ids = nil
-  end
 
   def self.activated_predicate
     return arel_table[:activated].eq(true) if USE_SETTING_COLUMNS
@@ -780,7 +768,7 @@ class Projekt < ApplicationRecord
   end
 
   def visible_for?(user = nil)
-    Projekt.visible_projekt_ids_for(user).include?(id)
+    Projekt.visible_for(user).where(id: id).exists?
   end
 
   def hidden_for?(user = nil)
@@ -1062,13 +1050,7 @@ class Projekt < ApplicationRecord
     end
 
     def touch_updated_at(geozone)
-      Projekt.reset_visible_projekt_ids
-
       touch if persisted?
-    end
-
-    def reset_visible_projekt_ids_cache
-      Projekt.reset_visible_projekt_ids
     end
 
     def recalculate_subtree_levels

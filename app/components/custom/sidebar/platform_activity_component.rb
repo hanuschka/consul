@@ -37,7 +37,7 @@ class Sidebar::PlatformActivityComponent < ApplicationComponent
     end
 
     def proposals_count
-      Proposal.for_public_render.meets_minimum_supports.count
+      Proposal.for_public_render.admin_accepted.meets_minimum_supports.count
     end
 
     def debates_count

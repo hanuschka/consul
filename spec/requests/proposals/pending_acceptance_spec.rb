@@ -46,6 +46,13 @@ describe "Proposals waiting for admin acceptance", type: :request do
     end
   end
 
+  it "no longer has a page after creating a proposal" do
+    proposal = create(:proposal, author: author)
+    login_as(author)
+
+    expect { get "/proposals/#{proposal.to_param}/created" }.to raise_error(ActionController::RoutingError)
+  end
+
   describe "for another visitor" do
     let!(:accepted_proposal) do
       create(:proposal, projekt_phase: projekt_phase, author: author, title: "Benches in the park")
@@ -77,6 +84,24 @@ describe "Proposals waiting for admin acceptance", type: :request do
 
       expect(response.body).to include("Benches in the park")
       expect(response.body).not_to include("Benches by the river")
+    end
+
+    it "keeps its working group and topics closed" do
+      Setting["feature.community"] = true
+      projekt_phase.settings
+        .find_or_initialize_by(key: "feature.resource.show_community_button_in_proposal_sidebar")
+        .update!(value: "active")
+      community = pending_proposal.community
+      topic = Topic.create!(community: community, author: author, title: "Which wood?", description: "Oak?")
+      login_as(create(:user))
+
+      get community_path(community)
+
+      expect(response).to redirect_to(root_path)
+
+      get community_topic_path(community, topic)
+
+      expect(response).to redirect_to(proposals_path)
     end
 
     it "leaves it out of the proposals the author follows" do

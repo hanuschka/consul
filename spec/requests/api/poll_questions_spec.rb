@@ -297,6 +297,67 @@ schema: Schemas::Polls::POLL_QUESTION_CREATE_PARAMS
         end
       end
 
+      response "201", "matrix question created with its rows and answers" do
+        let!(:administrator) { create_admin_user }
+        let(:projekt) { Projekt.create!(name: "Projekt") }
+        let(:voting_phase) { projekt.projekt_phases.create!(type: "ProjektPhase::VotingPhase", active: true) }
+        let(:poll) { voting_phase.polls.create!(name: "Test Poll") }
+        let(:poll_id) { poll.id }
+        let(:question) do
+          {
+            question: {
+              translations_attributes: [{ locale: "en", title: "How satisfied are you?" }],
+              votation_type_attributes: { vote_type: "matrix" },
+              matrix_setup: { rows: ["Parking", "Cycle paths"], answers: ["satisfied", "unsatisfied"],
+                              vote_type: "unique", mandatory: true }
+            }
+          }
+        end
+
+        schema type: :object,
+               properties: {
+                 data: {
+                   type: :object,
+                   properties: {
+                     question: { "$ref" => "#/components/schemas/PollQuestion" }
+                   },
+                   required: ["question"]
+                 }
+               },
+               required: ["data"]
+
+        run_test! do |response|
+          data = JSON.parse(response.body)["data"]["question"]
+          expect(data["vote_type"]).to eq("matrix")
+          expect(data["rows"].map { |row| row["title"] }).to eq(["Parking", "Cycle paths"])
+          expect(data["answers"].map { |answer| answer["title"] }).to eq(%w[satisfied unsatisfied])
+          expect(data["votation_type"]["max_votes"]).to eq(1)
+        end
+      end
+
+      response "422", "matrix question without rows" do
+        let!(:administrator) { create_admin_user }
+        let(:projekt) { Projekt.create!(name: "Projekt") }
+        let(:voting_phase) { projekt.projekt_phases.create!(type: "ProjektPhase::VotingPhase", active: true) }
+        let(:poll) { voting_phase.polls.create!(name: "Test Poll") }
+        let(:poll_id) { poll.id }
+        let(:question) do
+          {
+            question: {
+              translations_attributes: [{ locale: "en", title: "How satisfied are you?" }],
+              votation_type_attributes: { vote_type: "matrix" },
+              matrix_setup: { answers: ["satisfied", "unsatisfied"] }
+            }
+          }
+        end
+
+        run_test! do |response|
+          messages = JSON.parse(response.body).dig("error", "messages")
+          expect(messages).to include(a_string_starting_with("matrix_setup.rows:"))
+          expect(poll.questions.count).to eq(0)
+        end
+      end
+
       response "422", "invalid request" do
         let(:projekt) { Projekt.create!(name: "Projekt") }
         let(:voting_phase) { projekt.projekt_phases.create!(type: "ProjektPhase::VotingPhase", active: true) }
@@ -440,19 +501,22 @@ schema: Schemas::Polls::POLL_QUESTION_UPDATE_PARAMS
         run_test!
       end
 
-      response "200", "bundle shown as a table (matrix)" do
+      response "200", "rows of a matrix question updated" do
         let(:projekt) { Projekt.create!(name: "Projekt") }
         let(:voting_phase) { projekt.projekt_phases.create!(type: "ProjektPhase::VotingPhase", active: true) }
         let(:poll) { voting_phase.polls.create!(name: "Test Poll") }
-        let(:bundle) do
-          create_poll_question(poll, title: "How important is it?").tap do |question|
-            question.update!(bundle_question: true)
-            Polls::MatrixBuilder.new(question, rows: "Groceries\nClothing", answers: "yes\nno",
+        let(:matrix) do
+          create_poll_question(poll, title: "How satisfied are you?").tap do |question|
+            question.votation_type.update!(vote_type: :matrix)
+            Polls::MatrixBuilder.new(question, rows: "Parking\nCycle paths", answers: "satisfied\nunsatisfied",
                                                vote_type: "unique").call
           end
         end
-        let(:id) { bundle.id }
-        let(:question) { { question: { matrix: true }} }
+        let(:id) { matrix.id }
+        let(:question) do
+          { question: { matrix_setup: { rows: ["Parking", "Cycle paths", "Buses"],
+                                        answers: ["satisfied", "unsatisfied"] }}}
+        end
 
         schema type: :object,
                properties: {
@@ -467,32 +531,24 @@ schema: Schemas::Polls::POLL_QUESTION_UPDATE_PARAMS
                required: ["data"]
 
         run_test! do |response|
-          data = JSON.parse(response.body)
-          expect(data["data"]["question"]["matrix"]).to eq(true)
-          expect(bundle.reload).to be_show_as_matrix
+          data = JSON.parse(response.body)["data"]["question"]
+          expect(data["rows"].map { |row| row["title"] }).to eq(["Parking", "Cycle paths", "Buses"])
+          expect(matrix.reload.rows.size).to eq(3)
         end
       end
 
-      response "422", "matrix refused while the rows of the bundle differ" do
+      response "422", "an ordinary question cannot be turned into a matrix" do
         let(:projekt) { Projekt.create!(name: "Projekt") }
         let(:voting_phase) { projekt.projekt_phases.create!(type: "ProjektPhase::VotingPhase", active: true) }
         let(:poll) { voting_phase.polls.create!(name: "Test Poll") }
-        let(:bundle) do
-          create_poll_question(poll, title: "How important is it?").tap do |question|
-            question.update!(bundle_question: true)
-            Polls::MatrixBuilder.new(question, rows: "Groceries\nClothing", answers: "yes\nno",
-                                               vote_type: "unique").call
-            question.nested_questions.last.question_answers.last.update!(title: "maybe")
-          end
-        end
-        let(:id) { bundle.id }
-        let(:question) { { question: { matrix: true }} }
+        let(:plain) { create_poll_question(poll, title: "Which square?") }
+        let(:id) { plain.id }
+        let(:question) { { question: { votation_type_attributes: { vote_type: "matrix" } } } }
 
         run_test! do |response|
           messages = JSON.parse(response.body).dig("error", "messages").join(" ")
-          refusal = I18n.t("activerecord.errors.models.poll/question.attributes.matrix.answers")
-          expect(messages).to include(refusal)
-          expect(bundle.reload.matrix).to be(false)
+          expect(messages).to include("cannot be changed into or out of a matrix")
+          expect(plain.reload.votation_type.vote_type).to eq("unique")
         end
       end
 

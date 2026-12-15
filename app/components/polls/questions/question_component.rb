@@ -19,36 +19,28 @@ class Polls::Questions::QuestionComponent < ApplicationComponent
   # that is why the line is drawn even when it has nothing else to say.
   def hint_line(item, state_for: nil)
     parts = []
-    if mandatory_shown?(item)
+    if item.answer_mandatory?
       parts << tag.span(t("custom.polls.questions.hint.mandatory"), class: "poll-question--mandatory")
     end
     text = allowance(item)
     parts << tag.span(text, class: "poll-question--allows") if text.present?
     # A question answered only in free text says under its field whether it is saved.
-    if state_for.present? && !open_only?(item)
-      parts << tag.span("", class: "poll-question--state js-poll-state",
-                            data: { for: state_for }, role: "status", "aria-live": "polite")
-    end
+    parts << state_span(state_for) if state_for.present? && !open_only?(item)
     return if parts.empty?
 
     tag.p(safe_join(parts), class: "poll-question--hint")
   end
 
-  # The bundle is drawn as one table (CON-3628): all its rows offer the same answers.
-  def matrix?
-    return @matrix if defined?(@matrix)
-
-    @matrix = question.bundle_question? && question.show_as_matrix?
+  def row_hint_line(row)
+    tag.p(state_span("#{dom_id(row)}_answers"), class: "poll-question--hint")
   end
 
   def matrix_columns
-    @matrix_columns ||= question.matrix_columns
+    @matrix_columns ||= question.question_answers.map(&:title)
   end
 
-  # The rows of a bundle, inside the table where the bundle is a matrix question.
-  def matrix_wrapper(&block)
+  def matrix_table(&block)
     rows = capture(&block)
-    return rows unless matrix?
 
     head = tag.div(safe_join([tag.span(class: "dt-matrix--corner")] +
                              matrix_columns.map { |title| tag.span(title, class: "dt-matrix--column") }),
@@ -62,31 +54,14 @@ class Polls::Questions::QuestionComponent < ApplicationComponent
 
     tag.div(safe_join([head, rows, live]), class: classes,
                                      style: "--dt-matrix-columns: #{matrix_columns.size}",
-                                     data: { max: question.matrix_max_votes || 1 })
+                                     data: { max: question.max_votes })
   end
 
   private
 
-    # In a table "Pflichtfrage" stands once at the question when every row needs an
-    # answer, and then not again at each row.
-    def mandatory_shown?(item)
-      if matrix? && item.equal?(question)
-        item.answer_mandatory? || all_rows_mandatory?
-      elsif matrix? && all_rows_mandatory?
-        false
-      else
-        item.answer_mandatory?
-      end
-    end
-
-    def all_rows_mandatory?
-      return @all_rows_mandatory if defined?(@all_rows_mandatory)
-
-      @all_rows_mandatory = question.nested_questions.all?(&:answer_mandatory?)
-    end
-
-    def matrix_row?(item)
-      matrix? && !item.equal?(question)
+    def state_span(state_for)
+      tag.span("", class: "poll-question--state js-poll-state",
+                   data: { for: state_for }, role: "status", "aria-live": "polite")
     end
 
     def open_only?(item)
@@ -95,12 +70,10 @@ class Polls::Questions::QuestionComponent < ApplicationComponent
     end
 
     def allowance(item)
-      return if matrix_row?(item)
+      if item.matrix_question?
+        return t("custom.polls.questions.hint.matrix_unique") unless item.max_votes > 1
 
-      if matrix? && item.equal?(question)
-        return t("custom.polls.questions.hint.matrix_unique") unless question.matrix_multiple?
-
-        return t("custom.polls.questions.hint.matrix_multiple", count: question.matrix_max_votes)
+        return t("custom.polls.questions.hint.matrix_multiple", count: item.max_votes)
       end
 
       if item.bundle_question?

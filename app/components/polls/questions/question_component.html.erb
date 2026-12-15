@@ -1,4 +1,4 @@
-<div id="<%= dom_id(question) %>" class="poll-question js-poll-question" data-answer-mandatory="<%= question.answer_mandatory? ? 'true' : 'false' %>">
+<div id="<%= dom_id(question) %>" class="poll-question js-poll-question" data-answer-mandatory="<%= question.answer_mandatory? && !question.matrix_question? ? 'true' : 'false' %>">
 
   <% if question.intro.present? %>
     <div class="poll-question--intro">
@@ -24,35 +24,43 @@
 
   <%# Round 9: what the system says (mandatory, what is allowed, how much is chosen,
       whether it is saved) is one line right above the answers. %>
-  <%= hint_line(question, state_for: ("#{dom_id(question)}_answers" unless question.bundle_question?)) %>
+  <%= hint_line(question, state_for: ("#{dom_id(question)}_answers" unless question.bundle_question? || question.matrix_question?)) %>
 
   <div class="poll-question-list">
-    <div id="<%= dom_id(question) %>_answers" role="group" aria-labelledby="<%= dom_id(question) %>_title">
-      <%= render Polls::Questions::AnswersComponent.new(question) %>
-    </div>
+    <% if question.matrix_question? %>
+      <%= matrix_table do %>
+        <% question.rows.each do |row| %>
+          <% row_id = dom_id(row) %>
+          <div class="poll-question--nested-question dt-matrix--row" data-answer-mandatory="<%= question.answer_mandatory? ? 'true' : 'false' %>">
+            <div class="dt-matrix--label">
+              <div class="poll-question--nested-question-title" id="<%= row_id %>_title">
+                <%= row.title %>
+              </div>
+              <span class="dt-matrix--chosen js-matrix-chosen" id="<%= row_id %>_chosen"></span>
+              <button type="button" class="dt-matrix--toggle js-matrix-toggle" aria-expanded="true"
+                      aria-controls="<%= row_id %>_answers" aria-labelledby="<%= row_id %>_title"
+                      aria-describedby="<%= row_id %>_chosen"></button>
+            </div>
 
-    <%# A matrix question (CON-3628) wraps its rows in one table: a head row with the
-        answers as columns, then one row per sub-question. On phones the rows stand one
-        below the other and poll_matrix.js lets them open one after the other. %>
-    <%= matrix_wrapper do %>
+            <%= row_hint_line(row) %>
+
+            <div id="<%= row_id %>_answers" role="group" aria-labelledby="<%= row_id %>_title">
+              <%= render Polls::Questions::AnswersComponent.new(question, row: row) %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    <% else %>
+      <div id="<%= dom_id(question) %>_answers" role="group" aria-labelledby="<%= dom_id(question) %>_title">
+        <%= render Polls::Questions::AnswersComponent.new(question) %>
+      </div>
+
       <% question.nested_questions.each do |nested_question| %>
         <% nested_id = dom_id(nested_question) %>
-        <div class="poll-question--nested-question <%= nested_question.votation_type.rating_scale? ? "-rating-scale" : "" %><%= " dt-matrix--row" if matrix? %>" data-answer-mandatory="<%= nested_question.answer_mandatory? ? 'true' : 'false' %>">
-          <% if matrix? %>
-            <div class="dt-matrix--label">
-              <div class="poll-question--nested-question-title" id="<%= nested_id %>_title">
-                <%= nested_question.title %>
-              </div>
-              <span class="dt-matrix--chosen js-matrix-chosen" id="<%= nested_id %>_chosen"></span>
-              <button type="button" class="dt-matrix--toggle js-matrix-toggle" aria-expanded="true"
-                      aria-controls="<%= nested_id %>_answers" aria-labelledby="<%= nested_id %>_title"
-                      aria-describedby="<%= nested_id %>_chosen"></button>
-            </div>
-          <% else %>
-            <div class="poll-question--nested-question-title" id="<%= nested_id %>_title">
-              <%= nested_question.title %>
-            </div>
-          <% end %>
+        <div class="poll-question--nested-question <%= nested_question.votation_type.rating_scale? ? "-rating-scale" : "" %>" data-answer-mandatory="<%= nested_question.answer_mandatory? ? 'true' : 'false' %>">
+          <div class="poll-question--nested-question-title" id="<%= nested_id %>_title">
+            <%= nested_question.title %>
+          </div>
 
           <% if nested_question.description.present? %>
             <div class="poll-question--description">

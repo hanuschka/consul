@@ -155,6 +155,7 @@ de:
         no_questions: Zu dieser Abstimmung gibt es noch keine Fragen.
         manage:
           title: Verwaltung
+          edit: Abstimmung bearbeiten
           public:
             stats: Statistik öffentlich zeigen
             interim: Zwischenstand öffentlich zeigen

@@ -155,6 +155,7 @@ en:
         no_questions: This poll has no questions yet.
         manage:
           title: Administration
+          edit: Edit poll
           public:
             stats: Show the statistics to the public
             interim: Show the standing so far to the public

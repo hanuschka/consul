@@ -94,6 +94,8 @@ resources :map_locations, only: [] do
   end
 end
 
+get "geocoding/addresses", to: "geocoding/addresses#index", as: :geocoding_addresses
+
 get "admin/connection", to: "admin/connection#index"
 
 get "users", to: "users#index"

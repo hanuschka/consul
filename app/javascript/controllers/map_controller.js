@@ -33,7 +33,8 @@ export default class extends Controller {
     mapboxPublicToken: { type: String, default: "" },
     mapboxStyleId: { type: String, default: "" },
     masterportalDefaultIconUrl: { type: String, default: "" },
-    vcMapModuleUrl: { type: String, default: "" }
+    vcMapModuleUrl: { type: String, default: "" },
+    addressSearchUrl: { type: String, default: "" }
   }
 
   async connect() {
@@ -112,7 +113,8 @@ export default class extends Controller {
       masterportalDefaultIconUrl: this.masterportalDefaultIconUrlValue,
       mapboxPublicToken: this.mapboxPublicTokenValue,
       mapboxStyleId: this.mapboxStyleIdValue,
-      vcMapModuleUrl: this.vcMapModuleUrlValue
+      vcMapModuleUrl: this.vcMapModuleUrlValue,
+      addressSearchUrl: this.addressSearchUrlValue
     }
   }
 

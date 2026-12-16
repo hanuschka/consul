@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-gem "rails", "7.2.4"
+gem "rails", "8.1.4.1"
 
 gem "acts-as-taggable-on", "~> 13.0.0"
 gem "acts_as_votable", "~> 0.14.0"
@@ -29,7 +29,7 @@ gem "image_processing", "~> 2.3.1"
 gem "invisible_captcha", "~> 2.2.0"
 gem "jquery-fileupload-rails"
 gem "kaminari", "~> 1.3.1"
-gem "mini_magick", "~> 4.12.0"
+gem "mini_magick", "~> 5.4.1"
 gem "omniauth", "~> 2.4"
 gem "omniauth-facebook", "~> 11.0"
 gem "omniauth-google-oauth2", "~> 1.2.3"
@@ -59,7 +59,7 @@ gem "wicked_pdf", "~> 2.8.2"
 gem "wkhtmltopdf-binary", "~> 0.12.6"
 
 group :development, :test do
-  gem "bullet", "~> 7.2.0"
+  gem "bullet", "~> 8.3.1"
   gem "byebug", "~> 11.1.3"
   gem "factory_bot_rails", "~> 6.4.0"
   gem "faker", "~> 3.2.1"

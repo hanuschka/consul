@@ -18,7 +18,7 @@ module ProjektImports::ReferencesBuilder
   end
 
   def self.fetch_sdg_goals
-    SDG::Goal.all.map { |goal| { "code" => goal.code.to_s, "title" => goal.title } }
+    SDG::Goal.active.sorted.map { |goal| { "code" => goal.display_code, "title" => goal.title } }
   rescue NameError
     []
   rescue StandardError => e

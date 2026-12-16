@@ -1,0 +1,64 @@
+<%
+  rows = question["nested_questions"] || []
+  columns = ((rows.first || {})["answers"] || []).map { |answer| answer["title"] }
+  multiple = rows.any? { |row| row["vote_type"] == "multiple" }
+  show_actions = local_assigns.fetch(:exportable, false) && !local_assigns.fetch(:pdf_mode, false)
+  scope = "adm.projekts.projekts.evaluation"
+%>
+
+<div class="card poll-question-card--full evaluation-stat-card poll-question-matrix">
+  <div class="poll-question-bundle--caption"><%= t("#{scope}.matrix_question_caption") %></div>
+  <div class="card-title"><%= question["title"] %></div>
+  <div class="card-subtitle">
+    <% if multiple %>
+      <%= t("#{scope}.multiple_subtitle", mentions: rows.sum { |row| row["total_mentions"].to_i }) %>
+    <% else %>
+      n = <%= question["total_responses"].to_i %>
+    <% end %>
+  </div>
+
+  <div class="poll-question-matrix__scroll">
+    <table class="poll-question-matrix__table">
+      <thead>
+        <tr>
+          <th scope="col"><%= t("#{scope}.matrix_row") %></th>
+          <% columns.each do |title| %>
+            <th scope="col" class="-number"><%= title %></th>
+          <% end %>
+          <th scope="col" class="-number">
+            <%= t("#{scope}.#{multiple ? "matrix_total_multiple" : "matrix_total_unique"}") %>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <% answers = row["answers"] || [] %>
+          <% total = row["total_mentions"].to_i %>
+          <% top = answers.map { |answer| answer["count"].to_i }.max.to_i %>
+          <tr>
+            <th scope="row"><%= row["title"] %></th>
+            <% answers.each do |answer| %>
+              <% count = answer["count"].to_i %>
+              <% share = multiple ? answer["percentage"].to_f : (total.zero? ? 0.0 : (count.to_f / total * 100).round(1)) %>
+              <td class="-number<%= " -lead" if top.positive? && count == top %>">
+                <span class="poll-question-matrix__figure">
+                  <span class="poll-question-matrix__count"><%= count %></span>
+                  <span class="poll-question-matrix__share"><%= number_to_percentage(share, precision: 0) %></span>
+                </span>
+                <% if show_actions %>
+                  <%= render "adm/projekts/projekts/evaluation/poll_answer_detail_actions",
+                    answer: answer.merge("title" => "#{row["title"]}: #{answer["title"]}"),
+                    row_id: row["row_id"],
+                    exportable: true %>
+                <% end %>
+              </td>
+            <% end %>
+            <td class="-number"><%= total %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "adm/projekts/projekts/evaluation/poll_question_exports", question: question, exportable: show_actions %>
+</div>

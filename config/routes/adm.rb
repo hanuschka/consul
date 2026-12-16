@@ -4,9 +4,7 @@ namespace :adm do
   patch "attribute/:record_type/:id", to: "attribute#update", as: :attribute
 
   # application
-  resource :homepage, controller: "homepage", only: [:show] do
-    patch :update_navigation_link_color, on: :collection
-  end
+  resource :homepage, controller: "homepage", only: [:show]
   resource :navbar, controller: "navbar", only: [:show]
   resources :navbar_items, only: [:new, :create, :edit, :update, :destroy] do
     patch :reorder, on: :collection
@@ -69,6 +67,9 @@ namespace :adm do
     end
   end
   resources :age_ranges, only: [:index, :new, :create, :edit, :update, :destroy] do
+    patch :reorder, on: :collection
+  end
+  resources :sdg_goals, only: [:index, :new, :create, :edit, :update, :destroy] do
     patch :reorder, on: :collection
   end
   # application
@@ -139,6 +140,7 @@ namespace :adm do
       end
     end
   end
+  resources :newsletter_projekt_blocks, only: [:show], controller: "newsletters/projekt_blocks"
   # notifications
 
   resources :email_templates, only: [:update] do

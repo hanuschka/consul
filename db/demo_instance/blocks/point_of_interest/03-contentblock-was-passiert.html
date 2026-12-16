@@ -1,18 +1,18 @@
-<!-- Block 3/3: Lieblingsorte im Quartier - was mit den Markierungen geschieht, ein Absatz hervorgehoben -->
-<!-- Editor: Absätze direkt bearbeiten. Der hervorgehobene Absatz sitzt auf einer weißen Fläche mit Symbol, das Symbol ist gesperrt, Symbolwechsel nur im Code-Modus. -->
-<!-- Umbruch: alle Absätze fließen über die volle Breite, der hervorgehobene Absatz bricht am Handy neben seinem Symbol um. Getönte Fläche in der Markenfarbe ohne Schatten. -->
+<!-- Block 3/3: Lieblingsorte im Quartier - was mit den Markierungen geschieht, mit Foto und einem hervorgehobenen Absatz -->
+<!-- Editor: Absätze direkt bearbeiten. Der hervorgehobene Absatz sitzt auf einem getönten Feld mit Symbol, das Symbol ist gesperrt, Symbolwechsel nur im Code-Modus. Foto über das Bild-Werkzeug tauschen (Maus auf eine freie Bildstelle, Alternativtext setzen); das Etikett lässt die Maus dafür durch. Das Bild ist KI-generiert, das Etikett auf dem Foto weist darauf hin. -->
+<!-- Umbruch: gerahmtes Foto links und Text rechts auf breiten Bildschirmen, unter etwa 600 px steht das Foto über dem Text; der hervorgehobene Absatz bricht am Handy neben seinem Symbol um. Weiße Karte. -->
 
-<div style="margin: 0; padding: 24px; padding: clamp(16px, 4vw, 32px); background: #eef4fa; background: color-mix(in srgb, var(--brand-color, #1779ba) 8%, #ffffff); border: 1px solid #dde1e6; border: 1px solid color-mix(in srgb, var(--brand-color, #1779ba) 18%, #ffffff); border-radius: 14px;">
-
-  <h3 style="margin: 0 0 12px; hyphens: auto; overflow-wrap: break-word;">Was mit Ihren Markierungen geschieht</h3>
-
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0 0 18px;">Alle Markierungen sind für andere sichtbar, aber ohne Ihren Namen. Nach Ende der Phase sammelt das Quartiersmanagement die Hinweise, fasst sie je Ort zusammen und zeigt auf einer Übersichtskarte, wo sich besonders viele Menschen wohlfühlen und wo nicht.</p>
-
-  <div style="display: flex; align-items: flex-start; gap: 14px; margin: 0 0 18px; padding: 16px 18px; border-radius: 10px; border: 1px solid #dde1e6; background: #ffffff;">
-    <span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: var(--brand-color, #1779ba); background: oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h); color: #ffffff;"><i class="fas fa-search-location" style="font-size: 16px;"></i></span>
-    <p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; margin: 0;">Orte, an denen sich viele Menschen unwohl fühlen, prüft das Amt für Stadtentwicklung zuerst vor Ort, zum Beispiel auf Beleuchtung, Sichtachsen und Pflege.</p>
+<div style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; margin: 0; box-shadow: var(--dt-card-shadow, 0 1px 2px rgba(27,31,36,0.06), 0 10px 24px -14px rgba(27,31,36,0.22)); overflow: hidden; display: flex; flex-wrap: wrap;">
+  <div style="flex: 1 1 16rem; min-width: 0; display: grid; padding: 12px;">
+    <img src="{{demo_image:point_of_interest.jpg}}" alt="Ein junger Mann zeigt einer älteren Frau auf einer Bank am Brunnen einer Altstadt etwas auf seinem Smartphone, beide lachen" style="grid-row: 1; grid-column: 1; display: block; width: 100%; object-fit: cover; margin: 0; height: 240px; height: clamp(220px, 45vw, 360px); min-height: 100%; border-radius: 10px;">
+    <div style="grid-row: 1; grid-column: 1; align-self: end; justify-self: start; position: relative; z-index: 1; margin: 12px; pointer-events: none;"><p style="pointer-events: auto; margin: 0; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 2px 14px; font-size: 1rem; line-height: 1.6; font-weight: 700; color: #ffffff; background: rgba(10,20,35,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);"><i class="fas fa-magic" aria-hidden="true" style="font-size: 12px;"></i> KI-generiertes Bild</p>
+</div>
   </div>
-
-  <p style="font-size: 1rem; line-height: 1.6; margin: 0;">Die Ergebnisse stellen wir in diesem Projekt vor und übernehmen sie in das Quartierskonzept. Lieblingsorte bleiben dabei bewusst im Blick: Was gut funktioniert, soll erhalten und geschützt werden.</p>
-
+  <div style="flex: 1.5 1 20rem; min-width: 0; padding: 24px 20px; padding: clamp(22px, 4vw, 34px) clamp(18px, 4vw, 34px);">
+    <h3 style="margin: 0 0 12px; color: #1b1f24; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; overflow-wrap: break-word;">Was mit Ihren Markierungen geschieht</h3>
+    <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0 0 18px;">Alle Markierungen sind für andere sichtbar, aber ohne Ihren Namen. Nach Ende der Phase sammelt das Quartiersmanagement die Hinweise, fasst sie je Ort zusammen und zeigt auf einer Übersichtskarte, wo sich besonders viele Menschen wohlfühlen und wo nicht.</p>
+    <div style="display: flex; align-items: flex-start; gap: 14px; margin: 0 0 18px; background: #f1f5f9; background: color-mix(in srgb, var(--brand-color, #1779ba) 7%, #ffffff); border-radius: 12px; padding: 16px 18px;"><span aria-hidden="true" class="js-content-block-element-not-editable" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-color, #1779ba); background: linear-gradient(140deg, oklch(from var(--brand-color, #1779ba) min(l, 0.52) c h) 0%, oklch(from var(--brand-color, #1779ba) min(l, 0.38) c h) 100%); color: #ffffff;"><i class="fas fa-search-location" style="font-size: 18px;"></i></span><p style="flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; color: #1b1f24; margin: 0;">Orte, an denen sich viele Menschen unwohl fühlen, prüft das Amt für Stadtentwicklung zuerst vor Ort, zum Beispiel auf Beleuchtung, Sichtachsen und Pflege.</p>
+</div>
+    <p style="font-size: 1rem; line-height: 1.6; color: #1b1f24; margin: 0;">Die Ergebnisse stellen wir in diesem Projekt vor und übernehmen sie in das Quartierskonzept. Lieblingsorte bleiben dabei bewusst im Blick: Was gut funktioniert, soll erhalten und geschützt werden.</p>
+  </div>
 </div>

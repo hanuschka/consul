@@ -24,6 +24,7 @@ class ContentCard::EventsComponent < ApplicationComponent
 
     def events
       @events ||=
-        ContentCard::Items.new(@content_card, custom_page: @custom_page, user: current_user).first(@limit)
+        ContentCard::Items.new(@content_card, custom_page: @custom_page, user: helpers.listing_user)
+                          .first(@limit)
     end
 end

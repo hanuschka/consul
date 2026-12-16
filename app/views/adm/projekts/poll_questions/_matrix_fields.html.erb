@@ -1,0 +1,46 @@
+<% scope = "adm.projekts.poll_questions.matrix" %>
+
+<% if setup %>
+  <% if question.persisted? && !question.poll.safe_to_delete_answer? %>
+    <div class="kern-row mb-4"><div class="kern-col-12 kern-col-md-10">
+      <%= kern_alert(title: t("#{scope}.locked_title"), style: :info) do %>
+        <p class="kern-body"><%= t("#{scope}.locked") %></p>
+      <% end %>
+    </div></div>
+  <% end %>
+
+  <% if setup.errors[:base].any? %>
+    <div class="kern-row mb-4"><div class="kern-col-12 kern-col-md-10">
+      <%= kern_alert(title: setup.errors[:base].first, style: :danger) %>
+    </div></div>
+  <% end %>
+
+  <%= fields :matrix_setup, model: setup do |mf| %>
+    <%= render Kern::FormFieldComponent.new(label: t("#{scope}.rows_label"), hint: t("#{scope}.rows_hint"),
+                                            stacked: true, required: true, form: mf, attribute: :rows) do %>
+      <%= mf.text_area :rows, label: false, rows: 8, class: "adm-matrix-lines" %>
+    <% end %>
+
+    <%= render Kern::FormFieldComponent.new(label: t("#{scope}.answers_label"), hint: t("#{scope}.answers_hint"),
+                                            stacked: true, required: true, form: mf, attribute: :answers) do %>
+      <%= mf.text_area :answers, label: false, rows: 5, class: "adm-matrix-lines" %>
+    <% end %>
+
+    <%= render Kern::FormFieldComponent.new(label: t("#{scope}.vote_type_label"), hint: t("#{scope}.vote_type_hint"),
+                                            form: mf, attribute: :vote_type) do %>
+      <%= mf.select :vote_type,
+            Polls::MatrixBuilder::VOTE_TYPES.map { |vt| [t("activerecord.attributes.votation_type/vote_type.#{vt}"), vt] },
+            {}, { label: false } %>
+    <% end %>
+
+    <%= render Kern::FormFieldComponent.new(label: t("#{scope}.max_votes_label"), hint: t("#{scope}.max_votes_hint"),
+                                            form: mf, attribute: :max_votes) do %>
+      <%= mf.number_field :max_votes, label: false, min: 2, max: 99 %>
+    <% end %>
+
+    <%= render Kern::FormFieldComponent.new(label: t("#{scope}.mandatory_label"), hint: t("#{scope}.mandatory_hint"),
+                                            form: mf, attribute: :mandatory) do %>
+      <%= mf.check_box :mandatory, label: false %>
+    <% end %>
+  <% end %>
+<% end %>

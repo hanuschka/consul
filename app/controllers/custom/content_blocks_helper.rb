@@ -36,6 +36,10 @@ module ContentBlocksHelper
       block_body = "#{custom_prefix} #{block_body}"
     end
 
+    if inline_urls.nil? && content_block_body_blank?(block_body)
+      return ""
+    end
+
     if inline_urls
       sanitized_body = AdminWYSIWYGSanitizer.new.sanitize(block_body)
 

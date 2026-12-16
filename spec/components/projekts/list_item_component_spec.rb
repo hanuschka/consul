@@ -96,7 +96,7 @@ describe Projekts::ListItemComponent, type: :component do
       ".resource-item--footer-section a.projekt-list-item--go[href='#{projekt.page.url}'][tabindex='-1'][aria-hidden='true']",
       text: I18n.t("custom.projekts.index.to_projekt")
     )
-    expect(page).to have_css("a.projekt-list-item--go i.fa-arrow-right")
+    expect(page).to have_css("a.projekt-list-item--go.dt-card-go i.fa-arrow-right")
     # The title, the row of the phase on the tile and its mark in a row of the list.
     expect(page).to have_css("a:not([tabindex='-1'])", count: 3)
   end

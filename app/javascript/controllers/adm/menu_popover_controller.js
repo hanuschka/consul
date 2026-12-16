@@ -42,6 +42,9 @@ export default class extends Controller {
   handleEscape(event) {
     if (event.key !== "Escape") return
 
+    // Focus inside the menu would be lost when it closes: hand it back to the button.
+    const focusInMenu = this.menuTarget.contains(document.activeElement)
     this.close()
+    if (focusInMenu && this.hasButtonTarget) this.buttonTarget.focus()
   }
 }

@@ -44,4 +44,54 @@ describe IdeaMailer do
       expect(mail.message).to be_a ActionMailer::Base::NullMail
     end
   end
+
+  describe "#notify_author_about_official_answer" do
+    let(:author) { create(:user, email: "anna@consul.dev") }
+    let(:idea) { create(:idea, author: author, title: "Mehr Bänke im Park", official_answer: "<p>Wir bauen sie</p>") }
+    let(:mail) { described_class.notify_author_about_official_answer(idea) }
+
+    def html_of(mail)
+      (mail.html_part || mail).body.decoded.dup.force_encoding(Encoding::UTF_8)
+    end
+
+    it "sends the answer and the link to the idea to its author" do
+      expect(mail.to).to eq ["anna@consul.dev"]
+      expect(mail.subject).to eq I18n.t(
+        "custom.ideas.mailers.notify_author_about_official_answer.subject",
+        locale: author.locale
+      )
+      expect(html_of(mail)).to include("Wir bauen sie")
+      expect(html_of(mail)).to include(Rails.application.routes.url_helpers.idea_path(idea))
+    end
+
+    it "uses the administrators' subject and body with the variables filled in" do
+      SiteCustomization::EmailTemplate.create!(
+        mailer_class: "IdeaMailer",
+        mailer_action: "notify_author_about_official_answer",
+        locale: author.locale,
+        subject: "Antwort zu {{ idea_title }}",
+        body: "<p>{{ official_answer }} {{ idea_url }}</p>"
+      )
+
+      expect(mail.subject).to eq "Antwort zu Mehr Bänke im Park"
+      expect(html_of(mail)).to include("Wir bauen sie")
+      expect(html_of(mail)).to include(Rails.application.routes.url_helpers.idea_path(idea))
+    end
+
+    it "sends the answer of another language when the author's language has none" do
+      idea.update!(official_answer: "")
+      Globalize.with_locale(:de) do
+        idea.update!(title: "Bänke", description: "Im Park", official_answer: "<p>Wird gebaut</p>")
+      end
+      author.update_columns(locale: "en")
+
+      expect(html_of(mail)).to include("Wird gebaut")
+    end
+
+    it "is not delivered to an @example.com address" do
+      author.update_columns(email: "anna@example.com")
+
+      expect { mail.deliver_now }.not_to change { ActionMailer::Base.deliveries.count }
+    end
+  end
 end

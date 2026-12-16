@@ -65,6 +65,7 @@
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/ListEdit
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/LinkEdit
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/ImageEdit
+//= require ../studio/ContentBlocks/EditModes/SimpleEditMode/ImageInsert
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/MapEdit
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/MapSourceEdit
 //= require ../studio/ContentBlocks/EditModes/SimpleEditMode/ImageAltEdit

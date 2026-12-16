@@ -14,6 +14,9 @@
   <%# On a phone the side column is left out; the number and the links stand here. %>
   <%= render Polls::InsightsComponent.new(poll: @poll, compact: true, current: "ai") %>
 
+  <%# What only the administration sees: in the side card, on a phone here. %>
+  <%= render Polls::ManageComponent.new(poll: @poll, current: "ai", compact: true) %>
+
   <div class="dt-poll-ai">
     <%= render "polls/ai_evaluation" %>
   </div>

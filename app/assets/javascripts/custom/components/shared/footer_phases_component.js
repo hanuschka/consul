@@ -5,7 +5,8 @@
       // With one phase there is no bar of tabs: the page goes to the phase itself, to the same
       // place the answer (footer_tab.js.erb) would take it, so it does not move twice.
       $('.js-sidebar-phase-link').on('click', function() {
-        var bar = $("#filter-subnav");
+        // Only the bar itself: with one phase, #filter-subnav is an empty mark before the phase.
+        var bar = $("ul#filter-subnav");
         var phase = $("#footer-content");
 
         if (bar.length) {

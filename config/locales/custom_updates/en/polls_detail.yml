@@ -23,8 +23,6 @@ en:
         access:
           sign_in: Sign in
           sign_up: Register
-          title: Sign in to vote
-          text: Your answers are linked to your account so that each person votes only once.
         gate:
           close: Close
           cancel: Cancel
@@ -140,6 +138,10 @@ en:
             other: "Show all %{count} comments"
           details: Details
           details_for: "Details on “%{answer}”"
+          matrix:
+            caption: "Results of “%{title}” as a table: per row the share of every answer"
+            people: Participants
+            details_for: "Details on “%{row}”: %{answer}, %{share}"
           view:
             loading: Loading …
             failed: The details could not be loaded. Please try again.
@@ -151,6 +153,7 @@ en:
         no_questions: This poll has no questions yet.
         manage:
           title: Administration
+          edit: Edit poll
           public:
             stats: Show the statistics to the public
             interim: Show the standing so far to the public

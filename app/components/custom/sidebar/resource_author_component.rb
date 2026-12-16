@@ -31,4 +31,9 @@ class Sidebar::ResourceAuthorComponent < ApplicationComponent
     def author_path
       on_behalf_of? ? "#" : user_path(user)
     end
+
+    # The count a visitor finds on the profile this card links to.
+    def listed_proposals_count
+      @listed_proposals_count ||= Proposal.listed_on_profile_of(user).count
+    end
 end

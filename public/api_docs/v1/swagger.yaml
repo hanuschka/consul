@@ -15658,7 +15658,8 @@ paths:
                       type: string
                       nullable: true
                       description: Official answer of the administration in the current
-                        language (HTML). Admin-only; not shown on the public site.
+                        language (HTML), shown on the public idea page. Creating an
+                        idea with an answer emails nobody.
                     timeframe:
                       type: integer
                       description: Days the idea collects supports after acceptance
@@ -15795,7 +15796,7 @@ paths:
         Available to both `admin` and `public_data` access levels.*"
       responses:
         '200':
-          description: idea found with public_data access, without the official answer
+          description: idea found with public_data access, with the official answer
           content:
             application/json:
               schema:
@@ -15940,7 +15941,10 @@ paths:
                       type: string
                       nullable: true
                       description: Official answer of the administration in the current
-                        language (HTML). Admin-only; not shown on the public site.
+                        language (HTML), shown on the public idea page. The first
+                        answer an idea gets, in any language, emails its author while
+                        the setting ideas.email_on_official_answer is on; later changes
+                        email nobody.
                     timeframe:
                       type: integer
                       description: Days the idea collects supports after acceptance
@@ -20587,7 +20591,7 @@ paths:
       parameters: []
       responses:
         '201':
-          description: bundle question created
+          description: matrix question created with its rows and answers
           content:
             application/json:
               schema:
@@ -20735,6 +20739,46 @@ paths:
                       nullable: true
                       description: Show the answers in equal-width columns (single
                         and multiple choice without images only)
+                    matrix_setup:
+                      type: object
+                      description: 'Only for vote_type matrix: the rows and the answers
+                        they share, set in one go. Required on create; on update it
+                        replaces rows and answers (records whose text is unchanged
+                        are kept). Once the poll is live and has voters, rows and
+                        answers can only be added.'
+                      properties:
+                        rows:
+                          oneOf:
+                          - type: array
+                            items:
+                              type: string
+                          - type: string
+                          description: Row texts in order (an array, or one text with
+                            one row per line)
+                        answers:
+                          oneOf:
+                          - type: array
+                            items:
+                              type: string
+                          - type: string
+                          description: Answer texts in order, at least two (an array,
+                            or one text with one per line)
+                        vote_type:
+                          type: string
+                          enum:
+                          - unique
+                          - multiple
+                          description: One answer per row (unique) or several up to
+                            max_votes (multiple)
+                        max_votes:
+                          type: integer
+                          nullable: true
+                          description: 'Only for multiple: maximum answers per row,
+                            between 2 and the number of answers'
+                        mandatory:
+                          type: boolean
+                          nullable: true
+                          description: Every row must be answered
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -20751,6 +20795,7 @@ paths:
                           - multiple_with_weight
                           - rating_scale
                           - map_points
+                          - matrix
                           description: Votation type
                         max_votes:
                           type: integer
@@ -20884,7 +20929,7 @@ paths:
       parameters: []
       responses:
         '200':
-          description: question updated
+          description: rows of a matrix question updated
           content:
             application/json:
               schema:
@@ -20899,6 +20944,8 @@ paths:
                     - question
                 required:
                 - data
+        '422':
+          description: an ordinary question cannot be turned into a matrix
         '403':
           description: forbidden - admin access required
           content:
@@ -21018,6 +21065,46 @@ paths:
                       nullable: true
                       description: Show the answers in equal-width columns (single
                         and multiple choice without images only)
+                    matrix_setup:
+                      type: object
+                      description: 'Only for vote_type matrix: the rows and the answers
+                        they share, set in one go. Required on create; on update it
+                        replaces rows and answers (records whose text is unchanged
+                        are kept). Once the poll is live and has voters, rows and
+                        answers can only be added.'
+                      properties:
+                        rows:
+                          oneOf:
+                          - type: array
+                            items:
+                              type: string
+                          - type: string
+                          description: Row texts in order (an array, or one text with
+                            one row per line)
+                        answers:
+                          oneOf:
+                          - type: array
+                            items:
+                              type: string
+                          - type: string
+                          description: Answer texts in order, at least two (an array,
+                            or one text with one per line)
+                        vote_type:
+                          type: string
+                          enum:
+                          - unique
+                          - multiple
+                          description: One answer per row (unique) or several up to
+                            max_votes (multiple)
+                        max_votes:
+                          type: integer
+                          nullable: true
+                          description: 'Only for multiple: maximum answers per row,
+                            between 2 and the number of answers'
+                        mandatory:
+                          type: boolean
+                          nullable: true
+                          description: Every row must be answered
                     randomize_position:
                       type: boolean
                       nullable: true
@@ -21034,6 +21121,7 @@ paths:
                           - multiple_with_weight
                           - rating_scale
                           - map_points
+                          - matrix
                           description: Votation type
                         max_votes:
                           type: integer
@@ -21861,7 +21949,7 @@ paths:
         Available to both `admin` and `public_data` access levels.*"
       responses:
         '200':
-          description: poll results
+          description: results of a matrix question, row by row
           content:
             application/json:
               schema:
@@ -28643,13 +28731,12 @@ components:
         official_answer:
           type: string
           nullable: true
-          description: Official answer of the administration in the current language.
-            Not shown on the public site; only returned to admin clients.
+          description: Official answer of the administration in the current language,
+            shown on the public idea page.
           example: "<p>Wir prüfen den Vorschlag.</p>"
         translations:
           type: object
-          description: Texts per language, keyed by locale. official_answer is only
-            included for admin clients.
+          description: Texts per language, keyed by locale.
           additionalProperties:
             type: object
             properties:
@@ -32774,6 +32861,7 @@ components:
           - multiple_with_weight
           - rating_scale
           - map_points
+          - matrix
           -
           description: Votation type (same as votation_type.vote_type)
         show_hint_callout:
@@ -32793,6 +32881,7 @@ components:
               - multiple_with_weight
               - rating_scale
               - map_points
+              - matrix
               description: Votation type
             max_votes:
               type: integer
@@ -32884,6 +32973,46 @@ components:
           nullable: true
           description: Shuffle the question position (cleared for bundle, contextualized
             or branching questions)
+        rows:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                description: Row ID
+                example: 5
+              title:
+                type: string
+                description: Row text in the current locale
+                example: Parking
+              given_order:
+                type: integer
+                description: Position of the row in the table
+                example: 1
+              translations:
+                type: object
+                description: Texts per language, keyed by locale (e.g. de, en). Languages
+                  the instance doesn't offer are rejected.
+                additionalProperties:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      nullable: true
+                  additionalProperties: false
+                example:
+                  de:
+                    title: Text (de)
+                  en:
+                    title: Text (en)
+            required:
+            - id
+            - title
+            - given_order
+            additionalProperties: false
+          description: 'Only for matrix questions: the rows, in order; the answers
+            are the columns'
         map_location:
           "$ref": "#/components/schemas/MapLocation"
         created_at:
@@ -33062,6 +33191,7 @@ components:
           - multiple_with_weight
           - rating_scale
           - map_points
+          - matrix
           -
         max_votes:
           type: integer
@@ -33078,6 +33208,56 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/PollResultsQuestion"
+        rows:
+          type: array
+          description: 'Only for matrix questions: the results row by row; answers
+            and nested_questions stay empty'
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 5
+              title:
+                type: string
+                example: Parking
+              total_votes:
+                type: integer
+                description: Votes in this row
+                example: 40
+              answers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 11
+                    title:
+                      type: string
+                      example: satisfied
+                    total_votes:
+                      type: integer
+                      example: 25
+                    percentage:
+                      type: number
+                      description: Share of the row's votes (0-100)
+                      example: 62.5
+                    voters_count:
+                      type: integer
+                      example: 25
+                  required:
+                  - id
+                  - total_votes
+                  - percentage
+                  - voters_count
+                  additionalProperties: false
+            required:
+            - id
+            - title
+            - total_votes
+            - answers
+            additionalProperties: false
         map_points:
           type: object
           description: 'Only for map_points questions: every point set by participants
@@ -33504,27 +33684,6 @@ components:
         extended_feature.deficiency_reports.enable_my_posts_filter:
           type: boolean
           description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_all:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_underway:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_ongoing:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_upcoming:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_expired:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_individual_list:
-          type: boolean
-          description: boolean (module_options)
-        extended_feature.projekts_overview_page_navigation.show_index_order_drafts:
-          type: boolean
-          description: boolean (module_options)
         extended_feature.projekts_overview_page_navigation.show_in_navigation:
           type: boolean
           description: boolean (module_options)
@@ -33618,13 +33777,13 @@ components:
         ideas.enable_geoman_controls_in_maps:
           type: boolean
           description: boolean (module_options)
-        ideas.admin_acceptance_required:
-          type: boolean
-          description: boolean (module_options)
         ideas.document_upload:
           type: boolean
           description: boolean (module_options)
         ideas.external_video:
+          type: boolean
+          description: boolean (module_options)
+        ideas.email_on_official_answer:
           type: boolean
           description: boolean (module_options)
         municipal_plans.officers_see_all:
@@ -33743,11 +33902,6 @@ components:
           type: integer
           minimum: 1
           maximum: 1440
-          description: integer (gdpr)
-        extended_option.gdpr.devise_verification_token_validity_days:
-          type: integer
-          minimum: 1
-          maximum: 365
           description: integer (gdpr)
         uploads.images.max_size:
           type: integer
@@ -34115,13 +34269,7 @@ components:
         feature.resource.show_on_index_page:
           type: boolean
           description: boolean (projekt_phase)
-        feature.resource.results_enabled:
-          type: boolean
-          description: boolean (projekt_phase)
         feature.resource.intermediate_poll_results_for_admins:
-          type: boolean
-          description: boolean (projekt_phase)
-        feature.resource.stats_enabled:
           type: boolean
           description: boolean (projekt_phase)
         feature.resource.report_visible_for_citizens:

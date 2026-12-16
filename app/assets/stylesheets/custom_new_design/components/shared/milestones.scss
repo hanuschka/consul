@@ -265,11 +265,16 @@ body.custom-new-design {
     color: #3d444c;
   }
 
+  // Holds the picture and the credit on it.
+  .dt-milestone--picture {
+    position: relative;
+    margin: 0 0 12px;
+  }
+
   .dt-milestone--image {
     display: block;
     width: 100%;
     height: auto;
-    margin: 0 0 12px;
     border-radius: 8px;
   }
 
@@ -456,7 +461,7 @@ body.custom-new-design {
       margin-bottom: 6px;
     }
 
-    .dt-milestone--image {
+    .dt-milestone--picture {
       max-width: 480px;
     }
   }

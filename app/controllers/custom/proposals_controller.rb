@@ -8,6 +8,7 @@ class ProposalsController
   include GuestUsers
   include CustomHelper
   include LandingPageResolvable
+  include HiddenSDGFilters
   include OnBehalfOfAccountLinking
   include SimilarContributionsCheck
 
@@ -48,7 +49,7 @@ class ProposalsController
     load_featured
     remove_archived_from_order_links
 
-    @scoped_projekt_ids = Proposal.scoped_projekt_ids_for_index(current_user)
+    @scoped_projekt_ids = Proposal.scoped_projekt_ids_for_index(helpers.listing_user)
 
     if @landing_page.present?
       @scoped_projekt_ids = @scoped_projekt_ids & landing_page_scoped_projekt_ids
@@ -183,17 +184,28 @@ class ProposalsController
     end
   end
 
+  def suggest
+    super
+
+    @resources = @resources&.admin_accepted
+  end
+
   def similar_contributions_status
     render json: similar_contributions_status_payload(@proposal)
   end
 
   def publish_draft
+    if ai_drafted?(@proposal)
+      return redirect_to_ai_flow(generate_proposal_edit_draft_path(@proposal))
+    end
+
     publish_checked_proposal
 
     respond_with_published_proposal
   end
 
   def publish
+    Proposals::HoldForModerationService.call(@proposal)
     @proposal.publish
 
     if @proposal.projekt_phase.active?
@@ -210,6 +222,7 @@ class ProposalsController
   def show
     super
     @projekt = @proposal.projekt_phase&.projekt
+    auto_sign_in_guest_for(@proposal.projekt_phase)
 
     if @projekt.nil?
       redirect_to proposals_path
@@ -218,7 +231,7 @@ class ProposalsController
     end
 
     if !@proposal.admin_accepted? && !allowed_to_preview_pending?
-      redirect_to proposals_path, notice: t("proposals.notice.pending_acceptance") and return
+      redirect_to proposals_path, notice: t("proposals.notice.not_public_yet") and return
     end
 
     # @notifications = @proposal.notifications
@@ -270,12 +283,6 @@ class ProposalsController
     prepare_cards_to_refresh
   end
 
-  def created
-    @resource_name = "proposal"
-    @affiliated_districts = []
-    @restricted_geozones = []
-  end
-
   def flag
     flag = Flag.flag(current_user, @proposal)
     Flags::NotifyModerationJob.perform_later(flag.id) if flag
@@ -312,10 +319,9 @@ class ProposalsController
     # :show because every proposal is :read-able to everyone, so only an action
     # nothing else grants can single out the record that link names.
     def allowed_to_preview_pending?
-      return true if current_user&.has_pm_permission_to?(:manage, @projekt)
       return true if can?(:preview, @proposal)
 
-      current_user.present? && @proposal.author_id == current_user.id
+      !@proposal.pending_acceptance_hidden_from?(current_user)
     end
 
     # The support and withdraw buttons carry the ids of the cards that were on screen, so the

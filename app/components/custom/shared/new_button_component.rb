@@ -34,13 +34,26 @@ class Shared::NewButtonComponent < ApplicationComponent
       end
     end
 
+    # Staff may always create. In the user view of the admin topbar the button
+    # answers with the note a citizen gets.
+    def user_view_permission_problem_key
+      if @projekt_phase.present? && permission_problem_key.blank?
+        @user_view_permission_problem_key ||=
+          helpers.user_view_permission_problem(@projekt_phase, location: :new_button_component)
+      end
+    end
+
+    def note_permission_problem_key
+      permission_problem_key.presence || user_view_permission_problem_key
+    end
+
     def permission_problem_message(permission_problem_key)
       message = sanitize(
         t(path_to_key(permission_problem_key),
-              sign_in: link_to_signin(intended_path: CGI::escape(link_path)),
+              sign_in: link_to_signin(intended_path: CGI::escape(link_path), projekt_phase: @projekt_phase),
               sign_up: link_to_signup(intended_path: CGI::escape(link_path)),
               guest_sign_in: link_to_guest_signin(intended_path: CGI::escape(link_path)),
-              enter_missing_user_data: link_to_enter_missing_user_data,
+              enter_missing_user_data: link_to_enter_missing_user_data(projekt_phase: @projekt_phase),
               verify: link_to_verify_account,
               city: Setting["org_name"],
               geozones: @projekt_phase&.geozone_restrictions_formatted,
@@ -56,6 +69,19 @@ class Shared::NewButtonComponent < ApplicationComponent
 
       safe_join([message, link_to_sms_signin(intended_path: CGI::escape(link_path),
                                              projekt_phase: @projekt_phase)].compact, " ")
+    end
+
+    # In the new design the soft note of the support button (mixins/note.scss), in the old
+    # one the red box. The click on the button moves the focus here, hence the tabindex.
+    def not_allowed_message_classes
+      classes = %w[new-resource-not-allowed-message]
+      classes.unshift("callout", "alert") if !Setting.new_design_enabled?
+
+      if permission_problem_key.blank?
+        classes << "js-studio-show-on-preview"
+      end
+
+      classes.join(" ")
     end
 
     def path_to_key(permission_problem_key)

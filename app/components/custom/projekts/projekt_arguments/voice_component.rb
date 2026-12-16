@@ -43,6 +43,11 @@ class Projekts::ProjektArguments::VoiceComponent < ApplicationComponent
       voice.image.present? && voice.image.attached?
     end
 
+    # The round picture is too small to carry the credit, so it stands below the person.
+    def credits
+      voice.image.credits if picture?
+    end
+
     # The first letters of the first and the last name; titles such as "Dr." do not count.
     def initials
       words = voice.name.to_s.split.reject { |word| word.end_with?(".") }

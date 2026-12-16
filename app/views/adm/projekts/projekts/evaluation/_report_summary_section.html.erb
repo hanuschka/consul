@@ -163,14 +163,14 @@
           <ul class="report-summary--sdg-list">
             <% sdg_goals.each do |goal| %>
               <% sdg_record = sdg_records_by_code[goal["code"].to_s] %>
-              <% if sdg_record %>
-                <li class="report-summary--sdg-list-item">
+              <li class="report-summary--sdg-list-item">
+                <% if sdg_record %>
                   <span class="report-summary--sdg-list-icon">
                     <%= render SDG::Goals::IconComponent.new(sdg_record) %>
                   </span>
-                  <span class="report-summary--sdg-list-name"><%= sdg_record.title %></span>
-                </li>
-              <% end %>
+                <% end %>
+                <span class="report-summary--sdg-list-name"><%= sdg_record&.title || goal["title"] %></span>
+              </li>
             <% end %>
           </ul>
         <% else %>

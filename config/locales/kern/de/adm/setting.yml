@@ -17,7 +17,14 @@ de:
         first_name: "Vorname (Hallo Max)"
         full_name: "Vor- und Nachname (Hallo Max Mustermann)"
         formal: "Förmlich (Sehr geehrte Frau Mustermann)"
+    sdg_own_goals:
+      active: "Eigene Ziele statt UN-Nachhaltigkeitsziele"
+      active_description: "Zeigt bei Projekten die eigenen Nachhaltigkeitsziele oder Leitlinien Ihrer Kommune anstelle der 17 UN-Nachhaltigkeitsziele. Im Frontend erscheinen deren Icons auf den Projektkacheln, auf der Projektseite und im Filter der Projektübersicht. Aktivieren Sie diese Funktion, wenn Ihre Kommune mit eigenen Zielen arbeitet, und legen Sie diese vorher an."
+      heading: "Überschrift der eigenen Ziele"
+      heading_description: "Diese Überschrift steht im Frontend über den Icons Ihrer eigenen Ziele, zum Beispiel auf der Projektseite und über dem Filter der Projektübersicht. Tragen Sie hier den Namen ein, unter dem die Ziele in Ihrer Kommune bekannt sind, etwa „Leitlinien der Stadtentwicklung“. Bleibt das Feld leer, lautet die Überschrift „Nachhaltigkeitsziele“. Solange die UN-Nachhaltigkeitsziele angezeigt werden, hat sie keine Wirkung."
     feature:
+      sdg: "Nachhaltigkeitsziele anzeigen"
+      sdg_description: "Blendet die Nachhaltigkeitsziele auf der Plattform ein. Im Frontend erscheinen deren Icons auf den Projektkacheln, auf der Projektseite und als Filter in der Projektübersicht, in der Projektverwaltung lassen sich die Ziele den Projekten zuordnen. Ist die Option ausgeschaltet, sind Icons, Filter und Auswahl nirgends zu sehen. Bereits vorgenommene Zuordnungen bleiben gespeichert."
       bund_id_login: "BundID-Anmeldung aktivieren"
       bund_id_login_description: "Ergänzt die Anmelde- und die Registrierungsseite um eine BundID-Schaltfläche, über die sich Besucherinnen und Besucher mit ihrem BundID-Konto anmelden oder registrieren können. Die Wohnsitz-Verifizierung über BundID ist davon unabhängig und wird getrennt eingeschaltet. Die Anmeldung funktioniert nur, wenn die Zugangsdaten in der Serverkonfiguration hinterlegt sind."
       twitter_login: "Twitter-Anmeldung aktivieren"
@@ -135,20 +142,6 @@ de:
       projekt_search_description: "Wenn aktiviert, erscheint auf der Startseite eine Suchleiste, über die Nutzer gezielt nach Projekten suchen können. Sie wird zusätzlich zum Startseiten-Button angezeigt, wenn beide eingerichtet sind. Die Projektsuche eignet sich besonders für Plattformen mit vielen laufenden oder geplanten Projekten."
     extended_feature:
       projekts_overview_page_navigation:
-        show_index_order_all: Alle Projekte
-        show_index_order_all_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Alle Projekte“ ein oder aus. In der aktuellen Darstellung wählen Besucherinnen und Besucher die Ansicht über „Filtern nach“; „Alle Projekte“ wird angeboten, sobald es Projekte gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
-        show_index_order_underway: Aktive Beteiligung
-        show_index_order_underway_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Aktive Beteiligung“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald es Projekte mit laufender Beteiligungsphase gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung; geöffnet wird immer „Alle Projekte“."
-        show_index_order_ongoing: Laufende Projekte
-        show_index_order_ongoing_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Laufende Projekte“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald es laufende Projekte ohne aktive Beteiligungsphase gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
-        show_index_order_upcoming: Zukünftige Projektvorhaben
-        show_index_order_upcoming_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Zukünftige Projektvorhaben“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald es Projekte mit Startdatum in der Zukunft gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
-        show_index_order_expired: Archivierte Projektvorhaben
-        show_index_order_expired_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Archivierte Projektvorhaben“ ein oder aus. In der aktuellen Darstellung wählen Besucherinnen und Besucher die Ansicht über „Filtern nach“; sie wird angeboten, sobald es abgeschlossene Projekte gibt, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
-        show_index_order_individual_list: Individuelle Liste
-        show_index_order_individual_list_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Individuelle Liste“ ein oder aus. In der aktuellen Darstellung wird die Ansicht über „Filtern nach“ angeboten, sobald mindestens ein Projekt der individuellen Liste zugeordnet ist, unabhängig von diesem Schalter. Eine Änderung hat daher derzeit keine sichtbare Wirkung."
-        show_index_order_drafts: Entwürfe
-        show_index_order_drafts_description: "Diese Einstellung gehört zur früheren Reiter-Darstellung der Projektübersicht und blendet dort den Reiter „Entwürfe“ ein oder aus. In der aktuellen Darstellung sehen nur Personen mit Administrations- oder Projektmanagementrolle die Ansicht „Entwürfe“ in „Filtern nach“; alle anderen sehen sie nie. Das gilt unabhängig von diesem Schalter, eine Änderung hat daher derzeit keine sichtbare Wirkung."
       projekts_overview_page_footer:
         show_in_index_order_all: Beteiligung für „Alle Projekte"
         show_in_index_order_all_description: "Zeigt unter der Projektliste in der Ansicht „Alle Projekte“ den Kommentarbereich der Projektübersicht an. Besucherinnen und Besucher können dort Kommentare lesen und sortieren und, soweit das Schreiben erlaubt ist, eigene Kommentare verfassen. Auf Landing Pages bleibt der Bereich ausgeblendet. Deaktivieren Sie diese Option, wenn in dieser Ansicht keine Kommentare erscheinen sollen."
@@ -208,8 +201,6 @@ de:
       gdpr:
         devise_timeout_min: "Dauer von Nutzer-Sitzungen in Minuten"
         devise_timeout_min_description: "Legen Sie fest, nach wie vielen Minuten ohne Aktivität eine angemeldete Person automatisch abgemeldet wird. Kurz vorher erscheint ein Hinweisfenster, mit dem die Sitzung verlängert werden kann. Tragen Sie eine ganze Zahl zwischen 1 und 1440 ein; ein leeres Feld oder ein Wert unter 1 ergibt 30 Minuten. Ein kürzerer Wert erhöht die Sicherheit, etwa bei öffentlich zugänglichen Geräten, ein längerer Wert ist komfortabler."
-        devise_verification_token_validity_days: "Gültigkeit des Verifikationslinks in Tagen"
-        devise_verification_token_validity_days_description: "Diese Einstellung war dafür gedacht festzulegen, wie viele Tage der Link gültig bleibt, den Nutzerinnen und Nutzer per E-Mail zur Bestätigung ihres Kontos erhalten. Der eingetragene Wert wird derzeit aber nicht ausgewertet: Der Link ist immer drei Tage gültig, danach muss ein neuer Link angefordert werden. Eine Änderung hat daher keine Wirkung auf die Plattform."
     extra_fields:
       registration:
         extended: Erweiterte Registrierung
@@ -248,13 +239,13 @@ de:
       enable_geoman_controls_in_maps: Kartenzeichnung durch Nutzer
       enable_geoman_controls_in_maps_description: >
         Ermöglicht es Nutzern, geometrische Formen wie Rechtecke, Kreise oder Polygone auf der Karte einzuzeichnen. Dies ist nützlich, wenn eine Idee nicht nur einen einzelnen Punkt, sondern einen Bereich betrifft — z.B. eine Grünfläche, einen Platz oder einen ganzen Straßenzug. Die Zeichnung wird zusammen mit der Idee gespeichert.
-      admin_acceptance_required: Administrator-Freigabe
-      admin_acceptance_required_description: "Diese Einstellung ist derzeit ohne Wirkung. Neue Ideen werden unabhängig von ihr erst öffentlich sichtbar, wenn sie im Verwaltungsbereich der Ideenplattform freigegeben wurden. Bis dahin sieht nur die einreichende Person ihre Idee. Die Freigabe können Sie dort in der Ideenliste setzen und auch wieder zurücknehmen. Ein Ausschalten der Prüfung ist über diese Einstellung nicht möglich."
       document_upload: Zusätzliche Dokumente
       document_upload_description: "Zeigt im Ideenformular ein Feld zum Hochladen von Dokumenten wie PDF- oder Textdateien. Die Dokumente erscheinen auf der Seite der Idee. Schalten Sie die Funktion ein, wenn Bürgerinnen und Bürger ergänzende Unterlagen beifügen sollen, zum Beispiel Konzepte, Skizzen oder Studien. Ist die Einstellung ausgeschaltet, fehlt das Feld im Formular."
       external_video: Externes Video einbinden
       external_video_description: >
         Ermöglicht es Nutzern, externe Videos von YouTube oder Vimeo in ihre Ideen einzubetten. So können z.B. Erklärvideos, Visualisierungen oder Anschauungsmaterial direkt in der Idee angezeigt werden, ohne dass große Dateien auf die Plattform hochgeladen werden müssen — und ohne zusätzlichen Speicherbedarf.
+      email_on_official_answer: E-Mail-Benachrichtigung bei offizieller Antwort
+      email_on_official_answer_description: "Versendet eine E-Mail an die einreichende Person, sobald ihre Idee zum ersten Mal eine offizielle Antwort erhält, ob im Verwaltungsbereich, im Ideenmanagement oder über die Schnittstelle gespeichert. Die E-Mail enthält den Text der Antwort und einen Link zur Idee. Spätere Änderungen der Antwort oder weitere Sprachfassungen lösen keine weitere E-Mail aus. Die Antwort steht unabhängig von dieser Einstellung öffentlich auf der Seite der Idee."
     municipal_plans:
       officers_see_all: Sichtbarkeit für die Sachbearbeitung
       officers_see_all_description: >
@@ -272,6 +263,9 @@ de:
         tiles: Kacheln
         rows: Liste
         table: Tabelle
+      images: Bilder bei Vorhaben
+      images_description: >
+        Zeigt zu jedem Vorhaben ein Bild in der Vorhabenliste und in der Karte an. Ist die Einstellung aus, erscheinen die Karten ohne Bildbereich, und das Formular für Vorhaben bietet kein Bildfeld an. Deaktivieren Sie diese Funktion, wenn Sie für Vorhaben keine Bilder pflegen. Bereits hochgeladene Bilder werden nicht gelöscht und erscheinen in der Liste wieder, sobald Sie die Einstellung erneut aktivieren.
     offers:
       feature_name: Name des Moduls
       feature_name_description: >
@@ -317,7 +311,7 @@ de:
       intake_channel_required_for_on_behalf_of: Pflichtfeld Eingangskanal bei Fremdmeldung
       intake_channel_required_for_on_behalf_of_description: "Macht die Angabe des Eingangskanals (zum Beispiel Telefon, E-Mail oder persönlich) zur Pflicht, wenn Mitarbeitende im Verwaltungsbereich eine Meldung im Namen einer anderen Person erfassen. Das Auswahlfeld erscheint nur im Formular des Verwaltungsbereichs. Die Pflicht gilt erst, wenn mindestens ein Eingangskanal angelegt ist. Schalten Sie die Einstellung ein, wenn nachvollziehbar sein soll, auf welchem Weg Meldungen eingegangen sind."
       allow_voting: Nutzer-Bewertung pro Mangel
-      allow_voting_description: "Zeigt bei jeder Meldung zwei Schaltflächen zum Zustimmen und Ablehnen mit der Zahl der Stimmen, in der Übersicht ebenso wie auf der Seite der Meldung. Abstimmen können angemeldete Bürgerinnen und Bürger. Zusätzlich lässt sich die Übersicht dann nach „Aktivste“ sortieren. Schalten Sie die Funktion ein, wenn die Verwaltung erkennen will, welche Meldungen viele Menschen betreffen."
+      allow_voting_description: "Zeigt bei jeder Meldung zwei Schaltflächen zum Zustimmen und Ablehnen mit der Zahl der Stimmen, in der Übersicht ebenso wie auf der Seite der Meldung. Abstimmen können angemeldete Bürgerinnen und Bürger. Zusätzlich lässt sich die Übersicht dann nach „Im Trend“ sortieren. Schalten Sie die Funktion ein, wenn die Verwaltung erkennen will, welche Meldungen viele Menschen betreffen."
       enable_comments: Kommentarfunktion
       enable_comments_description: "Zeigt unter jeder Meldung einen Kommentarbereich, in dem Bürgerinnen und Bürger zum Beispiel Rückfragen stellen, Ergänzungen schreiben oder den Stand besprechen können. Ist die Einstellung ausgeschaltet, wird der Kommentarbereich auf der Seite der Meldung nicht mehr angezeigt. Kommentare können wie auf der übrigen Plattform von der Moderation geprüft werden."
       intro_text: Einleitungstext für den Mängelmelder

@@ -19,6 +19,10 @@
     <%= render partial: "adm/projekts/projekts/evaluation/poll_question_map",
       locals: { question: question, pdf_mode: pdf_mode } %>
 
+  <% elsif question["vote_type"] == "matrix" %>
+    <%= render partial: "adm/projekts/projekts/evaluation/poll_question_matrix",
+      locals: { question: question, exportable: exportable, pdf_mode: pdf_mode } %>
+
   <% elsif (question["nested_questions"] || []).any? %>
     <%= render partial: "adm/projekts/projekts/evaluation/poll_question_bundle",
       locals: { question: question, accent: accent, accent_light: accent_light, exportable: exportable, pdf_mode: pdf_mode } %>

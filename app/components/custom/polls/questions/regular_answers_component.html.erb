@@ -1,7 +1,7 @@
 <%# How far the citizen is with this question: chosen of allowed, or the points still free. %>
 <% if current_user.present? && can?(:answer, question) %>
   <% if multiple_choice? %>
-    <p class="dt-answers-count" data-count="<%= user_answers.size %>"
+    <p class="dt-answers-count" data-count="<%= user_answers.size %>" data-max="<%= question.max_votes %>"
        data-short="<%= t("custom.polls.questions.chosen_short", count: user_answers.size) %>"><span><%= t("custom.polls.questions.chosen", count: user_answers.size, max: question.max_votes) %></span></p>
   <% elsif should_show_answer_weight? %>
     <%= render Polls::PointsBudgetComponent.new(max: question.max_votes, free: free_points,
@@ -37,7 +37,7 @@
         </div>
 
         <div class="dt-image-answer--row<%= " poll-answer-form poll-answer-form--points" if should_show_answer_weight? %>">
-          <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer)) %>
+          <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer), row: row) %>
         </div>
 
         <% if question_answer.more_info_link.present? %>
@@ -52,7 +52,7 @@
     <% else %>
 
       <div class="<%= answer_form_class(question_answer) %>">
-        <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer)) %>
+        <%= render Polls::Questions::AnswerFormComponent.new(question_answer: question_answer, user_answer: user_answer(question_answer), row: row) %>
       </div>
 
       <%# "Mehr Infos" stands inside the row at its right end: a link where the answer

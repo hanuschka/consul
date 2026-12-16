@@ -158,24 +158,14 @@ class Setting < ApplicationRecord
       key.rpartition(".").first
     elsif %w[ai].include? prefix
       "ai"
+    elsif %w[sdg_own_goals].include? prefix
+      prefix
     else
       "configuration"
     end
   end
 
   class << self
-    def all_settings_hash
-      unless Current.settings.present?
-        Current.settings = Setting.all.pluck(:key, :value).to_h
-      end
-
-      Current.settings
-    end
-
-    def [](key)
-      all_settings_hash[key.to_s]
-    end
-
     def newsletter_brand_color
       self["newsletter_brand_color"].presence || defaults[:newsletter_brand_color]
     end
@@ -223,7 +213,6 @@ class Setting < ApplicationRecord
         "extended_feature.gdpr.link_out_warning": true,
         "extended_feature.gdpr.two_click_iframe_solution": true,
         "extended_option.gdpr.devise_timeout_min": 30,
-        "extended_option.gdpr.devise_verification_token_validity_days": 3,
         # gdpr
 
         # newsletter
@@ -286,6 +275,7 @@ class Setting < ApplicationRecord
         "municipal_plans.auto_archive": false,
         "municipal_plans.procedure_steps": false,
         "municipal_plans.default_view": "table",
+        "municipal_plans.images": "active",
         "process.offers": false,
         "offers.reminder_interval": "off",
         "offers.images": "active",
@@ -375,6 +365,9 @@ class Setting < ApplicationRecord
         "sdg.process.legislation": false,
         "sdg.process.projekts": true,
 
+        "sdg_own_goals.active": false,
+        "sdg_own_goals.heading": nil,
+
         "welcomepage.share_buttons": "",
 
         "whatsapp.default_locale": nil,
@@ -431,9 +424,9 @@ class Setting < ApplicationRecord
         "ideas.enable_comments": true,
         "ideas.intro_text": true,
         "ideas.enable_geoman_controls_in_maps": true,
-        "ideas.admin_acceptance_required": false,
         "ideas.document_upload": true,
         "ideas.external_video": true,
+        "ideas.email_on_official_answer": true,
 
         # "extended_feature.general.elasticsearch": false,
 
@@ -479,13 +472,6 @@ class Setting < ApplicationRecord
 
         "extended_feature.deficiency_reports.enable_my_posts_filter": true,
 
-        "extended_feature.projekts_overview_page_navigation.show_index_order_all": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_underway": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_ongoing": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_upcoming": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_expired": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_individual_list": true,
-        "extended_feature.projekts_overview_page_navigation.show_index_order_drafts": true,
         "extended_feature.projekts_overview_page_navigation.show_in_navigation": true,
 
         "extended_feature.projekts_overview_page_footer.show_in_index_order_all": true,

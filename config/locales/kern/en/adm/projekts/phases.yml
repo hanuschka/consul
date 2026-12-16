@@ -219,8 +219,11 @@ en:
             banner_text: This poll is in test mode. You can freely edit answers and questions and cast test votes. All test votes will be permanently deleted when you go live.
             go_live: Publish poll
             go_live_confirm: Publish this poll? All test votes will be permanently deleted and the poll becomes publicly available. This cannot be undone.
+            go_live_confirm_with_booth_votes:
+              one: Polling officers have already recorded %{count} ballot. Publishing the poll permanently deletes it together with all test votes. Publish the poll anyway?
+              other: Polling officers have already recorded %{count} ballots. Publishing the poll permanently deletes them together with all test votes. Publish the poll anyway?
           intro_text_p1: >
-            Here you manage the questions of this voting phase. There are two question types:
+            Here you manage the questions of this voting phase. There are three question types:
           intro_question_types:
             normal:
               title: Normal question
@@ -228,6 +231,9 @@ en:
             bundle:
               title: Question bundle
               description: "Groups several thematically related sub-questions under a common heading. On the frontend the bundle is shown as a connected section. Each sub-question can have its own voting mode and answer options. Question bundles are suitable when a topic should be illuminated from multiple perspectives."
+            matrix:
+              title: Matrix question
+              description: "Several statements, all rated with the same answers, in one table: the statements are the rows, the answers the columns. On phones the rows open one after another, the results appear as a table as well. Matrix questions suit questions like \"How important are the following points to you?\" with one shared scale."
           bundle_intro_text_p1: >
             A question bundle groups several thematically related questions under a common
             heading. On the frontend the bundle is shown as a connected section,
@@ -264,7 +270,9 @@ en:
             contextualized_by: "Contextualized by:"
             randomized_position: Randomized position
             bundle_question: Question bundle
+            matrix_question: Matrix question
             edit_answers: Answer list
+            matrix_rows_and_answers: Rows and answers
             edit_questions: Question list
             edit_question: Edit question
             edit_bundle_question: Edit question bundle
@@ -503,7 +511,11 @@ en:
             draft: Draft
             sent_at: "Sent on %{date}"
             send_emails: Send emails
-            send_confirm: Are you sure you want to send the emails?
+            send_confirm:
+              one: Send the email to 1 recipient?
+              other: Send the emails to %{count} recipients?
+            of_selected: "of %{count} selected"
+            not_sendable: Cannot be sent
             delete_confirm: Are you sure you want to delete this draft?
         budget_phases:
           title: Phases
